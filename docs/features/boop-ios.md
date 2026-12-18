@@ -2129,7 +2129,21 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 
 - **Light mode traps (2026-12-08, `mezo-r36n9.288.27`):** `EnvironmentValues()` in tests defaults to **light** — resolve token colours against an explicit trait or `colorScheme`. A literal `.white` that must stay white (gloss, type over a photo or a solid hue, the Kinézet tiles) is marked `// keep-white`; everything else uses `VK.fg`. A new view drawing a fixed look must not use the dynamic tokens. Ink on a saturated hue fill (badges, live set numbers, glow capsules) is **`VK.onHue`** (fixed dark), never `VK.ground` / `NK.ground` (near-white in light); the inverted pill is `fill(VK.fg)` + `VK.ground` ink; type over a photo is `.white` on a fixed `.black.opacity(x)` veil. `Color.vk` resolves its inner colours against the same traits, so tokens may nest.
 
-### Porcelán prototype: the character pictures (`mezo-r36n9.495`, 2026-12-17, branch `spike/atlas-karakterkepek` only, not on main)
+### Atlas · Porcelán behind the „Új kinézet" switch (`mezo-r36n9.421.2`, 2026-12-18, on main)
+
+- **The switch** is `PCLook` (`BoopDesign/Porcelan/PCLook.swift`): a stored setting (`porcelan`), **off by default**; the app's
+  screens ask `PorcelanLook.on`. Off is the shipping app exactly; on shows the Porcelán shell (`ios/Boop/Porcelan/PorcelanShell.swift`,
+  five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
+  the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
+  `-porcelan YES` does the same.
+- **The kit's doors follow the switch**, so a screen that is not rebuilt needs no branch: `PCIconSet.name` (clay icons),
+  `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
+  (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
+- **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
+  done). Until an area's run, its page is the prototype's (`előzetes`): the five main pages lack the bell, Ma and Napló the credit
+  counter, Ma the Monday weekly-prediction lead, Edzés the back link's own words for Atlas's workout.
+
+### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
   `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`, how they were made `…/assets/MANIFEST.md`.
