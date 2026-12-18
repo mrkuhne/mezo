@@ -385,7 +385,7 @@ public struct NKSheetFrame<Content: View>: View {
     @Environment(\.nkInitialScrollY) private var initialScrollY
     @State private var position = ScrollPosition()
     public init(hue: Hue, eyebrow: String, title: String, closable: Bool = true, scene: String? = nil, @ViewBuilder content: () -> Content) {
-        self.hue = hue; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = scene; self.content = content()
+        self.hue = hue; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = PCLook.scene(scene); self.content = content()
     }
     public var body: some View {
         sheet

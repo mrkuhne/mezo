@@ -497,7 +497,7 @@ public struct NKAreaSubPage<Content: View>: View {
                 photo: Image? = nil, scene: String? = nil, actions: [NKAreaAction] = [],
                 onBack: (@MainActor @Sendable () -> Void)?, @ViewBuilder content: () -> Content) {
         self.hue = hue; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sentence = sentence
-        self.photo = photo; self.scene = scene; self.actions = actions; self.onBack = onBack; self.content = content()
+        self.photo = photo; self.scene = PCLook.scene(scene); self.actions = actions; self.onBack = onBack; self.content = content()
     }
 
     private var shine: Bool { look.card?.shine == true }

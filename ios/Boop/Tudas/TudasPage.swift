@@ -163,14 +163,15 @@ private struct TudasShelfPage: View {
             }
             .padding(.horizontal, 16).padding(.top, 8)
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .bottom, spacing: 14) {
-                    if !PCFigure.shows("profil", sex: figureSex, typeSize: typeSize) { VKBoopFace(size: 58) }
+                let figure = PCFigure.shows("profil", sex: figureSex, typeSize: typeSize)
+                HStack(alignment: figure ? .bottom : .center, spacing: 14) {
+                    if !figure { VKBoopFace(size: 58) }
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Mit tud rólam Boop").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         Text("Így ismerlek").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                             .accessibilityAddTraits(.isHeader)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: figure ? .infinity : nil, alignment: .leading)
                     PCHeadFigure("profil", height: 138, maxWidth: 130, melts: true).padding(.top, -44)
                 }
                 if let text = page?.portrait {

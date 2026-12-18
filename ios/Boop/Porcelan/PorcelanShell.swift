@@ -2,28 +2,30 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán (design experiment mezo-r36n9.438, never merged): the look switch and the five-tab shell.
-// Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
+// ATLAS · Porcelán, the final look (owner 2026-12-18, #263), behind a switch until every area is rebuilt (#264):
+// the look switch and the five-tab shell. Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
 
-/// The look switch of this experiment branch. On unless launched with `-porcelan NO` (the shipping look).
+/// The look switch as the app's screens ask it: the stored „Új kinézet" setting, off by default (`PCLook`).
 enum PorcelanLook {
-    static var on: Bool {
-        let d = UserDefaults.standard
-        return d.object(forKey: "porcelan") == nil ? true : d.bool(forKey: "porcelan")
-    }
+    static var on: Bool { PCLook.on }
 }
 
-/// The shell `ShellView` hosts: Porcelán's, or the shipping one.
+/// The shell `ShellView` hosts: Porcelán's with the switch on, the shipping one otherwise. It reads the stored value,
+/// so flipping the row in Settings rebuilds the shell at once (a fresh identity: no page keeps a half-old state).
 struct ShellFace: View {
+    @AppStorage(PCLook.key) private var stored = false
     var body: some View {
-        if PorcelanLook.on {
-            PorcelanShell()
-                #if DEBUG
-                // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
-                // frames and every animation would freeze on its first frame. State changes apply at once.
-                .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
-                #endif
-        } else { VilagosShell() }
+        Group {
+            if stored && PorcelanLook.on {
+                PorcelanShell()
+                    #if DEBUG
+                    // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
+                    // frames and every animation would freeze on its first frame. State changes apply at once.
+                    .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
+                    #endif
+            } else { VilagosShell() }
+        }
+        .id(stored)
     }
 }
 

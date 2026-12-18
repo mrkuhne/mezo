@@ -19,7 +19,7 @@ public struct VKSheetFrame<Content: View>: View {
 
     public init(tone: VKHeroTone = .ma, eyebrow: String? = nil, title: String, closable: Bool = true, scene: String? = nil,
                 @ViewBuilder content: () -> Content) {
-        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = scene; self.content = content()
+        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = PCLook.scene(scene); self.content = content()
     }
 
     public var body: some View {

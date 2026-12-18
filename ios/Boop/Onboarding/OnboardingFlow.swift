@@ -47,7 +47,12 @@ struct OnboardingFlow: View {
                 case .failed:
                     VKScreen(tone: .nodata, onBack: nil) {
                         VStack(spacing: 14) {
-                            FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
+                            if PorcelanLook.on {
+                                FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
+                            } else {   // the shipping screen, as it was
+                                Spacer(minLength: 220)
+                                VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                            }
                             Text("Most nem érem el az adataidat.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                                 .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
                             Text(onboardingText(model.problem ?? .server)).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
@@ -118,7 +123,8 @@ private struct HelloStep: View {
     var body: some View {
         VKScreen(tone: .ma, onBack: nil) {
             VStack(spacing: 0) {
-                FlowFigure("siker", height: 270, top: 70) { VKBoopDot(size: 120) }
+                if PorcelanLook.on { FlowFigure("siker", height: 270, top: 70) { VKBoopDot(size: 120) } }
+                else { VKBoopDot(size: 120).frame(height: 200).padding(.top, 90) }   // the shipping screen, as it was
                 Text("Minden megvan").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 24)
                 Text("Szia, Boop vagyok").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 8)
                     .accessibilityAddTraits(.isHeader)

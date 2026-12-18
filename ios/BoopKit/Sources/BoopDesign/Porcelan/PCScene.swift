@@ -10,7 +10,9 @@ import UIKit
 /// The character's pictures. Two people with the same clothes: the profile's sex picks one, nothing is ever guessed.
 public enum PCFigure {
     /// The picture of a scene („etel", „iras" …), or nil when the profile gives no sex or the picture is missing.
-    public static func name(_ scene: String, sex: String?) -> String? {
+    public static func name(_ scene: String, sex: String?, look: Bool = PCLook.on) -> String? {
+        // the character belongs to the new look: with the switch off every caller keeps its own graphic
+        guard look else { return nil }
         // no sex known (sign-in, a fresh account): a picture of the two of them where the scene has one, else none
         let who: String = switch sex { case "M": "m"; case "F": "f"; default: "p" }
         return ["pc-fig-\(scene)-\(who)", "pc-fig-\(scene)-p"].first { PCObject.exists($0) }

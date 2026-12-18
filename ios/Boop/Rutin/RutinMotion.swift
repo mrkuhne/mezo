@@ -684,7 +684,7 @@ struct RTKesz: View {
                 .allowsHitTesting(false)
             }
             VStack(spacing: 18) {
-                Spacer().frame(height: 50)
+                Spacer().frame(height: PorcelanLook.on ? 50 : 70)
                 PCCheckinFigure("siker", height: 220) { RTOrb(size: 110) }.scaleEffect(show ? 1 : 0.4).animation(.spring(duration: 0.8, bounce: 0.55), value: show)
                 Text("Kész a Rutinod").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).rtIn(2)
                 Text(d.draft.seasonId != nil ? "A változás él: a mai naptól ezzel számolok."

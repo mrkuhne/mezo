@@ -42,9 +42,9 @@ struct CheckinQuestionScreen: View {
 
     private var question: some View {
         GeometryReader { geo in
-            // a short screen at the largest type (iPhone SE, from the xx-large size): the figure steps aside and the dial shrinks, so
+            // a short screen at the largest type (iPhone SE; with the character from the xx-large size, else AX sizes): the figure steps aside and the dial shrinks, so
             // the question, the dial and the buttons all stay on the page (it does not scroll)
-            let tight = typeSize >= .xxLarge && geo.size.height < 760
+            let tight = typeSize >= (PorcelanLook.on ? .xxLarge : .accessibility1) && geo.size.height < 760
             let dial = tight ? min(geo.size.width * 0.5, geo.size.height * 0.3) : min(geo.size.width * 0.62, 290)
             ZStack {
                 CheckinMeshGround(look: look)

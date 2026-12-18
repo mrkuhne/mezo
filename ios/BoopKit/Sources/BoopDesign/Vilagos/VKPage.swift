@@ -57,7 +57,7 @@ public struct VKPageHead: View {
     let line: String?
     /// The character's picture at the right of the title, left of the bar's button; nil = words only.
     let scene: String?
-    public init(_ title: String, line: String? = nil, scene: String? = nil) { self.title = title; self.line = line; self.scene = scene }
+    public init(_ title: String, line: String? = nil, scene: String? = nil) { self.title = title; self.line = line; self.scene = PCLook.scene(scene) }
     public var body: some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 0) {

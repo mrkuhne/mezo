@@ -493,7 +493,12 @@ private struct OfflineView: View {
     var body: some View {
         VKScreen(tone: .nodata, onBack: nil) {
             VStack(spacing: 14) {
-                FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
+                if PorcelanLook.on {
+                    FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
+                } else {   // the shipping screen, as it was
+                    Spacer(minLength: 220)
+                    VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
+                }
                 Text("Nem érem el a szervert.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
                     .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
                 Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")

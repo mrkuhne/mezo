@@ -285,7 +285,7 @@ struct PMaSzakertokCard: View {
         case .experimentResult: "flag.checkered"
         case .confirm: "quote.bubble"
         case .experimentOffer: "flask"
-        case .predictionNew, .predictionResult: "wand.and.stars"
+        case .predictionNew, .predictionResult, .weekly: "wand.and.stars"   // the Monday card's own block comes with A2
         case .waiting: "hourglass"
         case .record: "chart.bar"
         }

@@ -161,7 +161,7 @@ struct AHetedPage: View {
             }
             if let story = week?.memoir?.title {
                 Text(story).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, 128)
+                    .fixedSize(horizontal: false, vertical: true).padding(.trailing, PorcelanLook.on ? 128 : 96)
             }
             if isReviewed, let week {
                 VStack(alignment: .leading, spacing: 8) {

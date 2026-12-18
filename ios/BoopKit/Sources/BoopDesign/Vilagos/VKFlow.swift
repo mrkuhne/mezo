@@ -14,7 +14,7 @@ public struct VKFlowFrame<Content: View>: View {
                 scene: String? = nil,
                 @ViewBuilder content: () -> Content) {
         self.tone = tone; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sub = sub
-        self.onBack = onBack; self.page = page; self.scene = scene; self.content = content()
+        self.onBack = onBack; self.page = page; self.scene = PCLook.scene(scene); self.content = content()
     }
     public var body: some View {
         ScrollView {
