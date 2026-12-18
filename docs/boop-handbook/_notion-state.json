@@ -474,7 +474,7 @@
     },
     "kezikonyv:01-alapok/gyors-rogzites": {
       "page_id": "4168968e-752b-81eb-833a-d4a89c813fb9",
-      "hash": "36ceaf2186a7"
+      "hash": "aaf16086c8ac"
     },
     "kezikonyv:01-alapok/kepek": {
       "page_id": "4178968e-752b-8106-9d11-eeb4865798e8",
@@ -754,7 +754,7 @@
     },
     "kezikonyv:07-edzes/10-sport-futas": {
       "page_id": "4168968e-752b-8189-bcd3-caf1aa23fda3",
-      "hash": "a34cb2ac993d"
+      "hash": "2731b309af0a"
     },
     "kezikonyv:07-edzes/11-kihagyas-kimelo": {
       "page_id": "4168968e-752b-8119-981d-e24f027f7f4f",
@@ -1682,7 +1682,7 @@
     },
     "funkciok:train-sport-naplo": {
       "page_id": "41e8968e-752b-81bf-a781-f210bd559e51",
-      "hash": "46427b63dfbd"
+      "hash": "fe779ab7dfee"
     },
     "funkciok:train-futoblokk": {
       "page_id": "41e8968e-752b-81d9-b652-fb36e983cd51",
@@ -6302,7 +6302,7 @@
     },
     "jegyek:mezo-r36n9.485.5": {
       "page_id": "4368968e-752b-8118-9761-e5dc61d5be22",
-      "hash": "c4f0413e579d"
+      "hash": "6de3e2646a72"
     },
     "jegyek:mezo-r36n9.485.6": {
       "page_id": "4368968e-752b-8117-8afd-fa6443c7b5c3",
@@ -6398,7 +6398,7 @@
     },
     "jegyek:mezo-r36n9.485.20": {
       "page_id": "4398968e-752b-816a-a665-fbdcac3fb178",
-      "hash": "5a11331f07b9"
+      "hash": "56b8f7a1b326"
     },
     "dontesek:d-2026-12-16-claude-az-eles-ai": {
       "page_id": "4398968e-752b-8195-af24-ef24a968a783",
@@ -6459,6 +6459,38 @@
     "jegyek:mezo-r36n9.498": {
       "page_id": "4398968e-752b-818d-94b3-fd3ff9fe7475",
       "hash": "db885618944f"
+    },
+    "jegyek:mezo-r36n9.500": {
+      "page_id": "43a8968e-752b-8119-b878-f5fcf722aec8",
+      "hash": "2bdf81ea56ea"
+    },
+    "jegyek:mezo-r36n9.501": {
+      "page_id": "43a8968e-752b-8171-82a9-f84d82d79430",
+      "hash": "3794d9389741"
+    },
+    "jegyek:mezo-r36n9.499": {
+      "page_id": "43a8968e-752b-8116-bc98-d2ea219e4a95",
+      "hash": "5bf948179137"
+    },
+    "jegyek:mezo-r36n9.497": {
+      "page_id": "43a8968e-752b-812e-8ce7-f11ca5b6ce70",
+      "hash": "59fbb7185bf2"
+    },
+    "jegyek:mezo-r36n9.485.18": {
+      "page_id": "43a8968e-752b-8112-b23b-e91a3ff3d802",
+      "hash": "13f89cd39aa7"
+    },
+    "dontesek:d-2026-12-18-joga-sportag": {
+      "page_id": "43a8968e-752b-8182-8338-d169dc5280b2",
+      "hash": "71e9a4b581d8"
+    },
+    "kiadasok:bfeb946ce": {
+      "page_id": "43a8968e-752b-8135-9eb2-f7aa6aed03ef",
+      "hash": "2ad5588efdcd"
+    },
+    "kiadasok:281ad4535": {
+      "page_id": "43a8968e-752b-8103-94ed-f4aaccbc71d3",
+      "hash": "ab58a8e12202"
     }
   }
 }
