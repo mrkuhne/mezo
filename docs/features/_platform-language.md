@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-14
+updated: 2026-12-18
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -80,6 +80,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 > **2026-11-16 — the pantry allergen baseline (`mezo-r36n9.48`) added no translatable text.** Its derivation and its two boot-time backfills live in Java and log in Hungarian only; no message-bundle key, no new user-facing string. Recorded here because the change touched `backend/src/main/resources` (a new Liquibase changeset), not the bundles.
 
 # Language — Feature Documentation
+
+> **2026-12-18 — `COMPANION_MEMORY_JOB_MODEL_FAILED` (`mezo-r36n9.485.8`).** New message key (hu + en): a background memory job's model call failed and is retried; never shown to the user ([`companion.md`](companion.md)).
 
 > **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** message key `CREDIT_APPLE_UNVERIFIED` (hu + en). See [credit](credit.md).
 

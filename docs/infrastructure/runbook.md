@@ -294,6 +294,7 @@ Or directly: `kubectl exec -n mezo postgres-0 -it -- psql -U mezo -d mezo`.
 | ArgoCD shows OutOfSync/Degraded | open ArgoCD UI; `kubectl get application mezo -n argocd -o yaml`; hard-refresh |
 | Sealed secret not applying | `kubectl get sealedsecret -n mezo` (STATUS column); controller logs in kube-system |
 | DB connection errors from backend | `SPRING_DATASOURCE_URL` points to `postgres:5432`; `kubectl exec postgres-0 -- pg_isready` |
+| Memory not learning from chats (Atlas `durable-jobs` on) | stuck jobs: `kubectl exec -n mezo postgres-0 -- psql -U mezo -d mezo -c "select kind, status, attempts, last_error, count(*) from memory_job where status <> 'done' group by 1,2,3,4"` — `abandoned` = 5 failed attempts (backend log line "Memory job … abandoned"); `pending` older than a few minutes = the recovery sweep is not running |
 | Telegram alert "BackendDown" | `kubectl get pods -n mezo`; management port probe: `kubectl exec deploy/backend -- wget -qO- localhost:8081/actuator/health` |
 | No data in Grafana | vmagent targets page; `kubectl get vmservicescrape -A`; operator logs `kubectl logs -n monitoring deploy/vm-victoria-metrics-operator` |
 | `monitoring` app OutOfSync on CRDs | must be ServerSideApply (never Replace); hard-refresh the app |
