@@ -54,7 +54,8 @@ Three files drive it, all in this folder:
    that is next instead.
 5. **Someone else on it?** `bd list --parent mezo-r36n9.421 --status in_progress`; an area another session holds is
    not yours. The shared kit (`ios/BoopKit/Sources/BoopDesign/Porcelan/`), the shell (`ios/Boop/Porcelan/PorcelanShell.swift`)
-   and the asset catalog's `Porcelan/` folder are one-writer hot spots: list them under **Owns:** (paths or globs, in
+   the asset catalog's `Porcelan/` folder, the picture ledger (`assets/manifest/ledger.json`) and the „Állás" line of
+   `terkep.md` are one-writer hot spots: list them under **Owns:** (paths or globs, in
    the issue's description, `atlas` skill §3) when you touch them.
 6. One bd issue per run under `mezo-r36n9.421`, title „Átépítés — <terület>", with its **Owns:** list and the *Kész,
    ha…* list as acceptance; mark the map row `folyamatban` with the issue id.
@@ -103,7 +104,12 @@ Sort every row of the parity list into one of three:
 |---|---|---|
 | **Megvan** | An existing Porcelán part shows it | Apply it; no question |
 | **Új megoldás kell** | The canon has no pattern for it (a form, a wizard step, a long list with search, a chat bubble, a picker, a chart page, a destructive confirm …) | Try to compose it from existing parts first. If it really is new: 2–3 ways with your pick, **one question at a time**, in his words, with what each costs him |
-| **Eltér a prototípustól** | Today's app has more, less or other content than the prototype showed | Follow today's app. Mention it; ask only if a whole block he approved would disappear or move |
+| **Eltér a prototípustól** | Today's app has more, less or other content than the prototype showed | Add what main **gained or changed since 2026-12-13**, in the canon. Mention it; ask only if a whole block he approved would disappear or move |
+
+**What he removed or moved on purpose stays removed.** A difference that an owner round decided on the five main
+pages (`05-szoveg-dieta.md` rounds 2–6, the parity table of `04-rendszer-es-audit.md`; for example no Atlas message
+and no count on Napló, no sport carousel on Edzés) counts as *megvan* as the prototype has it. Never rebuild it
+because today's old page still shows it.
 
 Also decide here, yourself: the area's hue (its main page's), where the one scene sits, which existing picture it
 uses, which card is the lead. Name these under „Az én döntéseim" so he can correct them. Two cases are **his** to
@@ -114,7 +120,9 @@ page): show both in the look round with your pick.
 ## 5. The look, then one OK
 
 Build the first cut of the real screens behind the switch on the run's branch and open it in **your own simulator**,
-light and dark, with real-looking sample content. Show stills and say what to tap. For `/atepites` this first cut
+light and dark, with real-looking sample content. Show stills and say what to tap. **No paid picture call before
+the OK:** the first cut uses the nearest existing picture as a stand-in and says so; new pictures are made after the
+OK and shown in the final report. For `/atepites` this first cut
 **is** the spike the project rules ask for: it is not thrown away, because the switch keeps it out of his way, and it
 is never HTML.
 
@@ -155,12 +163,13 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
    **Objects and small icons** (`pc-obj-…`, `pc-ico-…`): no man/woman pair; the references are two existing siblings
    of the same family, with the grown-up style line of rounds s4/s5 in `A/MANIFEST.md`.
    Check every face, hand and edge zoomed in, in light and dark, on the real card.
-4. **Money**: the plan names the run's picture budget, **at most 1 USD** unless the owner OKs more for that run. The
-   script enforces two limits, use both: give the run its own round id and set the batch's `round_cap_usd` to the
-   approved budget (this is the run's hard limit); the overall limit is `TOTAL_TARGET` in `fal.mjs` (the ledger
-   `A/manifest/ledger.json` shows what is committed). Raise `TOTAL_TARGET` and `TOTAL_CAP` only when committed +
-   the run's budget would exceed the target, only to exactly that sum, quoting his OK in the commit. Nothing is
-   retried automatically; a failed job counts as spent. Never another provider or account.
+4. **Money**: no paid call before the plan OK. The plan's „Amire most adsz engedélyt" names the run's picture budget,
+   **at most 1 USD** unless the owner OKs more for that run, **and the running total** („eddig X, ezzel legfeljebb Y
+   dollár"; X = what `A/manifest/ledger.json` has committed). The script enforces two limits, use both: give the run
+   its own round id and set the batch's `round_cap_usd` to the approved budget (the run's hard limit); then set
+   `TOTAL_TARGET` in `fal.mjs` to committed + that budget and `TOTAL_CAP` to at least the same, never lower than it
+   is, quoting his OK in the commit. Nothing is retried automatically; a failed job counts as spent. Never another
+   provider or account.
 5. **The key is never written or printed**; it is read into the environment at run time (`bd memories fal-kulcs`).
    Prompts carry no personal or health data, no name, no brand; only our own generated pictures are uploaded as
    references.
@@ -212,8 +221,13 @@ most capable model before the merge, with the parity list and the diff.
    must be today's app, test for test. **The plan and the report list, per main page, what the prototype's version
    lacks against today's page** (he will see exactly that with the switch on until A2–A6), and the map marks those
    five rows `előzetes`.
-2. *Alap 2–6 — the five main pages, one per run*, each a **sync** (§2): today's parity list against the prototype's
+2. *Alap 2–6 — the five main pages, one per run*, each a **sync** (§2; what he removed on purpose stays removed, §4): today's parity list against the prototype's
    page, then the missing blocks built in the canon.
 
 **Zárás** (the last row): when every row is `kész`, ask him whether the new look becomes the default and when the old
 screens and the old kit are removed. That removal is its own approved plan; never do it as part of another run.
+Before anything is removed, re-check parity per row: `git log --since=<the row's merge date>` on the old screen's
+paths shows what was added there after the rebuild and must exist in the new screen first.
+
+**Until Zárás both screens of a `kész` area live.** Any later change to such an area (a new feature, a fix, a text)
+lands in the old screen and its `P…` screen in the same change; the `atlas` skill says the same.
