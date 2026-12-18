@@ -1388,6 +1388,10 @@ mezo:
       decision-engine: ${MEZO_ATLAS_DECISION_ENGINE:false}
       # 2.4 — per-turn memory work through durable memory_job rows + a recovery sweep (survives a restart).
       durable-jobs: ${MEZO_ATLAS_DURABLE_JOBS:false}
+      # 2.3 — the risk policy persists the safest new facts by itself (visible, revocable; needs decision-engine).
+      auto-learn: ${MEZO_ATLAS_AUTO_LEARN:false}
+      # 2.3 — „jegyezd meg” / "remember that" persists the turn's own facts (needs structured-extraction).
+      explicit-remember: ${MEZO_ATLAS_REMEMBER:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

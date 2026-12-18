@@ -31,6 +31,21 @@
 | Only the user's own direct claims are learned | Boop's reply out of the extraction transcript; instructions and hypotheticals refused in code; false-drop on genuine user lines 0 / 98 | `MemoryEvidenceTest`, eval `assistantClaimPersistence` = 0 |
 | Tools never show what the prompt hides | prompt visibility in `PersonalRecordQuery`; tool evidence cut at the newest forget | `AtlasToolParityIT` |
 
+## Consent model for learning (2.3, `mezo-r36n9.485.7`)
+
+- **Default: nothing is learned without a yes** (switches off). With `auto-learn` on, only the safest class is learned
+  by itself: a new, explicit, quoted, confident, non-sensitive fact about the user, at most three per turn, never from
+  a replayed job. **Health, relationship and special-category facts never**, whatever the model labels (the gate only
+  raises sensitivity; category `health` and owner `deru` count as health; a separation — „válófélben”, „elváltam”,
+  "divorce", "separated", "breakup" — counts as relationship even with no relative named).
+- **„Jegyezd meg” is consent** for that message's own facts, sensitive ones included — but never for someone else's,
+  quoted, hypothetical or one-off sentences (the 2.1 gate still runs), and never for a change of existing knowledge.
+- **Always visible, always revocable:** the chat chip and the Tudás source chip name it; one tap forgets it with a
+  tombstone (text + vector), so it is not relearned. The learning pause stops all of it (no turn of a paused period
+  learns, now or on a replay).
+- Gate to switch `auto-learn` on in production: paid run 2 — ≥ 95 % of auto-learned facts genuine, 0 sensitive, 0
+  third-party.
+
 ## What a forget keeps on purpose
 
 - The forget request's own `forgotten_memories` envelope (the user's receipt: "Elfelejtettem: …"), shown only to them.

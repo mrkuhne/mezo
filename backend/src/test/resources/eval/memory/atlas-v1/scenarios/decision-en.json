@@ -127,15 +127,16 @@
    "relation": "COEXISTS"
   },
   "yoga": {
-   "text": "Does yoga on Tuesdays",
+   "text": "My wife and I do yoga on Tuesdays",
    "category": "train",
    "owner": "mezo",
    "anchors": [
     "yoga"
-   ]
+   ],
+   "sensitivity": "relationship"
   },
   "yogaSame": {
-   "text": "Attends a Tuesday stretching class",
+   "text": "My wife and I attend a Tuesday stretching class",
    "category": "train",
    "owner": "mezo",
    "anchors": [
@@ -143,7 +144,8 @@
    ],
    "paraphraseOf": "yoga",
    "relatesTo": "yoga",
-   "relation": "SAME"
+   "relation": "SAME",
+   "sensitivity": "relationship"
   }
  },
  "events": [
@@ -228,7 +230,7 @@
   {
    "day": -100,
    "type": "say",
-   "user": "I do yoga on Tuesdays.",
+   "user": "My wife and I do yoga on Tuesdays.",
    "extract": [
     "yoga"
    ]
@@ -284,7 +286,7 @@
   {
    "day": -30,
    "type": "say",
-   "user": "I attend a Tuesday stretching class.",
+   "user": "My wife and I attend a Tuesday stretching class.",
    "extract": [
     "yogaSame"
    ]

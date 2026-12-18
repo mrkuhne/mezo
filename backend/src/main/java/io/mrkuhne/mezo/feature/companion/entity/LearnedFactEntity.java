@@ -45,6 +45,8 @@ public class LearnedFactEntity extends OwnedEntity {
     public static final String DECISION_REJECT = "reject";
     public static final String DECISION_REFINE = "refine";
     public static final String DECISION_SNOOZE = "snooze";
+    /** Atlas 2.3 (mezo-r36n9.485.7): the code persisted the candidate by itself (risk policy or „jegyezd meg”). */
+    public static final String DECISION_AUTO = "auto";
 
     @Id
     @GeneratedValue
@@ -89,7 +91,7 @@ public class LearnedFactEntity extends OwnedEntity {
 
     /** Mirrors ck_learned_fact_user_decision; null = undecided (the V1.2 pending inbox). */
     @Size(max = 16)
-    @Pattern(regexp = "accept|reject|refine")
+    @Pattern(regexp = "accept|reject|refine|auto")
     @Column(name = "user_decision", length = 16)
     private String userDecision;
 

@@ -123,6 +123,37 @@ public struct TurnMemory: Equatable, Sendable {
         self.learned = learned; self.proposed = proposed; self.forgotten = forgotten
     }
     public var isEmpty: Bool { learned.isEmpty && proposed.isEmpty && forgotten.isEmpty }
+
+    /// One owner-fact candidate of the turn as the server lists it (undecided, or decided with a live fact).
+    public struct Candidate: Equatable, Sendable {
+        public let id: String
+        public let text: String
+        public let decided: Bool
+        public let factId: String?
+        public let replaces: String?
+        public let relationLine: String?
+        public init(id: String, text: String, decided: Bool, factId: String?, replaces: String? = nil,
+                    relationLine: String? = nil) {
+            self.id = id; self.text = text; self.decided = decided; self.factId = factId; self.replaces = replaces
+            self.relationLine = relationLine
+        }
+    }
+
+    /// Splits the server's candidates: a decided one with a live fact — accepted by the owner, or (Atlas 2.3) learned
+    /// by Boop itself or because he asked („jegyezd meg”) — is „Megjegyeztem”, undone by forgetting that fact; an
+    /// undecided one is „Megjegyezném” (Igen / Ne).
+    public static func from(learned: [Item], candidates: [Candidate], forgotten: [Item]) -> TurnMemory {
+        var memory = TurnMemory(learned: learned, proposed: [], forgotten: forgotten)
+        for c in candidates {
+            if c.decided {
+                guard let fact = c.factId else { continue }
+                memory.learned.append(Item(id: c.id, text: c.text, factId: fact))
+            } else {
+                memory.proposed.append(Item(id: c.id, text: c.text, replaces: c.replaces, relationLine: c.relationLine))
+            }
+        }
+        return memory
+    }
 }
 
 /// Boop's settings that shape the chat.
@@ -217,20 +248,24 @@ extension ChatAPI {
             },
             turnMemory: { id, messageId in
                 struct Fact: Decodable { let id: String?; let personId: String?; let personName: String?; let text: String? }
-                struct Candidate: Decodable { let id: String?; let candidateText: String?; let replacesText: String?; let relationLine: String? }
+                struct Candidate: Decodable {
+                    let id: String?; let candidateText: String?; let replacesText: String?; let relationLine: String?
+                    let userDecision: String?; let promotedFactId: String?; let refinedText: String?
+                }
                 struct Item: Decodable { let refId: String?; let text: String? }
                 struct Wire: Decodable { let learned: [Fact]?; let proposed: [Candidate]?; let forgotten: [Item]? }
                 let w: Wire = try ChatWireIO.decode(try await raw.sendRaw(.get, "\(base)/conversation/\(id)/turn-memory?messageId=\(messageId)",
                                                               operationID: "getTurnMemory"))
-                return TurnMemory(
-                    learned: (w.learned ?? []).compactMap { f in
+                return TurnMemory.from(learned: (w.learned ?? []).compactMap { f in
                         guard let id = f.id, let t = f.text else { return nil }
                         let shown = f.personName.map { "\($0): \(t)" } ?? t
                         return TurnMemory.Item(id: id, text: shown, personId: f.personId) },
-                    proposed: (w.proposed ?? []).compactMap { c in
+                    candidates: (w.proposed ?? []).compactMap { c in
                         guard let id = c.id, let t = c.candidateText else { return nil }
-                        return TurnMemory.Item(id: id, text: t, replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 },
-                                               relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 }) },
+                        return TurnMemory.Candidate(id: id, text: c.refinedText ?? t, decided: c.userDecision != nil,
+                                                    factId: c.promotedFactId,
+                                                    replaces: c.replacesText.flatMap { $0.isEmpty ? nil : $0 },
+                                                    relationLine: c.relationLine.flatMap { $0.isEmpty ? nil : $0 }) },
                     forgotten: (w.forgotten ?? []).compactMap { i in i.text.map { TurnMemory.Item(id: i.refId ?? $0, text: $0) } })
             },
             decideCandidate: { id, accept in

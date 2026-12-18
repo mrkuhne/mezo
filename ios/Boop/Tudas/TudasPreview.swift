@@ -89,9 +89,9 @@ enum TudasPreview {
     }
 
     private static func fact(_ id: String, _ text: String, _ cat: String, _ source: String = "chat", r: Int = 0, age: Int = 40,
-                             muted: Bool = false) -> [String: Any] {
+                             muted: Bool = false, autoLearned: String? = nil) -> [String: Any] {
         ["id": id, "factText": text, "category": cat, "source": source, "includeInPrompt": !muted, "reinforcementCount": r,
-         "mutedReason": muted ? "user" : NSNull(), "createdAt": day(age)]
+         "mutedReason": muted ? "user" : NSNull(), "createdAt": day(age), "autoLearned": autoLearned ?? NSNull()]
     }
 
     private static func seedFacts() -> [[String: Any]] {
@@ -106,7 +106,7 @@ enum TudasPreview {
             fact("h8", "A kávét délután 2 után már nem iszod.", "health", "weekly_review", age: 58, muted: true),
             fact("h9", "Tavasszal pollenallergiád van.", "health", "question", age: 79),
             fact("t1", "Hetente háromszor edzel, hétfőn, szerdán és pénteken.", "train", r: 5, age: 20),
-            fact("t2", "Reggel edzel, munka előtt.", "train", age: 1),
+            fact("t2", "Reggel edzel, munka előtt.", "train", age: 1, autoLearned: "auto"),
             fact("t3", "A guggolás a kedvenc gyakorlatod.", "train", r: 1, age: 39),
             fact("t4", "A futópadot unod, inkább kint futsz.", "train", age: 59),
             fact("t5", "Hétvégén szívesen kirándulsz.", "train", "weekly_review", age: 51),
@@ -114,7 +114,7 @@ enum TudasPreview {
             fact("f2", "Hétköznap ebédre előre főzött ételt viszel.", "fuel", age: 6),
             fact("f3", "Szombatonként Annával főztök.", "fuel", r: 1, age: 53),
             fact("l1", "Korán kelő vagy, hétköznap 6:15-kor kelsz.", "life", r: 6, age: 25),
-            fact("l2", "Este olvasással vezeted le a napot.", "life", age: 9),
+            fact("l2", "Este olvasással vezeted le a napot.", "life", age: 9, autoLearned: "remember"),
             fact("l3", "10 után már nem nézel képernyőt.", "life", "manual", age: 65),
             fact("l4", "Kedden és csütörtökön otthonról dolgozol.", "life", "manual", age: 63),
         ]

@@ -98,7 +98,7 @@ public class MemoryJobRecovery {
             case MemoryJobs.FACT_EXTRACTION -> replayTurn(job, now, clock, factListener.getIfAvailable() != null,
                     factExtraction.getIfAvailable() == null ? null
                             : (user, answer) -> factExtraction.getObject().extractFromTurn(job.owner(), user.getId(),
-                                    user.getContent(), answer, true));
+                                    user.getContent(), answer, true, true)); // Atlas 2.3: a replay never auto-learns
             case MemoryJobs.PERSON_FACT_EXTRACTION -> replayTurn(job, now, clock, personFactListener.getIfAvailable() != null,
                     personFactExtraction.getIfAvailable() == null ? null
                             : (user, answer) -> personFactExtraction.getObject().extractFromTurn(job.owner(),
