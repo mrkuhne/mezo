@@ -105,6 +105,9 @@ struct PorcelanShell: View {
                     NavigationStack(path: path(t)) {
                         tabPage(t)
                             .environment(\.pcTabRoot, true)
+                            // the header's doors belong to the main page only: a page pushed over it draws its own head
+                            .environment(\.pcBell, headerBell)
+                            .environment(\.pcCredit, t == .ma || t == .naplo ? headerCredit : nil)
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationDestination(for: ShellPage.self) { p in
                                 shellPage(p).vkZoomPage(p).vkPage()
@@ -112,8 +115,6 @@ struct PorcelanShell: View {
                     }
                     .environment(chromes[t])
                     .environment(\.pcSkin, t.skin)   // sub-pages and sheets keep the page's hue
-                    .environment(\.pcBell, headerBell)
-                    .environment(\.pcCredit, t == .ma || t == .naplo ? headerCredit : nil)
                     .vkZoomScope(zoom)
                     .opacity(t == tab ? 1 : 0)
                     .offset(x: t == tab || reduceMotion ? 0 : (t.index < tab.index ? -32 : 32))
@@ -170,10 +171,9 @@ struct PorcelanShell: View {
 
     // MARK: - The header's doors
 
-    /// The bell for every page's header: nil until the bell's model is there (signed in).
-    private var headerBell: PCHeaderBell? {
-        guard let csengo else { return nil }
-        return PCHeaderBell(count: csengo.count) { bellOpen = true }
+    /// The bell for every page's header (as the old head: shown with 0 until the bell's model is there).
+    private var headerBell: PCHeaderBell {
+        PCHeaderBell(count: csengo?.count ?? 0) { bellOpen = true }
     }
 
     /// The credit counter: only once the balance is known, as on the old head.

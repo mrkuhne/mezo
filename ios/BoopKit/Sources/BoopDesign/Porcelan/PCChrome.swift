@@ -104,9 +104,10 @@ public struct PCHeader<Control: View>: View {
                 Button(action: onToday) {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                        Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold)).fixedSize()
+                        // the narrowest row keeps the arrow only; VoiceOver still hears „Vissza a mai napra"
+                        if !compact { Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold)).fixedSize() }
                     }
-                    .foregroundStyle(skin.hue.text).padding(.horizontal, 12).frame(height: 36)
+                    .foregroundStyle(skin.hue.text).padding(.horizontal, compact ? 0 : 12).frame(minWidth: 36).frame(height: 36)
                     .background { PCRaised(radius: 18) }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
