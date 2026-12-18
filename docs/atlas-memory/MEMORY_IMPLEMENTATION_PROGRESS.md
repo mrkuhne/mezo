@@ -261,4 +261,4 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   - A replacement starts on the day it was said at the latest; the replaced fact ends the day before.
   - `PersonFactExtractionService` still parses all-or-nothing; the six new metrics are held only in rows all-off,
     phase-1 and structured.
-  - The phone install waited for the phone to be connected (see the report).
+  - The phone install waited for the phone to be connected; installed 2026-12-18 from main 3fc245d20.
