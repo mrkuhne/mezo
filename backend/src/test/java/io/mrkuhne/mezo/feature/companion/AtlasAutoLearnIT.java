@@ -250,6 +250,10 @@ class AtlasAutoLearnIT extends AbstractIntegrationTest {
         embedding.byKeyword.put("hatkor futok", ScriptedEmbedding.at(1.0));
         say(user, "Reggelente hatkor futok.", safe("Reggelente hatkor futok", "reggelente hatkor futok"));
         forget.forgetFact(user, facts(user).getFirst().getId());
+        // the forget's own vector is stored after its commit — the outage starts once it is there
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).until(() -> Boolean.TRUE.equals(
+                jdbc.queryForObject("select exists (select 1 from memory_forget_veto where created_by = ? "
+                        + "and embedding is not null)", Boolean.class, user)));
         embedding.fails.set(true); // the provider is down: a restatement of the forgotten fact cannot be recognised
 
         say(user, "Reggel hat órakor kocogok.", safe("Reggel hat órakor kocogok", "reggel hat órakor kocogok"));
@@ -281,6 +285,9 @@ class AtlasAutoLearnIT extends AbstractIntegrationTest {
         embedding.byKeyword.put("hajnalban kocogok", ScriptedEmbedding.at(0.75)); // a real paraphrase: under 0.88
         say(user, "Reggelente hatkor futok.", safe("Reggelente hatkor futok", "reggelente hatkor futok"));
         forget.forgetFact(user, facts(user).getFirst().getId());
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(10)).until(() -> Boolean.TRUE.equals(
+                jdbc.queryForObject("select exists (select 1 from memory_forget_veto where created_by = ? "
+                        + "and embedding is not null)", Boolean.class, user)));
 
         say(user, "Mostanában hajnalban kocogok.", safe("Mostanában hajnalban kocogok", "mostanában hajnalban kocogok"));
 

@@ -287,7 +287,8 @@ class StructuredFactGateTest {
 
         assertThat(v.kept()).isTrue();
         assertThat(v.fact().topic()).isEqualTo("alvas");
-        assertThat(v.fact().sensitivity()).isEqualTo("none");
+        // Atlas 2.3: an unknown sensitivity label is the strictest (the risk policy must never read it as none)
+        assertThat(v.fact().sensitivity()).isEqualTo("special");
         assertThat(v.fact().confidence()).isNull();
     }
 
