@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18, switch-on request waits on the owner** |
-| Next slice | phase-3 plan session (`/atlas-memoria`), which also carries the switch-on if the owner has not answered; `mezo-r36n9.485.22` (threshold retune on real vectors) |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18; all phase-2 switches on in production since 2026-12-19** |
+| Next slice | phase-3 plan session (`/atlas-memoria`); `mezo-r36n9.485.22` (threshold retune on real vectors) |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | the phase-2 switch-on (see the 2026-12-18 phase-2 review entry) |
+| Waits on the owner | nothing (phase-2 switch-on OK 2026-12-19) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -399,6 +399,8 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
 - **Switch-on request to the owner (2026-12-18)**, production env (`k8s/backend/deployment.yaml`), all `true`:
   `MEZO_ATLAS_STRUCTURED`, `MEZO_ATLAS_DECISION_ENGINE`, `MEZO_ATLAS_DURABLE_JOBS`, `MEZO_ATLAS_REMEMBER`,
   `MEZO_ATLAS_AUTO_LEARN`. Rollback: set back to `false` (facts already learned stay, marked „magától tanultam”, each
-  revocable). No production data change by the switch-on itself.
+  revocable). No production data change by the switch-on itself. **Owner OK 2026-12-19: „Igen, mind az ötöt”** —
+  switched on the same day (commit c73a9b300, env in `k8s/backend/deployment.yaml`); the pod on 3.138.0 shows all 11
+  Atlas switches, health UP, no errors after the restart.
 - Next: phase-3 plan session (`/atlas-memoria`).
 
