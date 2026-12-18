@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -80,6 +82,8 @@ public class PersonFactExtractionService {
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
     /** Atlas 1.4 (user-only-evidence): Boop's reply out of the transcript, instructions refused in code. */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    /** Atlas 2.4 (durable-jobs): the save transaction marks the turn's job done — a replay never saves twice. */
+    private final MemoryJobs memoryJobs;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
     record ExtractedPersonFact(String name, String kind, String fact, String confidence, String modality,
@@ -87,6 +91,12 @@ public class PersonFactExtractionService {
 
     /** A teljes kinyerés egy commitolt fordulóra; a perzisztált tények számát adja vissza. */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
+        return extractFromTurn(userId, userMessageId, userContent, assistantContent, false);
+    }
+
+    /** Atlas 2.4 (durable-jobs): {@code strict} — run as a job — makes a failed model call throw (and be retried). */
+    public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent,
+                               boolean strict) {
         PersonFactService facts = personFactService.getIfAvailable();
         if (facts == null) {
             return 0;
@@ -113,6 +123,9 @@ public class PersonFactExtractionService {
                             transcript));
         } catch (Exception e) {
             log.warn("Person-fact extraction LLM call failed for user {}", userId, e);
+            if (strict) {
+                throw new SystemRuntimeErrorException(SystemMessage.error("COMPANION_MEMORY_JOB_MODEL_FAILED").build());
+            }
             return 0;
         }
         ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
@@ -130,7 +143,9 @@ public class PersonFactExtractionService {
         }
         // S8 (mezo-d6ivw.12): gate + save in ONE transaction — the gate's FOR SHARE must be held
         // until the capture commits, or a forget could slip in between.
-        Integer saved = transactionTemplate.execute(status -> extractionGate.isBlocked(userMessageId) ? 0
+        // Atlas 2.4: and an earlier run of this turn's job that already saved makes a replay save nothing
+        Integer saved = transactionTemplate.execute(status -> extractionGate.isBlocked(userMessageId)
+                || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId) ? 0
                 : facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures).size());
         return saved == null ? 0 : saved;
     }

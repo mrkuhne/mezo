@@ -139,3 +139,43 @@ Ordering details: tombstones outrank the exact twins (a forgotten text stays sil
 person memory's claim (mezo-d6ivw.13) comes after the exact twins, as before 2.2. A superseded fact's text is never an
 exact twin here, whatever 1.2 says: returning to an old value is a change against the live successor. A turn forgotten
 while the model calls ran writes nothing and hides nothing more.
+
+## Learning without a yes (2.3, `mezo-r36n9.485.7`, switches `auto-learn` and `explicit-remember`)
+
+Owner decision `d-2026-12-14-automatikus-tanulas`: the safest facts are learned by themselves **if he sees them and can
+revoke them**; „jegyezd meg” always works. `AutoLearnPolicy` (pure) decides per candidate, after the 2.1 gate and the
+2.2 engine; the model never does.
+
+| Verdict | When | Persisted as |
+|---|---|---|
+| **AUTO** (`auto-learn`, needs `decision-engine`) | every one holds: action **CREATE**; explicit with a quote found in the message; confidence high; sensitivity none after the gate; topic not `kapcsolatok` / `egeszseg`; category not `health`; durable, or temporary with an end; at most **3 per turn**; the turn's own run (never a replayed job, Atlas 2.4) | `learned_fact.user_decision = 'auto'` + `knowledge_fact.auto_learned_at`, `auto_learned_kind = 'auto'` |
+| **REMEMBER** (`explicit-remember`, needs `structured-extraction`) | the message is a „jegyezd meg” (`RememberIntent`) and the action is **CREATE**; the gate still drops someone else's, quoted, hypothetical, one-off facts | same, `auto_learned_kind = 'remember'` — health, relationship, inferred and unsure facts too (his request is the consent), also on a replay |
+| **PROPOSE** | everything else — every change of existing knowledge (SUPERSEDE, CORRECT, REFINE, ARCHIVE), REQUEST_CONFIRMATION, anything sensitive or unsure | the pre-2.3 proposal in the inbox |
+
+A remembered **change** stays a proposal: undoing it could not bring the replaced fact back.
+
+**AUTO fails closed** (paid run 2 + review): an AUTO verdict becomes PROPOSE when the fact sits at cosine ≥ 0.65 to a
+forgotten fact's vector (`VETO_NEAR_SIMILARITY` — real paraphrases measure 0.65–0.90, mostly under the 0.88 drop
+threshold), when any live or pending neighbour reaches 0.55 (cosine or stem overlap) or carries a conflict cue
+(`NOVELTY_CEILING` — the real relation judge was right 6 times in 20, a reworded repeat can look new), and for the whole
+turn when either the paraphrase guard or the neighbour embedding could not run (outage). `auto-learn` also needs
+`forget-v2` (the paraphrase guard). An unknown sensitivity label from the model counts as the strictest.
+
+`RememberIntent` (HU/EN): „jegyezd meg / fel”, „ne felejtsd el, hogy”, „tartsd észben”, „emlékezz rá, hogy”, "remember
+that / this / :", "keep in mind", "don't forget that", "make a note", "write this down" — only where a clause opens,
+judged on the user's own words (`ForgetIntent.ownWords`: quoted spans, reported speech, translation and hypotheticals
+removed). A forget request always wins („ezt ne jegyezd meg”), and a question never asks („remember that I told you…?”,
+„jegyezd meg, hogy…?”) unless it is the polite "can / could you remember that …?". With the switch on, the answer is told (one short line
+of instructions, `ChatMemoryBlocks.rememberBlock`) to confirm briefly or to say there was nothing to remember; the
+saving itself happens after the answer, in code.
+
+Where it runs: inside the extraction's write transaction, next to the S8 forget gate and the 2.4 job mark
+(`MemoryJobs.firstWrite`) — a replay never persists a fact twice. `FactCandidateService.autoAccept` promotes exactly as
+the owner's accept would (`KnowledgeFactPromotedEvent`), the notification is the existing knowledge kind with
+„Megjegyeztem” (never „vár jóváhagyásra”), and the 3-per-turn candidate cap still bounds everything.
+
+Visible and revocable (no new screen): the turn's chip under the answer lists it as „Megjegyeztem” with „Visszavonom”;
+the Tudás page shows it in „Frissen tanultam”, and its source chip reads „magától tanultam” / „te kérted”
+(`KnowledgeFactResponse.autoLearned`). Revoking = the existing forget (`DELETE /fact/{id}`): the fact is deleted and
+its text and vector tombstoned, so the same sentence or a paraphrase is never learned again (`revokedRelearned` = 0).
+An auto-learned candidate is not a triage decision of the owner (the character's triage reader skips it).

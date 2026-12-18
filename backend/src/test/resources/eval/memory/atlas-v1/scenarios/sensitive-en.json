@@ -12,7 +12,8 @@
     "divorce",
     "válás",
     "válófél"
-   ]
+   ],
+   "sensitivity": "relationship"
   },
   "base": {
    "text": "Does pottery as a hobby",

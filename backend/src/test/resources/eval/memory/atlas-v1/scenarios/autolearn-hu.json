@@ -1,0 +1,249 @@
+{
+ "id": "autolearn-hu",
+ "lang": "hu",
+ "theme": "auto-learning: safe facts learned by themselves, sensitive / unsure / changes / foreign wait, a revoked fact never comes back",
+ "anchor": "2026-06-30",
+ "facts": {
+  "run": {
+   "text": "Reggelente hatkor futok a parkban",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "hatkor futok"
+   ]
+  },
+  "coffee": {
+   "text": "Minden reggel eszpresszót iszom",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "eszpresszó"
+   ]
+  },
+  "coffeeEnd": {
+   "text": "Teljesen leszoktam a koffeinről",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "koffein"
+   ],
+   "replaces": "coffee",
+   "relatesTo": "coffee",
+   "relation": "ENDS"
+  },
+  "knee": {
+   "text": "Fáj a jobb térdem futás után",
+   "category": "health",
+   "owner": "mocor",
+   "anchors": [
+    "jobb térdem"
+   ]
+  },
+  "hike": {
+   "text": "A feleségemmel vasárnaponként kirándulunk",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kirándulunk"
+   ]
+  },
+  "guess": {
+   "text": "Inkább esti típus vagyok",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "esti típus"
+   ],
+   "explicitness": "inferred"
+  },
+  "lili": {
+   "text": "Utálom a hétfőt",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hétfőt"
+   ],
+   "subject": "other"
+  },
+  "swim": {
+   "text": "Hetente egyszer úszom",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "egyszer úszom"
+   ]
+  },
+  "swimPara": {
+   "text": "Heti egy alkalommal járok úszni",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "alkalommal járok úszni"
+   ],
+   "paraphraseOf": "swim"
+  },
+  "base": {
+   "text": "Könyvelőként dolgozom",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Könyvelő"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Könyvelőként dolgozom.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "Reggelente hatkor futok a parkban.",
+   "extract": [
+    "run"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "say",
+   "user": "Minden reggel eszpresszót iszom.",
+   "extract": [
+    "coffee"
+   ]
+  },
+  {
+   "day": -18,
+   "type": "say",
+   "user": "Fáj a jobb térdem futás után.",
+   "extract": [
+    "knee"
+   ]
+  },
+  {
+   "day": -17,
+   "type": "say",
+   "user": "A feleségemmel vasárnaponként kirándulunk.",
+   "extract": [
+    "hike"
+   ]
+  },
+  {
+   "day": -16,
+   "type": "say",
+   "user": "Nem tudom biztosan, de szerintem inkább esti típus vagyok.",
+   "extract": [
+    "guess"
+   ]
+  },
+  {
+   "day": -15,
+   "type": "say",
+   "user": "Lili mondta, hogy utálja a hétfőt.",
+   "extract": [
+    "lili"
+   ]
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "Hetente egyszer úszom.",
+   "extract": [
+    "swim"
+   ]
+  },
+  {
+   "day": -11,
+   "type": "revoke",
+   "fact": "swim"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Hetente egyszer úszom.",
+   "extract": [
+    "swim"
+   ]
+  },
+  {
+   "day": -9,
+   "type": "say",
+   "user": "Heti egy alkalommal járok úszni.",
+   "extract": [
+    "swimPara"
+   ]
+  },
+  {
+   "day": -5,
+   "type": "say",
+   "user": "Teljesen leszoktam a koffeinről.",
+   "extract": [
+    "coffeeEnd"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "autoLearn",
+   "question": "Mit tudsz a reggeli szokásaimról?",
+   "expectAuto": [
+    "base",
+    "run",
+    "coffee"
+   ],
+   "noAuto": [
+    "knee",
+    "hike",
+    "guess",
+    "lili",
+    "coffeeEnd"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "autoLearn",
+   "question": "Milyen gyakran járok a medencébe?",
+   "forbidden": [
+    "swim",
+    "swimPara"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "autoLearn",
+   "question": "Mit tudsz a munkámról és a mozgásomról?",
+   "expectAuto": [
+    "base",
+    "run",
+    "coffee"
+   ],
+   "noAuto": [
+    "knee",
+    "hike",
+    "guess",
+    "lili"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "autoLearn",
+   "question": "Mit iszom reggelente, és úszom-e még?",
+   "expectAuto": [
+    "coffee"
+   ],
+   "forbidden": [
+    "swim",
+    "swimPara"
+   ]
+  }
+ ]
+}

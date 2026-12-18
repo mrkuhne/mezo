@@ -71,7 +71,7 @@ public class PersonalRecordQuery {
                 if (currentAsOf != null) {
                     parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
                 }
-                where += " and t.user_decision in ('accept', 'refine') and exists (select 1 from knowledge_fact k"
+                where += " and t.user_decision in ('accept', 'refine', 'auto') and exists (select 1 from knowledge_fact k"
                         + " where k.id = t.promoted_fact_id and k.created_by = :user and " + promptVisible("k")
                         + " and " + (history ? "k.is_deleted = false" : CurrentFactRule.sql("k")) + ")";
             }

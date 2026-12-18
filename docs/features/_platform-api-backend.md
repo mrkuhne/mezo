@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -13,6 +13,10 @@ key_files:
 related: [_platform-data-layer, _platform-auth-security, _platform-notifications, train, today, fuel, ritual, companion]
 ---
 
+
+> **2026-12-19 — Atlas 2.3 (`mezo-r36n9.485.7`).** Additive contract change: `KnowledgeFactResponse.autoLearned` (`auto` | `remember`, nullable) and `FactCandidateResponse.userDecision` may now read `auto` (the code accepted it: [`companion.md`](companion.md)). No new endpoint, switch constant or message key.
+
+> **2026-12-18 — Atlas 2.4 (`mezo-r36n9.485.8`).** New techcore switch constant `FeaturesConfiguration.MEMORY_JOB_RECOVERY_JOB_SWITCH` (`mezo.techcore.cron.memory-job-recovery-job.enabled`, on in production, off in tests) for the memory-job recovery sweep ([`companion.md`](companion.md)); new message key `COMPANION_MEMORY_JOB_MODEL_FAILED`.
 
 > **2026-12-17 — no AI text in the server log (`mezo-r36n9.491`).** New `techcore/logging/AnswerLog` (size + failure type + line:column); ~40 services logged raw answers, parser messages or hypothesis titles and now use it; guarded by `AnswerLogTest`. Rule: [`error_handling.md`](../references/error_handling.md).
 

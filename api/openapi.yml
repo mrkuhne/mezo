@@ -34079,6 +34079,17 @@ components:
           description: >-
             mezo-r36n9.319 — when the owner last tapped „Így van”; null if
             never.
+        autoLearned:
+          type: string
+          nullable: true
+          enum:
+            - auto
+            - remember
+          description: >-
+            Atlas 2.3 (mezo-r36n9.485.7) — the fact was persisted without the
+            owner's yes: auto = the risk policy learned it by itself („magától
+            tanultam”), remember = the owner asked („jegyezd meg”, „te kérted”).
+            Null when the owner decided it (or it predates 2.3).
         provenance:
           $ref: '#/components/schemas/KnowledgeFactProvenance'
     KnowledgePortraitResponse:
@@ -34304,7 +34315,10 @@ components:
         userDecision:
           type: string
           nullable: true
-          description: '''accept'' | ''reject'' | ''refine'' — null while pending'
+          description: >-
+            'accept' | 'reject' | 'refine' | 'auto' — null while pending; 'auto'
+            = Atlas 2.3 (mezo-r36n9.485.7): the code persisted it without a yes
+            (risk policy or „jegyezd meg”), promotedFactId is the fact
         refinedText:
           type: string
           nullable: true

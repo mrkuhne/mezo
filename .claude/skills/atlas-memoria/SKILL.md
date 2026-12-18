@@ -178,4 +178,10 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   after a forget can run before it lands — the writer itself must refuse a hidden source (1.3, forget-v2).
 - A bulk JDBC `UPDATE … is_deleted` on a JPA-managed row can be undone by a later Hibernate flush — soft-delete
   through the entity when the same transaction holds it.
+- Every new `@Scheduled` job or event listener must be classified in `LearningPauseRegistryTest.REGISTRY` (LEARNS needs a
+  gate test) — only the full suite catches it (2.4).
+- No raw `IllegalStateException` / `RuntimeException` outside techcore (`ArchitectureTest`): throw
+  `SystemRuntimeErrorException(SystemMessage.error("KEY"))` with the key in both `messages_*.properties` (2.4).
+- A recovery that re-embeds "vetoes without a vector" must not touch inbox rejections: they have no vector on purpose
+  (a vector makes a paraphrase hide the user's message) — carry the forget's own veto ids (2.4 review).
 - Add new traps here (short, one line each) when a slice pays for one.

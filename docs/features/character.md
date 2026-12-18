@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -1373,7 +1373,9 @@ Adatforrások+kör/Detektorok) were added to it.
   behavior).
 - **`CharacterMetaReadsIT`** (round 4, new) — all four `MetaWindow` lists (triage decisions,
   predictions, quests, proposal outcomes), the catch-up upper bound, and an owner with no rows; a
-  `source='merge'` fact-merge decision is NOT a triage event (S9, `mezo-d6ivw.10` — housekeeping).
+  `source='merge'` fact-merge decision is NOT a triage event (S9, `mezo-d6ivw.10` — housekeeping). Nor is a
+  candidate the code accepted itself (`user_decision = 'auto'`, Atlas 2.3 `mezo-r36n9.485.7`, auto-learning /
+  „jegyezd meg”): `CharacterMetaReads.gatherTriage` skips it — the owner decided nothing.
 - **Konzílium choreography**: `KonziliumProposalRoundIT`, `KonziliumVerdictRoundIT`,
   `KonziliumUserFeedbackIT`, `ClaimLifecycleIT` — all via `FakeCompanionLlm` sentinels keyed on
   a marker constant per round step (`PROPOSAL_MARKER`, `SKEPTIC_MARKER`, `INTEGRATOR_MARKER`,
