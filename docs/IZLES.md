@@ -40,8 +40,8 @@
 - **Kategóriacím, amit a tartalom úgyis elárul** („nem kell kiírni, hogy Szokások”, 2026-12-13).
 - **Alcím minden alá**, sablonos dicséret vagy töltelékmondat („Jó nap volt”, 2026-12-13).
 - **Ugyanaz az értesítésjel minden kártyán** (2026-12-13).
-- **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel a Porcelán egyvonalas jelei a kerek gombokon és a
-  mérések mellett, #263), „Mezo” a feliratokban (#260).
+- **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel: a Porcelánban a vezérlők, például nyíl, pipa, plusz, egyvonalas
+  jelek maradnak, minden más jel a saját agyag ikonkészletből jön, #263), „Mezo” a feliratokban (#260).
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).

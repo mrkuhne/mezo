@@ -86,18 +86,25 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - **Eyes have a target** (the food, the ball, the mirror, the notebook, or the user). A real, correct movement with the
   right kit. **Clothes fit the activity**; slate blue and off-white tie the pictures together.
 - The figure leaves at accessibility text sizes and while the user types; it is hidden from VoiceOver.
-- 183 pictures exist (`pc-fig-<scene>-<m|f>`; list and where each shows: `07-karakterkepek.md`). **Reuse before you
-  generate.** Deliberately without the character: sets during a workout, exercise video, small number editors, meal /
+- 183 pictures exist (`pc-fig-<scene>-<m|f>`; every scene key by group: `kepek.md` §2; where each shows:
+  `07-karakterkepek.md`). **Reuse before you generate.** Deliberately without the character: sets during a workout, exercise video, small number editors, meal /
   recipe / pantry item pages (the food photo is the picture), the experts (own portraits).
 
-## 7. Icons and objects
+## 7. Icons and objects (`PCIcons.swift`, `PCSymbol`, `PCObject`)
 
-- **Objects** `pc-obj-<thing>`: soft porcelain 3D things (bowl, dumbbell, shoe, notebook, glass, bed …), the family
-  started on Ma. **Small icons** `pc-ico-<thing>` in the same material (flame, heart). About 30 % less childish than a
-  toy render (owner, 2026-12-14). A new one must sit next to the existing ones and look like the same set.
-- **Glyphs** are system symbols in one weight (rounded, semibold): on the round buttons of §5.3 and as small marks
-  in round wells next to a reading (clock, timer, list, walker, moon, flag). They are native, never generated. This is
-  the approved exception to „no system icons" (#208); an illustration is never a system symbol.
+- **The icon set: 48 small objects in the character's own matte clay** (dusty denim blue, cream, sand, a little
+  peach), `pc-ico-<key>` (owner, 2026-12-18: „Mehet a teljes készlet"). It covers the bottom bar, day and time, body,
+  food and drink, movement and the common marks; the full list with what each stands for is `kepek.md` §3.
+- **Every symbol in a Porcelán screen is written `PCSymbol("<system symbol>")`.** It shows the clay picture when the
+  set knows the symbol and the drawn symbol otherwise, sized by the text around it. An unselected tab's picture is
+  fainter, not grey.
+- **Controls stay drawn** (one weight, rounded, semibold): arrows and chevrons, ticks, plus, close, pencil, trash,
+  magnifier, microphone, swap, undo, the round buttons of §5.3; also the percent sign and anything smaller than a
+  15-point letter. This is the approved exception to „no system icons" (#208).
+- **Objects** `pc-obj-<thing>` (11, the older glazed family): the stand-in when the profile has no sex and the small
+  hero of a few tiles. The family is closed: a new small thing is an icon, a new moment is a scene.
+- A new icon must sit next to the existing ones and look like the same set (`kepek.md` §5). About 30 % less childish
+  than a toy render (owner, 2026-12-14).
 - Charts, rings and the body's muscle map stay native vector: a generated picture is never a data source.
 - Never a photo on a head or card (recipes and his own meal photos excepted), never an emoji.
 
