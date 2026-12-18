@@ -136,10 +136,17 @@ watchOS has no icon yet (B5).
 - `Boop.entitlements` = HealthKit + HealthKit background delivery (the free team accepts both; the background wake code is present but **unverified on a device**). Push is not in it — the free team refuses the Push Notifications capability.
 - `Boop-Paid.entitlements` = the same plus `aps-environment`. When the paid team is active, `touch ~/.config/boop/paid` and `install-on-phone.sh` builds with it (`CODE_SIGN_ENTITLEMENTS=Boop-Paid.entitlements`). Follow-up: `mezo-r36n9.19`.
 
-## Telepítés a telefonra (hetente)
+## Telepítés a telefonra (legalább hetente)
 
 1. Dugd be az iPhone-t kábellel a Macbe, és oldd fel a képernyőt.
 2. Futtasd: `ios/scripts/install-on-phone.sh`
 3. Csak az első alkalommal: a telefonon *Beállítások › Általános › VPN és eszközkezelés* → a fejlesztői
    profilnál *Megbízom*.
-4. Kész. Az app 7 napig fut; utána ugyanezt kell lefuttatni újra (a szkript kiírja a lejárat napját).
+4. Kész. A szkript kiírja, meddig él az app engedélye (a valódi dátumot, az appba épített engedélyből olvasva).
+
+Az ingyenes fejlesztői fiók engedélye a **létrehozásától** számít 7 napig, és az Xcode addig a régit használja, amíg az
+le nem jár, ezért a napi telepítés korábban nem tolta ki a lejáratot (`mezo-r36n9.502`). A szkript most félreteszi a saját
+(Boop + widget) gyorsítótárazott engedélyeit, ha 20 óránál régebbiek, így az Xcode újat kér, friss 7 nappal; ha nem kap
+újat (nincs net), visszateszi a régit. Amíg a lejárat előtt jön új telepítés, a telefonon nem kell újra megbízni a
+fejlesztőben; ha egyszer mégis lejárt, a 3. lépés kell megint. Kapcsolók: `BOOP_RENEW=1` mindig újat kér, `BOOP_RENEW=0`
+soha, `BOOP_RENEW_AFTER_HOURS` az óraküszöb.
