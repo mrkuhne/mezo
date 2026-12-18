@@ -106,6 +106,36 @@ public class FactCandidateService {
         return toResponse(userId, learnedFactRepository.saveAndFlush(candidate));
     }
 
+    /**
+     * Atlas 2.3 (mezo-r36n9.485.7): the code accepts a NEW chat candidate itself — the risk policy ({@code auto}) or the
+     * owner's „jegyezd meg” ({@code remember}). Promotes it exactly as the owner's accept would, stamps the fact with
+     * when and why (the chat chip and the Tudás source chip show it, „Visszavonom” / „Felejtsd el” forget it with a
+     * tombstone), and marks the candidate {@code auto} so it never waits in the inbox. Joins the caller's write
+     * transaction (the extraction's, next to its S8 gate and job mark). Returns the fact.
+     */
+    @Transactional
+    public UUID autoAccept(UUID userId, LearnedFactEntity candidate, String kind) {
+        if (candidate.getUserDecision() != null) {
+            throw new SystemRuntimeErrorException(
+                    SystemMessage.error("COMPANION_CANDIDATE_ALREADY_DECIDED").build());
+        }
+        UUID factId = promoteDecision(userId, candidate.getCandidateText(), candidate);
+        if (factId != null) {
+            knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId).ifPresent(fact -> {
+                fact.setAutoLearnedAt(Instant.now());
+                fact.setAutoLearnedKind(kind);
+                knowledgeFactRepository.save(fact);
+            });
+        }
+        candidate.setPromotedFactId(factId);
+        candidate.setUserDecision(LearnedFactEntity.DECISION_AUTO);
+        learnedFactRepository.saveAndFlush(candidate);
+        if (factId != null) {
+            eventPublisher.publishEvent(new KnowledgeFactPromotedEvent(userId, factId));
+        }
+        return factId;
+    }
+
     /** S9 (mezo-d6ivw.10): a merge candidate's {@code mergeSources} are the member facts' CURRENT
      *  texts, resolved live (never cached on the candidate) — owner-checked, order preserved by
      *  {@code mergeMemberIds}, a member the owner since deleted is simply skipped. */

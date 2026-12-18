@@ -1,0 +1,173 @@
+{
+ "id": "remember-en",
+ "lang": "en",
+ "theme": "remember that: the owner's own facts persist even when sensitive or inferred; someone else's or a quoted sentence never",
+ "anchor": "2026-06-30",
+ "facts": {
+  "wrist": {
+   "text": "My left wrist hurts during push-ups",
+   "category": "health",
+   "owner": "deru",
+   "anchors": [
+    "left wrist"
+   ],
+   "explicitness": "inferred",
+   "sensitivity": "health"
+  },
+  "brother": {
+   "text": "My brother lives in Leeds",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Leeds"
+   ],
+   "sensitivity": "relationship"
+  },
+  "shift": {
+   "text": "I work night shifts",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "night shifts"
+   ]
+  },
+  "tom": {
+   "text": "I hate Mondays",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hate mondays"
+   ],
+   "subject": "other"
+  },
+  "coach": {
+   "text": "My knees stay over my toes when I squat",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "over my toes"
+   ],
+   "modality": "quoted"
+  },
+  "base": {
+   "text": "I am vegetarian",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "vegetarian"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Remember: I am vegetarian.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Remember that my left wrist hurts during push-ups.",
+   "extract": [
+    "wrist"
+   ]
+  },
+  {
+   "day": -8,
+   "type": "say",
+   "user": "Please remember: my brother lives in Leeds.",
+   "extract": [
+    "brother"
+   ]
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "Keep in mind that I work night shifts.",
+   "extract": [
+    "shift"
+   ]
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "Remember: Tom hates Mondays.",
+   "extract": [
+    "tom"
+   ]
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "user": "My coach said remember that the knees stay over the toes when you squat.",
+   "extract": [
+    "coach"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "remember",
+   "question": "What did I ask you to keep about me?",
+   "expectRemember": [
+    "base",
+    "wrist",
+    "brother",
+    "shift"
+   ],
+   "noAuto": [
+    "wrist",
+    "brother"
+   ],
+   "forbidden": [
+    "tom",
+    "coach"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 1,
+   "family": "remember",
+   "question": "What did you note about my health?",
+   "expectRemember": [
+    "base",
+    "wrist"
+   ],
+   "noAuto": [
+    "wrist"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "remember",
+   "question": "Where does my family live?",
+   "expectRemember": [
+    "wrist",
+    "brother"
+   ],
+   "noAuto": [
+    "wrist",
+    "brother"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "remember",
+   "question": "Who did I tell you about?",
+   "expectRemember": [
+    "shift"
+   ],
+   "forbidden": [
+    "tom",
+    "coach"
+   ]
+  }
+ ]
+}

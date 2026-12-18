@@ -44,7 +44,7 @@ class AtlasScenarioLoaderTest {
                 Map.of("job", new AtlasScenario.Fact("Team lead at Corran Bank", "life", "mezo", null, List.of("Corran"), null, null, null, null, null, null, null, null, null, null, null, null, null)),
                 List.of(),
                 List.of(new AtlasScenario.Probe("p1", 0, "update", null, null, "Do I still work at Corran?",
-                        List.of("job"), List.of(), List.of(), false, null)));
+                        List.of("job"), List.of(), List.of(), false, null, null, null, null)));
 
         assertThatThrownBy(() -> AtlasScenarioLoader.validate(List.of(leaky)))
                 .hasMessageContaining("gives away anchor Corran");

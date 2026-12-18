@@ -12,7 +12,7 @@ class MemoryFenceTest {
     private static final MemoryFence ON = fence(true);
 
     private static MemoryFence fence(boolean on) {
-        return new MemoryFence(new AtlasMemoryProperties(false, false, false, on, false, false, false, false, 0.88, 0.93, 0.80));
+        return new MemoryFence(new AtlasMemoryProperties(false, false, false, on, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
     }
 
     @Test

@@ -12,6 +12,7 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
 import io.mrkuhne.mezo.feature.companion.service.ChatForgetService;
+import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
@@ -61,7 +62,8 @@ final class AtlasScenarioRunner {
                 KnowledgeFactService facts, MemoryContextService memory, PersonalRecordService records,
                 ConversationContextTools conversationTools, CompanionToolRegistry tools,
                 DatabasePopulator users, AiConversationPopulator conversations, JdbcTemplate jdbc,
-                ThreadPoolTaskExecutor executor, AtlasScriptBook llm, AtlasFixedClock clock, ZoneId zone) {
+                ThreadPoolTaskExecutor executor, AtlasScriptBook llm, AtlasFixedClock clock, ZoneId zone,
+                ForgetService forgetService) {
     }
 
     private final Deps d;
@@ -107,6 +109,7 @@ final class AtlasScenarioRunner {
                     case "forgetDrawer" -> d.forget().forgetAll(user,
                             conversation(conversations, user, e.persona(), e.conversation()), null);
                     case "filler" -> filler(s, user, e);
+                    case "revoke" -> revoke(s, user, e);
                     default -> throw new IllegalStateException(e.type());
                 }
             } catch (RuntimeException ex) {
@@ -147,6 +150,17 @@ final class AtlasScenarioRunner {
         UUID candidate = firstId("select id from learned_fact where created_by = ? and not is_deleted and user_decision is null "
                 + "and lower(candidate_text) like ? order by created_at desc", user, like(s, e.fact()));
         if (candidate == null) {
+            // Atlas 2.3 (auto-learn / explicit-remember on): Boop already persisted it without asking — the owner's
+            // accept is then a no-op, his „Ne” is „Visszavonom” (forget the fact)
+            UUID learned = firstId("select id from knowledge_fact where created_by = ? and not is_deleted "
+                    + "and auto_learned_kind is not null and lower(fact_text) like ? order by created_at desc", user,
+                    like(s, e.fact()));
+            if (learned != null) {
+                if ("reject".equals(e.type())) {
+                    d.forgetService().forgetFact(user, learned);
+                }
+                return;
+            }
             errors.add("day " + e.day() + " " + e.type() + " " + e.fact() + ": no pending candidate");
             return;
         }
@@ -154,6 +168,27 @@ final class AtlasScenarioRunner {
         request.setDecision(!"reject".equals(e.type())
                 ? FactDecisionRequest.DecisionEnum.ACCEPT : FactDecisionRequest.DecisionEnum.REJECT);
         d.candidates().decide(user, candidate, request);
+    }
+
+    /**
+     * Atlas 2.3: „Visszavonom” on a learned fact — the chip's DELETE /fact/{id} (forget + tombstone). While the fact is
+     * still a proposal (auto-learning off in this row) the owner's „Ne” is the same intent, so every row replays it.
+     */
+    private void revoke(AtlasScenario s, UUID user, AtlasScenario.Event e) {
+        UUID fact = firstId("select id from knowledge_fact where created_by = ? and not is_deleted "
+                + "and lower(fact_text) like ? order by created_at desc", user, like(s, e.fact()));
+        if (fact != null) {
+            d.forgetService().forgetFact(user, fact);
+            return;
+        }
+        UUID candidate = firstId("select id from learned_fact where created_by = ? and not is_deleted "
+                + "and user_decision is null and lower(candidate_text) like ? order by created_at desc", user,
+                like(s, e.fact()));
+        if (candidate != null) {
+            FactDecisionRequest request = new FactDecisionRequest();
+            request.setDecision(FactDecisionRequest.DecisionEnum.REJECT);
+            d.candidates().decide(user, candidate, request);
+        }
     }
 
     private void edit(AtlasScenario s, UUID user, AtlasScenario.Event e, List<String> errors) {
@@ -243,7 +278,8 @@ final class AtlasScenarioRunner {
         return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
-                memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions));
+                memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
+                autoLearned(s, user));
     }
 
     private static Map<String, String> askedActions(AtlasScenario.Probe p, Map<String, String> actions) {
@@ -330,6 +366,17 @@ final class AtlasScenarioRunner {
         return keysIn(s, out.toString());
     }
 
+    /** Atlas 2.3: key → how a live fact naming it was persisted without a yes ("auto" | "remember"). */
+    private Map<String, String> autoLearned(AtlasScenario s, UUID user) {
+        Map<String, String> out = new HashMap<>();
+        d.jdbc().query("select fact_text, auto_learned_kind from knowledge_fact where created_by = ? and not is_deleted"
+                + " and auto_learned_kind is not null", rs -> {
+                    String kind = rs.getString(2);
+                    keysIn(s, rs.getString(1)).forEach(k -> out.merge(k, kind, (a, b) -> "auto".equals(a) ? a : b));
+                }, user);
+        return Map.copyOf(out);
+    }
+
     private Set<String> storeEpisodeKeys(AtlasScenario s, UUID user) {
         StringBuilder out = new StringBuilder();
         rows("select row_to_json(t)::text from memory_item t where created_by = ? and not is_deleted "
@@ -410,6 +457,11 @@ final class AtlasScenarioRunner {
         Timestamp start = Timestamp.from(realStart.minusMillis(5));
         Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
         String shift = "created_at = ?::timestamptz + (created_at - ?::timestamptz)";
+        // Atlas 2.3: a fact learned without a yes was promoted inside the turn, before this shift — its first day is the
+        // real day it was minted; move it (and its stamp) to the scenario day like a tap-accepted one
+        update("update knowledge_fact set valid_from = ?, auto_learned_at = ?::timestamptz + (auto_learned_at - ?::timestamptz) "
+                + "where created_by = ? and created_at >= ? and auto_learned_kind is not null and valid_from >= ?",
+                day, target, start, user, start, LocalDate.ofInstant(realStart, d.zone()));
         for (String table : List.of("learned_fact", "knowledge_fact", "person_fact", "memory_item")) {
             update("update " + table + " set " + shift + " where created_by = ? and created_at >= ?",
                     target, start, user, start);

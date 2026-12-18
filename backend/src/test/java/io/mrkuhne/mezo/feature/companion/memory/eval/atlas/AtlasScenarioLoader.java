@@ -22,7 +22,7 @@ public final class AtlasScenarioLoader {
 
     static final String LOCATION = "classpath:eval/memory/atlas-v1/scenarios/*.json";
     private static final Set<String> TYPES = Set.of("say", "accept", "reject", "edit", "forgetDrawer", "filler",
-            "acceptOffered");
+            "acceptOffered", "revoke");
     private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
 
@@ -88,6 +88,9 @@ public final class AtlasScenarioLoader {
                 refs(p.expectCurrent()).forEach(k -> known(s, k));
                 refs(p.expectHistorical()).forEach(k -> known(s, k));
                 refs(p.forbidden()).forEach(k -> known(s, k));
+                refs(p.expectAuto()).forEach(k -> known(s, k));
+                refs(p.noAuto()).forEach(k -> known(s, k));
+                refs(p.expectRemember()).forEach(k -> known(s, k));
                 if (p.expectAction() != null) {
                     p.expectAction().forEach((k, action) -> {
                         known(s, k);

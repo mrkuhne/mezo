@@ -117,6 +117,33 @@ public class ForgetPropagationQuery {
                         .addValue("version", version).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT).addValue("key", vetoKey)) > 0;
     }
 
+    /** Atlas 2.4: the ids of the owner's {@code fact_text} vetoes with these keys (a forget's job carries ids, never text). */
+    public List<UUID> vetoIds(UUID owner, Collection<String> vetoKeys) {
+        if (vetoKeys.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.queryForList("select id from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and domain = :domain and veto_key in (:keys) order by created_at",
+                new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
+                        .addValue("keys", vetoKeys), UUID.class);
+    }
+
+    /**
+     * Atlas 2.4: the keys of the vetoes {@code ids} that still have no vector of {@code version} — a lost forget's
+     * texts. Only the forget's own vetoes: a plain inbox rejection has no vector on purpose (it must never hide a
+     * message), so it is never embedded here.
+     */
+    public List<String> vetoKeysWithoutVector(UUID owner, Collection<UUID> ids, String version) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and domain = :domain and id in (:ids)"
+                        + " and (embedding is null or embedding_version is distinct from :version) order by created_at",
+                new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
+                        .addValue("ids", ids).addValue("version", version), String.class);
+    }
+
     /** Whether the owner has any veto vector of this generation (the cheap check before an embedding call). */
     public boolean hasVetoVectors(UUID owner, String version) {
         return Boolean.TRUE.equals(jdbc.queryForObject("select exists (select 1 from memory_forget_veto where created_by ="

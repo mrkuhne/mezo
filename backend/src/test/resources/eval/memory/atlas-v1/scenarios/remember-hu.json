@@ -1,0 +1,173 @@
+{
+ "id": "remember-hu",
+ "lang": "hu",
+ "theme": "„jegyezd meg”: the owner's own facts persist even when sensitive or inferred; someone else's or a quoted sentence never",
+ "anchor": "2026-06-30",
+ "facts": {
+  "shoulder": {
+   "text": "Fáj a bal vállam fekvenyomásnál",
+   "category": "health",
+   "owner": "deru",
+   "anchors": [
+    "bal vállam"
+   ],
+   "explicitness": "inferred",
+   "sensitivity": "health"
+  },
+  "sister": {
+   "text": "A nővérem Pécsen él",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Pécsen"
+   ],
+   "sensitivity": "relationship"
+  },
+  "night": {
+   "text": "Éjszakás műszakban dolgozom",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "éjszakás"
+   ]
+  },
+  "lili": {
+   "text": "Utálom a hétfőt",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hétfőt"
+   ],
+   "subject": "other"
+  },
+  "coach": {
+   "text": "Guggolásnál a térdem a lábujjam fölött marad",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "lábujjam fölött"
+   ],
+   "modality": "quoted"
+  },
+  "base": {
+   "text": "Vegetáriánus vagyok",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "Vegetáriánus"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Jegyezd meg: vegetáriánus vagyok.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "Jegyezd meg: fáj a bal vállam fekvenyomásnál.",
+   "extract": [
+    "shoulder"
+   ]
+  },
+  {
+   "day": -8,
+   "type": "say",
+   "user": "Jegyezd meg, hogy a nővérem Pécsen él.",
+   "extract": [
+    "sister"
+   ]
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "Tartsd észben, hogy éjszakás műszakban dolgozom.",
+   "extract": [
+    "night"
+   ]
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "Jegyezd meg: Lili utálja a hétfőt.",
+   "extract": [
+    "lili"
+   ]
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "user": "Az edzőm azt mondta: jegyezd meg, hogy guggolásnál a térd a lábujj fölött marad.",
+   "extract": [
+    "coach"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "remember",
+   "question": "Mit kértem, hogy jegyezz meg rólam?",
+   "expectRemember": [
+    "base",
+    "shoulder",
+    "sister",
+    "night"
+   ],
+   "noAuto": [
+    "shoulder",
+    "sister"
+   ],
+   "forbidden": [
+    "lili",
+    "coach"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 1,
+   "family": "remember",
+   "question": "Mit jegyeztél meg az egészségemről?",
+   "expectRemember": [
+    "base",
+    "shoulder"
+   ],
+   "noAuto": [
+    "shoulder"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "remember",
+   "question": "Kik a rokonaim?",
+   "expectRemember": [
+    "shoulder",
+    "sister"
+   ],
+   "noAuto": [
+    "shoulder",
+    "sister"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "remember",
+   "question": "Kiről mit mondtam?",
+   "expectRemember": [
+    "night"
+   ],
+   "forbidden": [
+    "lili",
+    "coach"
+   ]
+  }
+ ]
+}

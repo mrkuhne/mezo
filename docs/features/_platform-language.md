@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-14
+updated: 2026-12-18
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -13,6 +13,8 @@ key_files:
 related: [_platform-auth-security, _platform-design-system, companion, settings, _platform-api-backend]
 ---
 
+
+> **2026-12-18 — `COMPANION_MEMORY_JOB_MODEL_FAILED` (`mezo-r36n9.485.8`).** New message key (hu + en): a background memory job's model call failed and is retried; never shown to the user ([`companion.md`](companion.md)).
 
 > **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` in both bundles (`mezo-r36n9.449`).** hu and en, the own-workout card's refusal before the questions card.
 

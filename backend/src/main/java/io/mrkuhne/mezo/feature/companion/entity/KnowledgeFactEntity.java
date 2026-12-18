@@ -133,6 +133,20 @@ public class KnowledgeFactEntity extends OwnedEntity {
     @Column(name = "duration", length = 10)
     private String duration;
 
+    /** Atlas 2.3 (mezo-r36n9.485.7): the risk policy learned it by itself. */
+    public static final String AUTO_LEARNED = "auto";
+    /** Atlas 2.3: the owner asked for it („jegyezd meg”). */
+    public static final String AUTO_REMEMBERED = "remember";
+
+    /** Atlas 2.3: when the code persisted it without a yes; null = the owner decided it (or it predates 2.3). */
+    @Column(name = "auto_learned_at")
+    private Instant autoLearnedAt;
+
+    /** Atlas 2.3: {@link #AUTO_LEARNED} | {@link #AUTO_REMEMBERED}; null with {@link #autoLearnedAt}. */
+    @Pattern(regexp = "auto|remember")
+    @Column(name = "auto_learned_kind", length = 12)
+    private String autoLearnedKind;
+
     /** A superseded fact stays auditable but ordinary retrieval excludes it. */
     @Column(name = "superseded_by", columnDefinition = "uuid")
     private UUID supersededBy;

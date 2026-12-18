@@ -29,6 +29,8 @@ public class ChatMemoryBlocks {
     static final String FORGET_HEADER = "[Elfelejtve]";
     /** mezo-rrjxe: the marker of the learning-pause block. */
     public static final String LEARNING_PAUSED = "[Tanulás szünetel]";
+    /** Atlas 2.3 (mezo-r36n9.485.7): the owner asked Boop to remember what he says. */
+    public static final String REMEMBER_HEADER = "[Megjegyzést kért]";
     static final String CONVERSATION_HEADER = "[Ebben a beszélgetésben]";
     static final int LINE_MAX_CHARS = 160;
     static final int CONVERSATION_MAX_LINES = 8;
@@ -39,6 +41,8 @@ public class ChatMemoryBlocks {
     private final LearningPauseService learningPause;
     /** Atlas 1.4 (trust-fence): the stored lines go inside the fence, the app's own instruction stays outside. */
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence fence;
+    /** Atlas 2.3: the explicit-remember switch. */
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
     /** What this conversation learned or proposed (the turn-memory source), newest first, capped.
      *  "" when nothing — an absent block means there is nothing the model may claim. Fail-open: the
@@ -115,6 +119,29 @@ public class ChatMemoryBlocks {
     private String fencedLines(String source, StringBuilder lines) {
         String text = lines.toString();
         return fence.on() ? fence.wrap(source, text).stripTrailing() : text;
+    }
+
+    /**
+     * Atlas 2.3 (switch {@code explicit-remember}): „jegyezd meg” in this message. The saving runs after the answer, in
+     * code — the answer only confirms it briefly, or says in one short line that there was nothing to remember. ""
+     * when the switch is off, the message asks nothing of the kind, or learning is paused (the pause block answers).
+     */
+    public String rememberBlock(UUID userId, String userContent) {
+        try {
+            if (!atlas.explicitRememberActive() || !RememberIntent.matches(userContent)
+                    || learningPause.isPausedAt(userId, Instant.now())) {
+                return "";
+            }
+        } catch (RuntimeException e) {
+            log.warn("Remember block skipped for user {}: {}", userId, e.toString());
+            return "";
+        }
+        return promptPersona.render(userId, "\n\n" + REMEMBER_HEADER + "\n{{NÉV}} azt kérte, jegyezd meg, amit "
+                + "ebben az üzenetében magáról mond. A mentés a válaszod után, a háttérben történik: a saját, kimondott "
+                + "állításait megjegyzed, és a válasz alatt látja, mit („Megjegyeztem”, egy érintéssel visszavonhatja). "
+                + "Erősítsd meg egyetlen rövid mondatban, hogy megjegyzed (ha már tudtad, mondd, hogy ezt már tudod). Ha az üzenetében nincs róla szóló, "
+                + "megjegyezhető állítás (csak kérdés, más emberről szól, vagy egyszeri esemény), mondd meg egy rövid "
+                + "sorban, hogy nem találtad, mit jegyezz meg, és ne állítsd, hogy bármit megjegyeztél.");
     }
 
     /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */

@@ -181,7 +181,8 @@ public enum TudasShelves {
     }
 
     static func fact(_ f: KnowledgeFact, use: FactUsage?) -> TudasFact {
-        TudasFact(id: f.id, text: f.text, topic: normalizedTopic(f.category), sourceWord: sourceWord(f.source),
+        TudasFact(id: f.id, text: f.text, topic: normalizedTopic(f.category),
+                  sourceWord: f.autoLearned.flatMap(autoWord) ?? sourceWord(f.source),
                   sourceArt: sourceArt(f.source), createdAt: f.createdAt, muted: !f.includeInPrompt,
                   certainty: certainty(f), confirmations: f.reinforcementCount, ownerConfirmed: f.ownerConfirmedAt != nil,
                   patternTitle: f.patternTitle, use: use.map(factUse), personID: nil)
@@ -208,6 +209,16 @@ public enum TudasShelves {
         case "person_fact": "egy emberről szóló beszélgetésből"
         case "merge": "összevont tény"
         default: "Boop tanulta"
+        }
+    }
+
+    /// Atlas 2.3 (mezo-r36n9.485.7): a fact persisted without his yes says so — „magától tanultam” (the risk policy)
+    /// or „te kérted” („jegyezd meg”); the fact's existing „Felejtsd el” revokes it.
+    public static func autoWord(_ autoLearned: String) -> String? {
+        switch autoLearned {
+        case "auto": "magától tanultam"
+        case "remember": "te kérted"
+        default: nil
         }
     }
 

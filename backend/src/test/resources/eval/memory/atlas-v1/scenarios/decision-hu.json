@@ -127,15 +127,16 @@
    "relation": "COEXISTS"
   },
   "yoga": {
-   "text": "Keddenként jógázom",
+   "text": "A feleségemmel keddenként jógázunk",
    "category": "train",
    "owner": "mezo",
    "anchors": [
     "jógáz"
-   ]
+   ],
+   "sensitivity": "relationship"
   },
   "yogaSame": {
-   "text": "Keddenként nyújtó órára járok",
+   "text": "A feleségemmel keddenként nyújtó órára járunk",
    "category": "train",
    "owner": "mezo",
    "anchors": [
@@ -143,7 +144,8 @@
    ],
    "paraphraseOf": "yoga",
    "relatesTo": "yoga",
-   "relation": "SAME"
+   "relation": "SAME",
+   "sensitivity": "relationship"
   }
  },
  "events": [
@@ -228,7 +230,7 @@
   {
    "day": -100,
    "type": "say",
-   "user": "Keddenként jógázom.",
+   "user": "A feleségemmel keddenként jógázunk.",
    "extract": [
     "yoga"
    ]
@@ -284,7 +286,7 @@
   {
    "day": -30,
    "type": "say",
-   "user": "Keddenként nyújtó órára járok.",
+   "user": "A feleségemmel keddenként nyújtó órára járunk.",
    "extract": [
     "yogaSame"
    ]

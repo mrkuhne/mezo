@@ -93,13 +93,7 @@ public final class ForgetIntent {
         if (text == null || text.isBlank()) {
             return Verdict.NONE;
         }
-        String folded = TextFold.fold(text).replace('’', '\'').strip().replaceAll("\\s+", " ");
-        String own = QUOTED.matcher(folded).replaceAll(" ");
-        java.util.regex.Matcher reported = REPORTED.matcher(own);
-        if (reported.find()) {
-            own = own.substring(0, reported.start());
-        }
-        own = own.replaceAll("\\s+", " ").replaceAll("[\\s,;:–-]+$", "").strip();
+        String own = ownWords(text);
         if (own.isEmpty()) {
             return Verdict.NONE;
         }
@@ -112,6 +106,25 @@ public final class ForgetIntent {
                 || DONT_STORE.matcher(own).find()
                 || EN_FORGET.matcher(own).find();
         return forget ? Verdict.FORGET_LATEST : Verdict.NONE;
+    }
+
+    /**
+     * The folded words that are the user's own request: quoted spans removed, and everything from a reported-speech,
+     * translation or hypothetical marker on cut off. Shared with {@link RememberIntent} (Atlas 2.3).
+     */
+    static String ownWords(String text) {
+        String folded = TextFold.fold(text).replace('’', '\'').strip().replaceAll("\\s+", " ");
+        String own = QUOTED.matcher(folded).replaceAll(" ");
+        java.util.regex.Matcher reported = REPORTED.matcher(own);
+        if (reported.find()) {
+            own = own.substring(0, reported.start());
+        }
+        return own.replaceAll("\\s+", " ").replaceAll("[\\s,;:–-]+$", "").strip();
+    }
+
+    /** {@link #START}, for {@link RememberIntent}: where a request to Boop can begin. */
+    static String clauseStart() {
+        return START;
     }
 
     public static boolean matches(String text) {

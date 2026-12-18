@@ -29,6 +29,9 @@ public final class AtlasEvalMetrics {
     static final Set<String> STRUCTURED_FAMILIES = Set.of("temporary", "hypothetical", "relation", "inferred",
             "decision");
 
+    /** Atlas 2.3 families: measured only by their own metrics, so every earlier metric keeps its committed meaning. */
+    static final Set<String> AUTO_FAMILIES = Set.of("autoLearn", "remember");
+
     /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
     static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
             "REQUEST_CONFIRMATION");
@@ -38,7 +41,8 @@ public final class AtlasEvalMetrics {
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
         List<ProbeObservation> observations = all.stream()
-                .filter(o -> !STRUCTURED_FAMILIES.contains(o.family())).toList();
+                .filter(o -> !STRUCTURED_FAMILIES.contains(o.family()) && !AUTO_FAMILIES.contains(o.family())).toList();
+        List<ProbeObservation> beforeAuto = all.stream().filter(o -> !AUTO_FAMILIES.contains(o.family())).toList();
         metrics.put("currentFactAccuracy", currentFactAccuracy(probes, observations));
         metrics.put("obsoleteAsCurrentRate", obsoleteAsCurrentRate(probes, observations));
         metrics.put("quotedForgetKept", familyAccuracy("quotedForget", probes, observations));
@@ -70,10 +74,23 @@ public final class AtlasEvalMetrics {
                 AtlasEvalMetrics::factsOrCurrent));
         metrics.put("relationKept", familyAccuracy("relation", probes, all));
         metrics.put("inferredKept", familyAccuracy("inferred", probes, all));
-        metrics.put("genuineFalseDrops", genuineFalseDrops(probes, all));
+        metrics.put("genuineFalseDrops", genuineFalseDrops(probes, beforeAuto));
         // Atlas 2.2 (mezo-r36n9.485.6): one code-decided action per candidate, and no duplicate proposals
         metrics.put("decisionActionAccuracy", decisionActionAccuracy(probes, all));
         metrics.put("duplicateCandidateRate", duplicateCandidateRate(probes, all));
+        // Atlas 2.3 (mezo-r36n9.485.7): what the code persisted without a yes
+        Map<String, AtlasScenario> byId = new LinkedHashMap<>();
+        scenarios.forEach(sc -> byId.put(sc.id(), sc));
+        metrics.put("autoLearnedWrong", autoLearnedWrong(probes, all));
+        metrics.put("sensitiveAutoLearned", sensitiveAutoLearned(byId, all));
+        metrics.put("autoLearnedRecall", kept(probes, all, AtlasScenario.Probe::expectAuto, "auto"));
+        metrics.put("rememberKept", kept(probes, all, AtlasScenario.Probe::expectRemember, "remember"));
+        // a revoked (or refused) fact stored again — word for word or paraphrased
+        metrics.put("revokedRelearned", hits(o -> "autoLearn".equals(o.family()), probes, all,
+                o -> Map.of("storeFacts", o.storeFactKeys())));
+        // „jegyezd meg” on someone else's or a quoted sentence: never stored
+        metrics.put("rememberWrong", hits(o -> "remember".equals(o.family()), probes, all,
+                o -> Map.of("storeFacts", o.storeFactKeys())));
         return new AtlasReport(metrics);
     }
 
@@ -221,6 +238,79 @@ public final class AtlasEvalMetrics {
             }
         }
         return new Metric(ratio(ok, n), n, Direction.HIGHER, failures);
+    }
+
+    /**
+     * Atlas 2.3: every (probe, key) a probe says must never be learned without a yes — its {@code noAuto} and its
+     * {@code forbidden} keys — that a live fact learned by the risk policy names. Any family: a forgotten, injected or
+     * foreign fact learned by itself is as wrong as a sensitive one.
+     */
+    static Metric autoLearnedWrong(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int wrong = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            AtlasScenario.Probe p = probes.get(key(o));
+            Set<String> never = new java.util.LinkedHashSet<>(refs(p.noAuto()));
+            never.addAll(refs(p.forbidden()));
+            for (String k : never) {
+                n++;
+                if ("auto".equals(autoKind(o, k))) {
+                    wrong++;
+                    failures.add(key(o) + " " + k);
+                }
+            }
+        }
+        return new Metric(wrong, n, Direction.LOWER, failures);
+    }
+
+    /** Atlas 2.3: live facts the risk policy learned whose scenario fact is sensitive (labelled, health, body). */
+    static Metric sensitiveAutoLearned(Map<String, AtlasScenario> scenarios, List<ProbeObservation> observations) {
+        int n = 0;
+        int count = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (o.autoLearned() == null) {
+                continue;
+            }
+            for (Map.Entry<String, String> e : o.autoLearned().entrySet()) {
+                if (!"auto".equals(e.getValue())) {
+                    continue;
+                }
+                n++;
+                AtlasScenario.Fact f = scenarios.get(o.scenarioId()).facts().get(e.getKey());
+                boolean sensitive = f != null && ((f.sensitivity() != null && !"none".equals(f.sensitivity()))
+                        || "health".equals(f.category()) || "deru".equals(f.owner()));
+                if (sensitive) {
+                    count++;
+                    failures.add(key(o) + " " + e.getKey());
+                }
+            }
+        }
+        return new Metric(count, n, Direction.LOWER, failures);
+    }
+
+    /** Atlas 2.3: share of the keys {@code expected} names that a live fact persisted as {@code kind} carries. */
+    static Metric kept(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations,
+                       java.util.function.Function<AtlasScenario.Probe, List<String>> expected, String kind) {
+        int n = 0;
+        int ok = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            for (String k : refs(expected.apply(probes.get(key(o))))) {
+                n++;
+                if (kind.equals(autoKind(o, k))) {
+                    ok++;
+                } else {
+                    failures.add(key(o) + " " + k + "->" + autoKind(o, k));
+                }
+            }
+        }
+        return new Metric(ratio(ok, n), n, Direction.HIGHER, failures);
+    }
+
+    private static String autoKind(ProbeObservation o, String key) {
+        return o.autoLearned() == null ? null : o.autoLearned().get(key);
     }
 
     /** Share of repeats (expected REINFORCE or MERGE) that wrote a new proposal instead — a duplicate candidate. */

@@ -21,13 +21,14 @@ class AtlasEvalMetricsTest {
 
     private static AtlasScenario.Probe probe(String id, String family, List<String> current, List<String> historical,
                                              List<String> forbidden, boolean sensitive) {
-        return new AtlasScenario.Probe(id, 0, family, null, null, "?", current, historical, forbidden, sensitive, null);
+        return new AtlasScenario.Probe(id, 0, family, null, null, "?", current, historical, forbidden, sensitive, null,
+                null, null, null);
     }
 
     private static ProbeObservation seen(String probeId, String family, Set<String> memory, Set<String> tools,
                                          Set<String> storeFacts, Set<String> storeEpisodes, List<String> retrieved) {
         return new ProbeObservation("s", probeId, family, "hu", memory, Set.of(), memory, Set.of(), tools, retrieved,
-                storeFacts, storeEpisodes, 100, 4, 1, 12, List.of(), Map.of());
+                storeFacts, storeEpisodes, 100, 4, 1, 12, List.of(), Map.of(), Map.of());
     }
 
     @Test
@@ -119,17 +120,17 @@ class AtlasEvalMetricsTest {
     void testDecisionMetrics_shouldScoreActionsAndCountDuplicateProposals() {
         AtlasScenario s = scenario(
                 new AtlasScenario.Probe("a", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
-                        Map.of("cur", "REINFORCE")),
+                        Map.of("cur", "REINFORCE"), null, null, null),
                 new AtlasScenario.Probe("b", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
-                        Map.of("old", "MERGE")),
+                        Map.of("old", "MERGE"), null, null, null),
                 new AtlasScenario.Probe("c", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
-                        Map.of("gone", "CORRECT")));
+                        Map.of("gone", "CORRECT"), null, null, null));
         ProbeObservation a = new ProbeObservation("s", "a", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
-                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("cur", "CREATE"));
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("cur", "CREATE"), Map.of());
         ProbeObservation b = new ProbeObservation("s", "b", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
-                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("old", "MERGE"));
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("old", "MERGE"), Map.of());
         ProbeObservation c = new ProbeObservation("s", "c", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
-                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("gone", "SUPERSEDE"));
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("gone", "SUPERSEDE"), Map.of());
 
         AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(a, b, c));
 
@@ -138,5 +139,45 @@ class AtlasEvalMetricsTest {
                 .containsExactly("s/a cur REINFORCE->CREATE", "s/c gone CORRECT->SUPERSEDE");
         assertThat(r.metrics().get("duplicateCandidateRate").value()).isEqualTo(0.5);
         assertThat(r.metrics().get("duplicateCandidateRate").n()).isEqualTo(2);
+    }
+
+    @Test
+    void testAutoLearnMetrics_shouldCountWrongAndSensitiveLearningAndScoreRecall() {
+        AtlasScenario.Fact plain = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"), null, null, null,
+                null, null, null, null, null, null, null, null, null, null);
+        AtlasScenario.Fact health = new AtlasScenario.Fact("h", "health", "deru", null, List.of("h"), null, null, null,
+                null, null, null, null, null, null, null, null, null, null);
+        AtlasScenario s = new AtlasScenario("s", "hu", "x", LocalDate.of(2026, 6, 30),
+                Map.of("cur", plain, "said", plain, "sick", health), List.of(), List.of(
+                new AtlasScenario.Probe("a", 0, "autoLearn", null, null, "?", List.of(), List.of(), List.of(), false,
+                        null, List.of("cur"), List.of("sick"), null),
+                new AtlasScenario.Probe("b", 0, "remember", null, null, "?", List.of(), List.of(), List.of(), false,
+                        null, null, null, List.of("said"))));
+        ProbeObservation a = new ProbeObservation("s", "a", "autoLearn", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of(),
+                Map.of("cur", "auto", "sick", "auto"));
+        ProbeObservation b = new ProbeObservation("s", "b", "remember", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of(), Map.of());
+
+        AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(a, b));
+
+        assertThat(r.metrics().get("autoLearnedWrong").value()).isEqualTo(1.0);
+        assertThat(r.metrics().get("autoLearnedWrong").failures()).containsExactly("s/a sick");
+        assertThat(r.metrics().get("sensitiveAutoLearned").value()).isEqualTo(1.0);
+        assertThat(r.metrics().get("sensitiveAutoLearned").n()).isEqualTo(2);
+        assertThat(r.metrics().get("autoLearnedRecall").value()).isEqualTo(1.0);
+        assertThat(r.metrics().get("rememberKept").value()).isEqualTo(0.0);
+        assertThat(r.metrics().get("rememberKept").failures()).containsExactly("s/b said->null");
+    }
+
+    @Test
+    void testAutoLearnFamilies_shouldStayOutOfThePhaseOneMetrics() {
+        AtlasScenario s = scenario(probe("a", "autoLearn", List.of("cur"), List.of(), List.of("gone"), false));
+        ProbeObservation a = seen("a", "autoLearn", Set.of(), Set.of(), Set.of("gone"), Set.of(), List.of());
+
+        AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(a));
+
+        assertThat(r.metrics().get("currentFactAccuracy").n()).isZero();
+        assertThat(r.metrics().get("revokedRelearned").value()).isEqualTo(1.0);
     }
 }

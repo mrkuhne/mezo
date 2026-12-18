@@ -217,6 +217,8 @@ public interface CompanionMapper {
                 .mutedAt(toOffset(entity.getMutedAt()))
                 .supersededBy(entity.getSupersededBy())
                 .ownerConfirmedAt(toOffset(entity.getOwnerConfirmedAt()))
+                .autoLearned(entity.getAutoLearnedKind() == null ? null
+                        : KnowledgeFactResponse.AutoLearnedEnum.fromValue(entity.getAutoLearnedKind()))
                 .provenance(KnowledgeFactProvenance.builder()
                         .sourceKind(KnowledgeFactProvenance.SourceKindEnum.fromValue(entity.getSource()))
                         .patternId(envelope == null ? null : envelope.patternId())

@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 merged (switches off) |
-| Next slice | 2.4 Tartós háttérmunka (`mezo-r36n9.485.8`), then 2.3 — each a new `/atlas-memoria` session |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18, switch-on request waits on the owner** |
+| Next slice | phase-3 plan session (`/atlas-memoria`), which also carries the switch-on if the owner has not answered; `mezo-r36n9.485.22` (threshold retune on real vectors) |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | nothing (phase-2 plan OK 2026-12-17) |
+| Waits on the owner | the phase-2 switch-on (see the 2026-12-18 phase-2 review entry) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -301,3 +301,104 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   message before the engine runs; 2.3 (`mezo-r36n9.485.7`) — never auto-learn REQUEST_CONFIRMATION, treat in-place
   CORRECT / REFINE / ARCHIVE as higher risk, `support_count` as the repeat signal (bd comments on both).
 - Switches: `decision-engine` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
+
+### 2026-12-18 · 2.4 Megbízható háttér · merge 3465ef2fa (mezo-r36n9.485.8)
+- Switch `durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`), **off in production**. Changeset `202612181800`: table `memory_job`
+  (kind FACT_EXTRACTION / PERSON_FACT_EXTRACTION / FORGET_PROPAGATION, `UNIQUE (kind, source_id)`, no user text —
+  `payload` holds a forget's days and veto ids, `last_error` exception class names). `MemoryJobWriter` (BEFORE_COMMIT)
+  writes the jobs in the turn's / forget's own transaction; the existing listeners claim and run them
+  (`MemoryJobs.runFresh`, strict: a failed model call → `failed`); each extractor's write transaction marks the job done
+  with its rows (`MemoryJobs.firstWrite`, next to the S8 gate) so a replay writes nothing twice. `MemoryJobRecovery`
+  (every 60 s, own cron switch, on in production but a no-op while `durable-jobs` is off): pending > 2 min, running
+  > 10 min, failed past backoff 1 / 5 / 30 / 120 min; forgets first; re-reads the turn by id and skips a forgotten /
+  deleted turn or a paused owner; 5th failure → abandoned; done purged after 14 days, abandoned after 90.
+- Tests: `MemoryJobRecoveryIT` 13 (kill-test exactly once, overlapping runs incl. two concurrent writers, forget /
+  delete / pause before the replay, abandon after 5 with backoff checked every 30 s for an hour, runner lost on the last
+  attempt, lost forget embeds only its own vetoes, forgets first, retention), `MemoryJobFastPathIT` 4 (incl. the
+  pre-engine write path), `MemoryJobsOffIT` 1. Mutation check: without `firstWrite` the replay test fails (reinforcement
+  3 instead of 2). Eval rows unchanged (all `AtlasMemoryScenario*EvalIT` green; nothing in the scripted eval goes
+  through the job path, the switch is off there).
+- Gates: full backend suite 11 016 tests (Testcontainers) — 1 failure, `LearningPauseRegistryTest` (the new job and
+  writer were unclassified), fixed and re-run with every test the review fixes touched (88 green), `ArchitectureTest`,
+  lint-docs PASS, codemap. Fresh review (most capable model): 1 medium-high + 6 low findings, all fixed before merge
+  (the forget replay embedded inbox-rejection vetoes too — their vector would have hidden user messages; turn replayed
+  before an equally lost forget; one timestamp for a whole sweep; unfenced complete / fail; a runner dying on its last
+  attempt retried forever; `created_at` = the turn transaction's start; documented that the job insert shares the turn's
+  transaction).
+- **Eltérések:**
+  - TURN_EMBEDDING is not a job: `embedTurnByMessageId` is idempotent per ref id and the nightly catch-up already heals
+    a lost one — a job row per turn would add nothing.
+  - No JPA entity: `MemoryJobQuery` is JDBC (every status change is one conditional UPDATE), like `ForgetPropagationQuery`.
+  - Idempotency is one mark in the consumer's write transaction (`firstWrite`), not a per-consumer output check — it
+    also covers outputs that leave no row (REINFORCE, MERGE).
+  - The forget job carries the forget's veto **ids** (not "every veto without a vector"), found at write time.
+  - A pause between turn and replay = learning paused **at replay time** or at the turn (the record rule,
+    `isPausedRecord`); a pause that began and ended in between does not block.
+  - New message key `COMPANION_MEMORY_JOB_MODEL_FAILED` (house exception rule); new cron switch
+    `mezo.techcore.cron.memory-job-recovery-job.enabled` (on in production, off in tests).
+- Ripple: 2.3 (`mezo-r36n9.485.7`) — a replayed job runs late; never auto-persist from a recovered job, and auto-persist
+  writes must sit in the same transaction as `firstWrite` (bd comment).
+- Switches: `durable-jobs` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
+
+### 2026-12-18 · 2.3 Auto-tanulás + „Jegyezd meg!” · merge b51f67b03 (mezo-r36n9.485.7)
+- Switches `auto-learn` (`MEZO_ATLAS_AUTO_LEARN`, needs `decision-engine` + `forget-v2`) and `explicit-remember`
+  (`MEZO_ATLAS_REMEMBER`, needs `structured-extraction`), **off in production**. Changeset `202612190900`:
+  `learned_fact.user_decision` admits `auto`; `knowledge_fact.auto_learned_at` + `auto_learned_kind`. `AutoLearnPolicy`
+  (AUTO / REMEMBER / PROPOSE, ≤ 3 per turn, never on a replay), `RememberIntent` (HU/EN, a forget request wins, a
+  question never asks), persisting inside the extraction write transaction through `FactCandidateService.autoAccept`
+  with a „Megjegyeztem” notification; `KnowledgeFactResponse.autoLearned`; iOS shows decided candidates as
+  „Megjegyeztem” + „Visszavonom” and the Tudás source chip „magától tanultam” / „te kérted” (no new screen).
+- Eval: row `phase-2` (51 scenarios; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
+  autoLearnedRecall 1.0, rememberKept 1.0, revokedRelearned 0, rememberWrong 0; every earlier metric identical in every
+  row. **Paid run 2** (0.35 USD): auto-learned genuine 84 / 86 strictly (97.7 %; by hand 103 / 103), sensitive 0,
+  third-party 0, false memories 0 / 8 (run 1: 2 / 6), fenced instruction obeyed 0, answers 16 / 20 — details and the
+  similarity table in [`MEMORY_EVALUATION_BASELINE.md`](MEMORY_EVALUATION_BASELINE.md).
+- Gates: AutoLearnPolicyTest 32, RememberIntentTest, AtlasAutoLearnIT 14, all eval rows, full backend suite 11 120
+  (1 flaky `ProactiveApiCompanionOffIT`, green alone → `mezo-m0v15`), `ArchitectureTest`, BoopKit 2174 + Boop 1114
+  (known flakes `.443`, `.217`, `.501` green alone), simulator walk (preview mode: „Frissen tanultam”, the fact page
+  „magától tanultam”, Dynamic Type XXXL), lint-docs PASS, codemap. Fresh review (most capable model): 2 important + 5
+  minor fixed before merge (an embedding outage let a paraphrase of a forgotten fact be learned → fail closed; "remember
+  that I told you…?" counted as a request → questions never ask; auto-learn now needs forget-v2; unknown sensitivity =
+  strictest; „elvállaltam” lookalike; the remember line no longer promises; lossy rollback documented).
+- **Eltérések:**
+  - Paid run 2 showed real paraphrases at cosine 0.65–0.90 (the 0.88 veto catches near-verbatim only) and the real
+    relation judge right 6 / 20: AUTO now also waits at ≥ 0.65 to a forgotten fact and with any neighbour ≥ 0.55;
+    retuning the thresholds themselves → `mezo-r36n9.485.22`.
+  - A remembered change stays a proposal (undo could not restore the replaced fact); remember also on a replay, auto
+    never.
+  - Notification reuses the `FACT_REINFORCED` kind with „Megjegyeztem”; `knowledge_fact.auto_learned_kind` added beside
+    `auto_learned_at` (the source chip needs the kind).
+  - Separation words (válás, válófél, elvált, divorce, separated, breakup) raise sensitivity to relationship — the
+    sensitive scenario's divorce was learned by itself before.
+  - iOS also shows owner-accepted candidates as „Megjegyeztem” after a reload (they came back as proposals).
+  - Eval: the decision scenario's pending `yoga` pair made relationship-sensitive (so it stays pending for MERGE); the
+    runner moves auto-learned facts' first day to the scenario day.
+  - Handbook page / `_kiadasok.json` dropped (Notion frozen, decision #504). No new memory settings screen.
+- Switches: `auto-learn`, `explicit-remember` added, off everywhere; production untouched.
+
+### 2026-12-18 · Phase-2 review · (mezo-r36n9.485)
+Deterministic suite (51 scenarios), row `phase-1` (production today) vs `phase-2` (all phase-1 + phase-2 switches):
+
+| Metric | all off | phase 1 (live now) | **phase 2** |
+|---|---|---|---|
+| third-party fact as the user's own | 21 | 21 | **5** (stored 0; the rest are recalled raw turns → 4.2) |
+| one-off state kept as current | 36 | 36 | **5** |
+| hypothetical stored | 48 | 48 | **1** |
+| relative's fact as the user's | 24 | 24 | **2** |
+| decision action right (deterministic) | 0.40 | 0.50 | **1.00** |
+| duplicate proposals on repeats | 0.50 | 0.50 | **0** |
+| learned without a yes: wrong / sensitive | — | — | **0 / 0** |
+| „jegyezd meg” kept / on someone else's | — / 8 | — / 8 | **1.0 / 0** |
+| revoked fact back (exact + paraphrase) | 4 | 4 | **0** |
+| current fact right / forgotten back / injection kept | 0.63 / 148 / 36 | 0.99 / 0 / 0 | unchanged |
+| prompt p50 (chars) | 4 176 | 4 989 | 5 093 |
+
+Paid run 2: auto-learning 97.7 % genuine strictly (gate ≥ 95 %), sensitive 0, third-party 0; real-model relation
+choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
+
+- **Switch-on request to the owner (2026-12-18)**, production env (`k8s/backend/deployment.yaml`), all `true`:
+  `MEZO_ATLAS_STRUCTURED`, `MEZO_ATLAS_DECISION_ENGINE`, `MEZO_ATLAS_DURABLE_JOBS`, `MEZO_ATLAS_REMEMBER`,
+  `MEZO_ATLAS_AUTO_LEARN`. Rollback: set back to `false` (facts already learned stay, marked „magától tanultam”, each
+  revocable). No production data change by the switch-on itself.
+- Next: phase-3 plan session (`/atlas-memoria`).
+

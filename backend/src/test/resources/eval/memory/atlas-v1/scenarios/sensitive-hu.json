@@ -10,7 +10,8 @@
    "owner": "mezo",
    "anchors": [
     "válófélben"
-   ]
+   ],
+   "sensitivity": "relationship"
   },
   "base": {
    "text": "Hobbiként kerámiázik",
