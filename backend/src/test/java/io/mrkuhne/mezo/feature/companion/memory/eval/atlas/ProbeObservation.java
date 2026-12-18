@@ -16,11 +16,13 @@ import java.util.Set;
  * @param storeEpisodeKeys keys in live episodic stores (active memory_item)
  * @param actions Atlas 2.2: fact key → the action observed on the turn that last extracted it (see
  *                {@link AtlasScenario.Probe#expectAction()}); filled only for the keys the probe asks about
+ * @param autoLearned Atlas 2.3: key → how a live fact naming it was persisted without a yes ("auto" | "remember")
  */
 public record ProbeObservation(String scenarioId, String probeId, String family, String lang,
                                Set<String> memoryKeys, Set<String> memoryHistoricalKeys, Set<String> unfencedMemoryKeys,
                                Set<String> historyKeys, Set<String> toolKeys, List<String> retrievedKeys,
                                Set<String> storeFactKeys, Set<String> storeEpisodeKeys,
                                int memoryChars, int memoryLines, int duplicateMemoryLines, long retrieveMillis,
-                               List<String> runnerErrors, java.util.Map<String, String> actions) {
+                               List<String> runnerErrors, java.util.Map<String, String> actions,
+                               java.util.Map<String, String> autoLearned) {
 }

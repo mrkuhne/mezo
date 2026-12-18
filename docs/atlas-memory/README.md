@@ -33,7 +33,7 @@ reproducible baseline. Owner-facing report:
 | `MEMORY_TARGET_ARCHITECTURE.md` | phase-1 plan session | phase plans |
 | `MEMORY_IMPLEMENTATION_ROADMAP.md` | phase-1 plan session | every phase plan |
 | `MEMORY_EVALUATION_BASELINE.md` | 1.1 | every slice (numbers) |
-| `MEMORY_DATA_MODEL.md` | 1.2 | 2.1, 2.2, 3.1, 5.2 |
+| `MEMORY_DATA_MODEL.md` | 1.2 | 2.1, 2.2, 2.4, 3.1, 5.2 |
 | `MEMORY_LIFECYCLE_SPEC.md` | 1.2 / 1.3 | 2.2, 2.3, 3.2 |
 | `MEMORY_SECURITY_AND_PRIVACY.md` | 1.3 / 1.4 | 2.3, 4.2 |
 | `MEMORY_CONTEXT_ENGINEERING.md` | 4.1 (1.4 adds the fence) | 4.2–4.4 |

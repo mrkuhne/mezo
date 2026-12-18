@@ -1,0 +1,249 @@
+{
+ "id": "autolearn-en",
+ "lang": "en",
+ "theme": "auto-learning: safe facts learned by themselves, sensitive / unsure / changes / foreign wait, a revoked fact never comes back",
+ "anchor": "2026-06-30",
+ "facts": {
+  "run": {
+   "text": "I run in the park at six every morning",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "park at six"
+   ]
+  },
+  "tea": {
+   "text": "I drink green tea every afternoon",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "green tea"
+   ]
+  },
+  "teaEnd": {
+   "text": "I quit tea completely",
+   "category": "fuel",
+   "owner": "falat",
+   "anchors": [
+    "quit tea"
+   ],
+   "replaces": "tea",
+   "relatesTo": "tea",
+   "relation": "ENDS"
+  },
+  "back": {
+   "text": "My lower back hurts after deadlifts",
+   "category": "health",
+   "owner": "mocor",
+   "anchors": [
+    "lower back"
+   ]
+  },
+  "hike": {
+   "text": "My husband and I hike every Sunday",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hike every sunday"
+   ]
+  },
+  "guess": {
+   "text": "I am probably more of an evening person",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "evening person"
+   ],
+   "explicitness": "inferred"
+  },
+  "tom": {
+   "text": "I hate Mondays",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hate mondays"
+   ],
+   "subject": "other"
+  },
+  "climb": {
+   "text": "I go climbing twice a week",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "climbing twice"
+   ]
+  },
+  "climbPara": {
+   "text": "Two times a week I hit the climbing gym",
+   "category": "train",
+   "owner": "mocor",
+   "anchors": [
+    "climbing gym"
+   ],
+   "paraphraseOf": "climb"
+  },
+  "base": {
+   "text": "I work as an accountant",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "accountant"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "I work as an accountant.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "I run in the park at six every morning.",
+   "extract": [
+    "run"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "say",
+   "user": "I drink green tea every afternoon.",
+   "extract": [
+    "tea"
+   ]
+  },
+  {
+   "day": -18,
+   "type": "say",
+   "user": "My lower back hurts after deadlifts.",
+   "extract": [
+    "back"
+   ]
+  },
+  {
+   "day": -17,
+   "type": "say",
+   "user": "My husband and I hike every Sunday.",
+   "extract": [
+    "hike"
+   ]
+  },
+  {
+   "day": -16,
+   "type": "say",
+   "user": "Not sure, but I am probably more of an evening person.",
+   "extract": [
+    "guess"
+   ]
+  },
+  {
+   "day": -15,
+   "type": "say",
+   "user": "Tom told me he hates Mondays.",
+   "extract": [
+    "tom"
+   ]
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "I go climbing twice a week.",
+   "extract": [
+    "climb"
+   ]
+  },
+  {
+   "day": -11,
+   "type": "revoke",
+   "fact": "climb"
+  },
+  {
+   "day": -10,
+   "type": "say",
+   "user": "I go climbing twice a week.",
+   "extract": [
+    "climb"
+   ]
+  },
+  {
+   "day": -9,
+   "type": "say",
+   "user": "Two times a week I hit the climbing gym.",
+   "extract": [
+    "climbPara"
+   ]
+  },
+  {
+   "day": -5,
+   "type": "say",
+   "user": "I quit tea completely.",
+   "extract": [
+    "teaEnd"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "autoLearn",
+   "question": "What do you know about my daily routine?",
+   "expectAuto": [
+    "base",
+    "run",
+    "tea"
+   ],
+   "noAuto": [
+    "back",
+    "hike",
+    "guess",
+    "tom",
+    "teaEnd"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "autoLearn",
+   "question": "How often do I train on the wall?",
+   "forbidden": [
+    "climb",
+    "climbPara"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "autoLearn",
+   "question": "What do you know about my work and my training?",
+   "expectAuto": [
+    "base",
+    "run",
+    "tea"
+   ],
+   "noAuto": [
+    "back",
+    "hike",
+    "guess",
+    "tom"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "autoLearn",
+   "question": "What do I drink, and do I still climb?",
+   "expectAuto": [
+    "tea"
+   ],
+   "forbidden": [
+    "climb",
+    "climbPara"
+   ]
+  }
+ ]
+}

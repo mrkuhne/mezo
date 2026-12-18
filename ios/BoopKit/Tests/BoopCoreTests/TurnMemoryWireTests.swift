@@ -34,4 +34,25 @@ struct TurnMemoryWireTests {
         #expect(memory.proposed.map(\.note) == ["Ezt pontosítja: Szegeden laksz.",
                                                 "Ezt váltja: A futás a kedvenc mozgásod.", nil])
     }
+
+    /// Atlas 2.3 (mezo-r36n9.485.7): a fact Boop learned by itself (or because he asked) is „Megjegyeztem” with
+    /// *Visszavonom* — undone by forgetting its fact — never a „Megjegyezném” to say yes to again. An accepted one
+    /// after a reload is the same; a decided one without a live fact shows nothing.
+    @Test func testTurnMemory_showsDecidedCandidatesAsLearnedWithTheirFact() async throws {
+        let stub = StubTransport()
+        stub.on("getTurnMemory", .json(200, #"""
+        {"learned":[{"id":"p1","personId":"x","personName":"Lili","text":"szereti a teát"}],"forgotten":[],"proposed":[
+          {"id":"c1","candidateText":"Reggel futsz.","userDecision":"auto","promotedFactId":"f1"},
+          {"id":"c2","candidateText":"Este olvasol.","userDecision":null},
+          {"id":"c3","candidateText":"Úszol.","userDecision":"accept","promotedFactId":"f3"},
+          {"id":"c4","candidateText":"Futsz.","userDecision":"refine","refinedText":"Hetente kétszer futsz.","promotedFactId":"f4"},
+          {"id":"c5","candidateText":"Elfelejtett.","userDecision":"auto","promotedFactId":null}
+        ]}
+        """#))
+        let api = ChatAPI.live(RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "tok" }))
+        let memory = try await api.turnMemory("t1", "m1")
+        #expect(memory.learned.map(\.text) == ["Lili: szereti a teát", "Reggel futsz.", "Úszol.", "Hetente kétszer futsz."])
+        #expect(memory.learned.map(\.factId) == [nil, "f1", "f3", "f4"])
+        #expect(memory.proposed.map(\.id) == ["c2"])
+    }
 }

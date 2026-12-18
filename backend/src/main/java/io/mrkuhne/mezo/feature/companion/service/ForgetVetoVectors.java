@@ -50,21 +50,38 @@ public class ForgetVetoVectors {
         return stored;
     }
 
-    /** Whether {@code text} restates something this user made Boop forget. Never throws. */
+    /** Whether {@code text} restates something this user made Boop forget. Never throws; an outage says no. */
     public boolean relearns(UUID userId, String text) {
+        return check(userId, text) == Check.RESTATES;
+    }
+
+    /**
+     * What {@link #check} found: a restatement (at or above {@code forget-veto-similarity}), close to a forgotten fact
+     * ({@link AutoLearnPolicy#VETO_NEAR_SIMILARITY}: kept, but never learned without a yes), none, or could not tell
+     * (the embedding call failed).
+     */
+    public enum Check { RESTATES, NEAR, CLEAR, UNKNOWN }
+
+    /**
+     * Atlas 2.3: {@link #relearns} with the outage told apart — auto-learning must not act on a check that never ran
+     * (a paraphrase of a forgotten fact would come back without a yes). Never throws.
+     */
+    public Check check(UUID userId, String text) {
         if (!atlas.forgetV2() || text == null || text.isBlank()) {
-            return false;
+            return Check.CLEAR;
         }
         try {
             String version = platform.servingEmbeddingVersion();
             if (!query.hasVetoVectors(userId, version)) {
-                return false; // no forgotten vectors: no embedding call at all
+                return Check.CLEAR; // no forgotten vectors: no embedding call at all
             }
             float[] vector = embeddingPort.embedDocuments(List.of(MemoryForgetVetoEntity.factTextVetoKey(text))).getFirst();
-            return query.maxVetoSimilarity(userId, vector, version) >= atlas.forgetVetoSimilarity();
+            double similarity = query.maxVetoSimilarity(userId, vector, version);
+            return similarity >= atlas.forgetVetoSimilarity() ? Check.RESTATES
+                    : similarity >= AutoLearnPolicy.VETO_NEAR_SIMILARITY ? Check.NEAR : Check.CLEAR;
         } catch (RuntimeException e) {
             log.warn("Forget relearn check failed for user {} — allowed (exact-text veto still applies)", userId, e);
-            return false;
+            return Check.UNKNOWN;
         }
     }
 }

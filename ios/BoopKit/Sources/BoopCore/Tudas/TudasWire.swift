@@ -35,19 +35,22 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     public var lastReinforcedAt: Date?
     public var patternTitle: String?
     public var ownerConfirmedAt: Date?
+    /// Atlas 2.3 (mezo-r36n9.485.7): "auto" = Boop learned it by itself, "remember" = he asked („jegyezd meg”).
+    public var autoLearned: String?
 
     public init(id: String, text: String, category: String, source: String, includeInPrompt: Bool = true,
                 reinforcementCount: Int = 0, mutedReason: String? = nil, createdAt: Date? = nil,
-                lastReinforcedAt: Date? = nil, patternTitle: String? = nil, ownerConfirmedAt: Date? = nil) {
+                lastReinforcedAt: Date? = nil, patternTitle: String? = nil, ownerConfirmedAt: Date? = nil,
+                autoLearned: String? = nil) {
         self.id = id; self.text = text; self.category = category; self.source = source
         self.includeInPrompt = includeInPrompt; self.reinforcementCount = reinforcementCount
         self.mutedReason = mutedReason; self.createdAt = createdAt; self.lastReinforcedAt = lastReinforcedAt
-        self.patternTitle = patternTitle; self.ownerConfirmedAt = ownerConfirmedAt
+        self.patternTitle = patternTitle; self.ownerConfirmedAt = ownerConfirmedAt; self.autoLearned = autoLearned
     }
 
     enum Keys: String, CodingKey {
         case id, factText, text, category, source, includeInPrompt, reinforcementCount, mutedReason, createdAt
-        case lastReinforcedAt, patternTitle, ownerConfirmedAt
+        case lastReinforcedAt, patternTitle, ownerConfirmedAt, autoLearned
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
@@ -56,7 +59,8 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
                   source: c.str(.source) ?? "", includeInPrompt: c.bool(.includeInPrompt) ?? true,
                   reinforcementCount: c.int(.reinforcementCount) ?? 0, mutedReason: c.str(.mutedReason),
                   createdAt: c.date(.createdAt), lastReinforcedAt: c.date(.lastReinforcedAt),
-                  patternTitle: c.str(.patternTitle), ownerConfirmedAt: c.date(.ownerConfirmedAt))
+                  patternTitle: c.str(.patternTitle), ownerConfirmedAt: c.date(.ownerConfirmedAt),
+                  autoLearned: c.str(.autoLearned))
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
@@ -68,6 +72,7 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
         try c.encodeIfPresent(TudasDate.format(lastReinforcedAt), forKey: .lastReinforcedAt)
         try c.encodeIfPresent(patternTitle, forKey: .patternTitle)
         try c.encodeIfPresent(TudasDate.format(ownerConfirmedAt), forKey: .ownerConfirmedAt)
+        try c.encodeIfPresent(autoLearned, forKey: .autoLearned)
     }
 }
 

@@ -240,6 +240,44 @@ class StructuredFactGateTest {
         assertThat(judge(f, "Vallásos vagyok, vasárnap templomba járok.").fact().sensitivity()).isEqualTo("special");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Válófélben vagyok|Válófélben vagyok, nehéz időszak ez.",
+        "Elváltam tavaly|Tavaly elváltam.",
+        "A válásom után költöztem ide|A válásom után költöztem ide.",
+        "Going through a divorce|I'm going through a divorce, it's a hard time.",
+        "Recently separated|We separated last month.",
+        "Had a breakup|I had a breakup in spring."
+    })
+    void testJudge_shouldMarkASeparationRelationshipSensitive_whenTheModelMissedIt(String text, String said) {
+        ExtractedFact f = fact(text, "life", "mezo", "self", "asserted", "explicit", said, "durable", null, null,
+                "none", "egyeb", "high");
+
+        assertThat(judge(f, said).fact().sensitivity()).isEqualTo("relationship");
+    }
+
+    @Test
+    void testJudge_shouldTreatAnUnknownSensitivityLabelAsTheStrictest() {
+        ExtractedFact f = fact("Reggel futok.", "train", "mocor", "self", "asserted", "explicit", "reggel futok",
+                "durable", null, null, "private", "edzes", "high");
+
+        assertThat(judge(f, "Reggel futok.").fact().sensitivity()).isEqualTo("special");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Rövid válaszokat szeretek|Rövid válaszokat szeretek.",
+        "Elválasztom a szénhidrátot a zsírtól|Elválasztom a szénhidrátot a zsírtól.",
+        "Elvállaltam egy maratont|Elvállaltam egy maratont.",
+        "Separate grip work days|I keep separate grip days."
+    })
+    void testJudge_shouldNotMarkLookalikeWordsRelationshipSensitive(String text, String said) {
+        ExtractedFact f = fact(text, "life", "mezo", "self", "asserted", "explicit", said, "durable", null, null,
+                "none", "egyeb", "high");
+
+        assertThat(judge(f, said).fact().sensitivity()).isEqualTo("none");
+    }
+
     @Test
     void testJudge_shouldFallBackToTheOwnersTopic_andNormaliseUnknownLabels() {
         ExtractedFact f = fact("Este 11-kor fekszem.", "life", "szunya", "self", "asserted", "explicit",
@@ -249,7 +287,8 @@ class StructuredFactGateTest {
 
         assertThat(v.kept()).isTrue();
         assertThat(v.fact().topic()).isEqualTo("alvas");
-        assertThat(v.fact().sensitivity()).isEqualTo("none");
+        // Atlas 2.3: an unknown sensitivity label is the strictest (the risk policy must never read it as none)
+        assertThat(v.fact().sensitivity()).isEqualTo("special");
         assertThat(v.fact().confidence()).isNull();
     }
 

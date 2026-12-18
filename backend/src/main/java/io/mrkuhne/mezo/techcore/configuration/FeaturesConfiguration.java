@@ -306,6 +306,12 @@ public class FeaturesConfiguration {
     public static final String MEMORY_RETRIEVAL_RETENTION_JOB_SWITCH =
         "mezo.techcore.cron.memory-retrieval-retention-job.enabled";
 
+    /** Atlas 2.4 (mezo-r36n9.485.8): the memory-job recovery sweep + retention (schedule:
+     *  mezo.companion.memory-jobs.recovery-delay-ms). Off ⇒ the MemoryJobRecoveryJob bean does not exist: a job the
+     *  after-commit hop lost is not retried (it does nothing anyway while {@code durable-jobs} is off). */
+    public static final String MEMORY_JOB_RECOVERY_JOB_SWITCH =
+        "mezo.techcore.cron.memory-job-recovery-job.enabled";
+
     /** S9.7 provenance retention cron (mezo-rj214.7) — off ⇒ the ProvenanceRetentionJob bean does
      *  not exist (the RESULT half of ai_message.tool_outcomes keeps aging past 90 days; the ASK
      *  half, tool_calls, is never touched by this job regardless). Array-AND'ed with

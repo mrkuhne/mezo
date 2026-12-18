@@ -1,6 +1,6 @@
 # Atlas memória — data model
 
-> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 3.1 and 5.2 extend it. Describes the
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1 and 5.2 extend it. Describes the
 > memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
 > [`docs/features/companion.md`](../features/companion.md).
 
@@ -71,3 +71,20 @@ Migration `202612181200_mezo-r36n9.485.6_learned_fact_decision.sql`, additive; e
 
 The engine reads no vector from the database: knowledge facts have no stored embedding, so the candidates and their
 pool are embedded in one batch per turn and compared in memory (no savepoint needed, nothing inside a transaction).
+
+## Memory jobs (2.4, `mezo-r36n9.485.8`, switch `durable-jobs`)
+
+Migration `202612181800_mezo-r36n9.485.8_memory_job.sql`: table `memory_job`, written only while the switch is on.
+One row per (kind, source) — `UNIQUE (kind, source_id)`.
+
+| Column | Meaning |
+|---|---|
+| `kind` | `FACT_EXTRACTION`, `PERSON_FACT_EXTRACTION` (source = the user message), `FORGET_PROPAGATION` (source = a per-forget id) |
+| `ref_id` | the turn's assistant message (turn kinds); re-read by id when the job runs |
+| `payload` | a forget's days and its own veto ids (`{"days":[…],"vetoIds":[…]}`) — never any user text |
+| `status` | `pending` → `running` → `done`, or `failed` (retried at `next_attempt_at`: 1, 5, 30, 120 min) → `abandoned` after 5 attempts — **code** decides |
+| `last_error` | exception class names only |
+
+The consumer's write transaction sets `done` together with the rows it writes (`MemoryJobs.firstWrite`), so a replay
+finds the job finished and writes nothing. Done rows are hard-deleted after 14 days, abandoned ones after 90.
+

@@ -78,6 +78,16 @@ struct TudasShelvesTests {
         #expect(TudasShelves.sourceWord("manual") == "te írtad")
     }
 
+    /// Atlas 2.3 (mezo-r36n9.485.7): the source chip of a fact Boop learned without a yes.
+    @Test func autoLearnedFactsSayHowTheyWereLearned() throws {
+        let json = #"[{"id":"a","factText":"Reggel futsz.","category":"train","source":"chat","autoLearned":"auto"},"#
+            + #"{"id":"r","factText":"Fáj a térded.","category":"health","source":"chat","autoLearned":"remember"},"#
+            + #"{"id":"c","factText":"Úszol.","category":"train","source":"chat"}]"#
+        let facts = try JSONDecoder().decode([KnowledgeFact].self, from: Data(json.utf8))
+        #expect(facts.map { TudasShelves.fact($0, use: nil).sourceWord } == ["magától tanultam", "te kérted", "beszélgetésből"])
+        #expect(TudasShelves.autoWord("valami") == nil)
+    }
+
     @Test func capsAboveTwelve() {
         #expect(TudasShelves.deckIndicator(count: 12, index: 3) == .dots(count: 12, index: 3))
         #expect(TudasShelves.deckIndicator(count: 41, index: 6) == .text("7 / 41"))
