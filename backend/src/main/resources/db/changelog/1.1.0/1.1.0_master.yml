@@ -1012,3 +1012,22 @@ databaseChangeLog:
               drop column evidence_quote;
               alter table knowledge_fact drop column explicitness, drop column sensitivity, drop column topic,
               drop column confidence, drop column duration;
+  - changeSet:
+      id: "1.1.0:202612181000_mezo-r36n9.500_sport_kind_yoga"
+      author: daniel.kuhne
+      changes:
+        - sqlFile:
+            relativeToChangelogFile: true
+            path: script/202612181000_mezo-r36n9.500_sport_kind_yoga.sql
+      rollback:
+        - sql:
+            sql: >-
+              alter table sport_session drop constraint ck_sport_session_sport;
+              alter table sport_session add constraint ck_sport_session_sport check (sport in
+              ('volleyball','cross','trx','bike','swim','football','basketball','tennis','hike','running','other'));
+              alter table sport_schedule_slot drop constraint ck_sport_schedule_slot_sport;
+              alter table sport_schedule_slot add constraint ck_sport_schedule_slot_sport check (sport in
+              ('volleyball','cross','trx','bike','swim','football','basketball','tennis','hike','running','other'));
+              alter table sport_event drop constraint ck_sport_event_sport;
+              alter table sport_event add constraint ck_sport_event_sport check (sport in
+              ('volleyball','cross','trx','bike','swim','football','basketball','tennis','hike','running','other'));

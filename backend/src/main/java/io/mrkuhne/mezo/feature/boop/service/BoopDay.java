@@ -202,7 +202,7 @@ public record BoopDay(
     public record Exercise(String name, int sets) {}
 
     /**
-     * One planned or logged sport occurrence of the day (Boop Sport S1). {@code sport} is one of the eleven kinds;
+     * One planned or logged sport occurrence of the day (Boop Sport S1). {@code sport} is one of the twelve kinds;
      * {@code time} its clock start (the log's when logged, else the slot / event's), {@code minutes} its length.
      * {@code done}: logged that day, or the sport's own Health workout overlapped it; {@code doneMinutes} /
      * {@code avgHr} from that workout when there is one, else the log's minutes.

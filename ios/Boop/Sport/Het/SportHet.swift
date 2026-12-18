@@ -4,7 +4,7 @@ import BoopDesign
 
 /// Sport → Hét (`mezo-r36n9.204`, spec §5.3, spike `SportHet` + `SportBeosztas`): the week's totals and its two lanes
 /// (filled = done, outlined = planned, today in the sport's blue), the six-week load, then the weekly rhythm — the
-/// recurring slots, the one-off events and the eleven kinds he can enter. The week comes from `SportStore`, the rest
+/// recurring slots, the one-off events and the twelve kinds he can enter. The week comes from `SportStore`, the rest
 /// from its `schedule`; every sheet is presented by the room (page level).
 struct SportHet: View {
     let week: SportOverview

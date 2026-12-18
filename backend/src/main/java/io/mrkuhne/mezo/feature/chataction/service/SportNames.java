@@ -2,13 +2,14 @@ package io.mrkuhne.mezo.feature.chataction.service;
 
 import java.util.Map;
 
-/** The eleven sport kinds in the words the app uses. */
+/** The twelve sport kinds in the words the app uses. */
 final class SportNames {
 
     private static final Map<String, String> NAMES = Map.ofEntries(Map.entry("volleyball", "röplabda"),
         Map.entry("cross", "cross edzés"), Map.entry("trx", "TRX"), Map.entry("bike", "kerékpár"), Map.entry("swim", "úszás"),
         Map.entry("football", "foci"), Map.entry("basketball", "kosárlabda"), Map.entry("tennis", "tenisz"),
-        Map.entry("hike", "túra"), Map.entry("running", "futás"), Map.entry("other", "sport"));
+        Map.entry("hike", "túra"), Map.entry("running", "futás"), Map.entry("yoga", "jóga"),
+        Map.entry("other", "sport"));
 
     private SportNames() {
     }

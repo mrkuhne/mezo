@@ -27,7 +27,10 @@ public final class SportMuscleTable {
         Map.entry("cross", Map.of("quad", 0.7, "glute", 0.7, "core", 0.7, "shoulder-side", 0.5, "chest-mid", 0.5,
             "back-wide", 0.5)),
         Map.entry("trx", Map.of("core", 0.9, "back-wide", 0.8, "chest-mid", 0.6, "shoulder-side", 0.6,
-            "biceps-long", 0.4)));
+            "biceps-long", 0.4)),
+        // mezo-r36n9.500: the trunk holds every pose; shoulders and triceps carry the planks, the legs the standing work.
+        Map.entry("yoga", Map.of("core", 0.8, "shoulder-front", 0.5, "glute", 0.5, "ham", 0.5, "quad", 0.5,
+            "back-lower", 0.4, "triceps-long", 0.3)));
 
     private SportMuscleTable() {
     }

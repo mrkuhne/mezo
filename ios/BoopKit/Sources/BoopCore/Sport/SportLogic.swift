@@ -180,7 +180,7 @@ public func sportHead(_ o: SportOverview) -> SportHead {
     }
 }
 
-/// „röpit", „futást", „TRX-et", „kosarat", „túrát".
+/// „röpit", „futást", „TRX-et", „kosarat", „túrát", „jógát".
 public func sportAccusative(_ kind: SportKind) -> String {
     switch kind {
     case .volleyball: "röpit"
@@ -193,6 +193,7 @@ public func sportAccusative(_ kind: SportKind) -> String {
     case .basketball: "kosarat"
     case .tennis: "teniszt"
     case .hike: "túrát"
+    case .yoga: "jógát"
     case .other: "sportot"
     }
 }

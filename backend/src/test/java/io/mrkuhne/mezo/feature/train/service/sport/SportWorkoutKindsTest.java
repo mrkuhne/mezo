@@ -32,6 +32,17 @@ class SportWorkoutKindsTest {
     }
 
     @Test
+    void yogaIsItsOwnSport() {
+        // mezo-r36n9.500: the phone sends Health yoga as "yoga"; it ticks yoga and nothing else.
+        assertThat(SportWorkoutKinds.fitsSport("yoga", "yoga")).isTrue();
+        assertThat(SportWorkoutKinds.fitsSport("Yoga", "yoga")).isTrue();
+        assertThat(SportWorkoutKinds.fitsSport("yoga", "volleyball")).isFalse();
+        assertThat(SportWorkoutKinds.fitsSport("yoga", "trx")).isFalse();
+        assertThat(SportWorkoutKinds.isGym("yoga")).isFalse();
+        assertThat(SportWorkoutKinds.sportOf("yoga")).isEqualTo("yoga");
+    }
+
+    @Test
     void otherTicksNothing() {
         assertThat(SportWorkoutKinds.isGym("other")).isFalse();
         assertThat(SportWorkoutKinds.fitsSport("other", "volleyball")).isFalse();

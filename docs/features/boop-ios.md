@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-15
+updated: 2026-12-18
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -31,6 +31,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 > **Change 2026-12-14 (credit for logging, `mezo-r36n9.458`):** every outbox delivery bumps `RitmusEnvironment.deliveredTick`; `CreditTriggers` re-reads the credit overview then (and on a finished meal or workout), so the header counter rolls up after a log earns; `-previewCreditEarn YES` simulates it.
 
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** `CreditStore` + `CreditClient` (`BoopCore/Credit`), the header counter (`VKCreditCounter`) on Ma and Napló, the Keretem sheet, `CreditUnlockSheet`, „Mélyebben · 1” under a quick answer standing in for a deep one (`ChatStore2.deepen`), the 80 % note, the fuse note on a failed question; `-previewCredit pro|plus|plus80|free|offline`. Brief refresh and meal drafts handle 402. See [credit](credit.md).
+
+> **2026-12-18 — Jóga, the twelfth sport kind (`mezo-r36n9.500`).** `SportKind.yoga` (`BoopCore/Sport/SportWire.swift`): name „Jóga", `sportAccusative` „jógát", the chip sits before „Egyéb" in `SportKind.chips`, so the log sheet, the weekly slot and event sheets (`SportKindCard`) and the „Milyen sportot írhatsz be" card all show it with no view change. `ChatActionCard.sportArt` → `kaja-ikon-yoga`; `NapiMozgasBlocks` draws `figure.yoga` (→ `ikon-yoga`); `MovementCopy.activityName("yoga")` now reads „Jóga" (was the generic „Mozgás"); `evadSportWord` knows „jóga", and `evadSportName` (the Évad screens' slot rows and summary) now names every known kind in Hungarian instead of showing the wire value („futás", „jóga"; it used to show „running"). `BoopAPI/openapi.yaml` re-synced (the five sport patterns). The character picture `pc-fig-joga` from the unmerged `spike/atlas-karakterkepek` (`mezo-r36n9.495`) is not wired here: when that branch lands, `TrainScene.sport` should map `.yoga` directly instead of matching the label. `ios/RpgKit` (the separate Rpg app) is untouched and decodes `yoga` as `other`.
 
 > **2026-12-17 — „Ezt váltja: …” on a correction proposal (`mezo-r36n9.485.20`, Atlas 2.1).** `ChatAPI` `TurnMemory.Item.replaces` (decoded from a proposal's `replacesText`; empty = nil) and `TudasWire` `FactCandidate.replacesText`; `AHetedLogic.replacesLine` builds „Ezt váltja: <régi tény>”. `ChatAnswerView.chip(…, note:)` draws it as a caption line under the „Megjegyezném” chip; A heted shows it as the candidate's detail in place of the evidence. Nothing shows while the server switch `supersede-on-correction` is off or the replaced fact is no longer current. Tests `TurnMemoryWireTests`, `AHetedLogicTests.candidateAskSaysWhatItReplacesInsteadOfTheEvidence`.
 

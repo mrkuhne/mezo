@@ -25,7 +25,7 @@ public class ProposeTools {
     private static final String PLAN_CORRECTION = "true, ha egy még koppintásra váró tervet javít: ilyenkor csak azt add "
             + "meg, ami változik, a többi marad (alapértelmezés: false).";
 
-    private static final String SPORTS = "volleyball, running, bike, swim, football, basketball, tennis, hike, cross, trx "
+    private static final String SPORTS = "volleyball, running, bike, swim, football, basketball, tennis, hike, cross, trx, yoga "
             + "vagy other.";
 
     private static final String WORDS = "Pár szó, amiről felismerhető (pl. vacsora, csirke, 500, futás); üresen, ha aznap csak egy van.";

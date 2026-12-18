@@ -71,7 +71,7 @@ public class SportService {
             }
         }
         s.setCreatedBy(createdBy); // server-side ownership — never from the client
-        // eleven ids: volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other
+        // twelve ids: volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other
         s.setSport(req.getSport() != null ? req.getSport() : "volleyball");
         s.setDate(req.getDate() != null ? req.getDate() : LocalDate.now());
         s.setTime(req.getTime() != null ? req.getTime() : LocalTime.now().format(HH_MM));
@@ -208,7 +208,7 @@ public class SportService {
             s.setTime(in.getTime());
             s.setDurationMin(in.getDurationMin());
             s.setKind(in.getKind());
-            if (in.getSport() != null) s.setSport(in.getSport()); // any of the eleven kinds; entity defaults volleyball
+            if (in.getSport() != null) s.setSport(in.getSport()); // any of the twelve kinds; entity defaults volleyball
             s.setLocation(in.getLocation());
             s.setIntensityLabel(in.getIntensityLabel());
             fresh.add(slotRepository.save(s));
@@ -237,7 +237,7 @@ public class SportService {
         e.setTime(req.getTime());
         e.setDurationMin(req.getDurationMin());
         if (req.getKind() != null) e.setKind(req.getKind()); // training|match; entity defaults training
-        if (req.getSport() != null) e.setSport(req.getSport()); // any of the eleven kinds; entity defaults volleyball
+        if (req.getSport() != null) e.setSport(req.getSport()); // any of the twelve kinds; entity defaults volleyball
         e.setLocation(req.getLocation());
         e.setIntensityLabel(req.getIntensityLabel());
         return mapper.toEventResponse(eventRepository.save(e));

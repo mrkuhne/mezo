@@ -57,7 +57,7 @@ public class TrainTools {
     /** get_training_log's supported scope values; anything else (incl. null) falls back to "gym". */
     private static final List<String> LOG_SCOPES = List.of("gym", "latest", "sport", "run");
 
-    /** The sport id of a run logged from the phone (SportService's eleven ids). */
+    /** The sport id of a run logged from the phone (SportService's twelve ids). */
     public static final String SPORT_RUNNING = "running";
 
     private final WorkoutSessionRepository workoutSessionRepository;

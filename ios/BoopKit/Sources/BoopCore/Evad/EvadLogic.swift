@@ -87,7 +87,9 @@ public func evadSportName(_ sport: String) -> String {
     case "volleyball": "röplabda"
     case "cross": "cross edzés"
     case "trx": "TRX"
-    default: sport
+    default:
+        // Every other kind the app knows by name („futás", „jóga"); an unknown wire value stays as it came.
+        if let kind = SportKind(rawValue: sport.lowercased()), kind != .other { kind.name.lowercased() } else { sport }
     }
 }
 

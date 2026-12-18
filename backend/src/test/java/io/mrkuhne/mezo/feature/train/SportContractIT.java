@@ -151,6 +151,16 @@ class SportContractIT extends ApiIntegrationTest {
     }
 
     @Test
+    void testLogSportSession_shouldReturn201_whenYoga() {
+        // mezo-r36n9.500: the twelfth kind passes the contract pattern and the DB CHECK.
+        SportSessionResponse created = postForBody("/api/train/sport-sessions",
+            SportSessionCreateRequest.builder().sport("yoga").duration(60).rpe(new BigDecimal("4")).build(),
+            ownerAuthHeaders(), HttpStatus.CREATED, SportSessionResponse.class);
+
+        assertThat(created.getSport()).isEqualTo("yoga");
+    }
+
+    @Test
     void testLogSportSession_shouldReturn400InvalidValue_whenSportNotAllowed() {
         String body = postForBody("/api/train/sport-sessions",
             sessionReq().sport("kajak").build(),
@@ -216,6 +226,17 @@ class SportContractIT extends ApiIntegrationTest {
             getForList("/api/train/sport-schedule", auth, HttpStatus.OK, SportScheduleSlotResponse.class);
         assertThat(after).extracting(SportScheduleSlotResponse::getSport)
             .containsExactly("trx", "volleyball", "trx");
+    }
+
+    @Test
+    void testReplaceSportSchedule_shouldRoundTripYoga_whenYogaSlot() {
+        // mezo-r36n9.500: a weekly yoga slot.
+        HttpHeaders auth = ownerAuthHeaders();
+        putForList("/api/train/sport-schedule", List.of(slot(1, "07:00", 60, "training", "yoga")), auth);
+
+        List<SportScheduleSlotResponse> after =
+            getForList("/api/train/sport-schedule", auth, HttpStatus.OK, SportScheduleSlotResponse.class);
+        assertThat(after).extracting(SportScheduleSlotResponse::getSport).containsExactly("yoga");
     }
 
     @Test

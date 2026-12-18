@@ -66,6 +66,7 @@ public func evadSportWord(_ name: String?) -> String {
     case "tennis", "tenisz": return "tenisz"
     case "basketball", "kosárlabda": return "kosárlabda"
     case "cycling", "bicikli", "kerékpár": return "kerékpár"
+    case "yoga", "jóga": return "jóga"
     default: return n.lowercased()
     }
 }
