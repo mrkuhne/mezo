@@ -37,7 +37,7 @@ struct PEtelPage: View {
             }
         } content: {
             if stale {
-                Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
+                Label { Text("Nincs net — a legutóbb mentett állapot") } icon: { PCSymbol("wifi.slash") }
                     .font(PCFont.footnote).foregroundStyle(PC.ink3).padding(.top, -12)
             }
             // what he ate first, then what the app thinks of it (owner, 2026-12-17)
