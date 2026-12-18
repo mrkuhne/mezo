@@ -214,6 +214,19 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_TOOL_PARITY
               value: "true"
+            # mezo-r36n9.485 Atlas memória phase 2 (owner OK 2026-12-19: „Igen, mind az ötöt”). Structured extraction
+            # gate, decision engine, durable memory jobs, „jegyezd meg”, auto-learning. Rollback: "false" — facts already
+            # learned stay (marked auto-learned, each revocable); pending memory_job rows are simply not replayed.
+            - name: MEZO_ATLAS_STRUCTURED
+              value: "true"
+            - name: MEZO_ATLAS_DECISION_ENGINE
+              value: "true"
+            - name: MEZO_ATLAS_DURABLE_JOBS
+              value: "true"
+            - name: MEZO_ATLAS_REMEMBER
+              value: "true"
+            - name: MEZO_ATLAS_AUTO_LEARN
+              value: "true"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT
               value: ecs
