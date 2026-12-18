@@ -42,7 +42,7 @@ public enum PCIconSet {
     /// DEBUG `-pcIcons NO` shows the drawn symbols again, to compare.
     private static let allowed = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")
     /// The clay pictures belong to the new look: with the switch off every symbol is the drawn one, as before.
-    static var on: Bool { PCLook.on && allowed }
+    public static var on: Bool { PCLook.on && allowed }
     /// Below this height (points, the symbol's own box) a picture is a blob: the drawn symbol stays.
     static let smallest: CGFloat = 16.5
     public static func name(_ symbol: String, look: Bool = on) -> String? {
