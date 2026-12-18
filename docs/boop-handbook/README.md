@@ -1,5 +1,8 @@
 # Boop kézikönyv — forrás a Notion-tükörhöz
 
+> **Befagyasztva 2026. december 18. óta** (a tulaj döntése: „Fagyasszuk be”, `mezo-r36n9.504`). Ez a mappa és a
+> Notion „Boop” tere az akkori állapotot mutatja, senki nem frissíti. Az app mai leírása: `docs/features/boop-ios.md`.
+
 Ez a mappa a **Boop kézikönyv** forrása: magyar, üzleti nyelvű leírás minden fő szekcióról, funkcióról és
 kis funkcióról, a hozzájuk tartozó beállításokkal és adattáblákkal. A tulajdonos Notionjában lévő
 „Boop” tér **egyirányú tükör**: a Notion ebből a mappából + a bd jegyekből frissül

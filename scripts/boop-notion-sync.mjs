@@ -415,6 +415,14 @@ function requireLock() {
 
 // ---------- CLI ----------
 const [cmd, ...args] = process.argv.slice(2);
+// The owner froze the space (2026-12-18, „Fagyasszuk be”): it stays as it was, nothing writes to it.
+// Remove `frozen` from _notion-state.json to bring the mirror back.
+if (state.frozen && ['plan', 'check', 'payload', 'lock', 'record'].includes(cmd)) {
+  const msg = `The Notion "Boop" space is frozen since ${state.frozen.since} (${state.frozen.note}): no sync, nothing to do.`;
+  if (cmd === 'check') { console.log(msg); process.exit(0); }
+  console.error(msg);
+  process.exit(3);
+}
 if (cmd === 'plan' || cmd === 'check') {
   const onlyArg = args.find((a) => a.startsWith('--only'));
   const only = onlyArg ? (onlyArg.split('=')[1] ?? args[args.indexOf(onlyArg) + 1]).split(',') : null;

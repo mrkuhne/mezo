@@ -50,14 +50,12 @@ bd close <id>         # Complete work
    node scripts/check-beads-backup.mjs --fix   # then commit the result
    ```
    It cannot be a CI gate — the runner has no Dolt DB — so it belongs here.
-4. **Sync the owner's Notion "Boop" space** if this session finishes a work series that changed the product (see
-   §The owner's Notion "Boop" space): `node scripts/boop-notion-sync.mjs check` must exit 0. Not after each step.
-5. Push everything (if push fails, resolve and retry until it succeeds):
+4. Push everything (if push fails, resolve and retry until it succeeds):
    ```bash
    git pull --rebase && bd dolt push && git push
    git status  # MUST show "up to date with origin"
    ```
-6. Save the state in the bd issue if work remains; it continues in the same session (munkamenet §Állapotmentés)
+5. Save the state in the bd issue if work remains; it continues in the same session (munkamenet §Állapotmentés)
 <!-- END BEADS INTEGRATION -->
 
 ## Token diet (owner decision 2026-11-26, mezo-hsc75 — MANDATORY, every session)
@@ -82,12 +80,9 @@ to hand off at 250k tokens or 24 h. Measured 2026-11-28 → 12-01, that hardly s
   small visible differences are decided by the session and listed at the end, and functional bugs are still fixed
   (munkamenet §Verification).
 - **Záró blokk** only when the work is done or the session waits for the owner.
-- **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups,
-  Notion sync and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
+- **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups
+  and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
   final fresh-context review and genuinely design-heavy work. Prefer doing a handful of reads yourself over a subagent.
-- **Notion: once per series, one at a time.** Edit the sources as you go; the session that finishes the work pushes
-  once through the `boop-notion-sync` worker, under the script's lock — never Notion MCP calls in the main session
-  (`boop-notion` skill §2).
 - **Read narrowly.** `sed -n`/`grep` the lines you need; don't cat large files or logs; pipe long build/test output
   through `tail`/`grep`. Persistent bd memories are no longer injected at start — search them with
   `bd memories <keyword>` before working on an area.
@@ -119,42 +114,25 @@ result:**
 - Keep full technical precision in **code, commits, PRs, bd issues and docs** — this rule
   governs what you say *to him*, not what you write for the machine.
 
-## The owner's Notion "Boop" space — his single source of truth (MANDATORY, every session)
+## The owner's Notion "Boop" space is frozen (owner decision 2026-12-18, `mezo-r36n9.504`)
 
-> Owner decision 2026-11-12 (`mezo-r36n9.29`): **the Notion "Boop" space is the owner's single source of truth**
-> for the product — what is being built, what is done, what is planned, how and why every feature works, every
-> decision, every release. He reads only that. It applies to **every session**, not only `/atlas` ones.
+> „Fagyasszuk be”. The Hungarian mirror of bd and `docs/boop-handbook/` (ticket board, handbook, decisions, releases,
+> server features) cost about six syncs a day and a third of all commits, and the owner did not read it. It stays as
+> it was on 2026-12-18, with a notice at the top; nothing is deleted.
 
-The space (root page id in `docs/boop-handbook/_notion-state.json`) has five parts, all in Hungarian business
-language: **Jegyek** (Jira-like board of every work item), **Kézikönyv** (every section / feature / small feature:
-what it does, how, why, settings, data tables, what comes next, what is left out), **Döntések**, **Kiadások**, and
-**Szerverfunkciók** (the rebuild tracker: every backend feature per domain with its iPhone-app status, source
-`docs/boop-handbook/_funkciok.json` — when a slice brings a server feature into the app, flip its `app` there).
-
-**How it stays true.** Notion is written by the machine from the repo, one way: tickets from **bd** (+ Hungarian
-overlay `docs/boop-handbook/_jegyek.json`, state via `allapot:<slug>` labels), everything else from
-`docs/boop-handbook/` (handbook pages, `_dontesek.json`, `_kiadasok.json`), pushed with
-`scripts/boop-notion-sync.mjs` through the Notion tools. Procedure: the **`boop-notion` skill**. Never hand-edit
-Notion rows — edit the source, then sync (a manual edit is overwritten by the next sync).
-
-**The rule — any session that changes the product** (iPhone/Watch app, the backend or AI it uses, its data, its
-plan, its look) keeps the space true **in the same session**:
-1. **Start:** no sync. Notion may lag while a work series runs; whoever finishes next pushes everything pending
-   (`takarítás` catches leftovers).
-2. **Every work item is a bd issue under epic `mezo-r36n9`** with a row in `_jegyek.json` (Hungarian title,
-   *mit kapsz*, your session name) — so it is on the board. Claim → *Épül*; review / waiting for deploy / waiting
-   on the owner → `bd label add <id> allapot:ellenorzes|elesitesre-var|var-rad`.
-3. **Owner decision** → a row in `_dontesek.json` (and, for the app, `docs/superpowers/research/boop-standalone/14-decisions.md`).
-4. **A feature added, changed or cut** → its page under `docs/boop-handbook/NN-terulet/` (format in that folder's
-   README) — the handbook must describe the product as it is on `main`.
-5. **Merge to main the owner can feel** → a row in `_kiadasok.json` (key = merge commit short sha).
-   A server feature reaching the app (or a new backend feature) → update its row in `_funkciok.json`.
-6. **At the end of the series, before you report:** sync once through the `boop-notion-sync` worker (`check` exits 0),
-   commit and push `_notion-state.json`, `unlock` (`boop-notion` §2). Do not sync after each step.
-   No Notion tools in the session → say so in the report and file a `notion-sync` bd issue under the epic; never
-   skip silently.
-
-Privacy: no personal health values in Notion, ever (examples are invented and marked „például”).
+- **No Notion duty in any session.** Do not sync, do not edit `docs/boop-handbook/` (handbook pages, `_jegyek.json`,
+  `_kiadasok.json`, `_dontesek.json`, `_funkciok.json`) to keep Notion true, do not add `allapot:<slug>` labels for
+  the board. `scripts/boop-notion-sync.mjs` refuses to write while `_notion-state.json` has `frozen`; its `check`
+  exits 0. The `boop-notion` skill and the `boop-notion-sync` agent were removed (git history has them).
+- **Where things go instead:** work items in bd (Atlas ones under epic `mezo-r36n9`); owner decisions in
+  `docs/superpowers/research/boop-standalone/14-decisions.md`; what shipped in `docs/milestones/roadmap.md`; how a
+  feature works in `docs/features/`.
+- **When he asks where things stand** or how something works, answer in chat, in Hungarian business language, from
+  bd and the docs (`munkamenet` *takarítás* gives the overview).
+- **Still running:** the morning *Napi állapot* report (scheduled task `boop-napi-allapot`, `scripts/napi-jelentes/`)
+  files its PDF into the Notion database of the same name. No personal health values in Notion, ever.
+- To bring the mirror back, the owner decides; then remove `frozen` from `_notion-state.json` and restore the skill
+  and the agent from git (they were removed in the commit that added this section).
 
 ## What we build: the server and the iPhone app only (owner decision 2026-11-19, #52)
 
@@ -218,7 +196,7 @@ the plan; every item is checkable with evidence. It always covers:
   the backend changed; `xcodebuild test` for BoopKit and Boop if iOS changed;
   `node scripts/gen-codemap.mjs`; `node scripts/lint-docs.mjs` 0 errors / 0 stale.
 - **Docs:** `docs/features/boop-ios.md` and the touched backend feature doc; the feature-index row;
-  a dated milestone entry when a slice ships; the Boop handbook page (§Notion).
+  a dated milestone entry when a slice ships.
 - **Shipped:** merged to main, `deploy` green for that commit and the version live (backend), the
   production DB showing the expected rows when data is involved, the app installed on the phone
   and walked through.
