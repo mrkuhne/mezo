@@ -2,7 +2,7 @@
 
 > Olvasd el minden látható változás előtt. Legfeljebb 70 sor; soronként egy döntésszám (a `#` jelek a
 > [döntésnaplóra](superpowers/research/boop-standalone/14-decisions.md) mutatnak) vagy a tulajdonos szava dátummal.
-> Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-17.
+> Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-18.
 
 ## Így néz ki most az app (a fő ágon)
 - **Név:** Atlas (2026-12-17). A régi feliratokban és a kezdőképernyőn még Boop áll, a csere jegye `mezo-r36n9.421`.
@@ -46,7 +46,10 @@
 - „Rutin” a neve, nem „Évad” (2026-12-11, `mezo-r36n9.317`); „Regeneráció”, nem „Forma” (2026-12-07).
 - A kísérő egyetlen hang, a neve Atlas; a szakértőket ő nevezi meg (#234).
 
-## Még nyitott
-- **Az új Atlas-arculat:** több terv fut egymás mellett (Himalaya, Zen, Vitality, Bento, Rainforest). Amíg nem választ, a
-  fő ágon a fenti kinézet érvényes, és a tervek elemeit nem keverjük bele. Közös tetszik-lista eddig: kék alap, melegebb
-  fehér, pasztell kiegészítők, besüllyedő kiválasztott menüpont, finom vonalak (2026-12-17).
+## A végleges arculat: Atlas · Porcelán (2026-12-18, #262)
+- **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a
+  színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai:
+  [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.
+- **Átállás:** területenként, az `/atepites` paranccsal, egy kapcsoló mögött („Kapcsolóval”, #263). Amíg egy terület nincs
+  átépítve, ott a fenti kinézet érvényes, és a kettőt egy képernyőn nem keverjük. Hol tart:
+  [`terkep.md`](../.claude/skills/atepites/terkep.md).

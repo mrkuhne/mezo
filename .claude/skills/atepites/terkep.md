@@ -1,0 +1,101 @@
+# Átépítési térkép — Atlas · Porcelán
+
+> Az app minden területe egy sor. Egy sor = egy alkalom (`/atepites <terület>`). A sorrend ajánlás: a naponta használt
+> részek előre. Állapot: **hátra** · **folyamatban** (jeggyel) · **kész** (dátum, jegy, beolvasztás).
+> „Proto" = a prototípusban (ág: `spike/atlas-karakterkepek`) van Porcelán-változata, ezért ott *frissítés* a munka.
+> A méret a mai kód sorainak száma (2026-12-18, leltár a fő változatból); 3 000 fölött a sor már bontva van.
+> Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
+
+**Állás: 0 / 37 kész** (a Zárás nélkül). Következő: **A1**.
+
+## Alap — e nélkül más nem építhető
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| A1 | Behozás és kapcsoló | A készlet (`BoopDesign/Porcelan`), az öt oldal, a 183 kép, a leírások a fő változatba; az „Új kinézet" kapcsoló a beállításokban, alapból kikapcsolva; ötfüles alsó sáv a kapcsoló mögött | ~450 mentésnyi lemaradás | igen | hátra |
+| A2 | Ma főoldal | `Ma/` (1 860) + napértékelés kártyája; a Szakértők sora, a Rutin és a Szokások kártyája változott 12-13 óta | ~2 000 | igen | hátra |
+| A3 | Étel főoldal | `Kaja/KajaPage` (1 135) + munkakártyák; ma nincs külön füle, az új sávban lesz | ~1 500 | igen | hátra |
+| A4 | Napló főoldal | `Naplo/` főoldal, négyes jelenet, napértékelés | ~1 000 | igen | hátra |
+| A5 | Edzés főoldal | `EdzesFul/` (1 510) + az `EdzesRoom` napi része | ~2 500 | igen | hátra |
+| A6 | Test főoldal | `Test/` (1 005) | ~1 000 | igen | hátra |
+
+## Keret és Atlas
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 1 | Keret | „+" panel és a gyors rögzítők (víz, súly, alvás, napló, kiegészítő), csengő és lapja, fiók és beállítások lapja | ~2 200 | részben (sáv, fejléc) | hátra |
+| 2 | Beszélgetés · váz | `BoopChat`: szállista, beviteli sáv, csatolás, üres lap, beállítások | ~2 300 | nem | hátra |
+| 3 | Beszélgetés · válaszok | válaszok, javaslat- és tervkártyák, „miért / források" lap, napi kártyák, emlékezet-nézetek | ~2 400 | nem | hátra |
+| 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
+| 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | hátra |
+| 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | hátra |
+| 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | hátra |
+
+## Ma és a napi ritmus
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | hátra |
+| 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
+| 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
+| 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | hátra |
+
+## Étel
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | hátra |
+| 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
+| 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, receptimport | ~3 500 | nem | hátra |
+| 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
+| 16 | Étel · többi | vércukor nézetek, érzékenységek, kiegészítők, beállító lapok | ~2 500 | nem | hátra |
+
+## Edzés és sport
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés | ~3 000 | részben | hátra |
+| 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül) | hátra |
+| 19 | Edzés eleje és vége | eligazítás, zárás és ünneplés, technikavideó | ~2 500 | nem | hátra |
+| 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
+| 21 | Blokképítő | Izmok · Napok · Blokk, napi szerkesztő lapok, hetek | ~3 000 | nem | hátra |
+| 22 | Új blokk | az új blokk varázslója, „miért" lapok | ~2 500 | nem | hátra |
+| 23 | Sport | a Sport oldala, heti lapok, rögzítő és kihagyó lap | 2 300 | részben (sportkártya) | hátra |
+
+## Test
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 24 | Súly és Alvás | a Súly oldala három füllel, az Alvás oldala | ~1 500 | igen (Súly) | hátra |
+| 25 | Testadatok | Testadatok oldala, beállító varázsló, szerkesztő lapok | ~2 000 | igen (oldal) | hátra |
+| 26 | Heti tanulás | a Heti tanulás oldala és kártyája | ~1 000 | részben | hátra |
+
+## Rutin és szokások
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 27 | Rutin oldala | a Rutin oldala és kártyája, átrendezés, „minden hatása" | ~2 700 | nem | hátra |
+| 28 | Rutin varázsló | a húszlépéses felépítő | ~2 000 | nem (a lépések szándékosan karakter nélkül) | hátra |
+| 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, varázsló, „Atlas javasol" | 2 230 | nem | hátra |
+
+## Belépés és az appon kívül
+
+| # | Terület | Mi van benne | Méret | Proto | Állapot |
+|---|---|---|---|---|---|
+| 30 | Belépés és indulás | bejelentkezés, regisztráció, indulás lépései, Egészség-összekötés, nincs net, nyitóképernyő | ~1 000 | képek megvannak | hátra |
+| 31 | Widgetek és élő kijelző | kezdőképernyő-widgetek, edzés élő kijelzője | külön célpont | nem | hátra (előtte döntés: kell-e) |
+| Z | Zárás | az új kinézet alapértelmezett lesz; a régi képernyők és a régi készlet eltávolítása | — | — | a tulajdonos szavára |
+
+## Nem épül át (rejtett vagy halott kód)
+
+Pénz, Levél, a régi Évad-oldal, Emlékeztetők felülete, a régi gyűrűs kezdőlap. Ha valamelyik visszakerül az appba,
+akkor kap sort. A `ios/Rpg/` egy másik app, nem része ennek.
+
+## Megjegyzések az első alkalmakhoz
+
+- A karakterképes kör (`mezo-r36n9.495`) a képeket sok **régi kinézetű** képernyőre is bekötötte az ágon. Az A1-ben el
+  kell dönteni soronként: ami a kapcsoló mögött van, jön; ami a régi kinézetet változtatná kapcsoló nélkül, az nem.
+- A mai appban négy fül van (Ma · Napló · Edzés · Test), az Étel a Ma oldalról nyílik. A végleges sáv ötfüles; ez a
+  kapcsolóval együtt érkezik (A1).
+- A leltár nem tudta eldönteni, él-e még a régi Étel-oldal (`EtelRoom`), az `AreaRoom` és a régi Ma-fal a `Nap/`
+  mappában. Az érintett alkalom (A3, 1) nézze meg, mielőtt átépítene valamit, ami már nem látszik.

@@ -1,0 +1,121 @@
+# Atlas · Porcelán — the canon (final, owner 2026-12-18)
+
+> „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás … Az amit felépítettünk az
+> öt fő oldalra plusz vizuális nyelv, karakterek, grafikák, stílusok, design elvek, szöveg elrnedzések mind véglegesek."
+
+Everything in §1–§8 is **settled**: a rebuild run applies it and never reopens it. What a run may add is in §9. The
+long form (reasons, rounds, stills) is `docs/superpowers/research/atlas-porcelan/01`–`07`; until the *Alap* run lands
+they exist only on the branch: `git show origin/spike/atlas-karakterkepek:docs/superpowers/research/atlas-porcelan/<file>`.
+
+## 1. The idea
+
+The body's data as cared-for objects on a calm porcelain table. One light ground for the whole app, one hue per area,
+one character who is the user's mirror. Visible name **ATLAS**, the companion is "Atlas"; never "Boop", "Mezo" or an
+emoji in a visible string.
+
+## 2. Grammar (binding)
+
+1. **Raised = tappable · pressed-in = read-only · flat = text.** `PCTile` always opens or does something; `PCWell`
+   only shows. Never a raised tile that does nothing, never a tappable well.
+2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
+3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
+   other cards are white (dark: deep blue); colour lives in rings, bars and icons.
+4. **Another area's data wears its own hue, on its mark only** (Regeneráció teal, Terhelés rose, Alvás violet;
+   szénhidrát honey, zsír blue, fehérje rose). Green and red are only small good/bad marks.
+5. **Shelves over cards**: a list is open rows with hairlines on one tray, never a stack of small cards, never a card
+   in a card. A swipeable row floats free with its page dots under it.
+6. **Atlas speaks in its own surface** (`PCAtlasNote`, the pearl) wherever intelligence shows up outside the chat.
+7. **Three depths**: glance (header + hero + the one action, no scroll) → explore (3–5 groups, one idea each) → deep
+   dive (pushed pages and sheets).
+
+## 3. Colours (`PCTokens.swift`)
+
+One ground on every page (`PCSkin.page(_ hue:)`): light FAF9F7 with a faint blue top-left and a faint peach
+bottom-right; dark one deep ink 121A26. Five hues with the same OKLCH lightness and chroma (0.70 / 0.115, honey 0.76):
+
+| Area | Hue | Strong light / dark | Text light / dark | Tint light / dark |
+|---|---|---|---|---|
+| Ma, Regeneráció | teal | 27B5A9 / 5BCDC1 | 015D56 / 9CE0D8 | D8F4F0 / 13363E |
+| Étel, szénhidrát | honey | DDA741 / DBB066 | 694900 / E9CD9D | F9EBD4 / 3B2E18 |
+| Napló, zsír | blue | 64A3E3 / 83BDF8 | 205282 / AFD5FE | E0EFFE / 203244 |
+| Edzés, Terhelés, fehérje | rose | DB8469 / F2A086 | 7B3B27 / FBC2B0 | FFE7E0 / 422921 |
+| Test, Alvás | violet | A98DDB / C2A8F1 | 58427C / D8C7F9 | F0E9FF / 332C42 |
+
+Contrast floor: body text ≥ 4.5 : 1 on every tint in both modes (measured: ink ≥ 11.3, secondary ≥ 4.9, hue text ≥ 6.7).
+**A subpage, sheet or feature takes the hue of the main page it belongs to.** A feature with no main page (chat,
+settings, sign-in) is neutral: white cards on the ground, the pearl for Atlas. Never a sixth hue.
+
+## 4. The frame
+
+- **Header (`PCHeader`)**: one short pinned row: `ATLAS` wordmark · on another day the short date and „Ma" · one page
+  control · calendar · settings. No page title, no date line, no subtitle, not even on scroll. Porcelán's own type
+  (Outfit semibold wordmark, rounded labels).
+- **Week strip (`PCWeekStrip`)** right under it, no rail: the chosen day is pressed in, in the page's hue; today is a
+  thin ring; marks are small dots. Days to come are dimmed and closed (Edzés keeps them open).
+- **One selected day for the whole app** (`PCChromeState.day`, nil = today).
+- **Bottom bar (`PCNavBar`)**: five tabs Ma · Étel · Napló · Edzés · Test, the Atlas entry (pearl) and the „+". On
+  scroll down the tabs fold into the active tab's icon and the Atlas entry stretches into „Kérdezd Atlastól"; one
+  interruptible spring.
+- **Pushed pages** hide the bar, keep swipe-back, and open with the existing zoom from their card.
+
+## 5. Text (the „szövegdiéta")
+
+1. Cut a text when a visual already says it or when it repeats something on screen (a headline restating the big
+   number, an eyebrow restating the day, a subline restating the title).
+2. Value, direction and scale are **drawn**: a dial with its band, bars, colour by direction, a small arrow.
+3. Secondary actions are `PCRoundButton` icons (`checkmark`, `pencil`, `plus`, `arrow.right`, `play.fill`,
+   `arrow.left.arrow.right`, `arrow.uturn.backward`); the page's one primary action may keep one short word.
+4. **Nothing is lost for VoiceOver**: every removed text moves into the label / value / hint of the element that now
+   carries the meaning; every icon-only button has a label.
+5. Keep: values and units, names he cannot infer, Atlas's own texts, group heads only from three groups up, one-line
+   empty / error / offline messages.
+6. Also binding from `docs/IZLES.md`: no arrows next to values as sentences („A ↔ B"), no subtitle under everything,
+   no category title the content gives away, no filler praise, Hungarian, human, short.
+
+## 6. The character (`PCScene.swift`, `PCFigure`, `PCSceneCard`)
+
+- A soft, matte 3D adult, not cartoonish: **candidate 2**, one man and one woman
+  (`assets/raw/s6/pc-fig-jelolt-b-m.png`, `-b-f.png` are the identity references for every new picture).
+- He is **the user's mirror**; Atlas's own mark stays the pearl. Sex comes from the profile's `sex` field only, never
+  from a name or photo. Empty → the object picture (or the pair's shared picture on sign-in).
+- **One scene per screen**, in the head or on the lead card. Words left, figure right (40–45 % of the card), numbers
+  on a white panel in front; text never on the picture. Whole-body scenes stand on the card's floor.
+- **Eyes have a target** (the food, the ball, the mirror, the notebook, or the user). A real, correct movement with the
+  right kit. **Clothes fit the activity**; slate blue and off-white tie the pictures together.
+- The figure leaves at accessibility text sizes and while the user types; it is hidden from VoiceOver.
+- 183 pictures exist (`pc-fig-<scene>-<m|f>`; list and where each shows: `07-karakterkepek.md`). **Reuse before you
+  generate.** Deliberately without the character: sets during a workout, exercise video, small number editors, meal /
+  recipe / pantry item pages (the food photo is the picture), the experts (own portraits).
+
+## 7. Icons and objects
+
+- **Objects** `pc-obj-<thing>`: soft porcelain 3D things (bowl, dumbbell, shoe, notebook, glass, bed …), the family
+  started on Ma. **Small icons** `pc-ico-<thing>` in the same material (flame, heart). About 30 % less childish than a
+  toy render (owner, 2026-12-14). A new one must sit next to the existing ones and look like the same set.
+- Control glyphs on round buttons are the plain line glyphs of §5.3; they are controls, not illustration. This is the
+  approved exception to „no system icons" (#208): illustration is never a system icon.
+- Never a photo on a head or card (recipes and his own meal photos excepted), never an emoji.
+
+## 8. Motion and speed
+
+- No page-wide `.animation(value:)`: only the seat and the dials move, content changes at once.
+- Gradients are clipped or masked (`PCRaised`, `PCDial`), never filled into a shape that changes size.
+- A hidden page follows a day change later, one by one; a page opened for the first time builds after the menu's dip.
+- Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
+- Respect Reduce Motion; haptics only where a value is set.
+
+## 9. What a run may decide (and must write back here)
+
+The canon covers five main pages. A subpage often needs something it does not have: a form, a wizard step, a long
+list with search, a chat bubble, a chart page, a picker, a destructive confirm. Then:
+
+1. Build it **from the existing parts first** (`PCTile`, `PCWell`, `PCSceneCard`, `PCRoundButton`, `PCDial`, shelves).
+2. If a new pattern is really needed, the owner sees it in the simulator and OKs it **once**; then add it to §10 with
+   its component name, the rule in one or two lines, and the run that introduced it. Later runs use it as canon.
+3. A pattern that contradicts §1–§8 is not a new pattern, it is a change of the canon: only on the owner's explicit word.
+
+## 10. Patterns added by runs
+
+| Pattern | Component | Rule | Added by |
+|---|---|---|---|
+| *(none yet; the Alap run starts this table)* | | | |

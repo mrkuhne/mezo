@@ -148,7 +148,8 @@ Artifacts and `_link-status.mjs`) is history — read it only to recover what a 
 **Atlas** is the app's name (owner, 2026-12-17; before that Boop). Code folders, bundle ids, API names, the Notion space
 and older documents keep the old name; new visible texts say Atlas, never "Mezo". **What it looks like and what he likes is
 in [`docs/IZLES.md`](docs/IZLES.md): read it before any visible change**, and add a line when he rejects something for
-good. Visual iteration happens **in Xcode + the iOS Simulator** (a throwaway spike, the owner's OK before it is built),
+good. **The final look is Atlas · Porcelán** (owner, 2026-12-18): the app moves to it area by area with the `/atepites`
+skill (`.claude/skills/atepites/`), behind a switch. Visual iteration happens **in Xcode + the iOS Simulator** (a throwaway spike, the owner's OK before it is built),
 never in HTML artifacts. Product spec `docs/superpowers/specs/2026-11-11-boop-standalone-design.md`; data/backend
 background `docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md`; the slice map, parallel-session rules and
 environment facts live in the `atlas` skill.
