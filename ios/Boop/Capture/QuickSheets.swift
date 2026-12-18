@@ -238,7 +238,7 @@ struct SleepLogSheet: View {
     private func timeBox(_ label: String, _ icon: String, _ selection: Binding<Date>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
-                Image(systemName: icon).font(.footnote).foregroundStyle(VK.alvas2).accessibilityHidden(true)
+                PCSymbol(icon).font(.footnote).foregroundStyle(VK.alvas2).accessibilityHidden(true)
                 Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             }
             DatePicker(label, selection: selection, displayedComponents: .hourAndMinute)

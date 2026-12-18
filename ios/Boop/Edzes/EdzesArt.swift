@@ -43,7 +43,7 @@ struct EdzesCardHead: View {
             if EdzesArt.name(for: icon) != nil {
                 edzesIcon(icon, hue: VK.terheles, size: 13).frame(width: 24, height: 24)
             } else {
-                Image(systemName: icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                PCSymbol(icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
             }
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             Spacer(minLength: 8)

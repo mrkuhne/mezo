@@ -644,7 +644,7 @@ private struct ChatMultiCard: View {
                     }
                     .buttonStyle(.plain).accessibilityHint(open ? "Bezárom a módosítást" : "Átírom")
                     Button { animated { toggle(a.id, on) } } label: {
-                        Image(systemName: on ? "checkmark.circle.fill" : "circle").font(.title2)
+                        PCSymbol(on ? "checkmark.circle.fill" : "circle").font(.title2)
                             .foregroundStyle(on ? VK.better : VK.ink3).frame(width: 44, height: 44).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain).accessibilityLabel(t.title + (on ? " nem kell" : " mégis kell"))

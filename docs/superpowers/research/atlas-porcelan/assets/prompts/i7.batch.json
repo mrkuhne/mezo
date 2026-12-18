@@ -1,0 +1,986 @@
+{
+ "round": "i7",
+ "round_cap_usd": 0.4,
+ "jobs": [
+  {
+   "id": "pc-ico-heart-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: heart",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A plump rounded heart standing upright, in muted peach with a soft warm cream highlight on its upper left lobe. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 72254,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-heart-i7.png"
+  },
+  {
+   "id": "pc-ico-flame-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: flame",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky stylised flame standing upright: one fat teardrop flame in muted peach with a smaller warm cream inner flame, on a short dusty denim blue round foot. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 72854,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-flame-i7.png"
+  },
+  {
+   "id": "pc-ico-pulse-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: pulse",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick rounded square tile in warm cream white with one fat raised heartbeat zigzag line running across it from left to right in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 23706,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-pulse-i7.png"
+  },
+  {
+   "id": "pc-ico-bolt-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: bolt",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A fat chunky lightning bolt standing upright, in soft sand beige with a muted peach front face, thick rounded corners. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 40558,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-bolt-i7.png"
+  },
+  {
+   "id": "pc-ico-run-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Sport"
+   ],
+   "purpose": "Icon set: run",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky running shoe seen from the side pointing right, dusty denim blue upper, thick warm cream white sole, muted peach laces. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 1353,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-run-i7.png"
+  },
+  {
+   "id": "pc-ico-walk-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: walk",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "Two chunky shoe sole prints side by side, the left one slightly ahead of the right, each a fat rounded sole shape with a separate rounded heel, in dusty denim blue on nothing. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 91614,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-walk-i7.png"
+  },
+  {
+   "id": "pc-ico-kettlebell-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: kettlebell",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky kettlebell standing upright: a fat round ball body in dusty denim blue with a thick warm cream white loop handle on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 60121,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-kettlebell-i7.png"
+  },
+  {
+   "id": "pc-ico-volleyball-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Sport"
+   ],
+   "purpose": "Icon set: volleyball",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A volleyball: a round ball with its classic curved panels, the panels alternating warm cream white, dusty denim blue and muted peach, with soft grooves between the panels. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 78279,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-volleyball-i7.png"
+  },
+  {
+   "id": "pc-ico-whistle-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Sport"
+   ],
+   "purpose": "Icon set: whistle",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky referee whistle seen from the side: a fat rounded body in dusty denim blue with a short warm cream white mouthpiece and a small muted peach ring at the back. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 26906,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-whistle-i7.png"
+  },
+  {
+   "id": "pc-ico-mug-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: mug",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky coffee mug seen from the front with a fat rounded handle on the right, the mug in warm cream white with a dusty denim blue band around the middle, a little muted peach coffee visible at the rim. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 79661,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-mug-i7.png"
+  },
+  {
+   "id": "pc-ico-pills-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: pills",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "One fat two-colour capsule lying diagonally, half dusty denim blue and half warm cream white, with one small thick round muted peach tablet beside it. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 64432,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-pills-i7.png"
+  },
+  {
+   "id": "pc-ico-wine-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: wine",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky stemmed wine glass standing upright with a thick short stem and a round foot, the glass in warm cream white, filled halfway with a muted peach drink. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 49152,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-wine-i7.png"
+  },
+  {
+   "id": "pc-ico-leaf-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: leaf",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single fat rounded leaf standing upright on a short stem, in soft sand beige and warm cream white with one thick embossed centre vein, the stem in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 61968,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-leaf-i7.png"
+  },
+  {
+   "id": "pc-ico-basket-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: basket",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky shopping basket seen from the front: a wide rounded basket body in dusty denim blue with a thick warm cream white rim and one fat arched handle in muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 89097,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-basket-i7.png"
+  },
+  {
+   "id": "pc-ico-jar-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: jar",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky storage jar standing upright: a fat rounded jar body in warm cream white with a thick flat lid in dusty denim blue and a small round muted peach knob on the lid. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 49338,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-jar-i7.png"
+  },
+  {
+   "id": "pc-ico-camera-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Étel"
+   ],
+   "purpose": "Icon set: camera",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky compact camera seen from the front: a thick rounded rectangular body in warm cream white, one big round lens ring in dusty denim blue in the middle, a small muted peach shutter button on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 72886,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-camera-i7.png"
+  },
+  {
+   "id": "pc-ico-bell-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: bell",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky hand bell shape seen from the front: a fat rounded bell body in soft sand beige with a wide flared rim, a small dusty denim blue knob on top and a round muted peach clapper showing below the rim. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 97688,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-bell-i7.png"
+  },
+  {
+   "id": "pc-ico-gear-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Fiók"
+   ],
+   "purpose": "Icon set: gear",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick chunky gear wheel seen from the front with eight fat rounded teeth and a round hole in the middle, the gear in dusty denim blue with a warm cream white inner ring. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 36386,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-gear-i7.png"
+  },
+  {
+   "id": "pc-ico-star-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: star",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A fat puffy five-pointed star with very rounded points, standing upright, in soft sand beige with a muted peach front face. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 36545,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-star-i7.png"
+  },
+  {
+   "id": "pc-ico-medal-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: medal",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky round medal hanging on a short wide ribbon: the ribbon in dusty denim blue forming a V at the top, the thick round medal disc in soft sand beige with a muted peach rim and a small rounded star embossed on it. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 61579,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-medal-i7.png"
+  },
+  {
+   "id": "pc-ico-target-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: target",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A thick round target seen from the front with three fat concentric rings, outer ring dusty denim blue, middle ring warm cream white, and a round muted peach bullseye. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 53597,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-target-i7.png"
+  },
+  {
+   "id": "pc-ico-flag-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: flag",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky little flag on a thick short pole standing on a small round base: the pole and base in warm cream white, the fat softly waving flag in muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 20627,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-flag-i7.png"
+  },
+  {
+   "id": "pc-ico-sparkle-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Ma"
+   ],
+   "purpose": "Icon set: sparkle",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "Two fat puffy four-pointed sparkle stars with rounded points, one big in soft sand beige and one small in muted peach at its upper right. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 81702,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-sparkle-i7.png"
+  },
+  {
+   "id": "pc-ico-horizon-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: horizon",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "Half of a thick round sun disc in muted peach rising above a fat rounded horizontal bar in dusty denim blue, with five short chunky sand beige rays fanning out above the half disc. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 68586,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-horizon-i7.png"
+  },
+  {
+   "id": "pc-ico-brain-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Tudás"
+   ],
+   "purpose": "Icon set: brain",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky stylised brain seen from the side: a rounded puffy shape with a few fat soft folds, in muted peach with warm cream white highlights. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 88030,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-brain-i7.png"
+  },
+  {
+   "id": "pc-ico-thermometer-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: thermometer",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky thermometer standing upright: a thick rounded tube in warm cream white with a fat round bulb at the bottom, the bulb and the lower half of the inner column in muted peach, three short fat tick marks in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 66527,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-thermometer-i7.png"
+  },
+  {
+   "id": "pc-ico-tape-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: tape",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky round tailor's measuring tape case seen from the front: a thick round disc case in dusty denim blue with a warm cream white centre button, and a short strip of soft sand beige tape with fat tick marks pulled out to the right. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 44883,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-tape-i7.png"
+  },
+  {
+   "id": "pc-ico-watch-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: watch",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky smart watch seen from the front: a thick rounded square case in dusty denim blue with a plain dark blue blank screen, a short fat strap above and below in warm cream white, a small muted peach crown button on the right side. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 63063,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-watch-i7.png"
+  },
+  {
+   "id": "pc-ico-lock-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Fiók"
+   ],
+   "purpose": "Icon set: lock",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky padlock seen from the front: a fat rounded square body in dusty denim blue with a thick arched shackle in warm cream white and a small round muted peach keyhole dot. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 97163,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-lock-i7.png"
+  },
+  {
+   "id": "pc-ico-chat-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Atlas"
+   ],
+   "purpose": "Icon set: chat",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A fat puffy rounded speech bubble with a short tail at the lower left, in warm cream white, with three thick round dots in a row on its front in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 98067,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-chat-i7.png"
+  },
+  {
+   "id": "pc-ico-clipboard-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: clipboard",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky clipboard standing upright: a thick rounded board in dusty denim blue with a fat clip at the top in soft sand beige, holding a warm cream white sheet with three fat rounded horizontal bars in muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 88480,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-clipboard-i7.png"
+  },
+  {
+   "id": "pc-ico-tudas-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Tudás"
+   ],
+   "purpose": "Icon set: tudas",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "An open book seen from the front standing slightly open like a low V: two thick blank warm cream white page blocks spreading left and right from the spine, a dusty denim blue cover edge visible around the pages. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 88940,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-tudas-i7.png"
+  },
+  {
+   "id": "pc-ico-bed-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Alvás"
+   ],
+   "purpose": "Icon set: bed",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky little bed seen from the side: a thick low frame with a tall rounded headboard on the left in dusty denim blue, a fat warm cream white mattress, a puffy muted peach pillow by the headboard. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 69460,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-bed-i7.png"
+  },
+  {
+   "id": "pc-ico-stack-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzés"
+   ],
+   "purpose": "Icon set: stack",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "Three thick rounded square slabs stacked on top of each other with small gaps, seen from the front slightly above, the bottom slab dusty denim blue, the middle warm cream white, the top muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 33218,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-stack-i7.png"
+  },
+  {
+   "id": "pc-ico-lungs-i7",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: lungs",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A chunky stylised pair of lungs seen from the front: two fat rounded lobes in muted peach joined at the top by a short thick Y-shaped tube in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 93972,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i7/pc-ico-lungs-i7.png"
+  }
+ ]
+}

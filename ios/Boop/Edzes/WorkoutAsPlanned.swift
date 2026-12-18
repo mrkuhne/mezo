@@ -177,7 +177,7 @@ struct WorkoutAsPlannedSheet: View {
         VKGlassCard(padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
-                    Image(systemName: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                    PCSymbol("clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
                     Text("Mikor").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     Spacer(minLength: 8)
                     Text(model.startLabel).font(.subheadline.weight(.semibold)).foregroundStyle(VK.terheles2)

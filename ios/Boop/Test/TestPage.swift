@@ -318,7 +318,7 @@ struct TestActionRow: View {
     private func pill(_ title: String, icon: String, lead: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: icon).font(.footnote.weight(.bold)).accessibilityHidden(true)
+                PCSymbol(icon).font(.footnote.weight(.bold)).accessibilityHidden(true)
                 Text(title).font(.system(size: 15, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center)
             }
             .foregroundStyle(lead ? VK.ground : VK.ink)

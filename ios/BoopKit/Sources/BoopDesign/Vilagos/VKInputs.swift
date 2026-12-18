@@ -31,7 +31,7 @@ public struct VKWhenRow: View {
         VKTintCard(hue: hue, strength: 0.12, padding: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 7) {
-                    Image(systemName: "clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                    PCSymbol("clock").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
                     Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                     Spacer(minLength: 8)
                     Text(label).font(.subheadline.weight(.semibold)).foregroundStyle(hue)
@@ -91,7 +91,7 @@ public struct VKStepper: View {
     }
     private func button(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.10)))
         }
         .buttonStyle(.plain)
@@ -110,7 +110,7 @@ public struct VKNote: View {
     public var body: some View {
         VKCard {
             HStack(alignment: .top, spacing: 12) {
-                Image(systemName: icon).font(.title3).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                PCSymbol(icon).font(.title3).foregroundStyle(VK.ink3).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title).font(.headline).foregroundStyle(VK.ink)
                     Text(line).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)

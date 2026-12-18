@@ -242,7 +242,7 @@ struct PEdzesWeekPlan: View {
             Spacer(minLength: 8)
             // the sport lane: the same mark language in blue (the row's label says it in words)
             if d.sport != .rest {
-                Image(systemName: d.sport == .done ? "figure.run.circle.fill" : "figure.run.circle").font(.system(size: 20, weight: .semibold))
+                PCSymbol(d.sport == .done ? "figure.run.circle.fill" : "figure.run.circle").font(.system(size: 20, weight: .semibold))
                     .foregroundStyle(d.sport == .missed ? PC.worse : PEdzes.sport.strong).accessibilityHidden(true)
             }
             PCSymbol(symbol, size: 20).foregroundStyle(color)

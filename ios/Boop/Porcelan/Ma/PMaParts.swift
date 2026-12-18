@@ -112,7 +112,7 @@ struct PMaMozgasDoor: View {
                     if let steps = d.steps {
                         VStack(alignment: .leading, spacing: 5) {
                             HStack(spacing: 4) {
-                                Image(systemName: "figure.walk").font(.caption.weight(.bold)).foregroundStyle(PCHue.load.text)
+                                PCSymbol("figure.walk").font(.caption.weight(.bold)).foregroundStyle(PCHue.load.text)
                                 Text(maThousands(steps)).font(.caption.weight(.semibold)).foregroundStyle(PC.ink2)
                             }
                             PCBar(fraction: Double(steps) / Double(max(d.stepsGoal, 1)), hue: .load, height: 6)
@@ -131,7 +131,7 @@ struct PMaMozgasDoor: View {
 
     private func fact(_ symbol: String, _ value: String) -> some View {
         HStack(spacing: 3) {
-            Image(systemName: symbol).font(.caption2.weight(.bold)).foregroundStyle(PCHue.load.text)
+            PCSymbol(symbol).font(.caption2.weight(.bold)).foregroundStyle(PCHue.load.text)
             Text(value).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink2)
         }
     }

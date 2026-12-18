@@ -205,7 +205,7 @@ struct PTestadatokPage: View {
                             .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
                         Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
                         Spacer(minLength: 0)
-                        Image(systemName: learned ? "checkmark.seal.fill" : "function").font(.system(size: 20, weight: .semibold))
+                        PCSymbol(learned ? "checkmark.seal.fill" : "function").font(.system(size: 20, weight: .semibold))
                             .foregroundStyle(learned ? (e.baseConfidence == "high" ? PC.recovery : PC.ink2) : PC.ink3)
                     }
                     PTDBuildBar(base: e.baseKcal, movement: movement, balance: e.balanceKcal, target: e.targetKcal)
@@ -325,7 +325,7 @@ struct PTestadatokPage: View {
                             Spacer(minLength: 0)
                             let d = learned - formula
                             HStack(spacing: 3) {
-                                Image(systemName: d > 0 ? "arrow.up.right" : (d < 0 ? "arrow.down.right" : "arrow.right")).font(.footnote.weight(.bold))
+                                PCSymbol(d > 0 ? "arrow.up.right" : (d < 0 ? "arrow.down.right" : "arrow.right")).font(.footnote.weight(.bold))
                                 Text(tdSigned(d)).font(PCFont.number(17, .semibold, relativeTo: .body))
                             }
                             .foregroundStyle(PC.coolDeep)
@@ -598,7 +598,7 @@ private struct PTDBuildBar: View {
 
     private func item(_ symbol: String, _ c: Color, _ v: String) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol).font(.caption.weight(.bold)).foregroundStyle(c)
+            PCSymbol(symbol).font(.caption.weight(.bold)).foregroundStyle(c)
             Text(v).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink2)
         }
     }

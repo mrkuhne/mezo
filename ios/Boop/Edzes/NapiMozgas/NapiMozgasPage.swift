@@ -297,7 +297,7 @@ struct NapiMozgasCrossEffects: View {
 
 func movementHead(_ symbol: String, _ title: String) -> some View {
     HStack(spacing: 8) {
-        Image(systemName: symbol).font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+        PCSymbol(symbol).font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
         Text(title).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
     }
 }

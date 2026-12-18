@@ -49,7 +49,7 @@ struct EdzesPosterScene: View {
             if today.primary != .none {
                 Button(action: today.primary == .result ? actions.result : actions.start) {
                     HStack(spacing: 10) {
-                        Image(systemName: today.primary == .result ? "arrow.right" : "play.fill")
+                        PCSymbol(today.primary == .result ? "arrow.right" : "play.fill")
                         Text(today.primary == .start ? "Indítás" : today.primary == .resume ? "Folytatom" : "Megnézem a mai eredményt")
                     }
                     .font(.headline).foregroundStyle(VK.onHue)
@@ -173,7 +173,7 @@ struct EdzesWeekCarousel: View {
                         Spacer(minLength: 0)
                         ForEach(sport.rows.prefix(3)) { r in
                             HStack(spacing: 10) {
-                                Image(systemName: r.done ? "checkmark.circle.fill" : "circle").foregroundStyle(r.done ? VK.better : VK.ink3)
+                                PCSymbol(r.done ? "checkmark.circle.fill" : "circle").foregroundStyle(r.done ? VK.better : VK.ink3)
                                 Text(r.name).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                                 Spacer()
                                 Text(r.when).font(.footnote).foregroundStyle(VK.ink2)

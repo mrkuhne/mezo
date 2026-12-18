@@ -349,7 +349,7 @@ struct TDTempoCards: View {
                     Text(t.name).font(.headline).foregroundStyle(VK.ink)
                     if t == .kozepes { TDPill(text: "Ajánlott", color: VK.better) }
                     Spacer()
-                    Image(systemName: warning != nil ? "exclamationmark.triangle.fill" : (on ? "checkmark.circle.fill" : "circle"))
+                    PCSymbol(warning != nil ? "exclamationmark.triangle.fill" : (on ? "checkmark.circle.fill" : "circle"))
                         .font(.title2).foregroundStyle(warning != nil ? VK.worse : (on ? VK.terheles2 : VK.ink3)).accessibilityHidden(true)
                 }
                 if let warning {

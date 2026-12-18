@@ -370,7 +370,7 @@ struct PNaploPage: View {
         let arrow: String? = switch s?.tone { case .worse: "arrow.up.right"; case .better: "arrow.down.right"; default: nil }
         return PNaploRow(symbol: "waveform.path.ecg", hue: .protein, title: "Stressz",
                          value: s.map { "\($0.value) / 10" } ?? "–", valueColor: s == nil ? PC.ink3 : PC.ink) {
-            if let arrow { Image(systemName: arrow).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(color) }
+            if let arrow { PCSymbol(arrow).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(color) }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Stressz: " + (s.map { "\($0.value) a tízből" + (word.map { ", \($0)" } ?? "") } ?? "nincs bejelentkezés"))

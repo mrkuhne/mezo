@@ -35,7 +35,7 @@ private struct PMaBeads: View {
 private struct PMaDoorDisc: View {
     var symbol = "arrow.right"
     var body: some View {
-        Image(systemName: symbol).font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+        PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
             .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
     }
 }
@@ -134,7 +134,7 @@ struct PMaRutinCard: View {
 
     private func kcal(_ symbol: String, _ k: Int) -> some View {
         HStack(spacing: 4) {
-            Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+            PCSymbol(symbol).font(.caption.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
             Text("\(maThousands(k))").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
         }
     }
@@ -201,7 +201,7 @@ struct PMaRutinScene: View {
                         Spacer(minLength: 0)
                         if let t = wt.targetKg {
                             HStack(spacing: 4) {
-                                Image(systemName: "flag.fill").font(.caption.weight(.semibold)).accessibilityHidden(true)
+                                PCSymbol("flag.fill").font(.caption.weight(.semibold)).accessibilityHidden(true)
                                 Text(pmaKg(t)).font(PCFont.number(17, .semibold, relativeTo: .subheadline))
                             }
                             .foregroundStyle(PC.actionText)
@@ -215,7 +215,7 @@ struct PMaRutinScene: View {
 
     private func figure(_ symbol: String, _ value: String, sub: String?) -> some View {
         VStack(spacing: 4) {
-            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(PCHue.recovery.text).accessibilityHidden(true)
+            PCSymbol(symbol).font(.subheadline.weight(.semibold)).foregroundStyle(PCHue.recovery.text).accessibilityHidden(true)
             Text(value).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             if let sub { Text(sub).font(.caption).foregroundStyle(PC.ink2) }
@@ -509,7 +509,7 @@ struct PMaSzokasokCard: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text(c.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.8)
                 HStack(spacing: 4) {
-                    Image(systemName: restart ? "arrow.counterclockwise" : "flame.fill").font(.caption.weight(.semibold))
+                    PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.caption.weight(.semibold))
                         .foregroundStyle(restart ? PC.ink3 : h.strong).accessibilityHidden(true)
                     if !restart { Text("\(days)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink) }
                 }

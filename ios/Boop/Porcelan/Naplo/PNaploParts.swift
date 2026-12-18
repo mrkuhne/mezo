@@ -148,7 +148,7 @@ struct PNaploHero: View {
                 Circle().strokeBorder(PC.ink2.opacity(0.6), style: StrokeStyle(lineWidth: 1.5, dash: [3.5, 3.5]))
             }
             if selected == m.slot { Circle().strokeBorder(PC.action.opacity(0.55), lineWidth: 1.5).padding(-4) }
-            Image(systemName: isDone ? "checkmark" : (Self.symbol[m.slot] ?? "clock.fill"))
+            PCSymbol(isDone ? "checkmark" : (Self.symbol[m.slot] ?? "clock.fill"))
                 .font(.system(size: isDone ? 20 : 22, weight: isDone ? .heavy : .semibold, design: .rounded))
                 .foregroundStyle(isDone ? PC.onAction : (isNow ? PC.actionText : PC.ink2))
                 .opacity(isDone || isNow ? 1 : 0.75)
@@ -214,7 +214,7 @@ struct PNaploCheckInDetail: View {
                     Text("„\(note)”").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 PCRule(inset: 0)
-                Image(systemName: "applewatch").font(.subheadline.weight(.semibold)).foregroundStyle(PC.ink2)
+                PCSymbol("applewatch").font(.subheadline.weight(.semibold)).foregroundStyle(PC.ink2)
                     .accessibilityLabel("Az órád ekkor")
                 let watch = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
                                                          : AnyLayout(HStackLayout(spacing: 0))
@@ -241,7 +241,7 @@ struct PNaploCheckInDetail: View {
     private func cell(_ symbol: String, _ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             HStack(spacing: 4) {
-                Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                PCSymbol(symbol).font(.caption.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 Text(value).font(PCFont.number(15, .medium, relativeTo: .body)).foregroundStyle(PC.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -285,7 +285,7 @@ struct PNaploAverageCarousel: View {
         return PCTile(padding: 16, tint: h) {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 10) {
-                    Image(systemName: Self.symbols[item.id] ?? "circle.fill")
+                    PCSymbol(Self.symbols[item.id] ?? "circle.fill")
                         .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(h.text)
                         .frame(width: 36, height: 36).background(Circle().fill(h.soft))
                     Text(item.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
@@ -293,7 +293,7 @@ struct PNaploAverageCarousel: View {
                     Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
                         .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     if let t = trend(item) {
-                        Image(systemName: t.symbol).font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(t.color)
+                        PCSymbol(t.symbol).font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(t.color)
                     }
                 }
                 dials(item)
@@ -311,7 +311,7 @@ struct PNaploAverageCarousel: View {
                 VStack(spacing: 4) {
                     PCDial(value: p.1.map(Double.init), max: 10, hue: h, size: 60, valueText: p.1.map(String.init),
                            accessibilityName: p.0)
-                    Image(systemName: Self.momentSymbols[i]).font(.system(size: 13, weight: .semibold, design: .rounded))
+                    PCSymbol(Self.momentSymbols[i]).font(.system(size: 13, weight: .semibold, design: .rounded))
                         .foregroundStyle(h.text)
                 }
                 .frame(maxWidth: .infinity)
@@ -406,7 +406,7 @@ struct PNaploStepper: View {
 
     private func half(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 14, weight: .bold, design: .rounded))
+            PCSymbol(symbol).font(.system(size: 14, weight: .bold, design: .rounded))
                 .foregroundStyle(enabled ? PC.actionText : PC.ink3.opacity(0.5))
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }

@@ -27,7 +27,7 @@ public struct VKTimelineRow: View {
                         Circle().fill(color.opacity(0.25))
                         Circle().fill(color).frame(width: 30, height: 30).blur(radius: 10).opacity(0.5)
                     }
-                    Image(systemName: icon).font(.system(size: 13, weight: .bold)).foregroundStyle(planned ? VK.ink3 : color)
+                    PCSymbol(icon).font(.system(size: 13, weight: .bold)).foregroundStyle(planned ? VK.ink3 : color)
                 }
                 .frame(width: 34, height: 34)
                 if !last {

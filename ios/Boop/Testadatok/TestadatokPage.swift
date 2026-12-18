@@ -442,7 +442,7 @@ struct TestadatokPage: View {
 
     private func healthFatLine(_ h: (value: Double, date: Date)) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "heart.fill").font(.caption).foregroundStyle(VK.worse).accessibilityHidden(true)
+            PCSymbol("heart.fill").font(.caption).foregroundStyle(VK.worse).accessibilityHidden(true)
             Text("Az Egészség appban: \(tdKg(h.value)) % (\(tdDateText(h.date, year: false)))").font(.footnote).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -1,0 +1,174 @@
+{
+ "round": "i8",
+ "round_cap_usd": 0.1,
+ "jobs": [
+  {
+   "id": "pc-ico-heart-i8",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: heart",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A plump rounded heart standing upright in a clearly pinkish muted coral peach colour, with a soft warm cream highlight on its upper left lobe. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 63791,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-heart-i8.png"
+  },
+  {
+   "id": "pc-ico-brain-i8",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Tudás"
+   ],
+   "purpose": "Icon set: brain",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A very simplified toy-like brain seen from the side: one smooth puffy bean-shaped form made of five or six big soft rounded bulges with only a few wide shallow grooves between them, no small wrinkles, in muted peach, with a short dusty denim blue stem at the bottom. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 95151,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-brain-i8.png"
+  },
+  {
+   "id": "pc-ico-tape-i8",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: tape",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A short thick ruler seen from the front lying diagonally: a fat rounded flat bar in soft sand beige with a row of thick tick marks along its top edge in dusty denim blue, alternating long and short. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 93666,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-tape-i8.png"
+  },
+  {
+   "id": "pc-ico-whistle-i8",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Sport"
+   ],
+   "purpose": "Icon set: whistle",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A classic pea whistle seen exactly from the side: a round drum-shaped body on the right in dusty denim blue, a straight flat mouthpiece sticking out to the left in warm cream white, a small round air hole on top of the drum, and a short muted peach cord loop at the back. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 99499,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-whistle-i8.png"
+  },
+  {
+   "id": "pc-ico-brain-i8-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Tudás"
+   ],
+   "purpose": "Icon set: brain",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A very simplified toy-like brain seen from the side: one smooth puffy bean-shaped form made of five or six big soft rounded bulges with only a few wide shallow grooves between them, no small wrinkles, in muted peach, with a short dusty denim blue stem at the bottom. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 47845,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-brain-i8-2.png"
+  },
+  {
+   "id": "pc-ico-whistle-i8-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Sport"
+   ],
+   "purpose": "Icon set: whistle",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A classic pea whistle seen exactly from the side: a round drum-shaped body on the right in dusty denim blue, a straight flat mouthpiece sticking out to the left in warm cream white, a small round air hole on top of the drum, and a short muted peach cord loop at the back. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 96945,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i8/pc-ico-whistle-i8-2.png"
+  }
+ ]
+}

@@ -33,7 +33,7 @@ struct PTStatusPill: View {
 struct PTStatusIcon: View {
     let status: TestStatus
     var body: some View {
-        Image(systemName: status.icon).font(.system(size: 16, weight: .semibold)).foregroundStyle(ptHue(status).text)
+        PCSymbol(status.icon).font(.system(size: 16, weight: .semibold)).foregroundStyle(ptHue(status).text)
             .accessibilityLabel(status.text)
     }
 }
@@ -68,14 +68,14 @@ struct PTReading: View {
                         Circle().fill(st.strong).frame(width: 7, height: 7).accessibilityHidden(true)
                     }
                     if let arrow {
-                        Image(systemName: arrow.up ? "arrow.up.right" : "arrow.down.right").font(.footnote.weight(.bold))
+                        PCSymbol(arrow.up ? "arrow.up.right" : "arrow.down.right").font(.footnote.weight(.bold))
                             .foregroundStyle(arrow.color).accessibilityHidden(true)
                     }
                 }
                 // the last real weighing, under the trend
                 if let today {
                     HStack(spacing: 4) {
-                        Image(systemName: "sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
+                        PCSymbol("sun.max.fill").font(.footnote.weight(.semibold)).foregroundStyle(PCHue.food.text)
                         Text(today).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
                         if let unit { Text(unit).font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                     }

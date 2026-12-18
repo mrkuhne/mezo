@@ -40,7 +40,7 @@ public struct VKRoundButton: View {
     }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).contentShape(Circle())
                 .glassEffect(.regular.interactive(), in: .circle)
         }

@@ -238,7 +238,7 @@ struct HetiTanulasPage: View {
             }
             Spacer(minLength: 4)
             if let ok {
-                Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(ok ? VK.better : VK.worse)
+                PCSymbol(ok ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(ok ? VK.better : VK.worse)
                     .accessibilityLabel(ok ? "megvan" : "nincs meg")
             }
         }

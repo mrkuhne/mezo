@@ -329,7 +329,7 @@ struct EtelHet: View {
 
     private func stepButton(_ symbol: String, label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+            PCSymbol(symbol).font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(VK.fg.opacity(enabled ? 0.9 : 0.25))
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(VK.fg.opacity(enabled ? 0.10 : 0.04)))

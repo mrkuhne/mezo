@@ -258,7 +258,7 @@ struct AHetedPage: View {
                 Button { withAnimation(reduceMotion ? nil : .smooth) { open.wrappedValue.toggle() } } label: {
                     HStack(spacing: 6) {
                         Text(open.wrappedValue ? "Kevesebb" : "Tovább olvasom")
-                        Image(systemName: open.wrappedValue ? "chevron.up" : "chevron.down").font(.caption.weight(.bold))
+                        PCSymbol(open.wrappedValue ? "chevron.up" : "chevron.down").font(.caption.weight(.bold))
                     }
                     .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                     .padding(.horizontal, 14).frame(minHeight: 44).background(Capsule().fill(VK.fg.opacity(0.08)))
@@ -530,7 +530,7 @@ struct AHetedPage: View {
                     ForEach(0..<7, id: \.self) { i in
                         let m = marks[i]
                         VStack(spacing: 5) {
-                            Image(systemName: m == 1 ? "checkmark" : (m == 0 ? "minus" : "questionmark"))
+                            PCSymbol(m == 1 ? "checkmark" : (m == 0 ? "minus" : "questionmark"))
                                 .font(.caption.weight(.heavy)).foregroundStyle(m == nil ? VK.ink : VK.ground)
                                 .frame(maxWidth: .infinity, minHeight: 34)
                                 .background(RoundedRectangle(cornerRadius: 10, style: .continuous)

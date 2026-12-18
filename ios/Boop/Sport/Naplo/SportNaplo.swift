@@ -104,7 +104,7 @@ struct SportNaplo: View {
                 Text(vkSentence(eyebrow)).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
                 Text(kind.name).font(.title3.weight(.bold)).foregroundStyle(VK.ink)
                 HStack(spacing: 6) {
-                    Image(systemName: "clock").font(.footnote).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                    PCSymbol("clock").font(.footnote).foregroundStyle(VK.ink3).accessibilityHidden(true)
                     Text("A telefonon vár — ha lesz net, elküldöm, utána javíthatod.").font(.footnote)
                         .foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                 }

@@ -104,7 +104,7 @@ struct MezoHeroButton: View {
             HStack(spacing: 8) {
                 if busy { ProgressView().tint(VK.ground) }
                 else {
-                    Image(systemName: icon).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
+                    PCSymbol(icon).font(.subheadline.weight(.semibold)).accessibilityHidden(true)
                     Text(title).font(.body.weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
                 }
             }

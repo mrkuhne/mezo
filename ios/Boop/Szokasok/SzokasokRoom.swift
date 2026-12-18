@@ -205,7 +205,7 @@ struct SzokasokRoom: View {
     private func yesterdayToggle(_ h: SzHabitView, _ s: SzStatus, hue: SzHue) -> some View {
         Button { Task { await store.toggleYesterday(h.key) } } label: {
             HStack(spacing: 5) {
-                Image(systemName: s == .done ? "checkmark.circle.fill" : "circle").font(.caption)
+                PCSymbol(s == .done ? "checkmark.circle.fill" : "circle").font(.caption)
                 Text(s == .done ? "Tegnap megvolt" : "Tegnap is megvolt?").font(.caption.weight(.semibold))
             }
             .foregroundStyle(s == .done ? hue.text : VK.ink2)

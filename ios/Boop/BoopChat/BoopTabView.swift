@@ -337,7 +337,7 @@ struct BoopTabView: View {
 
     private func round(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
+            PCSymbol(symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
                 .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
         }
         .buttonStyle(.plain).accessibilityLabel(label)

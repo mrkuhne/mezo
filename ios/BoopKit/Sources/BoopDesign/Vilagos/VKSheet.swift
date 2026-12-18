@@ -64,7 +64,7 @@ public struct VKCloseButton: View {
     }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
         }
         .buttonStyle(.plain)
@@ -110,9 +110,9 @@ public struct VKButton: View {
         Button { if !busy { action() } } label: {
             HStack(spacing: 8) {
                 if busy { ProgressView().tint(ink) } else {
-                    if let icon { Image(systemName: icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
+                    if let icon { PCSymbol(icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
                     Text(title).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                    if let trailing { Image(systemName: trailing).font(.footnote.weight(.bold)).accessibilityHidden(true) }
+                    if let trailing { PCSymbol(trailing).font(.footnote.weight(.bold)).accessibilityHidden(true) }
                 }
             }
             .foregroundStyle(ink)

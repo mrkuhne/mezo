@@ -93,7 +93,7 @@ struct PTestWeightPage: View {
                     Spacer(minLength: 0)
                     if let rate = r.kgPerWeek {
                         HStack(spacing: 4) {
-                            Image(systemName: rate > 0.04 ? "arrow.up.right" : (rate < -0.04 ? "arrow.down.right" : "arrow.right"))
+                            PCSymbol(rate > 0.04 ? "arrow.up.right" : (rate < -0.04 ? "arrow.down.right" : "arrow.right"))
                                 .font(.headline.weight(.bold))
                             Text(testSigned(rate)).font(PCFont.number(20, .semibold, relativeTo: .title3))
                         }
@@ -128,7 +128,7 @@ struct PTestWeightPage: View {
             }()
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
-                    Image(systemName: "flag.checkered").font(.subheadline.weight(.semibold))
+                    PCSymbol("flag.checkered").font(.subheadline.weight(.semibold))
                     Text("\(testKg(t)) kg").font(PCFont.number(18, .semibold, relativeTo: .body))
                     Spacer(minLength: 0)
                     if let rr { Text(rr < 0.1 ? "elérted" : "−\(testNum(rr)) kg").font(PCFont.bodyStrong) }
@@ -221,7 +221,7 @@ struct PTestWeightPage: View {
                 }
                 if let gap {
                     HStack(spacing: 4) {
-                        Image(systemName: gap > 0 ? "arrow.up.right" : (gap < 0 ? "arrow.down.right" : "arrow.right")).font(.subheadline.weight(.bold))
+                        PCSymbol(gap > 0 ? "arrow.up.right" : (gap < 0 ? "arrow.down.right" : "arrow.right")).font(.subheadline.weight(.bold))
                         Text(testSigned(gap)).font(PCFont.number(20, .semibold, relativeTo: .title3))
                     }
                     .foregroundStyle(PC.ink2)

@@ -274,7 +274,7 @@ struct ExerciseFinder<Top: View>: View {
     private func toggleChip(_ title: String, on: Binding<Bool>) -> some View {
         Button { on.wrappedValue.toggle() } label: {
             HStack(spacing: 6) {
-                Image(systemName: on.wrappedValue ? "checkmark.circle.fill" : "circle")
+                PCSymbol(on.wrappedValue ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(on.wrappedValue ? VK.terheles2 : VK.ink3)
                 Text(title).font(.footnote.weight(.medium)).foregroundStyle(VK.fg)
                     .fixedSize(horizontal: false, vertical: true)

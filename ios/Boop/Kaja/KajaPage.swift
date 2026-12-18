@@ -493,7 +493,7 @@ struct KajaEmptyState: View {
             if waiting { skeleton } else {
                 VStack(spacing: 12) {
                     VKPageHead("Kaja").padding(.top, 6)
-                    Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
+                    PCSymbol(problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
                         .font(.title).foregroundStyle(VK.ink3).padding(.top, 140)
                     Text(problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.")
                         .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)

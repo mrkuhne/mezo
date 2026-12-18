@@ -212,7 +212,7 @@ struct PTestPage: View {
                             Spacer(minLength: 0)
                             if let up = w.paceUp {
                                 HStack(spacing: 4) {
-                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.headline.weight(.bold))
+                                    PCSymbol(up ? "arrow.up.right" : "arrow.down.right").font(.headline.weight(.bold))
                                     if let pace = w.pace { Text(pace).font(PCFont.bodyStrong).lineLimit(1).minimumScaleFactor(0.7) }
                                 }
                                 .foregroundStyle(paceColor(w))
@@ -281,7 +281,7 @@ struct PTestPage: View {
                                 if m.base != "–" { Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
                                 Spacer(minLength: 0)
                                 if store?.energy != nil {
-                                    Image(systemName: learned ? "checkmark.seal.fill" : "function").font(.system(size: 18, weight: .semibold))
+                                    PCSymbol(learned ? "checkmark.seal.fill" : "function").font(.system(size: 18, weight: .semibold))
                                         .foregroundStyle(learned ? PC.recovery : PC.ink3)
                                 }
                             }

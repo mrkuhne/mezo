@@ -262,7 +262,7 @@ struct NaploRow: View {
 
     private func smallButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.footnote.weight(.bold))
+            PCSymbol(symbol).font(.footnote.weight(.bold))
                 .foregroundStyle(enabled ? VK.ink : VK.ink3.opacity(0.5))
                 .frame(width: 40, height: 36)
                 .contentShape(.rect)

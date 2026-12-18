@@ -339,7 +339,7 @@ struct PantryConfirm: View {
             if m.needsLook {
                 Button { m.looked.toggle() } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: m.looked ? "checkmark.circle.fill" : "circle").nkFont(18)
+                        PCSymbol(m.looked ? "checkmark.circle.fill" : "circle").nkFont(18)
                         Text("Átnéztem a számokat — jó így").nkFont(14.5, .medium)
                     }
                     .foregroundStyle(VK.fg).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

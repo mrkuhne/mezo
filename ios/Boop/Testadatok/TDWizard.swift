@@ -330,7 +330,7 @@ struct TDWizard: View {
 
     private func healthLine(_ h: Double) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: "heart.fill").font(.caption).foregroundStyle(VK.worse).accessibilityHidden(true)
+            PCSymbol("heart.fill").font(.caption).foregroundStyle(VK.worse).accessibilityHidden(true)
             Text("Egészség app: \(tdKg(h)) %").font(.footnote).foregroundStyle(VK.ink2)
         }
     }

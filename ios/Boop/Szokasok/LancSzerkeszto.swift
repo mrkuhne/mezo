@@ -133,7 +133,7 @@ struct LancSzerkeszto: View {
 
     private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.subheadline.weight(.bold)).foregroundStyle(enabled ? VK.ink : VK.ink3)
+            PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(enabled ? VK.ink : VK.ink3)
                 .frame(width: 44, height: 44).background(Circle().fill(VK.track.opacity(enabled ? 1 : 0.4)))
         }
         .buttonStyle(.plain).disabled(!enabled).accessibilityLabel(label)

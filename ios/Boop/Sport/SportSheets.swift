@@ -62,7 +62,7 @@ struct SportLogSheet: View {
                 VKTintCard(hue: sportBlue, padding: 16) {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 6) {
-                            Image(systemName: "applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+                            PCSymbol("applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
                             Text("Az órádról").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         }
                         ViewThatFits(in: .horizontal) {

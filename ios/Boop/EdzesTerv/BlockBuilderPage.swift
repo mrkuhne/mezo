@@ -1000,7 +1000,7 @@ private struct CoverageHintBox: View {
         Button { if reduceMotion { why.toggle() } else { withAnimation(.snappy) { why.toggle() } } } label: {
             HStack(spacing: 5) {
                 Text("miért?").planFont(13, .medium).foregroundStyle(PlanInk.accent)
-                Image(systemName: why ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(PlanInk.accent)
+                PCSymbol(why ? "chevron.up" : "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(PlanInk.accent)
             }
             .frame(minHeight: 44).contentShape(Rectangle())
         }
@@ -1284,7 +1284,7 @@ private struct BuilderDayCard: View {
     /// The gear next to ⋯: the exercise's settings (sorozat and tartalék wheels, the rep ranges).
     private func gear(_ exercise: DraftExercise) -> some View {
         Button { ui.menuRow = nil; ui.sheet = .settings(exercise.id) } label: {
-            Image(systemName: "gearshape.fill").font(.subheadline).foregroundStyle(VK.ink2)
+            PCSymbol("gearshape.fill").font(.subheadline).foregroundStyle(VK.ink2)
                 .frame(width: 34, height: 34).background(Circle().fill(VK.fg.opacity(0.06)))
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }

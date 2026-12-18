@@ -39,7 +39,7 @@ struct PMaTanulasCard: View {
                                 }
                                 .lineLimit(1).minimumScaleFactor(0.7)
                                 if card.stepKcal != 0 {
-                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right").font(.subheadline.weight(.bold))
+                                    PCSymbol(up ? "arrow.up.right" : "arrow.down.right").font(.subheadline.weight(.bold))
                                         .foregroundStyle(up ? PC.load : PC.recovery)
                                 }
                             }
@@ -89,7 +89,7 @@ struct PMaHetedCard: View {
                     Spacer(minLength: 0)
                     ZStack {
                         if steps > 0 { PCDial(value: Double(done), max: Double(steps), hue: .sky, size: 64, valueText: "", accessibilityName: "A heted") }
-                        Image(systemName: done > 0 ? "arrow.right" : "play.fill").font(.subheadline.weight(.bold)).foregroundStyle(PC.onAction)
+                        PCSymbol(done > 0 ? "arrow.right" : "play.fill").font(.subheadline.weight(.bold)).foregroundStyle(PC.onAction)
                             .frame(width: 42, height: 42).background(Circle().fill(PC.action))
                     }
                 }
@@ -110,7 +110,7 @@ struct PMaHetedCard: View {
 
     private func mark(_ symbol: String, _ value: String, _ color: Color) -> some View {
         HStack(spacing: 5) {
-            Image(systemName: symbol).font(.subheadline.weight(.semibold)).foregroundStyle(color)
+            PCSymbol(symbol).font(.subheadline.weight(.semibold)).foregroundStyle(color)
             Text(value).font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
         }
     }

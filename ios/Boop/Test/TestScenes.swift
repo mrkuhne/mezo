@@ -126,7 +126,7 @@ struct TestSceneCarousel: View {
                         if let p = w.pace {
                             HStack(spacing: 6) {
                                 if let up = w.paceUp {
-                                    Image(systemName: up ? "arrow.up.right" : "arrow.down.right")
+                                    PCSymbol(up ? "arrow.up.right" : "arrow.down.right")
                                         .font(.subheadline.weight(.heavy)).accessibilityHidden(true)
                                 }
                                 Text("Trend · \(p)")
@@ -141,7 +141,7 @@ struct TestSceneCarousel: View {
                         }
                         if let t = w.toGoal {
                             HStack(spacing: 8) {
-                                Image(systemName: "flag.checkered").font(.headline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
+                                PCSymbol("flag.checkered").font(.headline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
                                 Text(t).font(.headline).foregroundStyle(VK.ink)
                             }
                         }

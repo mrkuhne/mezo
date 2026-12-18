@@ -38,7 +38,7 @@ struct VKMezoHead<Trailing: View>: View {
 
     var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+            PCSymbol(icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)

@@ -154,7 +154,7 @@ struct TudasReview: View {
     private func roundButton(_ symbol: String, _ title: String, _ tint: Color, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                Image(systemName: symbol).font(.title.weight(.bold)).foregroundStyle(.white)
+                PCSymbol(symbol).font(.title.weight(.bold)).foregroundStyle(.white)
                     .frame(width: 72, height: 72).background(Circle().fill(tint)).shadow(color: tint.opacity(0.5), radius: 12, y: 6)
                 Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
             }

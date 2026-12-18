@@ -227,7 +227,7 @@ struct PEtelWeekDoors: View {
         PCTray {
             Button { onOpen(.menu) } label: {
                 PCShelfRow(symbol: "calendar", hue: .food, title: "Heti menü", opens: true) {
-                    Image(systemName: statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
+                    PCSymbol(statusSymbol).font(.system(.subheadline, design: .rounded).weight(.bold))
                         .foregroundStyle(statusHue.text).accessibilityHidden(true)
                 }
                 .accessibilityElement(children: .ignore)

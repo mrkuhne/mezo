@@ -210,7 +210,7 @@ struct PEtelPage: View {
         PCWell(padding: 12, radius: 22, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
-                    Image(systemName: symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
+                    PCSymbol(symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
                         .accessibilityHidden(true)
                     Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                 }
