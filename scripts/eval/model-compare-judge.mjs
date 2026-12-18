@@ -1,20 +1,40 @@
 #!/usr/bin/env node
 // Blinded judge for the per-feature model comparison (mezo-r36n9.466).
 // Reads backend/target/eval/model-compare/<arm>/<feature>.jsonl, sends every judged item's arm outputs to one
-// OpenAI judge call under random labels, and appends verdicts to <root>/judge.jsonl. Resumable; stops before the cap.
+// judge call under random labels, and appends verdicts to <root>/judge.jsonl. Resumable; stops before the cap.
 //
 //   node scripts/eval/model-compare-judge.mjs --root backend/target/eval/model-compare --cap 15 [--limit 2]
-//        [--model gpt-6.3-astra] [--repass 0.2] [--seed 466]
+//        [--model claude-opus-5-5] [--via api|subscription] [--effort medium] [--repass 0.2] [--seed 466]
+//        [--out judge.jsonl]
+//
+// The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507). The model name picks the provider: claude-* goes
+// to the Anthropic API (ANTHROPIC_API_KEY), gpt-* to OpenAI (OPENAI_API_KEY). --via subscription sends a Claude model
+// through the local `claude` CLI on the owner's subscription instead (no API cost; the CLI must be logged in).
 import fs from 'node:fs';
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const JUDGED_FEATURES = ['chat_deep', 'proactive_feed', 'proactive_weekly_review', 'proactive_memoir',
   'character', 'companion_profile', 'companion_hypothesis'];
 export const CRITERIA = ['facts', 'rules', 'useful', 'hungarian'];
-// USD per 1M tokens, developers.openai.com/api/docs/pricing (2026-12-14).
+export const DEFAULT_JUDGE_MODEL = 'claude-opus-5-5';
+// USD per 1M tokens: developers.openai.com/api/docs/pricing (2026-12-14) and platform.claude.com pricing (2026-12-18).
 export const JUDGE_PRICES = { 'gpt-6.3-astra': { input: 8, cached: 0.4, output: 40 },
-  'gpt-6.2-sol': { input: 2, cached: 0.1, output: 10 } };
+  'gpt-6.2-sol': { input: 2, cached: 0.1, output: 10 },
+  'claude-opus-5-5': { input: 4, cached: 0.2, cacheWrite: 5, output: 20 },
+  'claude-sonnet-5-5': { input: 2, cached: 0.1, cacheWrite: 2.5, output: 10 } };
+
+/** Which way a judge call goes: the model name picks the API, `--via subscription` the local CLI (Claude only). */
+export function judgeRoute(model, via = 'api') {
+  const claude = model.startsWith('claude-');
+  if (via === 'subscription') {
+    if (!claude) throw new Error(`--via subscription needs a Claude model, got ${model}`);
+    return 'subscription';
+  }
+  if (via !== 'api') throw new Error(`unknown --via ${via} (api or subscription)`);
+  return claude ? 'anthropic' : 'openai';
+}
 
 /** Deterministic PRNG (mulberry32) so label order and the re-pass sample are reproducible. */
 export function rng(seed) {
@@ -176,6 +196,24 @@ export function parseVerdict(text, labels) {
   return byLabel;
 }
 
+/**
+ * The verdict schema for Claude's JSON outputs: no numeric bounds there (a 400), so a score is an enum of 1 to 5, and
+ * the OpenAI wrapper (name, strict) is dropped.
+ */
+export function claudeVerdictSchema(labels) {
+  const schema = structuredClone(verdictSchema(labels).schema);
+  const props = schema.properties.scores.items.properties;
+  for (const c of CRITERIA) props[c] = { type: 'integer', enum: [1, 2, 3, 4, 5] };
+  return schema;
+}
+
+/** Anthropic usage: input_tokens is the uncached part; cache reads and writes are counted beside it. */
+export function claudeCostOf(usage, price) {
+  return ((usage?.input_tokens ?? 0) * price.input + (usage?.cache_read_input_tokens ?? 0) * price.cached
+    + (usage?.cache_creation_input_tokens ?? 0) * (price.cacheWrite ?? price.input)
+    + (usage?.output_tokens ?? 0) * price.output) / 1e6;
+}
+
 export function costOf(usage, price) {
   const prompt = usage?.prompt_tokens ?? 0;
   const cached = usage?.prompt_tokens_details?.cached_tokens ?? 0;
@@ -187,23 +225,84 @@ export function shouldStop(spent, nextEstimate, cap) {
   return spent + nextEstimate > cap;
 }
 
-async function callJudge({ model, system, user, labels, apiKey }) {
-  const body = {
-    model, reasoning_effort: 'low',
-    messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-    response_format: { type: 'json_schema', json_schema: verdictSchema(labels) },
-  };
+async function postJson(url, headers, body) {
   for (let attempt = 1; ; attempt++) {
-    const res = await fetch('https://api.openai.com/v1/chat/completions', {
-      method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
+    const res = await fetch(url, { method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(body) });
     if (res.ok) return res.json();
     const text = await res.text();
     if (attempt >= 3 || (res.status < 500 && res.status !== 429)) throw new Error(`judge HTTP ${res.status}: ${text.slice(0, 300)}`);
     await new Promise((r) => setTimeout(r, 2000 * attempt));
   }
 }
+
+async function callOpenAi({ model, system, user, labels, effort }) {
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
+  const response = await postJson('https://api.openai.com/v1/chat/completions', { Authorization: `Bearer ${apiKey}` }, {
+    model, reasoning_effort: effort,
+    messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+    response_format: { type: 'json_schema', json_schema: verdictSchema(labels) },
+  });
+  return { text: response.choices[0].message.content, costUsd: costOf(response.usage, JUDGE_PRICES[model]) };
+}
+
+async function callAnthropic({ model, system, user, labels, effort }) {
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
+  // Thinking is adaptive by default on these models and counts into max_tokens; no temperature (a 400 there).
+  const response = await postJson('https://api.anthropic.com/v1/messages',
+    { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }, {
+      model, max_tokens: 16000, system, messages: [{ role: 'user', content: user }],
+      output_config: { effort, format: { type: 'json_schema', schema: claudeVerdictSchema(labels) } },
+    });
+  if (response.stop_reason !== 'end_turn') throw new Error(`judge stopped with ${response.stop_reason}`);
+  const text = response.content.find((b) => b.type === 'text')?.text;
+  if (!text) throw new Error('judge answer has no text block');
+  return { text, costUsd: claudeCostOf(response.usage, JUDGE_PRICES[model]) };
+}
+
+/** The `claude -p` arguments of one subscription judge call: no tools, no project or user settings, no saved session. */
+export function subscriptionArgs({ model, system, labels, effort }) {
+  return ['-p', '--model', model, '--effort', effort, '--system-prompt', system,
+    '--json-schema', JSON.stringify(claudeVerdictSchema(labels)), '--output-format', 'json', '--tools', '',
+    '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence'];
+}
+
+/** Reads the CLI's JSON result: the structured verdict, or the reason it failed (an expired login, a limit). */
+export function parseSubscriptionResult(stdout) {
+  let result;
+  try {
+    result = JSON.parse(stdout);
+  } catch {
+    throw new Error(`claude CLI did not answer with JSON: ${stdout.slice(0, 200)}`);
+  }
+  if (result.is_error) throw new Error(`claude CLI: ${result.result}`);
+  return result.structured_output ?? result.result;
+}
+
+function callSubscription(request) {
+  // Without the API key in its environment the CLI uses the logged-in subscription, not API credit.
+  const { ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ...env } = process.env;
+  return new Promise((resolve, reject) => {
+    const child = spawn('claude', subscriptionArgs(request), { env, stdio: ['pipe', 'pipe', 'pipe'] });
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (d) => { stdout += d; });
+    child.stderr.on('data', (d) => { stderr += d; });
+    child.on('error', (e) => reject(new Error(`cannot start the claude CLI: ${e.message}`)));
+    child.on('close', () => {
+      try {
+        resolve({ text: parseSubscriptionResult(stdout || stderr), costUsd: 0 });
+      } catch (e) {
+        reject(e);
+      }
+    });
+    child.stdin.end(request.user);
+  });
+}
+
+const CALLERS = { openai: callOpenAi, anthropic: callAnthropic, subscription: callSubscription };
 
 function args(argv) {
   const out = {};
@@ -247,18 +346,19 @@ async function main() {
   const a = args(process.argv.slice(2));
   const root = path.resolve(a.root ?? 'backend/target/eval/model-compare');
   const cap = Number(a.cap ?? 15);
-  const model = a.model ?? 'gpt-6.3-astra';
-  const price = JUDGE_PRICES[model];
+  const model = a.model ?? DEFAULT_JUDGE_MODEL;
+  const route = judgeRoute(model, a.via);
+  if (route !== 'subscription' && !JUDGE_PRICES[model]) throw new Error(`no price for judge model ${model}`);
+  // Claude checks the arithmetic on `medium`; the OpenAI judges ran on `low` (kept, so old runs repeat as they were).
+  const effort = a.effort ?? (route === 'openai' ? 'low' : 'medium');
   const repass = Number(a.repass ?? 0.2);
   const limit = a.limit ? Number(a.limit) : Infinity;
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
   const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
   const runDateFile = path.join(root, 'run-date');
   const runDate = a['run-date'] ?? (fs.existsSync(runDateFile) ? fs.readFileSync(runDateFile, 'utf8').trim()
     : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }));
   const personas = personaSummaries(runDate);
-  const out = path.join(root, 'judge.jsonl');
+  const out = path.join(root, a.out ?? 'judge.jsonl');
   const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
     .map((l) => JSON.parse(l)).map((v) => `${v.feature}|${v.itemId}|${v.pass}`) : []);
   const items = readItems(root);
@@ -291,14 +391,14 @@ async function main() {
           process.exitCode = 3;
           return;
         }
-        const response = await callJudge({ model, ...blind, apiKey });
-        const judgeCostUsd = costOf(response.usage, price);
+        const response = await CALLERS[route]({ model, effort, ...blind });
+        const judgeCostUsd = response.costUsd;
         spent += judgeCostUsd;
         estimate = Math.max(estimate, judgeCostUsd * 1.5);
-        const byLabel = parseVerdict(response.choices[0].message.content, blind.labels);
+        const byLabel = parseVerdict(response.text, blind.labels);
         const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
         fs.appendFileSync(out, `${JSON.stringify({ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]),
-          scores, judgeModel: model, judgeCostUsd })}\n`);
+          scores, judgeModel: model, judgeVia: route, judgeEffort: effort, judgeCostUsd })}\n`);
         calls++;
       }
     }
