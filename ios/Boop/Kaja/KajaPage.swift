@@ -229,11 +229,17 @@ struct KajaRoot: View {
         }
         .task { await watchJobs() }
         #if DEBUG
-        // review stills: `-previewEtelSub score|quality|glucose|factors|goals` opens that page
+        // review stills: `-previewEtelSub score|quality|glucose|factors|goals` opens that page; `calendar` the day
+        // picker with its marks, `ready` the drawer of a finished background analysis (mezo-r36n9.421.5)
         .task {
-            guard PorcelanLook.on, let s = UserDefaults.standard.string(forKey: "previewEtelSub").flatMap(Sub.init(rawValue:)) else { return }
+            guard PorcelanLook.on, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
             try? await Task.sleep(for: .seconds(1.5))
-            sub = s
+            if let s = Sub(rawValue: raw) { sub = s }
+            else if raw == "calendar" { calendarOpen = true }
+            else if raw == "ready" {
+                let d = MealDraft(date: today, slot: "lunch", title: "Csirkés rizstál", items: [], barcode: nil, lookupSource: LookupSource.none)
+                watcher.offer = PendingDraft(id: UUID(), capturedAt: Date(), date: today, text: nil, barcode: nil, photoRef: nil, state: .ready(d))
+            }
         }
         #endif
         // Porcelán: another page picked a day — this one moves to it (its own picks are answered in `pickDay`)

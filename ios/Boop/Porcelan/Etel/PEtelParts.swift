@@ -379,14 +379,19 @@ struct PEtelDayGrid: View {
             VStack(alignment: .leading, spacing: 1) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                 // the meal's kcal and its three macros in grams, each by its own icon in its own hue (mezo-r36n9.421.5)
-                HStack(spacing: 7) {
-                    Text("\(m.kcal) kcal").foregroundStyle(PC.ink2)
-                    PEtelMealMacro(symbol: "bolt.fill", grams: m.p, hue: .protein)
-                    PEtelMealMacro(symbol: "leaf.fill", grams: m.c, hue: .carbs)
-                    PEtelMealMacro(symbol: "drop.fill", grams: m.f, hue: .fat)
+                // narrow screens (the smallest iPhone): the macros move under the kcal
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 5) {
+                        Text("\(m.kcal) kcal").foregroundStyle(PC.ink2)
+                        macros(m)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text("\(m.kcal) kcal").foregroundStyle(PC.ink2)
+                        macros(m)
+                    }
                 }
                 .font(.system(.caption2, design: .rounded).weight(.semibold))
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(1)
             }
             Spacer(minLength: 2)
             PEtelScoreBadge(score: m.score, size: 28)
@@ -397,6 +402,14 @@ struct PEtelDayGrid: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PEtelDayGrid.spoken(m))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func macros(_ m: KVMeal) -> some View {
+        HStack(spacing: 5) {
+            PEtelMealMacro(symbol: "bolt.fill", grams: m.p, hue: .protein)
+            PEtelMealMacro(symbol: "leaf.fill", grams: m.c, hue: .carbs)
+            PEtelMealMacro(symbol: "drop.fill", grams: m.f, hue: .fat)
+        }
     }
 
     /// What a meal says to VoiceOver: time, name, energy, the three macros, the score.
@@ -412,10 +425,12 @@ private struct PEtelMealMacro: View {
     let grams: Int
     let hue: PCHue
     var body: some View {
-        HStack(spacing: 2) {
+        // grams without the unit, as on the shipping card: the icon says which macro, the spoken label says gramm
+        HStack(spacing: 1) {
             PCSymbol(symbol).foregroundStyle(hue.text)
-            Text("\(grams) g").foregroundStyle(PC.ink2)
+            Text("\(grams)").monospacedDigit().foregroundStyle(PC.ink2)
         }
+        .fixedSize()
     }
 }
 
