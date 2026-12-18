@@ -95,3 +95,20 @@ test('a stale lock is taken over only when its owner left nothing unpublished', 
   git(a, 'checkout', '-q', '--', STATE);
   assert.equal(run(b, 'lock').status, 0);
 });
+
+test('a frozen space takes nothing: check passes, every write is refused, a held lock can still be released', () => {
+  const { a } = setup();
+  assert.equal(run(a, 'lock').status, 0);
+  const s = JSON.parse(readFileSync(join(a, STATE), 'utf8'));
+  s.frozen = { since: '2026-12-18', note: 'owner froze the space' };
+  writeFileSync(join(a, STATE), JSON.stringify(s));
+  const check = run(a, 'check');
+  assert.equal(check.status, 0, check.stderr);
+  assert.match(check.stdout, /frozen since 2026-12-18/);
+  for (const cmd of [['plan'], ['lock'], ['payload', 'create', 'jegyek'], ['record', 'x=0123456789abcdef0123456789abcdef']]) {
+    const r = run(a, ...cmd);
+    assert.equal(r.status, 3, `${cmd[0]} must be refused`);
+    assert.match(r.stderr + r.stdout, /frozen since 2026-12-18/);
+  }
+  assert.equal(run(a, 'unlock', '--force').status, 0);
+});

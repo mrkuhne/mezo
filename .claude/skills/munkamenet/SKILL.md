@@ -35,7 +35,7 @@ at ~150k within 6–8 calls. In-place compaction took 16 sessions from 200–370
 ## After the plan OK — run to the end without questions (owner rule 2026-12-01, mezo-kmhhp)
 
 The owner starts the build, then works all day and cannot watch it. **The plan OK is the go for everything in the
-plan**: every step, commit, merge to main, push, deploy, phone install, live check, Notion and closing the issue.
+plan**: every step, commit, merge to main, push, deploy, phone install, live check and closing the issue.
 Never ask "mehet?", "folytassam?", which step comes next, or for a click, card or button between steps; never end a
 turn while a planned step can still be done. If one step is blocked, do every other step first.
 
@@ -124,8 +124,7 @@ Started with `/flow`: the brief is already the scope, the *Kész, ha…* list an
    link it and continue there; do not open a second one. Apply rule 5.
 2. **Which session?** The current one, if it is free. If it already has other unfinished work, propose one
    separate session to the owner.
-3. **One bd issue:** find it (`bd search`) or create it, then claim it. Boop work goes under epic `mezo-r36n9` with its
-   `_jegyek.json` row (the Notion push waits for the end). Larger work may have one child issue per step.
+3. **One bd issue:** find it (`bd search`) or create it, then claim it. Atlas work goes under epic `mezo-r36n9`. Larger work may have one child issue per step.
 4. **Memories, narrowly:** `bd memories <keyword>` for the 1–3 areas you will touch.
 5. **Kész, ha…:** write the done-checklist into the issue (`bd update <id> --acceptance "..."`), per CLAUDE.md.
 6. Set the title, then follow the flow below, or go straight to work for a small fix.
@@ -149,8 +148,7 @@ only for a large step with clearly independent tasks: every dispatch on `model: 
 unless the plan marks the task risky, one final review on the most capable model.
 
 Subagents are the way to keep bulky reading out of the session: long logs, wide searches and screenshot series go to
-a `model: "sonnet"` subagent that returns a summary. Read narrowly (`sed -n`, `grep`, `tail`). No Notion MCP calls
-outside the `boop-notion-sync` worker.
+a `model: "sonnet"` subagent that returns a summary. Read narrowly (`sed -n`, `grep`, `tail`).
 
 ## Lezárás — finish
 
@@ -159,13 +157,10 @@ Replaces `superpowers:finishing-a-development-branch` (no options menu, no PR, n
 1. Gates green → merge per CLAUDE.md §Git Workflow (rebase main → `--no-ff` merge → push → delete the branch);
    deploy/install if the change needs it. Intermediate steps stop here: save the state and start the next step.
 2. `bd close <id>`; remaining work becomes bd issues (Boop: under the epic).
-3. **Whole work done and the product changed:** update the sources (`_jegyek.json`, `_kiadasok.json`,
-   `_dontesek.json`, handbook page, `_funkciok.json`), commit and push, then push Notion once with the
-   `boop-notion-sync` agent → commit `_notion-state.json` → push → `unlock` (`boop-notion` skill §2).
-4. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
-5. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
+3. `node scripts/check-beads-backup.mjs --fix` → commit; `git pull --rebase && bd dolt push && git push`.
+4. Hungarian report (what the owner can now do, what was and was not checked, „Eltérések a tervtől”) + záró blokk,
    and `PushNotification` if it is available.
-6. **Archive:** only when the whole work is done and nothing waits on the owner. First check for linked sessions
+5. **Archive:** only when the whole work is done and nothing waits on the owner. First check for linked sessions
    (`list_sessions` `{"linked": true}`): archiving one can also archive its idle relatives. If any is still needed,
    leave this one open and say so. If the app asks for approval or refuses, leave it open, name it as ready to
    archive, and do not retry. A finished parallel session follows the same rule.
@@ -198,8 +193,6 @@ fő/al split no longer applies. Before building there, check that its branch con
    that must stay open; when in doubt, `get_session` → `parentSessionId` first.
 4. Report what was archived and what is left: one line per open work, with its one session linked. Verify that the
    befejezendő branches still exist.
-5. `node scripts/boop-notion-sync.mjs check` — if something waits and no work that owns it is still running, push
-   it once (`boop-notion` §2).
 
 ## Feladattípusok — the playbook
 

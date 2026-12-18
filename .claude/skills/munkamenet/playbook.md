@@ -17,7 +17,7 @@
 | **Előbb felderítés, aztán építés** | Új képernyő, új technika vagy gyanús hiba előtt egy olcsó kutató megnézi, hogyan csinálják ma a legjobbak (8. fejezet). |
 | **A UX/UI az első szempont** | Nem elég, ha működik: szépnek, gyorsnak és egyértelműnek kell lennie, minden állapotában (9. fejezet). |
 | **A teljesítmény mérhető** | Gyors indulás, akadásmentes görgetés, offline is használható, kíméli az akkut (9. fejezet). |
-| **Takarékos gép** | Olcsó modell a mellékmunkára, szűk olvasás, a Notion egyszer frissül, és tömörítés előtt a gép a jegybe menti az állást (10. fejezet). |
+| **Takarékos gép** | Olcsó modell a mellékmunkára, szűk olvasás, és tömörítés előtt a gép a jegybe menti az állást (10. fejezet). |
 
 **Hol kell a te jóváhagyásod** (2026-12-17 óta a méret dönti el): apróságnál és hibánál sehol, egy képernyőnél vagy funkciónál
 egyszer (②+③), nagy munkánál kétszer (①, majd ②+③).
@@ -30,7 +30,7 @@ eltérésnél áll meg, vagyis ha mást kapnál, mint amit megbeszéltetek, de a
 munkamenet skill „After the plan OK” részében vannak.
 
 **Bármilyen projekten?** Az alapelvek, a menet (kezdés → ötletelés → terv → építés → ellenőrzés → lezárás), az
-állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Atlas sajátja: a Notion-tér, az ízlés-lap, a szimulátoros kapu és a feladatkezelő részletei.
+állapotmentés és a takarékossági szabályok bárhol működnek. Ami csak a Mezo/Atlas sajátja: az ízlés-lap, a szimulátoros kapu és a feladatkezelő részletei.
 
 ---
 
@@ -96,7 +96,7 @@ sorokat olvassa ki.
 5. **Terv** a „Kész, ha…” listával, a próbaváltozattal együtt megmutatva → **②+③ egy OK**.
 6. **Építés ugyanebben a sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
 7. **Ellenőrzés a 9. fejezet mércéjével** (UX/UI + teljesítmény), majd egy friss szemű átnézés a legerősebb modellel.
-8. Lezárás: beolvasztás → telepítés a telefonra → végigjárás → jelentés képekkel → Notion egyszer → archiválás.
+8. Lezárás: beolvasztás → telepítés a telefonra → végigjárás → jelentés képekkel → archiválás.
 
 **Kész, ha:** a telefonon pontosan a jóváhagyott próbaváltozat látszik, minden állapotban, akadás nélkül.
 
@@ -118,7 +118,6 @@ sorokat olvassa ki.
 2. Építés → ellenőrzés → beolvasztás. A még be nem kapcsolt részek kapcsoló mögött várnak, így nem gyűlik egy hatalmas,
    kockázatos ág.
 3. **Állapotmentés** (5.4), majd ugyanitt jön a következő lépés. A ③ terv jóváhagyása már lefedi: nincs kérdés, kattintás vagy gomb.
-4. A Notion a **munka végén egyszer** frissül, nem lépésenként.
 
 ### 5.3 Párhuzamosság
 - Párhuzamos session csak akkor indul, ha **te kéred**, és a két rész **nem nyúl ugyanahhoz a fájlhoz**. Ez is
@@ -222,7 +221,7 @@ A tömörítés részleteket veszíthet, ezért a legutóbbi ÁLLAPOT és az ág
 | Egy teljes ellenőrzés, javítás után csak az érintett rész | Az étkezésoldal sorozatához 30 alsession készült, sok ismételt ellenőrzéssel. |
 | Végrehajtás alapból egy sessionben; alügynök-sor csak nagy, független részekre | A soros alügynökök (feladatonként építő és ellenőrző) a legdrágábbak. |
 | Szűk olvasás: célzott keresés, csak a kellő sorok; hosszú kimenetből csak a vége | A nagy fájlok és naplók a beszélgetésben ragadnak. |
-| A Notion egy munkasorozat végén egyszer frissül, egyszerre csak egy frissítés, kis munkással | A beszélgetésen belüli hívások a tokenek kb. 10%-át vitték; a párhuzamos frissítések dupla sorokat gyártottak. |
+| A Notion nem frissül (2026-12-18 óta befagyasztva) | Napi hat frissítés és a mentések harmada ment rá, és nem olvastad. Az állást tőlem kérdezed. |
 | Emlékek: célzott keresés a területre, nem a teljes lista | A teljes emléklista minden lépésben ott ült. |
 | Heti takarítás („takarítás”) | Ne maradjanak félkész vagy elfelejtett sessionök. |
 

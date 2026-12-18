@@ -98,7 +98,7 @@ merged, reordered or dropped by a phase plan; the progress log says why.
    ids, dependency graph, the slice backlog. Later phase plans update the roadmap.
 5. Ask the owner **in Hungarian business language** (CLAUDE.md §Communication): what he will feel after the phase,
    what it costs, the permission list, your recommendation. One message, one OK.
-6. On OK: record it (`bd comments add mezo-r36n9.485 "FÁZIS N TERV OK: <his words>"`, progress log, `_dontesek.json`
+6. On OK: record it (`bd comments add mezo-r36n9.485 "FÁZIS N TERV OK: <his words>"`, progress log, `14-decisions.md`
    only if he decided something new), copy each slice's *Kész, ha…* into its issue (`bd update <id> --acceptance`),
    then **build the first slice in this same session** without asking again.
 
@@ -137,10 +137,10 @@ This is how the next session and the owner follow the programme. Never skip it.
    `allapot:lezarva`. Stopping mid-slice instead: commit + push the branch, `bd comments add <id> "ÁLLAPOT: ≤10 lines
    (branch, last commit, done, exact next step, traps)"`, leave it `in_progress`.
 3. **Ripple:** if a deviation changes a later slice, update that issue's description now (`bd update <later> --description`
-   or a comment) and say so in the log. New work found → a new child issue under `mezo-r36n9.485` + its
-   `_jegyek.json` row; something dropped → `bd close --reason "dropped: …"` + `allapot:elvetve` + log line.
-4. **Docs the slice owns** (README §Doc map): update them in the same merge. Product-visible change → the Boop
-   handbook page, `_kiadasok.json` row (merge sha), `_funkciok.json` if a server feature reaches the app.
+   or a comment) and say so in the log. New work found → a new child issue under `mezo-r36n9.485`; something
+   dropped → `bd close --reason "dropped: …"` + log line.
+4. **Docs the slice owns** (README §Doc map): update them in the same merge. Product-visible change → `docs/features/boop-ios.md` and the
+   roadmap milestone (no Notion: frozen 2026-12-18).
 5. Session close per CLAUDE.md: `node scripts/check-beads-backup.mjs --fix` + commit, `bd dolt push`, `git push`,
    `git status` clean.
 
@@ -150,7 +150,6 @@ numbers vs baseline, the deviations in one line each, what the next session will
 the munkamenet záró blokk; **Hol folytasd** = "új munkamenet, `/atlas-memoria`". `PushNotification` if available.
 **Last slice of a phase:** a phase review instead — before/after eval table, what to switch on in production (ask
 for that OK with the exact list), and the next phase plan comes in the next session.
-**Notion:** push once per phase end via the `boop-notion-sync` worker (`boop-notion` skill §2), not per slice.
 
 ### 7. Programme close-out (all slices done)
 Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs, close `mezo-r36n9.485`, final report.
