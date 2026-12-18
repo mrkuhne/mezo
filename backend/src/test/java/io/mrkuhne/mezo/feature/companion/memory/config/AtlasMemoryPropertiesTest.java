@@ -22,7 +22,7 @@ class AtlasMemoryPropertiesTest {
     void testBind_shouldDefaultEverySwitchOff() throws IOException {
         AtlasMemoryProperties properties = bind(Map.of());
 
-        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
+        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
     }
 
     @Test
@@ -40,6 +40,20 @@ class AtlasMemoryPropertiesTest {
 
         assertThat(properties.durableJobs()).isTrue();
         assertThat(properties.decisionEngine()).isFalse();
+    }
+
+    @Test
+    void testBind_shouldReadAutoLearnAndRememberEnvAndNeedTheirPrerequisites() throws IOException {
+        AtlasMemoryProperties alone = bind(Map.of("MEZO_ATLAS_AUTO_LEARN", "true", "MEZO_ATLAS_REMEMBER", "true"));
+        AtlasMemoryProperties full = bind(Map.of("MEZO_ATLAS_AUTO_LEARN", "true", "MEZO_ATLAS_REMEMBER", "true",
+                "MEZO_ATLAS_STRUCTURED", "true", "MEZO_ATLAS_DECISION_ENGINE", "true"));
+
+        assertThat(alone.autoLearn()).isTrue();
+        assertThat(alone.explicitRemember()).isTrue();
+        assertThat(alone.autoLearnActive()).as("auto-learn without the decision engine is off").isFalse();
+        assertThat(alone.explicitRememberActive()).as("remember without structured extraction is off").isFalse();
+        assertThat(full.autoLearnActive()).isTrue();
+        assertThat(full.explicitRememberActive()).isTrue();
     }
 
     private static AtlasMemoryProperties bind(Map<String, Object> env) throws IOException {

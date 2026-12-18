@@ -30,6 +30,10 @@ public record AtlasMemoryProperties(
         boolean decisionEngine,
         /** 2.4 — per-turn memory work (fact + person extraction, forget propagation) through durable memory_job rows. */
         boolean durableJobs,
+        /** 2.3 — the risk policy persists the safest new facts by itself, visible and revocable (needs decision-engine). */
+        boolean autoLearn,
+        /** 2.3 — „jegyezd meg” / "remember that" persists the turn's own facts (needs structured-extraction). */
+        boolean explicitRemember,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
@@ -40,5 +44,15 @@ public record AtlasMemoryProperties(
     /** 2.2: the decision engine runs only on structured candidates — a switch whose prerequisite is off is off. */
     public boolean decisionEngineActive() {
         return decisionEngine && structuredExtraction;
+    }
+
+    /** 2.3: auto-learning acts only on decision-engine verdicts — without the engine it is off. */
+    public boolean autoLearnActive() {
+        return autoLearn && decisionEngineActive();
+    }
+
+    /** 2.3: „jegyezd meg” needs the structured gate (subject self, asserted) — without it it is off. */
+    public boolean explicitRememberActive() {
+        return explicitRemember && structuredExtraction;
     }
 }

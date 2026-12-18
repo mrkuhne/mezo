@@ -23,6 +23,6 @@ class AtlasMemoryScenarioTrustEvalIT extends AtlasMemoryScenarioEvalIT {
 
     @Override
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(false, false, false, true, true, true, false, false, false, 0.88, 0.93, 0.80);
+        return new AtlasMemoryProperties(false, false, false, true, true, true, false, false, false, false, false, 0.88, 0.93, 0.80);
     }
 }
