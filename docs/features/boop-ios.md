@@ -2149,8 +2149,17 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
   (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
 - **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
-  done). Until an area's run, its page is the prototype's (`előzetes`): the five main pages lack the bell, Ma and Napló the credit
-  counter, Ma the Monday weekly-prediction lead, Edzés the back link's own words for Atlas's workout.
+  done). Until an area's run, its page is the prototype's (`előzetes`); the bell, the credit counter and Ma's weekly lead came
+  with A2 (below), Edzés still lacks the back link's own words for Atlas's workout until A5.
+- **The header's doors (A2, `mezo-r36n9.421.4`, 2026-12-18).** `PCHeader` draws the bell (`PCBellButton`, clay bell, the to-do
+  count in a capsule in the page's hue) and the credit counter (`PCCreditCounter`, rolls up on a gain like `VKCreditCounter`) from
+  two environment values the shell sets on each page's stack: `pcBell` on all five, `pcCredit` on Ma and Napló (only once the
+  balance is known). No page passes them. Order: wordmark · („Ma") · calendar · page control · credit · bell · settings; a third
+  `ViewThatFits` row with the compact wordmark keeps the row on the smallest phone. `PorcelanShell` owns the bell's sheet
+  (`CsengoSheet`, its refresh key and loaders as in `VilagosShell`), Keretem, and `openBell` for an old-look bell inside it; its
+  chat router has `edzes_indit:<id>` and `sajat_edzes` (`mezo-r36n9.449`). Ma's Szakértők card leads with the Monday weekly
+  prediction (`PSzWeeklyBlock`, `Porcelan/Ma/PMaWeekly.swift`: last week's verdict and „Hasznos / Nem hasznos" as `PCChip`s,
+  this week's threshold big in a well, „+N heti jóslat a Szakértőknél" to the page; feedback via `SzakertokStore.rate`).
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
