@@ -76,6 +76,18 @@ struct PorcelanShell: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openCapture) private var openCapture
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    /// The bell (`mezo-r36n9.460`) in every page's header, and the stores its to-dos read (A2, `mezo-r36n9.421.4`).
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
+    @Environment(EvadStore.self) private var evad: EvadStore?
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
+    @State private var bellOpen = false
+    /// The screen a bell card asked for: opened once the sheet is down.
+    @State private var bellScreen: String?
+    /// The credit counter (`mezo-r36n9.458`) on Ma and Napló, and its door to Keretem.
+    @Environment(CreditStore.self) private var credit: CreditStore?
+    @State private var keretemOpen = false
 
     private var tab: PCTab { PCTab(rawValue: tabRaw) ?? .ma }
     private var chrome: PCChromeState { chromes[tab] ?? chromes[.ma]! }
@@ -93,6 +105,9 @@ struct PorcelanShell: View {
                     NavigationStack(path: path(t)) {
                         tabPage(t)
                             .environment(\.pcTabRoot, true)
+                            // the header's doors belong to the main page only: a page pushed over it draws its own head
+                            .environment(\.pcBell, headerBell)
+                            .environment(\.pcCredit, t == .ma || t == .naplo ? headerCredit : nil)
                             .toolbar(.hidden, for: .navigationBar)
                             .navigationDestination(for: ShellPage.self) { p in
                                 shellPage(p).vkZoomPage(p).vkPage()
@@ -124,6 +139,20 @@ struct PorcelanShell: View {
             }
         }
         .ignoresSafeArea(.keyboard)
+        .environment(\.openBell, { bellOpen = true })   // an old-look page's own bell opens the same sheet
+        .sheet(isPresented: $bellOpen, onDismiss: {
+            if let s = bellScreen { bellScreen = nil; openScreen(s) }
+        }) {
+            if let csengo {
+                CsengoSheet(model: csengo) { screen in bellScreen = screen; bellOpen = false }
+                    .vkSheetStyle([.large])
+            }
+        }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
+        .task { await loadForBell() }
+        .task(id: bellKey) { await refreshBell() }
+        .onChange(of: scenePhase) { _, p in if p == .active { Task { await refreshBell() } } }
+        .onChange(of: bellOpen) { _, open in if open { Task { await refreshBell() } } }
         .task(id: testadatok != nil) { await testadatok?.loadProfile() }
         .task(id: chrome.day) { await followDay() }
         .task(id: tabRaw) { await mount() }
@@ -136,7 +165,39 @@ struct PorcelanShell: View {
         .onChange(of: router?.workoutAsked) { _, asked in if asked == true { open(.tab(.edzes)) } }
         #if DEBUG
         .onAppear(perform: applyPreview)
+        .onAppear { if UserDefaults.standard.bool(forKey: "previewBell") { bellOpen = true } }
         #endif
+    }
+
+    // MARK: - The header's doors
+
+    /// The bell for every page's header (as the old head: shown with 0 until the bell's model is there).
+    private var headerBell: PCHeaderBell {
+        PCHeaderBell(count: csengo?.count ?? 0) { bellOpen = true }
+    }
+
+    /// The credit counter: only once the balance is known, as on the old head.
+    private var headerCredit: PCHeaderCredit? {
+        guard let credit, credit.overview != nil else { return nil }
+        return PCHeaderCredit(tenths: credit.balanceTenths) { keretemOpen = true }
+    }
+
+    /// What the bell's to-dos read (the old shell's rule): a change to any of them recomputes the bell.
+    private var bellKey: String {
+        let ledger = ritmus.map { $0.ledger.ledger(for: $0.today) }
+        return [evad?.overview?.menu?.status ?? "-", evad?.overview?.menu?.weekStart ?? "-",
+                "\(aHetedStore?.cardOpen ?? false)", "\(ledger?.checkIns.count ?? -1)", "\(ledger?.close != nil)",
+                "\(suly?.snapshot?.logs.count ?? -1)", "\(testadatok?.card?.minWeighInDays ?? 0)", tabRaw].joined(separator: "|")
+    }
+
+    private func refreshBell() async {
+        await csengo?.refresh(evad: evad, aHeted: aHetedStore, ritmus: ritmus, suly: suly, testadatok: testadatok)
+    }
+
+    /// The bell reads the menu and the weigh-ins from any page: if Ma has not loaded them yet, load them (cached first).
+    private func loadForBell() async {
+        if RutinFeature.enabled, evad?.overview == nil { await evad?.load() }
+        if suly?.snapshot == nil { await suly?.load() }
     }
 
     @ViewBuilder private func tabPage(_ t: PCTab) -> some View {
@@ -213,10 +274,17 @@ struct PorcelanShell: View {
 
     /// The screen one of the chat's cards points to (the server's closed list of names).
     private func openScreen(_ name: String) {
+        // *Indítom* on a saved own-workout card (mezo-r36n9.449): the Edzés page starts it
+        if name.hasPrefix("edzes_indit:") {
+            router?.ownWorkoutStart = String(name.dropFirst("edzes_indit:".count))
+            open(.tab(.edzes))
+            return
+        }
         switch name {
         case "ma": open(.tab(.ma))
         case "naplo": open(.tab(.naplo))
         case "edzes": open(.tab(.edzes))
+        case "sajat_edzes": router?.ownWorkoutAsked = true; open(.tab(.edzes))
         case "test": open(.tab(.test))
         case "etel": paths = [:]; select(.etel)
         case "lista": push(.room(RoomEntry(.fuel, sub: "list")))
@@ -224,7 +292,7 @@ struct PorcelanShell: View {
         case "alvas": push(.room(RoomEntry(.alvas)))
         case "suly": push(.room(RoomEntry(.suly)))
         case "testadatok": push(.testadatok(.page))
-        case "a_heted": push(.aHeted)
+        case "a_heted": if aHetedStore != nil { push(.aHeted) }   // never an empty page
         default: break
         }
     }

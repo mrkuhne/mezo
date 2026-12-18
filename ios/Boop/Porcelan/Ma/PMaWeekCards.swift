@@ -31,7 +31,7 @@ struct PMaTanulasCard: View {
                         PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 48, plinth: false)
                         VStack(alignment: .leading, spacing: 7) {
                             Text("Nézd át a múlt heted").font(PCFont.tile).foregroundStyle(PC.ink)
-                                .lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                                .lineLimit(4).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                             HStack(spacing: 6) {
                                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                                     Text(tdSigned(card.stepKcal)).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
@@ -80,7 +80,7 @@ struct PMaHetedCard: View {
                     PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 76, plinth: false)
                     VStack(alignment: .leading, spacing: 8) {
                         Text(done > 0 ? "Folytasd a múlt heted" : "Nézd át a múlt heted").font(PCFont.display(20, .semibold, relativeTo: .title3))
-                            .foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
+                            .foregroundStyle(PC.ink).lineLimit(4).minimumScaleFactor(0.85).fixedSize(horizontal: false, vertical: true)
                         HStack(spacing: 12) {
                             if !week.asks.isEmpty { mark("questionmark.bubble.fill", "\(week.asks.count)", PCHue.sky.text) }
                             if store.streak > 0 { mark("flame.fill", "\(store.streak)", PC.load) }

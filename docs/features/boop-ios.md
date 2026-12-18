@@ -2151,15 +2151,24 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
   (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
 - **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
-  done). Until an area's run, its page is the prototype's (`előzetes`): the five main pages lack the bell, Ma and Napló the credit
-  counter, Ma the Monday weekly-prediction lead, Edzés the back link's own words for Atlas's workout.
+  done). Until an area's run, its page is the prototype's (`előzetes`); the bell, the credit counter and Ma's weekly lead came
+  with A2 (below).
+- **The header's doors (A2, `mezo-r36n9.421.4`, shipped 2026-12-19, decision #271).** `PCHeader` draws the bell (`PCBellButton`, clay bell, the to-do
+  count in a capsule in the page's hue) and the credit counter (`PCCreditCounter`, rolls up on a gain like `VKCreditCounter`) from
+  two environment values the shell sets on each page's stack: `pcBell` on all five, `pcCredit` on Ma and Napló (only once the
+  balance is known). No page passes them. Order: wordmark · („Ma") · calendar · page control · credit · bell · settings; a third
+  `ViewThatFits` row with the compact wordmark keeps the row on the smallest phone. `PorcelanShell` owns the bell's sheet
+  (`CsengoSheet`, its refresh key and loaders as in `VilagosShell`), Keretem, and `openBell` for an old-look bell inside it; its
+  chat router has `edzes_indit:<id>` and `sajat_edzes` (`mezo-r36n9.449`). Ma's Szakértők card leads with the Monday weekly
+  prediction (`PSzWeeklyBlock`, `Porcelan/Ma/PMaWeekly.swift`: last week's verdict and „Hasznos / Nem hasznos" as `PCChip`s,
+  this week's threshold big in a well, „+N heti jóslat a Szakértőknél" to the page; feedback via `SzakertokStore.rate`).
 - **Étel (A3, `mezo-r36n9.421.5`, shipped 2026-12-19, decision #269 „Mehet, pontokkal”) is in sync** with today's food page: `KajaRoot` stays the one door (tab, Ma
   tile, router, pushed room with menu / list) and picks `PEtelPage`. What the prototype lacked is built: the calendar marks
   the days with a food score (`KajaCalendarMarks`: one `kajaDay` read per Monday-to-Sunday week of the month the calendar
   opens on, past weeks once, the shown week from the store; tests `BoopTests/KajaCalendarMarksTests`); the hour grid's meal
   cards show protein / carbohydrate / fat by their icons (under the kcal on the smallest iPhone; spoken in full); the ready
   drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
-  arrives with A2's header.
+  comes with A2's header.
 
 ### Porcelán Edzés page synced with today's tab (A5, `mezo-r36n9.421.3`, 2026-12-18)
 

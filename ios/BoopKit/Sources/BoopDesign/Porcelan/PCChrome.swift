@@ -62,7 +62,8 @@ public final class PCChromeState {
 
 /// The one header of ATLAS — a single short row, the same on all five pages: the wordmark, the calendar and the
 /// settings (owner, 2026-12-17: the Kavics header's layout in Porcelán's own type). On another day than today the calendar button carries that
-/// day's short date and a small „Ma" button returns to today; a page may add one control of its own.
+/// day's short date and a small „Ma" button returns to today; a page may add one control of its own. The bell (every
+/// page) and the credit counter (Ma, Napló) come from the shell through the environment (`pcBell`, `pcCredit`).
 public struct PCHeader<Control: View>: View {
     let isToday: Bool
     /// The shown day; its short date is written in the calendar button when it is not today.
@@ -72,6 +73,10 @@ public struct PCHeader<Control: View>: View {
     let onToday: () -> Void
     @ViewBuilder var control: Control
     @Environment(\.pcSkin) private var skin
+    /// The shell's doors (A2, `mezo-r36n9.421.4`): the bell on every main page, the credit counter where the shell
+    /// hands it in (Ma and Napló). A page never passes them: the header reads them, so every page has them.
+    @Environment(\.pcBell) private var bell
+    @Environment(\.pcCredit) private var credit
 
     public init(isToday: Bool, day: Date? = nil, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
                 onToday: @escaping () -> Void, @ViewBuilder control: () -> Control) {
@@ -84,23 +89,25 @@ public struct PCHeader<Control: View>: View {
         ViewThatFits(in: .horizontal) {
             row(dated: true)
             row(dated: false)
+            row(dated: false, compact: true)   // the bell and the credit counter on the smallest phone
         }
         .frame(height: 50)
         .animation(PCMotion.component, value: isToday)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
-    private func row(dated: Bool) -> some View {
-        HStack(spacing: 8) {
-            PCWordmark()
+    private func row(dated: Bool, compact: Bool = false) -> some View {
+        HStack(spacing: compact ? 4 : 8) {
+            PCWordmark(compact: compact)
             Spacer(minLength: 6)
             if !isToday {
                 Button(action: onToday) {
                     HStack(spacing: 5) {
                         Image(systemName: "arrow.uturn.backward").font(.system(size: 12, weight: .semibold)).accessibilityHidden(true)
-                        Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold)).fixedSize()
+                        // the narrowest row keeps the arrow only; VoiceOver still hears „Vissza a mai napra"
+                        if !compact { Text("Ma").font(.system(.subheadline, design: .rounded).weight(.semibold)).fixedSize() }
                     }
-                    .foregroundStyle(skin.hue.text).padding(.horizontal, 12).frame(height: 36)
+                    .foregroundStyle(skin.hue.text).padding(.horizontal, compact ? 0 : 12).frame(minWidth: 36).frame(height: 36)
                     .background { PCRaised(radius: 18) }
                     .frame(minHeight: 44).contentShape(Rectangle())
                 }
@@ -110,6 +117,8 @@ public struct PCHeader<Control: View>: View {
             }
             calendarButton(dated: dated)
             control
+            if let credit { PCCreditCounter(tenths: credit.tenths, action: credit.open) }
+            if let bell { PCBellButton(count: bell.count, action: bell.open) }
             PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular, action: onSettings)
         }
     }
@@ -149,6 +158,138 @@ public extension PCHeader where Control == EmptyView {
     init(isToday: Bool, day: Date? = nil, onCalendar: @escaping () -> Void, onSettings: @escaping () -> Void,
          onToday: @escaping () -> Void) {
         self.init(isToday: isToday, day: day, onCalendar: onCalendar, onSettings: onSettings, onToday: onToday) { EmptyView() }
+    }
+}
+
+// MARK: - The header's doors: the bell and the credit counter (A2, mezo-r36n9.421.4)
+
+/// The bell a main page's header shows (`mezo-r36n9.460`): how many to-dos wait on him, and the opener of its sheet.
+public struct PCHeaderBell: Sendable {
+    public let count: Int
+    public let open: @MainActor @Sendable () -> Void
+    public init(count: Int, open: @escaping @MainActor @Sendable () -> Void) { self.count = count; self.open = open }
+}
+
+/// The credit counter a main page's header shows (`mezo-r36n9.458`): the balance in tenths, and the door to Keretem.
+public struct PCHeaderCredit: Sendable {
+    public let tenths: Int
+    public let open: @MainActor @Sendable () -> Void
+    public init(tenths: Int, open: @escaping @MainActor @Sendable () -> Void) { self.tenths = tenths; self.open = open }
+}
+
+private struct PCBellKey: EnvironmentKey { static let defaultValue: PCHeaderBell? = nil }
+private struct PCCreditKey: EnvironmentKey { static let defaultValue: PCHeaderCredit? = nil }
+public extension EnvironmentValues {
+    /// Set by the shell for every main page; nil = no bell in the header.
+    var pcBell: PCHeaderBell? {
+        get { self[PCBellKey.self] }
+        set { self[PCBellKey.self] = newValue }
+    }
+    /// Set by the shell for the pages that show the balance (Ma, Napló); nil = no counter.
+    var pcCredit: PCHeaderCredit? {
+        get { self[PCCreditKey.self] }
+        set { self[PCCreditKey.self] = newValue }
+    }
+}
+
+/// The bell: a raised round button with the clay bell, the count of to-dos in a small capsule in the page's hue. The
+/// count is the button's spoken value; the drawn number is hidden so it is not said twice.
+public struct PCBellButton: View {
+    let count: Int
+    let action: @MainActor @Sendable () -> Void
+    @Environment(\.pcSkin) private var skin
+    public init(count: Int, action: @escaping @MainActor @Sendable () -> Void) { self.count = count; self.action = action }
+
+    public var body: some View {
+        Button { action() } label: {
+            PCSymbol("bell", size: 16, weight: .regular).foregroundStyle(PC.ink)
+                .frame(width: 40, height: 40)
+                .background { PCRaised(radius: 20) }
+                .overlay(alignment: .topTrailing) {
+                    if count > 0 {
+                        Text(count > 9 ? "9+" : "\(count)")
+                            .font(.system(.caption2, design: .rounded).weight(.bold)).monospacedDigit()
+                            .foregroundStyle(PC.tile)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Capsule().fill(skin.hue.text))
+                            .offset(x: 4, y: -3)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityLabel("Értesítések")
+        .accessibilityValue(count == 0 ? "nincs teendő" : "\(count) teendő")
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+    }
+}
+
+/// The credit counter: a raised capsule with the credit mark and the balance („41,2"). A gain climbs a tenth at a time
+/// with a short glow, as on the old head (`VKCreditCounter`); a loss, Reduce Motion or `still` just changes.
+public struct PCCreditCounter: View {
+    let tenths: Int
+    var still: Bool
+    let action: @MainActor @Sendable () -> Void
+    @State private var shown: Int?
+    @State private var glow = 0.0
+    @State private var rolling: Task<Void, Never>?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    public init(tenths: Int, still: Bool = false, action: @escaping @MainActor @Sendable () -> Void) {
+        self.tenths = tenths; self.still = still; self.action = action
+    }
+
+    private var calm: Bool { still || reduceMotion }
+
+    public var body: some View {
+        Button { action() } label: {
+            HStack(spacing: 6) {
+                VKCreditGlyph(color: PC.ink, size: 15, glow: glow)
+                Text(VKCreditCounter.text(shown ?? tenths))
+                    .font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit()
+                    .contentTransition(calm ? .opacity : .numericText(value: Double(shown ?? tenths)))
+                    .foregroundStyle(PC.ink)
+                    .lineLimit(1).fixedSize()
+            }
+            .padding(.leading, 11).padding(.trailing, 13)
+            .frame(minHeight: 40)
+            .background { PCRaised(radius: 20) }
+            .frame(minHeight: 44)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Kredit: \(VKCreditCounter.text(tenths))")
+        .accessibilityHint("Megnyitja a Keretemet")
+        .accessibilityAddTraits(.isButton)
+        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        .onAppear { if shown == nil { shown = tenths } }
+        .onChange(of: tenths) { old, new in roll(from: shown ?? old, to: new) }
+        .onDisappear { rolling?.cancel() }
+    }
+
+    private func roll(from: Int, to: Int) {
+        rolling?.cancel()
+        if calm || to < from {
+            withAnimation(PCMotion.component) { shown = to }
+            return
+        }
+        let interval = min(0.22, max(0.07, 3.0 / Double(to - from)))
+        rolling = Task { @MainActor in
+            withAnimation(.easeOut(duration: 0.5)) { glow = 1 }
+            var v = from
+            while v < to {
+                try? await Task.sleep(for: .seconds(interval))
+                if Task.isCancelled { return }
+                v += 1
+                withAnimation(.smooth(duration: interval * 0.95)) { shown = v }
+            }
+            try? await Task.sleep(for: .seconds(0.35))
+            withAnimation(.easeInOut(duration: 1.1)) { glow = 0 }
+        }
     }
 }
 
