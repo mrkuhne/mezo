@@ -11,12 +11,14 @@
 | `mezo.companion.atlas.current-rule` (`MEZO_ATLAS_CURRENT_RULE`) | 1.2 | **off** | every reader runs its old query | set the env back to false; no data to undo |
 | `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **off** | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |
 | `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | off | not read yet | — |
+| `mezo.companion.atlas.durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`) | 2.4 | **off** | no `memory_job` read or write; the after-commit listeners extract as before; the recovery sweep is a no-op | set false; rows already in `memory_job` are ignored (purged by hand if wanted: `delete from memory_job`) |
 
 ## Migrations
 
 | Changeset | Slice | What | Rollback |
 |---|---|---|---|
 | `202612151000_mezo-r36n9.485.2_learned_fact_replaces` | 1.2 | `learned_fact.replaces_fact_id uuid` nullable, FK to `knowledge_fact` on delete set null; empty for every existing row | `alter table learned_fact drop column replaces_fact_id` (in the changeset) |
+| `202612181800_mezo-r36n9.485.8_memory_job` | 2.4 | new table `memory_job` (post-turn work ledger; no user text), empty until `durable-jobs` is on | `drop table memory_job` (in the changeset) |
 
 ## Unswitched data changes (invisible until a reader uses them)
 

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -156,6 +158,8 @@ public class FactExtractionService {
     /** Atlas 2.2 (decision-engine): neighbours of a candidate and the one relation call of a turn. */
     private final FactNeighbourLookup neighbourLookup;
     private final FactRelationJudge relationJudge;
+    /** Atlas 2.4 (durable-jobs): the write transaction marks the turn's job done — a replay never writes twice. */
+    private final MemoryJobs memoryJobs;
 
     /**
      * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
@@ -172,6 +176,15 @@ public class FactExtractionService {
      * relation call) run outside any database transaction; the writes run in one short transaction afterwards.
      */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
+        return extractFromTurn(userId, userMessageId, userContent, assistantContent, false);
+    }
+
+    /**
+     * Atlas 2.4 (durable-jobs): {@code strict} — run as a {@code memory_job} — makes a failed model call throw, so
+     * the job records the failure and is retried; otherwise the failure is logged and the turn learns nothing.
+     */
+    public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent,
+                               boolean strict) {
         // Atlas 1.4 (user-only-evidence): Boop's reply is never evidence, and an instruction or a hypothetical is
         // refused in code before any model call
         boolean userOnly = atlas.userOnlyEvidence();
@@ -195,6 +208,9 @@ public class FactExtractionService {
                     () -> companionLlm.complete(promptPersona.render(userId, systemPrompt), transcript));
         } catch (Exception e) {
             log.warn("Fact extraction LLM call failed for user {}", userId, e);
+            if (strict) {
+                throw new SystemRuntimeErrorException(SystemMessage.error("COMPANION_MEMORY_JOB_MODEL_FAILED").build());
+            }
             return 0;
         }
 
@@ -237,6 +253,10 @@ public class FactExtractionService {
         // belongs to this, the saving, transaction.
         if (extractionGate.isBlocked(userMessageId)) {
             log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
+            return new Outcome(0, false);
+        }
+        // Atlas 2.4: an earlier run of this turn's job already wrote — a replay adds nothing (no reinforcement either)
+        if (!memoryJobs.firstWrite(MemoryJobs.FACT_EXTRACTION, userMessageId)) {
             return new Outcome(0, false);
         }
         // Atlas 1.2: with supersede-on-correction on, going BACK to a replaced value ("vegán vagyok" again after "eszem
@@ -419,6 +439,10 @@ public class FactExtractionService {
             // S8: the turn may have been forgotten while the model calls ran — the gate locks inside this transaction
             if (extractionGate.isBlocked(userMessageId)) {
                 log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
+                return BLOCKED;
+            }
+            // Atlas 2.4: an earlier run already wrote this turn — no second MERGE / REINFORCE on a replay
+            if (!memoryJobs.firstWrite(MemoryJobs.FACT_EXTRACTION, userMessageId)) {
                 return BLOCKED;
             }
             int written = 0;

@@ -74,7 +74,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### auth
 
 *BE + API* · read next: [docs/features/_platform-auth-security.md](features/_platform-auth-security.md) (updated 2026-12-14, done) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-14, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-18, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/auth`
   - **entities→tables:** `AppUserEntity`→`app_user`, `InviteEntity`→`invite`, `LearningPauseEntity`→`learning_pause`
@@ -401,7 +401,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   [docs/features/me.md](features/me.md) (updated 2026-12-17, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
-  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-14, mixed)
+  [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-18, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
@@ -428,12 +428,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `GraphNodeRepository`, `GraphStructureQuery`, `GraphTraversalQuery`, `HistoricalTurnQuery`,
     `KnowledgeFactRepository`, `KnowledgeFactRetrievalQuery`, `KnowledgePortraitRepository`, `LearnedFactRepository`,
     `LexicalMemoryQuery`, `MemoryEmbeddingAnnQuery`, `MemoryEmbeddingRepository`, `MemoryForgetVetoRepository`,
-    `MemoryHealthQuery`, `MemoryItemRepository`, `MemoryKeywordQuery`, `MemoryNeighborQuery`, `MemoryPromptTraceQuery`,
-    `MemoryRetrievalFeedbackRepository`, `MemoryRetrievalResultRepository`, `MemoryRetrievalRunCountRow`,
-    `MemoryRetrievalRunRepository`, `MemorySourceRepairQuery`, `MemorySourceVisibilitySql`, `MemoryVectorPointQuery`,
-    `MemoryVectorRepository`, `MessageFeedbackRepository`, `PatternEventRepository`, `PatternRepository`,
-    `PeriodSummaryRepository`, `PersonalRecordQuery`, `PersonalRecordSource`, `TextSignalRepository`,
-    `WeeklyScoreRepository`
+    `MemoryHealthQuery`, `MemoryItemRepository`, `MemoryJobQuery`, `MemoryKeywordQuery`, `MemoryNeighborQuery`,
+    `MemoryPromptTraceQuery`, `MemoryRetrievalFeedbackRepository`, `MemoryRetrievalResultRepository`,
+    `MemoryRetrievalRunCountRow`, `MemoryRetrievalRunRepository`, `MemorySourceRepairQuery`,
+    `MemorySourceVisibilitySql`, `MemoryVectorPointQuery`, `MemoryVectorRepository`, `MessageFeedbackRepository`,
+    `PatternEventRepository`, `PatternRepository`, `PeriodSummaryRepository`, `PersonalRecordQuery`,
+    `PersonalRecordSource`, `TextSignalRepository`, `WeeklyScoreRepository`
   - **services:** `AboutMeService`, `AboutMeUndoListener`, `AdviceRankPort`, `AnswerAttribution`, `BoopDayContext`,
     `CandidateReplacement`, `CandidateSnooze`, `ChatCreditGate`, `ChatDaySignalService`, `ChatFileReader`,
     `ChatFileService`, `ChatForgetService`, `ChatMemoryBlocks`, `ChatMemoryContextAdapter`, `ChatMentionListener`,
@@ -461,30 +461,30 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `LlmMemoryQueryRewriter`, `LlmMemoryReranker`, `MeWeekService`, `MemoryAction`, `MemoryCandidateFusion`,
     `MemoryChunkText`, `MemoryContextBlock`, `MemoryContextRenderer`, `MemoryContextSelector`, `MemoryContextService`,
     `MemoryDecisionEngine`, `MemoryEvidence`, `MemoryFence`, `MemoryForgottenEvent`, `MemoryItemFeedbackService`,
-    `MemoryObservatoryService`, `MemoryProjectionEvent`, `MemoryProjectionListener`, `MemoryProjectionService`,
-    `MemoryProjectionWriter`, `MemoryQueryAnalyzer`, `MemoryQueryEmbedder`, `MemoryQueryPreparer`,
-    `MemoryQueryRewriter`, `MemoryReembeddingJob`, `MemoryReembeddingService`, `MemoryReranker`,
-    `MemoryRetrievalAuditWriter`, `MemoryRetrievalRetentionJob`, `MemoryRetriever`, `MemoryShadowRunner`,
-    `MemorySourceRepairService`, `MesoContextAssembler`, `MesoReviewGenerator`, `MesoReviewListener`,
-    `MessageExtractionGate`, `MessageFeedbackRecordedEvent`, `MessageFeedbackService`, `MetricDomain`, `MetricKey`,
-    `MetricSeriesService`, `MetricValueKind`, `NudgeSendPort`, `ObservationBudget`, `ObservationContextService`,
-    `ObservationFeedService`, `ObservationLead`, `ObservationOwnerLock`, `ObservationRecoveryService`,
-    `ObservationSourceIcon`, `OwnerToday`, `PairCheckInNeedSource`, `PastRecall`, `PatternConfirmedEvent`,
-    `PatternDetectionJob`, `PatternDetectionService`, `PatternEventAppender`, `PatternGate`, `PatternImpactSource`,
-    `PatternMonitorService`, `PatternPairDetailService`, `PatternRetractedEvent`, `PatternService`, `PatternWording`,
-    `PatternWordingBackfillService`, `PearsonCorrelation`, `PeopleRecall`, `PeopleSnapshotBlock`,
-    `PeriodSummaryService`, `PersonExtractionResult`, `PersonExtractionService`, `PersonFactExtractionListener`,
-    `PersonFactExtractionService`, `PersonGraphEdgeAdapter`, `PersonalBaselineContext`, `PersonalContextAssembler`,
-    `PersonalMemorySearchService`, `PersonalRecordService`, `PhotoNoteWriter`, `PlanExecutor`, `PlanValidator`,
-    `PlannerContext`, `ProfileAssembler`, `ProfileAssemblerJob`, `ProfilePromptAssembler`, `PromptMemoryAssembler`,
-    `ProvenanceRetentionJob`, `QuarterlyReviewJob`, `QuarterlyReviewService`, `Quarters`, `QuickNoticePreScreen`,
-    `QuickNoticeService`, `ReflectionDigestService`, `ReflectionJob`, `ReflectionMemoryGateway`,
-    `ReflectionPromptBlock`, `ReflectionReplyRecorder`, `ReflectionReplyService`, `RetrieverDeadline`,
-    `SeasonSuggestion`, `SimilarDaysRecall`, `StructuredFactGate`, `TeamChatInterventionKeySource`,
-    `TestPlanValidator`, `TextSignalCatchUpService`, `TextSignalExtractor`, `TextSignalListener`,
-    `TextSignalSeriesService`, `TextSignalService`, `ToolCatalogue`, `ToolEvidenceCutoff`, `ToolOutcomeDigest`,
-    `TraceDisposition`, `TranscriptionService`, `TurnAnswerer`, `TurnGear`, `TurnGearAnalyzer`, `TurnGearRouter`,
-    `TurnMemoryService`, `TurnPhase`, `TurnPlan`, `TurnPlanParser`, `TurnPlanner`, `TurnProvenance`,
+    `MemoryJobRecovery`, `MemoryJobRecoveryJob`, `MemoryJobWriter`, `MemoryJobs`, `MemoryObservatoryService`,
+    `MemoryProjectionEvent`, `MemoryProjectionListener`, `MemoryProjectionService`, `MemoryProjectionWriter`,
+    `MemoryQueryAnalyzer`, `MemoryQueryEmbedder`, `MemoryQueryPreparer`, `MemoryQueryRewriter`, `MemoryReembeddingJob`,
+    `MemoryReembeddingService`, `MemoryReranker`, `MemoryRetrievalAuditWriter`, `MemoryRetrievalRetentionJob`,
+    `MemoryRetriever`, `MemoryShadowRunner`, `MemorySourceRepairService`, `MesoContextAssembler`,
+    `MesoReviewGenerator`, `MesoReviewListener`, `MessageExtractionGate`, `MessageFeedbackRecordedEvent`,
+    `MessageFeedbackService`, `MetricDomain`, `MetricKey`, `MetricSeriesService`, `MetricValueKind`, `NudgeSendPort`,
+    `ObservationBudget`, `ObservationContextService`, `ObservationFeedService`, `ObservationLead`,
+    `ObservationOwnerLock`, `ObservationRecoveryService`, `ObservationSourceIcon`, `OwnerToday`,
+    `PairCheckInNeedSource`, `PastRecall`, `PatternConfirmedEvent`, `PatternDetectionJob`, `PatternDetectionService`,
+    `PatternEventAppender`, `PatternGate`, `PatternImpactSource`, `PatternMonitorService`, `PatternPairDetailService`,
+    `PatternRetractedEvent`, `PatternService`, `PatternWording`, `PatternWordingBackfillService`, `PearsonCorrelation`,
+    `PeopleRecall`, `PeopleSnapshotBlock`, `PeriodSummaryService`, `PersonExtractionResult`, `PersonExtractionService`,
+    `PersonFactExtractionListener`, `PersonFactExtractionService`, `PersonGraphEdgeAdapter`, `PersonalBaselineContext`,
+    `PersonalContextAssembler`, `PersonalMemorySearchService`, `PersonalRecordService`, `PhotoNoteWriter`,
+    `PlanExecutor`, `PlanValidator`, `PlannerContext`, `ProfileAssembler`, `ProfileAssemblerJob`,
+    `ProfilePromptAssembler`, `PromptMemoryAssembler`, `ProvenanceRetentionJob`, `QuarterlyReviewJob`,
+    `QuarterlyReviewService`, `Quarters`, `QuickNoticePreScreen`, `QuickNoticeService`, `ReflectionDigestService`,
+    `ReflectionJob`, `ReflectionMemoryGateway`, `ReflectionPromptBlock`, `ReflectionReplyRecorder`,
+    `ReflectionReplyService`, `RetrieverDeadline`, `SeasonSuggestion`, `SimilarDaysRecall`, `StructuredFactGate`,
+    `TeamChatInterventionKeySource`, `TestPlanValidator`, `TextSignalCatchUpService`, `TextSignalExtractor`,
+    `TextSignalListener`, `TextSignalSeriesService`, `TextSignalService`, `ToolCatalogue`, `ToolEvidenceCutoff`,
+    `ToolOutcomeDigest`, `TraceDisposition`, `TranscriptionService`, `TurnAnswerer`, `TurnGear`, `TurnGearAnalyzer`,
+    `TurnGearRouter`, `TurnMemoryService`, `TurnPhase`, `TurnPlan`, `TurnPlanParser`, `TurnPlanner`, `TurnProvenance`,
     `UnavailableReason`, `ValidatedPlan`, `WeekContextRenderer`, `WeeklyScoreService`, `WeightByDateSupport`
   - **controllers→contract:** `CompanionController`→`CompanionApi`,
     `CompanionDayContextController`→`CompanionDayContextApi`, `CompanionEffectsController`→`CompanionEffectsApi`,
@@ -580,7 +580,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 363 IT + 167 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 366 IT + 167 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
     `AnchoredConversationIT`, `AnswerAttributionIT`, `AtlasDecisionEngineIT`, `AtlasMemoryIsolationAllOnIT`,
     `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`, `AtlasMemoryScenarioCurrentRuleEvalIT`,
@@ -648,18 +648,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `LlmModelBackgroundRoutingIT`, `LlmModelRoutingIT`, `MeWeekControllerIT`, `MeWeekServiceFuelFetchCountIT`,
     `MeWeekTrendIT`, `MealRhythmDriftRuleSwitchOffIT`, `MemoryContextBlockIT`, `MemoryContextServiceIT`,
     `MemoryEmbeddingAnnQueryIT`, `MemoryEmbeddingRepositoryIT`, `MemoryEmbeddingWriterIT`, `MemoryForgetSchemaIT`,
-    `MemoryLlmUsageIsolationIT`, `MemoryObservatorySimilarDaysDisabledIT`, `MemoryObservatorySimilarDaysIT`,
-    `MemoryObservatorySimilarDaysOutageIT`, `MemoryPlatformPersistenceIT`, `MemoryPlatformPropertiesIT`,
-    `MemoryProjectionFailureIsolationIT`, `MemoryProjectionServiceIT`, `MemoryProjectionWriterIT`,
-    `MemoryQueryPreparerIT`, `MemoryReembeddingIT`, `MemoryRetrievalDeterministicEvalIT`,
-    `MemoryRetrievalFeedbackApiIT`, `MemoryRetrievalRetentionForgetV2IT`, `MemoryRetrievalRetentionIT`,
-    `MemorySourceRepairIT`, `MemoryToolsRenderIT`, `MemoryToolsSimilarDaysDisabledIT`, `MemoryToolsSimilarDaysIT`,
-    `MesoReviewGeneratorIT`, `MessageFeedbackPersistenceIT`, `MetricSeriesCheckinItemsIT`, `MetricSeriesCoachingIT`,
-    `MetricSeriesDerivedIT`, `MetricSeriesExpansionIT`, `MetricSeriesFollowupIT`, `MetricSeriesNutrientIT`,
-    `MetricSeriesServiceIT`, `ModelCompareEvalIT`, `MotivationSlumpRuleIT`, `NoteEmbeddingBudgetIT`,
-    `NoteEmbeddingCatchUpIT`, `NoteEmbeddingSwitchOffIT`, `NoteEmbeddingWriterIT`, `NoteMentionCatchUpIT`,
-    `NoteVectorLifecycleBudgetIT`, `NoteVectorLifecycleIT`, `ObservationContextServiceIT`, `ObservationRecoveryApiIT`,
-    `ObservationRecoveryBatchApiIT`, `OpenAiEmbeddingWiringIT`, `OpenAiProviderWiringIT`,
+    `MemoryJobFastPathIT`, `MemoryJobRecoveryIT`, `MemoryJobsOffIT`, `MemoryLlmUsageIsolationIT`,
+    `MemoryObservatorySimilarDaysDisabledIT`, `MemoryObservatorySimilarDaysIT`, `MemoryObservatorySimilarDaysOutageIT`,
+    `MemoryPlatformPersistenceIT`, `MemoryPlatformPropertiesIT`, `MemoryProjectionFailureIsolationIT`,
+    `MemoryProjectionServiceIT`, `MemoryProjectionWriterIT`, `MemoryQueryPreparerIT`, `MemoryReembeddingIT`,
+    `MemoryRetrievalDeterministicEvalIT`, `MemoryRetrievalFeedbackApiIT`, `MemoryRetrievalRetentionForgetV2IT`,
+    `MemoryRetrievalRetentionIT`, `MemorySourceRepairIT`, `MemoryToolsRenderIT`, `MemoryToolsSimilarDaysDisabledIT`,
+    `MemoryToolsSimilarDaysIT`, `MesoReviewGeneratorIT`, `MessageFeedbackPersistenceIT`, `MetricSeriesCheckinItemsIT`,
+    `MetricSeriesCoachingIT`, `MetricSeriesDerivedIT`, `MetricSeriesExpansionIT`, `MetricSeriesFollowupIT`,
+    `MetricSeriesNutrientIT`, `MetricSeriesServiceIT`, `ModelCompareEvalIT`, `MotivationSlumpRuleIT`,
+    `NoteEmbeddingBudgetIT`, `NoteEmbeddingCatchUpIT`, `NoteEmbeddingSwitchOffIT`, `NoteEmbeddingWriterIT`,
+    `NoteMentionCatchUpIT`, `NoteVectorLifecycleBudgetIT`, `NoteVectorLifecycleIT`, `ObservationContextServiceIT`,
+    `ObservationRecoveryApiIT`, `ObservationRecoveryBatchApiIT`, `OpenAiEmbeddingWiringIT`, `OpenAiProviderWiringIT`,
     `PatternDetectionJobSwitchOffIT`, `PatternDetectionServiceIT`, `PatternServiceConfirmIT`,
     `PatternWordingBackfillServiceIT`, `PeopleRecallFailOpenIT`, `PeopleRecallIT`, `PeopleRecallStreamIT`,
     `PeopleRecallSwitchOffIT`, `PeriodSummaryPersistenceIT`, `PeriodSummaryServiceIT`, `PersistentPainRuleIT`,

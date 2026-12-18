@@ -50,6 +50,23 @@ forget (phrase / drawer) ──► tombstone + veto ──► propagation: items
                                                    history window, tool history
 ```
 
+### Durable post-turn work (Atlas 2.4, switch `durable-jobs`)
+
+```text
+chat turn transaction ──► ai_message rows + ChatTurnCompleted
+     │  BEFORE_COMMIT: MemoryJobWriter ──► memory_job (FACT_EXTRACTION, PERSON_FACT_EXTRACTION; pending)
+     │                 (none for a paused turn or a forget request; a forget writes FORGET_PROPAGATION + its days)
+     ▼ commit
+AFTER_COMMIT fast path: claim pending → running ──► extractor (strict: a model failure throws)
+     │                                                   │ write transaction: S8 gate + MemoryJobs.firstWrite
+     │                                                   │ (marks the job done WITH the rows it writes)
+     ▼                                                   ▼
+MemoryJobRecovery (every 60 s): pending > 2 min, running > 10 min, failed past backoff (1, 5, 30, 120 min)
+     │  re-reads the turn by id; skips a forgotten / deleted turn or a paused owner; 5th failure → abandoned
+     ▼
+retention: done after 14 days, abandoned after 90 days (hard delete; the rows hold no user text)
+```
+
 ## Switches
 
 See the catalogue in `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` §Switch catalogue; rollout state per switch

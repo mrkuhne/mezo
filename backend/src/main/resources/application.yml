@@ -714,6 +714,10 @@ mezo:
       # retention; nothing else changes). Previously gated ONLY by mezo.feature.companion.enabled.
       memory-retrieval-retention-job:
         enabled: true
+      # Atlas 2.4 (mezo-r36n9.485.8): retries lost / failed memory jobs and purges finished ones (schedule:
+      # mezo.companion.memory-jobs.recovery-delay-ms); with durable-jobs off it finds nothing to do.
+      memory-job-recovery-job:
+        enabled: true
       # S9.7 provenance retention (mezo-rj214.7, schedule: mezo.companion.turn.provenance.cron);
       # off = the ProvenanceRetentionJob bean does not exist (tool_outcomes keeps aging past 90
       # days; tool_calls, the ask half, is never touched by this job regardless).
@@ -1382,10 +1386,15 @@ mezo:
       structured-extraction: ${MEZO_ATLAS_STRUCTURED:false}
       # 2.2 — one code-decided action per candidate (needs structured-extraction).
       decision-engine: ${MEZO_ATLAS_DECISION_ENGINE:false}
+      # 2.4 — per-turn memory work through durable memory_job rows + a recovery sweep (survives a restart).
+      durable-jobs: ${MEZO_ATLAS_DURABLE_JOBS:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}
       decision-ambiguous-similarity: ${MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY:0.80}
+    # Atlas 2.4 — the memory-job recovery sweep (fixed delay between runs).
+    memory-jobs:
+      recovery-delay-ms: 60000
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same

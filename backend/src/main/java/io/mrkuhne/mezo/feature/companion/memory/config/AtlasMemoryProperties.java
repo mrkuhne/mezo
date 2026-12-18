@@ -28,6 +28,8 @@ public record AtlasMemoryProperties(
         boolean structuredExtraction,
         /** 2.2 — one code-decided action per candidate (needs structured-extraction; off without it). */
         boolean decisionEngine,
+        /** 2.4 — per-turn memory work (fact + person extraction, forget propagation) through durable memory_job rows. */
+        boolean durableJobs,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */

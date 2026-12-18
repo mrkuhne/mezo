@@ -22,7 +22,7 @@ class AtlasMemoryPropertiesTest {
     void testBind_shouldDefaultEverySwitchOff() throws IOException {
         AtlasMemoryProperties properties = bind(Map.of());
 
-        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
+        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
     }
 
     @Test
@@ -32,6 +32,14 @@ class AtlasMemoryPropertiesTest {
         assertThat(properties.forgetV2()).isTrue();
         assertThat(properties.currentRule()).isFalse();
         assertThat(properties.trustFence()).isFalse();
+    }
+
+    @Test
+    void testBind_shouldReadDurableJobsEnv() throws IOException {
+        AtlasMemoryProperties properties = bind(Map.of("MEZO_ATLAS_DURABLE_JOBS", "true"));
+
+        assertThat(properties.durableJobs()).isTrue();
+        assertThat(properties.decisionEngine()).isFalse();
     }
 
     private static AtlasMemoryProperties bind(Map<String, Object> env) throws IOException {

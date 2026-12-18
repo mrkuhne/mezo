@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphPromotionService;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService;
 import io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.Quarters;
@@ -13,6 +14,7 @@ import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -52,6 +54,9 @@ public class ForgetPropagationListener {
     private final OwnerToday ownerToday;
     private final ObjectProvider<GraphPromotionService> graph;
     private final ObjectProvider<ProfileAssembler> profile;
+    /** Atlas 2.4 (durable-jobs): the forget's job is claimed and run here; the recovery sweep replays a lost one. */
+    private final MemoryJobs memoryJobs;
+    private final MemoryPlatformProperties platform;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -61,19 +66,40 @@ public class ForgetPropagationListener {
         }
         UUID user = event.userId();
         try {
-            query.underOwnerLock(user, () -> propagate(event));
+            if (memoryJobs.runFresh(MemoryJobs.FORGET_PROPAGATION, event.forgetId(),
+                    () -> query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts())))) {
+                return;
+            }
+        } catch (RuntimeException e) {
+            log.warn("Forget propagation job could not start for user {} — the recovery sweep retries it", user, e);
+            return;
+        }
+        try {
+            query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts()));
         } catch (RuntimeException e) {
             log.warn("Forget propagation could not run for user {} — the nightly job heals it", user, e);
         }
     }
 
-    private void propagate(MemoryForgottenEvent event) {
-        UUID user = event.userId();
-        step(user, "veto vectors", () -> vetoVectors.embed(user, event.vetoTexts()));
+    /**
+     * Atlas 2.4 ({@code durable-jobs}): the recovery sweep's replay of a forget whose after-commit hop was lost. The
+     * days and the forget's veto ids come from the job (never the texts); the vetoes among them still without a vector
+     * of the serving generation are embedded. Every step is idempotent.
+     */
+    void replay(UUID user, Set<LocalDate> forgottenDays, List<UUID> vetoIds) {
+        if (!atlas.forgetV2()) {
+            return;
+        }
+        query.underOwnerLock(user, () -> propagate(user, forgottenDays,
+                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion())));
+    }
+
+    private void propagate(UUID user, Set<LocalDate> forgottenDays, List<String> vetoTexts) {
+        step(user, "veto vectors", () -> vetoVectors.embed(user, vetoTexts));
         List<LocalDate> days = attempt(user, "stale daily summaries",
-                () -> query.staleDailySummaries(user, event.days()));
+                () -> query.staleDailySummaries(user, forgottenDays));
         List<ForgetPropagationQuery.Period> periods = attempt(user, "stale period summaries",
-                () -> query.stalePeriodSummaries(user, event.days()));
+                () -> query.stalePeriodSummaries(user, forgottenDays));
         step(user, "suppress memory items", () -> sourceRepair.suppressOrphans(user, SUPPRESS_BUDGET));
         for (LocalDate day : days) {
             step(user, "regenerate daily summary " + day, () -> {
