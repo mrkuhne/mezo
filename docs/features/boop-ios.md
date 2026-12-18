@@ -2151,6 +2151,13 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
   done). Until an area's run, its page is the prototype's (`előzetes`): the five main pages lack the bell, Ma and Napló the credit
   counter, Ma the Monday weekly-prediction lead, Edzés the back link's own words for Atlas's workout.
+- **Étel (A3, `mezo-r36n9.421.5`, 2026-12-18) is in sync** with today's food page: `KajaRoot` stays the one door (tab, Ma
+  tile, router, pushed room with menu / list) and picks `PEtelPage`. What the prototype lacked is built: the calendar marks
+  the days with a food score (`KajaCalendarMarks`: one `kajaDay` read per Monday-to-Sunday week of the month the calendar
+  opens on, past weeks once, the shown week from the store; tests `BoopTests/KajaCalendarMarksTests`); the hour grid's meal
+  cards show protein / carbohydrate / fat by their icons (under the kcal on the smallest iPhone; spoken in full); the ready
+  drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
+  arrives with A2's header.
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
