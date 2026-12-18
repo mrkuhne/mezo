@@ -193,16 +193,46 @@ public class FactCandidateService {
             LocalDate end = statedOn(candidate).minusDays(1);
             LocalDate start = target.getValidFrom() != null ? target.getValidFrom()
                     : LocalDate.ofInstant(target.getCreatedAt(), ownerToday.zone());
-            target.setValidTo(end.isBefore(start) ? start : end);
+            if (end.isBefore(start)) {
+                // it began on (or after) the day it ended: the window moves back to that one day, so the fact stops
+                // being current at once — valid_to may never precede valid_from (ck_knowledge_fact_validity)
+                target.setValidFrom(end);
+            }
+            target.setValidTo(end);
             knowledgeFactRepository.save(target);
             eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, target.getId()));
             return null;
         }
         candidate.setPreviousText(target.getFactText());
         target.setFactText(factText);
+        carryLabels(candidate, target);
         knowledgeFactRepository.save(target);
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, target.getId()));
         return target.getId();
+    }
+
+    /**
+     * A correction or refinement rewrites the fact in place, so the candidate's labels travel with its sentence: the
+     * gate-checked validity end, duration, topic, explicitness and confidence when the candidate has them, and the
+     * stricter of the two sensitivities — a sharper sentence may reveal more, never less.
+     */
+    private static void carryLabels(LearnedFactEntity candidate, KnowledgeFactEntity target) {
+        if (candidate.getValidTo() != null) {
+            target.setValidTo(candidate.getValidTo());
+        }
+        if (candidate.getDuration() != null) {
+            target.setDuration(candidate.getDuration());
+        }
+        if (candidate.getTopic() != null) {
+            target.setTopic(candidate.getTopic());
+        }
+        if (candidate.getExplicitness() != null) {
+            target.setExplicitness(candidate.getExplicitness());
+        }
+        if (candidate.getConfidence() != null) {
+            target.setConfidence(candidate.getConfidence());
+        }
+        target.setSensitivity(StructuredFactGate.stricter(target.getSensitivity(), candidate.getSensitivity()));
     }
 
     /**

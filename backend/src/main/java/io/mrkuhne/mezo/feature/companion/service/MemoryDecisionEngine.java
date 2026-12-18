@@ -103,16 +103,17 @@ public final class MemoryDecisionEngine {
                 }
                 continue; // only "the same" joins a pending proposal; anything else stands on its own
             }
-            MemoryAction action = switch (label) {
-                case SAME -> MemoryAction.REINFORCE;
-                case REFINEMENT -> MemoryAction.REFINE;
-                case CORRECTION -> MemoryAction.CORRECT;
-                case ENDS -> MemoryAction.ARCHIVE;
-                // the 1.2 rule: a change supersedes only a fact of its own category
-                case TEMPORAL_CHANGE -> n.category().equals(in.category())
-                        ? MemoryAction.SUPERSEDE : MemoryAction.REQUEST_CONFIRMATION;
-                default -> MemoryAction.REQUEST_CONFIRMATION;
-            };
+            // the 1.2 rule, for every action on a live fact: code acts only on a fact of the candidate's own category —
+            // a cross-category label (the model says "the same" / "a correction" of a fact filed elsewhere) is asked
+            MemoryAction action = !java.util.Objects.equals(n.category(), in.category())
+                    ? MemoryAction.REQUEST_CONFIRMATION : switch (label) {
+                        case SAME -> MemoryAction.REINFORCE;
+                        case REFINEMENT -> MemoryAction.REFINE;
+                        case CORRECTION -> MemoryAction.CORRECT;
+                        case ENDS -> MemoryAction.ARCHIVE;
+                        case TEMPORAL_CHANGE -> MemoryAction.SUPERSEDE;
+                        default -> MemoryAction.REQUEST_CONFIRMATION;
+                    };
             return new Decision(action, action == MemoryAction.REQUEST_CONFIRMATION ? null : n.id(), null, reason);
         }
         if (anyAmbiguous && in.relationFailed()) {

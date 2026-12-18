@@ -67,7 +67,7 @@ Migration `202612181200_mezo-r36n9.485.6_learned_fact_decision.sql`, additive; e
 | `decision_reason` | short code string, e.g. `vector:0.91+label:REFINEMENT`, `extractor:replaces`, `relation:failed`, `new` — never user text |
 | `target_fact_id` | the live fact a CORRECT / REFINE / ARCHIVE acts on (loose FK, `on delete set null`); SUPERSEDE keeps using `replaces_fact_id` |
 | `support_count` | `≥ 1`; a MERGE (the same thing said again while pending) adds one instead of a duplicate proposal |
-| `previous_text` | set on accepting CORRECT / REFINE: the target's text before the in-place rewrite (its history; 3.3 shows it) |
+| `previous_text` | set on accepting CORRECT / REFINE: the target's text before the in-place rewrite (its history; 3.3 shows it); cleared when the target is forgotten, whatever `forget-v2` says |
 
 The engine reads no vector from the database: knowledge facts have no stored embedding, so the candidates and their
 pool are embedded in one batch per turn and compared in memory (no savepoint needed, nothing inside a transaction).

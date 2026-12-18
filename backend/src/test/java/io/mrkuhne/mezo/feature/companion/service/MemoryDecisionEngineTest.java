@@ -125,10 +125,14 @@ class MemoryDecisionEngineTest {
     }
 
     @Test
-    void testDecide_shouldAskForConfirmation_whenATemporalChangeCrossesCategories() {
-        Decision d = decide(new Input("train", null, null, null, null, List.of(live(LIVE, "life", 0.85, 0)),
-                Map.of(LIVE, FactRelation.TEMPORAL_CHANGE), false));
-        assertThat(d.action()).isEqualTo(MemoryAction.REQUEST_CONFIRMATION);
+    void testDecide_shouldAskForConfirmation_whenAnyLabelCrossesCategories() {
+        for (FactRelation label : List.of(FactRelation.SAME, FactRelation.REFINEMENT, FactRelation.CORRECTION,
+                FactRelation.ENDS, FactRelation.TEMPORAL_CHANGE, FactRelation.AMBIGUOUS)) {
+            Decision d = decide(new Input("train", null, null, null, null, List.of(live(LIVE, "life", 0.85, 0)),
+                    Map.of(LIVE, label), false));
+            assertThat(d.action()).as(label.name()).isEqualTo(MemoryAction.REQUEST_CONFIRMATION);
+            assertThat(d.targetFactId()).as(label.name()).isNull();
+        }
     }
 
     @Test

@@ -10,7 +10,9 @@ import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.llm.FakeEmbeddingAdapter;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.service.FactCandidateService;
+import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.feature.companion.service.FactExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.FactRelationJudge;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
@@ -59,6 +61,7 @@ class AtlasDecisionEngineIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactPopulator knowledgeFacts;
     @Autowired private OwnerToday ownerToday;
     @Autowired private ScriptedLlm llm;
+    @Autowired private ForgetService forget;
     @Autowired private ScriptedEmbedding embedding;
 
     /** Extraction answers the test's array; the relation call answers per pair from {@link #labels}. */
@@ -314,10 +317,38 @@ class AtlasDecisionEngineIT extends AbstractIntegrationTest {
         KnowledgeFactEntity after = factRepository.findById(live.getId()).orElseThrow();
         assertThat(after.getFactText()).isEqualTo("Pesten lakom, nem Budán.");
         assertThat(after.getReinforcementCount()).isEqualTo(1);
+        assertThat(after.getTopic()).isEqualTo("edzes"); // the candidate's labels travel with its sentence
+        assertThat(after.getConfidence()).isEqualTo("high");
+        assertThat(after.getDuration()).isEqualTo("durable");
         assertThat(learnedFactRepository.findById(proposal.getId()).orElseThrow().getPreviousText())
                 .isEqualTo("Budán lakom");
         assertThat(factRepository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(user))
                 .hasSize(1);
+
+        forget.forgetFact(user, live.getId()); // forget-v2 is off here: the old wording still goes with the fact
+
+        assertThat(learnedFactRepository.findById(proposal.getId()).orElseThrow().getPreviousText()).isNull();
+    }
+
+    @Test
+    void testAcceptArchive_shouldStopTheFactAtOnce_whenItBeganToday() {
+        UUID user = users.populateUser("atlas-22-archive-today@test.local");
+        embedding.byKeyword.put("teát", ScriptedEmbedding.at(1.0));
+        embedding.byKeyword.put("teázom", ScriptedEmbedding.at(0.84));
+        KnowledgeFactEntity live = knowledgeFacts.fact(user, "Este teát iszom", "fuel", 1);
+        llm.labels.put("Már nem teázom.", "ENDS");
+        llm.answer.set("[" + item("Már nem teázom.", "fuel", "már nem teázom") + "]");
+        extraction.extractFromTurn(user, null, "Már nem teázom.", "Rendben.");
+        LearnedFactEntity proposal = learnedFactRepository
+                .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(user).getFirst();
+        assertThat(proposal.getDecision()).isEqualTo("ARCHIVE");
+
+        accept(user, proposal);
+
+        KnowledgeFactEntity after = factRepository.findById(live.getId()).orElseThrow();
+        assertThat(after.getValidTo()).isEqualTo(ownerToday.today().minusDays(1));
+        assertThat(after.getValidFrom()).isEqualTo(after.getValidTo());
+        assertThat(CurrentFactRule.isCurrent(after, ownerToday.today())).isFalse();
     }
 
     @Test

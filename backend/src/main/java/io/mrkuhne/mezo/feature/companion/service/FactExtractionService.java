@@ -223,6 +223,9 @@ public class FactExtractionService {
     }
 
     /** What one turn's write did: proposals persisted, and whether the turn restated something forgotten. */
+    /** The write transaction's answer when the S8 gate found the turn forgotten. */
+    private static final int BLOCKED = -1;
+
     private record Outcome(int persisted, boolean relearned) {
     }
 
@@ -306,7 +309,9 @@ public class FactExtractionService {
                                    Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
                                    Map<String, KnowledgeFactEntity> replaceable) {
         LocalDate today = ownerToday.today();
-        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, atlas.supersedeOnCorrection());
+        // always skip superseded texts here: the engine can supersede even with 1.2 off, and returning to an old value
+        // must reach the live successor as a change, never reinforce the opposite fact through the old chain
+        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, true);
         List<LearnedFactEntity> pending = learnedFactRepository
                 .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId);
         Map<String, UUID> pendingByText = new HashMap<>();
@@ -331,9 +336,6 @@ public class FactExtractionService {
                 tombstone = "vector";
                 relearned = true;
             }
-            if (tombstone == null && personMemory && namesAKnownPerson(userId, fact.fact())) {
-                continue; // mezo-d6ivw.13 person first: the person memory owns it
-            }
             UUID exactLive = null;
             if (confirmed.containsKey(normalized)) {
                 KnowledgeFactEntity live = liveSuccessor(userId, confirmed.get(normalized));
@@ -342,8 +344,12 @@ public class FactExtractionService {
                 }
                 exactLive = live.getId();
             }
-            open.add(new Open(fact, tombstone, exactLive, pendingByText.get(normalized),
-                    validReplacement(fact, replaceable)));
+            UUID exactPending = pendingByText.get(normalized);
+            if (tombstone == null && exactLive == null && exactPending == null
+                    && personMemory && namesAKnownPerson(userId, fact.fact())) {
+                continue; // mezo-d6ivw.13 person next, after the exact twins (as before 2.2): the person memory owns it
+            }
+            open.add(new Open(fact, tombstone, exactLive, exactPending, validReplacement(fact, replaceable)));
         }
 
         // neighbours, only for candidates no exact key or tombstone already decided
@@ -413,7 +419,7 @@ public class FactExtractionService {
             // S8: the turn may have been forgotten while the model calls ran — the gate locks inside this transaction
             if (extractionGate.isBlocked(userMessageId)) {
                 log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
-                return 0;
+                return BLOCKED;
             }
             int written = 0;
             for (int k = 0; k < open.size(); k++) {
@@ -448,6 +454,9 @@ public class FactExtractionService {
             }
             return written;
         });
+        if (persisted != null && persisted == BLOCKED) {
+            return new Outcome(0, false); // a forgotten turn hides nothing more: the forget already did
+        }
         return new Outcome(persisted == null ? 0 : persisted, anyRelearned);
     }
 

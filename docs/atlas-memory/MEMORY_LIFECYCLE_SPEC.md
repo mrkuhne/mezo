@@ -115,7 +115,7 @@ Precedence (first match wins):
 | 3 | exact twin among pending proposals | **MERGE** | `support_count + 1` on that proposal |
 | 4 | the extractor's validated replacement | **SUPERSEDE**; with label CORRECTION → **CORRECT**, REFINEMENT → **REFINE**, ENDS → **ARCHIVE**, SAME → **REINFORCE** | proposal; `replaces_fact_id` (SUPERSEDE) or `target_fact_id` |
 | 5 | cosine ≥ 0.93, no conflict cue: a live fact of the same category / a pending proposal | **REINFORCE** / **MERGE** | as 2 / 3 |
-| 6 | best-scored ambiguous neighbour with a label other than COEXISTS — live: SAME → REINFORCE, REFINEMENT → REFINE, CORRECTION → CORRECT, ENDS → ARCHIVE, TEMPORAL_CHANGE → SUPERSEDE (same category; else REQUEST_CONFIRMATION), AMBIGUOUS → REQUEST_CONFIRMATION; pending: SAME → MERGE only | as labelled | proposal with `decision`, `decision_reason`, target |
+| 6 | best-scored ambiguous neighbour with a label other than COEXISTS — live, **same category**: SAME → REINFORCE, REFINEMENT → REFINE, CORRECTION → CORRECT, ENDS → ARCHIVE, TEMPORAL_CHANGE → SUPERSEDE, AMBIGUOUS → REQUEST_CONFIRMATION; live, **other category**: any label → REQUEST_CONFIRMATION (code acts only on a fact of the candidate's own category, the 1.2 rule); pending: SAME → MERGE only | as labelled | proposal with `decision`, `decision_reason`, target |
 | 7 | an ambiguous neighbour existed but the relation call failed | **REQUEST_CONFIRMATION** | proposal (never auto-learned, 2.3) |
 | 8 | nothing of the above (or COEXISTS) | **CREATE** | proposal |
 
@@ -128,8 +128,14 @@ turned off since):
 |---|---|---|
 | CREATE / REQUEST_CONFIRMATION | a new knowledge fact | none |
 | SUPERSEDE | new fact; the old one becomes historical (the 1.2 path) | „Ezt váltja: …” |
-| CORRECT / REFINE | the target's text is rewritten **in place** (same id, reinforcement and history); the old text is kept on the proposal as `previous_text` | „Ezt pontosítja: …” |
-| ARCHIVE | the target's `valid_to` = the day before the end was said (never before its start); no new fact | „Ezt zárja le: …” |
+| CORRECT / REFINE | the target's text is rewritten **in place** (same id, reinforcement and history), and the candidate's labels travel with it (validity end, duration, topic, explicitness, confidence when set; the stricter sensitivity); the old text is kept on the proposal as `previous_text` | „Ezt pontosítja: …” |
+| ARCHIVE | the target's `valid_to` = the day before the end was said; a fact that began on or after that day gets `valid_from` = `valid_to` (the window may never invert), so it stops being current at once; no new fact | „Ezt zárja le: …” |
 
-A target that is gone or no longer current at acceptance falls back to CREATE. Forgetting a fact also removes every
-proposal that targets it (`target_fact_id`), so its `previous_text` goes with it.
+A target that is gone or no longer current at acceptance falls back to CREATE. Forgetting a fact clears the
+`previous_text` of every proposal that targets it, whatever the `forget-v2` switch says; with `forget-v2` on those
+proposals are removed as well.
+
+Ordering details: tombstones outrank the exact twins (a forgotten text stays silent even if a live fact shares it); the
+person memory's claim (mezo-d6ivw.13) comes after the exact twins, as before 2.2. A superseded fact's text is never an
+exact twin here, whatever 1.2 says: returning to an old value is a change against the live successor. A turn forgotten
+while the model calls ran writes nothing and hides nothing more.
