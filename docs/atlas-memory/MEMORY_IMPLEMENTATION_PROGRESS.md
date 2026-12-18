@@ -302,7 +302,7 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   CORRECT / REFINE / ARCHIVE as higher risk, `support_count` as the repeat signal (bd comments on both).
 - Switches: `decision-engine` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
 
-### 2026-12-18 · 2.4 Megbízható háttér · merge MERGE_SHA (mezo-r36n9.485.8)
+### 2026-12-18 · 2.4 Megbízható háttér · merge 3465ef2fa (mezo-r36n9.485.8)
 - Switch `durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`), **off in production**. Changeset `202612181800`: table `memory_job`
   (kind FACT_EXTRACTION / PERSON_FACT_EXTRACTION / FORGET_PROPAGATION, `UNIQUE (kind, source_id)`, no user text —
   `payload` holds a forget's days and veto ids, `last_error` exception class names). `MemoryJobWriter` (BEFORE_COMMIT)
