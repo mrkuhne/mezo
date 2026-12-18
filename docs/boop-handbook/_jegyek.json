@@ -5673,6 +5673,17 @@
     "cim": "A Claude-átállás és a Tanács-mérések dokumentálása",
     "mit_kapsz": "Egy helyen látod, melyik feladatot melyik Claude-modell végzi, miért álltunk át, mennyibe kerül, és mit mutattak a mérések. A szakértői Tanács végső döntéséről szóló mérés eddig csak egy beszélgetésben volt meg."
   },
+  "mezo-r36n9.503": {
+    "tipus": "Feladat",
+    "szakasz": "B8 Az egy AI",
+    "terulet": [
+      "AI és memória"
+    ],
+    "session": "AI — modellek minőség és ár",
+    "szulo": "mezo-r36n9",
+    "cim": "Miért drágább és bőbeszédűbb a mély chat a Claude-dal, és mit lehet tenni",
+    "mit_kapsz": "Tudod, mire megy el a pénz egy mély chatkérdésnél, és milyen beállításokkal lehet olcsóbb, rövidebb és pontosabb a válasz. A változtatásokról te döntesz."
+  },
   "mezo-r36n9.496": {
     "tipus": "Feladat",
     "szakasz": "B8 Az egy AI",
