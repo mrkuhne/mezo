@@ -63,3 +63,51 @@ finds runs, so the change is not from the judge alone.
 
 Raw answers, lookups and verdicts: `raw/`. Automatic aggregate: `summary.json` (its "recommended" field is the older
 heuristic, not a decision).
+
+## Where the money goes — three questions with a per-call breakdown (2026-12-18, `mezo-r36n9.503`)
+
+Three questions again on Sonnet and Terra, with one row per model call (`check.rounds`, raw in `raw-rounds/`). Spend
+$0.21; the whole exercise is now at $4.83 of the approved $5. Three questions are a picture, not a statistic.
+
+One deep question makes five calls: the planner twice (decides what to look up), the answer, the source attribution
+and the follow-up suggestions. In production under Claude the planner and the answer run on Sonnet (smart tier) and the
+last two on Haiku; the measurement ran all five on the arm's model, which overstates Sonnet by about $0.005 a question.
+
+| Per question | Sonnet | Terra |
+| --- | ---: | ---: |
+| Planner prompt, tokens (same text) | 21,200 | 15,200 |
+| Planner, two calls, prompt cached | $0.011–0.014 | $0.003–0.005 |
+| Planner, first call after a 5-minute gap | **$0.056** | $0.016 |
+| Answer call, output tokens (thinking + text) | 870–2,730 | 295–1,260 |
+| Answer call | $0.011–0.033 | $0.002–0.008 |
+| Whole question, cache warm | $0.026–0.053 | $0.007–0.015 |
+| Whole question, cache cold | **$0.086** | $0.024 |
+
+What makes Sonnet about 3.5 times Terra here:
+
+1. **List price is double** ($2 / $10 against $1 / $5 per million tokens in / out).
+2. **The same prompt is about 39 % more tokens** on Claude's tokenizer (21.2k against 15.2k).
+3. **The planner's 21k-token prompt dominates.** On Claude a cache miss pays a write surcharge ($2.50 per million):
+   $0.052 for the first question after five quiet minutes. A single user asks a few questions a day, so most real
+   questions are cache-cold; the 20-question run was mostly warm. **The monthly estimates above ($12.31 Sonnet, $3.62
+   Terra) are therefore low for both**: at the cold price 232 questions are about $20 and $5.6.
+4. **Effort is `high` on the smart tier.** Sonnet's answer call spends roughly half to two thirds of its output on
+   thinking (estimated; Claude's thinking tokens are not logged separately). Anthropic's own guidance for Sonnet 5.5:
+   "For chat and other latency-sensitive work, start with `medium` or `low`."
+5. **Longer visible answers** (a small part of the cost, the main part of the wrong side remarks).
+
+Why the side remarks: `ChatService.SYSTEM_PROMPT` has no length limit ("Ne told fel, de ne is csonkold le") and asks for
+interpretation ("Van véleményed. Ha feltűnik valami az adatban, mondd ki … hogy szerinted mit jelent"; the good example
+ends with "Szerintem az alvás a különbség"). The prompt was tuned on OpenAI models, which follow this sparingly; the
+Claude models follow it in full.
+
+Levers, none measured yet:
+
+- `reasoning-effort.features["companion_chat/send"]: medium` (or `low`) under Claude: configuration only.
+- Planner on Haiku under Claude (`feature-models["companion_chat/conversation_plan"]`): configuration only; cuts the
+  planner to about a twentieth. Risk: Haiku's two lookup-window misses in the 20-question run came from this step.
+- A Claude-only style rule (requested number first, at most a set number of sentences, interpretation only when asked or
+  clearly supported): code, in the prompt.
+- A smaller planner prompt helps every provider; not yet investigated.
+- Lookup windows: "the last 7 days and the 7 before" asked with a 14-day window that includes the empty today loses a
+  day. A tool-side fix would help every model.

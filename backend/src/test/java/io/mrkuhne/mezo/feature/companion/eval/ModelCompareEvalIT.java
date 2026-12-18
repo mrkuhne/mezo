@@ -464,6 +464,16 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
         ModelCompareMeter.spend(usage.costUsd());
         Map<String, Object> check = new LinkedHashMap<>(out.check());
         check.put("servedModels", usage.servedModels());
+        if ("chat_deep".equals(feature)) {
+            // where the money goes: one row per model call of the turn (mezo-r36n9.503)
+            check.put("rounds", jdbc.queryForList("""
+                select feature, operation, served_model, prompt_tokens, cached_tokens, cache_write_tokens,
+                       candidates_tokens, thoughts_tokens, latency_ms, cost_usd
+                from llm_log_history
+                where created_by = ? and created_at >= ? and call_kind not like 'EMBED%'
+                order by created_at
+                """, user, java.sql.Timestamp.from(start)));
+        }
         if (out.error() != null) {
             List<Map<String, Object>> failedRounds = jdbc.queryForList("""
                 select finish_reason, candidates_tokens, response_text
