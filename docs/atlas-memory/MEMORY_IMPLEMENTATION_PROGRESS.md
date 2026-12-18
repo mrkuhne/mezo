@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 merged (switch off) |
-| Next slice | 2.2 Döntésmotor (`mezo-r36n9.485.6`), then 2.4 → 2.3 — each a new `/atlas-memoria` session |
+| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 merged (switches off) |
+| Next slice | 2.4 Tartós háttérmunka (`mezo-r36n9.485.8`), then 2.3 — each a new `/atlas-memoria` session |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-2 plan OK 2026-12-17) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
@@ -262,3 +262,42 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   - `PersonFactExtractionService` still parses all-or-nothing; the six new metrics are held only in rows all-off,
     phase-1 and structured.
   - The phone install waited for the phone to be connected; installed 2026-12-18 from main 3fc245d20.
+
+### 2026-12-18 · 2.2 Döntésmotor · merge 5f5a68c35 (mezo-r36n9.485.6)
+- Switch `decision-engine` (`MEZO_ATLAS_DECISION_ENGINE`, needs `structured-extraction`), **off in production**;
+  thresholds `decision-same-similarity` 0.93 / `decision-ambiguous-similarity` 0.80. A pure `MemoryDecisionEngine`
+  picks one action per candidate (IGNORE · REINFORCE · MERGE · CREATE · SUPERSEDE · CORRECT · REFINE · ARCHIVE ·
+  REQUEST_CONFIRMATION) from exact keys, tombstones, neighbours (`FactNeighbourLookup`: lexical stems + one embedding
+  batch, fail-open) and at most ONE relation call per turn (`FactRelationJudge`, marker `TÉNYKAPCSOLAT`). Changeset
+  `202612181200`: `learned_fact.decision / decision_reason / target_fact_id / support_count / previous_text`.
+  Accepting is row-driven: CORRECT / REFINE rewrite the fact in place (labels travel, old text on `previous_text`),
+  ARCHIVE ends it; the proposal carries the server's line („Ezt pontosítja / zárja le / váltja: …”, `relationLine`,
+  iOS shows it on the chat chip and in A heted).
+- Unswitched: the extraction no longer holds a transaction across the model call (the model runs outside, one short
+  write transaction after); the S8 gate check moved inside that write transaction. Legacy write loop unchanged.
+- Eval row `decision` (43 scenarios / 326 probes; new family `decision`, 9 probes per language + the repeat family):
+  `decisionActionAccuracy` 0.5 → **1.0** (structured row → decision row), `duplicateCandidateRate` 0.5 → **0**,
+  relation calls ≤ 1 per turn (20 in the run); phase-1 and 2.1 metrics unchanged in every row.
+- Gates: full backend suite 10 999 tests green (Testcontainers), focused ITs (decision engine 11 + 19 unit),
+  `ArchitectureTest`, all eval rows, BoopKit (2166; 3 known timing flakes `mezo-r36n9.217/.366/.443`, green alone) +
+  Boop app tests (1110) green, lint-docs PASS, codemap. Fresh review (most capable model): 2 medium + 4 low findings,
+  all fixed before merge (old-value return reinforced the opposite fact with 1.2 off; in-place rewrite dropped the
+  candidate's labels and could cross categories; a forgotten turn could still hide its message; same-day ARCHIVE left
+  the fact current; person check ran before exact twins; `previous_text` survived a forget with forget-v2 off).
+- **Eltérések:**
+  - Neighbour cosine is computed in memory from one embedding batch (≤ 60 pool texts), not a pgvector read — no
+    savepoint, and an outage degrades to exact + lexical.
+  - A 7th relation label `ENDS` (→ ARCHIVE); the extractor's own replacement target is always sent as a pair.
+  - A conflict cue (different numbers, one-sided negation) makes even a strong pair ambiguous — „3-szor / 5-ször”
+    must not reinforce.
+  - MERGE counts `support_count` on the pending proposal (no evidence append); history in `previous_text` (the
+    provenance envelope has no text slot).
+  - Acceptance is row-driven: an engine SUPERSEDE supersedes on accept even with `supersede-on-correction` off.
+  - `duplicateCandidateRate` is measured over the repeat and decision families (expected REINFORCE / MERGE that
+    wrote a new proposal).
+  - iOS: the full BoopKit run shows 3 known timing flakes under load; the app suite crashed once when run in parallel
+    with BoopKit, green alone.
+- Ripple: 2.4 (`mezo-r36n9.485.8`) — a replay is not idempotent on MERGE / REINFORCE, the outbox must dedup by
+  message before the engine runs; 2.3 (`mezo-r36n9.485.7`) — never auto-learn REQUEST_CONFIRMATION, treat in-place
+  CORRECT / REFINE / ARCHIVE as higher risk, `support_count` as the repeat signal (bd comments on both).
+- Switches: `decision-engine` added, off everywhere; production untouched (`k8s/backend/deployment.yaml` unchanged).
