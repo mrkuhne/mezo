@@ -76,6 +76,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator users;
     @Autowired private AiConversationPopulator conversations;
     @Autowired private JdbcTemplate jdbc;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.ForgetService forgetService;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
     @Autowired private AtlasScriptBook llm;
     @Autowired private AtlasFixedClock clock;
@@ -88,7 +89,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         List<AtlasScenario> scenarios = AtlasScenarioLoader.loadAll();
         AtlasScenarioLoader.validate(scenarios);
         AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
-                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE));
+                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE, forgetService));
 
         List<ProbeObservation> observations = new ArrayList<>();
         scenarios.forEach(s -> observations.addAll(runner.run(s)));

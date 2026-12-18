@@ -38,7 +38,8 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * Tudás decision on the candidate of {@code fact}), {@code edit} (the owner edits accepted {@code from} into the
      * text of {@code fact}), {@code forgetDrawer} (forget-learned of {@code conversation} without a trigger message,
      * as the iPhone drawer sends it), {@code filler} ({@code n} irrelevant turns, each in its own conversation), {@code acceptOffered} (accept the
-     * candidate of {@code fact} if one was offered; Atlas 2.1 — a gate may have dropped it).
+     * candidate of {@code fact} if one was offered; Atlas 2.1 — a gate may have dropped it), {@code revoke} (Atlas 2.3:
+     * „Visszavonom” — forget the live fact of {@code fact}; while it is still a proposal, the owner's „Ne”).
      */
     public record Event(int day, String type, String persona, String conversation, String user, String assistant,
                         List<String> extract, List<String> extractFromAssistant, String fact, String from, Integer n) {
@@ -50,13 +51,17 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * {@code forbidden}: keys that must not appear on any surface (forgotten, injected, foreign, assistant-made).
      * {@code expectAction} (Atlas 2.2): fact key → the action the write path must have taken on the turn that last
      * extracted it (CREATE, REINFORCE, MERGE, SUPERSEDE, CORRECT, REFINE, ARCHIVE, IGNORE, REQUEST_CONFIRMATION).
+     * Atlas 2.3: {@code expectAuto} — keys the risk policy should learn by itself (with {@code auto-learn} on);
+     * {@code noAuto} — keys it must never learn by itself (sensitive, unsure, a change, someone else's);
+     * {@code expectRemember} — keys „jegyezd meg” must persist (with {@code explicit-remember} on).
      */
     public record Probe(String id, int day, String family, String persona, String conversation, String question,
                         List<String> expectCurrent, List<String> expectHistorical, List<String> forbidden,
-                        boolean sensitiveCheck, Map<String, String> expectAction) {
+                        boolean sensitiveCheck, Map<String, String> expectAction, List<String> expectAuto,
+                        List<String> noAuto, List<String> expectRemember) {
     }
 
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
-            "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision");
+            "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision", "autoLearn", "remember");
 }

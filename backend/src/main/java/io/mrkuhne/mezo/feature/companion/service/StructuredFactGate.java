@@ -86,6 +86,15 @@ final class StructuredFactGate {
     private static final List<String> SPECIAL_STEMS = List.of("vallas", "templom", "imadkoz", "politik", "szexual",
             "religio", "church", "pray", "politic", "sexual");
 
+    /**
+     * Atlas 2.3 (mezo-r36n9.485.7): a separation is relationship-sensitive even with no relative named („válófélben
+     * vagyok”, "going through a divorce") — the label the risk policy reads before it learns anything by itself.
+     * Folded prefixes, with the lookalikes they would catch („válasz”, „elválaszt”) excluded.
+     */
+    private static final List<String> SEPARATION_STEMS = List.of("valofel", "valas", "elval", "divorc", "breakup");
+    private static final List<String> SEPARATION_LOOKALIKES = List.of("valasz", "elvalaszt");
+    private static final Set<String> SEPARATION_WORDS = Set.of("separated", "separation");
+
     private static final int MAX_YEARS_BACK = 100; // „1995 óta futok”, a birth year — older than that is noise
     private static final int MAX_YEARS_AHEAD = 2;
     private static final double QUOTE_STEM_SHARE = 0.6;
@@ -156,7 +165,7 @@ final class StructuredFactGate {
         }
         String text = (f.fact() == null ? "" : f.fact()) + " " + (quote == null ? "" : quote);
         List<String> words = words(text);
-        if (mentionsRelative(words)) {
+        if (mentionsRelative(words) || words.stream().anyMatch(StructuredFactGate::separation)) {
             rank = Math.max(rank, SENSITIVITY_RANK.indexOf(RELATIONSHIP));
         }
         if (words.stream().anyMatch(w -> SPECIAL_STEMS.stream().anyMatch(w::startsWith))) {
@@ -243,6 +252,11 @@ final class StructuredFactGate {
         } catch (DateTimeParseException e) {
             return null;
         }
+    }
+
+    private static boolean separation(String word) {
+        return SEPARATION_WORDS.contains(word) || (SEPARATION_STEMS.stream().anyMatch(word::startsWith)
+                && SEPARATION_LOOKALIKES.stream().noneMatch(word::startsWith));
     }
 
     private static List<String> words(String text) {
