@@ -30,20 +30,21 @@ emoji in a visible string.
 
 ## 3. Colours (`PCTokens.swift`)
 
-One ground on every page (`PCSkin.page(_ hue:)`): light FAF9F7 with a faint blue top-left and a faint peach
+One ground on every page (`PCSkin`, one per main page; only the hue differs): light FAF9F7 with a faint blue top-left and a faint peach
 bottom-right; dark one deep ink 121A26. Five hues with the same OKLCH lightness and chroma (0.70 / 0.115, honey 0.76):
 
-| Area | Hue | Strong light / dark | Text light / dark | Tint light / dark |
+| Area | Hue (`PCHue`) | Strong light / dark | Text light / dark | Tint light / dark |
 |---|---|---|---|---|
-| Ma, Regeneráció | teal | 27B5A9 / 5BCDC1 | 015D56 / 9CE0D8 | D8F4F0 / 13363E |
-| Étel, szénhidrát | honey | DDA741 / DBB066 | 694900 / E9CD9D | F9EBD4 / 3B2E18 |
-| Napló, zsír | blue | 64A3E3 / 83BDF8 | 205282 / AFD5FE | E0EFFE / 203244 |
-| Edzés, Terhelés, fehérje | rose | DB8469 / F2A086 | 7B3B27 / FBC2B0 | FFE7E0 / 422921 |
-| Test, Alvás | violet | A98DDB / C2A8F1 | 58427C / D8C7F9 | F0E9FF / 332C42 |
+| Ma, Regeneráció | teal (`.recovery`) | 27B5A9 / 5BCDC1 | 015D56 / 9CE0D8 | D8F4F0 / 13363E |
+| Étel, szénhidrát | honey (`.food`) | DDA741 / DBB066 | 694900 / E9CD9D | F9EBD4 / 3B2E18 |
+| Napló, zsír | blue (`.sky`) | 64A3E3 / 83BDF8 | 205282 / AFD5FE | E0EFFE / 203244 |
+| Edzés, Terhelés, fehérje | rose (`.load`) | DB8469 / F2A086 | 7B3B27 / FBC2B0 | FFE7E0 / 422921 |
+| Test, Alvás | violet (`.lavender`) | A98DDB / C2A8F1 | 58427C / D8C7F9 | F0E9FF / 332C42 |
 
 Contrast floor: body text ≥ 4.5 : 1 on every tint in both modes (measured: ink ≥ 11.3, secondary ≥ 4.9, hue text ≥ 6.7).
-**A subpage, sheet or feature takes the hue of the main page it belongs to.** A feature with no main page (chat,
-settings, sign-in) is neutral: white cards on the ground, the pearl for Atlas. Never a sixth hue.
+**A subpage, sheet or feature takes the hue of the main page it belongs to** (default for every run; where a
+prototype subpage differs, as the teal weight page under Test, the owner sees both in that run). Never a sixth hue.
+What a feature with no main page wears (chat, settings, sign-in) is not settled: see §9.
 
 ## 4. The frame
 
@@ -53,9 +54,11 @@ settings, sign-in) is neutral: white cards on the ground, the pearl for Atlas. N
 - **Week strip (`PCWeekStrip`)** right under it, no rail: the chosen day is pressed in, in the page's hue; today is a
   thin ring; marks are small dots. Days to come are dimmed and closed (Edzés keeps them open).
 - **One selected day for the whole app** (`PCChromeState.day`, nil = today).
-- **Bottom bar (`PCNavBar`)**: five tabs Ma · Étel · Napló · Edzés · Test, the Atlas entry (pearl) and the „+". On
-  scroll down the tabs fold into the active tab's icon and the Atlas entry stretches into „Kérdezd Atlastól"; one
-  interruptible spring.
+- **Bottom navigation (`PCNavBar`)**: the „Kérdezz Atlastól" field in its own row, under it one porcelain tray with
+  the five pages (Ma · Étel · Napló · Edzés · Test) and the „+". The chosen page is pressed in, in its hue. On scroll
+  down the tray folds into the active page's icon and the Atlas row glides down between it and the „+"; a tap on the
+  icon or scrolling up opens it. One number drives the whole move (`PCNavBarBody.p`, `PCMotion.fold`, 0.55 s), so it
+  can turn back mid-way; Reduce Motion cross-fades. Main pages keep 184 pt free at the bottom.
 - **Pushed pages** hide the bar, keep swipe-back, and open with the existing zoom from their card.
 
 ## 5. Text (the „szövegdiéta")
@@ -92,8 +95,10 @@ settings, sign-in) is neutral: white cards on the ground, the pearl for Atlas. N
 - **Objects** `pc-obj-<thing>`: soft porcelain 3D things (bowl, dumbbell, shoe, notebook, glass, bed …), the family
   started on Ma. **Small icons** `pc-ico-<thing>` in the same material (flame, heart). About 30 % less childish than a
   toy render (owner, 2026-12-14). A new one must sit next to the existing ones and look like the same set.
-- Control glyphs on round buttons are the plain line glyphs of §5.3; they are controls, not illustration. This is the
-  approved exception to „no system icons" (#208): illustration is never a system icon.
+- **Glyphs** are system symbols in one weight (rounded, semibold): on the round buttons of §5.3 and as small marks
+  in round wells next to a reading (clock, timer, list, walker, moon, flag). They are native, never generated. This is
+  the approved exception to „no system icons" (#208); an illustration is never a system symbol.
+- Charts, rings and the body's muscle map stay native vector: a generated picture is never a data source.
 - Never a photo on a head or card (recipes and his own meal photos excepted), never an emoji.
 
 ## 8. Motion and speed
@@ -102,7 +107,8 @@ settings, sign-in) is neutral: white cards on the ground, the pearl for Atlas. N
 - Gradients are clipped or masked (`PCRaised`, `PCDial`), never filled into a shape that changes size.
 - A hidden page follows a day change later, one by one; a page opened for the first time builds after the menu's dip.
 - Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
-- Respect Reduce Motion; haptics only where a value is set.
+- Respect Reduce Motion. Haptics come from the kit's parts (a raised tile's press, choosing a tab or a day, setting a
+  value); a run adds none of its own.
 
 ## 9. What a run may decide (and must write back here)
 
@@ -113,6 +119,10 @@ list with search, a chat bubble, a chart page, a picker, a destructive confirm. 
 2. If a new pattern is really needed, the owner sees it in the simulator and OKs it **once**; then add it to §10 with
    its component name, the rule in one or two lines, and the run that introduced it. Later runs use it as canon.
 3. A pattern that contradicts §1–§8 is not a new pattern, it is a change of the canon: only on the owner's explicit word.
+
+**Open, for the first run that meets it:** the look of a feature with no main page (chat, settings and account,
+sign-in and first run). The kit has no neutral skin; my proposal for that run is white cards on the shared ground with
+the pearl for Atlas and no area hue, shown next to the alternative „the page it was opened from lends its hue".
 
 ## 10. Patterns added by runs
 

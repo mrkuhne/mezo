@@ -20,12 +20,14 @@ Three files drive it, all in this folder:
 
 ## 0. Standing decisions — do not re-litigate
 
-- **Porcelán is the final look** (owner, 2026-12-18, #262). The five main pages, colours, character, graphics, icon
+- **Porcelán is the final look** (owner, 2026-12-18, #263). The five main pages, colours, character, graphics, icon
   world, text layout and design principles in `kanon.md` §1–§8 are settled. Do not propose another direction, a sixth
   hue, a different character or another header. The 14 earlier look experiments are closed; their branches stay.
-- **Behind a switch** (owner, 2026-12-18, #263: „Kapcsolóval"). The new look ships inside the app behind a setting he
+- **Behind a switch** (owner, 2026-12-18, #264: „Kapcsolóval"). The new look ships inside the app behind a setting he
   can flip on his phone. Switch off = today's look, untouched. A rebuilt page that links to a page not rebuilt yet
-  opens the old one. The old look is removed only in the closing run, on his word.
+  opens the old one. The old look is removed only in the closing run, on his word. **One honest exception:** between
+  A1 and its own Alap run a main page shows the prototype's version, which lacks what main gained since 2026-12-13;
+  the A1 report lists that per page, and the map marks those rows `előzetes` until their run.
 - **Function is the truth, the prototype is the look.** The prototype was cut from the code of 2026-12-13 and covers
   five main pages. Where today's app has more, less or different content, **today's app wins**; the prototype only
   says how it looks. Never rebuild from the prototype's screens or from memory of them.
@@ -43,24 +45,35 @@ Three files drive it, all in this folder:
    `terkep.md` and `docs/IZLES.md`.
 2. **No area named** → show the map's state in one short table (kész · folyamatban · hátra, x of y) and recommend the
    next area from its order. Stop there.
-3. **Find the area in the map.** Not there → it is new since the map was written: add its row first.
-4. **Alap first.** While the map's *Alap* rows are not `kész`, nothing else can be built: tell him in two sentences
-   and offer the next Alap row instead. (Without Alap the kit, the pictures and the switch are not on main.)
+3. **Find the area in the map.** It may be part of a wider row: then split that row. Not there at all → first check
+   `ios/Boop/Shell/HiddenAreas.swift`: a hidden area gets no row and is not rebuilt (say so). Otherwise it is new
+   since the map was written: add its row.
+4. **Alap first.** Nothing can be built before **A1** (the kit, the pictures and the switch are not on main without
+   it). A subpage, sheet or feature of a main page also waits for **that page's own Alap row** (A2–A6); the frame,
+   the chat and sign-in rows need only A1. If the order is not met, tell him in two sentences and offer the Alap row
+   that is next instead.
 5. **Someone else on it?** `bd list --parent mezo-r36n9.421 --status in_progress`; an area another session holds is
-   not yours. The shared kit (`ios/BoopKit/Sources/BoopDesign/Porcelan/`) and the asset catalog's `Porcelan/` folder
-   are one-writer hot spots: name them in your issue's **Owns:** when you touch them.
-6. One bd issue per run under `mezo-r36n9.421`, title „Átépítés — <terület>", with its `_jegyek.json` row; mark the
-   map row `folyamatban` with the issue id.
+   not yours. The shared kit (`ios/BoopKit/Sources/BoopDesign/Porcelan/`), the shell (`ios/Boop/Porcelan/PorcelanShell.swift`)
+   and the asset catalog's `Porcelan/` folder are one-writer hot spots: list them under **Owns:** (paths or globs, in
+   the issue's description, `atlas` skill §3) when you touch them.
+6. One bd issue per run under `mezo-r36n9.421`, title „Átépítés — <terület>", with its **Owns:** list and the *Kész,
+   ha…* list as acceptance; mark the map row `folyamatban` with the issue id.
 
 ## 2. Map the area as it is today
 
 From the code on today's `main`, not from docs written before 2026-12-13 and not from the prototype. Dispatch the
-`investigator` agent (sonnet) for anything above ~1,500 lines; read the entry files yourself.
+`investigator` agent (sonnet) for anything above ~1,500 lines; read the entry files yourself. (`docs/CODEMAP.md` does
+not know the Porcelán files before A1 regenerates it: read `ios/Boop/Porcelan/` directly.)
 
-Write the result into the run's spec as two lists:
+Write the result into the run's spec as three lists:
+
+**Entries** — every place the area is opened from: a tab, a card or row on another page, the bell, the „+" panel, a
+notification or widget link (`RitmusRouter`), a habit, the chat. With the switch on, **each** of them must land on the
+new screen, also when the page it starts from is still the old one.
 
 **Screens** — every main page, inner tab, pushed page, sheet, full-screen cover and wizard step of the area, each with
-its Swift type, how he gets there, and its states (loaded · empty · loading · error · offline · past day · no profile).
+its Swift type and the states it really has (loaded · empty · loading · error · offline; past day and no profile
+only where the area knows them).
 
 **Parity list** — per screen, every control (what it does), every data field (where it comes from), every route out,
 every visible string that carries meaning, every accessibility label, every AI part (generated text, proposal,
@@ -75,7 +88,7 @@ between that version and today's parity list is the work.
 One run comfortably holds **one rebuild unit**:
 
 - up to about **3,000 lines of existing view code**, or about **8 screens and sheets**;
-- at most **two new patterns** (`kanon.md` §9) and about **10 new pictures**;
+- at most **two new patterns** (`kanon.md` §9) and about **5 new scenes** (10 pictures: man and woman);
 - one hot spot at most (the kit *or* the shell, not both, unless the run is about them).
 
 Bigger than that → split along the navigation: the page and its inner tabs first, then its pushed pages, then its
@@ -92,42 +105,62 @@ Sort every row of the parity list into one of three:
 | **Új megoldás kell** | The canon has no pattern for it (a form, a wizard step, a long list with search, a chat bubble, a picker, a chart page, a destructive confirm …) | Try to compose it from existing parts first. If it really is new: 2–3 ways with your pick, **one question at a time**, in his words, with what each costs him |
 | **Eltér a prototípustól** | Today's app has more, less or other content than the prototype showed | Follow today's app. Mention it; ask only if a whole block he approved would disappear or move |
 
-Also decide here, yourself: the area's hue (its main page's; neutral if it has none), where the one scene sits, which
-existing picture it uses, which card is the lead. Name these under „Az én döntéseim" so he can correct them.
+Also decide here, yourself: the area's hue (its main page's), where the one scene sits, which existing picture it
+uses, which card is the lead. Name these under „Az én döntéseim" so he can correct them. Two cases are **his** to
+see, not yours to settle: an area with no main page (chat, settings, sign-in: no hue rule exists yet, `kanon.md` §9),
+and a prototype subpage that wears another hue than its main page (the weight page is teal under the violet Test
+page): show both in the look round with your pick.
 
 ## 5. The look, then one OK
 
-Build the first cut of the real screens behind the switch (not a throwaway, not HTML) on the run's branch and open it
-in **your own simulator**, light and dark, with real-looking sample content. Show stills and say what to tap.
+Build the first cut of the real screens behind the switch on the run's branch and open it in **your own simulator**,
+light and dark, with real-looking sample content. Show stills and say what to tap. For `/atepites` this first cut
+**is** the spike the project rules ask for: it is not thrown away, because the switch keeps it out of his way, and it
+is never HTML.
 
 Then one message asks for the OK of look and plan together (`superpowers:writing-plans`, in
 `docs/superpowers/plans/`): what he gets, the new patterns he just saw, the parity count („N elemből N megvan"), the
 *Kész, ha…* list (§8), and **„Amire most adsz engedélyt"**: merge, phone install, the exact picture budget, files
 another issue owns. After the OK the run goes to the end without questions (`munkamenet` §After the plan OK).
+**One OK per run is the rule here**, also for a run of several screens with a picture budget (the owner asked for it
+this way, 2026-12-18): the look itself is already approved, the run only applies it. Questions about new patterns
+(§4) come before it, one at a time.
 
-A sync of an already approved main page with no new pattern needs no look round: show the result in the final report.
+A sync of an already approved main page with no new pattern skips only the stills: the plan and its „Amire most adsz
+engedélyt" still need his OK before anything is merged or installed; the result is shown in the final report.
 
 ## 6. Build
 
 - New screens live in `ios/Boop/Porcelan/<Area>/` with the `P` prefix; the shared parts in
-  `ios/BoopKit/Sources/BoopDesign/Porcelan/` (`PC…`). The old screens stay as they are; the switch (`PorcelanLook.on`)
-  picks at the place where the area is entered.
+  `ios/BoopKit/Sources/BoopDesign/Porcelan/` (`PC…`). The old screens stay as they are, byte for byte in behaviour.
+- **Where the switch picks.** With the switch on the app runs in `PorcelanShell` (five tabs, its own navigation). Put
+  the choice (`PorcelanLook.on`) at the **shared door** of the area (the route or room entry every caller goes
+  through), not at one caller, so that every row of the *Entries* list lands on the new screen. Prove each entry.
 - **Never fork logic.** Stores, models, clients, builders and navigation targets are shared with the old screen. A view
   that needs a new derived value gets a pure builder with a test (`superpowers:test-driven-development`).
-- Every string in Hungarian, „Atlas" never „Boop" or „Mezo", no emoji. Text rules: `kanon.md` §5.
+- Every string of the **new** screen in Hungarian, „Atlas" never „Boop" or „Mezo", today's wording („Rutin", not
+  „Évad"), no emoji. Text rules: `kanon.md` §5. The old screen's strings are not touched by a run.
 - Motion and speed rules: `kanon.md` §8. Large lists stay lazy; nothing heavy at page open.
 
 ## 7. Pictures and icons
 
+Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/` (on main after A1).
+
 1. **Reuse first**: `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md` lists every scene and where it shows.
-2. A new picture only when no existing one fits. Scripts in `docs/superpowers/research/atlas-porcelan/assets/scripts/`:
-   a batch in `prompts/`, then `node scripts/fal.mjs plan <batch>` (no paid call) before `run`, then `lift.swift`
-   (cut-out) and `clean.py` (edge). Identity references: the candidate-2 man and woman (`kanon.md` §6) plus, for a
-   hard pose, a good sibling picture as the first reference.
-3. Always **man and woman**, same scene; check every face and hand zoomed in, in light and dark, on the real card.
-4. **Money**: the plan names the run's picture budget, **at most 1 USD** unless the owner OKs more for that run; raise
-   the script's total cap by exactly that amount, quoting his OK in the commit. Never past the cap, never another
-   provider or account.
+2. A new picture only when no existing one fits. Write a batch `A/prompts/s<N>.batch.json` (copy the newest one's
+   shape), then `node A/scripts/fal.mjs plan A/prompts/s<N>.batch.json` (no paid call; must print `FITS`) before
+   `run`, then `A/scripts/lift.swift` (cut-out) and `A/scripts/clean.py` (edge).
+3. **Character pictures:** identity references are the candidate-2 man and woman (`kanon.md` §6) plus, for a hard
+   pose, a good sibling picture as the first reference. Always **man and woman**, same scene.
+   **Objects and small icons** (`pc-obj-…`, `pc-ico-…`): no man/woman pair; the references are two existing siblings
+   of the same family, with the grown-up style line of rounds s4/s5 in `A/MANIFEST.md`.
+   Check every face, hand and edge zoomed in, in light and dark, on the real card.
+4. **Money**: the plan names the run's picture budget, **at most 1 USD** unless the owner OKs more for that run. The
+   script enforces two limits, use both: give the run its own round id and set the batch's `round_cap_usd` to the
+   approved budget (this is the run's hard limit); the overall limit is `TOTAL_TARGET` in `fal.mjs` (the ledger
+   `A/manifest/ledger.json` shows what is committed). Raise `TOTAL_TARGET` and `TOTAL_CAP` only when committed +
+   the run's budget would exceed the target, only to exactly that sum, quoting his OK in the commit. Nothing is
+   retried automatically; a failed job counts as spent. Never another provider or account.
 5. **The key is never written or printed**; it is read into the environment at run time (`bd memories fal-kulcs`).
    Prompts carry no personal or health data, no name, no brand; only our own generated pictures are uploaded as
    references.
@@ -137,15 +170,17 @@ A sync of an already approved main page with no new pattern needs no look round:
 
 - [ ] **Parity:** every row of the parity list is *megvan*, with a still or a test as evidence; nothing new invented.
 - [ ] **Switch off:** the old look and behaviour of the area are unchanged (app tests pass; one still).
-- [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, a past day, the empty /
-      loading / error / offline states, Reduce Motion.
+- [ ] **Entries:** every entry of the area lands on the new screen with the switch on.
+- [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, the empty / loading /
+      error / offline states, Reduce Motion; a past day where the area has one.
 - [ ] **VoiceOver:** every control labelled, every removed text carried by a label, the figure hidden.
 - [ ] **Canon:** one coloured card, the area's hue, one scene, no title or subtitle that repeats; checked against
       `kanon.md` and `docs/IZLES.md`.
 - [ ] **Speed:** a day or tab change mostly 34–42 frames of 42 (`-pcSlide YES`) where the area has one.
 - [ ] **Gates:** `xcodebuild test` for BoopKit and the app; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] **Books:** `terkep.md` row, `kanon.md` §10 for new patterns, `docs/features/boop-ios.md`, the handbook page,
-      `_jegyek.json`, `_kiadasok.json`; Notion once at the end (`boop-notion`).
+- [ ] **Books:** `terkep.md` row, `kanon.md` §10 for new patterns, `docs/features/boop-ios.md`, the roadmap row and
+      milestone entry (`docs/milestones/roadmap.md`), an owner decision in `14-decisions.md`. No Notion and no
+      `docs/boop-handbook/` edits: the mirror is frozen (CLAUDE.md, `mezo-r36n9.504`).
 - [ ] **Shipped:** merged to main, installed on the phone, walked through with the switch on and off.
 
 One full verification round, then only what a fix touched (`munkamenet` §Verification). A fresh-context review on the
@@ -165,11 +200,18 @@ most capable model before the merge, with the parity list and the diff.
 
 1. *Alap 1 — behozás és kapcsoló.* Bring `origin/spike/atlas-karakterkepek` (it contains `spike/atlas-porcelan`) onto
    today's main: the kit, the five pages, the pictures, the docs and scripts. Main is ~450 commits ahead of the
-   branch's base: expect conflicts in the shell, `Test/TestPage.swift`, `Kaja/`, `Nap/NapView.swift`,
-   `Edzes/EdzesRoom.swift`, `BoopChat/ChatComposer.swift`, `_jegyek.json` and `.beads/issues.jsonl` (regenerate the
-   last one with `node scripts/check-beads-backup.mjs --fix`, never hand-merge it). Turn `PorcelanLook.on` from a
-   launch argument into a **stored setting, default off**, with one row in Settings in both looks („Új kinézet").
-   Nothing else changes for him: switch off must be today's app, test for test.
+   branch's base. Files changed on both sides (2026-12-18): `RootView.swift`, `BoopChat/BoopTabView.swift`,
+   `BoopChat/ChatComposer.swift`, `Edzes/EdzesRoom.swift`, `EdzesFul/EdzesFulModel.swift`,
+   `EdzesTerv/UjBlokk/UjBlokkFlow.swift`, `Etel/Composer.swift`, `Etel/EtelMenu.swift`,
+   `Sport/Het/SportHetSheets.swift`, `Suly/SulyRoom.swift`, `Test/TestPage.swift`, `BoopDesign/Napkelte/Area.swift`,
+   `docs/CODEMAP.md` (regenerate), `docs/features/boop-ios.md`, `docs/boop-handbook/_jegyek.json` (**take main's,
+   untouched**: the Notion mirror is frozen) and `.beads/issues.jsonl` (regenerate with
+   `node scripts/check-beads-backup.mjs --fix`, never hand-merge). The character round also wired pictures into
+   **old-look** screens on the branch: keep only what sits behind the switch. Turn `PorcelanLook.on` from a launch
+   argument into a **stored setting, default off**, with one row in Settings in both looks („Új kinézet"). Switch off
+   must be today's app, test for test. **The plan and the report list, per main page, what the prototype's version
+   lacks against today's page** (he will see exactly that with the switch on until A2–A6), and the map marks those
+   five rows `előzetes`.
 2. *Alap 2–6 — the five main pages, one per run*, each a **sync** (§2): today's parity list against the prototype's
    page, then the missing blocks built in the canon.
 

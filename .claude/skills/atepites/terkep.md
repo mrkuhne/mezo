@@ -3,10 +3,11 @@
 > Az app minden területe egy sor. Egy sor = egy alkalom (`/atepites <terület>`). A sorrend ajánlás: a naponta használt
 > részek előre. Állapot: **hátra** · **folyamatban** (jeggyel) · **kész** (dátum, jegy, beolvasztás).
 > „Proto" = a prototípusban (ág: `spike/atlas-karakterkepek`) van Porcelán-változata, ezért ott *frissítés* a munka.
-> A méret a mai kód sorainak száma (2026-12-18, leltár a fő változatból); 3 000 fölött a sor már bontva van.
+> A méret a mai kód becsült sorszáma (2026-12-18, leltár a fő változatból). Ami ~3 000 fölött van, azt az alkalom az
+> elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 0 / 37 kész** (a Zárás nélkül). Következő: **A1**.
+**Állás: 0 / 38 kész** (a Zárás nélkül). Következő: **A1**.
 
 ## Alap — e nélkül más nem építhető
 
@@ -66,7 +67,8 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 24 | Súly és Alvás | a Súly oldala három füllel, az Alvás oldala | ~1 500 | igen (Súly) | hátra |
+| 24 | Súly | a Súly oldala három füllel (Ma · Test · Napló), magyarázó lap | 560 | igen (más alakban, türkiz) | hátra |
+| 24b | Alvás | az Alvás oldala és lapja | ~400 | képek megvannak | hátra |
 | 25 | Testadatok | Testadatok oldala, beállító varázsló, szerkesztő lapok | ~2 000 | igen (oldal) | hátra |
 | 26 | Heti tanulás | a Heti tanulás oldala és kártyája | ~1 000 | részben | hátra |
 
@@ -74,7 +76,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 27 | Rutin oldala | a Rutin oldala és kártyája, átrendezés, „minden hatása" | ~2 700 | nem | hátra |
+| 27 | Rutin oldala | a Rutin oldala és kártyája | ~2 000 | nem | hátra |
 | 28 | Rutin varázsló | a húszlépéses felépítő | ~2 000 | nem (a lépések szándékosan karakter nélkül) | hátra |
 | 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, varázsló, „Atlas javasol" | 2 230 | nem | hátra |
 
@@ -88,8 +90,9 @@
 
 ## Nem épül át (rejtett vagy halott kód)
 
-Pénz, Levél, a régi Évad-oldal, Emlékeztetők felülete, a régi gyűrűs kezdőlap. Ha valamelyik visszakerül az appba,
-akkor kap sort. A `ios/Rpg/` egy másik app, nem része ennek.
+A rejtett területek listája a kódban: `ios/Boop/Shell/HiddenAreas.swift` (2026-12-18: Pénz, Levél, a régi Évad-oldal,
+Energia, a Forma oldala, Kapacitás / átrendezés, Emlékeztetők felülete). Halott kód: a régi gyűrűs kezdőlap. Ezek
+nem kapnak sort; ha valamelyik visszakerül az appba, akkor igen. A `ios/Rpg/` egy másik app, nem része ennek.
 
 ## Megjegyzések az első alkalmakhoz
 
