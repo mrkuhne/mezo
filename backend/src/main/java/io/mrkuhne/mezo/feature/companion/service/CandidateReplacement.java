@@ -27,10 +27,35 @@ public class CandidateReplacement {
 
     /** The replaced fact's current text, or {@code null} when the proposal replaces nothing (any more). */
     public String replacesText(UUID userId, LearnedFactEntity candidate) {
-        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
+        if (!FactCandidateService.supersedes(candidate, atlas.supersedeOnCorrection())) {
             return null;
         }
-        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
+        return currentText(userId, candidate.getReplacesFactId());
+    }
+
+    /**
+     * Atlas 2.2 (mezo-r36n9.485.6): the whole line a proposal shows about the fact it acts on — „Ezt váltja: …"
+     * (SUPERSEDE, the 1.2 line), „Ezt pontosítja: …" (CORRECT / REFINE), „Ezt zárja le: …" (ARCHIVE) — or
+     * {@code null}. The app shows this line when present (the text comes from the server); an older app keeps
+     * showing {@link #replacesText}.
+     */
+    public String relationLine(UUID userId, LearnedFactEntity candidate) {
+        String decision = candidate.getDecision();
+        if (candidate.getTargetFactId() != null && decision != null) {
+            String prefix = switch (decision) {
+                case "CORRECT", "REFINE" -> "Ezt pontosítja: ";
+                case "ARCHIVE" -> "Ezt zárja le: ";
+                default -> null;
+            };
+            String text = prefix == null ? null : currentText(userId, candidate.getTargetFactId());
+            return text == null ? null : prefix + text;
+        }
+        String replaces = replacesText(userId, candidate);
+        return replaces == null ? null : "Ezt váltja: " + replaces;
+    }
+
+    private String currentText(UUID userId, UUID factId) {
+        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
                 .filter(old -> CurrentFactRule.isCurrent(old, ownerToday.today()))
                 .map(KnowledgeFactEntity::getFactText)
                 .orElse(null);
