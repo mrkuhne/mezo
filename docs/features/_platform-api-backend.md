@@ -14,6 +14,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 ---
 
 
+> **2026-12-18 — Atlas 2.4 (`mezo-r36n9.485.8`).** New techcore switch constant `FeaturesConfiguration.MEMORY_JOB_RECOVERY_JOB_SWITCH` (`mezo.techcore.cron.memory-job-recovery-job.enabled`, on in production, off in tests) for the memory-job recovery sweep ([`companion.md`](companion.md)); new message key `COMPANION_MEMORY_JOB_MODEL_FAILED`.
+
 > **2026-12-17 — no AI text in the server log (`mezo-r36n9.491`).** New `techcore/logging/AnswerLog` (size + failure type + line:column); ~40 services logged raw answers, parser messages or hypothesis titles and now use it; guarded by `AnswerLogTest`. Rule: [`error_handling.md`](../references/error_handling.md).
 
 > **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` (`mezo-r36n9.449`).** New message key: the own-workout card is refused until a questions card was answered (see [`companion.md`](companion.md)).
@@ -69,8 +71,6 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 > **2026-11-20 — reviewed after the Boop block day editor (`mezo-r36n9.116`, no platform change).** Two new train error keys in both `messages_hu` and `messages_en` (parity kept, bundles now 313 keys each): `TRAIN_SUGGESTIONS_REQUEST_INVALID` (400, the day-suggestions request) and `TRAIN_DAY_WORKOUT_RUNNING` (409, a day with a running workout cannot be edited). Mechanics unchanged. See [`train.md`](train.md).
 
 # Platform · API Contract & Backend Architecture — Feature Documentation
-
-> **2026-12-18 — Atlas 2.4 (`mezo-r36n9.485.8`).** New techcore switch constant `FeaturesConfiguration.MEMORY_JOB_RECOVERY_JOB_SWITCH` (`mezo.techcore.cron.memory-job-recovery-job.enabled`, on in production, off in tests) for the memory-job recovery sweep ([`companion.md`](companion.md)); new message key `COMPANION_MEMORY_JOB_MODEL_FAILED`.
 
 > **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** dependency `com.apple.itunes.storekit:app-store-server-library` 3.5.0 and the bundled public `apple/AppleRootCA-G3.cer`; a second permit-all filter chain (`AppleNotificationSecurityConfig`) matches only `/api/credit/apple/notifications` — the signed payload is the proof. See [credit](credit.md).
 

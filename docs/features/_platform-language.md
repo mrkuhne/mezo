@@ -14,6 +14,8 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 ---
 
 
+> **2026-12-18 — `COMPANION_MEMORY_JOB_MODEL_FAILED` (`mezo-r36n9.485.8`).** New message key (hu + en): a background memory job's model call failed and is retried; never shown to the user ([`companion.md`](companion.md)).
+
 > **2026-12-14 — `CHAT_ACTION_WORKOUT_QUESTIONS_FIRST` in both bundles (`mezo-r36n9.449`).** hu and en, the own-workout card's refusal before the questions card.
 
 > **2026-12-11 — Szakértők S2 (`mezo-r36n9.362`).** New message codes `SZAKERTOK_EXPERIMENT_NOT_FOUND`, `_STATE`, `_BUSY`, `SZAKERTOK_TICK_OUT_OF_WINDOW`, `_EMPTY`, `_VALUE_INVALID` (hu + en) for the council-experiment endpoints ([`character.md`](character.md)).
@@ -80,8 +82,6 @@ related: [_platform-auth-security, _platform-design-system, companion, settings,
 > **2026-11-16 — the pantry allergen baseline (`mezo-r36n9.48`) added no translatable text.** Its derivation and its two boot-time backfills live in Java and log in Hungarian only; no message-bundle key, no new user-facing string. Recorded here because the change touched `backend/src/main/resources` (a new Liquibase changeset), not the bundles.
 
 # Language — Feature Documentation
-
-> **2026-12-18 — `COMPANION_MEMORY_JOB_MODEL_FAILED` (`mezo-r36n9.485.8`).** New message key (hu + en): a background memory job's model call failed and is retried; never shown to the user ([`companion.md`](companion.md)).
 
 > **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** message key `CREDIT_APPLE_UNVERIFIED` (hu + en). See [credit](credit.md).
 
