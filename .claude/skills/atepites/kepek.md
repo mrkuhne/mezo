@@ -1,0 +1,91 @@
+# Képjegyzék — every character, icon and object made for Atlas · Porcelán
+
+> The index a rebuild run picks from **before** it draws or generates anything. State of 2026-12-18:
+> **183 character pictures, 48 icons, 11 objects, 3 body maps** (245 image sets in `ios/Boop/Assets.xcassets/Porcelan/`).
+> Until the *Alap* run lands they exist only on `origin/spike/atlas-karakterkepek`. The long form with where each one
+> shows: `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`; how each was made:
+> `docs/superpowers/research/atlas-porcelan/assets/MANIFEST.md`. A run that adds a picture adds its line here.
+
+## 1. How each kind is used
+
+| Kind | Catalog name | In code | Never |
+|---|---|---|---|
+| **Character scene** | `pc-fig-<scene>-<m\|f>` | `PCSceneCard(hue:scene:…)` for the page's lead card, `PCFigureView` elsewhere; the name comes from `PCFigure.name(scene, sex:)`; the sex from the profile only (`pcFigureSex` in the environment) | `Image("pc-fig-…")` by hand; guessing the sex; two scenes on one screen |
+| **Icon** | `pc-ico-<key>` | `PCSymbol("<system symbol name>")` wherever a symbol would stand. It shows the clay picture when `PCIconSet.keys` knows the symbol, else the drawn symbol | `Image(systemName:)` in a Porcelán screen for a symbol the set knows |
+| **Object** | `pc-obj-<thing>` | `PCObject("pc-obj-…", fallback: "<symbol>", hue:, size:, plinth:)`: the stand-in where the profile has no sex, and the small hero of a tile | a new object where an icon or a scene already says it |
+| **Body map** | `pc-body-male` / `-female` / `-neutral` | the Test page's figure; muscles and readings are drawn over it natively | generating a body picture as data |
+
+Choosing a scene from data is already written: `TrainScene` (a gym day from its exercises' muscles, a sport from its
+kind, with the stand-ins) and `PCCheckinScene` (a check-in question's low / middle / high picture). Use them; do not
+write a second chooser.
+
+## 2. Character scenes (91 scenes × man and woman, + 1 shared picture)
+
+| Group | Scene keys |
+|---|---|
+| Main pages | `reggel` `este` `etel` `iras` `test` `piheno` |
+| Gym days | `vall` `hat` `mell` `lab` `far` `kar` `torzs` `ugras` `suly` (whole body, also the stand-in) `kesz` `terem` `szunet` `rekord` |
+| Sports | `roplabda` `futas` `joga` `tura` `bicikli` `uszas` `foci` `kosar` `tenisz` `trx` `cross` `sport` (stand-in: tying a shoe) |
+| Body data, scores | `merleg` `meres` `alvas` `ebredes` `regen` `terheles` `eletmod` `cel` |
+| Food | `etkezik` `fozes` `bevasarlas` `kamra` `recept` `foto` `alma` `seta` `viz` `kave` `kiegeszito` |
+| Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles` (the pair, one picture) |
+| Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 pictures) |
+
+Already placed by the picture round (see `07-karakterkepek.md` §2): sign-in and first run, Ma and its sheets, the
+three score pages, Alvás, the quick loggers, check-in and the evening close, Étel and its subpages, Napló and A heted,
+Edzés (day card, briefing, rest, summary, mesocycles, new block, custom workout, exercise finder, daily movement),
+Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerlek", the chat's empty page.
+**Deliberately no character:** sets during a workout and the exercise video, small number editors, the first page of
+the workout's closing, the Rutin's question steps, a meal / recipe / pantry item page (the food photo is the picture),
+the experts (own portraits), hidden areas.
+
+## 3. Icons (48, matte clay in the character's own colours)
+
+One family: sculpted matte clay, dusty denim blue, cream, sand and a little peach, the same light as the character.
+They replaced the two earlier glossy icons (`flame`, `heart`) under the same names.
+
+| Area | Keys (`pc-ico-<key>`) and what they are |
+|---|---|
+| Bottom bar | `sun` Ma · `etel` cutlery · `naplo` journal · `edzes` dumbbell · `test` bust |
+| Day and time | `horizon` morning sun · `sun` midday · `haze` afternoon sun behind a cloud · `moon` · `calendar` · `clock` (also timer, stopwatch, hourglass) |
+| Body | `heart` · `pulse` · `scale` · `thermometer` · `tape` (ruler) · `lungs` · `watch` · `bed` |
+| Food and drink | `flame` (kcal) · `bolt` (energy) · `leaf` · `drop` (water) · `mug` · `wine` (glass) · `pills` · `basket` (cart) · `jar` (pantry) · `camera` |
+| Movement | `run` (running shoe) · `walk` (footprints) · `kettlebell` (strength figure) · `volleyball` · `whistle` (court) · `flag` · `trophy` · `medal` · `target` · `stack` |
+| Other | `star` · `sparkle` · `bell` · `gear` · `lock` · `chat` (bubble) · `clipboard` (list, checklist) · `tudas` (open book) · `brain` · `chart` |
+
+Which system symbols each key stands for is the table `PCIconSet.keys` in
+`ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` (it mirrors the `symbols` lists of
+`assets/prompts/icons.json`).
+
+**What stays a drawn symbol, on purpose:** every control (arrows and chevrons, ticks, plus, close, pencil, trash,
+magnifier, microphone, swap, undo), the percent sign, and any symbol standing smaller than a 15-point letter (the
+picture would be a blob; `PCSymbol` falls back by itself). Also outside the set: menus and system sheets
+(`Label(systemImage:)`), widgets, the Watch. An unselected tab's picture is fainter, not grey. `-pcIcons NO` shows the
+drawn symbols for comparison.
+
+## 4. Objects (11)
+
+`pc-obj-reggel` · `pc-obj-tegnap` · `pc-obj-etel` · `pc-obj-naplo` · `pc-obj-edzes` · `pc-obj-sport` · `pc-obj-futas` ·
+`pc-obj-ropi` · `pc-obj-sleep` · `pc-obj-water` · `pc-obj-test`. They are the older glazed-porcelain family: today the
+stand-in when the profile has no sex and the small hero of a few tiles. Do not add to this family; a new small thing is
+an **icon**, a new moment is a **scene**.
+
+## 5. When a run needs a picture, in this order
+
+1. **A scene or icon that exists** (§2, §3). Most subpages are already covered: look in `07-karakterkepek.md` §2 for
+   the screen first.
+2. **A symbol the set does not know, whose meaning an existing icon has**: add the symbol name to `PCIconSet.keys` and
+   to that icon's `symbols` list in `icons.json`. No picture is made, nothing is spent.
+3. **A new icon**: a line in `assets/prompts/icons.json` (say what the subject is first, then the shared `_style`
+   sentence: a style that starts with „A small icon object …" is drawn as a second object), `scripts/icons.py
+   <round> <cap> <key>` writes the batch, `fal.mjs plan` then `run`, `scripts/cut-ico.sh <raw> <key>` cuts it
+   (`FILL=1` for a pale area closed in by the object). About 1 cent a picture; put it next to five existing icons at
+   tab size and at row size before keeping it.
+4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
+
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.37 USD of the owner's 10** (2026-12-18).
+
+## 6. Open, the owner has not looked through everything
+
+The icon round changed 127 places and the session saw the main pages and about twenty subpages; an icon may sit oddly
+on a rarely opened sheet. A run that meets one shows it in its look round instead of silently swapping it.

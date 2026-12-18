@@ -10,12 +10,13 @@ what it is today, cut a piece that fits one session, agree on what the prototype
 simulator, and after **one OK** build it to the end. Session frame: the `munkamenet` skill. Environment, parallel
 sessions, shipping: the `atlas` skill. This file adds only what the rebuild needs.
 
-Three files drive it, all in this folder:
+Four files drive it, all in this folder:
 
 | File | What it is | Who changes it |
 |---|---|---|
 | `kanon.md` | The final look: grammar, colours, frame, text rules, character, icons, motion | Only §10 (new patterns), at the end of a run |
 | `terkep.md` | Every area of the app with its rebuild state, size and order | Every run, at start (claim) and end (done) |
+| `kepek.md` | Every character scene, icon and object that exists, and how each is used in code | A run that adds a picture |
 | `SKILL.md` | This procedure | Only when the owner changes how the rebuild works |
 
 ## 0. Standing decisions — do not re-litigate
@@ -37,12 +38,13 @@ Three files drive it, all in this folder:
   server becomes its own bd issue.
 - **What the prototype does not solve is flagged and decided with him** („jelezni kell és megépíteni együtt"), never
   filled in silently.
-- **The same character and the same icon family everywhere** (`kanon.md` §6–§7). Reuse the 183 existing pictures first.
+- **The same character and the same icon family everywhere** (`kanon.md` §6–§7). **Pick from `kepek.md` first**:
+  183 character pictures, 48 clay icons and 11 objects exist; most subpages already have their scene.
 
 ## 1. Start of a run
 
 1. `munkamenet` *kezdés* (red main first, running sessions, at most two works in progress), then read `kanon.md`,
-   `terkep.md` and `docs/IZLES.md`.
+   `terkep.md`, `kepek.md` and `docs/IZLES.md`.
 2. **No area named** → show the map's state in one short table (kész · folyamatban · hátra, x of y) and recommend the
    next area from its order. Stop there.
 3. **Find the area in the map.** It may be part of a wider row: then split that row. Not there at all → first check
@@ -154,14 +156,20 @@ engedélyt" still need his OK before anything is merged or installed; the result
 
 Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/` (on main after A1).
 
-1. **Reuse first**: `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md` lists every scene and where it shows.
+1. **Reuse first**: `kepek.md` lists every scene, icon and object and how each is used; where a scene already shows is
+   in `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md` §2. In the parity list give every symbol of the
+   area its `PCSymbol`, every scene its key. Order when something is missing: an existing picture → an existing icon
+   for a new symbol (a line in `PCIconSet.keys`, no cost) → a new icon → a new scene (`kepek.md` §5).
 2. A new picture only when no existing one fits. Write a batch `A/prompts/s<N>.batch.json` (copy the newest one's
    shape), then `node A/scripts/fal.mjs plan A/prompts/s<N>.batch.json` (no paid call; must print `FITS`) before
    `run`, then `A/scripts/lift.swift` (cut-out) and `A/scripts/clean.py` (edge).
 3. **Character pictures:** identity references are the candidate-2 man and woman (`kanon.md` §6) plus, for a hard
    pose, a good sibling picture as the first reference. Always **man and woman**, same scene.
-   **Objects and small icons** (`pc-obj-…`, `pc-ico-…`): no man/woman pair; the references are two existing siblings
-   of the same family, with the grown-up style line of rounds s4/s5 in `A/MANIFEST.md`.
+   **Icons** (`pc-ico-<key>`): text only, no reference picture and no man/woman pair: a line in
+   `A/prompts/icons.json` (the subject first, then the shared `_style` sentence), `A/scripts/icons.py <round> <cap>
+   <key>` writes the batch, `A/scripts/cut-ico.sh <raw> <key>` cuts it; then the symbol names go into
+   `PCIconSet.keys`. Judge a new icon next to five existing ones at tab size and at row size. The object family
+   (`pc-obj-…`) is closed.
    Check every face, hand and edge zoomed in, in light and dark, on the real card.
 4. **Money**: no paid call before the plan OK. The plan's „Amire most adsz engedélyt" names the run's picture budget,
    **at most 1 USD** unless the owner OKs more for that run, **and the running total** („eddig X, ezzel legfeljebb Y
@@ -183,8 +191,9 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 - [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, the empty / loading /
       error / offline states, Reduce Motion; a past day where the area has one.
 - [ ] **VoiceOver:** every control labelled, every removed text carried by a label, the figure hidden.
-- [ ] **Canon:** one coloured card, the area's hue, one scene, no title or subtitle that repeats; checked against
-      `kanon.md` and `docs/IZLES.md`.
+- [ ] **Canon:** one coloured card, the area's hue, one scene, no title or subtitle that repeats; every symbol through
+      `PCSymbol` (no bare `Image(systemName:)` for a symbol the set knows), controls drawn; checked against
+      `kanon.md`, `kepek.md` and `docs/IZLES.md`.
 - [ ] **Speed:** a day or tab change mostly 34–42 frames of 42 (`-pcSlide YES`) where the area has one.
 - [ ] **Gates:** `xcodebuild test` for BoopKit and the app; `gen-codemap`; `lint-docs` 0 errors.
 - [ ] **Books:** `terkep.md` row, `kanon.md` §10 for new patterns, `docs/features/boop-ios.md`, the roadmap row and
@@ -197,7 +206,8 @@ most capable model before the merge, with the parity list and the diff.
 
 ## 9. End of a run
 
-- `terkep.md`: the row to `kész` with date, issue and merge; rows for what was split off; the next recommended area.
+- `kepek.md`: a line for every picture or symbol mapping the run added. `terkep.md`: the row to `kész` with date,
+  issue and merge; rows for what was split off; the next recommended area.
 - `kanon.md` §10: each pattern he approved in this run, in two lines. `docs/IZLES.md`: a dated line for anything he
   rejected for good.
 - Report in Hungarian: what he can now see with the switch on, what was checked and what was not, „Eltérések a
@@ -215,8 +225,11 @@ most capable model before the merge, with the parity list and the diff.
    `Sport/Het/SportHetSheets.swift`, `Suly/SulyRoom.swift`, `Test/TestPage.swift`, `BoopDesign/Napkelte/Area.swift`,
    `docs/CODEMAP.md` (regenerate), `docs/features/boop-ios.md`, `docs/boop-handbook/_jegyek.json` (**take main's,
    untouched**: the Notion mirror is frozen) and `.beads/issues.jsonl` (regenerate with
-   `node scripts/check-beads-backup.mjs --fix`, never hand-merge). The character round also wired pictures into
-   **old-look** screens on the branch: keep only what sits behind the switch. Turn `PorcelanLook.on` from a launch
+   `node scripts/check-beads-backup.mjs --fix`, never hand-merge). The picture rounds also wired the character
+   and the clay icons into about a hundred places of the **old-look** screens on the branch (`PCSymbol`,
+   `pcFigureSex`). Do not drop that work and do not let it show with the switch off: **gate it on the switch**
+   (`PCIconSet.on` and the figure views follow `PorcelanLook.on`), so that off is today's app exactly and on shows
+   the icons and the character wherever they were placed, also on pages not rebuilt yet. Turn `PorcelanLook.on` from a launch
    argument into a **stored setting, default off**, with one row in Settings in both looks („Új kinézet"). Switch off
    must be today's app, test for test. **The plan and the report list, per main page, what the prototype's version
    lacks against today's page** (he will see exactly that with the switch on until A2–A6), and the map marks those
