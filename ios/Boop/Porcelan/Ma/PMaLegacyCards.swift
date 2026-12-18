@@ -240,7 +240,8 @@ struct PMaSzakertokRow: View {
                 PMaSzakertokCard(cards: today.cards, errorLine: store.errorLine,
                                  onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
                                  onTick: { did in Task { await store.tick(did: did) } },
-                                 onCheckin: router.map { r in { r.open(.checkin) } })
+                                 onCheckin: router.map { r in { r.open(.checkin) } },
+                                 onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } })
                     .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4)
@@ -269,6 +270,8 @@ struct PMaSzakertokCard: View {
     let onOpenToday: () -> Void
     let onTick: (Bool) -> Void
     var onCheckin: (() -> Void)? = nil
+    /// „Hasznos” / „Nem hasznos” on the Monday weekly card (mezo-r36n9.457).
+    var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
 
     private func hue(_ e: SzExpertKey) -> PCHue {
         switch e {
@@ -285,7 +288,7 @@ struct PMaSzakertokCard: View {
         case .experimentResult: "flag.checkered"
         case .confirm: "quote.bubble"
         case .experimentOffer: "flask"
-        case .predictionNew, .predictionResult, .weekly: "wand.and.stars"   // the Monday card's own block comes with A2
+        case .predictionNew, .predictionResult, .weekly: "wand.and.stars"
         case .waiting: "hourglass"
         case .record: "chart.bar"
         }
@@ -309,7 +312,10 @@ struct PMaSzakertokCard: View {
                 .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
                 .accessibilityHint("Megnyitja a szakértők oldalát")
 
-                if let lead = d.lead {
+                if let lead = d.lead, lead.kind == .weekly {
+                    // Monday (mezo-r36n9.457): Atlas's weekly prediction leads, ahead of every expert card
+                    weeklyLead(lead, hue: h)
+                } else if let lead = d.lead {
                     let t = PMaSzakertokCard.copy(lead, allAnswered: d.allAnswered)
                     Button(action: onOpenToday) {
                         HStack(alignment: .top, spacing: 12) {
@@ -326,7 +332,7 @@ struct PMaSzakertokCard: View {
                     .accessibilityHint("Megnyitja a szakértők mai kártyáit")
                     .accessibilityAddTraits(.isHeader)
                 }
-                graphic(d, hue: h)
+                if d.lead?.kind != .weekly { graphic(d, hue: h) }
                 HStack(spacing: 12) {
                     if d.more > 0 {
                         Button(action: onOpenToday) {
@@ -339,11 +345,32 @@ struct PMaSzakertokCard: View {
                         .accessibilityHint("Megnyitja a szakértők mai kártyáit")
                     }
                     Spacer(minLength: 0)
-                    if let lead = d.lead { actions(lead) }
+                    if let lead = d.lead, lead.kind != .weekly { actions(lead) }
                 }
                 if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
             }
         }
+    }
+
+    /// The weekly prediction's head, its block, and „+N heti jóslat" to the Szakértők page.
+    @ViewBuilder private func weeklyLead(_ lead: SzCardData, hue h: PCHue) -> some View {
+        HStack(spacing: 12) {
+            PCGlyphSeat(seat(.weekly), hue: h, size: 38)
+            Text("A héted jóslata").font(PCFont.bodyStrong).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            if let more = lead.more, more > 0 {
+                Button(action: onOpenPage) {
+                    Text("+\(more)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.actionText)
+                        .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 6)
+                        .background(Capsule().fill(PC.actionSoft))
+                }
+                .buttonStyle(PCPress())
+                .accessibilityLabel("+\(more) heti jóslat a Szakértőknél")
+                .accessibilityHint("Megnyitja a szakértők oldalát")
+            }
+        }
+        .accessibilityElement(children: .contain)
+        PSzWeeklyBlock(card: lead, hue: h, onFeedback: onFeedback)
     }
 
     /// The running experiment's days, else the prediction record — beads and one number, the sentence is spoken.
