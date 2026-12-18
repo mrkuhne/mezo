@@ -61,7 +61,7 @@ struct SzokasokRoom: View {
 
     private var hero: some View {
         VStack(spacing: 12) {
-            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve").padding(.top, 6).padding(.bottom, 2)
+            VKPageHead("Szokások", line: "Pici lépések, egymásra fűzve", scene: "szokas").padding(.top, 6).padding(.bottom, 2)
             if !store.chains.isEmpty {
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 28) { ForEach(store.chains) { heroChain($0) } }
@@ -205,7 +205,7 @@ struct SzokasokRoom: View {
     private func yesterdayToggle(_ h: SzHabitView, _ s: SzStatus, hue: SzHue) -> some View {
         Button { Task { await store.toggleYesterday(h.key) } } label: {
             HStack(spacing: 5) {
-                Image(systemName: s == .done ? "checkmark.circle.fill" : "circle").font(.caption)
+                PCSymbol(s == .done ? "checkmark.circle.fill" : "circle").font(.caption)
                 Text(s == .done ? "Tegnap megvolt" : "Tegnap is megvolt?").font(.caption.weight(.semibold))
             }
             .foregroundStyle(s == .done ? hue.text : VK.ink2)

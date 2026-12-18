@@ -1,0 +1,286 @@
+{
+  "round": "s5",
+  "round_cap_usd": 0.1,
+  "jobs": [
+    {
+      "id": "pc-obj-reggel-v1",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "Atlas morning half",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A small sculpted porcelain morning sun: a smooth round disc-like sphere glazed in warm peach fading to milky white, surrounded by a calm ring of eight short softly rounded rays in cream, standing upright on a tiny round mint green porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5501,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-reggel-v1.png"
+    },
+    {
+      "id": "pc-obj-reggel-v2",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "Atlas morning half",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A small sculpted porcelain morning sun: a smooth round disc-like sphere glazed in warm peach fading to milky white, surrounded by a calm ring of eight short softly rounded rays in cream, standing upright on a tiny round mint green porcelain foot. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5502,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-reggel-v2.png"
+    },
+    {
+      "id": "pc-obj-tegnap-v1",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "Atlas yesterday half",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A small sculpted porcelain sunset: a half disc sun glazed in soft lavender fading to warm peach, sinking behind two low smoothly curved porcelain hills in milky white and pale lavender, all one small object on a thin round base. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5511,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-tegnap-v1.png"
+    },
+    {
+      "id": "pc-obj-tegnap-v2",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Ma"
+      ],
+      "purpose": "Atlas yesterday half",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A small sculpted porcelain sunset: a half disc sun glazed in soft lavender fading to warm peach, sinking behind two low smoothly curved porcelain hills in milky white and pale lavender, all one small object on a thin round base. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5512,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-tegnap-v2.png"
+    },
+    {
+      "id": "pc-obj-ropi-v1",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: ball games",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A porcelain volleyball with the classic curved panel seams finely engraved, panels alternating between milky white, pale sky blue and warm peach glaze, realistic proportions. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5521,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-ropi-v1.png"
+    },
+    {
+      "id": "pc-obj-ropi-v2",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: ball games",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A porcelain volleyball with the classic curved panel seams finely engraved, panels alternating between milky white, pale sky blue and warm peach glaze, realistic proportions. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5522,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-ropi-v2.png"
+    },
+    {
+      "id": "pc-obj-futas-v1",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: running",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A single porcelain running shoe in side three-quarter view, sleek realistic modern proportions, milky white body with a pale mint green sole and a warm peach heel, finely sculpted laces. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5531,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-futas-v1.png"
+    },
+    {
+      "id": "pc-obj-futas-v2",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: running",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A single porcelain running shoe in side three-quarter view, sleek realistic modern proportions, milky white body with a pale mint green sole and a warm peach heel, finely sculpted laces. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5532,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-futas-v2.png"
+    },
+    {
+      "id": "pc-obj-sport-v1",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: anything else",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A round porcelain stopwatch with a crown button on top, milky white case, pale mint green rim, blank smooth dial with a single warm peach hand, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5541,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-sport-v1.png"
+    },
+    {
+      "id": "pc-obj-sport-v2",
+      "kind": "image",
+      "family": "PORCELAN",
+      "concepts": [
+        "porcelan"
+      ],
+      "screens": [
+        "Edzés"
+      ],
+      "purpose": "Today's sport: anything else",
+      "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+      "unit_price_usd": 0.009,
+      "price_usd": 0.009,
+      "price_source": "model page: $0.009 per image at 1K",
+      "input": {
+        "prompt": "A round porcelain stopwatch with a crown button on top, milky white case, pale mint green rim, blank smooth dial with a single warm peach hand, standing upright. Soft 3D render, a single object only, made of smooth matte glazed porcelain with a faint satin sheen, refined and elegant with realistic proportions and subtle crafted detail, restrained and grown-up rather than cute, not cartoonish, not toy-like, no face, gentle soft key light from the top left, a soft diffuse contact shadow directly under the object, three-quarter view from slightly above, centered with generous empty margin, isolated on a plain flat uniform very light grey-white background, no other objects, no text, no letters, no numbers, no logo, minimalist premium health app icon, clean silhouette edges, high detail.",
+        "image_size": {
+          "width": 1024,
+          "height": 1024
+        },
+        "num_images": 1,
+        "seed": 5542,
+        "enable_prompt_expansion": false,
+        "output_format": "png"
+      },
+      "out": "raw/s5/pc-obj-sport-v2.png"
+    }
+  ]
+}

@@ -575,7 +575,7 @@ struct MealComposerSheet: View {
             if let food {
                 MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
             } else {
-                NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el") {
+                NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el", scene: "nincsnet") {
                     Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
                         .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
                 }
@@ -667,7 +667,7 @@ private struct MealComposerHost: View {
 
     @ViewBuilder private var sheetFrame: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.kind == .drink ? "Ital · \(time)" : "Rögzítés · \(etelSlotLabel(model.slot(at: model.capturedAt))) · \(time)", title: title,
-                     closable: !(model.stage == .working || model.saving)) {
+                     closable: !(model.stage == .working || model.saving), scene: model.kind == .drink ? "kave" : "foto") {
             switch model.stage {
             case .pick: pick
             case .working: working

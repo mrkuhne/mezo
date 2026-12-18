@@ -151,7 +151,7 @@ struct SzAskRow: View {
 
     private func stepButton(_ icon: String, delta: Double, label: String) -> some View {
         Button { hours = min(14, max(3, hours + delta)) } label: {
-            Image(systemName: icon).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
+            PCSymbol(icon).font(.subheadline.weight(.bold)).foregroundStyle(VK.ink)
                 .frame(width: 40, height: 40).background(Circle().fill(Color.black.opacity(0.22)))
         }
         .buttonStyle(.plain)

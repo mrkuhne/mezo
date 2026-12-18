@@ -374,16 +374,20 @@ public struct NKFlowFrame<Content: View>: View {
 /// Present with `.presentationDetents([.medium, .large])`, `.presentationBackground(NK.ground)`, `.presentationCornerRadius(34)`.
 public struct NKSheetFrame<Content: View>: View {
     @Environment(\.nkRoomLook) private var look
+    /// Without a picture the title keeps whatever scale factor the caller set, as before.
+    @Environment(\.minimumScaleFactor) private var inheritedScale
     let hue: Hue, eyebrow: String, title: String, content: Content
     /// The glass close top-right (owner 2026-11-24, `mezo-r36n9.156`): every sheet has a way out that is not a
     /// drag — a tall sheet's drag competes with its scroll, and a medium one only steps down.
     let closable: Bool
+    /// The character's picture in the painted band, beside the title; nil = words only.
+    let scene: String?
     @Environment(\.dismiss) private var dismiss
     /// Simulator review (`-previewScroll`): the sheet opens scrolled, like the area pages.
     @Environment(\.nkInitialScrollY) private var initialScrollY
     @State private var position = ScrollPosition()
-    public init(hue: Hue, eyebrow: String, title: String, closable: Bool = true, @ViewBuilder content: () -> Content) {
-        self.hue = hue; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.content = content()
+    public init(hue: Hue, eyebrow: String, title: String, closable: Bool = true, scene: String? = nil, @ViewBuilder content: () -> Content) {
+        self.hue = hue; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = PCLook.scene(scene); self.content = content()
     }
     public var body: some View {
         sheet
@@ -412,13 +416,21 @@ public struct NKSheetFrame<Content: View>: View {
                                     .allowsHitTesting(false)
                             }
                         }
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(VK.fg.opacity(0.75))
-                        // Past accessibility1 a long word („Beállítások") breaks mid-word.
-                        Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
-                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    HStack(alignment: .bottom, spacing: 8) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(VK.fg.opacity(0.75))
+                            // Past accessibility1 a long word („Beállítások") breaks mid-word.
+                            Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
+                                .minimumScaleFactor(scene == nil ? inheritedScale : 0.7)
+                                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                        }
+                        .padding(.bottom, 8)
+                        if let scene {
+                            Spacer(minLength: 0)
+                            PCHeadFigure(scene, height: 142, maxWidth: 146).padding(.trailing, closable ? 36 : 0)
+                        }
                     }
-                    .padding(.horizontal, 22).padding(.bottom, 8)
+                    .padding(.horizontal, 22)
                 }
                 VStack(spacing: 12) { content }.padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 40)
             }

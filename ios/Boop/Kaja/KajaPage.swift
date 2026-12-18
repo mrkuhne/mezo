@@ -23,6 +23,10 @@ struct KajaRoot: View {
     @State private var sub: Sub?
     @State private var factor: KVFactor?
     @State private var lastFactor: KVFactor?
+    /// Porcelán: a factor opened from a sub-page (why this quality, all factors) and a meal opened from that factor.
+    @State private var subFactor: KVFactor?
+    @State private var lastSubFactor: KVFactor?
+    @State private var factorMeal: BoopCore.Meal?
     /// The factor page's 7 days (mezo-r36n9.298): oldest first, each day's factors (nil = could not load).
     @State private var factorDays: [String] = []
     @State private var factorWeek: [String: [KVFactor]] = [:]
@@ -44,8 +48,12 @@ struct KajaRoot: View {
     @State private var watcher = MealJobWatcher()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openCapture) private var openCapture
+    // Porcelán (mezo-r36n9.438): the one day all five pages share, and whether this is a tab root (no back bar).
+    @Environment(PCChromeState.self) private var chrome: PCChromeState?
+    /// A day this page asked the shared day for, so its own change is not answered twice.
+    @State private var asked: String?
 
-    enum Sub: String, Identifiable { case score, search, goals; var id: String { rawValue } }
+    enum Sub: String, Identifiable { case score, search, goals, quality, glucose, factors; var id: String { rawValue } }
     /// The weekly menu and its shopping list, back with `mezo-r36n9.417`.
     enum Week: String, Identifiable, Hashable { case menu, list; var id: String { rawValue } }
     @State private var week: Week?
@@ -71,7 +79,7 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background(VK.ground.ignoresSafeArea())
+        .background((PorcelanLook.on ? PC.ground : VK.ground).ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
@@ -85,11 +93,26 @@ struct KajaRoot: View {
                                                  onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
                                                onSet: setGoal)
-                    case .score: KajaScorePage(model: model, onClose: { sub = nil },
-                                               onMeal: openMeal)
+                    case .score:
+                        if PorcelanLook.on { PEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor) }
+                        else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
+                    case .quality: PEtelQualityPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
+                    case .glucose: PEtelGlucosePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor)
+                    case .factors: PEtelFactorsPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
+                .navigationDestination(isPresented: Binding(get: { subFactor != nil }, set: { if !$0 { subFactor = nil } })) {
+                    if let f = subFactor ?? lastSubFactor {   // the closing page keeps its content
+                        KajaFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                                       onSwitch: { n in withAnimation(.smooth(duration: 0.25)) { subFactor = n; lastSubFactor = n } },
+                                       onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                                       onClose: { subFactor = nil },
+                                       onMeal: openMeal)
+                            .modifier(itemPages(meal: $factorMeal, recipe: .constant(nil), pantry: .constant(nil)))
+                            .modifier(subPage)
+                    }
+                }
                 .modifier(subPage)
             }
         }
@@ -134,7 +157,7 @@ struct KajaRoot: View {
         }
         .onChange(of: factor) { _, f in if let f { lastFactor = f } }
         .onChange(of: sub == nil && factor == nil) { _, closed in
-            if closed { subMeal = nil; subRecipe = nil; subPantry = nil }
+            if closed { subMeal = nil; subRecipe = nil; subPantry = nil; subFactor = nil; factorMeal = nil }
         }
         .modifier(itemPages(meal: $detailMeal, recipe: $recipePage, pantry: $pantryPage))
         .sheet(item: $kamraSheet) { sheet in
@@ -173,11 +196,19 @@ struct KajaRoot: View {
         }
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
-            VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
-                calendarOpen = false
-                Task { await select(ymd(picked)) }
+            if PorcelanLook.on {
+                PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, latest: Date()) { picked in
+                    calendarOpen = false
+                    pickDay(ymd(picked))
+                }
+                .pcSheetStyle()
+            } else {
+                VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
+                    calendarOpen = false
+                    Task { await select(ymd(picked)) }
+                }
+                .vkSheetStyle()
             }
-            .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
@@ -188,6 +219,22 @@ struct KajaRoot: View {
             .vkSheetStyle([.height(330)])
         }
         .task { await watchJobs() }
+        #if DEBUG
+        // review stills: `-previewEtelSub score|quality|glucose|factors|goals` opens that page
+        .task {
+            guard PorcelanLook.on, let s = UserDefaults.standard.string(forKey: "previewEtelSub").flatMap(Sub.init(rawValue:)) else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            sub = s
+        }
+        #endif
+        // Porcelán: another page picked a day — this one moves to it (its own picks are answered in `pickDay`)
+        .onChange(of: chrome?.day) { _, shared in
+            let target = shared.map(ymd) ?? today
+            let mine = asked
+            asked = nil
+            guard target != mine, let store, store.date != target else { return }
+            Task { await select(target) }
+        }
         .onChange(of: scenePhase) { _, phase in
             guard let box = ritmus?.food else { return }
             switch phase {
@@ -207,32 +254,69 @@ struct KajaRoot: View {
             moment.onRefresh = { Task { await reload() } }
             let s = KajaStore(cache: cache) { try await food.kajaDay($0) }
             store = s
-            await s.load(date: today)
-            await etel.loadDay(food: food, now: Date())
+            // Porcelán: a page opened later starts on the day the whole app looks at
+            let first = chrome?.day.map(ymd) ?? today
+            await s.load(date: first)
+            await etel.loadDay(food: food, now: first == today ? Date() : date(first))
             await etel.loadWords(food: food)   // Boop's written verdicts on the meal pages
         }
     }
 
     @ViewBuilder private var page: some View {
         if let model, !ReviewSwitch.holdLoading {
-            KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                     onPick: { d in Task { await select(d) } },
-                     onCalendar: { calendarOpen = true },
-                     onOpen: { s in sub = s },
-                     onMeal: openMeal,
-                     onFactor: { f in
-                         factor = f
-                         Task { await loadFactorWeek() }
-                     },
-                     onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                     pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                     menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+            if PorcelanLook.on {
+                PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                          onCalendar: { calendarOpen = true },
+                          onOpen: { s in sub = s },
+                          onMeal: openMeal,
+                          onFactor: { f in
+                              factor = f
+                              Task { await loadFactorWeek() }
+                          },
+                          onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                          pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                          menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                          onToday: { pickDay(today) })
+                    .refreshable { await reload() }
+            } else {
+                KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                         onPick: { d in Task { await select(d) } },
+                         onCalendar: { calendarOpen = true },
+                         onOpen: { s in sub = s },
+                         onMeal: openMeal,
+                         onFactor: { f in
+                             factor = f
+                             Task { await loadFactorWeek() }
+                         },
+                         onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                         pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                         menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
+                    .refreshable { await reload() }
+            }
+        } else if PorcelanLook.on {
+            let shown = store?.date ?? today
+            PEtelStateFace(problem: store?.problem, loading: store?.loading ?? true, shown: date(shown), isToday: shown == today,
+                           onClose: onClose,
+                           onCalendar: { calendarOpen = true }, onToday: { pickDay(today) },
+                           onRetry: { Task { await reload() } })
                 .refreshable { await reload() }
         } else {
             KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
                 Task { await reload() }
             }
         }
+    }
+
+    /// Porcelán: a day picked on this page (strip, „Ma" chip, calendar). A day after today means today (the shared day
+    /// cannot lie in the future); the shared day follows, and this page reads the day at once.
+    private func pickDay(_ d: String) {
+        let capped = d > today ? today : d   // yyyy-MM-dd compares like dates
+        let shared = chrome?.day.map(ymd) ?? today
+        if let chrome {
+            if capped != shared { asked = capped }
+            chrome.pick(capped == today ? nil : date(capped))
+        }
+        Task { await select(capped) }
     }
 
     /// A „+" on an hour: today in the past hours, or any hour of a past day; a future hour opens as now.
@@ -319,9 +403,15 @@ struct KajaRoot: View {
         KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
     }
 
+    private func openSubFactor(_ f: KVFactor) {
+        lastSubFactor = f
+        subFactor = f
+        Task { await loadFactorWeek() }
+    }
+
     private func openMeal(_ id: UUID) {
         if let m = etel.day?.meals.first(where: { $0.id == id }) {
-            if sub != nil || factor != nil { subMeal = m } else { detailMeal = m }
+            if subFactor != nil { factorMeal = m } else if sub != nil || factor != nil { subMeal = m } else { detailMeal = m }
         }
         else { toast = "Ezt az étkezést még töltöm — próbáld újra egy pillanat múlva." }
     }
@@ -386,7 +476,7 @@ private struct KajaSubPageChrome: ViewModifier {
     let watch: () async -> Void
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) { VKFloatingPlus(raised: true, action: onPlus) }
+            .overlay(alignment: .bottom) { if !PorcelanLook.on { VKFloatingPlus(raised: true, action: onPlus) } }   // Porcelán: the bar has the „+"
             .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
             .task { await watch() }
             .vkPage()
@@ -404,7 +494,7 @@ struct KajaEmptyState: View {
             if waiting { skeleton } else {
                 VStack(spacing: 12) {
                     VKPageHead("Kaja").padding(.top, 6)
-                    Image(systemName: problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
+                    PCSymbol(problem == .offline ? "wifi.slash" : "exclamationmark.triangle")
                         .font(.title).foregroundStyle(VK.ink3).padding(.top, 140)
                     Text(problem == .offline ? "Nincs net, és ez a nap még nincs elmentve." : "Most nem tudom betölteni a napot.")
                         .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)

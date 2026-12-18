@@ -143,6 +143,16 @@ public final class TestadatokStore {
         }
     }
 
+    /// Only the profile — for a screen that needs its sex field before the Test page was ever opened.
+    public func loadProfile() async {
+        await primeFromCache()
+        guard profile == nil, let client else { return }
+        if case .success(let v) = await Self.attempt({ try await client.profile() }), profile == nil {
+            profile = v
+            await putCache(v, "profile")
+        }
+    }
+
     /// Only the Monday card — the Ma page's light read (it opens at launch; the full page load waits for the Test tab).
     public func loadCard() async {
         await primeFromCache()

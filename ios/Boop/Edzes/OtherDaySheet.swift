@@ -10,7 +10,7 @@ struct OtherDaySheet: View {
     let onPick: (UUID) -> Void
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: "Másik nap", title: "Melyik napot csinálod ma?") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Másik nap", title: "Melyik napot csinálod ma?", scene: "naptar") {
             VKGlassCard(padding: 0) {
                 VStack(spacing: 0) {
                     ForEach(Array(choices.enumerated()), id: \.element.id) { i, c in

@@ -126,6 +126,7 @@ struct HetiTanulasPage: View {
         }
         .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 26)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .bottomTrailing) { PCHeadFigure("merleg", height: 168, maxWidth: 110).padding(.trailing, 18) }
         .background { VKHeroPanel(tone: .regeneracio) }
         .accessibilityElement(children: .contain)
     }
@@ -237,7 +238,7 @@ struct HetiTanulasPage: View {
             }
             Spacer(minLength: 4)
             if let ok {
-                Image(systemName: ok ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(ok ? VK.better : VK.worse)
+                PCSymbol(ok ? "checkmark.circle.fill" : "xmark.circle.fill").foregroundStyle(ok ? VK.better : VK.worse)
                     .accessibilityLabel(ok ? "megvan" : "nincs meg")
             }
         }

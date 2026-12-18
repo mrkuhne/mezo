@@ -286,7 +286,7 @@ public struct NKStepper: View {
 
     private func stepButton(_ symbol: String, action: @escaping @MainActor @Sendable () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            PCSymbol(symbol)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(VK.fg.opacity(0.9))
                 .frame(width: 50, height: 37)
@@ -583,7 +583,7 @@ public struct NKSetRow: View {
             if mark == .record {
                 NKGlyph("medal-sun", NK.gold, size: 20)
             } else if let arrow = mark.arrow {
-                Image(systemName: arrow)
+                PCSymbol(arrow)
                     .font(.system(size: 16, weight: .bold))
                     .foregroundStyle(mark.tint)
             }
@@ -640,7 +640,7 @@ public struct NKInlineStepper: View {
 
     private func button(_ symbol: String, action: @escaping @MainActor @Sendable () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol)
+            PCSymbol(symbol)
                 .font(.system(size: 13, weight: .semibold))
                 .foregroundStyle(VK.fg.opacity(0.9))
                 .frame(width: 44, height: 34)
@@ -802,7 +802,7 @@ public struct NKMissionCard<Photo: View>: View {
     /// The badge that says, in a word, whether this mission is on.
     private var state: some View {
         HStack(spacing: 5) {
-            Image(systemName: taken ? "checkmark" : "minus")
+            PCSymbol(taken ? "checkmark" : "minus")
                 .font(.system(size: 10, weight: .bold))
             Text(taken ? "VÁLLALVA" : "ELENGEDVE")
                 .nkFont(10, .semibold, design: .monospaced).tracking(0.8)

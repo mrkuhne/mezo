@@ -117,7 +117,7 @@ public struct VKGlossIcon: View {
     }
 
     private var gloss: some View {
-        let glyph = Image(systemName: symbol).font(.system(size: size, weight: .heavy))
+        let glyph = PCSymbol(symbol).font(.system(size: size, weight: .heavy))
         return ZStack {
             glyph.foregroundStyle(hue.mix(with: .black, by: 0.55)).offset(x: size * 0.03, y: size * 0.07)
             glyph.foregroundStyle(LinearGradient(colors: [hue.mix(with: .white, by: 0.6), hue, hue.mix(with: .black, by: 0.25)],

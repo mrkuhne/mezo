@@ -62,7 +62,7 @@ struct KVFactor: Identifiable, Equatable {
         "legumes": ("Hüvelyes, olajos mag", "circle.hexagongrid.fill", false),
         "unprocessed": ("Feldolgozatlan étel", "sparkles", false),
         "protein": ("Fehérje", "fork.knife", false),
-        "protein-spread": ("Fehérje elosztva", "square.split.3x1.fill", false),
+        "protein-spread": ("Fehérje elosztva", "rectangle.split.3x1.fill", false),
         "post-workout": ("Edzés utáni evés", "figure.strengthtraining.traditional", false),
         "macro-balance": ("Makró-egyensúly", "chart.pie.fill", false),
         "water": ("Víz", "drop.fill", false),

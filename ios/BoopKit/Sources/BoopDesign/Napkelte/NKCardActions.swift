@@ -46,7 +46,7 @@ public struct NKCardActions: View {
     private func capsule(_ item: NKCardAction, primary: Bool, column: Bool) -> some View {
         Button(action: item.action) {
             HStack(spacing: 6) {
-                if let g = item.glyph { Image(systemName: g).font(.system(size: 14, weight: .semibold)) }
+                if let g = item.glyph { PCSymbol(g).font(.system(size: 14, weight: .semibold)) }
                 // A row only while every title fits on one line; ViewThatFits then falls back to the column, where a
                 // title wraps between words instead of running past the card's edge.
                 if column {

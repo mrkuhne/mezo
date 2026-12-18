@@ -11,7 +11,7 @@ struct PermissionsStep: View {
 
     var body: some View {
         VKFlowFrame(tone: .alvas, crumb: "Első lépések · Összekötés", eyebrow: "Egészség és naptár", title: "Kössük össze",
-                    sub: "Ebből tudom, milyen napod lesz.", onBack: showsBack ? onSkip : nil) {
+                    sub: "Ebből tudom, milyen napod lesz.", onBack: showsBack ? onSkip : nil, scene: "osszekotes") {
             VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Apple Egészség", tags: [VKTag("alvás, mozgás, pulzus")])
             VKTagRow(icon: "calendar", hue: VK.alvas2, title: "Naptár", tags: calendarTags(link.calendarAccess))
             if link.calendarAccess == .denied {

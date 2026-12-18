@@ -71,7 +71,7 @@ public struct VKEnergyCurveCard: View {
                     .frame(height: height)
                 if let e = openPin {
                     HStack(spacing: 9) {
-                        Image(systemName: vkSymbol(e.glyph)).font(.system(size: (15) * 0.85, weight: .semibold)).foregroundStyle(hue).frame(width: 15, height: 15)
+                        PCSymbol(vkSymbol(e.glyph)).font(.system(size: (15) * 0.85, weight: .semibold)).foregroundStyle(hue).frame(width: 15, height: 15)
                         Text(e.detail.isEmpty ? e.label : e.detail).font(.footnote).foregroundStyle(VK.fg.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 0)
@@ -157,7 +157,7 @@ public struct VKEnergyCurveCard: View {
                     ZStack {
                         Circle().fill(VK.ground.opacity(0.92))
                         Circle().stroke(hue.opacity(open ? 1 : 0.85), lineWidth: open ? 2.2 : 1.4)
-                        Image(systemName: vkSymbol(e.glyph)).font(.system(size: (open ? 14 : 12) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: open ? 14 : 12, height: open ? 14 : 12)
+                        PCSymbol(vkSymbol(e.glyph)).font(.system(size: (open ? 14 : 12) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: open ? 14 : 12, height: open ? 14 : 12)
                     }
                     .frame(width: open ? 32 : 26, height: open ? 32 : 26)
                     .shadow(color: open ? hue.opacity(0.7) : .black.opacity(0.35), radius: open ? 9 : 4)
@@ -207,7 +207,7 @@ public struct VKCheckInDetail: View {
                 Text(vkSentence(heading)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                 Spacer(minLength: 0)
                 if pending {
-                    Image(systemName: vkSymbol("offline")).font(.system(size: (14) * 0.85, weight: .semibold)).foregroundStyle(VK.ink2).frame(width: 14, height: 14)
+                    PCSymbol(vkSymbol("offline")).font(.system(size: (14) * 0.85, weight: .semibold)).foregroundStyle(VK.ink2).frame(width: 14, height: 14)
                     Text("még a telefonon").font(.footnote).foregroundStyle(VK.ink2)
                 }
             }
@@ -246,7 +246,7 @@ public struct VKCheckInDetail: View {
     private func cell(_ glyph: String, _ value: String, _ label: String) -> some View {
         VStack(spacing: 3) {
             HStack(spacing: 5) {
-                Image(systemName: vkSymbol(glyph)).font(.system(size: (13) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 13, height: 13)
+                PCSymbol(vkSymbol(glyph)).font(.system(size: (13) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 13, height: 13)
                 Text(value).font(.body).fontWeight(.medium).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.7)
             }
             Text(label).font(.caption).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
@@ -300,7 +300,7 @@ public struct VKOfflineChip: View {
     public init(_ text: String = "Nincs net · a telefonon van, elküldöm, amint lesz") { self.text = text }
     public var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: vkSymbol("offline")).font(.system(size: (16) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 16, height: 16)
+            PCSymbol(vkSymbol("offline")).font(.system(size: (16) * 0.85, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.8)).frame(width: 16, height: 16)
             Text(text).font(.footnote).fontWeight(.medium).foregroundStyle(VK.fg.opacity(0.8)).lineLimit(2).multilineTextAlignment(.leading)
         }
         .padding(.horizontal, 14).padding(.vertical, 8).frame(minHeight: 34)
@@ -337,7 +337,7 @@ public struct VKVoiceRecorderRow: View {
                         Circle().fill(recording ? VK.fg : VK.fg.opacity(0.1))
                         Circle().stroke(VK.fg.opacity(0.25))
                         if recording { RoundedRectangle(cornerRadius: 4).fill(VK.ground).frame(width: 18, height: 18) }
-                        else { Image(systemName: vkSymbol("mic")).font(.system(size: (26) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: 26, height: 26) }
+                        else { PCSymbol(vkSymbol("mic")).font(.system(size: (26) * 0.85, weight: .semibold)).foregroundStyle(VK.fg).frame(width: 26, height: 26) }
                     }
                     .frame(width: 62, height: 62)
                 }

@@ -1,0 +1,825 @@
+{
+ "etel": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "keep": true,
+  "action": "The {who} stands and holds the same off-white bowl of colourful salad in both hands at chest height, about to enjoy it; the head is tilted down towards the bowl.",
+  "wear": "the same slate-blue fitted long-sleeved top and off-white trousers",
+  "gaze": "{he} looks down right at the food in the bowl with real appetite, eyelids lowered naturally, brows a little raised, a warm smile that reaches the eyes.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "vall": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "action": "The {who} does a standing dumbbell shoulder press, caught halfway up with correct form: one slate-grey dumbbell in each hand at the height of the top of the head, both dumbbells level, palms facing forward, full grip with the thumbs wrapped round the handles, wrists straight, forearms vertical, elbows bent and slightly in front of the body, chest up, core braced, shoulders and arms visibly working.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts with a slate-blue waistband",
+  "gaze": "{he} looks straight ahead past the left of the viewer at {his} own reflection in a gym mirror, focused and determined, brows slightly drawn together, lips closed in effort.",
+  "frame": "Seen from the upper thighs up, body turned slightly to the left of the picture, both dumbbells fully inside the picture.",
+  "gaze_f": "{he} looks straight ahead past the left of the viewer at {his} own reflection in a gym mirror, focused and confident, relaxed forehead, lips lightly closed with a hint of a smile."
+ },
+ "roplabda": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} plays volleyball and is in the air at the top of a jump, an instant before spiking the ball: the body arched back like a bow, the hitting arm cocked behind the head with a high elbow and an open hand, the other arm stretched up and forward pointing at the ball, both knees bent with the feet trailing behind. A slate-blue and off-white volleyball hangs in the air just above and in front of the hitting hand.",
+  "wear": "a real volleyball kit: short-sleeved slate-blue jersey with off-white side panels, short off-white volleyball shorts, slate-blue knee pads, off-white indoor court shoes with short socks",
+  "gaze": "{he} has the head tipped up and the eyes locked on the ball, intent and excited, lips slightly parted.",
+  "frame": "The whole body from the hand to the shoes and the whole ball are inside the picture, side three-quarter view facing the left of the picture."
+ },
+ "test": {
+  "screen": "Test",
+  "ratio": "2:3",
+  "whole": true,
+  "action": "The {who} stands as if in front of a mirror checking {his} own shape: weight on one leg, the other knee relaxed, shoulders open, one hand closing the strap of a plain dark smartwatch on the other wrist at waist height.",
+  "wear": "a fitted slate-blue short-sleeved training top, off-white tapered joggers, off-white trainers",
+  "gaze": "{he} has raised the eyes from the watch and looks directly at the viewer, as at {his} own reflection, bright and present, with a small confident, content smile.",
+  "frame": "The whole body from hair to shoes is inside the picture, front view turned slightly to the left."
+ },
+ "hat": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a lat pulldown with correct form: sitting upright on a simple slim slate-grey bench seat with the thighs under a padded roller, both hands holding a wide slate-grey pulldown bar with a wide overhand grip, the bar pulled down to the upper chest, elbows driven down and back, chest lifted, back muscles working. A short steel cable rises from the middle of the bar to a small pulley at the top.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks up along the cable at the pulley, focused and strong, lips closed in effort.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "mell": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} does a flat barbell bench press with correct form: lying flat on {his} back on a completely horizontal, low, off-white padded bench, the back and the head resting on the pad, feet flat on the floor on both sides, both hands with a full grip on a steel barbell with one slate-grey plate on each end, elbows bent halfway, the bar above the chest.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks up at the bar, pushing hard: brows drawn together, cheeks tensed, breathing out through slightly parted lips.",
+  "frame": "The whole body, the bench and the whole barbell are inside the picture, seen from the foot end at a three-quarter angle and slightly above, so the figure is compact and foreshortened and the face is clearly visible."
+ },
+ "lab": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a barbell back squat with correct form at the bottom of the movement: hips low, thighs parallel to the floor, upper body leaning slightly forward, feet shoulder width apart and flat, knees in line with the toes, straight back, chest up, the steel barbell with one slate-grey plate on each end resting on the upper back behind the neck, both hands gripping the bar just outside the shoulders.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks straight ahead at a fixed point, pushing hard: brows drawn together, cheeks puffed while breathing out, strong determined eyes.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "far": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a walking lunge with correct form: one leg in front with the knee bent at a right angle above the foot, the other knee almost touching the floor behind, upright back, one slate-grey dumbbell hanging in each hand beside the hips.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks ahead with a determined expression, brows slightly drawn together, breathing out through slightly parted lips, a spark of a smile in the eyes.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "kar": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} does a biceps curl with both hands on a slate-grey curved EZ curl bar with one small plate on each end, caught halfway up: elbows close to the body, forearms level, full underhand grip, upright back, biceps visibly working.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts",
+  "gaze": "{he} looks down at the working arms, concentrated, with the hint of a satisfied half smile.",
+  "frame": "Seen from the upper thighs up, three-quarter view turned towards the left of the picture, the whole bar inside the picture."
+ },
+ "torzs": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} does a seated Russian twist: sitting on the floor, leaning back with a straight back, knees bent and both feet lifted just off the floor, holding a slate-blue medicine ball with both hands beside the hip on the left of the picture, the upper body turned towards the ball.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks at the medicine ball, concentrated, lips pressed together with effort.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "ugras": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a box jump and is in the air just above a plain off-white wooden plyometric box: knees tucked up, both feet about to land on the box, arms swung forward for balance.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks at the top of the box where {he} will land, alert and explosive, lips slightly parted.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "suly": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a barbell deadlift with correct form, the bar at knee height: hips back, straight flat back, chest up, shoulders over the bar, straight arms, both hands gripping the steel barbell just outside the knees, one large slate-grey plate on each end of the bar.",
+  "wear": "a fitted short-sleeved slate-blue training top, long slate-grey tapered training trousers, off-white trainers",
+  "gaze": "{he} looks ahead and slightly down at a fixed point in front of {HIM}, powerful and concentrated.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "kesz": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has just finished training: standing relaxed, a small off-white towel round the neck held with one hand, the other hand lifting an open slate-blue sports bottle towards the mouth, skin lightly glowing.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts",
+  "gaze": "{he} looks straight at the viewer, tired but proud, with a broad warm smile.",
+  "frame": "Seen from the upper thighs up, three-quarter view turned towards the left of the picture."
+ },
+ "futas": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} runs at a good pace, caught in the middle of a stride with both feet off the ground: front knee high, rear leg pushed back, arms bent and swinging with loose relaxed fists, light forward lean.",
+  "wear": "a light short-sleeved slate-blue running shirt, short off-white running shorts, off-white running shoes with short socks",
+  "gaze": "{he} looks straight ahead down the road, fresh and happy, lips slightly parted.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "joga": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} holds the yoga warrior two pose with correct form: front knee bent above the ankle, back leg straight, both arms stretched out level at shoulder height, upright spine, barefoot on a thin slate-blue yoga mat.",
+  "wear": "fitted yoga clothes: a sleeveless slate-blue top and long close-fitting off-white yoga trousers",
+  "gaze": "{he} looks along the front hand to its fingertips with warm, awake eyes and a clear serene smile.",
+  "frame": "The whole body and the mat are inside the picture, turned diagonally to the viewer so the pose stays compact, front hand pointing to the left."
+ },
+ "tura": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} hikes uphill: one boot placed on a small grey rock, body leaning slightly forward, one hand on a trekking pole, the other hand on the shoulder strap of a slate-blue hiking backpack.",
+  "wear": "a slate-blue light outdoor jacket over an off-white T-shirt, off-white hiking trousers, brown leather hiking boots",
+  "gaze": "{he} looks into the distance ahead and slightly up, curious and happy, with a light open smile.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "bicikli": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} rides a slim slate-blue road bicycle: sitting on the saddle, leaning forward with both hands on the handlebar, one pedal down and one up, both wheels complete.",
+  "wear": "a slate-blue cycling jersey, dark slate cycling shorts, an off-white bicycle helmet, off-white cycling shoes",
+  "gaze": "{he} looks ahead over the handlebar at the road, lively and concentrated, with a slight smile.",
+  "frame": "The whole body and the whole bicycle are inside the picture, seen at a three-quarter angle from the front left so the bicycle is foreshortened and compact."
+ },
+ "uszas": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is ready to swim: standing upright, both hands pulling dark swimming goggles into place on the forehead just above the eyes, elbows out, a small off-white towel over one shoulder.",
+  "wear": "an off-white swimming cap and a loose-fitting, modest, short-sleeved slate-blue swim shirt with an off-white zip",
+  "gaze": "{he} looks straight ahead to the left at the water, ready and excited, with a small confident smile; the goggles do not cover the eyes.",
+  "frame": "Seen from the waist up, three-quarter view turned towards the left of the picture.",
+  "wear_hair": "cap"
+ },
+ "foci": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} dribbles a football at speed: one foot pushing a slate-blue and off-white football forward, the other leg planted, arms out for balance, body leaning into the run.",
+  "wear": "a short-sleeved slate-blue football shirt with off-white details, off-white football shorts, slate-blue knee-high socks, off-white football boots",
+  "gaze": "{he} looks down at the ball at {his} foot, playful and concentrated, lips slightly parted.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "kosar": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} takes a basketball jump shot, in the air: the shooting hand behind and under the ball above the forehead with the elbow under the ball, the other hand at its side, legs almost straight with the toes down.",
+  "wear": "a sleeveless slate-blue basketball jersey with off-white edges, loose off-white basketball shorts, off-white high basketball shoes; a classic orange-brown basketball",
+  "gaze": "{he} looks up past the ball at the hoop on the upper left, intent and calm.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "tenisz": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} hits a tennis forehand: the racket in one hand sweeping forward at waist height to meet a yellow tennis ball just in front of the strings, the other arm stretched out for balance, knees bent, body turning.",
+  "wear": "a slate-blue tennis polo shirt, off-white tennis shorts, off-white tennis shoes with short socks; a racket with a slate-grey frame",
+  "gaze": "{he} looks exactly at the ball in front of the racket, sharp and lively.",
+  "frame": "The whole body, the whole racket and the ball are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "trx": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a suspension-strap row: both hands hold the handles of two slate-grey straps that come down from a point at the upper left, body leaning straight back like a plank with the heels on the floor, elbows bent close to the ribs, shoulder blades pulled together.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks up along the straps to where they are fixed, focused and strong.",
+  "frame": "The whole body and both straps are inside the picture, side three-quarter view, the head towards the right and the straps towards the upper left."
+ },
+ "cross": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} does a two-handed kettlebell swing with correct form at the top of the swing: standing tall, hips fully extended, both arms straight and level in front of the body, both hands on the handle of one slate-grey kettlebell at chest height.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks straight ahead over the kettlebell, energetic and determined.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "sport": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} gets ready for sport: down on one knee, tying the laces of one shoe with both hands, a slate-blue sports bag standing beside {HIM}.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} has raised the head and looks at the viewer with a lively, ready-to-go smile.",
+  "frame": "The whole body and all the equipment are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "merleg": {
+  "screen": "Test",
+  "ratio": "2:3",
+  "whole": true,
+  "action": "The {who} stands barefoot on a slim off-white bathroom scale, both arms relaxed at the sides, leaning the head forward to read the display.",
+  "wear": "a fitted short-sleeved slate-blue T-shirt, off-white training shorts",
+  "gaze": "{he} looks down at the display of the scale between {his} feet, curious, with a small pleased smile.",
+  "frame": "The whole body and the scale are inside the picture, front three-quarter view turned slightly to the left."
+ },
+ "alvas": {
+  "screen": "Alvas",
+  "ratio": "4:3",
+  "whole": true,
+  "action": "The {who} sleeps deeply and peacefully, lying on one side with the head on a plump off-white pillow, one hand under the pillow, a soft slate-blue blanket pulled up to the chest.",
+  "wear": "soft off-white pyjamas",
+  "gaze": "the eyes are gently closed in real sleep, the face completely relaxed, the faint trace of a smile.",
+  "frame": "The whole sleeping figure with the pillow and the blanket is inside the picture, seen from the front and slightly above, the head on the left, the legs bent so the figure is compact. No bed frame.",
+  "closed": true
+ },
+ "siker": {
+  "screen": "AHeted",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} celebrates a goal reached: standing, one fist raised beside the head in joy, the other fist at the waist, shoulders lifted.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white joggers",
+  "gaze": "{he} looks straight at the viewer and laughs happily, eyes slightly narrowed by a real smile.",
+  "frame": "Seen from the upper thighs up, three-quarter view turned towards the left of the picture."
+ },
+ "este": {
+  "screen": "Ma",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} winds down in the evening: holding a plain off-white ceramic mug of hot tea with both hands just below the chin, a little steam rising, a soft off-white knitted blanket round the shoulders.",
+  "wear": "a soft slate-blue knitted home jumper",
+  "gaze": "{he} looks down into the mug, cosy and content, cheeks lifted by a warm smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "iras": {
+  "screen": "Naplo",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} sits cross-legged on the floor and writes in an open off-white notebook resting on the lap, a wooden pencil in one hand, the other hand holding the page.",
+  "wear": "a soft slate-blue home jumper, off-white joggers, off-white socks",
+  "gaze": "{he} looks down at the tip of the pencil on the page, absorbed in a good thought, with a light smile and slightly raised brows.",
+  "frame": "The whole body is inside the picture, three-quarter view turned slightly to the left, the face clearly visible."
+ },
+ "piheno": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} enjoys a rest day: sitting on the floor, leaning back comfortably against a big soft off-white floor cushion, one leg stretched out, the other knee up, both hands folded loosely behind the head.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers, off-white socks",
+  "gaze": "{he} looks at the viewer, completely at ease, with a lazy happy smile.",
+  "frame": "The whole body and the cushion are inside the picture, three-quarter view turned to the left."
+ },
+ "nincsnet": {
+  "screen": "App",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a plain dark smartphone up high in one hand, searching for a signal, the other hand open in a playful little shrug.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks up at the phone with one raised brow and an amused crooked smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture.",
+  "pair_action": null
+ },
+ "osszekotes": {
+  "screen": "Onboarding",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} connects a smartwatch: one forearm raised in front of the chest with a plain dark smartwatch on the wrist, the other hand holding a plain dark smartphone close beside it.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the watch face, curious and pleased, brows slightly raised.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "tervez": {
+  "screen": "Rutin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} makes a plan: holding an off-white tablet on one forearm and a slim pen in the other hand, the pen tip just touching the blank screen.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the spot where the pen touches the tablet, thinking, enthusiastic, with a light smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "cel": {
+  "screen": "Rutin",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} stands on top of a small grey rock, one foot higher, one hand holding the pole of a small plain slate-blue flag planted on the rock, the other hand at the waist.",
+  "wear": "a slate-blue light outdoor jacket over an off-white T-shirt, off-white hiking trousers, brown leather boots",
+  "gaze": "{he} looks far ahead to the left and slightly up at the horizon, full of purpose, with a confident smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "eletmod": {
+  "screen": "Rutin",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} walks through an ordinary day: in the middle of a relaxed step, a slate-grey bag strap over one shoulder, a plain off-white takeaway cup in one hand.",
+  "wear": "a slate-blue casual jacket over an off-white T-shirt, off-white trousers, off-white sneakers",
+  "gaze": "{he} looks ahead to where {he} is going, awake and cheerful.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "naptar": {
+  "screen": "AHeted",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a large plain off-white wall calendar page with an empty grid of squares in one hand and with the other hand marks one square with a slate-blue pen. No numbers, no letters.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the square being marked, satisfied, with a small smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "kiegeszito": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is about to take a daily supplement: one open palm with two small off-white capsules at chest height, the other hand holding a clear glass of water.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks down at the capsules in the palm, attentive and calm.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "recept": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} reads an open cookbook with blank-looking pages held in one hand, the other hand with a wooden spoon raised beside it.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers, an off-white kitchen apron over them",
+  "gaze": "{he} looks at the page with appetite and curiosity, lips in a small smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "kamra": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} checks the pantry: holding up a big glass storage jar full of pasta in one hand and a small glass jar of chickpeas in the other.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the raised jar, checking how much is left, with a thoughtful friendly face.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "fozes": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} cooks: one hand holding the handle of a slate-grey frying pan full of colourful vegetables at waist height, the other hand stirring with a wooden spatula, a little steam rising.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers, an off-white kitchen apron over them",
+  "gaze": "{he} looks down into the pan, enjoying it, with a warm smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "bevasarlas": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} carries a brown paper grocery bag full of fresh vegetables, bread and greens in one arm and holds a small plain shopping note in the other hand.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the note in the hand, cheerful and attentive.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "szokas": {
+  "screen": "Szokasok",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} waters a small green plant in an off-white pot held in one hand with a little slate-blue watering can in the other hand, a thin stream of water falling into the pot.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the small plant with care, with a tender smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "viz": {
+  "screen": "Naplo",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} drinks water: a clear glass of water held at the lips, tilted, the other hand relaxed at the side.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks over the rim of the glass directly at the viewer, fresh, with smiling eyes.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "kave": {
+  "screen": "Naplo",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a small off-white espresso cup by its handle just below the nose and the saucer in the other hand, enjoying the smell, a little steam rising.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks down into the coffee with delight, brows raised, a happy smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "foto": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} takes a photo of a meal: one hand holding an off-white plate with salmon, rice and green vegetables at waist height, the other hand holding a plain dark smartphone above it.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the plate past the phone, playful and concentrated.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "etkezik": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} eats with pleasure: an off-white bowl of colourful salad in one hand, the other hand lifting a fork with a piece of food towards the slightly open mouth.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the bite on the fork with happy anticipation.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "alma": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a crisp red apple with one bite taken out of it beside the mouth, the other hand holding a small bunch of fresh green leaves and carrots.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with bright laughing eyes, chewing with closed lips and a smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "seta": {
+  "screen": "Etel",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} takes a relaxed walk after a meal, in the middle of an easy step, both arms swinging loosely.",
+  "wear": "a slate-blue light jacket over an off-white T-shirt, off-white trousers, off-white sneakers",
+  "gaze": "{he} looks ahead and slightly up, enjoying the fresh air, with a calm smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "terheles": {
+  "screen": "Ma",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} catches the breath right after a hard effort: standing bent slightly forward, both hands on the knees, shoulders lifted by a deep breath, skin glowing.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} has raised the head and looks ahead to the left, exhausted but proud, mouth slightly open with a half smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "regen": {
+  "screen": "Ma",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} recovers with a foam roller: sitting on the floor with a slate-blue foam roller under one calf, both hands on the floor behind for support, the other knee bent with the foot flat.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white joggers, off-white socks",
+  "gaze": "{he} looks at the leg on the roller, feeling it loosen, relieved, with a soft smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "ebredes": {
+  "screen": "Alvas",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} has just woken up: sitting cross-legged with a soft slate-blue blanket round the shoulders, hair a little messy, one arm stretched up, the other hand holding the blanket at the chest.",
+  "wear": "soft off-white pyjamas",
+  "gaze": "{he} looks at the viewer, sleepy but happy, with a warm lazy smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "meres": {
+  "screen": "Testadatok",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} measures the waist: a soft off-white measuring tape without numbers round the waist over the fitted top, both hands holding its ends together at the front.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white joggers",
+  "gaze": "{he} looks down at the point where the tape meets, curious and content.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "profil": {
+  "screen": "Fiok",
+  "ratio": "1:1",
+  "whole": false,
+  "action": "The {who} stands relaxed with the arms loosely crossed.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks straight at the viewer, open and friendly, with a warm smile.",
+  "frame": "Seen from the chest up, body turned slightly to the left, face to the viewer."
+ },
+ "beszelget": {
+  "screen": "Chat",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} talks to a phone as in a voice message: a plain dark smartphone held flat in front of the chin in one hand, the other hand gesturing openly while speaking.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks at the phone, engaged in a good conversation, mouth slightly open in speech, eyes smiling.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "terem": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} picks a dumbbell: standing beside a low slate-grey rack with a row of dumbbells, one hand lifting a dumbbell off the rack, the other hand on the rack.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white joggers, off-white trainers",
+  "gaze": "{he} looks at the dumbbell being chosen, considering, interested.",
+  "frame": "The whole body and the whole short rack are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "szunet": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": true,
+  "action": "The {who} rests between two sets: sitting on a slim off-white gym bench, forearms on the thighs, a small off-white towel round the neck, a slate-blue bottle in one hand.",
+  "wear": "a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers",
+  "gaze": "{he} looks at the viewer, breathing out, calm and ready for the next set, with a slight smile.",
+  "frame": "The whole body is inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "kihagy": {
+  "screen": "Edzes",
+  "ratio": "1:1",
+  "whole": true,
+  "action": "The {who} takes it easy with a sore knee: sitting in a soft off-white armchair, one leg resting on a small off-white footstool, one hand holding a slate-blue cold pack on the knee.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers, off-white socks",
+  "gaze": "{he} looks at the viewer with a kind, accepting half smile, a little tired.",
+  "frame": "The whole body, the armchair and the footstool are inside the picture, three-quarter view turned towards the left of the picture."
+ },
+ "rekord": {
+  "screen": "Edzes",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds up a plain round gold medal on a slate-blue ribbon in one hand beside the face, the other hand in a small fist of joy.",
+  "wear": "a fitted short-sleeved slate-blue training top, off-white joggers",
+  "gaze": "{he} looks at the medal, proud and overjoyed, laughing.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "udvozles": {
+  "screen": "Auth",
+  "ratio": "1:1",
+  "whole": false,
+  "pair": true,
+  "action": "They stand close side by side as friends and welcome the viewer: the man raises one open hand in a small wave, the woman waves with her hand at shoulder height.",
+  "wear": "the man a soft slate-blue knitted jumper and off-white trousers, the woman an off-white knitted jumper and slate-blue trousers",
+  "gaze": "both look straight at the viewer with bright, warm, open smiles.",
+  "frame": "Both are seen from the hips up, facing the viewer."
+ },
+ "ci-energy-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is completely out of energy: shoulders dropped, rubbing one tired eye with the back of one hand, the other arm hanging limply.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "the free eye is half closed and looks at the viewer, exhausted, mouth slightly open in a sigh.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-energy-2": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} stands at ease with a normal amount of energy, one hand loosely on the other forearm.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, calm and present, with a neutral friendly face.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-energy-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} bursts with energy: both fists raised beside the shoulders, chest open, almost bouncing.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with wide sparkling eyes and a big smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-mood-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is in a very bad mood: shoulders hanging, arms wrapped round the own body, head lowered.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks down to the left, sad, brows pulled up in the middle, corners of the mouth down.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-mood-2": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is in an ordinary mood, hands in the pockets, shoulders relaxed.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with an even, neutral face, lips closed.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-mood-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is in a wonderful mood: laughing, one hand on the chest.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, laughing with the whole face, eyes narrowed by the smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-stress-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is completely calm: shoulders low, one hand resting on the belly while breathing out slowly.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with soft relaxed eyes and a peaceful smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-stress-2": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is a little tense, rubbing the back of the neck with one hand.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks to the side to the left, slightly worried, lips pressed lightly together.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-stress-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is overwhelmed by tension: both hands at the temples, shoulders pulled up.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with wide stressed eyes, brows drawn together, teeth lightly clenched.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-body-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has a very tired body: leaning forward, one hand pressing the lower back, the other arm hanging heavily.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks down to the left, worn out, with heavy eyelids and a small sigh.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-body-2": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} feels a little tired in the body and rolls one shoulder, one hand on that shoulder.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the shoulder, feeling it out, with a neutral face.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-body-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} feels fresh and strong in the body: standing tall, flexing one biceps playfully, the other hand at the waist.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with a cheeky proud smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-mental-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has brain fog: scratching the head with one hand, head tilted.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks up to the left, lost and confused, eyes unfocused on purpose but alive, brows uneven, lips skewed.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-mental-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is sharp and clear-headed: one index finger pointing up beside the head as with a bright idea.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with keen, bright eyes and a smart smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-motivation-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has no drive at all: arms hanging, shoulders slumped, head tilted to one side.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer bored and listless, eyelids half lowered, mouth flat.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-motivation-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is full of drive: rolling up one sleeve with the other hand, leaning slightly forward, ready to start.",
+  "wear": "a soft slate-blue knitted jumper, off-white trousers",
+  "gaze": "{he} looks ahead to the left, fired up, with a determined grin.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-hunger-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is pleasantly full after a meal and declines more: one hand resting flat on a flat, slim stomach, the other hand raised with the palm towards the viewer in a friendly no-thank-you. The stomach is flat and athletic, not swollen, the T-shirt hangs loose.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, content, with a relaxed closed-mouth smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-hunger-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is very hungry: one hand pressed on the belly, the other hand holding an empty fork upright.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the fork with big longing eyes, biting the lower lip.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-craving-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has no craving: one open hand raised in a relaxed, friendly no-thank-you gesture.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, easy and content, with a light smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-craving-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} craves something sweet: holding a chocolate chip cookie with one hand close to the face.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the cookie with irresistible desire, eyes wide, lips slightly parted.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-rested-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has slept badly: a big sleepy yawn half covered by one hand, head tipped slightly back, hair a little messy.",
+  "wear": "soft off-white pyjama top",
+  "gaze": "the eyes are squeezed into soft sleepy slits by the yawn, brows raised, drowsy and harmless, not angry.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-rested-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is perfectly rested: both hands clasped behind the neck, elbows out, in a pleasant morning stretch, hair neat.",
+  "wear": "soft off-white pyjama top",
+  "gaze": "{he} looks at the viewer with wide-awake bright eyes and a fresh smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-soreness-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has no muscle soreness: one hand resting on the other shoulder while that arm is circled easily, body loose and free.",
+  "wear": "a fitted short-sleeved slate-blue training top",
+  "gaze": "{he} looks at the viewer, light and cheerful, with a natural easy smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-soreness-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has very sore muscles: one hand carefully holding the other upper arm, that shoulder pulled up, the body bent a little to the sore side.",
+  "wear": "a fitted short-sleeved slate-blue training top",
+  "gaze": "{he} looks at the sore arm and winces: one eye squeezed shut, teeth showing in an ouch grimace.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture. The head is no larger than a fifth of the picture's height."
+ },
+ "ci-pain-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has no pain: both hands open in front, showing that everything is fine.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, relieved, with a calm smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-pain-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} is in pain: one hand on the side of the neck, the head held stiffly tilted.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks down to the left, brows drawn together in pain, lips pressed tight.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-digestion-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has a stomach ache: one hand pressed flat on the middle of a flat, slim stomach, the other hand holding the side of the waist, shoulders drawn slightly forward. The stomach is flat and athletic, not swollen, the T-shirt hangs loose.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, uncomfortable, brows raised in the middle, lips pressed together.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-digestion-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has a light, comfortable stomach: one flat hand on the belly, standing tall, the other hand giving a small thumbs up.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, light and pleased.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-connection-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} feels alone: arms wrapped round the knees pulled up, sitting small.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks to the left into the distance, lonely and thoughtful, with soft sad eyes.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-connection-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} feels close to others: both arms opened wide for a hug towards the viewer.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer with love and a big warm smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-day-1": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has had a very bad day: one hand covering the forehead, shoulders down.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks down past the hand, worn out and disappointed.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "ci-day-3": {
+  "screen": "Checkin",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} has had a very good day: both hands behind the head, leaning back satisfied.",
+  "wear": "a soft slate-blue home T-shirt, off-white joggers",
+  "gaze": "{he} looks at the viewer, deeply content, with a broad relaxed smile.",
+  "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ }
+}

@@ -19,7 +19,7 @@ struct SzokasHabitPage: View {
         ScrollView {
             VStack(spacing: VK.gap) {
                 VStack(spacing: 12) {
-                    VKPageHead(habit.title, line: chainLine).padding(.top, 6).padding(.horizontal, -4)
+                    VKPageHead(habit.title, line: chainLine, scene: hue == .evening ? "este" : "szokas").padding(.top, 6).padding(.horizontal, -4)
                     recipe.padding(.top, 4)
                 }
                 .padding(.horizontal, 20).padding(.bottom, 26).frame(maxWidth: .infinity)

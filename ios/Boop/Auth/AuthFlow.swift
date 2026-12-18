@@ -17,7 +17,7 @@ private struct AuthHead: View {
         VStack(spacing: 0) {
             Text("boop").font(.system(.title, design: .rounded).weight(.light)).tracking(4).foregroundStyle(VK.ink).padding(.top, 70)
                 .accessibilityLabel("Boop")
-            VKBoopDot(size: orb * 0.62).frame(height: orb).padding(.top, 20)
+            PCCheckinFigure("udvozles", height: orb * 1.7) { VKBoopDot(size: orb * 0.62).frame(height: orb) }.padding(.top, PorcelanLook.on ? 14 : 20)
             Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).padding(.top, 20)
             Text(title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).padding(.top, 6)
                 .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
@@ -153,7 +153,7 @@ struct RegisterView: View {
 private struct LoginExpiredNote: View {
     var body: some View {
         HStack(alignment: .top, spacing: 10) {
-            Image(systemName: "clock.arrow.circlepath").font(.body).foregroundStyle(VK.ink2).accessibilityHidden(true)
+            PCSymbol("clock.arrow.circlepath").font(.body).foregroundStyle(VK.ink2).accessibilityHidden(true)
             Text("Lejárt a belépésed. Lépj be újra – minden adatod megvan.")
                 .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                 .fixedSize(horizontal: false, vertical: true)

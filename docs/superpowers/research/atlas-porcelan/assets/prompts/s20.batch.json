@@ -1,0 +1,64 @@
+{
+ "round": "s20",
+ "round_cap_usd": 0.2,
+ "jobs": [
+  {
+   "id": "pc-fig-kihagy-m-s20-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene kihagy",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man takes it easy with a sore knee: sitting in a soft off-white armchair, one leg resting on a small off-white footstool, one hand holding a slate-blue cold pack on the knee. Clothes: a soft slate-blue home T-shirt, off-white joggers, off-white socks. The face is alive: he looks at the viewer with a kind, accepting half smile, a little tired. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body, the armchair and the footstool are inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "1:1",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s20/pc-fig-kihagy-m-s20-nano.webp"
+  },
+  {
+   "id": "pc-fig-szunet-m-s20-nano",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Edzes"
+   ],
+   "purpose": "Round 8 scene szunet",
+   "endpoint": "google/nano-banana-3/edit",
+   "unit_price_usd": 1,
+   "price_usd": 0.065,
+   "price_source": "model page 2026-12-17: tokens, example 0.0413 at 1K",
+   "input": {
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man rests between two sets: sitting on a slim off-white gym bench, forearms on the thighs, a small off-white towel round the neck, a slate-blue bottle in one hand. Clothes: a fitted sleeveless slate-blue training top, off-white training shorts, off-white trainers. The face is alive: he looks at the viewer, breathing out, calm and ready for the next set, with a slight smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. The whole body is inside the picture, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge. Fully transparent background, one person only, no other furniture, no text, no logo.",
+    "aspect_ratio": "3:4",
+    "resolution": "1K",
+    "output_format": "png",
+    "background": "transparent"
+   },
+   "files": {
+    "image_urls": [
+     "raw/s6/pc-fig-jelolt-b-m.png"
+    ]
+   },
+   "out": "raw/s20/pc-fig-szunet-m-s20-nano.webp"
+  }
+ ]
+}

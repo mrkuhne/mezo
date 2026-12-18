@@ -220,10 +220,13 @@ struct SportRoom: View {
         VStack(spacing: 12) {
             VKPageHead("Sport", line: "Ez a heted").padding(.top, 6).padding(.horizontal, -4)
             // the app's one dial (owner 2026-12-07, `.288.16`): lit to the week's done share, „done/planned" in the middle
-            VKDialRing(value: level, max: 1, word: nil, hue: EdzesFulHue.sport,
-                       state: level == nil || display == nil ? .nodata : .normal, size: 170, endLabels: false,
-                       valueText: display, accessibilityName: "Heti sport")
-            .frame(height: 176).padding(.top, 4)
+            PCBeside(heroScene, height: 176, maxWidth: 160) {
+                VKDialRing(value: level, max: 1, word: nil, hue: EdzesFulHue.sport,
+                           state: level == nil || display == nil ? .nodata : .normal, size: 170, endLabels: false,
+                           valueText: display, accessibilityName: "Heti sport")
+                    .frame(height: 176)
+            }
+            .padding(.top, 4)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(sportRingLabel(store?.week?.weekCount))
             VStack(spacing: 4) {
@@ -243,6 +246,14 @@ struct SportRoom: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 20).padding(.bottom, 24)
         .background { VKHeroPanel(tone: .terheles) }
+    }
+
+    /// Today's sport, else the week's next one, else his most frequent this week; nothing known = the one getting ready.
+    private var heroScene: String {
+        let days = store?.week?.days ?? [], today = EdzesFulBuild.ymd(Date())
+        let all = days.flatMap { d in d.sport.filter { $0.state != "SKIPPED" }.map { (d.date, $0) } }
+        let item = (all.first { $0.0 == today } ?? all.first { $0.0 > today } ?? all.last)?.1
+        return item.map { TrainScene.sport($0.kind, label: $0.label) } ?? TrainScene.anySport
     }
 
     @ViewBuilder private var actions: some View {

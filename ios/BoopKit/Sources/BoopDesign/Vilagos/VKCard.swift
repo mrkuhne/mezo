@@ -33,7 +33,7 @@ public struct VKCardHead: View {
     }
     public var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
+            PCSymbol(icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             Spacer(minLength: 8)
             if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
@@ -65,7 +65,7 @@ public struct VKStatus: View {
     }
     public var body: some View {
         HStack(spacing: 5) {
-            Image(systemName: icon).font(.subheadline).accessibilityHidden(true)
+            PCSymbol(icon).font(.subheadline).accessibilityHidden(true)
             Text(text).font(.subheadline.weight(.semibold))
         }
         .foregroundStyle(color)

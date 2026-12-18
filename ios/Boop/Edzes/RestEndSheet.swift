@@ -16,7 +16,7 @@ struct RestEndSheet: View {
     }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Pihenő vége") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Pihenő vége", scene: "szunet") {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Mi szóljon, ha lezárt telefonnál lejár a pihenő?")
                     .font(.subheadline).foregroundStyle(VK.ink)

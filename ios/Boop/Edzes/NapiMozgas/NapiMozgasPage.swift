@@ -61,7 +61,7 @@ struct NapiMozgasPage: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 14) {
-            VKPageHead("Aznapi mozgás", line: EdzesFulBuild.dateLine(store.date)).padding(.horizontal, -4)
+            VKPageHead("Aznapi mozgás", line: EdzesFulBuild.dateLine(store.date), scene: "terheles").padding(.horizontal, -4)
             weekStrip
             if let day {
                 // The largest text sizes stack the three numbers instead of breaking them mid-word.
@@ -297,7 +297,7 @@ struct NapiMozgasCrossEffects: View {
 
 func movementHead(_ symbol: String, _ title: String) -> some View {
     HStack(spacing: 8) {
-        Image(systemName: symbol).font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
+        PCSymbol(symbol).font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
         Text(title).font(.headline).foregroundStyle(VK.ink).lineLimit(1).minimumScaleFactor(0.6).accessibilityAddTraits(.isHeader)
     }
 }

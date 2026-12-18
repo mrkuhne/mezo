@@ -1,0 +1,62 @@
+{
+ "round": "i6",
+ "round_cap_usd": 0.05,
+ "jobs": [
+  {
+   "id": "pc-ico-test-i6",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: test",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "The head, shoulders and chest of a smooth adult tailor's mannequin bust seen from the front: an oval head with no face on a short neck, broad rounded shoulders, the chest ending in a flat cut at the bottom, head and neck in warm cream white, shoulders and chest in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 35545,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i6/pc-ico-test-i6.webp"
+  },
+  {
+   "id": "pc-ico-test-i6-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Test"
+   ],
+   "purpose": "Icon set: test",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "The head, shoulders and chest of a smooth adult tailor's mannequin bust seen from the front: an oval head with no face on a short neck, broad rounded shoulders, the chest ending in a flat cut at the bottom, head and neck in warm cream white, shoulders and chest in dusty denim blue. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 68403,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i6/pc-ico-test-i6-2.webp"
+  }
+ ]
+}

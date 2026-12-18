@@ -55,3 +55,6 @@
 - **Átállás:** területenként, az `/atepites` paranccsal, egy kapcsoló mögött („Kapcsolóval”, #264). Amíg egy terület nincs
   átépítve, ott a fenti kinézet érvényes, és a kettőt egy képernyőn nem keverjük. Hol tart:
   [`terkep.md`](../.claude/skills/atepites/terkep.md).
+- **Nincs heti napválasztó sor a főoldalak tetején** (2026-12-18, #267: „felesleges mindegyik oldalon a hétváltó sor a
+  tetején. úgyis ott a naptár … nem fogok ilyen sűrűn ugrálni a napok között”). Napot a fejléc naptárában vált; ott a
+  kiválasztott nap benyomódik az oldal színében, ahogy korábban a heti soron. Az új kinézetben ne hozzuk vissza.

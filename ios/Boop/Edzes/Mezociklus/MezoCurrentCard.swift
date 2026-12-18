@@ -219,7 +219,7 @@ struct MezoTiles: View {
             VStack(alignment: .leading, spacing: 12) {
                 graphic().frame(maxWidth: .infinity).accessibilityHidden(true)
                 HStack(spacing: 6) {
-                    Image(systemName: icon).font(.subheadline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
+                    PCSymbol(icon).font(.subheadline).foregroundStyle(VK.terheles2).accessibilityHidden(true)
                     Text(title).font(.headline).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Text(sub).font(.footnote).foregroundStyle(VK.ink2).lineLimit(3)

@@ -20,6 +20,7 @@ struct AHetedRewardScreen: View {
             ScrollView {
                 VStack(spacing: 22) {
                     VStack(spacing: 8) {
+                        PCHeadFigure("siker", height: 170, maxWidth: 200, melts: true)
                         Text("Megvan a heted!").font(.system(size: 34, weight: .bold)).foregroundStyle(VK.ink)
                             .accessibilityAddTraits(.isHeader)
                         Text("Köszönöm, ezzel sokat tanultam rólad.").font(.body).foregroundStyle(VK.ink2)

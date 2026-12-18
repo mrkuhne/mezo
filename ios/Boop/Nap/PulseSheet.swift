@@ -13,7 +13,7 @@ struct PulseSheet: View {
 
     var body: some View {
         let week = weekSeries(brief.day.restingHrWeek)
-        NKSheetFrame(hue: .pulzus, eyebrow: "Nyugalmi pulzus", title: today.map { "\($0) ütés / perc" } ?? "Ma még nincs mérés") {
+        NKSheetFrame(hue: .pulzus, eyebrow: "Nyugalmi pulzus", title: today.map { "\($0) ütés / perc" } ?? "Ma még nincs mérés", scene: "terheles") {
             if let week { tiles(week.average) }
             SheetCard(title: "NYUGALMI PULZUS · 7 NAP") {
                 if let week {

@@ -59,6 +59,8 @@ struct EdzesFulToday: Equatable {
     var movement: Bool = false
     /// The back link's words when they are not „Mégis a mai napot csinálom" (Boop's workout: back to the planned one).
     var takeTodayLabel: String? = nil
+    /// The day's picture („mell", „lab" …, `TrainScene`); nil = the plain lift.
+    var scene: String? = nil
 }
 
 struct EdzesFulFact: Equatable, Identifiable {
@@ -113,6 +115,9 @@ struct EdzesFulSport: Equatable {
         var when: String
         var done: Bool
         var detail: String?
+        /// The day (yyyy-MM-dd) and the sport's wire kind — what the Porcelán day card reads for that day's sport.
+        var date: String? = nil
+        var kind: String? = nil
     }
     var rows: [Row]
     var done: Int

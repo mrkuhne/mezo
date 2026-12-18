@@ -221,7 +221,7 @@ struct TDPill: View {
     var icon: String? = nil
     var body: some View {
         HStack(spacing: 5) {
-            if let icon { Image(systemName: icon).font(.caption2.weight(.bold)).accessibilityHidden(true) }
+            if let icon { PCSymbol(icon).font(.caption2.weight(.bold)).accessibilityHidden(true) }
             Text(text).font(.footnote.weight(.semibold))
         }
         .foregroundStyle(VK.ink)
@@ -307,7 +307,7 @@ struct TDCourse: View {
                     Circle().fill(VK.fg).frame(width: 14, height: 14)
                         .overlay(Circle().strokeBorder(hue, lineWidth: 3))
                         .offset(x: max(0, w * done - 7))
-                    Image(systemName: "flag.fill").font(.caption.weight(.bold)).foregroundStyle(hue)
+                    PCSymbol("flag.fill").font(.caption.weight(.bold)).foregroundStyle(hue)
                         .offset(x: w - 10, y: -12)
                 }
                 .frame(height: 20)
@@ -405,7 +405,7 @@ struct TDChoiceCard<Extra: View>: View {
                     extra
                 }
                 Spacer(minLength: 4)
-                Image(systemName: on ? "checkmark.circle.fill" : "circle")
+                PCSymbol(on ? "checkmark.circle.fill" : "circle")
                     .font(.title2).foregroundStyle(on ? hue : VK.ink3).accessibilityHidden(true)
             }
             .padding(16)

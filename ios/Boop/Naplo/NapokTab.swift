@@ -160,7 +160,7 @@ struct NaploDayDetail: View {
         let day = env.ledger.ledger(for: date)
         // The new look (Kaja-minta, spec §12; `mezo-r36n9.288.26`): a sheet frame with the Napló's lit head, glass cards
         // tinted in their own hue, drawn icons. Same blocks and order as before.
-        VKSheetFrame(tone: .naplo, eyebrow: "Napló", title: NaploDate.label(date, today: env.today, calendar: env.calendar)) {
+        VKSheetFrame(tone: .naplo, eyebrow: "Napló", title: NaploDate.label(date, today: env.today, calendar: env.calendar), scene: "iras") {
             if let catchUp {
                 NaploCatchUpBlock(model: catchUp, onCheckIn: { cover = .checkin($0) },
                                   onGym: { if let id = catchUp.gymTemplateId { gym = NaploGymDoor(id: id, title: catchUp.gymTitle ?? "edzés") } },

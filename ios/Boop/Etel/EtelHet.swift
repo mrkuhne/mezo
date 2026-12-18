@@ -329,7 +329,7 @@ struct EtelHet: View {
 
     private func stepButton(_ symbol: String, label: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+            PCSymbol(symbol).font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(VK.fg.opacity(enabled ? 0.9 : 0.25))
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(VK.fg.opacity(enabled ? 0.10 : 0.04)))
@@ -667,7 +667,7 @@ struct HetDaySheet: View {
     private var title: String { day.isToday ? "Ma" : day.name }
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: hetDateLabel(day.date), title: title) {
+        NKSheetFrame(hue: .fuel, eyebrow: hetDateLabel(day.date), title: title, scene: "etkezik") {
             if let d = loaded { content(d) }
             else if let problem {
                 EtelSheetCard(label: "A NAP") {

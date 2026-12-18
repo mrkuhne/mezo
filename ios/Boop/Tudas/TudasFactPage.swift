@@ -156,7 +156,7 @@ struct TudasFactPage: View {
     private func chip(art: String? = nil, symbol: String? = nil, text: String) -> some View {
         HStack(spacing: 6) {
             if let art { VKGlossIcon(symbol: "circle", hue: VK.ink, size: 16, art: art) }
-            if let symbol { Image(systemName: symbol).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityHidden(true) }
+            if let symbol { PCSymbol(symbol).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityHidden(true) }
             Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
@@ -204,7 +204,7 @@ struct TudasFactPage: View {
                     }
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: mine ? "checkmark.circle.fill" : "hand.thumbsup.fill").accessibilityHidden(true)
+                        PCSymbol(mine ? "checkmark.circle.fill" : "hand.thumbsup.fill").accessibilityHidden(true)
                         Text(mine ? "Megerősítetted" : "Igaz, megerősítem")
                     }
                     .font(.headline).foregroundStyle(mine ? VK.ink : VK.onHue)
@@ -313,7 +313,7 @@ struct TudasFactPage: View {
     private func action(_ symbol: String, _ title: String, _ a11y: String, _ tint: Color, run: @escaping () -> Void) -> some View {
         Button(action: run) {
             VStack(spacing: 8) {
-                Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(.white)
+                PCSymbol(symbol).font(.title3.weight(.semibold)).foregroundStyle(.white)
                     .frame(width: 54, height: 54)
                     .background(Circle().fill(LinearGradient(colors: [tint, tint.opacity(0.7)], startPoint: .top, endPoint: .bottom)))
                     .shadow(color: tint.opacity(0.45), radius: 10, y: 6)

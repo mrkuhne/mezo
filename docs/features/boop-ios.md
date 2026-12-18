@@ -2131,6 +2131,46 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 
 - **Light mode traps (2026-12-08, `mezo-r36n9.288.27`):** `EnvironmentValues()` in tests defaults to **light** — resolve token colours against an explicit trait or `colorScheme`. A literal `.white` that must stay white (gloss, type over a photo or a solid hue, the Kinézet tiles) is marked `// keep-white`; everything else uses `VK.fg`. A new view drawing a fixed look must not use the dynamic tokens. Ink on a saturated hue fill (badges, live set numbers, glow capsules) is **`VK.onHue`** (fixed dark), never `VK.ground` / `NK.ground` (near-white in light); the inverted pill is `fill(VK.fg)` + `VK.ground` ink; type over a photo is `.white` on a fixed `.black.opacity(x)` veil. `Color.vk` resolves its inner colours against the same traits, so tokens may nest.
 
+### Atlas · Porcelán behind the „Új kinézet" switch (`mezo-r36n9.421.2`, 2026-12-18, on main)
+
+- **The switch** is `PCLook` (`BoopDesign/Porcelan/PCLook.swift`): a stored setting (`porcelan`), **off by default**; the app's
+  screens ask `PorcelanLook.on`. Off is the shipping app exactly; on shows the Porcelán shell (`ios/Boop/Porcelan/PorcelanShell.swift`,
+  five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
+  the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
+  `-porcelan YES` does the same.
+- **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
+  under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
+  `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as
+  dots (Napló's entries, Edzés's workout days, Test's weigh-ins), days after `latest` closed (Edzés: open to the block's end),
+  a sideways drag or the chevrons move the month, „Ma" jumps back. The sheet is picked at the three shared doors that already
+  held the old `VKCalendarSheet` (`KajaPage`, `EdzesRoom`, `TestPage`) and in `PMaPage` / `PNaploPage`; with the switch off the
+  old sheet and the old pages' strips are untouched. Pure parts tested in `BoopDesignTests/PCCalendarTests`.
+- **The kit's doors follow the switch**, so a screen that is not rebuilt needs no branch: `PCIconSet.name` (clay icons),
+  `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
+  (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
+- **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
+  done). Until an area's run, its page is the prototype's (`előzetes`): the five main pages lack the bell, Ma and Napló the credit
+  counter, Ma the Monday weekly-prediction lead, Edzés the back link's own words for Atlas's workout.
+
+### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
+
+- **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
+  `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`, how they were made `…/assets/MANIFEST.md`.
+- **Who:** `RootView` sets `\.pcFigureSex` from the profile's `sex` for the whole tree (sheets and covers too); onboarding overrides it
+  with the sex just picked. Never from a name or a photo. No sex (or a scene without that sex) = the pair where one exists, else the old drawing or object.
+- **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
+  `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
+- **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),
+  `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`, `VKFlowFrame`,
+  `VKPageHead`, `NKAreaSubPage`. All are hidden from VoiceOver and take no touches.
+- Review launches: `-pcSex M|F` forces the sex, `-previewSzokasok YES` opens Szokások from Ma.
+- **Icon set (2026-12-18):** 48 sculpted icons `pc-ico-<key>` in the characters' clay. `PCSymbol(symbol)`
+  (`BoopDesign/Porcelan/PCIcons.swift`) stands where `Image(systemName:)` would: it shows the picture when `PCIconSet.keys` maps the
+  system symbol and the picture exists, else the system symbol; without `size` it follows the surrounding font. Below a 16.5 pt box
+  the drawn symbol stays. Controls (arrows, ticks, plus, close) are not in the table. Every symbol drawn from a variable and every
+  literal one in the table goes through it (app and `BoopDesign`; not widgets, not `Label(systemImage:)`). DEBUG `-pcIcons NO`
+  turns the pictures off. New icon: add it to `prompts/icons.json`, generate, cut, copy the symbols into `PCIconSet.keys`.
+
 ## 10. Key files
 
 2026-12-11 (Szakértők S1, `mezo-r36n9.362`): `ios/BoopKit/Sources/BoopCore/Szakertok/*` · `ios/Boop/Szakertok/{SzakertokExperts,SzakertokCards,SzakertokRow,SzakertokPage,SzakertokText,SzakertokPreview}.swift` · `ios/Boop/Ma/{MaSections,MaPage}.swift` · `ios/BoopKit/Sources/BoopCore/Ritmus/Outbox.swift` (`szakertokAnswer`).

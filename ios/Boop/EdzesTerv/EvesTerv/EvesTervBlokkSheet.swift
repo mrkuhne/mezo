@@ -26,7 +26,7 @@ struct EvesTervBlokkSheet: View {
                     content(block, plan: plan)
                 }
             } else {
-                VKSheetFrame(tone: .terheles, title: "Mezociklus") {
+                VKSheetFrame(tone: .terheles, title: "Mezociklus", scene: "tervez") {
                     Text("Ezt a mezociklust már nem találom.").font(.subheadline).foregroundStyle(VK.ink2)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
                 }

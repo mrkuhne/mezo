@@ -1,0 +1,118 @@
+{
+ "round": "i4",
+ "round_cap_usd": 0.1,
+ "jobs": [
+  {
+   "id": "pc-ico-naplo-i4",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: naplo",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "An open book lying flat seen from the front and slightly above: two thick blank cream white page blocks spread left and right, a dusty denim blue cover edge showing underneath, a muted peach ribbon bookmark lying down the middle. A small soft matte 3D icon object in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 68211,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i4/pc-ico-naplo-i4.webp"
+  },
+  {
+   "id": "pc-ico-naplo-i4-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Napló"
+   ],
+   "purpose": "Icon set: naplo",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "An open book lying flat seen from the front and slightly above: two thick blank cream white page blocks spread left and right, a dusty denim blue cover edge showing underneath, a muted peach ribbon bookmark lying down the middle. A small soft matte 3D icon object in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 78636,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i4/pc-ico-naplo-i4-2.webp"
+  },
+  {
+   "id": "pc-ico-scale-i4",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Súly"
+   ],
+   "purpose": "Icon set: scale",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A round bathroom weighing scale seen from above at a slight angle: a thick round disc in warm cream white with a wide dusty denim blue rim, and a small half-moon dial window at the top with a short muted peach needle. A small soft matte 3D icon object in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 57722,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i4/pc-ico-scale-i4.webp"
+  },
+  {
+   "id": "pc-ico-scale-i4-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Súly"
+   ],
+   "purpose": "Icon set: scale",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A round bathroom weighing scale seen from above at a slight angle: a thick round disc in warm cream white with a wide dusty denim blue rim, and a small half-moon dial window at the top with a short muted peach needle. A small soft matte 3D icon object in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. One single object, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 7201,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/i4/pc-ico-scale-i4-2.webp"
+  }
+ ]
+}

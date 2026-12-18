@@ -21,7 +21,7 @@ struct MezoLibrarySheet: View {
     private var current: MezoCard? { groups.running }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, title: "Új és korábbi mezociklusok") {
+        VKSheetFrame(tone: .terheles, title: "Új és korábbi mezociklusok", scene: "tervez") {
             VStack(alignment: .leading, spacing: VK.gap) {
                 if canCreate {
                     VKSectionTitle("Új mezociklus")
@@ -93,7 +93,7 @@ struct MezoPickSheet: View {
 
     var body: some View {
         let items = kind == .templates ? groups.templates : groups.closed
-        VKSheetFrame(tone: .terheles, eyebrow: "Új mezociklus", title: kind == .templates ? "Sablonból" : "Korábbiból újra") {
+        VKSheetFrame(tone: .terheles, eyebrow: "Új mezociklus", title: kind == .templates ? "Sablonból" : "Korábbiból újra", scene: "tervez") {
             Text(kind == .templates ? "Koppints egyre: előbb megnézed, aztán indíthatod."
                                     : "A lezárt mezociklus a mostani állapotában fut újra.")
                 .font(.footnote).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)

@@ -213,7 +213,7 @@ struct RTIntro: View {
             VStack(spacing: 0) {
                 ZStack {
                     RTLivingHero(tone: .regeneracio).frame(height: 400)
-                    RTOrb(size: 96).offset(y: 40).rtIn(0)
+                    PCCheckinFigure("cel", height: 250) { RTOrb(size: 96) }.offset(y: 40).rtIn(0)
                 }
                 .frame(height: 340)
                 VStack(spacing: 10) {
@@ -262,7 +262,7 @@ struct RTInterstitial: View {
             RTLivingHero(tone: tone).frame(height: 760)
             VStack(spacing: 18) {
                 Spacer()
-                graphic.frame(height: 260).rtIn(0)
+                PCCheckinFigure(scene, height: 260) { graphic.frame(height: 260) }.rtIn(0)
                 Text(eyebrow).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).rtIn(1)
                 Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center).rtIn(2)
                 Text(line).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).padding(.horizontal, 28).rtIn(3)
@@ -272,6 +272,7 @@ struct RTInterstitial: View {
             }
         }
     }
+    var scene: String { switch kind { case .ismerlek: "meres"; case .etel: "fozes"; case .alvas: "alvas" } }
     var eyebrow: String { switch kind { case .ismerlek: "1. rész kész · Rólad"; case .etel: "Jöhet az étel"; case .alvas: "Utolsó rész · Alvás" } }
     var title: String {
         switch kind { case .ismerlek: "Már ismerlek egy kicsit"; case .etel: "Az izom a konyhában épül"; case .alvas: "Az izom alvás közben nő" }
@@ -602,7 +603,7 @@ struct RTBuilding: View {
                     Circle().trim(from: 0, to: pct).stroke(AngularGradient(colors: [VK.regen, VK.regen2, VK.terheles2, VK.regen], center: .center),
                                                            style: StrokeStyle(lineWidth: 10, lineCap: .round))
                         .frame(width: 190).rotationEffect(.degrees(-90)).shadow(color: VK.regen.opacity(0.7), radius: 10)
-                    RTOrb(size: 70)
+                    PCCheckinFigure("tervez", height: 150) { RTOrb(size: 70) }
                 }
                 .frame(height: 220)
                 Text("\(Int(pct * 100)) %").font(.system(size: 40, weight: .bold, design: .rounded)).monospacedDigit()
@@ -683,8 +684,8 @@ struct RTKesz: View {
                 .allowsHitTesting(false)
             }
             VStack(spacing: 18) {
-                Spacer().frame(height: 70)
-                RTOrb(size: 110).scaleEffect(show ? 1 : 0.4).animation(.spring(duration: 0.8, bounce: 0.55), value: show)
+                Spacer().frame(height: PorcelanLook.on ? 50 : 70)
+                PCCheckinFigure("siker", height: 220) { RTOrb(size: 110) }.scaleEffect(show ? 1 : 0.4).animation(.spring(duration: 0.8, bounce: 0.55), value: show)
                 Text("Kész a Rutinod").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).rtIn(2)
                 Text(d.draft.seasonId != nil ? "A változás él: a mai naptól ezzel számolok."
                      : d.draft.startToday ? "Ma indulunk." : "\(startText.prefix(1).uppercased() + startText.dropFirst()) indulunk.\nAddig minden marad a régiben.").font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).rtIn(3)

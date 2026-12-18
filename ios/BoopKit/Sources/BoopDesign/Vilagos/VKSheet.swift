@@ -12,27 +12,33 @@ public struct VKSheetFrame<Content: View>: View {
     let eyebrow: String?
     let title: String
     let closable: Bool
+    /// The character's picture in the head, beside the title („viz", „merleg" …); nil = words only.
+    let scene: String?
     let content: Content
     @Environment(\.dismiss) private var dismiss
 
-    public init(tone: VKHeroTone = .ma, eyebrow: String? = nil, title: String, closable: Bool = true,
+    public init(tone: VKHeroTone = .ma, eyebrow: String? = nil, title: String, closable: Bool = true, scene: String? = nil,
                 @ViewBuilder content: () -> Content) {
-        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.content = content()
+        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = PCLook.scene(scene); self.content = content()
     }
 
     public var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                VStack(alignment: .leading, spacing: 4) {
-                    if let eyebrow {
-                        Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                HStack(alignment: .bottom, spacing: 10) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        if let eyebrow {
+                            Text(eyebrow).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
+                        }
+                        Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .accessibilityAddTraits(.isHeader)
                     }
-                    Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, 58).padding(.bottom, 24)
+                    if let scene { PCHeadFigure(scene, height: 138, maxWidth: 150).padding(.top, 14) }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 22).padding(.top, 58).padding(.bottom, 24)
+                .padding(.horizontal, 22)
                 .padding(.trailing, closable ? 40 : 0)
                 .background { VKHeroPanel(tone: tone) }
                 VStack(spacing: 12) { content }
@@ -58,7 +64,7 @@ public struct VKCloseButton: View {
     }
     public var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 15, weight: .semibold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44).glassEffect(.regular.interactive(), in: .circle)
         }
         .buttonStyle(.plain)
@@ -104,9 +110,9 @@ public struct VKButton: View {
         Button { if !busy { action() } } label: {
             HStack(spacing: 8) {
                 if busy { ProgressView().tint(ink) } else {
-                    if let icon { Image(systemName: icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
+                    if let icon { PCSymbol(icon).font(.body.weight(.semibold)).accessibilityHidden(true) }
                     Text(title).font(.body.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.7).multilineTextAlignment(.center)
-                    if let trailing { Image(systemName: trailing).font(.footnote.weight(.bold)).accessibilityHidden(true) }
+                    if let trailing { PCSymbol(trailing).font(.footnote.weight(.bold)).accessibilityHidden(true) }
                 }
             }
             .foregroundStyle(ink)

@@ -228,7 +228,7 @@ struct FinderDetail: View {
 
     private func fact(_ k: String, _ v: String, _ symbol: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Image(systemName: symbol).foregroundStyle(VK.terheles2).accessibilityHidden(true)
+            PCSymbol(symbol).foregroundStyle(VK.terheles2).accessibilityHidden(true)
             Text(v).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
             Text(k).font(.caption2).foregroundStyle(VK.ink3)
         }

@@ -148,7 +148,7 @@ struct DaySheet: View {
         let st = state
         // B7: with a capacity block the headline is the morning verdict (spike screen 06), else the calendar's word
         let title = brief.capacity.map { verdictLine($0).word } ?? st.title(events: d.calendar.count)
-        NKSheetFrame(hue: .mozgas, eyebrow: eyebrow, title: title) {
+        NKSheetFrame(hue: .mozgas, eyebrow: eyebrow, title: title, scene: "seta") {
             SheetCard(title: "ENERGIA ÉS NAPTÁR") {
                 if brief.energy.hourly.count > 1 {
                     EnergyMagnifier(input: MagnifierInput(brief)).frame(height: 120).padding(.top, 14)

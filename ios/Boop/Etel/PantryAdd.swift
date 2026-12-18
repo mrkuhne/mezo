@@ -207,7 +207,7 @@ private struct PantryAddHost: View {
 
     var body: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.isReplacing ? "PONTOSÍTOM" : "FELVESZEK EGYET", title: title,
-                     closable: !(model.stage == .reading || model.saving)) {
+                     closable: !(model.stage == .reading || model.saving), scene: "kamra") {
             switch model.stage {
             case .reading: reading
             case .confirm: PantryConfirm(model: model, profile: profile, onSaved: { onSaved($0) })
@@ -339,7 +339,7 @@ struct PantryConfirm: View {
             if m.needsLook {
                 Button { m.looked.toggle() } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: m.looked ? "checkmark.circle.fill" : "circle").nkFont(18)
+                        PCSymbol(m.looked ? "checkmark.circle.fill" : "circle").nkFont(18)
                         Text("Átnéztem a számokat — jó így").nkFont(14.5, .medium)
                     }
                     .foregroundStyle(VK.fg).padding(.horizontal, 16).frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)

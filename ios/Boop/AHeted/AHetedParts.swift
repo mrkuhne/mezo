@@ -141,7 +141,7 @@ struct AHetedStamp: View {
         case .refined: ("Pontosítva megjegyeztem", VK.better, "pencil")
         }
         HStack(spacing: 10) {
-            Image(systemName: icon).font(.subheadline.weight(.heavy)).foregroundStyle(VK.ground)
+            PCSymbol(icon).font(.subheadline.weight(.heavy)).foregroundStyle(VK.ground)
                 .frame(width: 30, height: 30).background(Circle().fill(color))
             Text(text).font(.headline).foregroundStyle(VK.ink)
             Spacer(minLength: 8)
@@ -218,7 +218,7 @@ struct AHetedDock: View {
             Spacer(minLength: 6)
             Button(action: locked ? onLocked : onDone) {
                 HStack(spacing: 6) {
-                    Image(systemName: locked ? "lock.fill" : "checkmark").font(.subheadline.weight(.bold))
+                    PCSymbol(locked ? "lock.fill" : "checkmark").font(.subheadline.weight(.bold))
                     Text(locked ? "Heti tanulás" : (all ? "Kész a hetem" : "Kész")).font(.subheadline.weight(.bold)).lineLimit(2).minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(all ? VK.ground : VK.ink)

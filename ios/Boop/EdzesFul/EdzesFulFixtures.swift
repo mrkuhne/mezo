@@ -46,8 +46,8 @@ enum EdzesFulFixture {
             ("Far", 0.10, 30, 70, ["glute"]),
             ("Törzs", 0.40, 50, 50, ["core"])]
         let sportBlock = EdzesFulSport(rows: [
-            .init(id: "a", name: "Röplabda", when: "kedd 19:00", done: true, detail: "90 perc · RPE 7"),
-            .init(id: "b", name: "Futás", when: "csütörtök 7:00", done: false, detail: "tervezett, 30 perc"),
+            .init(id: "a", name: "Röplabda", when: "kedd 19:00", done: true, detail: "90 perc · RPE 7", date: "2026-12-08", kind: "volleyball"),
+            .init(id: "b", name: "Futás", when: "csütörtök 7:00", done: false, detail: "tervezett, 30 perc", date: "2026-12-10", kind: "running"),
         ], done: 1, planned: 2)
         return EdzesFulModel(
             dayTitle: "Ma", dateLine: "december 10., csütörtök", week: week,

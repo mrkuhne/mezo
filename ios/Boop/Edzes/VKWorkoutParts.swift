@@ -315,7 +315,7 @@ struct VKSetRow: View {
             } else if mark == .above || mark == .onTarget {
                 edzesIcon("checkmark.circle.fill", hue: VK.better, size: 12)
             } else if let arrow = mark.arrow {
-                Image(systemName: arrow).font(.subheadline.weight(.bold)).foregroundStyle(mark.tint)
+                PCSymbol(arrow).font(.subheadline.weight(.bold)).foregroundStyle(mark.tint)
             }
             Text(mark.word).font(.caption2.weight(.semibold))
                 .foregroundStyle(mark == .planned ? VK.ink3 : mark == .now ? VK.terheles2 : mark.tint)
@@ -366,7 +366,7 @@ struct VKInlineStepper: View {
 
     private func button(_ symbol: String, _ label: String, _ action: @escaping @MainActor @Sendable () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
+            PCSymbol(symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(VK.ink)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(VK.fg.opacity(0.1)))
         }
@@ -503,7 +503,7 @@ struct VKMissionCard<Photo: View>: View {
 
     private var state: some View {
         HStack(spacing: 5) {
-            Image(systemName: taken ? "checkmark" : "minus").font(.caption2.weight(.bold))
+            PCSymbol(taken ? "checkmark" : "minus").font(.caption2.weight(.bold))
             Text(taken ? "Vállalva" : "Elengedve").font(.caption.weight(.semibold))
         }
         .foregroundStyle(taken ? VK.onHue : VK.ink)

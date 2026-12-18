@@ -106,7 +106,7 @@ struct DietSettingsSheet: View {
     }
 
     var body: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Étrend-beállítások") {
+        NKSheetFrame(hue: .fuel, eyebrow: "BEÁLLÍTÁS", title: "Étrend-beállítások", scene: "alma") {
             if let m = model { content(m) } else { EtelCard { EtelProblem(text: "A beállításaidat most nem érem el.", detail: .unauthorized) } }
         }
         .task {
