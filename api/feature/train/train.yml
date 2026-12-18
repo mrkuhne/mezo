@@ -5209,7 +5209,7 @@ components:
       properties:
         sport:
           type: string
-          description: One of the eleven sport kinds (volleyball, running, …)
+          description: One of the twelve sport kinds (volleyball, running, …)
         time:
           type: string
           description: HH:mm — the log's clock time when logged, else the slot / event's
@@ -6319,7 +6319,7 @@ components:
           type: string
         sport:
           type: string
-          description: 'One of the eleven sport kinds (the log''s ten + running, mezo-r36n9.201)'
+          description: 'One of the twelve sport kinds (the log''s ten + running, mezo-r36n9.201; + yoga, mezo-r36n9.500)'
     SportEventCreateRequest:
       type: object
       description: A dated one-off sport event outside the weekly rhythm
@@ -6378,7 +6378,7 @@ components:
           enum: [training, match]
         sport:
           type: string
-          description: 'One of the eleven sport kinds (the log''s ten + running, mezo-r36n9.201)'
+          description: 'One of the twelve sport kinds (the log''s ten + running, mezo-r36n9.201; + yoga, mezo-r36n9.500)'
         location:
           type: string
         intensityLabel:

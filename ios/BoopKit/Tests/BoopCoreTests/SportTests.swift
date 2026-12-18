@@ -55,7 +55,10 @@ struct SportWireTests {
         #expect(!SportKind.yoga.hasSetsAndShoulder)
         #expect(SportKind.chips.count == SportKind.allCases.count && Set(SportKind.chips) == Set(SportKind.allCases))
         #expect(SportKind.chips.last == .other && SportKind.chips.dropLast().last == .yoga)
-        #expect(evadSportWord("yoga") == "jóga" && evadSportWord("Jóga") == "jóga")
+        #expect(evadSportWord("yoga") == "jóga")
+        // The season screens name every known kind in Hungarian, not by its wire value.
+        #expect(evadSportName("yoga") == "jóga" && evadSportName("running") == "futás")
+        #expect(evadSportName("volleyball") == "röplabda" && evadSportName("trx") == "TRX" && evadSportName("kajak") == "kajak")
     }
 
     @Test func theLegacyWeekdayStartsOnMonday() {
