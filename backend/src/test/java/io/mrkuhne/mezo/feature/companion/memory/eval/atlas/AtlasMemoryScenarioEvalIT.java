@@ -99,12 +99,16 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         counts.put("probes", (long) observations.size());
         AtlasScenarioLoader.scenarioCountsByLang(scenarios).forEach((k, v) -> counts.put("lang:" + k, v));
         AtlasScenarioLoader.probeCountsByFamily(scenarios).forEach((k, v) -> counts.put("family:" + k, v));
+        // Atlas 2.2: the relation call's cost — at most one per extracted turn (Kész, ha… 2.2)
+        counts.put("relationCalls", (long) llm.relationCalls());
+        counts.put("relationCallsMaxPerTurn", (long) llm.maxRelationCallsPerTurn());
         AtlasBaseline.write(report, switchSet, counts, Path.of("target", "atlas-eval", switchSet));
         AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", switchSet));
 
         Map<String, Double> committed = AtlasBaseline.load().getOrDefault(switchSet, Map.of());
         assertThat(committed).as("baseline.json row " + switchSet).isNotEmpty();
         assertThat(AtlasBaseline.regressions(report, committed)).as("Atlas ratchet vs baseline.json").isEmpty();
+        assertThat(llm.maxRelationCallsPerTurn()).as("relation calls per turn").isLessThanOrEqualTo(1);
     }
 
     @TestConfiguration

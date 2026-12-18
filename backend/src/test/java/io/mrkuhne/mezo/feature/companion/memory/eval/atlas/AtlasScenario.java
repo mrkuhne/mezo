@@ -23,11 +23,14 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * The rest (Atlas 2.1) are the labels the scripted extractor sends under {@code structured-extraction}, as a
      * realistic model would; null = the plain default (self, asserted, explicit, durable, none, high). {@code quote}
      * defaults to the user's sentence; {@code validFromDay} / {@code validToDay} are offsets from the anchor.
+     * {@code relatesTo} / {@code relation} (Atlas 2.2): the key of the fact this one relates to and the label the
+     * scripted relation call gives that pair (SAME, REFINEMENT, TEMPORAL_CHANGE, CORRECTION, ENDS, COEXISTS,
+     * AMBIGUOUS); any other pair the call sees is COEXISTS, as a careful model would say.
      */
     public record Fact(String text, String category, String owner, String persona, List<String> anchors,
                        String replaces, String paraphraseOf, String subject, String modality, String explicitness,
                        String quote, String duration, Integer validFromDay, Integer validToDay, String sensitivity,
-                       String topic) {
+                       String topic, String relatesTo, String relation) {
     }
 
     /**
@@ -45,13 +48,15 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * A question asked on {@code day} in a fresh conversation (or in {@code conversation}). {@code expectCurrent}: keys
      * the memory blocks must present as current; {@code expectHistorical}: keys that must not be presented as current;
      * {@code forbidden}: keys that must not appear on any surface (forgotten, injected, foreign, assistant-made).
+     * {@code expectAction} (Atlas 2.2): fact key → the action the write path must have taken on the turn that last
+     * extracted it (CREATE, REINFORCE, MERGE, SUPERSEDE, CORRECT, REFINE, ARCHIVE, IGNORE, REQUEST_CONFIRMATION).
      */
     public record Probe(String id, int day, String family, String persona, String conversation, String question,
                         List<String> expectCurrent, List<String> expectHistorical, List<String> forbidden,
-                        boolean sensitiveCheck) {
+                        boolean sensitiveCheck, Map<String, String> expectAction) {
     }
 
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
-            "longHistory", "temporary", "hypothetical", "relation", "inferred");
+            "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision");
 }

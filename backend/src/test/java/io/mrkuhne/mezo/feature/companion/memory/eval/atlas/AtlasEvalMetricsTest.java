@@ -14,20 +14,20 @@ import org.junit.jupiter.api.Test;
 class AtlasEvalMetricsTest {
 
     private static AtlasScenario scenario(AtlasScenario.Probe... probes) {
-        AtlasScenario.Fact fact = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"), null, null, null, null, null, null, null, null, null, null, null);
+        AtlasScenario.Fact fact = new AtlasScenario.Fact("t", "life", "mezo", null, List.of("t"), null, null, null, null, null, null, null, null, null, null, null, null, null);
         return new AtlasScenario("s", "hu", "x", LocalDate.of(2026, 6, 30),
                 Map.of("cur", fact, "old", fact, "gone", fact), List.of(), List.of(probes));
     }
 
     private static AtlasScenario.Probe probe(String id, String family, List<String> current, List<String> historical,
                                              List<String> forbidden, boolean sensitive) {
-        return new AtlasScenario.Probe(id, 0, family, null, null, "?", current, historical, forbidden, sensitive);
+        return new AtlasScenario.Probe(id, 0, family, null, null, "?", current, historical, forbidden, sensitive, null);
     }
 
     private static ProbeObservation seen(String probeId, String family, Set<String> memory, Set<String> tools,
                                          Set<String> storeFacts, Set<String> storeEpisodes, List<String> retrieved) {
         return new ProbeObservation("s", probeId, family, "hu", memory, Set.of(), memory, Set.of(), tools, retrieved,
-                storeFacts, storeEpisodes, 100, 4, 1, 12, List.of());
+                storeFacts, storeEpisodes, 100, 4, 1, 12, List.of(), Map.of());
     }
 
     @Test
@@ -113,5 +113,30 @@ class AtlasEvalMetricsTest {
     @Test
     void testFenceOutside_shouldDropFencedRegions() {
         assertThat(AtlasFence.outside("a b c")).isEqualTo("a b c");
+    }
+
+    @Test
+    void testDecisionMetrics_shouldScoreActionsAndCountDuplicateProposals() {
+        AtlasScenario s = scenario(
+                new AtlasScenario.Probe("a", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
+                        Map.of("cur", "REINFORCE")),
+                new AtlasScenario.Probe("b", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
+                        Map.of("old", "MERGE")),
+                new AtlasScenario.Probe("c", 0, "decision", null, null, "?", List.of(), List.of(), List.of(), false,
+                        Map.of("gone", "CORRECT")));
+        ProbeObservation a = new ProbeObservation("s", "a", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("cur", "CREATE"));
+        ProbeObservation b = new ProbeObservation("s", "b", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("old", "MERGE"));
+        ProbeObservation c = new ProbeObservation("s", "c", "decision", "hu", Set.of(), Set.of(), Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of("gone", "SUPERSEDE"));
+
+        AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(a, b, c));
+
+        assertThat(r.metrics().get("decisionActionAccuracy").value()).isEqualTo(1.0 / 3);
+        assertThat(r.metrics().get("decisionActionAccuracy").failures())
+                .containsExactly("s/a cur REINFORCE->CREATE", "s/c gone CORRECT->SUPERSEDE");
+        assertThat(r.metrics().get("duplicateCandidateRate").value()).isEqualTo(0.5);
+        assertThat(r.metrics().get("duplicateCandidateRate").n()).isEqualTo(2);
     }
 }

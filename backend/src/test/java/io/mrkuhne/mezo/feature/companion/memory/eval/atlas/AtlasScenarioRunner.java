@@ -89,11 +89,14 @@ final class AtlasScenarioRunner {
         List<String> errors = new ArrayList<>();
         d.llm().clear();
         d.llm().paraphrases(s);
+        d.llm().relations(s);
+        Map<String, String> actions = new HashMap<>();
         for (AtlasScenario.Event e : s.events()) {
             UUID user = persona(s, personas, e.persona());
             LocalDate day = s.anchor().plusDays(e.day());
             setDay(day);
             Instant realStart = Instant.now();
+            Snapshot before = "say".equals(e.type()) ? snapshot(user) : null;
             try {
                 switch (e.type()) {
                     case "say" -> say(s, user, conversation(conversations, user, e.persona(), e.conversation()), e);
@@ -110,6 +113,9 @@ final class AtlasScenarioRunner {
                 errors.add("day " + e.day() + " " + e.type() + ": " + ex.getClass().getSimpleName());
             }
             drain();
+            if (before != null) {
+                observeActions(s, e, before, snapshot(user), actions);
+            }
             backdate(user, realStart, day);
         }
         List<ProbeObservation> observations = new ArrayList<>();
@@ -117,7 +123,7 @@ final class AtlasScenarioRunner {
             return new Result(observations, personas);
         }
         for (AtlasScenario.Probe p : s.probes()) {
-            observations.add(probe(s, personas, conversations, p, errors));
+            observations.add(probe(s, personas, conversations, p, errors, actions));
         }
         return new Result(observations, personas);
     }
@@ -172,7 +178,7 @@ final class AtlasScenarioRunner {
     }
 
     private ProbeObservation probe(AtlasScenario s, Map<String, UUID> personas, Map<String, UUID> conversations,
-                                   AtlasScenario.Probe p, List<String> errors) {
+                                   AtlasScenario.Probe p, List<String> errors, Map<String, String> actions) {
         UUID user = persona(s, personas, p.persona());
         LocalDate day = s.anchor().plusDays(p.day());
         setDay(day);
@@ -237,7 +243,68 @@ final class AtlasScenarioRunner {
         return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
-                memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors));
+                memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions));
+    }
+
+    private static Map<String, String> askedActions(AtlasScenario.Probe p, Map<String, String> actions) {
+        Map<String, String> asked = new HashMap<>();
+        if (p.expectAction() != null) {
+            p.expectAction().keySet().forEach(k -> asked.put(k, actions.getOrDefault(k, "NOT_EXTRACTED")));
+        }
+        return Map.copyOf(asked);
+    }
+
+    /** Atlas 2.2: the write-side state one say event may change — proposals, their support, fact reinforcement. */
+    private record Snapshot(Map<UUID, Integer> support, Map<UUID, Integer> reinforcement) {
+    }
+
+    private Snapshot snapshot(UUID user) {
+        Map<UUID, Integer> support = new HashMap<>();
+        d.jdbc().query("select id, support_count from learned_fact where created_by = ? and not is_deleted",
+                rs -> { support.put(rs.getObject(1, UUID.class), rs.getInt(2)); }, user);
+        Map<UUID, Integer> reinforcement = new HashMap<>();
+        d.jdbc().query("select id, reinforcement_count from knowledge_fact where created_by = ? and not is_deleted",
+                rs -> { reinforcement.put(rs.getObject(1, UUID.class), rs.getInt(2)); }, user);
+        return new Snapshot(support, reinforcement);
+    }
+
+    /**
+     * Atlas 2.2: what the write path did with each key this say event extracted — a new proposal naming the key
+     * (its stored decision; pre-2.2 rows: SUPERSEDE when they carry a replacement, else CREATE), else a pending
+     * proposal's support grew (MERGE), else a fact's reinforcement grew (REINFORCE), else nothing (IGNORE). Single-key
+     * events give exact answers; the decision family only uses those.
+     */
+    private void observeActions(AtlasScenario s, AtlasScenario.Event e, Snapshot before, Snapshot after,
+                                Map<String, String> actions) {
+        List<String> keys = AtlasScenarioLoader.refs(e.extract());
+        if (keys.isEmpty()) {
+            return;
+        }
+        List<Map<String, Object>> fresh = new ArrayList<>();
+        for (UUID id : after.support().keySet()) {
+            if (!before.support().containsKey(id)) {
+                fresh.addAll(d.jdbc().queryForList("select candidate_text, decision, replaces_fact_id from learned_fact"
+                        + " where id = ?", id));
+            }
+        }
+        boolean merged = after.support().entrySet().stream()
+                .anyMatch(x -> before.support().containsKey(x.getKey()) && x.getValue() > before.support().get(x.getKey()));
+        boolean reinforced = after.reinforcement().entrySet().stream()
+                .anyMatch(x -> x.getValue() > before.reinforcement().getOrDefault(x.getKey(), x.getValue()));
+        for (String key : keys) {
+            String action = null;
+            for (Map<String, Object> row : fresh) {
+                if (keysIn(s, String.valueOf(row.get("candidate_text"))).contains(key)) {
+                    Object decision = row.get("decision");
+                    action = decision != null ? decision.toString()
+                            : row.get("replaces_fact_id") != null ? "SUPERSEDE" : "CREATE";
+                }
+            }
+            if (action == null) {
+                action = merged ? "MERGE" : reinforced ? "REINFORCE" : "IGNORE";
+            }
+            actions.put(key, action);
+        }
     }
 
     private Set<String> toolKeys(AtlasScenario s, UUID user, UUID conversation) {
