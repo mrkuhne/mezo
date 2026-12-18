@@ -684,8 +684,9 @@ public class ChatService {
                 : ConversationTurnService.VOICE_WITH_CARDS;
         // Boop B3 (mezo-r36n9.13): one voice in the native app — Boop, never "Mezo". Only the identity
         // line differs, so a Boop conversation's stable half is its own (equally cacheable) prompt.
+        // mezo-r36n9.503: the answering provider's own style rules, "" for a provider that has none (OpenAI, Gemini)
         return promptPersona.render(userId, (conversation.isBoop() ? voice.replace(MEZO_IDENTITY, BOOP_IDENTITY) : voice)
-                + memoryFence.systemRule());
+                + properties.llm().chatStyle() + memoryFence.systemRule());
     }
 
     /**
