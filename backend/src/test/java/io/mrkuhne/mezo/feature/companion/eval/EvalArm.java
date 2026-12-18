@@ -59,7 +59,14 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
     /** The arm named by {@link #ARM_PROPERTY}, or null when the property is absent (the IT is then disabled). */
     public static EvalArm fromSystemProperties() {
         String raw = System.getProperty(ARM_PROPERTY);
-        return raw == null || raw.isBlank() ? null : of(raw.trim());
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        EvalArm arm = of(raw.trim());
+        // mezo-r36n9.503: a tuning variant of an arm keeps its model and gets its own name and output folder
+        String variant = System.getProperty("mezo.eval.variant");
+        return variant == null || variant.isBlank() ? arm
+            : new EvalArm(arm.id() + "-" + variant.trim(), arm.model(), arm.effort(), arm.features());
     }
 
     public boolean covers(String feature) {
@@ -84,6 +91,17 @@ public record EvalArm(String id, String model, String effort, Set<String> featur
         if (effort != null) {
             registry.add(prefix + "reasoning-effort.chat", this::effort);
             registry.add(prefix + "reasoning-effort.smart", this::effort);
+        }
+        // mezo-r36n9.503: a variant's own settings, read last so they win (a UTF-8 .properties file)
+        String overrides = System.getProperty("mezo.eval.overrides-file");
+        if (overrides != null && !overrides.isBlank()) {
+            java.util.Properties extra = new java.util.Properties();
+            try (var reader = java.nio.file.Files.newBufferedReader(java.nio.file.Path.of(overrides))) {
+                extra.load(reader);
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException("Cannot read " + overrides, e);
+            }
+            extra.forEach((key, value) -> registry.add(key.toString(), () -> value));
         }
     }
 }

@@ -73,6 +73,16 @@ public record CompanionProperties(
          */
         @NotNull Map<CallKind, LlmProvider> perCallKind
     ) {
+        /** The chat style rules of the provider that answers chat turns; "" when it has none. */
+        public String chatStyle() {
+            Tier tier = switch (provider) {
+                case GEMINI -> gemini;
+                case OPENAI -> openai;
+                case CLAUDE -> claude;
+            };
+            return tier.chatStyle() == null || tier.chatStyle().isBlank() ? "" : "\n" + tier.chatStyle().strip() + "\n";
+        }
+
         /**
          * One provider's model routing (mezo-ozri.4): the two tier defaults plus the overrides that
          * make a single feature's or a single call-kind's model a YAML edit. Held PER PROVIDER on
@@ -110,8 +120,22 @@ public record CompanionProperties(
              * and restarted from scratch, up to 3 times. OpenAI only. The retry COUNT is not
              * settable per call (Spring AI 2.0.1 ignores it there).
              */
-            Map<String, @NotNull @DurationMin(seconds = 1) Duration> requestTimeouts
+            Map<String, @NotNull @DurationMin(seconds = 1) Duration> requestTimeouts,
+            /**
+             * Extra style rules for the chat voice when THIS provider answers (mezo-r36n9.503); blank = none, the
+             * voice is then byte for byte the shared one. The same voice reads differently to different model
+             * families: Claude follows "you may have an opinion" in full and writes three times as much.
+             */
+            String chatStyle
         ) {
+            /** Without provider-specific chat style rules. */
+            public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
+                        Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
+                        Map<String, Duration> requestTimeouts) {
+                this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
+                    requestTimeouts, null);
+            }
+
             /**
              * The three routing knobs are OPTIONAL by construction: the binder hands a record
              * component {@code null} both for an omitted key and for an explicitly empty one
