@@ -5782,5 +5782,16 @@
     "munkamenet": "Sport — jóga mint választható sportág",
     "szulo": "mezo-r36n9",
     "mit_kapsz": "Az app teljes ellenőrzése nem jelez hamis hibát, így gyorsabban lehet kiadni."
+  },
+  "mezo-r36n9.502": {
+    "cim": "A telefonos app engedélye minden telepítéskor megújul",
+    "tipus": "Hiba",
+    "szakasz": "B5 Edzés + Watch",
+    "terulet": [
+      "Alapok"
+    ],
+    "munkamenet": "Sport — jóga mint választható sportág",
+    "szulo": "mezo-r36n9",
+    "mit_kapsz": "Ha legalább hetente egyszer kerül új változat a telefonodra, az app többé nem jár le, és nem kell újra megbíznod a fejlesztőben. A telepítő a valódi lejárati napot írja ki."
   }
 }
