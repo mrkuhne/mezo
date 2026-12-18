@@ -16,9 +16,11 @@ public enum PCLook {
     public static func read(_ defaults: UserDefaults) -> Bool { defaults.bool(forKey: key) }
 
     /// Stores the choice and applies it at once. The shell rebuilds itself from the stored value (`ShellFace`).
+    /// The cached value is read back, never assumed: under a `-porcelan` launch argument (which wins over the stored
+    /// value) the row then simply does not move, and the cache and the shell cannot disagree.
     @MainActor public static func set(_ value: Bool) {
-        on = value
         UserDefaults.standard.set(value, forKey: key)
+        on = read(.standard)
     }
 
     /// A scene's key when the new look is on, nil otherwise: the old frames then lay out as they always did.

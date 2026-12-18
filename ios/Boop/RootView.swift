@@ -6,6 +6,8 @@ import BoopDesign
 /// Switches on the session: splash, sign-in, offline, onboarding or the shell.
 struct RootView: View {
     @Environment(Session.self) private var session
+    /// The stored „Új kinézet" switch (not the cached `PCLook.on`): a flip re-evaluates the root.
+    @AppStorage(PCLook.key) private var newLook = false
     @State private var link: HealthLink?
     @State private var morning: MorningStore?
     @State private var ritmus: RitmusEnvironment?
@@ -98,6 +100,8 @@ struct RootView: View {
     /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
     /// shell, so every sheet and cover sees it too.
     private var figureSex: String? {
+        // only with the new look: with the switch off the root never reads the profile, as before
+        guard newLook else { return nil }
         #if DEBUG
         if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
         #endif

@@ -374,6 +374,8 @@ public struct NKFlowFrame<Content: View>: View {
 /// Present with `.presentationDetents([.medium, .large])`, `.presentationBackground(NK.ground)`, `.presentationCornerRadius(34)`.
 public struct NKSheetFrame<Content: View>: View {
     @Environment(\.nkRoomLook) private var look
+    /// Without a picture the title keeps whatever scale factor the caller set, as before.
+    @Environment(\.minimumScaleFactor) private var inheritedScale
     let hue: Hue, eyebrow: String, title: String, content: Content
     /// The glass close top-right (owner 2026-11-24, `mezo-r36n9.156`): every sheet has a way out that is not a
     /// drag — a tall sheet's drag competes with its scroll, and a medium one only steps down.
@@ -419,7 +421,7 @@ public struct NKSheetFrame<Content: View>: View {
                             Text(eyebrow.uppercased()).nkFont(12, .medium, design: .monospaced).tracking(1.6).foregroundStyle(VK.fg.opacity(0.75))
                             // Past accessibility1 a long word („Beállítások") breaks mid-word.
                             Text(title).nkFont(34, design: .serif).foregroundStyle(VK.fg)
-                                .minimumScaleFactor(scene == nil ? 1 : 0.7)
+                                .minimumScaleFactor(scene == nil ? inheritedScale : 0.7)
                                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         }
                         .padding(.bottom, 8)
