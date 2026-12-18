@@ -87,6 +87,21 @@ struct TestTab: View {
                 let d = UserDefaults.standard
                 if let day = d.string(forKey: "testDay") { pick(testNoon(day)) }
                 if d.bool(forKey: "testCalendar") { calendarOpen = true }
+                // `-testOpen sleep|weight|testadatok|sleepLog|weightLog|connect|wizard`: the page's own doors, the same
+                // closures its cards and buttons call (the review scripts cannot tap the simulator).
+                if let door = d.string(forKey: "testOpen") {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    switch door {
+                    case "sleep": onSleep()
+                    case "weight": onWeight()
+                    case "testadatok": onTestadatok()
+                    case "sleepLog": openPick(.quick(.sleep))
+                    case "weightLog": openPick(.quick(.weight))
+                    case "connect": connecting = true
+                    case "wizard": wizard = true
+                    default: break
+                    }
+                }
             }
             #endif
     }
