@@ -358,19 +358,22 @@ struct PMaSzakertokCard: View {
             PCGlyphSeat(seat(.weekly), hue: h, size: 38)
             Text("A héted jóslata").font(PCFont.bodyStrong).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
-            if let more = lead.more, more > 0 {
-                Button(action: onOpenPage) {
-                    Text("+\(more)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.actionText)
-                        .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 6)
-                        .background(Capsule().fill(PC.actionSoft))
-                }
-                .buttonStyle(PCPress())
-                .accessibilityLabel("+\(more) heti jóslat a Szakértőknél")
-                .accessibilityHint("Megnyitja a szakértők oldalát")
-            }
         }
-        .accessibilityElement(children: .contain)
         PSzWeeklyBlock(card: lead, hue: h, onFeedback: onFeedback)
+        // the other weekly predictions live on the Szakértők page: a worded door, so it never reads as today's „+N"
+        if let more = lead.more, more > 0 {
+            Button(action: onOpenPage) {
+                HStack(spacing: 6) {
+                    Text("+\(more) heti jóslat a Szakértőknél").font(PCFont.bodyStrong).foregroundStyle(PC.actionText)
+                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.actionText)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                }
+                .frame(minHeight: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(PCPress())
+            .accessibilityHint("Megnyitja a szakértők oldalát")
+        }
     }
 
     /// The running experiment's days, else the prediction record — beads and one number, the sentence is spoken.
