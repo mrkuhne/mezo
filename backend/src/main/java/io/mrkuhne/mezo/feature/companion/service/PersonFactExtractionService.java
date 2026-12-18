@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -122,7 +124,7 @@ public class PersonFactExtractionService {
         } catch (Exception e) {
             log.warn("Person-fact extraction LLM call failed for user {}", userId, e);
             if (strict) {
-                throw new IllegalStateException("person-fact extraction model call failed", e);
+                throw new SystemRuntimeErrorException(SystemMessage.error("COMPANION_MEMORY_JOB_MODEL_FAILED").build());
             }
             return 0;
         }

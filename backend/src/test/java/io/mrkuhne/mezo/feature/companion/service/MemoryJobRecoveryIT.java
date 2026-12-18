@@ -239,7 +239,7 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
         assertThat(llm.extractionCalls.get()).as("no attempt after abandon").isEqualTo(5);
         String error = jdbc.queryForObject("select last_error from memory_job where kind = ? and source_id = ?",
                 String.class, MemoryJobs.FACT_EXTRACTION, turn.getId());
-        assertThat(error).isEqualTo("IllegalStateException <- IllegalStateException").doesNotContain("úszom");
+        assertThat(error).isEqualTo("SystemRuntimeErrorException");
     }
 
     @Test
