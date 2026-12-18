@@ -28,8 +28,8 @@ write a second chooser.
 | Sports | `roplabda` `futas` `joga` `tura` `bicikli` `uszas` `foci` `kosar` `tenisz` `trx` `cross` `sport` (stand-in: tying a shoe) |
 | Body data, scores | `merleg` `meres` `alvas` `ebredes` `regen` `terheles` `eletmod` `cel` |
 | Food | `etkezik` `fozes` `bevasarlas` `kamra` `recept` `foto` `alma` `seta` `viz` `kave` `kiegeszito` |
-| Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles` (the pair, one picture) |
-| Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 pictures) |
+| Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles-p` (the pair, one picture, no `-m`/`-f`) |
+| Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 scenes; where a third has no picture the nearest one stands in) |
 
 Already placed by the picture round (see `07-karakterkepek.md` §2): sign-in and first run, Ma and its sheets, the
 three score pages, Alvás, the quick loggers, check-in and the evening close, Étel and its subpages, Napló and A heted,
