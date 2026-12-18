@@ -80,7 +80,8 @@ public class ForgetService {
         // later flush of it must not write is_deleted back to false
         String key = MemoryForgetVetoEntity.factTextVetoKey(text);
         learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
-                .filter(c -> (factId != null && factId.equals(c.getPromotedFactId()))
+                .filter(c -> (factId != null && (factId.equals(c.getPromotedFactId())
+                                || factId.equals(c.getTargetFactId()))) // Atlas 2.2: a CORRECT/REFINE/ARCHIVE on it
                         || key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText()))
                         || (c.getRefinedText() != null
                             && key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getRefinedText()))))
