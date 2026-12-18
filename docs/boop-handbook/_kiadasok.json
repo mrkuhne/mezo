@@ -3551,7 +3551,8 @@
     "tipus": "Új funkció",
     "hova": [
       "iPhone app",
-      "Háttérrendszer"
+      "Háttérrendszer",
+      "Telefonra telepítve"
     ],
     "szakasz": "B5 Edzés + Watch",
     "jegyek": [
@@ -3559,5 +3560,18 @@
     ],
     "mi_valtozott": "A sportágak sorában ott a Jóga: beírhatod alkalomként, felveheted a heti rendbe és egyszeri eseménynek. Saját kalóriabecslést kap a megterhelés szerint (egy óra nagyjából 100–240 kalória), a terhelése a többi sporttal azonos módon számol, a testtérképen főleg a törzs, a váll, a farizom és a comb kap belőle. Az órán rögzített jógát az app jógaként ismeri fel, és az asszisztens is be tudja írni. Az Évad képernyőin a sportok mostantól magyar néven jelennek meg.",
     "verzio": "3.134.0"
+  },
+  "1f955779d": {
+    "cim": "A telefonos app engedélye minden telepítéskor megújul",
+    "datum": "2026-12-18",
+    "tipus": "Javítás",
+    "hova": [
+      "Telefonra telepítve"
+    ],
+    "szakasz": "B5 Edzés + Watch",
+    "jegyek": [
+      "mezo-r36n9.502"
+    ],
+    "mi_valtozott": "Eddig az app engedélye a létrehozásától számított 7 nap után akkor is lejárt, ha naponta került új változat a telefonodra, és utána újra meg kellett bíznod a fejlesztőben. Mostantól minden telepítés (ha az előző engedély legalább 20 órás) friss, 7 napos engedélyt kér, így amíg legalább hetente van telepítés, az app nem jár le. A telepítő a valódi lejárati napot írja ki."
   }
 }
