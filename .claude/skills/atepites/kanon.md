@@ -139,4 +139,4 @@ the pearl for Atlas and no area hue, shown next to the alternative „the page i
 | Pattern | Component | Rule | Added by |
 |---|---|---|---|
 | Day picker | `PCCalendarSheet` + `pcSheetStyle` (`BoopDesign/Porcelan/PCCalendar.swift`) | The only way to change the day on a main page; the chosen day pressed in, in the page's hue; a page hands it its marks and its last open day. The week strip (`PCWeekStrip`) is removed | A1 (`mezo-r36n9.421.2`, #267) |
-| Header doors | `PCBellButton`, `PCCreditCounter` via `pcBell` / `pcCredit` (`BoopDesign/Porcelan/PCChrome.swift`) | The bell on every main page, the credit counter on Ma and Napló, set by the shell, never by a page; between the page control and settings; the count in the page's hue | A2 (`mezo-r36n9.421.4`, #269) |
+| Header doors | `PCBellButton`, `PCCreditCounter` via `pcBell` / `pcCredit` (`BoopDesign/Porcelan/PCChrome.swift`) | The bell on every main page, the credit counter on Ma and Napló, set by the shell, never by a page; between the page control and settings; the count in the page's hue | A2 (`mezo-r36n9.421.4`) |
