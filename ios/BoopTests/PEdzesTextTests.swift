@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import BoopCore
 @testable import Boop
 
 /// The Porcelán Edzés page's words (A5 sync, `mezo-r36n9.421.3`): parity with today's tab. Invented values only.
@@ -36,10 +37,25 @@ import Testing
         #expect(PEdzesText.line(day(.rest, title: "Pihenőnap", line: "Holnap: Láb · 17:30")) == "Holnap: Láb · 17:30")
     }
 
+    @Test func aPlannedWorkoutWithALineStaysQuiet() {
+        // only Atlas's workout (it carries the back link's own words) shows its line
+        #expect(PEdzesText.line(day(.workout, line: "17:30-kor a teremben", primary: .start)) == nil)
+    }
+
     @Test func aRestDayLineThatRepeatsTheTitleGoes() {
-        for l in PEdzesText.restRepeats {
-            #expect(PEdzesText.line(day(.future, title: "Pihenőnap", line: l)) == nil)
-        }
+        // the builder's own sentences, not the set itself: a reworded sentence fails here
+        let past = EdzesFulBuild.otherDay("2026-12-08", today: "2026-12-10", overview: nil, gymDone: [])
+        let week = SportOverview(weekStart: "2026-12-07", weekEnd: "2026-12-13", today: "2026-12-10", days: [])
+        let pastRest = EdzesFulBuild.otherDay("2026-12-08", today: "2026-12-10", overview: week, gymDone: [])
+        let futureRest = EdzesFulBuild.otherDay("2026-12-11", today: "2026-12-10", overview: week, gymDone: [])
+        #expect(pastRest.title == "Pihenőnap" && futureRest.title == "Pihenőnap")
+        #expect(PEdzesText.line(pastRest) == nil && PEdzesText.line(futureRest) == nil)
+        // another week's day keeps its pointer line (its title is the date, not „Pihenőnap")
+        #expect(PEdzesText.line(past) == "Ennek a napnak az edzéseit a Napló mutatja.")
+        #expect(PEdzesText.line(day(.rest, title: "Pihenőnap", line: "A mezociklusod szerint ma nincs edzés.")) == nil)
+        #expect(PEdzesText.line(day(.unreachable, title: "Most nem érem el",
+                                    line: "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz."))
+                == "A mai edzéstervedet most nem érem el. Ha visszajön a net, itt lesz.")
         #expect(PEdzesText.line(day(.none, title: "Ma nincs edzés", line: "Nincs futó mezociklusod, ami mára edzést tervezne."))
                 == "Nincs futó mezociklusod, ami mára edzést tervezne.")
     }

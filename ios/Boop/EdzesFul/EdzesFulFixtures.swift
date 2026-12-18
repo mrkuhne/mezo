@@ -101,7 +101,8 @@ struct EdzesFulFixtureTab: View {
             let actions = EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
-                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 })
+                // only the fixture's own week (7–13 Dec); the Porcelán page's pull of the real today is ignored
+                pickDay: { d in if d.hasPrefix("2026-12-"), let n = Int(d.suffix(2)), (7...13).contains(n) { selected = n - 7 } })
             let model = EdzesFulFixture.model(variant, selected: variant == "past" ? 1 : selected)
             if PorcelanLook.on { PEdzesView(model: model, actions: actions) } else { EdzesFulView(model: model, actions: actions) }
         }

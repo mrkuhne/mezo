@@ -25,7 +25,8 @@ enum PEdzesText {
         guard let raw = t.line, !raw.isEmpty else { return nil }
         switch t.kind {
         case .loading, .potlas, .done: return nil
-        case .workout: return atlas(raw)
+        // Atlas's workout is the one that carries `takeTodayLabel` (EdzesRoom's chat branch)
+        case .workout: return t.takeTodayLabel != nil ? atlas(raw) : nil
         default:
             if t.title == "Pihenőnap", restRepeats.contains(raw) { return nil }
             return atlas(raw)

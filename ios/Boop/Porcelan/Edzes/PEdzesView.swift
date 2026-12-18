@@ -21,8 +21,16 @@ struct PEdzesView: View {
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openAccount) private var openAccount
+    @State private var weekListOpen = PEdzesView.reviewWeekOpen
+
     /// Simulator review: `-pcWeekOpen YES` opens „A heti terv".
-    @State private var weekListOpen = UserDefaults.standard.bool(forKey: "pcWeekOpen")
+    private static var reviewWeekOpen: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "pcWeekOpen")
+        #else
+        false
+        #endif
+    }
 
     /// Budapest's today — the same calendar the room's strip and dials use.
     private var todayYmd: String { EdzesFulBuild.ymd(Date()) }
@@ -201,7 +209,7 @@ private struct PEdzesDayCard: View {
     }
 
     var body: some View {
-        PEdzesDayPlate(title: today.title, titleSpoken: spoken, scene: object.scene, object: object.name, fallback: object.symbol) {
+        PEdzesDayPlate(title: PEdzesText.atlas(today.title), titleSpoken: spoken, scene: object.scene, object: object.name, fallback: object.symbol) {
             if showsLabelPill || today.badge != nil {
                 HStack(spacing: 6) {
                     if showsLabelPill { PCStatusPill(pillText, hue: tone) }
