@@ -395,7 +395,7 @@ The sections below describe its current behavior and the supporting components.
   Run: `./mvnw test -Dtest=ToolSelectionEvalIT -Dmezo.excludedTestGroups= [-Dmezo.eval.model=…]`.
   **Per-feature model comparison** (mezo-r36n9.466, 2026-12-14): `ModelCompareEvalIT` + `ChatActionEvalIT` run
   ten AI features on four invented personas for one arm per JVM (`-Dmezo.eval.arm=L56|L6|T56|T61|L6-low|S62`;
-  `EvalArm` also overrides every production `feature-models` key), a blinded `gpt-6.3-astra` judge scores the text
+  `EvalArm` also overrides every production `feature-models` key), a blinded judge (`gpt-6.3-astra` then; since 2026-12-18 `claude-opus-5-5` by default, `--via subscription` for the local `claude` CLI, mezo-r36n9.507) scores the text
   features against the model's own captured input, and a report adds cost per call and latency. One command:
   `scripts/eval/model-compare.sh [--dry] [--cap USD]`; results and method in
   [ai-modell-osszevetes](../superpowers/research/ai-modell-osszevetes/README.md).

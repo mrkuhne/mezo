@@ -17,7 +17,9 @@ CAP_SET=false
 OPENAI_CAP=10
 OPENAI_BUFFER=0.5
 OPENAI_JUDGE_RESERVE=3
-JUDGE_MODEL=gpt-6.3-astra
+# The judge is Claude (owner, 2026-12-18, mezo-r36n9.507): --judge-via subscription uses the local claude CLI instead of API credit.
+JUDGE_MODEL=claude-opus-5-5
+JUDGE_VIA=api
 JUDGE_RESERVE=7.5
 MODE=full
 ROOT_OVERRIDE=
@@ -34,6 +36,7 @@ while [[ $# -gt 0 ]]; do
     --openai-cap) OPENAI_CAP="$2"; shift ;;
     --openai-judge-reserve) OPENAI_JUDGE_RESERVE="$2"; shift ;;
     --judge-model) JUDGE_MODEL="$2"; shift ;;
+    --judge-via) JUDGE_VIA="$2"; shift ;;
     --root) ROOT_OVERRIDE="$2"; shift ;;
     --skip-actions) SKIP_ACTIONS=true ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
@@ -73,8 +76,8 @@ openai_spent() {
     const generation = readItems('$ROOT').filter(x => x.model?.startsWith('gpt-'))
       .reduce((s,x)=>s+(Number(x.costUsd)||0),0);
     const judge = fs.existsSync('$ROOT/judge.jsonl')
-      ? fs.readFileSync('$ROOT/judge.jsonl','utf8').split('\\n').filter(Boolean)
-        .reduce((s,l)=>s+(JSON.parse(l).judgeCostUsd||0),0) : 0;
+      ? fs.readFileSync('$ROOT/judge.jsonl','utf8').split('\\n').filter(Boolean).map(l=>JSON.parse(l))
+        .filter(v=>(v.judgeModel??'gpt-').startsWith('gpt-')).reduce((s,v)=>s+(v.judgeCostUsd||0),0) : 0;
     console.log((generation+judge).toFixed(4));"
 }
 
@@ -110,7 +113,7 @@ if [[ "$MODE" == dry || "$MODE" == claude-dry ]]; then
   else
     run_arm L6 2 0.5
   fi
-  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 1 --repass 0 --model "$JUDGE_MODEL" || echo "!! judge stopped"
+  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 1 --repass 0 --model "$JUDGE_MODEL" --via "$JUDGE_VIA" || echo "!! judge stopped"
   node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$PUBLISH/volumes.json"
   echo "dry run spend: $(spent) USD"
   rm -rf "$ROOT-dry" && mv "$ROOT" "$ROOT-dry"
@@ -132,7 +135,7 @@ if [[ "$MODE" == full || "$MODE" == claude || "$MODE" == claude-retest ]]; then
   for arm in "${arms[@]}"; do
     left="$(node -e "console.log(Math.max(0, $CAP - $JUDGE_RESERVE - $(spent)).toFixed(4))")"
     if [[ "$MODE" == claude && ( "$arm" == L* || "$arm" == T* ) ]]; then
-      left="$(node -e "console.log(Math.max(0, Math.min($left, $OPENAI_CAP - $OPENAI_BUFFER - $OPENAI_JUDGE_RESERVE - $(openai_spent))).toFixed(4))")"
+      left="$(node -e "console.log(Math.max(0, Math.min($left, $OPENAI_CAP - $OPENAI_BUFFER - $([[ "$JUDGE_MODEL" == gpt-* ]] && echo "$OPENAI_JUDGE_RESERVE" || echo 0) - $(openai_spent))).toFixed(4))")"
       if [[ "$(node -e "console.log($left <= 0.05)")" == true ]]; then
         echo "!! OpenAI generation budget used up; skipping $arm"
         continue
@@ -144,10 +147,10 @@ if [[ "$MODE" == full || "$MODE" == claude || "$MODE" == claude-retest ]]; then
     run_arm "$arm" "" "$left"
   done
   judge_cap="$CAP"
-  if [[ "$MODE" == claude* ]]; then
+  if [[ "$MODE" == claude* && "$JUDGE_MODEL" == gpt-* ]]; then
     judge_cap="$(node -e "console.log(Math.min($CAP, $(spent) + Math.max(0, $OPENAI_CAP - $OPENAI_BUFFER - $(openai_spent))).toFixed(4))")"
   fi
-  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap "$judge_cap" --model "$JUDGE_MODEL" || echo "!! judge stopped (exit $?)"
+  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap "$judge_cap" --model "$JUDGE_MODEL" --via "$JUDGE_VIA" || echo "!! judge stopped (exit $?)"
 fi
 
 node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$REPO/docs/superpowers/research/ai-modell-osszevetes/volumes.json" --publish "$PUBLISH"

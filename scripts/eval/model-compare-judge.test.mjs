@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA } from './model-compare-judge.mjs';
+import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA, claudeVerdictSchema, claudeCostOf, judgeRoute,
+  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL } from './model-compare-judge.mjs';
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
@@ -94,4 +95,52 @@ test('aFailedOrDifferentLookupNeverHidesAGoodOne', () => {
   for (const seen of ['1500 kcal', '1600 kcal']) assert.ok(b.user.includes(seen), seen);
   assert.ok(!b.user.includes('Nem érkezett meg'), 'a failed lookup is not data');
   assert.ok(!b.user.includes('KITALÁLT KÁRTYA'), 'a card one answer proposed is not user data');
+});
+
+test('theModelNamePicksTheProviderAndTheDefaultIsClaude', () => {
+  assert.equal(judgeRoute(DEFAULT_JUDGE_MODEL), 'anthropic');
+  assert.equal(judgeRoute('claude-sonnet-5-5', 'api'), 'anthropic');
+  assert.equal(judgeRoute('gpt-6.2-sol'), 'openai');
+  assert.equal(judgeRoute('claude-opus-5-5', 'subscription'), 'subscription');
+  assert.throws(() => judgeRoute('gpt-6.2-sol', 'subscription'), /Claude model/);
+  assert.throws(() => judgeRoute('claude-opus-5-5', 'batch'), /unknown --via/);
+});
+
+test('claudeSchemaHasNoNumericBounds', () => {
+  const schema = claudeVerdictSchema(['A', 'B']);
+  const item = schema.properties.scores.items;
+  assert.equal(JSON.stringify(schema).includes('minimum'), false);
+  assert.deepEqual(item.properties.facts, { type: 'integer', enum: [1, 2, 3, 4, 5] });
+  assert.deepEqual(item.properties.label.enum, ['A', 'B']);
+  assert.equal(item.additionalProperties, false);
+  assert.deepEqual(item.required, ['label', ...CRITERIA, 'note']);
+});
+
+test('claudeCostCountsCacheReadsAndWritesBesideTheInput', () => {
+  const usage = { input_tokens: 1_000_000, cache_read_input_tokens: 1_000_000, cache_creation_input_tokens: 1_000_000,
+    output_tokens: 1_000_000 };
+  assert.equal(claudeCostOf(usage, JUDGE_PRICES['claude-opus-5-5']), 4 + 0.2 + 5 + 20);
+});
+
+test('subscriptionCallCarriesNoToolsAndNoSettings', () => {
+  const argv = subscriptionArgs({ model: 'claude-opus-5-5', system: 'S', labels: ['A'], effort: 'medium' });
+  assert.equal(argv[argv.indexOf('--tools') + 1], '');
+  assert.equal(argv[argv.indexOf('--setting-sources') + 1], '');
+  assert.ok(argv.includes('--strict-mcp-config') && argv.includes('--no-session-persistence'));
+  assert.equal(JSON.parse(argv[argv.indexOf('--json-schema') + 1]).properties.scores.type, 'array');
+});
+
+test('subscriptionResultIsTheVerdictOrTheReasonItFailed', () => {
+  assert.deepEqual(parseSubscriptionResult(JSON.stringify({ is_error: false, structured_output: { scores: [] } })), { scores: [] });
+  assert.equal(parseSubscriptionResult(JSON.stringify({ is_error: false, result: '{"scores":[]}' })), '{"scores":[]}');
+  assert.throws(() => parseSubscriptionResult(JSON.stringify({ is_error: true, result: 'OAuth session expired' })), /OAuth session expired/);
+  assert.throws(() => parseSubscriptionResult('not json'), /did not answer with JSON/);
+});
+
+test('theJudgeIsToldToApplyTheFactsCapLiterally', () => {
+  const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
+  const byArm = { L6: { arm: 'L6', feature: 'proactive_feed', itemId: 'x', input: 'task', output: 'answer', modelInput: 'in' } };
+  const { system } = blindItem(byArm, { feature: 'proactive_feed', rubric, personaSummary: 'p', random: rng(1) });
+  assert.match(system, /facts score is 1/);
+  assert.match(system, /Write each note in Hungarian/);
 });

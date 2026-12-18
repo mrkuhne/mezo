@@ -1,8 +1,8 @@
 # Deep chat on Claude: tuning to Terra's level (2026-12-18, `mezo-r36n9.503`)
 
 Owner request: keep OpenAI exactly as measured, give Claude its own settings, and tune Claude on the 20 deep chat
-questions until it is close to OpenAI or better. Budget $20; **spent $10.83** (generation $7.76 on Claude and Terra,
-judge $3.07). The starting point is [`../chat-deep-remeasure/`](../chat-deep-remeasure/README.md).
+questions until it is close to OpenAI or better. Budget $20; **spent $10.83** on the tuning (generation $7.76 on Claude and Terra,
+judge $3.07), then $4.39 on validating a Claude judge (below): $15.22 in all. The starting point is [`../chat-deep-remeasure/`](../chat-deep-remeasure/README.md).
 
 ## What ships
 
@@ -76,6 +76,36 @@ What each round taught:
 2. With the planner rule Claude asks for the right window. That exposed the same window error in Terra's answers, which
    the judge could not see before (caveat below). Sonnet's planner is not measurably better than Haiku's with the rule.
 3. Advice answers still invented numbers and stated causes; style 3 limits both.
+
+## The judge on Claude (`mezo-r36n9.507`)
+
+The OpenAI judge emptied the OpenAI credit in round 4, and the owner asked for a Claude judge. Round 3's 20 questions
+were re-judged with the same blind order (same seed); verdict files are in [`raw/r3/`](raw/r3/). Cost $4.39.
+
+| Judge | Terra facts | Tuned Sonnet facts (a / b) | Tuned Haiku facts | facts = 1 given | Hungarian: Terra / Sonnet | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-6.2 Sol, effort low (`judge.jsonl`) | 4.20 | 4.15 / 4.55 | 4.35 | 13 | 4.90 / 4.15 | $0.54 |
+| Claude Opus 5.5, effort medium (`judge-opus.jsonl`) | 4.65 | 4.70 / 4.95 | 4.80 | 0 | 4.60 / 4.48 | $1.71 |
+| Claude Sonnet 5.5, effort medium (`judge-sonnet.jsonl`) | 3.45 | 4.40 / 4.50 | 4.40 | 2 | 4.00 / 4.13 | $0.83 |
+| **Claude Opus 5.5 with the literal-cap instruction** (`judge-opus-strict.jsonl`) | 4.10 | 4.40 / 4.90 | 4.70 | 6 | 4.60 / 4.53 | $1.85 |
+
+- All four orderings agree: tuned Claude is at Terra's level or above on facts. The tuning result does not depend on
+  the judge's family.
+- Opus named the same errors as Sol but did not apply the rubric's "any wrong fact caps facts at 1"; the judge prompt
+  now says it outright (`blindItem`, for every judge). With it Opus gives 6 answers facts = 1, 5 of them shared with
+  Sol's 13; identical facts score on 62 of 80 answers, within one point on 69. Sol's other 8 are mostly interpretations
+  it found too firm (the kind the 2026-12-17 hand audit called "harsh"); Opus alone caught wrong counts in one Terra
+  answer that Sol scored 5.
+- **Sonnet is not used as the judge**: it rates Terra a full point below the Claude answers where the other two see
+  0.15 to 0.3, and it would be judging its own answers.
+- Hungarian wording depends on the judge's family: Sol puts Terra 0.75 above tuned Sonnet, Opus sees no gap. The
+  "Claude's Hungarian is behind" finding above is therefore not established (`mezo-r36n9.506`).
+- Scores of different judges, or of the same judge before and after the cap instruction, are not comparable.
+
+Default judge: `claude-opus-5-5` over the Anthropic API (`ANTHROPIC_API_KEY`); `--model gpt-6.2-sol` still works.
+`--via subscription` sends the same call through the local `claude` CLI on the owner's subscription at no API cost; the
+CLI must be logged in (on 2026-12-18 it answered "OAuth session expired", so this route is built and unit-tested but
+has not judged anything yet).
 
 ## Caveats
 
