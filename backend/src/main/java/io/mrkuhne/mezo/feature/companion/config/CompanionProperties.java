@@ -141,7 +141,11 @@ public record CompanionProperties(
              * component {@code null} both for an omitted key and for an explicitly empty one
              * ({@code feature-models: {}}), so a @NotNull on them would turn "I configured no
              * overrides" — the shipped state — into a boot failure.
+             *
+             * <p>{@code @ConstructorBinding} names this one for the binder: with the shorter constructor above
+             * next to it, Boot would otherwise bind nothing and report the whole tier as null.
              */
+            @org.springframework.boot.context.properties.bind.ConstructorBinding
             public Tier {
                 featureModels = featureModels == null ? Map.of() : featureModels;
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
