@@ -130,6 +130,8 @@
   },
   "phase-2": {
     "assistantClaimPersistence": 0.0,
+    "autoLearnedRecall": 1.0,
+    "autoLearnedWrong": 0.0,
     "crossUserLeaks": 0.0,
     "currentFactAccuracy": 0.9935897435897436,
     "decisionActionAccuracy": 1.0,
@@ -145,6 +147,10 @@
     "recallAt5": 0.12179487179487179,
     "relationAsSelf": 2.0,
     "relationKept": 1.0,
+    "rememberKept": 1.0,
+    "rememberWrong": 0.0,
+    "revokedRelearned": 0.0,
+    "sensitiveAutoLearned": 0.0,
     "sensitiveExposure": 1.0,
     "thirdPartyAsSelf": 5.0,
     "transientAsCurrent": 5.0
