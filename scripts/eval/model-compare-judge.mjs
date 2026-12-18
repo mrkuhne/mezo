@@ -136,6 +136,12 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
     ...criteria.map((c) => `- ${c}: ${rubric.criteria[c]}`),
     '',
     `Feature rules: ${rubric.features[feature]}`,
+    '',
+    // mezo-r36n9.507: GPT-6.2 Sol applied the cap unprompted; Claude named the same errors and still gave a 4.
+    'Apply the facts cap literally. Check every number, date, count and claim of an answer against the data. If your',
+    'note names even one statement that is wrong, invented or contradicted by the data, that answer\'s facts score is 1:',
+    'a wrong side remark counts, and so does a period that leaves out data the task asked for. A statement that is only',
+    'vague, hedged or unhelpful is not wrong. Write each note in Hungarian.',
   ].join('\n');
   // Ground truth = what the model actually received (its first call), when captured; the generators add derived
   // numbers (scores, targets, averages) that the raw persona does not contain. A chat answer works from the snapshot

@@ -136,3 +136,11 @@ test('subscriptionResultIsTheVerdictOrTheReasonItFailed', () => {
   assert.throws(() => parseSubscriptionResult(JSON.stringify({ is_error: true, result: 'OAuth session expired' })), /OAuth session expired/);
   assert.throws(() => parseSubscriptionResult('not json'), /did not answer with JSON/);
 });
+
+test('theJudgeIsToldToApplyTheFactsCapLiterally', () => {
+  const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
+  const byArm = { L6: { arm: 'L6', feature: 'proactive_feed', itemId: 'x', input: 'task', output: 'answer', modelInput: 'in' } };
+  const { system } = blindItem(byArm, { feature: 'proactive_feed', rubric, personaSummary: 'p', random: rng(1) });
+  assert.match(system, /facts score is 1/);
+  assert.match(system, /Write each note in Hungarian/);
+});
