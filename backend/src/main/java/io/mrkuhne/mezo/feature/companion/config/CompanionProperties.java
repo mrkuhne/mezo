@@ -75,12 +75,24 @@ public record CompanionProperties(
     ) {
         /** The chat style rules of the provider that answers chat turns; "" when it has none. */
         public String chatStyle() {
-            Tier tier = switch (provider) {
+            return block(active().chatStyle());
+        }
+
+        /** The look-up planner rules of the provider that answers chat turns; "" when it has none. */
+        public String plannerStyle() {
+            return block(active().plannerStyle());
+        }
+
+        private Tier active() {
+            return switch (provider) {
                 case GEMINI -> gemini;
                 case OPENAI -> openai;
                 case CLAUDE -> claude;
             };
-            return tier.chatStyle() == null || tier.chatStyle().isBlank() ? "" : "\n" + tier.chatStyle().strip() + "\n";
+        }
+
+        private static String block(String rules) {
+            return rules == null || rules.isBlank() ? "" : "\n" + rules.strip() + "\n";
         }
 
         /**
@@ -126,14 +138,19 @@ public record CompanionProperties(
              * voice is then byte for byte the shared one. The same voice reads differently to different model
              * families: Claude follows "you may have an opinion" in full and writes three times as much.
              */
-            String chatStyle
+            String chatStyle,
+            /**
+             * Extra rules for the chat's look-up planner when THIS provider plans (mezo-r36n9.503); blank = none.
+             * The cheap Claude model plans at a twentieth of the price but asks for a day too few without them.
+             */
+            String plannerStyle
         ) {
             /** Without provider-specific chat style rules. */
             public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
                         Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
                         Map<String, Duration> requestTimeouts) {
                 this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
-                    requestTimeouts, null);
+                    requestTimeouts, null, null);
             }
 
             /**
