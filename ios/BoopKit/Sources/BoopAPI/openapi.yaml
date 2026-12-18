@@ -9227,8 +9227,10 @@ paths:
       operationId: forgetLearned
       summary: >-
         S8 — forget everything this conversation taught, permanently (veto,
-        never re-learned from the same text). The forgotten items are appended
-        to the triggering message forget list.
+        never re-learned from the same text). With a trigger message the
+        forgotten items are appended to that message's forget list. Atlas 1.3
+        (F04): the conversation drawer sends no body (forget + delete); then no
+        message receives a copy of the forgotten text.
       parameters:
         - name: conversationId
           in: path
@@ -9237,7 +9239,7 @@ paths:
             type: string
             format: uuid
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
@@ -25899,7 +25901,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
           description: >-
             Modality discriminator; defaults to volleyball server-side when
             omitted.
@@ -25977,7 +25979,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
           description: >-
             Sport discriminator; defaults to volleyball server-side when
             omitted.
@@ -26040,7 +26042,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
           description: >-
             Sport discriminator; defaults to volleyball server-side when
             omitted.
@@ -26155,7 +26157,7 @@ components:
           type: string
           description: >-
             Modality discriminator
-            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other).
+            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other).
         date:
           type: string
           format: date
@@ -45960,7 +45962,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
     SeasonSleepAnchor:
       type: object
       required:

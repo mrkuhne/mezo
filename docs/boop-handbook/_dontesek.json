@@ -4028,5 +4028,17 @@
     "valasztas": "Mind a hat együtt bekapcsol: aktuális tény szabálya, javítás felülírja a régit, teljes körű felejtés, „adat, nem utasítás” keret, tanulás csak a felhasználó szavaiból, eszközök ugyanazt látják, mint a beszélgetés.",
     "miert": "A tulajdonos szavai: „Igen, mind a hatot”. A mérés szerint az aktuális tény 63 → 99 %, az elfelejtett dolog, a becsempészett utasítás és Boop saját állítása tényként 0-ra esik.",
     "kovetkezmeny": "Üzenetenként kb. 800 karakterrel hosszabb szöveg megy a modellhez. Visszakapcsolható egy beállítással, adat nem változik a bekapcsolástól."
+  },
+  "d-2026-12-18-joga-sportag": {
+    "cim": "A jóga önálló, választható sportág",
+    "datum": "2026-12-18",
+    "suly": "Kicsi",
+    "terulet": [
+      "Edzés"
+    ],
+    "levaltotta": "Tizenegy sportág volt; a jógát csak „Egyéb”-ként lehetett beírni, általános kalóriabecsléssel.",
+    "valasztas": "A jóga a tizenkettedik sportág: saját név és ikon, saját kalóriasáv (nyugodt, folyamatos és erő-jóga), a terhelés a többi sporttal azonos módon számol, az órán rögzített jóga is jógaként jelenik meg.",
+    "miert": "A tulajdonos szavai: „Mehet”. A karakterképes kísérletben már van jógás figura, amely csak valódi sportághoz köthető rendesen.",
+    "kovetkezmeny": "Régi bejegyzést nem kellett átírni: jógaként jelölt adat nem volt. A jógás karakterkép akkor kerül be, amikor a képes kísérlet a fő változatba olvad."
   }
 }

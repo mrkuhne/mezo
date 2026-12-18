@@ -47,6 +47,17 @@ struct SportWireTests {
         #expect(SportKind(wire: "kitesurf") == .other)
     }
 
+    /// Yoga is the twelfth kind (mezo-r36n9.500): its own name, its sentence forms, and a chip before „Egyéb".
+    @Test func yogaIsASportOfItsOwn() {
+        #expect(SportKind(wire: "yoga") == .yoga && SportKind(wire: "Yoga") == .yoga)
+        #expect(SportKind.yoga.name == "Jóga" && SportKind.yoga.short == "Jóga" && SportKind.yoga.inSentence == "jóga")
+        #expect(sportAccusative(.yoga) == "jógát" && sportArticle(SportKind.yoga.inSentence) == "a jóga")
+        #expect(!SportKind.yoga.hasSetsAndShoulder)
+        #expect(SportKind.chips.count == SportKind.allCases.count && Set(SportKind.chips) == Set(SportKind.allCases))
+        #expect(SportKind.chips.last == .other && SportKind.chips.dropLast().last == .yoga)
+        #expect(evadSportWord("yoga") == "jóga" && evadSportWord("Jóga") == "jóga")
+    }
+
     @Test func theLegacyWeekdayStartsOnMonday() {
         #expect(sportLegacyWeekday("2026-11-23") == 0)   // hétfő
         #expect(sportLegacyWeekday("2026-11-29") == 6)   // vasárnap

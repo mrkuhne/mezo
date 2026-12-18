@@ -46,7 +46,7 @@ public final class SportWorkoutKinds {
 
     /** Single-kind sports a Health workout names unambiguously (cross / TRX share one Health type → not here). */
     private static final java.util.List<String> NAMED = java.util.List.of("volleyball", "running", "bike", "hike",
-        "swim", "football", "basketball", "tennis");
+        "swim", "football", "basketball", "tennis", "yoga");
 
     /**
      * The sport kind a Health workout is, or {@code null} when it names none (a strength workout, {@code other}, an

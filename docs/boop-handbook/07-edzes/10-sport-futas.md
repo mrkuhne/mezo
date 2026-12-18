@@ -10,13 +10,14 @@ osszefoglalo: Röplabda, kerékpár, úszás és más sportok naplója heti beos
 ---
 
 ## Mit csinál
-- **Sportalkalmak naplója:** 11 fajta (röplabda, cross, TRX, kerékpár, úszás, foci, kosár, tenisz, túra, futás, egyéb),
+- **Sportalkalmak naplója:** 12 fajta (röplabda, cross, TRX, kerékpár, úszás, foci, kosár, tenisz, túra, futás, jóga, egyéb;
+  a jóga 2026-12-18 óta),
   időtartam, megterhelés (RPE 1–10), szettek vagy körök, és egy kalóriabecslés.
 - **Egy alkalom nem mentődik kétszer (2026-12-01):** ha a szerver válasza elvész, és a telefon újra elküldi az alkalmat,
   a szerver felismeri. Két valódi, egyforma alkalom megmarad, és amit töröltél, az nem jön vissza. **A védelemhez a
   telefonon is az új verzió kell.** Amit a régi verzió már elküldött, azt a frissítés utáni újraküldéskor nem lehet
   felismerni.
-- **Heti sport-beosztás** (edzés vagy meccs) és **egyszeri események** — 2026-11-27-től ugyanaz a 11 fajta kerülhet bele,
+- **Heti sport-beosztás** (edzés vagy meccs) és **egyszeri események** — 2026-11-27-től ugyanazok a fajták kerülhetnek bele (ma 12),
   korábban csak röpi, cross és TRX.
 - **A kondi és a sport két külön réteg** (2026-11-27): egy beírt röpi vagy az órán rögzített röpi csak a sportot pipálja ki,
   egy befejezett kondi vagy erősítő edzés az órán csak a kondit. Korábban egy beírt röpi a kondit is „megvolt”-nak mutatta.
@@ -48,7 +49,7 @@ osszefoglalo: Röplabda, kerékpár, úszás és más sportok naplója heti beos
    megterhelés, az kimarad, és ezt egy sor ki is mondja. Végül **A heti rend**: a rendszeres alkalmak (koppintásra
    szerkeszthetők: sport, nap, kezdés, hossz, edzés vagy meccs, hely; „Ez változik” doboz megmondja, hány óra lesz aznap a
    kondi és a sport között, és ha azon a napon már van egy másik alkalom), **Új rendszeres alkalom**, törlés
-   visszavonással; az **egyszeri események** (például egy torna) felvétele és törlése; és a 11 beírható sport. Mentéskor a
+   visszavonással; az **egyszeri események** (például egy torna) felvétele és törlése; és a 12 beírható sport. Mentéskor a
    teljes heti rend megy el, a többi alkalom változatlanul. Ha a mentés nem sikerül (például nincs net), a lap nyitva marad
    a beírt adatokkal és egy „Újra próbálom” gombbal.
 10. **Sport terület — Ma fül, „Ezen a héten” (2026-11-28):** a hét napjai lapozható kártyasorként, a mai napon nyitva

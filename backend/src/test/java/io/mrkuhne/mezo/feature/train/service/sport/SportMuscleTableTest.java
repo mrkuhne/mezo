@@ -17,6 +17,15 @@ class SportMuscleTableTest {
     }
 
     @Test
+    void yogaWorksTheTrunkAndTheSupportingLimbs() {
+        // mezo-r36n9.500: the twelfth kind. The trunk leads; nothing reaches a ball sport's leg load.
+        assertThat(SportMuscleTable.weights("yoga")).containsKeys("core", "shoulder-front", "glute", "ham", "quad");
+        assertThat(SportMuscleTable.weights("yoga").get("core"))
+            .isEqualTo(SportMuscleTable.weights("yoga").values().stream().mapToDouble(Double::doubleValue).max()
+                .orElseThrow());
+    }
+
+    @Test
     void otherAndUnknownKindsHaveNoHeat() {
         assertThat(SportMuscleTable.weights("other")).isEmpty();
         assertThat(SportMuscleTable.weights("curling")).isEmpty();
@@ -26,7 +35,7 @@ class SportMuscleTableTest {
     @Test
     void everyMappedKindUsesCatalogueTokensAndWeightsInRange() {
         for (String kind : List.of("volleyball", "basketball", "football", "tennis", "running", "bike", "swim",
-                "hike", "cross", "trx")) {
+                "hike", "cross", "trx", "yoga")) {
             assertThat(SportMuscleTable.weights(kind)).as(kind).isNotEmpty().allSatisfy((muscle, w) -> {
                 assertThat(ExerciseCatalogLoader.MUSCLES).as(kind + " " + muscle).contains(muscle);
                 assertThat(w).isBetween(0.0, 1.0);

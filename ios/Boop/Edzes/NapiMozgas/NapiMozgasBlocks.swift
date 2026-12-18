@@ -265,6 +265,7 @@ struct NapiMozgasSportBlock: View {
         case "cycling", "bike": "figure.outdoor.cycle"
         case "swimming", "swim": "figure.pool.swim"
         case "volleyball": "figure.volleyball"
+        case "yoga": "figure.yoga"
         default: "figure.mixed.cardio"
         }
     }

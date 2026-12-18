@@ -5760,5 +5760,16 @@
     "munkamenet": "Atlas memória",
     "szulo": "mezo-r36n9",
     "mit_kapsz": "A teljes szerverellenőrzés nem jelez hamis hibát, így gyorsabban lehet kiadni."
+  },
+  "mezo-r36n9.500": {
+    "cim": "Jóga a választható sportágak között",
+    "tipus": "Funkció",
+    "szakasz": "Sport",
+    "terulet": [
+      "Edzés"
+    ],
+    "munkamenet": "Sport — jóga mint választható sportág",
+    "szulo": "mezo-r36n9",
+    "mit_kapsz": "A sportágak között ott a Jóga: beírhatod alkalomként, betervezheted a heti rendbe és egyszeri eseménynek. Saját kalóriabecslést kap, a terhelése ugyanúgy számol, mint a többi sporté, és az órán rögzített jógát is felismeri az app."
   }
 }

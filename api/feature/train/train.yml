@@ -6214,7 +6214,7 @@ components:
             it is now and never stores a second one. Absent = always a new session; ignored by the PUT.
         sport:
           type: string
-          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$'
+          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$'
           description: Modality discriminator; defaults to volleyball server-side when omitted.
         date:
           type: string
@@ -6288,7 +6288,7 @@ components:
           maxLength: 40
         sport:
           type: string
-          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$'
+          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$'
           description: Sport discriminator; defaults to volleyball server-side when omitted.
     SportScheduleSlotResponse:
       type: object
@@ -6344,7 +6344,7 @@ components:
           description: Defaults to training server-side when omitted.
         sport:
           type: string
-          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other)$'
+          pattern: '^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$'
           description: Sport discriminator; defaults to volleyball server-side when omitted.
         location:
           type: string
@@ -6451,7 +6451,7 @@ components:
           type: string
           description: >-
             Modality discriminator
-            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|other).
+            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other).
         date:
           type: string
           format: date

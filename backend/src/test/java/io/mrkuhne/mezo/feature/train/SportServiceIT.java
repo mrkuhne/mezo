@@ -278,6 +278,25 @@ class SportServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testLogSportSession_shouldStoreYogaWithItsOwnEstimate_whenYoga() {
+        // mezo-r36n9.500: yoga is the twelfth kind, with its own MET row (not the generic `other` band).
+        UUID owner = databasePopulator.populateUser("sportyoga@test.local");
+        seedBody(owner, "80.00");
+
+        SportSessionResponse res = sportService.logSportSession(owner, SportSessionCreateRequest.builder()
+            .sport("yoga").date(LocalDate.parse("2026-06-01")).duration(60)
+            .rpe(new BigDecimal("3")).build());
+        entityManager.flush(); // ck_sport_session_sport must accept the row
+        entityManager.clear();
+
+        SportSessionEntity saved = sportSessionRepository.findById(res.getId()).orElseThrow();
+        assertThat(saved.getSport()).isEqualTo("yoga");
+        // rpe 3 -> light band -> yoga MET 2.3; net = (2.3 − 1) × bmr/24 × 60/60
+        assertThat(res.getKcal()).isEqualTo(netKcal(bmrFor("80.00"), 2.3, 60));
+        assertThat(res.getKcalIsEstimate()).isTrue();
+    }
+
+    @Test
     void testLogSportSession_shouldFoldRpeIntoTheBand_whenIntensityDiffers() {
         // Regression for a masked bug: applyKcal used to read the never-populated entity
         // `intensity` column instead of the wire's `rpe`. Two otherwise-identical volleyball logs

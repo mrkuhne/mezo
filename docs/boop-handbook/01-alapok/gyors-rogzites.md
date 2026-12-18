@@ -17,7 +17,7 @@ A **„+”** gomb (az alsó sáv jobb végén, egy szoba fölött lebegő üveg
 - **Víz** — öt gomb (1 · 2 · 3 · 5 · 7,5 dl), egy koppintás, és az Étel szoba vízszámlálója lép;
 - **Kiegészítők** — a csoportjaid (reggel, napközben, este…) egy-egy „Bevettem” gombbal; még egy koppintás visszavonja;
 - **Edzés indítása** — a kezdőlapra visz, és megnyitja az Edzés szobát a mai tervvel;
-- **Sport** — a terven kívüli mozgás: mi volt (röpi, cross, TRX, kerékpár, úszás, foci, kosár, tenisz, túra, egyéb),
+- **Sport** — a terven kívüli mozgás: mi volt (röpi, futás, cross, TRX, kerékpár, úszás, foci, kosár, tenisz, túra, jóga, egyéb),
   hány perc (húzható skála), mennyire volt nehéz (1–10), és **mikor** (Most · Tegnap · Más időpont);
 - **Súly** — a mérleg száma egy húzható skálán, tized kilónként; onnan indul, ahol legutóbb hagytad; **melyik nap**
   (Ma · Tegnap · Más nap) — egy napra a legutóbb beírt mérés számít;

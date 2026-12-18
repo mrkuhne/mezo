@@ -117,7 +117,7 @@ enum ChatActionLook {
     static func sportArt(_ wire: String?) -> String {
         switch SportKind(wire: wire) {
         case .running: "kaja-edzes-run"; case .bike: "kaja-ikon-cycling"; case .swim: "kaja-ikon-swim"; case .hike: "kaja-ikon-hike"
-        case .cross, .trx: "kaja-edzes-dumbbell"; default: "kaja-ikon-ball"
+        case .cross, .trx: "kaja-edzes-dumbbell"; case .yoga: "kaja-ikon-yoga"; default: "kaja-ikon-ball"
         }
     }
 

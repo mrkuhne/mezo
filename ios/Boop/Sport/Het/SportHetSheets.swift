@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Sport → Hét → a recurring slot (`mezo-r36n9.204`, spike `SportSlotSheet`): the eleven sports, the day tiles, start
+/// Sport → Hét → a recurring slot (`mezo-r36n9.204`, spike `SportSlotSheet`): the twelve sports, the day tiles, start
 /// and length steppers, edzés or meccs, the place, the „Ez változik" box (the gap to that day's gym, a same-day clash)
 /// and delete. Saving sends the whole rhythm; a failed save keeps the sheet open with what he entered and a retry.
 struct SportSlotSheet: View {
