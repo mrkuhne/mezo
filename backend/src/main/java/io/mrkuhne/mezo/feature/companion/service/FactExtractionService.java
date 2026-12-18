@@ -24,7 +24,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -32,6 +32,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -150,6 +151,11 @@ public class FactExtractionService {
     /** Atlas 1.3 (forget-v2): the semantic relearn guard and the forget it triggers — lazy, both fail-open. */
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
     private final ObjectProvider<ChatForgetService> chatForget;
+    /** Atlas 2.2: the LLM calls run outside a transaction; the writes run in this one. */
+    private final TransactionTemplate transactionTemplate;
+    /** Atlas 2.2 (decision-engine): neighbours of a candidate and the one relation call of a turn. */
+    private final FactNeighbourLookup neighbourLookup;
+    private final FactRelationJudge relationJudge;
 
     /**
      * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
@@ -160,8 +166,11 @@ public class FactExtractionService {
                          String modality, String explicitness, String quote, String duration, String validFrom,
                          String validTo, String sensitivity, String topic, String confidence) {}
 
-    /** Runs the whole extraction for one committed turn; returns the number of persisted candidates. */
-    @Transactional
+    /**
+     * Runs the whole extraction for one committed turn; returns the number of persisted candidates. Atlas 2.2
+     * (mezo-r36n9.485.6): not transactional — the model calls (extraction, and with {@code decision-engine} the
+     * relation call) run outside any database transaction; the writes run in one short transaction afterwards.
+     */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
         // Atlas 1.4 (user-only-evidence): Boop's reply is never evidence, and an instruction or a hypothetical is
         // refused in code before any model call
@@ -200,12 +209,36 @@ public class FactExtractionService {
         if (extracted.isEmpty()) {
             return 0;
         }
-        // S8 (mezo-d6ivw.12): the turn was forgotten while the LLM call ran — drop everything.
+        Outcome outcome = atlas.decisionEngineActive()
+                ? decideAndWrite(userId, userMessageId, extracted, labels, replaceable)
+                : transactionTemplate.execute(status -> write(userId, userMessageId, extracted, labels, replaceable));
+        if (outcome != null && outcome.relearned()) {
+            // the message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode)
+            ChatForgetService forget = chatForget.getIfAvailable();
+            if (forget != null) {
+                forget.forgetRelearned(userId, userMessageId);
+            }
+        }
+        return outcome == null ? 0 : outcome.persisted();
+    }
+
+    /** What one turn's write did: proposals persisted, and whether the turn restated something forgotten. */
+    /** The write transaction's answer when the S8 gate found the turn forgotten. */
+    private static final int BLOCKED = -1;
+
+    private record Outcome(int persisted, boolean relearned) {
+    }
+
+    /** The pre-2.2 write (decision engine off): exact-text dedupe, reinforcement, vetoes, one proposal per survivor. */
+    private Outcome write(UUID userId, UUID userMessageId, List<ExtractedFact> extracted,
+                          Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
+                          Map<String, KnowledgeFactEntity> replaceable) {
+        // S8 (mezo-d6ivw.12): the turn was forgotten while the LLM call ran — drop everything. The gate's row lock
+        // belongs to this, the saving, transaction.
         if (extractionGate.isBlocked(userMessageId)) {
             log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
-            return 0;
+            return new Outcome(0, false);
         }
-
         // Atlas 1.2: with supersede-on-correction on, going BACK to a replaced value ("vegán vagyok" again after "eszem
         // húst") is a new change, not a re-confirmation — the superseded chain would otherwise reinforce the opposite
         // fact. A historical text is therefore not "known" and becomes a fresh candidate (a merged-away duplicate
@@ -235,15 +268,7 @@ public class FactExtractionService {
                 // NOW, so the chain is followed to its live end (bounded, a cycle cannot spin).
                 hit = liveSuccessor(userId, hit);
                 if (hit != null) {
-                    // V1.3 reinforcement: the chat re-learned a confirmed fact — that IS a re-confirmation
-                    hit.setReinforcementCount(hit.getReinforcementCount() + 1);
-                    hit.setLastReinforcedAt(Instant.now());
-                    knowledgeFactRepository.save(hit);
-                    appNotificationEmitter.emit(userId, AppNotificationKind.FACT_REINFORCED,
-                            "Egy tudás megerősödött ×" + hit.getReinforcementCount(),
-                            "„" + hit.getFactText() + "” — a beszélgetésben újra megerősítetted.",
-                            AppNotificationKind.FACT_REINFORCED.deeplink(), hit.getId(),
-                            "fact_reinforced:" + hit.getId() + ":" + hit.getReinforcementCount());
+                    reinforce(userId, hit); // V1.3: the chat re-learned a confirmed fact — that IS a re-confirmation
                 }
                 continue; // duplicate of a confirmed fact, a pending candidate, or this batch
             }
@@ -262,41 +287,229 @@ public class FactExtractionService {
             if (personMemory && namesAKnownPerson(userId, fact.fact())) {
                 continue; // mezo-d6ivw.13 person first: the person memory owns it (no duplicate chip)
             }
-            LearnedFactEntity candidate = new LearnedFactEntity();
-            candidate.setCreatedBy(userId);
-            candidate.setCandidateText(fact.fact().trim());
-            candidate.setCategory(fact.category());
-            candidate.setOwner(FactOwner.resolve(fact.owner(), fact.category()));
-            candidate.setSource(LearnedFactEntity.SOURCE_CHAT);
-            candidate.setDerivedFromMessageId(userMessageId);
+            LearnedFactEntity candidate = newCandidate(userId, userMessageId, fact, labels.get(fact));
             candidate.setReplacesFactId(validReplacement(fact, replaceable));
-            StructuredFactGate.StructuredFact label = labels.get(fact);
-            if (label != null) {
-                candidate.setExplicitness(label.explicitness());
-                candidate.setSensitivity(label.sensitivity());
-                candidate.setTopic(label.topic());
-                candidate.setConfidence(label.confidence());
-                candidate.setDuration(label.duration());
-                candidate.setValidFrom(label.validFrom());
-                candidate.setValidTo(label.validTo());
-                candidate.setEvidenceQuote(label.quote());
-            }
-            learnedFactRepository.saveAndFlush(candidate);
+            saveAndAnnounce(userId, candidate);
             persisted++;
-            appNotificationEmitter.emit(userId, AppNotificationKind.FACT_CANDIDATE,
-                    "Új tény vár jóváhagyásra",
-                    "„" + candidate.getCandidateText() + "” — a beszélgetésből emeltem ki.",
-                    AppNotificationKind.FACT_CANDIDATE.deeplink(), candidate.getId(),
-                    "fact_candidate:" + candidate.getId());
         }
-        if (relearned) {
-            // the message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode)
-            ChatForgetService forget = chatForget.getIfAvailable();
-            if (forget != null) {
-                forget.forgetRelearned(userId, userMessageId);
+        return new Outcome(persisted, relearned);
+    }
+
+    /** One extracted fact on its way through the decision engine, with what code found by exact key. */
+    private record Open(ExtractedFact fact, String tombstone, UUID exactLive, UUID exactPending, UUID replaces) {
+    }
+
+    /**
+     * Atlas 2.2 (switch {@code decision-engine}, needs {@code structured-extraction}): one code-decided action per
+     * candidate. Exact keys and tombstones first, then neighbours (lexical + one embedding batch, fail-open), then at
+     * most ONE relation call for the ambiguous pairs, then {@link MemoryDecisionEngine} — all outside a transaction —
+     * and finally one short write transaction.
+     */
+    private Outcome decideAndWrite(UUID userId, UUID userMessageId, List<ExtractedFact> extracted,
+                                   Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
+                                   Map<String, KnowledgeFactEntity> replaceable) {
+        LocalDate today = ownerToday.today();
+        // always skip superseded texts here: the engine can supersede even with 1.2 off, and returning to an old value
+        // must reach the live successor as a change, never reinforce the opposite fact through the old chain
+        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, true);
+        List<LearnedFactEntity> pending = learnedFactRepository
+                .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId);
+        Map<String, UUID> pendingByText = new HashMap<>();
+        pending.forEach(c -> pendingByText.putIfAbsent(normalize(c.getCandidateText()), c.getId()));
+        Set<String> vetoed = vetoedFactTextKeys(userId);
+        boolean personMemory = personFactService.getIfAvailable() != null;
+        ForgetVetoVectors relearnGuard = atlas.forgetV2() ? vetoVectors.getIfAvailable() : null;
+        boolean relearned = false;
+
+        Set<String> batch = new HashSet<>();
+        List<Open> open = new ArrayList<>();
+        for (ExtractedFact fact : extracted) {
+            String normalized = normalize(fact.fact());
+            if (!batch.add(normalized)) {
+                continue; // the same sentence twice in one answer
+            }
+            String tombstone = null;
+            if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
+                tombstone = "exact";
+                relearned |= relearnGuard != null && relearnGuard.relearns(userId, fact.fact());
+            } else if (relearnGuard != null && relearnGuard.relearns(userId, fact.fact())) {
+                tombstone = "vector";
+                relearned = true;
+            }
+            UUID exactLive = null;
+            if (confirmed.containsKey(normalized)) {
+                KnowledgeFactEntity live = liveSuccessor(userId, confirmed.get(normalized));
+                if (live == null) {
+                    continue; // the twin's chain ends at a gone fact: silent, as before 2.2
+                }
+                exactLive = live.getId();
+            }
+            UUID exactPending = pendingByText.get(normalized);
+            if (tombstone == null && exactLive == null && exactPending == null
+                    && personMemory && namesAKnownPerson(userId, fact.fact())) {
+                continue; // mezo-d6ivw.13 person next, after the exact twins (as before 2.2): the person memory owns it
+            }
+            open.add(new Open(fact, tombstone, exactLive, exactPending, validReplacement(fact, replaceable)));
+        }
+
+        // neighbours, only for candidates no exact key or tombstone already decided
+        List<Open> looked = open.stream()
+                .filter(o -> o.tombstone() == null && o.exactLive() == null && o.exactPending() == null).toList();
+        Map<UUID, KnowledgeFactEntity> liveById = new HashMap<>();
+        List<FactNeighbourLookup.PoolEntry> pool = new ArrayList<>();
+        knowledgeFactRepository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId).stream()
+                .filter(KnowledgeFactEntity::isIncludeInPrompt)
+                .filter(f -> CurrentFactRule.isCurrent(f, today))
+                .forEach(f -> {
+                    liveById.put(f.getId(), f);
+                    pool.add(new FactNeighbourLookup.PoolEntry(MemoryDecisionEngine.Neighbour.Kind.LIVE, f.getId(),
+                            f.getCategory(), f.getFactText()));
+                });
+        pending.forEach(c -> pool.add(new FactNeighbourLookup.PoolEntry(MemoryDecisionEngine.Neighbour.Kind.PENDING,
+                c.getId(), c.getCategory(), c.getCandidateText())));
+        FactNeighbourLookup.Result found = neighbourLookup.lookup(userId,
+                looked.stream().map(o -> o.fact().fact().trim()).toList(), pool);
+
+        // the one relation call of the turn: every ambiguous pair, plus the extractor's proposed replacement
+        double same = atlas.decisionSameSimilarity();
+        double band = atlas.decisionAmbiguousSimilarity();
+        List<FactRelationJudge.Pair> pairs = new ArrayList<>();
+        Map<String, UUID> pairTarget = new HashMap<>();
+        Map<String, Integer> pairOwner = new HashMap<>();
+        for (int i = 0; i < looked.size(); i++) {
+            Open o = looked.get(i);
+            Map<UUID, String> targets = new LinkedHashMap<>();
+            if (o.replaces() != null && liveById.containsKey(o.replaces())) {
+                targets.put(o.replaces(), liveById.get(o.replaces()).getFactText());
+            } else {
+                for (MemoryDecisionEngine.Neighbour n : found.neighbours().get(i)) {
+                    if (MemoryDecisionEngine.ambiguous(n, same, band)) {
+                        targets.put(n.id(), textOf(n, liveById, pending));
+                    }
+                }
+            }
+            for (Map.Entry<UUID, String> target : targets.entrySet()) {
+                String id = "P" + (pairs.size() + 1);
+                pairs.add(new FactRelationJudge.Pair(id, o.fact().fact().trim(), target.getValue()));
+                pairTarget.put(id, target.getKey());
+                pairOwner.put(id, i);
             }
         }
-        return persisted;
+        FactRelationJudge.Result relation = relationJudge.judge(userId, pairs);
+
+        List<MemoryDecisionEngine.Decision> decisions = new ArrayList<>();
+        for (Open o : open) {
+            int i = looked.indexOf(o);
+            Map<UUID, FactRelation> pairLabels = new HashMap<>();
+            pairOwner.forEach((pair, owner) -> {
+                if (owner == i && relation.label(pair) != null) {
+                    pairLabels.put(pairTarget.get(pair), relation.label(pair));
+                }
+            });
+            List<MemoryDecisionEngine.Neighbour> neighbours = i < 0 ? List.of() : found.neighbours().get(i);
+            MemoryDecisionEngine.Decision decision = MemoryDecisionEngine.decide(new MemoryDecisionEngine.Input(
+                    o.fact().category(), o.tombstone(), o.exactLive(), o.exactPending(), o.replaces(), neighbours,
+                    pairLabels, relation.failed()), same, band);
+            log.info("Decision engine for message {}: {} ({})", userMessageId, decision.action(), decision.reason());
+            decisions.add(decision);
+        }
+
+        boolean anyRelearned = relearned;
+        Integer persisted = transactionTemplate.execute(status -> {
+            // S8: the turn may have been forgotten while the model calls ran — the gate locks inside this transaction
+            if (extractionGate.isBlocked(userMessageId)) {
+                log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
+                return BLOCKED;
+            }
+            int written = 0;
+            for (int k = 0; k < open.size(); k++) {
+                MemoryDecisionEngine.Decision d = decisions.get(k);
+                ExtractedFact fact = open.get(k).fact();
+                switch (d.action()) {
+                    case IGNORE -> { }
+                    case REINFORCE -> knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(d.targetFactId(), userId)
+                            .ifPresent(hit -> reinforce(userId, hit));
+                    case MERGE -> learnedFactRepository.findByIdAndCreatedByAndDeletedFalse(d.targetCandidateId(), userId)
+                            .filter(c -> c.getUserDecision() == null)
+                            .ifPresent(c -> {
+                                c.setSupportCount(c.getSupportCount() + 1);
+                                learnedFactRepository.save(c);
+                            });
+                    default -> {
+                        if (written >= properties.extraction().maxCandidatesPerTurn()) {
+                            continue;
+                        }
+                        LearnedFactEntity candidate = newCandidate(userId, userMessageId, fact, labels.get(fact));
+                        candidate.setDecision(d.action().name());
+                        candidate.setDecisionReason(d.reason());
+                        switch (d.action()) {
+                            case SUPERSEDE -> candidate.setReplacesFactId(d.targetFactId());
+                            case CORRECT, REFINE, ARCHIVE -> candidate.setTargetFactId(d.targetFactId());
+                            default -> { }
+                        }
+                        saveAndAnnounce(userId, candidate);
+                        written++;
+                    }
+                }
+            }
+            return written;
+        });
+        if (persisted != null && persisted == BLOCKED) {
+            return new Outcome(0, false); // a forgotten turn hides nothing more: the forget already did
+        }
+        return new Outcome(persisted == null ? 0 : persisted, anyRelearned);
+    }
+
+    private static String textOf(MemoryDecisionEngine.Neighbour n, Map<UUID, KnowledgeFactEntity> live,
+                                 List<LearnedFactEntity> pending) {
+        if (n.kind() == MemoryDecisionEngine.Neighbour.Kind.LIVE) {
+            return live.get(n.id()).getFactText();
+        }
+        return pending.stream().filter(c -> c.getId().equals(n.id())).map(LearnedFactEntity::getCandidateText)
+                .findFirst().orElse("");
+    }
+
+    /** V1.3 reinforcement: the chat re-learned a confirmed fact — that IS a re-confirmation. */
+    private void reinforce(UUID userId, KnowledgeFactEntity hit) {
+        hit.setReinforcementCount(hit.getReinforcementCount() + 1);
+        hit.setLastReinforcedAt(Instant.now());
+        knowledgeFactRepository.save(hit);
+        appNotificationEmitter.emit(userId, AppNotificationKind.FACT_REINFORCED,
+                "Egy tudás megerősödött ×" + hit.getReinforcementCount(),
+                "„" + hit.getFactText() + "” — a beszélgetésben újra megerősítetted.",
+                AppNotificationKind.FACT_REINFORCED.deeplink(), hit.getId(),
+                "fact_reinforced:" + hit.getId() + ":" + hit.getReinforcementCount());
+    }
+
+    private static LearnedFactEntity newCandidate(UUID userId, UUID userMessageId, ExtractedFact fact,
+                                                  StructuredFactGate.StructuredFact label) {
+        LearnedFactEntity candidate = new LearnedFactEntity();
+        candidate.setCreatedBy(userId);
+        candidate.setCandidateText(fact.fact().trim());
+        candidate.setCategory(fact.category());
+        candidate.setOwner(FactOwner.resolve(fact.owner(), fact.category()));
+        candidate.setSource(LearnedFactEntity.SOURCE_CHAT);
+        candidate.setDerivedFromMessageId(userMessageId);
+        if (label != null) {
+            candidate.setExplicitness(label.explicitness());
+            candidate.setSensitivity(label.sensitivity());
+            candidate.setTopic(label.topic());
+            candidate.setConfidence(label.confidence());
+            candidate.setDuration(label.duration());
+            candidate.setValidFrom(label.validFrom());
+            candidate.setValidTo(label.validTo());
+            candidate.setEvidenceQuote(label.quote());
+        }
+        return candidate;
+    }
+
+    private void saveAndAnnounce(UUID userId, LearnedFactEntity candidate) {
+        learnedFactRepository.saveAndFlush(candidate);
+        appNotificationEmitter.emit(userId, AppNotificationKind.FACT_CANDIDATE,
+                "Új tény vár jóváhagyásra",
+                "„" + candidate.getCandidateText() + "” — a beszélgetésből emeltem ki.",
+                AppNotificationKind.FACT_CANDIDATE.deeplink(), candidate.getId(),
+                "fact_candidate:" + candidate.getId());
     }
 
     /** Atlas 2.1: runs the code gate; a dropped fact is logged by reason only (never its text — it may be private). */

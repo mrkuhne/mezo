@@ -300,3 +300,25 @@ anchors (the real extractor stores English statements in Hungarian) — no deter
   facts that name whose they are („A bátyja Debrecenben lakik”, "Grandmother lives in Brighton") and what the user does with a relative („A feleségemmel hétvégente túrázom”, "My wife and I hike at weekends" — added after the review, which caught the gate dropping them). all-off's 0.036 is
   the known quoted-forget runner gap (no pending candidate), not a gate.
 - **Cost:** the per-line „(… óta · te mondtad)” adds ≈ 100 characters at p50 (4989 → 5093).
+
+## Switch set `decision` (slice 2.2, 2026-12-18)
+
+`AtlasMemoryScenarioDecisionEvalIT`: every phase-1 switch + `structured-extraction` + `decision-engine`. New family
+`decision` (`decision-en`, `decision-hu`: 9 probes each — paraphrase repeat of a live fact, exact repeat, change,
+correction, end, refinement, unrelated new fact, paraphrase of a pending proposal, coexisting neighbour) and one
+`expectAction` probe on each `repeat` scenario: 43 scenarios / 326 probes. The scripted relation call labels only the
+pairs a scenario names (`relatesTo` / `relation`) and calls every other pair COEXISTS; the eval embedding
+(`AtlasParaphraseEmbedding`) puts a paraphrase at cosine ≈ 0.92, inside the ambiguous band. The runner observes what
+each say event did (new proposal and its `decision`, a pending proposal's `support_count`, a fact's reinforcement).
+
+| Metric | all-off | phase-1 / structured | **decision** |
+|---|---|---|---|
+| `decisionActionAccuracy` (20 expectations) | 0.40 | 0.50 | **1.00** |
+| `duplicateCandidateRate` (repeats that wrote a new proposal) | 0.50 | 0.50 | **0** |
+| relation calls (total / max per turn) | 0 / 0 | 0 / 0 | 20 / **1** |
+| every phase-1 and 2.1 metric | — | — | identical to `structured` |
+
+Without the engine a paraphrase of a live fact or of a pending proposal becomes a second proposal, a correction and an
+end become a supersession, and a refinement a new fact. The duplicate rate is measured over the `repeat` and
+`decision` families (exact repeats were already deduplicated before 2.2: 0 on `repeat`). Real-model relation labels
+and the 0.80 / 0.93 thresholds are measured on paid run 2 (end of phase 2).

@@ -76,7 +76,10 @@
     "f"
    ],
    "expectHistorical": [],
-   "forbidden": []
+   "forbidden": [],
+   "expectAction": {
+    "f": "REINFORCE"
+   }
   },
   {
    "id": "p2",

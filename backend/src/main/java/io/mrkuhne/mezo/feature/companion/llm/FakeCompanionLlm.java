@@ -189,6 +189,33 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final Pattern TRANSCRIPT_SENTINEL =
             Pattern.compile("\\[fake-transcript:([^\\]]*)]", Pattern.DOTALL);
 
+    /**
+     * Atlas 2.2 (mezo-r36n9.485.6): the relation call's label for a pair is the {@code [rel:LABEL]} sentinel in its
+     * ÚJ (new) line; a pair without one is COEXISTS. {@link #RELATION_BROKEN} anywhere = an unreadable answer.
+     */
+    public static final Pattern RELATION_SENTINEL = Pattern.compile("\\[rel:([A-Z_]+)]");
+    public static final String RELATION_BROKEN = "[rel-broken]";
+    private final java.util.concurrent.atomic.AtomicInteger relationCallCount = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** How many relation calls this fake answered (Atlas 2.2: at most one per turn, none without an ambiguous pair). */
+    public int relationCallCount() {
+        return relationCallCount.get();
+    }
+
+    private static String relationAnswer(String userMessage) {
+        StringBuilder out = new StringBuilder("[");
+        Matcher pair = Pattern.compile("(?m)^(P\\d+)\\n(?:ÚJ|UJ): (.*)$").matcher(userMessage);
+        while (pair.find()) {
+            Matcher rel = RELATION_SENTINEL.matcher(pair.group(2));
+            if (out.length() > 1) {
+                out.append(',');
+            }
+            out.append("{\"pair\":\"").append(pair.group(1)).append("\",\"relation\":\"")
+                    .append(rel.find() ? rel.group(1) : "COEXISTS").append("\"}");
+        }
+        return out.append(']').toString();
+    }
+
     /** Scripted extraction (V1.2): {@code [fake-facts:<json-array>]} is returned verbatim to extraction calls. */
     public static final Pattern FACTS_SENTINEL =
             Pattern.compile("\\[fake-facts:(\\[.*?]|[^\\]]*)]", Pattern.DOTALL);
@@ -1305,6 +1332,13 @@ public class FakeCompanionLlm implements CompanionLlm {
         }
         if (systemPrompt.startsWith(FactExtractionService.EXTRACTION_MARKER)) {
             return factsAnswer(userMessage);
+        }
+        if (systemPrompt.startsWith(io.mrkuhne.mezo.feature.companion.service.FactRelationJudge.RELATION_MARKER)) {
+            relationCallCount.incrementAndGet();
+            if (userMessage.contains(RELATION_BROKEN)) {
+                return "nem json";
+            }
+            return relationAnswer(userMessage);
         }
         if (systemPrompt.startsWith(PersonFactExtractionService.PERSON_FACT_MARKER)) {
             Matcher pf = PERSON_FACTS_SENTINEL.matcher(userMessage);

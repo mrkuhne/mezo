@@ -1380,6 +1380,12 @@ mezo:
       tool-parity: ${MEZO_ATLAS_TOOL_PARITY:false}
       # 2.1 — structured extraction gated in code (plan 2026-12-17-atlas-phase-2.md).
       structured-extraction: ${MEZO_ATLAS_STRUCTURED:false}
+      # 2.2 — one code-decided action per candidate (needs structured-extraction).
+      decision-engine: ${MEZO_ATLAS_DECISION_ENGINE:false}
+      # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
+      # [ambiguous, same) = one cheap relation call labels the pair.
+      decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}
+      decision-ambiguous-similarity: ${MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY:0.80}
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same

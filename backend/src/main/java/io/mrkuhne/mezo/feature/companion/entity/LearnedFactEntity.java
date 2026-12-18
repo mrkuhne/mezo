@@ -144,6 +144,29 @@ public class LearnedFactEntity extends OwnedEntity {
     @Column(name = "evidence_quote", columnDefinition = "text")
     private String evidenceQuote;
 
+    /** Atlas 2.2 (mezo-r36n9.485.6, switch decision-engine): the action code decided for this proposal — CREATE |
+     *  SUPERSEDE | CORRECT | REFINE | ARCHIVE | REQUEST_CONFIRMATION. Null on rows written by the pre-2.2 path. */
+    @Pattern(regexp = "CREATE|SUPERSEDE|CORRECT|REFINE|ARCHIVE|REQUEST_CONFIRMATION")
+    @Column(name = "decision", length = 24)
+    private String decision;
+
+    /** Atlas 2.2: why (a short code string, e.g. {@code vector:0.91+label:REFINEMENT}) — never user text. */
+    @Column(name = "decision_reason", length = 120)
+    private String decisionReason;
+
+    /** Atlas 2.2: the live fact a CORRECT / REFINE / ARCHIVE proposal acts on (SUPERSEDE keeps
+     *  {@link #replacesFactId}); loose ref — ON DELETE SET NULL. */
+    @Column(name = "target_fact_id", columnDefinition = "uuid")
+    private UUID targetFactId;
+
+    /** Atlas 2.2: how many turns said this same pending thing (a MERGE adds one instead of a duplicate proposal). */
+    @Column(name = "support_count", nullable = false)
+    private int supportCount = 1;
+
+    /** Atlas 2.2: on accepting a CORRECT / REFINE, the target's text before the in-place rewrite (its history). */
+    @Column(name = "previous_text", columnDefinition = "text")
+    private String previousText;
+
     /** U9b (mezo-zpxv7): the team character that owns this fact — mirrors ck_learned_fact_owner.
      *  A producer that names none gets the category default at persist time (never null in the DB). */
     @Size(max = 16)

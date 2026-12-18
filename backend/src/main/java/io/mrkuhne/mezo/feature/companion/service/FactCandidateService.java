@@ -113,6 +113,7 @@ public class FactCandidateService {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource()) || candidate.getMergeMemberIds() == null) {
             FactCandidateResponse response = mapper.toFactCandidateResponse(candidate);
             response.setReplacesText(candidateReplacement.replacesText(userId, candidate));
+            response.setRelationLine(candidateReplacement.relationLine(userId, candidate));
             return response;
         }
         List<KnowledgeFactEntity> members = knowledgeFactRepository.findAllById(candidate.getMergeMemberIds());
@@ -130,6 +131,10 @@ public class FactCandidateService {
      *  member muted meanwhile (e.g. by the auto-merge sweep) is left exactly as it is. */
     private UUID promoteDecision(UUID userId, String factText, LearnedFactEntity candidate) {
         if (!LearnedFactEntity.SOURCE_MERGE.equals(candidate.getSource())) {
+            KnowledgeFactEntity target = currentTarget(userId, candidate);
+            if (target != null) {
+                return actOnTarget(userId, factText, candidate, target);
+            }
             UUID newFactId = promote(userId, factText, candidate, 0);
             supersedeReplaced(userId, candidate, newFactId);
             return newFactId;
@@ -160,18 +165,100 @@ public class FactCandidateService {
     }
 
     /**
+     * Atlas 2.2 (mezo-r36n9.485.6): the live fact a CORRECT / REFINE / ARCHIVE proposal acts on, or {@code null} — no
+     * such decision, or the fact is gone or no longer current (accepting then simply mints the sentence, like CREATE).
+     * Row-driven, not switch-driven: only the decision engine writes these decisions, and what the proposal promised on
+     * screen („Ezt pontosítja / lezárja: …”) is what accepting it does.
+     */
+    private KnowledgeFactEntity currentTarget(UUID userId, LearnedFactEntity candidate) {
+        if (candidate.getTargetFactId() == null || !TARGETED.contains(candidate.getDecision())) {
+            return null;
+        }
+        return knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getTargetFactId(), userId)
+                .filter(old -> CurrentFactRule.isCurrent(old, ownerToday.today()))
+                .orElse(null);
+    }
+
+    private static final java.util.Set<String> TARGETED = java.util.Set.of(
+            MemoryAction.CORRECT.name(), MemoryAction.REFINE.name(), MemoryAction.ARCHIVE.name());
+
+    /**
+     * Atlas 2.2: CORRECT / REFINE rewrite the target's text in place (the Tudás edit path — the fact keeps its id,
+     * reinforcement and history; the text it had is kept on this proposal as {@code previous_text}); ARCHIVE closes
+     * the target's validity the day before the end was said and mints nothing. Returns the fact the decision touched
+     * when it holds the accepted sentence (CORRECT / REFINE), {@code null} for ARCHIVE.
+     */
+    private UUID actOnTarget(UUID userId, String factText, LearnedFactEntity candidate, KnowledgeFactEntity target) {
+        if (MemoryAction.ARCHIVE.name().equals(candidate.getDecision())) {
+            LocalDate end = statedOn(candidate).minusDays(1);
+            LocalDate start = target.getValidFrom() != null ? target.getValidFrom()
+                    : LocalDate.ofInstant(target.getCreatedAt(), ownerToday.zone());
+            if (end.isBefore(start)) {
+                // it began on (or after) the day it ended: the window moves back to that one day, so the fact stops
+                // being current at once — valid_to may never precede valid_from (ck_knowledge_fact_validity)
+                target.setValidFrom(end);
+            }
+            target.setValidTo(end);
+            knowledgeFactRepository.save(target);
+            eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, target.getId()));
+            return null;
+        }
+        candidate.setPreviousText(target.getFactText());
+        target.setFactText(factText);
+        carryLabels(candidate, target);
+        knowledgeFactRepository.save(target);
+        eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, target.getId()));
+        return target.getId();
+    }
+
+    /**
+     * A correction or refinement rewrites the fact in place, so the candidate's labels travel with its sentence: the
+     * gate-checked validity end, duration, topic, explicitness and confidence when the candidate has them, and the
+     * stricter of the two sensitivities — a sharper sentence may reveal more, never less.
+     */
+    private static void carryLabels(LearnedFactEntity candidate, KnowledgeFactEntity target) {
+        if (candidate.getValidTo() != null) {
+            target.setValidTo(candidate.getValidTo());
+        }
+        if (candidate.getDuration() != null) {
+            target.setDuration(candidate.getDuration());
+        }
+        if (candidate.getTopic() != null) {
+            target.setTopic(candidate.getTopic());
+        }
+        if (candidate.getExplicitness() != null) {
+            target.setExplicitness(candidate.getExplicitness());
+        }
+        if (candidate.getConfidence() != null) {
+            target.setConfidence(candidate.getConfidence());
+        }
+        target.setSensitivity(StructuredFactGate.stricter(target.getSensitivity(), candidate.getSensitivity()));
+    }
+
+    /**
      * Atlas 1.2 (mezo-r36n9.485.2, switch {@code supersede-on-correction}): accepting a candidate that replaces a fact
      * (the extractor proposed it, code validated it) supersedes that fact — unless it is no longer current (deleted,
      * already superseded, or its validity ended meanwhile). Rejecting never reaches here, so the old fact stands.
      */
     private void supersedeReplaced(UUID userId, LearnedFactEntity candidate, UUID newFactId) {
-        if (!atlas.supersedeOnCorrection() || candidate.getReplacesFactId() == null) {
+        if (!supersedes(candidate)) {
             return;
         }
         LocalDate today = ownerToday.today();
         knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(candidate.getReplacesFactId(), userId)
                 .filter(old -> CurrentFactRule.isCurrent(old, today))
                 .ifPresent(old -> factSupersession.supersede(userId, old, newFactId, startOf(candidate)));
+    }
+
+    /** Atlas 1.2 / 2.2: whether accepting supersedes {@code replaces_fact_id} — the 1.2 switch, or a SUPERSEDE the
+     *  decision engine wrote (row-driven, like {@link #currentTarget}). */
+    static boolean supersedes(LearnedFactEntity candidate, boolean supersedeSwitch) {
+        return candidate.getReplacesFactId() != null
+                && (supersedeSwitch || MemoryAction.SUPERSEDE.name().equals(candidate.getDecision()));
+    }
+
+    private boolean supersedes(LearnedFactEntity candidate) {
+        return supersedes(candidate, atlas.supersedeOnCorrection());
     }
 
     /** Atlas 1.2: a chat fact is true since the owner said it — the candidate was minted on that turn. */
@@ -190,7 +277,7 @@ public class FactCandidateService {
     private LocalDate startOf(LearnedFactEntity candidate) {
         LocalDate stated = statedOn(candidate);
         LocalDate validFrom = candidate.getValidFrom() != null ? candidate.getValidFrom() : stated;
-        if (candidate.getReplacesFactId() != null && atlas.supersedeOnCorrection() && validFrom.isAfter(stated)) {
+        if (supersedes(candidate) && validFrom.isAfter(stated)) {
             validFrom = stated;
         }
         if (candidate.getValidTo() != null && candidate.getValidTo().isBefore(validFrom)) {

@@ -39,6 +39,14 @@ final class StructuredFactGate {
     /** Ranked: a later entry outranks an earlier one when the model and the code disagree. */
     static final List<String> SENSITIVITY_RANK = List.of(NONE, RELATIONSHIP, HEALTH, SPECIAL);
 
+    /** The stricter of two sensitivities ({@code null} or unknown ranks lowest; both missing stays {@code null}). */
+    static String stricter(String a, String b) {
+        if (a == null || b == null) {
+            return a == null ? b : a;
+        }
+        return SENSITIVITY_RANK.indexOf(b) > SENSITIVITY_RANK.indexOf(a) ? b : a;
+    }
+
     /** The owner (team member) → topic fallback when the model gives none. */
     private static final Map<String, String> OWNER_TOPIC = Map.of(
             "szunya", "alvas", "mocor", "edzes", "falat", "etkezes", "deru", "egeszseg", "mezo", "egyeb");

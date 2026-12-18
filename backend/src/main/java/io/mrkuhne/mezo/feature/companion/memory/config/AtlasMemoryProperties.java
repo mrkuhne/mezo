@@ -26,6 +26,17 @@ public record AtlasMemoryProperties(
         boolean toolParity,
         /** 2.1 — schema'd extraction (subject, modality, quote, time, sensitivity, topic, confidence) gated in code. */
         boolean structuredExtraction,
+        /** 2.2 — one code-decided action per candidate (needs structured-extraction; off without it). */
+        boolean decisionEngine,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
-        @DefaultValue("0.88") double forgetVetoSimilarity) {
+        @DefaultValue("0.88") double forgetVetoSimilarity,
+        /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
+        @DefaultValue("0.93") double decisionSameSimilarity,
+        /** 2.2 — cosine from which (up to the same-threshold) a neighbour is ambiguous and the relation call labels it. */
+        @DefaultValue("0.80") double decisionAmbiguousSimilarity) {
+
+    /** 2.2: the decision engine runs only on structured candidates — a switch whose prerequisite is off is off. */
+    public boolean decisionEngineActive() {
+        return decisionEngine && structuredExtraction;
+    }
 }

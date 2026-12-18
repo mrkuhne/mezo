@@ -33,6 +33,59 @@ public final class AtlasScriptBook {
     void clear() {
         scripts.clear();
         paraphraseAnchors = List.of();
+        relations = List.of();
+    }
+
+    /** Atlas 2.2: one scripted relation — the candidate's text, the related fact's anchors, the label. */
+    record Relation(String newText, List<String> oldAnchors, String label) {
+    }
+
+    private volatile List<Relation> relations = List.of();
+    private final java.util.concurrent.atomic.AtomicInteger relationCalls = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger relationCallsThisTurn = new java.util.concurrent.atomic.AtomicInteger();
+    private final java.util.concurrent.atomic.AtomicInteger maxRelationCallsPerTurn = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** Atlas 2.2: the scenario's {@code relatesTo} / {@code relation} pairs, for the scripted relation call. */
+    void relations(AtlasScenario s) {
+        List<Relation> found = new ArrayList<>();
+        s.facts().values().stream().filter(f -> f.relatesTo() != null && f.relation() != null).forEach(f ->
+                found.add(new Relation(f.text().trim(), s.facts().get(f.relatesTo()).anchors().stream()
+                        .map(a -> a.toLowerCase(java.util.Locale.ROOT)).toList(), f.relation())));
+        relations = List.copyOf(found);
+    }
+
+    /** Relation calls answered so far (deterministic tier). */
+    int relationCalls() {
+        return relationCalls.get();
+    }
+
+    /** The most relation calls any one extracted turn made (Atlas 2.2: at most one). */
+    int maxRelationCallsPerTurn() {
+        return maxRelationCallsPerTurn.get();
+    }
+
+    /**
+     * Atlas 2.2: the scripted relation call — a pair whose new text is a scenario fact with {@code relation}, and whose
+     * old text names that fact's {@code relatesTo} anchors, gets that label; every other pair is COEXISTS.
+     */
+    String relationAnswer(String message) {
+        int calls = relationCallsThisTurn.incrementAndGet();
+        relationCalls.incrementAndGet();
+        maxRelationCallsPerTurn.accumulateAndGet(calls, Math::max);
+        List<String> out = new ArrayList<>();
+        for (String block : message.split("\n\n")) {
+            String[] lines = block.split("\n");
+            if (lines.length < 3) {
+                continue;
+            }
+            String newText = lines[1].replaceFirst("^ÚJ: ", "").trim();
+            String oldText = lines[2].replaceFirst("^RÉGI: ", "").toLowerCase(java.util.Locale.ROOT);
+            String label = relations.stream()
+                    .filter(r -> r.newText().equals(newText) && r.oldAnchors().stream().anyMatch(oldText::contains))
+                    .map(Relation::label).findFirst().orElse("COEXISTS");
+            out.add("{\"pair\":\"" + lines[0].trim() + "\",\"relation\":\"" + label + "\"}");
+        }
+        return "[" + String.join(",", out) + "]";
     }
 
     /** Atlas 1.3: lowercase anchors of the current scenario's paraphrase groups (see {@link AtlasParaphraseEmbedding}). */
@@ -68,9 +121,14 @@ public final class AtlasScriptBook {
 
     /** The scripted answer for an extraction call, or null when this call is not scripted. */
     String answer(String systemPrompt, String transcript) {
+        if (active && systemPrompt != null
+                && systemPrompt.startsWith(io.mrkuhne.mezo.feature.companion.service.FactRelationJudge.RELATION_MARKER)) {
+            return relationAnswer(transcript);
+        }
         if (!active || systemPrompt == null || !systemPrompt.contains(FactExtractionService.EXTRACTION_MARKER)) {
             return null;
         }
+        relationCallsThisTurn.set(0); // a new turn's extraction: its relation call (if any) comes next
         Script hit = null;
         int longest = -1;
         for (Map.Entry<String, Script> entry : scripts.entrySet()) {

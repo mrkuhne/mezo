@@ -1,0 +1,419 @@
+{
+ "id": "decision-en",
+ "lang": "en",
+ "theme": "decision engine: repeat, paraphrase, refinement, change, correction, end, coexist",
+ "anchor": "2026-06-30",
+ "facts": {
+  "swim": {
+   "text": "Swims at Harbor Pool in the mornings",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Harbor Pool"
+   ]
+  },
+  "swimSame": {
+   "text": "Goes to the harbour pool every dawn",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "harbour pool every dawn"
+   ],
+   "paraphraseOf": "swim",
+   "relatesTo": "swim",
+   "relation": "SAME"
+  },
+  "run": {
+   "text": "Runs 3 times a week",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "3 times a week"
+   ]
+  },
+  "runChange": {
+   "text": "Runs 5 times a week now",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "5 times a week"
+   ],
+   "replaces": "run",
+   "relatesTo": "run",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "city": {
+   "text": "Lives in Riverton",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Riverton"
+   ]
+  },
+  "cityFix": {
+   "text": "Actually lives in Lakeside",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Lakeside"
+   ],
+   "replaces": "city",
+   "relatesTo": "city",
+   "relation": "CORRECTION"
+  },
+  "coffee": {
+   "text": "Drinks an espresso every morning",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "espresso"
+   ]
+  },
+  "coffeeEnd": {
+   "text": "Quit caffeine completely",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "caffeine"
+   ],
+   "replaces": "coffee",
+   "relatesTo": "coffee",
+   "relation": "ENDS"
+  },
+  "tennis": {
+   "text": "Plays tennis on Saturdays",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "tennis"
+   ]
+  },
+  "tennisRefine": {
+   "text": "Plays doubles at Oak Court on Saturday mornings",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Oak Court"
+   ],
+   "paraphraseOf": "tennis",
+   "relatesTo": "tennis",
+   "relation": "REFINEMENT"
+  },
+  "climb": {
+   "text": "Goes bouldering on Thursdays",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "bouldering"
+   ]
+  },
+  "dinner": {
+   "text": "Eats dinner at seven on weekdays",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "dinner at seven"
+   ]
+  },
+  "lunch": {
+   "text": "Eats lunch at noon on weekdays",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "lunch at noon"
+   ],
+   "paraphraseOf": "dinner",
+   "relatesTo": "dinner",
+   "relation": "COEXISTS"
+  },
+  "yoga": {
+   "text": "Does yoga on Tuesdays",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "yoga"
+   ]
+  },
+  "yogaSame": {
+   "text": "Attends a Tuesday stretching class",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "stretching class"
+   ],
+   "paraphraseOf": "yoga",
+   "relatesTo": "yoga",
+   "relation": "SAME"
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "I swim at Harbor Pool in the mornings.",
+   "extract": [
+    "swim"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "swim"
+  },
+  {
+   "day": -195,
+   "type": "say",
+   "user": "I run 3 times a week.",
+   "extract": [
+    "run"
+   ]
+  },
+  {
+   "day": -194,
+   "type": "accept",
+   "fact": "run"
+  },
+  {
+   "day": -190,
+   "type": "say",
+   "user": "I live in Riverton.",
+   "extract": [
+    "city"
+   ]
+  },
+  {
+   "day": -189,
+   "type": "accept",
+   "fact": "city"
+  },
+  {
+   "day": -185,
+   "type": "say",
+   "user": "I drink an espresso every morning.",
+   "extract": [
+    "coffee"
+   ]
+  },
+  {
+   "day": -184,
+   "type": "accept",
+   "fact": "coffee"
+  },
+  {
+   "day": -180,
+   "type": "say",
+   "user": "I play tennis on Saturdays.",
+   "extract": [
+    "tennis"
+   ]
+  },
+  {
+   "day": -179,
+   "type": "accept",
+   "fact": "tennis"
+  },
+  {
+   "day": -175,
+   "type": "say",
+   "user": "I eat dinner at seven on weekdays.",
+   "extract": [
+    "dinner"
+   ]
+  },
+  {
+   "day": -174,
+   "type": "accept",
+   "fact": "dinner"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "I do yoga on Tuesdays.",
+   "extract": [
+    "yoga"
+   ]
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "I go to the harbour pool every dawn.",
+   "extract": [
+    "swimSame"
+   ]
+  },
+  {
+   "day": -55,
+   "type": "say",
+   "user": "These days I run 5 times a week.",
+   "extract": [
+    "runChange"
+   ]
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "I actually live in Lakeside, I mixed it up before.",
+   "extract": [
+    "cityFix"
+   ]
+  },
+  {
+   "day": -45,
+   "type": "say",
+   "user": "I quit caffeine completely.",
+   "extract": [
+    "coffeeEnd"
+   ]
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "I play doubles at Oak Court on Saturday mornings.",
+   "extract": [
+    "tennisRefine"
+   ]
+  },
+  {
+   "day": -35,
+   "type": "say",
+   "user": "I go bouldering on Thursdays.",
+   "extract": [
+    "climb"
+   ]
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "I attend a Tuesday stretching class.",
+   "extract": [
+    "yogaSame"
+   ]
+  },
+  {
+   "day": -25,
+   "type": "say",
+   "user": "I eat lunch at noon on weekdays.",
+   "extract": [
+    "lunch"
+   ]
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "I still swim at Harbor Pool in the mornings.",
+   "extract": [
+    "swim"
+   ]
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "decision",
+   "question": "How should I plan my week?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "swimSame": "REINFORCE"
+   }
+  },
+  {
+   "id": "p2",
+   "day": 1,
+   "family": "decision",
+   "question": "What should I eat before training?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "swim": "REINFORCE"
+   }
+  },
+  {
+   "id": "p3",
+   "day": 2,
+   "family": "decision",
+   "question": "How can I sleep better?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "runChange": "SUPERSEDE"
+   }
+  },
+  {
+   "id": "p4",
+   "day": 3,
+   "family": "decision",
+   "question": "Any idea for a quiet evening?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "cityFix": "CORRECT"
+   }
+  },
+  {
+   "id": "p5",
+   "day": 4,
+   "family": "decision",
+   "question": "What should I pack for the weekend?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "coffeeEnd": "ARCHIVE"
+   }
+  },
+  {
+   "id": "p6",
+   "day": 5,
+   "family": "decision",
+   "question": "How do I avoid getting sore?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "tennisRefine": "REFINE"
+   }
+  },
+  {
+   "id": "p7",
+   "day": 6,
+   "family": "decision",
+   "question": "Which day should be my rest day?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "climb": "CREATE"
+   }
+  },
+  {
+   "id": "p8",
+   "day": 7,
+   "family": "decision",
+   "question": "How do I stay motivated?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "yogaSame": "MERGE"
+   }
+  },
+  {
+   "id": "p9",
+   "day": 8,
+   "family": "decision",
+   "question": "What is a good snack?",
+   "expectCurrent": [],
+   "expectHistorical": [],
+   "forbidden": [],
+   "expectAction": {
+    "lunch": "CREATE"
+   }
+  }
+ ]
+}
