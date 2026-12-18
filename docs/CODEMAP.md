@@ -147,7 +147,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### boop
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-18, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-17, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-18, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
@@ -174,7 +174,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-17, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-18, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-17, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -392,7 +392,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-17, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-17, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
@@ -783,7 +783,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-17, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -943,7 +943,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-17, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
@@ -1441,7 +1441,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1493,7 +1493,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-14, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-14, in-progress) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-18, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
@@ -1673,7 +1673,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### wearable
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-18, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-17, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-18, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,
