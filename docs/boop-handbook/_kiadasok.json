@@ -3573,5 +3573,18 @@
       "mezo-r36n9.502"
     ],
     "mi_valtozott": "Eddig az app engedélye a létrehozásától számított 7 nap után akkor is lejárt, ha naponta került új változat a telefonodra, és utána újra meg kellett bíznod a fejlesztőben. Mostantól minden telepítés (ha az előző engedély legalább 20 órás) friss, 7 napos engedélyt kér, így amíg legalább hetente van telepítés, az app nem jár le. A telepítő a valódi lejárati napot írja ki."
+  },
+  "fc87977ba": {
+    "cim": "A Claude rövidebben és pontosabban válaszol a mély chatben, harmadáron",
+    "datum": "2026-12-18",
+    "tipus": "Javítás",
+    "hova": [
+      "Háttérrendszer"
+    ],
+    "szakasz": "B8 Az egy AI",
+    "jegyek": [
+      "mezo-r36n9.503"
+    ],
+    "mi_valtozott": "Ha a Claude válaszol, a saját adataidra vonatkozó kérdésnél előbb a kért számot mondja, kéretlen számot és biztosnak beállított okot nem tesz hozzá, és a helyes időszakot kéri le. A mérésben a ténypontszáma 2,6-ról 4,2–4,6-ra nőtt (a Terra ugyanott 4,2), a válasz harmad olyan hosszú, 13 másodperc alatt megvan, és kb. 4,5 dollárba kerül havonta a korábbi 12,3 helyett. Az OpenAI-ág nem változott: ha visszakapcsolsz, pontosan úgy működik, ahogy mértük."
   }
 }
