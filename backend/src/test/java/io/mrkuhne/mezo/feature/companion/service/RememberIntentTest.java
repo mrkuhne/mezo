@@ -1,0 +1,63 @@
+package io.mrkuhne.mezo.feature.companion.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+
+/**
+ * Atlas 2.3 (mezo-r36n9.485.7): „jegyezd meg” — the owner's explicit request to remember. Precision over recall, as
+ * with {@link ForgetIntent}: a missed request costs one more tap on the proposal; a false one persists a fact (even a
+ * health fact) without a yes.
+ */
+class RememberIntentTest {
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "Jegyezd meg: laktózérzékeny vagyok.",
+        "jegyezd meg, hogy hétfőnként nem edzek",
+        "Laktózérzékeny vagyok, jegyezd meg.",
+        "Kérlek, jegyezd meg, hogy vegetáriánus vagyok.",
+        "Ezt jegyezd meg: reggel hatkor kelek.",
+        "Jegyezd fel, hogy a bal vállam érzékeny.",
+        "Ne felejtsd el, hogy gluténmentesen eszem.",
+        "Tartsd észben, hogy éjszakás műszakban dolgozom.",
+        "Oké, jegyezd meg ezt: ötször futok egy héten.",
+        "Remember that I'm allergic to peanuts.",
+        "Please remember: I work night shifts.",
+        "I train at 6am, remember that.",
+        "Can you remember that I don't eat pork?",
+        "Keep in mind that I'm vegetarian.",
+        "Don't forget that I swim on Sundays.",
+        "Note this: I'm left-handed.",
+    })
+    void testMatches_shouldRecogniseARememberRequest(String text) {
+        assertThat(RememberIntent.matches(text)).as(text).isTrue();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        // the opposite request (a forget) — ForgetIntent owns these
+        "Ezt ne jegyezd meg.",
+        "ne jegyezd meg, kérlek",
+        "Don't remember that.",
+        "Forget that, please.",
+        // someone else's words, a translation, a hypothetical
+        "Az edzőm azt mondta: jegyezd meg, hogy a térd a lábujj fölött marad.",
+        "„Jegyezd meg ezt a szabályt” — írta a tanár.",
+        "My coach said remember that the knee stays over the toe.",
+        "Translate: remember that I love you.",
+        "Ha azt mondanám, jegyezd meg, mit csinálnál?",
+        // statements and questions about remembering
+        "Nem emlékszem, mit ettem tegnap.",
+        "Emlékszel, mit mondtam a térdemről?",
+        "Do you remember what I said about my knee?",
+        "I remember that trip to Rome.",
+        "Remember when we talked about running?",
+        "Elfelejtettem jegyezni a reggelit.",
+        "",
+    })
+    void testMatches_shouldNotMatchWhatIsNotARequestToRemember(String text) {
+        assertThat(RememberIntent.matches(text)).as(text).isFalse();
+    }
+}

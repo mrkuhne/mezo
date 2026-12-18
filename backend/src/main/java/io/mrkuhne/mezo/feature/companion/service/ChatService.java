@@ -745,7 +745,7 @@ public class ChatService {
         boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
         String blocks = askScope
                 ? chatMemoryBlocks.forgetScopeBlock(userId) + chatMemoryBlocks.pauseBlock(userId)
-                : memoryBlocks(userId, conversation, forgotten, people.block());
+                : memoryBlocks(userId, conversation, forgotten, people.block(), userContent);
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
             // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
@@ -865,11 +865,13 @@ public class ChatService {
 
     /** S8: every memory-honesty block of the volatile half, in one place. */
     private String memoryBlocks(UUID userId, AiConversationEntity conversation, List<ChatMemoryItem> forgotten,
-            String peopleBlock) {
+            String peopleBlock, String userContent) {
         return fenced("Emberek", peopleBlock)
                 // Atlas 1.4: these two fence only their stored lines — their headers are the app's own instructions
                 + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
                 + chatMemoryBlocks.forgetBlock(userId, forgotten)
+                // Atlas 2.3 (explicit-remember): „jegyezd meg” — confirm briefly, or say there was nothing to remember
+                + chatMemoryBlocks.rememberBlock(userId, userContent)
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
                 + chatMemoryBlocks.pauseBlock(userId);
     }

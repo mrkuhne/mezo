@@ -73,6 +73,10 @@ public class CharacterMetaReads {
             if (LearnedFactEntity.SOURCE_MERGE.equals(f.getSource())) {
                 continue;
             }
+            // Atlas 2.3: an auto-learned candidate was never triaged by the owner — not his accept
+            if (LearnedFactEntity.DECISION_AUTO.equals(f.getUserDecision())) {
+                continue;
+            }
             boolean rejected = LearnedFactEntity.DECISION_REJECT.equals(f.getUserDecision());
             boolean refined = LearnedFactEntity.DECISION_REFINE.equals(f.getUserDecision());
             out.add(new DetectorInput.TriageDecisionPoint(localDate(f.getCreatedAt()), SOURCE_FACT,

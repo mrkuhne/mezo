@@ -160,6 +160,8 @@ public class FactExtractionService {
     private final FactRelationJudge relationJudge;
     /** Atlas 2.4 (durable-jobs): the write transaction marks the turn's job done — a replay never writes twice. */
     private final MemoryJobs memoryJobs;
+    /** Atlas 2.3 (auto-learn / explicit-remember): persists a candidate the code accepted, inside the write transaction. */
+    private final FactCandidateService factCandidates;
 
     /**
      * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
@@ -185,6 +187,15 @@ public class FactExtractionService {
      */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent,
                                boolean strict) {
+        return extractFromTurn(userId, userMessageId, userContent, assistantContent, strict, false);
+    }
+
+    /**
+     * Atlas 2.3: {@code replay} — run by the recovery sweep, late. A replayed turn never auto-learns (it may decide
+     * against knowledge a newer turn already changed); its own „jegyezd meg” is still honoured.
+     */
+    public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent,
+                               boolean strict, boolean replay) {
         // Atlas 1.4 (user-only-evidence): Boop's reply is never evidence, and an instruction or a hypothetical is
         // refused in code before any model call
         boolean userOnly = atlas.userOnlyEvidence();
@@ -225,9 +236,13 @@ public class FactExtractionService {
         if (extracted.isEmpty()) {
             return 0;
         }
+        // Atlas 2.3: what the code may persist without a yes — the owner's „jegyezd meg”, and the risk policy
+        Learning learning = new Learning(atlas.explicitRememberActive() && RememberIntent.matches(userContent),
+                atlas.autoLearnActive(), !replay);
         Outcome outcome = atlas.decisionEngineActive()
-                ? decideAndWrite(userId, userMessageId, extracted, labels, replaceable)
-                : transactionTemplate.execute(status -> write(userId, userMessageId, extracted, labels, replaceable));
+                ? decideAndWrite(userId, userMessageId, extracted, labels, replaceable, learning)
+                : transactionTemplate.execute(status -> write(userId, userMessageId, extracted, labels, replaceable,
+                        learning));
         if (outcome != null && outcome.relearned()) {
             // the message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode)
             ChatForgetService forget = chatForget.getIfAvailable();
@@ -245,10 +260,43 @@ public class FactExtractionService {
     private record Outcome(int persisted, boolean relearned) {
     }
 
+    /**
+     * Atlas 2.3: the turn's learning mode — {@code remember} (the owner said „jegyezd meg”, switch on), {@code auto}
+     * (the risk policy may act, switch on), {@code fresh} (the turn's own run, not a replay). Counts the turn's
+     * auto-learned facts for the per-turn cap.
+     */
+    private static final class Learning {
+        private final boolean remember;
+        private final boolean auto;
+        private final boolean fresh;
+        private int autoLearned;
+
+        Learning(boolean remember, boolean auto, boolean fresh) {
+            this.remember = remember;
+            this.auto = auto;
+            this.fresh = fresh;
+        }
+
+        AutoLearnPolicy.Verdict judge(MemoryAction action, String category, StructuredFactGate.StructuredFact label) {
+            if (!remember && !auto) {
+                return AutoLearnPolicy.Verdict.PROPOSE;
+            }
+            AutoLearnPolicy.Verdict verdict = AutoLearnPolicy.judge(
+                    new AutoLearnPolicy.Input(action, category, label, remember, fresh), autoLearned);
+            if (verdict == AutoLearnPolicy.Verdict.AUTO && !auto) {
+                return AutoLearnPolicy.Verdict.PROPOSE; // remember is on, auto-learning is not
+            }
+            if (verdict == AutoLearnPolicy.Verdict.AUTO) {
+                autoLearned++;
+            }
+            return verdict;
+        }
+    }
+
     /** The pre-2.2 write (decision engine off): exact-text dedupe, reinforcement, vetoes, one proposal per survivor. */
     private Outcome write(UUID userId, UUID userMessageId, List<ExtractedFact> extracted,
                           Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
-                          Map<String, KnowledgeFactEntity> replaceable) {
+                          Map<String, KnowledgeFactEntity> replaceable, Learning learning) {
         // S8 (mezo-d6ivw.12): the turn was forgotten while the LLM call ran — drop everything. The gate's row lock
         // belongs to this, the saving, transaction.
         if (extractionGate.isBlocked(userMessageId)) {
@@ -309,7 +357,8 @@ public class FactExtractionService {
             }
             LearnedFactEntity candidate = newCandidate(userId, userMessageId, fact, labels.get(fact));
             candidate.setReplacesFactId(validReplacement(fact, replaceable));
-            saveAndAnnounce(userId, candidate);
+            MemoryAction action = candidate.getReplacesFactId() != null ? MemoryAction.SUPERSEDE : MemoryAction.CREATE;
+            persist(userId, candidate, learning.judge(action, fact.category(), labels.get(fact)));
             persisted++;
         }
         return new Outcome(persisted, relearned);
@@ -327,7 +376,7 @@ public class FactExtractionService {
      */
     private Outcome decideAndWrite(UUID userId, UUID userMessageId, List<ExtractedFact> extracted,
                                    Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
-                                   Map<String, KnowledgeFactEntity> replaceable) {
+                                   Map<String, KnowledgeFactEntity> replaceable, Learning learning) {
         LocalDate today = ownerToday.today();
         // always skip superseded texts here: the engine can supersede even with 1.2 off, and returning to an old value
         // must reach the live successor as a change, never reinforce the opposite fact through the old chain
@@ -471,7 +520,7 @@ public class FactExtractionService {
                             case CORRECT, REFINE, ARCHIVE -> candidate.setTargetFactId(d.targetFactId());
                             default -> { }
                         }
-                        saveAndAnnounce(userId, candidate);
+                        persist(userId, candidate, learning.judge(d.action(), fact.category(), labels.get(fact)));
                         written++;
                     }
                 }
@@ -525,6 +574,28 @@ public class FactExtractionService {
             candidate.setEvidenceQuote(label.quote());
         }
         return candidate;
+    }
+
+    /**
+     * Atlas 2.3: a proposal waits for the owner's yes (the pre-2.3 path); an AUTO / REMEMBER verdict persists the fact
+     * here, in the turn's write transaction (next to the S8 gate and the 2.4 job mark — a replay never writes it twice),
+     * and tells him so instead of asking.
+     */
+    private void persist(UUID userId, LearnedFactEntity candidate, AutoLearnPolicy.Verdict verdict) {
+        if (verdict == AutoLearnPolicy.Verdict.PROPOSE) {
+            saveAndAnnounce(userId, candidate);
+            return;
+        }
+        learnedFactRepository.saveAndFlush(candidate);
+        boolean asked = verdict == AutoLearnPolicy.Verdict.REMEMBER;
+        UUID factId = factCandidates.autoAccept(userId, candidate,
+                asked ? KnowledgeFactEntity.AUTO_REMEMBERED : KnowledgeFactEntity.AUTO_LEARNED);
+        log.info("Fact {} persisted without a proposal ({})", factId, asked ? "remember" : "auto");
+        // the existing knowledge notification kind (no new kind): what was learned, and that one tap undoes it
+        appNotificationEmitter.emit(userId, AppNotificationKind.FACT_REINFORCED, "Megjegyeztem",
+                "„" + candidate.getCandidateText() + "” — " + (asked ? "ahogy kérted." : "a beszélgetésből tanultam.")
+                        + " Ha nem így van, a Tudás oldalon elfelejtheted.",
+                AppNotificationKind.FACT_REINFORCED.deeplink(), factId, "fact_learned:" + factId);
     }
 
     private void saveAndAnnounce(UUID userId, LearnedFactEntity candidate) {

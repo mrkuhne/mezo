@@ -2084,6 +2084,14 @@ components:
         mutedAt: { type: string, format: date-time, nullable: true, description: 'S6 — mikor hallgattatták el; null, ha bekapcsolt vagy S6 előtti némítás.' }
         supersededBy: { type: string, format: uuid, nullable: true, description: 'S6 — a tény, ami felülírta (drift-megerősítés).' }
         ownerConfirmedAt: { type: string, format: date-time, nullable: true, description: 'mezo-r36n9.319 — when the owner last tapped „Így van”; null if never.' }
+        autoLearned:
+          type: string
+          nullable: true
+          enum: [auto, remember]
+          description: >-
+            Atlas 2.3 (mezo-r36n9.485.7) — the fact was persisted without the owner's yes: auto = the risk policy
+            learned it by itself („magától tanultam”), remember = the owner asked („jegyezd meg”, „te kérted”). Null
+            when the owner decided it (or it predates 2.3).
         provenance: { $ref: '#/components/schemas/KnowledgeFactProvenance' }
     KnowledgePortraitResponse:
       type: object
@@ -2167,7 +2175,7 @@ components:
         owner: { type: string, enum: [szunya, mocor, falat, deru, mezo], description: "the character that brought the candidate — „<Név> hozta”" }
         evidence: { type: string, nullable: true, description: 'What the candidate rests on, in the proposer''s own words (weekly candidates only — chat extraction does not produce one).' }
         weekStart: { type: string, format: date, nullable: true, description: 'The ISO Monday of the weekly review that proposed this candidate (null for chat-extracted ones).' }
-        userDecision: { type: string, nullable: true, description: "'accept' | 'reject' | 'refine' — null while pending" }
+        userDecision: { type: string, nullable: true, description: "'accept' | 'reject' | 'refine' | 'auto' — null while pending; 'auto' = Atlas 2.3 (mezo-r36n9.485.7): the code persisted it without a yes (risk policy or „jegyezd meg”), promotedFactId is the fact" }
         refinedText: { type: string, nullable: true, description: 'The user-edited wording when the decision was refine.' }
         promotedFactId: { type: string, format: uuid, nullable: true, description: 'The knowledge fact this candidate was promoted into (accept/refine).' }
         derivedFromMessageId:
