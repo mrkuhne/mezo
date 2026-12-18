@@ -196,11 +196,19 @@ struct KajaRoot: View {
         }
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
-            VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
-                calendarOpen = false
-                if PorcelanLook.on { pickDay(ymd(picked)) } else { Task { await select(ymd(picked)) } }
+            if PorcelanLook.on {
+                PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, latest: Date()) { picked in
+                    calendarOpen = false
+                    pickDay(ymd(picked))
+                }
+                .pcSheetStyle()
+            } else {
+                VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
+                    calendarOpen = false
+                    Task { await select(ymd(picked)) }
+                }
+                .vkSheetStyle()
             }
-            .vkSheetStyle()
         }
         .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
@@ -258,7 +266,6 @@ struct KajaRoot: View {
         if let model, !ReviewSwitch.holdLoading {
             if PorcelanLook.on {
                 PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                          onPick: { pickDay($0) },
                           onCalendar: { calendarOpen = true },
                           onOpen: { s in sub = s },
                           onMeal: openMeal,
@@ -269,7 +276,7 @@ struct KajaRoot: View {
                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
-                          today: today, onToday: { pickDay(today) }, onShift: shiftWeek)
+                          onToday: { pickDay(today) })
                     .refreshable { await reload() }
             } else {
                 KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
@@ -289,7 +296,7 @@ struct KajaRoot: View {
         } else if PorcelanLook.on {
             let shown = store?.date ?? today
             PEtelStateFace(problem: store?.problem, loading: store?.loading ?? true, shown: date(shown), isToday: shown == today,
-                           onClose: onClose, onPick: { pickDay($0) }, onShift: shiftWeek,
+                           onClose: onClose,
                            onCalendar: { calendarOpen = true }, onToday: { pickDay(today) },
                            onRetry: { Task { await reload() } })
                 .refreshable { await reload() }
@@ -310,12 +317,6 @@ struct KajaRoot: View {
             chrome.pick(capped == today ? nil : date(capped))
         }
         Task { await select(capped) }
-    }
-
-    /// Porcelán: a drag on the strip — the same weekday a week before or after (never past today).
-    private func shiftWeek(_ weeks: Int) {
-        guard let moved = cal.date(byAdding: .day, value: 7 * weeks, to: date(store?.date ?? today)) else { return }
-        pickDay(ymd(moved))
     }
 
     /// A „+" on an hour: today in the past hours, or any hour of a past day; a future hour opens as now.

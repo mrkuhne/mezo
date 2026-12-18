@@ -38,9 +38,6 @@ struct PEdzesView: View {
                 PCRoundButton("slider.horizontal.3", label: "Mi van a termemben", size: 40, weight: .regular, action: actions.openSettings)
             }
         } content: {
-            PCWeekStrip(days: stripDays, futureOpen: true, onPick: { actions.pickDay($0) },
-                        onShift: { w in actions.pickDay(EdzesFulBuild.shifted(selectedYmd, days: 7 * w)) })
-                .padding(.bottom, -8)
             deck
             PEdzesBlock(mezo: model.mezo, hasPrimary: model.today.primary != .none, onOpen: actions.openMezo,
                         onBuild: actions.buildOrStart)
@@ -75,34 +72,6 @@ struct PEdzesView: View {
     private func backToToday() {
         actions.pickDay(todayYmd)
         chrome?.pick(nil)
-    }
-
-    // MARK: - Strip
-
-    /// The room's own week (gym mark + sport lane) as the shared strip's days.
-    private var stripDays: [VKWeekDay] {
-        model.week.map { d in
-            VKWeekDay(date: d.date, letter: d.letter, number: d.number, isToday: d.isToday, isSelected: d.isSelected,
-                      mark: Self.mark(d.gym), dot: Self.dot(d.sport), accessibility: d.accessibility)
-        }
-    }
-
-    private static func mark(_ m: EdzesFulDay.Mark) -> VKWeekDay.Mark {
-        switch m {
-        case .done: .done
-        case .planned: .planned
-        case .missed: .missed
-        case .rest: .none
-        }
-    }
-
-    private static func dot(_ m: EdzesFulDay.Mark) -> Color? {
-        switch m {
-        case .done: PEdzes.sport.strong
-        case .planned: PEdzes.sport.strong.opacity(0.45)
-        case .missed: PC.worse.opacity(0.7)
-        case .rest: nil
-        }
     }
 
     // MARK: - The day's deck: the training and that day's sport, two equal cards side by side (owner, 2026-12-17)

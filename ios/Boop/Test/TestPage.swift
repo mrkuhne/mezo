@@ -66,11 +66,20 @@ struct TestTab: View {
             .onChange(of: scenePhase) { _, p in if p == .active { Task { await vitals?.load() } } }
             .connectCover(link, isPresented: $connecting)
             .sheet(isPresented: $calendarOpen) {
-                VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
-                    calendarOpen = false
-                    pick(picked)
+                if PorcelanLook.on {
+                    // the strip's weigh-in dots moved here with the day picking
+                    PCCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .lavender, marks: weighIns, latest: Date()) { picked in
+                        calendarOpen = false
+                        pick(picked)
+                    }
+                    .pcSheetStyle()
+                } else {
+                    VKCalendarSheet(selected: pastDay.flatMap(testNoon) ?? Date(), hue: .regeneracio, latest: Date()) { picked in
+                        calendarOpen = false
+                        pick(picked)
+                    }
+                    .vkSheetStyle()
                 }
-                .vkSheetStyle()
             }
             #if DEBUG
             // Simulator review: `-testDay yyyy-MM-dd` opens a past day, `-testCalendar YES` the calendar.
@@ -86,10 +95,8 @@ struct TestTab: View {
     @ViewBuilder private func face(_ selected: String) -> some View {
         if PorcelanLook.on {
             PTestPage(state: state, isToday: pastDay == nil,
-                      week: pcWeek(selected: pastDay.flatMap(testNoon) ?? Date(), mark: { ymd, _ in weighIns.contains(ymd) ? VKWeekDay.Mark.done : VKWeekDay.Mark.none }),
+                      day: pastDay.flatMap(testNoon),
                       onCalendar: { calendarOpen = true },
-                      onPickDay: { pick(pcDate($0)) },
-                      onShift: { pick(testNoon(NaploWeek.shift(selected, weeks: $0, today: today))) },
                       onToday: { pick(nil) },
                       onSleep: onSleep, onSleepLog: { openPick(.quick(.sleep)) },
                       onWeight: onWeight, onWeightLog: { openPick(.quick(.weight)) }, onConnect: { connecting = true },

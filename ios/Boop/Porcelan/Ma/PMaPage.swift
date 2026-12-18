@@ -59,9 +59,6 @@ struct PMaPage: View {
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {
-            PCWeekStrip(days: pcWeek(selected: pastDay ?? Date()), onPick: { pick(pcDate($0)) },
-                        onShift: { w in pick(Calendar.current.date(byAdding: .day, value: 7 * w, to: pastDay ?? Date())) })
-                .padding(.bottom, -8)
             hero
             if waiting { PMaSkeleton().transition(.opacity) }
             ForEach(sections, id: \.self) { section($0) }
@@ -124,11 +121,11 @@ struct PMaPage: View {
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
         .sheet(isPresented: $calendarOpen) {
-            VKCalendarSheet(selected: pastDay ?? Date(), hue: .regeneracio, latest: Date()) { picked in
+            PCCalendarSheet(selected: pastDay ?? Date(), hue: .recovery, latest: Date()) { picked in
                 calendarOpen = false
                 pick(picked)
             }
-            .vkSheetStyle()
+            .pcSheetStyle()
         }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }

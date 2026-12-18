@@ -528,12 +528,21 @@ struct EdzesRoom: View {
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
-            VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
-                            marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
-                fulCalendar = false
-                fulPick(EdzesFulBuild.ymd(picked))
+            if PorcelanLook.on {
+                PCCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .load,
+                                marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
+                    fulCalendar = false
+                    fulPick(EdzesFulBuild.ymd(picked))
+                }
+                .pcSheetStyle()
+            } else {
+                VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
+                                marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
+                    fulCalendar = false
+                    fulPick(EdzesFulBuild.ymd(picked))
+                }
+                .vkSheetStyle()
             }
-            .vkSheetStyle()
         }
         .sheet(isPresented: $fulSportLog) {
             SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in

@@ -2136,6 +2136,13 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
   the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
   `-porcelan YES` does the same.
+- **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
+  under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
+  `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as
+  dots (Napló's entries, Edzés's workout days, Test's weigh-ins), days after `latest` closed (Edzés: open to the block's end),
+  a sideways drag or the chevrons move the month, „Ma" jumps back. The sheet is picked at the three shared doors that already
+  held the old `VKCalendarSheet` (`KajaPage`, `EdzesRoom`, `TestPage`) and in `PMaPage` / `PNaploPage`; with the switch off the
+  old sheet and the old pages' strips are untouched. Pure parts tested in `BoopDesignTests/PCCalendarTests`.
 - **The kit's doors follow the switch**, so a screen that is not rebuilt needs no branch: `PCIconSet.name` (clay icons),
   `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
   (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).

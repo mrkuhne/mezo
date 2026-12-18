@@ -51,8 +51,11 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - **Header (`PCHeader`)**: one short pinned row: `ATLAS` wordmark · on another day the short date and „Ma" · one page
   control · calendar · settings. No page title, no date line, no subtitle, not even on scroll. Porcelán's own type
   (Outfit semibold wordmark, rounded labels).
-- **Week strip (`PCWeekStrip`)** right under it, no rail: the chosen day is pressed in, in the page's hue; today is a
-  thin ring; marks are small dots. Days to come are dimmed and closed (Edzés keeps them open).
+- **No week strip on a main page** (owner, 2026-12-18, #267: „felesleges mindegyik oldalon a hétváltó sor a tetején.
+  úgyis ott a naptár"). A day is chosen in the header's calendar, **`PCCalendarSheet`** (`pcSheetStyle`): the chosen
+  day is pressed in, in the page's hue, as the chosen page is in the bottom menu; today is a thin ring; the page's
+  marks are small dots; days to come are dimmed and closed (Edzés keeps them open to its block's end). Never bring a
+  day strip back to a page's top.
 - **One selected day for the whole app** (`PCChromeState.day`, nil = today).
 - **Bottom navigation (`PCNavBar`)**: the „Kérdezz Atlastól" field in its own row, under it one porcelain tray with
   the five pages (Ma · Étel · Napló · Edzés · Test) and the „+". The chosen page is pressed in, in its hue. On scroll
@@ -135,4 +138,4 @@ the pearl for Atlas and no area hue, shown next to the alternative „the page i
 
 | Pattern | Component | Rule | Added by |
 |---|---|---|---|
-| *(none yet; the Alap run starts this table)* | | | |
+| Day picker | `PCCalendarSheet` + `pcSheetStyle` (`BoopDesign/Porcelan/PCCalendar.swift`) | The only way to change the day on a main page; the chosen day pressed in, in the page's hue; a page hands it its marks and its last open day. The week strip (`PCWeekStrip`) is removed | A1 (`mezo-r36n9.421.2`, #267) |

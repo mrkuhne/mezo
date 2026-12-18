@@ -12,7 +12,6 @@ struct PEtelPage: View {
     let model: KVModel
     let stale: Bool
     let onClose: () -> Void
-    let onPick: (String) -> Void
     let onCalendar: () -> Void
     let onOpen: (KajaRoot.Sub) -> Void
     let onMeal: (UUID) -> Void
@@ -24,11 +23,7 @@ struct PEtelPage: View {
     /// nil = no running Rutin, so there is no weekly menu.
     var menu: EvadMenuStore?
     var onWeek: (KajaRoot.Week) -> Void = { _ in }
-    /// Today's `yyyy-MM-dd` (so the strip marks the real today even while a past day is shown).
-    var today = ""
     var onToday: () -> Void = {}
-    /// A week before (-1) or after (+1), asked by a drag on the strip.
-    var onShift: (Int) -> Void = { _ in }
 
     @Environment(\.openAccount) private var openAccount
     @Environment(\.pcTabRoot) private var tabRoot
@@ -41,8 +36,6 @@ struct PEtelPage: View {
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
-            PCWeekStrip(days: weekDays, onPick: onPick, onShift: onShift)
-                .padding(.bottom, -8)
             if stale {
                 Label("Nincs net — a legutóbb mentett állapot", systemImage: "wifi.slash")
                     .font(PCFont.footnote).foregroundStyle(PC.ink3).padding(.top, -12)
@@ -64,23 +57,6 @@ struct PEtelPage: View {
                 factors
                 timeline
             }
-        }
-    }
-
-    // MARK: - The week
-
-    private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-
-    /// The server's week with its ring marks; the strip's own Monday-first week when the read came without one.
-    private var weekDays: [VKWeekDay] {
-        guard !model.week.isEmpty else { return pcWeek(selected: pcDate(model.date) ?? Date()) }
-        return model.week.enumerated().map { i, d in
-            let number = String(Int(d.date.suffix(2)) ?? 0)
-            let letter = Self.letters[i % 7]
-            let mark: VKWeekDay.Mark = d.score.map { .ring(Double($0) / 100) } ?? .none
-            let spoken = d.score.map { "pontszám \($0)" } ?? (d.locked ? "zárva" : "nincs pontszám")
-            return VKWeekDay(date: d.date, letter: letter, number: number, isToday: d.date == today,
-                             isSelected: d.date == model.date, mark: mark, accessibility: "\(letter) \(number), \(spoken)")
         }
     }
 
@@ -322,8 +298,8 @@ struct PEtelPage: View {
 
 // MARK: - Loading and error (KajaRoot's own states)
 
-/// The first read of a day is on its way, or failed: the one-row header and the strip stay (the day can still be
-/// changed), the body is quiet bones or a calm error tile with „Újra". Never a made-up number.
+/// The first read of a day is on its way, or failed: the one-row header stays (the day can still be
+/// changed in the calendar), the body is quiet bones or a calm error tile with „Újra". Never a made-up number.
 struct PEtelStateFace: View {
     let problem: FoodFetchError?
     let loading: Bool
@@ -331,8 +307,6 @@ struct PEtelStateFace: View {
     let shown: Date
     let isToday: Bool
     let onClose: () -> Void
-    let onPick: (String) -> Void
-    let onShift: (Int) -> Void
     let onCalendar: () -> Void
     let onToday: () -> Void
     let onRetry: () -> Void
@@ -347,8 +321,6 @@ struct PEtelStateFace: View {
                 if !tabRoot { PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose) }
             }
         } content: {
-            PCWeekStrip(days: pcWeek(selected: shown), onPick: onPick, onShift: onShift)
-                .padding(.bottom, -8)
             if waiting { PEtelSkeleton() } else { errorTile }
         }
     }

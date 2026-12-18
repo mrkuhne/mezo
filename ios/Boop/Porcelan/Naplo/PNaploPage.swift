@@ -43,9 +43,6 @@ struct PNaploPage: View {
                      onSettings: openAccount, onToday: { pickDay(nil) })
         } content: {
             if let env {
-                PCWeekStrip(days: weekDays(env), onPick: { pickDay($0) },
-                            onShift: { weeks in pickDay(NaploWeek.shift(day(env), weeks: weeks, today: env.today)) })
-                    .padding(.bottom, -8)
                 content(env)
             } else {
                 placeholder
@@ -78,12 +75,12 @@ struct PNaploPage: View {
         .sheet(isPresented: $calendarOpen) {
             if let env {
                 let d = day(env)
-                VKCalendarSheet(selected: NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now(), hue: .terheles,
+                PCCalendarSheet(selected: NaploCatchUpModel.noon(d, calendar: env.calendar) ?? BoopClock.now(), hue: .sky,
                                 marks: NaploPage.entryMarks(env), latest: BoopClock.now()) { picked in
                     calendarOpen = false
                     pickDay(NaploPage.ymd(picked, calendar: env.calendar))
                 }
-                .vkSheetStyle()
+                .pcSheetStyle()
             }
         }
         .sheet(isPresented: $journalOpen) {
@@ -141,14 +138,6 @@ struct PNaploPage: View {
         markNote = nil
         kaja = nil   // never the previous day's score under the new date
         Task { await loadFood(); await loadPastBrief() }
-    }
-
-    private func weekDays(_ env: RitmusEnvironment) -> [VKWeekDay] {
-        let d = day(env)
-        return NaploWeek.days(today: env.today, selected: d) { NaploWeek.hasEntry(env.ledger.ledger(for: $0)) }.map { w in
-            VKWeekDay(date: w.id, letter: w.letter, number: w.number, isToday: w.isToday, isSelected: w.isSelected,
-                      mark: w.hasEntry ? .done : .none, accessibility: w.accessibility)
-        }
     }
 
     // MARK: - Data

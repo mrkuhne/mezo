@@ -9,10 +9,9 @@ import BoopDesign
 struct PTestPage: View {
     let state: TestState
     var isToday = true
-    var week: [VKWeekDay] = []
+    /// The day shown (nil = today); a day is chosen in the calendar.
+    var day: Date?
     var onCalendar: () -> Void = {}
-    var onPickDay: (String) -> Void = { _ in }
-    var onShift: (Int) -> Void = { _ in }
     var onToday: () -> Void = {}
     let onSleep: () -> Void
     let onSleepLog: () -> Void
@@ -32,12 +31,8 @@ struct PTestPage: View {
 
     var body: some View {
         PCPage(tab: .test, lean: nil) {
-            PCHeader(isToday: isToday, day: week.first(where: \.isSelected).flatMap { pcDate($0.date) }, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
+            PCHeader(isToday: isToday, day: day, onCalendar: onCalendar, onSettings: openAccount, onToday: onToday)
         } content: {
-            if !week.isEmpty {
-                PCWeekStrip(days: week, onPick: onPickDay, onShift: onShift)
-                    .padding(.bottom, -8)
-            }
             hero
             summary
             sleepGroup

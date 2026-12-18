@@ -399,22 +399,3 @@ func pcDate(_ ymd: String) -> Date? {
     return cal.date(from: DateComponents(year: p[0], month: p[1], day: p[2], hour: 12))
 }
 
-/// The week (Monday first) around `selected`, as the shared strip's days, with a page's own marks.
-func pcWeek(selected: Date, today: Date = Date(), mark: (String, Bool) -> VKWeekDay.Mark = { _, _ in .none },
-            dot: (String) -> Color? = { _ in nil }) -> [VKWeekDay] {
-    var cal = Calendar(identifier: .gregorian)
-    cal.timeZone = .current
-    cal.firstWeekday = 2
-    let start = cal.dateInterval(of: .weekOfYear, for: selected)?.start ?? selected
-    let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
-    let names = ["hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap"]
-    return (0..<7).compactMap { i in
-        guard let d = cal.date(byAdding: .day, value: i, to: start) else { return nil }
-        let ymd = maDayString(d)
-        let isToday = cal.isDate(d, inSameDayAs: today)
-        let future = cal.startOfDay(for: d) > cal.startOfDay(for: today)
-        return VKWeekDay(date: ymd, letter: letters[i], number: "\(cal.component(.day, from: d))", isToday: isToday,
-                         isSelected: cal.isDate(d, inSameDayAs: selected), mark: mark(ymd, future), dot: dot(ymd),
-                         accessibility: "\(names[i]), \(maDateLabel(d))" + (isToday ? ", ma" : ""))
-    }
-}
