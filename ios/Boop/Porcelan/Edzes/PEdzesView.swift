@@ -21,7 +21,8 @@ struct PEdzesView: View {
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(\.openAccount) private var openAccount
-    @State private var weekListOpen = false
+    /// Simulator review: `-pcWeekOpen YES` opens „A heti terv".
+    @State private var weekListOpen = UserDefaults.standard.bool(forKey: "pcWeekOpen")
 
     /// Budapest's today — the same calendar the room's strip and dials use.
     private var todayYmd: String { EdzesFulBuild.ymd(Date()) }

@@ -57,11 +57,19 @@ struct PEdzesBlock: View {
                 }
                 if hasPrimary {
                     PCRoundButton("plus", label: rutin ? "Rutin építése" : "Építés vagy indítás", action: onBuild)
+                        .accessibilityHint(hint)
                 } else {
                     PCPrimaryButton(rutin ? "Rutin építése" : "Építés vagy indítás", symbol: "plus", action: onBuild)
+                        .accessibilityHint(hint)
                 }
             }
         }
+    }
+
+    /// Today's sentence under the build card, kept for VoiceOver (the text diet cut it from the screen).
+    private var hint: String {
+        RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
+            : "Most nincs futó mezociklusod. Építs újat a Rutin edzésnapjaira, vagy indíts el egyet a sablonjaid közül."
     }
 }
 
@@ -307,6 +315,8 @@ struct PEdzesMuscles: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(m.accessibility)
+        // the colour key is gone (owner, round 5): VoiceOver says the gym and sport parts
+        .accessibilityValue(m.gymShare + m.sportShare > 0 ? "terem \(m.gymShare) százalék, sport \(m.sportShare) százalék" : "")
     }
 }
 
