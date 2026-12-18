@@ -82,8 +82,9 @@ public class FactNeighbourLookup {
         try {
             List<float[]> vectors = embeddingPort.embedDocuments(texts);
             if (vectors == null || vectors.size() != texts.size()) {
-                throw new IllegalStateException("embedding returned " + (vectors == null ? 0 : vectors.size())
-                        + " vectors for " + texts.size() + " texts");
+                log.warn("Decision-engine neighbour embedding returned {} vectors for {} texts (user {}) — exact + "
+                        + "lexical only", vectors == null ? 0 : vectors.size(), texts.size(), userId);
+                return null;
             }
             return vectors.toArray(new float[0][]);
         } catch (RuntimeException e) {
