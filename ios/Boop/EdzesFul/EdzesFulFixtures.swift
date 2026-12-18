@@ -2,8 +2,9 @@
 import SwiftUI
 import BoopDesign
 
-/// Simulator review of the Edzés tab: `-vtab edzes -edzesFul active|none|running|rest|start|plan|custom|calendar`
-/// (+ `-edzesFulScroll muscles|bottom`). Real-looking, invented values (never the owner's data).
+/// Simulator review of the Edzés tab: `-vtab edzes -edzesFul active|none|running|rest|start|plan|custom|calendar|atlas|past`
+/// (+ `-edzesFulScroll muscles|bottom`). Real-looking, invented values (never the owner's data). With `-porcelan YES`
+/// the same model drives the Porcelán face (A5, `mezo-r36n9.421.3`).
 enum EdzesFulFixture {
     static var asked: String? { UserDefaults.standard.string(forKey: "edzesFul") }
 
@@ -26,6 +27,17 @@ enum EdzesFulFixture {
         case "rest":
             today = EdzesFulToday(kind: .rest, label: "ma", title: "Pihenőnap", line: "Holnap: Láb · 17:30",
                                   primary: .none, canPickOtherDay: true, canTakeToday: false)
+        case "atlas":
+            // the companion's own workout for today, built in the chat (mezo-r36n9.449)
+            today = EdzesFulToday(kind: .workout, label: "boop · mára", title: "Gyors láb és törzs",
+                                  line: "Boop rakta össze, a(z) Felsőtest A mellé", primary: .start,
+                                  canPickOtherDay: false, canTakeToday: true, focus: "Comb, far, törzs",
+                                  facts: [.init(icon: "timer", value: "35 perc", label: "kb. hossz"),
+                                          .init(icon: "list.bullet", value: "5", label: "gyakorlat")],
+                                  takeTodayLabel: "Inkább a tervezettet csinálom")
+        case "past":
+            today = EdzesFulToday(kind: .past, label: "kedd", title: "Láb", line: "Kimaradt", primary: .none,
+                                  canPickOtherDay: false, canTakeToday: false)
         default:
             today = EdzesFulToday(kind: .workout, label: "mai edzés", title: "Felsőtest A", line: nil,
                                   primary: v == "running" ? .resume : .start, progress: v == "running" ? 0.38 : nil,
@@ -86,17 +98,24 @@ struct EdzesFulFixtureTab: View {
 
     var body: some View {
         ZStack {
-            EdzesFulView(model: EdzesFulFixture.model(variant, selected: selected), actions: EdzesFulActions(
+            let actions = EdzesFulActions(
                 openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
                 calendar: { calendar = true },
-                pickDay: { d in selected = (Int(d.suffix(2)) ?? 10) - 7 }))
+                // only the fixture's own week (7–13 Dec); the Porcelán page's pull of the real today is ignored
+                pickDay: { d in if d.hasPrefix("2026-12-"), let n = Int(d.suffix(2)), (7...13).contains(n) { selected = n - 7 } })
+            let model = EdzesFulFixture.model(variant, selected: variant == "past" ? 1 : selected)
+            if PorcelanLook.on { PEdzesView(model: model, actions: actions) } else { EdzesFulView(model: model, actions: actions) }
         }
         .navigationDestination(item: $layer) { _ in
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()
         }
         .sheet(isPresented: $calendar) {
-            VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
-                .vkSheetStyle()
+            if PorcelanLook.on {
+                PCCalendarSheet(selected: Date(), hue: .load, marks: [], latest: nil) { _ in calendar = false }.pcSheetStyle()
+            } else {
+                VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
+                    .vkSheetStyle()
+            }
         }
         .onAppear {
             if ["plan", "custom"].contains(variant) { layer = variant }
