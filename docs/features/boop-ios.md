@@ -2257,8 +2257,12 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   are `PEtelMealShelf` (`PEtelMealShelf.swift`): `PEtelScoreSeal` in front, the name, protein · carbohydrate · fat ·
   energy as `PEtelMacroValue`s, no time, one „+" in the head; the hour grid (`PEtelDayGrid`) is gone from the new
   look. The glucose curve shows only on the glucose page. `PEtelMacroIcon` draws `pc-ico-protein|carbs|fat|flame`.
+- **Large text and narrow phones:** the meal row's four values drop the energy under the macros when one line does
+  not fit, and at accessibility sizes read as one wrapping line in words; the search kinds stand two by two; the factor
+  strip's head stacks. The goal editor's „Mentem" is off until the number differs from the goal.
 - **Tests:** `KVFactorWeekTests`, `PEtelGoalScaleTests`, `KajaSearchTests` (`ios/BoopTests/KVFactorWeekTests.swift`),
-  `KajaFocusTests`. The old look's pages are untouched in behaviour.
+  `KajaFocusTests` (the focus rules, „a/az" before the count, the „+" hour). The old look's pages are untouched in
+  behaviour.
 
 ### Porcelán Napló sub-pages: a past day's evening, no Edzés line, the calendar when-picker (row 11, `mezo-r36n9.421.11`, 2026-12-19)
 
