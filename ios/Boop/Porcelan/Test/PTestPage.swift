@@ -127,7 +127,10 @@ struct PTestPage: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)" + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
+            // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
+            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)"
+                                + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+                                + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
             if h.connect {
                 PCPrimaryButton("Kapcsold össze", symbol: "heart.text.square", action: onConnect)
                     .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
@@ -147,7 +150,7 @@ struct PTestPage: View {
     /// One hero number (the night), the score as a small dial, the status as a tinted glyph, the nights as bars.
     private var sleepGroup: some View {
         let s = state.sleep
-        let spoken = ["Alvás", s.lastNight, s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
+        let spoken = ["Alvás", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
         return VStack(alignment: .leading, spacing: PC.gap) {
             HStack(spacing: 8) {
                 PCGroupHead("Alvás")
@@ -175,8 +178,11 @@ struct PTestPage: View {
                 }
             }
             .buttonStyle(PCPress())
+            // the card opens its page with the zoom, as on the shipping page (kanon §4)
+            .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja az éjszaka részleteit")
         }
     }
@@ -219,18 +225,27 @@ struct PTestPage: View {
                             PCSpark(values: w.series.map { Optional($0) }, hue: .recovery).frame(height: 76)
                         }
                         if let g = w.toGoal {
-                            Label(g, systemImage: "flag.checkered").font(PCFont.bodyStrong).foregroundStyle(PC.coolDeep)
+                            HStack(spacing: 6) {
+                                PCSymbol("flag.checkered").accessibilityHidden(true)
+                                Text(g)
+                            }
+                            .font(PCFont.bodyStrong).foregroundStyle(PC.coolDeep)
                         }
                         if let n = w.note {
-                            Label(n, systemImage: "wifi.slash").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                                .fixedSize(horizontal: false, vertical: true)
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                PCSymbol("wifi.slash").accessibilityHidden(true)
+                                Text(n).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .font(PCFont.footnote).foregroundStyle(PC.ink3)
                         }
                     }
                 }
             }
             .buttonStyle(PCPress())
+            .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja a Súly részleteit")
         }
     }
@@ -292,8 +307,10 @@ struct PTestPage: View {
                 }
             }
             .buttonStyle(PCPress())
+            .vkZoomSource(ShellPage.testadatok(.page), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
                 PCPrimaryButton(m.primaryLabel, symbol: "arrow.right", action: onWizard)

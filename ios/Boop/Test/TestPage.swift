@@ -31,6 +31,10 @@ struct TestTab: View {
     /// The once-only nudge was answered on this phone for this account.
     @State private var nudgeDone = true
 
+    #if DEBUG
+    @MainActor private static var testOpened = false
+    #endif
+
     private var showNudge: Bool {
         guard let t = testadatok else { return false }
         return TDNudge.shouldShow(profile: t.profile, hasGoal: t.hasGoal, seasonKnown: t.seasonKnown, loaded: !t.loading && t.profile != nil,
@@ -87,6 +91,24 @@ struct TestTab: View {
                 let d = UserDefaults.standard
                 if let day = d.string(forKey: "testDay") { pick(testNoon(day)) }
                 if d.bool(forKey: "testCalendar") { calendarOpen = true }
+                // `-testOpen sleep|weight|testadatok|sleepLog|weightLog|connect|wizard`: the page's own doors, the same
+                // closures its cards and buttons call (the review scripts cannot tap the simulator).
+                // once per launch: the task runs again whenever the page reappears after a pop or a cover
+                if let door = d.string(forKey: "testOpen"), !Self.testOpened {
+                    Self.testOpened = true
+                    try? await Task.sleep(for: .seconds(1.5))
+                    guard !Task.isCancelled else { return }
+                    switch door {
+                    case "sleep": onSleep()
+                    case "weight": onWeight()
+                    case "testadatok": onTestadatok()
+                    case "sleepLog": openPick(.quick(.sleep))
+                    case "weightLog": openPick(.quick(.weight))
+                    case "connect": connecting = true
+                    case "wizard": wizard = true
+                    default: break
+                    }
+                }
             }
             #endif
     }
