@@ -2295,7 +2295,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   screen's width, owner 2026-12-19), `PChatAttachSheet` (four doors, clay `gallery` / `file` icons), `PChatFileCard`,
   `PChatPhotoStrip`, `PChatPhotoGrid`, `PChatSettingsSheet`. Neutral, no area hue (#274).
 - **The door was closed** until the answers were rebuilt (owner #277 „Ajtó a válaszokkal"); row 3a opened it
-  (`PChatDoor.opened == true`, #278), see the next section.
+  (`PChatDoor.opened == true`, #279), see the next section.
 - **Shared, not forked:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
   `ChatBubblePhotos(porcelain:)` (one loader, two grids). The old screens' words stay („Boop beállításai"); the new frame
   says Atlas (`Personality.porcelainTitle`).
