@@ -68,7 +68,13 @@ public class PersonFactService {
     private final ApplicationEventPublisher eventPublisher;
 
     /** Egy kinyert tény-javaslat, ahogy a companion-oldali írók átadják. */
-    public record PersonFactCapture(UUID personId, String kind, String text, String confidence) {}
+    public record PersonFactCapture(UUID personId, String kind, String text, String confidence,
+                                    UUID replacesFactId) {
+        /** Every caller but the linked chat extractor: no named fact to retire. */
+        public PersonFactCapture(UUID personId, String kind, String text, String confidence) {
+            this(personId, kind, text, confidence, null);
+        }
+    }
 
     /** Aktív személy a kinyerők földeléséhez (név/alias szerinti feloldás az íróknál). */
     public record KnownPerson(UUID id, String name, List<String> aliases) {}
@@ -82,6 +88,21 @@ public class PersonFactService {
     @Transactional
     public List<PersonFactEntity> capture(UUID userId, String sourceRefKind, String sourceRefId,
             List<PersonFactCapture> captures) {
+        return capture(userId, sourceRefKind, sourceRefId, captures, false);
+    }
+
+    /**
+     * {@link #capture(UUID, String, String, List)} for the linked chat extractor ({@code linked = true}): a capture
+     * may name the ACTIVE fact it replaces ({@link PersonFactCapture#replacesFactId}); that fact is deactivated
+     * (the row stays, so its text is never re-learned) even when the new text is a duplicate / vetoed or absent
+     * (a pure retraction), and the VOLATILE-by-kind deactivation is NOT applied — only a named replacement retires.
+     */
+    @Transactional
+    public List<PersonFactEntity> capture(UUID userId, String sourceRefKind, String sourceRefId,
+            List<PersonFactCapture> captures, boolean linked) {
+        if (linked) {
+            retireNamed(userId, captures);
+        }
         List<PersonFactEntity> saved = new ArrayList<>();
         Map<UUID, Integer> perPerson = new java.util.HashMap<>();
         for (PersonFactCapture c : captures) {
@@ -104,7 +125,7 @@ public class PersonFactService {
             if (duplicate) {
                 continue; // aktív duplum VAGY visszavont vétó — egyik sem íródik újra
             }
-            if (PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
+            if (!linked && PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
                 existing.stream()
                     .filter(f -> f.isActive() && c.kind().equals(f.getKind()))
                     .forEach(f -> {
@@ -124,6 +145,23 @@ public class PersonFactService {
             perPerson.merge(c.personId(), 1, Integer::sum);
         }
         return saved;
+    }
+
+    /** The named replacements of a linked capture: an owned, live, ACTIVE fact of the capture's person; never the
+     *  fact whose text the capture restates (a restated text is a duplicate and would leave nothing active). */
+    private void retireNamed(UUID userId, List<PersonFactCapture> captures) {
+        for (PersonFactCapture c : captures) {
+            if (c.replacesFactId() == null || c.personId() == null) {
+                continue;
+            }
+            personFactRepository.findByIdAndCreatedByAndPersonIdAndDeletedFalse(c.replacesFactId(), userId, c.personId())
+                .filter(PersonFactEntity::isActive)
+                .filter(f -> c.text() == null || !normalize(f.getFactText()).equals(normalize(c.text())))
+                .ifPresent(f -> {
+                    f.setActive(false);
+                    personFactRepository.save(f);
+                });
+        }
     }
 
     /** Visszavonás/nyugdíjazás: {@code active=false} — a sor megmarad vétónak. A

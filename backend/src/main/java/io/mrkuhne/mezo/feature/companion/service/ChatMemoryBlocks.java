@@ -4,12 +4,15 @@ import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
+import io.mrkuhne.mezo.feature.people.service.PersonFactService;
 import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -43,6 +46,9 @@ public class ChatMemoryBlocks {
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence fence;
     /** Atlas 2.3: the explicit-remember switch. */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    /** mezo-r36n9.485.29: the remember request may be about a known person (people memory is optional). */
+    private final ObjectProvider<PersonFactService> personFacts;
+    private final ObjectProvider<MentionDetectionService> mentionDetection;
 
     /** What this conversation learned or proposed (the turn-memory source), newest first, capped.
      *  "" when nothing — an absent block means there is nothing the model may claim. Fail-open: the
@@ -141,12 +147,46 @@ public class ChatMemoryBlocks {
             log.warn("Remember block skipped for user {}: {}", userId, e.toString());
             return "";
         }
+        String about = rememberedPersonNames(userId, userContent);
+        if (!about.isEmpty()) {
+            return personRememberBlock(userId, about);
+        }
         return promptPersona.render(userId, "\n\n" + REMEMBER_HEADER + "\n{{NÉV}} azt kérte, jegyezd meg, amit "
                 + "ebben az üzenetében magáról mond. A mentés a válaszod után, a háttérben történik: a saját, kimondott "
                 + "állításait megjegyzed, és a válasz alatt látja, mit („Megjegyeztem”, egy érintéssel visszavonhatja). "
                 + "Erősítsd meg egyetlen rövid mondatban, hogy megjegyzed (ha már tudtad, mondd, hogy ezt már tudod). Ha az üzenetében nincs róla szóló, "
                 + "megjegyezhető állítás (csak kérdés, más emberről szól, vagy egyszeri esemény), mondd meg egy rövid "
                 + "sorban, hogy nem találtad, mit jegyezz meg, és ne állítsd, hogy bármit megjegyeztél.");
+    }
+
+    /** The known people the request's scope names, joined ("" = none, people memory off, or the lookup failed: the
+     *  ordinary block stays). Fail-open, like the rest of the block. */
+    private String rememberedPersonNames(UUID userId, String userContent) {
+        try {
+            MentionDetectionService detector = mentionDetection.getIfAvailable();
+            if (personFacts.getIfAvailable() == null || detector == null) {
+                return "";
+            }
+            return detector.matchActivePersons(userId, RememberIntent.scope(userContent), 3).stream()
+                    .map(p -> CONTROL.matcher(p.name()).replaceAll(" ").strip())
+                    .collect(java.util.stream.Collectors.joining(", "));
+        } catch (RuntimeException e) {
+            log.warn("Remember block person lookup skipped for user {}: {}", userId, e.toString());
+            return "";
+        }
+    }
+
+    /** The remember request is about a known person: it goes to that person's memory, which holds five kinds only. */
+    private String personRememberBlock(UUID userId, String names) {
+        return promptPersona.render(userId, "\n\n" + REMEMBER_HEADER + "\n{{NÉV}} azt kérte, jegyezd meg, amit "
+                + "ebben az üzenetében a következő ismerősről mond: " + names + ". Ez az ő emlékébe kerül; a mentés "
+                + "a válaszod után, a háttérben történik. Egy ember emlékébe csak ezek kerülhetnek: mit szeret vagy "
+                + "nem szeret; milyen a kapcsolat állapota köztetek; milyen rendszeres közös tevékenység van; egy "
+                + "fontos dátum; mire érzékeny. Ha amit kér, valamelyikbe belefér, erősítsd meg egyetlen rövid "
+                + "mondatban, hogy feljegyezted róla. Ha egyikbe sem fér bele (például egy külső tulajdonság, mint "
+                + "a hajszín, vagy egy egyszeri terv), mondd meg egyetlen rövid mondatban, hogy az ilyesmit az "
+                + "emberekről egyelőre nem tudod megjegyezni. Soha ne mondd, hogy {{NÉV}} nem mondott valamit "
+                + "magáról, és ne beszélj automatikus mentésről.");
     }
 
     /** Atlas memória review A3b ({@code forget-v2}): the text of the honesty line when a forget-sounding message forgot nothing. */
