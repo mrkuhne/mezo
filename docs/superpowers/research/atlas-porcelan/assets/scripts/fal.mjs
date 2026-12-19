@@ -27,7 +27,7 @@ const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
 const BALANCE = 'https://rest.alpha.fal.ai/billing/user_balance';
 const TOTAL_CAP = 10.0; // owner 2026-12-17: „a keret összesen most már 10 dollár" (2.0 before)
-const TOTAL_TARGET = 9.8;
+const TOTAL_TARGET = 9.82; // row 12 (mezo-r36n9.421.17): three macro icons, owner 2026-12-19 „Mehet így" to „legfeljebb 0,15 dollár … legfeljebb 9,82"
 const COMMITTED = new Set(['submitted', 'completed', 'failed', 'unknown']);
 
 const usd = (n) => `$${n.toFixed(3)}`;

@@ -174,19 +174,18 @@ struct PEtelPage: View {
     private var macros: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return layout {
-            macroTile("Fehérje", "bolt.fill", model.protein, model.proteinGoal, .protein)
-            macroTile("Szénhidrát", "leaf.fill", model.carbs, model.carbsGoal, .carbs)
-            macroTile("Zsír", "drop.fill", model.fat, model.fatGoal, .fat)
+            macroTile("Fehérje", .protein, model.protein, model.proteinGoal, .protein)
+            macroTile("Szénhidrát", .carbs, model.carbs, model.carbsGoal, .carbs)
+            macroTile("Zsír", .fat, model.fat, model.fatGoal, .fat)
         }
     }
 
     /// One macro as a small pressed-in pastel: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
-    private func macroTile(_ name: String, _ symbol: String, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
+    private func macroTile(_ name: String, _ macro: DayMacro, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
         PCWell(padding: 12, radius: 22, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
-                    PCSymbol(symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
-                        .accessibilityHidden(true)
+                    PEtelMacroIcon(macro: macro, size: 18)
                     Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(minHeight: 18)

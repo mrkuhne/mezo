@@ -172,7 +172,7 @@ struct PEtelSearchPage: View {
 
     private func macro(_ m: DayMacro, _ amount: Double) -> some View {
         HStack(spacing: 3) {
-            PCSymbol(m == .kcal ? "flame.fill" : "bolt.fill").foregroundStyle(m == .kcal ? PCHue.food.text : PCHue.protein.text)
+            PEtelMacroIcon(macro: m, size: 15)
             Text("\(Int(amount.rounded())) \(m.unit)").monospacedDigit().foregroundStyle(PC.ink2)
         }
         .font(.system(.caption, design: .rounded).weight(.semibold))

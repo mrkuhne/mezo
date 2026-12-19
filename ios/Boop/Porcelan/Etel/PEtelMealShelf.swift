@@ -78,13 +78,29 @@ struct PEtelMealShelf: View {
     }
 }
 
-/// Energy or one macro of a meal as a value: its own icon in its hue, then the number in ink (the energy with its
-/// unit). The icon says which macro it is; the row's spoken label says it in words.
+/// Energy or one macro of a meal as a value: its own icon, then the number in ink (the energy with its unit). The
+/// icon says which macro it is; the row's spoken label says it in words.
 struct PEtelMacroValue: View {
     let macro: DayMacro
     let amount: Int
 
-    /// The macro's own clay icon once it is drawn (`pc-ico-<key>`); until then the nearest icon of the set stands in.
+    var body: some View {
+        HStack(spacing: 3) {
+            PEtelMacroIcon(macro: macro, size: 17)
+            Text(macro == .kcal ? "\(amount) kcal" : "\(amount)").monospacedDigit().foregroundStyle(PC.ink)
+        }
+        .font(.system(.footnote, design: .rounded).weight(.semibold))
+        .lineLimit(1).fixedSize()
+    }
+}
+
+/// **A macro's own clay icon** (owner, 2026-12-19: „kapjon saját ikont a makró"): the drumstick for protein, the loaf
+/// for carbohydrate, the avocado for fat, the flame for energy — the same picture on the meal rows, the three macro
+/// tiles and the search rows. With the icon set off (the old look's symbols) the plain symbol in the macro's hue.
+struct PEtelMacroIcon: View {
+    let macro: DayMacro
+    var size: CGFloat = 17
+
     private var art: (picture: String, symbol: String, hue: PCHue) {
         switch macro {
         case .protein: ("pc-ico-protein", "bolt.fill", .protein)
@@ -96,19 +112,15 @@ struct PEtelMacroValue: View {
 
     var body: some View {
         let a = art
-        HStack(spacing: 3) {
-            Group {
-                if PCIconSet.on, UIImage(named: a.picture) != nil {
-                    Image(a.picture).resizable().scaledToFit().frame(width: 17, height: 17)
-                } else {
-                    PCSymbol(a.symbol).foregroundStyle(a.hue.text)
-                }
+        Group {
+            if PCIconSet.on {
+                Image(a.picture).resizable().scaledToFit().frame(width: size, height: size)
+            } else {
+                Image(systemName: a.symbol).font(.system(size: size * 0.8, weight: .bold)).foregroundStyle(a.hue.text)
+                    .frame(width: size, height: size)
             }
-            .accessibilityHidden(true)
-            Text(macro == .kcal ? "\(amount) kcal" : "\(amount)").monospacedDigit().foregroundStyle(PC.ink)
         }
-        .font(.system(.footnote, design: .rounded).weight(.semibold))
-        .lineLimit(1).fixedSize()
+        .accessibilityHidden(true)
     }
 }
 
