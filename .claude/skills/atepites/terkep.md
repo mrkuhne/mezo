@@ -25,7 +25,7 @@
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
 | 1 | Keret | „+" panel és a gyors rögzítők (víz, súly, alvás, napló, kiegészítő), csengő és lapja, fiók és beállítások lapja | ~2 200 | részben (sáv, fejléc) | **kész** (2026-12-19, `mezo-r36n9.421.10`, beolvasztás: `feat/atepites-1-keret`; egy alkalom, 46 / 46 megvan; semleges szín, #274; a sport rögzítő, a check-in, az étkezés-rögzítő és a „Mit tud rólam Atlas” a saját sorukkal jön) |
-| 2 | Beszélgetés · váz | `BoopChat`: szállista, beviteli sáv, csatolás, üres lap, beállítások | ~2 300 | nem | hátra |
+| 2 | Beszélgetés · váz | `BoopChat`: szállista, beviteli sáv, csatolás, üres lap, beállítások | ~1 600 | nem | **folyamatban** (`mezo-r36n9.421.15`) |
 | 3 | Beszélgetés · válaszok | válaszok, javaslat- és tervkártyák, „miért / források" lap, napi kártyák, emlékezet-nézetek | ~2 400 | nem | hátra |
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
 | 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | hátra |
