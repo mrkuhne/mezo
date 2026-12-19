@@ -36,12 +36,6 @@ struct PNaploPage: View {
     @State private var toast: String?
     /// A missed moment of the shown day, caught up from the four moments.
     @State private var catchUpCover: NaploFourCover?
-    /// Row 11 (`mezo-r36n9.421.11`): a past day's catch-ups — the gym door and its Megvolt sheet — from the old day
-    /// sheet's model; nil on today.
-    @Environment(\.trainClient) private var train
-    @Environment(\.workoutFolder) private var workoutFolder
-    @State private var catchUp: NaploCatchUpModel?
-    @State private var gymDoor: PNaploGymDoor?
 
     var body: some View {
         PCPage(tab: .naplo, lean: .pale) {
@@ -66,17 +60,14 @@ struct PNaploPage: View {
         .onChange(of: chrome?.day) { syncFromChrome() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
-        .task(id: "\(selected ?? "")|\(env != nil)") { await loadCatchUp() }
-        // a merge or a catch-up changes the past day: the gym door follows the ledger
-        .onChange(of: selected.flatMap { env?.ledger.ledger(for: $0) }) { catchUp?.recompute() }
         // no `.animation(value: selected)` here: it would morph every text and icon of the page while the week's seat slides
         .fullScreenCover(item: $catchUpCover) { c in
             if let env {
                 if let moment = CheckInMoment.allCases.first(where: { $0.slotId == c.slot }) {
-                    CheckinView(env: env, catchUp: .init(date: c.date, moment: moment)) { catchUpCover = nil; Task { await catchUp?.load() } }
+                    CheckinView(env: env, catchUp: .init(date: c.date, moment: moment)) { catchUpCover = nil }
                 } else {
                     EsteView(env: env, brief: c.date == env.today ? morning?.brief : pastBrief, date: c.date == env.today ? nil : c.date) {
-                        catchUpCover = nil; Task { await catchUp?.load() }
+                        catchUpCover = nil
                     }
                 }
             }
@@ -92,13 +83,6 @@ struct PNaploPage: View {
                 .pcSheetStyle()
             }
         }
-        .sheet(item: $gymDoor) { door in
-            PWorkoutAsPlannedSheet(templateSessionId: door.id, date: door.date, title: door.title, train: train) { done in
-                gymDoor = nil
-                if let done { toast = done }
-                Task { await catchUp?.load() }
-            }
-        }
         .sheet(isPresented: $journalOpen) {
             PNaploJournalSheet { text in
                 journalOpen = false
@@ -111,11 +95,6 @@ struct PNaploPage: View {
         .task(id: env != nil) {
             if env != nil, UserDefaults.standard.bool(forKey: "naploCalendar") { calendarOpen = true }
             if env != nil, UserDefaults.standard.bool(forKey: "naploJournal") { journalOpen = true }
-            // `-naploMegvolt YES` opens the Megvolt sheet for the shown past day's preview template day
-            if let env, UserDefaults.standard.bool(forKey: "naploMegvolt") {
-                for _ in 0..<30 where catchUp?.gymTemplateId == nil { try? await Task.sleep(for: .milliseconds(100)) }
-                gymDoor = PNaploGymDoor(id: catchUp?.gymTemplateId, date: day(env), title: catchUp?.gymTitle ?? "Edzés")
-            }
         }
         #endif
         .toolbar {
@@ -184,15 +163,6 @@ struct PNaploPage: View {
         if day(env) == d { kaja = result }   // a late answer for a day no longer picked is dropped
     }
 
-    /// A past day's catch-up model (the old day sheet's): built for the shown day, nil on today.
-    private func loadCatchUp() async {
-        guard let env, let d = selected, d != env.today else { catchUp = nil; return }
-        let model = NaploCatchUpModel(env: env, date: d, train: train, morning: morning,
-                                      liveWorkoutFile: workoutFolder.map(EdzesStore.sessionFile))
-        catchUp = model
-        await model.load()
-    }
-
     private func loadPastBrief() async {
         guard let env, let morning, let d = selected, d != env.today else { return }
         let b = try? await morning.brief(for: d)
@@ -249,7 +219,7 @@ struct PNaploPage: View {
                               onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
                               isToday: isToday)
 
-        // a closed past day's evening (row 11, owner 2026-12-19)
+        // a closed past day's evening (row 11 `mezo-r36n9.421.11`, owner 2026-12-19)
         if !isToday, let close = ledger.close { PNaploEveningSummary(close: close, day: ledger) }
 
         if !averages.isEmpty { PNaploAverageCarousel(items: averages) }
@@ -339,35 +309,17 @@ struct PNaploPage: View {
         let n = numbers(env, day: d, brief: brief)
         let loading = brief == nil
 
-        // Edzés opens the Edzés page, so it is the one raised line here; a past day's gym catch-up rides on the same tile
-        let edzes = Button { onTab(.edzes) } label: {
-            PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
-                      value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                      valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
+        // Edzés opens the Edzés page, so it is the one raised line here
+        Button { onTab(.edzes) } label: {
+            PCTile(padding: 0, tint: .load) {
+                PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
+                          value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
+                          valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
+            }
         }
         .buttonStyle(PCPress())
         .accessibilityLabel("Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
         .accessibilityHint("Megnyitja az Edzés oldalt")
-        if let catchUp, catchUp.date == d, let id = catchUp.gymTemplateId, let title = catchUp.gymTitle {
-            PCTile(padding: 0, tint: .load) {
-                VStack(spacing: 0) {
-                    edzes
-                    PCRule(inset: 66)
-                    PNaploGymCatchUpRow(title: title) { gymDoor = PNaploGymDoor(id: id, date: d, title: title) }
-                }
-            }
-        } else {
-            Button { onTab(.edzes) } label: {
-                PCTile(padding: 0, tint: .load) {
-                    PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
-                              value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                              valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
-                }
-            }
-            .buttonStyle(PCPress())
-            .accessibilityLabel("Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
-            .accessibilityHint("Megnyitja az Edzés oldalt")
-        }
 
         PNaploWellList {
             PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
@@ -456,11 +408,4 @@ struct PNaploPage: View {
                             sportMinutes: NaploNumbers.sportMinutes(brief?.day.sport ?? []),
                             steps: brief?.day.steps, stepsGoal: brief?.day.stepsGoal ?? 8000)
     }
-}
-
-/// The gym catch-up's sheet: the template day (nil only in the DEBUG preview), its date and title.
-struct PNaploGymDoor: Identifiable {
-    let id: UUID?
-    let date: String
-    let title: String
 }
