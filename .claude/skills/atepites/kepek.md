@@ -1,7 +1,7 @@
 # Képjegyzék — every character, icon and object made for Atlas · Porcelán
 
 > The index a rebuild run picks from **before** it draws or generates anything. State of 2026-12-18:
-> **183 character pictures, 48 icons, 11 objects, 3 body maps** (245 image sets in `ios/Boop/Assets.xcassets/Porcelan/`).
+> **183 character pictures, 50 icons, 11 objects, 3 body maps** (247 image sets in `ios/Boop/Assets.xcassets/Porcelan/`).
 > Until the *Alap* run lands they exist only on `origin/spike/atlas-karakterkepek`. The long form with where each one
 > shows: `docs/superpowers/research/atlas-porcelan/07-karakterkepek.md`; how each was made:
 > `docs/superpowers/research/atlas-porcelan/assets/MANIFEST.md`. A run that adds a picture adds its line here.
@@ -39,7 +39,7 @@ Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerl
 the workout's closing, the Rutin's question steps, a meal / recipe / pantry item page (the food photo is the picture),
 the experts (own portraits), hidden areas.
 
-## 3. Icons (48, matte clay in the character's own colours)
+## 3. Icons (50, matte clay in the character's own colours)
 
 One family: sculpted matte clay, dusty denim blue, cream, sand and a little peach, the same light as the character.
 They replaced the two earlier glossy icons (`flame`, `heart`) under the same names.
@@ -52,6 +52,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Food and drink | `flame` (kcal) · `bolt` (energy) · `leaf` · `drop` (water) · `mug` · `wine` (glass) · `pills` · `basket` (cart) · `jar` (pantry) · `camera` |
 | Movement | `run` (running shoe) · `walk` (footprints) · `kettlebell` (strength figure) · `volleyball` · `whistle` (court) · `flag` · `trophy` · `medal` · `target` · `stack` |
 | Other | `star` · `sparkle` · `bell` · `gear` · `lock` · `chat` (bubble) · `clipboard` (list, checklist) · `tudas` (open book) · `brain` · `chart` |
+| Sending (row 2, 2026-12-19) | `gallery` stack of photo prints (Galéria) · `file` a sheet with a folded corner (a file, `doc.text.fill`) |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
 `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` (it mirrors the `symbols` lists of
@@ -83,7 +84,7 @@ an **icon**, a new moment is a **scene**.
    tab size and at row size before keeping it.
 4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
 
-Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.37 USD of the owner's 10** (2026-12-18).
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.39 USD of the owner's 10** (2026-12-19, after row 2's two icons).
 
 ## 6. Open, the owner has not looked through everything
 

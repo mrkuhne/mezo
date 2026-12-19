@@ -111,8 +111,9 @@ ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, cat
 | i7 | the other 35 objects (`heart` `flame` `pulse` `bolt` `run` `walk` `kettlebell` `volleyball` `whistle` `mug` `pills` `wine` `leaf` `basket` `jar` `camera` `bell` `gear` `star` `medal` `target` `flag` `sparkle` `horizon` `brain` `thermometer` `tape` `watch` `lock` `chat` `clipboard` `tudas` `bed` `stack` `lungs`) | 31 kept |
 | i8 | `heart` (more coral), `brain` (simpler), `tape` (a ruler), `whistle` again | `target` is cut with `FILL=1` |
 | i9 | `haze`, the afternoon sun behind a cloud | the four parts of the day are four different icons |
+| ch1 | `gallery` (a stack of photo prints), `file` (a sheet with a folded corner) for the chat's „+" sheet and file card (Átépítés 2, `mezo-r36n9.421.15`; owner OK 2026-12-19 „Mehet”, cap 0.10 USD) | both kept, `FILL=1`; 0.018 USD |
 
-75 pictures, 48 kept, 0.675 USD. `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
+77 pictures, 50 kept, 0.693 USD (i1–i9: 75 / 48 / 0.675; ch1: 2 / 2 / 0.018). `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
 The symbol table in `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` mirrors the `symbols` lists of `prompts/icons.json`.
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
