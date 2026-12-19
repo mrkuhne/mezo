@@ -2329,6 +2329,25 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   -chatCard move|meal|multi|habit|recipe|rutin|workoutq|workout|plans|states|tick [-chatCardEdit YES] [-previewOffline YES]`.
   Tests: `BoopTests/PChatVazTests` (`doorOpenedWithTheAnswers`, `everyCardKindHasAMark`). Plan and parity (85 rows):
   [`2026-12-19-atepites-3-chat-valaszok`](../superpowers/plans/2026-12-19-atepites-3-chat-valaszok.md).
+### Porcelán Keretem és kredit (row 7, `mezo-r36n9.421.24`, 2026-12-19)
+
+- **Doors** (`ios/Boop/Kredit/KreditDoors.swift`): `KeretemSheet(store:)` draws `PKeretemPage` + `pcSheetStyle` when
+  `PorcelanLook.on`, else `KeretemPage` + `vkSheetStyle`; every Keretem opener uses it (the shell's `keretemOpen`, the old
+  `MaPage` and `NaploPage` counters). `CreditUnlockDoor` does the same for the unlock sheet (the chat's „Mélyebben” denial
+  in `BoopTabView`, and Keretem's own +1 extra on a 402). Switch off is the old sheets with their old detents.
+- **One set of rules** (`ios/Boop/Kredit/KeretemRules.swift`, `@MainActor`): title with the monthly price, the meters'
+  filter, units, background values, extra and pack prices, the 80 % note, product ids, App Store or forint tier price,
+  the renewal text (non-breaking Plus price) and the pack price; moved unchanged out of `KeretemPage` / `SzintValaszto`,
+  which now call it. Tests: `BoopTests/KeretemRulesTests`.
+- **Screens** (`ios/Boop/Porcelan/Kredit/`): `PKeretemPage` (status pill, balance `PCDial` with the next grant as its
+  band, the amount, renew or Free line, stale line; the 80 % Atlas note; `PKeretemNap` — today's earnable credit rows
+  and the week's dots; „Ami még maradt” meters with `PCBar` and the „+1 … ma” extras; „Mit ér egy kredit”; „Szint
+  váltása” and the pack button), `PSzintValaszto` (the tiers as `PCChoiceTiles`, the chosen tier's detail in a well,
+  its one action, the legal lines and restore), `PCreditPackSheet` and `PCreditUnlockSheet` (now and after,
+  `PKreditBeforeAfter`). Neutral (#274), scenes `tervez` and `cel`, feature icons via `PKredit.symbol` (clay set).
+- Review: `-preview shell -porcelan YES -previewKeretem YES [-previewCredit pro|plus|plus80|free|offline]
+  [-previewCreditStore YES] [-previewKredit szint|pack|unlock|unlockUsed] [-previewKreditScroll day|meters|prices|actions]`.
+  Plan and parity (60 rows): [`2026-12-19-atepites-7-kredit`](../superpowers/plans/2026-12-19-atepites-7-kredit.md).
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

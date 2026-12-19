@@ -393,7 +393,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-19, mixed) ·
-  [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress) ·
+  [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
@@ -700,7 +700,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### credit
 
-*BE + API* · read next: [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress)
+*BE + API* · read next: [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/credit`
   - **entities→tables:** `CreditAccountEntity`→`credit_account`, `CreditLedgerEntity`→`credit_ledger`,
@@ -949,7 +949,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### llmlog
 
 *BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-19, mixed) ·
-  [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress)
+  [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`

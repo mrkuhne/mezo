@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 12 / 39 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 13 / 39 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -31,7 +31,7 @@
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
 | 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | hátra |
 | 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | hátra |
-| 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | hátra |
+| 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | kész 2026-12-19 (`mezo-r36n9.421.24`, #280) |
 
 ## Ma és a napi ritmus
 
