@@ -8,10 +8,25 @@ struct PIndulasFlow: View {
     @State private var model: IndulasModel
     @Environment(\.pcFigureSex) private var profileSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(RutinHub.self) private var rutinHub: RutinHub?
+    /// Page 18's Rutin wizard; leaving or finishing it ends the first run.
+    @State private var launch: RutinLaunch?
+    /// False in the replay: page 18 only ends it.
+    private let buildsRutin: Bool
 
     init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
-         onDone: @escaping @MainActor () -> Void) {
+         buildsRutin: Bool = true, onDone: @escaping @MainActor () -> Void) {
         _model = State(initialValue: IndulasModel(name: name, driver: driver, start: start, memory: memory, weighed: weighed, onDone: onDone))
+        self.buildsRutin = buildsRutin
+    }
+
+    private var onBuild: (() -> Void)? {
+        guard buildsRutin, rutinHub != nil else { return nil }
+        let m = model
+        return {
+            launch = RutinLaunch(draft: indulasRutinDraft(trajectory: m.trajectory, targetKg: m.targetKg, tempo: m.tempo,
+                                                          activity: m.activity, wake: m.wake, anchor: m.anchor))
+        }
     }
 
     var body: some View {
@@ -26,6 +41,9 @@ struct PIndulasFlow: View {
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: model.page)
         .environment(\.pcFigureSex, model.sex ?? profileSex)
         .sensoryFeedback(.error, trigger: model.problem) { _, now in now != nil }
+        .fullScreenCover(item: $launch, onDismiss: { Task { await model.finish() } }) { l in
+            if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) }
+        }
         .vkScheme()
         #if DEBUG
         .task { await model.seedForStill() }
@@ -52,7 +70,7 @@ struct PIndulasFlow: View {
         case .emlek: PIEmlekPage(m: model)
         case .atlas: PIAtlasPage(m: model)
         case .beszel: PIBeszelPage(m: model)
-        case .rutin: PIRutinPage(m: model)
+        case .rutin: PIRutinPage(m: model, onBuild: onBuild)
         }
     }
 }
