@@ -63,30 +63,34 @@ struct PSulyHetPage: View {
 
     // MARK: The week's numbers
 
-    /// The week's card in the page's one style: a value, and under it a quiet caption. One big figure (the average).
+    /// The week's card, built of rows: the average (the one big figure) with the step from the week before, then one
+    /// self-explaining line each for what he ate, what he burned and his workouts. No caption under a value.
     private func summary(_ m: PSulyWeekSummary, loading: Bool) -> some View {
-        PCWell(padding: 22, radius: PC.tileRadius, tint: hue, lead: true) {
-            VStack(alignment: .leading, spacing: 20) {
-                HStack(alignment: .top, spacing: 12) {
-                    fact(Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
-                            .foregroundStyle(m.averageKg == nil ? PC.ink3 : PC.ink),
-                         m.weighIns == 0 ? "nem mértél" : "heti átlag · \(m.weighIns) mérés")
+        PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "Nem mértél").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                        .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    if m.averageKg != nil { Text("átlag").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
                     Spacer(minLength: 8)
                     if let c = m.change, abs(c) >= 0.05 {
-                        fact(HStack(spacing: 4) {
+                        HStack(spacing: 3) {
                             PCSymbol(c < 0 ? "arrow.down.right" : "arrow.up.right").font(.subheadline.weight(.bold))
-                            Text("\(sulyKg(abs(c))) kg").font(PCFont.number(20, .semibold, relativeTo: .title3))
-                        }.foregroundStyle(PC.ink), "az előző héthez")
-                        .padding(.top, 8)
+                            Text("\(sulyKg(abs(c))) kg").font(PCFont.number(19, .semibold, relativeTo: .title3))
+                        }
+                        .foregroundStyle(PC.ink2)
                     }
                 }
-                HStack(alignment: .top, spacing: 8) {
-                    energy(m.eatenAverage, "bevitt naponta", hue: .food, loading: loading)
-                    energy(m.burnedAverage, "elégetett naponta", hue: .load, loading: loading)
-                    fact(Text(m.workouts == 0 ? "–" : "\(m.workouts) edzés").font(PCFont.number(20, .semibold, relativeTo: .title3))
-                            .foregroundStyle(m.workouts == 0 ? PC.ink3 : PC.ink),
-                         m.workoutKcal > 0 ? "\(PSulyWeekBuild.kcal(m.workoutKcal)) kcal" : "a héten")
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 14)
+                PCRule(inset: 0)
+                row("fork.knife", .food, m.eatenAverage.map { "\(PSulyWeekBuild.kcal($0)) kcal bevitel naponta" }, loading: loading)
+                PCRule(inset: 0)
+                row("flame.fill", .load, m.burnedAverage.map { "\(PSulyWeekBuild.kcal($0)) kcal égetés naponta" }, loading: loading)
+                if m.workouts > 0 {
+                    PCRule(inset: 0)
+                    PFactRow(symbol: "dumbbell.fill", hue: .load, trailing: "\(PSulyWeekBuild.kcal(m.workoutKcal)) kcal") {
+                        Text("\(m.workouts) edzés")
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,23 +105,10 @@ struct PSulyHetPage: View {
             .compactMap { $0 }.joined(separator: ", "))
     }
 
-    private func fact(_ value: some View, _ caption: String) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
-            value.lineLimit(1).minimumScaleFactor(0.6)
-            Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.8)
+    @ViewBuilder private func row(_ symbol: String, _ hue: PCHue, _ text: String?, loading: Bool) -> some View {
+        PFactRow(symbol: symbol, hue: hue) {
+            if let text { Text(text) } else if loading { PCBone(width: 180, height: 18) } else { Text("nincs adat").foregroundStyle(PC.ink3) }
         }
-    }
-
-    @ViewBuilder private func energy(_ v: Int?, _ caption: String, hue: PCHue, loading: Bool) -> some View {
-        Group {
-            if v == nil && loading {
-                fact(PCBone(width: 64, height: 22), caption)
-            } else {
-                fact(Text(v.map { "\(PSulyWeekBuild.kcal($0)) kcal" } ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3))
-                        .foregroundStyle(v == nil ? PC.ink3 : hue.text), caption)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: The chart
@@ -159,10 +150,7 @@ struct PSulyHetPage: View {
     private func dayRow(_ d: PSulyDay) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(d.weekday + (d.isToday ? " · ma" : "")).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    Text(sulyShortDate(d.date)).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                }
+                Text(d.isToday ? "Ma" : "\(d.weekday), \(sulyShortDate(d.date))").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
@@ -170,7 +158,6 @@ struct PSulyHetPage: View {
                             .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
                         if d.weight != nil { Text("kg").font(PCFont.footnote).foregroundStyle(PC.ink3) }
                     }
-                    if d.logs.count > 1 { Text("\(d.logs.count) mérés").font(PCFont.footnote).foregroundStyle(PC.ink3) }
                 }
             }
             if let note = d.logs.first?.note {

@@ -103,20 +103,32 @@ struct PAlvasPage: View {
             .compactMap { $0 }.joined(separator: ", ")
         return Button { onLink(.sleep) } label: {
             PCTile(tint: Self.hue, lead: true) {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 0) {
+                    // the card's one big figure, then one self-explaining row per fact (no caption under a value)
                     HStack(alignment: .firstTextBaseline, spacing: 8) {
-                        PCSymbol("moon.zzz.fill").font(.title3).foregroundStyle(Self.hue.text).accessibilityHidden(true)
-                        Text(s.map { hoursMinutes($0.totalMin) } ?? "–").font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
+                        Text(s.map { hoursMinutes($0.totalMin) } ?? "Nincs alvásadat")
+                            .font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                             .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        if s != nil { Text("alvás").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.right").font(.headline.weight(.bold)).foregroundStyle(PC.ink3)
-                            .accessibilityHidden(true)
                     }
-                    HStack(alignment: .top, spacing: 8) {
-                        value("moon.fill", s?.deepMin.map { "\($0)" }, unit: "p", label: "mély alvás", trend: deepTrend)
-                        value("heart.fill", hr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus", trend: 0)
-                        // the clock times stand in „Mit tehetsz" (Elalvás · Ébredés), never twice on one page
-                        Spacer(minLength: 0).frame(maxWidth: .infinity)
+                    .padding(.bottom, 12)
+                    if let deep = s?.deepMin {
+                        PCRule(inset: 0)
+                        PFactRow(symbol: "moon.fill", hue: Self.hue) {
+                            HStack(spacing: 6) {
+                                Text("\(deep) perc mély alvás")
+                                if deepTrend != 0 {
+                                    PCSymbol(deepTrend > 0 ? "arrow.up.right" : "arrow.down.right").font(.subheadline.weight(.bold))
+                                        .foregroundStyle(deepTrend > 0 ? PC.better : PC.worse)
+                                }
+                            }
+                        }
+                    }
+                    if let hr {
+                        PCRule(inset: 0)
+                        PFactRow(symbol: "heart.fill", hue: .load) { Text("Nyugalmi pulzus \(hr)") }
                     }
                 }
             }
@@ -126,23 +138,6 @@ struct PAlvasPage: View {
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint("Megnyitja: \(DrillText.sleepDetail)")
-    }
-
-    private func value(_ symbol: String, _ v: String?, unit: String, label: String, trend: Int) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                PCSymbol(symbol).font(.footnote).foregroundStyle(Self.hue.text)
-                Text(v ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3))
-                    .foregroundStyle(v == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                if v != nil, !unit.isEmpty { Text(unit).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                if trend != 0 {
-                    PCSymbol(trend > 0 ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.bold))
-                        .foregroundStyle(trend > 0 ? PC.better : PC.worse)
-                }
-            }
-            Text(label).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     // MARK: - The doors
@@ -160,7 +155,6 @@ struct PAlvasPage: View {
     private var deepDoor: some View {
         let values = brief.day.deepSleepWeek
         let w = weekSeries(values)
-        let n = Self.weekNumbers(values)
         return Button { deepOpen = true } label: {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
@@ -171,8 +165,7 @@ struct PAlvasPage: View {
                     } else {
                         Color.clear.frame(height: 54)
                     }
-                    Text(n.map { "átlag \($0.average) p · 7 nap" } ?? "kevés még az adat")
-                        .font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                    if w == nil { Text("Kevés még az adat").font(PCFont.body).foregroundStyle(PC.ink3) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -191,13 +184,12 @@ struct PAlvasPage: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
                     doorHead("Előzmények")
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(avg.map { hoursMinutes($0) } ?? "–").font(PCFont.number(30, .semibold, relativeTo: .title))
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(avg.map { hoursMinutes($0) } ?? "–").font(PCFont.number(28, .semibold, relativeTo: .title))
                             .foregroundStyle(avg == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        if avg != nil { Text("átlag").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
                     }
                     .frame(height: 54, alignment: .bottom)
-                    Text(avg == nil ? "hétről hétre" : "7 éjszaka átlaga").font(PCFont.footnote).foregroundStyle(PC.ink2)
-                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
