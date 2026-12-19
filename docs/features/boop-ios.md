@@ -3,7 +3,7 @@ title: Boop — native iOS app
 type: feature-domain
 status: in-progress
 updated: 2026-12-19
-tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
+tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
   - ios/BoopKit/Sources
@@ -2404,6 +2404,28 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   chatSources|chatMemories|chatFacts|chatCouncil [-pcDetailPage YES]`, `-previewOpen chatCards -chatCard recipe|menu
   -chatCardEdit YES [-previewOffline YES]`. Tests: `BoopTests/PChatLapokTests`. Plan and parity (42 rows):
   [`2026-12-19-atepites-3b-chat-lapok`](../superpowers/plans/2026-12-19-atepites-3b-chat-lapok.md).
+### Porcelán Sport (row 23, `mezo-r36n9.421.21`, 2026-12-19)
+
+- **Door:** `NapView`'s room drill shows `PSportPage` for `.sport` when `PorcelanLook.on` (else `SportRoom`), so every
+  `.room(RoomEntry(.sport))` lands there (the Edzés sport card and its buttons, the Ma wall, `MaiPath`, Kezdőlap; a
+  `sub: "log"` entry opens the log sheet). The sheets keep their types: `SportLogSheet`, `SportSkipSheet`,
+  `SportSlotSheet`, `SportEventSheet` and `SportWhySheet` pick their face in `body` (`porcelain` in
+  `ios/Boop/Porcelan/Sport/PSportSheets.swift`, the old body renamed `classic`; their `@State` lost `private` so the
+  extension shares the state and the save), so the „+" panel's Sport, the Napló Sport row and the Edzés „Egyedi
+  sport" tile get the new sheet too.
+- **Page** (`ios/Boop/Porcelan/Sport/`, Edzés rose skin): head (back · „Sport" · round „Sport rögzítése" · Atlas pearl
+  → chat); one raised tray of the four inner pages (Ma · Hét · Napló · Test; 2×2 at accessibility sizes). **Ma:** one
+  `PCSceneCard` (the day's sport scene, headline + line, the week dial in sport blue; the foot holds the figures,
+  chips, note and the actions), Atlas's sentence, „A napod" timeline, the week's day cards, „Amire figyelek".
+  **Hét:** lead well (headline, figures, two lanes), Atlas's sentence, the 6-week load chart, the weekly rhythm
+  (slots, events, kinds). **Napló:** Atlas's sentence, the 4-week lead with the effort spark, one tray of waiting and
+  logged sessions (tap → edit). **Test:** Atlas's sentence, the body map (old `NKBodyMap` drawing) with wrapping mode
+  chips, the shoulder chart, rest between the two, the hints with „miért?".
+- **Logic is shared:** same `SportStore`, closures, toasts and undo as `SportRoom`; derived values in `PSportText`
+  (scene order, object, lead figures without the dial's count, `leadLine`/`leadSpoken` that name the next sport when
+  there is none today, `atlas()` for the one shared „Boop …" sentence). Tests `BoopTests/PSportTextTests.swift` (9).
+- 146 / 146 parity rows (plan [`2026-12-19-atepites-23-sport`](../superpowers/plans/2026-12-19-atepites-23-sport.md));
+  switch off unchanged; no new picture (0 USD).
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 

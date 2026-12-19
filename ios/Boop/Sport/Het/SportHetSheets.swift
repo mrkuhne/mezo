@@ -11,10 +11,11 @@ struct SportSlotSheet: View {
     let week: SportOverview?
     let save: (SportSlot) async throws -> Void
     let delete: (SportSlot) async throws -> Void
-    @State private var slot: SportSlot
-    @State private var place: String
-    @State private var busy = false
-    @State private var problem: String?
+    @State var slot: SportSlot
+    @State var place: String
+    @State var busy = false
+    @State var problem: String?
+    @Environment(\.dismiss) var dismiss
 
     init(slot: SportSlot, isNew: Bool, others: [SportSlot], week: SportOverview?,
          save: @escaping (SportSlot) async throws -> Void, delete: @escaping (SportSlot) async throws -> Void) {
@@ -23,9 +24,14 @@ struct SportSlotSheet: View {
         _place = State(initialValue: slot.location ?? "")
     }
 
-    private var edited: SportSlot { var s = slot; s.location = place; return s }
+    var edited: SportSlot { var s = slot; s.location = place; return s }
 
+    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
     var body: some View {
+        if PorcelanLook.on { porcelain } else { classic }
+    }
+
+    private var classic: some View {
         VKSheetFrame(tone: .terheles, eyebrow: isNew ? "Új rendszeres alkalom" : "Rendszeres alkalom",
                      title: isNew ? "Mikor sportolsz?" : sportSlotTitle(slot), scene: TrainScene.sport(SportKind(wire: slot.sport), label: slot.sport)) {
             SportKindCard(title: "Milyen sport?", selected: SportKind(wire: slot.sport)) { slot.sport = $0.rawValue }
@@ -65,7 +71,7 @@ struct SportSlotSheet: View {
                          down: { slot.durationMin = max(15, slot.durationMin - 15) }, up: { slot.durationMin = min(360, slot.durationMin + 15) })
     }
 
-    private func run(_ op: () async throws -> Void) async {
+    func run(_ op: () async throws -> Void) async {
         busy = true
         defer { busy = false }
         do {
@@ -84,10 +90,11 @@ struct SportEventSheet: View {
     let today: String
     let create: (SportEventDraft) async throws -> Void
     let delete: (SportEvent) async throws -> Void
-    @State private var draft: SportEventDraft
-    @State private var place = ""
-    @State private var busy = false
-    @State private var problem: String?
+    @State var draft: SportEventDraft
+    @State var place = ""
+    @State var busy = false
+    @State var problem: String?
+    @Environment(\.dismiss) var dismiss
 
     /// `date` pre-fills the new event's day (a caller that knows the day); nil = a week from today.
     init(existing: SportEvent?, today: String, date: String? = nil, create: @escaping (SportEventDraft) async throws -> Void,
@@ -96,7 +103,12 @@ struct SportEventSheet: View {
         _draft = State(initialValue: SportEventDraft(date: date ?? sportAddDays(today, 7), time: "09:00", durationMin: 120, kind: "match"))
     }
 
+    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
     var body: some View {
+        if PorcelanLook.on { porcelain } else { classic }
+    }
+
+    private var classic: some View {
         VKSheetFrame(tone: .terheles, eyebrow: existing == nil ? "Új esemény" : "Egyszeri esemény",
                      title: existing.map(sportEventTitle) ?? "Mikor lesz?", scene: "naptar") {
             if let e = existing { shown(e) } else { form }
@@ -146,7 +158,7 @@ struct SportEventSheet: View {
                          down: { draft.durationMin = max(15, draft.durationMin - 15) }, up: { draft.durationMin = min(360, draft.durationMin + 15) })
     }
 
-    private func run(_ op: () async throws -> Void) async {
+    func run(_ op: () async throws -> Void) async {
         busy = true
         defer { busy = false }
         do {

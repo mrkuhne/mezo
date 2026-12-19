@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 16 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 17 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -62,7 +62,7 @@
 | 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
 | 21 | Blokképítő | Izmok · Napok · Blokk, napi szerkesztő lapok, hetek | ~3 000 | nem | hátra |
 | 22 | Új blokk | az új blokk varázslója, „miért" lapok | ~2 500 | nem | hátra |
-| 23 | Sport | a Sport oldala, heti lapok, rögzítő és kihagyó lap | 2 300 | részben (sportkártya) | hátra |
+| 23 | Sport | a Sport oldala, heti lapok, rögzítő és kihagyó lap | 2 300 | részben (sportkártya) | **kész** (2026-12-19, `mezo-r36n9.421.21`, beolvasztás: `claude/atepites-23-sport-c00b4f`, #284; 146 / 146 megvan; Edzés rózsaszín, a rajzokban kondi rózsaszín, sport kék; egy jelenetkártya a mai sportnak; a fejben „Sport rögzítése" minden belső oldalon; minden belépő, az Edzés sportkártyája, az „Egyedi sport", a „+" panel és a Napló sora, az új oldalra vagy lapra visz; nincs új kép) |
 
 ## Test
 
