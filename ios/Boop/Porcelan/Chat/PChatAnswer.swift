@@ -32,8 +32,12 @@ struct PChatAnswer: View {
             PChatRichText(text: message.text)
                 .textSelection(.enabled)
             if message.state == .failed {
-                PCSecondaryButton("Újra", symbol: "arrow.clockwise", action: onRetry)
-                    .accessibilityLabel("A válasz megszakadt, újra")
+                HStack(spacing: 10) {
+                    Text("A válasz megszakadt").font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2)
+                        .accessibilityHidden(true)
+                    PCSecondaryButton("Újra", symbol: "arrow.clockwise", action: onRetry)
+                        .accessibilityLabel("A válasz megszakadt, újra")
+                }
             } else if message.state == .shown {
                 if message.degraded {
                     Text("Most rövidebben válaszoltam, mert ma már sokat kérdeztél.").font(PCFont.footnote).foregroundStyle(PC.ink3)
