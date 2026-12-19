@@ -2,7 +2,7 @@
 
 > Issue `mezo-r36n9.421.18` · map row **30 — Belépés és indulás** · look: Atlas · Porcelán, neutral (#274), behind the
 > „Új kinézet" switch (#264) · research: [`atlas-onboarding/01-felfedezo.md`](../research/atlas-onboarding/01-felfedezo.md)
-> · status: **waiting for owner OK ①** (what we build). The look and the plan are OK ②.
+> · status: **OK ① given** (owner, 2026-12-19: „Jóváhagyom"). The look and the plan are OK ②.
 
 ## 0. Tulajdonosi összefoglaló
 
