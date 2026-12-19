@@ -2,26 +2,33 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`; first cut experiment mezo-r36n9.438). A sync of
-/// the prototype's weight page with today's `SulyRoom`: the same store (`SulyStore`), the same log action
-/// (`openPick(.quick(.weight))`), the same three tabs (Ma · Test · Napló) and the two explainers; no new logic.
-/// Header: back · wordmark · „i" (how the pace is read). The hero is the pace score's dial beside the scale scene, the
-/// head's two lines and the one primary action. Opened by the shell's room door (`.suly`) and by `SulyRoom` itself
-/// when the switch is on, so every entry lands here.
+/// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
+/// inner tabs, everything given room; the details behind doors. Top to bottom: the pace dial beside the scale with
+/// the head's two lines and the one action; the trend card (the smoothed weight and its weekly pace against the plan);
+/// the goal's road; the three doors (the week page, the 12 weeks' drawer, the body drawer); ask Atlas. The same store
+/// (`SulyStore`), the same log action (`openPick(.quick(.weight))`), the same two explainers; no new logic. Opened by
+/// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
     let onBack: () -> Void
 
     @Environment(SulyStore.self) private var store: SulyStore?
     @Environment(\.openPick) private var openPick
     @Environment(\.openDestination) private var openDestination
-    @SceneStorage("suly.tab") private var selected: String = "Ma"
     @State private var info: SulyInfo?
+    @State private var weekOpen = false
+    @State private var curveOpen = false
+    @State private var bodyOpen = false
 
     init(onBack: @escaping () -> Void) {
         self.onBack = onBack
         #if DEBUG
-        // Simulator review: `-sulyTab Test|Napló` opens the page on that tab (the old room's flag).
-        _selected = SceneStorage(wrappedValue: UserDefaults.standard.string(forKey: "sulyTab") ?? "Ma", "suly.tab")
+        // Simulator review: `-sulyOpen het|gorbe|test` opens that door at once.
+        switch UserDefaults.standard.string(forKey: "sulyOpen") {
+        case "het": _weekOpen = State(initialValue: true)
+        case "gorbe": _curveOpen = State(initialValue: true)
+        case "test": _bodyOpen = State(initialValue: true)
+        default: break
+        }
         #endif
     }
 
@@ -37,12 +44,17 @@ struct PTestWeightPage: View {
             .frame(height: 48)
         } content: {
             hero
-            PCInnerTabs(["Ma", "Test", "Napló"], selected: $selected, hue: Self.hue)
-            switch selected {
-            case "Test": PSulyTest(store: store, hue: Self.hue, openInfo: { info = $0 }, ask: ask)
-            case "Napló": PSulyNaplo(store: store, hue: Self.hue)
-            default: PSulyMa(store: store, hue: Self.hue, ask: ask,
-                             openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
+            if let store, let s = store.snapshot {
+                VStack(spacing: PC.gap * 2) {
+                    PSulyTrendCard(s: s, store: store, hue: Self.hue)
+                    PSulyGoal(s: s, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
+                    PSulyDoors(s: s, hue: Self.hue, openWeek: { weekOpen = true }, openCurve: { curveOpen = true },
+                               openBody: { bodyOpen = true })
+                    PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
+                }
+            } else {
+                PSulyBlockState(store: store)
+                PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
             }
         }
         .refreshable { await store?.load(force: true) }
@@ -51,6 +63,15 @@ struct PTestWeightPage: View {
         .task { await store?.load(force: true) }
         .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
             PSulyInfoSheet(info: i, hue: Self.hue).pcSheetStyle()
+        }
+        .sheet(isPresented: $curveOpen) {
+            if let s = store?.snapshot { PSulyCurveSheet(s: s, hue: Self.hue).pcSheetStyle([.large]) }
+        }
+        .sheet(isPresented: $bodyOpen) {
+            if let store { PSulyBodySheet(store: store, hue: Self.hue, ask: ask).pcSheetStyle([.large]) }
+        }
+        .navigationDestination(isPresented: $weekOpen) {
+            PSulyHetPage(store: store, hue: Self.hue, onBack: { weekOpen = false })
         }
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -95,7 +116,9 @@ struct PTestWeightPage: View {
             VStack(spacing: 4) {
                 Text(h.headline).font(PCFont.group).foregroundStyle(PC.ink).multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
-                if !h.sentence.isEmpty {
+                    // with data the sentence repeats the trend card and the goal's road: it is spoken, not shown
+                    .accessibilityHint(store?.snapshot != nil ? h.sentence : "")
+                if !h.sentence.isEmpty, store?.snapshot == nil {
                     Text(h.sentence).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }

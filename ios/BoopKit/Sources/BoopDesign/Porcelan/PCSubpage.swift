@@ -42,7 +42,7 @@ public struct PCGoalRoad: View {
                 let x0 = r, w = size.width - 2 * r, mid = size.height / 2
                 func x(_ f: Double) -> CGFloat { x0 + w * CGFloat(f) }
                 let base = CGRect(x: x0 - track / 2, y: mid - track / 2, width: w + track, height: track)
-                ctx.fill(Path(roundedRect: base, cornerRadius: track / 2), with: .color(PC.shade(0.10)))
+                ctx.fill(Path(roundedRect: base, cornerRadius: track / 2), with: .color(PC.ink3.opacity(0.18)))
                 let lit = CGRect(x: x(p.from) - track / 2, y: mid - track / 2, width: max(x(p.to) - x(p.from) + track, track), height: track)
                 let fill: GraphicsContext.Shading = {
                     if case .band = kind { return .color(hue.strong.opacity(0.38)) }
@@ -93,7 +93,9 @@ public struct PCWeighChart: View {
             Canvas { ctx, size in
                 let all = dots.map(\.kg) + line.map(\.kg) + (target.map { [$0] } ?? [])
                 guard let lo0 = all.min(), let hi0 = all.max() else { return }
-                let lo = (lo0 - 0.4).rounded(.down), hi = max((hi0 + 0.4).rounded(.up), lo + 1)
+                let lo = (lo0 - 0.4).rounded(.down)
+                var hi = max((hi0 + 0.4).rounded(.up), lo + 2)
+                if Int(hi - lo) % 2 == 1 { hi += 1 }   // the middle line on a whole kilogram
                 let left: CGFloat = 34, top: CGFloat = 8, bottom: CGFloat = 6
                 let w = size.width - left - 6, h = size.height - top - bottom
                 func y(_ v: Double) -> CGFloat { top + h * CGFloat(1 - (v - lo) / (hi - lo)) }
@@ -166,7 +168,12 @@ public struct PCEnergyWeek: View {
                 let ws = days.compactMap(\.weight)
                 if let lo = ws.min(), let hi = ws.max() {
                     let span = max(hi - lo, 0.6)
-                    func wy(_ v: Double) -> CGFloat { 18 + (topH - 26) * CGFloat(1 - (v - (lo + hi - span) / 2 - 0) / span) }
+                    let floor = (lo + hi - span) / 2
+                    let room: CGFloat = topH - 34
+                    func wy(_ v: Double) -> CGFloat {
+                        let f: Double = 1 - (v - floor) / span
+                        return 26 + room * CGFloat(f)
+                    }
                     var path = Path(); var started = false
                     for (i, d) in days.enumerated() {
                         guard let v = d.weight else { continue }

@@ -2,12 +2,13 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The Alvás page in Atlas · Porcelán** (row 24b, `mezo-r36n9.421.16`). Today's `AlvasRoom` in the canon: the same
-/// brief, the same context (the bedtime reminder, the pulse drill), the same tabs (Ma · Hét · Előzmények) and
-/// tonight's short path; no new logic. Header: back · wordmark · „i" (the sleep score's explainer, the score page's
-/// sheet). The hero is the sleep score's dial beside the waking scene. The night card opens the night's details
-/// (`onLink(.sleep)` → the shared `SleepSheet` door → `PAlvasNightSheet`). Opened by `AlvasRoom` when the switch is on,
-/// so every entry of the room lands here. Not the sleep *score* page (`PScoreDetailPage`, row 8).
+/// **The Alvás page in Atlas · Porcelán** (row 24b, `mezo-r36n9.421.16`). Owner, 2026-12-19: the same calm
+/// shape as the Súly page, no inner tabs. Top to bottom: the sleep score's dial beside the waking scene with the
+/// headline; the night card (opens the night's details: `onLink(.sleep)` → the shared `SleepSheet` door →
+/// `PAlvasNightSheet`); Atlas's sentence; two doors — the deep sleep's 7 days (a drawer, with what moved it) and the
+/// nights week by week (a page); the pulse; tonight's short path with the bedtime reminder; ask Atlas. The same brief
+/// and context as the old room; no new logic. Opened by `AlvasRoom` when the switch is on, so every entry lands
+/// here. Not the sleep *score* page (`PScoreDetailPage`, row 8).
 struct PAlvasPage: View {
     let brief: Brief
     let ctx: MaiContext
@@ -15,8 +16,11 @@ struct PAlvasPage: View {
     let onBack: () -> Void
 
     @Environment(\.openDestination) private var openDestination
-    @State private var selected = "Ma"
+    @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var info = false
+    @State private var deepOpen = false
+    @State private var historyOpen = false
 
     /// Alvás's own violet, which is also the Test page's: the page and its card wear the same hue.
     static let hue = PCHue.sleep
@@ -34,18 +38,30 @@ struct PAlvasPage: View {
             .frame(height: 48)
         } content: {
             hero(c)
-            PCInnerTabs(["Ma", "Hét", "Előzmények"], selected: $selected, hue: Self.hue)
-            switch selected {
-            case "Hét": het
-            case "Előzmények": elozmenyek
-            default: ma(c)
+            VStack(spacing: PC.gap * 2) {
+                nightCard
+                if !c.sentence.isEmpty { PCAtlasNote(text: c.sentence) }
+                doors
+                pulse
+                tonight
+                PSulyAsk(title: "Kérdezd Atlast az alvásodról", ask: ask)
             }
-            tonight
         }
         .sheet(isPresented: $info) { PScoreInfoSheet(kind: .alvas).pcSheetStyle() }
+        .sheet(isPresented: $deepOpen) { PAlvasDeepSheet(brief: brief, ask: ask).pcSheetStyle([.large]) }
+        .navigationDestination(isPresented: $historyOpen) {
+            PAlvasHistoryPage(brief: brief, onBack: { historyOpen = false })
+        }
+        .task { await vitals?.load() }
         .toolbar(.hidden, for: .navigationBar)
         #if DEBUG
-        .onAppear { if let t = UserDefaults.standard.string(forKey: "previewRoomTab") { selected = t } }
+        .onAppear {
+            switch UserDefaults.standard.string(forKey: "alvasOpen") {
+            case "mely": deepOpen = true
+            case "elozmenyek": historyOpen = true
+            default: break
+            }
+        }
         #endif
     }
 
@@ -73,26 +89,10 @@ struct PAlvasPage: View {
         .padding(.top, 4)
     }
 
-    // MARK: - Ma
-
-    @ViewBuilder private func ma(_ c: MaiCopy) -> some View {
-        nightCard
-        if !c.sentence.isEmpty { PCAtlasNote(text: c.sentence) }
-        if let s = brief.day.sleep, roomShowsHypnogram(s) { stages(s) }
-        if !HiddenAreas.isHidden(.pulzus) {
-            Button { ctx.drill(.pulzus) } label: {
-                PCTray { PCShelfRow(symbol: "heart.fill", hue: .load, title: "Pulzus", line: "Nyugalmi és napi pulzus", opens: true) }
-            }
-            .buttonStyle(PCPress())
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Pulzus: nyugalmi és napi pulzus")
-            .accessibilityAddTraits(.isButton)
-        }
-        PSulyAsk(title: "Kérdezd Atlast az alvásodról", ask: ask)
-    }
+    // MARK: - The night
 
     /// The lead card, raised because it opens the night's details: the night's length, its deep part with the week's
-    /// direction, the resting pulse, the clock times.
+    /// direction, the resting pulse (the clock times are spoken here and shown in „Mit tehetsz").
     private var nightCard: some View {
         let s = brief.day.sleep
         let deepTrend = Self.deepTrend(s?.deepMin, week: brief.day.deepSleepWeek)
@@ -115,7 +115,8 @@ struct PAlvasPage: View {
                     HStack(alignment: .top, spacing: 8) {
                         value("moon.fill", s?.deepMin.map { "\($0)" }, unit: "p", label: "mély alvás", trend: deepTrend)
                         value("heart.fill", hr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus", trend: 0)
-                        value("bed.double.fill", s?.bedtime, unit: "", label: s?.wakeup.map { "ébredés \($0)" } ?? "elalvás", trend: 0)
+                        // the clock times stand in „Mit tehetsz" (Elalvás · Ébredés), never twice on one page
+                        Spacer(minLength: 0).frame(maxWidth: .infinity)
                     }
                 }
             }
@@ -144,115 +145,88 @@ struct PAlvasPage: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func stages(_ s: Brief.Sleep) -> some View {
-        VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Az éjszaka menete")
-            PCWell(padding: 16, radius: PC.tileRadius) {
-                VStack(alignment: .leading, spacing: 8) {
-                    PCHypnogram(segments: s.hypnogram.map { (stage: $0.stage, minutes: Double($0.minutes)) })
-                        .frame(height: 110)
-                    HStack { Text(s.bedtime ?? "–"); Spacer(); Text(s.wakeup ?? "–") }
-                        .font(PCFont.footnote.weight(.medium)).monospacedDigit().foregroundStyle(PC.ink3)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Alvásszakaszok \(s.bedtime ?? "")-tól \(s.wakeup ?? "")-ig. A lejjebb lévő szakaszok a mély alvás.")
+    // MARK: - The doors
+
+    /// The deep sleep's week (bars in a drawer) and the nights week by week (a page); side by side, stacked at the
+    /// largest text sizes.
+    @ViewBuilder private var doors: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(spacing: PC.gap) { deepDoor; historyDoor }
+        } else {
+            HStack(alignment: .top, spacing: PC.gap) { deepDoor; historyDoor }
         }
     }
 
-    // MARK: - Hét
-
-    @ViewBuilder private var het: some View {
+    private var deepDoor: some View {
         let values = brief.day.deepSleepWeek
-        VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Mélyalvás", line: "7 nap")
-            if let w = weekSeries(values) {
-                PCWell(padding: 16, radius: PC.tileRadius) {
-                    VStack(alignment: .leading, spacing: 14) {
-                        PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count),
-                                   hue: Self.hue, average: w.average)
-                            .frame(height: 150)
-                        weekNumbers(values)
+        let w = weekSeries(values)
+        let n = Self.weekNumbers(values)
+        return Button { deepOpen = true } label: {
+            PCTile {
+                VStack(alignment: .leading, spacing: 10) {
+                    doorHead("Mélyalvás")
+                    if let w {
+                        PCWeekBars(values: w.values, labels: Array(repeating: "", count: w.values.count), hue: Self.hue, average: w.average)
+                            .frame(height: 54)
+                    } else {
+                        Color.clear.frame(height: 54)
                     }
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(Self.weekSpoken(values))
-            } else {
-                PSulyQuiet(text: DrillText.noWeek)
-            }
-        }
-        if !brief.day.observations.isEmpty {
-            VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Ami hatott rá")
-                PCTray {
-                    VStack(spacing: 0) {
-                        ForEach(Array(brief.day.observations.enumerated()), id: \.offset) { k, o in
-                            if k > 0 { PCRule() }
-                            // one sentence with its key words in bold: the old card's bold title repeated them
-                            let p = observationParts(o)
-                            HStack(alignment: .top, spacing: 12) {
-                                PCGlyphSeat("sparkles", hue: Self.hue, size: 38)
-                                (Text(p.lead) + Text(o.bold).fontWeight(.semibold).foregroundColor(PC.ink) + Text(p.tail))
-                                    .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                            }
-                            .padding(.horizontal, 16).padding(.vertical, 12)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
-            }
-        }
-        PSulyAsk(title: "Kérdezd Atlast, mitől alszol jobban", ask: ask)
-    }
-
-    /// The three numbers a week is read by: the average, the best day and today against them.
-    @ViewBuilder private func weekNumbers(_ values: [Int?]) -> some View {
-        if let n = Self.weekNumbers(values) {
-            HStack(alignment: .top, spacing: 8) {
-                PCStat("heti átlag", value: "\(n.average)", unit: "p", size: 22).frame(maxWidth: .infinity, alignment: .leading)
-                PCStat("a hét legjobbja", value: "\(n.best)", unit: "p", size: 22).frame(maxWidth: .infinity, alignment: .leading)
-                HStack(alignment: .lastTextBaseline, spacing: 4) {
-                    PCStat("ma", value: n.today.map { "\($0)" } ?? "–", unit: "p", hue: Self.hue, size: 22)
-                    if let t = n.today, t != n.average {
-                        PCSymbol(t > n.average ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.bold))
-                            .foregroundStyle(t > n.average ? PC.better : PC.worse)
-                    }
+                    Text(n.map { "átlag \($0.average) p · 7 nap" } ?? "kevés még az adat")
+                        .font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Self.weekSpoken(values) + ". Megnyitja, mi hatott rá.")
+        .accessibilityAddTraits(.isButton)
     }
 
-    // MARK: - Előzmények
-
-    @ViewBuilder private var elozmenyek: some View {
-        let rows = Array(drillDays(.alvas, brief).reversed())       // today on top
-        VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("A napok mögötte", line: rows.isEmpty ? nil : "mély alvás")
-            if rows.isEmpty {
-                PSulyQuiet(text: "Néhány nap adat után itt sorakoznak a napjaid, a legfrissebb elöl.")
-            } else {
-                PCTray {
-                    VStack(spacing: 0) {
-                        ForEach(Array(rows.enumerated()), id: \.element.day) { i, r in
-                            if i > 0 { PCRule() }
-                            HStack(spacing: 12) {
-                                Text(r.day).font(r.today ? PCFont.bodyStrong : PCFont.body).foregroundStyle(PC.ink)
-                                    .frame(minWidth: 64, alignment: .leading)
-                                PCBar(fraction: r.fill, hue: Self.hue, height: 8)
-                                Text(r.value).font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                                    .frame(minWidth: 56, alignment: .trailing)
-                            }
-                            .padding(.horizontal, 18).frame(minHeight: 52)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(r.day)\(r.today ? ", ma" : ""): \(r.value) mély alvás")
-                        }
+    private var historyDoor: some View {
+        let nights = vitals?.nights ?? []
+        let last7 = nights.suffix(7).map(\.minutes).filter { $0 > 0 }
+        let avg = last7.isEmpty ? nil : last7.reduce(0, +) / last7.count
+        return Button { historyOpen = true } label: {
+            PCTile {
+                VStack(alignment: .leading, spacing: 10) {
+                    doorHead("Előzmények")
+                    HStack(alignment: .firstTextBaseline, spacing: 3) {
+                        Text(avg.map { hoursMinutes($0) } ?? "–").font(PCFont.number(30, .semibold, relativeTo: .title))
+                            .foregroundStyle(avg == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                     }
+                    .frame(height: 54, alignment: .bottom)
+                    Text(avg == nil ? "hétről hétre" : "7 éjszaka átlaga").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                        .lineLimit(1).minimumScaleFactor(0.8)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        PSulyAsk(title: "Kérdezd Atlast a hosszú távú alvásodról", ask: ask)
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Előzmények: " + (avg.map { "az elmúlt hét átlaga \(hoursMinutes($0))" } ?? "még nincs adat")
+                            + ". Megnyitja az éjszakáidat hétről hétre.")
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func doorHead(_ title: String) -> some View {
+        HStack {
+            Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+        }
+    }
+
+    @ViewBuilder private var pulse: some View {
+        if !HiddenAreas.isHidden(.pulzus) {
+            Button { ctx.drill(.pulzus) } label: {
+                PCTray { PCShelfRow(symbol: "heart.fill", hue: .load, title: "Pulzus", line: "Nyugalmi és napi pulzus", opens: true) }
+            }
+            .buttonStyle(PCPress())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Pulzus: nyugalmi és napi pulzus")
+            .accessibilityAddTraits(.isButton)
+        }
     }
 
     // MARK: - Ma este (the area's short path)

@@ -124,7 +124,7 @@ enum PSulyWeekBuild {
         let workout = kcal > 0 ? kcal : nil
         let base = active.flatMap { $0 > 0 ? $0 : nil } ?? movement?.burned?.kcal
         let burned: Int? = base.map { max($0, workout ?? 0) } ?? workout
-        let names = blocks.map { b in b.title ?? b.activity ?? (b.kind == .gym ? "Edzés" : "Sport") }
+        let names = blocks.map { b in b.title ?? (b.kind == .gym ? "Edzés" : MovementCopy.activityName(b.activity)) }
         return PSulyDayEnergy(eaten: eaten.flatMap { $0 > 0 ? $0 : nil }, burned: burned, workout: workout, workouts: names)
     }
 

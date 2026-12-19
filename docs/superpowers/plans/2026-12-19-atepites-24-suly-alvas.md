@@ -23,11 +23,32 @@ shows only the picture rounds (the scenes `merleg`, `ebredes`, `alvas`), the A1 
 | Ma: the Alvás score tile | row 8 | the sleep **score** page, not this one (unchanged) |
 | The bedtime reminder's notification | — | opens no page (checked: its taps route to the daily-loop covers only) |
 
-## Screens
+## Screens (second cut, owner 2026-12-19)
 
-`PTestWeightPage` (Súly: hero + three inner tabs `PSulyMa` · `PSulyTest` · `PSulyNaplo`, states: loaded, loading bones,
-error / no net with retry, cached with the „Nincs net" line, no Rutin, no weigh-ins) · `PSulyInfoSheet` (two
-explainers) · `PAlvasPage` (Alvás: hero + Ma · Hét · Előzmények + „Mit tehetsz") · `PAlvasNightSheet`.
+The owner rejected the first cut's three inner tabs („nagyon sok a bloat info … rendezetlenek a szövegek … a napló meg
+egy végtelen görgetés") and chose, in three answers: **one page with doors**; the week page's day shows **weight,
+eaten, burned, the workout's part apart**; **Alvás the same way**.
+
+- `PTestWeightPage` — hero (pace dial + scale, headline, „Súly rögzítése"), `PSulyTrendCard` (trend + weekly pace vs
+  plan, the one coloured card), `PSulyGoal` (the goal's road `PCGoalRoad`: start · now · goal or the band; done · left
+  · weeks; Rutin door; no Rutin: the count), `PSulyDoors` (A hét with its 7 day dots · 12 hét with a spark · Test with
+  the fat %), ask Atlas. States: loaded, bones, error / no net with retry, cached „Nincs net" line, no Rutin, empty.
+- `PSulyHetPage` (pushed) — `PWeekPager`: the week's name between two arrows, swiped sideways back 12 weeks; the
+  week's average and step, eaten / burned per day averages, workouts; `PCEnergyWeek` (weight beads over eaten vs
+  burned bars, workout part solid) + `PCEnergyKey`; the days newest first (weight, note, eaten · burned · workout with
+  its name). Energy read per shown week: intake days (`TestadatokStore.days`), today's eaten (`kajaDay`), Health
+  active energy (`VitalsStore.days`, 90 days), workouts (`movementDays` + `dayMovement`). No server change.
+- `PSulyCurveSheet` (drawer) — 12 weeks' numbers, `PCWeighChart` (every weigh-in, the trend, the goal), the Rutin's
+  road (`PCPlanCurve`), the weeks' averages with their steps (the old Napló's weekly averages).
+- `PSulyBodySheet` (drawer) — fat % · lean · BMI, the two 90-day lines, the body explainer inline, ask Atlas.
+- `PSulyInfoSheet` — the pace explainer.
+- `PAlvasPage` — hero (sleep score + `ebredes`), the night card (opens `PAlvasNightSheet`), Atlas's sentence, two doors
+  (Mélyalvás with mini bars · Előzmények with the 7 nights' average), Pulzus (hidden area), „Mit tehetsz" with the
+  bedtime reminder, ask Atlas.
+- `PAlvasDeepSheet` (drawer) — today · week average · best, the 7 bars, „Ami hatott rá" (the old Hét tab).
+- `PAlvasHistoryPage` (pushed) — `PWeekPager` over the nights the phone keeps (`VitalsStore.nights`, 31): average,
+  best night, bars, nights with deep minutes where the brief has them (the old Előzmények tab, now week by week).
+- `PAlvasNightSheet` — unchanged from the first cut.
 
 ## Parity list (83 rows: 83 megvan)
 
@@ -60,16 +81,16 @@ neither; nothing is invented).
 
 ## Az én döntéseim (he can correct them)
 
-- **Inner tabs on a pushed page** (`PCInnerTabs`, new kit file `PCSubpage.swift`): one raised tray, the chosen tab
-  pressed in, in the page's hue, as the bottom menu shows the chosen page. Composed from existing parts.
-- **Hero = the area's score** (pace for Súly, sleep score for Alvás) as a dial beside the scene already placed for the
-  page (`merleg`, `ebredes`), like the score pages (row 8). The night sheet keeps `alvas`. No new picture.
-- **One coloured card**: Súly's today card (read-only, pressed in), Alvás's night card (raised, it opens the details).
-- **Text diet**: the Alvás headline once (not three times), Atlas's sentence once in its own note; an observation is one
-  sentence with its key words in bold (the old bold title repeated them); the two „go to tab" buttons of the old grid
-  are the tabs.
-- Charts drawn natively, new in the same kit file: `PCPlanCurve` (plan after today dashed), `PCHypnogram`,
-  `PCStageLegend`, `PCWeekBars`.
+- **No inner tabs**; the first cut's `PCInnerTabs` is removed from the kit. Doors are raised tiles; drawers open large.
+- **New kit parts** (all in `PCSubpage.swift`, native vector): `PCGoalRoad`, `PCWeighChart`, `PCEnergyWeek` +
+  `PCEnergyKey`; `PCWeekBars` gained `lit:`. Kept from the first cut: `PCPlanCurve`, `PCHypnogram`, `PCStageLegend`.
+- **Eaten wears the food hue, burned the training hue** on the week page, so the source reads at a glance.
+- **Burned = Health's active energy**, the workout's part inside it (never added on top); a day without active energy
+  falls back to the movement day's own burn.
+- **Text diet**: with data the Súly head's sentence is spoken, not shown (it repeats the trend card and the goal's
+  road); the Alvás night card drops the clock times (they stand in „Mit tehetsz"); the hypnogram lives in the night
+  sheet only.
+- **The 12 weeks' first number is labelled with its date** (the trend may start later than 12 weeks back).
 
 ## The owner's question (one)
 
