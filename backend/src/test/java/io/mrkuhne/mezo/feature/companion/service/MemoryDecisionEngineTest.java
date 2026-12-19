@@ -183,7 +183,7 @@ class MemoryDecisionEngineTest {
                 FactRelation.CORRECTION, MemoryAction.CORRECT,
                 FactRelation.REFINEMENT, MemoryAction.REFINE,
                 FactRelation.ENDS, MemoryAction.ARCHIVE,
-                FactRelation.SAME, MemoryAction.REINFORCE,
+                FactRelation.SAME, MemoryAction.REQUEST_CONFIRMATION, // B5: "the same" of a replacement is the owner's call
                 FactRelation.TEMPORAL_CHANGE, MemoryAction.SUPERSEDE,
                 FactRelation.COEXISTS, MemoryAction.SUPERSEDE,
                 FactRelation.AMBIGUOUS, MemoryAction.SUPERSEDE);
@@ -211,5 +211,53 @@ class MemoryDecisionEngineTest {
         assertThat(MemoryDecisionEngine.ambiguous(live(LIVE, "train", 0.79, 0.2), SAME, AMBIGUOUS)).isFalse();
         assertThat(MemoryDecisionEngine.ambiguous(live(LIVE, "train", 0.79, 0.5), SAME, AMBIGUOUS)).isTrue();
         assertThat(MemoryDecisionEngine.ambiguous(live(LIVE, "train", 0.93, 0.9), SAME, AMBIGUOUS)).isFalse();
+    }
+
+    private static Neighbour cued(Neighbour.Kind kind, UUID id, double cosine) {
+        return new Neighbour(kind, id, "train", cosine, 0.2, true);
+    }
+
+    @Test
+    void testDecide_shouldAskInsteadOfReinforcing_whenTheJudgeSaysSameOnACuedLivePair() {
+        Decision d = decide(new Input("train", null, null, null, null, List.of(cued(Neighbour.Kind.LIVE, LIVE, 0.88)),
+                Map.of(LIVE, FactRelation.SAME), false));
+        assertThat(d.action()).isEqualTo(MemoryAction.REQUEST_CONFIRMATION);
+        assertThat(d.targetFactId()).isEqualTo(LIVE); // kept so the proposal can show the related fact
+    }
+
+    @Test
+    void testDecide_shouldAskInsteadOfMerging_whenTheJudgeSaysSameOnACuedPendingPair() {
+        Decision d = decide(new Input("train", null, null, null, null,
+                List.of(cued(Neighbour.Kind.PENDING, PENDING, 0.88)), Map.of(PENDING, FactRelation.SAME), false));
+        assertThat(d.action()).isEqualTo(MemoryAction.REQUEST_CONFIRMATION);
+        assertThat(d.targetCandidateId()).isNull();
+    }
+
+    @Test
+    void testDecide_shouldAskInsteadOfReinforcing_whenTheJudgeSaysSameOnTheExtractorsReplacement() {
+        Decision d = decide(new Input("train", null, null, null, LIVE, List.of(), Map.of(LIVE, FactRelation.SAME), false));
+        assertThat(d.action()).isEqualTo(MemoryAction.REQUEST_CONFIRMATION);
+        assertThat(d.targetFactId()).isEqualTo(LIVE);
+    }
+
+    @Test
+    void testDecide_shouldKeepReinforceAndMerge_whenSameWithoutACueOrReplacement() {
+        Decision live = decide(new Input("train", null, null, null, null, List.of(live(LIVE, "train", 0.88, 0)),
+                Map.of(LIVE, FactRelation.SAME), false));
+        Decision pending = decide(new Input("train", null, null, null, null, List.of(pending(0.88, 0)),
+                Map.of(PENDING, FactRelation.SAME), false));
+        assertThat(live.action()).isEqualTo(MemoryAction.REINFORCE);
+        assertThat(pending.action()).isEqualTo(MemoryAction.MERGE);
+    }
+
+    @Test
+    void testDecide_shouldNeverLetABlockedNeighbourDriveAnAction() {
+        UUID blocked = UUID.randomUUID();
+        Neighbour strong = new Neighbour(Neighbour.Kind.BLOCKED, blocked, "train", 0.99, 1.0, false);
+        Decision d = decide(new Input("train", null, null, null, null, List.of(strong),
+                Map.of(blocked, FactRelation.SAME), false));
+        assertThat(d.action()).isEqualTo(MemoryAction.CREATE);
+        assertThat(d.reason()).isEqualTo("new");
+        assertThat(MemoryDecisionEngine.ambiguous(strong, SAME, AMBIGUOUS)).isFalse();
     }
 }
