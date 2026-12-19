@@ -5,7 +5,8 @@ import BoopDesign
 /// ATLAS · Porcelán — a score's detail page (Regeneráció, Terhelés, Alvás), the representative Ma detail. Same content
 /// as the shipping `ScoreDetailPage` (`ScoreDetailContent`), new face: a one-row sub-page header (back · wordmark ·
 /// info), the dial on the plinth, the values as pressed-in wells (they are read, not tapped), Atlas's reading, the
-/// sum of signals, the score's part of the timeline and the trends against the usual band.
+/// sum of signals, the score's part of the timeline and the trends against the usual band. Synced with today's page in
+/// the Ma aloldalai run (`mezo-r36n9.421.12`): the Porcelán explainer sheet, Atlas's name, the spoken dial.
 struct PScoreDetailPage: View {
     let kind: ScoreKind
     let onBack: () -> Void
@@ -21,7 +22,13 @@ struct PScoreDetailPage: View {
     private var content: ScoreDetailContent {
         ScoreDetailContent(kind: kind, brief: brief, vitals: vitals?.readings ?? [:], vitalsUnavailable: vitals?.unavailable ?? true)
     }
-    private var hue: PCHue { content.ring.pcHue }
+    private var hue: PCHue {
+        #if DEBUG
+        // look round: `-pScoreHue ma` shows every score page in Ma's teal, for the comparison with the score's own hue
+        if UserDefaults.standard.string(forKey: "pScoreHue") == "ma" { return .recovery }
+        #endif
+        return content.ring.pcHue
+    }
     private var lean: PCLean { kind == .terheles ? .warm : .cool }
 
     var body: some View {
@@ -36,7 +43,7 @@ struct PScoreDetailPage: View {
                     sumGroup(b, score: c.ring.percent)
                 }
                 if let reading = c.reading {
-                    PCAtlasNote(title: reading.title, text: reading.text, stamp: brief.map { "ma \(maClock($0.generatedAt))" },
+                    PCAtlasNote(title: PScoreText.readingTitle(reading.title), text: reading.text, stamp: brief.map { "ma \(maClock($0.generatedAt))" },
                                 door: "Beszéljük meg", onOpen: onChat)
                 }
                 if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
@@ -61,9 +68,15 @@ struct PScoreDetailPage: View {
             .padding(.bottom, 4)
         }
         .background { PCGround(lean: lean) }
-        .task { await vitals?.load() }
+        .task {
+            #if DEBUG
+            // stills: `-pScoreInfo YES` opens the explainer with the page
+            if UserDefaults.standard.bool(forKey: "pScoreInfo") { info = true }
+            #endif
+            await vitals?.load()
+        }
         .sheet(isPresented: $info) {
-            ScoreInfoSheet(kind: kind).vkSheetStyle()
+            PScoreInfoSheet(kind: kind).pcSheetStyle()
         }
         .toolbar(.hidden, for: .navigationBar)
     }
@@ -83,6 +96,9 @@ struct PScoreDetailPage: View {
                        valueText: c.ring.percent.map { "\($0)" }, over: c.ring.over, accessibilityName: kind.title)
             }
             }
+            // the dial speaks as on the old page (the score, its caption and the band); the figure stays silent
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(c.ring.accessibility)
             if !c.heroWord.isEmpty {
                 PCStatusPill(c.heroWord, hue: hue)
             } else if c.ring.percent == nil {
@@ -95,7 +111,6 @@ struct PScoreDetailPage: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.top, 4)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Values: read-only wells
@@ -182,6 +197,15 @@ struct PScoreDetailPage: View {
         .accessibilityLabel(c.spoken)
     }
 
+    /// The score's own glyph (the explainer sheet's head).
+    static func glyph(_ kind: ScoreKind) -> String {
+        switch kind {
+        case .regeneracio: symbol("regen")
+        case .terheles: symbol("terheles")
+        case .alvas: symbol("alvas")
+        }
+    }
+
     static func symbol(_ key: String) -> String {
         switch key {
         case "alvas": "moon.zzz.fill"
@@ -246,8 +270,11 @@ struct PScoreDetailPage: View {
                     Text(t.unit).font(PCFont.bodyStrong).foregroundStyle(PC.ink3)
                     Spacer(minLength: 0)
                     if let s = t.status {
-                        Label(s.text, systemImage: s.icon).font(.caption.weight(.semibold)).foregroundStyle(s.color)
-                            .labelStyle(.titleAndIcon).lineLimit(1).minimumScaleFactor(0.8)
+                        HStack(spacing: 4) {
+                            PCSymbol(s.icon)
+                            Text(s.text)
+                        }
+                        .font(.caption.weight(.semibold)).foregroundStyle(s.color).lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
                 PCSpark(values: t.series, hue: hue, target: t.band.map { ($0.lowerBound + $0.upperBound) / 2 })
@@ -257,6 +284,16 @@ struct PScoreDetailPage: View {
         .frame(minHeight: 190)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(t.accessibility)
+    }
+}
+
+/// The Porcelán score page's own words (pure, tested in `PScoreTextTests`).
+enum PScoreText {
+    /// Atlas's note already carries the name „ATLAS", so the old default title („Boop olvasata") is dropped rather
+    /// than renamed; a real headline from the brief stays.
+    static func readingTitle(_ title: String) -> String? {
+        let t = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return t.isEmpty || t == "Boop olvasata" ? nil : t
     }
 }
 

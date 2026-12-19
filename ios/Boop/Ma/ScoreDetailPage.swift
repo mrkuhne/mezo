@@ -167,14 +167,15 @@ struct ScoreInfoSheet: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(kind.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
+                Text(Self.text(kind)).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
             }
             .padding(24)
         }
         .vkScheme()
     }
 
-    private var text: String {
+    /// The explainer's words, shared with the Porcelán sheet (`PScoreInfoSheet`).
+    static func text(_ kind: ScoreKind) -> String {
         switch kind {
         case .regeneracio:
             "Mennyire pihented ki magad, 0 és 100 között. 70-ről indul, ez egy átlagos jó nap. Ehhez adódik vagy ebből megy "

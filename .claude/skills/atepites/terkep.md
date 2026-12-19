@@ -36,7 +36,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | hátra |
+| 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **folyamatban** (`mezo-r36n9.421.12`) |
 | 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
 | 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
 | 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | hátra |
