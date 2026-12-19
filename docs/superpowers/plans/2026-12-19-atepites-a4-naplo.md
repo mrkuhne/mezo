@@ -13,7 +13,7 @@ the Porcelán page through A2's shared header (`pcBell` / `pcCredit`, set by the
 „Header doors"); no page change is needed. The shared code the page uses (journal capture, day marks, check-in and
 evening covers, the quick sheets, `AHetedStore`) is the same object for both faces.
 
-So this run builds **no code**. It proves parity, writes the books, and ships the row as `kész`.
+So this run builds **no new block**. It proves parity, writes the books, and ships the row as `kész`.
 
 ## Entries (with the switch on, all land on `PNaploPage`)
 
@@ -93,3 +93,16 @@ server refresh fills the last 14 days; older days show a dot only if the phone a
   egyetlen hátralévő lépés).
 - Képköltség: **0 dollár** (nincs új kép).
 - Más jegy fájljához nem nyúlok: a közös fejléc és keret az A2-é volt, a Test oldal az A6-é.
+
+## Eltérések a tervtől (after the owner's „Mehet", 2026-12-19)
+
+The fresh-context review (most capable model) found no lost function and six small differences. Three were fixed in
+`PNaplo*` (the run's own files), three stay as the owner's text diet decided:
+
+- **Fixed:** the journal sheet has its close button again (`xmark`, „Bezárás", as the old sheet's frame had); the Edzés
+  row's value is dimmed when no workout is done (as on the old page); each average card tells VoiceOver its place
+  („2. kártya a négyből", the old carousel's „2 / 4"). DEBUG `-naploJournal YES` opens the journal sheet for stills.
+- **Kept (text diet):** the sheet's hint lines and the 7-day note (the date picker enforces the same range); today's
+  empty „Ma még nincs napló-sor." (the empty field with „Mi történt?" says it); Stressz without a check-in shows „–"
+  (the words stay in the spoken label). „Másik nap" tapped while „Tegnap" is chosen now opens the picker on yesterday
+  (the old sheet ignored that tap); the saved day is the same.

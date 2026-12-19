@@ -91,8 +91,11 @@ struct PNaploPage: View {
         }
         .vkToast($toast)
         #if DEBUG
-        // Simulator review: `-naploCalendar YES` opens the calendar.
-        .task(id: env != nil) { if env != nil, UserDefaults.standard.bool(forKey: "naploCalendar") { calendarOpen = true } }
+        // Simulator review: `-naploCalendar YES` opens the calendar, `-naploJournal YES` the journal sheet.
+        .task(id: env != nil) {
+            if env != nil, UserDefaults.standard.bool(forKey: "naploCalendar") { calendarOpen = true }
+            if env != nil, UserDefaults.standard.bool(forKey: "naploJournal") { journalOpen = true }
+        }
         #endif
         .toolbar {
             // the keyboard's own bar covers the well's buttons while typing: the save lives here too
@@ -308,7 +311,7 @@ struct PNaploPage: View {
             PCTile(padding: 0, tint: .load) {
                 PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
                           value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                          valueColor: PC.ink2, opens: true)
+                          valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
             }
         }
         .buttonStyle(PCPress())

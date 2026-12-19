@@ -300,7 +300,14 @@ struct PNaploAverageCarousel: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(a11y(item))
+        .accessibilityLabel(a11y(item) + position(item))
+    }
+
+    /// The old carousel's „1 / 4" for VoiceOver, now in each card's label.
+    private func position(_ item: NaploDayAverage) -> String {
+        guard items.count > 1, let i = items.firstIndex(where: { $0.id == item.id }) else { return "" }
+        let of = [2: "kettőből", 3: "háromból", 4: "négyből"][items.count] ?? "\(items.count) közül"
+        return ". \(i + 1). kártya a \(of)"
     }
 
     private func dials(_ item: NaploDayAverage) -> some View {
@@ -555,7 +562,12 @@ struct PNaploJournalSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
-                Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                HStack {
+                    Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    // the old sheet's close button (VKSheetFrame); leaving keeps nothing and shows no toast
+                    PCRoundButton("xmark", label: "Bezárás", size: 40) { onDone(nil) }
+                }
                 PCWell(padding: PC.tilePadding) {
                     TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(PC.ink3), axis: .vertical)
                         .lineLimit(3...8)
