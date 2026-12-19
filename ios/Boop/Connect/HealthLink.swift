@@ -39,6 +39,22 @@ final class HealthLink {
         store.set(true, forKey: "boop.health.connected.\(userId)")
     }
 
+    /// Health alone (the new first run asks for Health and the calendar at two separate moments). False = Health is
+    /// not available on this device; the link counts as connected either way, as `requestPermissions` always did.
+    func requestHealth() async -> Bool {
+        let available = HealthKitReader.isAvailable
+        if available { try? await health.requestAuthorization() }
+        connected = true
+        store.set(true, forKey: "boop.health.connected.\(userId)")
+        return available
+    }
+
+    /// The calendar alone.
+    func requestCalendar() async { calendarAccess = await calendar.requestAccess() }
+
+    /// Read access to Health for the first run's findings (the import itself keeps nothing).
+    var reader: any HealthReader { health }
+
     /// Types added since the user connected: HealthKit says "should request" and the system sheet then lists
     /// only the new ones. Asked at most once per launch of the link.
     func requestNewTypesIfNeeded() async {

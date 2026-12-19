@@ -2447,6 +2447,60 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   [-pCheckinItem pain|painYes|craving|<key>]`. Plan and parity (50 rows):
   [`2026-12-19-atepites-9-bejelentkezes`](../superpowers/plans/2026-12-19-atepites-9-bejelentkezes.md).
 
+### Porcelán Belépés és indulás — the new first run (row 30, `mezo-r36n9.421.18`, 2026-12-19)
+
+Not a re-skin: the first run was redesigned after research on how leading apps onboard (spec
+[`2026-12-19-atlas-indulas-design.md`](../superpowers/specs/2026-12-19-atlas-indulas-design.md), plan
+[`2026-12-19-atlas-indulas.md`](../superpowers/plans/2026-12-19-atlas-indulas.md), research
+`docs/superpowers/research/atlas-onboarding/`). Behind „Új kinézet" only; with the switch off `AuthFlow` and
+`OnboardingFlow` are today's.
+
+- **Pages** (`ios/Boop/Porcelan/Indulas/`): sign-in / welcome / registration (`PIndulasAuth.swift`, same session
+  calls and `AuthForm` rules; a device that signed in before opens on sign-in), then four chapters on `PCStepPage`
+  with a chapter bar: *Rólad* (sex, birth, height, weight, „+385 kcal" informative page), *A célod* (goal, tempo,
+  lifestyle, sleep anchor, the plan page, „Egyben látja a napod"), *Az adataid* (Health, import, „Ezt látom" findings,
+  calendar, „Emlékszik rád"), *Atlas* (notifications + meeting Atlas, „Beszélgetésből épít", the Rutin offer). The
+  four „Mit tud Atlas" pages are full-screen drawn scenes on `PCShowPage` (kit, `PCStep.swift`).
+- **Model and drivers:** `IndulasModel` (pages, answers, moves, problem line; a failed write keeps the page and the
+  answers; the weight is logged once; the server's „onboarded" mark only after the last page, `onDone` once) talks to
+  `IndulasDriver`. `IndulasLive` writes through existing paths: profile as `OnboardingModel.saveProfile`, the weigh-in
+  as `logWeight`, lifestyle and goal through `TestadatokStore` (`saveProfile`, `tempoPreviews`, `applyGoal` with one
+  automatic retry on a stale preview), Health and the calendar at two moments (`HealthLink.requestHealth()` /
+  `requestCalendar()`; `requestPermissions()` calls both, unchanged), notifications via `SystemReminderCenter`, the
+  mark via `completeOnboarding`. `IndulasSample` is the invented-data driver (replay, stills, tests; DEBUG switches
+  `-indulasPage`, `-indulasGoal`, `-indulasNoWeight`, `-indulasFail plan|importEmpty|importFailed|importRunning|few|finish`,
+  `-indulasDoor loading|failed`, `-indulasAuth welcome|register|signin`).
+- **Findings** (`BoopCore/Indulas/IndulasInsights.swift`, pure): 60 days of Health nights and day rows → at most
+  three findings (weekday vs weekend sleep, short nights vs next-day steps, sleep after training days, bedtime spread
+  on a circular clock, resting pulse trend, most active weekday; cross-area first; averages only as fallback; nothing
+  under 7 nights or 7 step days). Sentences and drawings in `IndulasInsightText.swift`. Read-denied Health looks like
+  no data: the import ends „empty" and the findings page is skipped.
+- **Resume** (`IndulasMemory.swift`): per user id in UserDefaults (`atlas.indulas.<id>.…`): the page and answers, the
+  waiting plan (goal chosen without a weigh-in), the end time, the skipped weigh-in, the first steps seen done.
+  `PIndulasDoor` reads profile, weigh-ins and the season (`EvadClient.overview`, 404 = no goal) and opens at
+  `indulasStart(...)`, which clamps the memory to what the server confirms; loading and „Most nem érem el az
+  adataidat" + „Újra próbálom" states.
+- **Rutin:** the last page opens `RutinWizardCover` pre-filled by `indulasRutinDraft(...)` when the goal questions
+  were asked in this run (otherwise the wizard's own draft); leaving or finishing it ends the first run, and from then
+  on the main button („Kész") retries the end if the server mark failed.
+- **Gotchas (final review):** reopening on a loading page loads it (`IndulasModel.opened()`: offers, plan, import);
+  reopening on the findings goes back to the import (`indulasStart`); „Most kihagyom" on a failed import goes to the
+  calendar page; the live driver's previews are keyed by trajectory, target and the saved lifestyle; the import page
+  counts `HealthSync.totals`, not the last run's changes; without a device memory the door seeds sex, height, birth and
+  the latest weigh-in from the server.
+- **Replay:** „Indulás megnézése" in `PAccountSheet` (new look only) opens `PIndulasReplay`: the welcome, then the
+  whole flow on `IndulasSample`, nothing saved, no system dialog; a round „Bezárom" on every step page through the
+  kit's `PCStepClose` environment value.
+- **First days on Ma** (`PElsoLepesek.swift`, `PMaPage`): „Az első lépéseid" card for three calendar days after the
+  run (first meal, first check-in, evening close; the weigh-in first for someone who skipped it), from today's meals,
+  the day ledger and the weigh-ins; done steps stay ticked; the waiting plan is applied once after the first weigh-in
+  (`applyWaitingPlan`). The learning indicator (`PMaTanulas`, „n / 14 éjszaka") in the empty card.
+- **Tests:** `IndulasInsightsTests` (kit), `IndulasInsightTextTests`, `IndulasModelTests`, `IndulasLiveTests`
+  (+ `IndulasErrorPathTests`), `IndulasMemoryTests`, `IndulasRutinTests`, `IndulasReplayTests`, `ElsoLepesekTests`.
+- **Left out** (issues): sign-in comfort `mezo-r36n9.512`, account deletion `.513`, an Atlas-written finding `.514`,
+  a first-week programme `.515`, the „A Boop…" permission texts `.421.28`, the preview user's name `.516`, the chat's
+  first-days empty page `.421.29`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
