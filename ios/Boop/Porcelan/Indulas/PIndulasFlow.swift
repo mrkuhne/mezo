@@ -115,6 +115,14 @@ struct PIndulasDoor: View {
     }
 
     private func load() async {
+        #if DEBUG
+        // stills only (`-indulasDoor loading|failed`): the door's own two states
+        switch UserDefaults.standard.string(forKey: "indulasDoor") {
+        case "loading": return
+        case "failed": failed = true; return
+        default: break
+        }
+        #endif
         if Self.sample {
             ready = Ready(driver: IndulasSample(pace: Self.still ? 0 : 1), start: Self.start, memory: nil, weighed: false)
             return
