@@ -168,15 +168,15 @@ struct PSportPage: View {
     private var empty: some View {
         let obj = PSportText.object(.other)
         return PCSceneCard(hue: .load, scene: TrainScene.anySport, object: obj.name, fallback: obj.symbol) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Még nincs sportod").font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text("Még nincs sportod").font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+        } foot: {
+            VStack(alignment: .leading, spacing: 14) {
                 Text("Írd be a heti rendedet — például röpi hétfőn 18:00-kor. Utána mellé teszem a kondit, és röpi után az órád adataiból kitöltöm a naplót.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                PCPrimaryButton("Heti rend megadása", symbol: "calendar") { selected = "Hét" }
             }
-            .accessibilityElement(children: .combine)
-        } foot: {
-            PCPrimaryButton("Heti rend megadása", symbol: "calendar") { selected = "Hét" }
         }
     }
 
