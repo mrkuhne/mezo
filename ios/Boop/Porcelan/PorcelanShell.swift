@@ -244,7 +244,7 @@ struct PorcelanShell: View {
                 }
         case .aHeted:
             if let aHetedStore {
-                AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })
+                PAHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })   // row 5
             }
         case .testadatok(let start):
             if start == .page { PTestadatokRoot(onClose: pop) } else { TestadatokRoot(start: start, onClose: pop) }
