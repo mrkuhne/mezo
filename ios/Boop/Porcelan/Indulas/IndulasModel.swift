@@ -1,0 +1,311 @@
+import Foundation
+import Observation
+import BoopCore
+import BoopDesign
+
+// MARK: - Az új indulás (Átépítés 30, `mezo-r36n9.421.18`, spec docs/superpowers/specs/2026-12-19-atlas-indulas-design.md)
+//
+// The first run in the new look is one guided flow of short pages in four chapters. This file is its head: the pages
+// and their order, the answers, and the one door to the outside world (`IndulasDriver`). The pages never talk to the
+// session, the stores, Health or the system dialogs directly: the live driver does that for a real person, the sample
+// driver plays the same flow on invented data (the replay from Settings, the simulator stills, the tests).
+
+/// The pages after sign-in, in order. Pages 1–2 (welcome, registration, sign-in) live in `PIndulasAuth.swift`.
+enum IndulasPage: String, CaseIterable, Sendable {
+    case nem, szuletes, magassag, suly, miert
+    case cel, tempo, eletmod, alvas, terv
+    case egeszseg, behuzas, latom, naptar
+    case atlas, rutin
+
+    static let chapterNames = ["Rólad", "A célod", "Az adataid", "Atlas"]
+
+    var chapter: Int {
+        switch self {
+        case .nem, .szuletes, .magassag, .suly, .miert: 0
+        case .cel, .tempo, .eletmod, .alvas, .terv: 1
+        case .egeszseg, .behuzas, .latom, .naptar: 2
+        case .atlas, .rutin: 3
+        }
+    }
+
+    /// The pages this person walks: no tempo for Tartás, no import and no insights without Health, no insights when
+    /// the import found nothing.
+    static func path(maintain: Bool, healthSkipped: Bool, importEmpty: Bool) -> [IndulasPage] {
+        allCases.filter { p in
+            switch p {
+            case .tempo: !maintain
+            case .behuzas: !healthSkipped
+            case .latom: !healthSkipped && !importEmpty
+            default: true
+            }
+        }
+    }
+
+    /// Where `page` stands on `path`: its chapter and how far inside it.
+    static func mark(of page: IndulasPage, on path: [IndulasPage]) -> PCStepMark {
+        let mine = path.filter { $0.chapter == page.chapter }
+        let i = mine.firstIndex(of: page) ?? 0
+        return PCStepMark(chapter: page.chapter, of: chapterNames.count, fraction: Double(i + 1) / Double(max(mine.count, 1)),
+                          name: chapterNames[page.chapter])
+    }
+}
+
+/// The base plan as the plan page shows it (the server's proposal, read-only).
+struct IndulasPlan: Equatable, Sendable {
+    var trainDayKcal: Int
+    var restDayKcal: Int?
+    var sleepNeedMin: Int?
+    var bedtime: String?
+    var wake: String?
+}
+
+/// One tempo as the tempo page offers it.
+struct IndulasTempoOffer: Equatable, Identifiable, Sendable {
+    let tempo: TDTempo
+    let kgPerWeek: Double?
+    let kcal: Int?
+    /// „y. MMM d." of the target day, when the server gave one.
+    let arrives: String?
+    /// False = too fast for this person: shown, not choosable.
+    let ok: Bool
+    var id: TDTempo { tempo }
+}
+
+/// The 60-day import as its page draws it.
+struct IndulasImport: Equatable, Sendable {
+    enum State: Equatable, Sendable { case running, done, empty, failed }
+    var state: State = .running
+    var fraction: Double = 0
+    var nights = 0, days = 0, workouts = 0
+}
+
+/// One thing the person's own data already shows: a sentence and the chart that proves it. Never a cause, never advice.
+struct IndulasInsight: Identifiable, Equatable, Sendable {
+    enum Chart: Equatable, Sendable {
+        case columns([PCColumns.Column], marked: Int?, badge: String?)
+        case line([Double?], from: String, to: String)
+    }
+    let id: Int
+    let sentence: String
+    let chart: Chart
+    /// What it was counted from („58 éjszaka alapján").
+    let basis: String
+}
+
+/// What went wrong, in words the page can show.
+struct IndulasProblem: Error, Equatable { let text: String }
+
+/// The flow's one door to the world.
+@MainActor protocol IndulasDriver: AnyObject {
+    func saveProfile(sex: String, birth: Date, heightCm: Int) async throws(IndulasProblem)
+    func logWeight(_ kg: Double) async throws(IndulasProblem)
+    func saveLifestyle(_ activity: TDActivity) async throws(IndulasProblem)
+    func offers(trajectory: TDTrajectory, targetKg: Double) async -> [IndulasTempoOffer]
+    /// nil = no proposal can be computed yet (no weigh-in).
+    func plan(trajectory: TDTrajectory, targetKg: Double, tempo: TDTempo, wake: Bool, anchor: Date) async throws(IndulasProblem) -> IndulasPlan?
+    func applyPlan(trajectory: TDTrajectory, targetKg: Double, tempo: TDTempo, wake: Bool, anchor: Date) async throws(IndulasProblem)
+    /// The Health sheet. False = Health is not available here.
+    func askHealth() async -> Bool
+    func runImport(_ report: @escaping @MainActor (IndulasImport) -> Void) async
+    func insights() async -> [IndulasInsight]
+    func askCalendar() async
+    func askNotifications() async
+    /// Marks the first run done (the server flag for a real person; nothing in the replay).
+    func finish() async
+}
+
+/// The flow's state: where the person is, what they answered, and every step forward.
+@MainActor @Observable final class IndulasModel {
+    let name: String
+    let driver: any IndulasDriver
+    private let onDone: @MainActor () -> Void
+
+    var page: IndulasPage
+    /// Which way the last move went (the page slides in from that side).
+    private(set) var forward = true
+    private(set) var busy = false
+    var problem: String?
+
+    // Rólad
+    var sex: String?
+    var birth = Calendar.current.date(from: DateComponents(year: 1990, month: 6, day: 15)) ?? .now
+    var heightCm = 172.0
+    var weightKg = 75.0
+    private(set) var weightLogged = false
+    private(set) var weightSkipped = false
+
+    // A célod
+    var trajectory: TDTrajectory = .cut
+    var targetKg = 70.0
+    var tempo: TDTempo = .kozepes
+    var activity: TDActivity = .mixed
+    var wake = true
+    var anchor = Calendar.current.date(from: DateComponents(hour: 6, minute: 30)) ?? .now
+    private(set) var offers: [IndulasTempoOffer] = []
+    private(set) var plan: IndulasPlan?
+    private(set) var planLoading = false
+    /// The plan page sent the person back to change one answer: forward returns to the plan.
+    private(set) var editing = false
+
+    // Az adataid
+    private(set) var healthSkipped = false
+    private(set) var imp = IndulasImport()
+    private(set) var insights: [IndulasInsight] = []
+
+    init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, onDone: @escaping @MainActor () -> Void) {
+        self.name = name; self.driver = driver; self.page = start; self.onDone = onDone
+    }
+
+    var path: [IndulasPage] {
+        IndulasPage.path(maintain: trajectory == .maintain, healthSkipped: healthSkipped, importEmpty: imp.state == .empty)
+    }
+    var mark: PCStepMark { IndulasPage.mark(of: page, on: path) }
+    var canGoBack: Bool { page != .nem && !busy }
+    var hasWeight: Bool { weightLogged }
+    var firstName: String { name.split(separator: " ").last.map(String.init) ?? name }
+
+    // MARK: Moving
+
+    func back() {
+        guard canGoBack else { return }
+        problem = nil
+        if editing { editing = false; go(.terv, forward: false); return }
+        guard let i = path.firstIndex(of: page), i > 0 else { return }
+        go(path[i - 1], forward: false)
+    }
+
+    private func advance() {
+        problem = nil
+        if editing, page != .terv {
+            if page == .cel, trajectory != .maintain { go(.tempo, forward: true); return }
+            editing = false
+            go(.terv, forward: true); return
+        }
+        guard let i = path.firstIndex(of: page), i + 1 < path.count else { return }
+        go(path[i + 1], forward: true)
+    }
+
+    private func go(_ p: IndulasPage, forward f: Bool) {
+        forward = f
+        page = p
+        switch p {
+        case .tempo: Task { await loadOffers() }
+        case .terv: Task { await loadPlan() }
+        default: break
+        }
+    }
+
+    /// The plan page's rows: change one answer and come back.
+    func edit(_ p: IndulasPage) { editing = true; go(p, forward: false) }
+
+    private func run(_ work: () async throws(IndulasProblem) -> Void) async {
+        busy = true; problem = nil
+        defer { busy = false }
+        do { try await work(); advance() } catch { problem = error.text }
+    }
+
+    // MARK: The steps
+
+    /// Plain forward, for pages that write nothing.
+    func next() { advance() }
+
+    func pick(sex s: String) { sex = s }
+
+    /// Leaving the height page forward: the profile is written (again, if they came back and changed it).
+    func saveProfile() async {
+        guard let sex else { return }
+        await run { () async throws(IndulasProblem) in
+            try await driver.saveProfile(sex: sex, birth: birth, heightCm: Int(heightCm.rounded()))
+            if !weightLogged, targetKg == 70 { targetKg = (weightKg * 0.95).rounded() }
+        }
+    }
+
+    func logWeight() async {
+        if weightLogged { advance(); return }
+        await run { () async throws(IndulasProblem) in
+            try await driver.logWeight(weightKg)
+            weightLogged = true; weightSkipped = false
+            targetKg = (weightKg * (trajectory == .bulk ? 1.04 : 0.95) * 2).rounded() / 2
+        }
+    }
+
+    func skipWeight() { weightSkipped = true; advance() }
+
+    func pick(trajectory t: TDTrajectory) {
+        guard t != trajectory else { return }
+        trajectory = t
+        let base = weightLogged ? weightKg : targetKg
+        if t == .cut, targetKg >= base { targetKg = (base * 0.95 * 2).rounded() / 2 }
+        if t == .bulk, targetKg <= base { targetKg = (base * 1.04 * 2).rounded() / 2 }
+    }
+
+    func saveLifestyle() async {
+        await run { () async throws(IndulasProblem) in try await driver.saveLifestyle(activity) }
+    }
+
+    private func loadOffers() async {
+        offers = []
+        let got = await driver.offers(trajectory: trajectory, targetKg: targetKg)
+        offers = got
+        if let mine = got.first(where: { $0.tempo == tempo }), !mine.ok, let ok = got.first(where: \.ok) { tempo = ok.tempo }
+    }
+
+    private func loadPlan() async {
+        planLoading = true; problem = nil
+        defer { planLoading = false }
+        do {
+            plan = try await driver.plan(trajectory: trajectory, targetKg: targetKg, tempo: tempo, wake: wake, anchor: anchor)
+        } catch { plan = nil; problem = error.text }
+    }
+
+    func retryPlan() { Task { await loadPlan() } }
+
+    /// „Így jó": the goal, the tempo and the sleep anchor are saved together. Without a weigh-in they wait on the device.
+    func acceptPlan() async {
+        guard hasWeight else { advance(); return }
+        await run { () async throws(IndulasProblem) in
+            try await driver.applyPlan(trajectory: trajectory, targetKg: targetKg, tempo: tempo, wake: wake, anchor: anchor)
+        }
+    }
+
+    func connectHealth() async {
+        busy = true
+        let ok = await driver.askHealth()
+        busy = false
+        healthSkipped = !ok
+        advance()
+        if ok { await startImport() }
+    }
+
+    func skipHealth() { healthSkipped = true; advance() }
+
+    func startImport() async {
+        imp = IndulasImport()
+        await driver.runImport { [weak self] now in self?.imp = now }
+        if imp.state == .done { insights = await driver.insights() }
+    }
+
+    func skipImport() { healthSkipped = true; advance() }
+
+    func connectCalendar() async {
+        busy = true
+        await driver.askCalendar()
+        busy = false
+        advance()
+    }
+
+    func meetAtlas() async {
+        busy = true
+        await driver.askNotifications()
+        busy = false
+        advance()
+    }
+
+    /// The end of the flow, with or without the Rutin.
+    func finish() async {
+        busy = true
+        await driver.finish()
+        busy = false
+        onDone()
+    }
+}
