@@ -17,6 +17,9 @@ struct PScoreDetailPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var info = false
+    #if DEBUG
+    @MainActor private static var stillInfoShown = false
+    #endif
 
     private var brief: Brief? { morning?.brief }
     private var content: ScoreDetailContent {
@@ -57,8 +60,9 @@ struct PScoreDetailPage: View {
         }
         .task {
             #if DEBUG
-            // stills: `-pScoreInfo YES` opens the explainer with the page
-            if UserDefaults.standard.bool(forKey: "pScoreInfo") { info = true }
+            // stills: `-pScoreInfo YES` opens the explainer with the page, once per launch (the task runs again
+            // when the page reappears, e.g. back from the chat)
+            if UserDefaults.standard.bool(forKey: "pScoreInfo"), !Self.stillInfoShown { Self.stillInfoShown = true; info = true }
             #endif
             await vitals?.load()
         }
