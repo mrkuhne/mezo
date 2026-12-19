@@ -120,6 +120,14 @@ struct IndulasProblem: Error, Equatable { let text: String }
 }
 
 /// The flow's state: where the person is, what they answered, and every step forward.
+/// What the server already has of the person when the run starts without a device memory.
+struct IndulasKnown: Equatable {
+    var sex: String?
+    var heightCm: Double?
+    var birth: Date?
+    var weightKg: Double?
+}
+
 @MainActor @Observable final class IndulasModel {
     let name: String
     let driver: any IndulasDriver
@@ -163,11 +171,39 @@ struct IndulasProblem: Error, Equatable { let text: String }
     private(set) var planApplied = false
 
     /// `weighed` = the server already has a weigh-in. With a `memory` that holds an unfinished run, its answers come back.
+    /// The goal questions were asked in this run (or in the remembered one): only then does the Rutin get them.
+    private(set) var goalAnswered = false
+    /// Page 18's wizard has been opened: from then on the main button ends the run.
+    var rutinOpened = false
+    enum RutinAction: Equatable { case build, finish }
+    func rutinAction(canBuild: Bool) -> RutinAction { canBuild && !rutinOpened ? .build : .finish }
+
+    /// `weighed` = the server already has a weigh-in; `known` = what the server already has of the person (a reinstall
+    /// or another phone). With a `memory` that holds an unfinished run, its answers come back over both.
     init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
-         onDone: @escaping @MainActor () -> Void) {
-        self.name = name; self.driver = driver; self.page = start; self.memory = memory; self.onDone = onDone
+         known: IndulasKnown? = nil, onDone: @escaping @MainActor () -> Void) {
+        self.name = name; self.driver = driver; self.memory = memory; self.onDone = onDone
+        // the findings are counted from a fresh import: reopening on them goes back to the import
+        self.page = start == .latom ? .behuzas : start
         weightLogged = weighed
+        if let known {
+            sex = known.sex ?? sex; heightCm = known.heightCm ?? heightCm; birth = known.birth ?? birth
+            if let kg = known.weightKg { weightKg = kg; targetKg = (kg * 0.95 * 2).rounded() / 2 }
+        }
         if let s = memory?.saved { restore(s) }
+    }
+
+    /// Reopened on a page that loads (the app was closed there): load it as if the person had just arrived.
+    func opened() async {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "indulasPage") != nil { await seedForStill(); return }
+        #endif
+        switch page {
+        case .tempo: await loadOffers()
+        case .terv: await loadPlan()
+        case .behuzas: await startImport()
+        default: break
+        }
     }
 
     private func restore(_ s: IndulasSaved) {
@@ -180,6 +216,8 @@ struct IndulasProblem: Error, Equatable { let text: String }
         wake = s.wake
         anchor = Calendar.current.date(from: DateComponents(hour: s.anchorMinute / 60, minute: s.anchorMinute % 60)) ?? anchor
         healthSkipped = s.healthSkipped; planApplied = s.planApplied
+        let order = IndulasPage.allCases
+        goalAnswered = s.planApplied || (order.firstIndex(of: s.page) ?? 0) > (order.firstIndex(of: .cel) ?? 0)
     }
 
     private var anchorMinute: Int {
@@ -218,6 +256,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
 
     private func advance() {
         problem = nil
+        if page == .cel { goalAnswered = true }
         if editing, page != .terv {
             if page == .cel, trajectory != .maintain { go(.tempo, forward: true); return }
             editing = false
@@ -231,6 +270,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
     private(set) var loading: Task<Void, Never>?
 
     private func go(_ p: IndulasPage, forward f: Bool) {
+        loading?.cancel()      // a fetch for the page left behind must not land on this one
         forward = f
         page = p
         remember()
@@ -292,6 +332,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
     private func loadOffers() async {
         offers = []
         let got = await driver.offers(trajectory: trajectory, targetKg: targetKg)
+        guard !Task.isCancelled else { return }
         offers = got
         if let mine = got.first(where: { $0.tempo == tempo }), !mine.ok, let ok = got.first(where: \.ok) { tempo = ok.tempo }
     }
@@ -300,8 +341,13 @@ struct IndulasProblem: Error, Equatable { let text: String }
         planLoading = true; problem = nil
         defer { planLoading = false }
         do {
-            plan = try await driver.plan(trajectory: trajectory, targetKg: targetKg, tempo: tempo, wake: wake, anchor: anchor)
-        } catch { plan = nil; problem = error.text }
+            let got = try await driver.plan(trajectory: trajectory, targetKg: targetKg, tempo: tempo, wake: wake, anchor: anchor)
+            guard !Task.isCancelled else { return }
+            plan = got
+        } catch {
+            guard !Task.isCancelled else { return }
+            plan = nil; problem = error.text
+        }
     }
 
     func retryPlan() { Task { await loadPlan() } }
@@ -338,7 +384,9 @@ struct IndulasProblem: Error, Equatable { let text: String }
         if imp.state == .done { insights = await driver.insights() }
     }
 
-    func skipImport() { healthSkipped = true; advance() }
+    /// „Most kihagyom" on a failed import: without Health the import and the findings leave the path, so the next
+    /// page is the calendar (advancing on the new path would not find the import page any more).
+    func skipImport() { problem = nil; healthSkipped = true; go(.naptar, forward: true) }
 
     func connectCalendar() async {
         busy = true

@@ -107,6 +107,12 @@ struct IndulasInsightsTests {
         let (few, fewDays) = training(workouts: 5, after: 500)
         #expect(afterTraining(run(few, fewDays)) == nil)
     }
+    @Test func afterTrainingNeedsSixOtherNightsToo() {
+        // six training days in a row, then one other night: one comparison night is no finding
+        let nights = (1...7).map { night($0, $0 <= 6 ? 500 : 420) } + (8...14).map { night($0, 500) }
+        let days = (0...14).map { row($0, trained: $0 <= 5 || $0 >= 7) }
+        #expect(afterTraining(run(nights, days)) == nil)
+    }
 
     // MARK: bedtime spread
 
@@ -131,6 +137,15 @@ struct IndulasInsightsTests {
         }
         #expect(spreadMin == 120)
         #expect(usual == 23 * 60)
+    }
+    @Test func twoBedtimeClustersSayNothing() {
+        // shift work: half the nights at 22:00, half at 4:00 — the circular mean lands on a time never used
+        let nights = (0..<20).map { night($0, 420, bed: $0 % 2 == 0 ? 22 * 60 : 4 * 60) }
+        #expect(spread(run(nights)) == nil)
+    }
+    @Test func aBedtimeSpreadOverFourHoursSaysNothing() {
+        let nights = (0..<20).map { night($0, 420, bed: (21 * 60 + ($0 % 5) * 75) % 1440) }   // 21:00 … 2:00
+        #expect(spread(run(nights)) == nil)
     }
     @Test func bedtimeSpreadUnderItsFloor() {
         let nights = (0..<13).map { night($0, 420, bed: 23 * 60) }

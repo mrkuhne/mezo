@@ -18,6 +18,8 @@ import BoopCore
     private(set) var hasWeight: Bool
     /// The last three previews, so the plan page does not ask again for what the tempo page already has.
     private var previews: (key: String, value: [TDTempo: Result<EvadPreview, PlanFetchError>])?
+    /// The lifestyle saved in this run: the server's energy numbers depend on it, so it is part of the previews' key.
+    private var activity: TDActivity?
 
     init(client: Client, testadatok: TestadatokStore, link: HealthLink, reminders: any ReminderCenter = SystemReminderCenter(),
          hasWeight: Bool, calendar: Calendar = .current, onUnauthorized: @escaping @MainActor () -> Void) {
@@ -53,6 +55,7 @@ import BoopCore
     func saveLifestyle(_ activity: TDActivity) async throws(IndulasProblem) {
         do throws(PlanFetchError) {
             try await testadatok.saveProfile(TDProfileEdit(activityLevel: activity.rawValue))
+            self.activity = activity
         } catch {
             throw planProblem(error)
         }
@@ -61,7 +64,7 @@ import BoopCore
     // MARK: A célod
 
     private func load(_ trajectory: TDTrajectory, _ targetKg: Double) async -> [TDTempo: Result<EvadPreview, PlanFetchError>] {
-        let key = "\(trajectory.rawValue)-\(targetKg)"
+        let key = indulasPreviewKey(trajectory: trajectory, targetKg: targetKg, activity: activity)
         if let previews, previews.key == key { return previews.value }
         let got = await testadatok.tempoPreviews(trajectory: trajectory.rawValue, targetKg: trajectory == .maintain ? nil : targetKg)
         previews = (key, got)
@@ -123,7 +126,7 @@ import BoopCore
         await link.syncNow()
         poll.cancel()
         if link.sync.phase == .failed(.unauthorized) { onUnauthorized() }
-        report(indulasImport(link.sync.phase))
+        report(indulasImport(link.sync.phase, totals: link.sync.totals))
     }
 
     /// The import window read back from Health (the import keeps nothing): 60 days of nights, day rows and workouts.
@@ -177,6 +180,11 @@ import BoopCore
 
 // MARK: - The pure parts (tested in IndulasLiveTests)
 
+/// The previews' cache key: the answers the server's numbers depend on.
+func indulasPreviewKey(trajectory: TDTrajectory, targetKg: Double, activity: TDActivity?) -> String {
+    "\(trajectory.rawValue)-\(targetKg)-\(activity?.rawValue ?? "-")"
+}
+
 func indulasDay(_ d: Date, _ calendar: Calendar) -> String {
     let c = calendar.dateComponents([.year, .month, .day], from: d)
     return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
@@ -207,10 +215,12 @@ func indulasPlan(_ p: EvadPreview, wake: Bool, anchor: Date, calendar: Calendar)
 
 /// The Health sync's phase as the import page shows it. `finished` false = the run is still going, so an older
 /// result left in the phase is not taken for this one.
-func indulasImport(_ phase: HealthSync.Phase, finished: Bool = true) -> IndulasImport {
+func indulasImport(_ phase: HealthSync.Phase, finished: Bool = true, totals: HealthSync.Summary? = nil) -> IndulasImport {
     switch phase {
     case .running(let p): return IndulasImport(state: .running, fraction: p)
-    case .done(let s) where finished:
+    case .done(let last) where finished:
+        // a sync after an earlier one reads only what changed: the page counts everything synced so far
+        let s = totals ?? last
         let state: IndulasImport.State = s.nights == 0 && s.days == 0 && s.workouts == 0 ? .empty : .done
         return IndulasImport(state: state, fraction: 1, nights: s.nights, days: s.days, workouts: s.workouts)
     case .failed where finished: return IndulasImport(state: .failed, fraction: 1)

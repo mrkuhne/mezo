@@ -74,7 +74,8 @@ struct IndulasLiveTests {
 /// A driver whose writes fail on demand, for the model's error paths.
 @MainActor final class ScriptedDriver: IndulasDriver {
     var failProfile = 0, failWeight = 0, failFinish = 0
-    var weights = 0, finishes = 0
+    var weights = 0, finishes = 0, imports = 0, offerCalls = 0, planCalls = 0
+    var planResult: IndulasPlan? = IndulasPlan(trainDayKcal: 2000, restDayKcal: 1800, sleepNeedMin: 450, bedtime: "22:30", wake: "6:00")
     var importResult = IndulasImport(state: .done, fraction: 1, nights: 40, days: 40, workouts: 10)
     let problem = IndulasProblem(text: "Most nem érem el a szervert.")
 
@@ -86,11 +87,13 @@ struct IndulasLiveTests {
         weights += 1
     }
     func saveLifestyle(_ activity: TDActivity) async throws(IndulasProblem) {}
-    func offers(trajectory: TDTrajectory, targetKg: Double) async -> [IndulasTempoOffer] { [] }
-    func plan(trajectory: TDTrajectory, targetKg: Double, tempo: TDTempo, wake: Bool, anchor: Date) async throws(IndulasProblem) -> IndulasPlan? { nil }
+    func offers(trajectory: TDTrajectory, targetKg: Double) async -> [IndulasTempoOffer] { offerCalls += 1; return [] }
+    func plan(trajectory: TDTrajectory, targetKg: Double, tempo: TDTempo, wake: Bool, anchor: Date) async throws(IndulasProblem) -> IndulasPlan? {
+        planCalls += 1; return planResult
+    }
     func applyPlan(trajectory: TDTrajectory, targetKg: Double, tempo: TDTempo, wake: Bool, anchor: Date) async throws(IndulasProblem) {}
     func askHealth() async -> Bool { true }
-    func runImport(_ report: @escaping @MainActor (IndulasImport) -> Void) async { report(importResult) }
+    func runImport(_ report: @escaping @MainActor (IndulasImport) -> Void) async { imports += 1; report(importResult) }
     func insights() async -> [IndulasInsight] { [] }
     func askCalendar() async {}
     func askNotifications() async {}
@@ -143,5 +146,88 @@ struct IndulasErrorPathTests {
         #expect(done == 0 && m.page == .rutin && m.problem != nil)
         await m.finish()
         #expect(done == 1 && d.finishes == 1 && m.problem == nil)
+    }
+}
+
+/// The final review's findings (plan Task 8): skipping a failed import, reopening on a page that loads, the plan's
+/// numbers after the lifestyle answer, a reinstall's answers, the Rutin after its wizard, the import's counts.
+@MainActor
+struct IndulasReviewFixTests {
+    func model(_ d: ScriptedDriver, start: IndulasPage, weighed: Bool = true, known: IndulasKnown? = nil) -> IndulasModel {
+        IndulasModel(name: "Teszt", driver: d, start: start, weighed: weighed, known: known, onDone: {})
+    }
+
+    @Test func skippingAFailedImportMovesOnToTheCalendar() async {
+        let d = ScriptedDriver(); d.importResult = IndulasImport(state: .failed, fraction: 1)
+        let m = model(d, start: .egeszseg)
+        await m.connectHealth()
+        #expect(m.page == .behuzas && m.imp.state == .failed)
+        m.skipImport()
+        #expect(m.page == .naptar)
+        m.back()
+        #expect(m.page == .egeszseg)
+    }
+
+    @Test func reopeningOnTheImportPageRunsItAgain() async {
+        let d = ScriptedDriver()
+        let m = model(d, start: .behuzas)
+        await m.opened()
+        #expect(d.imports == 1 && m.imp.state == .done && m.page == .behuzas)
+    }
+
+    @Test func reopeningOnTheFindingsPageGoesBackToTheImport() async {
+        let d = ScriptedDriver()
+        let m = model(d, start: .latom)
+        #expect(m.page == .behuzas)
+        await m.opened()
+        #expect(d.imports == 1 && m.imp.state == .done)
+    }
+
+    @Test func reopeningOnThePlanOrTempoPageLoadsIt() async {
+        let d = ScriptedDriver()
+        let plan = model(d, start: .terv)
+        await plan.opened()
+        #expect(d.planCalls == 1 && plan.plan != nil && plan.problem == nil)
+        let tempo = model(d, start: .tempo)
+        await tempo.opened()
+        #expect(d.offerCalls == 1)
+    }
+
+    @Test func theLifestyleAnswerIsPartOfThePreviewKey() {
+        #expect(indulasPreviewKey(trajectory: .cut, targetKg: 70, activity: .desk)
+                != indulasPreviewKey(trajectory: .cut, targetKg: 70, activity: .physical))
+        #expect(indulasPreviewKey(trajectory: .cut, targetKg: 70, activity: nil)
+                != indulasPreviewKey(trajectory: .cut, targetKg: 70, activity: .mixed))
+    }
+
+    @Test func aReinstallStartsFromWhatTheServerKnows() {
+        let birth = Date(timeIntervalSince1970: 631_152_000)
+        let m = model(ScriptedDriver(), start: .egeszseg,
+                      known: IndulasKnown(sex: "F", heightCm: 168, birth: birth, weightKg: 92.4))
+        #expect(m.sex == "F" && m.heightCm == 168 && m.birth == birth && m.weightKg == 92.4)
+        #expect(!m.goalAnswered)
+    }
+
+    @Test func theGoalCountsAsAnsweredOnlyOnceAsked() async {
+        let m = model(ScriptedDriver(), start: .cel)
+        #expect(!m.goalAnswered)
+        m.next()
+        #expect(m.goalAnswered)
+    }
+
+    @Test func afterTheWizardTheMainButtonEndsTheRun() {
+        let m = model(ScriptedDriver(), start: .rutin)
+        #expect(m.rutinAction(canBuild: true) == .build)
+        m.rutinOpened = true
+        #expect(m.rutinAction(canBuild: true) == .finish)
+        #expect(model(ScriptedDriver(), start: .rutin).rutinAction(canBuild: false) == .finish)
+    }
+
+    @Test func theImportCountsAreEverythingSyncedSoFar() {
+        let changed = HealthSync.Summary(nights: 0, days: 3, workouts: 0, events: 0)
+        let all = HealthSync.Summary(nights: 58, days: 60, workouts: 23, events: 4)
+        let done = indulasImport(.done(changed), totals: all)
+        #expect(done.state == .done && done.nights == 58 && done.days == 60 && done.workouts == 23)
+        #expect(indulasImport(.done(changed), totals: HealthSync.Summary(nights: 0, days: 0, workouts: 0, events: 0)).state == .empty)
     }
 }

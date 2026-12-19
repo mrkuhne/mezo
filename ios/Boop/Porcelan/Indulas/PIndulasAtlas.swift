@@ -44,8 +44,10 @@ struct PIRutinPage: View {
                 PIFactRow(symbol: "moon.fill", title: "Alvás", line: "A lefekvés és az ébredés ritmusa.")
             }
         } foot: {
-            PCStepFoot("Most felépítem", busy: m.busy, problem: m.problem, quiet: "Később", onQuiet: { Task { await m.finish() } }) {
-                if let onBuild { onBuild() } else { Task { await m.finish() } }
+            // after the wizard has run, the main button ends the run (a failed final mark is retried from here)
+            PCStepFoot(m.rutinAction(canBuild: onBuild != nil) == .build ? "Most felépítem" : "Kész", busy: m.busy, problem: m.problem,
+                       quiet: m.rutinOpened ? nil : "Később", onQuiet: { Task { await m.finish() } }) {
+                if m.rutinAction(canBuild: onBuild != nil) == .build, let onBuild { onBuild() } else { Task { await m.finish() } }
             }
         }
     }

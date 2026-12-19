@@ -122,7 +122,7 @@ private func afterTraining(_ nights: [IndulasNight], _ days: [IndulasDayRow], _ 
         let key = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
         if trained.contains(key) { after.append(n.minutes) } else { other.append(n.minutes) }
     }
-    guard after.count >= 6, !other.isEmpty else { return nil }
+    guard after.count >= 6, other.count >= 6 else { return nil }
     let a = roundedMean(after), o = roundedMean(other)
     guard abs(a - o) >= 15 else { return nil }
     return .afterTraining(afterMin: a, otherMin: o, workouts: after.count)
@@ -133,6 +133,9 @@ private func bedtimeSpread(_ nights: [IndulasNight]) -> IndulasFinding? {
     guard nights.count >= 14 else { return nil }
     let angles = nights.map { Double($0.bedMinute) / 1440 * 2 * .pi }
     let x = angles.map(cos).reduce(0, +), y = angles.map(sin).reduce(0, +)
+    // no usual time when the bedtimes do not gather round one (two clusters, shift work): the mean would be a time
+    // never used
+    guard (x * x + y * y).squareRoot() / Double(nights.count) >= 0.5 else { return nil }
     var centre = atan2(y, x) / (2 * .pi) * 1440
     if centre < 0 { centre += 1440 }
     let offsets = nights.map { n -> Double in
@@ -142,6 +145,7 @@ private func bedtimeSpread(_ nights: [IndulasNight]) -> IndulasFinding? {
     }.sorted()
     let last = Double(offsets.count - 1)
     let spread = offsets[Int((last * 0.9).rounded())] - offsets[Int((last * 0.1).rounded())]
+    guard spread <= 240 else { return nil }   // over four hours there is no „usual" bedtime to name
     let usual = (Int((centre / 10).rounded()) * 10) % 1440
     return .bedtimeSpread(spreadMin: Int(spread.rounded()), usualMinute: usual, nights: nights.count)
 }

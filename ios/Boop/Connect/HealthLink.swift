@@ -33,8 +33,10 @@ final class HealthLink {
 
     /// Asks once for Health, then for the calendar; either may be refused, the other still syncs.
     func requestPermissions() async {
-        _ = await requestHealth()
-        await requestCalendar()
+        if HealthKitReader.isAvailable { try? await health.requestAuthorization() }
+        calendarAccess = await calendar.requestAccess()
+        connected = true
+        store.set(true, forKey: "boop.health.connected.\(userId)")
     }
 
     /// Health alone (the new first run asks for Health and the calendar at two separate moments). False = Health is

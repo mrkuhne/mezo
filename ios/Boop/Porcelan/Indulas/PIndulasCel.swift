@@ -147,7 +147,9 @@ struct PITervPage: View {
                 row(m.wake ? "Ébredés" : "Lefekvés", tdTime(m.anchor), .alvas)
             }
         } foot: {
-            PCStepFoot("Így jó", busy: m.busy, problem: m.plan == nil && !m.planLoading && m.hasWeight ? nil : m.problem) {
+            // with a weigh-in the goal is saved only with its numbers in view
+            PCStepFoot("Így jó", busy: m.busy, disabled: m.hasWeight && m.plan == nil,
+                       problem: m.plan == nil && !m.planLoading && m.hasWeight ? nil : m.problem) {
                 Task { await m.acceptPlan() }
             }
         }

@@ -15,17 +15,23 @@ struct PIndulasFlow: View {
     private let buildsRutin: Bool
 
     init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
-         buildsRutin: Bool = true, onDone: @escaping @MainActor () -> Void) {
-        _model = State(initialValue: IndulasModel(name: name, driver: driver, start: start, memory: memory, weighed: weighed, onDone: onDone))
+         known: IndulasKnown? = nil, buildsRutin: Bool = true, onDone: @escaping @MainActor () -> Void) {
+        _model = State(initialValue: IndulasModel(name: name, driver: driver, start: start, memory: memory, weighed: weighed,
+                                                  known: known, onDone: onDone))
         self.buildsRutin = buildsRutin
     }
 
     private var onBuild: (() -> Void)? {
         guard buildsRutin, rutinHub != nil else { return nil }
         let m = model
-        return {
-            launch = RutinLaunch(draft: indulasRutinDraft(trajectory: m.trajectory, targetKg: m.targetKg, tempo: m.tempo,
-                                                          activity: m.activity, wake: m.wake, anchor: m.anchor))
+        return { [rutinHub] in
+            m.rutinOpened = true
+            // the goal questions are pre-filled only when they were asked in this run; otherwise the Rutin starts
+            // from its own draft (the server's goal, a half-done wizard), never from invented defaults
+            launch = m.goalAnswered
+                ? RutinLaunch(draft: indulasRutinDraft(trajectory: m.trajectory, targetKg: m.targetKg, tempo: m.tempo,
+                                                       activity: m.activity, wake: m.wake, anchor: m.anchor))
+                : rutinHub?.startLaunch()
         }
     }
 
@@ -46,7 +52,7 @@ struct PIndulasFlow: View {
         }
         .vkScheme()
         #if DEBUG
-        .task { await model.seedForStill() }
+        .task { await model.opened() }
         #endif
     }
 
@@ -91,12 +97,14 @@ struct PIndulasDoor: View {
         let start: IndulasPage
         let memory: IndulasMemory?
         let weighed: Bool
+        var known: IndulasKnown? = nil
     }
 
     var body: some View {
         Group {
             if let ready {
-                PIndulasFlow(name: me.name, driver: ready.driver, start: ready.start, memory: ready.memory, weighed: ready.weighed) {
+                PIndulasFlow(name: me.name, driver: ready.driver, start: ready.start, memory: ready.memory, weighed: ready.weighed,
+                             known: ready.known) {
                     Task { await session.markOnboarded() }
                 }
             } else if failed {
@@ -135,7 +143,7 @@ struct PIndulasDoor: View {
                 session.signOut()
             }
             ready = Ready(driver: driver, start: indulasStart(saved: memory.saved, hasProfile: known.profile, hasWeight: known.weight, hasGoal: known.goal),
-                          memory: memory, weighed: known.weight)
+                          memory: memory, weighed: known.weight, known: known.person)
         } catch OnboardingError.unauthorized {
             session.signOut()
         } catch {
@@ -144,15 +152,20 @@ struct PIndulasDoor: View {
     }
 
     /// What the server already has: a profile (sex given), a weigh-in, a goal (a season).
-    private static func serverState(_ session: Session) async throws -> (profile: Bool, weight: Bool, goal: Bool) {
+    private static func serverState(_ session: Session) async throws -> (profile: Bool, weight: Bool, goal: Bool, person: IndulasKnown) {
         let profile = try await session.client.getBiometricProfile()
         if case .unauthorized = profile { throw OnboardingError.unauthorized }
         guard case .ok(let ok) = profile else { throw OnboardingError.server }
-        let hasProfile = try ok.body.json.sex != nil
+        let p = try ok.body.json
+        let hasProfile = p.sex != nil
         let logs = try await session.client.listWeightLogs()
         if case .unauthorized = logs { throw OnboardingError.unauthorized }
         guard case .ok(let list) = logs else { throw OnboardingError.server }
-        let hasWeight = try !list.body.json.isEmpty
+        let all = try list.body.json
+        let hasWeight = !all.isEmpty
+        // the answers the server already has, so a reinstall does not show invented ones
+        let person = IndulasKnown(sex: p.sex?.rawValue, heightCm: p.heightCm, birth: p.birthDate.flatMap(Self.day),
+                                  weightKg: all.max { $0.date < $1.date }?.value)
         let hasGoal: Bool
         do throws(PlanFetchError) {
             _ = try await EvadClient(raw: session.raw).overview()
@@ -164,7 +177,12 @@ struct PIndulasDoor: View {
         } catch {
             throw OnboardingError.server
         }
-        return (hasProfile, hasWeight, hasGoal)
+        return (hasProfile, hasWeight, hasGoal, person)
+    }
+    private static func day(_ s: String) -> Date? {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX")
+        f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: s)
     }
 
     /// The DEBUG preview (`-preview onboarding`) and the stills: invented data, no server.
