@@ -109,4 +109,16 @@ import BoopDesign
         else { Issue.record("the food-settings card reads its rows"); return }
         #expect(PChatLook.symbol(w) != PChatLook.symbol(p))
     }
+
+    /// Both looks scale the recipe with one shared step: one serving stays what it was, 1…12, nothing below or above.
+    @Test func servingsScaleTheAmountsInBothLooks() {
+        let payload: ChatActionPayload = ["servings": .number(2), "items": .list([
+            .object(["name": .string("Csirkemell"), "amount": .number(350)]), .object(["name": .string("Só")])])]
+        guard let up = ChatPlanPage.scaled(payload, servings: 2, by: 1) else { Issue.record("three servings scale"); return }
+        #expect(up["servings"] == .number(3))
+        #expect(up["items"]?.list?.first?.object?["amount"] == .number(525))
+        #expect(up["items"]?.list?.last?.object?["amount"] == nil)
+        #expect(ChatPlanPage.scaled(payload, servings: 1, by: -1) == nil)
+        #expect(ChatPlanPage.scaled(payload, servings: 12, by: 1) == nil)
+    }
 }

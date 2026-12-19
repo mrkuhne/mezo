@@ -51,7 +51,7 @@ enum PChatDetailLook {
         switch d { case .sources: "Utánanézett"; case .memories: "Emlékek"; case .facts: "Tudom rólad"; case .council: "Szakértők" }
     }
 
-    /// The old head's count line, now spoken with the intro (`kanon.md` §5.4: the hero already draws the count).
+    /// The old head's count line: spoken with the intro; shown only where the hero draws no total (`showsCount`).
     static func count(_ d: ChatDetail, _ m: ChatMessage) -> String {
         switch d {
         case .sources: "\(m.sources.count) forrás"
@@ -59,6 +59,11 @@ enum PChatDetailLook {
         case .facts: "\(m.facts.count) tény"
         case .council: "\(m.council.count) vélemény"
         }
+    }
+
+    /// Sources (the numbered path) and facts (the ring's total) draw their count; memories and experts show it as words.
+    static func showsCount(_ d: ChatDetail) -> Bool {
+        switch d { case .memories, .council: true; case .sources, .facts: false }
     }
 
     static func intro(_ d: ChatDetail, _ m: ChatMessage) -> String {

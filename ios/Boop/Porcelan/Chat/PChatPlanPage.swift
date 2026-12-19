@@ -77,17 +77,9 @@ struct PChatPlanPage: View {
         }
     }
 
-    /// The amounts follow the servings, so one serving stays what it was.
+    /// The amounts follow the servings, so one serving stays what it was (the old page's own step, shared).
     private func servings(_ t: ChatActionText, _ by: Int) {
-        let next = min(12, max(1, t.servings + by))
-        guard next != t.servings, let items = payload["items"]?.list else { return }
-        let ratio = Double(next) / Double(t.servings)
-        payload["items"] = .list(items.map { v in
-            guard var o = v.object, let a = o["amount"]?.number else { return v }
-            o["amount"] = .number((a * ratio * 100).rounded() / 100)
-            return .object(o)
-        })
-        payload["servings"] = .number(Double(next))
+        if let next = ChatPlanPage.scaled(payload, servings: t.servings, by: by) { payload = next }
     }
 
     // MARK: Week

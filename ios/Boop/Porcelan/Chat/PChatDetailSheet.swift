@@ -23,9 +23,14 @@ struct PChatDetailSheet: View {
         ZStack {
             if let page {
                 PChatDetailPageView(page: page) { go(nil) }
+                    .accessibilityAction(.escape) { go(nil) }
                     .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             } else {
                 PCSheetPage(PChatDetailLook.title(detail), scene: PChatDetailLook.scene(detail), onClose: onClose) {
+                    if PChatDetailLook.showsCount(detail) {
+                        Text(PChatDetailLook.count(detail, message)).font(PCFont.label).foregroundStyle(PC.ink3)
+                            .accessibilityHidden(true)
+                    }
                     Text(PChatDetailLook.intro(detail, message)).font(PCFont.body).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityLabel(PChatDetailLook.count(detail, message) + ". " + PChatDetailLook.intro(detail, message))
@@ -41,8 +46,8 @@ struct PChatDetailSheet: View {
         }
         .background { PCGround(lean: .pale).ignoresSafeArea() }
         #if DEBUG
-        .task {   // stills: `-pcDetailPage YES` opens the first long look-up's (or topic's) own page
-            guard UserDefaults.standard.bool(forKey: "pcDetailPage") else { return }
+        .task {   // stills: `-pcDetailPage YES` opens the first long look-up's own page (sources sheet)
+            guard UserDefaults.standard.bool(forKey: "pcDetailPage"), case .sources = detail else { return }
             if let i = message.sources.firstIndex(where: { if case .long = PChatDetailLook.shape($0) { true } else { false } }) {
                 let s = message.sources[i]
                 page = PChatDetailPage(id: "src-\(i)", symbol: PChatDetailLook.domainSymbol(s.domain), hue: PChatDetailLook.domainHue(s.domain),
@@ -117,7 +122,7 @@ struct PChatDetailSheet: View {
                         }
                         HStack(spacing: 6) {
                             Text("Mind a \(lines) sor").font(.system(.subheadline, design: .rounded).weight(.semibold))
-                            Image(systemName: "arrow.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
+                            PCSymbol("arrow.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
                         }
                         .foregroundStyle(PC.actionText)
                         .frame(maxWidth: .infinity, alignment: .trailing)
@@ -279,6 +284,7 @@ struct PChatPartChips: View {
 struct PChatDetailPageView: View {
     let page: PChatDetailPage
     let onBack: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var lines: Int { ChatDetailGroups.lineCount(page.sections) }
     private var titled: [ChatTextSection] { page.sections.filter { $0.title != nil } }
@@ -307,7 +313,7 @@ struct PChatDetailPageView: View {
                         well(item.section).frame(maxHeight: .infinity, alignment: .top)
                     }
                     .accessibilityElement(children: .contain)
-                    .accessibilityLabel("\(titled.count) rész, lapozható")
+                    .accessibilityLabel(typeSize.isAccessibilitySize ? "\(titled.count) rész" : "\(titled.count) rész, lapozható")
                 } else {
                     ForEach(Array(page.sections.enumerated()), id: \.offset) { _, s in well(s) }
                 }
@@ -339,7 +345,7 @@ struct PChatDetailPageView: View {
     private func numberedRow(_ n: Int, _ line: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(n)").font(PCFont.number(14, .semibold, relativeTo: .footnote)).foregroundStyle(page.hue.text)
-                .frame(width: 26, height: 26).background(Circle().fill(page.hue.soft))
+                .padding(4).frame(minWidth: 26, minHeight: 26).background(Circle().fill(page.hue.soft))
             Text(PChatDetailLook.capitalized(line)).font(.body).foregroundStyle(PC.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
         }

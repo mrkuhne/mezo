@@ -51,6 +51,9 @@ struct PChatLookupPath: View {
 
     var body: some View {
         PCWell(padding: 0) {
+          VStack(alignment: .leading, spacing: 0) {
+            Text("Így néztem utána").font(PCFont.label).foregroundStyle(PC.ink3)
+                .padding(.horizontal, 16).padding(.top, 14)
             ScrollView(.horizontal) {
                 HStack(alignment: .top, spacing: 0) {
                     ForEach(Array(sources.enumerated()), id: \.offset) { i, s in
@@ -67,9 +70,10 @@ struct PChatLookupPath: View {
                         .frame(width: column)
                     }
                 }
-                .padding(.vertical, 16).padding(.horizontal, 8)
+                .padding(.top, 10).padding(.bottom, 16).padding(.horizontal, 8)
             }
             .scrollIndicators(.hidden)
+          }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Így néztem utána: " + sources.map(\.title).joined(separator: ", "))
@@ -186,7 +190,6 @@ struct PChatMemoryFoot: View {
             Spacer(minLength: 8)
             if memory.canHide {
                 PCSecondaryButton(memory.hidden ? "Visszahozom" : "Nem ide illik") { onHide(memory, memory.hidden) }
-                    .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
         }
     }
@@ -276,7 +279,7 @@ struct PChatMemoryGroups<Item, Full: View>: View {
                 Text(g.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 Text("\(g.items.count)").font(PCFont.number(16, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink3)
                 Spacer(minLength: 8)
-                Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+                PCSymbol("chevron.down").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .accessibilityHidden(true)
             }
