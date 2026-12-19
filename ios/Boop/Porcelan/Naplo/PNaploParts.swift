@@ -556,6 +556,8 @@ struct PNaploJournalSheet: View {
     @State private var problem: String?
     @FocusState private var focused: Bool
     @State private var when: WhenChoice = .previewDefault
+    @State private var calendarOpen = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -599,33 +601,54 @@ struct PNaploJournalSheet: View {
                     .accessibilityLabel("Kész")
             }
         }
-        .onAppear { focused = true }
+        .onAppear {
+            #if DEBUG
+            // Simulator review: `-naploJournalCalendar YES` drops the calendar open (and leaves the keyboard down).
+            if UserDefaults.standard.bool(forKey: "naploJournalCalendar") { calendarOpen = true; return }
+            #endif
+            focused = true
+        }
         .presentationDetents([.large])
         .presentationBackground(skin.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
     }
 
+    /// „Most" · „Tegnap" · a small calendar that drops a month open (owner, 2026-12-19: „a másik nap gomb béna, legyen
+    /// egy kis naptár ikon helyette és akkor nyíljon le egy naptár"); a picked day stands as the selected chip.
     private var whenGroup: some View {
         let now = BoopClock.now()
         let cal = Calendar.current
+        let other: Date? = { if case .other(let d) = when { d } else { nil } }()
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                PCChip("Most", selected: when == .now) { when = .now }
-                PCChip("Tegnap", selected: when == .yesterday) { when = .yesterday }
-                PCChip("Másik nap", selected: { if case .other = when { true } else { false } }()) {
-                    when = .other(whenResolved(when, now: now, calendar: cal))
+                PCChip("Most", selected: when == .now) { when = .now; dropCalendar(false) }
+                PCChip("Tegnap", selected: when == .yesterday) { when = .yesterday; dropCalendar(false) }
+                if let other {
+                    PCChip(whenLabel(.other(other), now: now, withTime: false, calendar: cal), selected: true) {
+                        dropCalendar(!calendarOpen)
+                    }
                 }
+                PCRoundButton("calendar", label: "Másik nap", filled: calendarOpen) { dropCalendar(!calendarOpen) }
+                    .accessibilityHint(calendarOpen ? "Bezárja a naptárt" : "Naptárt nyit")
             }
-            if case .other = when {
-                DatePicker("Melyik nap",
-                           selection: Binding(get: { whenResolved(when, now: now, calendar: cal) },
-                                              set: { when = .other(whenClamp($0, now: BoopClock.now(), calendar: cal)) }),
-                           in: whenEarliest(now: now, calendar: cal)...now, displayedComponents: [.date])
-                    .labelsHidden().tint(PC.action)
-                    .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 44)
+            if calendarOpen {
+                PCWell(padding: 8) {
+                    DatePicker("Melyik nap",
+                               selection: Binding(get: { other ?? whenResolved(when, now: now, calendar: cal) },
+                                                  set: { when = .other(whenClamp($0, now: BoopClock.now(), calendar: cal)); dropCalendar(false) }),
+                               in: whenEarliest(now: now, calendar: cal)...now, displayedComponents: [.date])
+                        .datePickerStyle(.graphical).labelsHidden().tint(PCHue.sky.strong)
+                        .environment(\.locale, Locale(identifier: "hu_HU"))
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+    }
+
+    private func dropCalendar(_ open: Bool) {
+        guard open != calendarOpen else { return }
+        if reduceMotion { calendarOpen = open } else { withAnimation(PCMotion.component) { calendarOpen = open } }
     }
 
     private func save() async {

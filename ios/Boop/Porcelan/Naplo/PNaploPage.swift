@@ -309,18 +309,7 @@ struct PNaploPage: View {
         let n = numbers(env, day: d, brief: brief)
         let loading = brief == nil
 
-        // Edzés opens the Edzés page, so it is the one raised line here
-        Button { onTab(.edzes) } label: {
-            PCTile(padding: 0, tint: .load) {
-                PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
-                          value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                          valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
-            }
-        }
-        .buttonStyle(PCPress())
-        .accessibilityLabel("Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
-        .accessibilityHint("Megnyitja az Edzés oldalt")
-
+        // no Edzés line: the owner took the whole training block off the Napló (2026-12-19, `mezo-r36n9.421.11`)
         PNaploWellList {
             PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
                       value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {
