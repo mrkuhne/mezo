@@ -96,10 +96,18 @@ public final class ForgetIntent {
     private static final String HU_END = "(?=\\s*" + HU_POLITE + "?\\s*(?:[.!?,;]|$))";
     private static final String THIS = "(?:ezt|azt|ezeket)";
 
-    /** „ne jegyezd meg / ne mentsd / ne tárold": clause start, at most a short object before it, a bare pronoun after it. */
+    /**
+     * „ne jegyezd meg / ne tárold / ne mentsd" at a clause start, ending the clause. Only „jegyezd meg" (always about
+     * memory) takes a short object before it („Az Annásat inkább ne jegyezd meg."). „Ne mentsd" is what the owner
+     * answers when Boop offers to log a meal or a workout („A mai edzést ne mentsd el.", „Ne mentsd el!"), so it is a
+     * memory request only with the bare pronoun right beside it („ezt ne mentsd", „ne mentsd el ezt") — a false
+     * forget is permanent (final review, mezo-r36n9.485.23).
+     */
     private static final Pattern HU_DONT = Pattern.compile(
-            START + "(?:[a-z]+\\s+){0,3}?(?:inkabb\\s+)?ne\\s+(?:jegyezd\\s+meg|mentsd(?:\\s+el)?|tarold(?:\\s+el)?)"
-                    + "(?:\\s+" + THIS + ")?" + HU_END);
+            START + "(?:[a-z]+\\s+){0,3}?(?:inkabb\\s+)?ne\\s+jegyezd\\s+meg(?:\\s+" + THIS + ")?" + HU_END
+                    + "|" + START + "(?:" + THIS + "\\s+)?(?:inkabb\\s+)?ne\\s+tarold(?:\\s+el)?(?:\\s+" + THIS + ")?" + HU_END
+                    + "|" + START + THIS + "\\s+(?:inkabb\\s+)?ne\\s+mentsd(?:\\s+el)?" + HU_END
+                    + "|" + START + "(?:inkabb\\s+)?ne\\s+mentsd(?:\\s+el)?\\s+" + THIS + HU_END);
 
     /** „ezt felejtsd el", „ezt inkább felejtsd el, légyszi". */
     private static final Pattern HU_THIS_FORGET = Pattern.compile(
@@ -113,9 +121,13 @@ public final class ForgetIntent {
     private static final Pattern HU_DONT_WANT = Pattern.compile(
             START + "nem\\s+akarom\\s*,?\\s+hogy\\s+(?:megjegyezd|megjegyezzed|eltarold|elmentsd)(?:\\s+" + THIS + ")?" + HU_END);
 
-    /** "scratch that", "delete that". */
+    /**
+     * "scratch that", "delete that" — only as the whole message: inside a message it is the self-correction idiom
+     * ("I had 3 eggs. Scratch that, 4 eggs."), which must never forget the previous turn (final review).
+     */
     private static final Pattern EN_SCRATCH = Pattern.compile(
-            START + ASK + "(?:scratch|delete)\\s+(?:that|this)" + CLAUSE_END);
+            "^(?:(?:ok|okay|oke|actually|please|oh|wait|no|nem|sorry|hmm|well|so|then|just|jo|na|kerlek)\\s*,?\\s*)*"
+                    + ASK + "(?:scratch|delete)\\s+(?:that|this)(?:\\s*,?\\s*please)?\\s*[.!?]*$");
 
     /** „felejtsd el, amit az előbb írtam" — the v1 object list, plus „az előbb". */
     private static final Pattern HU_FORGET_SAID = Pattern.compile(
@@ -124,7 +136,7 @@ public final class ForgetIntent {
     /** Loose "this sounds like a memory-forget request" check (A3b) on the folded text — false positives are harmless. */
     private static final Pattern LOOSE_FORGET = Pattern.compile(
             "(?<!\\bne\\s)\\bfelejts|\\btorold\\b.*\\bamit\\b|\\bne\\s+(?:jegyezd|mentsd|tarold)"
-                    + "|(?<!don't\\s)(?<!never\\s)(?<!not\\s)\\bforget\\b|\\b(?:don't|dont|do\\s+not)\\s+(?:remember|save|store|keep)\\b"
+                    + "|(?<!don't\\s)(?<!dont\\s)(?<!never\\s)(?<!not\\s)\\bforget\\b|\\b(?:don't|dont|do\\s+not)\\s+(?:remember|save|store|keep)\\b"
                     + "|\\bscratch\\s+that\\b|\\bdelete\\s+(?:that|this|what\\s+i)\\b");
 
     /** Whether the message sounds like asking Boop to forget something (A3b: said so when {@link #classify} found none). */

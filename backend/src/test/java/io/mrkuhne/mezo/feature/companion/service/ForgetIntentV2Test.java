@@ -40,7 +40,10 @@ class ForgetIntentV2Test {
             "If you don't mind, forget that.", "If possible, don't save that.", "Scratch that.", "Delete that.",
             // A4 regression pins: the plain requests still forget
             "Ezt ne mentsd.", "Felejtsd el ezt.", "Felejtsd el.", "Kérlek, felejtsd el.", "Ne jegyezd meg, amit mondtam.",
-            "Ezt ne jegyezd meg."
+            "Ezt ne jegyezd meg.",
+            // final review: „ne mentsd / ne tárold” still forget with the pronoun, a whole-message "scratch that" too
+            "Ezt inkább ne tárold.", "Ne tárold el.", "Ne mentsd el ezt.", "Ezt ne mentsd el, kérlek.",
+            "Ok, scratch that.", "Please delete that."
     })
     void testClassify_shouldForgetLatest_forPoliteAndReorderedRequests(String text) {
         assertThat(ForgetIntent.classify(text)).isEqualTo(Verdict.FORGET_LATEST);
@@ -55,7 +58,13 @@ class ForgetIntentV2Test {
             "Az orvos azt tanácsolta: ne jegyezd meg a számokat, csak a trendet.", "Forget it.",
             "Ok, forget it, let's talk about the plan.", "Forget about it.",
             // a real hypothetical still does not forget
-            "Ha azt mondanám, hogy felejtsd el ezt, mit csinálnál?"
+            "Ha azt mondanám, hogy felejtsd el ezt, mit csinálnál?",
+            // final review: "don't save it" about a meal / a workout is a logging answer, never a memory forget
+            "A mai edzést ne mentsd el.", "A vacsorát ne mentsd.", "Ne mentsd el!", "Még ne mentsd el.",
+            "Ezt most ne mentsd el.", "A mai reggelit ne mentsd el, elrontottam.", "Kérlek ne mentsd.",
+            // final review: a self-correction inside a message is not a forget
+            "I had 3 eggs. Scratch that, 4 eggs.", "Ettem 3 tojást, scratch that, 4-et.",
+            "I logged the wrong meal, delete that."
     })
     void testClassify_shouldBeNone_forOrdinarySentencesAndReportedSpeech(String text) {
         assertThat(ForgetIntent.classify(text)).isEqualTo(Verdict.NONE);
@@ -69,7 +78,8 @@ class ForgetIntentV2Test {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Ne felejtsd el, hogy holnap edzés.", "Don't forget to stretch.", "Mi legyen vacsora?", "", "Mentsd el ezt a receptet."})
+    @ValueSource(strings = {"Ne felejtsd el, hogy holnap edzés.", "Don't forget to stretch.", "Mi legyen vacsora?", "", "Mentsd el ezt a receptet.",
+            "dont forget that I train on Tuesdays"})
     void testSoundsLikeForgetRequest_shouldBeFalse(String text) {
         assertThat(ForgetIntent.soundsLikeForgetRequest(text)).isFalse();
     }
