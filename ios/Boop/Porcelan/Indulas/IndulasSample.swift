@@ -67,5 +67,5 @@ import BoopDesign
 
     func askCalendar() async { await wait(0.2) }
     func askNotifications() async { await wait(0.2) }
-    func finish() async { await wait(0.2) }
+    func finish() async throws(IndulasProblem) { await wait(0.2) }
 }

@@ -116,7 +116,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
     func askCalendar() async
     func askNotifications() async
     /// Marks the first run done (the server flag for a real person; nothing in the replay).
-    func finish() async
+    func finish() async throws(IndulasProblem)
 }
 
 /// The flow's state: where the person is, what they answered, and every step forward.
@@ -332,10 +332,17 @@ struct IndulasProblem: Error, Equatable { let text: String }
     #endif
 
     /// The end of the flow, with or without the Rutin.
+    /// The end: the server mark, then the shell. A failed mark keeps the person here with the problem line, so the
+    /// shell never opens half-way; `onDone` runs once.
     func finish() async {
-        busy = true
-        await driver.finish()
-        busy = false
-        onDone()
+        guard !finished else { return }
+        busy = true; problem = nil
+        defer { busy = false }
+        do {
+            try await driver.finish()
+            finished = true
+            onDone()
+        } catch { problem = error.text }
     }
+    private var finished = false
 }
