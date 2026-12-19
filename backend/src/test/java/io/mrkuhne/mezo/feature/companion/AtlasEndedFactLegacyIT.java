@@ -63,8 +63,9 @@ class AtlasEndedFactLegacyIT extends AbstractIntegrationTest {
         say(user, "Jógázni járok"); // a second restatement stays one proposal (a pending twin dedupes)
 
         assertThat(factRepository.findById(ended.getId()).orElseThrow().getReinforcementCount()).isEqualTo(2);
-        LearnedFactEntity proposal = learnedFactRepository
-                .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(user).getFirst();
+        var proposals = learnedFactRepository.findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(user);
+        assertThat(proposals).as("the second restatement adds no second proposal").hasSize(1);
+        LearnedFactEntity proposal = proposals.getFirst();
         FactDecisionRequest accept = new FactDecisionRequest();
         accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
         candidates.decide(user, proposal.getId(), accept);

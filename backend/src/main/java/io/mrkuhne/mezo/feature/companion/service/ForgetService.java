@@ -51,6 +51,7 @@ public class ForgetService {
     private final OwnerToday ownerToday;
     private final ApplicationEventPublisher eventPublisher;
     private final AtlasMemoryProperties atlas;
+    private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.MentionDetectionService> mentionDetectionService;
 
     @Transactional
     public void forgetFact(UUID userId, UUID factId) {
@@ -99,6 +100,7 @@ public class ForgetService {
         List<UUID> messageIds = learnedFactRepository.findByCreatedByAndPromotedFactIdInAndDeletedFalse(userId, List.of(factId))
                 .stream().map(LearnedFactEntity::getDerivedFromMessageId).filter(java.util.Objects::nonNull).distinct().toList();
         java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
+        List<UUID> owned = new java.util.ArrayList<>();
         for (var message : messageRepository.findAllById(messageIds)) {
             if (!userId.equals(message.getCreatedBy()) || !AiMessageEntity.ROLE_USER.equals(message.getRole())) {
                 continue;
@@ -110,6 +112,13 @@ public class ForgetService {
             if (message.getCreatedAt() != null) {
                 days.add(message.getCreatedAt().atZone(ownerToday.zone()).toLocalDate());
             }
+            owned.add(message.getId());
+        }
+        // the people mentions of those turns go too (as in the chat forget): the day summary this forget re-writes
+        // and the person page quote their excerpts, which are slices of the forgotten message
+        var mentions = mentionDetectionService.getIfAvailable();
+        if (mentions != null && !owned.isEmpty()) {
+            mentions.forgetBySourceRefs(userId, ChatMentionListener.SOURCE_REF_KIND, owned);
         }
         return days;
     }
@@ -129,7 +138,9 @@ public class ForgetService {
         String key = MemoryForgetVetoEntity.factTextVetoKey(text);
         learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
                 .filter(c -> (factId != null && (factId.equals(c.getPromotedFactId())
-                                || factId.equals(c.getTargetFactId()))) // Atlas 2.2: a CORRECT/REFINE/ARCHIVE on it
+                                // Atlas 2.2: a CORRECT/REFINE/ARCHIVE on it — but not an accepted proposal that
+                                // became ANOTHER, live fact (a confirmation shown with this fact as its relation)
+                                || (factId.equals(c.getTargetFactId()) && c.getPromotedFactId() == null)))
                         || key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText()))
                         || (c.getRefinedText() != null
                             && key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getRefinedText()))))

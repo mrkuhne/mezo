@@ -85,6 +85,13 @@ class RememberIntentTest {
         // one sentence: the whole message
         "Jegyezd meg: laktózérzékeny vagyok. | Jegyezd meg: laktózérzékeny vagyok.",
         "Laktózérzékeny vagyok, jegyezd meg | Laktózérzékeny vagyok, jegyezd meg",
+        // final review: a dot inside a date, a number or an abbreviation does not end the sentence
+        "Jegyezd meg, hogy 2027. március 3-án versenyem lesz. | Jegyezd meg, hogy 2027. március 3-án versenyem lesz.",
+        "Jegyezd meg, hogy kb. 80 percet edzek. Amúgy fáradt vagyok. | Jegyezd meg, hogy kb. 80 percet edzek.",
+        "Jegyezd meg: napi 2.5 liter vizet iszom. Ma esik. | Jegyezd meg: napi 2.5 liter vizet iszom.",
+        // final review: a bare request FIRST points at the sentence after it — and only that one
+        "Jegyezd meg! Vegán vagyok. Cukorbeteg vagyok. | Vegán vagyok.",
+        "Kérlek jegyezd meg. Laktózérzékeny vagyok. | Laktózérzékeny vagyok.",
     })
     void testScope_shouldCoverOnlyTheSentenceTheRequestPointsAt(String text, String expected) {
         assertThat(RememberIntent.scope(text).strip()).isEqualTo(expected.strip());

@@ -150,10 +150,11 @@ public class ChatMemoryBlocks {
     }
 
     /** Atlas memória review A3b ({@code forget-v2}): the text of the honesty line when a forget-sounding message forgot nothing. */
-    static final String NOT_FORGOTTEN_TEXT = "{{NÉV}} üzenete úgy hangzik, mintha kérte volna, hogy felejts el valamit, "
-            + "de az app ezt nem ismerte fel kérésként — ezért most SEMMIT nem felejtettél el, és ne is állítsd, hogy "
-            + "igen. Mondd meg röviden, hogy nem felejtettél el semmit, és hogy így kérheti: „Ezt felejtsd el” vagy "
-            + "„Ne jegyezd meg”.";
+    static final String NOT_FORGOTTEN_TEXT = "ebben a körben SEMMIT nem felejtettél el, és ne is állítsd, hogy igen. "
+            + "CSAK akkor, ha {{NÉV}} üzenete valóban azt kéri, hogy felejts el valamit, amit korábban mondott: mondd "
+            + "meg röviden, hogy most nem felejtettél el semmit, és hogy így kérheti: „Ezt felejtsd el” vagy „Ne "
+            + "jegyezd meg”. Ha az üzenet másról szól (étkezés vagy edzés mentése, egy terv elvetése, valaminek az "
+            + "elfelejtése a mindennapokban), hagyd figyelmen kívül ezt a sort, és ne említsd.";
 
     /**
      * Atlas memória review A3b ({@code forget-v2}): the message sounds like a forget request, but none ran this turn —
@@ -161,7 +162,8 @@ public class ChatMemoryBlocks {
      * otherwise. Call only when no forget ran (the forgotten list is null).
      */
     public String notForgottenBlock(UUID userId, String userContent) {
-        if (!atlas.forgetV2() || !ForgetIntent.soundsLikeForgetRequest(userContent)) {
+        if (!atlas.forgetV2() || !ForgetIntent.soundsLikeForgetRequest(userContent)
+                || RememberIntent.matches(userContent)) { // "don't forget that …" asks to remember: no opposite order
             return "";
         }
         return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " " + NOT_FORGOTTEN_TEXT);

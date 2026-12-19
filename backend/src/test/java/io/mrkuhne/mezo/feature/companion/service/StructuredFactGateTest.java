@@ -318,6 +318,16 @@ class StructuredFactGateTest {
         "I take antibiotics.|I take antibiotics|fuel",
         "I have high blood pressure.|I have high blood pressure|train",
         "Tavaly műtötték a térdemet.|műtötték a térdemet|train",
+        // final review: Hungarian compounds carry the health word inside, not at the start
+        "Térdsérülésem van.|térdsérülésem van|train",
+        "Tejallergiám van.|tejallergiám van|fuel",
+        "Lisztérzékeny vagyok.|lisztérzékeny vagyok|fuel",
+        "Szívbetegségem van.|szívbetegségem van|life",
+        "Térdműtétem volt tavaly.|térdműtétem volt|train",
+        "Fejfájáscsillapítót szedek.|fejfájáscsillapítót szedek|life",
+        "Hisztaminintoleranciám van.|hisztaminintoleranciám van|fuel",
+        "I'm lactose intolerant.|I'm lactose intolerant|fuel",
+        "I take insulin.|I take insulin|life",
     })
     void testSensitivity_shouldRaiseHealthFromWordsWhateverTheModelLabelled(String text, String quote,
                                                                           String category) {
@@ -335,6 +345,7 @@ class StructuredFactGateTest {
         "Rákóczi úton futok.|futok",
         "Szedek a piacról zöldséget.|zöldséget",
         "I train on Tuesdays.|I train on Tuesdays",
+        "Heti négy edzés a terhelésem.|négy edzés a terhelésem",
     })
     void testSensitivity_shouldLeaveEverydayFitnessWordsAlone(String text, String quote) {
         Verdict v = judge(plain(text, quote), text);

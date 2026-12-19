@@ -196,8 +196,17 @@ final class StructuredFactGate {
         return SENSITIVITY_RANK.get(rank);
     }
 
+    /**
+     * Long, unambiguous health stems that Hungarian compounds carry INSIDE the word („térdsérülés”, „tejallergia”,
+     * „lisztérzékeny”, „fejfájáscsillapító”) — matched anywhere in a word (final review, mezo-r36n9.485.23).
+     */
+    private static final List<String> HEALTH_INFIXES = List.of("allergi", "serules", "serult", "mutet", "betegseg",
+            "erzekeny", "intoleran", "gyogyszer", "csillapito", "fertoz", "diagnoz", "depresszi", "szorong", "terapi",
+            "lactose", "insulin");
+
     private static boolean mentionsHealth(List<String> words) {
-        if (words.stream().anyMatch(w -> HEALTH_STEMS.stream().anyMatch(w::startsWith))) {
+        if (words.stream().anyMatch(w -> HEALTH_STEMS.stream().anyMatch(w::startsWith)
+                || HEALTH_INFIXES.stream().anyMatch(w::contains))) {
             return true;
         }
         String joined = " " + String.join(" ", words) + " ";

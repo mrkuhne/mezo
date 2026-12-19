@@ -80,13 +80,7 @@ public final class RememberIntent {
         if (!matches(text)) {
             return "";
         }
-        List<String> sentences = new ArrayList<>();
-        Matcher m = SENTENCE.matcher(text);
-        while (m.find()) {
-            if (!m.group().isBlank()) {
-                sentences.add(m.group().strip());
-            }
-        }
+        List<String> sentences = sentencesOf(text);
         if (sentences.size() <= 1) {
             return text.strip();
         }
@@ -103,9 +97,57 @@ public final class RememberIntent {
             }
             String rest = FILLER.matcher((own.substring(0, phrase.start()) + " " + own.substring(phrase.end()))
                     .replaceAll("[^\\p{L}\\p{N}]+", " ")).replaceAll(" ").replaceAll("[^\\p{L}\\p{N}]+", "").strip();
-            scope.append(rest.isEmpty() && i > 0 ? sentences.get(i - 1) : sentence).append(' ');
+            // a bare request points at the sentence before it („Kedden edzek. Ezt jegyezd meg.”), or, when it opens
+            // the message, at the one after it („Jegyezd meg! Vegán vagyok.”)
+            String pointed = !rest.isEmpty() ? sentence
+                    : i > 0 ? sentences.get(i - 1)
+                    : i + 1 < sentences.size() ? sentences.get(i + 1) : sentence;
+            scope.append(pointed).append(' ');
         }
         return scope.length() == 0 ? text.strip() : scope.toString().strip();
+    }
+
+    private static final Pattern STOPS = Pattern.compile("[.!?]+");
+    /** A dot after one of these is an abbreviation, not a sentence end („kb. 80 perc”, „pl. kedden”). */
+    private static final Pattern ABBREVIATION = Pattern.compile(
+            "(?i)(?:^|[^\\p{L}])(?:kb|pl|stb|ill|max|min|dr|cca|ca|approx|e\\.g|i\\.e)$");
+
+    /**
+     * The message's sentences for {@link #scope}. A dot does not end one inside a number („2.5 liter”), after a
+     * number when the sentence goes on („2027. március 3-án”), or after an abbreviation („kb. 80 perc”) — otherwise
+     * the scope would stop at „Jegyezd meg, hogy 2027.” and the fact's quote would never lie inside it.
+     */
+    static List<String> sentencesOf(String text) {
+        List<String> out = new ArrayList<>();
+        int start = 0;
+        Matcher m = STOPS.matcher(text);
+        while (m.find()) {
+            int end = m.end();
+            if (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
+                continue;
+            }
+            if (m.group().equals(".")) {
+                String before = text.substring(start, m.start());
+                int next = end;
+                while (next < text.length() && Character.isWhitespace(text.charAt(next))) {
+                    next++;
+                }
+                boolean goesOn = next < text.length()
+                        && (Character.isLowerCase(text.charAt(next)) || Character.isDigit(text.charAt(next)));
+                boolean afterDigit = !before.isEmpty() && Character.isDigit(before.charAt(before.length() - 1));
+                if ((afterDigit && goesOn) || ABBREVIATION.matcher(before).find()) {
+                    continue;
+                }
+            }
+            if (!text.substring(start, end).isBlank()) {
+                out.add(text.substring(start, end).strip());
+            }
+            start = end;
+        }
+        if (!text.substring(start).isBlank()) {
+            out.add(text.substring(start).strip());
+        }
+        return out;
     }
 
     private static Matcher requestIn(String own) {

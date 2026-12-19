@@ -49,6 +49,15 @@ class ChatNotForgottenIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testSendMessage_shouldAddNoLine_whenTheMessageAsksToRemember() {
+        // final review: a remember request must not get the opposite order beside its own block
+        MessageResponse answer = send("a3b-remember@test.local",
+                "Jegyezd meg, hogy kedden edzek, és felejtsd el a régi tervet.");
+
+        assertThat(answer.getContent()).doesNotContain("SEMMIT nem felejtettél el");
+    }
+
+    @Test
     void testSendMessage_shouldForgetNormally_whenRecognised() {
         MessageResponse answer = send("a3b-recognised@test.local", "Ezt ne jegyezd meg.");
 

@@ -346,9 +346,11 @@ public class FactExtractionService {
                 today);
         Set<String> restatedEnded = new HashSet<>();
         Set<String> known = new HashSet<>(confirmed.keySet());
+        Set<String> pendingTexts = new HashSet<>();
         learnedFactRepository
                 .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId)
-                .forEach(c -> known.add(normalize(c.getCandidateText())));
+                .forEach(c -> pendingTexts.add(normalize(c.getCandidateText())));
+        known.addAll(pendingTexts);
         // S6 (mezo-d6ivw.6): a forgotten text is never proposed again from the chat. Compared
         // through the ONE shared key helper (the stored key is width-capped), and a hit is
         // silent — no candidate, no reinforcement.
@@ -370,7 +372,8 @@ public class FactExtractionService {
                 hit = liveSuccessor(userId, hit);
                 // B6: an ended twin (validity past) is history: the restated sentence is a new candidate — once per turn
                 boolean ended = hit != null && !CurrentFactRule.isCurrent(hit, today);
-                if (!ended || !restatedEnded.add(normalized)) {
+                // … and once per pending proposal: a later turn restating it again must not add a second one
+                if (!ended || pendingTexts.contains(normalized) || !restatedEnded.add(normalized)) {
                     if (hit != null && !ended) {
                         reinforce(userId, hit); // V1.3: the chat re-learned a confirmed fact — that IS a re-confirmation
                     }
@@ -478,6 +481,11 @@ public class FactExtractionService {
         pool.addAll(blockedPool.entries(userId, today)); // B3: turned-down texts guard novelty, never drive an action
         FactNeighbourLookup.Result found = neighbourLookup.lookup(userId,
                 looked.stream().map(o -> o.fact().fact().trim()).toList(), pool);
+        if (found.truncated()) {
+            // never silent: past the cap auto-learning is off for this owner until the pool shrinks
+            log.info("Neighbour pool of user {} is larger than the cap ({} texts) — nothing is auto-learned this turn",
+                    userId, pool.size());
+        }
         if (!found.vectors() || found.truncated()) {
             // Atlas 2.3: a paraphrase of a known fact would look new — no auto-learning this turn (B4: also when the
             // pool was larger than the lookup's cap, so some texts were never compared)
