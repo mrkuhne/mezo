@@ -3,16 +3,16 @@ import BoopCore
 import BoopDesign
 
 /// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
-/// inner tabs, everything given room; the details behind doors. Top to bottom: the pace dial beside the scale with
-/// the head's two lines and the one action; the trend card (the smoothed weight and its weekly pace against the plan);
-/// the goal's road; the three doors (the week page, the 12 weeks' drawer, the body drawer); ask Atlas. The same store
-/// (`SulyStore`), the same log action (`openPick(.quick(.weight))`), the same two explainers; no new logic. Opened by
+/// inner tabs, separate cards each with its own picture; no pace dial and no log button (the „+" logs weight). Top to
+/// bottom: the scale left of today's card (today's weight, the trend, the road from start to goal); the pace card (his
+/// weekly pace against the plan as two bars); the goal card (weeks to the goal on a timeline with the Rutin's date);
+/// the three doors (the week page, the 12 weeks' drawer, the body drawer); ask Atlas. The same store (`SulyStore`), the
+/// same two explainers; no new logic. Opened by
 /// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
     let onBack: () -> Void
 
     @Environment(SulyStore.self) private var store: SulyStore?
-    @Environment(\.openPick) private var openPick
     @Environment(\.openDestination) private var openDestination
     @State private var info: SulyInfo?
     @State private var weekOpen = false
@@ -43,10 +43,11 @@ struct PTestWeightPage: View {
             }
             .frame(height: 48)
         } content: {
-            hero
+            PSulyTop(s: store?.snapshot, head: head, hue: Self.hue)
             if let store, let s = store.snapshot {
                 VStack(spacing: PC.gap * 2) {
-                    PSulyRoad(s: s, store: store, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
+                    PSulyPaceCard(s: s, store: store, hue: Self.hue)
+                    PSulyGoalCard(s: s, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
                     PSulyDoors(s: s, hue: Self.hue, openWeek: { weekOpen = true }, openCurve: { curveOpen = true },
                                openBody: { bodyOpen = true })
                     PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
@@ -86,7 +87,7 @@ struct PTestWeightPage: View {
         return .recovery
     }
 
-    // MARK: - Hero: the pace dial beside the scale
+    // MARK: - The head's words (shown while there is no data, spoken with it)
 
     private var head: SulyHead {
         if let store, store.snapshot != nil { return store.head }
@@ -97,36 +98,6 @@ struct PTestWeightPage: View {
         return SulyHead(headline: "A súlyod", sentence: "Töltöm a trendedet…")
     }
 
-    private var hero: some View {
-        let h = head
-        let score = store?.score
-        return VStack(spacing: 12) {
-            PCBeside("merleg", height: 196, maxWidth: 150) {
-                ZStack(alignment: .bottom) {
-                    Ellipse().fill(PC.shade(0.10)).frame(width: 210, height: 26).blur(radius: 8).offset(y: 14)
-                        .accessibilityHidden(true)
-                    PCDial(value: score.map(Double.init), hue: Self.hue, size: 200, valueText: score.map { "\($0)" } ?? "–",
-                           unit: score == nil ? nil : "ütem", accessibilityName: "Ütem")
-                }
-            }
-            // the dial speaks as on the old page; the figure stays silent
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(score.map { "Ütem: \($0) a százból — mennyire tartod a Rutin tervét" } ?? "Ütem: nincs Rutin vagy kevés a mérés")
-            VStack(spacing: 4) {
-                Text(h.headline).font(PCFont.group).foregroundStyle(PC.ink).multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                    // with data the sentence repeats the trend card and the goal's road: it is spoken, not shown
-                    .accessibilityHint(store?.snapshot != nil ? h.sentence : "")
-                if !h.sentence.isEmpty, store?.snapshot == nil {
-                    Text(h.sentence).font(PText.quiet).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            PCPrimaryButton("Súly rögzítése", symbol: "plus") { openPick(.quick(.weight)) }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.top, 4)
-    }
 }
 
 // MARK: - The explainer sheet
