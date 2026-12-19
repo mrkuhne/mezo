@@ -66,6 +66,11 @@ public class FactMergeService {
     private final AppNotificationEmitter appNotificationEmitter;
     private final ApplicationEventPublisher eventPublisher;
     private final PlatformTransactionManager transactionManager;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.service.OwnerToday ownerToday;
+    private final io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery synthesisState;
+    private final io.mrkuhne.mezo.feature.companion.repository.FactStampQuery factStamps;
+    private final io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors forgetVeto;
 
     /**
      * One weekly pass over ONE user's approved, plan-less, still-prompt-eligible facts.
@@ -74,23 +79,43 @@ public class FactMergeService {
      * roll back another plan's already-committed write.
      */
     public Outcome runFor(UUID userId) {
-        Set<UUID> pendingProposalMembers = pendingProposalMembers(userId);
-        List<KnowledgeFactEntity> live = knowledgeFactRepository
-                .findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId).stream()
-                .filter(f -> f.isIncludeInPrompt() && f.getSupersededBy() == null)
-                .filter(f -> !pendingProposalMembers.contains(f.getId()))
-                .toList();
+        boolean synthesis = atlas.backgroundSynthesis();
+        List<KnowledgeFactEntity> live = mergeable(userId, synthesis);
         Set<String> blocked = ledgerRepository.findByCreatedByAndDeletedFalse(userId).stream()
                 .map(FactMergeLedgerEntity::getMemberKey).collect(Collectors.toCollection(HashSet::new));
         int merged = 0;
         int proposed = 0;
-        for (List<KnowledgeFactEntity> chunk : chunksByCategory(live)) {
+        Set<String> judged = new HashSet<>();
+        for (Map.Entry<String, List<KnowledgeFactEntity>> scoped : chunksByCategory(live).entrySet()) {
+            List<KnowledgeFactEntity> chunk = scoped.getValue();
             if (chunk.size() < 2) {
                 continue;
             }
-            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, judge.judge(userId, chunk), blocked)) {
+            Map<UUID, String> stamps = Map.of();
+            List<FactMergeJudge.JudgedGroup> verdicts;
+            if (synthesis) {
+                // Atlas 3.2: the judge is asked only about a group that changed since it last answered for it
+                String seen = synthesisState.lastSeen(userId,
+                        io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery.STEP_MERGE,
+                        scoped.getKey()).orElse(null);
+                if (digestOf(chunk).equals(seen)) {
+                    continue;
+                }
+                // ...and what it is about to read is stamped, so a plan built on it is refused if the owner
+                // changed a member while the model was answering (the stale-input guard)
+                stamps = factStamps.stamps(userId, chunk.stream().map(KnowledgeFactEntity::getId).toList());
+                var answered = judge.judgeAnswered(userId, chunk);
+                if (answered.isEmpty()) {
+                    continue; // no answer: not recorded, asked again next week
+                }
+                verdicts = answered.get();
+                judged.add(scoped.getKey());
+            } else {
+                verdicts = judge.judge(userId, chunk);
+            }
+            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, verdicts, blocked)) {
                 try {
-                    if (applyInOwnTx(userId, plan)) {
+                    if (applyInOwnTx(userId, plan, stamps)) {
                         if (plan instanceof FactMergePlanner.AutoMerge) {
                             merged++;
                         } else {
@@ -103,8 +128,49 @@ public class FactMergeService {
                 blocked.add(keyOf(plan));
             }
         }
+        if (!judged.isEmpty()) {
+            recordJudged(userId, judged);
+        }
         notify(userId, merged, proposed);
         return new Outcome(merged, proposed);
+    }
+
+    /** The user's approved, still-prompt-eligible, not superseded facts that no undecided merge proposal claims. */
+    private List<KnowledgeFactEntity> mergeable(UUID userId, boolean synthesis) {
+        Set<UUID> pendingProposalMembers = pendingProposalMembers(userId);
+        LocalDate today = ownerToday.today();
+        return knowledgeFactRepository
+                .findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId).stream()
+                .filter(f -> f.isIncludeInPrompt() && f.getSupersededBy() == null)
+                // Atlas 3.2: an ended (or not yet valid) fact is history — never merged into a current one
+                .filter(f -> !synthesis || io.mrkuhne.mezo.feature.companion.service.CurrentFactRule.isCurrent(f, today))
+                .filter(f -> !pendingProposalMembers.contains(f.getId()))
+                .toList();
+    }
+
+    /** What the judge reads of a group, digested: which facts, in which wording. */
+    private static String digestOf(List<KnowledgeFactEntity> chunk) {
+        return io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(chunk.stream()
+                .sorted(java.util.Comparator.comparing(KnowledgeFactEntity::getId))
+                .map(f -> f.getId() + ":" + f.getFactText()).toArray(String[]::new));
+    }
+
+    /**
+     * Atlas 3.2: the judged groups are recorded as the plans LEFT them (merge losers and proposal members are no
+     * longer in the group), so an unchanged next week asks the model nothing. A group that is gone or down to one
+     * fact has nothing to remember.
+     */
+    private void recordJudged(UUID userId, Set<String> judged) {
+        Map<String, List<KnowledgeFactEntity>> after = chunksByCategory(mergeable(userId, true));
+        String step = io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery.STEP_MERGE;
+        for (String scope : judged) {
+            List<KnowledgeFactEntity> chunk = after.get(scope);
+            if (chunk == null || chunk.size() < 2) {
+                synthesisState.forget(userId, step, scope);
+            } else {
+                synthesisState.record(userId, step, scope, digestOf(chunk));
+            }
+        }
     }
 
     /** Final-review I2a: every member of the user's UNDECIDED merge proposals (snoozed ones
@@ -119,33 +185,68 @@ public class FactMergeService {
     }
 
     /** Facts grouped by category (a merge never crosses categories — {@code FactMergePlanner}'s
-     *  own rule), each group further sliced to at most {@link #CHUNK_SIZE} facts per judge call. */
-    private List<List<KnowledgeFactEntity>> chunksByCategory(List<KnowledgeFactEntity> facts) {
+     *  own rule), each group further sliced to at most {@link #CHUNK_SIZE} facts per judge call. Keyed by the
+     *  group's ledger scope ({@code category#index}), in encounter order. */
+    private Map<String, List<KnowledgeFactEntity>> chunksByCategory(List<KnowledgeFactEntity> facts) {
         Map<String, List<KnowledgeFactEntity>> byCategory = facts.stream()
                 .collect(Collectors.groupingBy(KnowledgeFactEntity::getCategory,
                         LinkedHashMap::new, Collectors.toList()));
-        List<List<KnowledgeFactEntity>> chunks = new ArrayList<>();
-        for (List<KnowledgeFactEntity> group : byCategory.values()) {
-            for (int from = 0; from < group.size(); from += CHUNK_SIZE) {
-                chunks.add(group.subList(from, Math.min(from + CHUNK_SIZE, group.size())));
+        Map<String, List<KnowledgeFactEntity>> chunks = new LinkedHashMap<>();
+        for (Map.Entry<String, List<KnowledgeFactEntity>> group : byCategory.entrySet()) {
+            for (int from = 0; from < group.getValue().size(); from += CHUNK_SIZE) {
+                chunks.put(group.getKey() + "#" + from / CHUNK_SIZE,
+                        group.getValue().subList(from, Math.min(from + CHUNK_SIZE, group.getValue().size())));
             }
         }
         return chunks;
     }
 
     /** Opens this plan's own {@code REQUIRES_NEW} transaction — see the class javadoc. */
-    private boolean applyInOwnTx(UUID userId, FactMergePlanner.Plan plan) {
+    private boolean applyInOwnTx(UUID userId, FactMergePlanner.Plan plan, Map<UUID, String> stamps) {
         TransactionTemplate own = new TransactionTemplate(transactionManager);
         own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
-        BooleanSupplier body = () -> apply(userId, plan);
+        BooleanSupplier body = () -> apply(userId, plan, stamps);
         return Boolean.TRUE.equals(own.execute(status -> body.getAsBoolean()));
     }
 
-    private boolean apply(UUID userId, FactMergePlanner.Plan plan) {
+    private boolean apply(UUID userId, FactMergePlanner.Plan plan, Map<UUID, String> stamps) {
+        if (!stamps.isEmpty() && !membersUnchanged(userId, plan, stamps)) {
+            // Atlas 3.2 stale-input guard: the owner edited, muted, closed or forgot a member after the judge read
+            // it — the verdict is about a text that no longer stands; nothing is written (and nothing is blocked:
+            // the changed group is judged again next week)
+            log.info("Fact merge plan refused for user {} — a member changed while it was being judged", userId);
+            return false;
+        }
         if (plan instanceof FactMergePlanner.AutoMerge auto) {
             return applyAutoMerge(userId, auto);
         }
-        return applyProposal(userId, (FactMergePlanner.Proposal) plan);
+        FactMergePlanner.Proposal proposal = (FactMergePlanner.Proposal) plan;
+        if (!stamps.isEmpty() && forgetVeto.relearns(userId, proposal.sentence())) {
+            // Atlas 3.2: a background write that creates text is checked against the forget tombstones first
+            log.info("Fact merge proposal refused for user {} — its sentence restates a forgotten fact", userId);
+            return false;
+        }
+        return applyProposal(userId, proposal);
+    }
+
+    /** The plan's members still carry the stamps taken before the judge call; locks them for this transaction. */
+    private boolean membersUnchanged(UUID userId, FactMergePlanner.Plan plan, Map<UUID, String> stamps) {
+        List<KnowledgeFactEntity> members = new ArrayList<>();
+        if (plan instanceof FactMergePlanner.AutoMerge auto) {
+            members.add(auto.survivor());
+            members.addAll(auto.losers());
+        } else {
+            members.addAll(((FactMergePlanner.Proposal) plan).members());
+        }
+        Map<UUID, String> expected = new java.util.HashMap<>();
+        for (KnowledgeFactEntity member : members) {
+            String stamp = stamps.get(member.getId());
+            if (stamp == null) {
+                return false;
+            }
+            expected.put(member.getId(), stamp);
+        }
+        return factStamps.unchanged(userId, expected);
     }
 
     /** Re-reads survivor + losers by id+owner inside THIS transaction — a stale copy from the

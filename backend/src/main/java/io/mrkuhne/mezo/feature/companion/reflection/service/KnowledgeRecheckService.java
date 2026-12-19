@@ -111,6 +111,9 @@ public class KnowledgeRecheckService {
     private final PromptPersona promptPersona;
     private final PlatformTransactionManager transactionManager;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.repository.FactStampQuery factStamps;
+    private final io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors forgetVeto;
 
     /**
      * One quarterly pass over ONE user's confirmed, plan-less, still-prompt-eligible facts.
@@ -198,7 +201,26 @@ public class KnowledgeRecheckService {
                     row.getId(), userId);
             return false;
         }
+        // Atlas 3.2 stale-input guard: the fact is stamped before the (slow) model call ...
+        java.util.Map<UUID, String> stamp = atlas.backgroundSynthesis()
+                ? factStamps.stamps(userId, List.of(fact.getId())) : java.util.Map.of();
         RecheckAnswer answer = ask(userId, row, fact);
+        if (atlas.backgroundSynthesis()) {
+            // ... and when the owner edited, muted, closed or forgot it meanwhile, the verdict is about a text that
+            // no longer stands: nothing is written, not even the "checked" date
+            if (stamp.isEmpty() || !factStamps.unchanged(userId, stamp)) {
+                log.info("Knowledge recheck for pattern {} refused — its fact changed while it was being judged",
+                        row.getId());
+                return false;
+            }
+            // a background write that creates text is checked against the forget tombstones first
+            if (answer != null && "drift".equals(answer.verdict())
+                    && (forgetVeto.relearns(userId, answer.text()) || forgetVeto.relearns(userId, answer.claim()))) {
+                log.info("Knowledge recheck for pattern {} refused — the observation restates a forgotten fact",
+                        row.getId());
+                return false;
+            }
+        }
         if (answer != null && ("holds".equals(answer.verdict()) || "drift".equals(answer.verdict()))) {
             // S6 (mezo-d6ivw.6): the hub's "legutóbb ellenőrizve <dátum>" — only an actual verdict
             // counts as a check; unknown/failed/skipped rows keep their honest older date.
