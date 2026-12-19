@@ -25,7 +25,16 @@ for word.
 the Napló; the owner took it out after the stills (2026-12-19: „az az edzés pótló cucc ide nem is kell. az Edzés fülön
 kéne tudni utólag rögzíteni edzést. erre kéne ott egy funkció majd"). It is its own issue: `mezo-r36n9.509`.
 
-Switch off: nothing changes (the old Napló page never had the summary).
+**No Edzés line on the Napló** (owner, watching the simulator: „az egész edzés blokkot vedd ki a naplóból").
+
+**„Más nap" is a small calendar** (owner: „a naplónál a másik nap gomb béna, legyen egy kis naptár ikon helyette és
+akkor nyíljon le egy naptár"). Main gained Keret's shared `PCWhenPicker` meanwhile (the journal sheet and every
+Porcelán quick logger use it), so the change is made there: „Ma · Tegnap" and a calendar round button that drops a
+graphical month open in a well; a picked day closes it. A time choice keeps „Más időpont".
+
+Switch off: nothing changes (the old Napló page, the old sheets and loggers are untouched).
+
+Owner's OK for this scope: „Mehet" (2026-12-19, typed in this session).
 
 ## Entries
 
@@ -51,6 +60,9 @@ Switch off: nothing changes (the old Napló page never had the summary).
 | 10 | Energy curve, tapped dot → answers | hero moment tap → `PNaploCheckInDetail` | megvan (A4) |
 | 11 | „A nap sorai" | `PNaploJournalWell` lines | megvan (A4) |
 | 12 | The day's meal photos | Étel page of that day → meal page | elsewhere (Étel) |
+| 13 | Napló's Edzés line (minutes, opens Edzés) | — | removed by the owner (#276) |
+| 14 | „Más nap" chip + compact date picker | calendar round button + month in a well | **changed by the owner, built** |
+
 9 / 9 rows that stay on the Napló are covered (rows 1, 7 removed on purpose; row 6 goes to the Edzés page; row 12 lives on the Étel page).
 
 ## Az én döntéseim
@@ -64,7 +76,7 @@ Switch off: nothing changes (the old Napló page never had the summary).
 
 - [ ] Parity: rows 8, 9 shown in stills; nothing invented
 - [ ] Switch off unchanged: app tests pass; one still of the old Napló on a past day
-- [ ] Entries: a closed past day picked in the calendar shows the summary; today and an open day do not
+- [ ] Entries: a closed past day picked in the calendar shows the summary; today and an open day do not; the calendar opens from the journal sheet and the quick loggers
 - [ ] Looks: light and dark, largest accessibility text, iPhone SE width, Reduce Motion
 - [ ] VoiceOver: the summary's rows and line labelled
 - [ ] Canon: one coloured card (the writing scene), Napló blue, every symbol through `PCSymbol`
@@ -77,4 +89,4 @@ Switch off: nothing changes (the old Napló page never had the summary).
 - Merge to main (local `--no-ff`, push).
 - Pictures: **0 USD** — no new picture, only existing icons (spent so far 9.37 of 10 USD, unchanged).
 - No phone install in this run.
-- No file another issue owns: `PorcelanShell`, the kit, `Capture/`, `Csengo/`, `Shell/`, `Napertekeles/` untouched.
+- No file another issue owns. One kit file is touched after the owner's word: `BoopDesign/Porcelan/PCSheet.swift` (Keret's `PCWhenPicker`; Keret merged and idle).

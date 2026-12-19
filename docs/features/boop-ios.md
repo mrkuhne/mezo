@@ -2231,6 +2231,24 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   A past day's review beyond yesterday is not shown in the new look (Napló keeps it off, A4). Tests:
   `PMaAloldalakTextTests`.
 
+### Porcelán Napló sub-pages: a past day's evening, no Edzés line, the calendar when-picker (row 11, `mezo-r36n9.421.11`, 2026-12-19)
+
+- **No day list, no day sheet.** `NapokTab` and `NaploDayDetail` (`ios/Boop/Naplo/NapokTab.swift`, `NaploCatchUp.swift`) are
+  unreachable in both looks since „Korábbi napok” was dropped (2026-12-07, `mezo-r36n9.288.9`): only the unreferenced
+  `KezdolapView` and the DEBUG `-previewOpen naploDay` build them. The Napló page with the header calendar is a day's
+  details; they stay in the code untouched until the closing run.
+- **A closed past day's evening** — `PNaploEveningSummary` (`ios/Boop/Porcelan/Naplo/PNaploPastDay.swift`) under the
+  journal well of `PNaploPage` on a past day with `ledger.close`: `EsteFlow.summaryRows` with a clay icon each (pure
+  `PNaploEvening.rows`, „Boop céljai” → „Atlas céljai”) and the evening line (`EsteFlow.quote`) unless a journal line
+  already shows the same words (`PNaploEvening.quote`). Tests: `PNaploEveningTests`.
+- **No Edzés line** on the Porcelán Napló (owner #276); the old page keeps its row. Backdated gym booking
+  (`WorkoutAsPlannedSheet`, #104) has no door in either look; it goes to the Edzés page (`mezo-r36n9.509`).
+- **When-picker** — the shared `PCWhenPicker` (`BoopDesign/Porcelan/PCSheet.swift`, every Porcelán quick logger and the
+  journal sheet): „Ma · Tegnap” chips and a calendar `PCRoundButton` („Más nap”, filled while another day is chosen)
+  that drops a graphical month open in a `PCWell`; a picked day closes it; Reduce Motion skips the slide. A time choice
+  (`withTime`) keeps „Más időpont” and the compact picker. DEBUG `-pcWhenCalendar YES` opens it.
+- Review: `-preview shell -porcelan YES -ptab naplo -pcDay 2026-12-18` (a closed sample day), `-naploJournal YES -pcWhenCalendar YES`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

@@ -58,3 +58,5 @@
 - **Nincs heti napválasztó sor a főoldalak tetején** (2026-12-18, #267: „felesleges mindegyik oldalon a hétváltó sor a
   tetején. úgyis ott a naptár … nem fogok ilyen sűrűn ugrálni a napok között”). Napot a fejléc naptárában vált; ott a
   kiválasztott nap benyomódik az oldal színében, ahogy korábban a heti soron. Az új kinézetben ne hozzuk vissza.
+- **A Naplón nincs edzés** (2026-12-19, #276: „az egész edzés blokkot vedd ki a naplóból”); utólagos edzésrögzítés az Edzés fülön lesz.
+- **Napválasztás: kis naptár ikon, ami lenyit egy naptárt**, nem „Más nap” címke (2026-12-19, #276: „a másik nap gomb béna”).

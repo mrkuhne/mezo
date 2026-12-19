@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 8 / 38 kész** (a Zárás nélkül). Következő: **a Napló aloldalai (11)** (a saját alkalmában), utána **a Beszélgetés · váz (2)**: a főoldal nélküli részek színe eldőlt, semleges (#274) (az öt főoldal, A2–A6, a Keret és a Ma aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 9 / 38 kész** (a Zárás nélkül). Következő: **a Beszélgetés · váz (2)**: a főoldal nélküli részek színe eldőlt, semleges (#274) (az öt főoldal, A2–A6, a Keret, a Ma és a Napló aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -39,7 +39,7 @@
 | 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **kész** (2026-12-19, `mezo-r36n9.421.12`, beolvasztás: `feat/atepites-ma-aloldalai`, #275; régebbi nap értékelése nincs az új kinézetben, csak a tegnapi a Ma oldalon) |
 | 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
 | 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
-| 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | hátra |
+| 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | **kész** (2026-12-19, `mezo-r36n9.421.11`, beolvasztás: `feat/atepites-11-naplo-aloldalai`, #276; a napok füle és a nap lapja 12-07 óta nem nyílik, a Napló oldal a naptárral váltja ki; visszakerült a lezárt múltbeli nap esti összegzése; az Edzés sor kikerült a Naplóból; a „Más nap" naptár ikon lett; az utólagos edzésrögzítés az Edzés fülre megy: `mezo-r36n9.509`) |
 
 ## Étel
 
