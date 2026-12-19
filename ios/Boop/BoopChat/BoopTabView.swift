@@ -110,6 +110,9 @@ struct BoopTabView: View {
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
 
     private var chat: ChatStore2? { ritmus?.chatStore }
+    /// Átépítés 2 (`mezo-r36n9.421.15`): with the new look's door open the frame draws its Porcelán parts
+    /// (`ios/Boop/Porcelan/Chat/`); every state, action and presentation below stays the one shared logic.
+    private var porcelain: Bool { PChatDoor.open }
 
     @Environment(LearningPauseStore.self) private var learningPause: LearningPauseStore?
     /// Room under the top bar; the „Most ne tanulj” strip needs more.
@@ -121,7 +124,12 @@ struct BoopTabView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 18) {
                         if let chat {
-                            if chat.messages.isEmpty { empty(chat) } else { conversation(chat) }
+                            if chat.messages.isEmpty {
+                                if porcelain {
+                                    PChatEmpty(greeting: Self.greeting(Date()), drafting: chat.draftingThread,
+                                               questions: chat.readyQuestions, busy: chat.answering) { q in Task { await ask(q) } }
+                                } else { empty(chat) }
+                            } else { conversation(chat) }
                         }
                         Color.clear.frame(height: composerRoom).id("end")
                     }
@@ -155,10 +163,18 @@ struct BoopTabView: View {
                     }
                 }
                 .refreshable { await chat?.refresh() }
-                .background(VK.ground.ignoresSafeArea())
+                .background {
+                    if porcelain { PCGround(lean: .pale).ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
+                }
                 .overlay(alignment: .top) {
-                    VStack(spacing: 6) { topBar; TudasPauseStrip().padding(.horizontal, 16) }   // „Most ne tanulj” (mezo-r36n9.319)
-                        .task { await learningPause?.load() }
+                    Group {
+                        if porcelain {
+                            VStack(spacing: 6) { porcelainTopBar; PChatPauseStrip().padding(.horizontal, 16) }
+                        } else {
+                            VStack(spacing: 6) { topBar; TudasPauseStrip().padding(.horizontal, 16) }   // „Most ne tanulj” (mezo-r36n9.319)
+                        }
+                    }
+                    .task { await learningPause?.load() }
                 }
                 .onChange(of: chat?.messages.last?.text) {
                     if chat?.followsEnd != false { proxy.scrollTo("end", anchor: .bottom) }
@@ -181,6 +197,15 @@ struct BoopTabView: View {
                 }
             }
             VStack(spacing: 8) {
+                if porcelain {
+                    if chat?.hasQueued == true { PChatOfflineLine(text: Self.offlineLine) }
+                    PChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
+                                  followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording,
+                                  transcribing: transcribing, micAvailable: micAvailable, micUsable: ritmus?.recorder != nil,
+                                  typing: $typing, onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic,
+                                  onPlus: { attachOpen = true }, photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
+                                  file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
+                } else {
                 if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
                 ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
                              followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording, transcribing: transcribing,
@@ -188,14 +213,31 @@ struct BoopTabView: View {
                              onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
                              photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
                              file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
+                }
             }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
             .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: followUps)
             if modeOpen, let chat {
-                ChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
+                if porcelain {
+                    PChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
+                } else {
+                    ChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
+                }
             }
-            if drawer, let chat {
+            if drawer, let chat, porcelain {
+                PChatDrawer(threads: chat.threads, openId: chat.thread?.id,
+                            search: { [chat] q in try await chat.search(q) },
+                            onOpen: { t in close { Task { await chat.open(t.id) } } },
+                            onOpenHit: { hit in close { Task { await chat.open(hit.conversationId, focus: hit.messageId) } } },
+                            onNew: { close { chat.newThread() } },
+                            onRename: { t, title in Task { await chat.rename(t.id, to: title) } },
+                            onDelete: { t, forget in Task { if !(await chat.delete(t.id, forgetLearned: forget)) { toast = "Nem sikerült törölni" } } },
+                            onSettings: { close { settings = true } },
+                            onClose: { close {} })
+                    .transition(reduceMotion ? .opacity : .move(edge: .leading))
+                    .zIndex(3)
+            } else if drawer, let chat {
                 ChatDrawer(threads: chat.threads, openId: chat.thread?.id,
                            search: { [chat] q in try await chat.search(q) },
                            onOpen: { t in close { Task { await chat.open(t.id) } } },
@@ -217,12 +259,17 @@ struct BoopTabView: View {
         }
         .onChange(of: chat?.messages.count) { Task { await credit?.refresh(); markDeepNote() } }
         .sheet(isPresented: $attachOpen) {
-            ChatAttachSheet(
-                onCamera: PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
-                    ? { attachOpen = false; cameraOpen = true } : nil,
-                onGallery: { attachOpen = false; if roomForPhotos > 0 { galleryOpen = true } else { toast = Self.photoLimitLine } },
-                onFile: { attachOpen = false; fileImporterOpen = true },
-                onMeal: { attachOpen = false; openCapture() })
+            let onCamera: (() -> Void)? = PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
+                ? { attachOpen = false; cameraOpen = true } : nil
+            let onGallery = { attachOpen = false; if roomForPhotos > 0 { galleryOpen = true } else { toast = Self.photoLimitLine } }
+            if porcelain {
+                PChatAttachSheet(onCamera: onCamera, onGallery: onGallery, onFile: { attachOpen = false; fileImporterOpen = true },
+                                 onMeal: { attachOpen = false; openCapture() })
+                    .pcSheetStyle([.height(PChatAttachSheet.height(camera: onCamera != nil))])
+            } else {
+                ChatAttachSheet(onCamera: onCamera, onGallery: onGallery, onFile: { attachOpen = false; fileImporterOpen = true },
+                                onMeal: { attachOpen = false; openCapture() })
+            }
         }
         .fullScreenCover(isPresented: $cameraOpen) {
             CameraPicker(onPick: { data in cameraOpen = false; addPhotos([data]) }, onCancel: { cameraOpen = false })
@@ -247,7 +294,11 @@ struct BoopTabView: View {
             ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
         }
         .sheet(isPresented: $settings) {
-            if let chat { ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large]) }
+            if let chat, porcelain {
+                PChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.pcSheetStyle([.large])
+            } else if let chat {
+                ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large])
+            }
         }
         .nkToast($toast)
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
@@ -347,8 +398,14 @@ struct BoopTabView: View {
         }
     }
 
+    private var porcelainTopBar: some View {
+        PChatTopBar(title: title, thinking: chat?.answering == true, onBack: onBack.map { back in { back() } },
+                    onThreads: { withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true } },
+                    onNew: { chat?.newThread() }, newDisabled: chat?.answering == true)
+    }
+
     private var title: String {
-        guard let chat else { return "Boop" }
+        guard let chat else { return porcelain ? "Atlas" : "Boop" }
         if chat.draftingThread { return "Új beszélgetés" }
         guard let t = chat.thread else { return "Ma" }
         return ChatStore2Title.shown(t)
@@ -484,7 +541,7 @@ struct BoopTabView: View {
         ForEach(chat.messages) { m in
             Group {
             if m.mine {
-                mine(m, chat)
+                if porcelain { porcelainMine(m, chat) } else { mine(m, chat) }
             } else if m.state == .streaming {
                 streaming(m.text)
             } else {
@@ -504,12 +561,14 @@ struct BoopTabView: View {
             .id(m.id)
             .background {
                 if highlighted == m.id {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.terheles.opacity(0.16))
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(porcelain ? PC.actionSoft : VK.terheles.opacity(0.16))
                         .padding(-6).transition(.opacity)
                 }
             }
         }
-        if chat.answering, chat.messages.last?.state != .streaming { lookingUp(chat.lookingUp) }
+        if chat.answering, chat.messages.last?.state != .streaming {
+            if porcelain { PChatLookingUp(names: chat.lookingUp) } else { lookingUp(chat.lookingUp) }
+        }
     }
 
     private func mine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
@@ -554,6 +613,30 @@ struct BoopTabView: View {
                 .accessibilityLabel("Elvetem ezt a kérdést")
             } else if m.state == .queued {
                 Text("Vár a netre").font(.caption).foregroundStyle(VK.ink3)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .transition(.opacity.combined(with: .offset(y: 10)))
+    }
+
+    /// His question in the Porcelán frame: the file, the photos, the words pressed in, and what became of it.
+    private func porcelainMine(_ m: ChatMessage, _ chat: ChatStore2) -> some View {
+        VStack(alignment: .trailing, spacing: 6) {
+            if let sent = m.file {
+                HStack { Spacer(minLength: 50); PChatFileCard(file: ChatFileShown(sent), onOpen: { openFile(sent, chat) }) }
+            }
+            if !m.photos.isEmpty {
+                HStack {
+                    Spacer(minLength: 50)
+                    ChatBubblePhotos(ids: m.photos, cache: chat.photos, onOpen: { shown, i in viewer = PhotoViewing(photos: shown, index: i) },
+                                     porcelain: true)
+                }
+            }
+            if !m.text.isEmpty { PChatMine(text: m.text) }
+            if m.state == .failed {
+                PChatFailed(note: m.failureNote, onRetry: { retry(m.id) }, onDrop: { drop(m.id) })
+            } else if m.state == .queued {
+                Text("Vár a netre").font(PCFont.footnote).foregroundStyle(PC.ink3)
             }
         }
         .frame(maxWidth: .infinity, alignment: .trailing)
