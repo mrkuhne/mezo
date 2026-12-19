@@ -22,13 +22,8 @@ struct PScoreDetailPage: View {
     private var content: ScoreDetailContent {
         ScoreDetailContent(kind: kind, brief: brief, vitals: vitals?.readings ?? [:], vitalsUnavailable: vitals?.unavailable ?? true)
     }
-    private var hue: PCHue {
-        #if DEBUG
-        // look round: `-pScoreHue ma` shows every score page in Ma's teal, for the comparison with the score's own hue
-        if UserDefaults.standard.string(forKey: "pScoreHue") == "ma" { return .recovery }
-        #endif
-        return content.ring.pcHue
-    }
+    /// The score's own hue, not Ma's teal: another area's data wears its own hue (owner 2026-12-19, „saját szín (A)")
+    private var hue: PCHue { content.ring.pcHue }
     private var lean: PCLean { kind == .terheles ? .warm : .cool }
 
     var body: some View {

@@ -62,7 +62,7 @@ No new picture: scenes `regen`, `terheles`, `ebredes`, `este` and icons `leaf`, 
 
 - **The score pages keep the score's own hue** (Regeneráció teal, Terhelés rose, Alvás violet), as the prototype and
   the Ma tiles, under `kanon.md` §2.4 „another area's data wears its own hue". The alternative, all in Ma's teal, is
-  shown beside it (still 3, `-pScoreHue ma`). This is his call (skill §4): pick shown first.
+  shown beside it (still 3). **Owner 2026-12-19: „Mehet, saját szín (A)"** — own hue kept, the comparison flag removed.
 - The score page shows no date line („Ma · dec. 19."): it opens only on the live day, the header says „Ma" otherwise.
 - „Ami jól ment" is no longer written over the first text (the marks and the words say it); VoiceOver still says it.
 
