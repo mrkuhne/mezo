@@ -1392,6 +1392,15 @@ mezo:
       auto-learn: ${MEZO_ATLAS_AUTO_LEARN:false}
       # 2.3 — „jegyezd meg” / "remember that" persists the turn's own facts (needs structured-extraction).
       explicit-remember: ${MEZO_ATLAS_REMEMBER:false}
+      # 3.1 (mezo-r36n9.485.9): one code-built picture of the user replaces the facts-always dump and the character
+      # block in the chat's stable prompt and in the proactive generators; domain detail per question; facts outside
+      # the compact picture come back through recall. Off = today's blocks, byte-identical.
+      user-model: ${MEZO_ATLAS_USER_MODEL:false}
+      user-model-budget:
+        compact-chars: ${MEZO_ATLAS_USER_MODEL_COMPACT_CHARS:6000}
+        observations: ${MEZO_ATLAS_USER_MODEL_OBSERVATIONS:12}
+        detail-chars: ${MEZO_ATLAS_USER_MODEL_DETAIL_CHARS:2500}
+        recall-facts: ${MEZO_ATLAS_USER_MODEL_RECALL_FACTS:4}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

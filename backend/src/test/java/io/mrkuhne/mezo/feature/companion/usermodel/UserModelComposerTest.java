@@ -1,0 +1,193 @@
+package io.mrkuhne.mezo.feature.companion.usermodel;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Line;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Origin;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Placement;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Section;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.SourceRef;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer.BlockLine;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer.FactInput;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.Test;
+
+/** Atlas 3.1 (mezo-r36n9.485.9): the picture's pure rules. Invented examples only. */
+class UserModelComposerTest {
+
+    private static final UserModelBudget BUDGET = UserModelBudget.DEFAULTS;
+
+    private static FactInput said(String category, String text) {
+        return new FactInput(UUID.randomUUID(), category, category, text, " (te mondtad)", Origin.SAID, false, false);
+    }
+
+    private static FactInput observed(String category, String text) {
+        return new FactInput(UUID.randomUUID(), category, category, text, "", Origin.OBSERVED, false, false);
+    }
+
+    private static FactInput temporary(String text) {
+        return new FactInput(UUID.randomUUID(), "life", "élet", text, " (2027-01-31-ig)", Origin.SAID, true, false);
+    }
+
+    @Test
+    void testCompose_shouldPutTemporaryFirstThenSaidThenObserved() {
+        FactInput pattern = observed("health", "Kevés alvás után délután elfárad.");
+        FactInput chat = said("train", "Hetente háromszor edz.");
+        FactInput trip = temporary("Januárban két hétig Lisszabonból dolgozik.");
+
+        UserModel model = UserModelComposer.compose(List.of(pattern, chat, trip), List.of(), BUDGET);
+
+        assertThat(model.compactFacts()).extracting(Line::section)
+                .containsExactly(Section.NOW, Section.SAID, Section.OBSERVED);
+        assertThat(UserModelComposer.renderCompact(model))
+                .startsWith("[Most zajlik")
+                .contains("[Amit elmondott", "- (train) Hetente háromszor edz. (te mondtad)\n", "[Megfigyelések");
+    }
+
+    @Test
+    void testCompose_shouldKeepOnlyTheStrongestObservationsAndReserveTheRest() {
+        List<FactInput> facts = new ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            facts.add(observed("health", "Megfigyelés a " + i + ". mintáról, amely jól elkülönül."));
+        }
+        FactInput chat = said("fuel", "Hétköznap előre főzött ebédet visz.");
+        facts.add(chat);
+
+        UserModel model = UserModelComposer.compose(facts, List.of(), BUDGET);
+
+        assertThat(model.compactFacts()).hasSize(13);
+        assertThat(model.compactFacts()).extracting(Line::factId).contains(chat.id(), facts.get(0).id(), facts.get(11).id());
+        assertThat(model.reserve()).extracting(Line::factId)
+                .containsExactly(facts.subList(12, 20).stream().map(FactInput::id).toArray(UUID[]::new));
+    }
+
+    @Test
+    void testCompose_shouldTrimWeakestObservationsOverBudgetButNeverWhatHeSaid() {
+        List<FactInput> facts = new ArrayList<>();
+        for (int i = 0; i < 10; i++) {
+            facts.add(said("life", "Ez a " + i + ". dolog, amit ő maga mondott el magáról a beszélgetésben."));
+        }
+        for (int i = 0; i < 10; i++) {
+            facts.add(observed("train", "Ez a " + i + ". megfigyelés az edzéseiről, hosszabb szöveggel."));
+        }
+
+        UserModel model = UserModelComposer.compose(facts, List.of(), new UserModelBudget(900, 12, 2500, 4));
+
+        assertThat(model.compactFacts().stream().filter(l -> l.section() == Section.SAID)).hasSize(10);
+        List<Line> kept = model.compactFacts().stream().filter(l -> l.section() == Section.OBSERVED).toList();
+        assertThat(kept.size()).isLessThan(10);
+        // the survivors are the strongest ones, in rank order
+        assertThat(kept).extracting(Line::factId)
+                .containsExactly(facts.subList(10, 10 + kept.size()).stream().map(FactInput::id).toArray(UUID[]::new));
+    }
+
+    @Test
+    void testCompose_shouldNeverTrimAConfirmedObservation() {
+        List<FactInput> facts = new ArrayList<>();
+        for (int i = 0; i < 14; i++) {
+            facts.add(observed("health", "Megfigyelés a " + i + ". mintáról, amely jól elkülönül."));
+        }
+        FactInput confirmed = new FactInput(UUID.randomUUID(), "health", "egészség",
+                "Megerősített megfigyelés a sor végéről.", "", Origin.OBSERVED, false, true);
+        facts.add(confirmed);
+
+        UserModel model = UserModelComposer.compose(facts, List.of(), new UserModelBudget(10, 12, 2500, 4));
+
+        assertThat(model.compactFactIds()).containsExactly(confirmed.id());
+    }
+
+    @Test
+    void testCompose_shouldDropAWordForWordTwinAndKeepBothSources() {
+        FactInput first = said("fuel", "Napi 140 g fehérjét céloz meg.");
+        FactInput twin = said("fuel", "napi 140 g fehérjét céloz meg");
+
+        UserModel model = UserModelComposer.compose(List.of(first, twin), List.of(), BUDGET);
+
+        assertThat(model.compactFacts()).hasSize(1);
+        assertThat(model.droppedDuplicates()).isEqualTo(1);
+        assertThat(model.compactFacts().getFirst().sources()).extracting(SourceRef::id)
+                .containsExactly(first.id().toString(), twin.id().toString());
+    }
+
+    @Test
+    void testCompose_shouldDropAFactTheAboutMeTextAlreadySays() {
+        FactInput fact = said("life", "Kedden és csütörtökön otthonról dolgozik.");
+        BlockLine about = new BlockLine(Section.PROFILE, "Kedden és csütörtökön otthonról dolgozom, a többi napon az irodában.",
+                new SourceRef("about_me", "u1"));
+
+        UserModel model = UserModelComposer.compose(List.of(fact), List.of(about), BUDGET);
+
+        assertThat(model.compactFacts()).isEmpty();
+        Line carrier = model.lines().getFirst();
+        assertThat(carrier.placement()).isEqualTo(Placement.OWN_BLOCK);
+        assertThat(carrier.sources()).extracting(SourceRef::kind).containsExactly("about_me", SourceRef.FACT);
+    }
+
+    @Test
+    void testCompose_shouldKeepAFactThatDiffersInANumberOrANegation() {
+        FactInput number = said("fuel", "Napi 160 g fehérjét céloz meg étkezésenként.");
+        FactInput negated = said("fuel", "Már nem eszik húst hétköznap este.");
+        List<BlockLine> about = List.of(
+                new BlockLine(Section.PROFILE, "Napi 140 g fehérjét célzok meg étkezésenként.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "Eszem húst hétköznap este is.", new SourceRef("about_me", "u1")));
+
+        UserModel model = UserModelComposer.compose(List.of(number, negated), about, BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactlyInAnyOrder(number.id(), negated.id());
+    }
+
+    @Test
+    void testCompose_shouldNotJudgeAShortFactContained() {
+        FactInput shortFact = said("train", "Reggel edz.");
+        BlockLine about = new BlockLine(Section.PROFILE, "Reggel edzek, este olvasok.", new SourceRef("about_me", "u1"));
+
+        UserModel model = UserModelComposer.compose(List.of(shortFact), List.of(about), BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactly(shortFact.id());
+    }
+
+    @Test
+    void testCompose_shouldBeDeterministic() {
+        List<FactInput> facts = List.of(said("life", "Korán kel, hétköznap 6:15-kor."),
+                observed("health", "Kevés alvás után több édességet kíván."), temporary("Januárban Lisszabonból dolgozik."));
+        List<BlockLine> blocks = List.of(new BlockLine(Section.CHARACTER, "Kitartó, ha látja az értelmét.",
+                new SourceRef("character_claim", "c1")));
+
+        UserModel one = UserModelComposer.compose(facts, blocks, BUDGET);
+        UserModel two = UserModelComposer.compose(facts, blocks, BUDGET);
+
+        assertThat(two).isEqualTo(one);
+        assertThat(UserModelComposer.renderCompact(two)).isEqualTo(UserModelComposer.renderCompact(one));
+    }
+
+    @Test
+    void testCompose_shouldGiveEveryLineASource() {
+        UserModel model = UserModelComposer.compose(
+                List.of(said("life", "Korán kel, hétköznap 6:15-kor."), observed("health", "Kevés alvás után fáradt.")),
+                List.of(new BlockLine(Section.PROFILE, "Magasság: például 180 cm", new SourceRef("profile", "u1"))), BUDGET);
+
+        assertThat(model.lines()).allSatisfy(line -> assertThat(line.sources()).isNotEmpty());
+    }
+
+    @Test
+    void testDetail_shouldReturnOnlyTheAskedDomainWithinItsBudget() {
+        List<FactInput> facts = new ArrayList<>();
+        for (int i = 0; i < 12; i++) {
+            facts.add(observed("health", "Erős megfigyelés a " + i + ". mintáról, amely jól elkülönül."));
+        }
+        FactInput train = observed("train", "Gyenge megfigyelés: a guggolás után két nappal fáradtabb.");
+        FactInput fuel = observed("fuel", "Gyenge megfigyelés: hétvégén kevesebb fehérjét eszik.");
+        facts.add(train);
+        facts.add(fuel);
+        UserModel model = UserModelComposer.compose(facts, List.of(), BUDGET);
+
+        assertThat(UserModelComposer.detail(model, Set.of("train"), 2500)).extracting(Line::factId).containsExactly(train.id());
+        assertThat(UserModelComposer.detail(model, Set.of("train", "fuel"), 2500)).hasSize(2);
+        assertThat(UserModelComposer.detail(model, Set.of("train"), 10)).isEmpty();
+        assertThat(UserModelComposer.detail(model, Set.of(), 2500)).isEmpty();
+    }
+}

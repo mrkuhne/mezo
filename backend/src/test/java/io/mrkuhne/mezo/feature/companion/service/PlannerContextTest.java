@@ -41,7 +41,7 @@ class PlannerContextTest {
         // Atlas 1.4: fenced, the next block opens with the marker, not "\n\n[" — the last memory must not swallow it
         var fence = new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
                 new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
-                        false, false, false, true, false, false, false, false, false, false, false, 0.88, 0.93, 0.80));
+                        false, false, false, true, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS));
         String memories = fence.wrap("Emlékek", "\n\n[Hosszú távú memória]\n"
             + "- beszélgetés|2026-12-01|" + LONG + " [source=ai_message;id=a1;memory_item=b1]\n");
         String people = fence.wrap("Emberek", "\n\n[Emberek]\n- Bence: például szakács");

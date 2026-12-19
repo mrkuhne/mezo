@@ -110,7 +110,7 @@ public class FactNeighbourLookup {
      * Whether a strong embedding match between {@code a} and {@code b} would hide a real difference: their numbers
      * differ („3-szor” / „5-ször”), or one is negated and the other is not („eszem húst” / „már nem eszem húst”).
      */
-    static boolean conflictCue(String a, String b) {
+    public static boolean conflictCue(String a, String b) {
         return !numbers(a).equals(numbers(b)) || negated(a) != negated(b);
     }
 
