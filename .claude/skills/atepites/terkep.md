@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 17 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 18 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Bejelentkezés, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -38,7 +38,7 @@
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
 | 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **kész** (2026-12-19, `mezo-r36n9.421.12`, beolvasztás: `feat/atepites-ma-aloldalai`, #275; régebbi nap értékelése nincs az új kinézetben, csak a tegnapi a Ma oldalon) |
-| 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
+| 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | **kész** (2026-12-19, `mezo-r36n9.421.22`, beolvasztás: `feat/atepites-9-bejelentkezes`, #285; Ma türkiz, a válasz a nagy tárcsa; az esti zárás a 10. sor, addig a régi) |
 | 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
 | 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | **kész** (2026-12-19, `mezo-r36n9.421.11`, beolvasztás: `feat/atepites-11-naplo-aloldalai`, #276; a napok füle és a nap lapja 12-07 óta nem nyílik, a Napló oldal a naptárral váltja ki; visszakerült a lezárt múltbeli nap esti összegzése; az Edzés sor kikerült a Naplóból; a „Más nap" naptár ikon lett; az utólagos edzésrögzítés az Edzés fülre megy: `mezo-r36n9.509`) |
 
