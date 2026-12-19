@@ -2364,6 +2364,24 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   [-hetedHetiDone YES] [-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti] [-pAHetedSheet <askId>]`
   (`p…` ids open the evidence sheet, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
   rows): [`2026-12-19-atepites-5-a-heted`](../superpowers/plans/2026-12-19-atepites-5-a-heted.md).
+### Porcelán Szokások (row 29, `mezo-r36n9.421.25`, 2026-12-19)
+
+- **One door.** `SzokasokDoor.room(store:onOpenLog:)` (`ios/Boop/Porcelan/Szokasok/PSzokasokParts.swift`) picks
+  `PSzokasokPage` when `PorcelanLook.on`, else `SzokasokRoom`; `MaPage`, `PMaPage` (the card and the
+  `RitmusRouter.szokasokChain` notification route) and `RutinHub` all open it, so every entry lands on the new page.
+- **Screens** (same `HabitStore`, same calls and guards as the old ones): `PSzokasokPage` (a teal well with a dial
+  per chain, streak and week beads; each chain a tray of rows with the round tick — raised for manual, pressed in for
+  derived or paused — and the rope between them; reminders with their time pickers; „Atlas javasol" in Atlas's pearl;
+  „Új szokás"), `PSzokasHabitPage` (automaticity dial, stage, estimate, recipe, the 8-week days grid, signals),
+  `PLancSzerkesztoPage` (name, pause switch, order with up / down, edit and two-step delete), `PAtlasJavasolSheet`.
+  Hue: Ma's teal (`PSz.lead`, owner #282); chains morning `.load` rose, evening `.lavender` violet, as on Ma's card.
+- **Shared hand-over:** `SzWizardLaunch.suggestion(_:pickedChain:chains:)` (`Szokasok/SzokasokFeature.swift`) builds
+  the wizard draft from an idea for both javasol sheets; tests `BoopTests/SzWizardLaunchSuggestionTests`.
+- **Still old (row 29b):** the seven-step wizard `SzokasVarazslo` opens from „Új szokás", „Szerkesztem" and javasol.
+- Review: `-preview shell -porcelan YES -previewSzokasok YES [-pSzOpen habit|lanc|javasol]
+  [-pSzState failed|offline|loading|empty]` (a fresh simulator: launch once with `-porcelan NO` so Ma's brief loads).
+  Plan and parity (64 rows): [`2026-12-19-atepites-29-szokasok`](../superpowers/plans/2026-12-19-atepites-29-szokasok.md).
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

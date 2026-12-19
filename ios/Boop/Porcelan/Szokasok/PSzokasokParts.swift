@@ -20,7 +20,7 @@ enum SzokasokDoor {
 
 /// The area's colours and symbols in Porcelán.
 enum PSz {
-    /// The page wears Ma's teal (its parent page: the card and the reminders open it from Ma; owner OK 2026-12-19).
+    /// The page wears Ma's teal (its parent page: the card and the reminders open it from Ma; owner OK 2026-12-19, #282).
     static var tab: PCTab { .ma }
     static let lead: PCHue? = .recovery
 
