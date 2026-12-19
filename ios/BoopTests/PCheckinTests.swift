@@ -35,6 +35,7 @@ final class PCheckinTests {
         #expect(PCheckinDial.tapValue(CGPoint(x: c - 90, y: c), side: side) == 8)        // left: three quarters (7.5)
         #expect(PCheckinDial.tapValue(CGPoint(x: c - 10, y: c - 90), side: side) == 10)  // just left of the top: full
         #expect(PCheckinDial.tapValue(CGPoint(x: c, y: c - 90), side: side) == 1)        // the top itself: never 0
+        #expect(PCheckinDial.tapValue(CGPoint(x: c + 5, y: c + 5), side: side) == nil)   // the middle: not the ring
     }
 
     // MARK: - The progress marker

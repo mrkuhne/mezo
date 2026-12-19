@@ -52,7 +52,7 @@ the chat (row 3a, done) and does not open this screen.
 ## Parity list (50)
 
 Question: 1 close on the first question · 2 back from the second · 3 swipe back from the left edge · 4 the steps,
-spoken „N. kérdés a M-ből" · 5 „Most csak ennyi" from the second (not in a catch-up), off while saving · 6 the moment
+spoken „N. kérdés az M-ből" (article and suffix follow the number) · 5 „Most csak ennyi" from the second (not in a catch-up), off while saving · 6 the moment
 and time / the catch-up label · 7 the item's name · 8 „Ahogy akkor voltál." · 9 the question (heading) · 10 the
 overwrite notice · 11 the character by thirds, the drawn figure when no sex · 12 the answer 1–10: drag, tap, a click
 each step, VoiceOver adjustable with „N a 10-ből" and the ends as hint · 13 the ends' words · 14 pain Nem / Igen ·
@@ -87,11 +87,14 @@ arrives · 45 the week's proposals load · 46 the sentence row (all phases, type
 - The sentence row's recording logic moved out of the old payoff into `CheckinNoteModel`, used by both faces (no
   behaviour change); `CheckinDone.monday` / `.dots` became static for the same reason.
 
-## The one open question for him
+## The one open question for him — answered
 
 The answer control is the step page's only new piece; three ways were built (`-pCheckinAnswer dial|ruler|tiles`):
 A the big dial (drag or tap, like today) — recommended; B the canon's ruler; C ten numbers. His pick stays, the other
 two are removed before the merge.
+
+**Owner, 2026-12-19, typed in the row-9 session: „A tárcsa, mehet"** — the dial, and the OK for the look and this
+plan. The ruler and the ten numbers were removed.
 
 ## Kész, ha…
 

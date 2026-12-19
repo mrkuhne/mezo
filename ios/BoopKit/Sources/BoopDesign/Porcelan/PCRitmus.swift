@@ -21,7 +21,7 @@ public struct PCCheckInDetail: View {
                     Text(heading).font(PCFont.label).tracking(1.2).foregroundStyle(PC.ink2)
                     Spacer(minLength: 0)
                     if pending {
-                        Image(systemName: "icloud.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3)
+                        PCSymbol("icloud.slash", size: 13).foregroundStyle(PC.ink3)
                             .accessibilityHidden(true)
                         Text("még a telefonon").font(PCFont.footnote).foregroundStyle(PC.ink3)
                     }
@@ -46,6 +46,8 @@ public struct PCCheckInDetail: View {
                     Text("„\(note)”").font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }
                 Rectangle().fill(PC.hairline).frame(height: 1)
+                Text("AZ ÓRÁD EKKOR").font(PCFont.label).tracking(1.2).foregroundStyle(PC.ink3)
+                    .accessibilityHidden(true)
                 HStack(spacing: 0) {
                     cell("heart.fill", snapshot.hr.map(String.init) ?? "—", "pulzus")
                     cell("waveform.path.ecg", snapshot.hrv.map { String(Int($0.rounded())) } ?? "—",

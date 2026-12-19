@@ -11,6 +11,8 @@ final class CheckinNoteModel {
     private(set) var voice: VoiceRowPhase = .idle
     private(set) var micProblem: String?
 
+    /// The page went: a recording that starts after this is stopped and thrown away at once.
+    @ObservationIgnored private var left = false
     @ObservationIgnored private let env: RitmusEnvironment
     @ObservationIgnored private let flow: CheckinFlow
 
@@ -29,7 +31,11 @@ final class CheckinNoteModel {
         case .idle:
             micProblem = nil
             Task {
-                do { try await recorder.start(); voice = .recording(seconds: 0); tick() }
+                do {
+                    try await recorder.start()
+                    if left { if let c = await recorder.stop() { recorder.discard(c) }; return }
+                    voice = .recording(seconds: 0); tick()
+                }
                 catch { voice = .idle; micProblem = MicCopy.line(for: error) }
             }
         case .recording:
@@ -53,9 +59,13 @@ final class CheckinNoteModel {
         }
     }
 
-    /// The page goes while recording: the recording is stopped and thrown away.
+    /// The page goes while recording: the recording is stopped and thrown away, and the seconds stop counting.
     func leave() {
-        if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
+        left = true
+        if case .recording = voice {
+            voice = .idle
+            if let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
+        }
     }
 
     /// The recording's seconds.

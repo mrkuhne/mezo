@@ -46,17 +46,21 @@ struct PCheckinQuestion: View {
             // a short screen at a large type size: the figure steps aside and the answer shrinks, so the question, the
             // answer and the buttons all stay on the page (it does not scroll)
             let tight = typeSize >= .xxLarge && geo.size.height < 760
-            let figureShown = !tight && !typeSize.isAccessibilitySize
-            let dial = tight ? min(geo.size.width * 0.46, geo.size.height * 0.27) : min(geo.size.width * 0.62, 280)
+            // the smallest iPhones (about 650 pt tall): the figure and the dial give way so Kihagyom / Tovább stay on screen;
+            // under the pain regions (three rows of chips) the figure steps aside
+            let short = geo.size.height < 700
+            let figureShown = !tight && !typeSize.isAccessibilitySize && !(short && showsChips && q.options.count > 6)
+            let dial = tight ? min(geo.size.width * 0.46, geo.size.height * 0.27)
+                             : min(geo.size.width * 0.62, short ? geo.size.height * 0.30 : 280)
             VStack(spacing: 0) {
                 topBar
                 header
                     .dynamicTypeSize(...(tight ? DynamicTypeSize.accessibility1 : .accessibility5))
                     .id(index).transition(.opacity)
                 if figureShown {
-                    PCCheckinFigure(PCCheckinScene.scene(q.key, value: gateShown ? 1 : value), height: min(230, geo.size.height * 0.25)) {
+                    PCCheckinFigure(PCCheckinScene.scene(q.key, value: gateShown ? 1 : value), height: min(230, geo.size.height * (short ? 0.20 : 0.25))) {
                         CheckinFigure(kind: CheckinPalette.look(q.key).figure, value: gateShown ? 1 : value, hue: PC.recovery, variant: picked.last)
-                            .frame(height: min(170, geo.size.height * 0.19))
+                            .frame(height: min(170, geo.size.height * (short ? 0.16 : 0.19)))
                     }
                     .padding(.top, 6)
                     .id("fig\(index)").transition(.opacity)
@@ -101,7 +105,9 @@ struct PCheckinQuestion: View {
                     PCRoundButton("chevron.down", label: "Bezárom", size: 40, action: onClose)
                 }
             }
-            .frame(width: 96, alignment: .leading)
+            // as wide as the right side keeps the steps centred; next to „Most csak ennyi" it gives the room back
+            // (the smallest iPhone would cut the button)
+            .frame(width: canQuickExit ? 40 : 96, alignment: .leading)
             Spacer(minLength: 4)
             PCheckinSteps(count: questions.count, index: index)
             Spacer(minLength: 4)
@@ -182,11 +188,12 @@ struct PCheckinQuestion: View {
                 ChipFlow(spacing: 8) {
                     ForEach(q.options, id: \.id) { option in
                         PCChip(option.label, selected: picked.contains(option.id)) {
-                            withAnimation(.spring(response: 0.3)) { onToggle(option.id) }
+                            withAnimation(reduceMotion ? nil : .spring(response: 0.3)) { onToggle(option.id) }
                         }
                     }
                 }
                 .padding(.horizontal, PC.margin).padding(.bottom, 6)
+                .sensoryFeedback(.selection, trigger: picked)
                 // chips share a fixed page with the answer and the buttons: past AX1 they would push the buttons off
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 if q.kind == .pain {

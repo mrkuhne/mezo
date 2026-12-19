@@ -53,7 +53,7 @@ struct PCheckinCharts: View {
                 HStack(spacing: 4) {
                     ForEach(series, id: \.key) { s in
                         let on = s.key == page
-                        Button { withAnimation(PCMotion.component) { page = s.key } } label: {
+                        Button { withAnimation(reduceMotion ? nil : PCMotion.component) { page = s.key } } label: {
                             Text(labels[s.key] ?? s.key).font(.system(.footnote, design: .rounded).weight(.semibold))
                                 .foregroundStyle(on ? PCHue.recovery.text : PC.ink2)
                                 .padding(.horizontal, 12).frame(minHeight: 34)
@@ -74,7 +74,7 @@ struct PCheckinCharts: View {
             .scrollClipDisabled()
             .padding(.vertical, -10)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .onChange(of: page) { _, id in withAnimation { proxy.scrollTo(id, anchor: .center) } }
+            .onChange(of: page) { _, id in withAnimation(reduceMotion ? nil : .default) { proxy.scrollTo(id, anchor: .center) } }
             .onAppear { proxy.scrollTo(page, anchor: .center) }
         }
     }

@@ -66,7 +66,7 @@ struct PCheckinDial: View {
                     .onEnded { g in
                         defer { dragBase = nil }
                         guard abs(g.translation.height) < 4 && abs(g.translation.width) < 4 else { return }
-                        set(Self.tapValue(g.location, side: size + 28))
+                        if let v = Self.tapValue(g.location, side: size + 28) { set(v) }
                     }
             )
             .accessibilityElement()
@@ -82,9 +82,11 @@ struct PCheckinDial: View {
             }
     }
 
-    /// The value under a tap: the angle from the top, clockwise, as a tenth of the ring (1…10).
-    static func tapValue(_ p: CGPoint, side: CGFloat) -> Int {
+    /// The value under a tap: the angle from the top, clockwise, as a tenth of the ring (1…10). The middle (the number)
+    /// is not the ring: a tap there changes nothing.
+    static func tapValue(_ p: CGPoint, side: CGFloat) -> Int? {
         let c = side / 2
+        guard hypot(p.x - c, p.y - c) >= side * 0.28 else { return nil }
         var deg = atan2(p.x - c, c - p.y) * 180 / .pi
         if deg < 0 { deg += 360 }
         return min(10, max(1, Int((deg / 36).rounded())))
@@ -96,6 +98,7 @@ struct PCheckinDial: View {
 struct PCheckinSteps: View {
     let count: Int
     let index: Int
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: 5) {
@@ -104,7 +107,7 @@ struct PCheckinSteps: View {
                     .frame(width: k == index ? 18 : 6, height: 6)
             }
         }
-        .animation(PCMotion.component, value: index)
+        .animation(reduceMotion ? nil : PCMotion.component, value: index)
         .accessibilityElement()
         .accessibilityLabel(Self.spoken(index: index, count: count))
     }

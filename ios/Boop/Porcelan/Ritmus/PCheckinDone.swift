@@ -175,8 +175,16 @@ struct PCheckinDone: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(s.why).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 if flow.offline {
-                    PCStatusPill("Nincs net · a telefonon van", hue: .neutral)
-                        .accessibilityLabel("Nincs net · a telefonon van, elküldöm, amint lesz")
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        PCSymbol("icloud.slash", size: 13).foregroundStyle(PC.ink2)
+                        Text("Nincs net · a telefonon van, elküldöm, amint lesz")
+                            .font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background { PCPressed(radius: 14) }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Nincs net · a telefonon van, elküldöm, amint lesz")
                 }
             }
         }
