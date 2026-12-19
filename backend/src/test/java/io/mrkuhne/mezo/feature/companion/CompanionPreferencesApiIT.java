@@ -44,8 +44,31 @@ class CompanionPreferencesApiIT extends ApiIntegrationTest {
                 headers, HttpStatus.BAD_REQUEST, String.class);
     }
 
+    /** Atlas 3.1 (mezo-r36n9.485.9): the picture is readable per user, every line names its source records. */
+    @Test
+    @SuppressWarnings("unchecked")
+    void testUserModel_shouldReturnTheCallersPictureWithSources() {
+        var a = registerUser("um-api-a").headers();
+        var b = registerUser("um-api-b").headers();
+        postForBody("/api/companion/fact", Map.of("factText", "Szombaton piacra jár.", "category", "life"),
+                a, HttpStatus.CREATED, Map.class);
+
+        Map<String, Object> mine = getForBody("/api/companion/user-model", a, HttpStatus.OK, Map.class);
+        Map<String, Object> theirs = getForBody("/api/companion/user-model", b, HttpStatus.OK, Map.class);
+
+        assertThat(mine).containsEntry("enabled", false).containsEntry("droppedDuplicates", 0);
+        assertThat(mine.get("compactText").toString()).contains("Szombaton piacra jár.");
+        var lines = (java.util.List<Map<String, Object>>) mine.get("lines");
+        assertThat(lines).anySatisfy(line -> assertThat(line).containsEntry("text", "Szombaton piacra jár.")
+                .containsEntry("section", "said").containsEntry("origin", "written").containsEntry("placement", "compact")
+                .containsEntry("domain", "life"));
+        assertThat(lines).allSatisfy(line -> assertThat((java.util.List<?>) line.get("sources")).isNotEmpty());
+        assertThat(theirs.toString()).doesNotContain("piacra");
+    }
+
     @Test
     void testEndpoints_shouldRequireAuthentication_whenAnonymous() {
+        getForBody("/api/companion/user-model", null, HttpStatus.UNAUTHORIZED, String.class);
         getForBody("/api/companion/preferences", null, HttpStatus.UNAUTHORIZED, String.class);
         getForBody("/api/companion/personal-context", null, HttpStatus.UNAUTHORIZED, String.class);
         putForBody("/api/companion/preferences", Map.of("aboutMe", "", "customInstructions", "", "useLearnedProfile", true),

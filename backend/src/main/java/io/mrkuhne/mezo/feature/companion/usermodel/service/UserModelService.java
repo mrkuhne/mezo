@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.usermodel.service;
 
+import io.mrkuhne.mezo.api.dto.CompanionUserModelLine;
+import io.mrkuhne.mezo.api.dto.CompanionUserModelResponse;
+import io.mrkuhne.mezo.api.dto.CompanionUserModelSource;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
@@ -80,6 +83,27 @@ public class UserModelService {
         blocks.addAll(backgroundLines(userId, today));
         blocks.addAll(characterLines(userId));
         return UserModelComposer.compose(ranked, blocks, atlas.userModelBudget());
+    }
+
+    /** The picture for inspection ({@code GET /api/companion/user-model}): every line with its source records. */
+    public CompanionUserModelResponse view(UUID userId) {
+        UserModel model = of(userId);
+        String body = UserModelComposer.renderCompact(model);
+        return CompanionUserModelResponse.builder()
+                .enabled(on())
+                .compactText(body.isEmpty() ? "" : persona.render(userId, HEADER) + body)
+                .droppedDuplicates(model.droppedDuplicates())
+                .lines(model.lines().stream().map(line -> CompanionUserModelLine.builder()
+                        .section(lower(line.section())).origin(lower(line.origin())).placement(lower(line.placement()))
+                        .domain(line.domain()).text(line.text())
+                        .sources(line.sources().stream().map(source -> CompanionUserModelSource.builder()
+                                .kind(source.kind()).id(source.id()).build()).toList())
+                        .build()).toList())
+                .build();
+    }
+
+    private static String lower(Enum<?> value) {
+        return value.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** The compact fact block for a stable prompt prefix — "" when the picture has no fact. */

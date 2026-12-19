@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.controller;
 
+import io.mrkuhne.mezo.api.dto.CompanionUserModelResponse;
+import io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService;
 import io.mrkuhne.mezo.api.controller.CompanionPreferencesApi;
 import io.mrkuhne.mezo.api.dto.CompanionPreferencesRequest;
 import io.mrkuhne.mezo.api.dto.CompanionPreferencesResponse;
@@ -20,6 +22,7 @@ public class CompanionPreferencesController implements CompanionPreferencesApi {
     private final CurrentUserId currentUserId;
     private final CompanionPreferencesService preferences;
     private final PersonalContextAssembler context;
+    private final UserModelService userModel;
 
     @Override public CompanionPreferencesResponse getCompanionPreferences() {
         return preferences.get(currentUserId.get());
@@ -29,5 +32,8 @@ public class CompanionPreferencesController implements CompanionPreferencesApi {
     }
     @Override public CompanionPersonalContextResponse getCompanionPersonalContext() {
         return context.assemble(currentUserId.get(), LocalDate.now());
+    }
+    @Override public CompanionUserModelResponse getCompanionUserModel() {
+        return userModel.view(currentUserId.get());
     }
 }
