@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); 3.1 in progress |
-| Next slice | 3.1 Egy kép rólad (`mezo-r36n9.485.9`), then 3.2, 3.3; `mezo-r36n9.485.22` (threshold retune on real vectors) stays open; review follow-ups `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26` |
+| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); **3.1 merged 2026-12-19** (switch `user-model` off) |
+| Next slice | **3.2 Háttér-szintézis** (`mezo-r36n9.485.10`), then 3.3; before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-3 plan OK 2026-12-19) |
 | Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
@@ -483,3 +483,52 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
     already accepted corrections (insert-only production data change, in the permission list).
   - The Tudás area is not yet rebuilt in Atlas · Porcelán: 3.3 builds in the current look.
   - No paid run in this phase (the third is the close-out).
+
+### 2026-12-19 · 3.1 Egy kép rólad · merge 1a06965d1 (mezo-r36n9.485.9)
+- **What changed (switch `user-model` / `MEZO_ATLAS_USER_MODEL`, off everywhere):** new package
+  `feature/companion/usermodel/` — `UserModel`, the pure `UserModelComposer`, `UserModelDomains`,
+  `service/UserModelService`. The picture is composed on every call from the current facts, the personal background
+  and the dossier; nothing stored, no model call. With the switch on: `KnowledgeFactService.renderPromptBlock` returns
+  the compact picture (Most zajlik · Amit elmondott · the 12 strongest observations) to the chat and the seven
+  proactive generators; the chat's prefix (`renderChatPromptBlock`, fence „Kép rólad”) leaves out a fact the „Rólam”
+  text already says; the question's domain detail rides in the volatile half; `FactMemoryRetriever` serves chat again
+  for facts outside the prompt (≤ 4); answer attribution is offered compact + detail + recalled. New read
+  `GET /api/companion/user-model`. No schema change, iOS untouched.
+- **Numbers (deterministic eval, new row `user-model` = phase-2 + user-model; 55 scenarios, 368 probes; new families
+  `profile`, `overlap`, HU + EN):** `profileReach` 1.00 (462 pairs) · `profileRecallReach` 1.00 (6 recall-only probes) ·
+  `overlapRepeatRate` 0.60 → **0** · `overlapKept` 1.00 · `citationCoverage` 1.00 (1 484 lines, sources resolved in the
+  DB) · profile prompt p50 10 800 → **8 503 chars (−21.3 %)**, cached fact block ≈ 7 010 → ≈ 2 775 (−60 %) ·
+  `memoryCharsP50` (earlier families) 5 093 → 5 065 · every earlier directional metric unchanged in all 9 rows.
+  Gates: full backend suite (Testcontainers) 11 155 tests — 3 failures, all one cause (see Eltérések), fixed; then
+  the touched classes + all 9 eval rows + `ArchitectureTest` green before and after the merge with main;
+  `lint-docs` PASS; codemap current. No paid run.
+- **Eltérések a tervtől:**
+  - **The size target is met only on the old measure.** The plan asked ≥ 35 % smaller `memoryCharsP50` on the profile
+    family: 17 810 → 11 278 (−36.7 %) — but the harness has counted the stable prefix twice since 1.1. Counted once
+    (`promptChars`, new) the prompt is 21.3 % smaller. Reported as it is; not tuned to reach the number.
+  - **The picture does not absorb the background and the dossier** (plan: one projection replaces them). They keep
+    their own blocks (today-dependent, and the settings preview shows them word for word); the picture reads them for
+    duplicates and citations only. One total budget stays 4.1's job.
+  - **Duplicates are dropped only in the chat prompt** (review): most proactive generators do not carry the
+    background, so dropping a fact for it would have hidden it from them.
+  - **Stricter duplicate rule than planned** (review): clause by clause, same word order, ≥ 70 % said back, never a
+    pinned / confirmed fact, his own words only for his own text, nothing for the dossier. A bag-of-words match would
+    have dropped „csütörtökön az irodában dolgozik” for „…otthonról dolgozom, a többi napon az irodában”.
+  - `duplicateMemoryLineRate = 0 on overlap` is measured as `overlapRepeatRate` (whole-line equality cannot see a
+    fact restating a „Rólam” sentence).
+  - No admin view: the admin memory explorer was retired with the web app; the read is an owner-scoped endpoint.
+  - „One rendering test per proactive consumer” is a source guard (`UserModelConsumersTest`: every consumer asks the
+    one switch point) plus on / off ITs of the switch point → `.485.28`.
+  - `merge`-sourced facts are listed with what he said (plan: observations) → `.485.28`.
+  - The picture is composed three times per chat turn and once more inside the fact retriever's deadline (review
+    finding 4) → **`.485.27`, must land before the switch is turned on.**
+  - Caught by the full suite, missed by the review: with the switch **off** `FactMemoryRetriever.retrieve`, called
+    directly for a chat policy, returned nothing (`HybridMemoryRetrieverIT`). Fixed: the narrowing reads the switch.
+  - Fresh review (most capable model): 2 high, 2 medium, 6 low; all high / medium fixed except finding 4 (`.485.27`).
+- **Switches:** `user-model` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11 earlier
+  switches unchanged. Budgets `MEZO_ATLAS_USER_MODEL_*` (6 000 / 12 / 2 500 / 4).
+- **Follow-ups:** `mezo-r36n9.485.27` (one composition per turn, SQL-side exclusion — before switch-on),
+  `mezo-r36n9.485.28` (merge label, per-consumer render test, rank tiebreak, recall vs background). For 3.2: the
+  synthesis must write facts the composer can rank as observations (`source` pattern / weekly_review); for 3.3: an
+  ended fact leaves every projection through `CurrentFactRule` only while `current-rule` is on; for 4.1: the
+  background and the dossier are still separate blocks with their own caps, and `promptChars` is the honest size.
