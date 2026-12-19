@@ -2,7 +2,9 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 /**
@@ -65,5 +67,33 @@ class RememberIntentTest {
     })
     void testMatches_shouldNotMatchWhatIsNotARequestToRemember(String text) {
         assertThat(RememberIntent.matches(text)).as(text).isFalse();
+    }
+
+    // --- B1: the request covers only what it points at (the scope) ---
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        // phrase first: its own sentence
+        "Jegyezd meg, hogy kedden edzek. Amúgy cukorbeteg vagyok. | Jegyezd meg, hogy kedden edzek.",
+        "Remember that I train on Tuesdays. By the way I am diabetic. | Remember that I train on Tuesdays.",
+        // a bare phrase points at the sentence before it (pronoun)
+        "Kedden edzek. Ezt jegyezd meg. Amúgy cukorbeteg vagyok. | Kedden edzek.",
+        "I train on Tuesdays. Remember that. I am also diabetic. | I train on Tuesdays.",
+        // the middle one of three
+        "Szeretem a kávét. Jegyezd meg, hogy hétfőn nem edzek. Cukorbeteg vagyok. | Jegyezd meg, hogy hétfőn nem edzek.",
+        "I like coffee. Please remember that I swim on Sundays. I am diabetic. | Please remember that I swim on Sundays.",
+        // one sentence: the whole message
+        "Jegyezd meg: laktózérzékeny vagyok. | Jegyezd meg: laktózérzékeny vagyok.",
+        "Laktózérzékeny vagyok, jegyezd meg | Laktózérzékeny vagyok, jegyezd meg",
+    })
+    void testScope_shouldCoverOnlyTheSentenceTheRequestPointsAt(String text, String expected) {
+        assertThat(RememberIntent.scope(text).strip()).isEqualTo(expected.strip());
+    }
+
+    @Test
+    void testScope_shouldBeEmptyWithoutARequest() {
+        assertThat(RememberIntent.scope("Kedden edzek. Cukorbeteg vagyok.")).isEmpty();
+        assertThat(RememberIntent.scope(null)).isEmpty();
+        assertThat(RememberIntent.scope("Ezt ne jegyezd meg.")).isEmpty();
     }
 }

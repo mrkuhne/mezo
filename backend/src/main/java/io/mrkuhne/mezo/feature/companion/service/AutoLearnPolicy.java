@@ -46,11 +46,21 @@ final class AutoLearnPolicy {
      * @param action    the decision engine's action (CREATE when the engine is off and the candidate replaces nothing)
      * @param category  the candidate's category (train | fuel | health | life)
      * @param label     the gate's normalised labels; null when structured extraction did not run
-     * @param remember  the owner asked for it in this turn („jegyezd meg”, switch on)
+     * @param remember  the owner asked for exactly this fact („jegyezd meg”, switch on; {@link #inScope})
      * @param fresh     the turn's own run (the listener), not a replayed job
      */
     record Input(MemoryAction action, String category, StructuredFactGate.StructuredFact label, boolean remember,
                  boolean fresh) {
+    }
+
+    /**
+     * B1 (mezo-r36n9.485.23): „jegyezd meg” covers only what it points at — a fact is REMEMBER only when its quote is
+     * verified in the user's words AND lies inside the request's scope ({@link RememberIntent#scope}), compared with
+     * the gate's own folding. Everything else of the turn is judged as if nothing had been asked.
+     */
+    static boolean inScope(StructuredFactGate.StructuredFact label, String scope) {
+        return label != null && scope != null && !scope.isBlank() && label.quoteVerified() && label.quote() != null
+                && StructuredFactGate.quoteFound(label.quote(), scope);
     }
 
     private AutoLearnPolicy() {
