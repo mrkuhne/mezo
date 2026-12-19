@@ -3,11 +3,10 @@ import BoopCore
 import BoopDesign
 
 /// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
-/// inner tabs, separate cards each with its own picture; no pace dial and no log button (the „+" logs weight). Top to
-/// bottom: the scale left of today's card (today's weight, the trend, the road from start to goal); the pace card (his
-/// weekly pace against the plan as two bars); the goal card (weeks to the goal on a timeline with the Rutin's date);
-/// the three doors (the week page, the 12 weeks' drawer, the body drawer); ask Atlas. The same store (`SulyStore`), the
-/// same two explainers; no new logic. Opened by
+/// inner tabs, built after his reference picture: three small cards on the left (today's weight → the week page, the
+/// weekly pace → the 12 weeks' drawer, body fat → the body drawer) with the scale figure large on the right; under them
+/// one wide card with the verdict and the weeks to the goal (→ the Rutin); ask Atlas. No pace dial and no log button
+/// (the „+" logs weight). The same store (`SulyStore`), the same two explainers; no new logic. Opened by
 /// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
     let onBack: () -> Void
@@ -43,13 +42,12 @@ struct PTestWeightPage: View {
             }
             .frame(height: 48)
         } content: {
-            PSulyTop(s: store?.snapshot, head: head, hue: Self.hue)
+            PSulyTop(s: store?.snapshot, head: head, hue: Self.hue, openWeek: { weekOpen = true },
+                     openCurve: { curveOpen = true }, openBody: { bodyOpen = true })
             if let store, let s = store.snapshot {
                 VStack(spacing: PC.gap * 2) {
-                    PSulyPaceCard(s: s, store: store, hue: Self.hue)
-                    PSulyGoalCard(s: s, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
-                    PSulyDoors(s: s, hue: Self.hue, openWeek: { weekOpen = true }, openCurve: { curveOpen = true },
-                               openBody: { bodyOpen = true })
+                    PSulyStatus(s: s, head: head, hue: Self.hue, store: store,
+                                openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
                     PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
                 }
             } else {
