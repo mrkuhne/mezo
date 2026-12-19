@@ -157,6 +157,7 @@ public class FactExtractionService {
     private final TransactionTemplate transactionTemplate;
     /** Atlas 2.2 (decision-engine): neighbours of a candidate and the one relation call of a turn. */
     private final FactNeighbourLookup neighbourLookup;
+    private final BlockedFactPool blockedPool;
     private final FactRelationJudge relationJudge;
     /** Atlas 2.4 (durable-jobs): the write transaction marks the turn's job done — a replay never writes twice. */
     private final MemoryJobs memoryJobs;
@@ -336,7 +337,10 @@ public class FactExtractionService {
         // húst") is a new change, not a re-confirmation — the superseded chain would otherwise reinforce the opposite
         // fact. A historical text is therefore not "known" and becomes a fresh candidate (a merged-away duplicate
         // still dedupes); a live twin with the same text still wins.
-        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, atlas.supersedeOnCorrection());
+        LocalDate today = ownerToday.today();
+        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, atlas.supersedeOnCorrection(),
+                today);
+        Set<String> restatedEnded = new HashSet<>();
         Set<String> known = new HashSet<>(confirmed.keySet());
         learnedFactRepository
                 .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId)
@@ -360,10 +364,14 @@ public class FactExtractionService {
                 // dedupes — but the reinforcement belongs to whichever fact carries that sentence
                 // NOW, so the chain is followed to its live end (bounded, a cycle cannot spin).
                 hit = liveSuccessor(userId, hit);
-                if (hit != null) {
-                    reinforce(userId, hit); // V1.3: the chat re-learned a confirmed fact — that IS a re-confirmation
+                // B6: an ended twin (validity past) is history: the restated sentence is a new candidate — once per turn
+                boolean ended = hit != null && !CurrentFactRule.isCurrent(hit, today);
+                if (!ended || !restatedEnded.add(normalized)) {
+                    if (hit != null && !ended) {
+                        reinforce(userId, hit); // V1.3: the chat re-learned a confirmed fact — that IS a re-confirmation
+                    }
+                    continue; // duplicate of a confirmed fact, a pending candidate, or this batch
                 }
-                continue; // duplicate of a confirmed fact, a pending candidate, or this batch
             }
             if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                 // Atlas 1.3: a word-for-word restatement of something FORGOTTEN hides its message like a paraphrase
@@ -405,7 +413,7 @@ public class FactExtractionService {
         LocalDate today = ownerToday.today();
         // always skip superseded texts here: the engine can supersede even with 1.2 off, and returning to an old value
         // must reach the live successor as a change, never reinforce the opposite fact through the old chain
-        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, true);
+        Map<String, KnowledgeFactEntity> confirmed = confirmedByNormalizedText(userId, true, today);
         List<LearnedFactEntity> pending = learnedFactRepository
                 .findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId);
         Map<String, UUID> pendingByText = new HashMap<>();
@@ -436,7 +444,9 @@ public class FactExtractionService {
                 if (live == null) {
                     continue; // the twin's chain ends at a gone fact: silent, as before 2.2
                 }
-                exactLive = live.getId();
+                // B6: a twin whose validity ended is history, not a fact to reinforce — the restated sentence goes on
+                // as a normal new candidate (a muted twin is still current: unchanged)
+                exactLive = CurrentFactRule.isCurrent(live, today) ? live.getId() : null;
             }
             UUID exactPending = pendingByText.get(normalized);
             if (tombstone == null && exactLive == null && exactPending == null
@@ -461,10 +471,13 @@ public class FactExtractionService {
                 });
         pending.forEach(c -> pool.add(new FactNeighbourLookup.PoolEntry(MemoryDecisionEngine.Neighbour.Kind.PENDING,
                 c.getId(), c.getCategory(), c.getCandidateText())));
+        pool.addAll(blockedPool.entries(userId, today)); // B3: turned-down texts guard novelty, never drive an action
         FactNeighbourLookup.Result found = neighbourLookup.lookup(userId,
                 looked.stream().map(o -> o.fact().fact().trim()).toList(), pool);
-        if (!found.vectors()) {
-            learning.blind(); // Atlas 2.3: a paraphrase of a known fact would look new — no auto-learning this turn
+        if (!found.vectors() || found.truncated()) {
+            // Atlas 2.3: a paraphrase of a known fact would look new — no auto-learning this turn (B4: also when the
+            // pool was larger than the lookup's cap, so some texts were never compared)
+            learning.blind();
         }
 
         // the one relation call of the turn: every ambiguous pair, plus the extractor's proposed replacement
@@ -510,7 +523,8 @@ public class FactExtractionService {
                     pairLabels, relation.failed()), same, band);
             log.info("Decision engine for message {}: {} ({})", userMessageId, decision.action(), decision.reason());
             decisions.add(decision);
-            novel.add(neighbours.stream().noneMatch(n -> n.conflictCue()
+            novel.add(neighbours.stream().noneMatch(n ->
+                    (n.conflictCue() && n.kind() != MemoryDecisionEngine.Neighbour.Kind.BLOCKED)
                     || Math.max(Double.isNaN(n.cosine()) ? 0 : n.cosine(), n.lexical())
                     >= AutoLearnPolicy.NOVELTY_CEILING));
         }
@@ -549,7 +563,8 @@ public class FactExtractionService {
                         candidate.setDecisionReason(d.reason());
                         switch (d.action()) {
                             case SUPERSEDE -> candidate.setReplacesFactId(d.targetFactId());
-                            case CORRECT, REFINE, ARCHIVE -> candidate.setTargetFactId(d.targetFactId());
+                            case CORRECT, REFINE, ARCHIVE, REQUEST_CONFIRMATION ->
+                                    candidate.setTargetFactId(d.targetFactId()); // null unless it names the fact asked about
                             default -> { }
                         }
                         persist(userId, candidate, learning.judge(d.action(), fact.category(), labels.get(fact),
@@ -784,13 +799,17 @@ public class FactExtractionService {
         return current;
     }
 
-    private Map<String, KnowledgeFactEntity> confirmedByNormalizedText(UUID userId, boolean skipSuperseded) {
+    private Map<String, KnowledgeFactEntity> confirmedByNormalizedText(UUID userId, boolean skipSuperseded,
+                                                                       LocalDate today) {
         return knowledgeFactRepository
                 .findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)
                 .stream()
                 .filter(f -> !skipSuperseded || !(KnowledgeFactEntity.MUTED_SUPERSEDED.equals(f.getMutedReason())
                         && f.getSupersededBy() != null))
-                .collect(Collectors.toMap(f -> normalize(f.getFactText()), f -> f, (a, b) -> a));
+                // B6: a current twin wins the text over an ended one (the list is ordered by reinforcement, and an
+                // ended fact may well have the higher count)
+                .collect(Collectors.toMap(f -> normalize(f.getFactText()), f -> f,
+                        (a, b) -> CurrentFactRule.isCurrent(a, today) || !CurrentFactRule.isCurrent(b, today) ? a : b));
     }
 
     private String normalize(String text) {
