@@ -2191,7 +2191,9 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   journal is `PNaploJournalSheet`, sport stays `QuickSheets`' own), the account sheet `PAccountSheet`; `PorcelanShell`'s bell
   opens `PCsengoSheet`. Same stores, calls, toasts and problem lines as the old sheets; no logic forked. They wear no area hue
   (#274, `kanon.md` §9). Kit: `PCSheet.swift` (`PCSheetPage`, `PCSheetHead`, `PCSheetFoot`, `PCWhenPicker`, `PCStepper`,
-  `PCSwitchRow`, `PCChoiceTiles`), `PCScale.swift`, `PCSecondaryButton(destructive:)`, `PC.worseText`. Tests
+  `PCSwitchRow`, `PCChoiceTiles`), `PCScale.swift` (the number stops growing at xxxLarge; a typed value counts while
+  typing), `PCSecondaryButton(destructive:)`, `PC.worseText`; sheets close with „Bezárom" like `VKCloseButton`. The shared
+  `PNaploJournalSheet` now uses `PWhenPicker` („Melyik nap", „Ma") and the old sheet's hint. Tests
   `BoopTests/KeretPorcelanTests`. Review stills: `-preview shell -porcelan YES -previewOpen
   capture|water|weight|sleep|supplements|journal|account [-previewDetent large] [-previewBell YES -previewCsengo all]`.
 
