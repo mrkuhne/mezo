@@ -63,7 +63,7 @@ average, spoken text) and `KajaSearch` (the results, their lines, the load). The
 > kcal makró és AI score. koppintásra meg kaja részletek" · „az hogy hánykor logoltam tökre nem fontos. és a kcal ne
 > subtitle legyen. legyen a kártya egy sorban … és kapjon saját ikont kérlek a makró"
 
-The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is about three now. Only the new look changes.
+The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is a little over two now. Only the new look changes.
 
 - **Order:** energy and macros · job cards · the three readings · search · goals · factors · the meals · weekly menu.
 - **Meals:** `PEtelMealShelf` replaces the hour grid (`PEtelDayGrid`, removed): one tray, a row per meal — Atlas's
@@ -72,8 +72,13 @@ The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is a
   sarkában legyen egy pici spark szerűség, nem kell mozognia"), the name, then one line of protein, carbohydrate, fat and energy as equal
   values; no time, no meal picture; a tap opens the meal. One „+" in the head logs a meal (the hourly „+" buttons
   went with the grid; the composer sets the time).
-- **My proposals in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has
-  the curve); the goals card drops its „Energia és makrók" group (the lead card and the three tiles above it say it).
+- **Goals and factors, only what matters** (owner picked „Csak ami számít" of three ways, 2026-12-19): pure builder
+  `KajaFocus` with tests. Goals card: a limit he ran past, a target under three quarters of what the day should have
+  by now (never before 10:30; a past day counts whole), three rows at most, and a closing line that counts the rest
+  („A többi 4 cél rendben"). Factors: „Legtöbbet adta" (two) and „Legtöbbet elvitt" (two), then „Mind a 23". The whole
+  lists are on their pages, one tap away.
+- **My proposal in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has
+  the curve).
 - **Macro icons of their own:** three new clay icons, protein, carbohydrate, fat (today the lightning, the leaf and
   the drop stand in), used on the meal rows, the three macro tiles and the search rows. Made after the OK.
 

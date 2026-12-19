@@ -207,8 +207,11 @@ struct PEtelPage: View {
 
     // MARK: - Goals
 
+    /// Only what asks for attention (owner, 2026-12-19: „Csak ami számít"): a limit he ran past, a target far behind,
+    /// three at most; the closing line counts the rest. The whole list is one tap away, on its page.
     private var goals: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let focus = KajaFocus.goals(model.goalsTarget + model.goalsLimit, isToday: model.isToday, nowHour: model.nowHour)
+        return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 8) {
                 PCGroupHead("Étel-célok")
                 Spacer(minLength: 0)
@@ -216,10 +219,19 @@ struct PEtelPage: View {
             }
             Button { onOpen(.goals) } label: {
                 PCTile {
-                    VStack(alignment: .leading, spacing: 16) {
-                        // energy and the macros stand right above, in the lead card and its three tiles
-                        goalGroup("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
-                        goalGroup("Ne lépd túl", model.goalsLimit)
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
+                        if let foot = focus.foot {
+                            HStack(spacing: 8) {
+                                if focus.total > 0 {
+                                    PCSymbol("checkmark.circle.fill").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                        .foregroundStyle(PC.better).accessibilityHidden(true)
+                                }
+                                Text(foot).font(focus.shown.isEmpty ? PCFont.bodyStrong : PCFont.footnote)
+                                    .foregroundStyle(focus.shown.isEmpty ? PC.ink : PC.ink2)
+                                Spacer(minLength: 0)
+                            }
+                        }
                     }
                 }
             }
@@ -228,33 +240,29 @@ struct PEtelPage: View {
         }
     }
 
-    @ViewBuilder private func goalGroup(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
-        if !goals.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title).pcLabel()
-                    Spacer()
-                    if more > 0 { Text("+\(more) további cél").font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3) }
-                }
-                ForEach(goals) { PEtelGoalRow(goal: $0) }
-            }
-        }
-    }
-
     // MARK: - Quality factors
 
-    /// The seven that counted most; the whole list has its own page (owner, 2026-12-17).
+    /// The two that gave the most and the two that took the most (owner, 2026-12-19: „Csak ami számít"); the whole
+    /// list has its own page.
     private var factors: some View {
         let all = KVFactor.all(model.factors)
+        let focus = KajaFocus.factors(all)
         return VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Minőségi tényezők")
             PCTray {
-                ForEach(Array(all.prefix(7).enumerated()), id: \.element.id) { i, f in
-                    if i > 0 { PCRule(inset: 66) }
-                    Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
-                        .buttonStyle(PCPress(tick: false))
+                factorGroup("Legtöbbet adta", focus.gave)
+                if !focus.gave.isEmpty { PCRule() }
+                if focus.took.isEmpty {
+                    if !focus.gave.isEmpty {
+                        Text("Ma semmi nem vitt el pontot.").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                        PCRule()
+                    }
+                } else {
+                    factorGroup("Legtöbbet elvitt", focus.took)
+                    PCRule()
                 }
-                PCRule()
                 Button { onOpen(.factors) } label: {
                     HStack(spacing: 8) {
                         Text("Mind a \(all.count)").font(PCFont.bodyStrong)
@@ -266,6 +274,19 @@ struct PEtelPage: View {
                 }
                 .buttonStyle(PCPress(tick: false))
                 .accessibilityLabel("Mind a \(all.count) tényező")
+            }
+        }
+    }
+
+    @ViewBuilder private func factorGroup(_ title: String, _ list: [KVFactor]) -> some View {
+        if !list.isEmpty {
+            Text(title).pcLabel().frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 2)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(list.enumerated()), id: \.element.id) { i, f in
+                if i > 0 { PCRule(inset: 66) }
+                Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
+                    .buttonStyle(PCPress(tick: false))
             }
         }
     }
