@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 13 / 39 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 14 / 39 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai, a Keretem és az A heted kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -29,7 +29,7 @@
 | 3a | Beszélgetés · válaszok | válaszok, jelzők és reakciók, „Mélyebben", amit megjegyzett, minden kártya a válasz alatt (javaslat-, terv- és napi kártyák, szerkesztésük) | ~1 800 | nem | **kész** (2026-12-19, `mezo-r36n9.421.19`, beolvasztás: `feat/atepites-3-chat-valaszok`, #279; 85 / 85 megvan, semleges, a kártya jele a beíró terület színében; **megnyitotta a 2. sor ajtaját**: bekapcsolt új kinézetnél az egész beszélgetés az új kinézetben látszik; nincs új kép) |
 | 3b | Beszélgetés · válaszok lapjai | a „miért / források" lap négy fajtája (utánanézett, emlékek, tudom rólad, szakértők) és belső oldala, az emlékcsoportok; a recept / heti menü oldala | ~950 | nem | hátra (addig a régi kinézetben nyílnak) |
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
-| 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | hátra |
+| 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | **kész** (2026-12-19, `mezo-r36n9.421.23`, beolvasztás: `claude/atepites-5-a-heted-b74f30`, #281; 54 / 54 megvan; Napló kék, a Napló ajtaja is kék lett; minden belépő, a Ma kártya, a Napló sor, a csengő és a beszélgetés, az új oldalra visz; nincs konfetti, a rezgés megmaradt; nincs új kép; a Heti tanulás oldala a 23. sorral jön) |
 | 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | hátra |
 | 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | kész 2026-12-19 (`mezo-r36n9.421.24`, #280) |
 

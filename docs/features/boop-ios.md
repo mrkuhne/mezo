@@ -2348,6 +2348,22 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - Review: `-preview shell -porcelan YES -previewKeretem YES [-previewCredit pro|plus|plus80|free|offline]
   [-previewCreditStore YES] [-previewKredit szint|pack|unlock|unlockUsed] [-previewKreditScroll day|meters|prices|actions]`.
   Plan and parity (60 rows): [`2026-12-19-atepites-7-kredit`](../superpowers/plans/2026-12-19-atepites-7-kredit.md).
+### Porcelán A heted (row 5, `mezo-r36n9.421.23`, 2026-12-19)
+
+- **Door:** `PorcelanShell` route `.aHeted` draws `PAHetedPage(store:onClose:onHeti:)` (was the old `AHetedPage`); the Ma
+  card, the Napló door (`PNaploHetedDoor`, now `.sky`), the bell and the chat card all `push(.aHeted)`. Switch off: the old
+  shell and `AHetedPage`, unchanged.
+- **One store:** `AHetedStore` (answer, undo, flush, closeWeek, morePatterns, markHetiReviewed, load) is shared; the day
+  marks of Heti tanulás are one function for both looks, `aHetedDayMarks(monday:days:)` (`AHeted/AHetedParts.swift`).
+- **Screens** (`ios/Boop/Porcelan/AHeted/`): `PAHetedPage` (week pager, `PCSceneCard` lead `naptar`, numbers well — one
+  column at accessibility sizes, month and story as `PCAtlasNote`, lessons, the decks `PAHetedDeck` with the answer
+  `PAHetedStamp`, more patterns, kept / watched, the Heti tanulás tile with one short VoiceOver label, the floating
+  `PAHetedDock` that stacks when narrow), `PAHetedEvidenceSheet` (`tervez`) and `PAHetedRefineSheet` (`beszelget`),
+  `PAHetedRewardPage` (`siker`, three `PCDial`s, no confetti). Hue `PAHeted.hue` = `.sky`, skin `.naplo` (#281).
+- Review: `-preview shell -porcelan YES -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
+  [-hetedHetiDone YES] [-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti] [-pAHetedSheet <askId>]`
+  (`p…` ids open the evidence sheet, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
+  rows): [`2026-12-19-atepites-5-a-heted`](../superpowers/plans/2026-12-19-atepites-5-a-heted.md).
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
