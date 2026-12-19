@@ -52,6 +52,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Food and drink | `flame` (kcal) · `bolt` (energy) · `leaf` · `drop` (water) · `mug` · `wine` (glass) · `pills` · `basket` (cart) · `jar` (pantry) · `camera` |
 | Movement | `run` (running shoe) · `walk` (footprints) · `kettlebell` (strength figure) · `volleyball` · `whistle` (court) · `flag` · `trophy` · `medal` · `target` · `stack` |
 | Other | `star` · `sparkle` · `bell` · `gear` · `lock` · `chat` (bubble) · `clipboard` (list, checklist) · `tudas` (open book) · `brain` · `chart` |
+| Macros (row 12, 2026-12-19) | `protein` chicken drumstick · `carbs` round loaf · `fat` half avocado — shown by name through `PEtelMacroIcon` (meal rows, macro tiles, search rows), with `flame` for energy; they stand for no system symbol, so `bolt`, `leaf` and `drop` keep their own meaning elsewhere |
 | Sending (row 2, 2026-12-19) | `gallery` stack of photo prints (Galéria) · `file` a sheet with a folded corner (a file, `doc.text.fill`) |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
@@ -84,7 +85,7 @@ an **icon**, a new moment is a **scene**.
    tab size and at row size before keeping it.
 4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
 
-Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.39 USD of the owner's 10** (2026-12-19, after row 2's two icons).
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.44 USD of the owner's 10** (2026-12-19, after row 12's three macro icons).
 
 ## 6. Open, the owner has not looked through everything
 

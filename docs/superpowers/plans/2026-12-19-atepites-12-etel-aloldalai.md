@@ -79,8 +79,9 @@ The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is a
   lists are on their pages, one tap away.
 - **My proposal in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has
   the curve).
-- **Macro icons of their own:** three new clay icons, protein, carbohydrate, fat (today the lightning, the leaf and
-  the drop stand in), used on the meal rows, the three macro tiles and the search rows. Made after the OK.
+- **Macro icons of their own:** three new clay icons — `protein` a chicken drumstick, `carbs` a round loaf, `fat` a
+  half avocado — with `flame` for energy, drawn by `PEtelMacroIcon` on the meal rows, the three macro tiles and the
+  search rows. They stand for no system symbol, so the lightning, the leaf and the drop keep their meaning elsewhere.
 
 ## Kész, ha…
 
@@ -101,6 +102,8 @@ The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is a
 
 - Merge to main (no server change, no data change).
 - Pictures: three macro icons, **at most 0.15 USD** (eddig 9,67, ezzel legfeljebb 9,82 dollár).
+  Spent: **0.054 USD** (round `e12`, six tries, three kept). Owner OK: „Mehet így” (2026-12-19, his own answer in this
+  session).
 - The Étel page's own file (`PEtelPage.swift`, row A3, kész; its session is idle).
 - No phone install in this run.
 - Files of another issue: none.

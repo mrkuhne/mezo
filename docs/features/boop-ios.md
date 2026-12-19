@@ -2231,6 +2231,35 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   A past day's review beyond yesterday is not shown in the new look (Napló keeps it off, A4). Tests:
   `PMaAloldalakTextTests`.
 
+### Porcelán Étel sub-pages and the shortened Étel page (row 12, `mezo-r36n9.421.17`, 2026-12-19)
+
+- **The door** is `KajaRoot` (`ios/Boop/Kaja/KajaPage.swift`): every sub-page opens only from its
+  `navigationDestination`s, and each picks by `PorcelanLook.on` (`.search` → `PEtelSearchPage` / `KajaSearchPage`,
+  `.goals` → `PEtelGoalsPage` / `KajaGoalsPage`, both factor routes → `factorPage(_:)` → `PEtelFactorPage` /
+  `KajaFactorPage`; score, quality, glucose and the factor list were already switched in A3). DEBUG
+  `-previewEtelSub score|quality|glucose|factors|goals|search|factor` opens one, once per launch.
+- **Score, quality, glucose** — `PEtelReadingPage` (`ios/Boop/Porcelan/Etel/PEtelReadingPage.swift`): the Ma score
+  frame (`PScoreDetailPage`) in the Étel skin; „Hogyan számolunk?" is `PEtelInfoSheet` behind the „i" button
+  (DEBUG `-pEtelInfo YES`). `PEtelScorePage` and the two pages of `PEtelWhyPages.swift` hand it a `PEtelReading`.
+- **One factor** — `PEtelFactorPage`: `PEtelFactorPicker` (the siblings), `PEtelFactorStrip` (a bar a day, a tap
+  moves the page to that day, older days load in steps of 14 up to 63), the day's points, the meals behind it, tips,
+  what it measures. Shared maths with the old chart: `KVFactorWeek` (`ios/Boop/Kaja/KVFactorWeek.swift`).
+- **Search** — `PEtelSearchPage`: field, kinds and filters as one pinned header of a `LazyVStack`, results in trays of
+  12. The filtering, order, row texts and the loading of the three lists are `KajaSearch`
+  (`ios/Boop/Kaja/KajaSearch.swift`), used by the old page too.
+- **Goals** — `PEtelGoalsPage`: three groups; read-only wells while the Rutin owns the goals
+  (`RutinFeature.enabled`), a tray with a pencil per row and `PEtelGoalEditor` (a `PCScale`, „Vissza az
+  automatikusra") otherwise. `PEtelGoalScale` gives the step, range and typed-number parsing.
+- **The Étel page, shortened** (owner, 2026-12-19; `PEtelPage`): energy · macros · job cards · the three readings ·
+  search · goals · factors · meals · weekly menu. Goals and factors show only what matters (`KajaFocus`,
+  `ios/Boop/Kaja/KajaFocus.swift`: a limit he ran past or a target under three quarters of the day's share, never
+  before 10:30, three rows and a counting line; the two factors that gave and the two that took the most). The meals
+  are `PEtelMealShelf` (`PEtelMealShelf.swift`): `PEtelScoreSeal` in front, the name, protein · carbohydrate · fat ·
+  energy as `PEtelMacroValue`s, no time, one „+" in the head; the hour grid (`PEtelDayGrid`) is gone from the new
+  look. The glucose curve shows only on the glucose page. `PEtelMacroIcon` draws `pc-ico-protein|carbs|fat|flame`.
+- **Tests:** `KVFactorWeekTests`, `PEtelGoalScaleTests`, `KajaSearchTests` (`ios/BoopTests/KVFactorWeekTests.swift`),
+  `KajaFocusTests`. The old look's pages are untouched in behaviour.
+
 ### Porcelán Napló sub-pages: a past day's evening, no Edzés line, the calendar when-picker (row 11, `mezo-r36n9.421.11`, 2026-12-19)
 
 - **No day list, no day sheet.** `NapokTab` and `NaploDayDetail` (`ios/Boop/Naplo/NapokTab.swift`, `NaploCatchUp.swift`) are

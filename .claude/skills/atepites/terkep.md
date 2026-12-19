@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 10 / 38 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok (3)**: a 2. sor kerete kész, de zárt ajtó mögött vár, és csak a válaszokkal együtt nyílik (#277); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma és a Napló aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 11 / 38 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok (3)**: a 2. sor kerete kész, de zárt ajtó mögött vár, és csak a válaszokkal együtt nyílik (#277); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -45,7 +45,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **folyamatban** (`mezo-r36n9.421.17`) |
+| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **kész** (2026-12-19, `mezo-r36n9.421.17`, beolvasztás: `feat/atepites-12-etel-aloldalai`, #278; a pontszám-oldalak a Ma pontszám-keretét és „i" lapját kapták; új: egy tényező oldala, keresés, célok és célszerkesztő; a tulajdonos kérésére maga az Étel oldal is rövidült: csak ami számít a célokból és a tényezőkből, az étkezések egy kártyán időpont nélkül, elöl Atlas pontszámával, a vércukorgörbe csak a saját oldalán; három makróikon) |
 | 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
 | 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, receptimport | ~3 500 | nem | hátra |
 | 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
