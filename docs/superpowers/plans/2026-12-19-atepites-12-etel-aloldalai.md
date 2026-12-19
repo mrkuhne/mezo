@@ -53,8 +53,26 @@ average, spoken text) and `KajaSearch` (the results, their lines, the load). The
    a take red, a limit grey, as the factor rows on the Étel page; the lead card honey.
 4. **Goals:** while the Rutin is on (today), the rows are read-only wells and one sentence says where they change; the
    editor (only with the Rutin off) is the ruler, a tap on the number types it.
-5. Title „Étel-célok" (the Étel page's own heading; the old said „Kaja-célok"). No new picture: `etkezik`, `alma`,
+5. Title „Étel-célok" (the Étel page's own heading; the old said „Kaja-célok"). No new scene: `etkezik`, `alma`,
    `seta`, `foto`, `cel` reused.
+
+## The Étel page itself, shortened (owner, 2026-12-19, in this run's look round)
+
+> „nem túl sok scrolling ez az oldalra?" · „a célokat és a minőségi tényezőket előbb nézem meg mint amit már logoltam"
+> · „ez a timeline így nem tetszik, a kártyás sorolás vagy egy kártyán sorolás a logolt ételekre jobban tetszik ahol van
+> kcal makró és AI score. koppintásra meg kaja részletek" · „az hogy hánykor logoltam tökre nem fontos. és a kcal ne
+> subtitle legyen. legyen a kártya egy sorban … és kapjon saját ikont kérlek a makró"
+
+The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is about three now. Only the new look changes.
+
+- **Order:** energy and macros · job cards · the three readings · search · goals · factors · the meals · weekly menu.
+- **Meals:** `PEtelMealShelf` replaces the hour grid (`PEtelDayGrid`, removed): one tray, a row per meal — name, then
+  one line of protein, carbohydrate, fat and energy as equal values, Atlas's score at the end; no time; a tap opens
+  the meal. One „+" in the head logs a meal (the hourly „+" buttons went with the grid; the composer sets the time).
+- **My proposals in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has
+  the curve); the goals card drops its „Energia és makrók" group (the lead card and the three tiles above it say it).
+- **Macro icons of their own:** three new clay icons, protein, carbohydrate, fat (today the lightning, the leaf and
+  the drop stand in), used on the meal rows, the three macro tiles and the search rows. Made after the OK.
 
 ## Kész, ha…
 
@@ -74,6 +92,7 @@ average, spoken text) and `KajaSearch` (the results, their lines, the load). The
 ## Amire most adsz engedélyt
 
 - Merge to main (no server change, no data change).
-- Pictures: **0 USD** (eddig ~9,67 dollár, ezzel sem több).
+- Pictures: three macro icons, **at most 0.15 USD** (eddig 9,67, ezzel legfeljebb 9,82 dollár).
+- The Étel page's own file (`PEtelPage.swift`, row A3, kész; its session is idle).
 - No phone install in this run.
 - Files of another issue: none.

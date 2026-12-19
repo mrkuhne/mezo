@@ -40,16 +40,24 @@ struct PEtelMealShelf: View {
     private func row(_ m: KVMeal) -> some View {
         HStack(spacing: 12) {
             PCGlyphSeat(m.icon, hue: .food, size: 38)
-            VStack(alignment: .leading, spacing: 4) {
+            VStack(alignment: .leading, spacing: 5) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.leading)
-                // time and energy with the macros beside them where the row is wide enough, under them where it is not
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { facts(m); macros(m) }
-                    VStack(alignment: .leading, spacing: 3) { facts(m); macros(m) }
+                // one line of values, all the same weight (owner, 2026-12-19: no time, the energy is not a subtitle):
+                // protein, carbohydrate, fat, then the energy; the score closes the row
+                if !typeSize.isAccessibilitySize {
+                    HStack(spacing: 10) {
+                        PEtelMacroValue(macro: .protein, amount: m.p)
+                        PEtelMacroValue(macro: .carbs, amount: m.c)
+                        PEtelMacroValue(macro: .fat, amount: m.f)
+                        PEtelMacroValue(macro: .kcal, amount: m.kcal)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xLarge)
+                } else {
+                    Text("\(m.kcal) kcal").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                 }
-                .font(.system(.footnote, design: .rounded).weight(.medium))
             }
-            Spacer(minLength: 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .layoutPriority(1)
             PEtelScoreBadge(score: m.score, size: 34)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
@@ -57,33 +65,48 @@ struct PEtelMealShelf: View {
         .frame(minHeight: 60)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(PEtelDayGrid.spoken(m))
+        .accessibilityLabel(PEtelMealShelf.spoken(m))
         .accessibilityHint("Megnyitja az étkezést")
         .accessibilityAddTraits(.isButton)
     }
 
-    private func facts(_ m: KVMeal) -> some View {
-        Text("\(KVModel.time(m.hour)) · \(m.kcal) kcal").foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
+    /// What a meal row says to VoiceOver: name, the three macros, energy, the score (no time: owner, 2026-12-19).
+    static func spoken(_ m: KVMeal) -> String {
+        "\(m.name), fehérje \(m.p), szénhidrát \(m.c), zsír \(m.f) gramm, \(m.kcal) kilokalória"
+            + (m.score.map { ", pontszám \($0)" } ?? "")
+    }
+}
+
+/// Energy or one macro of a meal as a value: its own icon in its hue, then the number in ink (the energy with its
+/// unit). The icon says which macro it is; the row's spoken label says it in words.
+struct PEtelMacroValue: View {
+    let macro: DayMacro
+    let amount: Int
+
+    /// The macro's own clay icon once it is drawn (`pc-ico-<key>`); until then the nearest icon of the set stands in.
+    private var art: (picture: String, symbol: String, hue: PCHue) {
+        switch macro {
+        case .protein: ("pc-ico-protein", "bolt.fill", .protein)
+        case .carbs: ("pc-ico-carbs", "leaf.fill", .carbs)
+        case .fat: ("pc-ico-fat", "drop.fill", .fat)
+        case .kcal: ("pc-ico-flame", "flame.fill", .food)
+        }
     }
 
-    /// The three macros stay near the default size and step out at accessibility sizes: the spoken label carries them.
-    @ViewBuilder private func macros(_ m: KVMeal) -> some View {
-        if !typeSize.isAccessibilitySize {
-            HStack(spacing: 8) {
-                macro("bolt.fill", m.p, .protein)
-                macro("leaf.fill", m.c, .carbs)
-                macro("drop.fill", m.f, .fat)
+    var body: some View {
+        let a = art
+        HStack(spacing: 3) {
+            Group {
+                if PCIconSet.on, UIImage(named: a.picture) != nil {
+                    Image(a.picture).resizable().scaledToFit().frame(width: 17, height: 17)
+                } else {
+                    PCSymbol(a.symbol).foregroundStyle(a.hue.text)
+                }
             }
-            .dynamicTypeSize(...DynamicTypeSize.xLarge)
+            .accessibilityHidden(true)
+            Text(macro == .kcal ? "\(amount) kcal" : "\(amount)").monospacedDigit().foregroundStyle(PC.ink)
         }
-    }
-
-    /// One macro: its icon in its hue and the grams (the icon says which; the spoken label says it in words).
-    private func macro(_ symbol: String, _ grams: Int, _ hue: PCHue) -> some View {
-        HStack(spacing: 2) {
-            PCSymbol(symbol).foregroundStyle(hue.text)
-            Text("\(grams)").monospacedDigit().foregroundStyle(PC.ink2)
-        }
-        .fixedSize()
+        .font(.system(.footnote, design: .rounded).weight(.semibold))
+        .lineLimit(1).fixedSize()
     }
 }
