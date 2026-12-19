@@ -127,7 +127,8 @@ struct PSulyMa: View {
         let goal = goalText(s.season, course: course)
         let spoken = ["Súlytrend", trend.map { "\(sulyKg($0)) kilogramm" },
                       rate.map { "heti \(sulyKg(abs($0))) kilogramm \($0 > 0 ? "hízás" : "fogyás")" }, plan,
-                      goal, line, "\(week.count) mérés a héten", PSulyText.direction(rate)]
+                      goal, s.season == nil && !s.logs.isEmpty ? "\(s.logs.count) mérés eddig" : nil,
+                      line, "\(week.count) mérés a héten", PSulyText.direction(rate)]
             .compactMap { $0 }.joined(separator: ". ")
         return PCWell(padding: 18, radius: PC.tileRadius, tint: hue, lead: true) {
             VStack(alignment: .leading, spacing: 12) {
@@ -206,6 +207,13 @@ struct PSulyMa: View {
                 .foregroundStyle(hue.text)
                 if let frac { PCBar(fraction: frac, hue: hue, height: 8) }
             }
+        } else if !s.logs.isEmpty {
+            // no Rutin: the old stat row's „mérés eddig" count stands where the goal would
+            HStack(spacing: 6) {
+                PCSymbol("clipboard").font(.subheadline.weight(.semibold))
+                Text("\(s.logs.count) mérés eddig").font(PCFont.bodyStrong)
+            }
+            .foregroundStyle(PC.ink2)
         }
     }
 
