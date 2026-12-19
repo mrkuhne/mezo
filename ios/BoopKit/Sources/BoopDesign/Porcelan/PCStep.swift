@@ -50,6 +50,7 @@ public struct PCStepProgress: View {
 /// that rides above the keyboard. `title` nil = the content brings its own hero (an informative page between two
 /// questions). The scene steps out at accessibility sizes and when `figureShown` is false (while typing).
 public struct PCStepPage<Content: View, Foot: View>: View {
+    @Environment(\.pcStepClose) private var close
     let title: String?
     var why: String?
     var scene: String?
@@ -84,14 +85,8 @@ public struct PCStepPage<Content: View, Foot: View>: View {
         .scrollDismissesKeyboard(.interactively)
         .background { PCGround(lean: .pale) }
         .safeAreaInset(edge: .top, spacing: 0) {
-            if mark != nil || onBack != nil {
-                HStack(spacing: 14) {
-                    if let onBack { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack) }
-                    if let mark { PCStepProgress(mark) }
-                    else { Spacer(minLength: 0) }
-                }
-                .padding(.horizontal, PC.margin).padding(.top, 6).padding(.bottom, 8)
-                .frame(minHeight: 54)
+            if mark != nil || onBack != nil || close != nil {
+                PCStepBar(mark: mark, onBack: onBack, close: close)
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -322,6 +317,7 @@ public struct PCColumns: View {
 /// `picture` is the catalog name without its sex: `pc-ind-hajnal` → `pc-ind-hajnal-m` / `-f` by `pcFigureSex`.
 /// The picture is decoration (hidden from VoiceOver); in dark mode it is dimmed so it does not glare.
 public struct PCShowPage<Live: View, Foot: View>: View {
+    @Environment(\.pcStepClose) private var close
     let picture: String
     let title: String
     let text: String
@@ -385,12 +381,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) {
-            HStack(spacing: 14) {
-                if let onBack { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack) }
-                if let mark { PCStepProgress(mark) } else { Spacer(minLength: 0) }
-            }
-            .padding(.horizontal, PC.margin).padding(.top, 6).padding(.bottom, 8)
-            .frame(minHeight: 54)
+            PCStepBar(mark: mark, onBack: onBack, close: close)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             foot.padding(.horizontal, PC.margin).padding(.top, 18).padding(.bottom, 10)
@@ -402,5 +393,32 @@ public struct PCShowPage<Live: View, Foot: View>: View {
                         .ignoresSafeArea(edges: .bottom)
                 }
         }
+    }
+}
+
+/// A way out of a whole step flow (the replay from Settings): set on the flow, every step page shows a round „Bezárom"
+/// on the right of its bar.
+public struct PCStepClose {
+    public let action: () -> Void
+    public init(_ action: @escaping () -> Void) { self.action = action }
+}
+
+extension EnvironmentValues {
+    @Entry public var pcStepClose: PCStepClose? = nil
+}
+
+/// The step pages' top bar: back, the chapter progress, and the flow's close when there is one.
+struct PCStepBar: View {
+    let mark: PCStepMark?
+    let onBack: (() -> Void)?
+    let close: PCStepClose?
+    var body: some View {
+        HStack(spacing: 14) {
+            if let onBack { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack) }
+            if let mark { PCStepProgress(mark) } else { Spacer(minLength: 0) }
+            if let close { PCRoundButton("xmark", label: "Bezárom", size: 40, action: close.action) }
+        }
+        .padding(.horizontal, PC.margin).padding(.top, 6).padding(.bottom, 8)
+        .frame(minHeight: 54)
     }
 }

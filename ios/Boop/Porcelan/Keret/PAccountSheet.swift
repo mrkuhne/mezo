@@ -15,7 +15,10 @@ struct PAccountSheet: View {
     @AppStorage(PCLook.key) private var newLook = false
     @State private var askingSignOut = false
     @State private var tudasOpen = false
+    @State private var replayOpen = false
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The first run again, on invented data, nothing saved (Átépítés 30 · Belépés és indulás, `mezo-r36n9.421.18`).
+    static let replayRowTitle = "Indulás megnézése"
 
     private var current: VKAppearance { VKAppearance(rawValue: appearance) ?? .fallback }
 
@@ -26,6 +29,14 @@ struct PAccountSheet: View {
                 PCTray {
                     Button { tudasOpen = true } label: {
                         PCShelfRow(symbol: "brain", title: "Mit tud rólam Atlas", line: "Amit megjegyeztem rólad, és hol használom", opens: true)
+                    }
+                    .buttonStyle(PCPress(tick: false))
+                }
+            }
+            if newLook {
+                PCTray {
+                    Button { replayOpen = true } label: {
+                        PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                     }
                     .buttonStyle(PCPress(tick: false))
                 }
@@ -58,6 +69,7 @@ struct PAccountSheet: View {
             Button("Mégse", role: .cancel) {}
         }
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
+        .fullScreenCover(isPresented: $replayOpen) { PIndulasReplay(name: me.name) { replayOpen = false } }
     }
 
     /// Who is signed in: read, never tapped, so it is pressed in.
