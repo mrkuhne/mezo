@@ -232,9 +232,11 @@ struct KajaRoot: View {
         #if DEBUG
         // review stills: `-previewEtelSub score|quality|glucose|factors|goals|search` opens that page, `factor` the
         // first factor's page; `calendar` the day picker with its marks, `ready` the drawer of a finished background
-        // analysis (mezo-r36n9.421.5, .17)
+        // analysis (mezo-r36n9.421.5, .17). Once per launch: the page's task runs again whenever the Étel page comes
+        // back, and it must not pull him back to the same page every time.
         .task {
-            guard PorcelanLook.on, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
+            guard PorcelanLook.on, !KajaPreviewOnce.done, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
+            KajaPreviewOnce.done = true
             try? await Task.sleep(for: .seconds(1.5))
             if let s = Sub(rawValue: raw) { sub = s }
             else if raw == "factor", let f = model.flatMap({ KVFactor.all($0.factors).first }) { factor = f; await loadFactorWeek() }
@@ -1288,3 +1290,8 @@ struct KajaPantryRef: Identifiable, Hashable {
     static func == (a: KajaPantryRef, b: KajaPantryRef) -> Bool { a.id == b.id }
     func hash(into hasher: inout Hasher) { hasher.combine(id) }
 }
+
+#if DEBUG
+/// `-previewEtelSub` opens its page once per launch (`KajaRoot`'s review hook).
+@MainActor enum KajaPreviewOnce { static var done = false }
+#endif
