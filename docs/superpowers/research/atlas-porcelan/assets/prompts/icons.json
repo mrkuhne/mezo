@@ -436,5 +436,20 @@
   ],
   "screen": "Beszélgetés",
   "what": "A single chunky sheet of paper standing upright with its top right corner folded over: a thick rounded warm cream white sheet, three short soft sand beige lines of text on it, the folded corner in dusty denim blue."
+ },
+ "protein": {
+  "symbols": [],
+  "screen": "Étel",
+  "what": "A single fat chicken drumstick standing at a slight tilt: a big rounded plump meat part in muted peach on top, a short thick warm cream white bone with a chunky rounded knob end below."
+ },
+ "carbs": {
+  "symbols": [],
+  "screen": "Étel",
+  "what": "A single small plump round loaf of bread, a fat dome in soft sand beige with three thick shallow diagonal scored cuts in warm cream white across its top."
+ },
+ "fat": {
+  "symbols": [],
+  "screen": "Étel",
+  "what": "A single half avocado standing upright, cut face to the front: a thick dusty denim blue skin rim, a warm cream white flesh and one big round soft sand beige stone in the middle."
  }
 }

@@ -4,10 +4,11 @@ import BoopDesign
 
 /// **Étel in Porcelán** (experiment mezo-r36n9.438): „how do I eat". The same dumb-view contract as `KajaPage`
 /// (`KajaRoot` keeps every store, sheet, destination and the day) — only the face is new:
-/// Glance = the shared header, the week strip with the day-score rings, the day's food score on its plate with the
-/// plate object beside it and „what is still open today";
-/// Explore = background captures, quality · glucose, the search door, the weekly menu, energy and macros, the
-/// estimated glucose day, goals, every quality factor, and the day on its hour grid with a „+" on every hour.
+/// Glance = the shared header, energy with the scene, the three macros and the three readings (score, quality,
+/// glucose), each a door to its page;
+/// Explore = background captures, the search door, the goals that ask for attention, the factors that gave and took
+/// the most, the day's meals on one shelf and the weekly menu (owner, 2026-12-19: a little over two screens; the
+/// whole lists, the glucose day and the hours live on their own pages).
 struct PEtelPage: View {
     let model: KVModel
     let stale: Bool
@@ -47,15 +48,14 @@ struct PEtelPage: View {
             }
             if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }
             readings
-            Group {
-                searchDoor
-                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
-                if !model.meals.isEmpty { glucose }
-            }
+            // owner, 2026-12-19: the goals and the factors come before what he already logged; the meals are one
+            // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
+            searchDoor
             Group {
                 goals
                 factors
-                timeline
+                PEtelMealShelf(model: model, onMeal: onMeal, onAdd: onAdd)
+                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
             }
         }
     }
@@ -175,19 +175,18 @@ struct PEtelPage: View {
     private var macros: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
         return layout {
-            macroTile("Fehérje", "bolt.fill", model.protein, model.proteinGoal, .protein)
-            macroTile("Szénhidrát", "leaf.fill", model.carbs, model.carbsGoal, .carbs)
-            macroTile("Zsír", "drop.fill", model.fat, model.fatGoal, .fat)
+            macroTile("Fehérje", .protein, model.protein, model.proteinGoal, .protein)
+            macroTile("Szénhidrát", .carbs, model.carbs, model.carbsGoal, .carbs)
+            macroTile("Zsír", .fat, model.fat, model.fatGoal, .fat)
         }
     }
 
     /// One macro as a small pressed-in pastel: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
-    private func macroTile(_ name: String, _ symbol: String, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
+    private func macroTile(_ name: String, _ macro: DayMacro, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
         PCWell(padding: 12, radius: 22, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
-                    PCSymbol(symbol).font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(hue.text)
-                        .accessibilityHidden(true)
+                    PEtelMacroIcon(macro: macro, size: 18)
                     Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
                 }
                 .frame(minHeight: 18)
@@ -206,23 +205,13 @@ struct PEtelPage: View {
         .accessibilityLabel("\(name): \(Int(v)) gramm, cél \(Int(goal)) gramm")
     }
 
-    // MARK: - Glucose day
-
-    private var glucose: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                PCGroupHead("Vércukorhatás ma")
-                Spacer(minLength: 8)
-                PCStatusPill("becsült", hue: .neutral).padding(.top, 4)
-            }
-            PEtelGlucoseWell(model: model, onMeal: onMeal)
-        }
-    }
-
     // MARK: - Goals
 
+    /// Only what asks for attention (owner, 2026-12-19: „Csak ami számít"): a limit he ran past, a target far behind,
+    /// three at most; the closing line counts the rest. The whole list is one tap away, on its page.
     private var goals: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        let focus = KajaFocus.goals(model.goalsTarget + model.goalsLimit, isToday: model.isToday, nowHour: model.nowHour)
+        return VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 8) {
                 PCGroupHead("Étel-célok")
                 Spacer(minLength: 0)
@@ -230,10 +219,19 @@ struct PEtelPage: View {
             }
             Button { onOpen(.goals) } label: {
                 PCTile {
-                    VStack(alignment: .leading, spacing: 16) {
-                        goalGroup("Energia és makrók", model.goalsEnergy)
-                        goalGroup("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
-                        goalGroup("Ne lépd túl", model.goalsLimit)
+                    VStack(alignment: .leading, spacing: 14) {
+                        ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
+                        if let foot = focus.foot {
+                            HStack(spacing: 8) {
+                                if focus.fine > 0 {
+                                    PCSymbol("checkmark.circle.fill").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                                        .foregroundStyle(PC.better).accessibilityHidden(true)
+                                }
+                                Text(foot).font(focus.shown.isEmpty ? PCFont.bodyStrong : PCFont.footnote)
+                                    .foregroundStyle(focus.shown.isEmpty ? PC.ink : PC.ink2)
+                                Spacer(minLength: 0)
+                            }
+                        }
                     }
                 }
             }
@@ -242,33 +240,29 @@ struct PEtelPage: View {
         }
     }
 
-    @ViewBuilder private func goalGroup(_ title: String, _ goals: [KVGoal], more: Int = 0) -> some View {
-        if !goals.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack {
-                    Text(title).pcLabel()
-                    Spacer()
-                    if more > 0 { Text("+\(more) további cél").font(.system(.caption2, design: .rounded)).foregroundStyle(PC.ink3) }
-                }
-                ForEach(goals) { PEtelGoalRow(goal: $0) }
-            }
-        }
-    }
-
     // MARK: - Quality factors
 
-    /// The seven that counted most; the whole list has its own page (owner, 2026-12-17).
+    /// The two that gave the most and the two that took the most (owner, 2026-12-19: „Csak ami számít"); the whole
+    /// list has its own page.
     private var factors: some View {
         let all = KVFactor.all(model.factors)
+        let focus = KajaFocus.factors(all)
         return VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Minőségi tényezők")
             PCTray {
-                ForEach(Array(all.prefix(7).enumerated()), id: \.element.id) { i, f in
-                    if i > 0 { PCRule(inset: 66) }
-                    Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
-                        .buttonStyle(PCPress(tick: false))
+                factorGroup("Legtöbbet adta", focus.gave)
+                if !focus.gave.isEmpty { PCRule() }
+                if focus.took.isEmpty {
+                    if !focus.gave.isEmpty {
+                        Text(model.isToday ? "Ma semmi nem vitt el pontot." : "Aznap semmi nem vitt el pontot.").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 16).padding(.vertical, 14)
+                        PCRule()
+                    }
+                } else {
+                    factorGroup("Legtöbbet elvitt", focus.took)
+                    PCRule()
                 }
-                PCRule()
                 Button { onOpen(.factors) } label: {
                     HStack(spacing: 8) {
                         Text("Mind a \(all.count)").font(PCFont.bodyStrong)
@@ -284,14 +278,16 @@ struct PEtelPage: View {
         }
     }
 
-    // MARK: - The day on its hours
-
-    private var timeline: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Idővonal", line: model.meals.isEmpty
-                        ? (model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.")
-                        : nil)
-            PEtelDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
+    @ViewBuilder private func factorGroup(_ title: String, _ list: [KVFactor]) -> some View {
+        if !list.isEmpty {
+            Text(title).pcLabel().frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 2)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(Array(list.enumerated()), id: \.element.id) { i, f in
+                if i > 0 { PCRule(inset: 66) }
+                Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
+                    .buttonStyle(PCPress(tick: false))
+            }
         }
     }
 }

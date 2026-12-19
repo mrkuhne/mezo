@@ -44,6 +44,8 @@ struct PEtelBackPage<Content: View>: View {
 struct PEtelWhyHead: View {
     let value: Double?
     let hue: PCHue
+    /// The lead card's glaze; nil = the dial's hue.
+    var tint: PCHue? = nil
     var valueText: String?
     var unit: String?
     let word: String
@@ -53,7 +55,7 @@ struct PEtelWhyHead: View {
 
     var body: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
-        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: tint ?? hue, lead: true) {
             layout {
                 PCDial(value: value, hue: hue, size: 128, valueText: valueText, unit: unit, accessibilityName: name)
                 VStack(alignment: .leading, spacing: 6) {
@@ -65,17 +67,6 @@ struct PEtelWhyHead: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A plain-words block: how the number is worked out.
-struct PEtelHow: View {
-    let text: String
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Hogyan számolunk?")
-            Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
-        }
     }
 }
 
@@ -127,12 +118,12 @@ struct PEtelQualityPage: View {
     }
 
     var body: some View {
-        PEtelBackPage(title: "Minőség", scene: "alma", onClose: onClose) {
-            PEtelWhyHead(value: percent.map(Double.init), hue: .recovery, unit: "%",
-                         word: model.qualityWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs adat"),
-                         sentence: percent.map { "A megszerezhető 100 jó pontból \($0) jött össze." }
-                            ?? "Akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted.",
-                         name: "Minőség")
+        let reading = PEtelReading(title: "Minőség", scene: "alma", value: percent.map(Double.init), unit: "%", hue: .recovery,
+                                   word: model.qualityWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs adat"),
+                                   sentence: percent.map { "A megszerezhető 100 jó pontból \($0) jött össze." }
+                                      ?? "Akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted.",
+                                   how: how, symbol: "leaf.fill")
+        PEtelReadingPage(reading: reading, onClose: onClose) {
             if percent != nil {
                 PEtelFactorShelf(title: "Ami adta", factors: gave, onFactor: onFactor)
                 if !left.isEmpty {
@@ -159,7 +150,6 @@ struct PEtelQualityPage: View {
                     }
                 }
             }
-            PEtelHow(text: how)
         }
     }
 }
@@ -186,13 +176,14 @@ struct PEtelGlucosePage: View {
     private var factor: KVFactor? { model.factors.first { $0.key == "glucose-spike" && $0.points <= -0.5 } }
 
     var body: some View {
-        PEtelBackPage(title: "Vércukorhatás", scene: "seta", onClose: onClose) {
-            PEtelWhyHead(value: known ? PEtelGlucosePage.ring(model.spikes) : nil, hue: .sky, valueText: "\(model.spikes)", unit: "kiugrás",
-                         word: known ? kajaSentence(model.glucoseWord ?? "") : (model.locked ? "Még zárva" : "Nincs adat"),
-                         sentence: sentence, name: "Vércukorhatás")
+        let reading = PEtelReading(title: "Vércukorhatás", scene: "seta", value: known ? PEtelGlucosePage.ring(model.spikes) : nil,
+                                   valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky,
+                                   word: known ? kajaSentence(model.glucoseWord ?? "") : (model.locked ? "Még zárva" : "Nincs adat"),
+                                   sentence: sentence, how: Self.how, symbol: "drop.fill")
+        PEtelReadingPage(reading: reading, onClose: onClose) {
             if !model.meals.isEmpty {
                 VStack(alignment: .leading, spacing: 14) {
-                    PCGroupHead("Így telt a nap")
+                    PCGroupHead("Így telt a nap", line: "Becslés az ételeidből, nem mérés.")
                     PEtelGlucoseWell(model: model, onMeal: onMeal)
                 }
                 VStack(alignment: .leading, spacing: 14) {
@@ -206,9 +197,10 @@ struct PEtelGlucosePage: View {
                 }
             }
             if let factor { PEtelFactorShelf(title: "Ennyit vont le a napból", factors: [factor], onFactor: onFactor) }
-            PEtelHow(text: "Ez becslés az ételeidből, nem mérés. A szénhidrát emeli, a cukor még jobban; a rost, a fehérje és a zsír fékezi. Ahol az emelő oldal sokkal erősebb, ott kiugrást jelzünk.")
         }
     }
+
+    static let how = "Ez becslés az ételeidből, nem mérés. A szénhidrát emeli, a cukor még jobban; a rost, a fehérje és a zsír fékezi. Ahol az emelő oldal sokkal erősebb, ott kiugrást jelzünk."
 
     /// The ring is full on a calm day and empties with every spike.
     static func ring(_ spikes: Int) -> Double { max(5, (1 - Double(spikes) / 3) * 100) }
@@ -259,7 +251,7 @@ struct PEtelGlucoseWell: View {
 
 // MARK: - All quality factors
 
-/// Every factor the day is judged by, grouped by what it did; the Étel page shows only the seven that counted most.
+/// Every factor the day is judged by, grouped by what it did; the Étel page shows only the two that gave and the two that took the most.
 struct PEtelFactorsPage: View {
     let model: KVModel
     let onClose: () -> Void
