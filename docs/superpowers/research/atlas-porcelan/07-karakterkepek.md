@@ -40,6 +40,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 | Sport | az oldal feje és a rögzítő, kihagyó, heti lapok |
 | Test | főkártya, Testadatok, Súly, Heti tanulás, a szerkesztő lapok |
 | Rutin, szokások, tudás | nyitó, közbenső, felépítő és záró lap, Rutin oldala, Szokások, „Így ismerlek”, beszélgetés üres lapja |
+| Keret (új kinézet) | gyors rögzítők: víz `viz`, súly `merleg`, alvás `ebredes`, kiegészítő `kiegeszito`; fiók `profil`; csengő üresen `piheno` (teendővel kép nélkül); a „+” panelen nincs kép |
 
 ## 3. Szándékosan karakter nélkül
 
