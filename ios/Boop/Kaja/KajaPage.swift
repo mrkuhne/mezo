@@ -86,15 +86,20 @@ struct KajaRoot: View {
             if let model {
                 Group {
                     switch which {
-                    case .search: KajaSearchPage(onClose: { sub = nil },
-                                                 onLog: { start in composer = start },
-                                                 onOpenRecipe: { id in Task {
-                                                     if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
-                                                     if sub == .search { subRecipe = KajaRecipeRef(id: id) }   // he may have gone back while it loaded
-                                                 } },
-                                                 onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
-                    case .goals: KajaGoalsPage(model: model, onClose: { sub = nil },
-                                               onSet: setGoal)
+                    // Porcelán (row 12, mezo-r36n9.421.17): the switch picks at this door, so every way in lands on the new page
+                    case .search:
+                        if PorcelanLook.on {
+                            PEtelSearchPage(onClose: { sub = nil }, onLog: { start in composer = start },
+                                            onOpenRecipe: openSearchRecipe, onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
+                        } else {
+                            KajaSearchPage(onClose: { sub = nil },
+                                           onLog: { start in composer = start },
+                                           onOpenRecipe: openSearchRecipe,
+                                           onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
+                        }
+                    case .goals:
+                        if PorcelanLook.on { PEtelGoalsPage(model: model, onClose: { sub = nil }, onSet: setGoal) }
+                        else { KajaGoalsPage(model: model, onClose: { sub = nil }, onSet: setGoal) }
                     case .score:
                         if PorcelanLook.on { PEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor) }
                         else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
@@ -106,11 +111,9 @@ struct KajaRoot: View {
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
                 .navigationDestination(isPresented: Binding(get: { subFactor != nil }, set: { if !$0 { subFactor = nil } })) {
                     if let f = subFactor ?? lastSubFactor {   // the closing page keeps its content
-                        KajaFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
-                                       onSwitch: { n in withAnimation(.smooth(duration: 0.25)) { subFactor = n; lastSubFactor = n } },
-                                       onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
-                                       onClose: { subFactor = nil },
-                                       onMeal: openMeal)
+                        factorPage(f, model: model,
+                                   onSwitch: { n in withAnimation(.smooth(duration: 0.25)) { subFactor = n; lastSubFactor = n } },
+                                   onClose: { subFactor = nil })
                             .modifier(itemPages(meal: $factorMeal, recipe: .constant(nil), pantry: .constant(nil)))
                             .modifier(subPage)
                     }
@@ -120,11 +123,9 @@ struct KajaRoot: View {
         }
         .navigationDestination(isPresented: Binding(get: { factor != nil }, set: { if !$0 { factor = nil } })) {
             if let factor = factor ?? lastFactor, let model {   // the closing page keeps its content
-                KajaFactorPage(factor: factor, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
-                               onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
-                               onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
-                               onClose: { self.factor = nil },
-                               onMeal: openMeal)
+                factorPage(factor, model: model,
+                           onSwitch: { f in withAnimation(.smooth(duration: 0.25)) { self.factor = f } },
+                           onClose: { self.factor = nil })
                     .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
                     .modifier(subPage)
             }
@@ -229,12 +230,14 @@ struct KajaRoot: View {
         }
         .task { await watchJobs() }
         #if DEBUG
-        // review stills: `-previewEtelSub score|quality|glucose|factors|goals` opens that page; `calendar` the day
-        // picker with its marks, `ready` the drawer of a finished background analysis (mezo-r36n9.421.5)
+        // review stills: `-previewEtelSub score|quality|glucose|factors|goals|search` opens that page, `factor` the
+        // first factor's page; `calendar` the day picker with its marks, `ready` the drawer of a finished background
+        // analysis (mezo-r36n9.421.5, .17)
         .task {
             guard PorcelanLook.on, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
             try? await Task.sleep(for: .seconds(1.5))
             if let s = Sub(rawValue: raw) { sub = s }
+            else if raw == "factor", let f = model.flatMap({ KVFactor.all($0.factors).first }) { factor = f; await loadFactorWeek() }
             else if raw == "calendar" { calendarOpen = true }
             else if raw == "ready" {
                 let d = MealDraft(date: today, slot: "lunch", title: "Csirkés rizstál", items: [], barcode: nil, lookupSource: LookupSource.none)
@@ -441,6 +444,28 @@ struct KajaRoot: View {
     /// What every sub-page keeps from the Kaja page under it: the toasts with „Visszavonás", the „+", the job watch.
     private var subPage: KajaSubPageChrome {
         KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
+    }
+
+    /// One factor's page, in the look the switch picks (row 12, `mezo-r36n9.421.17`): both doors to it come here.
+    @ViewBuilder private func factorPage(_ f: KVFactor, model: KVModel, onSwitch: @escaping (KVFactor) -> Void,
+                                         onClose: @escaping () -> Void) -> some View {
+        if PorcelanLook.on {
+            PEtelFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                            onSwitch: onSwitch, onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                            onClose: onClose, onMeal: openMeal)
+        } else {
+            KajaFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                           onSwitch: onSwitch, onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                            onClose: onClose, onMeal: openMeal)
+        }
+    }
+
+    /// The search's recipe row: the recipe page, once the recipes are read (both looks).
+    private func openSearchRecipe(_ id: UUID) {
+        Task {
+            if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }
+            if sub == .search { subRecipe = KajaRecipeRef(id: id) }   // he may have gone back while it loaded
+        }
     }
 
     private func openSubFactor(_ f: KVFactor) {
