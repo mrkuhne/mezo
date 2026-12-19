@@ -78,6 +78,10 @@ struct PreviewTransport: ClientTransport {
             if let reply = SzakertokPreview.reply(operationID, request, sent: sent) { return reply }
         }
         if let reply = Self.dayReviewReply(operationID, request) { return reply }
+        // `-previewNoBrief YES`: the morning brief fails, for the scores' no-data state (mezo-r36n9.421.12)
+        if UserDefaults.standard.bool(forKey: "previewNoBrief"), ["getBoopBrief", "regenerateBoopBrief"].contains(operationID) {
+            throw URLError(.badServerResponse)
+        }
         if let reply = Self.morningReply(operationID, request, sent: sent) { return reply }
         if let reply = Self.chatReply(operationID, sent: sent) { return reply }
         if let reply = Self.foodReply(operationID, request, sent: sent) { return reply }

@@ -556,8 +556,6 @@ struct PNaploJournalSheet: View {
     @State private var problem: String?
     @FocusState private var focused: Bool
     @State private var when: WhenChoice = .previewDefault
-    @State private var calendarOpen = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var words: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -568,7 +566,7 @@ struct PNaploJournalSheet: View {
                     Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     // the old sheet's close button (VKSheetFrame); leaving keeps nothing and shows no toast
-                    PCRoundButton("xmark", label: "Bezárás", size: 40) { onDone(nil) }
+                    PCRoundButton("xmark", label: "Bezárom", size: 40) { onDone(nil) }
                 }
                 PCWell(padding: PC.tilePadding) {
                     TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(PC.ink3), axis: .vertical)
@@ -577,7 +575,9 @@ struct PNaploJournalSheet: View {
                         .tint(PC.action)
                         .focused($focused)
                 }
-                whenGroup
+                // the old journal sheet's row and hint (VWhenRow, quickHint), shared with the „+" panel's loggers
+                PWhenPicker(title: "Melyik nap", choice: $when)
+                PCSheetNote("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
             }
             .padding(.horizontal, PC.margin).padding(.top, 28).padding(.bottom, 24)
         }
@@ -603,8 +603,8 @@ struct PNaploJournalSheet: View {
         }
         .onAppear {
             #if DEBUG
-            // Simulator review: `-naploJournalCalendar YES` drops the calendar open (and leaves the keyboard down).
-            if UserDefaults.standard.bool(forKey: "naploJournalCalendar") { calendarOpen = true; return }
+            // Simulator review: `-pcWhenCalendar YES` drops the calendar open; the keyboard stays down for the still.
+            if UserDefaults.standard.bool(forKey: "pcWhenCalendar") { return }
             #endif
             focused = true
         }
@@ -612,43 +612,6 @@ struct PNaploJournalSheet: View {
         .presentationBackground(skin.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-    }
-
-    /// „Most" · „Tegnap" · a small calendar that drops a month open (owner, 2026-12-19: „a másik nap gomb béna, legyen
-    /// egy kis naptár ikon helyette és akkor nyíljon le egy naptár"); a picked day stands as the selected chip.
-    private var whenGroup: some View {
-        let now = BoopClock.now()
-        let cal = Calendar.current
-        let other: Date? = { if case .other(let d) = when { d } else { nil } }()
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                PCChip("Most", selected: when == .now) { when = .now; dropCalendar(false) }
-                PCChip("Tegnap", selected: when == .yesterday) { when = .yesterday; dropCalendar(false) }
-                if let other {
-                    PCChip(whenLabel(.other(other), now: now, withTime: false, calendar: cal), selected: true) {
-                        dropCalendar(!calendarOpen)
-                    }
-                }
-                PCRoundButton("calendar", label: "Másik nap", filled: calendarOpen) { dropCalendar(!calendarOpen) }
-                    .accessibilityHint(calendarOpen ? "Bezárja a naptárt" : "Naptárt nyit")
-            }
-            if calendarOpen {
-                PCWell(padding: 8) {
-                    DatePicker("Melyik nap",
-                               selection: Binding(get: { other ?? whenResolved(when, now: now, calendar: cal) },
-                                                  set: { when = .other(whenClamp($0, now: BoopClock.now(), calendar: cal)); dropCalendar(false) }),
-                               in: whenEarliest(now: now, calendar: cal)...now, displayedComponents: [.date])
-                        .datePickerStyle(.graphical).labelsHidden().tint(PCHue.sky.strong)
-                        .environment(\.locale, Locale(identifier: "hu_HU"))
-                }
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
-        }
-    }
-
-    private func dropCalendar(_ open: Bool) {
-        guard open != calendarOpen else { return }
-        if reduceMotion { calendarOpen = open } else { withAnimation(PCMotion.component) { calendarOpen = open } }
     }
 
     private func save() async {
