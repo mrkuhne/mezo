@@ -186,12 +186,15 @@ struct IndulasProblem: Error, Equatable { let text: String }
         go(path[i + 1], forward: true)
     }
 
+    /// What the page that just opened is fetching (the tempo offers, the plan). Tests wait on it.
+    private(set) var loading: Task<Void, Never>?
+
     private func go(_ p: IndulasPage, forward f: Bool) {
         forward = f
         page = p
         switch p {
-        case .tempo: Task { await loadOffers() }
-        case .terv: Task { await loadPlan() }
+        case .tempo: loading = Task { await loadOffers() }
+        case .terv: loading = Task { await loadPlan() }
         default: break
         }
     }
