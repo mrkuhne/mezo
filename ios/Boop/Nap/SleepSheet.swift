@@ -44,9 +44,19 @@ func axisTimes(start: String, minutes: Int, count: Int) -> [String] {
 struct SleepSheet: View {
     let brief: Brief
 
+    /// The shared door (row 24b, `mezo-r36n9.421.16`): with the switch on the sheet is the Porcelán one, from every
+    /// caller („Az éjszaka részletei" on the Alvás page, a tappable phrase on an old page).
     var body: some View {
+        if PCLook.on {
+            PAlvasNightSheet(brief: brief)
+        } else {
+            sheet
+        }
+    }
+
+    private var sheet: some View {
         let s = brief.day.sleep
-        VKSheetFrame(tone: .alvas, eyebrow: "Alvás · ma éjjel", title: s.map { "\(hoursMinutes($0.totalMin)) alvás" } ?? "Nincs adat", scene: "alvas") {
+        return VKSheetFrame(tone: .alvas, eyebrow: "Alvás · ma éjjel", title: s.map { "\(hoursMinutes($0.totalMin)) alvás" } ?? "Nincs adat", scene: "alvas") {
             if let s {
                 tiles(s)
                 stages(s)
