@@ -301,16 +301,26 @@ struct PChatField: View {
     @Binding var payload: ChatActionPayload
     var lines: ClosedRange<Int> = 1...4
     var titled = true
+    /// One line, no line breaks (a dose); `voice` is the VoiceOver label when it differs from the placeholder.
+    var single = false
+    var voice: String?
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if titled { Text(label).font(PCFont.label).foregroundStyle(PC.ink3) }
-            TextField(label, text: Binding { payload[key]?.text ?? "" } set: { payload[key] = .string($0) }, axis: .vertical)
-                .font(.body).foregroundStyle(PC.ink).lineLimit(lines)
-                .padding(.horizontal, 14).padding(.vertical, 12)
-                .background { PCPressed(radius: 16) }
-                .accessibilityLabel(label)
+            Group {
+                if single {
+                    TextField(label, text: text)
+                } else {
+                    TextField(label, text: text, axis: .vertical).lineLimit(lines)
+                }
+            }
+            .font(.body).foregroundStyle(PC.ink)
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .background { PCPressed(radius: 16) }
+            .accessibilityLabel(voice ?? label)
         }
     }
+    private var text: Binding<String> { Binding { payload[key]?.text ?? "" } set: { payload[key] = .string($0) } }
 }
 
 /// Chips that wrap; the chosen one filled in the action colour.

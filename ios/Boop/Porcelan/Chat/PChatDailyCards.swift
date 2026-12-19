@@ -129,7 +129,7 @@ private struct PSupplementFace: View {
     var body: some View {
         PChatBig(value: text.value, size: 24)
         if editing {
-            PChatField(label: "Adag, ha szeretnéd", key: "dose", payload: $payload, lines: 1...2, titled: false)
+            PChatField(label: "Adag, ha szeretnéd", key: "dose", payload: $payload, titled: false, single: true, voice: "Adag")
             PChatChips(options: slots.map { ($0.key, $0.title) }, selected: text.text("slotKey")) { key in
                 payload["slotKey"] = .string(key)
                 payload["slotTitle"] = .string(slots.first { $0.key == key }?.title ?? "")

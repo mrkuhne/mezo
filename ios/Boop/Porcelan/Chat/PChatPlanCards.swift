@@ -108,15 +108,18 @@ private struct PPlanRows<Content: View>: View {
     @ViewBuilder let content: Content
     var body: some View {
         Group(subviews: content) { rows in
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
-                    if i > 0 { PCRule(inset: 0) }
-                    row
+            // nothing to show (a habit with no when / where / why): no empty well
+            if !rows.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
+                        if i > 0 { PCRule(inset: 0) }
+                        row
+                    }
                 }
+                .padding(.horizontal, 14).padding(.vertical, 2)
+                .background { PCPressed(radius: 18) }
             }
         }
-        .padding(.horizontal, 14).padding(.vertical, 2)
-        .background { PCPressed(radius: 18) }
     }
 }
 

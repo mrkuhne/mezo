@@ -135,11 +135,12 @@ struct PChatAnswer: View {
             }
             .padding(.leading, 11).padding(.trailing, 14).frame(minHeight: 40)
             .background { if pending { PCPressed(radius: 20) } else { PCRaised(radius: 20) } }
-            .contentShape(Capsule())
             .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))
         .disabled(pending)
+        .animation(PCMotion.micro, value: pending)
         .accessibilityLabel(pending ? "\(label), számolom" : "\(label), \(count) \(unit)")
         .accessibilityHint(pending ? "" : "Megnyitja a részleteket")
     }
