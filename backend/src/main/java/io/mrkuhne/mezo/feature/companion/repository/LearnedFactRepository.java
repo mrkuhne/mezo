@@ -41,6 +41,9 @@ public interface LearnedFactRepository extends JpaRepository<LearnedFactEntity, 
      *  rejected lesson must not be re-offered next Monday ("amit elvetsz, nem kérdezi újra"). */
     List<LearnedFactEntity> findByCreatedByAndDeletedFalse(UUID createdBy);
 
+    /** The owner's candidates decided {@code decision} (e.g. rejected ones) — Atlas memória B3's blocked texts. */
+    List<LearnedFactEntity> findByCreatedByAndUserDecisionAndDeletedFalse(UUID createdBy, String userDecision);
+
     Optional<LearnedFactEntity> findByIdAndCreatedByAndDeletedFalse(UUID id, UUID createdBy);
 
     /** Memória-obszervatórium (U9b final-review fix, mezo-zpxv7): a „N függő tényjelölt" a Rólad

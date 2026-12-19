@@ -28,7 +28,7 @@ public final class MemoryDecisionEngine {
      * {@code conflictCue} marks a pair whose numbers or negation differ — a strong vector then proves nothing.
      */
     public record Neighbour(Kind kind, UUID id, String category, double cosine, double lexical, boolean conflictCue) {
-        public enum Kind { LIVE, PENDING }
+        public enum Kind { LIVE, PENDING, BLOCKED }
 
         double score() {
             return Double.isNaN(cosine) ? lexical : Math.max(cosine, lexical);
@@ -52,6 +52,9 @@ public final class MemoryDecisionEngine {
 
     /** Whether the relation call should label this pair: the band between the thresholds, or a cued strong pair. */
     public static boolean ambiguous(Neighbour n, double same, double ambiguous) {
+        if (n.kind() == Neighbour.Kind.BLOCKED) {
+            return false; // a veto-like entry only guards novelty — it is never a target, never sent to the judge
+        }
         boolean vector = !Double.isNaN(n.cosine());
         if (vector && n.cosine() >= same) {
             return n.conflictCue();
@@ -74,6 +77,7 @@ public final class MemoryDecisionEngine {
             return replacement(in.replacesFactId(), labels.get(in.replacesFactId()));
         }
         List<Neighbour> ranked = in.neighbours().stream()
+                .filter(n -> n.kind() != Neighbour.Kind.BLOCKED)
                 .sorted(Comparator.comparingDouble(Neighbour::score).reversed()).toList();
         for (Neighbour n : ranked) {
             if (!Double.isNaN(n.cosine()) && n.cosine() >= same && !n.conflictCue()) {
@@ -99,7 +103,11 @@ public final class MemoryDecisionEngine {
             String reason = evidence(n) + "+label:" + label.name();
             if (n.kind() == Neighbour.Kind.PENDING) {
                 if (label == FactRelation.SAME) {
-                    return new Decision(MemoryAction.MERGE, null, n.id(), reason);
+                    // B5: a pair whose numbers / negation differ is not "the same" however the judge answers —
+                    // merging would silently drop the changed value, so the owner decides
+                    return n.conflictCue()
+                            ? new Decision(MemoryAction.REQUEST_CONFIRMATION, null, null, reason)
+                            : new Decision(MemoryAction.MERGE, null, n.id(), reason);
                 }
                 continue; // only "the same" joins a pending proposal; anything else stands on its own
             }
@@ -107,14 +115,19 @@ public final class MemoryDecisionEngine {
             // a cross-category label (the model says "the same" / "a correction" of a fact filed elsewhere) is asked
             MemoryAction action = !java.util.Objects.equals(n.category(), in.category())
                     ? MemoryAction.REQUEST_CONFIRMATION : switch (label) {
-                        case SAME -> MemoryAction.REINFORCE;
+                        case SAME -> n.conflictCue() ? MemoryAction.REQUEST_CONFIRMATION : MemoryAction.REINFORCE;
                         case REFINEMENT -> MemoryAction.REFINE;
                         case CORRECTION -> MemoryAction.CORRECT;
                         case ENDS -> MemoryAction.ARCHIVE;
                         case TEMPORAL_CHANGE -> MemoryAction.SUPERSEDE;
                         default -> MemoryAction.REQUEST_CONFIRMATION;
                     };
-            return new Decision(action, action == MemoryAction.REQUEST_CONFIRMATION ? null : n.id(), null, reason);
+            // a same-category "same but the value differs" keeps its target, so the proposal can show the fact it is
+            // about; the other confirmations (cross-category, ambiguous) carry none, as before
+            boolean related = label == FactRelation.SAME && action == MemoryAction.REQUEST_CONFIRMATION
+                    && java.util.Objects.equals(n.category(), in.category());
+            return new Decision(action, action == MemoryAction.REQUEST_CONFIRMATION && !related ? null : n.id(), null,
+                    reason);
         }
         if (anyAmbiguous && in.relationFailed()) {
             return new Decision(MemoryAction.REQUEST_CONFIRMATION, null, null, "relation:failed");
@@ -128,7 +141,7 @@ public final class MemoryDecisionEngine {
             case CORRECTION -> MemoryAction.CORRECT;
             case REFINEMENT -> MemoryAction.REFINE;
             case ENDS -> MemoryAction.ARCHIVE;
-            case SAME -> MemoryAction.REINFORCE;
+            case SAME -> MemoryAction.REQUEST_CONFIRMATION; // B5: the extractor saw a change; the owner decides
             default -> MemoryAction.SUPERSEDE;
         };
         return new Decision(action, target, null, "extractor:replaces" + (label == null ? "" : "+label:" + label.name()));

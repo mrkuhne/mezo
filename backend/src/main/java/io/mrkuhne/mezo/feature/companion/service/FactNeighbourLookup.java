@@ -30,8 +30,14 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FactNeighbourLookup {
 
-    /** At most this many pool texts are embedded with the candidates. */
-    static final int MAX_POOL = 60;
+    /**
+     * At most this many pool texts are embedded with the candidates (B4, mezo-r36n9.485.23: 60 let a paraphrase of an
+     * older fact slip past the novelty guard once the owner knew more than 60 texts). Beyond it the result is
+     * {@link Result#truncated()} and the caller treats it like an embedding outage for auto-learning.
+     */
+    static final int MAX_POOL = 400;
+    /** One {@code embedDocuments} call carries at most this many texts (the providers' batch ceiling is 100). */
+    static final int EMBED_CHUNK = 100;
     /** Neighbours kept per candidate, best score first. */
     static final int TOP = 3;
 
@@ -42,23 +48,40 @@ public class FactNeighbourLookup {
 
     private final EmbeddingPort embeddingPort;
 
-    /** One text a candidate may relate to: a live fact or a pending proposal of the same owner. */
+    /**
+     * One text a candidate may relate to: a live fact or a pending proposal of the same owner — or, kind
+     * {@code BLOCKED}, a text the owner turned down (a rejected proposal, a muted fact, a forget without a vector):
+     * it only guards novelty, it never drives an action.
+     */
     public record PoolEntry(Neighbour.Kind kind, UUID id, String category, String text) {
     }
 
-    /** Per candidate (same order as asked) its best {@link #TOP} neighbours; {@code vectors} false = outage. */
-    public record Result(List<List<Neighbour>> neighbours, boolean vectors) {
+    /**
+     * Per candidate (same order as asked) its best {@link #TOP} engine neighbours (live / pending) plus its single
+     * best BLOCKED one; {@code vectors} false = outage; {@code truncated} = the pool was larger than {@link #MAX_POOL},
+     * so some texts were never compared.
+     */
+    public record Result(List<List<Neighbour>> neighbours, boolean vectors, boolean truncated) {
+        public Result(List<List<Neighbour>> neighbours, boolean vectors) {
+            this(neighbours, vectors, false);
+        }
     }
 
     public Result lookup(UUID userId, List<String> candidates, List<PoolEntry> pool) {
         if (candidates.isEmpty() || pool.isEmpty()) {
             return new Result(candidates.stream().map(c -> List.<Neighbour>of()).toList(), true);
         }
-        List<PoolEntry> kept = pool.stream()
-                .sorted(Comparator.comparingDouble((PoolEntry p) -> candidates.stream()
-                        .mapToDouble(c -> lexical(c, p.text())).max().orElse(0)).reversed())
-                .limit(MAX_POOL)
-                .toList();
+        boolean truncated = pool.size() > MAX_POOL;
+        List<PoolEntry> kept = pool;
+        if (truncated) {
+            // the engine's own entries first, then the lexically closest; the BLOCKED overflow is what gets dropped
+            kept = pool.stream()
+                    .sorted(Comparator.comparingInt((PoolEntry p) -> p.kind() == Neighbour.Kind.BLOCKED ? 1 : 0)
+                            .thenComparing(Comparator.comparingDouble((PoolEntry p) -> candidates.stream()
+                                    .mapToDouble(c -> lexical(c, p.text())).max().orElse(0)).reversed()))
+                    .limit(MAX_POOL)
+                    .toList();
+        }
         float[][] vectors = embed(userId, candidates, kept);
         List<List<Neighbour>> out = new ArrayList<>();
         for (int c = 0; c < candidates.size(); c++) {
@@ -71,20 +94,29 @@ public class FactNeighbourLookup {
                         conflictCue(candidates.get(c), entry.text())));
             }
             found.sort(Comparator.comparingDouble(Neighbour::score).reversed());
-            out.add(List.copyOf(found.subList(0, Math.min(TOP, found.size()))));
+            List<Neighbour> best = new ArrayList<>(found.stream().filter(n -> n.kind() != Neighbour.Kind.BLOCKED)
+                    .limit(TOP).toList());
+            found.stream().filter(n -> n.kind() == Neighbour.Kind.BLOCKED).findFirst().ifPresent(best::add);
+            best.sort(Comparator.comparingDouble(Neighbour::score).reversed());
+            out.add(List.copyOf(best));
         }
-        return new Result(out, vectors != null);
+        return new Result(out, vectors != null, truncated);
     }
 
     private float[][] embed(UUID userId, List<String> candidates, List<PoolEntry> pool) {
         List<String> texts = new ArrayList<>(candidates);
         pool.forEach(p -> texts.add(p.text()));
         try {
-            List<float[]> vectors = embeddingPort.embedDocuments(texts);
-            if (vectors == null || vectors.size() != texts.size()) {
-                log.warn("Decision-engine neighbour embedding returned {} vectors for {} texts (user {}) — exact + "
-                        + "lexical only", vectors == null ? 0 : vectors.size(), texts.size(), userId);
-                return null;
+            List<float[]> vectors = new ArrayList<>(texts.size());
+            for (int from = 0; from < texts.size(); from += EMBED_CHUNK) {
+                List<String> chunk = texts.subList(from, Math.min(from + EMBED_CHUNK, texts.size()));
+                List<float[]> part = embeddingPort.embedDocuments(chunk);
+                if (part == null || part.size() != chunk.size()) {
+                    log.warn("Decision-engine neighbour embedding returned {} vectors for {} texts (user {}) — exact "
+                            + "+ lexical only", part == null ? 0 : part.size(), chunk.size(), userId);
+                    return null; // one bad chunk fails the whole turn closed: a partial pool proves nothing
+                }
+                vectors.addAll(part);
             }
             return vectors.toArray(new float[0][]);
         } catch (RuntimeException e) {
