@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-19, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -352,10 +352,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **mappers:** `ChatActionMapper`
   - **config:** `ChatActionProperties`, `ChatActionsEnabled`
   - **other:** `ActionDrafter`, `ChatActionStatus`, `ProposeTools`
-- **Contract** `api/feature/companion/companion.yml` — 57 operations
+- **Contract** `api/feature/companion/companion.yml` — 58 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
-    GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
-    GET /api/companion/conversation · POST /api/companion/conversation ·
+    GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
+    GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
     PATCH /api/companion/conversation/{conversationId} · DELETE /api/companion/conversation/{conversationId} ·
     GET /api/companion/conversation/{conversationId}/messages ·
     POST /api/companion/conversation/{conversationId}/message ·
@@ -392,7 +392,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-19, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-11-24, done) ·
@@ -405,7 +405,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/companion`
   - **sub-features:** `advisor`, `embedding`, `feedback`, `flags`, `graph`, `llm`, `memory`, `port`, `profile`,
-    `quarterly`, `reflection`, `tools`
+    `quarterly`, `reflection`, `tools`, `usermodel`
   - **entities→tables:** `AiConversationEntity`→`ai_conversation`, `AiMessageEntity`→`ai_message`,
     `ChatFileEntity`→`chat_file`, `ChatPhotoUploadEntity`→`chat_photo_upload`,
     `CompanionFlagLogEntity`→`companion_flag_log`, `CompanionFlagTraceEntity`→`companion_flag_trace`,
@@ -485,8 +485,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TextSignalExtractor`, `TextSignalListener`, `TextSignalSeriesService`, `TextSignalService`, `ToolCatalogue`,
     `ToolEvidenceCutoff`, `ToolOutcomeDigest`, `TraceDisposition`, `TranscriptionService`, `TurnAnswerer`, `TurnGear`,
     `TurnGearAnalyzer`, `TurnGearRouter`, `TurnMemoryService`, `TurnPhase`, `TurnPlan`, `TurnPlanParser`,
-    `TurnPlanner`, `TurnProvenance`, `UnavailableReason`, `ValidatedPlan`, `WeekContextRenderer`, `WeeklyScoreService`,
-    `WeightByDateSupport`
+    `TurnPlanner`, `TurnProvenance`, `UnavailableReason`, `UserModelService`, `ValidatedPlan`, `WeekContextRenderer`,
+    `WeeklyScoreService`, `WeightByDateSupport`
   - **controllers→contract:** `CompanionController`→`CompanionApi`,
     `CompanionDayContextController`→`CompanionDayContextApi`, `CompanionEffectsController`→`CompanionEffectsApi`,
     `CompanionFeedbackController`→`CompanionFeedbackApi`, `CompanionFlagTraceController`→`CompanionFlagsApi`,
@@ -537,14 +537,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `SleepShotLlmAdapter`, `SlotPlanLlmAdapter`, `SpringAiCompanionLlm`, `StackPlacementLlmAdapter`,
     `SustainedStressRule`, `TechniqueLlmAdapter`, `TestPlanEnvelope`, `TextSignalProvenanceEnvelope`, `ToolCallAudit`,
     `ToolCallsEnvelope`, `ToolContexts`, `ToolOutcomesEnvelope`, `ToolText`, `TrainTools`, `TrainingNoteMentionSweep`,
-    `TurnImages`, `TurnVerdictCheck`, `WeekReviewSource`
+    `TurnImages`, `TurnVerdictCheck`, `UserModel`, `UserModelComposer`, `UserModelDomains`, `WeekReviewSource`
 - **Contract** `api/feature/companion-feedback/companion-feedback.yml` — 3 operations
   - **endpoints:** GET /api/companion/feedback · PUT /api/companion/feedback ·
     DELETE /api/companion/feedback/{artifactKind}/{artifactId}
-- **Contract** `api/feature/companion/companion.yml` — 57 operations
+- **Contract** `api/feature/companion/companion.yml` — 58 operations
   - **endpoints:** GET /api/companion/preferences · PUT /api/companion/preferences ·
-    GET /api/companion/personal-context · GET /api/companion/flags/trace · GET /api/companion/day-context ·
-    GET /api/companion/conversation · POST /api/companion/conversation ·
+    GET /api/companion/personal-context · GET /api/companion/user-model · GET /api/companion/flags/trace ·
+    GET /api/companion/day-context · GET /api/companion/conversation · POST /api/companion/conversation ·
     PATCH /api/companion/conversation/{conversationId} · DELETE /api/companion/conversation/{conversationId} ·
     GET /api/companion/conversation/{conversationId}/messages ·
     POST /api/companion/conversation/{conversationId}/message ·
@@ -581,37 +581,37 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 368 IT + 169 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 371 IT + 172 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
     `AnchoredConversationIT`, `AnswerAttributionIT`, `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`,
     `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
     `AtlasMemoryScenarioCurrentRuleEvalIT`, `AtlasMemoryScenarioDecisionEvalIT`, `AtlasMemoryScenarioEvalIT`,
     `AtlasMemoryScenarioForgetEvalIT`, `AtlasMemoryScenarioPhaseOneEvalIT`, `AtlasMemoryScenarioPhaseTwoEvalIT`,
-    `AtlasMemoryScenarioStructuredEvalIT`, `AtlasMemoryScenarioTrustEvalIT`, `AtlasStructuredExtractionIT`,
-    `AtlasSupersedeOnCorrectionIT`, `AtlasToolParityIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`,
-    `BoopChatSearchIT`, `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`,
-    `ChatActionEvalIT`, `ChatAmbientRecallPolicyIT`, `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`,
-    `ChatForgetRecallIT`, `ChatForgetServiceIT`, `ChatForgetTurnIT`, `ChatMemoryBlocksFailOpenIT`,
-    `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`, `ChatMemoryShadowRolloutIT`, `ChatMentionListenerIT`,
-    `ChatModelQualifierIT`, `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`,
-    `ChatServiceAmbientRecallIT`, `ChatServiceGearIT`, `ChatServiceGraphBlockFailureIT`, `ChatServiceGraphBlockIT`,
-    `ChatServiceGraphBlockSwitchOffIT`, `ChatServiceIT`, `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`,
-    `ChatSmartModelIT`, `ChatStreamAdvisorIT`, `ChatStreamBudgetIT`, `ChatStreamPipelineIT`,
-    `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`, `ChatStreamServiceIT`, `CheckInNeedSourcesIT`,
-    `ClaudeProviderWiringIT`, `CompanionAboutMeApiIT`, `CompanionAdvisorChainIT`, `CompanionAdvisorsSwitchOffIT`,
-    `CompanionApiIT`, `CompanionApiSwitchOffIT`, `CompanionEffectsControllerIT`, `CompanionEffectsHubApiIT`,
-    `CompanionFactApiIT`, `CompanionFactCandidateApiIT`, `CompanionFactProvenanceApiIT`, `CompanionFeedbackApiIT`,
-    `CompanionFeedbackSwitchOffIT`, `CompanionFlagLogPersistenceIT`, `CompanionFlagTraceApiIT`,
-    `CompanionFlagTracePersistenceIT`, `CompanionFlagTraceReadQueriesIT`, `CompanionForgetApiIT`, `CompanionLlmFakeIT`,
-    `CompanionMemoryLlmUsageApiIT`, `CompanionMemoryLlmUsageDisabledIT`, `CompanionMemoryOverviewApiIT`,
-    `CompanionMemorySimilarDaysApiIT`, `CompanionMemorySummaryApiIT`, `CompanionMemorySwitchOffIT`,
-    `CompanionObservationApiIT`, `CompanionPatternApiIT`, `CompanionPatternMonitorApiIT`,
-    `CompanionPatternMonitorSwitchOffIT`, `CompanionPatternPairDetailApiIT`, `CompanionPeriodSummaryApiIT`,
-    `CompanionPreferencesApiIT`, `CompanionPropertiesIT`, `CompanionRealWiringIT`, `CompanionStreamApiIT`,
-    `CompanionSwitchOffIT`, `CompanionToolRegistryIT`, `CompanionToolsRenderIT`, `CompanionTranscribeApiIT`,
-    `CompanionTurnMemoryApiIT`, `CompanionTurnPropertiesIT`, `CompletePersonalContextEvalIT`,
-    `ComplexPersonalQueryEvalIT`, `ConsolidationJobIT`, `ConsolidationJobSwitchOffIT`, `ConsolidationPropertiesIT`,
-    `ContextSnapshotAssemblerIT`, `ContextSnapshotAssemblerLifeGoalOffIT`,
+    `AtlasMemoryScenarioStructuredEvalIT`, `AtlasMemoryScenarioTrustEvalIT`, `AtlasMemoryScenarioUserModelEvalIT`,
+    `AtlasStructuredExtractionIT`, `AtlasSupersedeOnCorrectionIT`, `AtlasToolParityIT`, `BoopChannelChatIT`,
+    `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSearchIT`, `BoopChatSlice1IT`, `BoopDayContextIT`,
+    `BoopFollowUpsAfterCommitIT`, `CapacityToolsIT`, `ChatActionEvalIT`, `ChatAmbientRecallPolicyIT`,
+    `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`, `ChatForgetServiceIT`,
+    `ChatForgetTurnIT`, `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`,
+    `ChatMemoryShadowRolloutIT`, `ChatMentionListenerIT`, `ChatModelQualifierIT`, `ChatReflectionBlockIT`,
+    `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`, `ChatServiceAmbientRecallIT`, `ChatServiceGearIT`,
+    `ChatServiceGraphBlockFailureIT`, `ChatServiceGraphBlockIT`, `ChatServiceGraphBlockSwitchOffIT`, `ChatServiceIT`,
+    `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`, `ChatSmartModelIT`, `ChatStreamAdvisorIT`,
+    `ChatStreamBudgetIT`, `ChatStreamPipelineIT`, `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`,
+    `ChatStreamServiceIT`, `CheckInNeedSourcesIT`, `ClaudeProviderWiringIT`, `CompanionAboutMeApiIT`,
+    `CompanionAdvisorChainIT`, `CompanionAdvisorsSwitchOffIT`, `CompanionApiIT`, `CompanionApiSwitchOffIT`,
+    `CompanionEffectsControllerIT`, `CompanionEffectsHubApiIT`, `CompanionFactApiIT`, `CompanionFactCandidateApiIT`,
+    `CompanionFactProvenanceApiIT`, `CompanionFeedbackApiIT`, `CompanionFeedbackSwitchOffIT`,
+    `CompanionFlagLogPersistenceIT`, `CompanionFlagTraceApiIT`, `CompanionFlagTracePersistenceIT`,
+    `CompanionFlagTraceReadQueriesIT`, `CompanionForgetApiIT`, `CompanionLlmFakeIT`, `CompanionMemoryLlmUsageApiIT`,
+    `CompanionMemoryLlmUsageDisabledIT`, `CompanionMemoryOverviewApiIT`, `CompanionMemorySimilarDaysApiIT`,
+    `CompanionMemorySummaryApiIT`, `CompanionMemorySwitchOffIT`, `CompanionObservationApiIT`, `CompanionPatternApiIT`,
+    `CompanionPatternMonitorApiIT`, `CompanionPatternMonitorSwitchOffIT`, `CompanionPatternPairDetailApiIT`,
+    `CompanionPeriodSummaryApiIT`, `CompanionPreferencesApiIT`, `CompanionPropertiesIT`, `CompanionRealWiringIT`,
+    `CompanionStreamApiIT`, `CompanionSwitchOffIT`, `CompanionToolRegistryIT`, `CompanionToolsRenderIT`,
+    `CompanionTranscribeApiIT`, `CompanionTurnMemoryApiIT`, `CompanionTurnPropertiesIT`,
+    `CompletePersonalContextEvalIT`, `ComplexPersonalQueryEvalIT`, `ConsolidationJobIT`, `ConsolidationJobSwitchOffIT`,
+    `ConsolidationPropertiesIT`, `ContextSnapshotAssemblerIT`, `ContextSnapshotAssemblerLifeGoalOffIT`,
     `ContextSnapshotAssemblerLifeGoalSwitchOffIT`, `ContextSnapshotAssemblerPeopleOffIT`, `ContextSnapshotSeasonIT`,
     `ConversationAmbientRecallIT`, `ConversationContinuationIT`, `ConversationDeepContextIT`, `ConversationEvidenceIT`,
     `ConversationFactsIT`, `ConversationFirstIT`, `ConversationLimitsIT`, `ConversationQualityEvalIT`,
@@ -682,7 +682,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`,
     `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
     `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
-    `TurnVerdictCheckIT`
+    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BiometricProfilePopulator`,
     `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`,
     `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,
@@ -947,7 +947,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-18, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-19, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-15, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`

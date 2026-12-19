@@ -9,12 +9,13 @@
 | Half | Block | Kind | Fenced (trust-fence on) |
 |---|---|---|---|
 | stable (cached) | the voice (`ConversationTurnService.VOICE`) + the fence rule line | instruction | — |
-| stable | `MEGERŐSÍTETT TÉNYEK` — facts-always (`KnowledgeFactService.renderPromptBlock`) | memory | „Megerősített tények” |
+| stable | `MEGERŐSÍTETT TÉNYEK` — facts-always (`KnowledgeFactService.renderPromptBlock`); with `user-model` on: `KÉP … személyéről` — the compact picture (Most zajlik · Amit elmondott · Megfigyelések, the 12 strongest) | memory | „Megerősített tények” / „Kép rólad” |
 | stable | `[Karakter]` — the experts' dossier / portrait | memory | „Karakter” |
 | volatile | `[Beszélgetés]` header, „Ma” day block, week anchor, action cards | records / instruction | — |
 | volatile | `[Fiók]`, `[Személyes alapadatok]` … (`PersonalContextAssembler`) | profile data | „Személyes háttér” |
 | volatile | `[Hosszú távú memória]` — recalled memories (`MemoryContextRenderer`) | memory | „Emlékek” |
 | volatile | `[Összefüggések]` — the graph slice | memory | „Összefüggések” |
+| volatile | `[Kép róla — további megfigyelések…]` — the observations of the question's domain that are not in the compact picture (only with `user-model` on; empty for small talk) | memory | „Kép rólad” |
 | volatile | people recall | memory | „Emberek” |
 | volatile | `[Ebben a beszélgetésben]` — what this conversation remembered | app instruction + memory lines | only the lines („Ebben a beszélgetésben”) |
 | volatile | `[Elfelejtve]` — what this turn forgot | app instruction + memory lines | only the lines („Elfelejtve”) |
@@ -53,6 +54,19 @@ Boop mondta (nem a felhasználó állítása): …
 - **Source and date per line.** The fence names the block's source; recalled memories already carry
   `kind|date|… [source=…]` per line. Facts carry no date line by line yet — 2.1 (structured extraction) gives every
   fact its own time and source, and the fact renderer then prints them.
+
+## The picture (switch `mezo.companion.atlas.user-model`, slice 3.1)
+
+With the switch on the fact dump is replaced by the user model (`MEMORY_TARGET_ARCHITECTURE.md` §Layer D as built):
+the compact part in the stable prefix, the question's domain detail in the volatile half, and up to four facts from
+outside both through recall („Emlékek”). On the eval's 74-fact profile the fact block of the cached prefix shrinks
+from ≈ 7 000 to ≈ 2 800 characters and the whole prompt by 21 % (10 800 → 8 503, p50), with every expected fact
+still reaching the prompt (`profileReach` 1.0). A fact the „Rólam” text or the dossier already says is not sent a
+second time (`overlapRepeatRate` 0.6 → 0). The seven proactive generators get the same compact picture (no detail,
+no recall — they have no question).
+
+Budgets (`mezo.companion.atlas.user-model-budget.*`): `compact-chars` 6 000, `observations` 12, `detail-chars`
+2 500, `recall-facts` 4.
 
 ## Budget (today, before 4.1)
 
