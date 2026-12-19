@@ -2169,6 +2169,14 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   cards show protein / carbohydrate / fat by their icons (under the kcal on the smallest iPhone; spoken in full); the ready
   drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
   comes with A2's header.
+- **Napló (A4, `mezo-r36n9.421.8`, shipped 2026-12-19, decision #273) is in sync** with today's Napló page with no
+  new block: `PNaploPage` (`Porcelan/Naplo/`) uses the same stores, covers and sheets as `NaploPage` and carries all 33 rows
+  of its parity list (plan `2026-12-19-atepites-a4-naplo`); the bell and the credit counter come from the shell's header
+  (`pcBell` / `pcCredit`). Review fixes: the journal sheet's close button, the Edzés value dimmed without a
+  finished workout, each average card's place spoken. Its calendar dots are `NaploPage.entryMarks` (the phone's diary, last 90 days), so every month
+  shows them. Removed on purpose and kept out: the week strip (#267), the count, the past-day Atlas review (Ma shows
+  yesterday's), the section titles. Review stills: `-porcelan YES -ptab naplo [-pcDay yyyy-MM-dd] [-naploCalendar YES] [-naploJournal YES]
+  [-previewAHeted naplo] [-pcScrollY 0…1]`.
 - **Test (A6, `mezo-r36n9.421.7`, shipped 2026-12-19, decision #272 „Mehet”) is in sync** with today's Test tab: `TestTab` stays
   the one door (tab, other pages' `onTab`, chat card „test", deep links) and picks `PTestPage`. The only change on the old
   page since 2026-12-13 was the bell, which the shared header carries. Built: the Alvás / Súly / Testadatok tiles are zoom
