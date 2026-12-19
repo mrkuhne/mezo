@@ -111,8 +111,19 @@ struct PSulyCurveSheet: View {
             VStack(alignment: .leading, spacing: PC.gap) {
                 PCGroupHead("A Rutin útja", line: sulyCurveTrailing(season))
                 PCWell(padding: 16, radius: PC.tileRadius) {
-                    PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)
-                        .frame(height: 170)
+                    VStack(alignment: .leading, spacing: 16) {
+                        PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)
+                            .frame(height: 170)
+                        if let target = season.weight.targetKg, let start = season.weight.series.first?.kg,
+                           let trend = s.trend?.latestTrendKg ?? season.weight.trendKg {
+                            HStack(alignment: .top, spacing: 8) {
+                                PCStat(start - trend < 0 ? "eddig feljött" : "eddig lement", value: sulyKg(abs(start - trend)), unit: "kg", hue: hue, size: 22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                PCStat("van még hátra", value: sulyKg(abs(trend - target)), unit: "kg", size: 22)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                        }
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("A Rutin \(season.head.weeks) hete: \(c.values.first.map(sulyKg) ?? "") kilóról indult, most "

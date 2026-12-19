@@ -63,47 +63,30 @@ struct PSulyHetPage: View {
 
     // MARK: The week's numbers
 
+    /// The week's card in the page's one style: a value, and under it a quiet caption. One big figure (the average).
     private func summary(_ m: PSulyWeekSummary, loading: Bool) -> some View {
-        PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("átlag").font(PCFont.label).foregroundStyle(hue.text)
-                        HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Text(m.averageKg.map(sulyKg) ?? "–").font(PCFont.number(44, .semibold, relativeTo: .largeTitle))
-                                .foregroundStyle(m.averageKg == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            if m.averageKg != nil { Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
-                        }
-                    }
+        PCWell(padding: 22, radius: PC.tileRadius, tint: hue, lead: true) {
+            VStack(alignment: .leading, spacing: 20) {
+                HStack(alignment: .top, spacing: 12) {
+                    fact(Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                            .foregroundStyle(m.averageKg == nil ? PC.ink3 : PC.ink),
+                         m.weighIns == 0 ? "nem mértél" : "heti átlag · \(m.weighIns) mérés")
                     Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 4) {
-                        if let c = m.change, abs(c) >= 0.05 {
-                            HStack(spacing: 3) {
-                                PCSymbol(c < 0 ? "arrow.down.right" : "arrow.up.right").font(.subheadline.weight(.bold))
-                                Text(sulyKg(abs(c)) + " kg").font(PCFont.number(19, .semibold, relativeTo: .title3))
-                            }
-                            .foregroundStyle(PC.ink2)
-                            Text("az előző héthez").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        }
-                        Text(m.weighIns == 0 ? "nem mértél" : "\(m.weighIns) mérés").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    if let c = m.change, abs(c) >= 0.05 {
+                        fact(HStack(spacing: 4) {
+                            PCSymbol(c < 0 ? "arrow.down.right" : "arrow.up.right").font(.subheadline.weight(.bold))
+                            Text("\(sulyKg(abs(c))) kg").font(PCFont.number(20, .semibold, relativeTo: .title3))
+                        }.foregroundStyle(PC.ink), "az előző héthez")
+                        .padding(.top, 8)
                     }
-                    .lineLimit(1).minimumScaleFactor(0.7)
                 }
-                PCRule(inset: 0)
                 HStack(alignment: .top, spacing: 8) {
-                    energyStat("bevitt / nap", m.eatenAverage, hue: .food, loading: loading)
-                    energyStat("elégetett / nap", m.burnedAverage, hue: .load, loading: loading)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("edzés").font(PCFont.label).foregroundStyle(PC.ink2)
-                        HStack(alignment: .firstTextBaseline, spacing: 3) {
-                            Text(m.workouts == 0 ? "–" : "\(m.workouts)×").font(PCFont.number(22, .semibold, relativeTo: .title3))
-                                .foregroundStyle(m.workouts == 0 ? PC.ink3 : PC.ink)
-                        }
-                        if m.workoutKcal > 0 {
-                            Text("\(PSulyWeekBuild.kcal(m.workoutKcal)) kcal").font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    energy(m.eatenAverage, "bevitt naponta", hue: .food, loading: loading)
+                    energy(m.burnedAverage, "elégetett naponta", hue: .load, loading: loading)
+                    fact(Text(m.workouts == 0 ? "–" : "\(m.workouts) edzés").font(PCFont.number(20, .semibold, relativeTo: .title3))
+                            .foregroundStyle(m.workouts == 0 ? PC.ink3 : PC.ink),
+                         m.workoutKcal > 0 ? "\(PSulyWeekBuild.kcal(m.workoutKcal)) kcal" : "a héten")
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -118,16 +101,21 @@ struct PSulyHetPage: View {
             .compactMap { $0 }.joined(separator: ", "))
     }
 
-    private func energyStat(_ label: String, _ v: Int?, hue: PCHue, loading: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(PCFont.label).foregroundStyle(PC.ink2)
+    private func fact(_ value: some View, _ caption: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            value.lineLimit(1).minimumScaleFactor(0.6)
+            Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+
+    @ViewBuilder private func energy(_ v: Int?, _ caption: String, hue: PCHue, loading: Bool) -> some View {
+        Group {
             if v == nil && loading {
-                PCBone(width: 56, height: 22)
+                fact(PCBone(width: 64, height: 22), caption)
             } else {
-                Text(v.map(PSulyWeekBuild.kcal) ?? "–").font(PCFont.number(22, .semibold, relativeTo: .title3))
-                    .foregroundStyle(v == nil ? PC.ink3 : hue.text).lineLimit(1).minimumScaleFactor(0.6)
+                fact(Text(v.map { "\(PSulyWeekBuild.kcal($0)) kcal" } ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3))
+                        .foregroundStyle(v == nil ? PC.ink3 : hue.text), caption)
             }
-            Text("kcal").font(PCFont.footnote).foregroundStyle(PC.ink3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

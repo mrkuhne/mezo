@@ -46,8 +46,7 @@ struct PTestWeightPage: View {
             hero
             if let store, let s = store.snapshot {
                 VStack(spacing: PC.gap * 2) {
-                    PSulyTrendCard(s: s, store: store, hue: Self.hue)
-                    PSulyGoal(s: s, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
+                    PSulyRoad(s: s, store: store, hue: Self.hue, openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
                     PSulyDoors(s: s, hue: Self.hue, openWeek: { weekOpen = true }, openCurve: { curveOpen = true },
                                openBody: { bodyOpen = true })
                     PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
@@ -107,7 +106,7 @@ struct PTestWeightPage: View {
                     Ellipse().fill(PC.shade(0.10)).frame(width: 210, height: 26).blur(radius: 8).offset(y: 14)
                         .accessibilityHidden(true)
                     PCDial(value: score.map(Double.init), hue: Self.hue, size: 200, valueText: score.map { "\($0)" } ?? "–",
-                           accessibilityName: "Ütem")
+                           unit: score == nil ? nil : "ütem", accessibilityName: "Ütem")
                 }
             }
             // the dial speaks as on the old page; the figure stays silent

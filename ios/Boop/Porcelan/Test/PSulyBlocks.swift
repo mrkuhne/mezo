@@ -92,144 +92,123 @@ struct PSulyAsk: View {
 }
 
 
-// MARK: - The trend
+// MARK: - Where he is on the road
 
-/// The lead card, alone with two numbers: the smoothed weight, and how fast it moves against the plan.
-struct PSulyTrendCard: View {
+/// The page's one coloured card, with one thing to look at: where he is now on the way from his start to his goal
+/// (the bead's number is the card's only big figure), then two quiet facts in one style — the weekly pace against the
+/// plan, the weeks left. Holding a weight draws the band instead; no Rutin shows the trend alone. What is done and
+/// what is left are read off the road (and stand in the 12 weeks' drawer); everything is spoken in one label.
+struct PSulyRoad: View {
     let s: SulySnapshot
     let store: SulyStore
     let hue: PCHue
+    let openEvad: () -> Void
 
     var body: some View {
         let trend = s.trend?.latestTrendKg ?? s.season?.weight.trendKg
         let rate = s.trend?.last4wRateKgPerWeek
         let course = SulyCourse(trajectory: s.season?.head.trajectory)
-        let plan = PSulyText.planned(rate: rate, plan: s.season?.weight.kgPerWeek)
-        let spoken = ["A trended", trend.map { "\(sulyKg($0)) kilogramm" } ?? "még nincs",
-                      rate.map { "heti \(sulyKg(abs($0))) kilogramm \($0 > 0 ? "hízás" : "fogyás")" }, plan,
-                      PSulyText.direction(rate), store.ageText.map { "a \($0) elmentett adat, nincs net" }]
-            .compactMap { $0 }.joined(separator: ". ")
         PCWell(padding: 22, radius: PC.tileRadius, tint: hue, lead: true) {
-            VStack(alignment: .leading, spacing: 16) {
-                HStack(alignment: .bottom, spacing: 12) {
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("trend").font(PCFont.label).foregroundStyle(hue.text)
-                        HStack(alignment: .firstTextBaseline, spacing: 5) {
-                            Text(trend.map(sulyKg) ?? "–").font(PCFont.number(52, .semibold, relativeTo: .largeTitle))
-                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            if trend != nil { Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
-                        }
-                    }
+            VStack(alignment: .leading, spacing: 22) {
+                road(trend: trend, course: course)
+                HStack(alignment: .top, spacing: 16) {
+                    if let rate { pace(rate, course: course) }
                     Spacer(minLength: 8)
-                    if let rate {
-                        VStack(alignment: .trailing, spacing: 4) {
-                            Text("heti tempó").font(PCFont.label).foregroundStyle(PC.ink3)
-                            HStack(spacing: 4) {
-                                PCSymbol(rate > 0.05 ? "arrow.up.right" : (rate < -0.05 ? "arrow.down.right" : "arrow.right"))
-                                    .font(.headline.weight(.bold))
-                                Text(sulyKg(abs(rate))).font(PCFont.number(26, .semibold, relativeTo: .title2))
-                                Text("kg").font(PCFont.footnote)
-                            }
-                            .foregroundStyle(verdictColor(weightVerdict(course: course, kgPerWeek: rate)))
-                            if let plan { Text(plan).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                        }
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    }
+                    second(trend: trend, rate: rate, course: course)
                 }
                 PSulyAgeLine(store: store)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
+        .accessibilityLabel(spoken(trend: trend, rate: rate, course: course))
+        .overlay(alignment: .bottomTrailing) {
+            // the Rutin's door, only where the Rutin page is shown
+            if s.season != nil, !HiddenAreas.isHidden(HiddenArea.evad) {
+                PCRoundButton("arrow.right", label: "A célt a Rutinban módosítod", size: 36, action: openEvad).padding(14)
+            }
+        }
+    }
+
+    @ViewBuilder private func road(trend: Double?, course: SulyCourse) -> some View {
+        let w = s.season?.weight
+        let band = w?.band ?? s.season?.pillars.weight.band
+        if course == .maintain, let band, let trend {
+            PCGoalRoad(.band(low: band.lowKg, high: band.highKg, now: trend), hue: hue, now: "\(sulyKg(trend)) kg",
+                       startLabel: "tartás", endLabel: "\(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg")
+        } else if let target = w?.targetKg, let trend, let start = w?.series.first?.kg {
+            PCGoalRoad(.toward(start: start, now: trend, target: target), hue: hue, now: "\(sulyKg(trend)) kg",
+                       startLabel: "\(sulyKg(start)) kg",
+                       endLabel: "\(sulyKg(target)) kg" + (sulyDateText(s.season?.pillars.weight.targetDate).map { " · \($0)" } ?? ""))
+        } else {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(trend.map { "\(sulyKg($0)) kg" } ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                    .foregroundStyle(PC.ink)
+                Text("a trended").font(PCFont.footnote).foregroundStyle(PC.ink3)
+            }
+        }
+    }
+
+    private func fact(_ value: some View, _ caption: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            value
+            Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.8)
+        }
+    }
+
+    private func pace(_ rate: Double, course: SulyCourse) -> some View {
+        let plan = PSulyText.planned(rate: rate, plan: s.season?.weight.kgPerWeek)
+        return fact(HStack(spacing: 4) {
+            PCSymbol(rate > 0.05 ? "arrow.up.right" : (rate < -0.05 ? "arrow.down.right" : "arrow.right")).font(.subheadline.weight(.bold))
+            Text("\(sulyKg(abs(rate))) kg / hét").font(PCFont.number(20, .semibold, relativeTo: .title3))
+        }
+        .foregroundStyle(verdictColor(weightVerdict(course: course, kgPerWeek: rate))), plan.map { "heti tempó · \($0)" } ?? "heti tempó")
+    }
+
+    @ViewBuilder private func second(trend: Double?, rate: Double?, course: SulyCourse) -> some View {
+        if let season = s.season {
+            let band = season.weight.band ?? season.pillars.weight.band
+            if course == .maintain, let band, let trend {
+                fact(Text(trend < band.lowKg ? "alatta" : (trend > band.highKg ? "fölötte" : "benne"))
+                        .font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink), "a sávhoz képest")
+            } else if let target = season.weight.targetKg, let trend,
+                      let weeks = PSulyText.weeksLeft(left: trend - target, rate: rate ?? 0) {
+                fact(Text("\(weeks) hét").font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink),
+                     "a célig ezen a tempón")
+            }
+        } else if !s.logs.isEmpty {
+            fact(Text("\(s.logs.count)").font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink),
+                 "mérés eddig · a célt a Rutinban állítod")
+        }
     }
 
     private func verdictColor(_ v: WeightVerdict) -> Color {
         switch v { case .better: PC.better; case .worse: PC.worse; case .neutral: PC.ink2 }
     }
-}
 
-// MARK: - The goal's road
-
-/// The goal on its own: where he started, where he is, where he goes (or the band he holds), then what is done, what
-/// is left and how many weeks at this pace. No Rutin: the weigh-in count and where the goal is set.
-struct PSulyGoal: View {
-    let s: SulySnapshot
-    let hue: PCHue
-    let openEvad: () -> Void
-
-    var body: some View {
-        let evadShown = !HiddenAreas.isHidden(HiddenArea.evad)
-        VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("A cél", door: evadShown ? "Rutin" : nil, onDoor: evadShown ? openEvad : nil)
-            if let season = s.season {
-                road(season)
-            } else {
-                PCWell(padding: 18, radius: PC.tileRadius) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        if !s.logs.isEmpty {
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text("\(s.logs.count)").font(PCFont.number(28, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                                Text("mérés eddig").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                            }
-                        }
-                        Text("Nincs Rutinod, így nincs mihez mérnem az ütemet. A célt a Rutinban állítod.")
-                            .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-
-    @ViewBuilder private func road(_ season: EvadOverview) -> some View {
-        let course = SulyCourse(trajectory: season.head.trajectory)
-        let trend = s.trend?.latestTrendKg ?? season.weight.trendKg
-        let band = season.weight.band ?? season.pillars.weight.band
-        let date = sulyDateText(season.pillars.weight.targetDate)
-        PCWell(padding: 20, radius: PC.tileRadius) {
-            VStack(alignment: .leading, spacing: 18) {
-                if course == .maintain, let band, let trend {
-                    PCGoalRoad(.band(low: band.lowKg, high: band.highKg, now: trend), hue: hue,
-                               startLabel: "tartás", endLabel: "\(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg")
-                    Text(trend < band.lowKg ? "A sáv alatt vagy." : (trend > band.highKg ? "A sáv fölött vagy." : "A sávban vagy."))
-                        .font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                } else if let target = season.weight.targetKg, let trend, let start = season.weight.series.first?.kg {
-                    PCGoalRoad(.toward(start: start, now: trend, target: target), hue: hue,
-                               startLabel: "indulás \(sulyKg(start)) kg",
-                               endLabel: "cél \(sulyKg(target)) kg" + (date.map { " · \($0)" } ?? ""))
-                    let done = start - trend, left = trend - target
-                    let weeks = PSulyText.weeksLeft(left: left, rate: s.trend?.last4wRateKgPerWeek ?? 0)
-                    HStack(alignment: .top, spacing: 8) {
-                        PCStat(done < 0 ? "eddig feljött" : "eddig lement", value: sulyKg(abs(done)), unit: "kg", hue: hue, size: 24)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        PCStat("van még hátra", value: sulyKg(abs(left)), unit: "kg", size: 24)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        PCStat("ezen az ütemen", value: weeks.map { "\($0)" } ?? "–", unit: "hét", size: 24)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                } else {
-                    Text(season.head.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+    private func spoken(trend: Double?, rate: Double?, course: SulyCourse) -> String {
+        var parts = ["A trended " + (trend.map { "\(sulyKg($0)) kilogramm" } ?? "még nincs")]
+        if let season = s.season {
+            let band = season.weight.band ?? season.pillars.weight.band
+            if course == .maintain, let band {
+                parts.append("a cél tartás \(sulyKg(band.lowKg)) és \(sulyKg(band.highKg)) kilogramm között")
+            } else if let t = season.weight.targetKg {
+                parts.append("a cél \(sulyKg(t)) kilogramm" + (sulyDateText(season.pillars.weight.targetDate).map { ", \($0)" } ?? ""))
+                if let trend, let start = season.weight.series.first?.kg {
+                    parts.append("\(sulyKg(start)) kilóról indultál, \(start - trend < 0 ? "feljött" : "lement") \(sulyKg(abs(start - trend))), van még \(sulyKg(abs(trend - t)))")
+                    if let w = PSulyText.weeksLeft(left: trend - t, rate: rate ?? 0) { parts.append("ezen a tempón \(w) hét") }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+        } else if !s.logs.isEmpty {
+            parts.append("\(s.logs.count) mérés eddig, nincs Rutin: a célt a Rutinban állítod")
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(season, course: course, trend: trend, band: band, date: date))
-    }
-
-    private func spoken(_ season: EvadOverview, course: SulyCourse, trend: Double?, band: EvadBand?, date: String?) -> String {
-        if course == .maintain, let band {
-            return "A cél: tartás \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kilogramm között" + (trend.map { ", most \(sulyKg($0))" } ?? "")
+        if let rate {
+            parts.append("heti \(sulyKg(abs(rate))) kilogramm \(rate > 0 ? "hízás" : "fogyás")")
+            if let plan = PSulyText.planned(rate: rate, plan: s.season?.weight.kgPerWeek) { parts.append(plan) }
         }
-        guard let t = season.weight.targetKg else { return season.head.title }
-        var out = "A cél \(sulyKg(t)) kilogramm" + (date.map { ", \($0)" } ?? "")
-        if let trend, let start = season.weight.series.first?.kg {
-            out += ". \(sulyKg(start)) kilóról indultál, most \(sulyKg(trend)), van még \(sulyKg(abs(trend - t))) kiló"
-            if let w = PSulyText.weeksLeft(left: trend - t, rate: s.trend?.last4wRateKgPerWeek ?? 0) { out += ", ezen az ütemen \(w) hét" }
-        }
-        return out
+        parts.append(PSulyText.direction(rate))
+        if let age = store.ageText { parts.append("a \(age) elmentett adat, nincs net") }
+        return parts.joined(separator: ". ")
     }
 }
 

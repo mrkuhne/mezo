@@ -12,11 +12,14 @@ public struct PCGoalRoad: View {
     }
     let kind: Kind
     var hue: PCHue
+    var now: String?
     var startLabel: String
     var endLabel: String
 
-    public init(_ kind: Kind, hue: PCHue, startLabel: String, endLabel: String) {
-        self.kind = kind; self.hue = hue; self.startLabel = startLabel; self.endLabel = endLabel
+    /// `now`: the bead's own number, written over the bead (the card's one big figure); the two ends' numbers sit
+    /// under the track.
+    public init(_ kind: Kind, hue: PCHue, now: String? = nil, startLabel: String, endLabel: String) {
+        self.kind = kind; self.hue = hue; self.now = now; self.startLabel = startLabel; self.endLabel = endLabel
     }
 
     /// The bead's place on the track, 0…1 (pure, tested).
@@ -37,35 +40,49 @@ public struct PCGoalRoad: View {
     public var body: some View {
         let p = Self.position(kind)
         VStack(spacing: 8) {
-            Canvas { ctx, size in
-                let r: CGFloat = 11, track: CGFloat = 10
-                let x0 = r, w = size.width - 2 * r, mid = size.height / 2
-                func x(_ f: Double) -> CGFloat { x0 + w * CGFloat(f) }
-                let base = CGRect(x: x0 - track / 2, y: mid - track / 2, width: w + track, height: track)
-                ctx.fill(Path(roundedRect: base, cornerRadius: track / 2), with: .color(PC.ink3.opacity(0.18)))
-                let lit = CGRect(x: x(p.from) - track / 2, y: mid - track / 2, width: max(x(p.to) - x(p.from) + track, track), height: track)
-                let fill: GraphicsContext.Shading = {
-                    if case .band = kind { return .color(hue.strong.opacity(0.38)) }
-                    return .linearGradient(Gradient(colors: [hue.strong.opacity(0.45), hue.strong]),
-                                           startPoint: CGPoint(x: lit.minX, y: 0), endPoint: CGPoint(x: lit.maxX, y: 0))
-                }()
-                ctx.fill(Path(roundedRect: lit, cornerRadius: track / 2), with: fill)
-                if case .toward = kind {
-                    let goal = CGRect(x: x(1) - 8, y: mid - 8, width: 16, height: 16)
-                    ctx.stroke(Path(ellipseIn: goal), with: .color(hue.strong), style: StrokeStyle(lineWidth: 2, dash: [2.5, 2.5]))
+            if let now {
+                GeometryReader { g in
+                    let r: CGFloat = 11
+                    let x = r + (g.size.width - 2 * r) * CGFloat(p.bead)
+                    Text(now).font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                        .lineLimit(1).fixedSize()
+                        .position(x: min(max(x, 56), g.size.width - 56), y: g.size.height / 2)
                 }
-                let bead = CGRect(x: x(p.bead) - r, y: mid - r, width: 2 * r, height: 2 * r)
-                ctx.fill(Path(ellipseIn: bead.offsetBy(dx: 0, dy: 2)), with: .color(PC.shade(0.18)))
-                ctx.fill(Path(ellipseIn: bead), with: .color(PC.tile))
-                ctx.stroke(Path(ellipseIn: bead.insetBy(dx: 1.5, dy: 1.5)), with: .color(hue.strong), lineWidth: 3)
+                .frame(height: 40)
             }
-            .frame(height: 28)
+            track(p)
             HStack(alignment: .firstTextBaseline) {
                 Text(startLabel); Spacer(minLength: 8); Text(endLabel).foregroundStyle(hue.text)
             }
-            .font(PCFont.label).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.7)
+            .font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.7)
         }
         .accessibilityHidden(true)
+    }
+
+    private func track(_ p: (bead: Double, from: Double, to: Double)) -> some View {
+        Canvas { ctx, size in
+            let r: CGFloat = 11, track: CGFloat = 10
+            let x0 = r, w = size.width - 2 * r, mid = size.height / 2
+            func x(_ f: Double) -> CGFloat { x0 + w * CGFloat(f) }
+            let base = CGRect(x: x0 - track / 2, y: mid - track / 2, width: w + track, height: track)
+            ctx.fill(Path(roundedRect: base, cornerRadius: track / 2), with: .color(PC.ink3.opacity(0.18)))
+            let lit = CGRect(x: x(p.from) - track / 2, y: mid - track / 2, width: max(x(p.to) - x(p.from) + track, track), height: track)
+            let fill: GraphicsContext.Shading = {
+                if case .band = kind { return .color(hue.strong.opacity(0.38)) }
+                return .linearGradient(Gradient(colors: [hue.strong.opacity(0.45), hue.strong]),
+                                       startPoint: CGPoint(x: lit.minX, y: 0), endPoint: CGPoint(x: lit.maxX, y: 0))
+            }()
+            ctx.fill(Path(roundedRect: lit, cornerRadius: track / 2), with: fill)
+            if case .toward = kind {
+                let goal = CGRect(x: x(1) - 8, y: mid - 8, width: 16, height: 16)
+                ctx.stroke(Path(ellipseIn: goal), with: .color(hue.strong), style: StrokeStyle(lineWidth: 2, dash: [2.5, 2.5]))
+            }
+            let bead = CGRect(x: x(p.bead) - r, y: mid - r, width: 2 * r, height: 2 * r)
+            ctx.fill(Path(ellipseIn: bead.offsetBy(dx: 0, dy: 2)), with: .color(PC.shade(0.18)))
+            ctx.fill(Path(ellipseIn: bead), with: .color(PC.tile))
+            ctx.stroke(Path(ellipseIn: bead.insetBy(dx: 1.5, dy: 1.5)), with: .color(hue.strong), lineWidth: 3)
+        }
+        .frame(height: 28)
     }
 }
 
