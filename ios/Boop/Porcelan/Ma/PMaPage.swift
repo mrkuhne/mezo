@@ -113,13 +113,19 @@ struct PMaPage: View {
             }
         }
         .sheet(item: $yesterdayOpen) { review in
-            PMaAtlasSheet(scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill",
-                          headline: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
-                          chips: review.chips, texts: [review.good, review.next].compactMap { $0 },
-                          onChat: { yesterdayOpen = nil; onChat() })
-                .vkSheetStyle([.medium, .large])
+            // „Atlas a tegnapodról" (Ma aloldalai, `mezo-r36n9.421.12`)
+            PNapErtekelesSheet(review: review,
+                               dayLabel: NaploDate.label(review.date, today: evadToday(BoopClock.now()), calendar: .current),
+                               onAsk: { yesterdayOpen = nil; onChat() })
+                .pcSheetStyle([.medium, .large])
         }
-        .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
+        .task(id: dayReviews?.yesterday) {
+            if let dayReviews { await dayReviews.load(dayReviews.yesterday) }
+            #if DEBUG
+            // stills: `-pMaOpen tegnap` opens the review of yesterday once it is read
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "tegnap", let review = yesterdayReview { yesterdayOpen = review }
+            #endif
+        }
         .sheet(isPresented: $calendarOpen) {
             PCCalendarSheet(selected: pastDay ?? Date(), hue: .recovery, latest: Date()) { picked in
                 calendarOpen = false

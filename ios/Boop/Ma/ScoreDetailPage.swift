@@ -160,21 +160,31 @@ func maShortDate(_ date: Date) -> String {
     return f.string(from: date)
 }
 
-/// What each score means, in the owner's words (the ⓘ button).
+/// What each score means, in the owner's words (the ⓘ button). The shared door: with the „Új kinézet" switch on it
+/// shows the Porcelán sheet, also when an old page (the Alvás room) opens it (`mezo-r36n9.421.12`).
 struct ScoreInfoSheet: View {
     let kind: ScoreKind
     var body: some View {
+        if PorcelanLook.on {
+            PScoreInfoSheet(kind: kind)
+        } else {
+            old
+        }
+    }
+
+    private var old: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(kind.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
+                Text(Self.text(kind)).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.88))
             }
             .padding(24)
         }
         .vkScheme()
     }
 
-    private var text: String {
+    /// The explainer's words, shared with the Porcelán sheet (`PScoreInfoSheet`).
+    static func text(_ kind: ScoreKind) -> String {
         switch kind {
         case .regeneracio:
             "Mennyire pihented ki magad, 0 és 100 között. 70-ről indul, ez egy átlagos jó nap. Ehhez adódik vagy ebből megy "
