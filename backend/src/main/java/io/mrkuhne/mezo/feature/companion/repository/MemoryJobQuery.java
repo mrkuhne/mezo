@@ -134,6 +134,18 @@ public class MemoryJobQuery {
         return updated > 0 || find(kind, sourceId).isEmpty();
     }
 
+    /**
+     * Atlas 2.3 follow-up (mezo-r36n9.485.29): merges {@code payloadJson} into the job's payload (replacing a key it
+     * already has, so a replay never adds up) — counts only, no user text. Leaves status and times alone. Returns
+     * whether a job row existed.
+     */
+    public boolean recordOutcome(String kind, UUID sourceId, String payloadJson) {
+        return jdbc.update("update memory_job set payload = coalesce(payload, '{}'::jsonb) || cast(:payload as jsonb)"
+                        + " where kind = :kind and source_id = :source",
+                new MapSqlParameterSource("kind", kind).addValue("source", sourceId)
+                        .addValue("payload", payloadJson)) > 0;
+    }
+
     /** Retention: done jobs older than {@code doneBefore} and abandoned ones older than {@code abandonedBefore}. */
     public int purge(Instant doneBefore, Instant abandonedBefore) {
         return jdbc.update("delete from memory_job where (status = 'done' and updated_at < :done)"

@@ -2,7 +2,12 @@ package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
+import io.mrkuhne.mezo.feature.companion.repository.MemoryJobQuery;
+import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
+import io.mrkuhne.mezo.feature.people.service.PersonFactService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.util.List;
@@ -10,8 +15,11 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * S8 (mezo-d6ivw.12): the volatile prompt blocks that let the model speak truthfully about memory.
@@ -43,6 +51,11 @@ public class ChatMemoryBlocks {
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence fence;
     /** Atlas 2.3: the explicit-remember switch. */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    /** Atlas 2.3 follow-up (mezo-r36n9.485.29): the honest follow-up line reads the previous turn and its jobs. */
+    private final AiMessageRepository messageRepository;
+    private final MemoryJobQuery memoryJobs;
+    private final ObjectProvider<PersonFactService> personFacts;
+    private final ObjectMapper objectMapper;
 
     /** What this conversation learned or proposed (the turn-memory source), newest first, capped.
      *  "" when nothing — an absent block means there is nothing the model may claim. Fail-open: the
@@ -184,5 +197,62 @@ public class ChatMemoryBlocks {
         String who = name.isEmpty() ? "" : name + ": ";
         String full = who + text;
         return full.length() > LINE_MAX_CHARS ? full.substring(0, LINE_MAX_CHARS) + "…" : full;
+    }
+
+    /** Atlas 2.3 follow-up (mezo-r36n9.485.29): the header of the honest follow-up line. */
+    public static final String REMEMBER_FAILED_HEADER = "[Megjegyzés nem sikerült]";
+
+    static final String REMEMBER_FAILED_TEXT = "{{NÉV}} az előző üzenetében arra kért, hogy jegyezz meg valamit, de "
+            + "belőle SEMMIT nem tartottál meg (a mentés nem talált megjegyezhető állítást). Ha az előző válaszod "
+            + "azt mondta, hogy megjegyezted, mondd meg röviden a válaszod elején, hogy mégsem sikerült, és kérd meg, "
+            + "hogy mondja el még egyszer, egyetlen egyszerű mondatban. Ne állítsd, hogy bármit megjegyeztél.";
+
+    /** How many of the newest rows are looked at to find the previous user message (replies and notes sit between). */
+    private static final int PREVIOUS_LOOKUP_ROWS = 6;
+
+    /**
+     * Atlas 2.3 follow-up (mezo-r36n9.485.29): the honest line after a „jegyezd meg” that kept nothing. Called while
+     * the current message is not yet saved, so the latest user row of the conversation IS the previous message. A block
+     * only when that message asked to remember (not forgotten), its fact job is done with a recorded outcome of nothing
+     * stored, proposed or already known, its person job is done or absent, and no person fact came from it; "" in
+     * every other case — including a job still running, and the current message being a forget request. Never throws.
+     */
+    public String rememberFailedBlock(UUID userId, UUID conversationId, String currentUserContent) {
+        try {
+            if (conversationId == null || !atlas.explicitRememberActive() || !atlas.durableJobs()
+                    || (ForgetIntent.soundsLikeForgetRequest(currentUserContent)
+                            && !RememberIntent.matches(currentUserContent))) {
+                return "";
+            }
+            AiMessageEntity previous = messageRepository
+                    .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtDesc(conversationId, userId,
+                            PageRequest.of(0, PREVIOUS_LOOKUP_ROWS))
+                    .stream().filter(m -> AiMessageEntity.ROLE_USER.equals(m.getRole())).findFirst().orElse(null);
+            if (previous == null || previous.isExtractionBlocked() || !RememberIntent.matches(previous.getContent())
+                    || !keptNothing(userId, previous.getId())) {
+                return "";
+            }
+        } catch (RuntimeException e) {
+            log.warn("Remember-failed block skipped for conversation {}: {}", conversationId, e.toString());
+            return "";
+        }
+        return promptPersona.render(userId, "\n\n" + REMEMBER_FAILED_HEADER + "\n" + REMEMBER_FAILED_TEXT);
+    }
+
+    /** The previous request's extraction is finished, recorded nothing kept, and no person fact came from it. */
+    private boolean keptNothing(UUID userId, UUID messageId) {
+        MemoryJobQuery.Job factJob = memoryJobs.find(MemoryJobs.FACT_EXTRACTION, messageId).orElse(null);
+        if (factJob == null || !MemoryJobQuery.DONE.equals(factJob.status())
+                || !MemoryTurnOutcome.read(objectMapper, factJob.payload()).map(MemoryTurnOutcome::keptNothing)
+                        .orElse(false)) {
+            return false;
+        }
+        MemoryJobQuery.Job personJob = memoryJobs.find(MemoryJobs.PERSON_FACT_EXTRACTION, messageId).orElse(null);
+        if (personJob != null && !MemoryJobQuery.DONE.equals(personJob.status())) {
+            return false;
+        }
+        PersonFactService people = personFacts.getIfAvailable();
+        return people == null || !people.hasFactsFromSource(userId, PersonFactEntity.SOURCE_CHAT_TURN,
+                messageId.toString());
     }
 }

@@ -31,4 +31,8 @@ public interface PersonFactRepository extends JpaRepository<PersonFactEntity, UU
     /** S8 (mezo-d6ivw.12): the active facts several chat turns produced (turn-memory / forget). */
     List<PersonFactEntity> findByCreatedByAndSourceRefKindAndSourceRefIdInAndActiveTrueAndDeletedFalseOrderByCreatedAtAsc(
             UUID createdBy, String sourceRefKind, Collection<String> sourceRefIds);
+
+    /** Atlas 2.3 follow-up (mezo-r36n9.485.29): whether any non-deleted fact (active or withdrawn) came from this source. */
+    boolean existsByCreatedByAndSourceRefKindAndSourceRefIdAndDeletedFalse(
+            UUID createdBy, String sourceRefKind, String sourceRefId);
 }

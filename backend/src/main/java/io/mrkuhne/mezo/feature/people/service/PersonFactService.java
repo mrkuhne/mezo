@@ -244,4 +244,14 @@ public class PersonFactService {
     private static String normalize(String text) {
         return text.trim().toLowerCase().replaceAll("\\s+", " ");
     }
+
+    /**
+     * Atlas 2.3 follow-up (mezo-r36n9.485.29): whether any person fact — active or withdrawn — was kept from this
+     * source (a chat turn's user message). Deliberately NOT {@code @Transactional}, like {@link #bySourceRefs}: the
+     * chat turn's memory block calls it and must stay fail-open.
+     */
+    public boolean hasFactsFromSource(UUID userId, String sourceRefKind, String sourceRefId) {
+        return personFactRepository.existsByCreatedByAndSourceRefKindAndSourceRefIdAndDeletedFalse(
+            userId, sourceRefKind, sourceRefId);
+    }
 }
