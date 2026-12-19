@@ -5,8 +5,8 @@ import BoopDesign
 /// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
 /// inner tabs, built after his reference picture: three small cards on the left (today's weight → the week page, the
 /// weekly pace → the 12 weeks' drawer, body fat → the body drawer) with the scale figure large on the right; under them
-/// one wide card with the verdict and the weeks to the goal (→ the Rutin); Atlas's whole sentence in a raised bubble
-/// with the weeks to the goal as a timeline (→ the chat). The head carries the bell and the settings. No pace dial and no log button
+/// one card with the verdict, Atlas's whole sentence and the weeks to the goal as a bar (→ the chat); the Rutin opens
+/// from the 12 weeks' drawer. The head carries the bell and the settings. No pace dial and no log button
 /// (the „+" logs weight). The same store (`SulyStore`), the same two explainers; no new logic. Opened by
 /// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
@@ -20,6 +20,7 @@ struct PTestWeightPage: View {
     @State private var info: SulyInfo?
     @State private var weekOpen = false
     @State private var curveOpen = false
+    @State private var evadNext = false
     @State private var bodyOpen = false
 
     init(onBack: @escaping () -> Void) {
@@ -51,9 +52,7 @@ struct PTestWeightPage: View {
                      openCurve: { curveOpen = true }, openBody: { bodyOpen = true })
             if let store, let s = store.snapshot {
                 VStack(spacing: PC.gap * 2) {
-                    PSulyStatus(s: s, head: head, hue: Self.hue, store: store,
-                                openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
-                    PSulyAtlasBubble(s: s, head: head, hue: Self.hue, ask: ask)
+                    PSulyStatus(s: s, head: head, hue: Self.hue, store: store, ask: ask)
                 }
             } else {
                 PSulyBlockState(store: store)
@@ -67,8 +66,13 @@ struct PTestWeightPage: View {
         .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
             PSulyInfoSheet(info: i, hue: Self.hue).pcSheetStyle()
         }
-        .sheet(isPresented: $curveOpen) {
-            if let s = store?.snapshot { PSulyCurveSheet(s: s, hue: Self.hue).pcSheetStyle([.large]) }
+        .sheet(isPresented: $curveOpen, onDismiss: {
+            // the drawer's Rutin door opens once the drawer is down
+            if evadNext { evadNext = false; openDestination(.room(RoomEntry(.evad, tab: "Terv"))) }
+        }) {
+            if let s = store?.snapshot {
+                PSulyCurveSheet(s: s, hue: Self.hue, openEvad: { evadNext = true; curveOpen = false }).pcSheetStyle([.large])
+            }
         }
         .sheet(isPresented: $bodyOpen) {
             if let store { PSulyBodySheet(store: store, hue: Self.hue, ask: ask).pcSheetStyle([.large]) }

@@ -44,6 +44,8 @@ enum PSulyCurveBuild {
 struct PSulyCurveSheet: View {
     let s: SulySnapshot
     let hue: PCHue
+    /// The Rutin's door beside its road; nil leaves it out.
+    var openEvad: (() -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     private let calendar = sulyCalendar()
 
@@ -109,7 +111,13 @@ struct PSulyCurveSheet: View {
     @ViewBuilder private var rutin: some View {
         if let season = s.season, let c = sulyCurve(season, trend: s.trend) {
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("A Rutin útja", line: sulyCurveTrailing(season))
+                HStack(alignment: .center, spacing: 8) {
+                    PCGroupHead("A Rutin útja", line: sulyCurveTrailing(season))
+                    if let openEvad, !HiddenAreas.isHidden(HiddenArea.evad) {
+                        Spacer(minLength: 4)
+                        PCRoundButton("arrow.right", label: "A Rutin megnyitása, ott állítod a célt", size: 36, action: openEvad)
+                    }
+                }
                 PCWell(padding: 16, radius: PC.tileRadius) {
                     VStack(alignment: .leading, spacing: 16) {
                         PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)

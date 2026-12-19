@@ -4,9 +4,8 @@ import BoopDesign
 
 // The Súly page's top, after the owner's reference picture (2026-12-19, „ilyesmire gondoltam"): three small raised
 // cards stacked on the left, each one fact with its glyph in a soft circle, a short word and a big number; the figure
-// large on the right, behind them; under them one wide card that says in a sentence how it goes. Each card opens
-// what lies behind it: today's weight the week page, the pace the 12 weeks, body fat the body drawer, the sentence
-// the Rutin.
+// large on the right, behind them; under them one card that says how it goes and why. Each card opens what lies
+// behind it: today's weight the week page, the pace the 12 weeks, body fat the body drawer, the verdict the chat.
 
 // MARK: - The top: three cards beside the figure
 
@@ -127,50 +126,51 @@ struct PSulyStatCard: View {
     }
 }
 
-// MARK: - The sentence under the cards
+// MARK: - How it goes, in one card
 
-/// The wide card under the top: a check (or a warning) in its circle and one sentence: the server's verdict with how
-/// far the goal is („Pályán vagy a súlycélhoz. 7 hét a 82 kg-os célodig."). Opens the Rutin, where the goal is set;
-/// without a Rutin door it is a plain card.
+/// The one card under the top (owner 2026-12-19: „egy kártya"): the verdict with its check (or warning) as the title,
+/// Atlas's whole sentence from the server's status under it („A trended heti 0,3 kg-ot megy lefelé, a terv 0,4. Így
+/// január 30. körül éred el a 82 kg-ot."), and the weeks to that goal as one bar. Tapping it opens the chat (it replaces
+/// the „Kérdezd Atlast" button); the Rutin opens from the 12 weeks' drawer.
 struct PSulyStatus: View {
     let s: SulySnapshot
     let head: SulyHead
     let hue: PCHue
     let store: SulyStore
-    let openEvad: () -> Void
+    let ask: () -> Void
+    private let calendar = sulyCalendar()
 
     var body: some View {
-        let canOpen = s.season != nil && !HiddenAreas.isHidden(HiddenArea.evad)
-        let goal = goalLine
-        Group {
-            if canOpen {
-                Button(action: openEvad) { card(goal: goal, chevron: true) }.buttonStyle(PCPress())
-            } else {
-                card(goal: goal, chevron: false)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel([head.headline, goal, canOpen ? "Megnyitja a Rutint, ahol a célt állítod." : nil]
-            .compactMap { $0 }.joined(separator: ". "))
-        .accessibilityAddTraits(canOpen ? .isButton : [])
-    }
-
-    private func card(goal: String?, chevron: Bool) -> some View {
-        PCTile(padding: 16) {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 14) {
-                    PCGlyphSeat(glyph.0, hue: glyph.1, size: 44)
-                    (Text(head.headline + (goal == nil ? "" : ". ")).foregroundStyle(PC.ink)
-                     + Text(goal ?? "").foregroundStyle(PC.ink2))
-                        .font(PText.row).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 4)
-                    if chevron {
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+        let line = PSulyGoalTime.line(s, today: sulyTodayString(calendar), calendar: calendar)
+        Button(action: ask) {
+            PCTile(padding: 20) {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .center, spacing: 14) {
+                        PCGlyphSeat(glyph.0, hue: glyph.1, size: 44)
+                        Text(head.headline).font(PText.title).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    if !head.sentence.isEmpty {
+                        Text(head.sentence).font(PText.row).foregroundStyle(PC.ink2).lineSpacing(3)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    if let line {
+                        PSulyGoalTimeline(line: line, hue: hue).padding(.top, 4)
+                    } else if let band = bandLine {
+                        Text(band).font(PText.strong).foregroundStyle(hue.text)
+                    }
+                    PSulyAgeLine(store: store)
                 }
-                PSulyAgeLine(store: store)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel([head.headline, head.sentence.isEmpty ? nil : head.sentence,
+                             line.map(PSulyGoalTimeline.spoken), bandLine].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityHint("Megnyitja a beszélgetést Atlasszal.")
+        .accessibilityAddTraits(.isButton)
     }
 
     /// Check when the pace goes the goal's way, a warning when it goes the other way, a quiet dash otherwise.
@@ -183,24 +183,15 @@ struct PSulyStatus: View {
         }
     }
 
-    /// „7 hét a 82 kg-os célodig" · „A sáv 81–83 kg" · „Ezen a tempón nem közelítesz a 82 kg-hoz" · „A célt a Rutinban
-    /// állítod".
-    private var goalLine: String? {
-        guard let season = s.season else { return "A célt a Rutinban állítod" }
-        let trend = s.trend?.latestTrendKg ?? season.weight.trendKg
-        if SulyCourse(trajectory: season.head.trajectory) == .maintain {
-            return (season.weight.band ?? season.pillars.weight.band).map { "A sáv \(sulyKg($0.lowKg))–\(sulyKg($0.highKg)) kg" }
-        }
-        guard let target = season.weight.targetKg, trend != nil else { return nil }
-        // the same weeks as the timeline under Atlas's words
-        if let line = PSulyGoalTime.line(s, today: sulyTodayString(sulyCalendar()), calendar: sulyCalendar()) {
-            return "\(line.weeks) hét a \(sulyKg(target)) kg-os célodig"
-        }
-        return "Ezen a tempón nem közelítesz a \(sulyKg(target)) kg-hoz"
+    /// Holding a weight: the band in place of the bar („A sáv 81,0–83,0 kg").
+    private var bandLine: String? {
+        guard let season = s.season, SulyCourse(trajectory: season.head.trajectory) == .maintain,
+              let band = season.weight.band ?? season.pillars.weight.band else { return nil }
+        return "A sáv \(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg"
     }
 }
 
-// MARK: - Atlas's words with the weeks to the goal
+// MARK: - The weeks to the goal
 
 /// The weeks from today to the goal, one story for the whole page: to the date the Rutin set for it (the date Atlas's
 /// sentence names) while that is still ahead, otherwise to the day this pace arrives. Only while the trend moves
@@ -231,38 +222,6 @@ enum PSulyGoalTime {
               let target = season.weight.targetKg, let trend = s.trend?.latestTrendKg ?? season.weight.trendKg,
               let weeks = PSulyText.weeksLeft(left: trend - target, rate: s.trend?.last4wRateKgPerWeek ?? 0) else { return nil }
         return line(today: today, paceWeeks: weeks, target: season.pillars.weight.targetDate, targetKg: target, calendar: calendar)
-    }
-}
-
-/// Atlas's words about the weight in a raised card: the whole sentence the server's status gives („A trended heti
-/// 0,3 kg-ot megy lefelé, a terv 0,4. Így január 30. körül éred el a 82 kg-ot."), and under it the weeks to that goal.
-/// Tapping it opens the chat (it replaces the „Kérdezd Atlast" button).
-struct PSulyAtlasBubble: View {
-    let s: SulySnapshot
-    let head: SulyHead
-    let hue: PCHue
-    let ask: () -> Void
-    private let calendar = sulyCalendar()
-
-    var body: some View {
-        let line = PSulyGoalTime.line(s, today: sulyTodayString(calendar), calendar: calendar)
-        Button(action: ask) {
-            PCTile(padding: 20) {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text(head.sentence.isEmpty ? head.headline : head.sentence)
-                        .font(PText.row).foregroundStyle(PC.ink).lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if let line { PSulyGoalTimeline(line: line, hue: hue) }
-                }
-            }
-        }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Atlas: " + (head.sentence.isEmpty ? head.headline : head.sentence)
-                            + (line.map { " " + PSulyGoalTimeline.spoken($0) } ?? ""))
-        .accessibilityHint("Megnyitja a beszélgetést Atlasszal.")
-        .accessibilityAddTraits(.isButton)
     }
 }
 
