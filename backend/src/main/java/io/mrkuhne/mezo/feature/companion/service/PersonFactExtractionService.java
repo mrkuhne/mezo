@@ -111,7 +111,9 @@ public class PersonFactExtractionService {
         if (userOnly && MemoryEvidence.refusesTurn(userContent)) {
             return 0;
         }
-        String transcript = PromptPersona.USER_TURN_LABEL + userContent
+        // B7: refused per sentence — the model sees only the user's usable sentences
+        String evidence = userOnly ? MemoryEvidence.usableText(userContent) : userContent;
+        String transcript = PromptPersona.USER_TURN_LABEL + evidence
                 + (userOnly ? "" : "\nBoop: " + assistantContent)
                 + "\n\nISMERT SZEMÉLYEK: " + names;
         String raw;
@@ -132,7 +134,7 @@ public class PersonFactExtractionService {
         boolean structured = atlas.structuredExtraction();
         List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
                 .filter(f -> !structured || asserted(f))
-                .map(f -> structured ? capped(f, userContent) : f)
+                .map(f -> structured ? capped(f, evidence) : f)
                 .map(f -> resolve(known, f))
                 .filter(Objects::nonNull)
                 .filter(c -> !userOnly || !MemoryEvidence.refusesCandidate(c.text()))

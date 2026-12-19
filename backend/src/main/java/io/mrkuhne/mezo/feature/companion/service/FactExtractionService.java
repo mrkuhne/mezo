@@ -199,11 +199,13 @@ public class FactExtractionService {
         // Atlas 1.4 (user-only-evidence): Boop's reply is never evidence, and an instruction or a hypothetical is
         // refused in code before any model call
         boolean userOnly = atlas.userOnlyEvidence();
+        // B7: refused per sentence — the model sees (and quotes) only the user's usable sentences
+        String evidence = userOnly ? MemoryEvidence.usableText(userContent) : userContent;
         if (userOnly && MemoryEvidence.refusesTurn(userContent)) {
             log.info("Fact extraction for message {} refused — not a direct claim of the user", userMessageId);
             return 0;
         }
-        String turn = userOnly ? PromptPersona.USER_TURN_LABEL + userContent
+        String turn = userOnly ? PromptPersona.USER_TURN_LABEL + evidence
                 : PromptPersona.USER_TURN_LABEL + userContent + "\nBoop: " + assistantContent;
         // Atlas 1.2: with supersede-on-correction on, the user's current facts ride along, labelled, as data
         Map<String, KnowledgeFactEntity> replaceable = atlas.supersedeOnCorrection()
@@ -231,13 +233,13 @@ public class FactExtractionService {
                 .filter(f -> f.fact() != null && !f.fact().isBlank())
                 .filter(f -> CATEGORIES.contains(f.category()))
                 .filter(f -> !userOnly || !MemoryEvidence.refusesCandidate(f.fact()))
-                .filter(f -> !structured || keepStructured(f, userContent, today, labels, userMessageId))
+                .filter(f -> !structured || keepStructured(f, evidence, today, labels, userMessageId))
                 .toList();
         if (extracted.isEmpty()) {
             return 0;
         }
         // Atlas 2.3: what the code may persist without a yes — the owner's „jegyezd meg”, and the risk policy
-        Learning learning = new Learning(atlas.explicitRememberActive() && RememberIntent.matches(userContent),
+        Learning learning = new Learning(atlas.explicitRememberActive() ? RememberIntent.scope(userContent) : "",
                 atlas.autoLearnActive(), !replay);
         Outcome outcome = atlas.decisionEngineActive()
                 ? decideAndWrite(userId, userMessageId, extracted, labels, replaceable, learning)
@@ -261,20 +263,21 @@ public class FactExtractionService {
     }
 
     /**
-     * Atlas 2.3: the turn's learning mode — {@code remember} (the owner said „jegyezd meg”, switch on), {@code auto}
+     * Atlas 2.3: the turn's learning mode — {@code rememberScope} (what the owner's „jegyezd meg” points at, switch on;
+     * B1: only a fact quoted inside it is remembered), {@code auto}
      * (the risk policy may act, switch on), {@code fresh} (the turn's own run, not a replay). Counts the turn's
      * auto-learned facts for the per-turn cap.
      */
     private static final class Learning {
-        private final boolean remember;
+        private final String rememberScope;
         private final boolean auto;
         private final boolean fresh;
         private int autoLearned;
         /** A guard that keeps forgotten or known facts out could not run (embedding outage): nothing AUTO this turn. */
         private boolean blind;
 
-        Learning(boolean remember, boolean auto, boolean fresh) {
-            this.remember = remember;
+        Learning(String rememberScope, boolean auto, boolean fresh) {
+            this.rememberScope = rememberScope;
             this.auto = auto;
             this.fresh = fresh;
         }
@@ -286,6 +289,7 @@ public class FactExtractionService {
         /** {@code novel}: no live or pending neighbour reaches {@link AutoLearnPolicy#NOVELTY_CEILING}. */
         AutoLearnPolicy.Verdict judge(MemoryAction action, String category, StructuredFactGate.StructuredFact label,
                                       boolean novel) {
+            boolean remember = AutoLearnPolicy.inScope(label, rememberScope);
             if (!remember && !auto) {
                 return AutoLearnPolicy.Verdict.PROPOSE;
             }

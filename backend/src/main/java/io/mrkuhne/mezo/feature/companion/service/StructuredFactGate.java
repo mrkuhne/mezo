@@ -87,6 +87,23 @@ final class StructuredFactGate {
             "religio", "church", "pray", "politic", "sexual");
 
     /**
+     * Health word stems (folded prefixes, HU + EN; mezo-r36n9.485.23, B2): illnesses, diagnoses, medication, allergies
+     * and intolerances, mental health, pregnancy, injuries, surgery. The model's category and sensitivity label are
+     * not enough — „laktózérzékeny vagyok” filed under fuel must still never be learned without a yes. Over-matching
+     * only turns an auto-learn into a proposal; everyday fitness words („beteg” alone, „fáj”, „szed”) are left out.
+     */
+    private static final List<String> HEALTH_STEMS = List.of("cukorbeteg", "diabet", "inzulin", "laktoz", "gluten",
+            "koliaki", "celiac", "allergi", "allerg", "asztma", "asthma", "gyogyszer", "medicat", "antibiotik",
+            "antibiotic", "altato", "fajdalomcsillapito", "painkiller", "depresszi", "depress", "szorong", "anxiet",
+            "panik", "terapi", "therap", "pszichol", "pszichiat", "psychiatr", "vernyomas", "koleszterin",
+            "cholesterol", "pajzsmirigy", "thyroid", "migren", "migraine", "serul", "injur", "mutet", "mutott",
+            "operaci", "surger", "betegseg", "diagnoz", "diagnos", "terhes", "varandos", "pregnan", "daganat", "tumor",
+            "cancer", "fertoz", "infect", "disease", "illness", "orvos", "doctor", "korhaz", "hospital", "kezeles");
+    /** Multi-word health phrases, over the folded words joined by single spaces. */
+    private static final List<String> HEALTH_PHRASES = List.of("sleeping pill", "panic attack", "blood pressure",
+            "celiac", "coeliac");
+
+    /**
      * Atlas 2.3 (mezo-r36n9.485.7): a separation is relationship-sensitive even with no relative named („válófélben
      * vagyok”, "going through a divorce") — the label the risk policy reads before it learns anything by itself.
      * Folded prefixes, with the lookalikes they would catch („válasz”, „elválaszt”) excluded.
@@ -158,10 +175,11 @@ final class StructuredFactGate {
 
     /** The highest of: the model's label, the category's (health), a relation word (relationship), a special word. */
     static String sensitivity(ExtractedFact f, String quote) {
-        String model = label(f.sensitivity(), NONE);
-        // Atlas 2.3: an unknown label ("private", "personal") is the strictest — the risk policy reads none as safe
+        // Atlas 2.3 / B2: a missing or unknown label ("private", an object the tolerant parse dropped) is the
+        // strictest — the risk policy must never read "no label" as none
+        String model = label(f.sensitivity(), "");
         int rank = SENSITIVITY_RANK.contains(model) ? SENSITIVITY_RANK.indexOf(model) : SENSITIVITY_RANK.size() - 1;
-        if ("health".equals(f.category()) || "deru".equals(f.owner())) {
+        if ("health".equals(f.category()) || "deru".equals(FactOwner.resolve(f.owner(), f.category()))) {
             rank = Math.max(rank, SENSITIVITY_RANK.indexOf(HEALTH));
         }
         String text = (f.fact() == null ? "" : f.fact()) + " " + (quote == null ? "" : quote);
@@ -169,10 +187,21 @@ final class StructuredFactGate {
         if (mentionsRelative(words) || words.stream().anyMatch(StructuredFactGate::separation)) {
             rank = Math.max(rank, SENSITIVITY_RANK.indexOf(RELATIONSHIP));
         }
+        if (mentionsHealth(words)) {
+            rank = Math.max(rank, SENSITIVITY_RANK.indexOf(HEALTH));
+        }
         if (words.stream().anyMatch(w -> SPECIAL_STEMS.stream().anyMatch(w::startsWith))) {
             rank = Math.max(rank, SENSITIVITY_RANK.indexOf(SPECIAL));
         }
         return SENSITIVITY_RANK.get(rank);
+    }
+
+    private static boolean mentionsHealth(List<String> words) {
+        if (words.stream().anyMatch(w -> HEALTH_STEMS.stream().anyMatch(w::startsWith))) {
+            return true;
+        }
+        String joined = " " + String.join(" ", words) + " ";
+        return HEALTH_PHRASES.stream().anyMatch(p -> joined.contains(" " + p));
     }
 
     /**

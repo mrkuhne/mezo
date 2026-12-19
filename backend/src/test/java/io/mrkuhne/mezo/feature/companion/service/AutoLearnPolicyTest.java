@@ -138,4 +138,50 @@ class AutoLearnPolicyTest {
         assertThat(AutoLearnPolicy.judge(new AutoLearnPolicy.Input(MemoryAction.CREATE, "train", null, true, true), 0))
                 .isEqualTo(Verdict.PROPOSE);
     }
+
+    // --- B1/B2 -----------------------------------------------------------------------------------------------
+
+    @Test
+    void testRememberScope_shouldCoverOnlyFactsQuotedInsideTheRequest() {
+        String said = "Jegyezd meg, hogy kedden edzek. Amúgy cukorbeteg vagyok.";
+        String scope = RememberIntent.scope(said);
+        ExtractedFact tuesday = fact("train", "mocor", "explicit", "kedden edzek", "durable", null, "none", "edzes", "high");
+        ExtractedFact diabetes = fact("life", "deru", "explicit", "cukorbeteg vagyok", "durable", null, "health",
+                "egeszseg", "high");
+
+        assertThat(AutoLearnPolicy.inScope(gate(tuesday, said), scope)).isTrue();
+        assertThat(AutoLearnPolicy.inScope(gate(diabetes, said), scope)).isFalse();
+        // an unverified quote never counts as pointed at
+        ExtractedFact guessed = fact("train", "mocor", "inferred", "mindig szerdán úszom", "durable", null, "none",
+                "edzes", "high");
+        assertThat(AutoLearnPolicy.inScope(gate(guessed, said), scope)).isFalse();
+        assertThat(AutoLearnPolicy.inScope(gate(tuesday, said), null)).isFalse();
+    }
+
+    @Test
+    void testAutoLearnPolicy_shouldNeverAutoLearnAFactWithoutASensitivityLabel() {
+        ExtractedFact missing = fact("train", "mocor", "explicit", SAID, "durable", null, null, "edzes", "high");
+        assertThat(auto(missing, SAID, MemoryAction.CREATE, 0)).isEqualTo(Verdict.PROPOSE);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Laktózérzékeny vagyok.|laktózérzékeny vagyok|fuel|none",
+        "Altatót szedek.|altatót szedek|life|none",
+        "I have celiac disease.|I have celiac disease|life|none",
+        "Cukorbeteg vagyok.|cukorbeteg vagyok|life|none",
+    })
+    void testAutoLearnPolicy_shouldProposeAHealthFactTheModelLabelledHarmless(String said, String quote,
+                                                                           String category, String sensitivity) {
+        ExtractedFact f = new ExtractedFact(said, category, "mocor", null, "self", "asserted", "explicit", quote,
+                "durable", null, null, sensitivity, "etkezes", "high");
+        assertThat(auto(f, said, MemoryAction.CREATE, 0)).isEqualTo(Verdict.PROPOSE);
+    }
+
+    @Test
+    void testAutoLearnPolicy_shouldStillAutoLearnAnOrdinaryTrainingFact() {
+        ExtractedFact f = new ExtractedFact("Kedden és csütörtökön edzek", "train", "mocor", null, "self", "asserted",
+                "explicit", "Kedden és csütörtökön edzek", "durable", null, null, "none", "edzes", "high");
+        assertThat(auto(f, "Kedden és csütörtökön edzek.", MemoryAction.CREATE, 0)).isEqualTo(Verdict.AUTO);
+    }
 }

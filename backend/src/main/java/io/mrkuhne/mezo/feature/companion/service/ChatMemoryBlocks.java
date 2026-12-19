@@ -51,7 +51,7 @@ public class ChatMemoryBlocks {
      *  one would mark the turn rollback-only past this catch — the PeopleRecall lesson). */
     public String conversationBlock(UUID userId, UUID conversationId) {
         try {
-            return renderConversationBlock(userId, turnMemoryService.liveItems(userId, conversationId));
+            return renderConversationBlock(userId, turnMemoryService.promptItems(userId, conversationId));
         } catch (RuntimeException e) {
             log.warn("Conversation memory block skipped for conversation {}: {}", conversationId, e.toString());
             return "";
@@ -130,6 +130,11 @@ public class ChatMemoryBlocks {
         try {
             if (!atlas.explicitRememberActive() || !RememberIntent.matches(userContent)
                     || learningPause.isPausedAt(userId, Instant.now())) {
+                return "";
+            }
+            // B7: what he asked to remember is itself refused by the evidence gate — the extraction will keep
+            // nothing of it, so the reply must not confirm anything
+            if (atlas.userOnlyEvidence() && MemoryEvidence.refusesTurn(RememberIntent.scope(userContent))) {
                 return "";
             }
         } catch (RuntimeException e) {

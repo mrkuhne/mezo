@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.techcore.text.TextFold;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -61,6 +63,58 @@ public final class RememberIntent {
         }
         String own = ForgetIntent.ownWords(statements(text));
         return !own.isEmpty() && (HU.matcher(own).find() || EN.matcher(own).find());
+    }
+
+    /** What a bare request leaves once its own phrase and the polite filler are gone: nothing to remember in it. */
+    private static final Pattern FILLER = Pattern.compile(
+            "\\b(?:ok|okay|oke|please|kerlek|hogy|ezt|azt|ezt is|that|this|can|could|would|will|you|just|also|then|so|"
+            + "oh|well|na|jo)\\b");
+
+    /**
+     * Atlas 2.3 / B1 (mezo-r36n9.485.23): what the request points at, in the user's own text. The sentence that holds
+     * the remember phrase; when that sentence is only the phrase („Ezt jegyezd meg.”, "Remember that."), the sentence
+     * right before it. A one-sentence message: the whole message. Empty when the message is no request. With several
+     * requests the scopes are joined. Facts are kept as REMEMBER only when their verified quote lies inside it.
+     */
+    public static String scope(String text) {
+        if (!matches(text)) {
+            return "";
+        }
+        List<String> sentences = new ArrayList<>();
+        Matcher m = SENTENCE.matcher(text);
+        while (m.find()) {
+            if (!m.group().isBlank()) {
+                sentences.add(m.group().strip());
+            }
+        }
+        if (sentences.size() <= 1) {
+            return text.strip();
+        }
+        StringBuilder scope = new StringBuilder();
+        for (int i = 0; i < sentences.size(); i++) {
+            String sentence = sentences.get(i);
+            if (sentence.endsWith("?") && !POLITE.matcher(TextFold.fold(sentence)).find()) {
+                continue; // a question only mentions remembering
+            }
+            String own = ForgetIntent.ownWords(sentence);
+            Matcher phrase = requestIn(own);
+            if (phrase == null) {
+                continue;
+            }
+            String rest = FILLER.matcher((own.substring(0, phrase.start()) + " " + own.substring(phrase.end()))
+                    .replaceAll("[^\\p{L}\\p{N}]+", " ")).replaceAll(" ").replaceAll("[^\\p{L}\\p{N}]+", "").strip();
+            scope.append(rest.isEmpty() && i > 0 ? sentences.get(i - 1) : sentence).append(' ');
+        }
+        return scope.length() == 0 ? text.strip() : scope.toString().strip();
+    }
+
+    private static Matcher requestIn(String own) {
+        Matcher hu = HU.matcher(own);
+        if (hu.find()) {
+            return hu;
+        }
+        Matcher en = EN.matcher(own);
+        return en.find() ? en : null;
     }
 
     /**

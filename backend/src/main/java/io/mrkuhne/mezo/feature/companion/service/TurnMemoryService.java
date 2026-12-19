@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.TurnMemoryResponse;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ChatMemoryItem;
+import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
@@ -51,6 +52,8 @@ public class TurnMemoryService {
     private final AboutMeService aboutMeService;
     private final LearningPauseService learningPause;
     private final CandidateReplacement candidateReplacement;
+    /** C2 (mezo-r36n9.485.23): the prompt block honours the one current-fact rule (switch {@code current-rule}). */
+    private final CurrentFactRule currentFactRule;
 
     @Transactional(readOnly = true)
     public TurnMemoryResponse turnMemory(UUID userId, UUID conversationId, UUID messageId) {
@@ -105,9 +108,23 @@ public class TurnMemoryService {
         return liveItemsOf(userId, userMessageIds(userId, conversationId));
     }
 
+    /**
+     * C2: what the {@code [Ebben a beszélgetésben]} prompt block may call remembered. Like {@link #liveItems}, but a
+     * decided candidate counts only while its knowledge fact is in the prompt and current (not superseded, ended,
+     * muted), and it is listed with the fact's CURRENT text. The forget use keeps {@link #liveItems} — forgetting a
+     * turn must still reach a superseded or muted fact learned from it.
+     */
+    public List<ChatMemoryItem> promptItems(UUID userId, UUID conversationId) {
+        return itemsOf(userId, userMessageIds(userId, conversationId), true);
+    }
+
     /** Live items of the given user messages, newest first: active chat person facts, undecided
      *  candidates (pending), accepted/refined candidates as their live knowledge fact. */
     public List<ChatMemoryItem> liveItemsOf(UUID userId, Collection<UUID> messageIds) {
+        return itemsOf(userId, messageIds, false);
+    }
+
+    private List<ChatMemoryItem> itemsOf(UUID userId, Collection<UUID> messageIds, boolean forPrompt) {
         if (messageIds.isEmpty()) {
             return List.of();
         }
@@ -121,16 +138,38 @@ public class TurnMemoryService {
                     names.getOrDefault(f.getPersonId(), ""), f.getFactText(), f.getCreatedAt(), false,
                     UUID.fromString(f.getSourceRefId()))));
         }
-        for (LearnedFactEntity c : liveCandidates(userId, messageIds)) {
+        List<LearnedFactEntity> candidates = liveCandidates(userId, messageIds);
+        Map<UUID, KnowledgeFactEntity> promptFacts = forPrompt ? promptFacts(userId, candidates) : Map.of();
+        for (LearnedFactEntity c : candidates) {
             boolean pending = c.getUserDecision() == null;
+            KnowledgeFactEntity fact = pending ? null : promptFacts.get(c.getPromotedFactId());
+            if (forPrompt && !pending && fact == null) {
+                continue; // superseded, ended, muted or out of the prompt: not "remembered" any more
+            }
             items.add(new ChatMemoryItem(
                     pending ? ChatMemoryItem.KIND_FACT_CANDIDATE : ChatMemoryItem.KIND_KNOWLEDGE_FACT,
                     pending ? c.getId() : c.getPromotedFactId(), null, null,
-                    c.getRefinedText() != null ? c.getRefinedText() : c.getCandidateText(),
+                    fact != null ? fact.getFactText()
+                            : c.getRefinedText() != null ? c.getRefinedText() : c.getCandidateText(),
                     c.getCreatedAt(), pending, c.getDerivedFromMessageId()));
         }
         items.sort(Comparator.comparing(ChatMemoryItem::createdAt).reversed());
         return items;
+    }
+
+    /** The promoted facts of the decided candidates that still belong in a prompt: in the prompt and current. */
+    private Map<UUID, KnowledgeFactEntity> promptFacts(UUID userId, List<LearnedFactEntity> candidates) {
+        List<UUID> promoted = candidates.stream().map(LearnedFactEntity::getPromotedFactId).filter(Objects::nonNull)
+                .toList();
+        if (promoted.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, KnowledgeFactEntity> facts = new java.util.HashMap<>();
+        knowledgeFactRepository.findAllById(promoted).stream()
+                .filter(f -> userId.equals(f.getCreatedBy()) && !f.isDeleted() && f.isIncludeInPrompt()
+                        && currentFactRule.passes(f))
+                .forEach(f -> facts.put(f.getId(), f));
+        return facts;
     }
 
     /** Undecided candidates, plus accepted/refined ones whose promoted fact is still live. A
