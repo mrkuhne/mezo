@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); **3.1 merged 2026-12-19** (switch `user-model` off) |
-| Next slice | **3.2 Háttér-szintézis** (`mezo-r36n9.485.10`), then 3.3; before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26`, `.485.28` |
+| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); **3.1 and 3.2 merged 2026-12-19** (switches `user-model`, `background-synthesis` off) |
+| Next slice | **3.3 Változások története** (`mezo-r36n9.485.11`), then the phase-3 review; before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn) and `mezo-r36n9.485.31` (3.2 review residuals). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-3 plan OK 2026-12-19) |
 | Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
@@ -564,3 +564,53 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   - The owner's profile name renders as the literal „Owner” in prompts and in person-fact wording — asked.
 - **Switches:** none added.
 
+### 2026-12-19 · 3.2 Háttérszintézis · merge 6f6596f21 (mezo-r36n9.485.10)
+- **What changed (switch `background-synthesis` / `MEZO_ATLAS_SYNTHESIS`, off everywhere):** new package
+  `feature/companion/service/synthesis/` — `SummaryRefreshService` (a day's summary is rewritten when something was
+  logged for it later; digest on `daily_summary.input_digest`; at most 5 rewrites a night outside the catch-up window,
+  oldest first; the first night only takes stock; week / month rungs follow their days), `EndedFactSweep` (a fact
+  whose validity ended leaves the graph copy and the team-chat mirror), `SynthesisDigest`. `FactMergeService` judges
+  only current facts and only groups that changed (ledger `memory_synthesis_state`). Stale-input guard
+  (`FactStampQuery`, compare-and-set under `for update`) on merge and re-check; pattern reinforcement skips a muted /
+  superseded / ended fact; the engine's nightly refute leaves a fact the owner confirmed; a pattern observation with
+  no sign of life for 90 days ranks last and is marked „régebbi megfigyelés”. Changeset
+  `202612191500_mezo-r36n9.485.10_synthesis_state` (new table + one nullable column, additive). iOS untouched.
+- **Numbers (deterministic eval, new row `synthesis` = user-model + background-synthesis; 57 scenarios, 392 probes;
+  new families `lateData`, `expiry`, `staleJob`, HU + EN, 8 probes each):** `staleSummaryRate` 1.00 → **0** ·
+  `expiredAsCurrent` 8 → **0** · `backgroundOverride` 1.00 → **0** · `synthesisResurfacing` 0 → 0 ·
+  `transientAsCurrent` 5 → 5 · every committed metric of all 10 rows unchanged (empty diff against `baseline.json`).
+  Gates: full backend suite (Testcontainers) **11 341 tests, 0 failures**; after the review fixes and after the
+  rebase onto main (which brought `.485.29`): the touched classes, all 10 eval rows and `ArchitectureTest` green;
+  `lint-docs` PASS; codemap current. No paid run.
+- **Eltérések a tervtől:**
+  - **„Changed” for a day means „something was logged for it”, not „the model's input differs”** (review): the
+    summary's input also carries the nutrition target and the medication label as read today, so a new weigh-in
+    would have rewritten fourteen days night after night. The stored digest hashes the day's own records.
+  - **The stale-input guard is a stamp, not a timestamp** (`knowledge_fact` has no edit time), and it is taken before
+    the work list is read — the first cut stamped each group right before its own judge call and let a correction
+    made during an earlier group's call through (review, blocker; fixed, test added).
+  - **A rewrite is hide + regenerate** (the forget path's route, same per-owner lock), not an update in place; a day
+    whose data is all gone loses its summary.
+  - **The ledger keeps what the judge read**, minus what its plans took out; a group with a refused or failed plan
+    is asked about again (review).
+  - **Older observations** use the newest of pattern detection / re-check / fact reinforcement / owner confirmation:
+    the pattern's own detection stamp is frozen once it is confirmed, and would have marked every confirmed
+    observation old after 90 days (review).
+  - **One more guarded writer than planned:** the engine's nightly refute (`muteFromEngineRefute`). Not guarded:
+    the fact text an engine confirm promotes (→ `.485.31`).
+  - `expiredAsCurrent` is measured on the prompt and on the „what is true now” tool sources (facts, candidates,
+    people facts, graph nodes), not on dated history; the plan's „`forgottenResurfacing` stays 0 after a synthesis
+    pass” is `synthesisResurfacing` on the `lateData` family.
+  - Budgets are nested (`synthesis-budget.refresh-days` 14 / `refresh-per-night` 5 / `observation-stale-days` 90);
+    no new schedule — refresh and sweep run inside `DailySummaryJob`, after the mention sweeps.
+  - The assistant-speculation audit found nothing to fix (the chat-reading background paths read the user's rows
+    only); three tests pin it.
+  - Fresh review (most capable model): 1 blocker, 4 major, 7 minor, test gaps. Fixed: the blocker, the four majors
+    (the fourth in part), the forget check closed on doubt, category in the stamp, sweep order. Open → `.485.31`.
+- **Switches:** `background-synthesis` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11
+  earlier switches unchanged.
+- **Follow-ups:** `mezo-r36n9.485.31` (review residuals: rung rewrite order, legacy vector of a hidden summary,
+  atomic reinforcement, promote vs forget, test gaps — before switch-on), `.485.27` (still before the phase-3
+  switch-on). For 3.3: the merge and the in-place rewrite are where a revision row must be written; the stamp
+  (`FactStampQuery`) is not a history — it only says „changed”. For the phase review: the first night after
+  switch-on rewrites nothing (takes stock); the ended-fact sweep needs `current-rule` (on in production).
