@@ -85,3 +85,27 @@ No new picture: scenes `regen`, `terheles`, `ebredes`, `este` and icons `leaf`, 
 - Files outside this area: the yesterday-sheet lines of `ios/Boop/Porcelan/Ma/PMaPage.swift` (A2's page, closed).
   Nothing of Keret (shell, kit, bell) or Napló aloldalai is touched.
 - No phone install, no server or data change.
+
+## Evidence (2026-12-19, after the owner's OK)
+
+- **Looks:** stills light and dark (Terhelés, Alvás, Regeneráció scrolled, explainer, review), largest accessibility
+  text (score page, explainer, review), iPhone SE 3rd gen (score, review, explainer), no data (`-previewNoBrief`: „Nincs
+  mai adat” + „Miért nincs adat?”, Ma tiles „–”), offline (cached brief stays). The new views add no motion of their
+  own; the dial follows Reduce Motion in the kit. Stills in the shared notes folder, not in the repo.
+- **Switch off:** `-porcelan NO -previewScore regeneracio` shows the old score page with its date line.
+- **VoiceOver** (simulator tree): Vissza, „Mit jelent ez a pontszám?”, the dial's spoken score, each value card, the
+  reading as one button; review sheet: close „Bezárom”, the day + title as a heading, the marks as one line, „Ami jól
+  ment. …”, „Ma erre figyelj, …”.
+- **Gates:** app `xcodebuild test` 1035 passed; the one failure (`EsteFlowTests.closeSendsDayCloseThenJournalRelink`,
+  known flaky mezo-r36n9.501) passed alone. Kit 2174 tests: the two timing failures (`LearningPauseTests`,
+  `SportStoreTests`, known mezo-r36n9.217) passed alone; the kit is untouched by this run.
+- **Review** (fresh context, most capable model): nothing serious; switch off unchanged, parity complete. Fixed: the
+  `-pScoreInfo` still hook reopened the explainer on every reappearance. Filed: `mezo-r36n9.421.13` (a pushed `PCPage`
+  leaves the tab bar folded after Vissza; kit and shell are Keret's). Kept: the old sheet's „Ma erre figyelj” / „Ami
+  jól ment” were separate VoiceOver headings; now they are spoken as the start of their text.
+
+## Eltérések a tervtől
+
+- `ios/Boop/Connect/PreviewTransport.swift` gained the DEBUG-only `-previewNoBrief` sample switch, to show the
+  no-data state (no other way existed).
+- The `-pScoreHue ma` comparison flag was removed after the owner chose A.

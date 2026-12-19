@@ -2204,6 +2204,22 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `router.ownWorkoutStart` / `ownWorkoutAsked` under both faces. Review: `-vtab edzes -edzesFul atlas|past|rest …
   -porcelan YES`, `-pcWeekOpen YES` opens „A heti terv".
 
+### Porcelán Ma sub-pages: score pages, explainer, yesterday's review (row 8, `mezo-r36n9.421.12`, 2026-12-19)
+
+- **Score page** (`ios/Boop/Porcelan/Ma/PScoreDetailPage.swift`, pushed by `PorcelanShell` `.score(k)` from the Ma
+  tiles, live day only) draws the shared `ScoreDetailContent` on `PCPage`, so the pinned back · wordmark · „i” row gets
+  the header shelf. It wears the score's own hue (`ring.pcHue`, owner #274); the reading's title passes
+  `PScoreText.readingTitle` (no „Boop olvasata”). Review flags: `-preview shell -porcelan YES -previewScore
+  regeneracio|terheles|alvas`, `-pScoreInfo YES`, `-previewNoBrief YES` (the brief fails: the no-data state).
+- **Explainer** — `ScoreInfoSheet` (old file) is the shared door: switch on → `PScoreInfoSheet` (glyph in the score's
+  hue, the same words from `ScoreInfoSheet.text(_:)` split into paragraphs by `PScoreInfoSheet.paragraphs`, the
+  disclaimer on its own). It also serves the old Alvás room's „i” when the switch is on.
+- **Yesterday's review** — `PMaPage`'s yesterday half opens `PNapErtekelesSheet` (`PNapErtekeles.swift`, `pcSheetStyle`
+  medium/large): scene card with the day and „Atlas a tegnapodról”, the chips as `PCStatusPill`s, the good text,
+  „Ma erre figyelj” well, „Kérdezem Atlast róla” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen tegnap` opens it.
+  A past day's review beyond yesterday is not shown in the new look (Napló keeps it off, A4). Tests:
+  `PMaAloldalakTextTests`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 6 / 38 kész** (a Zárás nélkül). Következő: **a Keret (1) és a Napló aloldalai (11)** (az öt főoldal, A2–A6 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 7 / 38 kész** (a Zárás nélkül). Következő: **a Keret (1) és a Napló aloldalai (11)** (az öt főoldal, A2–A6 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -36,7 +36,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **folyamatban** (`mezo-r36n9.421.12`) |
+| 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **kész** (2026-12-19, `mezo-r36n9.421.12`, beolvasztás: `feat/atepites-ma-aloldalai`, #274; régebbi nap értékelése nincs az új kinézetben, csak a tegnapi a Ma oldalon) |
 | 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
 | 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
 | 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | hátra |
