@@ -45,7 +45,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | hátra |
+| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **folyamatban** (`mezo-r36n9.421.17`) |
 | 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
 | 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, receptimport | ~3 500 | nem | hátra |
 | 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
