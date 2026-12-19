@@ -119,7 +119,7 @@ struct MaPage: View {
                 .vkSheetStyle([.large])
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
-        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemSheet(store: credit) } }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false

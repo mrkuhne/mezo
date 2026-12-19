@@ -253,9 +253,8 @@ struct BoopTabView: View {
         }
         .sheet(item: Binding(get: { chat?.creditDenial.map(DenialBox.init) },
                              set: { if $0 == nil { chat?.creditDenial = nil } })) { box in
-            CreditUnlockSheet(denial: box.denial, storeEnabled: credit?.overview?.storeEnabled == true,
-                              what: "Mélyebben", why: KeretemPage.why(box.denial)) {}
-                .presentationDetents([.height(360)])
+            CreditUnlockDoor(denial: box.denial, storeEnabled: credit?.overview?.storeEnabled == true,
+                             what: "Mélyebben", why: KeretemPage.why(box.denial))
         }
         .onChange(of: chat?.messages.count) { Task { await credit?.refresh(); markDeepNote() } }
         .sheet(isPresented: $attachOpen) {

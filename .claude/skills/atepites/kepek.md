@@ -34,7 +34,7 @@ write a second chooser.
 Already placed by the picture round (see `07-karakterkepek.md` §2): sign-in and first run, Ma and its sheets, the
 three score pages, Alvás, the quick loggers, check-in and the evening close, Étel and its subpages, Napló and A heted,
 Edzés (day card, briefing, rest, summary, mesocycles, new block, custom workout, exercise finder, daily movement),
-Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerlek", the chat's empty page.
+Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerlek", the chat's empty page, Keretem (`tervez`) and the tier chooser (`cel`) (row 7).
 **Deliberately no character:** sets during a workout and the exercise video, small number editors, the first page of
 the workout's closing, the Rutin's question steps, a meal / recipe / pantry item page (the food photo is the picture),
 the experts (own portraits), hidden areas.
@@ -54,6 +54,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Other | `star` · `sparkle` · `bell` · `gear` · `lock` · `chat` (bubble) · `clipboard` (list, checklist) · `tudas` (open book) · `brain` · `chart` |
 | Macros (row 12, 2026-12-19) | `protein` chicken drumstick · `carbs` round loaf · `fat` half avocado — shown by name through `PEtelMacroIcon` (meal rows, macro tiles, search rows), with `flame` for energy; they stand for no system symbol, so `bolt`, `leaf` and `drop` keep their own meaning elsewhere |
 | Sending (row 2, 2026-12-19) | `gallery` stack of photo prints (Galéria) · `file` a sheet with a folded corner (a file, `doc.text.fill`) |
+| Credit (row 7, 2026-12-19) | no new key: `PKredit.symbol` (`ios/Boop/Porcelan/Kredit/PKreditParts.swift`) gives the credit features and the day's earnable items their existing icons (`brain`, `chat`, `sparkle`, `sun`, `calendar`, `horizon`, `moon`, `clipboard`, `etel`, `edzes`, `star`); the mail item's envelope stays drawn |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
 `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` (it mirrors the `symbols` lists of
