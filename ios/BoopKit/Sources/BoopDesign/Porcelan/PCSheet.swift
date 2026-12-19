@@ -210,8 +210,7 @@ public struct PCStepper: View {
             Spacer(minLength: 8)
             PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
             Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                .frame(minWidth: 44).padding(.vertical, 6)
-                .background { PCPressed(radius: 14) }
+                .frame(minWidth: 40)
                 .contentTransition(.numericText())
             PCRoundButton("plus", label: "Több", size: 40, action: onUp)
         }

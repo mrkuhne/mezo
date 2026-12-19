@@ -144,8 +144,8 @@ struct PorcelanShell: View {
             if let s = bellScreen { bellScreen = nil; openScreen(s) }
         }) {
             if let csengo {
-                CsengoSheet(model: csengo) { screen in bellScreen = screen; bellOpen = false }
-                    .vkSheetStyle([.large])
+                PCsengoSheet(model: csengo) { screen in bellScreen = screen; bellOpen = false }
+                    .pcSheetStyle([.large])
             }
         }
         .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }

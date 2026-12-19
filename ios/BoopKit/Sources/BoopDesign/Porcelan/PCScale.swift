@@ -102,7 +102,8 @@ public struct PCScale: View {
 
     @ViewBuilder private func neighbour(_ v: Double?, far: Bool) -> some View {
         Button { if let v { commit(v) } } label: {
-            Text(v.map(format) ?? " ")
+            // the number alone (no unit): the big value beside it already says what it is
+            Text(v.map(VKScale.tickLabel) ?? " ")
                 .font(PCFont.number(numberSize * (far ? 0.32 : 0.42), .semibold, relativeTo: .title3))
                 .foregroundStyle(PC.ink3.opacity(far ? 0.45 : 0.8))
                 .lineLimit(1).minimumScaleFactor(0.5)

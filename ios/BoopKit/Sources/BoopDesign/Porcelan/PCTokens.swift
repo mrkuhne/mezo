@@ -65,6 +65,8 @@ public enum PC {
     public static let fat = blue
     public static let better = pair(0x1F9D6B, 0x45C990)
     public static let worse = pair(0xD9534A, 0xFF7B70)
+    /// The bad mark as words (a destructive button): deep enough for 4.5 : 1 on a white tile.
+    public static let worseText = pair(0xB3362E, 0xFF8A80)
 
     /// Shadows are blue-grey, never black, so a tile lifts off the porcelain instead of dirtying it.
     /// The glaze's highlight over a pastel card.

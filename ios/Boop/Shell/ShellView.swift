@@ -58,6 +58,12 @@ struct ShellView: View {
     @Environment(\.trainClient) private var train
     @Environment(PenzStore.self) private var penz: PenzStore?
     @State private var toast: String?
+    /// The „Új kinézet" switch (`PCLook`): with it on, the „+" panel, the quick loggers and the account sheet open in
+    /// Porcelán (Átépítés 1 · Keret, `mezo-r36n9.421.10`). Read here so a flip takes effect at once.
+    @AppStorage(PCLook.key) private var newLook = false
+    /// The Porcelán page in view (the shell's own key), for the DEBUG lent-hue variant of the account sheet.
+    @SceneStorage("ptab") private var ptab = PCTab.ma.rawValue
+    private var porcelain: Bool { newLook && PorcelanLook.on }
 
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
     /// from a page (the home screen's quick doors) it opens at once.
@@ -115,6 +121,20 @@ struct ShellView: View {
         }
     }
 
+    /// The same sheets in Porcelán: each wears the hue of the main page its data lives on. The sport log is the Sport
+    /// room's own sheet (map row 23) and stays as it is until that run.
+    @ViewBuilder private func pQuickSheet(_ kind: QuickLog) -> some View {
+        let done: (String?) -> Void = { text in quick = nil; if let text { toast = text } }
+        switch kind {
+        case .water: PWaterSheet(onDone: done).environment(\.pcSkin, .etel).pcSheetStyle([.large])
+        case .supplements: PSupplementsSheet(onDone: done).environment(\.pcSkin, .etel).pcSheetStyle([.large])
+        case .weight: PWeightSheet(onDone: done).environment(\.pcSkin, .test).pcSheetStyle([.large])
+        case .sleep: PSleepSheet(onDone: done).environment(\.pcSkin, .test).pcSheetStyle([.large])
+        case .journal: PNaploJournalSheet(onDone: done).environment(\.pcSkin, .naplo).vkScheme()
+        case .sport: quickSheet(kind).vkSheetStyle([.large])
+        }
+    }
+
     /// The shell's meal composer is done: it goes, its result (nil = he backed out) becomes the meal sheet or the toast
     /// (mezo-r36n9.240), and an open Étel room reads its day again (`mezo-r36n9.239`). `current` is false when that
     /// composer was swiped away before the save answered: then only the toast shows and nothing else is closed.
@@ -124,6 +144,22 @@ struct ShellView: View {
         if current { meal = nil }
         guard saved != nil else { return }
         ritmus?.shellMealDone()
+    }
+
+    /// The account sheet's detents (`-previewDetent large` opens it tall, for a still; DEBUG).
+    static var accountDetents: Set<PresentationDetent> {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "previewDetent") == "large" { return [.large] }
+        #endif
+        return [.medium, .large]
+    }
+
+    /// The look round's alternative (`-pcKeretHue lend`, DEBUG): the page in view lends its hue to the account sheet.
+    private var lentSkin: PCSkin? {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pcKeretHue") == "lend" { return (PCTab(rawValue: ptab) ?? .ma).skin }
+        #endif
+        return nil
     }
 
     /// A sheet or cover of the shell's own is up: the workout waits for it (`RitmusRouter.workoutReady`).
@@ -140,10 +176,17 @@ struct ShellView: View {
             // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.
             .overlay {
                 if capturing {
-                    CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
-                                 onClose: { capturing = false })
-                        .transition(reduceMotion ? .opacity
-                                    : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
+                    Group {
+                        if porcelain {
+                            PCapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                          onClose: { capturing = false })
+                        } else {
+                            CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                         onClose: { capturing = false })
+                        }
+                    }
+                    .transition(reduceMotion ? .opacity
+                                : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
                 }
             }
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.32, dampingFraction: 0.86), value: capturing)
@@ -188,7 +231,7 @@ struct ShellView: View {
                 .penzSheetStyle([.large])
         }
         .sheet(item: $quick) { kind in
-            quickSheet(kind).vkSheetStyle([.large])
+            if porcelain { pQuickSheet(kind) } else { quickSheet(kind).vkSheetStyle([.large]) }
         }
         .sheet(isPresented: $previewNaploDay) {
             if let ritmus, let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) {
@@ -202,8 +245,12 @@ struct ShellView: View {
                 .penzSheetStyle([.large])
         }
         .sheet(isPresented: $account, onDismiss: openCoverAfterSheet) {
-            AccountSheet(me: me)
-                .vkSheetStyle()
+            if porcelain {
+                PAccountSheet(me: me, lent: lentSkin).pcSheetStyle(Self.accountDetents)
+            } else {
+                AccountSheet(me: me)
+                    .vkSheetStyle()
+            }
         }
         // The page reads the router's flag here, so the cover presents when anything below asks for it.
         .fullScreenCover(item: Binding(get: { [cover = router.cover] in cover }, set: { router.cover = $0 }),

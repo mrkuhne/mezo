@@ -192,13 +192,15 @@ public struct PCPrimaryButton: View {
     }
 }
 
-/// A quiet second action: a raised white pill with action-coloured ink.
+/// A quiet second action: a raised white pill with action-coloured ink. `destructive` (sign-out, delete) writes it in
+/// the bad mark's red; the step itself always asks once more (the system confirmation), as before.
 public struct PCSecondaryButton: View {
     let title: String
     var symbol: String?
+    var destructive: Bool
     let action: () -> Void
-    public init(_ title: String, symbol: String? = nil, action: @escaping () -> Void) {
-        self.title = title; self.symbol = symbol; self.action = action
+    public init(_ title: String, symbol: String? = nil, destructive: Bool = false, action: @escaping () -> Void) {
+        self.title = title; self.symbol = symbol; self.destructive = destructive; self.action = action
     }
     public var body: some View {
         Button(action: action) {
@@ -206,7 +208,7 @@ public struct PCSecondaryButton: View {
                 if let symbol { PCSymbol(symbol).font(.footnote.weight(.bold)).accessibilityHidden(true) }
                 Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .foregroundStyle(PC.actionText)
+            .foregroundStyle(destructive ? PC.worseText : PC.actionText)
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
             .background { PCRaised(radius: 22) }
