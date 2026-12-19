@@ -5,7 +5,7 @@ import BoopDesign
 // MARK: - Átépítés 3 · the plan cards (`mezo-r36n9.421.19`)
 //
 // A habit, an experiment, a recipe, a weekly menu, the Rutin, an own workout and the questions before one, in the
-// Porcelán card frame. What does not fit a phone card (a recipe, a whole week) still opens on the old page until row 3b.
+// Porcelán card frame. What does not fit a phone card (a recipe, a whole week) opens on `PChatPlanPage` (row 3b).
 // Mirrors `ChatPlanCard` and its faces one to one.
 
 struct PChatPlanCard: View {
@@ -49,7 +49,8 @@ struct PChatPlanCard: View {
                 }
             }
             .sheet(isPresented: $page) {
-                ChatPlanPage(action: action, now: now, payload: payload, online: online) { page = false; confirm() }
+                PChatPlanPage(action: action, now: now, payload: payload, online: online) { page = false; confirm() }
+                    .pcSheetStyle([.large])
             }
             #if DEBUG
             .onAppear {
@@ -138,7 +139,7 @@ private struct PHabitFace: View {
                 Text("Hová kerüljön?").font(PCFont.label).foregroundStyle(PC.ink3)
                 RTWrap(spacing: 8) {
                     ForEach(chains, id: \.key) { c in
-                        PCChip(c.full ? c.title + " · tele van" : c.title, selected: text.text("chainKey") == c.key) {
+                        PChatChip(c.full ? c.title + " · tele van" : c.title, selected: text.text("chainKey") == c.key) {
                             payload["chainKey"] = .string(c.key); payload["chainTitle"] = .string(c.title)
                         }
                         .disabled(c.full).opacity(c.full ? 0.5 : 1)
@@ -296,7 +297,7 @@ private struct PQuestionsFace: View {
                     Text(q.text).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     NKFlowRow(spacing: 8, rowSpacing: 8) {
                         ForEach(q.options) { o in
-                            PCChip(o.label, selected: q.answer == o.id) {
+                            PChatChip(o.label, selected: q.answer == o.id) {
                                 payload = ChatActionText.answering(payload, question: q.id, option: o.id)
                             }
                         }

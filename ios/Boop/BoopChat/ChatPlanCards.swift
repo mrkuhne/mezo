@@ -425,7 +425,7 @@ private struct RutinFace: View {
 
 // MARK: - A recipe or a week on its own page
 
-/// Also opened from the Porcelán plan card (`PChatPlanCard`) until its own row (3b) rebuilds it.
+/// The Porcelán plan card opens its own `PChatPlanPage` (row 3b).
 struct ChatPlanPage: View {
     let action: ChatAction
     let now: Date

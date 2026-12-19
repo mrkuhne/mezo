@@ -7,7 +7,7 @@ import BoopDesign
 // One answer of Atlas in Atlas · Porcelán: the words flat on the table, under them one row of raised marks (what Atlas
 // looked up, remembered, knows about him, what the experts said) and the three reactions, the deeper answer, and what
 // the question taught Atlas. Same inputs and actions as `ChatAnswerView`; the „miért / források" sheet behind the marks
-// is still the old one until its own row (3b). Neutral: the chat has no area hue (#274).
+// is `PChatDetailSheet` (row 3b). Neutral: the chat has no area hue (#274).
 
 /// One answer of Atlas, drawn in Porcelán. Mirrors `ChatAnswerView` one to one.
 struct PChatAnswer: View {
@@ -67,9 +67,9 @@ struct PChatAnswer: View {
             }
         }
         #endif
-        .fullScreenCover(item: $detail) { d in
-            ChatDetailSheet(detail: d, message: message, onHide: onHide) { detail = nil }
-                .presentationBackground(.clear)
+        .sheet(item: $detail) { d in
+            PChatDetailSheet(detail: d, message: message, onHide: onHide) { detail = nil }
+                .pcSheetStyle([.large])
         }
     }
 
