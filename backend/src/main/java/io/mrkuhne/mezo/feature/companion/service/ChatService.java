@@ -878,6 +878,8 @@ public class ChatService {
                 + (forgotten == null ? chatMemoryBlocks.notForgottenBlock(userId, userContent) : "")
                 // Atlas 2.3 (explicit-remember): „jegyezd meg” — confirm briefly, or say there was nothing to remember
                 + chatMemoryBlocks.rememberBlock(userId, userContent)
+                // Atlas 2.3 follow-up (mezo-r36n9.485.29): the PREVIOUS „jegyezd meg” kept nothing — say so honestly
+                + (forgotten == null ? chatMemoryBlocks.rememberFailedBlock(userId, conversation.getId(), userContent) : "")
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
                 + chatMemoryBlocks.pauseBlock(userId);
     }
