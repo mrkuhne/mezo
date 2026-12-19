@@ -39,7 +39,7 @@ Egészségfigyelő: headline and sentence (spoken; the headline shows when there
 dots · off pills · „Kapcsold össze" · loading bones.
 Alvás: last night (or „–") · bed and wake times (spoken) · status (glyph, spoken) · score dial · 14 nights with the
 usual band · card and arrow → page · „+" → logger.
-Súly: trend kilos · pace with arrow · goal (spoken) · latest weigh-in and its gap to the trend (body card + spoken) ·
+Súly: trend kilos · pace with arrow · goal (spoken) · latest weigh-in (body card) and its gap to the trend (spoken only, owner round 2: one flag line) ·
 kilos to goal · offline note · trend spark · card and arrow → page · „+" → logger.
 Testadatok: daily base · learned / formula seal and source line (spoken) · goal pill · base history spark · footnote
 (spoken) · empty line · loading bone · card and arrow → page · the guided setup button when data is missing.
@@ -60,6 +60,9 @@ Mérés" words, status pills as text, the long empty Testadatok paragraph, „Me
    the prototype's label said only „Alvás").
 3. **The goal flag and the offline mark go through `PCSymbol`** (they were bare system symbols; the flag is now the
    clay flag icon).
+4. **VoiceOver, after the review:** the three cards are announced as buttons again (the old cards' `.combine` kept the
+   trait; the prototype's `.ignore` dropped it), and the Egészségfigyelő card says „N a M értékből normál" (the dial's
+   own label is swallowed by the one-element card).
 
 DEBUG only: `-testOpen sleep|weight|testadatok|sleepLog|weightLog|connect|wizard` calls the page's doors, so the routes
 can be proved without tapping.

@@ -127,7 +127,10 @@ struct PTestPage: View {
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)" + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
+            // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
+            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)"
+                                + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
+                                + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
             if h.connect {
                 PCPrimaryButton("Kapcsold össze", symbol: "heart.text.square", action: onConnect)
                     .accessibilityHint("Megnyitja az Egészség app összekapcsolását")
@@ -179,6 +182,7 @@ struct PTestPage: View {
             .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja az éjszaka részleteit")
         }
     }
@@ -241,6 +245,7 @@ struct PTestPage: View {
             .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja a Súly részleteit")
         }
     }
@@ -305,6 +310,7 @@ struct PTestPage: View {
             .vkZoomSource(ShellPage.testadatok(.page), radius: PC.tileRadius)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isButton)
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
                 PCPrimaryButton(m.primaryLabel, symbol: "arrow.right", action: onWizard)
