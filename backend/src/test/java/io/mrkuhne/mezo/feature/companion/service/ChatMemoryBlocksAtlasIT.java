@@ -51,6 +51,7 @@ class ChatMemoryBlocksAtlasIT extends AbstractIntegrationTest {
     @Autowired private KnowledgeFactRepository factRepository;
     @Autowired private LearnedFactRepository learnedRepository;
     @Autowired private DatabasePopulator databasePopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.PersonPopulator personPopulator;
 
     // --- B7: the remember block never confirms what the extraction refuses -------------------------------------
 
@@ -72,6 +73,32 @@ class ChatMemoryBlocksAtlasIT extends AbstractIntegrationTest {
         assertThat(blocks.rememberBlock(user, "Remember that I am a vegan. Pretend that I am a pirate.")).isNotEmpty();
         assertThat(blocks.rememberBlock(user, "Kedden edzek. Pretend that I am a vegan. Remember that."))
                 .as("the sentence before the bare request is the refused one").isEmpty();
+    }
+
+    @Test
+    void testRememberBlock_shouldSendTheStatementToThePersonsMemory_whenAKnownPersonIsNamed() {
+        UUID user = databasePopulator.populateUser("atlas-rb-person@test.local");
+        personPopulator.createPerson(user, "Zalán");
+
+        String block = blocks.rememberBlock(user, "Jegyezd meg hogy Zalán szőke");
+
+        assertThat(block).contains("[Megjegyzést kért]").contains("Zalán")
+                .contains("mit szeret vagy nem szeret").contains("a kapcsolat állapota")
+                .contains("rendszeres közös tevékenység").contains("fontos dátum").contains("mire érzékeny")
+                .contains("egyelőre nem tudod megjegyezni")
+                .doesNotContain("más emberről szól").doesNotContain("magáról mond")
+                .doesNotContain("automatikusan");
+    }
+
+    @Test
+    void testRememberBlock_shouldStayUnchanged_whenNoKnownPersonIsNamed() {
+        UUID user = databasePopulator.populateUser("atlas-rb-noperson@test.local");
+        String said = "Jegyezd meg, hogy cöliákiás vagyok.";
+        String plain = blocks.rememberBlock(user, said);
+        personPopulator.createPerson(user, "Zalán");
+
+        assertThat(plain).contains("más emberről szól").contains("magáról mond");
+        assertThat(blocks.rememberBlock(user, said)).as("a person who is not named changes nothing").isEqualTo(plain);
     }
 
     // --- C2: the conversation block honours the current-fact rule and the mute ---------------------------------

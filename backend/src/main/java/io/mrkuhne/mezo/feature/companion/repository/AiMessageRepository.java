@@ -105,6 +105,10 @@ public interface AiMessageRepository extends JpaRepository<AiMessageEntity, UUID
         """)
     int scrubToolOutcomesOlderThan(@Param("cutoff") Instant cutoff);
 
+    /** mezo-r36n9.485.29: the owner's closest EARLIER message of the given role in a conversation (linked person-fact context). */
+    Optional<AiMessageEntity> findFirstByConversationIdAndRoleAndCreatedByAndDeletedFalseAndCreatedAtLessThanOrderByCreatedAtDesc(
+            UUID conversationId, String role, UUID createdBy, Instant before);
+
     /** S8 (mezo-d6ivw.12): one owned, live message of one conversation (turn-memory / forget-learned). */
     Optional<AiMessageEntity> findByIdAndConversationIdAndCreatedByAndDeletedFalse(
             UUID id, UUID conversationId, UUID createdBy);
