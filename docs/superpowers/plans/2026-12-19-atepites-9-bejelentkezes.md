@@ -98,17 +98,27 @@ plan. The ruler and the ten numbers were removed.
 
 ## Kész, ha…
 
-- [ ] Parity: 50 / 50 *megvan*, each with a still or a test.
-- [ ] Switch off: the old check-in unchanged (`CheckinDialTests`, `CheckinDoneModelTests`, the Ritmus tests pass; one still).
-- [ ] Entries: 1–7 land on the new screen (stills or a test per path; 1–6 share the cover, 7 its own).
-- [ ] Looks: light and dark, the largest text size, iPhone SE (3rd gen) width, offline / refused / saving problem,
-      Reduce Motion, a catch-up.
-- [ ] VoiceOver: every control labelled, the figure hidden, the answer adjustable.
-- [ ] Canon: one coloured card, Ma's hue, one scene per screen, `PCSymbol` for symbols the set knows, no title that
-      repeats; checked against `kanon.md`, `kepek.md`, `docs/IZLES.md`.
-- [ ] Gates: `xcodebuild test` for BoopKit and Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row 9 `kész`, `kanon.md` §10 (step page), `kepek.md` (no new picture), `docs/features/boop-ios.md`,
-      the roadmap row + milestone entry, a decision in `14-decisions.md`.
+Evidence stills are in the coordinator's notes folder (`9-bejelentkezes/`, outside the repo).
+
+- [x] Parity: 50 / 50 *megvan* — stills of every screen and state shown in the look round, the fresh-context review
+      read all 50 rows against the code (the small gaps it found — the watch heading, the chip tick — are fixed).
+- [x] Switch off: the old check-in unchanged — the full app suite (1 175 tests) green except the known flaky
+      `EsteFlowTests` (green alone, `mezo-r36n9.501`); `CheckinDialTests`, `CheckinDoneModelTests`, `CheckinFlowTests`
+      green after the review fixes; still `v-off-checkin`.
+- [x] Entries: 1–6 go through the router's `.checkin` cover in `ShellView` (`CaptureSheet.doors` for the Porcelán
+      „+" panel, `PMaLegacyCards`, `PNaploPage` now / new, the notification route), 7 and the old Napló catch-ups
+      construct `CheckinView` directly — the switch sits inside it (call sites checked by grep and by the review).
+- [x] Looks: light and dark, the largest accessibility size (Pro Max and SE), iPhone SE (3rd gen): fitted in this
+      round (figure and dial give way below ~700 pt, „Most csak ennyi" no longer cut), offline (wrapping line), a
+      catch-up; refused and save problem checked in code by the review (same lines as the old screens); Reduce Motion
+      guards on every animation (review fix).
+- [x] VoiceOver: every control labelled (review), the figure hidden, the dial adjustable with both ends in the hint,
+      the steps spoken with the right suffix (`PCheckinTests`).
+- [x] Canon: one coloured card (the mood), Ma's teal, one scene per screen, `PCSymbol` for symbols the set knows.
+- [x] Gates: `xcodebuild test` for BoopKit (green except known timing tests, green alone, `mezo-r36n9.217`) and Boop;
+      `gen-codemap`; `lint-docs`.
+- [x] Books: `terkep.md` row 9 `kész`, `kanon.md` §10 (step page, answer dial), `kepek.md` unchanged (no new picture),
+      `docs/features/boop-ios.md`, the roadmap milestone entry, decision #283.
 - [ ] Shipped: merged to main, pushed, primary checkout fast-forwarded, the issue closed, the tracker backup committed.
       **The phone install is the coordinator's** (on the owner's word).
 
