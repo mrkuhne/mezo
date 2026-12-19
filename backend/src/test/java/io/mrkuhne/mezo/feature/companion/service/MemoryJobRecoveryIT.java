@@ -57,6 +57,9 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
     /** The lost hop: the listeners exist (so the jobs are written) but never run. */
     @MockitoBean private FactExtractionListener factListener;
     @MockitoBean private PersonFactExtractionListener personFactListener;
+    /** Atlas memória review A5: delegates to the fake until a test makes it fail. */
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private io.mrkuhne.mezo.feature.companion.EmbeddingPort embeddingPort;
 
     @Autowired private MemoryJobRecovery recovery;
     @Autowired private MemoryJobs jobs;
@@ -283,6 +286,29 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
         assertThat(job(MemoryJobs.FORGET_PROPAGATION, forgetId).status()).isEqualTo(MemoryJobQuery.DONE);
         assertThat(hasVector(forgotten)).isTrue();
         assertThat(hasVector(rejection)).isFalse();
+    }
+
+    @Test
+    void testForget_shouldFailTheJobNotFinishItDone_whenTheVetoEmbeddingFails_andHealOnTheSweep() {
+        UUID owner = users.populateUser("atlas-a5-veto-embed@test.local");
+        String text = "Péntekenként evezek [fake-embed:1 0]";
+        forget.vetoFactText(owner, text);
+        UUID veto = vetoId(owner, text);
+        org.mockito.Mockito.doThrow(new IllegalStateException("embedding down")).when(embeddingPort)
+                .embedDocuments(org.mockito.ArgumentMatchers.anyList());
+        MemoryForgottenEvent event = new MemoryForgottenEvent(owner, java.util.Set.of(), List.of(text));
+
+        tx.executeWithoutResult(status -> events.publishEvent(event));
+
+        org.awaitility.Awaitility.await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                assertThat(job(MemoryJobs.FORGET_PROPAGATION, event.forgetId()).status()).isEqualTo(MemoryJobQuery.FAILED));
+        assertThat(hasVector(veto)).isFalse();
+
+        org.mockito.Mockito.reset(embeddingPort); // the port recovers
+        recovery.sweep(Instant.now().plus(Duration.ofMinutes(3)));
+
+        assertThat(job(MemoryJobs.FORGET_PROPAGATION, event.forgetId()).status()).isEqualTo(MemoryJobQuery.DONE);
+        assertThat(hasVector(veto)).isTrue();
     }
 
     @Test
