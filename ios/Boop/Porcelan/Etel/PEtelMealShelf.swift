@@ -5,7 +5,7 @@ import BoopDesign
 /// **The day's logged meals as one shelf** (owner, 2026-12-19: „a kártyás sorolás vagy egy kártyán sorolás a logolt
 /// ételekre jobban tetszik, ahol van kcal, makró és AI score. koppintásra meg kaja részletek"; row 12,
 /// `mezo-r36n9.421.17`). It replaces the hour grid on the Porcelán Étel page: one tray, a row per meal in the order
-/// they were eaten — its time, name, energy, the three macros and Atlas's score — and a tap opens the meal. One „+"
+/// they were eaten — Atlas's score in front, the name, the three macros and the energy — and a tap opens the meal. One „+"
 /// in the head logs a meal (now on today, at noon on a past day; the composer sets the time).
 struct PEtelMealShelf: View {
     let model: KVModel
@@ -28,8 +28,8 @@ struct PEtelMealShelf: View {
             if !meals.isEmpty {
                 PCTray {
                     ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
-                        if i > 0 { PCRule(inset: 66) }
-                        Button { onMeal(m.id) } label: { row(m) }
+                        if i > 0 { PCRule(inset: 74) }
+                        Button { onMeal(m.id) } label: { row(m, index: i) }
                             .buttonStyle(PCPress(tick: false))
                     }
                 }
@@ -37,13 +37,15 @@ struct PEtelMealShelf: View {
         }
     }
 
-    private func row(_ m: KVMeal) -> some View {
+    private func row(_ m: KVMeal, index: Int) -> some View {
         HStack(spacing: 12) {
-            PCGlyphSeat(m.icon, hue: .food, size: 38)
+            // Atlas's score leads the row (owner, 2026-12-19: no meal picture in front, the score there, with a rim
+            // that catches the light)
+            PEtelScoreSeal(score: m.score, delay: Double(index) * 0.5)
             VStack(alignment: .leading, spacing: 5) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.leading)
                 // one line of values, all the same weight (owner, 2026-12-19: no time, the energy is not a subtitle):
-                // protein, carbohydrate, fat, then the energy; the score closes the row
+                // protein, carbohydrate, fat, then the energy
                 if !typeSize.isAccessibilitySize {
                     HStack(spacing: 10) {
                         PEtelMacroValue(macro: .protein, amount: m.p)
@@ -58,7 +60,6 @@ struct PEtelMealShelf: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .layoutPriority(1)
-            PEtelScoreBadge(score: m.score, size: 34)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -108,5 +109,53 @@ struct PEtelMacroValue: View {
         }
         .font(.system(.footnote, design: .rounded).weight(.semibold))
         .lineLimit(1).fixedSize()
+    }
+}
+
+/// **Atlas's score of a meal as a small seal:** the number on a soft disc of its hue, a rim filled as far as the
+/// score reaches, and a glint that rests on the rim and runs around it every few seconds, one row after the other.
+/// With Reduce Motion the glint only rests. No score: „–" on a plain disc, no rim, no glint.
+struct PEtelScoreSeal: View {
+    let score: Int?
+    var size: CGFloat = 46
+    /// Rows start their glint one after the other, never together.
+    var delay: Double = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var turned = false
+
+    private var hue: PCHue {
+        guard let s = score else { return .neutral }
+        return s >= 65 ? .recovery : (s >= 45 ? .food : .load)
+    }
+    private var line: CGFloat { size * 0.085 }
+
+    var body: some View {
+        ZStack {
+            Circle().fill(hue.soft)
+            if let score {
+                Circle().inset(by: line / 2).stroke(hue.text.opacity(0.16), lineWidth: line)
+                Circle().inset(by: line / 2).trim(from: 0, to: CGFloat(min(max(score, 0), 100)) / 100)
+                    .stroke(hue.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                // the glint: a short bright arc on the rim; only its rotation animates, its size never changes
+                Circle().inset(by: line / 2)
+                    .stroke(AngularGradient(stops: [.init(color: .white.opacity(0), location: 0),
+                                                    .init(color: .white.opacity(0.95), location: 0.07),
+                                                    .init(color: .white.opacity(0), location: 0.16),
+                                                    .init(color: .white.opacity(0), location: 1)], center: .center),
+                            lineWidth: line)
+                    .rotationEffect(.degrees(turned ? 580 : 220))
+                    .blendMode(.plusLighter)
+            }
+            Text(score.map(String.init) ?? "–").font(PCFont.number(size * 0.38, .semibold, relativeTo: .footnote))
+                .foregroundStyle(hue.text)
+                .dynamicTypeSize(...DynamicTypeSize.large)
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+        .onAppear {
+            guard score != nil, !reduceMotion else { return }
+            withAnimation(.easeInOut(duration: 1.5).delay(2.6 + delay).repeatForever(autoreverses: false)) { turned = true }
+        }
     }
 }

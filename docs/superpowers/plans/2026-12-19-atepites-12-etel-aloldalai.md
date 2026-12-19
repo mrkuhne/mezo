@@ -66,9 +66,12 @@ average, spoken text) and `KajaSearch` (the results, their lines, the load). The
 The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is about three now. Only the new look changes.
 
 - **Order:** energy and macros · job cards · the three readings · search · goals · factors · the meals · weekly menu.
-- **Meals:** `PEtelMealShelf` replaces the hour grid (`PEtelDayGrid`, removed): one tray, a row per meal — name, then
-  one line of protein, carbohydrate, fat and energy as equal values, Atlas's score at the end; no time; a tap opens
-  the meal. One „+" in the head logs a meal (the hourly „+" buttons went with the grid; the composer sets the time).
+- **Meals:** `PEtelMealShelf` replaces the hour grid (`PEtelDayGrid`, removed): one tray, a row per meal — Atlas's
+  score in front as a seal (`PEtelScoreSeal`: the number, a rim filled as far as the score, a glint that runs around
+  the rim every few seconds and only rests with Reduce Motion; owner: „vegyük le a kép ikont a kaja előtt és tegyük
+  oda az AI scoret … csillog a széle"), the name, then one line of protein, carbohydrate, fat and energy as equal
+  values; no time, no meal picture; a tap opens the meal. One „+" in the head logs a meal (the hourly „+" buttons
+  went with the grid; the composer sets the time).
 - **My proposals in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has
   the curve); the goals card drops its „Energia és makrók" group (the lead card and the three tiles above it say it).
 - **Macro icons of their own:** three new clay icons, protein, carbohydrate, fat (today the lightning, the leaf and
