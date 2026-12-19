@@ -157,7 +157,7 @@ Rutin nélkül nincs mit követni: a trended és a méréseid viszont itt vannak
     static let body = SulyInfo(title: "Honnan jön a testzsír és az izom?", body: """
 A Feelfit mérleg minden méréskor az Apple Egészségbe írja a testzsír százalékot és az izomtömeget; Atlas onnan olvassa, a telefonon.
 
-Egy mérés sosem a te tested: a mérleg a lábadon átfolyó áram ellenállásából becsül, és ezt a hidratáltság is mozgatja. Ezért a **90 napos vonalat** nézd, nem egy pontot. Harminc napnál régebbi mérést már nem mondok „mostaninak”.
+Egy mérés sosem a te tested: a mérleg a lábadon átfolyó áram ellenállásából becsül, és ezt a hidratáltság is mozgatja. Ezért azt nézd, **mennyit változott 90 nap alatt**, ne egy mérést. Harminc napnál régebbi mérést már nem mondok „mostaninak”.
 
 A BMI a trended súlyából és a profilod magasságából számolt szám — tájékoztató, izmos testnél félrevezet.
 """)

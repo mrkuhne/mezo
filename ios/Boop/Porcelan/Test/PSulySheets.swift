@@ -19,6 +19,16 @@ enum PSulyCurveBuild {
         return (trend?.ewmaSeries ?? []).filter { $0.date > from && $0.date <= today }.map { PSulyKgPoint(date: $0.date, kg: $0.trendKg) }
     }
 
+    /// The trend's step in each of the last `weeks` weeks, oldest first: the trend at the end of a week minus the trend
+    /// at the end of the week before (the week ending today last). Nil where the trend has no point yet.
+    static func weeklySteps(_ trend: SulyTrend?, today: String, calendar: Calendar, weeks: Int = 12) -> [Double?] {
+        let series = (trend?.ewmaSeries ?? []).sorted { $0.date < $1.date }
+        func at(_ end: String) -> Double? { series.last { $0.date <= end }?.trendKg }
+        let ends = (0...weeks).map { k in PSulyWeekBuild.add(-7 * (weeks - k), to: today, calendar: calendar) }
+        let values = ends.map { e in series.first.map { $0.date <= e } == true ? at(e) : nil }
+        return (1...weeks).map { k in values[k].flatMap { v in values[k - 1].map { v - $0 } } }
+    }
+
     /// Every weigh-in of the last 12 weeks, oldest first.
     static func weighIns(_ logs: [SulyLog], today: String, calendar: Calendar) -> [PSulyKgPoint] {
         let from = PSulyWeekBuild.add(-days, to: today, calendar: calendar)
@@ -56,7 +66,7 @@ struct PSulyCurveSheet: View {
         PCSheetPage("12 hét", onClose: { dismiss() }) {
             if line.count >= 2 || dots.count >= 2 {
                 numbers(line: line, dots: dots)
-                chart(line: line, dots: dots, today: today)
+                steps(today: today)
             } else {
                 PSulyQuiet(text: "Két mérés után megjelenik a trended vonala.")
             }
@@ -82,29 +92,27 @@ struct PSulyCurveSheet: View {
         .accessibilityLabel("\(since) \(sulyKg(first)) kilogramm, most \(sulyKg(last)), \(last - first < 0 ? "lement" : "feljött") \(sulyKg(abs(last - first))) kiló")
     }
 
-    private func chart(line: [PSulyKgPoint], dots: [PSulyKgPoint], today: String) -> some View {
-        let x = { (d: String) in PSulyCurveBuild.x(d, today: today, calendar: calendar) }
-        return PCWell(padding: 16, radius: PC.tileRadius) {
-            VStack(alignment: .leading, spacing: 12) {
-                PCWeighChart(dots: dots.map { .init(x: x($0.date), kg: $0.kg) }, line: line.map { .init(x: x($0.date), kg: $0.kg) },
-                             target: s.season?.weight.targetKg, hue: hue, marks: PSulyCurveBuild.marks(today: today, calendar: calendar))
-                    .frame(height: 240)
-                HStack(spacing: 14) {
-                    HStack(spacing: 5) { Circle().fill(hue.strong.opacity(0.35)).frame(width: 8, height: 8); Text("mérés") }
-                    HStack(spacing: 5) { Capsule().fill(hue.strong).frame(width: 16, height: 3); Text("trend") }
-                    if s.season?.weight.targetKg != nil {
-                        HStack(spacing: 5) {
-                            Capsule().stroke(hue.text, style: StrokeStyle(lineWidth: 1.2, dash: [3, 3])).frame(width: 16, height: 1)
-                            Text("cél")
-                        }
-                    }
+    /// Week by week (owner 2026-12-19, „B"): one bar per week, how much the trend moved that week, the Rutin's weekly
+    /// pace as a dashed line across them. That is the pace itself: the weeks under or over the plan show at once.
+    private func steps(today: String) -> some View {
+        let steps = PSulyCurveBuild.weeklySteps(s.trend, today: today, calendar: calendar)
+        let plan = s.season?.weight.kgPerWeek
+        let course = SulyCourse(trajectory: s.season?.head.trajectory)
+        let first = PSulyWeekBuild.add(-7 * steps.count, to: today, calendar: calendar)
+        return VStack(alignment: .leading, spacing: PC.gap) {
+            PCGroupHead("Hétről hétre", line: "mennyit változott a trended egy hét alatt")
+            PCWell(padding: 16, radius: PC.tileRadius) {
+                VStack(alignment: .leading, spacing: 8) {
+                    PSulyWeekSteps(steps: steps, plan: plan, cut: course != .bulk, hue: hue).frame(height: 170)
+                    HStack { Text(sulyShortDate(first)); Spacer(); Text("ez a hét") }
+                        .font(PText.small).foregroundStyle(PC.ink3)
                 }
-                .font(PText.small).foregroundStyle(PC.ink2)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("A súlyod 12 hete: \(dots.count) mérés, a trend \(line.first.map { sulyKg($0.kg) } ?? "–") kilóról \(line.last.map { sulyKg($0.kg) } ?? "–") kilóra"
-                            + (s.season?.weight.targetKg.map { ", a cél \(sulyKg($0))" } ?? ""))
+        .accessibilityLabel("Hétről hétre, a trended heti változása: "
+                            + steps.compactMap { $0 }.map { ($0 < 0 ? "mínusz " : "plusz ") + sulyKg(abs($0)) }.joined(separator: ", ")
+                            + (plan.map { ". A terv heti \(sulyKg(abs($0))) kilogramm" } ?? ""))
     }
 
     /// The Rutin's whole road, when there is one: the line so far, the plan after now, the goal.
@@ -196,8 +204,8 @@ struct PSulyBodySheet: View {
             if let s = store.snapshot {
                 let now = Date()
                 readings(fat: sulyLatest(s.fatPct, now: now), lean: sulyLatest(s.leanKg, now: now), s: s)
-                line("Testzsír", samples: s.fatPct, unit: "%", spokenUnit: "százalék")
-                line("Izomtömeg", samples: s.leanKg, unit: "kg", spokenUnit: "kilogramm")
+                line("Testzsír", samples: s.fatPct, unit: "%", spokenUnit: "százalék", goodDown: true)
+                line("Izomtömeg", samples: s.leanKg, unit: "kg", spokenUnit: "kilogramm", goodDown: false)
                 if s.fatPct.isEmpty && s.leanKg.isEmpty {
                     PSulyQuiet(text: "A testzsír és az izomtömeg a Feelfit mérlegről, az Apple Egészségen át jön ide. Még nincs mérés az elmúlt 90 napból.")
                 }
@@ -261,25 +269,110 @@ struct PSulyBodySheet: View {
         return last < first - 0.05 ? -1 : (last > first + 0.05 ? 1 : 0)
     }
 
-    @ViewBuilder private func line(_ label: String, samples: [SulyBodySample], unit: String, spokenUnit: String) -> some View {
-        if samples.count >= 2 {
+    /// Then and now (owner 2026-12-19, „B"): the first reading of the 90 days and today's, big, a slanted line between
+    /// them in the page's hue when it moved the good way, and the change under it.
+    @ViewBuilder private func line(_ label: String, samples: [SulyBodySample], unit: String, spokenUnit: String,
+                                   goodDown: Bool) -> some View {
+        if samples.count >= 2, let a = samples.first, let z = samples.last {
+            let d = z.value - a.value
+            let good = abs(d) < 0.05 ? nil : (d < 0) == goodDown
             VStack(alignment: .leading, spacing: PC.gap) {
                 PCGroupHead(label, line: "90 nap · \(samples.count) mérés")
-                PCWell(padding: 16, radius: PC.tileRadius) {
-                    VStack(alignment: .leading, spacing: 8) {
-                        PCSpark(values: samples.map { Optional($0.value) }, hue: hue).frame(height: 120)
-                        HStack { Text(shortDate(samples[0].date)); Spacer(); Text("ma") }
-                            .font(PText.small).foregroundStyle(PC.ink3)
+                PCWell(padding: 18, radius: PC.tileRadius) {
+                    HStack(alignment: .center, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(sulyKg(a.value)).font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink3)
+                            Text(shortDate(a.date)).font(PText.small).foregroundStyle(PC.ink3)
+                        }
+                        VStack(spacing: 6) {
+                            PSulySlope(fall: d < 0, color: good == true ? hue.strong : PC.ink3).frame(height: 30)
+                            Text((d < 0 ? "−" : "+") + sulyKg(abs(d)) + " " + unit).font(PText.label)
+                                .foregroundStyle(good == true ? hue.text : PC.ink2)
+                        }
+                        VStack(alignment: .trailing, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                                Text(sulyKg(z.value)).font(PCFont.number(30, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                                Text(unit).font(PText.quiet).foregroundStyle(PC.ink3)
+                            }
+                            Text("ma").font(PText.small).foregroundStyle(PC.ink3)
+                        }
                     }
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(label), 90 nap: legutóbb \(sulyKg(samples[samples.count - 1].value)) \(spokenUnit), \(samples.count) mérés")
+            .accessibilityLabel("\(label), 90 nap: \(sulyKg(a.value)) \(spokenUnit) volt, most \(sulyKg(z.value)), "
+                                + "\(d < 0 ? "csökkent" : "nőtt") \(sulyKg(abs(d))), \(samples.count) mérés")
         }
     }
 
     private func shortDate(_ d: Date) -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.timeZone = Calendar.current.timeZone
         return sulyShortDate(f.string(from: d))
+    }
+}
+
+// MARK: - The small drawings of the drawers
+
+/// One bar per week hanging from (or standing on) a zero line: the trend's step that week, its number over the line;
+/// the Rutin's weekly pace as a dashed line with „terv 0,4". Bars that go the goal's way wear the hue, the others a
+/// quiet grey. One colour family.
+struct PSulyWeekSteps: View {
+    let steps: [Double?]
+    let plan: Double?
+    /// The goal lies down (a cut); false for a bulk.
+    let cut: Bool
+    let hue: PCHue
+
+    var body: some View {
+        Canvas { ctx, size in
+            let vals = steps.compactMap { $0 }
+            let up = max(vals.filter { $0 > 0 }.max() ?? 0, plan.map { max($0, 0) } ?? 0)
+            let down = max(-(vals.filter { $0 < 0 }.min() ?? 0), plan.map { max(-$0, 0) } ?? 0)
+            let span = max(up + down, 0.1) * 1.15
+            let top: CGFloat = 20, bottom: CGFloat = 6, h = size.height - top - bottom
+            let zero = top + h * CGFloat(up * 1.075 / span)
+            func y(_ v: Double) -> CGFloat { zero - h * CGFloat(v / span) }
+            let n = max(steps.count, 1), slot = size.width / CGFloat(n), w = min(22, slot * 0.62)
+            var axis = Path(); axis.move(to: CGPoint(x: 0, y: zero)); axis.addLine(to: CGPoint(x: size.width, y: zero))
+            ctx.stroke(axis, with: .color(PC.ink3.opacity(0.5)), lineWidth: 1)
+            for (k, v) in steps.enumerated() {
+                let cx = slot * (CGFloat(k) + 0.5)
+                guard let v else {
+                    ctx.fill(Path(ellipseIn: CGRect(x: cx - 2, y: zero - 2, width: 4, height: 4)), with: .color(PC.ink3))
+                    continue
+                }
+                let towards = cut ? v < 0 : v > 0
+                let r = CGRect(x: cx - w / 2, y: min(zero, y(v)), width: w, height: max(abs(y(v) - zero), 3))
+                ctx.fill(Path(roundedRect: r, cornerRadius: min(6, w / 2)), with: .color(towards ? hue.strong : PC.ink3.opacity(0.45)))
+                let label = Text(sulyKg(abs(v))).font(PCFont.number(11, .medium, relativeTo: .caption2)).foregroundStyle(PC.ink2)
+                ctx.draw(label, at: CGPoint(x: cx, y: v < 0 ? zero - 9 : zero + 9))
+            }
+            if let plan {
+                var line = Path(); line.move(to: CGPoint(x: 0, y: y(plan))); line.addLine(to: CGPoint(x: size.width, y: y(plan)))
+                ctx.stroke(line, with: .color(PC.ink), style: StrokeStyle(lineWidth: 1.5, dash: [5, 4]))
+                let tag = Text("terv \(sulyKg(abs(plan)))").font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink)
+                ctx.draw(tag, at: CGPoint(x: size.width, y: y(plan) + (plan < 0 ? 11 : -11)), anchor: .trailing)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// A short slanted line ending in a ring: down when the value fell, up when it rose.
+struct PSulySlope: View {
+    let fall: Bool
+    let color: Color
+
+    var body: some View {
+        Canvas { ctx, size in
+            let r: CGFloat = 5
+            let a = CGPoint(x: 2, y: fall ? r : size.height - r), b = CGPoint(x: size.width - r - 2, y: fall ? size.height - r : r)
+            var p = Path(); p.move(to: a); p.addLine(to: b)
+            ctx.stroke(p, with: .color(color), style: StrokeStyle(lineWidth: 3, lineCap: .round))
+            let ring = CGRect(x: b.x - r, y: b.y - r, width: 2 * r, height: 2 * r)
+            ctx.fill(Path(ellipseIn: ring), with: .color(PC.tile))
+            ctx.stroke(Path(ellipseIn: ring.insetBy(dx: 1.2, dy: 1.2)), with: .color(color), lineWidth: 2.5)
+        }
+        .accessibilityHidden(true)
     }
 }

@@ -12,6 +12,9 @@ struct PSulyHetPage: View {
     let store: SulyStore?
     let hue: PCHue
     let onBack: () -> Void
+    @Environment(\.openAccount) private var openAccount
+    @Environment(\.openBell) private var openBell
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
 
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
@@ -30,11 +33,11 @@ struct PSulyHetPage: View {
         }
         PCPage(tab: .test, lean: nil) {
             HStack(spacing: 8) {
+                // the same head as the Súly page: back on the left, the bell and the settings on the right
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
-                PCWordmark(compact: true)
-                Spacer(minLength: 8)
-                Color.clear.frame(width: 40, height: 40)
+                PCBellButton(count: csengo?.count ?? 0) { openBell() }
+                PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular) { openAccount() }
             }
             .frame(height: 48)
         } content: {
@@ -45,7 +48,6 @@ struct PSulyHetPage: View {
                 VStack(spacing: PC.gap * 2) {
                     summary(PSulyWeekBuild.summary(w, previous: i + 1 < starts.count ? week(i + 1, [:]) : nil),
                             loading: !energy.done.contains(w.start))
-                    chart(w)
                     days(w)
                     if i == starts.count - 1 {
                         Text("A régebbi méréseid a trendben élnek tovább.").font(PText.small).foregroundStyle(PC.ink3)
@@ -111,53 +113,50 @@ struct PSulyHetPage: View {
         }
     }
 
-    // MARK: The chart
-
-    private func chart(_ w: PSulyWeek) -> some View {
-        let todayIndex = w.days.firstIndex(where: \.isToday)
-        let days: [PCEnergyWeek.Day] = (0..<7).map { k in
-            let d = k < w.days.count ? w.days[k] : nil
-            return PCEnergyWeek.Day(label: PSulyWeekBuild.shortDays[k], weight: d?.weight,
-                                    eaten: d?.energy.eaten.map(Double.init), burned: d?.energy.burned.map(Double.init),
-                                    workout: d?.energy.workout.map(Double.init), lit: k == todayIndex)
-        }
-        return PCWell(padding: 16, radius: PC.tileRadius) {
-            VStack(alignment: .leading, spacing: 12) {
-                PCEnergyWeek(days: days, hue: hue).frame(height: 230)
-                PCEnergyKey()
-            }
-        }
-        .accessibilityHidden(true)   // every number is spoken by the day rows below
-    }
-
     // MARK: The days
 
+    /// The days in order, Monday first (owner 2026-12-19, „C"): each a row with its weight and, under it, two thin bars on
+    /// one scale for the week, what he ate and what he burned, with their numbers; the workout and his note when there
+    /// is one. Read like a table; the old chart over it left.
     @ViewBuilder private func days(_ w: PSulyWeek) -> some View {
         if w.days.isEmpty {
             PSulyQuiet(text: "Ez a hét még nem kezdődött el.")
         } else {
+            let top = Double(max(w.days.flatMap { [$0.energy.eaten ?? 0, $0.energy.burned ?? 0] }.max() ?? 0, 1))
             PCTray {
                 VStack(spacing: 0) {
-                    ForEach(Array(w.days.reversed().enumerated()), id: \.element.id) { i, d in
+                    ForEach(Array(w.days.enumerated()), id: \.element.id) { i, d in
                         if i > 0 { PCRule() }
-                        dayRow(d)
+                        dayRow(d, top: top)
                     }
                 }
             }
         }
     }
 
-    private func dayRow(_ d: PSulyDay) -> some View {
+    private func dayRow(_ d: PSulyDay, top: Double) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 Text(d.isToday ? "Ma" : "\(d.weekday), \(sulyShortDate(d.date))").font(PText.strong).foregroundStyle(PC.ink)
                 Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: 3) {
-                        Text(d.weight.map(sulyKg) ?? "–").font(PCFont.number(22, .semibold, relativeTo: .title3))
-                            .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
-                        if d.weight != nil { Text("kg").font(PText.small).foregroundStyle(PC.ink3) }
-                    }
+                HStack(alignment: .firstTextBaseline, spacing: 3) {
+                    Text(d.weight.map(sulyKg) ?? "–").font(PCFont.number(22, .semibold, relativeTo: .title3))
+                        .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
+                    if d.weight != nil { Text("kg").font(PText.small).foregroundStyle(PC.ink3) }
+                }
+            }
+            if d.energy.eaten != nil || d.energy.burned != nil {
+                VStack(spacing: 6) {
+                    bar("fork.knife", d.energy.eaten, top: top, hue: .food)
+                    bar("flame.fill", d.energy.burned, top: top, hue: .load)
+                }
+            }
+            if let wk = d.energy.workout {
+                HStack(spacing: 6) {
+                    PCSymbol("dumbbell.fill").font(.footnote).foregroundStyle(PCHue.load.text)
+                    Text((d.energy.workouts.first.map { $0 + (d.energy.workouts.count > 1 ? " +\(d.energy.workouts.count - 1)" : "") + ", " } ?? "")
+                         + PSulyWeekBuild.kcal(wk) + " kcal")
+                        .font(PText.small).foregroundStyle(PC.ink2).lineLimit(1)
                 }
             }
             if let note = d.logs.first?.note {
@@ -166,36 +165,27 @@ struct PSulyHetPage: View {
                     Text(note).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if d.energy.eaten != nil || d.energy.burned != nil {
-                HStack(spacing: 16) {
-                    metric("fork.knife", d.energy.eaten, hue: .food)
-                    metric("flame.fill", d.energy.burned, hue: .load)
-                    if let w = d.energy.workout {
-                        HStack(spacing: 5) {
-                            PCSymbol("dumbbell.fill").font(.footnote).foregroundStyle(PCHue.load.text)
-                            Text(PSulyWeekBuild.kcal(w)).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
-                            if let name = d.energy.workouts.first {
-                                Text(name + (d.energy.workouts.count > 1 ? " +\(d.energy.workouts.count - 1)" : ""))
-                                    .font(PText.small).foregroundStyle(PC.ink3).lineLimit(1)
-                            }
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-            }
         }
         .padding(.horizontal, 18).padding(.vertical, 14)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PSulyWeekBuild.spoken(d))
     }
 
-    private func metric(_ symbol: String, _ v: Int?, hue: PCHue) -> some View {
-        HStack(spacing: 5) {
-            PCSymbol(symbol).font(.footnote).foregroundStyle(hue.text)
-            Text(v.map(PSulyWeekBuild.kcal) ?? "–").font(PCFont.number(15, .semibold, relativeTo: .subheadline))
-                .foregroundStyle(v == nil ? PC.ink3 : PC.ink)
+    /// One thin bar on the week's scale with its glyph in front and its number after it.
+    private func bar(_ symbol: String, _ v: Int?, top: Double, hue: PCHue) -> some View {
+        HStack(spacing: 8) {
+            PCSymbol(symbol).font(.caption).foregroundStyle(hue.text).frame(width: 16)
+            GeometryReader { g in
+                Capsule().fill(hue.strong.opacity(v == nil ? 0 : 0.85))
+                    .frame(width: v.map { max(6, g.size.width * CGFloat(Double($0) / top)) } ?? 0, height: 8)
+                    .frame(maxHeight: .infinity)
+            }
+            .frame(height: 12)
+            Text(v.map(PSulyWeekBuild.kcal) ?? "–").font(PCFont.number(14, .medium, relativeTo: .footnote))
+                .foregroundStyle(v == nil ? PC.ink3 : PC.ink2).frame(width: 52, alignment: .trailing)
         }
     }
+
 }
 
 // MARK: - Week by week
