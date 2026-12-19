@@ -5,7 +5,8 @@ import BoopDesign
 /// **Napló in Porcelán** (experiment mezo-r36n9.438): how am I, what happened? The same stores, rules, sheets and
 /// covers as `NaploPage` (same init) — only the face is new: the day's four moments, right under them the
 /// journal as a writing well, the averages as a free carousel, the manual rows as a raised shelf, the automatic ones
-/// pressed in; no Atlas message here (owner, 2026-12-17). The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
+/// pressed in; no Atlas message here (owner, 2026-12-17); no Edzés line, and a closed past day shows its evening under the well
+/// (row 11, owner 2026-12-19). The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
 struct PNaploPage: View {
     let onTab: (VKTab) -> Void
     /// „A heted”: the door opens the weekly page.
@@ -219,6 +220,9 @@ struct PNaploPage: View {
                               onSave: { Task { await saveJournal(env) } }, onLonger: { journalOpen = true },
                               isToday: isToday)
 
+        // a closed past day's evening (row 11 `mezo-r36n9.421.11`, owner 2026-12-19)
+        if !isToday, let close = ledger.close { PNaploEveningSummary(close: close, day: ledger) }
+
         if !averages.isEmpty { PNaploAverageCarousel(items: averages) }
 
         if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }   // right under the day's check-ins
@@ -306,18 +310,7 @@ struct PNaploPage: View {
         let n = numbers(env, day: d, brief: brief)
         let loading = brief == nil
 
-        // Edzés opens the Edzés page, so it is the one raised line here
-        Button { onTab(.edzes) } label: {
-            PCTile(padding: 0, tint: .load) {
-                PNaploRow(symbol: "dumbbell.fill", hue: .load, title: "Edzés",
-                          value: n.edzes.map { "\($0) perc" } ?? (brief?.day.session.map { _ in "tervezett" } ?? "0 perc"),
-                          valueColor: n.edzes == nil ? PC.ink3 : PC.ink2, opens: true)
-            }
-        }
-        .buttonStyle(PCPress())
-        .accessibilityLabel("Edzés: " + (n.edzes.map { "\($0) perc" } ?? "nincs kész edzés"))
-        .accessibilityHint("Megnyitja az Edzés oldalt")
-
+        // no Edzés line: the owner took the whole training block off the Napló (2026-12-19, `mezo-r36n9.421.11`)
         PNaploWellList {
             PNaploRow(symbol: "figure.walk", hue: .load, title: "Lépés",
                       value: n.steps.map { "\(naploGrouped($0)) / \(naploGrouped(n.stepsGoal))" } ?? (loading ? "–" : "nincs adat")) {

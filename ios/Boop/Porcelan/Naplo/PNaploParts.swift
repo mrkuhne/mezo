@@ -601,7 +601,13 @@ struct PNaploJournalSheet: View {
                     .accessibilityLabel("Kész")
             }
         }
-        .onAppear { focused = true }
+        .onAppear {
+            #if DEBUG
+            // Simulator review: `-pcWhenCalendar YES` drops the calendar open; the keyboard stays down for the still.
+            if UserDefaults.standard.bool(forKey: "pcWhenCalendar") { return }
+            #endif
+            focused = true
+        }
         .presentationDetents([.large])
         .presentationBackground(skin.ground)
         .presentationCornerRadius(34)

@@ -149,6 +149,10 @@ public struct PCWhenPicker: View {
     let onYesterday: () -> Void
     let onOther: () -> Void
     @State private var picking = false
+    /// What was chosen when the calendar opened, and whether a day was tapped since: closing it untouched puts „Ma” back.
+    @State private var openedFrom: Pick?
+    @State private var tapped = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(title: String, withTime: Bool = false, label: String, pick: Pick, picked: Binding<Date>,
                 range: ClosedRange<Date>, onNow: @escaping () -> Void, onYesterday: @escaping () -> Void,
@@ -170,25 +174,57 @@ public struct PCWhenPicker: View {
                 VStack(alignment: .leading, spacing: 8) { chips }
             }
             if picking {
-                DatePicker("Mikor", selection: $picked, in: range,
-                           displayedComponents: withTime ? [.date, .hourAndMinute] : [.date])
-                    .datePickerStyle(.compact).labelsHidden().tint(PC.action)
-                    .environment(\.locale, Locale(identifier: "hu_HU"))
-                    .frame(minHeight: 44)
+                if withTime {
+                    DatePicker("Mikor", selection: $picked, in: range, displayedComponents: [.date, .hourAndMinute])
+                        .datePickerStyle(.compact).labelsHidden().tint(PC.action)
+                        .environment(\.locale, Locale(identifier: "hu_HU"))
+                        .frame(minHeight: 44)
+                } else {
+                    // the month drops open under the chips; a picked day closes it (owner, 2026-12-19, `mezo-r36n9.421.11`)
+                    PCWell(padding: 8) {
+                        DatePicker("Melyik nap", selection: Binding(get: { picked }, set: { picked = $0; tapped = true; drop(false) }),
+                                   in: range, displayedComponents: [.date])
+                            .datePickerStyle(.graphical).labelsHidden().tint(PC.action)
+                            .environment(\.locale, Locale(identifier: "hu_HU"))
+                    }
+                    .transition(.opacity.combined(with: .move(edge: .top)))
+                }
                 Text("Egy hétre visszamenőleg tudsz rögzíteni.").font(PCFont.footnote).foregroundStyle(PC.ink3)
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(title): \(label)")
+        #if DEBUG
+        // Simulator review: `-pcWhenCalendar YES` opens the day picker's calendar.
+        .onAppear { if !withTime, UserDefaults.standard.bool(forKey: "pcWhenCalendar") { picking = true; onOther() } }
+        #endif
     }
 
     @ViewBuilder private var chips: some View {
-        PCChip(withTime ? "Most" : "Ma", selected: pick == .now && !picking) { picking = false; onNow() }
-        PCChip("Tegnap", selected: pick == .yesterday && !picking) { picking = withTime; onYesterday() }
-        PCChip(withTime ? "Más időpont" : "Más nap", selected: picking) {
-            picking.toggle()
-            if picking { onOther() }
+        PCChip(withTime ? "Most" : "Ma", selected: pick == .now && !picking) { drop(false); onNow() }
+        PCChip("Tegnap", selected: pick == .yesterday && !picking) { if withTime { picking = true } else { drop(false) }; onYesterday() }
+        if withTime {
+            PCChip("Más időpont", selected: picking) {
+                picking.toggle()
+                if picking { onOther() }
+            }
+        } else {
+            // „Más nap" is a small calendar (owner, 2026-12-19: „a másik nap gomb béna, legyen egy kis naptár ikon helyette
+            // és akkor nyíljon le egy naptár"); it stays filled while another day is the choice
+            PCRoundButton("calendar", label: "Más nap", filled: pick == .other || picking) {
+                let open = !picking
+                if open { openedFrom = pick; tapped = false }
+                drop(open)
+                if open { onOther() } else if !tapped, openedFrom == .now { onNow() }
+            }
+            .accessibilityHint(picking ? "Bezárja a naptárt" : "Naptárt nyit")
+            .accessibilityAddTraits(pick == .other ? .isSelected : [])
         }
+    }
+
+    private func drop(_ open: Bool) {
+        guard open != picking else { return }
+        if reduceMotion { picking = open } else { withAnimation(PCMotion.component) { picking = open } }
     }
 }
 
