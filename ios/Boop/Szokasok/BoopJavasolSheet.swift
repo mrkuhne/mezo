@@ -97,13 +97,7 @@ struct BoopJavasolSheet: View {
     }
 
     private func pick(_ s: SzSuggestion) {
-        let key = store.chains.contains { $0.key == s.chainKey } ? (s.chainKey ?? chainKey) : chainKey
-        var d = HabitDraft(chainKey: key)
-        d.step = 2
-        d.act = s.title
-        if let a = s.anchorCopy, !a.isEmpty { d.anchor = .own(a) }
-        if let c = s.celebration, !c.isEmpty { d.celebration = c }
         dismiss()
-        onPick(SzWizardLaunch(draft: d))
+        onPick(.suggestion(s, pickedChain: chainKey, chains: store.chains))
     }
 }

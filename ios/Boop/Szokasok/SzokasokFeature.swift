@@ -33,3 +33,17 @@ struct SzWizardLaunch: Identifiable {
         return SzWizardLaunch(draft: d)
     }
 }
+
+extension SzWizardLaunch {
+    /// „Boop / Atlas javasol": an idea becomes a draft at the anchor step with its act, anchor and celebration, in the
+    /// idea's own chain when he has it, else in the chain he picked. Both looks' sheets hand over through here.
+    static func suggestion(_ s: SzSuggestion, pickedChain: String, chains: [SzChainView]) -> SzWizardLaunch {
+        let key = chains.contains { $0.key == s.chainKey } ? (s.chainKey ?? pickedChain) : pickedChain
+        var d = HabitDraft(chainKey: key)
+        d.step = 2
+        d.act = s.title
+        if let a = s.anchorCopy, !a.isEmpty { d.anchor = .own(a) }
+        if let c = s.celebration, !c.isEmpty { d.celebration = c }
+        return SzWizardLaunch(draft: d)
+    }
+}
