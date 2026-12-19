@@ -2321,8 +2321,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   fixes and removals neutral), title, round close; the card's picture; the problem line, the round pencil and the one
   filled action (`PCSecondaryButton(destructive:)` for a removal). Read-only facts sit in one well with hairlines; a
   closed card sinks into a well with its round undo; „Megnyitom neked" is a raised `PCShelfRow`.
-- **Still old (row 3b):** the „miért / források" sheet (`ChatDetailSheet` + `MemoryGroupsView` / `MemoryGistView`) and
-  the recipe / week page (`ChatPlanPage`, now internal so the Porcelán plan card can open it).
+- **Row 3b** rebuilt the „miért / források" sheet and the recipe / week page (section below).
 - Fresh review round: the supplement's dose is one line (`PChatField(single:)`, VoiceOver „Adag”), a plan card with
   no rows draws no empty well (`PPlanRows`), the answer's mark pills take a 44-pt tap.
 - Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer|chatBroken|chatCards
@@ -2381,6 +2380,30 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - Review: `-preview shell -porcelan YES -previewSzokasok YES [-pSzOpen habit|lanc|javasol]
   [-pSzState failed|offline|loading|empty]` (a fresh simulator: launch once with `-porcelan NO` so Ma's brief loads).
   Plan and parity (64 rows): [`2026-12-19-atepites-29-szokasok`](../superpowers/plans/2026-12-19-atepites-29-szokasok.md).
+### Porcelán chat answer sheets (row 3b, `mezo-r36n9.421.20`, 2026-12-19)
+
+- **Doors:** `PChatAnswer`'s marks open `PChatDetailSheet(detail:message:onHide:onClose:)` as a `.sheet` with
+  `pcSheetStyle([.large])` (the old look keeps its `ChatDetailSheet` full-screen cover); `PChatPlanCard`'s „Megnézem"
+  opens `PChatPlanPage` over the same `ChatActionPayload` binding and confirm closure as the old `ChatPlanPage`.
+- **The sheet** (`PChatDetailSheet.swift`, `PChatDetailParts.swift`, `PChatDetailLook.swift`): `PCSheetPage` with one
+  scene (sources `tervez`, memories `iras`, facts `profil`, experts none), neutral; a source's or topic's hue only on its
+  seat (`PChatDetailLook.domainHue` / `topicHue`: sleep and body violet, food honey, training rose, calendar teal,
+  memory sky; health violet). Sources: `PChatLookupPath` („Így néztem utána", numbered seats), then each source in its
+  shape (`PChatDetailLook.shape`: memory hits as `PChatMemoryGist` dialogue, a long look-up as a raised tile „Mind a
+  N sor" → the inner page, one line, sections). Memories: `PChatMemoryTimeline` (what the answer was built on, match bar,
+  „Nem ide illik" / „Visszahozom") and `PChatMemoryGroups` (families folded on one tray). Facts: `PChatRing` + legend,
+  topics in wells, „Mind a N tény" → a numbered inner page. Experts: faces, quotes in wells.
+- **Inner page** `PChatDetailPageView`: round back (VoiceOver escape goes back too), hero seat, numbered rows or a
+  `PCCarousel` of week days (`PChatDetailLook.swipes`: three or more titled parts of at most 8 lines) or stacked wells.
+- **Recipe / week** (`PChatPlanPage.swift`): kcal + `PChatMacros` in a well, `PCStepper` „Adag" (1–12, amounts scale
+  through the shared `ChatPlanPage.scaled`), ingredients as `PChatAmountRow` (− below one step removes it), steps
+  numbered; the week as day groups with flame kcal and meal rows with „változott"; `PCSheetFoot` confirm, off when offline.
+- **3a leftovers:** `PChatChip` (the chat's chips, 44-pt tap; the kit's `PCChip` fix is its own issue) and
+  `PChatLook.symbol` „allergens" for a food-settings card that loosens a rule.
+- Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer -previewDetail
+  chatSources|chatMemories|chatFacts|chatCouncil [-pcDetailPage YES]`, `-previewOpen chatCards -chatCard recipe|menu
+  -chatCardEdit YES [-previewOffline YES]`. Tests: `BoopTests/PChatLapokTests`. Plan and parity (42 rows):
+  [`2026-12-19-atepites-3b-chat-lapok`](../superpowers/plans/2026-12-19-atepites-3b-chat-lapok.md).
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
