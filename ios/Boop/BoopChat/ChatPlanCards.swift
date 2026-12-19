@@ -425,7 +425,8 @@ private struct RutinFace: View {
 
 // MARK: - A recipe or a week on its own page
 
-private struct ChatPlanPage: View {
+/// Also opened from the Porcelán plan card (`PChatPlanCard`) until its own row (3b) rebuilds it.
+struct ChatPlanPage: View {
     let action: ChatAction
     let now: Date
     @Binding var payload: ChatActionPayload

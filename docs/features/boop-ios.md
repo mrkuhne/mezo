@@ -2294,9 +2294,8 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   growing at xxLarge), `PChatModeMenu`, `PChatDrawer` + `PChatSearchResults` (a floating rounded panel almost the
   screen's width, owner 2026-12-19), `PChatAttachSheet` (four doors, clay `gallery` / `file` icons), `PChatFileCard`,
   `PChatPhotoStrip`, `PChatPhotoGrid`, `PChatSettingsSheet`. Neutral, no area hue (#274).
-- **The door is closed** (`PChatDoor.opened == false`, owner #277 „Ajtó a válaszokkal"): with the switch on the chat is
-  still today's chat, so no screen mixes Porcelán and the old answers. Row 3 („Beszélgetés · válaszok":
-  `ChatAnswerView`, `ChatRichText`, `ChatActionCards` and the sheets they open) flips it to `true`.
+- **The door was closed** until the answers were rebuilt (owner #277 „Ajtó a válaszokkal"); row 3a opened it
+  (`PChatDoor.opened == true`, #279), see the next section.
 - **Shared, not forked:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
   `ChatBubblePhotos(porcelain:)` (one loader, two grids). The old screens' words stay („Boop beállításai"); the new frame
   says Atlas (`Personality.porcelainTitle`).
@@ -2306,6 +2305,28 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   Tests: `BoopTests/PChatVazTests`. Plan and parity list (63 rows):
   [`2026-12-19-atepites-2-chat-vaz`](../superpowers/plans/2026-12-19-atepites-2-chat-vaz.md).
 
+
+### Porcelán chat answers, the door open (row 3a, `mezo-r36n9.421.19`, 2026-12-19)
+
+- **The same seam, two drawings.** `BoopTabView.conversation()` draws `PChatAnswer` / `PChatRichText` (streaming) when
+  `PChatDoor.open`, else `ChatAnswerView` / `ChatRichText`. `PChatActionCards.init(_:)` takes the very `ChatActionCards`
+  value `BoopTabView.cards(_:_:)` builds, so the confirm / undo / dismiss / reopen / open / say / edit closures are one.
+- **Atlas's answer** (`PChatAnswer.swift`): the words flat, Outfit headings; raised mark pills (`magnifyingglass`,
+  `brain.head.profile`, `book.pages.fill`, `person.2.fill` + count; pressed in while the counts are pending); three
+  drawn reactions, the picked one pressed in; „Mélyebben · n" as a raised secondary; what Atlas learned
+  (`PChatTurnMemory`) in a well with the pearl and round Igen / Ne / Visszavonom.
+- **Proposal cards** (`PChatCards.swift`, `PChatPlanCards.swift`, `PChatDailyCards.swift`): `PChatCardFrame` = one white
+  raised tray, the clay icon on a seat in the **written area's hue** (`PChatLook.symbol` / `.hue`: water and journal
+  blue, weight and experiment violet, check-in, habit and Rutin teal, food honey, workouts and sport rose; ticks,
+  fixes and removals neutral), title, round close; the card's picture; the problem line, the round pencil and the one
+  filled action (`PCSecondaryButton(destructive:)` for a removal). Read-only facts sit in one well with hairlines; a
+  closed card sinks into a well with its round undo; „Megnyitom neked" is a raised `PCShelfRow`.
+- **Still old (row 3b):** the „miért / források" sheet (`ChatDetailSheet` + `MemoryGroupsView` / `MemoryGistView`) and
+  the recipe / week page (`ChatPlanPage`, now internal so the Porcelán plan card can open it).
+- Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer|chatBroken|chatCards
+  -chatCard move|meal|multi|habit|recipe|rutin|workoutq|workout|plans|states|tick [-chatCardEdit YES] [-previewOffline YES]`.
+  Tests: `BoopTests/PChatVazTests` (`doorOpenedWithTheAnswers`, `everyCardKindHasAMark`). Plan and parity (85 rows):
+  [`2026-12-19-atepites-3-chat-valaszok`](../superpowers/plans/2026-12-19-atepites-3-chat-valaszok.md).
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
