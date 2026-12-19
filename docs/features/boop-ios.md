@@ -2323,6 +2323,8 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   closed card sinks into a well with its round undo; „Megnyitom neked" is a raised `PCShelfRow`.
 - **Still old (row 3b):** the „miért / források" sheet (`ChatDetailSheet` + `MemoryGroupsView` / `MemoryGistView`) and
   the recipe / week page (`ChatPlanPage`, now internal so the Porcelán plan card can open it).
+- Fresh review round: the supplement's dose is one line (`PChatField(single:)`, VoiceOver „Adag”), a plan card with
+  no rows draws no empty well (`PPlanRows`), the answer's mark pills take a 44-pt tap.
 - Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer|chatBroken|chatCards
   -chatCard move|meal|multi|habit|recipe|rutin|workoutq|workout|plans|states|tick [-chatCardEdit YES] [-previewOffline YES]`.
   Tests: `BoopTests/PChatVazTests` (`doorOpenedWithTheAnswers`, `everyCardKindHasAMark`). Plan and parity (85 rows):
