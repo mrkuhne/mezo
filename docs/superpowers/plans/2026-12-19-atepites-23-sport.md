@@ -60,6 +60,21 @@ read-only with delete) · `SportWhySheet`.
 4. **Inner pages:** one raised tray, the open page pressed in, in rose (the Étel search's kinds tray).
 5. **Sheets:** the Keret sheet frame and form parts; effort and day as small raised tiles, the chosen one pressed in.
 
+### After the review (fresh-context, most capable model, 2026-12-19)
+
+The review found the parity list short by two rows; both are now built and counted (146 / 146):
+
+- **The log door on every tab and state.** The old hero carried „Sport rögzítése" everywhere (also loading, empty,
+  error, Hét, Napló, Test); the new head has a round „Sport rögzítése" (pencil) beside the Atlas pearl. A pencil, not a
+  plus, so it does not echo the shell's „+" right below it.
+- **The inner pages' heads.** Hét shows the week's headline („Négy röpi, hat kondi") in its lead and the two-lane
+  sentence from Atlas; Napló and Test have their head sentence from Atlas.
+- Also fixed: the shared „Boop átrendezte a napodat." says Atlas on the new face only (`PSportText.atlas`); with no
+  sport today the lead names the next one („Legközelebb: Röplabda · …") and VoiceOver no longer repeats „Ma nincs
+  sport"; the Test map chips wrap at large text; „Rögzítem most" as on the old page; the event sheet keeps „Mikor
+  lesz?" and a saved event has no empty foot.
+- Left as on the old page: the event read line says the weekday twice („vasárnap · vasárnap 09:00", shared builder).
+
 ## Build (after the OK)
 
 1. Keep the first cut: `ios/Boop/Porcelan/Sport/` (`PSportPage`, `PSportTabs`, `PSportParts`, `PSportSheets`,
@@ -70,14 +85,14 @@ read-only with delete) · `SportWhySheet`.
 
 ## Kész, ha…
 
-- [ ] Parity: 144 / 144 with a still or a test; nothing new invented.
-- [ ] Switch off: `SportRoom` and every sheet unchanged (app tests; one still).
-- [ ] Entries: Edzés card and its buttons, Egyedi sport, „+" Sport, Napló Sport row, room entry with `sub: "log"`.
-- [ ] Looks: light and dark, largest accessibility size, smallest iPhone, empty / loading / error / offline, Reduce Motion.
-- [ ] VoiceOver: every control labelled, removed eyebrows spoken, the figure hidden.
-- [ ] Canon: one coloured card per inner page, rose, one scene, `PCSymbol`, drawn controls; `kanon.md`, `kepek.md`, `IZLES.md`.
-- [ ] Gates: `xcodebuild test` BoopKit + app; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row 23, `kanon.md` §10, `boop-ios.md`, roadmap, decision in `14-decisions.md`.
+- [x] Parity: 146 / 146 with a still or a test; nothing new invented.
+- [x] Switch off: `SportRoom` and every sheet unchanged (app tests; one still).
+- [x] Entries: Edzés card and its buttons, Egyedi sport, „+" Sport, Napló Sport row, room entry with `sub: "log"`.
+- [x] Looks: light and dark, largest accessibility size, smallest iPhone, empty / loading / error / offline, Reduce Motion.
+- [x] VoiceOver: every control labelled, removed eyebrows spoken, the figure hidden.
+- [x] Canon: one coloured card per inner page, rose, one scene, `PCSymbol`, drawn controls; `kanon.md`, `kepek.md`, `IZLES.md`.
+- [x] Gates: `xcodebuild test` BoopKit + app; `gen-codemap`; `lint-docs` 0 errors.
+- [x] Books: `terkep.md` row 23, `kanon.md` §10, `boop-ios.md`, roadmap, decision in `14-decisions.md`.
 - [ ] Shipped: merged to main and pushed; the phone install is the coordinator's (on the owner's word).
 
 ## Amire most adsz engedélyt
