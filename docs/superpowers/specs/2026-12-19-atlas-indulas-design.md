@@ -107,7 +107,60 @@ page says „rövid, laboratóriumi vizsgálatokban" and names the source.
 
 ## 5. Codebase terrain
 
-*(Filled from the investigator's report before the builder check: see §5.1–§5.4.)*
+From the code at main `d0aa4fa75` (raw reports with path:line anchors:
+`docs/superpowers/research/atlas-onboarding/_recon/mai-atlas-kodbol.md` and `_recon/epitesi-terep.md`; re-check an
+anchor before relying on it).
+
+**Where the flow is chosen.** `ios/Boop/RootView.swift` switches on `Session.State` (`loading · signedOut · offline ·
+needsOnboarding(me) · ready(me)`): `.signedOut → AuthFlow()`, `.needsOnboarding → OnboardingFlow(me:)`. No look check
+exists there today; the root already holds `@AppStorage(PCLook.key) newLook`. The two cases become
+`newLook ? P… : old`. **RootView.swift is a shared file**: the diff stays at those two cases, agreed with the chat
+sessions before the edit. The stores the flow needs (`HealthLink`, `TestadatokStore`, `RutinHub`, `SulyStore`) are
+already in the environment for both states. `pcFigureSex` is nil until the profile is saved: the new flow overrides it
+with the just-picked sex, as `OnboardingFlow` does.
+
+**Today's models, reused.**
+- `Session` (`BoopCore`): `signIn`, `register`, `markOnboarded()` (re-reads `/me`), `loginExpired`; errors and their
+  Hungarian texts in `APIErrorText.swift`; local form rules in `Auth/AuthForm.swift` (reused as is).
+- `OnboardingModel` (`BoopCore`): profile → weight → `completeOnboarding`. Today `finish()` runs right after the
+  weight. It gets an **additive** option (default = today, old tests untouched): with it, saving the weight does not
+  complete, the weight can be skipped, and `complete()` is called by the new flow at its end.
+- `HealthLink` (`Connect/`): `requestPermissions()` asks Health then the calendar and sets `connected`. It gets two
+  additive methods (Health alone, calendar alone); the old method stays for the old step.
+- `HealthSync` (`BoopCore/Health`): phase, progress, `pending` and `Summary` counts drive page 14 as they drive
+  today's import step. It **keeps no nights or days**: the insight builder's input is read again from the
+  `HealthReader` protocol (`sleepSamples` → the public pure `buildNights`, `dayTotals`, `workoutChanges`) for the same
+  60 days, after the import finishes. `VitalsStore` already reads this way for the scores.
+- The plan: `TestadatokStore` (`BoopCore`) is the public driver: `saveProfile(TDProfileEdit)` (lifestyle),
+  `tempoPreviews(trajectory:targetKg:)` (the proposal per tempo), `applyGoal` with the pure `tdGoalDraft(...)` (goal,
+  tempo, sleep anchor). `TDWizard` itself keeps private state and is not reused as a view. **The proposal is computed
+  by the server** (`POST /api/seasons/draft/preview`) and **needs a weight**: `SeasonPreviewService.goalFields` throws
+  when there is no weigh-in and no goal. Hence §8's rule for a skipped weight.
+- The Rutin: `RutinHub.startLaunch()` + `RutinWizardCover(launch:hub:)` as the Ma page opens it. „Később" needs no
+  code: with no draft the Ma card says „Építsük fel a Rutinod".
+- Notifications: `SystemReminderCenter().request()`; once allowed, the existing refreshes schedule today's defaults.
+- The Ma page: sections come from the pure `maSections(...)` (shared by both looks, pinned by `MaSectionsTests`: new
+  inputs must default so old expectations hold); the empty card from `NapEmptyState` (`.learning(nights:)`,
+  `nightsNeeded = 14` already exist); first-steps signals: check-ins and the evening close from the day ledger
+  (`RitmusEnvironment`), today's meals need their own light read (the meal store is local to the food page).
+
+**The Porcelán kit** (`BoopKit/Sources/BoopDesign/Porcelan/`; existing files belong to the chat sessions this round,
+so new parts go into **new** kit files): `PCChoiceTiles`, `PCScale` (ruler), `PCWell`, `PCTile`, `PCShelfRow`,
+`PCPrimaryButton`, `PCSecondaryButton`, `PCRoundButton`, `PCAtlasNote` / `PCAtlasMark` (the pearl), `PCDial`, `PCBar`,
+`PCSpark`, `PCDots`, `PCCarousel`, `PCHeadFigure` / `PCFigure`, `PCSymbol`, `PCGround`. Neutral is a convention, not a
+skin: inject no area skin, use `PCHue.action` / `.neutral`. **Missing, to be built:** a full-screen step page with
+progress and back (`PCSheetPage` forces a close button and is for sheets), a text field with a problem line, a birth
+date control (`PCWhenPicker` is for „which day to log"), a page that composes a chart as its hero.
+
+**Sample data.** `PreviewTransport`, `PreviewVitalsReader` and `Session.debugPreview` are `#if DEBUG`, and the phone
+build is Release. The replay therefore cannot use them: §12.
+
+**Project file.** New Swift files need no project edit (file-system synchronized groups). The system dialogs' purpose
+strings are build settings in the shared project file and also show with the switch off: not part of this work.
+
+**Tests that pin today's behaviour:** `OnboardingModelTests`, `SessionTests`, `APIErrorTextTests`, `AuthFormTests`
+(copy never says „Mezo"), `ConnectCopyTests`, `HealthSyncTests`, `NapEmptyStateTests`, `MaSectionsTests`,
+`PorcelanSwitchTests`. Stills: `-porcelan YES`, `-pcSex`, `-pcStill YES`, `-preview onboarding`, `-previewStep …`.
 
 ## 6. The flow
 
@@ -125,13 +178,13 @@ Texts follow `kanon.md` §5; the Hungarian copy below is the draft the look roun
 | 3 | **Nem** | „Szia, ‹név›" · „Férfi vagy nő?" · why: „Ebből számolom az alapigényed." · two raised tiles; the scene switches to the chosen figure at once | `udvozles-p` → `profil` |
 | 4 | **Születési dátum** | „Mikor születtél?" · why: „A korod is számít a számításban." | `profil` |
 | 5 | **Magasság** | „Milyen magas vagy?" · drawn ruler, value pressed in, „centi" | `meres` |
-| 6 | **Súly** | „Mennyi vagy ma?" · why: „Ébredés után a legpontosabb." · ruler, tenths with haptics · „Rögzítem" · quiet „Most nincs mérlegem" (skips; the plan then says what is missing) | `merleg` |
+| 6 | **Súly** | „Mennyi vagy ma?" · why: „Ébredés után a legpontosabb." · ruler, tenths with haptics · „Rögzítem" · quiet „Most nincs mérlegem" (skips; §8 says what the plan shows then) | `merleg` |
 | 7 | **Közbeszúrt: miért együtt** | Drawn bar pair: a rested day and a short-sleep day, the second 385 kcal higher · „Kevés alvás után az emberek átlagosan napi 385 kalóriával többet ettek." · small: „11 rövid, laboratóriumi vizsgálat összesítése · Al Khatib és társai, 2017" · Atlas note: „Ezért nézem egyben az alvásod, az evésed és a mozgásod." · „Tovább" | none (the chart is the hero) |
 | 8 | **Cél** | „Merre tartasz?" · Fogyás · Tartás · Izomépítés (raised tiles, the labels of today's setup) | `cel` |
 | 9 | **Tempó** | „Milyen tempóban?" · the existing tempo choices; skipped for Tartás, as today | `cel` |
 | 10 | **Életmód** | „Milyen egy napod?" · Ülő · Vegyes · Fizikai | `eletmod` |
 | 11 | **Alvás** | „Mikor kelsz?" / „Mikor fekszel le?" (one anchor, switchable, as today) · why: „Az alvásigényt én számolom, az időpontot te adod." | `ebredes` / `alvas` |
-| 12 | **Az alapterved** | „Elkészült az alapterved" · three wells: napi keret (edzésnapon / pihenőnapon), alvásigény, cél és tempó · each row opens its question again (edit one, keep the rest) · „Így jó" saves · without a weight: the calorie well says „Az első mérlegelés után számolom." | `tervez` |
+| 12 | **Az alapterved** | „Elkészült az alapterved" · three wells: napi keret (edzésnapon / pihenőnapon), alvásigény, cél és tempó · each row opens its question again (edit one, keep the rest) · „Így jó" saves · without a weight: §8 | `tervez` |
 | 13 | **Egészség** | „Kössük össze az Egészséget" · three shelf rows with clay icons: alvás · mozgás és pulzus · súly · Atlas note: „Amikor az iPhone megkérdezi, mennyi adatot adjon, a teljeset válaszd: így látom mind a 60 napot." · „Tovább" (opens Apple's sheet) · quiet „Most kihagyom" | `osszekotes` |
 | 14 | **Behúzás** | „Behúzom az elmúlt 60 napot" · drawn dial with percent · live counts „‹n› éjszaka · ‹n› nap · ‹n› edzés" · states: running, done, no data (with the path in the Health app), failed (retry, „Most kihagyom") | `kave` |
 | 15 | **Ezt már látom rólad** | A swipeable row of two or three insight cards (page dots under it), each: one sentence + one drawn chart (§7) · low data: „Még kevés az adat: ‹n› éjszakát látok, 14 kell az első összefüggéshez." · „Tovább" | none (charts) |
@@ -177,8 +230,19 @@ Later, not now: an Atlas-written sentence may be layered on a card (the card kee
 ## 8. The base plan
 
 Uses the existing short-setup engine (the one behind the Testadatok guided setup, steps 4–8): the same inputs (goal,
-tempo, lifestyle, sleep anchor), the same proposal and the same save. No second implementation: page 12 renders that
-proposal; „Így jó" calls the same save. Editing a row re-opens its question page and returns to page 12.
+tempo, lifestyle, sleep anchor), the same server-computed proposal and the same save. No second implementation and no
+local copy of the maths: page 12 renders that proposal; „Így jó" calls the same save. Editing a row re-opens its
+question page and returns to page 12. While the proposal loads the wells show their bones; if it fails, the page says
+so in one line with „Újra próbálom" and still lets the person go on (the answers are kept as below).
+
+**With the weight skipped** the server cannot compute a plan (it needs a weigh-in). Then: the lifestyle is saved as
+usual; goal, tempo and sleep anchor are kept on the device as a *waiting plan*; page 12 shows what is known (cél,
+tempó, kelés vagy fekvés) and in the calorie and sleep-need wells „Az első mérlegelés után számolom."; the flow goes
+on. The first weigh-in from anywhere (the „+" panel, the Test page, a weight that arrives from Apple Health) lets the
+waiting plan be applied through the same save, once, and then it is cleared. The first-steps card of §11 carries the
+fourth row „Első mérlegelés" for such a person and is where the waiting plan is applied (delivery ② completes this
+path; after delivery ① alone a person who skipped the weight has no calorie budget until they set a goal in
+Testadatok, exactly as someone who leaves today's setup early).
 
 ## 9. Permissions
 
@@ -189,8 +253,9 @@ proposal; „Így jó" calls the same save. Editing a row re-opens its question 
 | Notifications | Page 17 | „Tovább" → the standard dialog (explicit, not provisional: the morning message and the check-in reminders should arrive as banners). The reminders that exist today are scheduled with today's defaults once granted |
 | Microphone, camera, alarms | Unchanged: at first use | — |
 
-The purpose strings of the system dialogs still say „A Boop…". They live in the shared project file; changing them to
-„Az Atlas…" is part of this work only if that file is free at build time (one writer), otherwise its own issue.
+The purpose strings of the system dialogs still say „A Boop…". They are settings of the shared project file and show
+with the switch off too, so changing them is **not** part of this work: it belongs to the rename (`mezo-r36n9.421`),
+noted there as an issue.
 
 ## 10. Completion, resume, and the old flow
 
@@ -206,10 +271,11 @@ The purpose strings of the system dialogs still say „A Boop…". They live in 
 ## 11. Delivery 2: the first day on the Ma page (new look only)
 
 - **Három első lépés**: one card on the new Ma page for a person in their first days: első étkezés · első check-in ·
-  esti zárás. Each row opens the existing door; a done row is ticked; the card leaves when all three are done or after
+  esti zárás (plus „Első mérlegelés" first, for a person who skipped the weight: §8). Each row opens the existing door; a done row is ticked; the card leaves when all three are done or after
   the third day. Raised rows (they open something), no new function behind them.
 - **Tanulás kijelzője**: where the page says „Még ismerkedem a ritmusoddal" today, the new look shows the count drawn:
-  „‹n› / 14 éjszaka", and what opens at 14. Read-only (a well).
+  „‹n› / 14 éjszaka", and what opens at 14. Read-only (a well). The count already exists in the empty card's state;
+  only its drawing is new.
 - **The chat's empty page**: for a person with fewer than 14 nights it says „Még ismerkedünk. Miről beszéljünk?"
   instead of „Ismerem a napjaidat…" (the chat pages belong to rows 2–3: agreed with that session, or left as an issue).
 
@@ -218,6 +284,13 @@ The purpose strings of the system dialogs still say „A Boop…". They live in 
 With the new look on, the account sheet has a row „Indulás megnézése". It presents the flow full screen with sample
 data: nothing is read from or written to the account, no system dialog appears (the pages show, „Tovább" goes on),
 closing returns to Settings. This is how the owner walks it on his phone without signing out.
+
+The phone build is Release and the existing sample transports are debug-only, so the flow is written against **one
+small interface with two implementations**: the live one (the session, the stores, Health, the calendar, the
+notification centre) and a sample one compiled into every build (canned answers, a scripted import, a fixed set of
+sample nights, days and workouts that makes every insight kind appear, real-looking but nobody's data). The same sample
+implementation drives the simulator stills and the flow's tests. The account sheet (`Porcelan/Keret/`) gets one row:
+agreed with whoever holds that folder at build time (the Keret run is closed).
 
 ## 13. Parity with today's flow
 
@@ -263,7 +336,9 @@ independent evidence, overlaps the chat rebuild).
 
 **How it is built** (my call; he handed the how over):
 1. **A new flow in its own folder beside the old one, chosen at the root by the switch** (picked). Old files are not
-   edited in behaviour; shared models, stores and the sync are reused; new logic is pure builders with tests.
+   edited in behaviour; shared models, stores and the sync are reused; new logic is pure builders with tests. The flow
+   has one model that owns the page order, the page memory and the completion, and talks to the world through the
+   interface of §12 (live / sample).
 2. Re-skin the old step views in place with `if PorcelanLook.on` branches. Rejected: the step order and the completion
    point differ, so the branches would fork logic inside files the old flow depends on.
 3. A server-driven flow (steps from the backend). Rejected: no server change is wanted, and nothing here needs it.
@@ -293,13 +368,14 @@ both; one plan, one OK ②.
 - [ ] **Switch off:** today's sign-in and first run unchanged: the app's tests pass untouched, one still per screen.
 - [ ] **Insights:** the builder's tests cover every kind at, under and over its floor, the ranking, the fallback and
       the low-data state; no sentence without its own data.
-- [ ] **Plan:** page 12 shows the same numbers the short setup shows for the same answers (test); a skipped weight is
-      handled.
+- [ ] **Plan:** page 12 shows the same numbers the short setup shows for the same answers (test); with the weight
+      skipped the waiting plan is kept, shown honestly, and applied exactly once after the first weigh-in (test).
 - [ ] **Resume:** killing the app on pages 6, 12, 14 and 17 returns to that page; the server mark is set only after
       page 18 (test).
 - [ ] **Permissions:** Health, calendar and notifications are three separate moments, each after its own page; no
       dialog appears in the replay.
-- [ ] **Replay:** reachable from Settings in the new look, writes nothing (test with a recording transport).
+- [ ] **Replay:** reachable from Settings in the new look in a Release build, writes nothing and shows no system
+      dialog (test: the sample implementation records no call to the live one).
 - [ ] **Looks:** light and dark, the largest accessibility text size (scenes leave, nothing clips), the smallest
       iPhone, Reduce Motion; VoiceOver: every control labelled, charts carry their sentence, figures hidden.
 - [ ] **Canon:** neutral skin, one scene per page, symbols through `PCSymbol`, texts Hungarian, „Atlas", no emoji;
