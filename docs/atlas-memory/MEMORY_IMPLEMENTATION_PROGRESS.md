@@ -532,3 +532,35 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   synthesis must write facts the composer can rank as observations (`source` pattern / weekly_review); for 3.3: an
   ended fact leaves every projection through `CurrentFactRule` only while `current-rule` is on; for 4.1: the
   background and the dossier are still separate blocks with their own caps, and `promptChars` is the honest size.
+
+### 2026-12-19 · First real conversation → fixes · (mezo-r36n9.485.29)
+- **What the first production chat showed** (6 turns, evening of the fix-round deploy; texts not copied: [személyes
+  adat]): the pipeline itself was healthy — 12 of 12 `memory_job` rows done on the first attempt, no error; a
+  relationship-sensitive fact was proposed, not auto-learned; a rejected proposal got its veto; the „nothing was
+  forgotten” line answered honestly. Four faults the deterministic rows could not show:
+  1. a remember request about an own trait was confirmed in the reply and then NOT stored — the extractor returned
+     nothing, nothing was logged, nobody told the owner;
+  2. a remember request about a known person was refused with the self-fact rule's wording;
+  3. a correction („Bocs, <másik nap>…”) never reached the person fact stored one turn earlier, and came back as a
+     self-fact proposal generalised from a one-off into a habit;
+  4. a second `relationship_state` deactivated the first one by kind.
+- **Fixes (owner: „Javítsd most”), no new switch, no schema / API / iOS change:** scope line to both extractors; turn
+  outcome on the job payload (`MemoryTurnOutcome`) + one log line; „[Megjegyzés nem sikerült]” on the next turn when a
+  remember request kept nothing; person variant of the remember block; linked context for the person extractor
+  (`ELŐZMÉNY`, `EDDIGI TÉNYEK`, `replaces`, `retract`); by-kind deactivation off on the linked path; one-off rules in
+  both structured addenda. Detail: [companion.md](../features/companion.md) (dated note).
+- **Numbers:** full backend suite (Testcontainers) 11 359 tests, 0 failures, 1 skipped on the merged fixes; all 8
+  `AtlasMemoryScenario*EvalIT` green, no baseline edit. None of the four faults is measurable by the scripted rows:
+  each depends on what a real model returns — the case for the measurement redesign on `mezo-r36n9.485.22`.
+- **Eltérések / decisions:**
+  - Two sonnet implementers in isolated worktrees + one fresh-context final review (most capable model): „safe after
+    the listed fixes”, 8 findings, all fixed (false „nem sikerült” for a duplicate person request, opposite orders
+    on a retry, a refused sentence reaching the model through the scope, muted facts in the context list, paused
+    messages as context, unbounded `replaces`, all-or-nothing parse, the person block hiding an own statement).
+  - A look of a person (hair colour) is NOT stored: the five kinds are a DB check and an API enum the installed app
+    decodes. Atlas now says so plainly; a `trait` kind is `mezo-r36n9.485.30` (schema + API + app, visible).
+  - Not fixed: the three wrong rows this conversation left on production (a production data change needs the
+    owner's explicit OK); `person.relationship` is not updated from a learned relationship fact.
+  - The owner's profile name renders as the literal „Owner” in prompts and in person-fact wording — asked.
+- **Switches:** none added.
+
