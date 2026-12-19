@@ -109,7 +109,7 @@ struct PAlvasPage: View {
                         Text(s.map { hoursMinutes($0.totalMin) } ?? "Nincs alvásadat")
                             .font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                             .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if s != nil { Text("alvás").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
+                        if s != nil { Text("alvás").font(PText.strong).foregroundStyle(PC.ink3) }
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.right").font(.headline.weight(.bold)).foregroundStyle(PC.ink3)
                     }
@@ -165,7 +165,7 @@ struct PAlvasPage: View {
                     } else {
                         Color.clear.frame(height: 54)
                     }
-                    if w == nil { Text("Kevés még az adat").font(PCFont.body).foregroundStyle(PC.ink3) }
+                    if w == nil { Text("Kevés még az adat").font(PText.quiet).foregroundStyle(PC.ink3) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -187,7 +187,7 @@ struct PAlvasPage: View {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Text(avg.map { hoursMinutes($0) } ?? "–").font(PCFont.number(28, .semibold, relativeTo: .title))
                             .foregroundStyle(avg == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if avg != nil { Text("átlag").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
+                        if avg != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3) }
                     }
                     .frame(height: 54, alignment: .bottom)
                 }
@@ -203,7 +203,7 @@ struct PAlvasPage: View {
 
     private func doorHead(_ title: String) -> some View {
         HStack {
-            Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+            Text(title).font(PText.title).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 4)
             Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
         }
@@ -257,12 +257,12 @@ struct PAlvasPage: View {
         switch st.id {
         case "sleep-night":
             if let s = brief.day.sleep, !roomShowsHypnogram(s) {
-                Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").font(PText.small).foregroundStyle(PC.ink2)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
             }
         case "bedtime", "wind-down":
             if !brief.tonightTip.isEmpty {
-                Text(brief.tonightTip).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(brief.tonightTip).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
             }
         default:

@@ -118,7 +118,7 @@ struct PTestWeightPage: View {
                     // with data the sentence repeats the trend card and the goal's road: it is spoken, not shown
                     .accessibilityHint(store?.snapshot != nil ? h.sentence : "")
                 if !h.sentence.isEmpty, store?.snapshot == nil {
-                    Text(h.sentence).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
+                    Text(h.sentence).font(PText.quiet).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

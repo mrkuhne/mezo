@@ -48,7 +48,7 @@ struct PSulyHetPage: View {
                     chart(w)
                     days(w)
                     if i == starts.count - 1 {
-                        Text("A régebbi méréseid a trendben élnek tovább.").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                        Text("A régebbi méréseid a trendben élnek tovább.").font(PText.small).foregroundStyle(PC.ink3)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
@@ -71,7 +71,7 @@ struct PSulyHetPage: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "Nem mértél").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
                         .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    if m.averageKg != nil { Text("átlag").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
+                    if m.averageKg != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3) }
                     Spacer(minLength: 8)
                     if let c = m.change, abs(c) >= 0.05 {
                         HStack(spacing: 3) {
@@ -88,8 +88,8 @@ struct PSulyHetPage: View {
                 row("flame.fill", .load, m.burnedAverage.map { "\(PSulyWeekBuild.kcal($0)) kcal égetés naponta" }, loading: loading)
                 if m.workouts > 0 {
                     PCRule(inset: 0)
-                    PFactRow(symbol: "dumbbell.fill", hue: .load, trailing: "\(PSulyWeekBuild.kcal(m.workoutKcal)) kcal") {
-                        Text("\(m.workouts) edzés")
+                    PFactRow(symbol: "dumbbell.fill", hue: .load) {
+                        Text("\(m.workouts) edzés" + (m.workoutKcal > 0 ? ", \(PSulyWeekBuild.kcal(m.workoutKcal)) kcal" : ""))
                     }
                 }
             }
@@ -150,20 +150,20 @@ struct PSulyHetPage: View {
     private func dayRow(_ d: PSulyDay) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(d.isToday ? "Ma" : "\(d.weekday), \(sulyShortDate(d.date))").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Text(d.isToday ? "Ma" : "\(d.weekday), \(sulyShortDate(d.date))").font(PText.strong).foregroundStyle(PC.ink)
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(d.weight.map(sulyKg) ?? "–").font(PCFont.number(22, .semibold, relativeTo: .title3))
                             .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
-                        if d.weight != nil { Text("kg").font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                        if d.weight != nil { Text("kg").font(PText.small).foregroundStyle(PC.ink3) }
                     }
                 }
             }
             if let note = d.logs.first?.note {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     PCSymbol("pencil").font(.footnote).foregroundStyle(hue.text)
-                    Text(note).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text(note).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if d.energy.eaten != nil || d.energy.burned != nil {
@@ -176,7 +176,7 @@ struct PSulyHetPage: View {
                             Text(PSulyWeekBuild.kcal(w)).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
                             if let name = d.energy.workouts.first {
                                 Text(name + (d.energy.workouts.count > 1 ? " +\(d.energy.workouts.count - 1)" : ""))
-                                    .font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1)
+                                    .font(PText.small).foregroundStyle(PC.ink3).lineLimit(1)
                             }
                         }
                     }
@@ -230,8 +230,8 @@ struct PWeekPager<Page: View>: View {
         return HStack(spacing: 4) {
             arrow("chevron.left", label: "Előző hét", enabled: index < count - 1) { go(index + 1) }
             VStack(spacing: 1) {
-                Text(name).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
-                if let range { Text(range).font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                Text(name).font(PText.title).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+                if let range { Text(range).font(PText.small).foregroundStyle(PC.ink3) }
             }
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)

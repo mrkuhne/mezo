@@ -18,7 +18,7 @@ struct PSulyBlockState: View {
             PCWell(padding: 16, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(problem == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.")
-                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        .font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     PCSecondaryButton("Újra", symbol: "arrow.clockwise") { Task { await store.load(force: true) } }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -41,7 +41,7 @@ struct PSulyQuiet: View {
     let text: String
     var body: some View {
         PCWell(padding: 16, radius: PC.tileRadius) {
-            Text(text).font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading)
+            Text(text).font(PText.quiet).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -56,7 +56,7 @@ struct PSulyAgeLine: View {
                 PCSymbol("wifi.slash").accessibilityHidden(true)
                 Text("Nincs net — a \(age) elmentett adatot látod.").fixedSize(horizontal: false, vertical: true)
             }
-            .font(PCFont.footnote).foregroundStyle(PC.worseText)
+            .font(PText.small).foregroundStyle(PC.worseText)
         }
     }
 }
@@ -72,7 +72,7 @@ struct PSulyLogRow: View {
         PCShelfRow(symbol: log.note == nil ? "scalemass.fill" : "pencil", hue: hue, title: title, line: log.note ?? "mérés") {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(sulyKg(log.kg)).font(PCFont.number(19, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                Text("kg").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                Text("kg").font(PText.small).foregroundStyle(PC.ink3)
             }
             .fixedSize()
         }
@@ -92,23 +92,34 @@ struct PSulyAsk: View {
 }
 
 
+// MARK: - One type family
+
+/// The Súly and Alvás pages speak in one type family, the numbers' own (owner 2026-12-19: „miért vannak eltérő betűk
+/// mindenhol?"): titles, rows, quiet words and small marks all in it, each scaling with Dynamic Type.
+enum PText {
+    static let title = PCFont.number(19, .semibold, relativeTo: .headline)
+    static let row = PCFont.number(18, .medium, relativeTo: .body)
+    static let strong = PCFont.number(17, .semibold, relativeTo: .subheadline)
+    static let quiet = PCFont.number(16, .regular, relativeTo: .subheadline)
+    static let small = PCFont.number(14, .regular, relativeTo: .footnote)
+    static let label = PCFont.number(13, .semibold, relativeTo: .caption)
+}
+
 // MARK: - One fact, one row
 
-/// One fact as one self-explaining line: its icon, the words with the number inside them, and at most one short
-/// aside on the right. Never a caption under a value (owner 2026-12-19: „nem kell subtitle").
+/// One fact as one self-explaining line: its icon and the words with the number inside them. No caption under it and
+/// no aside beside it (owner 2026-12-19: „nem kell subtitle", „a terv tök béna ott mellette").
 struct PFactRow<Value: View>: View {
     let symbol: String
     let hue: PCHue
-    var trailing: String? = nil
     @ViewBuilder let value: Value
 
     var body: some View {
         HStack(spacing: 12) {
             PCGlyphSeat(symbol, hue: hue, size: 34)
-            value.font(.system(.body, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
+            value.font(PText.row).foregroundStyle(PC.ink)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            if let trailing { Text(trailing).font(PCFont.body).foregroundStyle(PC.ink3).lineLimit(1) }
+            Spacer(minLength: 0)
         }
         .padding(.vertical, 12)
         .frame(minHeight: 56)
@@ -136,8 +147,8 @@ struct PSulyRoad: View {
                 road(trend: trend, course: course).padding(.bottom, 18)
                 if let rate {
                     PCRule(inset: 0)
-                    PFactRow(symbol: rate > 0.05 ? "arrow.up.right" : (rate < -0.05 ? "arrow.down.right" : "arrow.right"), hue: hue,
-                             trailing: PSulyText.planned(rate: rate, plan: s.season?.weight.kgPerWeek)) {
+                    // the plan's own pace stands in the 12 weeks' drawer; the head's dial already says if he keeps it
+                    PFactRow(symbol: rate > 0.05 ? "arrow.up.right" : (rate < -0.05 ? "arrow.down.right" : "arrow.right"), hue: hue) {
                         Text("\(sulyKg(abs(rate))) kg / hét " + (rate > 0.05 ? "felfelé" : (rate < -0.05 ? "lefelé" : "")))
                             .foregroundStyle(verdictColor(weightVerdict(course: course, kgPerWeek: rate)))
                     }
@@ -166,17 +177,17 @@ struct PSulyRoad: View {
         let w = s.season?.weight
         let band = w?.band ?? s.season?.pillars.weight.band
         if course == .maintain, let band, let trend {
-            PCGoalRoad(.band(low: band.lowKg, high: band.highKg, now: trend), hue: hue, now: "\(sulyKg(trend)) kg",
+            PCGoalRoad(.band(low: band.lowKg, high: band.highKg, now: trend), hue: hue, now: "\(sulyKg(trend)) kg", nowWord: "trend",
                        startLabel: "", endLabel: "\(sulyKg(band.lowKg))–\(sulyKg(band.highKg)) kg")
         } else if let target = w?.targetKg, let trend, let start = w?.series.first?.kg {
-            PCGoalRoad(.toward(start: start, now: trend, target: target), hue: hue, now: "\(sulyKg(trend)) kg",
+            PCGoalRoad(.toward(start: start, now: trend, target: target), hue: hue, now: "\(sulyKg(trend)) kg", nowWord: "trend",
                        startLabel: "\(sulyKg(start)) kg",
                        endLabel: "\(sulyKg(target)) kg" + (sulyDateText(s.season?.pillars.weight.targetDate).map { " · \($0)" } ?? ""))
         } else {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(trend.map { "\(sulyKg($0)) kg" } ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
                     .foregroundStyle(PC.ink)
-                Text("trend").font(PCFont.bodyStrong).foregroundStyle(PC.ink3)
+                Text("trend").font(PText.strong).foregroundStyle(PC.ink3)
             }
         }
     }
@@ -263,7 +274,7 @@ struct PSulyDoors: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("A hét").font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text("A hét").font(PText.title).foregroundStyle(PC.ink)
                         Spacer(minLength: 8)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                     }
@@ -276,7 +287,7 @@ struct PSulyDoors: View {
                                     if isToday { Circle().stroke(hue.strong, lineWidth: 2).frame(width: 26, height: 26) }
                                 }
                                 .frame(height: 26)
-                                Text(PSulyWeekBuild.shortDays[k]).font(isToday ? PCFont.label : PCFont.footnote)
+                                Text(PSulyWeekBuild.shortDays[k]).font(isToday ? PText.label : PText.small)
                                     .foregroundStyle(isToday ? PC.ink : PC.ink3).lineLimit(1).minimumScaleFactor(0.7)
                             }
                             .frame(maxWidth: .infinity)
@@ -299,7 +310,7 @@ struct PSulyDoors: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("12 hét").font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text("12 hét").font(PText.title).foregroundStyle(PC.ink)
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                     }
@@ -328,7 +339,7 @@ struct PSulyDoors: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack {
-                        Text("Testzsír").font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text("Testzsír").font(PText.title).foregroundStyle(PC.ink)
                         Spacer(minLength: 4)
                         Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                     }
@@ -336,7 +347,7 @@ struct PSulyDoors: View {
                     HStack(alignment: .firstTextBaseline, spacing: 3) {
                         Text(fat.map(sulyKg) ?? "–").font(PCFont.number(40, .semibold, relativeTo: .title))
                             .foregroundStyle(fat == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if fat != nil { Text("%").font(PCFont.bodyStrong).foregroundStyle(PC.ink3) }
+                        if fat != nil { Text("%").font(PText.strong).foregroundStyle(PC.ink3) }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)

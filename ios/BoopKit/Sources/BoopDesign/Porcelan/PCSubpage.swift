@@ -13,13 +13,14 @@ public struct PCGoalRoad: View {
     let kind: Kind
     var hue: PCHue
     var now: String?
+    var nowWord: String?
     var startLabel: String
     var endLabel: String
 
     /// `now`: the bead's own number, written over the bead (the card's one big figure); the two ends' numbers sit
     /// under the track.
-    public init(_ kind: Kind, hue: PCHue, now: String? = nil, startLabel: String, endLabel: String) {
-        self.kind = kind; self.hue = hue; self.now = now; self.startLabel = startLabel; self.endLabel = endLabel
+    public init(_ kind: Kind, hue: PCHue, now: String? = nil, nowWord: String? = nil, startLabel: String, endLabel: String) {
+        self.kind = kind; self.hue = hue; self.now = now; self.nowWord = nowWord; self.startLabel = startLabel; self.endLabel = endLabel
     }
 
     /// The bead's place on the track, 0…1 (pure, tested).
@@ -44,9 +45,12 @@ public struct PCGoalRoad: View {
                 GeometryReader { g in
                     let r: CGFloat = 11
                     let x = r + (g.size.width - 2 * r) * CGFloat(p.bead)
-                    Text(now).font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                        .lineLimit(1).fixedSize()
-                        .position(x: min(max(x, 56), g.size.width - 56), y: g.size.height / 2)
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                        Text(now).font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                        if let nowWord { Text(nowWord).font(PCFont.number(16, .regular, relativeTo: .subheadline)).foregroundStyle(PC.ink3) }
+                    }
+                    .lineLimit(1).fixedSize()
+                        .position(x: min(max(x, 80), g.size.width - 80), y: g.size.height / 2)
                 }
                 .frame(height: 40)
             }
@@ -54,7 +58,7 @@ public struct PCGoalRoad: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(startLabel); Spacer(minLength: 8); Text(endLabel).foregroundStyle(hue.text)
             }
-            .font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.7)
+            .font(PCFont.number(15, .medium, relativeTo: .subheadline)).foregroundStyle(PC.ink3).lineLimit(1).minimumScaleFactor(0.7)
         }
         .accessibilityHidden(true)
     }
@@ -122,7 +126,7 @@ public struct PCWeighChart: View {
                     var g = Path(); g.move(to: CGPoint(x: left, y: y(v))); g.addLine(to: CGPoint(x: size.width, y: y(v)))
                     ctx.stroke(g, with: .color(PC.shade(0.08)), lineWidth: 1)
                     let t = String(format: "%.0f", v)
-                    ctx.draw(Text(t).font(.caption2.weight(.medium)).foregroundColor(PC.ink3),
+                    ctx.draw(Text(t).font(PCFont.number(12, .medium, relativeTo: .caption2)).foregroundColor(PC.ink3),
                              at: CGPoint(x: left - 8, y: y(v)), anchor: .trailing)
                 }
                 if let target {
@@ -146,7 +150,7 @@ public struct PCWeighChart: View {
             }
             HStack(spacing: 0) {
                 ForEach(marks.indices, id: \.self) { i in
-                    Text(marks[i]).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
+                    Text(marks[i]).font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
                     if i < marks.count - 1 { Spacer(minLength: 4) }
                 }
             }
@@ -205,7 +209,7 @@ public struct PCEnergyWeek: View {
                         ctx.fill(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(PC.tile))
                         ctx.stroke(Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)), with: .color(hue.strong), lineWidth: 2.2)
                         let t = String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-                        ctx.draw(Text(t).font(.caption2.weight(.semibold)).monospacedDigit().foregroundColor(PC.ink2),
+                        ctx.draw(Text(t).font(PCFont.number(13, .semibold, relativeTo: .caption2)).foregroundColor(PC.ink2),
                                  at: CGPoint(x: c.x, y: c.y - 9), anchor: .bottom)
                     }
                 }
@@ -236,7 +240,7 @@ public struct PCEnergyWeek: View {
             }
             HStack(spacing: 0) {
                 ForEach(days.indices, id: \.self) { i in
-                    Text(days[i].label).font(days[i].lit ? PCFont.label : PCFont.footnote)
+                    Text(days[i].label).font(days[i].lit ? PCFont.number(13, .semibold, relativeTo: .caption) : PCFont.number(14, .regular, relativeTo: .footnote))
                         .foregroundStyle(days[i].lit ? PC.ink : PC.ink3)
                         .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
@@ -255,7 +259,7 @@ public struct PCEnergyKey: View {
             key(PCHue.load.strong.opacity(0.4), "elégetett")
             key(PCHue.load.strong, "ebből edzés")
         }
-        .font(PCFont.footnote).foregroundStyle(PC.ink2)
+        .font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink2)
         .accessibilityHidden(true)
     }
     private func key(_ c: Color, _ t: String) -> some View {
@@ -327,7 +331,7 @@ public struct PCPlanCurve: View {
                 HStack(spacing: 0) {
                     ForEach(labels.indices, id: \.self) { i in
                         if !labels[i].isEmpty || i == 0 || i == labels.count - 1 {
-                            Text(labels[i]).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
+                            Text(labels[i]).font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
                         }
                         if i < labels.count - 1, !labels[i + 1].isEmpty || i + 1 == labels.count - 1 { Spacer(minLength: 0) }
                     }
@@ -397,10 +401,10 @@ public struct PCStageLegend: View {
                 let r = rows[i]
                 HStack(spacing: 10) {
                     Circle().fill(pcStageColor(r.stage)).frame(width: 10, height: 10)
-                    Text(r.label).font(PCFont.bodyStrong).foregroundStyle(PC.ink).frame(minWidth: 64, alignment: .leading)
+                    Text(r.label).font(PCFont.number(17, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink).frame(minWidth: 64, alignment: .leading)
                     PCBar(fraction: r.share, hue: .sleep, height: 6)
                     Text(r.time).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink).fixedSize()
-                    Text("\(Int((r.share * 100).rounded()))%").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    Text("\(Int((r.share * 100).rounded()))%").font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(PC.ink3)
                         .frame(minWidth: 34, alignment: .trailing).fixedSize()
                 }
                 .accessibilityElement(children: .ignore)
@@ -453,7 +457,7 @@ public struct PCWeekBars: View {
             }
             HStack(spacing: 0) {
                 ForEach(labels.indices, id: \.self) { i in
-                    Text(labels[i]).font(PCFont.footnote).foregroundStyle(i == (lit ?? labels.count - 1) ? PC.ink : PC.ink3)
+                    Text(labels[i]).font(PCFont.number(14, .regular, relativeTo: .footnote)).foregroundStyle(i == (lit ?? labels.count - 1) ? PC.ink : PC.ink3)
                         .lineLimit(1).minimumScaleFactor(0.7).frame(maxWidth: .infinity)
                 }
             }

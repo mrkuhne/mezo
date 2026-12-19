@@ -54,7 +54,7 @@ struct PAlvasNightSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     PCGlyphSeat(symbol, hue: hue, size: 30)
-                    Text(title).font(PCFont.label).foregroundStyle(PC.ink2)
+                    Text(title).font(PText.label).foregroundStyle(PC.ink2)
                 }
                 Text(value ?? "–").font(PCFont.number(28, .semibold, relativeTo: .title))
                     .foregroundStyle(value == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
@@ -78,7 +78,7 @@ struct PAlvasNightSheet: View {
                 VStack(alignment: .leading, spacing: 10) {
                     if segs.isEmpty {
                         Text("Az alvásszakaszaidat erről az éjszakáról nem látom, csak a teljes időt.")
-                            .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            .font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     } else {
                         PCHypnogram(segments: segs.map { (stage: $0.stage, minutes: Double($0.minutes)) }).frame(height: 110)
                             .accessibilityElement().accessibilityLabel("Alvásszakaszok")
@@ -88,7 +88,7 @@ struct PAlvasNightSheet: View {
                                 Text(t)
                             }
                         }
-                        .font(PCFont.footnote.weight(.medium)).monospacedDigit().foregroundStyle(PC.ink3)
+                        .font(PText.small.weight(.medium)).monospacedDigit().foregroundStyle(PC.ink3)
                         .accessibilityHidden(true)
                     }
                     if !legend.isEmpty {

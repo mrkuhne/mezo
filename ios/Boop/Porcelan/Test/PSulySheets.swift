@@ -97,7 +97,7 @@ struct PSulyCurveSheet: View {
                         }
                     }
                 }
-                .font(PCFont.footnote).foregroundStyle(PC.ink2)
+                .font(PText.small).foregroundStyle(PC.ink2)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -114,6 +114,11 @@ struct PSulyCurveSheet: View {
                     VStack(alignment: .leading, spacing: 16) {
                         PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)
                             .frame(height: 170)
+                        if let plan = season.weight.kgPerWeek {
+                            PFactRow(symbol: plan > 0 ? "arrow.up.right" : "arrow.down.right", hue: hue) {
+                                Text("A terv heti \(sulyKg(abs(plan))) kg " + (plan > 0 ? "felfelé" : "lefelé"))
+                            }
+                        }
                         if let target = season.weight.targetKg, let start = season.weight.series.first?.kg,
                            let trend = s.trend?.latestTrendKg ?? season.weight.trendKg {
                             HStack(alignment: .top, spacing: 8) {
@@ -145,12 +150,12 @@ struct PSulyCurveSheet: View {
                             if i > 0 { PCRule() }
                             let step = i + 1 < weeks.count ? weeks[i + 1].averageKg.flatMap { p in w.averageKg.map { $0 - p } } : nil
                             HStack(spacing: 12) {
-                                Text(vkSentence(w.label)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                                Text(vkSentence(w.label)).font(PText.strong).foregroundStyle(PC.ink)
                                 Spacer(minLength: 8)
                                 if let step, abs(step) >= 0.05 {
                                     HStack(spacing: 2) {
                                         PCSymbol(step < 0 ? "arrow.down.right" : "arrow.up.right").font(.caption.weight(.bold))
-                                        Text(sulyKg(abs(step))).font(PCFont.footnote.weight(.semibold))
+                                        Text(sulyKg(abs(step))).font(PText.small.weight(.semibold))
                                     }
                                     .foregroundStyle(PC.ink3)
                                 }
@@ -196,7 +201,7 @@ struct PSulyBodySheet: View {
                 ForEach(Array(PSulyText.blocks(PSulyText.body.body).enumerated()), id: \.offset) { _, block in
                     ((try? AttributedString(markdown: block, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
                         .map(Text.init) ?? Text(block))
-                        .font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+                        .font(PText.quiet).foregroundStyle(PC.ink2).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
                 }
             }
             PSulyAsk(title: "Kérdezd Atlast a testedről") { dismiss(); ask() }
@@ -233,12 +238,12 @@ struct PSulyBodySheet: View {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
                 Text(value.map(sulyKg) ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3))
                     .foregroundStyle(value == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                if value != nil, !unit.isEmpty { Text(unit).font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                if value != nil, !unit.isEmpty { Text(unit).font(PText.small).foregroundStyle(PC.ink3) }
                 if trend != 0 {
                     PCSymbol(trend > 0 ? "arrow.up.right" : "arrow.down.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink2)
                 }
             }
-            Text(label).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+            Text(label).font(PText.label).foregroundStyle(PC.ink2).lineLimit(2).fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -256,7 +261,7 @@ struct PSulyBodySheet: View {
                     VStack(alignment: .leading, spacing: 8) {
                         PCSpark(values: samples.map { Optional($0.value) }, hue: hue).frame(height: 120)
                         HStack { Text(shortDate(samples[0].date)); Spacer(); Text("ma") }
-                            .font(PCFont.footnote).foregroundStyle(PC.ink3)
+                            .font(PText.small).foregroundStyle(PC.ink3)
                     }
                 }
             }

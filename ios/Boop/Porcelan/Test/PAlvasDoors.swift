@@ -57,7 +57,7 @@ struct PAlvasDeepSheet: View {
                                 HStack(alignment: .top, spacing: 12) {
                                     PCGlyphSeat("sparkles", hue: hue, size: 38)
                                     (Text(p.lead) + Text(o.bold).fontWeight(.semibold).foregroundColor(PC.ink) + Text(p.tail))
-                                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                                        .font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
                                 .padding(.horizontal, 16).padding(.vertical, 12)
@@ -169,17 +169,17 @@ struct PAlvasHistoryPage: View {
         return PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
             HStack(alignment: .bottom, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("átlag alvás").font(PCFont.label).foregroundStyle(hue.text)
+                    Text("átlag alvás").font(PText.label).foregroundStyle(hue.text)
                     Text(w.average.map { hoursMinutes($0) } ?? "–").font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                         .foregroundStyle(w.average == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 4) {
                     if let b = w.best, let m = b.minutes {
-                        Text("a hét legjobbja").font(PCFont.label).foregroundStyle(PC.ink3)
-                        Text("\(b.weekday) · \(hoursMinutes(m))").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                        Text("a hét legjobbja").font(PText.label).foregroundStyle(PC.ink3)
+                        Text("\(b.weekday) · \(hoursMinutes(m))").font(PText.strong).foregroundStyle(PC.ink)
                     }
-                    Text("\(slept) éjszaka adattal").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    Text("\(slept) éjszaka adattal").font(PText.small).foregroundStyle(PC.ink3)
                 }
                 .lineLimit(1).minimumScaleFactor(0.7)
             }
@@ -214,9 +214,9 @@ struct PAlvasHistoryPage: View {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .firstTextBaseline, spacing: 12) {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(n.weekday + (n.isToday ? " · ma" : "")).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                                    Text(n.weekday + (n.isToday ? " · ma" : "")).font(PText.strong).foregroundStyle(PC.ink)
                                     Text(n.deep.map { "\(sulyShortDate(n.date)) · mély \($0) p" } ?? sulyShortDate(n.date))
-                                        .font(PCFont.footnote).foregroundStyle(PC.ink3)
+                                        .font(PText.small).foregroundStyle(PC.ink3)
                                 }
                                 Spacer(minLength: 8)
                                 Text(n.minutes.map { hoursMinutes($0) } ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3))
