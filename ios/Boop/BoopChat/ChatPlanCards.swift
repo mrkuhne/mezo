@@ -425,7 +425,7 @@ private struct RutinFace: View {
 
 // MARK: - A recipe or a week on its own page
 
-/// Also opened from the Porcelán plan card (`PChatPlanCard`) until its own row (3b) rebuilds it.
+/// The Porcelán plan card opens its own `PChatPlanPage` (row 3b).
 struct ChatPlanPage: View {
     let action: ChatAction
     let now: Date
@@ -493,15 +493,22 @@ struct ChatPlanPage: View {
 
     /// The amounts follow the servings, so one serving stays what it was.
     private func servings(_ t: ChatActionText, _ by: Int) {
-        let next = min(12, max(1, t.servings + by))
-        guard next != t.servings, let items = payload["items"]?.list else { return }
-        let ratio = Double(next) / Double(t.servings)
-        payload["items"] = .list(items.map { v in
+        if let next = Self.scaled(payload, servings: t.servings, by: by) { payload = next }
+    }
+
+    /// The pure step behind the servings stepper, shared with the Porcelán `PChatPlanPage`: nil when nothing changes.
+    static func scaled(_ payload: ChatActionPayload, servings: Int, by: Int) -> ChatActionPayload? {
+        let next = min(12, max(1, servings + by))
+        guard next != servings, let items = payload["items"]?.list else { return nil }
+        var p = payload
+        let ratio = Double(next) / Double(servings)
+        p["items"] = .list(items.map { v in
             guard var o = v.object, let a = o["amount"]?.number else { return v }
             o["amount"] = .number((a * ratio * 100).rounded() / 100)
             return .object(o)
         })
-        payload["servings"] = .number(Double(next))
+        p["servings"] = .number(Double(next))
+        return p
     }
 
     // MARK: Week

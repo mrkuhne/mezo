@@ -93,7 +93,7 @@ enum PChatLook {
         case .sport, .sportEvent: sportSymbol(t.text("sport"))
         case .pantry: "cabinet.fill"
         case .supplement: "pills.fill"
-        case .foodSettings: "gearshape.fill"
+        case .foodSettings: t.payload["weakens"] == .bool(true) ? "allergens" : "gearshape.fill"
         case .fix, .remove: targetSymbol(t.text("target"))
         }
     }
@@ -331,7 +331,7 @@ struct PChatChips: View {
     var body: some View {
         RTWrap(spacing: 8) {
             ForEach(options, id: \.0) { wire, name in
-                PCChip(name, selected: selected == wire) { onPick(wire) }
+                PChatChip(name, selected: selected == wire) { onPick(wire) }
             }
         }
     }
