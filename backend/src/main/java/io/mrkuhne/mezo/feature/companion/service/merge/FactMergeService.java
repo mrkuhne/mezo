@@ -80,18 +80,22 @@ public class FactMergeService {
      */
     public Outcome runFor(UUID userId) {
         boolean synthesis = atlas.backgroundSynthesis();
+        // Atlas 3.2 stale-input guard: the stamps are taken BEFORE the work list is read, once for the whole run. A
+        // change the owner makes at any later moment (while this or an earlier group is being judged, or between
+        // the two reads) leaves a stale stamp behind, and the plan that rests on the old text is refused.
+        Map<UUID, String> stamps = synthesis ? factStamps.stampsOf(userId) : Map.of();
         List<KnowledgeFactEntity> live = mergeable(userId, synthesis);
         Set<String> blocked = ledgerRepository.findByCreatedByAndDeletedFalse(userId).stream()
                 .map(FactMergeLedgerEntity::getMemberKey).collect(Collectors.toCollection(HashSet::new));
         int merged = 0;
         int proposed = 0;
-        Set<String> judged = new HashSet<>();
+        Map<String, List<KnowledgeFactEntity>> judged = new LinkedHashMap<>();
+        Set<String> unsettled = new HashSet<>();
         for (Map.Entry<String, List<KnowledgeFactEntity>> scoped : chunksByCategory(live).entrySet()) {
             List<KnowledgeFactEntity> chunk = scoped.getValue();
             if (chunk.size() < 2) {
                 continue;
             }
-            Map<UUID, String> stamps = Map.of();
             List<FactMergeJudge.JudgedGroup> verdicts;
             if (synthesis) {
                 // Atlas 3.2: the judge is asked only about a group that changed since it last answered for it
@@ -101,15 +105,12 @@ public class FactMergeService {
                 if (digestOf(chunk).equals(seen)) {
                     continue;
                 }
-                // ...and what it is about to read is stamped, so a plan built on it is refused if the owner
-                // changed a member while the model was answering (the stale-input guard)
-                stamps = factStamps.stamps(userId, chunk.stream().map(KnowledgeFactEntity::getId).toList());
                 var answered = judge.judgeAnswered(userId, chunk);
                 if (answered.isEmpty()) {
                     continue; // no answer: not recorded, asked again next week
                 }
                 verdicts = answered.get();
-                judged.add(scoped.getKey());
+                judged.put(scoped.getKey(), chunk);
             } else {
                 verdicts = judge.judge(userId, chunk);
             }
@@ -121,15 +122,18 @@ public class FactMergeService {
                         } else {
                             proposed++;
                         }
+                    } else {
+                        unsettled.add(scoped.getKey()); // refused or overtaken: the group is asked about again
                     }
                 } catch (Exception e) {
+                    unsettled.add(scoped.getKey());
                     log.warn("Fact merge plan failed for user {} — the sweep continues", userId, e);
                 }
                 blocked.add(keyOf(plan));
             }
         }
         if (!judged.isEmpty()) {
-            recordJudged(userId, judged);
+            recordJudged(userId, judged, unsettled);
         }
         notify(userId, merged, proposed);
         return new Outcome(merged, proposed);
@@ -156,19 +160,21 @@ public class FactMergeService {
     }
 
     /**
-     * Atlas 3.2: the judged groups are recorded as the plans LEFT them (merge losers and proposal members are no
-     * longer in the group), so an unchanged next week asks the model nothing. A group that is gone or down to one
-     * fact has nothing to remember.
+     * Atlas 3.2: a judged group is recorded as WHAT THE JUDGE READ, minus the members its plans took out (merge losers,
+     * proposal members), so an unchanged next week asks the model nothing. Recorded with the judged wording, not the
+     * wording after the run: a fact the owner edited, added or moved meanwhile makes next week's digest differ, and the
+     * group is judged again. A group with a refused or failed plan is not recorded at all (asked again next week), and
+     * one that is down to a single fact has nothing to remember.
      */
-    private void recordJudged(UUID userId, Set<String> judged) {
-        Map<String, List<KnowledgeFactEntity>> after = chunksByCategory(mergeable(userId, true));
+    private void recordJudged(UUID userId, Map<String, List<KnowledgeFactEntity>> judged, Set<String> unsettled) {
+        Set<UUID> still = mergeable(userId, true).stream().map(KnowledgeFactEntity::getId).collect(Collectors.toSet());
         String step = io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery.STEP_MERGE;
-        for (String scope : judged) {
-            List<KnowledgeFactEntity> chunk = after.get(scope);
-            if (chunk == null || chunk.size() < 2) {
-                synthesisState.forget(userId, step, scope);
+        for (Map.Entry<String, List<KnowledgeFactEntity>> group : judged.entrySet()) {
+            List<KnowledgeFactEntity> left = group.getValue().stream().filter(f -> still.contains(f.getId())).toList();
+            if (unsettled.contains(group.getKey()) || left.size() < 2) {
+                synthesisState.forget(userId, step, group.getKey());
             } else {
-                synthesisState.record(userId, step, scope, digestOf(chunk));
+                synthesisState.record(userId, step, group.getKey(), digestOf(left));
             }
         }
     }
@@ -210,6 +216,12 @@ public class FactMergeService {
     }
 
     private boolean apply(UUID userId, FactMergePlanner.Plan plan, Map<UUID, String> stamps) {
+        if (!stamps.isEmpty() && plan instanceof FactMergePlanner.Proposal proposed && restatesForgotten(userId, proposed.sentence())) {
+            // Atlas 3.2: a background write that creates text is checked against the forget tombstones first, before
+            // any row lock (the check may call the embedding service)
+            log.info("Fact merge proposal refused for user {} — its sentence may restate a forgotten fact", userId);
+            return false;
+        }
         if (!stamps.isEmpty() && !membersUnchanged(userId, plan, stamps)) {
             // Atlas 3.2 stale-input guard: the owner edited, muted, closed or forgot a member after the judge read
             // it — the verdict is about a text that no longer stands; nothing is written (and nothing is blocked:
@@ -220,13 +232,14 @@ public class FactMergeService {
         if (plan instanceof FactMergePlanner.AutoMerge auto) {
             return applyAutoMerge(userId, auto);
         }
-        FactMergePlanner.Proposal proposal = (FactMergePlanner.Proposal) plan;
-        if (!stamps.isEmpty() && forgetVeto.relearns(userId, proposal.sentence())) {
-            // Atlas 3.2: a background write that creates text is checked against the forget tombstones first
-            log.info("Fact merge proposal refused for user {} — its sentence restates a forgotten fact", userId);
-            return false;
-        }
-        return applyProposal(userId, proposal);
+        return applyProposal(userId, (FactMergePlanner.Proposal) plan);
+    }
+
+    /** Closed on doubt: a sentence that restates a forgotten fact, or that cannot be checked right now, is not written. */
+    private boolean restatesForgotten(UUID userId, String sentence) {
+        var check = forgetVeto.check(userId, sentence);
+        return check == io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors.Check.RESTATES
+                || check == io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors.Check.UNKNOWN;
     }
 
     /** The plan's members still carry the stamps taken before the judge call; locks them for this transaction. */

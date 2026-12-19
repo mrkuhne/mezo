@@ -408,6 +408,23 @@ public class KnowledgeFactService {
     }
 
     /**
+     * Atlas 3.2 ({@code background-synthesis}): the NIGHTLY engine's refute — {@link #muteFromRefutedPattern}, except
+     * that a fact the owner confirmed himself („Így van”) is left alone: the night's statistics never overrule his
+     * word. The pattern still turns refuted; only the fact keeps its seat. Switch off: the plain mute, as before.
+     */
+    @Transactional
+    public void muteFromEngineRefute(UUID userId, UUID factId) {
+        if (atlas.backgroundSynthesis()) {
+            KnowledgeFactEntity fact = repository.findByIdAndCreatedByAndDeletedFalse(factId, userId).orElse(null);
+            if (fact != null && fact.getOwnerConfirmedAt() != null) {
+                log.info("Engine refute leaves fact {} of user {} in place — the owner confirmed it", factId, userId);
+                return;
+            }
+        }
+        muteFromRefutedPattern(userId, factId);
+    }
+
+    /**
      * S7 (mezo-d6ivw.7): the user's own explanation on a csapatfal ügy, remembered as a fact
      * owned by the ügy's character — in every prompt (chat, proactive, csapatfal) from now on.
      * Same precedent as {@code QuestionAnswerService}: the user said it, so no Tudástár accept

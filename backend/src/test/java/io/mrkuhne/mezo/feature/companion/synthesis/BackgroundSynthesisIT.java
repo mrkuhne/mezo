@@ -111,6 +111,7 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService lifeEvents;
     @Autowired private io.mrkuhne.mezo.feature.companion.service.PatternDetectionService patternDetection;
     @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogs;
+    @Autowired private io.mrkuhne.mezo.support.populator.MealPopulator meals;
     @Autowired private ApplicationEvents events;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
 
@@ -265,6 +266,26 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(llm.total.get()).isZero();
     }
 
+    @Test
+    void testNightly_shouldNotRewriteADay_whenOnlyTodaysReadingOfItChanged() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(3);
+        weights.createWeightLog(owner, day.minusDays(1), new BigDecimal("80.0"));
+        meals.createMealWithItems(owner, day, "dinner",
+                java.util.List.of(new io.mrkuhne.mezo.support.populator.MealPopulator.Line("Rakott krumpli", "500", "30", "45", "18", (short) 2)));
+        night(owner);
+        UUID written = dailySummaries.findByCreatedByAndSummaryDate(owner, day).orElseThrow().getId();
+
+        // a new weigh-in on ANOTHER day: the fallback nutrition target of every past day follows the latest weight,
+        // so the model's input for the meal day would read differently now — but nothing was logged for that day
+        weights.createWeightLog(owner, yesterday, new BigDecimal("95.0"));
+        llm.reset();
+        night(owner);
+
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day).orElseThrow().getId()).isEqualTo(written);
+        assertThat(llm.summaries.get()).as("only the day of the new weigh-in is written").isEqualTo(1);
+    }
+
     // ---- the merge acts on change ---------------------------------------------------------------------------------
 
     @Test
@@ -332,6 +353,47 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(mergeLedger.findByCreatedByAndDeletedFalse(owner)).isEmpty();
     }
 
+    @Test
+    void testMerge_shouldRefuseThePlan_whenTheOwnerEditedAFactOfALaterGroupWhileAnEarlierOneWasJudged() {
+        UUID owner = users.createUser().getId();
+        inCategory(fact(owner, "Hétvégén később reggelizik.", null), "life");
+        KnowledgeFactEntity later = inCategory(fact(owner, "hétvégén később reggelizik", null), "life");
+        fact(owner, "Reggel kávét iszik.", null);   // the newer group (fuel) is judged first ...
+        fact(owner, "Este olvasni szokott.", null);
+        llm.duringJudge.set(() -> {                 // ... and while it is, he corrects a fact of the other group
+            UpdateFactRequest edit = new UpdateFactRequest();
+            edit.setFactText("Hétvégén már korán reggelizik.");
+            factService.update(owner, later.getId(), edit);
+        });
+
+        assertThat(merge.runFor(owner)).isEqualTo(new FactMergeService.Outcome(0, 0));
+
+        assertThat(llm.judge.get()).isEqualTo(2);
+        KnowledgeFactEntity corrected = facts.findById(later.getId()).orElseThrow();
+        assertThat(corrected.getFactText()).isEqualTo("Hétvégén már korán reggelizik.");
+        assertThat(corrected.isIncludeInPrompt()).isTrue();
+        assertThat(corrected.getSupersededBy()).isNull();
+        assertThat(mergeLedger.findByCreatedByAndDeletedFalse(owner)).isEmpty();
+
+        merge.runFor(owner);
+        assertThat(llm.judge.get()).as("the refused group is asked about again, the settled one is not").isEqualTo(3);
+    }
+
+    @Test
+    void testEngineRefute_shouldLeaveAFactTheOwnerConfirmed() {
+        UUID owner = users.createUser().getId();
+        KnowledgeFactEntity confirmed = fact(owner, "Stressz rontja az alvást.", null);
+        confirmed.setOwnerConfirmedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        facts.saveAndFlush(confirmed);
+        KnowledgeFactEntity plain = fact(owner, "Hétfőn a legerősebb.", null);
+
+        factService.muteFromEngineRefute(owner, confirmed.getId());
+        factService.muteFromEngineRefute(owner, plain.getId());
+
+        assertThat(facts.findById(confirmed.getId()).orElseThrow().isIncludeInPrompt()).isTrue();
+        assertThat(facts.findById(plain.getId()).orElseThrow().isIncludeInPrompt()).isFalse();
+    }
+
     // ---- recheck: the stale-input guard ---------------------------------------------------------------------------
 
     @Test
@@ -391,6 +453,17 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(picture.indexOf(fresh.getFactText())).isLessThan(picture.indexOf(old.getFactText()));
         assertThat(lineOf(picture, old.getFactText())).contains("régebbi megfigyelés");
         assertThat(lineOf(picture, fresh.getFactText())).doesNotContain("régebbi megfigyelés");
+    }
+
+    @Test
+    void testPicture_shouldNotCallAnObservationOlder_whenItsPatternKeepsRecurring() {
+        UUID owner = users.createUser().getId();
+        // a confirmed pattern's detection stamp is frozen at the confirmation; that it still recurs shows on the fact
+        KnowledgeFactEntity recurring = observation(owner, "Rossz alvás után kevesebbet edz.", 9, Instant.now().minus(200, ChronoUnit.DAYS));
+        recurring.setLastReinforcedAt(Instant.now().minus(5, ChronoUnit.DAYS).truncatedTo(ChronoUnit.MICROS));
+        facts.saveAndFlush(recurring);
+
+        assertThat(factService.renderPromptBlock(owner)).doesNotContain("régebbi megfigyelés");
     }
 
     // ---- the nightly pattern detection never strengthens what the owner closed -------------------------------------
@@ -495,6 +568,11 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         fact.setSource(KnowledgeFactEntity.SOURCE_CHAT);
         fact.setIncludeInPrompt(true);
         fact.setValidTo(validTo);
+        return facts.saveAndFlush(fact);
+    }
+
+    private KnowledgeFactEntity inCategory(KnowledgeFactEntity fact, String category) {
+        fact.setCategory(category);
         return facts.saveAndFlush(fact);
     }
 

@@ -190,4 +190,11 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   real prompt size and never promise a percentage on the old measure (3.1).
 - A duplicate rule that drops a line from the prompt needs clause + word-order checks: sharing every word is not
   saying the same thing (3.1 review).
+- A test hook that edits a fact from inside a service's `REQUIRES_NEW` transaction joins that transaction: a JDBC
+  read in the same call does not see the unflushed change. Simulate "the owner acted meanwhile" on another thread (3.2).
+- The eval's generic tool surface also returns dated history (old turns, summaries); measure "told as current" on the
+  prompt + `factToolKeys`, and remember that a scenario's `forbidden` key means "forgotten" only in forget families (3.2).
+- `knowledge_fact` has no edit timestamp: "did the owner change it meanwhile" is a compare-and-set stamp
+  (`FactStampQuery`), never a clock comparison (3.2).
+- The eval rows without `forget-v2` carry 8 known `runnerErrors` (info); that is the baseline, not a new failure.
 - Add new traps here (short, one line each) when a slice pays for one.

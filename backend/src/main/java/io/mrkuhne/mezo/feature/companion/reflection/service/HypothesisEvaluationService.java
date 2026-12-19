@@ -207,7 +207,7 @@ public class HypothesisEvaluationService {
                 // the nightly gate now contradicts mutes its fact too, the same rule the chip
                 // reply's two-strike refute applies.
                 if (PatternEntity.STATUS_REFUTED.equals(decision.newStatus()) && row.getPromotedFactId() != null) {
-                    knowledgeFactService.muteFromRefutedPattern(userId, row.getPromotedFactId());
+                    knowledgeFactService.muteFromEngineRefute(userId, row.getPromotedFactId());
                 }
             }
         }

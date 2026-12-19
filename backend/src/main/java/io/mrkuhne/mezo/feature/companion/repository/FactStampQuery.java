@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 /**
  * Atlas 3.2 (mezo-r36n9.485.10, the stale-input guard): a stamp of everything about a fact its owner can change —
- * the wording, the prompt seat, the successor link, the validity window, the confirmation and mute times, deletion. A
+ * the wording, the category, the prompt seat, the successor link, the validity window, the confirmation and mute times, deletion. A
  * background writer takes the stamps of the facts it read BEFORE its slow step (a model call) and compares them again
  * in the transaction that writes: a different stamp means the owner (or a forget) was there in between, and the
  * write is refused. Reinforcement counters are not part of it: they are the background's own bookkeeping.
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class FactStampQuery {
 
-    private static final String STAMP = "md5(concat_ws('|', f.fact_text, f.include_in_prompt, f.is_deleted,"
+    private static final String STAMP = "md5(concat_ws('|', f.fact_text, f.category, f.include_in_prompt, f.is_deleted,"
             + " coalesce(f.superseded_by::text, ''), coalesce(f.valid_from::text, ''), coalesce(f.valid_to::text, ''),"
             + " coalesce(f.owner_confirmed_at::text, ''), coalesce(f.muted_at::text, ''), coalesce(f.muted_reason, '')))";
 
@@ -32,6 +32,21 @@ public class FactStampQuery {
     /** fact id → stamp, for the owner's facts among {@code ids} that still exist (a hard-deleted one is absent). */
     public Map<UUID, String> stamps(UUID owner, Collection<UUID> ids) {
         return read(owner, ids, false);
+    }
+
+    /**
+     * Every fact of the owner, stamped. A background step that reads a whole work list takes this BEFORE it loads the
+     * list: a change that lands between the two reads then shows as a stale stamp and the write is refused, instead
+     * of slipping through as "the stamp already knows the new text, the model judged the old one".
+     */
+    public Map<UUID, String> stampsOf(UUID owner) {
+        Map<UUID, String> out = new HashMap<>();
+        jdbc.query("select f.id, " + STAMP + " as stamp from knowledge_fact f where f.created_by = :owner",
+                new MapSqlParameterSource("owner", owner),
+                rs -> {
+                    out.put(rs.getObject("id", UUID.class), rs.getString("stamp"));
+                });
+        return out;
     }
 
     /**

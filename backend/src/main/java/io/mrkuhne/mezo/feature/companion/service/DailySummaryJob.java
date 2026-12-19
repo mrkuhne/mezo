@@ -66,21 +66,8 @@ public class DailySummaryJob {
     public void runFor(UUID userId, LocalDate yesterday) {
         LocalDate from = yesterday.minusDays(properties.summary().catchUpDays() - 1L);
         int generated = 0;
-        if (atlas.backgroundSynthesis()) {
-            // Atlas 3.2: the summaries follow late data (digest-driven, bounded per night) instead of write-once,
-            // and a fact whose validity ended since the last night leaves the derived copies
-            try {
-                var outcome = summaryRefresh.run(userId, yesterday);
-                generated = outcome.written() + outcome.refreshed();
-            } catch (Exception e) {
-                log.warn("Summary refresh failed for user {}", userId, e);
-            }
-            try {
-                endedFactSweep.run(userId);
-            } catch (Exception e) {
-                log.warn("Ended-fact sweep failed for user {}", userId, e);
-            }
-        } else {
+        boolean synthesis = atlas.backgroundSynthesis();
+        if (!synthesis) {
             for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
                 try {
                     DailySummaryEntity summary = dailySummaryService.generate(userId, date);
@@ -145,6 +132,23 @@ public class DailySummaryJob {
                 log.warn("Training-note mention sweep failed for user {}", userId, e);
             }
         });
+        if (synthesis) {
+            // Atlas 3.2: the summaries follow late data (digest-driven, bounded per night) instead of write-once.
+            // After the mention sweeps above on purpose: a mention they write for a past day is part of that day's
+            // summary input, and a refresh that ran first would rewrite the day a second time the next night.
+            try {
+                var outcome = summaryRefresh.run(userId, yesterday);
+                generated = outcome.written() + outcome.refreshed();
+            } catch (Exception e) {
+                log.warn("Summary refresh failed for user {}", userId, e);
+            }
+            // ... and a fact whose validity ended since the last night leaves the derived copies
+            try {
+                endedFactSweep.run(userId);
+            } catch (Exception e) {
+                log.warn("Ended-fact sweep failed for user {}", userId, e);
+            }
+        }
         log.info("Daily-summary run for user {}: {} day(s) processed, {} note(s) embedded in window {}..{}",
                 userId, generated, notes, from, yesterday);
     }

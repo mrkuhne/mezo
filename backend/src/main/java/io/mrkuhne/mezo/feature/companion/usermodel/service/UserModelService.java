@@ -193,9 +193,11 @@ public class UserModelService {
     static final String OLDER_OBSERVATION = "régebbi megfigyelés";
 
     /**
-     * Atlas 3.2 ({@code background-synthesis}): the pattern-sourced facts whose pattern was last detected more than
-     * {@code synthesis-budget.observation-stale-days} before the owner's today. Empty while the switch is off. Day
-     * precision on purpose: the cached prompt prefix must not change from turn to turn.
+     * Atlas 3.2 ({@code background-synthesis}): the pattern-sourced facts that showed no sign of life for more than
+     * {@code synthesis-budget.observation-stale-days} before the owner's today. A sign of life is the newest of: the
+     * pattern's last detection (frozen once the pattern is confirmed), its last re-check, the fact's last
+     * reinforcement (how a confirmed pattern that keeps recurring shows) and the owner's confirmation. Empty while the
+     * switch is off. Day precision on purpose: the cached prompt prefix must not change from turn to turn.
      */
     private Set<UUID> olderObservations(UUID userId, List<KnowledgeFactEntity> rankedFacts, LocalDate today) {
         if (!atlas.backgroundSynthesis() || rankedFacts.stream()
@@ -204,14 +206,24 @@ public class UserModelService {
         }
         java.time.Instant horizon = today.minusDays(atlas.synthesisBudget().observationStaleDays())
                 .atStartOfDay(ownerToday.zone()).toInstant();
-        Set<UUID> patternFacts = rankedFacts.stream()
+        java.util.Map<UUID, KnowledgeFactEntity> patternFacts = rankedFacts.stream()
                 .filter(fact -> KnowledgeFactEntity.SOURCE_PATTERN.equals(fact.getSource()))
-                .map(KnowledgeFactEntity::getId).collect(java.util.stream.Collectors.toSet());
+                .collect(java.util.stream.Collectors.toMap(KnowledgeFactEntity::getId, fact -> fact, (a, b) -> a));
         return patterns.findByCreatedByAndPromotedFactIdIsNotNullAndDeletedFalse(userId).stream()
-                .filter(pattern -> patternFacts.contains(pattern.getPromotedFactId()))
-                .filter(pattern -> pattern.getLastDetectedAt() != null && pattern.getLastDetectedAt().isBefore(horizon))
+                .filter(pattern -> patternFacts.containsKey(pattern.getPromotedFactId()))
+                .filter(pattern -> {
+                    java.time.Instant seen = lastSeen(pattern, patternFacts.get(pattern.getPromotedFactId()));
+                    return seen != null && seen.isBefore(horizon);
+                })
                 .map(io.mrkuhne.mezo.feature.companion.entity.PatternEntity::getPromotedFactId)
                 .collect(java.util.stream.Collectors.toSet());
+    }
+
+    private static java.time.Instant lastSeen(io.mrkuhne.mezo.feature.companion.entity.PatternEntity pattern,
+                                              KnowledgeFactEntity fact) {
+        return java.util.stream.Stream.of(pattern.getLastDetectedAt(), pattern.getRecheckedAt(),
+                        fact.getLastReinforcedAt(), fact.getOwnerConfirmedAt())
+                .filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder()).orElse(null);
     }
 
     private static FactInput older(FactInput fact) {

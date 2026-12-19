@@ -94,7 +94,7 @@ Migration `202612191500_mezo-r36n9.485.10_synthesis_state.sql`. Written only whi
 
 | Where | Meaning |
 |---|---|
-| `daily_summary.input_digest` | SHA-256 of the digest text the summary was written from (`SynthesisDigest`); null on rows written before the switch — the first night stores it without rewriting |
+| `daily_summary.input_digest` | SHA-256 of what was logged for the day when the summary was written (`DailySummaryService.inputDigest`; targets and other as-of-now readings are left out); null on rows written before the switch — the first night stores it without rewriting |
 | `memory_synthesis_state (created_by, step, scope_key)` | primary key; one row per owner, step and scope, cascade-deleted with the user |
 | `step` / `scope_key` | `week_summary`, `month_summary` (scope = period start) · `fact_merge` (scope = `category#chunk`) · `ended_facts` (scope = one fixed key; the value is the last swept owner-day) |
 | `input_digest`, `done_at` | what the step last saw and when — never any user text |
