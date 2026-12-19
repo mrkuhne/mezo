@@ -20,9 +20,9 @@ opens yesterday's review in a Porcelán sheet (`PMaAtlasSheet`), without the „
 | Alvás room (old look until row 24b): „i" | `ScoreInfoSheet` itself picks on `PorcelanLook.on` | `PScoreInfoSheet` |
 | Ma: the Atlas card's right half („Tegnap") | `PMaPage` sheet | `PNapErtekelesSheet` (stills 7–8) |
 | Bell, notifications (`RitmusRouter`), widgets, deep links (`shellPlace`) | — | none of them opens these screens (checked: `CsengoKind`, `RitmusRouter`, `shellPlace` never returns `.score`) |
-| A past day's review on Napló | old `NaploPage` card (switch off) · old day sheet `NapokTab` | the Porcelán Napló page leaves it out on purpose (A4); **a past day's review is reachable in the Napló day detail**, which row 11 (Napló aloldalai, running beside this run) rebuilds: this run gives it `PNapErtekelesBlock` to place there. Until row 11 merges, the review of yesterday is on Ma; older days' reviews wait for row 11 |
+| A past day's review on Napló | old `NaploPage` card (switch off) · old day sheet `NaploDayDetail` (dead since „Korábbi napok" left, 2026-12-07, `mezo-r36n9.288.9`) | **left off on purpose**: the Porcelán Napló's past day shows no Atlas text (A4, owner round 6), and row 11 builds no day detail. With the switch on, **yesterday's review is reachable on Ma** (the Atlas card's right half); an older day's review is not shown in the new look, as the owner decided for Napló |
 
-## Parity list (31 rows: 31 megvan)
+## Parity list (28 rows: 28 megvan; the past-day card stays off on purpose)
 
 **Score page** (`ScoreDetailPage` → `PScoreDetailPage`, shared `ScoreDetailContent`): back · „i" → explainer ·
 the score's name · dial with value, Terhelés band, over-100 bead, no-data dash · verdict word (pill) · „Nincs mai adat" ·
@@ -40,7 +40,8 @@ its glyph, 30-day line, usual band, spoken label) · Health re-read on open · s
 („Atlas a tegnapodról") · the marks · what went well (its old label „Ami jól ment" / „A napod" is spoken) · „Ma erre
 figyelj" with the one thing · „Kérdezem Atlast róla" → chat · the review loads and refreshes as today.
 
-**Past-day card** (`NapErtekelesCard` → `PNapErtekelesBlock`): marks · text · „Másnapra"; placed by row 11.
+**Past-day card** (`NapErtekelesCard`): marks · text · „Másnapra". Not rebuilt: the Porcelán Napló leaves Atlas's
+text about a past day off on purpose (A4); the old card stays for the switch-off look.
 
 ## Built in this run
 
@@ -49,11 +50,10 @@ figyelj" with the one thing · „Kérdezem Atlast róla" → chat · the review
 2. `PNapErtekelesSheet` (new) replaces the generic Atlas sheet for yesterday: the scene card (`este`, as A2 chose),
    the marks as pills, the text flat, „Ma erre figyelj" in a pressed-in well with the target glyph, the round chat
    door; on `pcSheetStyle`.
-3. `PNapErtekelesBlock` (new): the same for a past day inside Napló's day detail, white, no second coloured card.
-4. Score page sync: the page frame `PCPage` (the prototype's pinned header had no shelf, so content ran under the
+3. Score page sync: the page frame `PCPage` (the prototype's pinned header had no shelf, so content ran under the
    buttons), the dial's spoken label, the trend status glyph through `PCSymbol`, Atlas's reading without the old
    default title „Boop olvasata" (the note already says ATLAS).
-5. `PMaAloldalakTextTests`: the explainer keeps every word, the review head and labels, the reading title, the hues.
+4. `PMaAloldalakTextTests`: the explainer keeps every word, the review head and labels, the reading title, the hues.
 
 No new pattern (all from `PCSceneCard`, `PCWell`, `PCStatusPill`, `PCAtlasNote`, `PCGlyphSeat`, `PCRoundButton`).
 No new picture: scenes `regen`, `terheles`, `ebredes`, `este` and icons `leaf`, `flame`, `moon`, `target` exist.
@@ -68,7 +68,7 @@ No new picture: scenes `regen`, `terheles`, `ebredes`, `este` and icons `leaf`, 
 
 ## Kész, ha…
 
-- [ ] Parity: 31 / 31 megvan, stills or tests as evidence.
+- [ ] Parity: 28 / 28 megvan, stills or tests as evidence.
 - [ ] Switch off: today's score page, explainer and review sheet unchanged (app tests; one still).
 - [ ] Entries: the three tiles, the „i" (page and Alvás room), the Atlas card's right half land on the new screens.
 - [ ] Looks: light and dark, AX5 text, iPhone SE width, no-data state, Reduce Motion.

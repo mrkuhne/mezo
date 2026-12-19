@@ -4,8 +4,8 @@ import BoopDesign
 
 // ATLAS · Porcelán — „Atlas a napról" (the old `NapErtekelesSheet` / `NapErtekelesCard`, `mezo-r36n9.327`), rebuilt in
 // the Ma aloldalai run (`mezo-r36n9.421.12`). Same text as the old look: the day's marks, what went well, the one thing
-// for the next day; no score. The sheet opens from the Ma page's Atlas card (its right half); the block is for a past
-// day's detail on Napló.
+// for the next day; no score. The sheet opens from the Ma page's Atlas card (its right half). A past day's review stays
+// off the Porcelán Napló on purpose (A4, owner round 6: no Atlas message there).
 
 /// The review of yesterday as a sheet: the scene card with the title, the marks as status pills, what went well as
 /// flat text, the one thing for today in a pressed-in well, and the round door into the chat.
@@ -53,22 +53,6 @@ struct PNapErtekelesSheet: View {
         }
         .scrollIndicators(.hidden)
         .environment(\.pcSkin, .ma)
-    }
-}
-
-/// A past day's review inside that day's detail (Napló): white, never a second coloured card — the Atlas pearl with the
-/// text, the marks above it, „Másnapra" in a pressed-in well. Nothing in it is tappable.
-struct PNapErtekelesBlock: View {
-    let review: DayReview
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PNapErtekelesMarks(chips: review.chips)
-            PCAtlasNote(title: "Atlas a napról", text: review.good)
-            if let next = review.next {
-                PNapErtekelesNext(label: "Másnapra", text: next)
-            }
-        }
     }
 }
 
