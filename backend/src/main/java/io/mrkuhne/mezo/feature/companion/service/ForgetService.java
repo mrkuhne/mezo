@@ -1,10 +1,12 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.MemoryForgetVetoRepository;
@@ -44,6 +46,9 @@ public class ForgetService {
     private final PatternRepository patternRepository;
     private final MemoryForgetVetoRepository vetoRepository;
     private final LearnedFactRepository learnedFactRepository;
+    /** Atlas memória review A1 ({@code forget-v2}): the chat turns a forgotten fact was learned from are blocked too. */
+    private final AiMessageRepository messageRepository;
+    private final OwnerToday ownerToday;
     private final ApplicationEventPublisher eventPublisher;
     private final AtlasMemoryProperties atlas;
 
@@ -55,16 +60,58 @@ public class ForgetService {
     /** {@code announce} false: the caller (the chat forget) publishes one {@link MemoryForgottenEvent} for the batch.
      *  Returns the forgotten text. */
     String forgetFact(UUID userId, UUID factId, boolean announce) {
+        return forgetFact(userId, factId, announce, null);
+    }
+
+    /**
+     * As {@link #forgetFact(UUID, UUID, boolean)}; {@code daysOut} (nullable) collects the days of the source chat turns
+     * blocked by {@code forget-v2}, so a caller that announces the batch itself can hand them to the propagation.
+     */
+    String forgetFact(UUID userId, UUID factId, boolean announce, java.util.Set<java.time.LocalDate> daysOut) {
         KnowledgeFactEntity fact = factRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
                 .orElseThrow(() -> new SystemRuntimeErrorException(
                         SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
         Optional<PatternEntity> source = sourcePattern(userId, fact);
+        // BEFORE deleteAndVeto: purgeProposals soft-deletes the proposal rows this reads
+        java.util.Set<java.time.LocalDate> sourceDays = blockSourceTurns(userId, fact.getId());
         deleteAndVeto(userId, fact);
         source.ifPresent(pattern -> forgetPatternRow(userId, pattern));
+        if (daysOut != null) {
+            daysOut.addAll(sourceDays);
+        }
         if (announce) {
-            announce(userId, List.of(fact.getFactText()));
+            announce(userId, sourceDays, List.of(fact.getFactText()));
         }
         return fact.getFactText();
+    }
+
+    /**
+     * Atlas memória review A1 ({@code forget-v2}): forgetting a fact leaves the chat turn it was learned from
+     * recallable (history, tool reads, memory items, vectors). Every user message an accepted proposal of the fact was
+     * derived from is marked {@code extraction_blocked} — the visibility rules then hide that turn and its reply.
+     * Through JPA (a bulk UPDATE on a managed row is undone by a later flush). Returns those messages' days (owner
+     * zone) for the propagation; empty when off or when the fact has no source message.
+     */
+    private java.util.Set<java.time.LocalDate> blockSourceTurns(UUID userId, UUID factId) {
+        if (!atlas.forgetV2()) {
+            return java.util.Set.of();
+        }
+        List<UUID> messageIds = learnedFactRepository.findByCreatedByAndPromotedFactIdInAndDeletedFalse(userId, List.of(factId))
+                .stream().map(LearnedFactEntity::getDerivedFromMessageId).filter(java.util.Objects::nonNull).distinct().toList();
+        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
+        for (var message : messageRepository.findAllById(messageIds)) {
+            if (!userId.equals(message.getCreatedBy()) || !AiMessageEntity.ROLE_USER.equals(message.getRole())) {
+                continue;
+            }
+            if (!message.isExtractionBlocked()) {
+                message.setExtractionBlocked(true);
+                messageRepository.saveAndFlush(message); // the UPDATE takes the row lock an in-flight extraction waits on
+            }
+            if (message.getCreatedAt() != null) {
+                days.add(message.getCreatedAt().atZone(ownerToday.zone()).toLocalDate());
+            }
+        }
+        return days;
     }
 
     /**
