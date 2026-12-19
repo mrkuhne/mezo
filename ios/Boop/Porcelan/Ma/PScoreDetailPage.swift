@@ -33,29 +33,9 @@ struct PScoreDetailPage: View {
 
     var body: some View {
         let c = content
-        ScrollView {
-            VStack(alignment: .leading, spacing: PC.groupGap) {
-                hero(c)
-                values(c)
-                if let b = c.breakdown {
-                    if let warning = b.warning { warningWell(warning) }
-                    if let why = c.whyNoData { whyWell(why) }
-                    sumGroup(b, score: c.ring.percent)
-                }
-                if let reading = c.reading {
-                    PCAtlasNote(title: PScoreText.readingTitle(reading.title), text: reading.text, stamp: brief.map { "ma \(maClock($0.generatedAt))" },
-                                door: "Beszéljük meg", onOpen: onChat)
-                }
-                if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
-                if !c.timeline.isEmpty { PMaTimeline(entries: c.timeline, brief: brief) }
-                if !c.trends.isEmpty { trends(c.trends) }
-            }
-            .padding(.horizontal, PC.margin)
-            .padding(.top, 6)
-            .padding(.bottom, 60)
-        }
-        .scrollIndicators(.hidden)
-        .safeAreaInset(edge: .top, spacing: 0) {
+        // the shared page frame: the pinned header gets its shelf once content runs under it (it overlapped the
+        // header's buttons in the prototype)
+        PCPage(tab: .ma, lean: lean) {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
@@ -64,10 +44,22 @@ struct PScoreDetailPage: View {
                 PCRoundButton("info", label: "Mit jelent ez a pontszám?", size: 40) { info = true }
             }
             .frame(height: 48)
-            .padding(.horizontal, PC.margin - 4)
-            .padding(.bottom, 4)
+        } content: {
+            hero(c)
+            values(c)
+            if let b = c.breakdown {
+                if let warning = b.warning { warningWell(warning) }
+                if let why = c.whyNoData { whyWell(why) }
+                sumGroup(b, score: c.ring.percent)
+            }
+            if let reading = c.reading {
+                PCAtlasNote(title: PScoreText.readingTitle(reading.title), text: reading.text,
+                            stamp: brief.map { "ma \(maClock($0.generatedAt))" }, door: "Beszéljük meg", onOpen: onChat)
+            }
+            if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
+            if !c.timeline.isEmpty { PMaTimeline(entries: c.timeline, brief: brief) }
+            if !c.trends.isEmpty { trends(c.trends) }
         }
-        .background { PCGround(lean: lean) }
         .task {
             #if DEBUG
             // stills: `-pScoreInfo YES` opens the explainer with the page

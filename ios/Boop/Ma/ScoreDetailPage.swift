@@ -160,10 +160,19 @@ func maShortDate(_ date: Date) -> String {
     return f.string(from: date)
 }
 
-/// What each score means, in the owner's words (the ⓘ button).
+/// What each score means, in the owner's words (the ⓘ button). The shared door: with the „Új kinézet" switch on it
+/// shows the Porcelán sheet, also when an old page (the Alvás room) opens it (`mezo-r36n9.421.12`).
 struct ScoreInfoSheet: View {
     let kind: ScoreKind
     var body: some View {
+        if PorcelanLook.on {
+            PScoreInfoSheet(kind: kind)
+        } else {
+            old
+        }
+    }
+
+    private var old: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 Text(kind.title).font(.title2.weight(.bold)).foregroundStyle(VK.ink)

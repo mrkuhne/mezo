@@ -26,6 +26,9 @@ struct PScoreInfoSheet: View {
             .padding(.horizontal, PC.margin).padding(.top, 26).padding(.bottom, 28)
         }
         .scrollIndicators(.hidden)
+        // its own ground, so the sheet is Porcelán also under an old page's sheet style (the Alvás room)
+        .background { PCGround().ignoresSafeArea() }
+        .environment(\.pcSkin, .ma)
     }
 
     /// The long explanations read better in two or three short paragraphs: a break after every third sentence, the
