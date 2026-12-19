@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-18
+updated: 2026-12-19
 tags: [ios, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2169,6 +2169,14 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   cards show protein / carbohydrate / fat by their icons (under the kcal on the smallest iPhone; spoken in full); the ready
   drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
   comes with A2's header.
+- **Test (A6, `mezo-r36n9.421.7`, shipped 2026-12-19, decision #272 „Mehet”) is in sync** with today's Test tab: `TestTab` stays
+  the one door (tab, other pages' `onTab`, chat card „test", deep links) and picks `PTestPage`. The only change on the old
+  page since 2026-12-13 was the bell, which the shared header carries. Built: the Alvás / Súly / Testadatok tiles are zoom
+  sources again (`ShellPage.room(RoomEntry(.alvas|.suly))`, `.testadatok(.page)`, the ids the shell pushes), the Alvás
+  label says „nincs éjszaka", the goal flag and offline mark go through `PCSymbol`. The calendar gets every weigh-in
+  (`SulyClient.logs` returns all), so its marks show in any month. Review hook (DEBUG): `-testOpen
+  sleep|weight|testadatok|sleepLog|weightLog|connect|wizard` calls the page's doors. The Súly door opens
+  `PTestWeightPage` (teal, row 24), the Alvás door the old Alvás room (row 24b).
 
 ### Porcelán Edzés page synced with today's tab (A5, `mezo-r36n9.421.3`, 2026-12-18)
 

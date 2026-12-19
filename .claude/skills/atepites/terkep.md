@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 4 / 38 kész** (a Zárás nélkül). Következő: **A4 és A6** (A2, A3, A5 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 5 / 38 kész** (a Zárás nélkül). Következő: **A4** (A2, A3, A5, A6 kész), utána a Keret (1), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -18,7 +18,7 @@
 | A3 | Étel főoldal | `Kaja/KajaPage` (1 135) + munkakártyák; ma nincs külön füle, az új sávban lesz | ~1 500 | igen | **kész** (2026-12-19, `mezo-r36n9.421.5`, beolvasztás: `feat/atepites-a3-etel`; a naptár pontjai csak a megnyitott hónapban, #269) |
 | A4 | Napló főoldal | `Naplo/` főoldal, négyes jelenet, napértékelés | ~1 000 | igen | előzetes |
 | A5 | Edzés főoldal | `EdzesFul/` (1 510) + az `EdzesRoom` napi része | ~2 500 | igen | **kész** (2026-12-18, `mezo-r36n9.421.3`, beolvasztás: `feat/atepites-a5-edzes`; a csengő és a csevegés két Edzés-ajtaja az A2-vel jön) |
-| A6 | Test főoldal | `Test/` (1 005) | ~1 000 | igen | előzetes |
+| A6 | Test főoldal | `Test/` (1 005) | ~1 000 | igen | **kész** (2026-12-19, `mezo-r36n9.421.7`, beolvasztás: `feat/atepites-a6-test`; a kártyák újra kinyílnak az oldalukba, a naptár minden hónapban jelöli a mérlegeléseket) |
 
 ## Keret és Atlas
 
