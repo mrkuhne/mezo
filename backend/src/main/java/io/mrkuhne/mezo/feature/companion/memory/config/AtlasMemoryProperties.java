@@ -34,7 +34,8 @@ public record AtlasMemoryProperties(
         boolean autoLearn,
         /** 2.3 — „jegyezd meg” / "remember that" persists the turn's own facts (needs structured-extraction). */
         boolean explicitRemember,
-        /** 3.1 — one code-built picture of the user replaces the facts-always dump and the character block. */
+        /** 3.1 — one code-built picture of the user replaces the facts-always dump (the background and the dossier keep
+         *  their own blocks; the picture reads them so the chat does not say a thing twice). */
         boolean userModel,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,

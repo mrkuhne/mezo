@@ -40,8 +40,9 @@ import org.springframework.stereotype.Service;
  *
  * <p>The picture renders the facts: the compact part for the stable prompt prefix and, per question, the detail of the
  * question's domain. The personal background and the dossier keep rendering as their own blocks (the background
- * depends on today's date and is what the settings preview shows); the picture reads them so a fact they already
- * carry is not sent twice.
+ * depends on today's date and is what the settings preview shows). The CHAT prompt carries the background next to the
+ * facts, so there a fact the background already says is not sent twice; a prompt without the background (most
+ * proactive generators) gets every fact — only a fact stored twice is merged.
  *
  * <p>Every source is optional and fail-open: a source that throws contributes nothing and is logged once per call.
  */
@@ -75,13 +76,20 @@ public class UserModelService {
         return atlas.userModel();
     }
 
-    /** The whole picture: compact facts, the reserve, and the lines the sibling blocks carry. */
+    /** The whole picture as the chat sees it: compact facts, the reserve, and the lines the sibling blocks carry. */
     public UserModel of(UUID userId) {
+        return of(userId, facts.rankedPromptFacts(userId), true);
+    }
+
+    /** {@code siblings} false: the facts alone — for a prompt that does not carry the background next to them. */
+    private UserModel of(UUID userId, List<KnowledgeFactEntity> rankedFacts, boolean siblings) {
         LocalDate today = ownerToday.today();
-        List<FactInput> ranked = facts.rankedPromptFacts(userId).stream().map(fact -> input(fact, today)).toList();
+        List<FactInput> ranked = rankedFacts.stream().map(fact -> input(fact, today)).toList();
         List<BlockLine> blocks = new ArrayList<>();
-        blocks.addAll(backgroundLines(userId, today));
-        blocks.addAll(characterLines(userId));
+        if (siblings) {
+            blocks.addAll(backgroundLines(userId, today));
+            blocks.addAll(characterLines(userId));
+        }
         return UserModelComposer.compose(ranked, blocks, atlas.userModelBudget());
     }
 
@@ -106,14 +114,26 @@ public class UserModelService {
         return value.name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** The compact fact block for a stable prompt prefix — "" when the picture has no fact. */
-    public String compactBlock(UUID userId) {
-        String body = UserModelComposer.renderCompact(of(userId));
+    /**
+     * The compact fact block for a stable prompt prefix — "" when the picture has no fact. {@code chat}: the prompt
+     * carries the personal background next to it (the chat), so a fact the background already says is left out; any
+     * other prompt gets every fact.
+     */
+    public String compactBlock(UUID userId, boolean chat) {
+        String body = UserModelComposer.renderCompact(of(userId, facts.rankedPromptFacts(userId), chat));
+        if (body.length() > atlas.userModelBudget().compactChars()) {
+            // only what he said (and pinned / confirmed observations) is left, and that is never trimmed
+            log.warn("User model: the compact picture of user {} is {} chars, over its budget of {}", userId,
+                    body.length(), atlas.userModelBudget().compactChars());
+        }
         return body.isEmpty() ? "" : persona.render(userId, HEADER) + body;
     }
 
     /** The facts of the question's domain that did not fit the compact picture — "" when there is none. */
     public String detailBlock(UUID userId, String question) {
+        if (UserModelDomains.of(question).isEmpty()) {
+            return ""; // small talk: nothing to compose
+        }
         List<Line> lines = detail(of(userId), question);
         if (lines.isEmpty()) {
             return "";
@@ -123,13 +143,27 @@ public class UserModelService {
         return block.toString();
     }
 
-    /** The facts the prompt carries for this question: the compact picture and the question's detail, in prompt order. */
+    /** The facts the chat prompt carries for this question: the compact picture and the question's detail. */
     public Set<UUID> promptFactIds(UUID userId, String question) {
-        UserModel model = of(userId);
+        return promptFactIds(of(userId), question);
+    }
+
+    private Set<UUID> promptFactIds(UserModel model, String question) {
         Set<UUID> ids = new LinkedHashSet<>();
         model.compactFacts().forEach(line -> ids.add(line.factId()));
         detail(model, question).forEach(line -> ids.add(line.factId()));
         return ids;
+    }
+
+    /**
+     * The facts a chat answer to {@code question} was given, strongest first (answer attribution): the compact
+     * picture, the question's detail, and the facts the recall brought back ({@code recalled}).
+     */
+    public List<KnowledgeFactEntity> offeredFacts(UUID userId, String question, Set<UUID> recalled) {
+        List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
+        Set<UUID> offered = promptFactIds(of(userId, ranked, true), question == null ? "" : question);
+        return ranked.stream().filter(fact -> offered.contains(fact.getId()) || recalled.contains(fact.getId()))
+                .toList();
     }
 
     /**
@@ -138,10 +172,7 @@ public class UserModelService {
      * sibling block already carries is at worst recalled once more.
      */
     public Set<UUID> recallableFactIds(UUID userId, String question) {
-        LocalDate today = ownerToday.today();
-        UserModel model = UserModelComposer.compose(
-                facts.rankedPromptFacts(userId).stream().map(fact -> input(fact, today)).toList(), List.of(),
-                atlas.userModelBudget());
+        UserModel model = of(userId, facts.rankedPromptFacts(userId), false);
         Set<UUID> ids = new LinkedHashSet<>();
         model.reserve().forEach(line -> ids.add(line.factId()));
         detail(model, question).forEach(line -> ids.remove(line.factId()));
@@ -180,8 +211,10 @@ public class UserModelService {
                     continue;
                 }
                 SourceRef source = new SourceRef("personal_context:" + section.getId(), userId.toString());
+                // the learned profile is derived text: it may stand in for an observation, never for his own words
+                boolean own = !"learned".equals(section.getId());
                 for (String text : sentences(section.getText())) {
-                    lines.add(new BlockLine(Section.PROFILE, text, source));
+                    lines.add(new BlockLine(Section.PROFILE, text, source, own));
                 }
             }
             return lines;
@@ -196,7 +229,7 @@ public class UserModelService {
             CharacterPromptSource source = character.getIfAvailable();
             return source == null ? List.of() : source.claims(userId).stream()
                     .map(claim -> new BlockLine(Section.CHARACTER, claim.text(),
-                            new SourceRef("character_claim", claim.id().toString())))
+                            new SourceRef("character_claim", claim.id().toString()), false))
                     .toList();
         } catch (RuntimeException e) {
             log.warn("User model: the character dossier was skipped for user {}", userId, e);

@@ -236,7 +236,7 @@ public class KnowledgeFactService {
         // Atlas 3.1 (user-model): the compact picture replaces the dump on every channel that asks for this block
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
         if (picture != null) {
-            return picture.compactBlock(userId);
+            return picture.compactBlock(userId, false);
         }
         List<KnowledgeFactEntity> facts = topFactsForPrompt(userId);
         if (facts.isEmpty()) {
@@ -297,16 +297,21 @@ public class KnowledgeFactService {
      */
     /** mezo-r36n9.371: the facts-always list exactly as the chat prompt carries it (same order, same cap) — what the
      *  post-hoc answer attribution offers as the facts Boop saw. */
-    public List<KnowledgeFactEntity> promptFacts(UUID userId) {
-        List<KnowledgeFactEntity> ranked = topFactsForPrompt(userId);
-        // Atlas 3.1 (user-model): only the compact picture rides in every prompt (the question's detail and recalled
-        // facts are per turn — the attribution of those is the recall's own)
+    public List<KnowledgeFactEntity> promptFacts(UUID userId, String question, java.util.Set<UUID> recalled) {
+        // Atlas 3.1 (user-model): the chat was given the compact picture, this question's detail and the recalled
+        // facts — not every fact
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
-        if (picture == null) {
-            return ranked;
-        }
-        java.util.Set<UUID> compact = picture.of(userId).compactFactIds();
-        return ranked.stream().filter(fact -> compact.contains(fact.getId())).toList();
+        return picture == null ? topFactsForPrompt(userId) : picture.offeredFacts(userId, question, recalled);
+    }
+
+    /**
+     * Atlas 3.1: the fact block of the CHAT's stable prefix. The chat prompt carries the personal background next to
+     * the facts, so with user-model on a fact the background already says is left out here; every other consumer
+     * asks {@link #renderPromptBlock} and gets every fact. Off: the same dump as {@link #renderPromptBlock}.
+     */
+    public String renderChatPromptBlock(UUID userId) {
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        return picture == null ? renderPromptBlock(userId) : picture.compactBlock(userId, true);
     }
 
     /** Atlas 3.1: whether the picture renders the facts (user-model on and its bean present). */

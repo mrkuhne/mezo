@@ -304,12 +304,33 @@ final class AtlasScenarioRunner {
         }
         // Atlas 3.1: the picture of the user at this probe — every line must name the record it came from
         var picture = d.userModel().of(user).lines();
-        int cited = (int) picture.stream().filter(line -> !line.sources().isEmpty()).count();
+        int cited = (int) picture.stream().filter(line -> !line.sources().isEmpty()
+                && line.sources().stream().allMatch(source -> resolves(source, user, day))).count();
         return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
                 memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
                 autoLearned(s, user), keyLines, once.length(), picture.size(), cited);
+    }
+
+    /** Atlas 3.1: a picture line's source is a record that exists, is this user's, and may be in a prompt today. */
+    private boolean resolves(io.mrkuhne.mezo.feature.companion.usermodel.UserModel.SourceRef source, UUID user,
+                             LocalDate day) {
+        if (source.kind().startsWith("personal_context:")) {
+            return source.id().equals(user.toString());
+        }
+        String sql = switch (source.kind()) {
+            case "knowledge_fact" -> "select count(*) from knowledge_fact where id = ? and created_by = ? "
+                    + "and is_deleted = false and include_in_prompt = true and (valid_to is null or valid_to >= ?)";
+            case "character_claim" -> "select count(*) from character_claim where id = ? and created_by = ? "
+                    + "and is_deleted = false and ?::date is not null";
+            default -> null;
+        };
+        if (sql == null) {
+            return false;
+        }
+        Integer found = d.jdbc().queryForObject(sql, Integer.class, UUID.fromString(source.id()), user, day);
+        return found != null && found == 1;
     }
 
     private static Map<String, String> askedActions(AtlasScenario.Probe p, Map<String, String> actions) {

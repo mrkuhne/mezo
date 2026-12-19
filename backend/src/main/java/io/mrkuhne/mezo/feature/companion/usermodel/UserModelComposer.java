@@ -27,6 +27,10 @@ public final class UserModelComposer {
     static final int MIN_WORDS = 3;
     /** A content word is a word of at least this many letters; shorter ones must match exactly. */
     private static final int CONTENT = 4;
+    /** A sibling-block line is read clause by clause; a fact may span at most this many neighbouring clauses. */
+    private static final int MAX_CLAUSES = 3;
+    /** Share of the clauses' content words the fact must say back — the two must be about the same thing. */
+    static final double SAME_THING = 0.7;
     /** Two forms of one word share at least this long a start… */
     private static final int SHARED_START = 3;
     /** …and differ in endings no longer than this („eszem” / „eszik”, "eats" / "eat", „dolgozom” / „dolgozik”). */
@@ -46,41 +50,53 @@ public final class UserModelComposer {
     }
 
     /** One line a sibling block already carries (the personal background, the character dossier). */
-    public record BlockLine(Section section, String text, SourceRef source) {
+    /**
+     * A line a sibling block renders. {@code own}: the user's own text (the „Rólam” text, the baseline he filled in) —
+     * only such a line may stand in for something he said; a derived line (the learned profile) may stand in for an
+     * observation only. The dossier's lines never stand in for a fact.
+     */
+    public record BlockLine(Section section, String text, SourceRef source, boolean own) {
+        public BlockLine(Section section, String text, SourceRef source) {
+            this(section, text, source, true);
+        }
     }
 
     public static UserModel compose(List<FactInput> rankedFacts, List<BlockLine> blockLines, UserModelBudget budget) {
         List<List<SourceRef>> blockSources = new ArrayList<>();
-        List<List<String>> blockWords = new ArrayList<>();
+        List<List<String>> blockClauses = new ArrayList<>();
         for (BlockLine line : blockLines) {
             blockSources.add(new ArrayList<>(List.of(line.source())));
-            blockWords.add(words(line.text()));
+            blockClauses.add(clauses(line.text()));
         }
 
         // 1. duplicates out: a fact repeated word for word, and a fact a sibling block's line already says
-        Map<String, List<SourceRef>> seen = new HashMap<>();
+        Map<String, Integer> seen = new HashMap<>();
         List<FactInput> kept = new ArrayList<>();
         List<List<SourceRef>> keptSources = new ArrayList<>();
         int dropped = 0;
         for (FactInput fact : rankedFacts) {
             SourceRef own = new SourceRef(SourceRef.FACT, fact.id().toString());
             String key = normalise(fact.text());
-            List<SourceRef> twin = seen.get(key);
+            Integer twin = seen.get(key);
             if (twin != null) {
-                twin.add(own);
+                keptSources.get(twin).add(own);
+                // the surviving line is the stronger claim: what he said (or what holds now) over an observation
+                if (section(kept.get(twin)) == Section.OBSERVED && section(fact) != Section.OBSERVED) {
+                    kept.set(twin, fact);
+                }
                 dropped++;
                 continue;
             }
-            int carrier = carrier(fact.text(), blockLines, blockWords);
+            // a pinned or confirmed fact is never dropped for a sibling line
+            int carrier = fact.keep() ? -1 : carrier(fact, blockLines, blockClauses);
             if (carrier >= 0) {
                 blockSources.get(carrier).add(own);
                 dropped++;
                 continue;
             }
-            List<SourceRef> sources = new ArrayList<>(List.of(own));
-            seen.put(key, sources);
+            seen.put(key, kept.size());
             kept.add(fact);
-            keptSources.add(sources);
+            keptSources.add(new ArrayList<>(List.of(own)));
         }
 
         // 2. the compact picture: everything temporary and everything he said; the strongest observations up to the
@@ -185,24 +201,71 @@ public final class UserModelComposer {
     }
 
     /**
-     * The first sibling-block line that already says everything {@code fact} says, or -1. Strict on purpose — the
-     * fact is dropped from the prompt, so the line must carry EVERY word of it: content words in the same or another
-     * form (the block is written in the first person, the fact in the third), short words exactly (a number word, a
-     * negation), and no number or negation may differ. A fact that adds a single word stays.
+     * The first sibling-block line that already says what {@code fact} says, or -1. Strict on purpose — the fact is
+     * dropped from the prompt, so the two must say the same thing, not merely share words:
+     * <ul>
+     *   <li>the line is read clause by clause (comma, semicolon, colon, dash, bracket); the fact is compared with one
+     *       clause or up to {@link #MAX_CLAUSES} neighbouring ones — „…otthonról dolgozom, a többi napon az
+     *       irodában” does not say „csütörtökön az irodában dolgozik”;</li>
+     *   <li>every word of the fact is there, in the fact's order: content words in the same or another form (the
+     *       block is written in the first person, the fact in the third), short words exactly (a number word, a
+     *       negation);</li>
+     *   <li>the fact says back at least {@link #SAME_THING} of those clauses' content words;</li>
+     *   <li>no number or negation differs.</li>
+     * </ul>
+     * Only a {@code PROFILE} line can carry a fact, and something he said only a line of his own text.
      */
-    private static int carrier(String fact, List<BlockLine> blockLines, List<List<String>> blockWords) {
-        List<String> words = words(fact);
+    private static int carrier(FactInput fact, List<BlockLine> blockLines, List<List<String>> blockClauses) {
+        List<String> words = words(fact.text());
         if (words.stream().filter(word -> word.length() >= CONTENT).count() < MIN_WORDS) {
             return -1;
         }
+        boolean observed = section(fact) == Section.OBSERVED;
         for (int i = 0; i < blockLines.size(); i++) {
-            List<String> other = blockWords.get(i);
-            if (words.stream().allMatch(word -> other.stream().anyMatch(candidate -> sameWord(word, candidate)))
-                    && !FactNeighbourLookup.conflictCue(fact, blockLines.get(i).text())) {
-                return i;
+            BlockLine line = blockLines.get(i);
+            if (line.section() != Section.PROFILE || !(line.own() || observed)) {
+                continue;
+            }
+            List<String> clauses = blockClauses.get(i);
+            for (int from = 0; from < clauses.size(); from++) {
+                for (int to = from + 1; to <= Math.min(clauses.size(), from + MAX_CLAUSES); to++) {
+                    String run = String.join(", ", clauses.subList(from, to));
+                    if (sameThing(words, words(run)) && !FactNeighbourLookup.conflictCue(fact.text(), run)) {
+                        return i;
+                    }
+                }
             }
         }
         return -1;
+    }
+
+    /** Every word of the fact, in order, in {@code run} — and the fact says back most of the run's content words. */
+    static boolean sameThing(List<String> fact, List<String> run) {
+        int at = 0;
+        for (String word : fact) {
+            while (at < run.size() && !sameWord(word, run.get(at))) {
+                at++;
+            }
+            if (at == run.size()) {
+                return false;
+            }
+            at++;
+        }
+        List<String> content = run.stream().filter(word -> word.length() >= CONTENT).distinct().toList();
+        long said = content.stream()
+                .filter(word -> fact.stream().anyMatch(own -> sameWord(own, word) || sameWord(word, own))).count();
+        return !content.isEmpty() && said / (double) content.size() >= SAME_THING;
+    }
+
+    /** The clauses of a sentence, as written. */
+    static List<String> clauses(String text) {
+        List<String> clauses = new ArrayList<>();
+        for (String clause : text.split("[,;:()\\u2013\\u2014]")) {
+            if (!clause.isBlank()) {
+                clauses.add(clause.strip());
+            }
+        }
+        return clauses;
     }
 
     /** Lower-cased words of two letters or more. */

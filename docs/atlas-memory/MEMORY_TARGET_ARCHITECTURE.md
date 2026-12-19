@@ -90,11 +90,17 @@ work before there are users to need it.
 
 Rules (all in code, all unit-tested in `UserModelComposerTest`):
 
-- **Duplicates out.** A fact repeated word for word is kept once (both records cited). A fact a background or dossier
-  line already says is dropped from the prompt and its record is cited on that line. „Already says” is strict: the
-  line carries **every** word of the fact — content words in the same or another form (`eszem` / `eszik`,
-  `eat` / `eats`), short words exactly — and no number or negation differs (`FactNeighbourLookup.conflictCue`). A
-  fact that adds one word stays. A fact with fewer than three content words is never judged.
+- **Duplicates out.** A fact repeated word for word is kept once (both records cited; what he said survives over
+  an observation). In the **chat** prompt — the only one that carries the personal background next to the facts — a
+  fact a background line already says is dropped and its record is cited on that line. „Already says” is strict:
+  the line is read clause by clause (the fact may span up to three neighbouring clauses); every word of the fact is
+  there in the fact's order — content words in the same or another form (`eszem` / `eszik`, `eat` / `eats`), short
+  words exactly; the fact says back ≥ 70 % of those clauses' content words; no number or negation differs
+  (`FactNeighbourLookup.conflictCue`). So „…otthonról dolgozom, a többi napon az irodában” does not swallow
+  „csütörtökön az irodában dolgozik”. A fact with fewer than three content words is never judged; a pinned or
+  owner-confirmed fact is never dropped; something he said is dropped only for his own text („Rólam”, the baseline),
+  an observation also for the learned profile; nothing is dropped for the dossier (interpretations).
+  **Every other prompt** (the proactive generators, the gear path) gets every fact — only stored twins are merged.
 - **Compact** (in every prompt, the stable cached prefix): everything under `NOW`, everything he said, and the
   strongest `observations` (12) observations; trimmed from the weakest observation while over `compact-chars`
   (6 000). What he said is never trimmed; a pinned or owner-confirmed observation is never trimmed or counted out.
@@ -114,8 +120,10 @@ One total budget across all blocks is 4.1.
 **One switch point.** `KnowledgeFactService.renderPromptBlock` returns the compact picture while `user-model` is on —
 the chat and the seven proactive generators (`CompanionMessageGenerator`, `PredictionGenerator`, `MemoirGenerator`,
 `WeeklySuggestionGenerator`, `ChallengeGenerator`, `ExperimentProposalGenerator`, `FeedContextAssembler`) switch
-together (`UserModelConsumersTest` guards that none builds its own fact block). `promptFacts` (answer attribution)
-then returns only the compact facts. Off = the dump, byte-identical.
+together (`UserModelConsumersTest` guards that none builds its own fact block). The chat's stable prefix asks
+`renderChatPromptBlock` (the same picture, minus what the background already says). `promptFacts(userId, question,
+recalled)` (answer attribution) returns what the answer was given: the compact picture, the question's detail and
+the recalled facts. Off = the dump, byte-identical — including `FactMemoryRetriever` when called directly.
 
 **Inspection.** `GET /api/companion/user-model` returns the caller's picture — section, origin, placement, domain,
 text and source records per line, plus the compact text — whether or not the switch is on.

@@ -170,6 +170,76 @@ class UserModelComposerTest {
         assertThat(model.droppedDuplicates()).isZero();
     }
 
+    /** Review finding (fresh review, 2026-12-19): sharing every word is not saying the same thing. */
+    @Test
+    void testCompose_shouldKeepAFactThatReusesTheWordsOfAnotherClause() {
+        FactInput office = said("life", "Csütörtökön az irodában dolgozik.");
+        FactInput officeEn = said("life", "Works from the office on Thursdays.");
+        FactInput coffee = said("fuel", "Este nem iszik kávét.");
+        List<BlockLine> about = List.of(
+                new BlockLine(Section.PROFILE, "Kedden és csütörtökön otthonról dolgozom, a többi napon az irodában.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "I work from home on Tuesdays and Thursdays, in the office on the other days.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "Reggel kávét iszom, este teát nem iszom.", new SourceRef("about_me", "u1")));
+
+        UserModel model = UserModelComposer.compose(List.of(office, officeEn, coffee), about, BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactlyInAnyOrder(office.id(), officeEn.id(), coffee.id());
+        assertThat(model.droppedDuplicates()).isZero();
+    }
+
+    @Test
+    void testCompose_shouldKeepAFactThatIsOnlyAPartOfALongClause() {
+        FactInput part = said("life", "Hétvégén a Balatonnál vitorlázik.");
+        BlockLine about = new BlockLine(Section.PROFILE,
+                "Hétvégén a Balatonnál vitorlázom vagy otthon kertészkedem vagy barátokkal túrázom hegyekben.",
+                new SourceRef("about_me", "u1"));
+
+        UserModel model = UserModelComposer.compose(List.of(part), List.of(about), BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactly(part.id());
+    }
+
+    @Test
+    void testCompose_shouldNeverDropAConfirmedFact_norWhatHeSaidForADerivedLine_norAnythingForTheDossier() {
+        FactInput confirmed = new FactInput(java.util.UUID.randomUUID(), "life", "élet",
+                "Kedden és csütörtökön otthonról dolgozik.", "", Origin.SAID, false, true);
+        FactInput saidFact = said("fuel", "Laktózérzékeny, tejterméket nem eszik.");
+        FactInput observedFact = observed("train", "Hétfőn reggel edz legjobban.");
+        List<BlockLine> blocks = List.of(
+                new BlockLine(Section.PROFILE, "Kedden és csütörtökön otthonról dolgozom.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "Laktózérzékeny, tejterméket nem eszik.", new SourceRef("learned", "u1"), false),
+                new BlockLine(Section.CHARACTER, "Hétfőn reggel edz legjobban.", new SourceRef("character_claim", "c1"), false));
+
+        UserModel model = UserModelComposer.compose(List.of(confirmed, saidFact, observedFact), blocks, BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactlyInAnyOrder(confirmed.id(), saidFact.id(), observedFact.id());
+    }
+
+    @Test
+    void testCompose_shouldDropAnObservationTheLearnedProfileAlreadySays() {
+        FactInput observedFact = observed("train", "Hétfőn reggel edz legjobban.");
+        BlockLine learned = new BlockLine(Section.PROFILE, "Hétfőn reggel edz legjobban.", new SourceRef("learned", "u1"), false);
+
+        UserModel model = UserModelComposer.compose(List.of(observedFact), List.of(learned), BUDGET);
+
+        assertThat(model.compactFacts()).isEmpty();
+    }
+
+    @Test
+    void testCompose_shouldKeepWhatHeSaidWhenAnObservationRepeatsItWordForWord() {
+        FactInput strongObservation = observed("train", "Hétfőn reggel edz legjobban.");
+        FactInput saidTwin = said("train", "Hétfőn reggel edz legjobban.");
+
+        UserModel model = UserModelComposer.compose(List.of(strongObservation, saidTwin), List.of(), BUDGET);
+
+        assertThat(model.compactFacts()).singleElement().satisfies(line -> {
+            assertThat(line.section()).isEqualTo(Section.SAID);
+            assertThat(line.factId()).isEqualTo(saidTwin.id());
+            assertThat(line.sources()).extracting(SourceRef::id)
+                    .containsExactlyInAnyOrder(strongObservation.id().toString(), saidTwin.id().toString());
+        });
+    }
+
     @Test
     void testSameWord_shouldAcceptFormsOfOneWordOnly() {
         assertThat(UserModelComposer.sameWord("eszik", "eszem")).isTrue();

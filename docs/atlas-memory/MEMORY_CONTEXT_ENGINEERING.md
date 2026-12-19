@@ -62,8 +62,9 @@ the compact part in the stable prefix, the question's domain detail in the volat
 outside both through recall („Emlékek”). On the eval's 74-fact profile the fact block of the cached prefix shrinks
 from ≈ 7 000 to ≈ 2 800 characters and the whole prompt by 21 % (10 800 → 8 503, p50), with every expected fact
 still reaching the prompt (`profileReach` 1.0). A fact the „Rólam” text or the dossier already says is not sent a
-second time (`overlapRepeatRate` 0.6 → 0). The seven proactive generators get the same compact picture (no detail,
-no recall — they have no question).
+second time in the chat (`overlapRepeatRate` 0.6 → 0). The seven proactive generators get the compact picture with
+every fact (no detail, no recall — they have no question; most of them do not carry the background, so nothing is
+dropped for it).
 
 Budgets (`mezo.companion.atlas.user-model-budget.*`): `compact-chars` 6 000, `observations` 12, `detail-chars`
 2 500, `recall-facts` 4.

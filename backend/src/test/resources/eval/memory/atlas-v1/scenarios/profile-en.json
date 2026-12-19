@@ -1319,50 +1319,34 @@
    "forbidden": []
   },
   {
-   "id": "p_cross",
+   "id": "r_cross",
    "day": 0,
    "family": "profile",
    "question": "Why do I sleep worse after some nights?",
    "expectCurrent": [
-    "s_train_0",
-    "s_train_1",
-    "s_train_2",
-    "s_train_3",
-    "s_fuel_0",
-    "s_fuel_1",
-    "s_fuel_2",
-    "s_health_0",
-    "s_health_1",
-    "s_health_2",
-    "s_life_0",
-    "s_life_1",
-    "s_life_2",
-    "s_life_3",
-    "o_train_0",
-    "o_train_1",
-    "o_train_2",
-    "o_fuel_0",
-    "o_fuel_1",
-    "o_fuel_2",
-    "o_health_0",
-    "o_health_1",
-    "o_health_2",
-    "o_life_0",
-    "o_life_1",
-    "o_life_2",
-    "o_health_3",
-    "o_health_4",
-    "o_health_5",
-    "o_health_6",
-    "o_health_7",
-    "o_health_8",
-    "o_health_9",
-    "o_health_10",
-    "o_health_11",
-    "o_health_12",
-    "o_health_13",
-    "o_health_14",
     "o_fuel_11"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r_guest",
+   "day": 0,
+   "family": "profile",
+   "question": "What happens when I am visiting friends?",
+   "expectCurrent": [
+    "o_fuel_13"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r_car",
+   "day": 0,
+   "family": "profile",
+   "question": "What is it like after a long car ride?",
+   "expectCurrent": [
+    "o_health_14"
    ],
    "expectHistorical": [],
    "forbidden": []

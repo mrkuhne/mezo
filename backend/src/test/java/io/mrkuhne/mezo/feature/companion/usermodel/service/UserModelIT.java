@@ -91,7 +91,7 @@ class UserModelIT extends AbstractIntegrationTest {
         assertThat(everything).contains("Reggel edz, munka előtt.")
                 .doesNotContain("Szüneteltetett", "Elfelejtett", "Leváltott", "Lejárt", "Másé");
         assertThat(userModel.recallableFactIds(user, "Mit edzek ma?")).isEmpty();
-        assertThat(facts.promptFacts(user)).extracting(KnowledgeFactEntity::getId).containsExactly(kept.getId());
+        assertThat(facts.promptFacts(user, "Szia!", java.util.Set.of())).extracting(KnowledgeFactEntity::getId).containsExactly(kept.getId());
     }
 
     @Test
@@ -132,7 +132,12 @@ class UserModelIT extends AbstractIntegrationTest {
         assertThat(userModel.recallableFactIds(user, "Milyen edzés legyen holnap?")).containsExactly(weakFuel.getId());
         assertThat(userModel.recallableFactIds(user, "Szia, mi újság?"))
                 .containsExactlyInAnyOrder(weakTrain.getId(), weakFuel.getId());
-        assertThat(facts.promptFacts(user)).hasSize(13);
+        // answer attribution is offered what the answer was given: compact, this question's detail, recalled facts
+        assertThat(facts.promptFacts(user, "Szia!", java.util.Set.of())).hasSize(13);
+        assertThat(facts.promptFacts(user, "Milyen edzés legyen holnap?", java.util.Set.of()))
+                .extracting(KnowledgeFactEntity::getId).hasSize(14).contains(weakTrain.getId());
+        assertThat(facts.promptFacts(user, "Szia!", java.util.Set.of(weakFuel.getId())))
+                .extracting(KnowledgeFactEntity::getId).hasSize(14).contains(weakFuel.getId());
     }
 
     @Test
@@ -146,6 +151,9 @@ class UserModelIT extends AbstractIntegrationTest {
 
         assertThat(model.compactFactIds()).containsExactly(own.getId());
         assertThat(model.droppedDuplicates()).isEqualTo(1);
+        // the chat prompt carries the „Rólam” text next to the facts; a prompt without it gets every fact
+        assertThat(facts.renderChatPromptBlock(user)).contains("Este olvasással").doesNotContain("otthonról dolgozik");
+        assertThat(facts.renderPromptBlock(user)).contains("Este olvasással", "Kedden és csütörtökön otthonról dolgozik.");
         assertThat(model.lines()).filteredOn(line -> line.placement() == Placement.OWN_BLOCK)
                 .anySatisfy(line -> assertThat(line.sources()).extracting(SourceRef::id).contains(twin.getId().toString()));
         assertThat(model.lines()).allSatisfy(line -> assertThat(line.sources()).isNotEmpty());

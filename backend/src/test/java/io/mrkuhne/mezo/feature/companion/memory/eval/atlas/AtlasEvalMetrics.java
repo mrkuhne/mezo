@@ -98,7 +98,9 @@ public final class AtlasEvalMetrics {
                 o -> Map.of("storeFacts", o.storeFactKeys())));
         // Atlas 3.1 (mezo-r36n9.485.9): one picture of the user — what a question needs reaches the prompt, nothing is
         // said twice, every line names its source, and the prompt of a large profile is smaller
-        metrics.put("profileReach", profileReach(probes, everything));
+        metrics.put("profileReach", profileReach(probes, everything, false));
+        // the probes whose answer is in neither the compact picture nor the question's detail (ids r_…): recall only
+        metrics.put("profileRecallReach", profileReach(probes, everything, true));
         metrics.put("overlapKept", familyAccuracy("overlap", probes, everything));
         metrics.put("overlapRepeatRate", overlapRepeatRate(probes, everything));
         metrics.put("citationCoverage", citationCoverage(everything));
@@ -111,12 +113,13 @@ public final class AtlasEvalMetrics {
     }
 
     /** Atlas 3.1: of the facts a profile question needs, the share the memory blocks present as current. */
-    static Metric profileReach(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+    static Metric profileReach(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations,
+                               boolean recallOnly) {
         int n = 0;
         int reached = 0;
         List<String> failures = new ArrayList<>();
         for (ProbeObservation o : observations) {
-            if (!"profile".equals(o.family())) {
+            if (!"profile".equals(o.family()) || (recallOnly && !o.probeId().startsWith("r_"))) {
                 continue;
             }
             for (String key : refs(probes.get(key(o)).expectCurrent())) {

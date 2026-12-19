@@ -394,12 +394,12 @@ thresholds themselves are retuned on recorded real vectors in `mezo-r36n9.485.22
 ## Switch set `user-model` (slice 3.1, 2026-12-19)
 
 `AtlasMemoryScenarioUserModelEvalIT` — every phase-1 and phase-2 switch plus `user-model`. 3.1 adds four scenarios
-(`profile-hu/en`, `overlap-hu/en`; 55 scenarios, 364 probes) in two families, seeded directly as the stores would
+(`profile-hu/en`, `overlap-hu/en`; 55 scenarios, 368 probes) in two families, seeded directly as the stores would
 hold them (new events `tell`, `observe`, `about` — a 74-fact profile without hundreds of chat turns):
 
-- `profile` — 14 things he said and 60 observations (15 per domain, 3 strong) and seven questions per language: one
-  per domain, small talk, a question naming two domains, and one whose answer is an observation filed under another
-  domain (it must come back through recall).
+- `profile` — 14 things he said and 60 observations (15 per domain, 3 strong) and nine questions per language: one
+  per domain, small talk, a question naming two domains, and three recall-only probes (ids `r_…`) whose answer is an
+  observation in neither the compact picture nor the question's domain detail.
 - `overlap` — a „Rólam” text and facts that restate it in the third person, one fact stored twice, one fact that
   differs from the text in a number word (must stay), one fact of its own.
 
@@ -407,10 +407,11 @@ The new families are measured only by their own metrics; every earlier metric ke
 
 | Metric | phase-2 | **user-model** |
 |---|---|---|
-| `profileReach` (534 expected fact × question pairs in the prompt) | 1.00 | **1.00** |
+| `profileReach` (462 expected fact × question pairs in the prompt) | 1.00 | **1.00** |
+| `profileRecallReach` (6 recall-only probes) | 1.00 (the dump) | **1.00** |
 | `overlapKept` (8 probes: nothing lost) | 1.00 | **1.00** |
 | `overlapRepeatRate` (40: an expected fact on more than one prompt line) | 0.60 | **0** |
-| `citationCoverage` (1 172 picture lines naming a source record) | 1.00 | **1.00** |
+| `citationCoverage` (1 484 picture lines; every source resolved in the database: this user's, live, prompt-enabled, not ended) | 1.00 | **1.00** |
 | `profileMemoryCharsP50` (the harness measure, see below) | 17 810 | **11 278** (−36.7 %) |
 | `profilePromptCharsP50` (the prompt as the model reads it) | 10 800 | **8 503** (−21.3 %) |
 | `memoryCharsP50` (earlier families) | 5 093 | **5 065** |
@@ -422,7 +423,8 @@ stableContext` since 1.1, and the system prompt already carries the stable prefi
 number is comparable with every other, but none is the prompt's real size. 3.1 adds `promptChars` (the prefix once)
 and reports both: by the measure the phase-3 plan named the profile prompt is 36.7 % smaller, in reality 21.3 %; the
 cached fact block itself is ≈ 60 % smaller (≈ 7 010 → ≈ 2 775 characters). `overlapRepeatRate` is counted on the
-once-only prompt.
+once-only prompt. **The plan's ≥ 35 % target is therefore met only on the double-counting measure; the honest
+number is 21 %.** Neither size is ratcheted (both are INFO).
 
 The plan's „`duplicateMemoryLineRate` = 0 on overlap” is measured as `overlapRepeatRate`: the old metric compares
 whole lines, and a fact line never equals a „Rólam” sentence word for word.

@@ -696,7 +696,7 @@ public class FactExtractionService {
 
     /** Lower-cased word stems (the first five letters of every word of four letters or more) — enough for Hungarian
      *  suffixes ("térdem" / "térded") without a stemmer. */
-    public static Set<String> stems(String text) {
+    static Set<String> stems(String text) {
         Set<String> stems = new HashSet<>();
         for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
             if (word.length() >= 4) {

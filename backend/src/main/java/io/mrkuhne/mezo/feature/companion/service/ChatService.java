@@ -850,7 +850,7 @@ public class ChatService {
     private String stableContext(UUID userId) {
         // Atlas 3.1 (user-model): the same call renders the compact picture instead of the dump
         return fenced(knowledgeFactService.pictureOn() ? "Kép rólad" : "Megerősített tények",
-                        knowledgeFactService.renderPromptBlock(userId))
+                        knowledgeFactService.renderChatPromptBlock(userId))
                 + fenced("Karakter", characterBlock(userId));
     }
 
