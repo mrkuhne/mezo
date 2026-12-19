@@ -418,5 +418,23 @@
   ],
   "screen": "Napló",
   "what": "A thick round sun disc in muted peach with short chunky sand beige rays, half hidden behind one fat puffy rounded cloud in warm cream white at its lower right."
+ },
+ "gallery": {
+  "symbols": [
+   "photo.on.rectangle.angled",
+   "photo.on.rectangle",
+   "photo.stack"
+  ],
+  "screen": "Beszélgetés",
+  "what": "A small chunky stack of three photo prints fanned slightly apart: thick rounded square prints with wide warm cream white borders, the top print showing a simple soft sand beige hill under a dusty denim blue sky with a small muted peach sun."
+ },
+ "file": {
+  "symbols": [
+   "doc.text.fill",
+   "doc.text",
+   "doc.fill"
+  ],
+  "screen": "Beszélgetés",
+  "what": "A single chunky sheet of paper standing upright with its top right corner folded over: a thick rounded warm cream white sheet, three short soft sand beige lines of text on it, the folded corner in dusty denim blue."
  }
 }

@@ -60,3 +60,4 @@
   kiválasztott nap benyomódik az oldal színében, ahogy korábban a heti soron. Az új kinézetben ne hozzuk vissza.
 - **A Naplón nincs edzés** (2026-12-19, #276: „az egész edzés blokkot vedd ki a naplóból”); utólagos edzésrögzítés az Edzés fülön lesz.
 - **Napválasztás: kis naptár ikon, ami lenyit egy naptárt**, nem „Más nap” címke (2026-12-19, #276: „a másik nap gomb béna”).
+- **Oldalról becsúszó lista: lebegő, felül-alul lekerekített panel, majdnem a képernyő szélességében**, nem a széltől szélig érő fiók (2026-12-19, beszélgetés-lista: „ne full screen legyen hanem alul és felül legyen lekerekítve picit mint a kártyák”).
