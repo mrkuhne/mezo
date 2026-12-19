@@ -2245,7 +2245,8 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   (`WorkoutAsPlannedSheet`, #104) has no door in either look; it goes to the Edzés page (`mezo-r36n9.509`).
 - **When-picker** — the shared `PCWhenPicker` (`BoopDesign/Porcelan/PCSheet.swift`, every Porcelán quick logger and the
   journal sheet): „Ma · Tegnap” chips and a calendar `PCRoundButton` („Más nap”, filled while another day is chosen)
-  that drops a graphical month open in a `PCWell`; a picked day closes it; Reduce Motion skips the slide. A time choice
+  that drops a graphical month open in a `PCWell`; a picked day closes it, closing it untouched puts „Ma” back, and
+  VoiceOver hears the button as selected while another day is chosen; Reduce Motion skips the slide. A time choice
   (`withTime`) keeps „Más időpont” and the compact picker. DEBUG `-pcWhenCalendar YES` opens it.
 - Review: `-preview shell -porcelan YES -ptab naplo -pcDay 2026-12-18` (a closed sample day), `-naploJournal YES -pcWhenCalendar YES`.
 
