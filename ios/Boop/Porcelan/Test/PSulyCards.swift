@@ -191,9 +191,10 @@ struct PSulyStatus: View {
         if SulyCourse(trajectory: season.head.trajectory) == .maintain {
             return (season.weight.band ?? season.pillars.weight.band).map { "A sáv \(sulyKg($0.lowKg))–\(sulyKg($0.highKg)) kg" }
         }
-        guard let target = season.weight.targetKg, let trend else { return nil }
-        if let weeks = PSulyText.weeksLeft(left: trend - target, rate: s.trend?.last4wRateKgPerWeek ?? 0) {
-            return "\(weeks) hét a \(sulyKg(target)) kg-os célodig"
+        guard let target = season.weight.targetKg, trend != nil else { return nil }
+        // the same weeks as the timeline under Atlas's words
+        if let line = PSulyGoalTime.line(s, today: sulyTodayString(sulyCalendar()), calendar: sulyCalendar()) {
+            return "\(line.weeks) hét a \(sulyKg(target)) kg-os célodig"
         }
         return "Ezen a tempón nem közelítesz a \(sulyKg(target)) kg-hoz"
     }
@@ -201,49 +202,41 @@ struct PSulyStatus: View {
 
 // MARK: - Atlas's words with the weeks to the goal
 
-/// When he reaches the goal on this pace against the date the Rutin set for it, as weeks from today: the timeline
-/// under Atlas's words. Pure; tested.
+/// The weeks from today to the goal, one story for the whole page: to the date the Rutin set for it (the date Atlas's
+/// sentence names) while that is still ahead, otherwise to the day this pace arrives. Only while the trend moves
+/// towards the goal. Pure; tested.
 enum PSulyGoalTime {
     struct Line: Equatable {
-        /// Weeks to the goal on this pace, and that day.
         let weeks: Int
-        let paceDate: String
-        /// Whole weeks to the Rutin's date, and that day; nil without a date or when it has passed.
-        let targetWeeks: Int?
-        let targetDate: String?
-        /// The timeline's length in weeks: the later of the two.
-        var span: Int { max(weeks, targetWeeks ?? 0, 1) }
-        /// On time: the pace arrives no later than the Rutin's date.
-        var onTime: Bool? { targetWeeks.map { weeks <= $0 } }
+        /// The goal's day („yyyy-MM-dd").
+        let date: String
+        let targetKg: Double
     }
 
-    static func line(today: String, weeks: Int, target: String?, calendar: Calendar) -> Line {
+    static func line(today: String, paceWeeks: Int, target: String?, targetKg: Double, calendar: Calendar) -> Line {
         let f = DateFormatter(); f.calendar = calendar; f.timeZone = calendar.timeZone; f.dateFormat = "yyyy-MM-dd"
-        guard let start = f.date(from: today) else {
-            return Line(weeks: weeks, paceDate: today, targetWeeks: nil, targetDate: nil)
-        }
-        let pace = calendar.date(byAdding: .day, value: weeks * 7, to: start).map(f.string(from:)) ?? today
-        var tw: Int?
+        guard let start = f.date(from: today) else { return Line(weeks: paceWeeks, date: today, targetKg: targetKg) }
         if let target, let t = f.date(from: target),
            let days = calendar.dateComponents([.day], from: start, to: t).day, days > 0 {
-            tw = Int((Double(days) / 7).rounded(.up))
+            return Line(weeks: max(1, Int((Double(days) / 7).rounded(.up))), date: target, targetKg: targetKg)
         }
-        return Line(weeks: weeks, paceDate: pace, targetWeeks: tw, targetDate: tw == nil ? nil : target)
+        let pace = calendar.date(byAdding: .day, value: paceWeeks * 7, to: start).map(f.string(from:)) ?? today
+        return Line(weeks: paceWeeks, date: pace, targetKg: targetKg)
     }
 
-    /// The line for a cut or a bulk with a goal the trend moves towards; nil otherwise (holding, no Rutin, no goal,
-    /// a pace away from the goal).
+    /// The line for a cut or a bulk whose trend moves towards its goal; nil while holding, without a Rutin or a goal,
+    /// or when the pace goes the other way.
     static func line(_ s: SulySnapshot, today: String, calendar: Calendar) -> Line? {
         guard let season = s.season, SulyCourse(trajectory: season.head.trajectory) != .maintain,
               let target = season.weight.targetKg, let trend = s.trend?.latestTrendKg ?? season.weight.trendKg,
               let weeks = PSulyText.weeksLeft(left: trend - target, rate: s.trend?.last4wRateKgPerWeek ?? 0) else { return nil }
-        return line(today: today, weeks: weeks, target: season.pillars.weight.targetDate, calendar: calendar)
+        return line(today: today, paceWeeks: weeks, target: season.pillars.weight.targetDate, targetKg: target, calendar: calendar)
     }
 }
 
-/// Atlas's words about the weight in a raised speech bubble beside his mark: the whole sentence the server's status gives
-/// („A trended heti 0,3 kg-ot megy lefelé, a terv 0,4. Így január 30. körül éred el a 82 kg-ot."), and under it the
-/// weeks to the goal. Tapping it opens the chat (it replaces the „Kérdezd Atlast" button).
+/// Atlas's words about the weight in a raised card: the whole sentence the server's status gives („A trended heti
+/// 0,3 kg-ot megy lefelé, a terv 0,4. Így január 30. körül éred el a 82 kg-ot."), and under it the weeks to that goal.
+/// Tapping it opens the chat (it replaces the „Kérdezd Atlast" button).
 struct PSulyAtlasBubble: View {
     let s: SulySnapshot
     let head: SulyHead
@@ -254,113 +247,54 @@ struct PSulyAtlasBubble: View {
     var body: some View {
         let line = PSulyGoalTime.line(s, today: sulyTodayString(calendar), calendar: calendar)
         Button(action: ask) {
-            HStack(alignment: .top, spacing: 10) {
-                PCAtlasMark(size: 36).padding(.top, 4)
-                PCTile(padding: 18) {
-                    VStack(alignment: .leading, spacing: 18) {
-                        Text(head.sentence.isEmpty ? head.headline : head.sentence)
-                            .font(PText.row).foregroundStyle(PC.ink).lineSpacing(3)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        if let line { PSulyGoalTimeline(line: line, hue: hue) }
-                    }
+            PCTile(padding: 20) {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(head.sentence.isEmpty ? head.headline : head.sentence)
+                        .font(PText.row).foregroundStyle(PC.ink).lineSpacing(3)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let line { PSulyGoalTimeline(line: line, hue: hue) }
                 }
-                .overlay(alignment: .topLeading) { PSulyBubbleTail().offset(x: -9, y: 16) }
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken(line))
+        .accessibilityLabel("Atlas: " + (head.sentence.isEmpty ? head.headline : head.sentence)
+                            + (line.map { " " + PSulyGoalTimeline.spoken($0) } ?? ""))
         .accessibilityHint("Megnyitja a beszélgetést Atlasszal.")
         .accessibilityAddTraits(.isButton)
     }
-
-    private func spoken(_ line: PSulyGoalTime.Line?) -> String {
-        var text = "Atlas: " + (head.sentence.isEmpty ? head.headline : head.sentence)
-        if let line { text += " " + PSulyGoalTimeline.spoken(line) }
-        return text
-    }
 }
 
-/// The bubble's small tail, pointing left from the card's edge to Atlas's mark.
-private struct PSulyBubbleTail: View {
-    var body: some View {
-        Path { p in
-            p.move(to: CGPoint(x: 10, y: 0)); p.addLine(to: CGPoint(x: 0, y: 9)); p.addLine(to: CGPoint(x: 10, y: 18))
-            p.closeSubpath()
-        }
-        .fill(PC.tile)
-        .frame(width: 10, height: 18)
-        .accessibilityHidden(true)
-    }
-}
-
-/// Today → the goal as a line split into weeks with small strokes: lit up to the bead where this pace arrives, the
-/// Rutin's date as a tall flag stroke with its date written under it; „ma" at the start, the pace's day under the bead
-/// (over the line when the two would meet).
+/// Today → the goal as one bar cut into weeks, one piece per week, all in the page's hue (deepening towards the goal).
+/// „ma" under its start, the goal's day and weight under its end; nothing else on it.
 struct PSulyGoalTimeline: View {
     let line: PSulyGoalTime.Line
     let hue: PCHue
 
     var body: some View {
-        let span = Double(line.span)
-        let pace = Double(line.weeks) / span
-        let flag = line.targetWeeks.map { Double($0) / span }
-        let close = flag.map { abs($0 - pace) < 0.3 } ?? false
-        VStack(spacing: 4) {
-            if close { mark(sulyShortDate(line.paceDate), at: pace, color: hue.text, bold: false) }
+        VStack(spacing: 8) {
             Canvas { ctx, size in
-                let r: CGFloat = 8
-                let x0 = r, w = size.width - 2 * r, mid = size.height / 2
-                func x(_ f: Double) -> CGFloat { x0 + w * CGFloat(f) }
-                // the base line and its lit part
-                var base = Path(); base.move(to: CGPoint(x: x0, y: mid)); base.addLine(to: CGPoint(x: x0 + w, y: mid))
-                ctx.stroke(base, with: .color(PC.ink3.opacity(0.28)), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                var lit = Path(); lit.move(to: CGPoint(x: x0, y: mid)); lit.addLine(to: CGPoint(x: x(pace), y: mid))
-                ctx.stroke(lit, with: .color(hue.strong), style: StrokeStyle(lineWidth: 3, lineCap: .round))
-                // a small stroke per week (every second one when there are many)
-                let step = line.span > 26 ? 2 : 1
-                for k in stride(from: 0, through: line.span, by: step) {
-                    let tx = x(Double(k) / span)
-                    var t = Path(); t.move(to: CGPoint(x: tx, y: mid - 5)); t.addLine(to: CGPoint(x: tx, y: mid + 5))
-                    ctx.stroke(t, with: .color(Double(k) / span <= pace ? hue.strong : PC.ink3.opacity(0.55)),
-                               style: StrokeStyle(lineWidth: 1.5, lineCap: .round))
+                let n = max(line.weeks, 1)
+                let gap: CGFloat = n > 20 ? 1.5 : 4
+                let w = (size.width - gap * CGFloat(n - 1)) / CGFloat(n)
+                for k in 0..<n {
+                    let rect = CGRect(x: CGFloat(k) * (w + gap), y: 0, width: w, height: size.height)
+                    let depth = 0.3 + 0.7 * Double(k + 1) / Double(n)
+                    ctx.fill(Path(roundedRect: rect, cornerRadius: min(size.height / 2, w / 2)), with: .color(hue.strong.opacity(depth)))
                 }
-                // the Rutin's date: a tall stroke
-                if let flag {
-                    var pole = Path(); pole.move(to: CGPoint(x: x(flag), y: mid - 13)); pole.addLine(to: CGPoint(x: x(flag), y: mid + 13))
-                    ctx.stroke(pole, with: .color(PC.ink), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                }
-                // the bead where this pace arrives
-                let bead = CGRect(x: x(pace) - r, y: mid - r, width: 2 * r, height: 2 * r)
-                ctx.fill(Path(ellipseIn: bead.offsetBy(dx: 0, dy: 1.5)), with: .color(PC.shade(0.18)))
-                ctx.fill(Path(ellipseIn: bead), with: .color(PC.tile))
-                ctx.stroke(Path(ellipseIn: bead.insetBy(dx: 1.5, dy: 1.5)), with: .color(hue.strong), lineWidth: 3)
             }
-            .frame(height: 28)
-            ZStack(alignment: .topLeading) {
-                mark("ma", at: 0, color: PC.ink3, bold: false)
-                if !close { mark(sulyShortDate(line.paceDate), at: pace, color: hue.text, bold: false) }
-                if let date = line.targetDate, let flag { mark("cél: \(sulyShortDate(date))", at: flag, color: PC.ink, bold: true) }
+            .frame(height: 12)
+            HStack(alignment: .firstTextBaseline) {
+                Text("ma").font(PText.small).foregroundStyle(PC.ink2)
+                Spacer(minLength: 8)
+                Text("\(sulyShortDate(line.date)) · \(sulyKg(line.targetKg)) kg").font(PText.label).foregroundStyle(hue.text)
             }
         }
         .accessibilityHidden(true)
     }
 
     static func spoken(_ line: PSulyGoalTime.Line) -> String {
-        "Ezen a tempón \(line.weeks) hét múlva, \(sulyDateText(line.paceDate) ?? sulyShortDate(line.paceDate)) körül éred el a célt"
-            + (line.targetDate.flatMap(sulyDateText).map { ", a Rutin \($0)-re tervezi" } ?? "")
-            + (line.onTime == true ? ", időben." : (line.onTime == false ? ", később a tervezettnél." : "."))
-    }
-
-    /// A small mark under (or over) the line at a fraction of its length, kept inside the card.
-    private func mark(_ text: String, at f: Double, color: Color, bold: Bool) -> some View {
-        GeometryReader { g in
-            let r: CGFloat = 8
-            let x = r + (g.size.width - 2 * r) * CGFloat(f)
-            Text(text).font(bold ? PText.label : PText.small).foregroundStyle(color).lineLimit(1).fixedSize()
-                .position(x: min(max(x, 22), g.size.width - 46), y: g.size.height / 2)
-        }
-        .frame(height: 20)
+        "\(line.weeks) hét a célig: \(sulyDateText(line.date) ?? sulyShortDate(line.date)), \(sulyKg(line.targetKg)) kilogramm."
     }
 }
