@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 4 / 38 kész** (a Zárás nélkül). Következő: **A4 és A6** (A2, A3, A5 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 5 / 38 kész** (a Zárás nélkül). Következő: **A6**, utána a Keret (1) és a Napló aloldalai (11) (A2, A3, A4, A5 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -16,7 +16,7 @@
 | A1 | Behozás és kapcsoló | A készlet (`BoopDesign/Porcelan`), az öt oldal, a 183 karakterkép, a 48 ikon és a 11 tárgy (`kepek.md`), a leírások a fő változatba; az „Új kinézet" kapcsoló a beállításokban, alapból kikapcsolva; ötfüles alsó sáv a kapcsoló mögött | ~450 mentésnyi lemaradás | igen | **kész** (2026-12-18, `mezo-r36n9.421.2`, beolvasztás: `feat/atepites-a1`) |
 | A2 | Ma főoldal | `Ma/` (1 860) + napértékelés kártyája; a Szakértők sora, a Rutin és a Szokások kártyája változott 12-13 óta | ~2 000 | igen | **kész** (2026-12-18, `mezo-r36n9.421.4`, beolvasztás: `feat/atepites-a2-ma`) |
 | A3 | Étel főoldal | `Kaja/KajaPage` (1 135) + munkakártyák; ma nincs külön füle, az új sávban lesz | ~1 500 | igen | **kész** (2026-12-19, `mezo-r36n9.421.5`, beolvasztás: `feat/atepites-a3-etel`; a naptár pontjai csak a megnyitott hónapban, #269) |
-| A4 | Napló főoldal | `Naplo/` főoldal, négyes jelenet, napértékelés | ~1 000 | igen | előzetes |
+| A4 | Napló főoldal | `Naplo/` főoldal, négyes jelenet, napértékelés | ~1 000 | igen | **kész** (2026-12-19, `mezo-r36n9.421.8`, beolvasztás: `feat/atepites-a4-naplo`; nem kellett építeni, 33 / 33 megvan; a naptár pontjai minden hónapban látszanak, #272) |
 | A5 | Edzés főoldal | `EdzesFul/` (1 510) + az `EdzesRoom` napi része | ~2 500 | igen | **kész** (2026-12-18, `mezo-r36n9.421.3`, beolvasztás: `feat/atepites-a5-edzes`; a csengő és a csevegés két Edzés-ajtaja az A2-vel jön) |
 | A6 | Test főoldal | `Test/` (1 005) | ~1 000 | igen | előzetes |
 
