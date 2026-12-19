@@ -94,10 +94,17 @@ struct PChatEmpty: View {
     let questions: [String]
     let busy: Bool
     let onAsk: (String) -> Void
+    /// The chat's visible height: on a short phone (SE, mini) the figure shrinks, so the page, which
+    /// scrolls to its bottom, still shows the figure's head under the head bar.
+    @State private var room: CGFloat = 900
+
+    static func figureHeight(room: CGFloat) -> CGFloat { room < 760 ? 100 : 200 }
 
     var body: some View {
+        let figure = Self.figureHeight(room: room)
         VStack(spacing: 10) {
-            PCCheckinFigure("beszelget", height: 200) { PCAtlasMark(size: 96).padding(.bottom, 8) }.padding(.top, 30)
+            PCCheckinFigure("beszelget", height: figure) { PCAtlasMark(size: figure < 200 ? 72 : 96).padding(.bottom, 8) }
+                .padding(.top, figure < 200 ? 8 : 30)
             Text(greeting).font(PCFont.display(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                 .multilineTextAlignment(.center).accessibilityAddTraits(.isHeader)
             Text(drafting ? "Új beszélgetés. Miről beszéljünk?" : "Ismerem a napjaidat. Miről beszéljünk?")
@@ -125,6 +132,11 @@ struct PChatEmpty: View {
             }
         }
         .frame(maxWidth: .infinity)
+        .background(alignment: .top) {
+            Color.clear.containerRelativeFrame(.vertical)
+                .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { room = $0 }
+                .accessibilityHidden(true)
+        }
     }
 }
 

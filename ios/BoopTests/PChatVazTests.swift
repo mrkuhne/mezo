@@ -54,4 +54,9 @@ import BoopDesign
         #expect(ChatPreferences.Personality.default.title == "Boop saját hangja")
         for p in ChatPreferences.Personality.allCases where p != .default { #expect(p.porcelainTitle == p.title) }
     }
+
+    @Test func figureShrinksOnAShortPhone() {
+        #expect(PChatEmpty.figureHeight(room: 667) == 100)   // iPhone SE
+        #expect(PChatEmpty.figureHeight(room: 852) == 200)   // iPhone 16
+    }
 }

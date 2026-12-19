@@ -2261,12 +2261,13 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   growing at xxLarge), `PChatModeMenu`, `PChatDrawer` + `PChatSearchResults` (a floating rounded panel almost the
   screen's width, owner 2026-12-19), `PChatAttachSheet` (four doors, clay `gallery` / `file` icons), `PChatFileCard`,
   `PChatPhotoStrip`, `PChatPhotoGrid`, `PChatSettingsSheet`. Neutral, no area hue (#274).
-- **The door is closed** (`PChatDoor.opened == false`, owner #DEC „Ajtó a válaszokkal"): with the switch on the chat is
+- **The door is closed** (`PChatDoor.opened == false`, owner #277 „Ajtó a válaszokkal"): with the switch on the chat is
   still today's chat, so no screen mixes Porcelán and the old answers. Row 3 („Beszélgetés · válaszok":
   `ChatAnswerView`, `ChatRichText`, `ChatActionCards` and the sheets they open) flips it to `true`.
 - **Shared, not forked:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
   `ChatBubblePhotos(porcelain:)` (one loader, two grids). The old screens' words stay („Boop beállításai"); the new frame
   says Atlas (`Personality.porcelainTitle`).
+- On a short phone (SE) the empty page's figure shrinks (`PChatEmpty.figureHeight`), since the page opens scrolled to its end.
 - Review: `-preview shell -porcelan YES -pcChat YES -previewLayer chat -previewOpen chatEmpty|chatAnswer|chatDrawer|
   chatSettings|chatMode|chatBroken [-previewDetail chatAttach|chatPhotoPick|chatFileSent] [-previewSearch <text>]`.
   Tests: `BoopTests/PChatVazTests`. Plan and parity list (63 rows):
