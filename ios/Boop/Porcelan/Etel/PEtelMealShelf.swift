@@ -14,8 +14,7 @@ struct PEtelMealShelf: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var meals: [KVMeal] { model.meals.sorted { $0.hour < $1.hour } }
-    /// The hour the „+" asks for: the next one on today (still to come, so the composer takes „now"), noon on a past day.
-    private var addHour: Int { model.isToday ? Int((model.nowHour ?? 12).rounded(.down)) + 1 : 12 }
+    private var addHour: Int { Self.addHour(isToday: model.isToday, nowHour: model.nowHour) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -47,15 +46,20 @@ struct PEtelMealShelf: View {
                 // one line of values, all the same weight (owner, 2026-12-19: no time, the energy is not a subtitle):
                 // protein, carbohydrate, fat, then the energy
                 if !typeSize.isAccessibilitySize {
-                    HStack(spacing: 10) {
-                        PEtelMacroValue(macro: .protein, amount: m.p)
-                        PEtelMacroValue(macro: .carbs, amount: m.c)
-                        PEtelMacroValue(macro: .fat, amount: m.f)
-                        PEtelMacroValue(macro: .kcal, amount: m.kcal)
+                    // one line where it fits; the energy drops under the macros on a narrow phone with big numbers
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { macros(m); PEtelMacroValue(macro: .kcal, amount: m.kcal) }
+                        VStack(alignment: .leading, spacing: 3) {
+                            HStack(spacing: 10) { macros(m) }
+                            PEtelMacroValue(macro: .kcal, amount: m.kcal)
+                        }
                     }
                     .dynamicTypeSize(...DynamicTypeSize.xLarge)
                 } else {
-                    Text("\(m.kcal) kcal").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                    // large text: the same four values in words, free to wrap
+                    Text("fehérje \(m.p) g · szénhidrát \(m.c) g · zsír \(m.f) g · \(m.kcal) kcal")
+                        .font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -69,6 +73,17 @@ struct PEtelMealShelf: View {
         .accessibilityLabel(PEtelMealShelf.spoken(m))
         .accessibilityHint("Megnyitja az étkezést")
         .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private func macros(_ m: KVMeal) -> some View {
+        PEtelMacroValue(macro: .protein, amount: m.p)
+        PEtelMacroValue(macro: .carbs, amount: m.c)
+        PEtelMacroValue(macro: .fat, amount: m.f)
+    }
+
+    /// The hour the „+" asks for: the next one on today (still to come, so the composer takes „now"), noon on a past day.
+    static func addHour(isToday: Bool, nowHour: Double?) -> Int {
+        isToday ? Int((nowHour ?? 12).rounded(.down)) + 1 : 12
     }
 
     /// What a meal row says to VoiceOver: name, the three macros, energy, the score (no time: owner, 2026-12-19).

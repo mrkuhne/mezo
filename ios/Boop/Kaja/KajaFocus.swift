@@ -19,10 +19,18 @@ enum KajaFocus {
         /// The card's closing line: what it does not show. nil when everything is on the card.
         var foot: String? {
             if total == 0 { return "Ehhez a naphoz még nincs adat" }
-            if shown.isEmpty { return "Mind a \(fine) cél rendben" }
-            if hidden > 0 { return "Még \(hidden) cél figyelmet kér · \(fine) rendben" }
+            if shown.isEmpty { return "Mind \(KajaFocus.article(fine)) \(fine) cél rendben" }
+            if hidden > 0 { return "Még \(hidden) cél figyelmet kér" + (fine > 0 ? " · \(fine) rendben" : "") }
             return fine > 0 ? "A többi \(fine) cél rendben" : nil
         }
+    }
+
+    /// „a" or „az" before a number read aloud: „az" before egy, öt, ötven, ötszáz, ezer („az 5 cél", „a 6 cél").
+    static func article(_ n: Int) -> String {
+        let digits = String(abs(n))
+        if digits.first == "5" { return "az" }
+        if digits.first == "1", digits.count == 1 || digits.count == 4 { return "az" }
+        return "a"
     }
 
     /// How much of a target the day should have by now: nothing before 07:00, all of it from 21:00, and all of it

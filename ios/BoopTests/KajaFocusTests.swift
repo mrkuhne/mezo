@@ -66,6 +66,44 @@ struct KajaFocusTests {
         #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 0, total: 0).foot == "Ehhez a naphoz még nincs adat")
     }
 
+    @Test func aLimitExactlyAtItsGoalIsFine() {
+        let f = KajaFocus.goals([goal("salt", 5, of: 5, limit: true)], isToday: false, nowHour: nil)
+        #expect(f.shown.isEmpty)
+        #expect(f.fine == 1)
+    }
+
+    @Test func theDayShareRunsFromSevenToNineInTheEvening() {
+        #expect(KajaFocus.dayShare(isToday: true, nowHour: 6) == 0)
+        #expect(KajaFocus.dayShare(isToday: true, nowHour: 7) == 0)
+        #expect(KajaFocus.dayShare(isToday: true, nowHour: 14) == 0.5)
+        #expect(KajaFocus.dayShare(isToday: true, nowHour: 21) == 1)
+        #expect(KajaFocus.dayShare(isToday: true, nowHour: 23.5) == 1)
+        #expect(KajaFocus.dayShare(isToday: false, nowHour: nil) == 1)
+        // 10:30 is the first moment a target can be behind: a quarter of the day, so under 18.75 % counts
+        #expect(KajaFocus.goals([goal("fiber", 6, of: 35)], isToday: true, nowHour: 10.4).shown.isEmpty)
+        #expect(KajaFocus.goals([goal("fiber", 6, of: 35)], isToday: true, nowHour: 10.5).shown.map(\.key) == ["fiber"])
+    }
+
+    @Test func theArticleFollowsTheSpokenNumber() {
+        #expect(KajaFocus.article(1) == "az")
+        #expect(KajaFocus.article(5) == "az")
+        #expect(KajaFocus.article(6) == "a")
+        #expect(KajaFocus.article(10) == "a")
+        #expect(KajaFocus.article(15) == "a")
+        #expect(KajaFocus.article(50) == "az")
+        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 5, total: 5).foot == "Mind az 5 cél rendben")
+        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 2, fine: 0, total: 3).foot == "Még 2 cél figyelmet kér")
+    }
+
+    // MARK: the meal shelf
+
+    @Test func thePlusAsksForTheNextHourTodayAndNoonOnAPastDay() {
+        #expect(PEtelMealShelf.addHour(isToday: true, nowHour: 11.4) == 12)
+        #expect(PEtelMealShelf.addHour(isToday: true, nowHour: 23.9) == 24)
+        #expect(PEtelMealShelf.addHour(isToday: true, nowHour: nil) == 13)
+        #expect(PEtelMealShelf.addHour(isToday: false, nowHour: nil) == 12)
+    }
+
     // MARK: factors
 
     @Test func theTwoThatGaveTheMostAndTheTwoThatTookTheMost() {

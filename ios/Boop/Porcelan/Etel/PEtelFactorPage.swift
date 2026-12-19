@@ -71,7 +71,7 @@ struct PEtelFactorPage: View {
 
     private var head: some View {
         PEtelWhyHead(value: cur.hasData ? fraction * 100 : nil, hue: mark, tint: .food,
-                     valueText: cur.hasData ? KVFactorWeek.text(cur) : "–", unit: "pont",
+                     valueText: cur.hasData ? KVFactorRow(factor: cur).signed : "–", unit: "pont",
                      word: cur.note,
                      sentence: !cur.hasData ? "Ha rögzítesz hozzá ételt vagy adatot, beleszámít a napba."
                         : factor.isLimit ? "Legfeljebb \(Int(cur.max.rounded())) pontot vonhat le."
@@ -199,6 +199,17 @@ struct PEtelFactorStrip: View {
     @State private var lead: String?
     @State private var keep: String?
 
+    /// The strip's head: which days it shows, and their average.
+    @ViewBuilder private func head(_ title: String, _ avg: Double?) -> some View {
+        Text(title).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if let avg {
+            Text(KVFactorWeek.averageText(avg)).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .monospacedDigit().foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
+                .contentTransition(.numericText())
+        }
+    }
+
     var body: some View {
         let rows = KVFactorWeek.rows(days: days, week: week, key: factor.key)
         let loaded = !days.isEmpty && rows.contains { week[$0.id] != nil }
@@ -207,14 +218,10 @@ struct PEtelFactorStrip: View {
         let avg = KVFactorWeek.average(visible)
         let title = KVFactorWeek.rangeTitle(visible, newest: days.last)
         VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline) {
-                Text(title).font(PCFont.group).foregroundStyle(PC.ink)
-                Spacer()
-                if let avg {
-                    Text(KVFactorWeek.averageText(avg)).font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .monospacedDigit().foregroundStyle(PC.ink3)
-                        .contentTransition(.numericText())
-                }
+            // side by side; under each other where the two do not fit (large text)
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) { head(title, avg) }
+                VStack(alignment: .leading, spacing: 4) { head(title, avg) }
             }
             .padding(.horizontal, PC.margin)
             GeometryReader { geo in
@@ -284,7 +291,8 @@ struct PEtelFactorStrip: View {
                 ZStack(alignment: .bottom) {
                     Capsule().fill(PC.ink3.opacity(0.14))
                     if v != nil {
-                        Capsule().fill(LinearGradient(colors: [hue.strong.opacity(0.75), hue.strong], startPoint: .top, endPoint: .bottom))
+                        // a plain fill: the bar's height animates, and a gradient never fills a shape that changes size
+                        Capsule().fill(hue.strong)
                             .frame(height: max(g.size.height * frac, frac > 0 ? 10 : 0))
                     }
                 }

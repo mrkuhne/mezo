@@ -4,10 +4,11 @@ import BoopDesign
 
 /// **Étel in Porcelán** (experiment mezo-r36n9.438): „how do I eat". The same dumb-view contract as `KajaPage`
 /// (`KajaRoot` keeps every store, sheet, destination and the day) — only the face is new:
-/// Glance = the shared header, the week strip with the day-score rings, the day's food score on its plate with the
-/// plate object beside it and „what is still open today";
-/// Explore = background captures, quality · glucose, the search door, the weekly menu, energy and macros, the
-/// estimated glucose day, goals, every quality factor, and the day on its hour grid with a „+" on every hour.
+/// Glance = the shared header, energy with the scene, the three macros and the three readings (score, quality,
+/// glucose), each a door to its page;
+/// Explore = background captures, the search door, the goals that ask for attention, the factors that gave and took
+/// the most, the day's meals on one shelf and the weekly menu (owner, 2026-12-19: a little over two screens; the
+/// whole lists, the glucose day and the hours live on their own pages).
 struct PEtelPage: View {
     let model: KVModel
     let stale: Bool
@@ -222,7 +223,7 @@ struct PEtelPage: View {
                         ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
                         if let foot = focus.foot {
                             HStack(spacing: 8) {
-                                if focus.total > 0 {
+                                if focus.fine > 0 {
                                     PCSymbol("checkmark.circle.fill").font(.system(.subheadline, design: .rounded).weight(.semibold))
                                         .foregroundStyle(PC.better).accessibilityHidden(true)
                                 }
@@ -253,7 +254,7 @@ struct PEtelPage: View {
                 if !focus.gave.isEmpty { PCRule() }
                 if focus.took.isEmpty {
                     if !focus.gave.isEmpty {
-                        Text("Ma semmi nem vitt el pontot.").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                        Text(model.isToday ? "Ma semmi nem vitt el pontot." : "Aznap semmi nem vitt el pontot.").font(PCFont.footnote).foregroundStyle(PC.ink2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.horizontal, 16).padding(.vertical, 14)
                         PCRule()

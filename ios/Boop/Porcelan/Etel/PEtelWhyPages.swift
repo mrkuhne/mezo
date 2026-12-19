@@ -251,7 +251,7 @@ struct PEtelGlucoseWell: View {
 
 // MARK: - All quality factors
 
-/// Every factor the day is judged by, grouped by what it did; the Étel page shows only the seven that counted most.
+/// Every factor the day is judged by, grouped by what it did; the Étel page shows only the two that gave and the two that took the most.
 struct PEtelFactorsPage: View {
     let model: KVModel
     let onClose: () -> Void

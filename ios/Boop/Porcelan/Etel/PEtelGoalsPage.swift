@@ -106,7 +106,8 @@ struct PEtelGoalEditor: View {
                 .disabled(saving)
             }
         } foot: {
-            PCSheetFoot("Mentem", busy: saving, disabled: value <= 0) {
+            // nothing to save until the number differs from the goal (the old editor was off until he typed one)
+            PCSheetFoot("Mentem", busy: saving, disabled: value <= 0 || abs(value - goal.goal) < step / 2) {
                 Task { saving = true; if await onSet(goal.key, value * scale) { onDone() }; saving = false }
             }
         }

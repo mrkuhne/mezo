@@ -8,6 +8,7 @@ import BoopDesign
 /// and the filters stay pinned while the results scroll under them. A row opens the thing itself (recipe page, pantry
 /// item), its „+" logs it. The list is lazy, in trays of a dozen rows.
 struct PEtelSearchPage: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let onClose: () -> Void
     let onLog: (MealStart) -> Void
     var onOpenRecipe: (UUID) -> Void = { _ in }
@@ -109,25 +110,36 @@ struct PEtelSearchPage: View {
         }
     }
 
-    /// One of four, as the bottom menu: one raised tray, the chosen mode pressed in, in the Étel hue.
+    /// One of four, as the bottom menu: one raised tray, the chosen mode pressed in, in the Étel hue. At accessibility
+    /// sizes the four stand two by two, so every name reads whole.
     private var modes: some View {
-        HStack(spacing: 4) {
-            ForEach(KajaSearch.Mode.allCases, id: \.self) { m in
-                let on = mode == m
-                Button { mode = m } label: {
-                    Text(m.rawValue).font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .foregroundStyle(on ? PCHue.food.text : PC.ink2).lineLimit(1).minimumScaleFactor(0.75)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background { if on { PCPressed(radius: 20, tint: .food) } }
-                        .contentShape(Capsule())
+        let all = KajaSearch.Mode.allCases
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 4) {
+                    HStack(spacing: 4) { ForEach(all.prefix(2), id: \.self) { modeButton($0) } }
+                    HStack(spacing: 4) { ForEach(all.dropFirst(2), id: \.self) { modeButton($0) } }
                 }
-                .buttonStyle(PCPress(tick: false))
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+            } else {
+                HStack(spacing: 4) { ForEach(all, id: \.self) { modeButton($0) } }
             }
         }
         .padding(5)
         .background { PCRaised(radius: 25) }
         .sensoryFeedback(.selection, trigger: mode)
+    }
+
+    private func modeButton(_ m: KajaSearch.Mode) -> some View {
+        let on = mode == m
+        return Button { mode = m } label: {
+            Text(m.rawValue).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                .foregroundStyle(on ? PCHue.food.text : PC.ink2).lineLimit(1).minimumScaleFactor(0.75)
+                .frame(maxWidth: .infinity, minHeight: 40)
+                .background { if on { PCPressed(radius: 20, tint: .food) } }
+                .contentShape(Capsule())
+        }
+        .buttonStyle(PCPress(tick: false))
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
     // MARK: A result
