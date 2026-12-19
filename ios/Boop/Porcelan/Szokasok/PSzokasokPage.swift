@@ -16,12 +16,17 @@ struct PSzokasokPage: View {
     @State private var wizard: SzWizardLaunch?
     @State private var editChain: String?
     @State private var javasol = false
+    /// Counts his own ticks: the success haptic answers his tap, not a tick that arrives from data.
+    @State private var ticked = 0
+    #if DEBUG
+    @State private var debugOpened = false
+    #endif
 
     var body: some View {
         PSzBackPage(title: "Szokások", scene: "szokas", onClose: { dismiss() }) {
             lead
-            if !store.chains.isEmpty {
-                ForEach(store.chains) { chain($0) }
+            if !chains.isEmpty {
+                ForEach(chains) { chain($0) }
                 reminders
             }
             PCAtlasNote(title: "Atlas javasol", text: "Pár pici szokás, ami a láncodhoz illik. Te döntesz.",
@@ -43,14 +48,16 @@ struct PSzokasokPage: View {
             PAtlasJavasolSheet(store: store) { l in
                 Task { try? await Task.sleep(for: .milliseconds(450)); wizard = l }   // after the sheet is gone
             }
-            .pcSheetStyle()
+            .pcSheetStyle([.large])
         }
+        .sensoryFeedback(.success, trigger: ticked)
         .navigationDestination(item: $editChain) { k in PLancSzerkesztoPage(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in PSzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         #if DEBUG
         // stills: `-pSzOpen habit|lanc|javasol` opens that screen over the page
         .task {
-            guard let what = UserDefaults.standard.string(forKey: "pSzOpen") else { return }
+            guard !debugOpened, let what = UserDefaults.standard.string(forKey: "pSzOpen") else { return }
+            debugOpened = true
             try? await Task.sleep(for: .seconds(0.9))
             switch what {
             case "javasol": javasol = true
@@ -62,16 +69,39 @@ struct PSzokasokPage: View {
         #endif
     }
 
+    /// The chains and the load state the page shows; a DEBUG still can force a state (`-pSzState failed|offline|loading|empty`).
+    private var chains: [SzChainView] {
+        #if DEBUG
+        switch PSzokasokPreview.state {
+        case "failed", "offline", "loading": return []
+        case "empty": return store.chains.map { var c = $0; c.habits = []; c.streak = nil; return c }
+        default: break
+        }
+        #endif
+        return store.chains
+    }
+    private var phase: HabitStore.Phase {
+        #if DEBUG
+        switch PSzokasokPreview.state {
+        case "failed": return .failed
+        case "offline": return .offline
+        case "loading": return .idle
+        default: break
+        }
+        #endif
+        return store.phase
+    }
+
     // MARK: The lead: both chains at a glance
 
     @ViewBuilder private var lead: some View {
-        if store.chains.isEmpty {
+        if chains.isEmpty {
             status
         } else {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: PSz.lead, lead: PSz.lead != nil) {
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 12) { ForEach(store.chains) { leadChain($0).frame(maxWidth: .infinity) } }
-                    VStack(spacing: 18) { ForEach(store.chains) { leadChain($0) } }
+                    HStack(alignment: .top, spacing: 12) { ForEach(chains) { leadChain($0).frame(maxWidth: .infinity) } }
+                    VStack(spacing: 18) { ForEach(chains) { leadChain($0) } }
                 }
                 .frame(maxWidth: .infinity)
             }
@@ -109,7 +139,7 @@ struct PSzokasokPage: View {
     }
 
     @ViewBuilder private var status: some View {
-        switch store.phase {
+        switch phase {
         case .failed:
             PCWell {
                 HStack(spacing: 12) {
@@ -237,7 +267,6 @@ struct PSzokasokPage: View {
         }
         .buttonStyle(PCPress())
         .disabled(hv.derived || !c.isActive)
-        .sensoryFeedback(.success, trigger: done)
         .accessibilityLabel("\(hv.title), \(hv.accessibilityState)")
         .accessibilityHint(hv.derived ? "" : (done ? "koppints a visszavonáshoz" : "koppints a pipáláshoz"))
     }
@@ -258,6 +287,7 @@ struct PSzokasokPage: View {
     }
 
     private func toggle(_ hv: SzHabitView) {
+        if hv.status != .done { ticked += 1 }
         Task { if hv.status == .done { await store.untick(hv.key) } else { await store.tick(hv.key) } }
     }
 
@@ -299,7 +329,7 @@ struct PSzokasokPage: View {
             }
             .tint(PC.action)
             .accessibilityLabel(evening ? "Esti emlékeztető" : "Reggeli emlékeztető")
-            .accessibilityValue(on ? "\(at.text), \(source)" : "kikapcsolva")
+            .accessibilityValue(on ? "bekapcsolva, \(at.text), \(source)" : "kikapcsolva")
             .sensoryFeedback(.selection, trigger: on)
             if on {
                 HStack(spacing: 10) {

@@ -10,6 +10,7 @@ struct PLancSzerkesztoPage: View {
     let store: HabitStore
     let chainKey: String
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var title = ""
     @State private var armedDelete: String?
     @State private var busy = false
@@ -112,7 +113,7 @@ struct PLancSzerkesztoPage: View {
                     .accessibilityHint("a szokás és a múltja törlődik")
                     PCRoundButton("xmark", label: "Mégsem törlöm", size: 36) { armedDelete = nil }
                 } else {
-                    PCRoundButton("trash", label: "Törlöm: \(h.title)", size: 36) { withAnimation(PCMotion.micro) { armedDelete = h.key } }
+                    PCRoundButton("trash", label: "Törlöm: \(h.title)", size: 36) { withAnimation(reduceMotion ? PCMotion.fade : PCMotion.micro) { armedDelete = h.key } }
                         .accessibilityHint("még egy koppintás kell a törléshez")
                 }
             }

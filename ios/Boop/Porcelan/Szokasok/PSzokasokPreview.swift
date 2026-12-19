@@ -6,6 +6,8 @@ import BoopCore
 /// come from here when the store answers nothing. Invented, real-looking content; never the owner's data.
 enum PSzokasokPreview {
     static var on: Bool { UserDefaults.standard.string(forKey: "preview") != nil }
+    /// `-pSzState failed|offline|loading|empty`: the page shows that state (stills only).
+    static var state: String? { UserDefaults.standard.string(forKey: "pSzState") }
 
     /// 56 days ending today: mostly done, a few missed, older ones before the habit began.
     static func formation(now: Date = Date()) -> SzFormation? {

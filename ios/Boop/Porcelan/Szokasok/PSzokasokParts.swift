@@ -20,15 +20,9 @@ enum SzokasokDoor {
 
 /// The area's colours and symbols in Porcelán.
 enum PSz {
-    /// The page wears Ma's teal (its parent page: the card and the reminders open it from Ma). DEBUG
-    /// `-pSzNeutral YES` shows the neutral candidate (#274) for the look round.
+    /// The page wears Ma's teal (its parent page: the card and the reminders open it from Ma; owner OK 2026-12-19).
     static var tab: PCTab { .ma }
-    static var lead: PCHue? {
-        #if DEBUG
-        if UserDefaults.standard.bool(forKey: "pSzNeutral") { return nil }
-        #endif
-        return .recovery
-    }
+    static let lead: PCHue? = .recovery
 
     /// A chain's own mark, as on Ma's card (A2): the morning rose, the evening violet.
     static func hue(_ h: SzHue) -> PCHue { h == .evening ? .lavender : .load }
