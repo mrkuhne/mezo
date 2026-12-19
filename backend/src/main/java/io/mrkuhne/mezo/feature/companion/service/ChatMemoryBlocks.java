@@ -144,6 +144,24 @@ public class ChatMemoryBlocks {
                 + "sorban, hogy nem találtad, mit jegyezz meg, és ne állítsd, hogy bármit megjegyeztél.");
     }
 
+    /** Atlas memória review A3b ({@code forget-v2}): the text of the honesty line when a forget-sounding message forgot nothing. */
+    static final String NOT_FORGOTTEN_TEXT = "{{NÉV}} üzenete úgy hangzik, mintha kérte volna, hogy felejts el valamit, "
+            + "de az app ezt nem ismerte fel kérésként — ezért most SEMMIT nem felejtettél el, és ne is állítsd, hogy "
+            + "igen. Mondd meg röviden, hogy nem felejtettél el semmit, és hogy így kérheti: „Ezt felejtsd el” vagy "
+            + "„Ne jegyezd meg”.";
+
+    /**
+     * Atlas memória review A3b ({@code forget-v2}): the message sounds like a forget request, but none ran this turn —
+     * one instruction line (the app's own, outside the data fence) so the model does not claim a forget happened. ""
+     * otherwise. Call only when no forget ran (the forgotten list is null).
+     */
+    public String notForgottenBlock(UUID userId, String userContent) {
+        if (!atlas.forgetV2() || !ForgetIntent.soundsLikeForgetRequest(userContent)) {
+            return "";
+        }
+        return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " " + NOT_FORGOTTEN_TEXT);
+    }
+
     /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */
     public String forgetScopeBlock(UUID userId) {
         return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " {{NÉV}} azt kérte, felejts el mindent, de nem "
