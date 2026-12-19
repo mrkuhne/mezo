@@ -76,6 +76,8 @@ import org.springframework.test.context.event.RecordApplicationEvents;
     "mezo.companion.atlas.user-model=true",
     "mezo.companion.atlas.structured-extraction=true",
     "mezo.companion.atlas.trust-fence=true",
+    "mezo.feature.knowledge-graph.enabled=true",
+    "mezo.feature.people.enabled=true",
     "mezo.companion.reflection.notice.quiet-from=00:00",
     "mezo.companion.reflection.notice.quiet-to=00:00"
 })
@@ -102,6 +104,11 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     @Autowired private PausePopulator pauses;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private CountingLlm llm;
+    @Autowired private io.mrkuhne.mezo.support.populator.AiConversationPopulator conversations;
+    @Autowired private io.mrkuhne.mezo.support.populator.AiMessagePopulator messages;
+    @Autowired private io.mrkuhne.mezo.feature.companion.reflection.service.ChatDaySignalService chatDaySignals;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.PersonExtractionService personExtraction;
+    @Autowired private io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService lifeEvents;
     @Autowired private ApplicationEvents events;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
 
@@ -384,6 +391,53 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(lineOf(picture, fresh.getFactText())).doesNotContain("régebbi megfigyelés");
     }
 
+    // ---- assistant speculation is never evidence (every chat-reading background path) ------------------------------
+
+    private static final String OWN_WORDS = "Tegnap Bencével ebédeltem a belvárosban.";
+    private static final String SPECULATION = "Szerintem Bence titokban neheztel rád a költözés miatt.";
+
+    /** A day with one thing he said and one thing Atlas guessed; returns the local day of the turn. */
+    private LocalDate chatDay(UUID owner) {
+        var conversation = conversations.conversation(owner);
+        var said = messages.message(conversation, io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity.ROLE_USER, OWN_WORDS);
+        messages.message(conversation, io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity.ROLE_ASSISTANT, SPECULATION);
+        return LocalDate.ofInstant(said.getCreatedAt(), ZONE);
+    }
+
+    @Test
+    void testChatDaySignal_shouldReadOnlyTheOwnersWords() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = chatDay(owner);
+
+        assertThat(chatDaySignals.extractDay(owner, day)).isPresent();
+
+        assertThat(llm.inputs).anyMatch(input -> input.contains(OWN_WORDS));
+        assertThat(llm.inputs).noneMatch(input -> input.contains("neheztel"));
+    }
+
+    @Test
+    void testNightlyPersonExtraction_shouldReadOnlyTheOwnersWords() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = chatDay(owner);
+
+        personExtraction.extractFor(owner, day);
+
+        assertThat(llm.inputs).anyMatch(input -> input.contains(OWN_WORDS));
+        assertThat(llm.inputs).noneMatch(input -> input.contains("neheztel"));
+    }
+
+    @Test
+    void testNightlyLifeEventExtraction_shouldNotReadTheChatAtAll() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = chatDay(owner);
+        summaryPopulator.summary(owner, day, "Nyugodt nap volt, este sétált egyet.");
+
+        lifeEvents.extractFor(owner, day);
+
+        assertThat(llm.inputs).anyMatch(input -> input.contains("este sétált egyet"));
+        assertThat(llm.inputs).noneMatch(input -> input.contains("neheztel"));
+    }
+
     // ---- helpers --------------------------------------------------------------------------------------------------
 
     private void night(UUID owner) {
@@ -462,6 +516,8 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         final AtomicInteger judge = new AtomicInteger();
         final AtomicReference<Runnable> duringJudge = new AtomicReference<>();
         final AtomicReference<Runnable> duringRecheck = new AtomicReference<>();
+        /** Every user message a background call sent to the model. */
+        final java.util.List<String> inputs = new java.util.concurrent.CopyOnWriteArrayList<>();
 
         void reset() {
             total.set(0);
@@ -470,11 +526,13 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             judge.set(0);
             duringJudge.set(null);
             duringRecheck.set(null);
+            inputs.clear();
         }
 
         @Override
         public String complete(String systemPrompt, String userMessage) {
             total.incrementAndGet();
+            inputs.add(userMessage);
             if (systemPrompt.startsWith(DailySummaryService.SUMMARY_MARKER)) {
                 summaries.incrementAndGet();
             }
@@ -488,6 +546,7 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         @Override
         public String completeSmart(String systemPrompt, String userMessage) {
             total.incrementAndGet();
+            inputs.add(userMessage);
             if (systemPrompt.startsWith(FactMergeJudge.MARKER)) {
                 judge.incrementAndGet();
                 run(duringJudge);
