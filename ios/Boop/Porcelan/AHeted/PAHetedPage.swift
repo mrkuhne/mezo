@@ -12,6 +12,7 @@ struct PAHetedPage: View {
     @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var shown: String?
@@ -221,7 +222,9 @@ struct PAHetedPage: View {
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Számokban")
             PCWell(padding: 6, radius: PC.tileRadius) {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 0, alignment: .topLeading)], alignment: .leading, spacing: 0) {
+                LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible(), spacing: 0, alignment: .topLeading)]
+                            : [GridItem(.adaptive(minimum: 140), spacing: 0, alignment: .topLeading)],
+                          alignment: .leading, spacing: 0) {
                     ForEach(items) { n in
                         VStack(alignment: .leading, spacing: 6) {
                             PCSymbol(n.pcSymbol).font(.title2)
@@ -484,10 +487,16 @@ struct PAHetedPage: View {
         } label: {
             PCTile {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline) {
+                    let pill = PCStatusPill(reviewed ? "Átnézted" : "A zárás előtt nézd át", hue: reviewed ? .recovery : .load)
+                    if typeSize.isAccessibilitySize {
                         Text("Heti tanulás").font(PCFont.group).foregroundStyle(PC.ink)
-                        Spacer(minLength: 8)
-                        PCStatusPill(reviewed ? "Átnézted" : "A zárás előtt nézd át", hue: reviewed ? .recovery : .load)
+                        pill
+                    } else {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("Heti tanulás").font(PCFont.group).foregroundStyle(PC.ink)
+                            Spacer(minLength: 8)
+                            pill
+                        }
                     }
                     if let card = shownCard {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -577,26 +586,10 @@ struct PAHetedDock: View {
     private var all: Bool { done >= total }
 
     var body: some View {
-        HStack(spacing: 12) {
-            PCDial(value: Double(done), max: Double(max(total, 1)), hue: PAHeted.hue, size: 52, valueText: "\(done)/\(total)",
-                   accessibilityName: "A heted")
-                .accessibilityHidden(true)
-            Text(all ? "Minden kész" : "Még \(total - done) lépés").font(PCFont.tile).foregroundStyle(PC.ink)
-                .contentTransition(.numericText(value: Double(done)))
-                .lineLimit(2).minimumScaleFactor(0.8)
-            Spacer(minLength: 6)
-            Group {
-                if locked {
-                    PCSecondaryButton("Heti tanulás", symbol: "lock.fill", action: onLocked)
-                        .accessibilityHint("A hét zárása előtt nézd át a heti tanulást. Odagörget.")
-                } else if all {
-                    PCPrimaryButton("Kész a hetem", symbol: "checkmark", compact: true, action: onDone)
-                        .accessibilityHint("Lezárja a hetet.")
-                } else {
-                    PCSecondaryButton("Kész", symbol: "checkmark", action: onDone)
-                        .accessibilityHint("Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
-                }
-            }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) { progress; Spacer(minLength: 6); button.fixedSize().layoutPriority(1) }
+            VStack(alignment: .leading, spacing: 10) { HStack(spacing: 12) { progress }; button }
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.leading, 10).padding(.trailing, 10).padding(.vertical, 10)
         .background { PCRaised(radius: PC.tileRadius, floating: true) }
@@ -604,5 +597,27 @@ struct PAHetedDock: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(total) lépésből \(done) kész")
+    }
+
+    @ViewBuilder private var progress: some View {
+        PCDial(value: Double(done), max: Double(max(total, 1)), hue: PAHeted.hue, size: 52, valueText: "\(done)/\(total)",
+               accessibilityName: "A heted")
+            .accessibilityHidden(true)
+        Text(all ? "Minden kész" : "Még \(total - done) lépés").font(PCFont.tile).foregroundStyle(PC.ink)
+            .contentTransition(.numericText(value: Double(done)))
+            .lineLimit(2).minimumScaleFactor(0.8)
+    }
+
+    @ViewBuilder private var button: some View {
+        if locked {
+            PCSecondaryButton("Heti tanulás", symbol: "lock.fill", action: onLocked)
+                .accessibilityHint("A hét zárása előtt nézd át a heti tanulást. Odagörget.")
+        } else if all {
+            PCPrimaryButton("Kész a hetem", symbol: "checkmark", compact: true, action: onDone)
+                .accessibilityHint("Lezárja a hetet.")
+        } else {
+            PCSecondaryButton("Kész", symbol: "checkmark", action: onDone)
+                .accessibilityHint("Lezárja a hetet. Amire nem válaszoltál, jövő héten visszajön.")
+        }
     }
 }

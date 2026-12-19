@@ -13,6 +13,7 @@ struct PAHetedRewardPage: View {
     let onClose: () -> Void
     @State private var show = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -65,7 +66,9 @@ struct PAHetedRewardPage: View {
 
     private var dials: some View {
         PCWell(padding: 14, radius: PC.tileRadius) {
-            HStack(alignment: .top, spacing: 6) {
+            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+                : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
+            row {
                 if summary.patternsTotal > 0 {
                     dial(summary.patternsAnswered, summary.patternsTotal, .lavender, "Minták",
                          "\(summary.patternsYes) igaz · \(summary.patternsWatch) figyeljük")
@@ -79,13 +82,18 @@ struct PAHetedRewardPage: View {
     }
 
     private func dial(_ n: Int, _ of: Int, _ hue: PCHue, _ label: String, _ sub: String) -> some View {
-        VStack(spacing: 8) {
-            PCDial(value: show ? Double(n) : 0, max: Double(max(of, 1)), hue: hue, size: 86, valueText: "\(n)/\(of)",
+        let big = typeSize.isAccessibilitySize
+        let stack = big ? AnyLayout(HStackLayout(alignment: .center, spacing: 14)) : AnyLayout(VStackLayout(spacing: 8))
+        return stack {
+            PCDial(value: show ? Double(n) : 0, max: Double(max(of, 1)), hue: hue, size: big ? 64 : 86, valueText: "\(n)/\(of)",
                    accessibilityName: label)
-            Text(label).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.center)
-            Text(sub).font(.caption).foregroundStyle(PC.ink2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: big ? .leading : .center, spacing: 4) {
+                Text(label).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(2)
+                Text(sub).font(.caption).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            .multilineTextAlignment(big ? .leading : .center)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: big ? .leading : .center)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(n) a \(of)-ből. \(sub)")
     }

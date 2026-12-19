@@ -5,18 +5,11 @@ import BoopDesign
 // „A heted" in Porcelán (row 5, `mezo-r36n9.421.23`) — the shared pieces of the weekly page, its sheets and the
 // reward page. The store, the models and every decision are `AHetedStore`'s, shared with the old `AHetedPage`.
 
-/// The area's hue and the main page whose skin it wears: Napló's blue — the every-day door sits on Napló, the Monday
-/// card on Ma and the bell already wear it. DEBUG `-pAHetedHue lavender` shows the alternative (the old page's violet).
+/// The area's hue and the main page whose skin it wears: Napló's blue (owner, 2026-12-19: „Mehet, kék") — the
+/// every-day door sits on Napló, the Monday card on Ma and the bell already wear it.
 enum PAHeted {
-    static var hue: PCHue { lavender ? .lavender : .sky }
-    static var tab: PCTab { lavender ? .test : .naplo }
-    private static var lavender: Bool {
-        #if DEBUG
-        UserDefaults.standard.string(forKey: "pAHetedHue") == "lavender"
-        #else
-        false
-        #endif
-    }
+    static let hue: PCHue = .sky
+    static let tab: PCTab = .naplo
 }
 
 extension AHetedAsk {
