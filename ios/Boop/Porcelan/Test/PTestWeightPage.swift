@@ -5,7 +5,8 @@ import BoopDesign
 /// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
 /// inner tabs, built after his reference picture: three small cards on the left (today's weight → the week page, the
 /// weekly pace → the 12 weeks' drawer, body fat → the body drawer) with the scale figure large on the right; under them
-/// one wide card with the verdict and the weeks to the goal (→ the Rutin); ask Atlas. No pace dial and no log button
+/// one wide card with the verdict and the weeks to the goal (→ the Rutin); Atlas's whole sentence in a raised bubble
+/// with the weeks to the goal as a timeline (→ the chat). The head carries the bell and the settings. No pace dial and no log button
 /// (the „+" logs weight). The same store (`SulyStore`), the same two explainers; no new logic. Opened by
 /// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
@@ -13,6 +14,9 @@ struct PTestWeightPage: View {
 
     @Environment(SulyStore.self) private var store: SulyStore?
     @Environment(\.openDestination) private var openDestination
+    @Environment(\.openAccount) private var openAccount
+    @Environment(\.openBell) private var openBell
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
     @State private var info: SulyInfo?
     @State private var weekOpen = false
     @State private var curveOpen = false
@@ -34,11 +38,12 @@ struct PTestWeightPage: View {
     var body: some View {
         PCPage(tab: .test, lean: nil) {
             HStack(spacing: 8) {
+                // back on the left; the explainer, the bell and the settings on the right, as on the main pages
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
-                PCWordmark(compact: true)
-                Spacer(minLength: 8)
                 PCRoundButton("info", label: PSulyText.rule.title, size: 40) { info = PSulyText.rule }
+                PCBellButton(count: csengo?.count ?? 0) { openBell() }
+                PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular) { openAccount() }
             }
             .frame(height: 48)
         } content: {
@@ -48,7 +53,7 @@ struct PTestWeightPage: View {
                 VStack(spacing: PC.gap * 2) {
                     PSulyStatus(s: s, head: head, hue: Self.hue, store: store,
                                 openEvad: { openDestination(.room(RoomEntry(.evad, tab: "Terv"))) })
-                    PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
+                    PSulyAtlasBubble(s: s, head: head, hue: Self.hue, ask: ask)
                 }
             } else {
                 PSulyBlockState(store: store)
@@ -133,21 +138,16 @@ struct PSulyInfoSheet: View {
 }
 
 /// The Porcelán page's own words (pure, tested in `PSulyTextTests`). The two explainers say what the old room's say,
-/// in today's names: Rutin instead of „évad", Atlas instead of „Boop", the dial instead of „az orb".
+/// in today's names: Rutin instead of „évad", Atlas instead of „Boop"; the pace score left with the dial (owner 2026-12-19).
 enum PSulyText {
     static let rule = SulyInfo(title: "Honnan tudom, hogy pályán vagy?", body: """
 A mérleg napról napra ugrál, ezért nem egy mérést nézek, hanem a **trendedet**: a méréseid kisimított vonalát, amit a szerver minden mérés után újraszámol.
 
-A számlap azt mutatja, **mennyire tartod a Rutin tervezett ütemét**. A trended elmúlt négy hetének heti változását hasonlítom a terv heti üteméhez:
+A **tempód** a trended elmúlt négy hetének heti változása. Ezt mérem a Rutin tervezett heti üteméhez: ha közel jársz hozzá, pályán vagy; ha lassabb vagy gyorsabb, azt is megmondom. Hogy nem túl gyors-e, azt a Rutin őrei nézik (az erőd és az izmod).
 
-- pont a terv ütemén → **100**
-- fele olyan gyorsan → **50**
-- ha áll a súlyod, vagy rossz irányba megy → **0**
-- ha gyorsabb a tervnél, az feleannyit von le, mint ha lassabb lenne — hogy nem túl gyors-e, azt a Rutin őrei nézik (az erőd és az izmod).
+Tartó Rutinnál azt nézem, a trended a tartó sávon belül van-e.
 
-Tartó Rutinnál a sáv közepétől mért távolság adja a számot: a sávban 80–100, kívül egyre kevesebb.
-
-Rutin nélkül nincs mit követni: akkor „–” áll a számlapon, a trended és a méréseid viszont itt vannak. A célt a Rutinban állítod.
+Rutin nélkül nincs mit követni: a trended és a méréseid viszont itt vannak. A célt a Rutinban állítod.
 """)
 
     static let body = SulyInfo(title: "Honnan jön a testzsír és az izom?", body: """
