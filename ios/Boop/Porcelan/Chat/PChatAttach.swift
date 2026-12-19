@@ -39,7 +39,7 @@ struct PChatAttachSheet: View {
     }
 }
 
-/// The symbols of the attach doors that the clay set does not have yet.
+/// The symbols of the Galéria and Fájl doors (clay `gallery` and `file`, row 2's icons).
 enum PChatSymbols {
     static let gallery = "photo.on.rectangle.angled"
     static let file = "doc.text.fill"

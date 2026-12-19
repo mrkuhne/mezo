@@ -108,6 +108,11 @@ struct PChatDrawer: View {
                     .shadow(color: PC.shade(0.22), radius: 26, x: 6, y: 10)
             }
             .padding(.leading, 10).padding(.trailing, 44).padding(.top, 6).padding(.bottom, 8)
+            // the panel is almost the whole width, so a swipe to the left closes it too
+            .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { v in
+                if v.translation.width < -70, abs(v.translation.height) < abs(v.translation.width) { onClose() }
+            })
+            .accessibilityAction(.escape, onClose)
         }
         .alert("Átnevezés", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Cím", text: $newTitle)

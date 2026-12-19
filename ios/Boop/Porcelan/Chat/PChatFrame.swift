@@ -36,13 +36,15 @@ struct PChatTopBar: View {
             Spacer(minLength: 4)
             HStack(spacing: 9) {
                 PChatPearl(size: 28, thinking: thinking)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1)
-                    if thinking {
-                        Text("Atlas gondolkodik…").font(.system(.caption, design: .rounded).weight(.medium))
-                            .foregroundStyle(PC.ink3).lineLimit(1)
+                // the thinking line hangs under the name, so the name never jumps when an answer starts
+                Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1)
+                    .overlay(alignment: .bottomLeading) {
+                        if thinking {
+                            Text("Atlas gondolkodik…").font(.system(.caption, design: .rounded).weight(.medium))
+                                .foregroundStyle(PC.ink3).lineLimit(1).fixedSize()
+                                .offset(y: 16)
+                        }
                     }
-                }
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(thinking ? "\(title), Atlas gondolkodik" : "\(title), \(ChatStore2Title.todayLong)")
@@ -184,7 +186,7 @@ struct PChatOfflineLine: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "wifi.slash").font(.footnote.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+            PCSymbol("wifi.slash").font(.footnote.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
             Text(text).font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2).lineLimit(2)
         }
         .padding(.horizontal, 14).frame(minHeight: 36)
@@ -200,16 +202,15 @@ struct PChatPauseStrip: View {
     var body: some View {
         if let pause, pause.isPaused {
             HStack(spacing: 10) {
-                Image(systemName: "pause.fill").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                PCSymbol("pause.fill").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 Text("Szünetel a tanulás · \(pause.label)").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink)
                     .lineLimit(2).minimumScaleFactor(0.85)
                 Spacer(minLength: 4)
-                Button("Újra tanulhatsz") { Task { await pause.resume() } }
-                    .font(.system(.footnote, design: .rounded).weight(.bold)).foregroundStyle(PC.actionText)
-                    .frame(minHeight: 44)
+                // the one thing to do here is raised; the strip around it only tells
+                PCSecondaryButton("Újra tanulhatsz") { Task { await pause.resume() } }
                     .disabled(pause.busy)
             }
-            .padding(.horizontal, 16)
+            .padding(.leading, 16).padding(.trailing, 6).padding(.vertical, 6)
             .background { PCPressed(radius: 22) }
             .accessibilityElement(children: .contain)
         }
