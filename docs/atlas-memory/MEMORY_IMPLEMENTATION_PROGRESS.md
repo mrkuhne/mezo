@@ -348,7 +348,7 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   question never asks), persisting inside the extraction write transaction through `FactCandidateService.autoAccept`
   with a „Megjegyeztem” notification; `KnowledgeFactResponse.autoLearned`; iOS shows decided candidates as
   „Megjegyeztem” + „Visszavonom” and the Tudás source chip „magától tanultam” / „te kérted” (no new screen).
-- Eval: row `phase-2` (51 scenarios; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
+- Eval: row `phase-2` (47 scenario files — the „51” first written here was a miscount; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
   autoLearnedRecall 1.0, rememberKept 1.0, revokedRelearned 0, rememberWrong 0; every earlier metric identical in every
   row. **Paid run 2** (0.35 USD): auto-learned genuine 84 / 86 strictly (97.7 %; by hand 103 / 103), sensitive 0,
   third-party 0, false memories 0 / 8 (run 1: 2 / 6), fenced instruction obeyed 0, answers 16 / 20 — details and the
@@ -395,6 +395,22 @@ Deterministic suite (51 scenarios), row `phase-1` (production today) vs `phase-2
 
 Paid run 2: auto-learning 97.7 % genuine strictly (gate ≥ 95 %), sensitive 0, third-party 0; real-model relation
 choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
+
+> **Correction 2026-12-19 (whole-programme review, `mezo-r36n9.485.23`) — how to read the table above.**
+> - The suite has **47 scenario files / 342 probes**, not 51.
+> - **A row missing above: sensitive fact shown on an unrelated question (`sensitiveExposure`) = 1.0 in every row,
+>   phase 2 included** — an accepted sensitive fact still reaches the prompt on every question. Its fix is the
+>   sensitivity gate of slice 4.2; it must appear in every owner table until it moves.
+> - „decision action right 1.00”, „duplicate proposals 0”, the stored-fact half of third-party / one-off / hypothetical
+>   and the paraphrase half of „revoked fact back 0” measure **plumbing, not judgement**: the scripted extractor is
+>   handed the labels, the replaced fact and the relation label, and the test embedder puts every paraphrase at
+>   cosine ≈ 0.92. With the real model (paid run 2) the relation choice was right 6 / 20 and 11 of 12 real paraphrases
+>   sat under the 0.88 forget veto — a reworded restatement of a forgotten fact is not auto-learned (the 0.65 guard)
+>   but does come back as a proposal.
+> - Paid run 2's „97.7 % genuine” (84 / 86): the sentences repeat one base sentence about 40 times, each ran on an
+>   empty owner (the novelty and veto guards had nothing to compare against), and the 95 % lower bound is ≈ 0.92,
+>   under the 0.95 gate. Paid run 3 must use distinct sentences on a seeded owner and report intervals
+>   (`mezo-r36n9.485.22`).
 
 - **Switch-on request to the owner (2026-12-18)**, production env (`k8s/backend/deployment.yaml`), all `true`:
   `MEZO_ATLAS_STRUCTURED`, `MEZO_ATLAS_DECISION_ENGINE`, `MEZO_ATLAS_DURABLE_JOBS`, `MEZO_ATLAS_REMEMBER`,
