@@ -84,7 +84,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 30 | Belépés és indulás | bejelentkezés, regisztráció, indulás lépései, Egészség-összekötés, nincs net, nyitóképernyő | ~1 000 | képek megvannak | hátra |
+| 30 | Belépés és indulás | bejelentkezés, regisztráció, indulás lépései, Egészség-összekötés, nincs net, nyitóképernyő; **nem sima átépítés: az indulás újratervezése** (tulajdonos, 2026-12-19: „a miénk hiányos szerintem"), kutatással kezdve | ~1 000 | képek megvannak | **folyamatban** (`mezo-r36n9.421.18`) |
 | 31 | Widgetek és élő kijelző | kezdőképernyő-widgetek, edzés élő kijelzője | külön célpont | nem | hátra (előtte döntés: kell-e) |
 | Z | Zárás | az új kinézet alapértelmezett lesz; a régi képernyők és a régi készlet eltávolítása | — | — | a tulajdonos szavára |
 
