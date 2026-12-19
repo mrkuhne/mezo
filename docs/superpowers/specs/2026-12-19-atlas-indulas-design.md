@@ -165,7 +165,7 @@ strings are build settings in the shared project file and also show with the swi
 ## 6. The flow
 
 One full-screen flow, hosted outside the tab shell, in the neutral skin. A page = one idea. Frame of every step page:
-a thin chapter progress bar on top (four chapters: Rólad · A célod · Az adataid · Atlas), a round back button, one
+a thin chapter progress bar on top (four chapters: Rólad = pages 3–7 · A célod = 8–12 · Az adataid = 13–16 · Atlas = 17–18; the bar fills by page inside a chapter; pages 1–2 have no bar), a round back button, one
 scene on the right of the head that melts into the ground (hidden at accessibility sizes and while typing), the
 question big on the left with a half-line why under it, the control in the middle, one primary action at the bottom.
 Texts follow `kanon.md` §5; the Hungarian copy below is the draft the look round shows, wording may be tightened there.
@@ -194,6 +194,23 @@ Texts follow `kanon.md` §5; the Hungarian copy below is the draft the look roun
 
 After page 18 the shell opens on Ma.
 
+**When answers are written.** Pages collect answers on the device; the server is written at fixed points, so going
+back never writes twice: the profile (sex, birth date, height) when page 5 is left forward (an idempotent save, so
+going back and changing it simply saves again); the weight once, when page 6 is left with „Rögzítem" (the server has
+no weight edit: coming back to page 6 after that shows the logged value pressed in with „Rögzítve", and it is
+changed later on the Súly page); the lifestyle when page 10 is left; goal, tempo and sleep anchor together at „Így
+jó" on page 12. A kill before a write point loses only the unwritten answers of that chapter.
+
+**Health skipped, empty or thin.** „Most kihagyom" on page 13 skips pages 14 and 15. An import that finds nothing
+shows page 14's no-data state (the way into the Health app, retry) and then skips page 15. With 1–6 nights page 15
+shows the low-data card; from the fallback's floor up it shows insights. Page 16 (calendar) always shows.
+
+**Page 18 and the base plan.** „Most felépítem" opens the existing Rutin wizard with its draft **pre-filled from
+pages 8–11** (goal, tempo, lifestyle, sleep anchor mapped by a small pure function onto the draft's public fields;
+the wizard's own files are not edited), so nothing the person just answered is asked from a blank or overwritten by a
+default. The wizard is presented from inside the flow as today's first run does it. The flow completes when the
+wizard is finished or left.
+
 **States of the whole flow** (all exist today and stay): loading; „Most nem érem el az adataidat." with „Újra
 próbálom" (scene `nincsnet`); offline („Nem érem el a szervert." …); login expired; server and field errors on the
 forms; an expired session mid-flow signs out. New: a „Folytatjuk" resume (§10).
@@ -207,7 +224,8 @@ preselected, one tap goes on).
 
 A pure builder in `BoopCore` (tests first): input = the nights, daily metrics and workouts of the import window;
 output = an ordered list of at most three insights, each `{kind, sentence parts, chart data}`. No network, no AI, no
-stored state. Kinds, each with a floor below which it is not shown:
+stored state. The input is read from Apple Health a second time after the import (the import keeps nothing), for the
+same 60 days; the day rows already carry steps and resting pulse. Kinds, each with a floor below which it is not shown:
 
 | Kind | Sentence (draft) | Floor |
 |---|---|---|
@@ -236,7 +254,7 @@ question page and returns to page 12. While the proposal loads the wells show th
 so in one line with „Újra próbálom" and still lets the person go on (the answers are kept as below).
 
 **With the weight skipped** the server cannot compute a plan (it needs a weigh-in). Then: the lifestyle is saved as
-usual; goal, tempo and sleep anchor are kept on the device as a *waiting plan*; page 12 shows what is known (cél,
+usual; goal, tempo and sleep anchor are kept on the device (per user, in the flow's own storage) as a *waiting plan*; page 12 shows what is known (cél,
 tempó, kelés vagy fekvés) and in the calorie and sleep-need wells „Az első mérlegelés után számolom."; the flow goes
 on. The first weigh-in from anywhere (the „+" panel, the Test page, a weight that arrives from Apple Health) lets the
 waiting plan be applied through the same save, once, and then it is cleared. The first-steps card of §11 carries the
@@ -265,6 +283,13 @@ noted there as an issue.
   local memory (reinstall) the page is derived from what the server already has (a profile → skip Rólad; a goal →
   skip A célod).
 - A person who was already marked onboarded never sees the flow (except through the replay).
+- Nothing on the server depends on the mark besides the `/me` answer (checked: only the auth service reads it), so the
+  plan, the import and the Rutin work before it is set. The app's background triggers start at `ready` as today; inside
+  the flow the import is started explicitly, as today's step does.
+- The shared model's additive option covers its `start()` too: with it, an existing profile and weight do **not**
+  complete on their own.
+- „Signed in before on this device" is a device flag set at the first successful sign-in or registration; it only
+  chooses between page 1 and page 2b and survives sign-out.
 - **Switch off: byte-for-byte today's behaviour**, including today's early mark. The new behaviour lives in new types;
   the shared model gets an additive option, default = today.
 
@@ -365,11 +390,14 @@ both; one plan, one OK ②.
 - [ ] **Flow:** with the switch on, a fresh account goes from page 1 to the Ma page through every page of §6; each
       page's states (loading, error, offline, low data, denied) reachable and shown in a still.
 - [ ] **Parity:** every row of §13 is *megvan* with a still or a test.
-- [ ] **Switch off:** today's sign-in and first run unchanged: the app's tests pass untouched, one still per screen.
+- [ ] **Switch off:** today's sign-in and first run unchanged: the existing tests pass without edits (every addition
+      to a shared type has a default that is today's behaviour, named in the plan), one still per screen.
 - [ ] **Insights:** the builder's tests cover every kind at, under and over its floor, the ranking, the fallback and
       the low-data state; no sentence without its own data.
 - [ ] **Plan:** page 12 shows the same numbers the short setup shows for the same answers (test); with the weight
-      skipped the waiting plan is kept, shown honestly, and applied exactly once after the first weigh-in (test).
+      skipped the waiting plan is kept and shown honestly (delivery ①, test) and applied exactly once after the first
+      weigh-in by the first-steps card, which only reads the weight store (delivery ②, test). The Rutin opened from
+      page 18 starts pre-filled from the answers (test of the mapping).
 - [ ] **Resume:** killing the app on pages 6, 12, 14 and 17 returns to that page; the server mark is set only after
       page 18 (test).
 - [ ] **Permissions:** Health, calendar and notifications are three separate moments, each after its own page; no
