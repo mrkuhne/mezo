@@ -108,6 +108,22 @@ public class UserModelService {
         return ids;
     }
 
+    /**
+     * The facts the chat recall may bring back for this question: those outside the compact picture and outside the
+     * question's detail. Composed from the facts alone (two queries) — the recall runs under a deadline; a fact a
+     * sibling block already carries is at worst recalled once more.
+     */
+    public Set<UUID> recallableFactIds(UUID userId, String question) {
+        LocalDate today = ownerToday.today();
+        UserModel model = UserModelComposer.compose(
+                facts.rankedPromptFacts(userId).stream().map(fact -> input(fact, today)).toList(), List.of(),
+                atlas.userModelBudget());
+        Set<UUID> ids = new LinkedHashSet<>();
+        model.reserve().forEach(line -> ids.add(line.factId()));
+        detail(model, question).forEach(line -> ids.remove(line.factId()));
+        return ids;
+    }
+
     private List<Line> detail(UserModel model, String question) {
         return UserModelComposer.detail(model, UserModelDomains.of(question), atlas.userModelBudget().detailChars());
     }

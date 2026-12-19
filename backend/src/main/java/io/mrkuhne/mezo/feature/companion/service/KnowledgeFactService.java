@@ -309,6 +309,17 @@ public class KnowledgeFactService {
         return ranked.stream().filter(fact -> compact.contains(fact.getId())).toList();
     }
 
+    /** Atlas 3.1: whether the picture renders the facts (user-model on and its bean present). */
+    public boolean pictureOn() {
+        return atlas.userModel() && userModel.getIfAvailable() != null;
+    }
+
+    /** Atlas 3.1: the question's domain detail from the picture — "" while user-model is off or nothing applies. */
+    public String renderDetailBlock(UUID userId, String question) {
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        return picture == null ? "" : picture.detailBlock(userId, question);
+    }
+
     /** Atlas 3.1: every current, prompt-enabled fact, strongest first — the picture's fact input (never the picture). */
     public List<KnowledgeFactEntity> rankedPromptFacts(UUID userId) {
         return topFactsForPrompt(userId);
