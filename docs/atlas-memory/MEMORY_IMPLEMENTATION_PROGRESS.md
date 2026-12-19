@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18; all phase-2 switches on in production since 2026-12-19** |
-| Next slice | phase-3 plan session (`/atlas-memoria`); `mezo-r36n9.485.22` (threshold retune on real vectors) |
-| Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | nothing (phase-2 switch-on OK 2026-12-19) |
-| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
+| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); 3.1 in progress |
+| Next slice | 3.1 Egy kép rólad (`mezo-r36n9.485.9`), then 3.2, 3.3; `mezo-r36n9.485.22` (threshold retune on real vectors) stays open |
+| Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Waits on the owner | nothing (phase-3 plan OK 2026-12-19) |
+| Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -404,3 +404,24 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   Atlas switches, health UP, no errors after the restart.
 - Next: phase-3 plan session (`/atlas-memoria`).
 
+### 2026-12-19 · phase-3 plan approved · (mezo-r36n9.485.9)
+- Plan `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` (recon: investigator + researcher on sonnet). Throwaway
+  simulator spike on local branch `spike/atlas-phase-3` (fact page „Korábban” card, Tudás shelf „Már nem érvényes”,
+  an ended fact's page); never merged. **Owner OK: „Igen, mehet”.**
+- Production read 2026-12-19 (counts only): 92 facts, 83 in every prompt (≈ 8 400 chars before the suffix), 53 of
+  the 83 pattern-sourced, 16 from chat, 7 superseded / merged, 0 with an end date; 97 daily and 24 period summaries.
+- **Eltérések a 2026-12-14 tervtől:**
+  - The user model is **code-built and never stored** (no LLM phrasing, no table): an LLM-written profile cannot be
+    measured in the free suite, one paid run is left, and a stored copy is one more place every forget must reach.
+  - „Every line cites memory ids” lives in the composed lines (admin read + answer attribution), not as ids printed
+    in the prompt (a UUID per line would cost more than the line).
+  - 3.1 absorbs facts-always, the character block and the baseline / about-me / learned-profile parts of „Személyes
+    háttér”; custom instructions, tone, people and the day block stay (one total budget is 4.1).
+  - The chat recall re-admits facts that fell out of the compact picture (capped, with an exclusion list) — the
+    2026-12-14 draft did not know the fact retriever is skipped for chat (mezo-r36n9.371).
+  - 3.2 uses a digest ledger, not a `memory_job` kind (its `UNIQUE (kind, source_id)` fits one-off work, not a
+    recurring per-owner step); expiry stays the read-time rule plus one sweep that announces newly ended facts.
+  - 3.3 records revisions **unswitched** from its deploy (named exception, in the permission list) and backfills the
+    already accepted corrections (insert-only production data change, in the permission list).
+  - The Tudás area is not yet rebuilt in Atlas · Porcelán: 3.3 builds in the current look.
+  - No paid run in this phase (the third is the close-out).
