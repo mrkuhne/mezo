@@ -35,9 +35,20 @@ struct ChatDrawer: View {
     @State private var newTitle = ""
     @State private var deleting: ChatThread?
 
-    private var shown: [ChatThread] {
+    private var shown: [ChatThread] { Self.filtered(threads, search) }
+
+    /// The list under a typed search: the titles that contain it (also the offline fallback). Shared with the
+    /// Porcelán list (`PChatDrawer`).
+    static func filtered(_ threads: [ChatThread], _ search: String) -> [ChatThread] {
         let q = search.trimmingCharacters(in: .whitespaces)
         return q.isEmpty ? threads : threads.filter { $0.title.localizedCaseInsensitiveContains(q) }
+    }
+
+    /// The list's groups in order, each with its threads: the days' own, his separate ones, the web era.
+    static func groups(_ shown: [ChatThread]) -> [(title: String, threads: [ChatThread])] {
+        [("Napok", shown.filter { $0.daily && !$0.web }),
+         ("Külön beszélgetések", shown.filter { !$0.daily && !$0.web }),
+         ("Korábban, a webes appban", shown.filter(\.web))]
     }
 
     var body: some View {
@@ -70,9 +81,7 @@ struct ChatDrawer: View {
                         if finder?.phase == .offline && ChatSearchModel.isActive(search) {
                             Text("Net nélkül csak a címekben keresek").font(.footnote).foregroundStyle(VK.ink3)
                         }
-                        group("Napok", shown.filter { $0.daily && !$0.web })
-                        group("Külön beszélgetések", shown.filter { !$0.daily && !$0.web })
-                        group("Korábban, a webes appban", shown.filter(\.web))
+                        ForEach(Self.groups(shown), id: \.title) { g in group(g.title, g.threads) }
                         if shown.isEmpty {
                             Text(search.isEmpty ? "Még nincs beszélgetésed." : "Nincs ilyen beszélgetés.")
                                 .font(.footnote).foregroundStyle(VK.ink3)

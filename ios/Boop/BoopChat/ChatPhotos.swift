@@ -120,12 +120,14 @@ struct ChatBubblePhotos: View {
     let ids: [String]
     let cache: ChatPhotoCache
     let onOpen: ([UIImage], Int) -> Void
+    /// The Porcelán frame draws the grid in its own look (`PChatPhotoGrid`); the loading is the same.
+    var porcelain = false
     @State private var images: [String: UIImage] = [:]
 
     var body: some View {
-        ChatPhotoGrid(photos: ids.map { images[$0] }) { i in
-            let shown = ids.compactMap { images[$0] }
-            if let at = shown.firstIndex(where: { $0 === images[ids[i]] }) { onOpen(shown, at) }
+        Group {
+            if porcelain { PChatPhotoGrid(photos: ids.map { images[$0] }, onOpen: open) }
+            else { ChatPhotoGrid(photos: ids.map { images[$0] }, onOpen: open) }
         }
         .task(id: ids) {
             for id in ids where images[id] == nil {
@@ -134,6 +136,11 @@ struct ChatBubblePhotos: View {
                 if let image { images[id] = image }
             }
         }
+    }
+
+    private func open(_ i: Int) {
+        let shown = ids.compactMap { images[$0] }
+        if let at = shown.firstIndex(where: { $0 === images[ids[i]] }) { onOpen(shown, at) }
     }
 }
 
