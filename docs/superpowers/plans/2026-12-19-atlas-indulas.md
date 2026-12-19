@@ -33,7 +33,7 @@ target `Boop`. No server change, no migration, no new dependency.
 - Texts: no sub-line that only fills space (`docs/IZLES.md` „Soha"); a sub-line stays only where it says why we ask.
 - The interstitial's number is the cited one: 385 kcal, 11 studies, 172 people, Al Khatib et al. 2017.
 - No write to production data by hand, no account created or changed on the production server, no sign-out on the
-  owner's phone, **no phone install in this run**, **no paid picture call** (budget 0; ledger stays 9.39 / 10 USD).
+  owner's phone, **no phone install in this run**, **no further paid picture call** (the owner's 3 USD for the four full-screen scenes is used: 8 pictures, 0.54 USD deducted, ceiling 13).
 - The weight is logged at most once by the flow; the server's „onboarded" mark is set only at the flow's end.
 - Commits: `feat(ios): … (mezo-r36n9.421.18)` with the trailer `Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>`.
 - Test commands (own simulator `16BD7B8B-169E-4611-8EEE-5A327F03FF9C`, `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`):
