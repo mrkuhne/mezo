@@ -113,7 +113,7 @@ struct PNaploPage: View {
             if env != nil, UserDefaults.standard.bool(forKey: "naploJournal") { journalOpen = true }
             // `-naploMegvolt YES` opens the Megvolt sheet for the shown past day's preview template day
             if let env, UserDefaults.standard.bool(forKey: "naploMegvolt") {
-                try? await Task.sleep(for: .milliseconds(600))
+                for _ in 0..<30 where catchUp?.gymTemplateId == nil { try? await Task.sleep(for: .milliseconds(100)) }
                 gymDoor = PNaploGymDoor(id: catchUp?.gymTemplateId, date: day(env), title: catchUp?.gymTitle ?? "Edzés")
             }
         }

@@ -11,6 +11,7 @@ import BoopDesign
 
 /// The closed day's summary as the Porcelán Napló shows it: `EsteFlow.summaryRows` (same rows, values and order), each
 /// with its icon, and the evening's line unless the writing well already shows it.
+@MainActor
 enum PNaploEvening {
     struct Row: Equatable {
         let symbol: String
