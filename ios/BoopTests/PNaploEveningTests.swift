@@ -40,6 +40,12 @@ struct PNaploEveningTests {
         #expect(PNaploEvening.quote(for: close, in: day) == .text("Fáradt, de elégedett."))
     }
 
+    @Test func aBlankEveningTextShowsNoEmptyQuote() {
+        let close = LedgerClose(id: UUID(), capturedAt: at, eveningEnergy: 5, dayRating: 4, journalText: "   ")
+        let day = DayLedger(date: "2026-12-17", close: close)
+        #expect(PNaploEvening.quote(for: close, in: day) == nil)
+    }
+
     @Test func aRecordingWaitingForItsTranscriptStillSaysSo() {
         let line = LedgerJournal(id: UUID(), capturedAt: at, text: nil)
         let close = LedgerClose(id: UUID(), capturedAt: at, eveningEnergy: 5, dayRating: 4, journalId: line.id)

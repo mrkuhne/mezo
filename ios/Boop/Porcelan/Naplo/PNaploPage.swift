@@ -5,7 +5,8 @@ import BoopDesign
 /// **Napló in Porcelán** (experiment mezo-r36n9.438): how am I, what happened? The same stores, rules, sheets and
 /// covers as `NaploPage` (same init) — only the face is new: the day's four moments, right under them the
 /// journal as a writing well, the averages as a free carousel, the manual rows as a raised shelf, the automatic ones
-/// pressed in; no Atlas message here (owner, 2026-12-17). The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
+/// pressed in; no Atlas message here (owner, 2026-12-17); no Edzés line, and a closed past day shows its evening under the well
+/// (row 11, owner 2026-12-19). The selected day is the shell's (`PCChromeState.day`); `selected == nil` is today.
 struct PNaploPage: View {
     let onTab: (VKTab) -> Void
     /// „A heted”: the door opens the weekly page.

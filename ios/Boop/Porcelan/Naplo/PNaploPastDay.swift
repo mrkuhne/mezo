@@ -36,6 +36,7 @@ enum PNaploEvening {
         guard let quote = EsteFlow.quote(for: close, in: day, voiceFailed: false) else { return nil }
         if case .text(let text) = quote {
             let key = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if key.isEmpty { return nil }
             if day.journal.contains(where: { ($0.text ?? "").trimmingCharacters(in: .whitespacesAndNewlines) == key }) { return nil }
         }
         return quote

@@ -149,6 +149,9 @@ public struct PCWhenPicker: View {
     let onYesterday: () -> Void
     let onOther: () -> Void
     @State private var picking = false
+    /// What was chosen when the calendar opened, and whether a day was tapped since: closing it untouched puts „Ma” back.
+    @State private var openedFrom: Pick?
+    @State private var tapped = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(title: String, withTime: Bool = false, label: String, pick: Pick, picked: Binding<Date>,
@@ -179,7 +182,7 @@ public struct PCWhenPicker: View {
                 } else {
                     // the month drops open under the chips; a picked day closes it (owner, 2026-12-19, `mezo-r36n9.421.11`)
                     PCWell(padding: 8) {
-                        DatePicker("Melyik nap", selection: Binding(get: { picked }, set: { picked = $0; drop(false) }),
+                        DatePicker("Melyik nap", selection: Binding(get: { picked }, set: { picked = $0; tapped = true; drop(false) }),
                                    in: range, displayedComponents: [.date])
                             .datePickerStyle(.graphical).labelsHidden().tint(PC.action)
                             .environment(\.locale, Locale(identifier: "hu_HU"))
@@ -210,10 +213,12 @@ public struct PCWhenPicker: View {
             // és akkor nyíljon le egy naptár"); it stays filled while another day is the choice
             PCRoundButton("calendar", label: "Más nap", filled: pick == .other || picking) {
                 let open = !picking
+                if open { openedFrom = pick; tapped = false }
                 drop(open)
-                if open { onOther() }
+                if open { onOther() } else if !tapped, openedFrom == .now { onNow() }
             }
             .accessibilityHint(picking ? "Bezárja a naptárt" : "Naptárt nyit")
+            .accessibilityAddTraits(pick == .other ? .isSelected : [])
         }
     }
 
