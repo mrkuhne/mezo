@@ -67,9 +67,9 @@ The Porcelán Étel page (A3, `PEtelPage`) was five to six screens long; it is a
 
 - **Order:** energy and macros · job cards · the three readings · search · goals · factors · the meals · weekly menu.
 - **Meals:** `PEtelMealShelf` replaces the hour grid (`PEtelDayGrid`, removed): one tray, a row per meal — Atlas's
-  score in front as a seal (`PEtelScoreSeal`: the number, a rim filled as far as the score, a glint that runs around
-  the rim every few seconds and only rests with Reduce Motion; owner: „vegyük le a kép ikont a kaja előtt és tegyük
-  oda az AI scoret … csillog a széle"), the name, then one line of protein, carbohydrate, fat and energy as equal
+  score in front as a seal (`PEtelScoreSeal`: the number, a rim filled as far as the score, a small still spark on
+  its top right corner; owner: „vegyük le a kép ikont a kaja előtt és tegyük oda az AI scoret", „a jobb felső
+  sarkában legyen egy pici spark szerűség, nem kell mozognia"), the name, then one line of protein, carbohydrate, fat and energy as equal
   values; no time, no meal picture; a tap opens the meal. One „+" in the head logs a meal (the hourly „+" buttons
   went with the grid; the composer sets the time).
 - **My proposals in the same cut:** the glucose curve leaves the main page (the third reading says it, its page has

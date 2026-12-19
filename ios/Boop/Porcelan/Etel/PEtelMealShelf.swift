@@ -39,9 +39,9 @@ struct PEtelMealShelf: View {
 
     private func row(_ m: KVMeal, index: Int) -> some View {
         HStack(spacing: 12) {
-            // Atlas's score leads the row (owner, 2026-12-19: no meal picture in front, the score there, with a rim
-            // that catches the light)
-            PEtelScoreSeal(score: m.score, delay: Double(index) * 0.5)
+            // Atlas's score leads the row (owner, 2026-12-19: no meal picture in front, the score there, with a
+            // small spark on its corner)
+            PEtelScoreSeal(score: m.score)
             VStack(alignment: .leading, spacing: 5) {
                 Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.leading)
                 // one line of values, all the same weight (owner, 2026-12-19: no time, the energy is not a subtitle):
@@ -113,15 +113,12 @@ struct PEtelMacroValue: View {
 }
 
 /// **Atlas's score of a meal as a small seal:** the number on a soft disc of its hue, a rim filled as far as the
-/// score reaches, and a glint that rests on the rim and runs around it every few seconds, one row after the other.
-/// With Reduce Motion the glint only rests. No score: „–" on a plain disc, no rim, no glint.
+/// score reaches, and a small spark on its top right corner — Atlas gave this number (owner, 2026-12-19: „a jobb
+/// felső sarkában legyen egy pici spark szerűség, nem kell mozognia"). Nothing moves. No score: „–" on a plain
+/// disc, no rim, no spark.
 struct PEtelScoreSeal: View {
     let score: Int?
     var size: CGFloat = 46
-    /// Rows start their glint one after the other, never together.
-    var delay: Double = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var turned = false
 
     private var hue: PCHue {
         guard let s = score else { return .neutral }
@@ -137,25 +134,18 @@ struct PEtelScoreSeal: View {
                 Circle().inset(by: line / 2).trim(from: 0, to: CGFloat(min(max(score, 0), 100)) / 100)
                     .stroke(hue.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
                     .rotationEffect(.degrees(-90))
-                // the glint: a short bright arc on the rim; only its rotation animates, its size never changes
-                Circle().inset(by: line / 2)
-                    .stroke(AngularGradient(stops: [.init(color: .white.opacity(0), location: 0),
-                                                    .init(color: .white.opacity(0.95), location: 0.07),
-                                                    .init(color: .white.opacity(0), location: 0.16),
-                                                    .init(color: .white.opacity(0), location: 1)], center: .center),
-                            lineWidth: line)
-                    .rotationEffect(.degrees(turned ? 580 : 220))
-                    .blendMode(.plusLighter)
             }
             Text(score.map(String.init) ?? "–").font(PCFont.number(size * 0.38, .semibold, relativeTo: .footnote))
                 .foregroundStyle(hue.text)
                 .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: size, height: size)
-        .accessibilityHidden(true)
-        .onAppear {
-            guard score != nil, !reduceMotion else { return }
-            withAnimation(.easeInOut(duration: 1.5).delay(2.6 + delay).repeatForever(autoreverses: false)) { turned = true }
+        .overlay(alignment: .topTrailing) {
+            if score != nil {
+                PCSymbol("sparkle").font(.system(size: size * 0.24, weight: .bold)).foregroundStyle(hue.strong)
+                    .offset(x: size * 0.08, y: -size * 0.08)
+            }
         }
+        .accessibilityHidden(true)
     }
 }
