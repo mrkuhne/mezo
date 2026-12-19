@@ -51,7 +51,7 @@ public class ChatMemoryBlocks {
      *  one would mark the turn rollback-only past this catch — the PeopleRecall lesson). */
     public String conversationBlock(UUID userId, UUID conversationId) {
         try {
-            return renderConversationBlock(userId, turnMemoryService.liveItems(userId, conversationId));
+            return renderConversationBlock(userId, turnMemoryService.promptItems(userId, conversationId));
         } catch (RuntimeException e) {
             log.warn("Conversation memory block skipped for conversation {}: {}", conversationId, e.toString());
             return "";
@@ -132,6 +132,11 @@ public class ChatMemoryBlocks {
                     || learningPause.isPausedAt(userId, Instant.now())) {
                 return "";
             }
+            // B7: what he asked to remember is itself refused by the evidence gate — the extraction will keep
+            // nothing of it, so the reply must not confirm anything
+            if (atlas.userOnlyEvidence() && MemoryEvidence.refusesTurn(RememberIntent.scope(userContent))) {
+                return "";
+            }
         } catch (RuntimeException e) {
             log.warn("Remember block skipped for user {}: {}", userId, e.toString());
             return "";
@@ -142,6 +147,26 @@ public class ChatMemoryBlocks {
                 + "Erősítsd meg egyetlen rövid mondatban, hogy megjegyzed (ha már tudtad, mondd, hogy ezt már tudod). Ha az üzenetében nincs róla szóló, "
                 + "megjegyezhető állítás (csak kérdés, más emberről szól, vagy egyszeri esemény), mondd meg egy rövid "
                 + "sorban, hogy nem találtad, mit jegyezz meg, és ne állítsd, hogy bármit megjegyeztél.");
+    }
+
+    /** Atlas memória review A3b ({@code forget-v2}): the text of the honesty line when a forget-sounding message forgot nothing. */
+    static final String NOT_FORGOTTEN_TEXT = "ebben a körben SEMMIT nem felejtettél el, és ne is állítsd, hogy igen. "
+            + "CSAK akkor, ha {{NÉV}} üzenete valóban azt kéri, hogy felejts el valamit, amit korábban mondott: mondd "
+            + "meg röviden, hogy most nem felejtettél el semmit, és hogy így kérheti: „Ezt felejtsd el” vagy „Ne "
+            + "jegyezd meg”. Ha az üzenet másról szól (étkezés vagy edzés mentése, egy terv elvetése, valaminek az "
+            + "elfelejtése a mindennapokban), hagyd figyelmen kívül ezt a sort, és ne említsd.";
+
+    /**
+     * Atlas memória review A3b ({@code forget-v2}): the message sounds like a forget request, but none ran this turn —
+     * one instruction line (the app's own, outside the data fence) so the model does not claim a forget happened. ""
+     * otherwise. Call only when no forget ran (the forgotten list is null).
+     */
+    public String notForgottenBlock(UUID userId, String userContent) {
+        if (!atlas.forgetV2() || !ForgetIntent.soundsLikeForgetRequest(userContent)
+                || RememberIntent.matches(userContent)) { // "don't forget that …" asks to remember: no opposite order
+            return "";
+        }
+        return promptPersona.render(userId, "\n\n" + FORGET_HEADER + " " + NOT_FORGOTTEN_TEXT);
     }
 
     /** Atlas 1.3 (forget-v2): "felejtsd el mindent" — nothing was forgotten; Boop asks which scope is meant. */

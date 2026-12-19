@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.techcore.text.TextFold;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -61,6 +63,100 @@ public final class RememberIntent {
         }
         String own = ForgetIntent.ownWords(statements(text));
         return !own.isEmpty() && (HU.matcher(own).find() || EN.matcher(own).find());
+    }
+
+    /** What a bare request leaves once its own phrase and the polite filler are gone: nothing to remember in it. */
+    private static final Pattern FILLER = Pattern.compile(
+            "\\b(?:ok|okay|oke|please|kerlek|hogy|ezt|azt|ezt is|that|this|can|could|would|will|you|just|also|then|so|"
+            + "oh|well|na|jo)\\b");
+
+    /**
+     * Atlas 2.3 / B1 (mezo-r36n9.485.23): what the request points at, in the user's own text. The sentence that holds
+     * the remember phrase; when that sentence is only the phrase („Ezt jegyezd meg.”, "Remember that."), the sentence
+     * right before it. A one-sentence message: the whole message. Empty when the message is no request. With several
+     * requests the scopes are joined. Facts are kept as REMEMBER only when their verified quote lies inside it.
+     */
+    public static String scope(String text) {
+        if (!matches(text)) {
+            return "";
+        }
+        List<String> sentences = sentencesOf(text);
+        if (sentences.size() <= 1) {
+            return text.strip();
+        }
+        StringBuilder scope = new StringBuilder();
+        for (int i = 0; i < sentences.size(); i++) {
+            String sentence = sentences.get(i);
+            if (sentence.endsWith("?") && !POLITE.matcher(TextFold.fold(sentence)).find()) {
+                continue; // a question only mentions remembering
+            }
+            String own = ForgetIntent.ownWords(sentence);
+            Matcher phrase = requestIn(own);
+            if (phrase == null) {
+                continue;
+            }
+            String rest = FILLER.matcher((own.substring(0, phrase.start()) + " " + own.substring(phrase.end()))
+                    .replaceAll("[^\\p{L}\\p{N}]+", " ")).replaceAll(" ").replaceAll("[^\\p{L}\\p{N}]+", "").strip();
+            // a bare request points at the sentence before it („Kedden edzek. Ezt jegyezd meg.”), or, when it opens
+            // the message, at the one after it („Jegyezd meg! Vegán vagyok.”)
+            String pointed = !rest.isEmpty() ? sentence
+                    : i > 0 ? sentences.get(i - 1)
+                    : i + 1 < sentences.size() ? sentences.get(i + 1) : sentence;
+            scope.append(pointed).append(' ');
+        }
+        return scope.length() == 0 ? text.strip() : scope.toString().strip();
+    }
+
+    private static final Pattern STOPS = Pattern.compile("[.!?]+");
+    /** A dot after one of these is an abbreviation, not a sentence end („kb. 80 perc”, „pl. kedden”). */
+    private static final Pattern ABBREVIATION = Pattern.compile(
+            "(?i)(?:^|[^\\p{L}])(?:kb|pl|stb|ill|max|min|dr|cca|ca|approx|e\\.g|i\\.e)$");
+
+    /**
+     * The message's sentences for {@link #scope}. A dot does not end one inside a number („2.5 liter”), after a
+     * number when the sentence goes on („2027. március 3-án”), or after an abbreviation („kb. 80 perc”) — otherwise
+     * the scope would stop at „Jegyezd meg, hogy 2027.” and the fact's quote would never lie inside it.
+     */
+    static List<String> sentencesOf(String text) {
+        List<String> out = new ArrayList<>();
+        int start = 0;
+        Matcher m = STOPS.matcher(text);
+        while (m.find()) {
+            int end = m.end();
+            if (end < text.length() && !Character.isWhitespace(text.charAt(end))) {
+                continue;
+            }
+            if (m.group().equals(".")) {
+                String before = text.substring(start, m.start());
+                int next = end;
+                while (next < text.length() && Character.isWhitespace(text.charAt(next))) {
+                    next++;
+                }
+                boolean goesOn = next < text.length()
+                        && (Character.isLowerCase(text.charAt(next)) || Character.isDigit(text.charAt(next)));
+                boolean afterDigit = !before.isEmpty() && Character.isDigit(before.charAt(before.length() - 1));
+                if ((afterDigit && goesOn) || ABBREVIATION.matcher(before).find()) {
+                    continue;
+                }
+            }
+            if (!text.substring(start, end).isBlank()) {
+                out.add(text.substring(start, end).strip());
+            }
+            start = end;
+        }
+        if (!text.substring(start).isBlank()) {
+            out.add(text.substring(start).strip());
+        }
+        return out;
+    }
+
+    private static Matcher requestIn(String own) {
+        Matcher hu = HU.matcher(own);
+        if (hu.find()) {
+            return hu;
+        }
+        Matcher en = EN.matcher(own);
+        return en.find() ? en : null;
     }
 
     /**

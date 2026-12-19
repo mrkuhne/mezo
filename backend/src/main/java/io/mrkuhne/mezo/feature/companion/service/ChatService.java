@@ -870,6 +870,8 @@ public class ChatService {
                 // Atlas 1.4: these two fence only their stored lines — their headers are the app's own instructions
                 + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
                 + chatMemoryBlocks.forgetBlock(userId, forgotten)
+                // Atlas memória review A3b (forget-v2): sounds like a forget request but none ran — say so honestly
+                + (forgotten == null ? chatMemoryBlocks.notForgottenBlock(userId, userContent) : "")
                 // Atlas 2.3 (explicit-remember): „jegyezd meg” — confirm briefly, or say there was nothing to remember
                 + chatMemoryBlocks.rememberBlock(userId, userContent)
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise

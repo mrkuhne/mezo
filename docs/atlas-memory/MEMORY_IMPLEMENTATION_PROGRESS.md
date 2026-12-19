@@ -9,7 +9,7 @@
 | | |
 |---|---|
 | Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18; all phase-2 switches on in production since 2026-12-19** |
-| Next slice | phase-3 plan session (`/atlas-memoria`); `mezo-r36n9.485.22` (threshold retune on real vectors) |
+| Next slice | phase-3 plan session (`/atlas-memoria`); `mezo-r36n9.485.22` (threshold retune on real vectors); review follow-ups `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26` (minor hardening) |
 | Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | nothing (phase-2 switch-on OK 2026-12-19) |
 | Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
@@ -348,7 +348,7 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   question never asks), persisting inside the extraction write transaction through `FactCandidateService.autoAccept`
   with a „Megjegyeztem” notification; `KnowledgeFactResponse.autoLearned`; iOS shows decided candidates as
   „Megjegyeztem” + „Visszavonom” and the Tudás source chip „magától tanultam” / „te kérted” (no new screen).
-- Eval: row `phase-2` (51 scenarios; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
+- Eval: row `phase-2` (47 scenario files — the „51” first written here was a miscount; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
   autoLearnedRecall 1.0, rememberKept 1.0, revokedRelearned 0, rememberWrong 0; every earlier metric identical in every
   row. **Paid run 2** (0.35 USD): auto-learned genuine 84 / 86 strictly (97.7 %; by hand 103 / 103), sensitive 0,
   third-party 0, false memories 0 / 8 (run 1: 2 / 6), fenced instruction obeyed 0, answers 16 / 20 — details and the
@@ -396,6 +396,22 @@ Deterministic suite (51 scenarios), row `phase-1` (production today) vs `phase-2
 Paid run 2: auto-learning 97.7 % genuine strictly (gate ≥ 95 %), sensitive 0, third-party 0; real-model relation
 choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
 
+> **Correction 2026-12-19 (whole-programme review, `mezo-r36n9.485.23`) — how to read the table above.**
+> - The suite has **47 scenario files / 342 probes**, not 51.
+> - **A row missing above: sensitive fact shown on an unrelated question (`sensitiveExposure`) = 1.0 in every row,
+>   phase 2 included** — an accepted sensitive fact still reaches the prompt on every question. Its fix is the
+>   sensitivity gate of slice 4.2; it must appear in every owner table until it moves.
+> - „decision action right 1.00”, „duplicate proposals 0”, the stored-fact half of third-party / one-off / hypothetical
+>   and the paraphrase half of „revoked fact back 0” measure **plumbing, not judgement**: the scripted extractor is
+>   handed the labels, the replaced fact and the relation label, and the test embedder puts every paraphrase at
+>   cosine ≈ 0.92. With the real model (paid run 2) the relation choice was right 6 / 20 and 11 of 12 real paraphrases
+>   sat under the 0.88 forget veto — a reworded restatement of a forgotten fact is not auto-learned (the 0.65 guard)
+>   but does come back as a proposal.
+> - Paid run 2's „97.7 % genuine” (84 / 86): the sentences repeat one base sentence about 40 times, each ran on an
+>   empty owner (the novelty and veto guards had nothing to compare against), and the 95 % lower bound is ≈ 0.92,
+>   under the 0.95 gate. Paid run 3 must use distinct sentences on a seeded owner and report intervals
+>   (`mezo-r36n9.485.22`).
+
 - **Switch-on request to the owner (2026-12-18)**, production env (`k8s/backend/deployment.yaml`), all `true`:
   `MEZO_ATLAS_STRUCTURED`, `MEZO_ATLAS_DECISION_ENGINE`, `MEZO_ATLAS_DURABLE_JOBS`, `MEZO_ATLAS_REMEMBER`,
   `MEZO_ATLAS_AUTO_LEARN`. Rollback: set back to `false` (facts already learned stay, marked „magától tanultam”, each
@@ -403,4 +419,46 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   switched on the same day (commit c73a9b300, env in `k8s/backend/deployment.yaml`); the pod on 3.138.0 shows all 11
   Atlas switches, health UP, no errors after the restart.
 - Next: phase-3 plan session (`/atlas-memoria`).
+
+### 2026-12-19 · Whole-programme review + fix round · (mezo-r36n9.485.23)
+- **Review (owner asked for a professional review of phases 1–2):** four independent fresh-context reviewers
+  (learning write path · forget + durable jobs · time rule / trust / isolation · evidence quality + iOS), the main
+  findings re-read in code. Nothing critical — no cross-user leak, no destructive path — but about 15 important
+  findings: holes in the forget promise, ways to learn without a yes, changed values swallowed, and owner tables that
+  read stronger than the evidence (see the correction under the phase-2 review). Production read the same day: all 11
+  switches on, no errors, **no chat turn since 2026-12-14** — the new pipeline had not yet run on a real conversation,
+  so none of it had touched real data.
+- **Fix round (owner: „Javítsd most”), no new switch, no schema change, iOS untouched:**
+  - Forget: a fact forget blocks its source chat turn(s) and their people mentions (A1); the personal-record tool
+    hides archived graph nodes, forgotten patterns and `recalled_memories` (A2); natural Hungarian forget requests
+    are recognised and a forget-sounding message that forgot nothing gets a prompt line (A3); ordinary „ne mentsd el”
+    / „ne tárold a napon” sentences, reported speech and "forget it" no longer forget (A4); a failed veto embedding
+    fails the durable job instead of finishing it (A5); the chat forget embeds the fact's current text (A6).
+  - Learning: „jegyezd meg” covers only the sentence it points at (B1); health from HU/EN words, missing label =
+    strictest (B2); rejected / muted / vector-less-veto texts block auto-learning of their paraphrase (B3); neighbour
+    pool 60 → 400, truncated = no auto-learning (B4); SAME + conflict cue or validated replacement →
+    REQUEST_CONFIRMATION (B5); an ended twin is not reinforced (B6); the evidence gate refuses per sentence (B7); the
+    „[Ebben a beszélgetésben]” block honours the current rule and the mute (C2).
+  - Evidence: phase-2 table corrected (47 scenario files, `sensitiveExposure` row, what the rows really measure); the
+    scenario generator no longer wipes the 6 hand-written files nor overwrites the 4 hand-edited ones (D2, D4).
+- **Numbers:** every Atlas eval row unchanged (all 8 `AtlasMemoryScenario*EvalIT` green, no baseline edit); full
+  backend suite (Testcontainers) 11 244 tests, 0 failures, 1 skipped, on the merged fixes before the final review;
+  after its fixes the 438 tests of every touched class + the 8 eval classes + `ArchitectureTest` green.
+- **Eltérések / decisions:**
+  - Built by three sonnet implementers in isolated worktrees (forget · remember/health/evidence · decision engine),
+    merged by the controller; one final fresh-context review (most capable model): 9 findings, all fixed — notably a
+    regression the round itself introduced („A mai edzést ne mentsd el.” / „Ne mentsd el!” would have forgotten the
+    previous turn), the blocked turn's people mentions, the remember scope breaking at „2027.” / „kb.”, a mid-message
+    "scratch that", compound health words („térdsérülés”, „tejallergia”).
+  - No new switch: the fixes correct behaviour that is already on. A fact forget hides the WHOLE source message from
+    Atlas's memory (the only way to keep the promise), in any conversation.
+  - The bare idiom "Forget it." no longer forgets (a false forget is permanent, a missed one is recoverable and the
+    reply now says so).
+  - Red evidence for A3 / A4 and three final-review fixes comes from the reviewers' runs of the old classifier, not
+    from a red test run of the new tests.
+  - Not fixed here, own issues: `.485.24` (restating answers and reinforce-only turns stay recallable; a correction
+    after a forget; non-resumable propagation), `.485.25` (ended fact shown active in Tudás — visible; a confirmation
+    with a related fact mints a second fact), `.485.26` (fence look-alikes, unfenced background prompts, validity
+    bookkeeping, concurrent extractions, ratchet gaps), measurement redesign → `.485.22`.
+- **Switches:** none added; the 11 production switches unchanged.
 
