@@ -2480,8 +2480,14 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   `PIndulasDoor` reads profile, weigh-ins and the season (`EvadClient.overview`, 404 = no goal) and opens at
   `indulasStart(...)`, which clamps the memory to what the server confirms; loading and „Most nem érem el az
   adataidat" + „Újra próbálom" states.
-- **Rutin:** the last page opens `RutinWizardCover` pre-filled by `indulasRutinDraft(...)`; leaving or finishing it
-  ends the first run.
+- **Rutin:** the last page opens `RutinWizardCover` pre-filled by `indulasRutinDraft(...)` when the goal questions
+  were asked in this run (otherwise the wizard's own draft); leaving or finishing it ends the first run, and from then
+  on the main button („Kész") retries the end if the server mark failed.
+- **Gotchas (final review):** reopening on a loading page loads it (`IndulasModel.opened()`: offers, plan, import);
+  reopening on the findings goes back to the import (`indulasStart`); „Most kihagyom" on a failed import goes to the
+  calendar page; the live driver's previews are keyed by trajectory, target and the saved lifestyle; the import page
+  counts `HealthSync.totals`, not the last run's changes; without a device memory the door seeds sex, height, birth and
+  the latest weigh-in from the server.
 - **Replay:** „Indulás megnézése" in `PAccountSheet` (new look only) opens `PIndulasReplay`: the welcome, then the
   whole flow on `IndulasSample`, nothing saved, no system dialog; a round „Bezárom" on every step page through the
   kit's `PCStepClose` environment value.
