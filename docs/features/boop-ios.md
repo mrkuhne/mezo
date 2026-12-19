@@ -2185,6 +2185,17 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   (`SulyClient.logs` returns all), so its marks show in any month. Review hook (DEBUG): `-testOpen
   sleep|weight|testadatok|sleepLog|weightLog|connect|wizard` calls the page's doors. The Súly door opens
   `PTestWeightPage` (teal, row 24), the Alvás door the old Alvás room (row 24b).
+- **Keret (row 1, `mezo-r36n9.421.10`, shipped 2026-12-19, decision #274 „Mehet, semleges”).** The shell's shared doors pick
+  the Porcelán sheets when `PCLook` is on and `PorcelanLook.on` (`ShellView.porcelain`): the „+" overlay is `PCapturePanel`, the
+  quick sheets `PWaterSheet` / `PWeightSheet` / `PSleepSheet` / `PSupplementsSheet` (`Porcelan/Keret/PQuickSheets.swift`; the
+  journal is `PNaploJournalSheet`, sport stays `QuickSheets`' own), the account sheet `PAccountSheet`; `PorcelanShell`'s bell
+  opens `PCsengoSheet`. Same stores, calls, toasts and problem lines as the old sheets; no logic forked. They wear no area hue
+  (#274, `kanon.md` §9). Kit: `PCSheet.swift` (`PCSheetPage`, `PCSheetHead`, `PCSheetFoot`, `PCWhenPicker`, `PCStepper`,
+  `PCSwitchRow`, `PCChoiceTiles`), `PCScale.swift` (the number stops growing at xxxLarge; a typed value counts while
+  typing), `PCSecondaryButton(destructive:)`, `PC.worseText`; sheets close with „Bezárom" like `VKCloseButton`. The shared
+  `PNaploJournalSheet` now uses `PWhenPicker` („Melyik nap", „Ma") and the old sheet's hint. Tests
+  `BoopTests/KeretPorcelanTests`. Review stills: `-preview shell -porcelan YES -previewOpen
+  capture|water|weight|sleep|supplements|journal|account [-previewDetent large] [-previewBell YES -previewCsengo all]`.
 
 ### Porcelán Edzés page synced with today's tab (A5, `mezo-r36n9.421.3`, 2026-12-18)
 

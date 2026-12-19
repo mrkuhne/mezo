@@ -56,7 +56,7 @@ struct AppearanceCard: View {
         let picked = option == current
         return Button { raw = option.rawValue } label: {
             VStack(spacing: 8) {
-                MiniPage(option: option)
+                AppearanceMiniPage(option: option)
                     .frame(height: 92)
                     .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .strokeBorder(picked ? VK.alvas : VK.hairline, lineWidth: picked ? 2.5 : 1))
@@ -97,8 +97,8 @@ private struct PickedMark: View {
     }
 }
 
-/// A thumbnail page: ground, a hero band in the brand's warm tones, two cards and a ring — drawn in its own look.
-private struct MiniPage: View {
+/// A thumbnail page (also the Porcelán account sheet's choice tiles): ground, a hero band in the brand's warm tones, two cards and a ring — drawn in its own look.
+struct AppearanceMiniPage: View {
     let option: VKAppearance
 
     var body: some View {

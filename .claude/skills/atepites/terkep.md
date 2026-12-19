@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 6 / 38 kész** (a Zárás nélkül). Következő: **a Keret (1) és a Napló aloldalai (11)** (az öt főoldal, A2–A6 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 7 / 38 kész** (a Zárás nélkül). Következő: **a Ma aloldalai (8) és a Napló aloldalai (11)** (a saját alkalmukban), utánuk **a Beszélgetés · váz (2)**: a főoldal nélküli részek színe eldőlt, semleges (#274) (az öt főoldal, A2–A6 és a Keret kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -24,7 +24,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 1 | Keret | „+" panel és a gyors rögzítők (víz, súly, alvás, napló, kiegészítő), csengő és lapja, fiók és beállítások lapja | ~2 200 | részben (sáv, fejléc) | hátra |
+| 1 | Keret | „+" panel és a gyors rögzítők (víz, súly, alvás, napló, kiegészítő), csengő és lapja, fiók és beállítások lapja | ~2 200 | részben (sáv, fejléc) | **kész** (2026-12-19, `mezo-r36n9.421.10`, beolvasztás: `feat/atepites-1-keret`; egy alkalom, 46 / 46 megvan; semleges szín, #274; a sport rögzítő, a check-in, az étkezés-rögzítő és a „Mit tud rólam Atlas” a saját sorukkal jön) |
 | 2 | Beszélgetés · váz | `BoopChat`: szállista, beviteli sáv, csatolás, üres lap, beállítások | ~2 300 | nem | hátra |
 | 3 | Beszélgetés · válaszok | válaszok, javaslat- és tervkártyák, „miért / források" lap, napi kártyák, emlékezet-nézetek | ~2 400 | nem | hátra |
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
