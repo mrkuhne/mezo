@@ -73,7 +73,8 @@ func indulasStart(saved: IndulasSaved?, hasProfile: Bool, hasWeight: Bool, hasGo
     if let s = saved {
         if s.weightLogged, !hasWeight, after(s.page, .suly) { return .suly }
         if s.planApplied, !hasGoal, after(s.page, .terv) { return .terv }
-        return s.page
+        // the findings are counted from a fresh import: reopening on them goes back to the import
+        return s.page == .latom ? .behuzas : s.page
     }
     if !hasWeight { return .suly }
     if !hasGoal { return .cel }

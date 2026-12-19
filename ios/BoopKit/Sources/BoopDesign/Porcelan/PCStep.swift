@@ -268,6 +268,7 @@ public struct PCColumns: View {
     @State private var drawn = false
     @Environment(\.pcSkin) private var skin
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(_ columns: [Column], marked: Int? = nil, badge: String? = nil, height: CGFloat = 150, summary: String) {
         self.columns = columns; self.marked = marked; self.badge = badge; self.height = height; self.summary = summary
@@ -276,17 +277,16 @@ public struct PCColumns: View {
     public var body: some View {
         let top = max(columns.map(\.value).max() ?? 1, 0.0001)
         let wide = columns.count <= 3
+        // at the accessibility sizes the badge is wider than its column: it gets a row of its own above the chart
+        let badgeAbove = typeSize.isAccessibilitySize
+        VStack(alignment: .leading, spacing: 10) {
+        if badgeAbove, let badge { badgeView(badge) }
         HStack(alignment: .bottom, spacing: wide ? 22 : 8) {
             ForEach(columns) { c in
                 let on = c.id == marked
                 let h = max(10, height * CGFloat(c.value / top))
                 VStack(spacing: 6) {
-                    if on, let badge {
-                        Text(badge).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.onAction)
-                            .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(PC.action))
-                            .fixedSize()
-                            .opacity(drawn || reduceMotion ? 1 : 0)
-                    }
+                    if on, !badgeAbove, let badge { badgeView(badge) }
                     if !c.text.isEmpty {
                         Text(c.text).font(PCFont.number(wide ? 17 : 11, .semibold, relativeTo: .caption))
                             .foregroundStyle(on ? PC.ink : PC.ink2).lineLimit(1).minimumScaleFactor(0.6)
@@ -297,17 +297,25 @@ public struct PCColumns: View {
                         .frame(width: wide ? 76 : nil, height: drawn || reduceMotion ? h : 10)
                         .frame(maxWidth: wide ? nil : .infinity)
                     Text(c.name).font(.system(wide ? .footnote : .caption2, design: .rounded).weight(.medium))
-                        .foregroundStyle(on ? PC.ink : PC.ink3).lineLimit(2).multilineTextAlignment(.center)
+                        .foregroundStyle(on ? PC.ink : PC.ink3).lineLimit(badgeAbove ? 4 : 2).multilineTextAlignment(.center)
                         .minimumScaleFactor(0.7).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: wide ? 110 : .infinity)
             }
         }
         .frame(maxWidth: .infinity)
+        }
         .animation(reduceMotion ? nil : .spring(response: 0.8, dampingFraction: 0.86).delay(0.15), value: drawn)
         .onAppear { drawn = true }
         .accessibilityElement()
         .accessibilityLabel(summary)
+    }
+
+    private func badgeView(_ badge: String) -> some View {
+        Text(badge).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.onAction)
+            .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(PC.action))
+            .fixedSize()
+            .opacity(drawn || reduceMotion ? 1 : 0)
     }
 }
 

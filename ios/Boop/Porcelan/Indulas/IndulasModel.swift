@@ -183,8 +183,7 @@ struct IndulasKnown: Equatable {
     init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
          known: IndulasKnown? = nil, onDone: @escaping @MainActor () -> Void) {
         self.name = name; self.driver = driver; self.memory = memory; self.onDone = onDone
-        // the findings are counted from a fresh import: reopening on them goes back to the import
-        self.page = start == .latom ? .behuzas : start
+        self.page = start
         weightLogged = weighed
         if let known {
             sex = known.sex ?? sex; heightCm = known.heightCm ?? heightCm; birth = known.birth ?? birth

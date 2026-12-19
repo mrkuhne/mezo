@@ -175,12 +175,11 @@ struct IndulasReviewFixTests {
         #expect(d.imports == 1 && m.imp.state == .done && m.page == .behuzas)
     }
 
-    @Test func reopeningOnTheFindingsPageGoesBackToTheImport() async {
-        let d = ScriptedDriver()
-        let m = model(d, start: .latom)
-        #expect(m.page == .behuzas)
-        await m.opened()
-        #expect(d.imports == 1 && m.imp.state == .done)
+    @Test func reopeningOnTheFindingsPageGoesBackToTheImport() {
+        let saved = IndulasSaved(page: .latom, sex: "F", birth: .now, heightCm: 168, weightKg: 64, weightLogged: true,
+                                 weightSkipped: false, trajectory: "cut", targetKg: 60, tempo: 1, activity: "MIXED", wake: true,
+                                 anchorMinute: 390, healthSkipped: false, planApplied: true)
+        #expect(indulasStart(saved: saved, hasProfile: true, hasWeight: true, hasGoal: true) == .behuzas)
     }
 
     @Test func reopeningOnThePlanOrTempoPageLoadsIt() async {

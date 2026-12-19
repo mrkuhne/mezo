@@ -33,10 +33,10 @@ struct PIBehuzasPage: View {
                 PCDial(value: i.fraction * 100, hue: .action, size: 150, valueText: "\(Int((i.fraction * 100).rounded()))", unit: "%",
                        accessibilityName: "Behúzás")
                     .frame(maxWidth: .infinity).padding(.vertical, 6)
-                HStack(spacing: 10) {
-                    count(i.nights, "éjszaka")
-                    count(i.days, "nap")
-                    count(i.workouts, "edzés")
+                // at the accessibility sizes three tiles side by side would break the words: they stack
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { counts(i) }
+                    VStack(spacing: 10) { counts(i) }
                 }
             case .empty:
                 PCWell(padding: 18, radius: PC.tileRadius) {
@@ -77,12 +77,18 @@ struct PIBehuzasPage: View {
         }
     }
 
+    @ViewBuilder private func counts(_ i: IndulasImport) -> some View {
+        count(i.nights, "éjszaka")
+        count(i.days, "nap")
+        count(i.workouts, "edzés")
+    }
+
     private func count(_ n: Int, _ name: String) -> some View {
         PCWell(padding: 14) {
             VStack(spacing: 2) {
                 Text("\(n)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .contentTransition(.numericText())
-                Text(name).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                Text(name).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).fixedSize()
             }
             .frame(maxWidth: .infinity)
         }
@@ -140,7 +146,7 @@ struct PIInsightCard: View {
     let insight: IndulasInsight
     var body: some View {
         PIInsightSurface {
-            chart.frame(height: 190, alignment: .bottom).frame(maxWidth: .infinity)
+            chart.frame(minHeight: 190, alignment: .bottom).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity)   // grows with the text, never out of the card
             Text(insight.sentence).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             Text(insight.basis).font(PCFont.footnote).foregroundStyle(PC.ink3)
         }
