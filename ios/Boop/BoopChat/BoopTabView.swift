@@ -544,7 +544,19 @@ struct BoopTabView: View {
             if m.mine {
                 if porcelain { porcelainMine(m, chat) } else { mine(m, chat) }
             } else if m.state == .streaming {
-                streaming(m.text)
+                if porcelain { PChatRichText(text: m.text, cursor: true) } else { streaming(m.text) }
+            } else if porcelain {
+                PChatAnswer(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
+                            learned: chat.turnMemory[m.id], cards: cards(m, chat).map(PChatActionCards.init),
+                            onReact: { r in Task { await chat.react(r, to: m.id) } },
+                            onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
+                            onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },
+                            onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
+                            onRetry: { retry(m.id) },
+                            onDeepen: { Task { await chat.deepen(messageId: m.id) } },
+                            deepening: chat.deepening == m.id,
+                            deepNote: m.id == newestAnswer ? deepNote : nil)
+                    .transition(.opacity)
             } else {
                 ChatAnswerView(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
                                learned: chat.turnMemory[m.id], cards: cards(m, chat),
