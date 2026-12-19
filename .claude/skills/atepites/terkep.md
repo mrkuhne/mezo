@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 14 / 39 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai, a Keretem és az A heted kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 15 / 40 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok lapjai (3b)**: a „miért / források" lap és a recept / heti menü oldala, addig a régi kinézetben nyílnak az új beszélgetésből; a beszélgetés ajtaja nyitva (3a, #279); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma, a Napló és az Étel aloldalai, a Keretem, az A heted és a Szokások kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -79,7 +79,8 @@
 |---|---|---|---|---|---|
 | 27 | Rutin oldala | a Rutin oldala és kártyája | ~2 000 | nem | hátra |
 | 28 | Rutin varázsló | a húszlépéses felépítő | ~2 000 | nem (a lépések szándékosan karakter nélkül) | hátra |
-| 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, varázsló, „Atlas javasol" | 2 230 | nem | hátra |
+| 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, „Atlas javasol" | ~1 330 | nem | **kész** (2026-12-19, `mezo-r36n9.421.25`, beolvasztás: `feat/atepites-29-szokasok`, #282; 64 / 64 megvan, türkiz (a Ma színe, a tulajdonos választása), a láncok a saját színükben; új minta: a lánc kötele, a napok rácsa; ajtó: Ma kártya, értesítés, Rutin) |
+| 29b | Szokás varázsló | az új szokás hétlépéses varázslója (szerkesztés, javaslatból és kísérletből indítva is) | ~900 | nem | hátra (addig a régi kinézetben nyílik; a lépés-oldalt a 9. és a 30. sor is most tervezi, azt vegye át) |
 
 ## Belépés és az appon kívül
 

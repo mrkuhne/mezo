@@ -231,7 +231,7 @@ struct RutinPage: View {
         .scrollIndicators(.hidden).background(VK.ground.ignoresSafeArea())
         .vkPageBar(onBack: { dismiss() })
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
-        .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokRoom(store: szokasok).vkPage() } }
+        .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokDoor.room(store: szokasok) } }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             if let block = runningBlock {
                 Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
