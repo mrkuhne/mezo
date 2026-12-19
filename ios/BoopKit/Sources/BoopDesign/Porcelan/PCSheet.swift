@@ -19,7 +19,7 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
     @Environment(\.pcSkin) private var skin
 
-    public init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárás", figureShown: Bool = true,
+    public init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárom", figureShown: Bool = true,
                 onClose: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder foot: () -> Foot) {
         self.title = title; self.scene = scene; self.closeLabel = closeLabel; self.figureShown = figureShown
         self.onClose = onClose; self.content = content(); self.foot = foot()
@@ -47,7 +47,7 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
 }
 
 public extension PCSheetPage where Foot == EmptyView {
-    init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárás", figureShown: Bool = true,
+    init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárom", figureShown: Bool = true,
          onClose: @escaping () -> Void, @ViewBuilder content: () -> Content) {
         self.init(title, scene: scene, closeLabel: closeLabel, figureShown: figureShown, onClose: onClose,
                   content: content) { EmptyView() }
@@ -64,7 +64,7 @@ public struct PCSheetHead: View {
     @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    public init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárás", onClose: @escaping () -> Void) {
+    public init(_ title: String, scene: String? = nil, closeLabel: String = "Bezárom", onClose: @escaping () -> Void) {
         self.title = title; self.scene = scene; self.closeLabel = closeLabel; self.onClose = onClose
     }
 

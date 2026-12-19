@@ -4,7 +4,7 @@ import BoopDesign
 @testable import Boop
 
 /// Átépítés 1 · Keret (`mezo-r36n9.421.10`): the pure choices of the Porcelán „+" panel, bell and account sheet.
-struct KeretPorcelanTests {
+@MainActor struct KeretPorcelanTests {
     /// Every door of the panel shows its own icon: two doors with the same picture read as one (the look round caught
     /// the recipe chip and the journal door both wearing the book).
     @Test func everyPanelDoorHasItsOwnIcon() {

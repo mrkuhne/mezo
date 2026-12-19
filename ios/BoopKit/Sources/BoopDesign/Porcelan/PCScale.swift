@@ -46,6 +46,8 @@ public struct PCScale: View {
                 .frame(width: g.size.width, height: g.size.height)
             }
             .frame(height: numberSize * 1.2 + 12)
+            // the well keeps its height, so the number stops growing at xxxLarge (the value is spoken in full)
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .background { PCPressed(radius: PC.wellRadius) }
             .contentShape(Rectangle())
             .highPriorityGesture(drag)
@@ -83,6 +85,8 @@ public struct PCScale: View {
                 .onAppear { draft = format(value) }
                 .onChange(of: value) { if !editing { draft = format(value) } }
                 .onChange(of: editing) { _, now in if now { draft = format(value) } else { onSet(draft); draft = format(value) } }
+                // a typed value counts at once: the save button may be tapped with the keyboard still up
+                .onChange(of: draft) { _, typed in if editing { onSet(typed) } }
                 .toolbar {
                     if editing {
                         ToolbarItemGroup(placement: .keyboard) {
