@@ -24,9 +24,10 @@ import Testing
         #expect(first.chapter == 0 && first.chapters == 4 && first.fraction == 0.2 && first.name == "Rólad")
         #expect(IndulasPage.mark(of: .miert, on: path).fraction == 1)
         #expect(IndulasPage.mark(of: .rutin, on: path).chapter == 3)
-        // Tartás has four pages in „A célod": the plan is still its last one
+        // Tartás has five pages in „A célod" (no tempo): the plan is the fourth, the showcase page closes it
         let maintain = IndulasPage.path(maintain: true, healthSkipped: false, importEmpty: false)
-        #expect(IndulasPage.mark(of: .terv, on: maintain).fraction == 1)
+        #expect(IndulasPage.mark(of: .terv, on: maintain).fraction == 0.8)
+        #expect(IndulasPage.mark(of: .osszerak, on: maintain).fraction == 1)
     }
 
     @Test func walksToThePlanAndBack() async {
@@ -96,6 +97,8 @@ import Testing
         await m.loading?.value
         #expect(m.page == .terv && m.plan == nil && m.problem == nil)
         await m.acceptPlan()
+        #expect(m.page == .osszerak)
+        m.next()
         #expect(m.page == .egeszseg)
     }
 
@@ -120,7 +123,11 @@ import Testing
         var done = 0
         let m = model(start: .naptar) { done += 1 }
         await m.connectCalendar()
+        #expect(m.page == .emlek)
+        m.next()
         await m.meetAtlas()
+        #expect(m.page == .beszel)
+        m.next()
         #expect(m.page == .rutin)
         await m.finish()
         #expect(done == 1)

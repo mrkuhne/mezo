@@ -14094,5 +14094,374 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-osszerak-m-f1",
+    "round": "f1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene osszerak",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man jogs lightly and happily along a winding pale path across rolling porcelain hills; high in the sky in front of him float three glossy porcelain objects, a crescent moon, a small bowl of colourful salad sculpted in glaze and a small dumbbell, joined by thin softly glowing teal threads into one gentle constellation. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man jogs lightly and happily along a winding pale path across rolling porcelain hills; high in the sky in front of him float three glossy porcelain objects, a crescent moon, a small bowl of colourful salad sculpted in glaze and a small dumbbell, joined by thin softly glowing teal threads into one gentle constellation. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fd9-ddae-75a2-91b5-56a8a15ddfac",
+    "generated_at": "2026-12-19T19:49:21.885Z",
+    "cost_usd": 0.12,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f1/pc-ind-osszerak-m-f1.png",
+    "bytes": 3775238,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-emlek-m-f1",
+    "round": "f1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene emlek",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fd9-dd59-7321-9ea6-7782dd6bad79",
+    "generated_at": "2026-12-19T19:49:22.362Z",
+    "cost_usd": 0.12,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f1/pc-ind-emlek-m-f1.png",
+    "bytes": 4250656,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-beszel-m-f1",
+    "round": "f1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene beszel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man sits relaxed cross-legged on a big smooth porcelain pebble in a calm mint meadow, gesturing with one open hand while talking to a softly glowing pearl-white orb that floats at eye level beside him; from the orb a gentle spiral of small porcelain tiles rises and stacks itself into a tidy little tower: calendar tiles, a tiny dumbbell, a small bowl, a crescent moon, like a plan being built. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man sits relaxed cross-legged on a big smooth porcelain pebble in a calm mint meadow, gesturing with one open hand while talking to a softly glowing pearl-white orb that floats at eye level beside him; from the orb a gentle spiral of small porcelain tiles rises and stacks itself into a tidy little tower: calendar tiles, a tiny dumbbell, a small bowl, a crescent moon, like a plan being built. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fd9-e045-7902-92ad-fd02784e3f93",
+    "generated_at": "2026-12-19T19:49:22.736Z",
+    "cost_usd": 0.12,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f1/pc-ind-beszel-m-f1.png",
+    "bytes": 3982954,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-hajnal-m-f1",
+    "round": "f1",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene hajnal",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man sits relaxed on the top of a soft rounded hill at sunrise, knees drawn up, a warm mug in both hands, rested and calm, looking out over a wide valley of gently rolling milky-white and mint-green porcelain hills with a slow winding pale river; a large soft peach sun just above the far hills, a few round soft clouds. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man sits relaxed on the top of a soft rounded hill at sunrise, knees drawn up, a warm mug in both hands, rested and calm, looking out over a wide valley of gently rolling milky-white and mint-green porcelain hills with a slow winding pale river; a large soft peach sun just above the far hills, a few round soft clouds. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fd9-edc1-7c11-a3ad-8cd6268dceb0",
+    "generated_at": "2026-12-19T19:49:28.383Z",
+    "cost_usd": 0.12,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f1/pc-ind-hajnal-m-f1.png",
+    "bytes": 3774106,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-hajnal-f-f2",
+    "round": "f2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene hajnal",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman sits relaxed on the top of a soft rounded hill at sunrise, knees drawn up, a warm mug in both hands, rested and calm, looking out over a wide valley of gently rolling milky-white and mint-green porcelain hills with a slow winding pale river; a large soft peach sun just above the far hills, a few round soft clouds. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman sits relaxed on the top of a soft rounded hill at sunrise, knees drawn up, a warm mug in both hands, rested and calm, looking out over a wide valley of gently rolling milky-white and mint-green porcelain hills with a slow winding pale river; a large soft peach sun just above the far hills, a few round soft clouds. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fda-f593-77a1-8589-beaa698f7fc0",
+    "generated_at": "2026-12-19T19:50:46.801Z",
+    "cost_usd": 0.24,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f2/pc-ind-hajnal-f-f2.png",
+    "bytes": 3949736,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-osszerak-f-f2",
+    "round": "f2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene osszerak",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman jogs lightly and happily along a winding pale path across rolling porcelain hills; high in the sky in front of her float three glossy porcelain objects, a crescent moon, a small bowl of colourful salad sculpted in glaze and a small dumbbell, joined by thin softly glowing teal threads into one gentle constellation. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman jogs lightly and happily along a winding pale path across rolling porcelain hills; high in the sky in front of her float three glossy porcelain objects, a crescent moon, a small bowl of colourful salad sculpted in glaze and a small dumbbell, joined by thin softly glowing teal threads into one gentle constellation. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fda-f62d-76e1-9fb1-73a2da170e16",
+    "generated_at": "2026-12-19T19:50:47.030Z",
+    "cost_usd": 0.24,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f2/pc-ind-osszerak-f-f2.png",
+    "bytes": 3973952,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-emlek-f-f2",
+    "round": "f2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene emlek",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly and holds a tiny sculpted running shoe. Every disc holds an object, never a sign, symbol or letter. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly and holds a tiny sculpted running shoe. Every disc holds an object, never a sign, symbol or letter. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fda-f975-78c3-8c80-5f0322330afa",
+    "generated_at": "2026-12-19T19:50:49.899Z",
+    "cost_usd": 0.24,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f2/pc-ind-emlek-f-f2.png",
+    "bytes": 4278984,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-beszel-f-f2",
+    "round": "f2",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene beszel",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman sits relaxed cross-legged on a big smooth porcelain pebble in a calm mint meadow, gesturing with one open hand while talking to a softly glowing pearl-white orb that floats at eye level beside her; from the orb a gentle spiral of small porcelain tiles rises and stacks itself into a tidy little tower: calendar tiles, a tiny dumbbell, a small bowl, a crescent moon, like a plan being built. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman sits relaxed cross-legged on a big smooth porcelain pebble in a calm mint meadow, gesturing with one open hand while talking to a softly glowing pearl-white orb that floats at eye level beside her; from the orb a gentle spiral of small porcelain tiles rises and stacks itself into a tidy little tower: calendar tiles, a tiny dumbbell, a small bowl, a crescent moon, like a plan being built. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fda-f6e1-7dd1-a3d8-16c0bb8f04ae",
+    "generated_at": "2026-12-19T19:50:51.065Z",
+    "cost_usd": 0.24,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f2/pc-ind-beszel-f-f2.png",
+    "bytes": 4196581,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-emlek-m-f3",
+    "round": "f3",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Indulas"
+    ],
+    "purpose": "Onboarding full-screen scene emlek",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly and holds a tiny sculpted running shoe. Every disc holds an object, never a sign, symbol or letter. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands on a soft porcelain terrace at dusk, one hand lifted a little, looking up with wonder at a gentle cloud of floating round porcelain discs like soft glowing bubbles, each holding one tiny sculpted keepsake: a running shoe, a bowl, a crescent moon, a notebook, a small dumbbell; the disc nearest the hand glows warmly and holds a tiny sculpted running shoe. Every disc holds an object, never a sign, symbol or letter. Soft peach and lavender evening sky. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a28fdc-32f1-7a33-98cf-f5c23e4d4dea",
+    "generated_at": "2026-12-19T19:51:59.552Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f3/pc-ind-emlek-m-f3.png",
+    "bytes": 4154553,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

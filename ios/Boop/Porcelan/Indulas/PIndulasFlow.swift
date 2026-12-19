@@ -43,11 +43,14 @@ struct PIndulasFlow: View {
         case .eletmod: PIEletmodPage(m: model)
         case .alvas: PIAlvasPage(m: model)
         case .terv: PITervPage(m: model)
+        case .osszerak: PIOsszerakPage(m: model)
         case .egeszseg: PIEgeszsegPage(m: model)
         case .behuzas: PIBehuzasPage(m: model)
         case .latom: PILatomPage(m: model)
         case .naptar: PINaptarPage(m: model)
+        case .emlek: PIEmlekPage(m: model)
         case .atlas: PIAtlasPage(m: model)
+        case .beszel: PIBeszelPage(m: model)
         case .rutin: PIRutinPage(m: model)
         }
     }
@@ -306,26 +309,3 @@ struct PISulyPage: View {
     }
 }
 
-/// 7 · An informative page between two chapters: one true, cited finding, drawn. No question, one way on.
-struct PIMiertPage: View {
-    @Bindable var m: IndulasModel
-    var body: some View {
-        PCStepPage(nil, mark: m.mark, onBack: m.backAction) {
-            PCColumns([.init(0, name: "Kipihenten", value: 2000, text: ""),
-                       .init(1, name: "Kevés alvás után", value: 2385, text: "")],
-                      marked: 1, badge: "+385 kcal", height: 190,
-                      summary: "Két oszlop: kipihenten és kevés alvás után. A második 385 kalóriával magasabb.")
-                .padding(.top, 8)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Kevés alvás után az emberek átlagosan napi 385 kalóriával többet ettek.")
-                    .font(PCFont.display(27, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                Text("11 rövid, laboratóriumi vizsgálat összesítése, 172 résztvevővel. Al Khatib és társai, 2017.")
-                    .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
-            }
-            PCAtlasNote(text: "Ezért nézem egyben az alvásod, az evésed és a mozgásod.")
-        } foot: {
-            PCStepFoot("Tovább") { m.next() }
-        }
-    }
-}

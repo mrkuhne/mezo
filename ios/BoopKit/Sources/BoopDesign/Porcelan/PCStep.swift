@@ -315,3 +315,85 @@ public struct PCColumns: View {
         .accessibilityLabel(summary)
     }
 }
+
+/// **A showcase page** between two chapters of a guided flow („Mit tud Atlas", owner 2026-12-19): one full-screen
+/// picture of the person's own world, edge to edge from the top, melting into the ground below; over its melting edge a
+/// live element (Atlas answering in the pearl, a big number), then the title and one sentence. No question, one way on.
+/// `picture` is the catalog name without its sex: `pc-ind-hajnal` → `pc-ind-hajnal-m` / `-f` by `pcFigureSex`.
+/// The picture is decoration (hidden from VoiceOver); in dark mode it is dimmed so it does not glare.
+public struct PCShowPage<Live: View, Foot: View>: View {
+    let picture: String
+    let title: String
+    let text: String
+    var source: String?
+    var mark: PCStepMark?
+    var onBack: (() -> Void)?
+    @ViewBuilder var live: Live
+    @ViewBuilder var foot: Foot
+    @Environment(\.pcSkin) private var skin
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.colorScheme) private var scheme
+
+    public init(picture: String, title: String, text: String, source: String? = nil, mark: PCStepMark? = nil,
+                onBack: (() -> Void)? = nil, @ViewBuilder live: () -> Live, @ViewBuilder foot: () -> Foot) {
+        self.picture = picture; self.title = title; self.text = text; self.source = source; self.mark = mark
+        self.onBack = onBack; self.live = live(); self.foot = foot()
+    }
+
+    /// The catalog name for this person: the woman for „F", the man otherwise.
+    public static func name(_ picture: String, sex: String?) -> String { picture + (sex == "F" ? "-f" : "-m") }
+
+    public var body: some View {
+        GeometryReader { geo in
+            let width = geo.size.width + geo.safeAreaInsets.leading + geo.safeAreaInsets.trailing
+            let full = geo.size.height + geo.safeAreaInsets.top + geo.safeAreaInsets.bottom
+            let tall = min(width * 2351 / 1320, full)
+            ZStack(alignment: .top) {
+                PCGround(lean: .pale).ignoresSafeArea()
+                Image(Self.name(picture, sex: sex), bundle: .main)
+                    .resizable().scaledToFill()
+                    .frame(width: width, height: tall).clipped()
+                    .overlay { if scheme == .dark { Color.black.opacity(0.3) } }
+                    .overlay {
+                        LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0.5),
+                                               .init(color: skin.ground.opacity(0.75), location: 0.8),
+                                               .init(color: skin.ground, location: 1)],
+                                       startPoint: .top, endPoint: .bottom)
+                    }
+                    .frame(width: width, height: tall)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Color.clear.frame(height: max(tall * 0.6 - geo.safeAreaInsets.top, 120))
+                        live
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(title).font(PCFont.display(31, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                            Text(text).font(.system(.body)).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            if let source {
+                                Text(source).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, PC.margin).padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .scrollIndicators(.hidden)
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+        .safeAreaInset(edge: .top, spacing: 0) {
+            HStack(spacing: 14) {
+                if let onBack { PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack) }
+                if let mark { PCStepProgress(mark) } else { Spacer(minLength: 0) }
+            }
+            .padding(.horizontal, PC.margin).padding(.top, 6).padding(.bottom, 8)
+            .frame(minHeight: 54)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            foot.padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 10)
+                .background { skin.ground.ignoresSafeArea(edges: .bottom) }
+        }
+    }
+}

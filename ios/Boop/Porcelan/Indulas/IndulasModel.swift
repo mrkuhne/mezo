@@ -13,18 +13,18 @@ import BoopDesign
 /// The pages after sign-in, in order. Pages 1–2 (welcome, registration, sign-in) live in `PIndulasAuth.swift`.
 enum IndulasPage: String, CaseIterable, Sendable {
     case nem, szuletes, magassag, suly, miert
-    case cel, tempo, eletmod, alvas, terv
-    case egeszseg, behuzas, latom, naptar
-    case atlas, rutin
+    case cel, tempo, eletmod, alvas, terv, osszerak
+    case egeszseg, behuzas, latom, naptar, emlek
+    case atlas, beszel, rutin
 
     static let chapterNames = ["Rólad", "A célod", "Az adataid", "Atlas"]
 
     var chapter: Int {
         switch self {
         case .nem, .szuletes, .magassag, .suly, .miert: 0
-        case .cel, .tempo, .eletmod, .alvas, .terv: 1
-        case .egeszseg, .behuzas, .latom, .naptar: 2
-        case .atlas, .rutin: 3
+        case .cel, .tempo, .eletmod, .alvas, .terv, .osszerak: 1
+        case .egeszseg, .behuzas, .latom, .naptar, .emlek: 2
+        case .atlas, .beszel, .rutin: 3
         }
     }
 
