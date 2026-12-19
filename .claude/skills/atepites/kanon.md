@@ -130,9 +130,10 @@ list with search, a chat bubble, a chart page, a picker, a destructive confirm. 
    its component name, the rule in one or two lines, and the run that introduced it. Later runs use it as canon.
 3. A pattern that contradicts §1–§8 is not a new pattern, it is a change of the canon: only on the owner's explicit word.
 
-**Open, for the first run that meets it:** the look of a feature with no main page (chat, settings and account,
-sign-in and first run). The kit has no neutral skin; my proposal for that run is white cards on the shared ground with
-the pearl for Atlas and no area hue, shown next to the alternative „the page it was opened from lends its hue".
+**Settled (Keret, `mezo-r36n9.421.10`, #274 „Mehet, semleges”):** a feature with no main page (the „+" panel, the bell,
+settings and account; later chat, sign-in and first run) wears **no area hue**: white tiles on the shared ground, the
+action colour only, wells for what is read. A row inside it that opens another area wears that area's hue on its mark.
+The rejected alternative was „the page it was opened from lends its hue".
 
 ## 10. Patterns added by runs
 
@@ -140,3 +141,6 @@ the pearl for Atlas and no area hue, shown next to the alternative „the page i
 |---|---|---|---|
 | Day picker | `PCCalendarSheet` + `pcSheetStyle` (`BoopDesign/Porcelan/PCCalendar.swift`) | The only way to change the day on a main page; the chosen day pressed in, in the page's hue; a page hands it its marks and its last open day. The week strip (`PCWeekStrip`) is removed | A1 (`mezo-r36n9.421.2`, #267) |
 | Header doors | `PCBellButton`, `PCCreditCounter` via `pcBell` / `pcCredit` (`BoopDesign/Porcelan/PCChrome.swift`) | The bell on every main page, the credit counter on Ma and Napló, set by the shell, never by a page; between the page control and settings; the count in the page's hue | A2 (`mezo-r36n9.421.4`, #271) |
+| Sheet | `PCSheetPage` + `PCSheetHead` + `PCSheetFoot` + `pcSheetStyle` (`BoopDesign/Porcelan/PCSheet.swift`) | Every Porcelán sheet: the title big on the left, one scene on the right that melts into the ground (hidden at accessibility sizes), a round close top right; the one saving action is a filled round button bottom right with its problem line beside it | Keret (`mezo-r36n9.421.10`, #274) |
+| Form parts | `PCWhenPicker`, `PCStepper`, `PCSwitchRow`, `PCChoiceTiles`, `PCScale` (`PCSheet.swift`, `PCScale.swift`) | When: chips „Ma/Most · Tegnap · Más nap" and a date picker; a number is a drawn ruler with the value pressed in, or two round buttons; a choice of a few is raised tiles with the chosen one pressed in; a switch row is plain text with the action colour | Keret (`mezo-r36n9.421.10`, #274) |
+| Floating panel | `PCapturePanel` (`ios/Boop/Porcelan/Keret/`) | A menu of doors over a page: one raised tray above the tab bar on a dark dim, doors as clay icons on raised discs in a 4-column grid, groups separated by a rule, group names spoken only | Keret (`mezo-r36n9.421.10`, #274) |

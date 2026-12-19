@@ -566,7 +566,7 @@ struct PNaploJournalSheet: View {
                     Text("Napló").font(PCFont.page).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     // the old sheet's close button (VKSheetFrame); leaving keeps nothing and shows no toast
-                    PCRoundButton("xmark", label: "Bezárás", size: 40) { onDone(nil) }
+                    PCRoundButton("xmark", label: "Bezárom", size: 40) { onDone(nil) }
                 }
                 PCWell(padding: PC.tilePadding) {
                     TextField("Mi történt?", text: $text, prompt: Text("Egy sor is elég…").foregroundStyle(PC.ink3), axis: .vertical)
@@ -575,7 +575,9 @@ struct PNaploJournalSheet: View {
                         .tint(PC.action)
                         .focused($focused)
                 }
-                whenGroup
+                // the old journal sheet's row and hint (VWhenRow, quickHint), shared with the „+" panel's loggers
+                PWhenPicker(title: "Melyik nap", choice: $when)
+                PCSheetNote("A Napló oldalon látod a nap sorai között; az esti zárás külön kérdez rá a napra.")
             }
             .padding(.horizontal, PC.margin).padding(.top, 28).padding(.bottom, 24)
         }
@@ -604,28 +606,6 @@ struct PNaploJournalSheet: View {
         .presentationBackground(skin.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
-    }
-
-    private var whenGroup: some View {
-        let now = BoopClock.now()
-        let cal = Calendar.current
-        return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                PCChip("Most", selected: when == .now) { when = .now }
-                PCChip("Tegnap", selected: when == .yesterday) { when = .yesterday }
-                PCChip("Másik nap", selected: { if case .other = when { true } else { false } }()) {
-                    when = .other(whenResolved(when, now: now, calendar: cal))
-                }
-            }
-            if case .other = when {
-                DatePicker("Melyik nap",
-                           selection: Binding(get: { whenResolved(when, now: now, calendar: cal) },
-                                              set: { when = .other(whenClamp($0, now: BoopClock.now(), calendar: cal)) }),
-                           in: whenEarliest(now: now, calendar: cal)...now, displayedComponents: [.date])
-                    .labelsHidden().tint(PC.action)
-                    .frame(maxWidth: .infinity, alignment: .leading).frame(minHeight: 44)
-            }
-        }
     }
 
     private func save() async {
