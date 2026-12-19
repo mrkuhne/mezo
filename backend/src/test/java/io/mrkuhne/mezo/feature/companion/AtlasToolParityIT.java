@@ -46,6 +46,12 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator users;
     @Autowired private OwnerToday ownerToday;
     @Autowired private io.mrkuhne.mezo.feature.companion.repository.MemoryForgetVetoRepository vetoRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.GraphPopulator graphs;
+    @Autowired private io.mrkuhne.mezo.support.populator.PatternPopulator patterns;
+    @Autowired private io.mrkuhne.mezo.support.populator.PatternEventPopulator patternEvents;
+    @Autowired private io.mrkuhne.mezo.support.populator.AiConversationPopulator conversations;
+    @Autowired private io.mrkuhne.mezo.support.populator.AiMessagePopulator messages;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
     private Instant seededAt;
 
     private UUID user;
@@ -97,6 +103,38 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
         assertThat(vetoRepository.newestForgetAt(user)).isAfter(seededAt);
         assertThat(vetoRepository.newestForgetAt(users.populateUser(
                 "atlas-14-noforget-" + UUID.randomUUID().toString().substring(0, 8) + "@test.local"))).isNull();
+    }
+
+    /** Atlas memória review A2: a forgotten / muted fact leaves no text in the graph, pattern and chat-message reads. */
+    @Test
+    void testTool_shouldNotReturnForgottenOrMutedText_fromNodePatternEventAndMessageReads() {
+        var node = graphs.createNodeWithStatus(user, "PREFERENCE", "Kvarcnodeactive kerámia", "active");
+        var archived = graphs.createNodeWithStatus(user, "PREFERENCE", "Kvarcnodearchived biciklizés", "archived");
+        graphs.createEdge(user, node.getId(), archived.getId(), "RELATES_TO");
+        var forgottenPattern = patterns.statistical(user, "pair-forgotten-" + UUID.randomUUID(), "forgotten");
+        forgottenPattern.setTitle("Kvarcpatternforgotten alvás");
+        patterns.save(forgottenPattern);
+        patternEvents.observation(user, forgottenPattern.getId(), "Kvarceventforgotten megfigyelés", java.util.List.of(), true, Instant.now());
+        var livePattern = patterns.statistical(user, "pair-live-" + UUID.randomUUID(), "proposed");
+        livePattern.setTitle("Kvarcpatternlive futás");
+        patterns.save(livePattern);
+        var conversation = conversations.conversation(user);
+        var reply = messages.message(conversation, io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity.ROLE_ASSISTANT,
+                "Kvarcmessagelive válasz");
+        jdbc.update("update ai_message set recalled_memories = ?::jsonb where id = ?",
+                "{\"items\":[{\"kind\":\"knowledge_fact\",\"gist\":\"Kvarcrecalled biciklizem\"}]}", reply.getId());
+
+        String nodes = records.read(user, "knowledge_node", null, null, null, null, null, 0, 0);
+        String edges = records.read(user, "knowledge_edge", null, null, null, null, null, 0, 0);
+        String patternRead = records.read(user, "pattern", null, null, null, null, null, 0, 0);
+        String events = records.read(user, "pattern_event", null, null, null, null, null, 0, 0);
+        String messageRead = records.read(user, "ai_message", null, null, null, null, null, 0, 0);
+
+        assertThat(nodes).contains("Kvarcnodeactive").doesNotContain("Kvarcnodearchived");
+        assertThat(edges).doesNotContain(archived.getId().toString());
+        assertThat(patternRead).contains("Kvarcpatternlive").doesNotContain("Kvarcpatternforgotten");
+        assertThat(events).doesNotContain("Kvarceventforgotten");
+        assertThat(messageRead).contains("Kvarcmessagelive").doesNotContain("Kvarcrecalled");
     }
 
     private String oldRead(String source) {

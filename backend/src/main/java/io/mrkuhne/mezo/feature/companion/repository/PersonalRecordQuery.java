@@ -67,6 +67,13 @@ public class PersonalRecordQuery {
             boolean history = id != null || from != null || to != null || currentAsOf == null;
             if (source.name().equals("knowledge_fact")) {
                 where += " and " + promptVisible("t");
+            } else if (source.name().equals("knowledge_node")) {
+                // a forget or a mute only archives the node: the tool sees active nodes only (the prompt does too)
+                where += " and t.status = 'active'";
+            } else if (source.name().equals("knowledge_edge")) {
+                where += " and exists (select 1 from knowledge_node f where f.id = t.from_node_id and f.is_deleted = false"
+                        + " and f.status = 'active') and exists (select 1 from knowledge_node g where g.id = t.to_node_id"
+                        + " and g.is_deleted = false and g.status = 'active')";
             } else if (source.name().equals("learned_fact")) {
                 if (currentAsOf != null) {
                     parameters.addValue(CurrentFactRule.AS_OF_PARAM, currentAsOf);
@@ -131,6 +138,10 @@ public class PersonalRecordQuery {
             // own history window does not read through here and is unaffected.
             predicate += " and not " + alias + ".extraction_blocked and not (" + alias + ".role = 'assistant' and "
                     + MemorySourceVisibilitySql.forgottenTurn(alias, "user") + ")";
+        }
+        if (source.name().equals("pattern")) {
+            // a forgotten observation is gone for every consumer; its events follow through the parent rule
+            predicate += " and " + alias + ".status <> 'forgotten'";
         }
         if (PAUSE_HIDDEN.contains(source.name())) {
             // mezo-rrjxe ("Most ne tanulj"): text written inside a pause is paused material - no learning or
