@@ -13,6 +13,10 @@ struct CheckinView: View {
     let onClose: () -> Void
     @State private var flow: CheckinFlow
     @State private var motion = OrbMotion()
+    /// The „Új kinézet" switch: the check-in's shared door (every caller builds this view), so with it on every entry
+    /// shows the Porcelán face over the same flow (Átépítés 9, `mezo-r36n9.421.22`). The evening close is not here.
+    @AppStorage(PCLook.key) private var newLook = false
+    private var porcelain: Bool { newLook && PorcelanLook.on }
 
     init(env: RitmusEnvironment, catchUp: CheckinFlow.CatchUp? = nil, onClose: @escaping () -> Void) {
         self.env = env; self.onClose = onClose
@@ -21,7 +25,8 @@ struct CheckinView: View {
 
     var body: some View {
         Group {
-            if flow.saved != nil { CheckinDone(env: env, flow: flow, motion: motion, onClose: onClose).transition(.opacity) }
+            if porcelain { PCheckinFace(env: env, flow: flow, onClose: onClose) }
+            else if flow.saved != nil { CheckinDone(env: env, flow: flow, motion: motion, onClose: onClose).transition(.opacity) }
             else { question }
         }
         .animation(.easeInOut(duration: 0.5), value: flow.saved != nil)

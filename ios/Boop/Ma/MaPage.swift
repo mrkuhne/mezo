@@ -101,7 +101,7 @@ struct MaPage: View {
             if szokasok != nil { szokasokRoom = true }
         }
         .navigationDestination(isPresented: $szokasokRoom) {
-            if let szokasok { SzokasokRoom(store: szokasok, onOpenLog: { onRoom($0.room) }).vkPage() }
+            if let szokasok { SzokasokDoor.room(store: szokasok, onOpenLog: { onRoom($0.room) }) }
         }   // decides whether the Szakértők row exists at all
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
@@ -119,7 +119,7 @@ struct MaPage: View {
                 .vkSheetStyle([.large])
         }
         .task(id: dayReviews?.yesterday) { if let dayReviews { await dayReviews.load(dayReviews.yesterday) } }
-        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemSheet(store: credit) } }
         .sheet(isPresented: $calendarOpen) {
             VKCalendarSheet(selected: pastDay ?? Date(), hue: .terheles, latest: Date()) { picked in
                 calendarOpen = false

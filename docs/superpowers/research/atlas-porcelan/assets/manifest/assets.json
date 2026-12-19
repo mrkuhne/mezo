@@ -14463,5 +14463,239 @@
     },
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-protein-e12",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: protein",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single fat chicken drumstick standing at a slight tilt: a big rounded plump meat part in muted peach on top, a short thick warm cream white bone with a chunky rounded knob end below. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single fat chicken drumstick standing at a slight tilt: a big rounded plump meat part in muted peach on top, a short thick warm cream white bone with a chunky rounded knob end below. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 55463,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 55463,
+    "request_id": "01a28dfb-4994-7d61-8a0f-a9b866e13404",
+    "generated_at": "2026-12-19T11:06:29.566Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-protein-e12.png",
+    "bytes": 1104635,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-protein-e12-2",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: protein",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single fat chicken drumstick standing at a slight tilt: a big rounded plump meat part in muted peach on top, a short thick warm cream white bone with a chunky rounded knob end below. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single fat chicken drumstick standing at a slight tilt: a big rounded plump meat part in muted peach on top, a short thick warm cream white bone with a chunky rounded knob end below. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 69872,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 69872,
+    "request_id": "01a28dfb-4994-7e80-8d33-4080f2903f32",
+    "generated_at": "2026-12-19T11:06:29.749Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-protein-e12-2.png",
+    "bytes": 1026871,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-carbs-e12",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: carbs",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single small plump round loaf of bread, a fat dome in soft sand beige with three thick shallow diagonal scored cuts in warm cream white across its top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single small plump round loaf of bread, a fat dome in soft sand beige with three thick shallow diagonal scored cuts in warm cream white across its top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 78743,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 78743,
+    "request_id": "01a28dfb-498f-7b43-a11a-e7cc18e733d1",
+    "generated_at": "2026-12-19T11:06:29.809Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-carbs-e12.png",
+    "bytes": 1211230,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-fat-e12",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: fat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single half avocado standing upright, cut face to the front: a thick dusty denim blue skin rim, a warm cream white flesh and one big round soft sand beige stone in the middle. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single half avocado standing upright, cut face to the front: a thick dusty denim blue skin rim, a warm cream white flesh and one big round soft sand beige stone in the middle. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 40461,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 40461,
+    "request_id": "01a28dfb-4999-7ca1-aab6-4993f666ce96",
+    "generated_at": "2026-12-19T11:06:29.823Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-fat-e12.png",
+    "bytes": 1261486,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-carbs-e12-2",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: carbs",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single small plump round loaf of bread, a fat dome in soft sand beige with three thick shallow diagonal scored cuts in warm cream white across its top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single small plump round loaf of bread, a fat dome in soft sand beige with three thick shallow diagonal scored cuts in warm cream white across its top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 54780,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 54780,
+    "request_id": "01a28dfb-59be-70b2-94ce-30ec8096bd8c",
+    "generated_at": "2026-12-19T11:06:32.927Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-carbs-e12-2.png",
+    "bytes": 1233925,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-fat-e12-2",
+    "round": "e12",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Étel"
+    ],
+    "purpose": "Icon set: fat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single half avocado standing upright, cut face to the front: a thick dusty denim blue skin rim, a warm cream white flesh and one big round soft sand beige stone in the middle. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single half avocado standing upright, cut face to the front: a thick dusty denim blue skin rim, a warm cream white flesh and one big round soft sand beige stone in the middle. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 37590,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 37590,
+    "request_id": "01a28dfb-5a66-7e81-a30a-cd3506d3b59e",
+    "generated_at": "2026-12-19T11:06:33.400Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e12/pc-ico-fat-e12-2.png",
+    "bytes": 1102517,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

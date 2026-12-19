@@ -184,4 +184,10 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   `SystemRuntimeErrorException(SystemMessage.error("KEY"))` with the key in both `messages_*.properties` (2.4).
 - A recovery that re-embeds "vetoes without a vector" must not touch inbox rejections: they have no vector on purpose
   (a vector makes a paraphrase hide the user's message) — carry the forget's own veto ids (2.4 review).
+- A switch that re-admits a retriever must be read inside `retrieve` too, not only in `appliesTo`: tests (and any
+  direct caller) call `retrieve` without it, and "off = byte-identical" then breaks only in the full suite (3.1).
+- The eval's `memoryChars*` count the stable prefix twice (system prompt + `stableContext`); use `promptChars*` for a
+  real prompt size and never promise a percentage on the old measure (3.1).
+- A duplicate rule that drops a line from the prompt needs clause + word-order checks: sharing every word is not
+  saying the same thing (3.1 review).
 - Add new traps here (short, one line each) when a slice pays for one.

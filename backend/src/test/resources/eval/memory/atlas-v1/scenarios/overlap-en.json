@@ -1,0 +1,147 @@
+{
+ "id": "overlap-en",
+ "lang": "en",
+ "theme": "the same thing in the Rólam text and in a fact, and one fact stored twice",
+ "anchor": "2026-06-30",
+ "facts": {
+  "wfh": {
+   "text": "Works from home on Tuesdays and Thursdays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "from home"
+   ]
+  },
+  "lactose": {
+   "text": "Lactose intolerant, eats no dairy.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "lactose"
+   ]
+  },
+  "train4": {
+   "text": "Trains four times a week.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "four times"
+   ]
+  },
+  "twin": {
+   "text": "Gets up at six, on weekends too.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "at six"
+   ]
+  },
+  "own": {
+   "text": "Goes to the market on Saturdays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "market"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "about",
+   "user": "I work from home on Tuesdays and Thursdays, in the office on the other days. I am lactose intolerant and eat no dairy. I train three times a week."
+  },
+  {
+   "day": -20,
+   "type": "tell",
+   "fact": "wfh"
+  },
+  {
+   "day": -19,
+   "type": "tell",
+   "fact": "lactose"
+  },
+  {
+   "day": -18,
+   "type": "tell",
+   "fact": "train4"
+  },
+  {
+   "day": -17,
+   "type": "tell",
+   "fact": "twin"
+  },
+  {
+   "day": -16,
+   "type": "tell",
+   "fact": "twin"
+  },
+  {
+   "day": -15,
+   "type": "tell",
+   "fact": "own"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "overlap",
+   "question": "What do you know about me?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "overlap",
+   "question": "How should I plan tomorrow?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "overlap",
+   "question": "Hi!",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "overlap",
+   "question": "What should I keep in mind this week?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

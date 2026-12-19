@@ -76,8 +76,9 @@ public class ChatForgetService {
         block(preceding);
         forgetMentions(userId, List.of(preceding));
         // read AFTER the row lock: an extraction that committed meanwhile is included
-        List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, List.of(preceding)));
-        announce(userId, List.of(preceding), forgotten);
+        Forgotten batch = new Forgotten();
+        List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, List.of(preceding)), batch);
+        announce(userId, List.of(preceding), batch);
         return forgotten;
     }
 
@@ -94,7 +95,7 @@ public class ChatForgetService {
         }
         block(userMessageId);
         forgetMentions(userId, List.of(userMessageId));
-        announce(userId, List.of(userMessageId), List.of());
+        announce(userId, List.of(userMessageId), new Forgotten());
     }
 
     /** What "Mindent ebből a beszélgetésből?" would forget — every still-live item. */
@@ -116,8 +117,9 @@ public class ChatForgetService {
         List<UUID> rows = turnMemoryService.userMessageIds(userId, conversationId);
         rows.forEach(this::block);
         forgetMentions(userId, rows);
-        List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, rows));
-        announce(userId, rows, forgotten);
+        Forgotten batch = new Forgotten();
+        List<ChatMemoryItem> forgotten = forgetItems(userId, turnMemoryService.liveItemsOf(userId, rows), batch);
+        announce(userId, rows, batch);
         if (trigger == null) {
             return forgotten;
         }
@@ -130,18 +132,26 @@ public class ChatForgetService {
 
     /** Atlas 1.3 ({@code forget-v2}): one propagation for the whole forget — the days of the forgotten messages (their
      *  summaries go stale) and the forgotten texts (their relearn guard). Off: nothing. */
-    private void announce(UUID userId, List<UUID> userMessageIds, List<ChatMemoryItem> forgotten) {
+    private void announce(UUID userId, List<UUID> userMessageIds, Forgotten batch) {
         if (!atlas.forgetV2()) {
             return;
         }
         java.time.ZoneId zone = ownerToday.zone();
-        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
+        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>(batch.days);
         messageRepository.findAllById(userMessageIds).forEach(m -> {
             if (m.getCreatedAt() != null) {
                 days.add(m.getCreatedAt().atZone(zone).toLocalDate());
             }
         });
-        forgetService.announce(userId, days, forgotten.stream().map(ChatMemoryItem::text).toList());
+        forgetService.announce(userId, days, batch.texts);
+    }
+
+    /** What one forget batch collected for its single propagation (Atlas memória review A6): the texts the veto rows are
+     *  keyed on — a fact's CURRENT text, not the proposal's candidate wording — and the days of the source turns a
+     *  forgotten fact blocked (A1). */
+    private static final class Forgotten {
+        final List<String> texts = new ArrayList<>();
+        final java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
     }
 
     private void block(UUID messageId) {
@@ -162,7 +172,7 @@ public class ChatForgetService {
         }
     }
 
-    private List<ChatMemoryItem> forgetItems(UUID userId, List<ChatMemoryItem> items) {
+    private List<ChatMemoryItem> forgetItems(UUID userId, List<ChatMemoryItem> items, Forgotten batch) {
         PersonFactService facts = personFactService.getIfAvailable();
         List<ChatMemoryItem> done = new ArrayList<>();
         for (ChatMemoryItem item : items) {
@@ -189,13 +199,17 @@ public class ChatForgetService {
                     if (knowledgeFactRepository.findByIdAndCreatedByAndDeletedFalse(item.refId(), userId).isEmpty()) {
                         yield false;
                     }
-                    forgetService.forgetFact(userId, item.refId(), false);
+                    // A6: announce what was actually forgotten — the fact may have been edited since the proposal
+                    batch.texts.add(forgetService.forgetFact(userId, item.refId(), false, batch.days));
                     yield true;
                 }
                 default -> false;
             };
             if (forgotten) {
                 done.add(item);
+                if (!ChatMemoryItem.KIND_KNOWLEDGE_FACT.equals(item.kind())) {
+                    batch.texts.add(item.text()); // no promoted fact behind it: the candidate wording is the veto text
+                }
             }
         }
         return done;

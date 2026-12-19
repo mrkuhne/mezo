@@ -7,14 +7,30 @@ import BoopDesign
 /// Átépítés 2 · Beszélgetés · váz (`mezo-r36n9.421.15`): the chat frame's door and the pure choices it shares with the
 /// old screen.
 @MainActor struct PChatVazTests {
-    /// Owner 2026-12-19, „Ajtó a válaszokkal”: the Porcelán frame opens together with row 3, never before; a still can
-    /// open it, the old look never shows it.
-    @Test func doorWaitsForTheAnswers() {
-        #expect(PChatDoor.opened == false)
-        #expect(!PChatDoor.isOpen(look: true, opened: false, preview: false))
-        #expect(PChatDoor.isOpen(look: true, opened: false, preview: true))
-        #expect(PChatDoor.isOpen(look: true, opened: true, preview: false))
+    /// Owner 2026-12-19, „Ajtó a válaszokkal”: the Porcelán frame opened together with row 3 (its answers, 3a,
+    /// „Mehet”); the old look never shows it.
+    @Test func doorOpenedWithTheAnswers() {
+        #expect(PChatDoor.opened == true)
+        #expect(PChatDoor.isOpen(look: true, preview: false))
+        #expect(!PChatDoor.isOpen(look: false, preview: false))
         #expect(!PChatDoor.isOpen(look: false, opened: true, preview: true))
+    }
+
+    /// Row 3a: every card kind has its clay (or drawn) mark, and only the areas' own hues (never a sixth).
+    @Test func everyCardKindHasAMark() {
+        let hues: [PCHue] = [.sky, .lavender, .recovery, .food, .load, .neutral]
+        for kind in ChatAction.Kind.allCases {
+            let action = ChatAction(id: "k", type: kind.rawValue, status: "pending", payload: [:], reason: nil,
+                                    expiresAt: Date().addingTimeInterval(3600), undoUntil: nil)
+            guard let t = ChatActionText(action, now: Date()) else { continue }
+            #expect(!PChatLook.symbol(t).isEmpty)
+            #expect(hues.contains { $0.strong == PChatLook.hue(kind).strong })
+        }
+        #expect(PChatLook.hue(.water).strong == PCHue.sky.strong)
+        #expect(PChatLook.hue(.meal).strong == PCHue.food.strong)
+        #expect(PChatLook.hue(.moveWorkout).strong == PCHue.load.strong)
+        let water = ChatAction(id: "w", type: "water", status: "pending", payload: ChatCardPreview.water)
+        #expect(ChatActionText(water, now: Date()).map(PChatLook.symbol) == "drop.fill")
     }
 
     private func thread(_ id: String, _ title: String, daily: Bool = false, web: Bool = false) -> ChatThread {

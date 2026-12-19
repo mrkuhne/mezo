@@ -31,14 +31,33 @@
 | Only the user's own direct claims are learned | Boop's reply out of the extraction transcript; instructions and hypotheticals refused in code; false-drop on genuine user lines 0 / 98 | `MemoryEvidenceTest`, eval `assistantClaimPersistence` = 0 |
 | Tools never show what the prompt hides | prompt visibility in `PersonalRecordQuery`; tool evidence cut at the newest forget | `AtlasToolParityIT` |
 
+> **Review fix round 2026-12-19 (`mezo-r36n9.485.23`) — what changed in the guarantees above.**
+> - *Forgotten fact never reaches the model again:* before the round a Tudás / chip forget left the source chat turn
+>   recallable, and the personal-record tool still returned archived graph nodes, forgotten patterns and
+>   `ai_message.recalled_memories`. Now `forgetFact` blocks the source message(s) (and forgets their people
+>   mentions), and the tool hides those three sources (`ForgetV2IT`, `AtlasToolParityIT`). **Still open:** an earlier
+>   answer in which Atlas itself restated the fact, and a turn that only *reinforced* the fact (no proposal row links
+>   it), stay recallable — `mezo-r36n9.485.24`.
+> - *Not learned again — not a paraphrase:* true only for near-verbatim restatements. Real paraphrases score cosine
+>   0.65–0.90 against the 0.88 veto: they are never auto-learned (the 0.65 guard) but can come back as a proposal.
+>   Threshold retune: `mezo-r36n9.485.22`. A rejected proposal, an owner-muted fact and a forget whose embedding
+>   failed now also guard auto-learning (`BlockedFactPool`); a failed veto embedding is retried by the durable job.
+> - *Only the user's own request forgets:* the natural Hungarian forms are recognised, ordinary „ne mentsd el” /
+>   „ne tárold a napon” sentences and the idiom "forget it" never forget (`ForgetIntentV2Test`).
+> - *Only the user's own direct claims are learned:* the evidence gate now refuses per sentence, so an everyday
+>   „válaszolj röviden” no longer costs the turn's facts; the „0 / 98” false-drop figure was a ≤ 5 % assertion on a
+>   corpus with duplicates, not a measured zero.
+
 ## Consent model for learning (2.3, `mezo-r36n9.485.7`)
 
 - **Default: nothing is learned without a yes** (switches off). With `auto-learn` on, only the safest class is learned
   by itself: a new, explicit, quoted, confident, non-sensitive fact about the user, at most three per turn, never from
   a replayed job. **Health, relationship and special-category facts never**, whatever the model labels (the gate only
-  raises sensitivity; category `health` and owner `deru` count as health; a separation — „válófélben”, „elváltam”,
+  raises sensitivity; category `health`, owner `deru` and — since the 2026-12-19 fix round — HU/EN health words in
+  the fact or its quote count as health, a missing label is the strictest; a separation — „válófélben”, „elváltam”,
   "divorce", "separated", "breakup" — counts as relationship even with no relative named).
-- **„Jegyezd meg” is consent** for that message's own facts, sensitive ones included — but never for someone else's,
+- **„Jegyezd meg” is consent** for the facts of the sentence it points at (since the 2026-12-19 fix round: not the
+  whole message — „Jegyezd meg, hogy kedden edzek. Amúgy cukorbeteg vagyok.” remembers only the first), sensitive ones included — but never for someone else's,
   quoted, hypothetical or one-off sentences (the 2.1 gate still runs), and never for a change of existing knowledge.
 - **Always visible, always revocable:** the chat chip and the Tudás source chip name it; one tap forgets it with a
   tombstone (text + vector), so it is not relearned. The learning pause stops all of it (no turn of a paused period

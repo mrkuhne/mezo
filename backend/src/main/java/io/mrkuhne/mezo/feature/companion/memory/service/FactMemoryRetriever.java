@@ -18,6 +18,9 @@ public class FactMemoryRetriever implements MemoryRetriever {
 
     private final KnowledgeFactRetrievalQuery query;
     private final MemoryPlatformProperties properties;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final org.springframework.beans.factory.ObjectProvider<
+            io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
 
     @Override
     public String name() {
@@ -35,15 +38,47 @@ public class FactMemoryRetriever implements MemoryRetriever {
     public boolean appliesTo(RetrievalInput input) {
         // mezo-r36n9.371: the chat recall skips facts — every confirmed fact already rides in the chat prompt, and
         // these trigram matches crowded every real memory out of the budget (101 facts, 0 memories in production).
-        return input.sourceKind() == null
-                && !properties.recallShapeFor(input.request().consumerPolicy()).skippedRetrievers().contains(name());
+        // Atlas 3.1 (user-model): the compact picture no longer carries every fact, so the facts that fell out of it
+        // come back here — only those, and only a few (see retrieve)
+        return input.sourceKind() == null && (!skippedForPolicy(input) || atlas.userModel());
+    }
+
+    /** Whether this run serves only the facts outside the prompt: user-model on, for a policy that skips facts.
+     *  With the switch off the retriever answers exactly as before, whoever calls it. */
+    private boolean narrowed(RetrievalInput input) {
+        return atlas.userModel() && skippedForPolicy(input);
+    }
+
+    /** The most facts a prompt ranks (the facts-always cap). */
+    private static final int PROMPT_FACT_CAP = 200;
+
+    private boolean skippedForPolicy(RetrievalInput input) {
+        return properties.recallShapeFor(input.request().consumerPolicy()).skippedRetrievers().contains(name());
+    }
+
+    /** Atlas 3.1: for a policy that skips facts, only the facts outside this question's prompt, capped. */
+    private List<KnowledgeFactRetrievalQuery.Hit> outsideThePrompt(RetrievalInput input,
+            List<KnowledgeFactRetrievalQuery.Hit> hits) {
+        if (!narrowed(input)) {
+            return hits;
+        }
+        var picture = userModel.getIfAvailable();
+        if (picture == null) {
+            return List.of(); // no picture bean: the dump still carries every fact
+        }
+        var allowed = picture.recallableFactIds(input.request().userId(), input.query().rawQuery());
+        return hits.stream().filter(hit -> allowed.contains(hit.id()))
+                .limit(atlas.userModelBudget().recallFacts()).toList();
     }
 
     @Override
     public List<MemoryCandidate> retrieve(RetrievalInput input) {
-        return query.search(
+        // Atlas 3.1: the filter below keeps only out-of-prompt facts — search the whole fact set, so the facts already
+        // in the prompt cannot fill the candidate window
+        int limit = narrowed(input) ? Math.max(input.candidateLimit(), PROMPT_FACT_CAP) : input.candidateLimit();
+        return outsideThePrompt(input, query.search(
                         input.request().userId(), input.query().rawQuery(),
-                        input.request().asOf(), input.candidateLimit())
+                        input.request().asOf(), limit))
                 .stream()
                 .map(hit -> new MemoryCandidate(
                         name(), "knowledge_fact", hit.id(), null, hit.id(), "knowledge_fact",

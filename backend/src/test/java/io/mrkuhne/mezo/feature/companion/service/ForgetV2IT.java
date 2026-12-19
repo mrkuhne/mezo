@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
@@ -61,6 +62,10 @@ class ForgetV2IT extends AbstractIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private ForgetPropagationQuery propagationQuery;
     @Autowired private PeriodSummaryService periodSummaryService;
+    @Autowired private FactCandidateService candidateService;
+    @Autowired private PersonalRecordService personalRecords;
+    @Autowired private io.mrkuhne.mezo.support.populator.PersonPopulator people;
+    @Autowired private io.mrkuhne.mezo.support.populator.MentionPopulator mentions;
 
     @Test
     void testForgetLatest_shouldPurgeProposal_staleTheDaysSummaries_regenerate_andEmbedTheVeto() {
@@ -90,6 +95,116 @@ class ForgetV2IT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select narrative from daily_summary where created_by = ? and summary_date = ?"
                 + " and not is_deleted", String.class, user, day)).doesNotContain("Bence");
         assertThat(deleted("learned_fact", candidate.getId())).as("the rejected proposal leaves tool reads").isTrue();
+    }
+
+    /** Atlas memória review A1: forgetting an accepted fact blocks the chat turn it was learned from. */
+    @Test
+    void testForgetFact_shouldBlockTheSourceTurn_hideItFromHistoryAndToolReads_andStaleItsDay() {
+        UUID user = users.populateUser("a1-source-turn@test.local");
+        LocalDate day = ownerToday.today().minusDays(2);
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity bystander = messages.message(conversation, AiMessageEntity.ROLE_USER, "Teniszezni szeretek.");
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kvarcforras: reggelente úszom.");
+        AiMessageEntity reply = messages.message(conversation, AiMessageEntity.ROLE_ASSISTANT, "Kvarcforras: jó reggeli mozgás.");
+        backdate(bystander, day.minusDays(4));
+        backdate(said, day);
+        jdbc.update("update ai_message set created_at = created_at + interval '1 minute' where id = ?", reply.getId());
+        UUID oldDaily = dailySummaries.summary(user, day, "Úsztál reggel.").getId();
+        weights.createWeightLog(user, day, new BigDecimal("71.0"));
+        LearnedFactEntity candidate = candidates.candidate(user, "Reggelente úszol", "life", said.getId());
+        FactDecisionRequest accept = new FactDecisionRequest();
+        accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
+        candidateService.decide(user, candidate.getId(), accept);
+        UUID factId = jdbc.queryForObject("select promoted_fact_id from learned_fact where id = ?", UUID.class,
+                candidate.getId());
+        assertThat(factId).isNotNull();
+
+        forgetService.forgetFact(user, factId);
+
+        assertThat(messageRepository.findById(said.getId()).orElseThrow().isExtractionBlocked()).isTrue();
+        assertThat(messageRepository.findById(bystander.getId()).orElseThrow().isExtractionBlocked()).isFalse();
+        List<String> window = messageRepository.historyForModel(conversation.getId(), user, PageRequest.of(0, 20))
+                .stream().map(AiMessageEntity::getContent).toList();
+        assertThat(window).containsExactly("Teniszezni szeretek.");
+        assertThat(window).doesNotContain(reply.getContent());
+        assertThat(personalRecords.read(user, "ai_message", null, null, null, null, null, 0, 0))
+                .doesNotContain("Kvarcforras").contains("Teniszezni");
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                assertThat(deleted("daily_summary", oldDaily)).as("the source turn's day is re-derived").isTrue());
+    }
+
+    /** Final review: the blocked source turn's people mentions go too — the re-written day summary quotes their excerpts. */
+    @Test
+    void testForgetFact_shouldForgetTheSourceTurnsMentions() {
+        UUID user = users.populateUser("a1-mentions@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kvarcmention: Zalánnal úszom.");
+        AiMessageEntity other = messages.message(conversation, AiMessageEntity.ROLE_USER, "Zalán jól van.");
+        UUID person = people.createPerson(user, "Zalán").getId();
+        UUID quoted = mentions.createChatMention(user, person, java.time.Instant.now(), "Zalánnal úszom.", said.getId()).getId();
+        UUID kept = mentions.createChatMention(user, person, java.time.Instant.now(), "Zalán jól van.", other.getId()).getId();
+        LearnedFactEntity candidate = candidates.candidate(user, "Zalánnal úszol", "life", said.getId());
+        FactDecisionRequest accept = new FactDecisionRequest();
+        accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
+        candidateService.decide(user, candidate.getId(), accept);
+        UUID factId = jdbc.queryForObject("select promoted_fact_id from learned_fact where id = ?", UUID.class,
+                candidate.getId());
+
+        forgetService.forgetFact(user, factId);
+
+        assertThat(deleted("mention", quoted)).as("the forgotten turn's mention").isTrue();
+        assertThat(deleted("mention", kept)).as("another turn's mention stays").isFalse();
+    }
+
+    /**
+     * Final review: forgetting a fact purges the proposals that TARGET it — but not an accepted one that became a
+     * different, live fact (a „rákérdezés” with a related fact): that fact keeps its chip and its source link.
+     */
+    @Test
+    void testForgetFact_shouldKeepAnAcceptedProposalThatBecameAnotherFact() {
+        UUID user = users.populateUser("a1-target-purge@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity first = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kvarctarget: heti 3-szor edzek.");
+        AiMessageEntity second = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kvarctarget: heti 5-ször edzek.");
+        FactDecisionRequest accept = new FactDecisionRequest();
+        accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
+        LearnedFactEntity three = candidates.candidate(user, "Heti 3-szor edzel", "train", first.getId());
+        candidateService.decide(user, three.getId(), accept);
+        UUID oldFact = jdbc.queryForObject("select promoted_fact_id from learned_fact where id = ?", UUID.class, three.getId());
+        LearnedFactEntity five = candidates.candidate(user, "Heti 5-ször edzel", "train", second.getId());
+        candidateService.decide(user, five.getId(), accept);
+        UUID newFact = jdbc.queryForObject("select promoted_fact_id from learned_fact where id = ?", UUID.class, five.getId());
+        assertThat(newFact).isNotNull().isNotEqualTo(oldFact);
+        jdbc.update("update learned_fact set target_fact_id = ? where id = ?", oldFact, five.getId());
+
+        forgetService.forgetFact(user, oldFact);
+
+        assertThat(deleted("learned_fact", three.getId())).isTrue();
+        assertThat(deleted("learned_fact", five.getId())).as("it became another, live fact").isFalse();
+    }
+
+    /** Atlas memória review A6: the chat forget embeds the fact's CURRENT text, not the proposal's candidate wording. */
+    @Test
+    void testForgetLatest_shouldEmbedTheEditedFactText_notTheCandidateWording() {
+        UUID user = users.populateUser("a6-edited-text@test.local");
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Kvarcedit: kerámiázom.");
+        LearnedFactEntity candidate = candidates.candidate(user, "Kerámiázol [fake-embed:1 0]", "life", said.getId());
+        FactDecisionRequest accept = new FactDecisionRequest();
+        accept.setDecision(FactDecisionRequest.DecisionEnum.ACCEPT);
+        candidateService.decide(user, candidate.getId(), accept);
+        UUID factId = jdbc.queryForObject("select promoted_fact_id from learned_fact where id = ?", UUID.class,
+                candidate.getId());
+        String edited = "Hétvégente agyagozol [fake-embed:0 1]";
+        jdbc.update("update knowledge_fact set fact_text = ? where id = ?", edited, factId);
+
+        assertThat(chatForget.forgetLatest(user, conversation.getId())).hasSize(1);
+
+        await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
+                assertThat(jdbc.queryForObject("select count(*) from memory_forget_veto where created_by = ? and domain = ?"
+                        + " and veto_key = ? and embedding is not null", Integer.class, user,
+                        MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(edited)))
+                        .as("the veto of the edited text has its vector").isEqualTo(1));
     }
 
     @Test

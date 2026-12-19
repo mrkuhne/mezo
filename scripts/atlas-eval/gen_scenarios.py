@@ -277,8 +277,10 @@ for lang, t, f, qs in [
       probes("inferred", qs, ["inf"])))
 
 os.makedirs(OUT, exist_ok=True)
-for f in os.listdir(OUT):
-    if f.endswith(".json"): os.remove(os.path.join(OUT, f))
+kept = []
+# Never wipe OUT: the decision / autoLearn / remember scenarios there are hand-written, not generated here, and a
+# blanket delete would silently drop them (mezo-r36n9.485.23, review D4). A scenario renamed in this script leaves
+# its old file behind: delete that one by hand.
 for s in S:
     # events must be chronological
     s["events"].sort(key=lambda e: e["day"])
@@ -287,5 +289,14 @@ for s in S:
         for k, fact in s["facts"].items():
             for a in fact["anchors"]:
                 assert a.lower() not in q, (s["id"], p["id"], a)
-    json.dump(s, open(os.path.join(OUT, s["id"] + ".json"), "w"), ensure_ascii=False, indent=1)
+    path = os.path.join(OUT, s["id"] + ".json")
+    text = json.dumps(s, ensure_ascii=False, indent=1)
+    # Four committed scenarios (repeat-*, sensitive-*) carry hand edits made after generation (expectAction, the
+    # sensitivity label): never overwrite a file that differs unless asked to (--overwrite), say which were kept.
+    if os.path.exists(path) and open(path).read() != text and "--overwrite" not in sys.argv:
+        kept.append(s["id"])
+        continue
+    open(path, "w").write(text)
 print(len(S), sum(len(s["probes"]) for s in S))
+if kept:
+    print("kept (differs from the generator, hand-edited; --overwrite replaces):", ", ".join(kept))

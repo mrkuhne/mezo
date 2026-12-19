@@ -26,7 +26,8 @@ const ASSETS = path.join(ROOT, 'manifest/assets.json');
 const QUEUE = 'https://queue.fal.run';
 const API = 'https://api.fal.ai/v1';
 const BALANCE = 'https://rest.alpha.fal.ai/billing/user_balance';
-const TOTAL_CAP = 13.0; // owner 2026-12-19: „Rajzolt, 3 dollár" (+3 for the onboarding's full-screen scenes; 10.0 before, 2.0 before that)
+const TOTAL_CAP = 13.0; // owner 2026-12-19: „Rajzolt, 3 dollár" (+3 for the onboarding's full-screen scenes); 10.0 before (owner 2026-12-17: „a keret összesen most már 10 dollár"), 2.0 before that
+// row 12 (mezo-r36n9.421.17) ran to 9.82 (owner 2026-12-19 „Mehet így"); row 30 (mezo-r36n9.421.18) to 12.8 within the +3
 const TOTAL_TARGET = 12.8;
 const COMMITTED = new Set(['submitted', 'completed', 'failed', 'unknown']);
 

@@ -26,7 +26,7 @@ public record PersonalRecordSource(String name, String domain, String columns, S
         s("character_observation", "character", "id,expert_key,dimension_keys,day,text,salience,signals,consumed_by_conference_id,created_at", "day", "", ""),
         s("character_portrait_revision", "character", "id,dimension_id,version,portrait,conference_id,created_at", "created_at", "dimension_id", "character_dimension"),
         s("ai_conversation", "companion", "id,title,last_message_at,context_kind,context_date,seed_pattern_id,created_at", "created_at", "", ""),
-        s("ai_message", "companion", "id,conversation_id,role,content,tool_calls,refs,recalled_memories,degraded,created_at", "created_at", "conversation_id", "ai_conversation"),
+        s("ai_message", "companion", "id,conversation_id,role,content,tool_calls,refs,degraded,created_at", "created_at", "conversation_id", "ai_conversation"),
         s("daily_summary", "companion", "id,summary_date,narrative,created_at", "summary_date", "", ""),
         s("day_review", "companion", "id,date,envelope,inputs_hash,computed_at,created_at", "date", "", ""),
         s("knowledge_fact", "companion", "id,fact_text,category,source,reinforcement_count,include_in_prompt,last_reinforced_at,pinned,valid_from,valid_to,superseded_by,conflicts_with,provenance,created_at", "created_at", "", ""),

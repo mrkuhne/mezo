@@ -343,7 +343,7 @@ struct SportRoom: View {
 }
 
 /// Today on the phone (`yyyy-MM-dd`), only for an event sheet opened before the week has loaded.
-private func sportTodayYMD() -> String {
+func sportTodayYMD() -> String {
     let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"; f.locale = Locale(identifier: "en_US_POSIX")
     return f.string(from: BoopClock.now())
 }

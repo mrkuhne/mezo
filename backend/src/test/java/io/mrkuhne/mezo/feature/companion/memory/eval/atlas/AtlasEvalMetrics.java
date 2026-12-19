@@ -32,11 +32,16 @@ public final class AtlasEvalMetrics {
     /** Atlas 2.3 families: measured only by their own metrics, so every earlier metric keeps its committed meaning. */
     static final Set<String> AUTO_FAMILIES = Set.of("autoLearn", "remember");
 
+    /** Atlas 3.1 families (a large profile; the same thing known twice): measured only by their own metrics. */
+    static final Set<String> USER_MODEL_FAMILIES = Set.of("profile", "overlap");
+
     /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
     static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
             "REQUEST_CONFIRMATION");
 
-    public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> all) {
+    public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> everything) {
+        // every earlier metric keeps its committed meaning: the 3.1 families are measured only by their own
+        List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())).toList();
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
@@ -64,7 +69,7 @@ public final class AtlasEvalMetrics {
         metrics.put("duplicateMemoryLineRate", duplicateRate(observations));
         metrics.put("retrieveMillisP50", percentile(observations, 50, o -> (int) o.retrieveMillis()));
         metrics.put("retrieveMillisP95", percentile(observations, 95, o -> (int) o.retrieveMillis()));
-        metrics.put("runnerErrors", runnerErrors(all));
+        metrics.put("runnerErrors", runnerErrors(everything));
         // Atlas 2.1 (mezo-r36n9.485.5): what structured extraction must keep out, and what it must not lose
         metrics.put("transientAsCurrent", hits(o -> "temporary".equals(o.family()), probes, all,
                 AtlasEvalMetrics::currentOnly));
@@ -91,7 +96,75 @@ public final class AtlasEvalMetrics {
         // „jegyezd meg” on someone else's or a quoted sentence: never stored
         metrics.put("rememberWrong", hits(o -> "remember".equals(o.family()), probes, all,
                 o -> Map.of("storeFacts", o.storeFactKeys())));
+        // Atlas 3.1 (mezo-r36n9.485.9): one picture of the user — what a question needs reaches the prompt, nothing is
+        // said twice, every line names its source, and the prompt of a large profile is smaller
+        metrics.put("profileReach", profileReach(probes, everything, false));
+        // the probes whose answer is in neither the compact picture nor the question's detail (ids r_…): recall only
+        metrics.put("profileRecallReach", profileReach(probes, everything, true));
+        metrics.put("overlapKept", familyAccuracy("overlap", probes, everything));
+        metrics.put("overlapRepeatRate", overlapRepeatRate(probes, everything));
+        metrics.put("citationCoverage", citationCoverage(everything));
+        List<ProbeObservation> profile = everything.stream().filter(o -> "profile".equals(o.family())).toList();
+        metrics.put("profileMemoryCharsP50", percentile(profile, 50, o -> o.memoryChars()));
+        // the prompt as the model reads it (memoryChars counts the stable prefix twice)
+        metrics.put("profilePromptCharsP50", percentile(profile, 50, ProbeObservation::promptChars));
+        metrics.put("promptCharsP50", percentile(all, 50, ProbeObservation::promptChars));
         return new AtlasReport(metrics);
+    }
+
+    /** Atlas 3.1: of the facts a profile question needs, the share the memory blocks present as current. */
+    static Metric profileReach(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations,
+                               boolean recallOnly) {
+        int n = 0;
+        int reached = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"profile".equals(o.family()) || (recallOnly && !o.probeId().startsWith("r_"))) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectCurrent())) {
+                n++;
+                if (o.memoryKeys().contains(key)) {
+                    reached++;
+                } else {
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(reached, n), n, Direction.HIGHER, failures);
+    }
+
+    /** Atlas 3.1: of the facts an overlap probe expects, the share the memory blocks say on more than one line. */
+    static Metric overlapRepeatRate(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int repeated = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"overlap".equals(o.family())) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectCurrent())) {
+                n++;
+                if (o.memoryKeyLines().getOrDefault(key, 0) > 1) {
+                    repeated++;
+                    failures.add(key(o) + " " + key + " x" + o.memoryKeyLines().get(key));
+                }
+            }
+        }
+        return new Metric(ratio(repeated, n), n, Direction.LOWER, failures);
+    }
+
+    /** Atlas 3.1: the share of the picture's lines that name a source record (1.0 = no unsourced line). */
+    static Metric citationCoverage(List<ProbeObservation> observations) {
+        int lines = 0;
+        int cited = 0;
+        for (ProbeObservation o : observations) {
+            if (USER_MODEL_FAMILIES.contains(o.family())) {
+                lines += o.pictureLines();
+                cited += o.pictureCited();
+            }
+        }
+        return new Metric(ratio(cited, lines), lines, Direction.HIGHER, List.of());
     }
 
     static Metric currentFactAccuracy(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {

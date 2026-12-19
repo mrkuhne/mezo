@@ -45,6 +45,7 @@ public class CandidateReplacement {
             String prefix = switch (decision) {
                 case "CORRECT", "REFINE" -> "Ezt pontosítja: ";
                 case "ARCHIVE" -> "Ezt zárja le: ";
+                case "REQUEST_CONFIRMATION" -> "Ehhez kapcsolódik: "; // a same-category „ugyanaz, de más az érték”
                 default -> null;
             };
             String text = prefix == null ? null : currentText(userId, candidate.getTargetFactId());

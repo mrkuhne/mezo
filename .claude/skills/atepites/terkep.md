@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 10 / 38 kész** (a Zárás nélkül). Következő: **a Beszélgetés · válaszok (3)**: a 2. sor kerete kész, de zárt ajtó mögött vár, és csak a válaszokkal együtt nyílik (#277); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés kerete, a Ma és a Napló aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 18 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Bejelentkezés, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -26,18 +26,19 @@
 |---|---|---|---|---|---|
 | 1 | Keret | „+" panel és a gyors rögzítők (víz, súly, alvás, napló, kiegészítő), csengő és lapja, fiók és beállítások lapja | ~2 200 | részben (sáv, fejléc) | **kész** (2026-12-19, `mezo-r36n9.421.10`, beolvasztás: `feat/atepites-1-keret`; egy alkalom, 46 / 46 megvan; semleges szín, #274; a sport rögzítő, a check-in, az étkezés-rögzítő és a „Mit tud rólam Atlas” a saját sorukkal jön) |
 | 2 | Beszélgetés · váz | `BoopChat`: szállista, beviteli sáv, csatolás, üres lap, beállítások | ~1 600 | nem | **kész** (2026-12-19, `mezo-r36n9.421.15`, beolvasztás: `feat/atepites-2-chat-vaz`, #277; 63 / 63 megvan, semleges; **az ajtó a 3. sorral nyílik**: addig bekapcsolt új kinézetnél is a mai beszélgetés látszik, `PChatDoor.opened`; a lista lebegő, lekerekített panel; két új ikon: `gallery`, `file`) |
-| 3 | Beszélgetés · válaszok | válaszok, javaslat- és tervkártyák, „miért / források" lap, napi kártyák, emlékezet-nézetek | ~2 400 | nem | hátra (a végén nyitja a 2. sor ajtaját: `PChatDoor.opened = true`) |
+| 3a | Beszélgetés · válaszok | válaszok, jelzők és reakciók, „Mélyebben", amit megjegyzett, minden kártya a válasz alatt (javaslat-, terv- és napi kártyák, szerkesztésük) | ~1 800 | nem | **kész** (2026-12-19, `mezo-r36n9.421.19`, beolvasztás: `feat/atepites-3-chat-valaszok`, #279; 85 / 85 megvan, semleges, a kártya jele a beíró terület színében; **megnyitotta a 2. sor ajtaját**: bekapcsolt új kinézetnél az egész beszélgetés az új kinézetben látszik; nincs új kép) |
+| 3b | Beszélgetés · válaszok lapjai | a „miért / források" lap négy fajtája (utánanézett, emlékek, tudom rólad, szakértők) és belső oldala, az emlékcsoportok; a recept / heti menü oldala | ~950 | nem | **kész** (2026-12-19, `mezo-r36n9.421.20`, beolvasztás: `claude/atepites-3b-chat-lapok-780b57`, #283; 42 / 42 megvan, semleges, a forrás és a témakör csak a jelén viseli a területe színét, az Egészség lila; két új minta: összecsukható csoportok, idővonal; a 3a két maradéka javítva; nincs új kép) |
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
-| 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | hátra |
+| 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | **kész** (2026-12-19, `mezo-r36n9.421.23`, beolvasztás: `claude/atepites-5-a-heted-b74f30`, #281; 54 / 54 megvan; Napló kék, a Napló ajtaja is kék lett; minden belépő, a Ma kártya, a Napló sor, a csengő és a beszélgetés, az új oldalra visz; nincs konfetti, a rezgés megmaradt; nincs új kép; a Heti tanulás oldala a 23. sorral jön) |
 | 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | hátra |
-| 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | hátra |
+| 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | kész 2026-12-19 (`mezo-r36n9.421.24`, #280) |
 
 ## Ma és a napi ritmus
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
 | 8 | Ma aloldalai | pontszámoldal és magyarázó lapja, napértékelő lap | ~700 | igen (pontszámoldal) | **kész** (2026-12-19, `mezo-r36n9.421.12`, beolvasztás: `feat/atepites-ma-aloldalai`, #275; régebbi nap értékelése nincs az új kinézetben, csak a tegnapi a Ma oldalon) |
-| 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | hátra |
+| 9 | Bejelentkezés | `Ritmus`: a kérdések, hangulat, befejező lap, ábra- és infólapok | ~2 200 | képek megvannak | **kész** (2026-12-19, `mezo-r36n9.421.22`, beolvasztás: `feat/atepites-9-bejelentkezes`, #285; Ma türkiz, a válasz a nagy tárcsa; az esti zárás a 10. sor, addig a régi) |
 | 10 | Esti zárás | `Ritmus`: az esti folyamat és összegzése | ~1 300 | nem | hátra |
 | 11 | Napló aloldalai | napok füle, egy nap részletei, pótlás, edzés-pótló | ~900 | nem | **kész** (2026-12-19, `mezo-r36n9.421.11`, beolvasztás: `feat/atepites-11-naplo-aloldalai`, #276; a napok füle és a nap lapja 12-07 óta nem nyílik, a Napló oldal a naptárral váltja ki; visszakerült a lezárt múltbeli nap esti összegzése; az Edzés sor kikerült a Naplóból; a „Más nap" naptár ikon lett; az utólagos edzésrögzítés az Edzés fülre megy: `mezo-r36n9.509`) |
 
@@ -45,7 +46,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | hátra |
+| 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **kész** (2026-12-19, `mezo-r36n9.421.17`, beolvasztás: `feat/atepites-12-etel-aloldalai`, #278; a pontszám-oldalak a Ma pontszám-keretét és „i" lapját kapták; új: egy tényező oldala, keresés, célok és célszerkesztő; a tulajdonos kérésére maga az Étel oldal is rövidült: csak ami számít a célokból és a tényezőkből, az étkezések egy kártyán időpont nélkül, elöl Atlas pontszámával, a vércukorgörbe csak a saját oldalán; három makróikon) |
 | 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
 | 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, receptimport | ~3 500 | nem | hátra |
 | 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
@@ -61,7 +62,7 @@
 | 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
 | 21 | Blokképítő | Izmok · Napok · Blokk, napi szerkesztő lapok, hetek | ~3 000 | nem | hátra |
 | 22 | Új blokk | az új blokk varázslója, „miért" lapok | ~2 500 | nem | hátra |
-| 23 | Sport | a Sport oldala, heti lapok, rögzítő és kihagyó lap | 2 300 | részben (sportkártya) | hátra |
+| 23 | Sport | a Sport oldala, heti lapok, rögzítő és kihagyó lap | 2 300 | részben (sportkártya) | **kész** (2026-12-19, `mezo-r36n9.421.21`, beolvasztás: `claude/atepites-23-sport-c00b4f`, #284; 146 / 146 megvan; Edzés rózsaszín, a rajzokban kondi rózsaszín, sport kék; egy jelenetkártya a mai sportnak; a fejben „Sport rögzítése" minden belső oldalon; minden belépő, az Edzés sportkártyája, az „Egyedi sport", a „+" panel és a Napló sora, az új oldalra vagy lapra visz; nincs új kép) |
 
 ## Test
 
@@ -78,7 +79,8 @@
 |---|---|---|---|---|---|
 | 27 | Rutin oldala | a Rutin oldala és kártyája | ~2 000 | nem | hátra |
 | 28 | Rutin varázsló | a húszlépéses felépítő | ~2 000 | nem (a lépések szándékosan karakter nélkül) | hátra |
-| 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, varázsló, „Atlas javasol" | 2 230 | nem | hátra |
+| 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, „Atlas javasol" | ~1 330 | nem | **kész** (2026-12-19, `mezo-r36n9.421.25`, beolvasztás: `feat/atepites-29-szokasok`, #282; 64 / 64 megvan, türkiz (a Ma színe, a tulajdonos választása), a láncok a saját színükben; új minta: a lánc kötele, a napok rácsa; ajtó: Ma kártya, értesítés, Rutin) |
+| 29b | Szokás varázsló | az új szokás hétlépéses varázslója (szerkesztés, javaslatból és kísérletből indítva is) | ~900 | nem | hátra (addig a régi kinézetben nyílik; a lépés-oldalt a 9. és a 30. sor is most tervezi, azt vegye át) |
 
 ## Belépés és az appon kívül
 
