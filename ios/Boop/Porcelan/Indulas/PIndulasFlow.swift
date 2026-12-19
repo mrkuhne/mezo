@@ -26,6 +26,9 @@ struct PIndulasFlow: View {
         .environment(\.pcFigureSex, model.sex ?? profileSex)
         .sensoryFeedback(.error, trigger: model.problem) { _, now in now != nil }
         .vkScheme()
+        #if DEBUG
+        .task { await model.seedForStill() }
+        #endif
     }
 
     @ViewBuilder private var page: some View {
@@ -50,6 +53,34 @@ struct PIndulasFlow: View {
     }
 }
 
+/// The door from the root (`OnboardingFlow`): the new first run for a person who is signed in and not yet onboarded.
+/// First cut: it plays on the sample driver; the live driver comes with the build.
+struct PIndulasDoor: View {
+    let me: Me
+    @Environment(Session.self) private var session
+
+    var body: some View {
+        PIndulasFlow(name: me.name, driver: IndulasSample(pace: Self.still ? 0 : 1), start: Self.start) {
+            Task { await session.markOnboarded() }
+        }
+    }
+
+    private static var still: Bool {
+        #if DEBUG
+        PorcelanStill.on
+        #else
+        false
+        #endif
+    }
+    private static var start: IndulasPage {
+        #if DEBUG
+        UserDefaults.standard.string(forKey: "indulasPage").flatMap(IndulasPage.init(rawValue:)) ?? .nem
+        #else
+        .nem
+        #endif
+    }
+}
+
 extension IndulasModel {
     /// The round back button's action, or nil on the first page.
     var backAction: (() -> Void)? { page == .nem ? nil : { [weak self] in self?.back() } }
@@ -60,6 +91,8 @@ extension IndulasModel {
 /// One of a few, as rows: a raised row with a seat, a title and a quiet line; the chosen one is pressed in with a tick.
 struct PIChoiceRow<Trailing: View>: View {
     let symbol: String
+    /// 1…3 = the seat draws that many of three rising bars instead of an icon (a pace has no picture of its own).
+    var pace: Int?
     let title: String
     var line: String?
     let picked: Bool
@@ -70,7 +103,8 @@ struct PIChoiceRow<Trailing: View>: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42)
+                if let pace { PIPaceSeat(level: pace, picked: picked) }
+                else { PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                     if let line {
@@ -97,8 +131,26 @@ struct PIChoiceRow<Trailing: View>: View {
 }
 
 extension PIChoiceRow where Trailing == EmptyView {
-    init(symbol: String, title: String, line: String? = nil, picked: Bool, enabled: Bool = true, action: @escaping () -> Void) {
-        self.init(symbol: symbol, title: title, line: line, picked: picked, enabled: enabled, action: action) { EmptyView() }
+    init(symbol: String = "", pace: Int? = nil, title: String, line: String? = nil, picked: Bool, enabled: Bool = true,
+         action: @escaping () -> Void) {
+        self.init(symbol: symbol, pace: pace, title: title, line: line, picked: picked, enabled: enabled, action: action) { EmptyView() }
+    }
+}
+
+/// A pace, drawn: three rising bars, as many filled as the pace is fast.
+struct PIPaceSeat: View {
+    let level: Int
+    let picked: Bool
+    var body: some View {
+        HStack(alignment: .bottom, spacing: 3) {
+            ForEach(1...3, id: \.self) { i in
+                Capsule().fill(i <= level ? (picked ? PC.action : PC.ink3) : PC.ink3.opacity(0.22))
+                    .frame(width: 5, height: CGFloat(6 + i * 5))
+            }
+        }
+        .frame(width: 42, height: 42)
+        .background(Circle().fill(picked ? PC.actionSoft : PC.well))
+        .accessibilityHidden(true)
     }
 }
 
@@ -181,7 +233,7 @@ struct PINemPage: View {
 struct PISzuletesPage: View {
     @Bindable var m: IndulasModel
     var body: some View {
-        PCStepPage("Mikor születtél?", why: "A korod is számít a számításban.", scene: "profil", mark: m.mark, onBack: m.backAction) {
+        PCStepPage("Mikor születtél?", scene: "profil", mark: m.mark, onBack: m.backAction) {
             DatePicker("Születési dátum", selection: $m.birth, in: Self.range, displayedComponents: .date)
                 .datePickerStyle(.wheel).labelsHidden()
                 .environment(\.locale, Locale(identifier: "hu_HU"))
@@ -203,7 +255,7 @@ struct PISzuletesPage: View {
 struct PIMagassagPage: View {
     @Bindable var m: IndulasModel
     var body: some View {
-        PCStepPage("Milyen magas vagy?", why: "Húzd a vonalzót, vagy koppints a számra.", scene: "meres", mark: m.mark, onBack: m.backAction) {
+        PCStepPage("Milyen magas vagy?", scene: "meres", mark: m.mark, onBack: m.backAction) {
             PCScale(label: "Magasság", value: m.heightCm, step: 1, range: 50...260, hue: .action,
                     format: { "\(Int($0.rounded()))" },
                     onChange: { m.heightCm = $0 },

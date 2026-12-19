@@ -20,7 +20,13 @@ struct OnboardingFlow: View {
     @State private var pickedSex: String?
     @Environment(\.pcFigureSex) private var profileSex
 
-    var body: some View { steps.environment(\.pcFigureSex, pickedSex ?? profileSex) }
+    /// „Új kinézet": the new first run (`Porcelan/Indulas`, mezo-r36n9.421.18). Off = today's flow, untouched.
+    @AppStorage(PCLook.key) private var newLook = false
+
+    var body: some View {
+        if newLook && PorcelanLook.on { PIndulasDoor(me: me) }
+        else { steps.environment(\.pcFigureSex, pickedSex ?? profileSex) }
+    }
 
     @ViewBuilder private var steps: some View {
         #if DEBUG

@@ -31,7 +31,7 @@ import BoopDesign
             : [(.kimelet, 0.1, 2650, 30), (.kozepes, 0.2, 2750, 15), (.gyors, 0.3, 2850, 10)]
         return rows.map { tempo, kg, kcal, weeks in
             let day = Calendar.current.date(byAdding: .weekOfYear, value: weeks, to: .now) ?? .now
-            return IndulasTempoOffer(tempo: tempo, kgPerWeek: kg, kcal: kcal, arrives: tdDateText(day), ok: true)
+            return IndulasTempoOffer(tempo: tempo, kgPerWeek: kg, kcal: kcal, arrives: tdDateText(day, year: false), ok: true)
         }
     }
 
@@ -39,10 +39,11 @@ import BoopDesign
         await wait(0.5)
         guard weighed else { return nil }
         let base: Int = switch trajectory { case .cut: 2050; case .maintain: 2450; case .bulk: 2750 }
-        let shift: Int = trajectory == .maintain ? 0 : switch tempo { case .kimelet: 200; case .kozepes: 0; case .gyors: -200 }
+        let pace: Int = switch tempo { case .kimelet: 200; case .kozepes: 0; case .gyors: -200 }
+        let shift = trajectory == .maintain ? 0 : trajectory == .bulk ? -pace : pace
         let need = 465
         let other = Calendar.current.date(byAdding: .minute, value: wake ? -need : need, to: anchor) ?? anchor
-        return IndulasPlan(trainDayKcal: base + (trajectory == .bulk ? -shift : shift), restDayKcal: base + (trajectory == .bulk ? -shift : shift) - 250,
+        return IndulasPlan(trainDayKcal: base + shift, restDayKcal: base + shift - 250,
                            sleepNeedMin: need, bedtime: tdTime(wake ? other : anchor), wake: tdTime(wake ? anchor : other))
     }
 

@@ -162,7 +162,8 @@ struct IndulasProblem: Error, Equatable { let text: String }
     var mark: PCStepMark { IndulasPage.mark(of: page, on: path) }
     var canGoBack: Bool { page != .nem && !busy }
     var hasWeight: Bool { weightLogged }
-    var firstName: String { name.split(separator: " ").last.map(String.init) ?? name }
+    /// As they typed it at registration („A neved"): no guessing which part is the given name.
+    var firstName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     // MARK: Moving
 
@@ -300,6 +301,27 @@ struct IndulasProblem: Error, Equatable { let text: String }
         busy = false
         advance()
     }
+
+    #if DEBUG
+    /// Stills (`-indulasPage <page>`): the page opens as if the ones before it had been answered.
+    func seedForStill() async {
+        let d = UserDefaults.standard
+        guard d.string(forKey: "indulasPage") != nil else { return }
+        sex = d.string(forKey: "pcSex") ?? "F"
+        let order = IndulasPage.allCases
+        let at = order.firstIndex(of: page) ?? 0
+        if at > (order.firstIndex(of: .suly) ?? 0) || d.bool(forKey: "indulasWeighed"), !d.bool(forKey: "indulasNoWeight") {
+            try? await driver.logWeight(weightKg); weightLogged = true
+        }
+        if let t = d.string(forKey: "indulasGoal").flatMap(TDTrajectory.init(rawValue:)) { trajectory = t }
+        switch page {
+        case .tempo: await loadOffers()
+        case .terv: await loadPlan()
+        case .behuzas, .latom: await startImport()
+        default: break
+        }
+    }
+    #endif
 
     /// The end of the flow, with or without the Rutin.
     func finish() async {
