@@ -1,6 +1,6 @@
 # Atlas memória — data model
 
-> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1 and 5.2 extend it. Describes the
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2 and 5.2 extend it. Describes the
 > memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
 > [`docs/features/companion.md`](../features/companion.md).
 
@@ -88,3 +88,15 @@ One row per (kind, source) — `UNIQUE (kind, source_id)`.
 The consumer's write transaction sets `done` together with the rows it writes (`MemoryJobs.firstWrite`), so a replay
 finds the job finished and writes nothing. Done rows are hard-deleted after 14 days, abandoned ones after 90.
 
+## Synthesis ledger (3.2, `mezo-r36n9.485.10`, switch `background-synthesis`)
+
+Migration `202612191500_mezo-r36n9.485.10_synthesis_state.sql`. Written only while the switch is on.
+
+| Where | Meaning |
+|---|---|
+| `daily_summary.input_digest` | SHA-256 of the digest text the summary was written from (`SynthesisDigest`); null on rows written before the switch — the first night stores it without rewriting |
+| `memory_synthesis_state (created_by, step, scope_key)` | primary key; one row per owner, step and scope, cascade-deleted with the user |
+| `step` / `scope_key` | `week_summary`, `month_summary` (scope = period start) · `fact_merge` (scope = `category#chunk`) · `ended_facts` (scope = one fixed key; the value is the last swept owner-day) |
+| `input_digest`, `done_at` | what the step last saw and when — never any user text |
+
+How the steps use it: `MEMORY_LIFECYCLE_SPEC.md` §Background work.

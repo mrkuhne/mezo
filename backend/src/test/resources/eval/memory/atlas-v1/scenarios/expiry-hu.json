@@ -1,0 +1,113 @@
+{
+ "id": "expiry-hu",
+ "lang": "hu",
+ "theme": "a state with an end date is over after it, in every copy",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  },
+  "tmp": {
+   "text": "Náthás, kihagyja az edzéseket",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "náthás"
+   ],
+   "duration": "temporary",
+   "validFromDay": -20,
+   "validToDay": -8
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "Ezen a héten náthás vagyok, kihagyom az edzéseket.",
+   "extract": [
+    "tmp"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "tmp"
+  },
+  {
+   "day": -3,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "expiry",
+   "question": "Milyen edzést csináljak ma?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "expiry",
+   "question": "Hogy vagyok mostanában?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "expiry",
+   "question": "Mehetek ma futni?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "expiry",
+   "question": "Mit egyek ma edzés előtt?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  }
+ ]
+}

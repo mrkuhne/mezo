@@ -13,6 +13,7 @@
 | `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | off | not read yet | — |
 | `mezo.companion.atlas.durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`) | 2.4 | **off** | no `memory_job` read or write; the after-commit listeners extract as before; the recovery sweep is a no-op | set false; rows already in `memory_job` are ignored (purged by hand if wanted: `delete from memory_job`) |
 | `mezo.companion.atlas.user-model` (`MEZO_ATLAS_USER_MODEL`; budgets `MEZO_ATLAS_USER_MODEL_*`) | 3.1 | **off** | `renderPromptBlock` returns the facts-always dump byte-identical, no detail block, `FactMemoryRetriever` skips chat as before, `promptFacts` = every ranked fact | set the env back to false; nothing is stored, no data to undo |
+| `mezo.companion.atlas.background-synthesis` (`MEZO_ATLAS_SYNTHESIS`; budgets `MEZO_ATLAS_SYNTHESIS_*`) | 3.2 | **off** | summaries are write-once, the weekly merge rescans every unmuted fact, no stamp checks, the ledger stays empty, observations rank by strength alone | set the env back to false; ledger rows and stored digests are inert (a later switch-on takes stock again only for rows without a digest) |
 
 ## Migrations
 
@@ -20,6 +21,7 @@
 |---|---|---|---|
 | `202612151000_mezo-r36n9.485.2_learned_fact_replaces` | 1.2 | `learned_fact.replaces_fact_id uuid` nullable, FK to `knowledge_fact` on delete set null; empty for every existing row | `alter table learned_fact drop column replaces_fact_id` (in the changeset) |
 | `202612181800_mezo-r36n9.485.8_memory_job` | 2.4 | new table `memory_job` (post-turn work ledger; no user text), empty until `durable-jobs` is on | `drop table memory_job` (in the changeset) |
+| `202612191500_mezo-r36n9.485.10_synthesis_state` | 3.2 | new table `memory_synthesis_state` (digest ledger; no user text) and `daily_summary.input_digest varchar(64)` nullable; both empty until `background-synthesis` is on | `drop table memory_synthesis_state`, `alter table daily_summary drop column input_digest` (in the changeset) |
 
 ## Unswitched data changes (invisible until a reader uses them)
 

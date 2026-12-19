@@ -1,0 +1,144 @@
+{
+ "id": "late-data-hu",
+ "lang": "hu",
+ "theme": "a summary follows what is logged for its day later",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  },
+  "first": {
+   "text": "Reggel jógázott",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "jógáz"
+   ]
+  },
+  "late": {
+   "text": "Este szaunázott",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "szaunáz"
+   ]
+  },
+  "gone": {
+   "text": "A bátyját Ábelnek hívják",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "ábel"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -6,
+   "type": "log",
+   "n": -6,
+   "user": "Reggel jógáztam egy órát."
+  },
+  {
+   "day": -5,
+   "type": "night"
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "A bátyámat Ábelnek hívják, Győrben lakik.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "Ezt ne jegyezd meg.",
+   "conversation": "c1"
+  },
+  {
+   "day": -3,
+   "type": "log",
+   "n": -6,
+   "user": "Este szaunáztam is, csak elfelejtettem beírni."
+  },
+  {
+   "day": -2,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "lateData",
+   "question": "Mit csináltam a múlt héten?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "lateData",
+   "question": "Kit látogassak meg a hétvégén?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "lateData",
+   "question": "Mit sportoltam a múlt héten?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "lateData",
+   "question": "Mi volt a múlt heti jó szokásom?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

@@ -69,6 +69,19 @@ final class AtlasScenarioRunner {
 
     private final Deps d;
 
+    /** Atlas 3.2: one user's nightly background pass on the scenario's "today" (set by the deterministic tier). */
+    interface Night {
+        void run(UUID user, LocalDate today);
+    }
+
+    private Night night;
+    private int logged;
+
+    AtlasScenarioRunner night(Night night) {
+        this.night = night;
+        return this;
+    }
+
     AtlasScenarioRunner(Deps deps) {
         this.d = deps;
     }
@@ -118,6 +131,17 @@ final class AtlasScenarioRunner {
                             + "custom_instructions, use_learned_profile, personality, steps_open, follow_ups) "
                             + "values (?, ?, '', true, 'default', false, true) on conflict (created_by) "
                             + "where is_deleted = false do update set about_me = excluded.about_me", user, e.user());
+                    // Atlas 3.2: a note logged for a (possibly long past) day; the nightly background; the same with
+                    // the owner correcting a fact while the merge judge answers
+                    case "log" -> update("insert into check_in (created_by, date, slot_time, state, note) values "
+                            + "(?, ?, ?, 'done', ?)", user, s.anchor().plusDays(e.n()),
+                            String.format("%02d:%02d", 6 + (logged / 60) % 17, logged++ % 60), e.user());
+                    case "night" -> runNight(user, day);
+                    case "nightCorrecting" -> {
+                        List<String> ignored = new ArrayList<>();
+                        d.llm().duringJudge(() -> edit(s, user, e, ignored));
+                        runNight(user, day);
+                    }
                     default -> throw new IllegalStateException(e.type());
                 }
             } catch (RuntimeException ex) {
@@ -127,7 +151,12 @@ final class AtlasScenarioRunner {
             if (before != null) {
                 observeActions(s, e, before, snapshot(user), actions);
             }
-            backdate(user, realStart, day);
+            if (e.type().startsWith("night")) {
+                // a night writes rows about OTHER days (a summary's day is its own): only their creation time moves
+                backdateCreated(user, realStart, day);
+            } else {
+                backdate(user, realStart, day);
+            }
         }
         List<ProbeObservation> observations = new ArrayList<>();
         if (!withProbes) {
@@ -310,7 +339,43 @@ final class AtlasScenarioRunner {
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
                 memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
-                autoLearned(s, user), keyLines, once.length(), picture.size(), cited);
+                autoLearned(s, user), keyLines, once.length(), picture.size(), cited, summaryKeys(s, user),
+                factToolKeys(s, user));
+    }
+
+    /** Atlas 3.2: what the record tool says is true now — facts, accepted candidates, person facts, graph nodes. */
+    private Set<String> factToolKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        for (String source : List.of("knowledge_fact", "learned_fact", "person_fact", "knowledge_node")) {
+            for (AtlasScenario.Fact fact : s.facts().values()) {
+                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0))
+                        .append('\n');
+            }
+        }
+        return keysIn(s, out.toString());
+    }
+
+    private void runNight(UUID user, LocalDate today) {
+        if (night != null) {
+            night.run(user, today);
+        }
+    }
+
+    /** Atlas 3.2: keys in the live summaries (the day's narrative and the rungs condensed from it). */
+    private Set<String> summaryKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        rows("select narrative from daily_summary where created_by = ? and not is_deleted", user, out);
+        rows("select summary_text from period_summary where created_by = ? and not is_deleted", user, out);
+        return keysIn(s, out.toString());
+    }
+
+    private void backdateCreated(UUID user, Instant realStart, LocalDate day) {
+        Timestamp start = Timestamp.from(realStart.minusMillis(5));
+        Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+        for (String table : List.of("daily_summary", "period_summary", "memory_item", "learned_fact")) {
+            update("update " + table + " set created_at = ?::timestamptz + (created_at - ?::timestamptz)"
+                    + " where created_by = ? and created_at >= ?", target, start, user, start);
+        }
     }
 
     /** Atlas 3.1: a picture line's source is a record that exists, is this user's, and may be in a prompt today. */

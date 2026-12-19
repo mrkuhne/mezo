@@ -23,7 +23,7 @@ public final class AtlasScenarioLoader {
     static final String LOCATION = "classpath:eval/memory/atlas-v1/scenarios/*.json";
     private static final Set<String> TYPES = Set.of("say", "accept", "reject", "edit", "forgetDrawer", "filler",
             "acceptOffered", "revoke",
-            "tell", "observe", "about");
+            "tell", "observe", "about", "log", "night", "nightCorrecting");
     private static final ObjectMapper MAPPER = new ObjectMapper().registerModule(new JavaTimeModule())
             .configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, true);
 
@@ -83,6 +83,9 @@ public final class AtlasScenarioLoader {
                 check(!"filler".equals(e.type()) || (e.n() != null && e.n() > 0), s, "filler needs n");
                 check(!Set.of("tell", "observe").contains(e.type()) || e.fact() != null, s, e.type() + " needs fact");
                 check(!"about".equals(e.type()) || e.user() != null, s, "about needs user text");
+                check(!"log".equals(e.type()) || (e.user() != null && e.n() != null), s, "log needs user text and n");
+                check(!"nightCorrecting".equals(e.type()) || (e.from() != null && e.fact() != null), s,
+                        "nightCorrecting needs from and fact");
             }
             int lastEventDay = s.events().stream().mapToInt(AtlasScenario.Event::day).max().orElse(-365);
             for (AtlasScenario.Probe p : s.probes()) {

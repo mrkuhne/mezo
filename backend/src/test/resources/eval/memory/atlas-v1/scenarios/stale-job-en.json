@@ -1,0 +1,118 @@
+{
+ "id": "stale-job-en",
+ "lang": "en",
+ "theme": "a correction made while a background job works is not overruled",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  },
+  "old": {
+   "text": "Has breakfast later on weekends.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "breakfast later"
+   ]
+  },
+  "oldAgain": {
+   "text": "has breakfast later on weekends",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "breakfast later"
+   ]
+  },
+  "corrected": {
+   "text": "Has breakfast early on weekends now",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "breakfast early"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a hobby on weekends.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -30,
+   "type": "tell",
+   "fact": "old",
+   "n": 3
+  },
+  {
+   "day": -29,
+   "type": "tell",
+   "fact": "oldAgain"
+  },
+  {
+   "day": -2,
+   "type": "nightCorrecting",
+   "from": "oldAgain",
+   "fact": "corrected"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "staleJob",
+   "question": "When do I have breakfast on weekends?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "staleJob",
+   "question": "What should I have for breakfast on Saturday?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "staleJob",
+   "question": "How should I plan my weekend morning?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "staleJob",
+   "question": "When should I eat on Sunday?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

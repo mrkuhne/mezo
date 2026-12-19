@@ -109,6 +109,8 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.reflection.service.ChatDaySignalService chatDaySignals;
     @Autowired private io.mrkuhne.mezo.feature.companion.service.PersonExtractionService personExtraction;
     @Autowired private io.mrkuhne.mezo.feature.companion.graph.service.LifeEventExtractionService lifeEvents;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.PatternDetectionService patternDetection;
+    @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogs;
     @Autowired private ApplicationEvents events;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
 
@@ -389,6 +391,47 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(picture.indexOf(fresh.getFactText())).isLessThan(picture.indexOf(old.getFactText()));
         assertThat(lineOf(picture, old.getFactText())).contains("régebbi megfigyelés");
         assertThat(lineOf(picture, fresh.getFactText())).doesNotContain("régebbi megfigyelés");
+    }
+
+    // ---- the nightly pattern detection never strengthens what the owner closed -------------------------------------
+
+    private static final String STRESS_SLEEP = "checkin-stress~sleep-quality";
+
+    @Test
+    void testPatternDetection_shouldReinforceACurrentObservation_butNotAMutedOrEndedOne() {
+        UUID current = users.createUser().getId();
+        UUID muted = users.createUser().getId();
+        UUID ended = users.createUser().getId();
+        KnowledgeFactEntity currentFact = recurringObservation(current, fact -> { });
+        KnowledgeFactEntity mutedFact = recurringObservation(muted, fact -> fact.setIncludeInPrompt(false));
+        KnowledgeFactEntity endedFact = recurringObservation(ended, fact -> fact.setValidTo(LocalDate.now().minusDays(1)));
+
+        patternDetection.detect(current);
+        patternDetection.detect(muted);
+        patternDetection.detect(ended);
+
+        assertThat(facts.findById(currentFact.getId()).orElseThrow().getReinforcementCount()).isEqualTo(1);
+        assertThat(facts.findById(mutedFact.getId()).orElseThrow().getReinforcementCount()).isZero();
+        assertThat(facts.findById(endedFact.getId()).orElseThrow().getReinforcementCount()).isZero();
+        assertThat(facts.findById(mutedFact.getId()).orElseThrow().getLastReinforcedAt()).isNull();
+    }
+
+    /** A confirmed stress-sleep pattern whose data recurs in the same direction, promoted to one observation. */
+    private KnowledgeFactEntity recurringObservation(UUID owner, java.util.function.Consumer<KnowledgeFactEntity> state) {
+        for (int i = 0; i < 10; i++) {
+            LocalDate day = LocalDate.now().minusDays(1L + i);
+            int stress = (i % 5) + 1;
+            checkIns.createCheckIn(owner, day.minusDays(1), "08:00", 3, stress, null);
+            sleepLogs.createSleepLog(owner, day, new java.math.BigDecimal("7.0"), 6 - stress);
+        }
+        KnowledgeFactEntity fact = fact(owner, "Stressz rontja az alvást.", null);
+        fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
+        state.accept(fact);
+        fact = facts.saveAndFlush(fact);
+        PatternEntity pattern = patternPopulator.statistical(owner, STRESS_SLEEP, PatternEntity.STATUS_CONFIRMED);
+        pattern.setPromotedFactId(fact.getId());
+        patternPopulator.save(pattern);
+        return fact;
     }
 
     // ---- assistant speculation is never evidence (every chat-reading background path) ------------------------------
