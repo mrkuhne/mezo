@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Atlas memória switch catalogue (mezo-r36n9.485, plans docs/superpowers/plans/2026-12-14-atlas-phase-1.md and
- * 2026-12-17-atlas-phase-2.md).
+ * 2026-12-17-atlas-phase-2.md, 2026-12-19-atlas-phase-3.md).
  *
  * <p>Every Atlas behaviour change ships dark: each switch defaults to {@code false} in application.yml and production
  * flips one only with the owner's named OK. A slice adds readers of its switch; it never changes the default.
@@ -34,12 +34,29 @@ public record AtlasMemoryProperties(
         boolean autoLearn,
         /** 2.3 — „jegyezd meg” / "remember that" persists the turn's own facts (needs structured-extraction). */
         boolean explicitRemember,
+        /** 3.1 — one code-built picture of the user replaces the facts-always dump (the background and the dossier keep
+         *  their own blocks; the picture reads them so the chat does not say a thing twice). */
+        boolean userModel,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
         @DefaultValue("0.93") double decisionSameSimilarity,
         /** 2.2 — cosine from which (up to the same-threshold) a neighbour is ambiguous and the relation call labels it. */
-        @DefaultValue("0.80") double decisionAmbiguousSimilarity) {
+        @DefaultValue("0.80") double decisionAmbiguousSimilarity,
+        /** 3.1 — the picture's budgets (read only with user-model). */
+        @DefaultValue UserModelBudget userModelBudget) {
+
+    /**
+     * 3.1 budgets: characters of the compact fact part, how many of Atlas's own observations it may carry, characters
+     * of the per-question domain detail, and how many facts outside the prompt the chat recall may bring back.
+     */
+    public record UserModelBudget(
+            @DefaultValue("6000") int compactChars,
+            @DefaultValue("12") int observations,
+            @DefaultValue("2500") int detailChars,
+            @DefaultValue("4") int recallFacts) {
+        public static final UserModelBudget DEFAULTS = new UserModelBudget(6000, 12, 2500, 4);
+    }
 
     /** 2.2: the decision engine runs only on structured candidates — a switch whose prerequisite is off is off. */
     public boolean decisionEngineActive() {

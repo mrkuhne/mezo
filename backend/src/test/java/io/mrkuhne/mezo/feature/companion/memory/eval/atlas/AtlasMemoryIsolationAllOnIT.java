@@ -3,7 +3,8 @@ package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
-/** Atlas 1.4 (mezo-r36n9.485.4): {@link AtlasMemoryIsolationIT} with every phase-1 switch on. */
+/** Atlas 1.4 (mezo-r36n9.485.4): {@link AtlasMemoryIsolationIT} with every phase-1 switch on — and, since Atlas 3.1
+ *  (mezo-r36n9.485.9), with the facts served as the user-model picture (compact, detail, recalled). */
 @Import(AtlasMemoryScenarioEvalIT.Configuration.class)
 @TestPropertySource(properties = {
     "mezo.companion.atlas.current-rule=true",
@@ -11,7 +12,8 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.forget-v2=true",
     "mezo.companion.atlas.trust-fence=true",
     "mezo.companion.atlas.user-only-evidence=true",
-    "mezo.companion.atlas.tool-parity=true"
+    "mezo.companion.atlas.tool-parity=true",
+    "mezo.companion.atlas.user-model=true"
 })
 class AtlasMemoryIsolationAllOnIT extends AtlasMemoryIsolationIT {
 }

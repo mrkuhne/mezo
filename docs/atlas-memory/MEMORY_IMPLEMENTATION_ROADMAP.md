@@ -57,5 +57,6 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 | Phase | Plan | Status |
 |---|---|---|
 | 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **done 2026-12-17**, all six switches on in production |
-| 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **approved 2026-12-17**; 2.1 merged 281ad4535 (switch off); order 2.1 → 2.2 → 2.4 → 2.3 (outbox before auto-learning); `.485.20` and `.485.18` folded into 2.1 |
-| 3–5 | written at the start of each phase from what the previous one taught | — |
+| 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **done 2026-12-18**, all five switches on in production since 2026-12-19; order was 2.1 → 2.2 → 2.4 → 2.3 |
+| 3 Élő felhasználómodell | `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` | **approved 2026-12-19**; order 3.1 → 3.2 → 3.3; the picture is code-built (no LLM, no stored copy); 3.2 is digest-driven (ledger), 3.3 adds a revision table + the history look from the spike |
+| 4–5 | written at the start of each phase from what the previous one taught | — |

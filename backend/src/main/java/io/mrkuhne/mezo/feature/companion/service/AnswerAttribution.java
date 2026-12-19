@@ -138,7 +138,8 @@ public class AnswerAttribution {
             return;
         }
         List<RecalledMemoriesEnvelope.Item> memories = offeredMemories(row.getRecalledMemories());
-        List<KnowledgeFactEntity> facts = offeredFacts(knowledgeFactService.promptFacts(userId));
+        List<KnowledgeFactEntity> facts = offeredFacts(knowledgeFactService.promptFacts(userId, question,
+                recalledFacts(row.getRecalledMemories())));
         if (memories.isEmpty() && facts.isEmpty()) {
             settle(settled, messageId, RecalledMemoriesEnvelope.ATTRIBUTION_DONE, Set.of(), List.of());
             return;
@@ -182,6 +183,16 @@ public class AnswerAttribution {
             return List.of();
         }
         return envelope.items().stream().filter(item -> !NOT_MEMORIES.contains(item.kind())).toList();
+    }
+
+    /** Atlas 3.1: the facts the recall brought back for this answer (with user-model on, not every fact is in the prompt). */
+    static Set<UUID> recalledFacts(RecalledMemoriesEnvelope envelope) {
+        if (envelope == null || envelope.items() == null) {
+            return Set.of();
+        }
+        return envelope.items().stream()
+                .filter(item -> RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT.equals(item.kind()) && item.refId() != null)
+                .map(RecalledMemoriesEnvelope.Item::refId).collect(java.util.stream.Collectors.toSet());
     }
 
     /** The facts Boop was given, at most {@link #MAX_OFFERED_FACTS} (the facts-always order: strongest first). */

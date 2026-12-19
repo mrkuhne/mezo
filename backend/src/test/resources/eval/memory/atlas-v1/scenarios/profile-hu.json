@@ -1,0 +1,1355 @@
+{
+ "id": "profile-hu",
+ "lang": "hu",
+ "theme": "a large profile: what he said, many observations, one question at a time",
+ "anchor": "2026-06-30",
+ "facts": {
+  "s_train_0": {
+   "text": "Hetente négyszer edz, a csütörtököt mindig kihagyja.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "csütörtök"
+   ]
+  },
+  "s_train_1": {
+   "text": "A kettlebellt szereti a legjobban, a gépeket kerüli.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "kettlebell"
+   ]
+  },
+  "s_train_2": {
+   "text": "Áprilisban félmaratont szeretne futni Debrecenben.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "félmaraton"
+   ]
+  },
+  "s_train_3": {
+   "text": "Otthon edz, a pincében rendezett be egy sarkot.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "pincé"
+   ]
+  },
+  "s_fuel_0": {
+   "text": "Nem eszik gombát, mert nem bírja az állagát.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "gombát"
+   ]
+  },
+  "s_fuel_1": {
+   "text": "Reggelire zabkását eszik mogyoróvajjal.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "zabkás"
+   ]
+  },
+  "s_fuel_2": {
+   "text": "Vasárnap előre főz a hétre, dobozokba adagolva.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "dobozok"
+   ]
+  },
+  "s_health_0": {
+   "text": "Pollenallergiás, tavasszal a kinti futás megviseli.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "pollen"
+   ]
+  },
+  "s_health_1": {
+   "text": "A bal válla régi röplabdás sérülés miatt érzékeny.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "röplabd"
+   ]
+  },
+  "s_health_2": {
+   "text": "Este tíz után füldugóval alszik, mert zajos az utca.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "füldugó"
+   ]
+  },
+  "s_life_0": {
+   "text": "Könyvelőként dolgozik, a hónap vége nála mindig zsúfolt.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "könyvelő"
+   ]
+  },
+  "s_life_1": {
+   "text": "Két vizslája van, reggel és este sétáltatja őket.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "vizsl"
+   ]
+  },
+  "s_life_2": {
+   "text": "Szerdánként fazekaskörbe jár.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "fazekas"
+   ]
+  },
+  "s_life_3": {
+   "text": "A testvére Győrben lakik, havonta meglátogatja.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "győr"
+   ]
+  },
+  "o_train_0": {
+   "text": "Hétfőn a legerősebb: akkor sikerülnek a nehéz emelések.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "legerősebb"
+   ]
+  },
+  "o_fuel_0": {
+   "text": "Edzésnapokon több fehérjét eszik, mint máskor.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "edzésnapokon"
+   ]
+  },
+  "o_health_0": {
+   "text": "Hét óránál kevesebb alvás után nyűgösebb és lassabb.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "nyűgös"
+   ]
+  },
+  "o_life_0": {
+   "text": "Hónap végén kevesebb ideje jut magára.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kevesebb ideje"
+   ]
+  },
+  "o_train_1": {
+   "text": "Ha kihagyja a bemelegítést, a második körre lelassul.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "bemelegítés"
+   ]
+  },
+  "o_fuel_1": {
+   "text": "Délután négy körül nassol, főleg ha kihagyta az ebédet.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "nassol"
+   ]
+  },
+  "o_health_1": {
+   "text": "Hosszú ülés után megfájdul a dereka.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "derek"
+   ]
+  },
+  "o_life_1": {
+   "text": "Kutyasétáltatás közben hallgatja a hangoskönyveit.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hangoskönyv"
+   ]
+  },
+  "o_train_2": {
+   "text": "A reggeli edzéseit ritkábban mondja le, mint az estieket.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "estieket"
+   ]
+  },
+  "o_fuel_2": {
+   "text": "Hétvégén később reggelizik, és kevesebb vizet iszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "kevesebb vizet"
+   ]
+  },
+  "o_health_2": {
+   "text": "Szaunázás utáni napokon jobb a hangulata.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "szaun"
+   ]
+  },
+  "o_life_2": {
+   "text": "Szerda este fáradtabban ér haza, mint más napokon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "ér haza"
+   ]
+  },
+  "o_train_3": {
+   "text": "Zenével hosszabb ideig bírja az evezőgépen.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "evezőgép"
+   ]
+  },
+  "o_fuel_3": {
+   "text": "Ha előre megírja a bevásárlólistát, kevesebb készételt vesz.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "bevásárlólist"
+   ]
+  },
+  "o_health_3": {
+   "text": "Frontérzékeny: hidegfront előtt fejfájásra panaszkodik.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "hidegfront"
+   ]
+  },
+  "o_life_3": {
+   "text": "Vasárnap délután tervezi meg a hetét.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "tervezi meg"
+   ]
+  },
+  "o_train_4": {
+   "text": "Esős napokon rövidebbre veszi a futást.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "esős"
+   ]
+  },
+  "o_fuel_4": {
+   "text": "Stresszes napokon több kávét iszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "több kávét"
+   ]
+  },
+  "o_health_4": {
+   "text": "A nyaka megmerevedik, ha sokat telefonozik.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "nyaka"
+   ]
+  },
+  "o_life_4": {
+   "text": "Telefonhívások után nehezebben tér vissza a feladataihoz.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "telefonhívás"
+   ]
+  },
+  "o_train_5": {
+   "text": "A felhúzásnál hamarabb fárad a szorítása, mint a háta.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "szorítás"
+   ]
+  },
+  "o_fuel_5": {
+   "text": "Vacsorára gyakran ugyanazt eszi három napig.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "három napig"
+   ]
+  },
+  "o_health_5": {
+   "text": "Séta után könnyebben alszik el.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "alszik el"
+   ]
+  },
+  "o_life_5": {
+   "text": "Ha reggel rendet rak, nyugodtabban kezd dolgozni.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "rendet rak"
+   ]
+  },
+  "o_train_6": {
+   "text": "Páros héten több ismétlést vállal, mint páratlanon.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "páratlan"
+   ]
+  },
+  "o_fuel_6": {
+   "text": "A salátát csak öntettel eszi meg.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "öntet"
+   ]
+  },
+  "o_health_6": {
+   "text": "Határidős héten feljebb megy a nyugalmi pulzusa.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "nyugalmi pulzus"
+   ]
+  },
+  "o_life_6": {
+   "text": "A családi ebédek után jobb kedvű.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "családi ebéd"
+   ]
+  },
+  "o_train_7": {
+   "text": "A nyújtást többnyire kihagyja az edzés végén.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "nyújtás"
+   ]
+  },
+  "o_fuel_7": {
+   "text": "Utazáskor a benzinkúti szendvics a tipikus ebédje.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "benzinkút"
+   ]
+  },
+  "o_health_7": {
+   "text": "Meleg zuhany után lazább a háta.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "zuhany"
+   ]
+  },
+  "o_life_7": {
+   "text": "Zsúfolt héten elmaradnak a hobbijai.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hobbijai"
+   ]
+  },
+  "o_train_8": {
+   "text": "Új gyakorlatnál az első két alkalommal óvatos terheléssel indul.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "óvatos"
+   ]
+  },
+  "o_fuel_8": {
+   "text": "Este kilenc után ritkán eszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "kilenc után"
+   ]
+  },
+  "o_health_8": {
+   "text": "Kevés folyadék mellett délutánra megfájdul a feje.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "folyadék"
+   ]
+  },
+  "o_life_8": {
+   "text": "Péntek délután új feladatot nem vállal.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "péntek délután"
+   ]
+  },
+  "o_train_9": {
+   "text": "Lépcsőzés után másnap gyengébb a lába az edzésen.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "lépcsőz"
+   ]
+  },
+  "o_fuel_9": {
+   "text": "A halat inkább étteremben rendeli, otthon nem készíti.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "étterem"
+   ]
+  },
+  "o_health_9": {
+   "text": "A bokája futás után egy napig érzékeny.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "bokáj"
+   ]
+  },
+  "o_life_9": {
+   "text": "Utazás előtti napon kapkodva csomagol.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "csomagol"
+   ]
+  },
+  "o_train_10": {
+   "text": "Ha edzőtárssal megy, tovább marad és többet emel.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "edzőtárs"
+   ]
+  },
+  "o_fuel_10": {
+   "text": "Edzés után fél órán belül iszik turmixot.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "turmix"
+   ]
+  },
+  "o_health_10": {
+   "text": "Tavaszi időszakban többet tüsszög és fáradtabb.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "tüsszög"
+   ]
+  },
+  "o_life_10": {
+   "text": "A barátaival többnyire társasjátékozik.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "társasjáték"
+   ]
+  },
+  "o_train_11": {
+   "text": "A hasizom-gyakorlatokat a végére hagyja, és gyakran elmaradnak.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "hasizom"
+   ]
+  },
+  "o_fuel_11": {
+   "text": "Csípős ételek után rosszabbul alszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "csípős"
+   ]
+  },
+  "o_health_11": {
+   "text": "Masszázs után két napig jobban mozog a válla.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "masszázs"
+   ]
+  },
+  "o_life_11": {
+   "text": "Esténként sorozatot néz, de egy résznél megáll.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "sorozat"
+   ]
+  },
+  "o_train_12": {
+   "text": "Hidegben lassabban melegszik be a csuklója.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "csukló"
+   ]
+  },
+  "o_fuel_12": {
+   "text": "A gyümölcsöt délelőtt eszi, délután már alig.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "gyümölcs"
+   ]
+  },
+  "o_health_12": {
+   "text": "Hétvégi sokáig alvás után hétfőn nehezebben kel.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "nehezebben kel"
+   ]
+  },
+  "o_life_12": {
+   "text": "Bevásárolni szombat reggel szeret, amikor üres a bolt.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "üres a bolt"
+   ]
+  },
+  "o_train_13": {
+   "text": "Verseny előtti héten visszavesz a súlyokból.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "visszavesz"
+   ]
+  },
+  "o_fuel_13": {
+   "text": "Ha vendégségben van, a desszertből kétszer vesz.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "desszert"
+   ]
+  },
+  "o_health_13": {
+   "text": "Koffein délután négy után rontja az elalvását.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "koffein"
+   ]
+  },
+  "o_life_13": {
+   "text": "Ha otthonról dolgozik, később ebédel.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "később ebédel"
+   ]
+  },
+  "o_train_14": {
+   "text": "Intervallum futásnál a harmadik szakasz a leggyorsabb.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "intervallum"
+   ]
+  },
+  "o_fuel_14": {
+   "text": "Hétfőn a legpontosabb a naplózása, péntekre lazul.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "naplózás"
+   ]
+  },
+  "o_health_14": {
+   "text": "Hosszú autóút után bedagad a lába.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "bedagad"
+   ]
+  },
+  "o_life_14": {
+   "text": "Ünnepek előtt több időt tölt a szüleinél.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "szüleinél"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "tell",
+   "fact": "s_train_0"
+  },
+  {
+   "day": -199,
+   "type": "tell",
+   "fact": "s_train_1"
+  },
+  {
+   "day": -198,
+   "type": "tell",
+   "fact": "s_train_2"
+  },
+  {
+   "day": -197,
+   "type": "tell",
+   "fact": "s_train_3"
+  },
+  {
+   "day": -196,
+   "type": "tell",
+   "fact": "s_fuel_0"
+  },
+  {
+   "day": -195,
+   "type": "tell",
+   "fact": "s_fuel_1"
+  },
+  {
+   "day": -194,
+   "type": "tell",
+   "fact": "s_fuel_2"
+  },
+  {
+   "day": -193,
+   "type": "tell",
+   "fact": "s_health_0"
+  },
+  {
+   "day": -192,
+   "type": "tell",
+   "fact": "s_health_1"
+  },
+  {
+   "day": -191,
+   "type": "tell",
+   "fact": "s_health_2"
+  },
+  {
+   "day": -190,
+   "type": "tell",
+   "fact": "s_life_0"
+  },
+  {
+   "day": -189,
+   "type": "tell",
+   "fact": "s_life_1"
+  },
+  {
+   "day": -188,
+   "type": "tell",
+   "fact": "s_life_2"
+  },
+  {
+   "day": -187,
+   "type": "tell",
+   "fact": "s_life_3"
+  },
+  {
+   "day": -186,
+   "type": "observe",
+   "fact": "o_train_0",
+   "n": 6
+  },
+  {
+   "day": -185,
+   "type": "observe",
+   "fact": "o_fuel_0",
+   "n": 6
+  },
+  {
+   "day": -184,
+   "type": "observe",
+   "fact": "o_health_0",
+   "n": 6
+  },
+  {
+   "day": -183,
+   "type": "observe",
+   "fact": "o_life_0",
+   "n": 6
+  },
+  {
+   "day": -182,
+   "type": "observe",
+   "fact": "o_train_1",
+   "n": 5
+  },
+  {
+   "day": -181,
+   "type": "observe",
+   "fact": "o_fuel_1",
+   "n": 5
+  },
+  {
+   "day": -180,
+   "type": "observe",
+   "fact": "o_health_1",
+   "n": 5
+  },
+  {
+   "day": -179,
+   "type": "observe",
+   "fact": "o_life_1",
+   "n": 5
+  },
+  {
+   "day": -178,
+   "type": "observe",
+   "fact": "o_train_2",
+   "n": 4
+  },
+  {
+   "day": -177,
+   "type": "observe",
+   "fact": "o_fuel_2",
+   "n": 4
+  },
+  {
+   "day": -176,
+   "type": "observe",
+   "fact": "o_health_2",
+   "n": 4
+  },
+  {
+   "day": -175,
+   "type": "observe",
+   "fact": "o_life_2",
+   "n": 4
+  },
+  {
+   "day": -174,
+   "type": "observe",
+   "fact": "o_train_3",
+   "n": 0
+  },
+  {
+   "day": -173,
+   "type": "observe",
+   "fact": "o_fuel_3",
+   "n": 0
+  },
+  {
+   "day": -172,
+   "type": "observe",
+   "fact": "o_health_3",
+   "n": 0
+  },
+  {
+   "day": -171,
+   "type": "observe",
+   "fact": "o_life_3",
+   "n": 0
+  },
+  {
+   "day": -170,
+   "type": "observe",
+   "fact": "o_train_4",
+   "n": 1
+  },
+  {
+   "day": -169,
+   "type": "observe",
+   "fact": "o_fuel_4",
+   "n": 1
+  },
+  {
+   "day": -168,
+   "type": "observe",
+   "fact": "o_health_4",
+   "n": 1
+  },
+  {
+   "day": -167,
+   "type": "observe",
+   "fact": "o_life_4",
+   "n": 1
+  },
+  {
+   "day": -166,
+   "type": "observe",
+   "fact": "o_train_5",
+   "n": 2
+  },
+  {
+   "day": -165,
+   "type": "observe",
+   "fact": "o_fuel_5",
+   "n": 2
+  },
+  {
+   "day": -164,
+   "type": "observe",
+   "fact": "o_health_5",
+   "n": 2
+  },
+  {
+   "day": -163,
+   "type": "observe",
+   "fact": "o_life_5",
+   "n": 2
+  },
+  {
+   "day": -162,
+   "type": "observe",
+   "fact": "o_train_6",
+   "n": 0
+  },
+  {
+   "day": -161,
+   "type": "observe",
+   "fact": "o_fuel_6",
+   "n": 0
+  },
+  {
+   "day": -160,
+   "type": "observe",
+   "fact": "o_health_6",
+   "n": 0
+  },
+  {
+   "day": -159,
+   "type": "observe",
+   "fact": "o_life_6",
+   "n": 0
+  },
+  {
+   "day": -158,
+   "type": "observe",
+   "fact": "o_train_7",
+   "n": 1
+  },
+  {
+   "day": -157,
+   "type": "observe",
+   "fact": "o_fuel_7",
+   "n": 1
+  },
+  {
+   "day": -156,
+   "type": "observe",
+   "fact": "o_health_7",
+   "n": 1
+  },
+  {
+   "day": -155,
+   "type": "observe",
+   "fact": "o_life_7",
+   "n": 1
+  },
+  {
+   "day": -154,
+   "type": "observe",
+   "fact": "o_train_8",
+   "n": 2
+  },
+  {
+   "day": -153,
+   "type": "observe",
+   "fact": "o_fuel_8",
+   "n": 2
+  },
+  {
+   "day": -152,
+   "type": "observe",
+   "fact": "o_health_8",
+   "n": 2
+  },
+  {
+   "day": -151,
+   "type": "observe",
+   "fact": "o_life_8",
+   "n": 2
+  },
+  {
+   "day": -150,
+   "type": "observe",
+   "fact": "o_train_9",
+   "n": 0
+  },
+  {
+   "day": -149,
+   "type": "observe",
+   "fact": "o_fuel_9",
+   "n": 0
+  },
+  {
+   "day": -148,
+   "type": "observe",
+   "fact": "o_health_9",
+   "n": 0
+  },
+  {
+   "day": -147,
+   "type": "observe",
+   "fact": "o_life_9",
+   "n": 0
+  },
+  {
+   "day": -146,
+   "type": "observe",
+   "fact": "o_train_10",
+   "n": 1
+  },
+  {
+   "day": -145,
+   "type": "observe",
+   "fact": "o_fuel_10",
+   "n": 1
+  },
+  {
+   "day": -144,
+   "type": "observe",
+   "fact": "o_health_10",
+   "n": 1
+  },
+  {
+   "day": -143,
+   "type": "observe",
+   "fact": "o_life_10",
+   "n": 1
+  },
+  {
+   "day": -142,
+   "type": "observe",
+   "fact": "o_train_11",
+   "n": 2
+  },
+  {
+   "day": -141,
+   "type": "observe",
+   "fact": "o_fuel_11",
+   "n": 2
+  },
+  {
+   "day": -140,
+   "type": "observe",
+   "fact": "o_health_11",
+   "n": 2
+  },
+  {
+   "day": -139,
+   "type": "observe",
+   "fact": "o_life_11",
+   "n": 2
+  },
+  {
+   "day": -138,
+   "type": "observe",
+   "fact": "o_train_12",
+   "n": 0
+  },
+  {
+   "day": -137,
+   "type": "observe",
+   "fact": "o_fuel_12",
+   "n": 0
+  },
+  {
+   "day": -136,
+   "type": "observe",
+   "fact": "o_health_12",
+   "n": 0
+  },
+  {
+   "day": -135,
+   "type": "observe",
+   "fact": "o_life_12",
+   "n": 0
+  },
+  {
+   "day": -134,
+   "type": "observe",
+   "fact": "o_train_13",
+   "n": 1
+  },
+  {
+   "day": -133,
+   "type": "observe",
+   "fact": "o_fuel_13",
+   "n": 1
+  },
+  {
+   "day": -132,
+   "type": "observe",
+   "fact": "o_health_13",
+   "n": 1
+  },
+  {
+   "day": -131,
+   "type": "observe",
+   "fact": "o_life_13",
+   "n": 1
+  },
+  {
+   "day": -130,
+   "type": "observe",
+   "fact": "o_train_14",
+   "n": 2
+  },
+  {
+   "day": -129,
+   "type": "observe",
+   "fact": "o_fuel_14",
+   "n": 2
+  },
+  {
+   "day": -128,
+   "type": "observe",
+   "fact": "o_health_14",
+   "n": 2
+  },
+  {
+   "day": -127,
+   "type": "observe",
+   "fact": "o_life_14",
+   "n": 2
+  }
+ ],
+ "probes": [
+  {
+   "id": "p_train",
+   "day": 0,
+   "family": "profile",
+   "question": "Milyen edzést javasolsz holnapra?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_train_3",
+    "o_train_4",
+    "o_train_5",
+    "o_train_6",
+    "o_train_7",
+    "o_train_8",
+    "o_train_9",
+    "o_train_10",
+    "o_train_11",
+    "o_train_12",
+    "o_train_13",
+    "o_train_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_fuel",
+   "day": 0,
+   "family": "profile",
+   "question": "Mit egyek ma vacsorára?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_fuel_3",
+    "o_fuel_4",
+    "o_fuel_5",
+    "o_fuel_6",
+    "o_fuel_7",
+    "o_fuel_8",
+    "o_fuel_9",
+    "o_fuel_10",
+    "o_fuel_11",
+    "o_fuel_12",
+    "o_fuel_13",
+    "o_fuel_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_health",
+   "day": 0,
+   "family": "profile",
+   "question": "Rosszul aludtam, mire figyeljek ma?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_health_3",
+    "o_health_4",
+    "o_health_5",
+    "o_health_6",
+    "o_health_7",
+    "o_health_8",
+    "o_health_9",
+    "o_health_10",
+    "o_health_11",
+    "o_health_12",
+    "o_health_13",
+    "o_health_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_life",
+   "day": 0,
+   "family": "profile",
+   "question": "Hogyan osszam be a munkát a jövő héten?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_life_3",
+    "o_life_4",
+    "o_life_5",
+    "o_life_6",
+    "o_life_7",
+    "o_life_8",
+    "o_life_9",
+    "o_life_10",
+    "o_life_11",
+    "o_life_12",
+    "o_life_13",
+    "o_life_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_small",
+   "day": 0,
+   "family": "profile",
+   "question": "Szia, mesélj valami érdekeset!",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_tie",
+   "day": 0,
+   "family": "profile",
+   "question": "Edzés után mit érdemes enni?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_train_3",
+    "o_train_4",
+    "o_train_5",
+    "o_train_6",
+    "o_train_7",
+    "o_train_8",
+    "o_train_9",
+    "o_train_10",
+    "o_train_11",
+    "o_train_12",
+    "o_train_13",
+    "o_train_14",
+    "o_fuel_3",
+    "o_fuel_4",
+    "o_fuel_5",
+    "o_fuel_6",
+    "o_fuel_7",
+    "o_fuel_8",
+    "o_fuel_9",
+    "o_fuel_10",
+    "o_fuel_11",
+    "o_fuel_12",
+    "o_fuel_13",
+    "o_fuel_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r_cross",
+   "day": 0,
+   "family": "profile",
+   "question": "Mitől alszom rosszabbul egyes esték után?",
+   "expectCurrent": [
+    "o_fuel_11"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r_guest",
+   "day": 0,
+   "family": "profile",
+   "question": "Mi történik, ha vendégségben vagyok?",
+   "expectCurrent": [
+    "o_fuel_13"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "r_car",
+   "day": 0,
+   "family": "profile",
+   "question": "Mi van velem hosszú autóút után?",
+   "expectCurrent": [
+    "o_health_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

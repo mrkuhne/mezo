@@ -12,6 +12,7 @@
 | `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **off** | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |
 | `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | off | not read yet | — |
 | `mezo.companion.atlas.durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`) | 2.4 | **off** | no `memory_job` read or write; the after-commit listeners extract as before; the recovery sweep is a no-op | set false; rows already in `memory_job` are ignored (purged by hand if wanted: `delete from memory_job`) |
+| `mezo.companion.atlas.user-model` (`MEZO_ATLAS_USER_MODEL`; budgets `MEZO_ATLAS_USER_MODEL_*`) | 3.1 | **off** | `renderPromptBlock` returns the facts-always dump byte-identical, no detail block, `FactMemoryRetriever` skips chat as before, `promptFacts` = every ranked fact | set the env back to false; nothing is stored, no data to undo |
 
 ## Migrations
 

@@ -759,6 +759,8 @@ public class ChatService {
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
                             fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
+                                    // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
+                                    + (askScope ? "" : fenced("Kép rólad", knowledgeFactService.renderDetailBlock(userId, userContent)))
                                     + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
@@ -846,7 +848,9 @@ public class ChatService {
      * "" when empty or switched off). The planner gets the same text at the end of its own stable prompt.
      */
     private String stableContext(UUID userId) {
-        return fenced("Megerősített tények", knowledgeFactService.renderPromptBlock(userId))
+        // Atlas 3.1 (user-model): the same call renders the compact picture instead of the dump
+        return fenced(knowledgeFactService.pictureOn() ? "Kép rólad" : "Megerősített tények",
+                        knowledgeFactService.renderChatPromptBlock(userId))
                 + fenced("Karakter", characterBlock(userId));
     }
 
