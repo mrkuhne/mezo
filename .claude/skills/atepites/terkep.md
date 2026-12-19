@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 6 / 38 kész** (a Zárás nélkül). Következő: **a Keret (1) és a Napló aloldalai (11)** (az öt főoldal, A2–A6 kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 7 / 38 kész** (a Zárás nélkül). Következő: **a Ma aloldalai (8) és a Napló aloldalai (11)** (a saját alkalmukban), utánuk **a Beszélgetés · váz (2)**: a főoldal nélküli részek színe eldőlt, semleges (#274) (az öt főoldal, A2–A6 és a Keret kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
