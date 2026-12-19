@@ -352,6 +352,12 @@ Budgets (properties, read only with their switch): `user-model-compact-chars` 60
   line + the old wording + how it changed), in the style of „Legutóbb ehhez kellett”; on the Tudás page the facts
   that ended leave the current shelves and sit on one shelf „Már nem érvényes” (opening one shows since when and why).
   One combined VoiceOver label per row, Dynamic Type to the largest sizes, no arrows in text, no emoji.
+- **Spike (2026-12-19, local branch `spike/atlas-phase-3`, throwaway, never merged; fixtures via `-previewTudas
+  page`):** fact page „Korábban” card (caption „nov. 28-ig · újabb váltotta”, the old wording under it); Tudás shelf
+  „Már nem érvényes” (neutral cards, eyebrow „KORÁBBAN”, foot „nov. 28-ig · lejárt”); an ended fact's page opens
+  with a grey „Már nem érvényes” note instead of the certainty card. For the real build: an ended fact's page offers
+  only „Javítom” and „Felejtsd el” (no „Most ne használd”, no usage card), and the date wording drops the day's
+  full stop before „-ig”.
 
 ### Kész, ha… (3.3)
 
