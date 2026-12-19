@@ -97,6 +97,18 @@ public class DailySummaryService {
     private final AppNotificationEmitter appNotificationEmitter;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+
+    /**
+     * Atlas 3.2 ({@code background-synthesis}): the digest of the data the day's summary is written from, or null for
+     * a day with nothing logged. The nightly refresh compares it with the one stored on the summary: a difference is
+     * late data (something logged, edited or removed for that day after its summary was written).
+     */
+    @Transactional(readOnly = true)
+    public String inputDigest(UUID userId, LocalDate date) {
+        String digest = digest(userId, date);
+        return digest == null ? null : io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(digest);
+    }
 
     /**
      * Generates (or returns the existing) summary for one finished day. Returns null for an
@@ -128,6 +140,10 @@ public class DailySummaryService {
         summary.setCreatedBy(userId);
         summary.setSummaryDate(date);
         summary.setNarrative(narrative);
+        if (atlas.backgroundSynthesis()) {
+            // Atlas 3.2: what this narrative was written from, stored with it (same transaction)
+            summary.setInputDigest(io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(digest));
+        }
         DailySummaryEntity saved = dailySummaryRepository.saveAndFlush(summary);
         appNotificationEmitter.emit(userId, AppNotificationKind.MEMORY_NOTE,
                 "Napi összefoglaló kész",

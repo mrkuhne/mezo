@@ -83,6 +83,14 @@ public class ForgetPropagationQuery {
                 .toList();
     }
 
+    /** Atlas 3.2: one rung is hidden (soft-deleted) because what it was condensed from changed; whether it existed. */
+    public boolean hidePeriod(UUID owner, Period period) {
+        return jdbc.update("update period_summary set is_deleted = true where created_by = :owner and not is_deleted"
+                        + " and granularity = :granularity and period_start = :start",
+                new MapSqlParameterSource("owner", owner).addValue("granularity", period.granularity())
+                        .addValue("start", period.periodStart())) > 0;
+    }
+
     /**
      * A stale week/month rung is replaced, not revived: {@code uq_period_summary} is a full unique constraint (a
      * soft-deleted rung would block the regenerated one), so the hidden row and its legacy vector are removed for good

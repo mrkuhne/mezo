@@ -52,6 +52,9 @@ public class DailySummaryJob {
     private final NoteEmbeddingCatchUp noteEmbeddingCatchUp;
     private final ObjectProvider<NoteMentionCatchUp> noteMentionCatchUp;
     private final ObjectProvider<TrainingNoteMentionSweep> trainingNoteMentionSweep;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.service.synthesis.SummaryRefreshService summaryRefresh;
+    private final io.mrkuhne.mezo.feature.companion.service.synthesis.EndedFactSweep endedFactSweep;
 
     @Scheduled(cron = "${mezo.companion.summary.cron}")
     public void run() {
@@ -63,15 +66,31 @@ public class DailySummaryJob {
     public void runFor(UUID userId, LocalDate yesterday) {
         LocalDate from = yesterday.minusDays(properties.summary().catchUpDays() - 1L);
         int generated = 0;
-        for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
+        if (atlas.backgroundSynthesis()) {
+            // Atlas 3.2: the summaries follow late data (digest-driven, bounded per night) instead of write-once,
+            // and a fact whose validity ended since the last night leaves the derived copies
             try {
-                DailySummaryEntity summary = dailySummaryService.generate(userId, date);
-                if (summary != null) {
-                    memoryEmbeddingWriter.writeSummary(summary);
-                    generated++;
-                }
+                var outcome = summaryRefresh.run(userId, yesterday);
+                generated = outcome.written() + outcome.refreshed();
             } catch (Exception e) {
-                log.warn("Daily summary failed for user {} on {}", userId, date, e);
+                log.warn("Summary refresh failed for user {}", userId, e);
+            }
+            try {
+                endedFactSweep.run(userId);
+            } catch (Exception e) {
+                log.warn("Ended-fact sweep failed for user {}", userId, e);
+            }
+        } else {
+            for (LocalDate date = from; !date.isAfter(yesterday); date = date.plusDays(1)) {
+                try {
+                    DailySummaryEntity summary = dailySummaryService.generate(userId, date);
+                    if (summary != null) {
+                        memoryEmbeddingWriter.writeSummary(summary);
+                        generated++;
+                    }
+                } catch (Exception e) {
+                    log.warn("Daily summary failed for user {} on {}", userId, date, e);
+                }
             }
         }
         // The catch-up pass HEALS the listener's toggle, it must not BYPASS it: turns are
