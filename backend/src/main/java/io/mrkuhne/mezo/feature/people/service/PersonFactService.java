@@ -59,6 +59,8 @@ public class PersonFactService {
      *  kept 3 of 5 people's facts from a single sentence. Now 3 per person per source, 15 overall. */
     static final int MAX_FACTS_PER_PERSON_PER_SOURCE = 3;
     static final int MAX_FACTS_PER_SOURCE = 15;
+    /** mezo-r36n9.485.29: how many facts one linked capture may retire by name. */
+    static final int MAX_RETIRED_PER_SOURCE = 2;
     private static final Set<String> CONFIDENCES = Set.of("low", "medium", "high");
     private static final String CONFIDENCE_FALLBACK = "medium";
     private static final String STATUS_ACTIVE = "active";
@@ -150,17 +152,29 @@ public class PersonFactService {
     /** The named replacements of a linked capture: an owned, live, ACTIVE fact of the capture's person; never the
      *  fact whose text the capture restates (a restated text is a duplicate and would leave nothing active). */
     private void retireNamed(UUID userId, List<PersonFactCapture> captures) {
+        int retired = 0;
         for (PersonFactCapture c : captures) {
             if (c.replacesFactId() == null || c.personId() == null) {
                 continue;
             }
-            personFactRepository.findByIdAndCreatedByAndPersonIdAndDeletedFalse(c.replacesFactId(), userId, c.personId())
+            if (retired >= MAX_RETIRED_PER_SOURCE) {
+                break; // one answer never empties a person's memory: a retired text is vetoed for good
+            }
+            PersonFactEntity named = personFactRepository
+                .findByIdAndCreatedByAndPersonIdAndDeletedFalse(c.replacesFactId(), userId, c.personId())
                 .filter(PersonFactEntity::isActive)
                 .filter(f -> c.text() == null || !normalize(f.getFactText()).equals(normalize(c.text())))
-                .ifPresent(f -> {
-                    f.setActive(false);
-                    personFactRepository.save(f);
-                });
+                // a replacement retires only its own kind (a preference never retires a sensitivity); a pure
+                // retraction (no text) names the fact itself
+                .filter(f -> c.text() == null || f.getKind().equals(c.kind()))
+                .orElse(null);
+            if (named != null) {
+                named.setActive(false);
+                personFactRepository.save(named);
+                retired++;
+                log.info("Person fact {} retired by a named {} from the chat", named.getId(),
+                        c.text() == null ? "retraction" : "replacement");
+            }
         }
     }
 

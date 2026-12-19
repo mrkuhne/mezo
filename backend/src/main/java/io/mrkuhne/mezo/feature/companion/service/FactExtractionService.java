@@ -234,7 +234,9 @@ public class FactExtractionService {
         LocalDate today = ownerToday.today();
         // Atlas 2.3: what the owner's „jegyezd meg” points at (switch on) — it also rides along in the model's request
         String rememberScope = atlas.explicitRememberActive() ? RememberIntent.scope(userContent) : "";
-        String systemPrompt = systemPrompt(atlas.supersedeOnCorrection(), userOnly, structured, today, rememberScope);
+        // B7: a sentence the evidence rule refuses never reaches the model — not through the scope line either
+        String systemPrompt = systemPrompt(atlas.supersedeOnCorrection(), userOnly, structured, today,
+                userOnly ? MemoryEvidence.usableText(rememberScope) : rememberScope);
         String raw;
         try {
             raw = llmCallContextHolder.runWith(

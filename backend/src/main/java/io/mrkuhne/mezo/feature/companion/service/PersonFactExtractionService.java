@@ -26,7 +26,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -106,6 +105,7 @@ public class PersonFactExtractionService {
     /** mezo-r36n9.485.29: the linked context reads the previous message and detects named persons (read-only). */
     private final AiMessageRepository messageRepository;
     private final ObjectProvider<MentionDetectionService> mentionDetection;
+    private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
     record ExtractedPersonFact(String name, String kind, String fact, String confidence, String modality,
@@ -170,7 +170,8 @@ public class PersonFactExtractionService {
             return 0;
         }
         ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
-        List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
+        List<ExtractedPersonFact> parsed = parse(raw);
+        List<PersonFactService.PersonFactCapture> captures = parsed.stream()
                 .filter(f -> !structured || asserted(f))
                 .map(f -> structured ? capped(f, evidence) : f)
                 .map(f -> resolve(known, f, listed))
@@ -179,16 +180,36 @@ public class PersonFactExtractionService {
                 .filter(c -> c.text() == null || relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {
+            recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), 0, 0, 0, parsed.size()));
             return 0;
         }
         // S8 (mezo-d6ivw.12): gate + save in ONE transaction — the gate's FOR SHARE must be held
         // until the capture commits, or a forget could slip in between.
         // Atlas 2.4: and an earlier run of this turn's job that already saved makes a replay save nothing
-        Integer saved = transactionTemplate.execute(status -> extractionGate.isBlocked(userMessageId)
-                || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId) ? 0
-                : facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures,
-                        structured).size());
+        Integer saved = transactionTemplate.execute(status -> {
+            if (extractionGate.isBlocked(userMessageId)
+                    || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId)) {
+                return 0;
+            }
+            int stored = facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures,
+                    structured).size();
+            // what was not stored was already known, vetoed, or a named retraction — the request did something
+            recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), stored, 0, captures.size() - stored,
+                    parsed.size() - captures.size()));
+            return stored;
+        });
         return saved == null ? 0 : saved;
+    }
+
+    /** mezo-r36n9.485.29: the turn's counts on its PERSON_FACT_EXTRACTION job — the honest follow-up line reads them.
+     *  Never fails the extraction. */
+    private void recordOutcome(UUID userMessageId, MemoryTurnOutcome outcome) {
+        try {
+            memoryJobs.recordOutcome(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId, outcome);
+        } catch (RuntimeException e) {
+            log.warn("Person-fact outcome of message {} could not be recorded: {}", userMessageId, e.toString());
+        }
+        log.info("Person-fact extraction outcome for message {}: {}", userMessageId, outcome.describe());
     }
 
     /** Atlas 2.1: only the user's own assertion about a person is kept (a missing label counts as asserted). */
@@ -216,11 +237,33 @@ public class PersonFactExtractionService {
             return List.of();
         }
         try {
-            return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
+            // item by item: one malformed optional field („replaces”: "1.", „retract”: "igen") names nothing and
+            // costs nothing else of the answer
+            List<ExtractedPersonFact> items = new ArrayList<>();
+            for (tools.jackson.databind.JsonNode n : objectMapper.readTree(raw.substring(start, end + 1))) {
+                if (!n.isObject()) {
+                    continue;
+                }
+                tools.jackson.databind.JsonNode replaces = n.path("replaces");
+                Integer number = replaces.isIntegralNumber() ? Integer.valueOf(replaces.intValue())
+                        : replaces.isString() && replaces.asString().strip().matches("\\d{1,3}")
+                                ? Integer.valueOf(replaces.asString().strip()) : null;
+                tools.jackson.databind.JsonNode retract = n.path("retract");
+                boolean withdrawn = retract.isBoolean() ? retract.booleanValue()
+                        : retract.isString() && "true".equalsIgnoreCase(retract.asString().strip());
+                items.add(new ExtractedPersonFact(text(n, "name"), text(n, "kind"), text(n, "fact"),
+                        text(n, "confidence"), text(n, "modality"), text(n, "quote"), number, withdrawn));
+            }
+            return items;
         } catch (Exception e) {
             log.warn("Person-fact extraction answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
+    }
+
+    private static String text(tools.jackson.databind.JsonNode item, String field) {
+        tools.jackson.databind.JsonNode value = item.path(field);
+        return value.isValueNode() && !value.isNull() ? value.asString() : null;
     }
 
     private static String oneLine(String text) {
@@ -245,7 +288,9 @@ public class PersonFactExtractionService {
                         .findFirstByConversationIdAndRoleAndCreatedByAndDeletedFalseAndCreatedAtLessThanOrderByCreatedAtDesc(
                                 current.getConversation().getId(), AiMessageEntity.ROLE_USER, userId,
                                 current.getCreatedAt()).orElse(null);
-                if (before != null && !before.isExtractionBlocked()) {
+                // a message written while learning was paused is no context either
+                if (before != null && !before.isExtractionBlocked()
+                        && !learningPause.isPausedRecord(userId, before.getCreatedAt())) {
                     String usable = oneLine(MemoryEvidence.usableText(before.getContent()));
                     if (!usable.isBlank()) {
                         previous = usable.length() > PREVIOUS_MAX_CHARS ? usable.substring(0, PREVIOUS_MAX_CHARS) + "…"
@@ -273,7 +318,9 @@ public class PersonFactExtractionService {
                 if (!names.containsKey(personId)) {
                     continue; // a candidate / archived person: no facts are written for it
                 }
-                for (PersonFactEntity f : facts.byPerson(userId, personId).stream().limit(FACTS_PER_PERSON).toList()) {
+                // a muted fact (include_in_prompt = false) is never sent to a model — here neither
+                for (PersonFactEntity f : facts.byPerson(userId, personId).stream()
+                        .filter(PersonFactEntity::isIncludeInPrompt).limit(FACTS_PER_PERSON).toList()) {
                     if (listed.size() >= FACTS_TOTAL) {
                         break;
                     }
@@ -325,7 +372,9 @@ public class PersonFactExtractionService {
                 && listed.get(f.replaces() - 1).personId().equals(personId)) {
             replaces = listed.get(f.replaces() - 1).factId();
         }
-        boolean storable = f.fact() != null && !f.fact().isBlank() && PersonFactEntity.KINDS.contains(f.kind());
+        // „retract” says the corrected value is not to be kept (a one-off moved to another day) — its text is dropped
+        boolean storable = f.fact() != null && !f.fact().isBlank() && PersonFactEntity.KINDS.contains(f.kind())
+                && !Boolean.TRUE.equals(f.retract());
         if (!storable) {
             // nothing to save: only a named, valid replacement of a withdrawn fact is left to do
             return replaces != null && Boolean.TRUE.equals(f.retract())

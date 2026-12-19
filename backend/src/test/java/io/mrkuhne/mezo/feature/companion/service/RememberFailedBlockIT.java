@@ -144,6 +144,27 @@ class RememberFailedBlockIT extends AbstractIntegrationTest {
         assertThat(followUp(chat)).as("a person fact was kept from that message").isEmpty();
     }
 
+    /** Final review 1: a person request that was a duplicate or a retraction DID something — no false „nem sikerült”. */
+    @Test
+    void testBlock_shouldStayOut_whenThePersonJobRecordedAKnownOrRetiredFact() {
+        Chat chat = askedAndExtracted("atlas-485-29-b6b@test.local", NOTHING);
+        jobs.insert(chat.user(), MemoryJobs.PERSON_FACT_EXTRACTION, chat.asked().getId(), null, null);
+        jobs.recordOutcome(MemoryJobs.PERSON_FACT_EXTRACTION, chat.asked().getId(),
+                "{\"outcome\":{\"extracted\":1,\"stored\":0,\"proposed\":0,\"known\":1,\"dropped\":0}}");
+        jobs.markWritten(MemoryJobs.PERSON_FACT_EXTRACTION, chat.asked().getId(), Instant.now());
+
+        assertThat(followUp(chat)).isEmpty();
+    }
+
+    /** Final review 2: he simply asks again — the remember block answers that turn, not two opposite orders. */
+    @Test
+    void testBlock_shouldStayOut_whenTheCurrentMessageAsksAgain() {
+        Chat chat = askedAndExtracted("atlas-485-29-b6c@test.local", NOTHING);
+
+        assertThat(blocks.rememberFailedBlock(chat.user(), chat.conversation().getId(), "Jegyezd meg: balkezes vagyok."))
+                .isEmpty();
+    }
+
     @Test
     void testBlock_shouldShowOnTheVeryNextTurnOnly() {
         Chat chat = askedAndExtracted("atlas-485-29-b7@test.local", NOTHING);

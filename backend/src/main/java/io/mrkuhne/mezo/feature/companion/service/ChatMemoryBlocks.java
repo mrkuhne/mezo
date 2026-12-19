@@ -196,7 +196,8 @@ public class ChatMemoryBlocks {
                 + "fontos dátum; mire érzékeny. Ha amit kér, valamelyikbe belefér, erősítsd meg egyetlen rövid "
                 + "mondatban, hogy feljegyezted róla. Ha egyikbe sem fér bele (például egy külső tulajdonság, mint "
                 + "a hajszín, vagy egy egyszeri terv), mondd meg egyetlen rövid mondatban, hogy az ilyesmit az "
-                + "emberekről egyelőre nem tudod megjegyezni. Soha ne mondd, hogy {{NÉV}} nem mondott valamit "
+                + "emberekről egyelőre nem tudod megjegyezni. Amit ugyanebben az üzenetben saját magáról állít, azt "
+                + "a szokott módon megjegyzed. Soha ne mondd, hogy {{NÉV}} nem mondott valamit "
                 + "magáról, és ne beszélj automatikus mentésről.");
     }
 
@@ -243,7 +244,8 @@ public class ChatMemoryBlocks {
     static final String REMEMBER_FAILED_TEXT = "{{NÉV}} az előző üzenetében arra kért, hogy jegyezz meg valamit, de "
             + "belőle SEMMIT nem tartottál meg (a mentés nem talált megjegyezhető állítást). Ha az előző válaszod "
             + "azt mondta, hogy megjegyezted, mondd meg röviden a válaszod elején, hogy mégsem sikerült, és kérd meg, "
-            + "hogy mondja el még egyszer, egyetlen egyszerű mondatban. Ne állítsd, hogy bármit megjegyeztél.";
+            + "hogy mondja el még egyszer, egyetlen egyszerű mondatban. Ha az előző válaszodban már megmondtad, hogy "
+            + "nem tudod megjegyezni, ne ismételd meg, és ne említsd ezt a sort. Ne állítsd, hogy bármit megjegyeztél.";
 
     /** How many of the newest rows are looked at to find the previous user message (replies and notes sit between). */
     private static final int PREVIOUS_LOOKUP_ROWS = 6;
@@ -257,9 +259,10 @@ public class ChatMemoryBlocks {
      */
     public String rememberFailedBlock(UUID userId, UUID conversationId, String currentUserContent) {
         try {
+            // he asks again: this turn's remember block answers it — never two opposite orders in one prompt
             if (conversationId == null || !atlas.explicitRememberActive() || !atlas.durableJobs()
-                    || (ForgetIntent.soundsLikeForgetRequest(currentUserContent)
-                            && !RememberIntent.matches(currentUserContent))) {
+                    || RememberIntent.matches(currentUserContent)
+                    || ForgetIntent.soundsLikeForgetRequest(currentUserContent)) {
                 return "";
             }
             AiMessageEntity previous = messageRepository
@@ -287,6 +290,11 @@ public class ChatMemoryBlocks {
         }
         MemoryJobQuery.Job personJob = memoryJobs.find(MemoryJobs.PERSON_FACT_EXTRACTION, messageId).orElse(null);
         if (personJob != null && !MemoryJobQuery.DONE.equals(personJob.status())) {
+            return false;
+        }
+        // a person request that was already known, or only withdrew a fact, did something: no „nem sikerült”
+        if (personJob != null && !MemoryTurnOutcome.read(objectMapper, personJob.payload())
+                .map(MemoryTurnOutcome::keptNothing).orElse(true)) {
             return false;
         }
         PersonFactService people = personFacts.getIfAvailable();

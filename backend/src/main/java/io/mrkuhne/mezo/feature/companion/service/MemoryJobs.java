@@ -137,8 +137,13 @@ public class MemoryJobs {
      * replay never counts twice. Off, or no job row: nothing.
      */
     public void recordOutcome(UUID sourceId, MemoryTurnOutcome outcome) {
+        recordOutcome(FACT_EXTRACTION, sourceId, outcome);
+    }
+
+    /** As {@link #recordOutcome(UUID, MemoryTurnOutcome)} for a named job kind (the person extraction records too). */
+    public void recordOutcome(String kind, UUID sourceId, MemoryTurnOutcome outcome) {
         if (active() && sourceId != null) {
-            query.recordOutcome(FACT_EXTRACTION, sourceId, outcome.toJson());
+            query.recordOutcome(kind, sourceId, outcome.toJson());
         }
     }
 

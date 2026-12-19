@@ -85,7 +85,7 @@ class ChatMemoryBlocksAtlasIT extends AbstractIntegrationTest {
         assertThat(block).contains("[Megjegyzést kért]").contains("Zalán")
                 .contains("mit szeret vagy nem szeret").contains("a kapcsolat állapota")
                 .contains("rendszeres közös tevékenység").contains("fontos dátum").contains("mire érzékeny")
-                .contains("egyelőre nem tudod megjegyezni")
+                .contains("egyelőre nem tudod megjegyezni").contains("saját magáról állít")
                 .doesNotContain("más emberről szól").doesNotContain("magáról mond")
                 .doesNotContain("automatikusan");
     }

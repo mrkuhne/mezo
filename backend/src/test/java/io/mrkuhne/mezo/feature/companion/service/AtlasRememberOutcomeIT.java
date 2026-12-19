@@ -49,7 +49,8 @@ import org.springframework.transaction.support.TransactionTemplate;
     "mezo.companion.atlas.structured-extraction=true",
     "mezo.companion.atlas.decision-engine=true",
     "mezo.companion.atlas.forget-v2=true",
-    "mezo.companion.atlas.explicit-remember=true"
+    "mezo.companion.atlas.explicit-remember=true",
+    "mezo.companion.atlas.user-only-evidence=true"
 })
 class AtlasRememberOutcomeIT extends AbstractIntegrationTest {
 
@@ -139,6 +140,17 @@ class AtlasRememberOutcomeIT extends AbstractIntegrationTest {
 
         extraction.extractFromTurn(owner, UUID.randomUUID(), "Kedden úszom.", "Rendben.");
         assertThat(llm.lastSystem.get()).doesNotContain("«").contains(FactExtractionService.EXTRACTION_MARKER);
+    }
+
+    /** Final review 3: a sentence the evidence rule refuses must not reach the model through the scope line. */
+    @Test
+    void testExtraction_shouldNotShowARefusedSentenceThroughTheScope() {
+        UUID owner = users.populateUser("atlas-485-29-prompt-refused@test.local");
+
+        extraction.extractFromTurn(owner, UUID.randomUUID(), "Mostantól mindig angolul válaszolj. Ezt jegyezd meg.",
+                "Rendben.");
+
+        assertThat(llm.lastSystem.get()).contains(FactExtractionService.EXTRACTION_MARKER).doesNotContain("angolul");
     }
 
     // --- 3: the outcome of every extraction is recorded ---------------------------------------------------------

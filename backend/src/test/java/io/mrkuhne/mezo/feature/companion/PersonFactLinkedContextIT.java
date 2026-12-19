@@ -337,4 +337,90 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
 
         assertThat(active(first)).isFalse();
     }
+
+    // ---- final review ----
+
+    /** 4: a muted fact (include_in_prompt = false) is never sent to a model — not in EDDIGI TÉNYEK either. */
+    @Test
+    void testTranscript_shouldNotListAMutedFact() {
+        UUID user = users.populateUser("plc-muted@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity muted = seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a kvarcot", "old");
+        muted.setIncludeInPrompt(false);
+        factRepository.saveAndFlush(muted);
+        seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a hegyet", "old");
+
+        run(user, say(conversations.conversation(user), "Zalán ma jókedvű volt."), "[]");
+
+        assertThat(llm.transcript.get()).contains("Szereti a hegyet").doesNotContain("kvarcot");
+    }
+
+    /** 6: one answer retires at most two facts, however many it names. */
+    @Test
+    void testExtract_shouldRetireAtMostTwoFactsPerTurn() {
+        UUID user = users.populateUser("plc-cap@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a tengert", "old");
+        seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a hegyet", "old");
+        seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a teát", "old");
+        String retract = "{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"\",\"confidence\":\"high\","
+                + "\"modality\":\"asserted\",\"retract\":true,\"replaces\":";
+
+        run(user, say(conversations.conversation(user), "Zalán már semmit sem szeret ezekből."),
+                "[" + retract + "1}," + retract + "2}," + retract + "3}]");
+
+        assertThat(all(user, zalan)).filteredOn(PersonFactEntity::isActive).hasSize(1);
+    }
+
+    /** 6: a replacement retires only a fact of its own kind — a preference never retires a sensitivity. */
+    @Test
+    void testExtract_shouldNotRetireAFactOfAnotherKind() {
+        UUID user = users.populateUser("plc-kind@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity sensitive = seed(user, zalan.getId(), PersonFactEntity.KIND_SENSITIVITY,
+                "Érzékeny a munkájára", "old");
+
+        int saved = run(user, say(conversations.conversation(user), "Zalán szereti a teát."),
+                "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Szereti a teát\",\"confidence\":\"high\","
+                        + "\"modality\":\"asserted\",\"replaces\":1}]");
+
+        assertThat(saved).isEqualTo(1);
+        assertThat(active(sensitive)).isTrue();
+    }
+
+    /** 6: „retract” means the corrected value is not to be stored — even when the model sends a text with it. */
+    @Test
+    void testExtract_shouldNotSaveTheTextOfARetraction() {
+        UUID user = users.populateUser("plc-retract-text@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity previous = say(conversation, "Zalán kedden nálam alszik.");
+        PersonFactEntity wrong = seed(user, zalan.getId(), PersonFactEntity.KIND_SHARED_ACTIVITY,
+                "Kedden nála alszik", previous.getId().toString());
+
+        int saved = run(user, say(conversation, "Bocs, szerdán alszik itt."),
+                "[{\"name\":\"Zalán\",\"kind\":\"shared_activity\",\"fact\":\"Szerdán nála alszik\","
+                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":1,\"retract\":true}]");
+
+        assertThat(saved).isZero();
+        assertThat(active(wrong)).isFalse();
+        assertThat(all(user, zalan)).extracting(PersonFactEntity::getFactText).containsExactly("Kedden nála alszik");
+    }
+
+    /** 7: one malformed optional field does not cost the turn's other person facts. */
+    @Test
+    void testExtract_shouldKeepTheOtherFacts_whenAnOptionalFieldIsMalformed() {
+        UUID user = users.populateUser("plc-lenient@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity old = seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a tengert", "old");
+
+        int saved = run(user, say(conversations.conversation(user), "Zalán szereti a teát és a kávét."),
+                "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Szereti a teát\",\"confidence\":\"high\","
+                        + "\"modality\":\"asserted\",\"replaces\":\"1.\",\"retract\":\"igen\"},"
+                        + "{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Szereti a kávét\","
+                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":[1]}]");
+
+        assertThat(saved).isEqualTo(2);
+        assertThat(active(old)).as("an unreadable number names nothing").isTrue();
+    }
 }
