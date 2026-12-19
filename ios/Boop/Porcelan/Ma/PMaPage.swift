@@ -61,9 +61,14 @@ struct PMaPage: View {
         } content: {
             hero
             if waiting { PMaSkeleton().transition(.opacity) }
+            #if DEBUG
+            // stills only (`-previewNightsTop YES`): the empty card right under the readings, where a still can see it
+            if let s = Self.previewLearning, UserDefaults.standard.bool(forKey: "previewNightsTop") { emptyTile(s) }
+            #endif
+            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first) { _ in } }
             ForEach(sections, id: \.self) { section($0) }
             if brief == nil, !waiting, pastDay == nil, problemNote == nil {
-                emptyTile(napEmptyState(link))
+                emptyTile(Self.previewLearning ?? napEmptyState(link))
             }
         }
         .task(id: vitals != nil) { await vitals?.load() }
@@ -341,11 +346,29 @@ struct PMaPage: View {
         .background(RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous).fill(PC.warmSoft))
     }
 
+    /// The first days' steps (`Porcelan/Indulas/PElsoLepesek.swift`, mezo-r36n9.421.18). First cut: the sample only.
+    private var firstSteps: ElsoLepesek? {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "previewFirstSteps") ? .sample : nil
+        #else
+        nil
+        #endif
+    }
+    private static var previewLearning: NapEmptyState? {
+        #if DEBUG
+        let n = UserDefaults.standard.integer(forKey: "previewNights")
+        return n > 0 ? .learning(nights: n) : nil
+        #else
+        nil
+        #endif
+    }
+
     private func emptyTile(_ state: NapEmptyState) -> some View {
         let copy = napCopy(state)
         return VStack(alignment: .leading, spacing: 12) {
             Text(copy.title).font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-            Text(copy.sentence).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            if case .learning(let nights) = state { PMaTanulas(nights: nights) }
+            else { Text(copy.sentence).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
             if let action = copy.action {
                 PCPrimaryButton(action, compact: true) {
                     switch state {
