@@ -47,6 +47,62 @@ struct ElsoLepesek: Equatable {
     #if DEBUG
     static let sample = ElsoLepesek(steps: [.etkezes, .checkin, .zaras], done: [.etkezes])
     #endif
+
+    /// The card for now, or nil: the first run was not finished in the new flow on this device, three calendar days
+    /// have passed since (it leaves at the start of the fourth), or every step is done. `remembered` are the steps
+    /// already seen done on an earlier day (today's meal list no longer shows yesterday's meal).
+    static func of(finishedAt: Date?, now: Date, calendar: Calendar, skippedWeight: Bool, hasWeight: Bool,
+                   hasMeal: Bool, hasCheckIn: Bool, hasClose: Bool, remembered: Set<Step> = []) -> ElsoLepesek? {
+        guard let finishedAt,
+              let end = calendar.date(byAdding: .day, value: 4, to: calendar.startOfDay(for: finishedAt)),
+              now < end else { return nil }
+        let steps: [Step] = (skippedWeight ? [.merleg] : []) + [.etkezes, .checkin, .zaras]
+        var done = remembered.intersection(steps)
+        if hasWeight, skippedWeight { done.insert(.merleg) }
+        if hasMeal { done.insert(.etkezes) }
+        if hasCheckIn { done.insert(.checkin) }
+        if hasClose { done.insert(.zaras) }
+        let card = ElsoLepesek(steps: steps, done: done)
+        return card.finished ? nil : card
+    }
+}
+
+extension IndulasMemory {
+    /// The first steps seen done, kept for the card's three days.
+    var firstStepsDone: Set<ElsoLepesek.Step> {
+        get { Set((store.stringArray(forKey: "atlas.indulas.\(userId).firstStepsDone") ?? []).compactMap(ElsoLepesek.Step.init(rawValue:))) }
+        nonmutating set { store.set(newValue.map(\.rawValue).sorted(), forKey: "atlas.indulas.\(userId).firstStepsDone") }
+    }
+    /// The first run skipped the weigh-in (the card then starts with it).
+    var skippedWeight: Bool {
+        get { store.bool(forKey: "atlas.indulas.\(userId).skippedWeight") }
+        nonmutating set { store.set(newValue, forKey: "atlas.indulas.\(userId).skippedWeight") }
+    }
+}
+
+/// The waiting plan as the short setup's goal change.
+func indulasGoalChange(_ plan: IndulasWaitingPlan) -> (EvadDraft) -> EvadDraft {
+    let trajectory = TDTrajectory(rawValue: plan.trajectory) ?? .maintain
+    let maintain = trajectory == .maintain
+    let tempo = TDTempo.allCases.indices.contains(plan.tempo) ? TDTempo.allCases[plan.tempo] : .kozepes
+    let time = String(format: "%02d:%02d", plan.anchorMinute / 60, plan.anchorMinute % 60)
+    let anchor = EvadSleepAnchor(anchor: plan.wake ? "WAKE" : "BED", time: time)
+    return { tdGoalDraft(base: $0, trajectory: trajectory.rawValue, targetKg: maintain ? nil : plan.targetKg,
+                         tempo: maintain ? nil : tempo, anchor: anchor) }
+}
+
+/// The goal chosen without a weigh-in is applied once, when the first weigh-in exists. True when it was applied now
+/// (and forgotten); a failed apply keeps it for the next try.
+@MainActor func applyWaitingPlan(memory: IndulasMemory, hasWeight: Bool,
+                                 apply: (IndulasWaitingPlan) async throws -> Void) async -> Bool {
+    guard hasWeight, let plan = memory.waitingPlan else { return false }
+    do {
+        try await apply(plan)
+        memory.waitingPlan = nil
+        return true
+    } catch {
+        return false
+    }
 }
 
 /// The card: a short head with the count drawn, then one row a step.

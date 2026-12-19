@@ -61,11 +61,7 @@ struct PMaPage: View {
         } content: {
             hero
             if waiting { PMaSkeleton().transition(.opacity) }
-            #if DEBUG
-            // stills only (`-previewNightsTop YES`): the empty card right under the readings, where a still can see it
-            if let s = Self.previewLearning, UserDefaults.standard.bool(forKey: "previewNightsTop") { emptyTile(s) }
-            #endif
-            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first) { _ in } }
+            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first, onOpen: openFirstStep) }
             ForEach(sections, id: \.self) { section($0) }
             if brief == nil, !waiting, pastDay == nil, problemNote == nil {
                 emptyTile(Self.previewLearning ?? napEmptyState(link))
@@ -96,6 +92,10 @@ struct PMaPage: View {
             if let szokasok { SzokasokDoor.room(store: szokasok, onOpenLog: { onRoom($0.room) }) }
         }
         .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
+        // the first days (mezo-r36n9.421.18): a done step stays ticked; the goal chosen without a weigh-in is applied
+        // once, after the first one
+        .onChange(of: firstSteps?.done) { _, done in if let done, let m = firstRunMemory { m.firstStepsDone.formUnion(done) } }
+        .task(id: suly?.snapshot?.logs.isEmpty == false) { await applyFirstRunPlan() }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
         .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
@@ -346,13 +346,41 @@ struct PMaPage: View {
         .background(RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous).fill(PC.warmSoft))
     }
 
-    /// The first days' steps (`Porcelan/Indulas/PElsoLepesek.swift`, mezo-r36n9.421.18). First cut: the sample only.
+    /// This person's first-run memory on this device (`Porcelan/Indulas/IndulasMemory.swift`).
+    private var firstRunMemory: IndulasMemory? { link.map { IndulasMemory(userId: $0.userId) } }
+
+    /// The first days' steps (`Porcelan/Indulas/PElsoLepesek.swift`, mezo-r36n9.421.18), from what the page already
+    /// reads: today's meals, today's check-ins and close in the day ledger, the weigh-ins.
     private var firstSteps: ElsoLepesek? {
         #if DEBUG
-        UserDefaults.standard.bool(forKey: "previewFirstSteps") ? .sample : nil
-        #else
-        nil
+        if UserDefaults.standard.bool(forKey: "previewFirstSteps") { return .sample }
         #endif
+        guard let m = firstRunMemory else { return nil }
+        let today = ritmus?.ledger.ledger(for: localDay(.now))
+        return ElsoLepesek.of(finishedAt: m.finishedAt, now: .now, calendar: .current, skippedWeight: m.skippedWeight,
+                              hasWeight: suly?.snapshot?.logs.isEmpty == false, hasMeal: kaja?.meals.isEmpty == false,
+                              hasCheckIn: today?.checkIns.isEmpty == false, hasClose: today?.close != nil,
+                              remembered: m.firstStepsDone)
+    }
+
+    /// Each step opens the door the app already has.
+    private func openFirstStep(_ step: ElsoLepesek.Step) {
+        switch step {
+        case .merleg: onRoom(RoomEntry(.suly))
+        case .etkezes: onEtel()
+        case .checkin: RitmusRouter.shared.open(.checkin)
+        case .zaras: RitmusRouter.shared.open(.este)
+        }
+    }
+
+    /// The goal chosen in the first run without a weigh-in, applied the way the short setup applies one.
+    private func applyFirstRunPlan() async {
+        guard let m = firstRunMemory, let testadatok else { return }
+        _ = await applyWaitingPlan(memory: m, hasWeight: suly?.snapshot?.logs.isEmpty == false) { plan in
+            let change = indulasGoalChange(plan)
+            do throws(TDGoalError) { try await testadatok.applyGoal(change) }
+            catch .stale { try await testadatok.applyGoal(change) }   // the season moved meanwhile: once more on the fresh one
+        }
     }
     private static var previewLearning: NapEmptyState? {
         #if DEBUG

@@ -386,6 +386,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
             try await driver.finish()
             finished = true
             memory?.finishedAt = .now
+            memory?.skippedWeight = weightSkipped && !weightLogged
             memory?.clearFlow()
             onDone()
         } catch { problem = error.text }
