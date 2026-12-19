@@ -118,7 +118,7 @@ Evidence stills are in the coordinator's notes folder (`9-bejelentkezes/`, outsi
 - [x] Gates: `xcodebuild test` for BoopKit (green except known timing tests, green alone, `mezo-r36n9.217`) and Boop;
       `gen-codemap`; `lint-docs`.
 - [x] Books: `terkep.md` row 9 `kész`, `kanon.md` §10 (step page, answer dial), `kepek.md` unchanged (no new picture),
-      `docs/features/boop-ios.md`, the roadmap milestone entry, decision #283.
+      `docs/features/boop-ios.md`, the roadmap milestone entry, decision #285.
 - [ ] Shipped: merged to main, pushed, primary checkout fast-forwarded, the issue closed, the tracker backup committed.
       **The phone install is the coordinator's** (on the owner's word).
 

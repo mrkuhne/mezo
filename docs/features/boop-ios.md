@@ -2427,6 +2427,26 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - 146 / 146 parity rows (plan [`2026-12-19-atepites-23-sport`](../superpowers/plans/2026-12-19-atepites-23-sport.md));
   switch off unchanged; no new picture (0 USD).
 
+### Porcelán Bejelentkezés — the daily check-in (row 9, `mezo-r36n9.421.22`, 2026-12-19)
+
+- **One door.** `CheckinView` (`ios/Boop/Ritmus/CheckinView.swift`) picks `PCheckinFace` when `PCLook` is on and
+  `PorcelanLook.on`; every entry constructs it (the router's `.checkin` cover in `ShellView` — the „+" panel, the
+  `boop://checkin` notification, Ma's and Szakértők' cards, the Napló „now" and „+" —, and the catch-up covers of
+  `PNaploPage`, `NaploPage`, `NapokTab`). The evening close (`EsteView`) is row 10 and unchanged.
+- **Screens** over the same `CheckinFlow` and `CheckinSummaryModel` (same writes: ledger → outbox → flush):
+  `PCheckinQuestion` (round back / close, `PCheckinSteps`, „Most csak ennyi", the question, `PCCheckinFigure` with the
+  drawn figure as fallback, `PCheckinDial`, the pain gate as two tiles, `PCChip` regions and kinds, „Kihagyom" /
+  „Tovább"; the figure and dial shrink below ~700 pt and at large type), `PCheckinDone` (the mood on one
+  `PCSceneCard`, `PCAtlasNote`, `PCheckinCharts`, the picked check-in's `PCCheckInDetail` with its retry,
+  `PCheckinInfo`, `PCVoiceRow`, „Kész"). Hue: Ma's teal; another area's computed row keeps its own hue.
+- **Shared, not forked:** the note row's recording logic is `CheckinNoteModel` (`Ritmus/Checkin/`), used by both
+  payoffs; leaving mid-recording stops and discards it and stops the timer. Kit parts `PCCheckInDetail` and
+  `PCVoiceRow` (`BoopDesign/Porcelan/PCRitmus.swift`) are ready for row 10.
+- Tests `BoopTests/PCheckinTests` (the dial's tap, the steps' spoken words, the note row). Review:
+  `-preview shell -porcelan YES -previewOpen checkin|checkinDone [-previewCatchup YES] [-previewOffline YES]
+  [-pCheckinItem pain|painYes|craving|<key>]`. Plan and parity (50 rows):
+  [`2026-12-19-atepites-9-bejelentkezes`](../superpowers/plans/2026-12-19-atepites-9-bejelentkezes.md).
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
