@@ -9,8 +9,9 @@ struct PIndulasFlow: View {
     @Environment(\.pcFigureSex) private var profileSex
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, onDone: @escaping @MainActor () -> Void) {
-        _model = State(initialValue: IndulasModel(name: name, driver: driver, start: start, onDone: onDone))
+    init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
+         onDone: @escaping @MainActor () -> Void) {
+        _model = State(initialValue: IndulasModel(name: name, driver: driver, start: start, memory: memory, weighed: weighed, onDone: onDone))
     }
 
     var body: some View {
@@ -57,17 +58,97 @@ struct PIndulasFlow: View {
 }
 
 /// The door from the root (`OnboardingFlow`): the new first run for a person who is signed in and not yet onboarded.
-/// First cut: it plays on the sample driver; the live driver comes with the build.
+/// It reads once what the server already has (profile, weigh-in, goal), then opens the flow where the device memory and
+/// the server agree (`indulasStart`). The DEBUG preview and the stills play on the sample driver.
 struct PIndulasDoor: View {
     let me: Me
     @Environment(Session.self) private var session
+    @Environment(HealthLink.self) private var link: HealthLink?
+    @Environment(TestadatokStore.self) private var testadatok: TestadatokStore?
+    @State private var ready: Ready?
+    @State private var failed = false
+
+    struct Ready {
+        let driver: any IndulasDriver
+        let start: IndulasPage
+        let memory: IndulasMemory?
+        let weighed: Bool
+    }
 
     var body: some View {
-        PIndulasFlow(name: me.name, driver: IndulasSample(pace: Self.still ? 0 : 1), start: Self.start) {
-            Task { await session.markOnboarded() }
+        Group {
+            if let ready {
+                PIndulasFlow(name: me.name, driver: ready.driver, start: ready.start, memory: ready.memory, weighed: ready.weighed) {
+                    Task { await session.markOnboarded() }
+                }
+            } else if failed {
+                PCStepPage("Most nem érem el az adataidat", scene: "nincsnet") {
+                    EmptyView()
+                } foot: {
+                    PCStepFoot("Újra próbálom") { failed = false; Task { await load() } }
+                }
+            } else {
+                ZStack { PCGround(lean: .pale).ignoresSafeArea(); ProgressView().controlSize(.large) }
+                    .accessibilityLabel("Betöltés")
+            }
+        }
+        .task { if ready == nil { await load() } }
+        .vkScheme()
+    }
+
+    private func load() async {
+        if Self.sample {
+            ready = Ready(driver: IndulasSample(pace: Self.still ? 0 : 1), start: Self.start, memory: nil, weighed: false)
+            return
+        }
+        guard let link, let testadatok else { failed = true; return }
+        do {
+            let known = try await Self.serverState(session)
+            let memory = IndulasMemory(userId: me.id)
+            let driver = IndulasLive(client: session.client, testadatok: testadatok, link: link, hasWeight: known.weight) { [session] in
+                session.signOut()
+            }
+            ready = Ready(driver: driver, start: indulasStart(saved: memory.saved, hasProfile: known.profile, hasWeight: known.weight, hasGoal: known.goal),
+                          memory: memory, weighed: known.weight)
+        } catch OnboardingError.unauthorized {
+            session.signOut()
+        } catch {
+            failed = true
         }
     }
 
+    /// What the server already has: a profile (sex given), a weigh-in, a goal (a season).
+    private static func serverState(_ session: Session) async throws -> (profile: Bool, weight: Bool, goal: Bool) {
+        let profile = try await session.client.getBiometricProfile()
+        if case .unauthorized = profile { throw OnboardingError.unauthorized }
+        guard case .ok(let ok) = profile else { throw OnboardingError.server }
+        let hasProfile = try ok.body.json.sex != nil
+        let logs = try await session.client.listWeightLogs()
+        if case .unauthorized = logs { throw OnboardingError.unauthorized }
+        guard case .ok(let list) = logs else { throw OnboardingError.server }
+        let hasWeight = try !list.body.json.isEmpty
+        let hasGoal: Bool
+        do throws(PlanFetchError) {
+            _ = try await EvadClient(raw: session.raw).overview()
+            hasGoal = true
+        } catch .notFound {
+            hasGoal = false
+        } catch .unauthorized {
+            throw OnboardingError.unauthorized
+        } catch {
+            throw OnboardingError.server
+        }
+        return (hasProfile, hasWeight, hasGoal)
+    }
+
+    /// The DEBUG preview (`-preview onboarding`) and the stills: invented data, no server.
+    private static var sample: Bool {
+        #if DEBUG
+        PorcelanStill.on || UserDefaults.standard.string(forKey: "preview") != nil
+        #else
+        false
+        #endif
+    }
     private static var still: Bool {
         #if DEBUG
         PorcelanStill.on

@@ -11,7 +11,7 @@ import BoopDesign
 // driver plays the same flow on invented data (the replay from Settings, the simulator stills, the tests).
 
 /// The pages after sign-in, in order. Pages 1–2 (welcome, registration, sign-in) live in `PIndulasAuth.swift`.
-enum IndulasPage: String, CaseIterable, Sendable {
+enum IndulasPage: String, CaseIterable, Sendable, Codable {
     case nem, szuletes, magassag, suly, miert
     case cel, tempo, eletmod, alvas, terv, osszerak
     case egeszseg, behuzas, latom, naptar, emlek
@@ -157,8 +157,44 @@ struct IndulasProblem: Error, Equatable { let text: String }
     private(set) var imp = IndulasImport()
     private(set) var insights: [IndulasInsight] = []
 
-    init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, onDone: @escaping @MainActor () -> Void) {
-        self.name = name; self.driver = driver; self.page = start; self.onDone = onDone
+    /// The device memory (a real person's run); nil in the replay, the stills and most tests.
+    private let memory: IndulasMemory?
+    /// The goal was written in this run (the resume rule checks it against the server).
+    private(set) var planApplied = false
+
+    /// `weighed` = the server already has a weigh-in. With a `memory` that holds an unfinished run, its answers come back.
+    init(name: String, driver: any IndulasDriver, start: IndulasPage = .nem, memory: IndulasMemory? = nil, weighed: Bool = false,
+         onDone: @escaping @MainActor () -> Void) {
+        self.name = name; self.driver = driver; self.page = start; self.memory = memory; self.onDone = onDone
+        weightLogged = weighed
+        if let s = memory?.saved { restore(s) }
+    }
+
+    private func restore(_ s: IndulasSaved) {
+        sex = s.sex; birth = s.birth; heightCm = s.heightCm; weightKg = s.weightKg
+        weightSkipped = s.weightSkipped && !weightLogged
+        trajectory = TDTrajectory(rawValue: s.trajectory) ?? trajectory
+        targetKg = s.targetKg
+        tempo = TDTempo.allCases.indices.contains(s.tempo) ? TDTempo.allCases[s.tempo] : tempo
+        activity = TDActivity(rawValue: s.activity) ?? activity
+        wake = s.wake
+        anchor = Calendar.current.date(from: DateComponents(hour: s.anchorMinute / 60, minute: s.anchorMinute % 60)) ?? anchor
+        healthSkipped = s.healthSkipped; planApplied = s.planApplied
+    }
+
+    private var anchorMinute: Int {
+        let c = Calendar.current.dateComponents([.hour, .minute], from: anchor)
+        return (c.hour ?? 0) * 60 + (c.minute ?? 0)
+    }
+    private var tempoIndex: Int { TDTempo.allCases.firstIndex(of: tempo) ?? 1 }
+
+    /// Written after every move, so a closed app reopens on this page with these answers.
+    private func remember() {
+        guard let memory else { return }
+        memory.saved = IndulasSaved(page: page, sex: sex, birth: birth, heightCm: heightCm, weightKg: weightKg,
+                                    weightLogged: weightLogged, weightSkipped: weightSkipped, trajectory: trajectory.rawValue,
+                                    targetKg: targetKg, tempo: tempoIndex, activity: activity.rawValue, wake: wake,
+                                    anchorMinute: anchorMinute, healthSkipped: healthSkipped, planApplied: planApplied)
     }
 
     var path: [IndulasPage] {
@@ -197,6 +233,7 @@ struct IndulasProblem: Error, Equatable { let text: String }
     private func go(_ p: IndulasPage, forward f: Bool) {
         forward = f
         page = p
+        remember()
         switch p {
         case .tempo: loading = Task { await loadOffers() }
         case .terv: loading = Task { await loadPlan() }
@@ -271,9 +308,16 @@ struct IndulasProblem: Error, Equatable { let text: String }
 
     /// „Így jó": the goal, the tempo and the sleep anchor are saved together. Without a weigh-in they wait on the device.
     func acceptPlan() async {
-        guard hasWeight else { advance(); return }
+        guard hasWeight else {
+            // No weigh-in, no proposal yet: the goal waits on the device and is applied after the first one.
+            memory?.waitingPlan = IndulasWaitingPlan(trajectory: trajectory.rawValue, targetKg: targetKg, tempo: tempoIndex,
+                                                     wake: wake, anchorMinute: anchorMinute)
+            advance(); return
+        }
         await run { () async throws(IndulasProblem) in
             try await driver.applyPlan(trajectory: trajectory, targetKg: targetKg, tempo: tempo, wake: wake, anchor: anchor)
+            planApplied = true
+            memory?.waitingPlan = nil
         }
     }
 
@@ -341,6 +385,8 @@ struct IndulasProblem: Error, Equatable { let text: String }
         do {
             try await driver.finish()
             finished = true
+            memory?.finishedAt = .now
+            memory?.clearFlow()
             onDone()
         } catch { problem = error.text }
     }
