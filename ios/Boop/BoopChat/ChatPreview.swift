@@ -3,7 +3,7 @@ import Foundation
 import BoopCore
 
 /// The chat's simulator states (DEBUG, invented content): `-previewOpen chatEmpty|chatAnswer|chatAsk|chatStream|
-/// chatBroken|chatLearn|chatDrawer|chatSettings`. No server: a scripted API and a scripted answer stream.
+/// chatBroken|chatLearn|chatDrawer|chatSettings|chatMode`. No server: a scripted API and a scripted answer stream.
 enum ChatPreview {
     static let today = ChatThread(id: "p-day", title: ChatStore2Title.today, daily: true, web: false, lastAt: Date())
     static let threads = [

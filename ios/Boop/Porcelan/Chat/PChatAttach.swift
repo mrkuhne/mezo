@@ -17,7 +17,7 @@ struct PChatAttachSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     /// The sheet's one detent: the head and the doors, no more (one row fewer without a camera).
-    static func height(camera: Bool) -> CGFloat { camera ? 380 : 322 }
+    static func height(camera: Bool) -> CGFloat { camera ? 352 : 296 }
 
     var body: some View {
         PCSheetPage("Mit küldenél?", onClose: { dismiss() }) {

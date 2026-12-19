@@ -322,6 +322,7 @@ struct BoopTabView: View {
             switch UserDefaults.standard.string(forKey: "previewOpen") {
             case "chatDrawer": drawer = true
             case "chatSettings": settings = true
+            case "chatMode": modeOpen = true
             default: break
             }
             switch UserDefaults.standard.string(forKey: "previewDetail") {

@@ -104,6 +104,7 @@ struct PChatComposer: View {
                         .disabled(busy).opacity(busy ? 0.4 : 1)
                 }
             }
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)   // the controls keep their shape; the field grows
         }
         .padding(.horizontal, 12).padding(.top, 14).padding(.bottom, 8)
         .background { PCRaised(radius: 28, floating: true) }

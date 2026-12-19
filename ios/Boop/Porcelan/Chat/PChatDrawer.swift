@@ -4,8 +4,8 @@ import BoopDesign
 
 /// **The conversation list in Porcelán** (`mezo-r36n9.421.15`): `ChatDrawer`'s content and actions — search (words and
 /// meaning from the server, titles only offline), a new conversation, the days' own conversations, his separate ones,
-/// the web era, rename and delete on a long press, Atlas's settings at the foot. Drawn as a porcelain panel sliding in
-/// from the left over a dim: the search sits in a well, the lists are shelves on trays, the open one is pressed in.
+/// the web era, rename and delete on a long press, Atlas's settings at the foot. Drawn as a floating porcelain panel,
+/// rounded like the cards and almost the screen's width, sliding in from the left over a dim: the search sits in a well, the lists are shelves on trays, the open one is pressed in.
 struct PChatDrawer: View {
     let threads: [ChatThread]
     let openId: String?
@@ -98,12 +98,16 @@ struct PChatDrawer: View {
                 }
                 .buttonStyle(PCPress())
             }
-            .padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 18)
-            .frame(width: 326).frame(maxHeight: .infinity, alignment: .top)
+            .padding(.horizontal, 14).padding(.top, 16).padding(.bottom, 14)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            // a floating porcelain panel, rounded like the cards, almost the whole width (owner, 2026-12-19)
             .background {
-                PCGround(lean: .pale).ignoresSafeArea()
-                    .shadow(color: PC.shade(0.18), radius: 24, x: 8, y: 0)
+                let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
+                PCGround(lean: .pale).clipShape(shape)
+                    .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
+                    .shadow(color: PC.shade(0.22), radius: 26, x: 6, y: 10)
             }
+            .padding(.leading, 10).padding(.trailing, 44).padding(.top, 6).padding(.bottom, 8)
         }
         .alert("Átnevezés", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Cím", text: $newTitle)
