@@ -87,6 +87,8 @@ public class KnowledgeFactService {
     private final OwnerToday ownerToday;
     private final CurrentFactRule currentFactRule;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    /** Atlas 3.1: the picture that renders the facts while user-model is on — lazy, it reads this service's facts. */
+    private final ObjectProvider<io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -231,6 +233,11 @@ public class KnowledgeFactService {
      * so it may only sort what the real signal has already made indistinguishable.
      */
     public String renderPromptBlock(UUID userId) {
+        // Atlas 3.1 (user-model): the compact picture replaces the dump on every channel that asks for this block
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        if (picture != null) {
+            return picture.compactBlock(userId);
+        }
         List<KnowledgeFactEntity> facts = topFactsForPrompt(userId);
         if (facts.isEmpty()) {
             return "";
@@ -265,7 +272,7 @@ public class KnowledgeFactService {
      * feltételezés)”. Month precision for the start (the day a fact was said is rarely the day it became true), the day
      * for an end the user named. Nothing for an unknown start and source.
      */
-    static String provenanceSuffix(KnowledgeFactEntity fact) {
+    public static String provenanceSuffix(KnowledgeFactEntity fact) {
         List<String> parts = new java.util.ArrayList<>();
         String time = (fact.getValidFrom() == null ? "" : fact.getValidFrom().toString().substring(0, 7) + " óta")
                 + (fact.getValidTo() == null ? "" : (fact.getValidFrom() == null ? "" : ", ") + fact.getValidTo() + "-ig");
@@ -291,7 +298,25 @@ public class KnowledgeFactService {
     /** mezo-r36n9.371: the facts-always list exactly as the chat prompt carries it (same order, same cap) — what the
      *  post-hoc answer attribution offers as the facts Boop saw. */
     public List<KnowledgeFactEntity> promptFacts(UUID userId) {
+        List<KnowledgeFactEntity> ranked = topFactsForPrompt(userId);
+        // Atlas 3.1 (user-model): only the compact picture rides in every prompt (the question's detail and recalled
+        // facts are per turn — the attribution of those is the recall's own)
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        if (picture == null) {
+            return ranked;
+        }
+        java.util.Set<UUID> compact = picture.of(userId).compactFactIds();
+        return ranked.stream().filter(fact -> compact.contains(fact.getId())).toList();
+    }
+
+    /** Atlas 3.1: every current, prompt-enabled fact, strongest first — the picture's fact input (never the picture). */
+    public List<KnowledgeFactEntity> rankedPromptFacts(UUID userId) {
         return topFactsForPrompt(userId);
+    }
+
+    /** The category as a prompt line prints it. */
+    public static String categoryLabel(String category) {
+        return CATEGORY_LABELS.getOrDefault(category, category == null ? "" : category);
     }
 
     private List<KnowledgeFactEntity> topFactsForPrompt(UUID userId) {

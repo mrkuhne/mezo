@@ -1,0 +1,186 @@
+package io.mrkuhne.mezo.feature.companion.usermodel.service;
+
+import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
+import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
+import io.mrkuhne.mezo.feature.companion.service.PersonalContextAssembler;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Line;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Origin;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Section;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.SourceRef;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer.BlockLine;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer.FactInput;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelDomains;
+import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+
+/**
+ * Atlas 3.1 (mezo-r36n9.485.9): the one picture of the user, composed on every call from the canonical stores — the
+ * current, prompt-enabled facts (ranked as the facts-always block ranked them), the personal background blocks and the
+ * experts' dossier. Nothing is stored and no model is called, so a forgotten, paused, replaced or ended fact is gone
+ * from the picture the moment its row says so.
+ *
+ * <p>The picture renders the facts: the compact part for the stable prompt prefix and, per question, the detail of the
+ * question's domain. The personal background and the dossier keep rendering as their own blocks (the background
+ * depends on today's date and is what the settings preview shows); the picture reads them so a fact they already
+ * carry is not sent twice.
+ *
+ * <p>Every source is optional and fail-open: a source that throws contributes nothing and is logged once per call.
+ */
+@Slf4j
+@Service
+@RequiredArgsConstructor
+@ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
+public class UserModelService {
+
+    /** The compact block's header — the facts-always header's wording, for the picture. */
+    public static final String HEADER =
+            "\n\nKÉP {{NÉV}} személyéről (ezt tudod róla korábbról; a saját szavai elöl):\n"
+            + "Használd természetesen, amikor releváns — ne sorold fel. "
+            + "Ritkán, ha illik, egy félmondatban jelezheted, hogy tudod („ahogy mondtad…\").\n";
+
+    /** The per-question detail block's header. */
+    public static final String DETAIL_HEADER =
+            "\n\n[Kép róla — további megfigyelések a kérdés területéhez; nyersanyag, nem felolvasandó lista]\n";
+
+    /** The personal-background sections the picture reads for duplicates (custom instructions and tone are not memory). */
+    private static final Set<String> BACKGROUND_SECTIONS = Set.of("core", "about", "learned");
+
+    private final AtlasMemoryProperties atlas;
+    private final KnowledgeFactService facts;
+    private final PersonalContextAssembler personal;
+    private final ObjectProvider<CharacterPromptSource> character;
+    private final OwnerToday ownerToday;
+    private final PromptPersona persona;
+
+    public boolean on() {
+        return atlas.userModel();
+    }
+
+    /** The whole picture: compact facts, the reserve, and the lines the sibling blocks carry. */
+    public UserModel of(UUID userId) {
+        LocalDate today = ownerToday.today();
+        List<FactInput> ranked = facts.rankedPromptFacts(userId).stream().map(fact -> input(fact, today)).toList();
+        List<BlockLine> blocks = new ArrayList<>();
+        blocks.addAll(backgroundLines(userId, today));
+        blocks.addAll(characterLines(userId));
+        return UserModelComposer.compose(ranked, blocks, atlas.userModelBudget());
+    }
+
+    /** The compact fact block for a stable prompt prefix — "" when the picture has no fact. */
+    public String compactBlock(UUID userId) {
+        String body = UserModelComposer.renderCompact(of(userId));
+        return body.isEmpty() ? "" : persona.render(userId, HEADER) + body;
+    }
+
+    /** The facts of the question's domain that did not fit the compact picture — "" when there is none. */
+    public String detailBlock(UUID userId, String question) {
+        List<Line> lines = detail(of(userId), question);
+        if (lines.isEmpty()) {
+            return "";
+        }
+        StringBuilder block = new StringBuilder(DETAIL_HEADER);
+        lines.forEach(line -> block.append(line.rendered()));
+        return block.toString();
+    }
+
+    /** The facts the prompt carries for this question: the compact picture and the question's detail, in prompt order. */
+    public Set<UUID> promptFactIds(UUID userId, String question) {
+        UserModel model = of(userId);
+        Set<UUID> ids = new LinkedHashSet<>();
+        model.compactFacts().forEach(line -> ids.add(line.factId()));
+        detail(model, question).forEach(line -> ids.add(line.factId()));
+        return ids;
+    }
+
+    private List<Line> detail(UserModel model, String question) {
+        return UserModelComposer.detail(model, UserModelDomains.of(question), atlas.userModelBudget().detailChars());
+    }
+
+    private FactInput input(KnowledgeFactEntity fact, LocalDate today) {
+        boolean provenance = atlas.structuredExtraction() && atlas.trustFence();
+        return new FactInput(fact.getId(), fact.getCategory(), KnowledgeFactService.categoryLabel(fact.getCategory()),
+                fact.getFactText(), provenance ? KnowledgeFactService.provenanceSuffix(fact) : "", origin(fact),
+                fact.getValidTo() != null && !fact.getValidTo().isBefore(today),
+                fact.isPinned() || fact.getOwnerConfirmedAt() != null);
+    }
+
+    static Origin origin(KnowledgeFactEntity fact) {
+        if ("inferred".equals(fact.getExplicitness())) {
+            return Origin.INFERRED;
+        }
+        return switch (fact.getSource() == null ? "" : fact.getSource()) {
+            case KnowledgeFactEntity.SOURCE_PATTERN, KnowledgeFactEntity.SOURCE_WEEKLY_REVIEW -> Origin.OBSERVED;
+            case KnowledgeFactEntity.SOURCE_MANUAL -> Origin.WRITTEN;
+            case KnowledgeFactEntity.SOURCE_QUESTION -> Origin.ANSWERED;
+            default -> Origin.SAID;
+        };
+    }
+
+    private List<BlockLine> backgroundLines(UUID userId, LocalDate today) {
+        try {
+            List<BlockLine> lines = new ArrayList<>();
+            for (var section : personal.assemble(userId, today).getSections()) {
+                if (!Boolean.TRUE.equals(section.getIncluded()) || !BACKGROUND_SECTIONS.contains(section.getId())) {
+                    continue;
+                }
+                SourceRef source = new SourceRef("personal_context:" + section.getId(), userId.toString());
+                for (String text : sentences(section.getText())) {
+                    lines.add(new BlockLine(Section.PROFILE, text, source));
+                }
+            }
+            return lines;
+        } catch (RuntimeException e) {
+            log.warn("User model: the personal background was skipped for user {}", userId, e);
+            return List.of();
+        }
+    }
+
+    private List<BlockLine> characterLines(UUID userId) {
+        try {
+            CharacterPromptSource source = character.getIfAvailable();
+            return source == null ? List.of() : source.claims(userId).stream()
+                    .map(claim -> new BlockLine(Section.CHARACTER, claim.text(),
+                            new SourceRef("character_claim", claim.id().toString())))
+                    .toList();
+        } catch (RuntimeException e) {
+            log.warn("User model: the character dossier was skipped for user {}", userId, e);
+            return List.of();
+        }
+    }
+
+    /** A block's text as sentences: section titles and blank lines out, the JSON quoting of user text removed. */
+    static List<String> sentences(String block) {
+        List<String> found = new ArrayList<>();
+        for (String raw : block.split("\\R")) {
+            String line = raw.strip();
+            if (line.isEmpty() || line.startsWith("[")) {
+                continue;
+            }
+            if (line.length() >= 2 && line.startsWith("\"") && line.endsWith("\"")) {
+                line = line.substring(1, line.length() - 1).replace("\\n", "\n").replace("\\\"", "\"");
+            }
+            for (String sentence : line.split("(?<=[.!?])\\s+|\\R")) {
+                if (!sentence.isBlank()) {
+                    found.add(sentence.strip());
+                }
+            }
+        }
+        return found;
+    }
+}
