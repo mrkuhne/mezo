@@ -354,10 +354,11 @@ public struct PCShowPage<Live: View, Foot: View>: View {
                     .resizable().scaledToFill()
                     .frame(width: width, height: tall).clipped()
                     .overlay { if scheme == .dark { Color.black.opacity(0.3) } }
-                    .overlay {
-                        LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0.5),
-                                               .init(color: skin.ground.opacity(0.75), location: 0.8),
-                                               .init(color: skin.ground, location: 1)],
+                    // melts into the ground itself (a mask, not a painted fade: the pale ground is not one colour)
+                    .mask {
+                        LinearGradient(stops: [.init(color: .black, location: 0.5),
+                                               .init(color: .black.opacity(0.3), location: 0.8),
+                                               .init(color: .clear, location: 1)],
                                        startPoint: .top, endPoint: .bottom)
                     }
                     .frame(width: width, height: tall)
@@ -365,7 +366,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
                     .accessibilityHidden(true)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
-                        Color.clear.frame(height: max(tall * 0.6 - geo.safeAreaInsets.top, 120))
+                        Color.clear.frame(height: max(tall * 0.63 - geo.safeAreaInsets.top, 120))
                         live
                         VStack(alignment: .leading, spacing: 8) {
                             Text(title).font(PCFont.display(31, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
@@ -392,8 +393,14 @@ public struct PCShowPage<Live: View, Foot: View>: View {
             .frame(minHeight: 54)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            foot.padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 10)
-                .background { skin.ground.ignoresSafeArea(edges: .bottom) }
+            foot.padding(.horizontal, PC.margin).padding(.top, 18).padding(.bottom, 10)
+                .background {
+                    LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0),
+                                           .init(color: skin.ground.opacity(0.9), location: 0.3),
+                                           .init(color: skin.ground.opacity(0.9), location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea(edges: .bottom)
+                }
         }
     }
 }

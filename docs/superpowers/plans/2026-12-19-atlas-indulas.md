@@ -350,12 +350,14 @@ it becomes their issue with the exact text.
 | **Más munkák két fájlja** | A Ma oldal (egy kártya és a tanulás kijelzője) és a beállítások lapja (egy sor: „Indulás megnézése"). Mindkét munka lezárt, a változás csak hozzáad. |
 | **A beszélgetés üres oldalának szövege** | Csak az ott dolgozó munkamenettel egyeztetve; ha náluk van a fájl, jegyet kapnak róla, én nem nyúlok bele. |
 | **Könyvelés** | Térkép 30. sora és az „Állás", a kánon új mintái, döntésnapló, mérföldkő. |
-| **Képek** | **0 dollár.** Minden jelenet és ikon a meglévőkből van; a keret marad 9,39 / 10. |
+| **Képek** | Jóváhagyva („Rajzolt, 3 dollár”, 2026-12-19): a négy „Mit tud Atlas” oldal nyolc teljes képernyős képe elkészült, a fiókról 0,54 dollár ment le (a nyilvántartás óvatosan 1,50-et könyvelt). Több fizetős kép ebben a körben nincs. |
 | **Éles adat** | Semmi. Nem jelentkeztetlek ki, nem hozok létre és nem módosítok fiókot. |
 | **Telefon** | **Nincs telepítés** ebben a körben; a végén megnevezem maradék teendőként. |
 | **Tőled** | Semmi menet közben. |
 
 ## Eltérések a leírástól (a tervben eldöntve)
+
+- **Négy „Mit tud Atlas” oldal** (tulajdonos, 2026-12-19): a két oszlopos ábrás oldal helyett teljes képernyős, rajzolt képek; a 7. oldal (kutatási tény) mellé új oldal „A célod”, „Az adataid” végére és Atlas bemutatkozása után (egyben látja a napod · emlékszik rád · beszélgetésből épít). Új kit-minta: `PCShowPage`; a kánon §10-be kerül.
 
 - A közös indulási modell **nem** kap új beállítást: az új indulásnak saját feje van, a régi kódhoz nem nyúlok
   (kisebb kockázat, mint a leírás §10 „additive option"-je).
