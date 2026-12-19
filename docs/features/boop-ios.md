@@ -2250,6 +2250,28 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   (`withTime`) keeps „Más időpont” and the compact picker. DEBUG `-pcWhenCalendar YES` opens it.
 - Review: `-preview shell -porcelan YES -ptab naplo -pcDay 2026-12-18` (a closed sample day), `-naploJournal YES -pcWhenCalendar YES`.
 
+### Porcelán chat frame, door closed until the answers (row 2, `mezo-r36n9.421.15`, 2026-12-19)
+
+- **One door, two faces.** Every chat entry lands on `BoopTabView` (`PorcelanShell.shellPage(.chat)`, the bar's „Kérdezz
+  Atlastól", `onChat` / `onAsk`, `openDestination(.chat)` from old pages, bell and notification links). It keeps every
+  state, action and presentation; with `PChatDoor.open` it draws the parts in `ios/Boop/Porcelan/Chat/`: `PChatTopBar`
+  (pearl that breathes while Atlas thinks; the date only in the VoiceOver label), `PChatPauseStrip`, `PChatEmpty`
+  (`beszelget` scene, ready questions on one tray), `PChatMine` (his words pressed in on the right), `PChatFailed`,
+  `PChatLookingUp`, `PChatOfflineLine`, `PChatComposer` (the bar's Atlas row grown into a floating tray; controls stop
+  growing at xxLarge), `PChatModeMenu`, `PChatDrawer` + `PChatSearchResults` (a floating rounded panel almost the
+  screen's width, owner 2026-12-19), `PChatAttachSheet` (four doors, clay `gallery` / `file` icons), `PChatFileCard`,
+  `PChatPhotoStrip`, `PChatPhotoGrid`, `PChatSettingsSheet`. Neutral, no area hue (#274).
+- **The door is closed** (`PChatDoor.opened == false`, owner #DEC „Ajtó a válaszokkal"): with the switch on the chat is
+  still today's chat, so no screen mixes Porcelán and the old answers. Row 3 („Beszélgetés · válaszok":
+  `ChatAnswerView`, `ChatRichText`, `ChatActionCards` and the sheets they open) flips it to `true`.
+- **Shared, not forked:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
+  `ChatBubblePhotos(porcelain:)` (one loader, two grids). The old screens' words stay („Boop beállításai"); the new frame
+  says Atlas (`Personality.porcelainTitle`).
+- Review: `-preview shell -porcelan YES -pcChat YES -previewLayer chat -previewOpen chatEmpty|chatAnswer|chatDrawer|
+  chatSettings|chatMode|chatBroken [-previewDetail chatAttach|chatPhotoPick|chatFileSent] [-previewSearch <text>]`.
+  Tests: `BoopTests/PChatVazTests`. Plan and parity list (63 rows):
+  [`2026-12-19-atepites-2-chat-vaz`](../superpowers/plans/2026-12-19-atepites-2-chat-vaz.md).
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
