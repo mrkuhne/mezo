@@ -34,6 +34,6 @@ class AtlasMemoryScenarioPhaseTwoEvalIT extends AtlasMemoryScenarioEvalIT {
 
     @Override
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS);
+        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS);
     }
 }

@@ -34,6 +34,23 @@ public final class AtlasScriptBook {
         scripts.clear();
         paraphraseAnchors = List.of();
         relations = List.of();
+        duringJudge = null;
+    }
+
+    /** Atlas 3.2: what happens in the world while the fact-merge judge is answering (the owner corrects a fact). */
+    private volatile Runnable duringJudge;
+
+    void duringJudge(Runnable work) {
+        duringJudge = work;
+    }
+
+    /** The merge judge was just asked: the scripted interleaving (if any) happens now, once. */
+    void judgeAsked() {
+        Runnable work = duringJudge;
+        duringJudge = null;
+        if (work != null) {
+            work.run();
+        }
     }
 
     /** Atlas 2.2: one scripted relation — the candidate's text, the related fact's anchors, the label. */

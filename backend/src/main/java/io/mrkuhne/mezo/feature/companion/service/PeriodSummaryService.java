@@ -69,6 +69,7 @@ public class PeriodSummaryService {
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     private final org.springframework.beans.factory.ObjectProvider<
             io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery> staleRungs;
+    private final io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery synthesisState;
 
     /**
      * The week rung for the ISO week starting at {@code weekStart} (a Monday). Returns the
@@ -83,6 +84,18 @@ public class PeriodSummaryService {
         if (existing != null) {
             return existing;
         }
+        String payload = weekPayload(userId, weekStart);
+        if (payload == null) {
+            log.debug("No daily summaries in week {} for {} — no weekly rung", weekStart, userId);
+            return null;
+        }
+        return persist(userId, PeriodSummaryEntity.GRANULARITY_WEEK, weekStart,
+                complete(userId, WEEKLY_PROMPT, payload, "weekly"), payload);
+    }
+
+    /** What the week rung is condensed from (its not paused days' summaries), or null when there is nothing. */
+    @Transactional(readOnly = true)
+    public String weekPayload(UUID userId, LocalDate weekStart) {
         LocalDate weekEnd = weekStart.plusDays(6);
         // mezo-rrjxe: belt for the daily-summary gate - a paused day never feeds a weekly rung
         var pausedDays = learningPause.pausedDays(userId, weekStart, weekEnd);
@@ -93,13 +106,7 @@ public class PeriodSummaryService {
                 .filter(day -> !pausedDays.contains(day.getSummaryDate()))
                 .map(day -> "- " + day.getSummaryDate() + ": " + day.getNarrative())
                 .toList();
-        if (lines.isEmpty()) {
-            log.debug("No daily summaries in week {} for {} — no weekly rung", weekStart, userId);
-            return null;
-        }
-        String payload = "Hét: " + weekStart + " – " + weekEnd + "\n" + String.join("\n", lines);
-        return persist(userId, PeriodSummaryEntity.GRANULARITY_WEEK, weekStart,
-                complete(userId, WEEKLY_PROMPT, payload, "weekly"));
+        return lines.isEmpty() ? null : "Hét: " + weekStart + " – " + weekEnd + "\n" + String.join("\n", lines);
     }
 
     /**
@@ -116,6 +123,18 @@ public class PeriodSummaryService {
         if (existing != null) {
             return existing;
         }
+        String payload = monthPayload(userId, monthStart);
+        if (payload == null) {
+            log.debug("No weekly rungs in month {} for {} — no monthly rung", monthStart, userId);
+            return null;
+        }
+        return persist(userId, PeriodSummaryEntity.GRANULARITY_MONTH, monthStart,
+                complete(userId, MONTHLY_PROMPT, payload, "monthly"), payload);
+    }
+
+    /** What the month rung is condensed from (the week rungs whose Monday falls in it), or null when there are none. */
+    @Transactional(readOnly = true)
+    public String monthPayload(UUID userId, LocalDate monthStart) {
         LocalDate monthEnd = monthStart.withDayOfMonth(monthStart.lengthOfMonth());
         List<String> lines = periodSummaryRepository
                 .findByCreatedByAndGranularityAndPeriodStartBetweenOrderByPeriodStartAsc(
@@ -123,13 +142,7 @@ public class PeriodSummaryService {
                 .stream()
                 .map(week -> "- " + week.getPeriodStart() + " hete: " + week.getSummaryText())
                 .toList();
-        if (lines.isEmpty()) {
-            log.debug("No weekly rungs in month {} for {} — no monthly rung", monthStart, userId);
-            return null;
-        }
-        String payload = "Hónap: " + monthStart + " – " + monthEnd + "\n" + String.join("\n", lines);
-        return persist(userId, PeriodSummaryEntity.GRANULARITY_MONTH, monthStart,
-                complete(userId, MONTHLY_PROMPT, payload, "monthly"));
+        return lines.isEmpty() ? null : "Hónap: " + monthStart + " – " + monthEnd + "\n" + String.join("\n", lines);
     }
 
     private String complete(UUID userId, String prompt, String payload, String operation) {
@@ -140,7 +153,7 @@ public class PeriodSummaryService {
 
     /** No row for a blank answer — an empty rung would shadow real memory with nothing. */
     private PeriodSummaryEntity persist(UUID userId, String granularity, LocalDate periodStart,
-                                        String text) {
+                                        String text, String payload) {
         if (text == null || text.isBlank()) {
             log.warn("Unusable {} consolidation answer for {} period {} — no row",
                     granularity, userId, periodStart);
@@ -157,6 +170,15 @@ public class PeriodSummaryService {
         entity.setGranularity(granularity);
         entity.setPeriodStart(periodStart);
         entity.setSummaryText(text.strip());
-        return periodSummaryRepository.saveAndFlush(entity);
+        PeriodSummaryEntity saved = periodSummaryRepository.saveAndFlush(entity);
+        if (atlas.backgroundSynthesis()) {
+            // Atlas 3.2: what this rung was condensed from, recorded with it (same transaction)
+            synthesisState.record(userId, PeriodSummaryEntity.GRANULARITY_MONTH.equals(granularity)
+                            ? io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery.STEP_MONTH
+                            : io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery.STEP_WEEK,
+                    periodStart.toString(),
+                    io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(payload));
+        }
+        return saved;
     }
 }

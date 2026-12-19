@@ -16,4 +16,14 @@ public class AtlasScriptedLlm extends FakeCompanionLlm {
         String scripted = book.answer(systemPrompt, message);
         return scripted != null ? scripted : super.complete(systemPrompt, message);
     }
+
+    /** Atlas 3.2: the merge judge's call is where a scripted owner correction lands (the stale-input race). */
+    @Override
+    public String completeSmart(String systemPrompt, String message) {
+        if (systemPrompt != null
+                && systemPrompt.startsWith(io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJudge.MARKER)) {
+            book.judgeAsked();
+        }
+        return super.completeSmart(systemPrompt, message);
+    }
 }

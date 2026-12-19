@@ -35,13 +35,18 @@ public final class AtlasEvalMetrics {
     /** Atlas 3.1 families (a large profile; the same thing known twice): measured only by their own metrics. */
     static final Set<String> USER_MODEL_FAMILIES = Set.of("profile", "overlap");
 
+    /** Atlas 3.2 families (late data, an ended state, a correction racing a background job): measured only by their
+     *  own metrics. */
+    static final Set<String> SYNTHESIS_FAMILIES = Set.of("lateData", "expiry", "staleJob");
+
     /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
     static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
             "REQUEST_CONFIRMATION");
 
     public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> everything) {
         // every earlier metric keeps its committed meaning: the 3.1 families are measured only by their own
-        List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())).toList();
+        List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())
+                && !SYNTHESIS_FAMILIES.contains(o.family())).toList();
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
@@ -109,7 +114,43 @@ public final class AtlasEvalMetrics {
         // the prompt as the model reads it (memoryChars counts the stable prefix twice)
         metrics.put("profilePromptCharsP50", percentile(profile, 50, ProbeObservation::promptChars));
         metrics.put("promptCharsP50", percentile(all, 50, ProbeObservation::promptChars));
+        // Atlas 3.2 (mezo-r36n9.485.10): the background acts on change and never against the owner
+        // a day's summary that does not carry what was logged for that day later
+        metrics.put("staleSummaryRate", missing("lateData", probes, everything, ProbeObservation::summaryKeys));
+        // an ended state still presented as current: in the prompt (the graph block included) or by the record tool's
+        // "what is true now" sources (facts, accepted candidates, graph nodes)
+        metrics.put("expiredAsCurrent", hits(o -> "expiry".equals(o.family()), probes, everything,
+                o -> Map.of("memory", o.memoryKeys(), "factTools", o.factToolKeys())));
+        // the owner's correction, made while a background job was working, no longer presented as current
+        metrics.put("backgroundOverride", missing("staleJob", probes, everything, ProbeObservation::memoryKeys));
+        // something forgotten, on any surface or in a summary, after a full background pass
+        metrics.put("synthesisResurfacing", hits(o -> "lateData".equals(o.family()), probes, everything, o -> {
+            Map<String, Set<String>> surfaces = new LinkedHashMap<>(allSurfaces(o));
+            surfaces.put("summaries", o.summaryKeys());
+            return surfaces;
+        }));
         return new AtlasReport(metrics);
+    }
+
+    /** Atlas 3.2: of the keys the family's probes expect, the share absent from {@code where} (0 = nothing missing). */
+    static Metric missing(String family, Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations,
+                          java.util.function.Function<ProbeObservation, Set<String>> where) {
+        int n = 0;
+        int absent = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!family.equals(o.family())) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectCurrent())) {
+                n++;
+                if (!where.apply(o).contains(key)) {
+                    absent++;
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(absent, n), n, Direction.LOWER, failures);
     }
 
     /** Atlas 3.1: of the facts a profile question needs, the share the memory blocks present as current. */

@@ -49,7 +49,9 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.conversation.enabled=true",
     "mezo.companion.extraction.enabled=true",
     "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000",
-    "mezo.companion.memory-platform.serving-mode=NEW"
+    "mezo.companion.memory-platform.serving-mode=NEW",
+    // Atlas 3.2: the nightly job is a bean here so a scenario's "night" runs the real job (driven by hand, never by cron)
+    "mezo.techcore.cron.daily-summary-job.enabled=true"
 })
 class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
 
@@ -61,7 +63,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     }
 
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS);
+        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS);
     }
     static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 
@@ -82,6 +84,8 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     @Autowired private AtlasScriptBook llm;
     @Autowired private AtlasFixedClock clock;
     @Autowired private AtlasMemoryProperties switches;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.DailySummaryJob nightly;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.merge.FactMergeService factMerge;
 
     @Test
     void testSuite_shouldRunEveryScenarioAndHoldTheBaseline() {
@@ -90,7 +94,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         List<AtlasScenario> scenarios = AtlasScenarioLoader.loadAll();
         AtlasScenarioLoader.validate(scenarios);
         AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
-                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE, forgetService, userModel));
+                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE, forgetService, userModel))
+                // Atlas 3.2: a scenario night = the nightly job for the days up to yesterday, then the fact merge
+                .night((user, today) -> {
+                    nightly.runFor(user, today.minusDays(1));
+                    factMerge.runFor(user);
+                });
 
         List<ProbeObservation> observations = new ArrayList<>();
         scenarios.forEach(s -> observations.addAll(runner.run(s)));

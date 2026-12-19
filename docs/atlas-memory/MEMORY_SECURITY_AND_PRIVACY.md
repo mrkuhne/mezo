@@ -101,6 +101,18 @@
   the cut only from the next turn; if that forget message is later deleted, the cut moves back.
 - **Cost:** the fence adds ≈ 770 characters to a typical turn's prompt (eval `memoryCharsP50` 4 176 → 4 945).
 
+## Background work (3.2, switch `background-synthesis`)
+
+- **A background step cannot bring a forgotten thing back.** A summary rewrite reads through the same visibility
+  filter as every other reader (a forgotten turn is not in its input), runs under the per-owner lock forget uses, and
+  a merge or drift result whose sentence restates a forgotten fact is dropped (`ForgetVetoVectors.relearns`).
+- **A background step cannot overrule the owner.** Merge, re-check and pattern reinforcement write only when the fact
+  is still exactly what the step read (stamp compare under `for update`); an edit, mute, forget, confirmation or
+  correction made meanwhile wins.
+- **The assistant's guesses are not evidence at night either:** every chat-reading background path reads the user's
+  rows only.
+- The ledger (`memory_synthesis_state`) and `daily_summary.input_digest` hold hashes and dates, never user text.
+
 ## Not yet (later slices)
 
 Sensitive topics are not gated by question (4.2); auto-learning guardrails (2.3); no row-level security.

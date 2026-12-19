@@ -22,7 +22,7 @@ class AtlasMemoryPropertiesTest {
     void testBind_shouldDefaultEverySwitchOff() throws IOException {
         AtlasMemoryProperties properties = bind(Map.of());
 
-        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS));
+        assertThat(properties).isEqualTo(new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS));
     }
 
     @Test

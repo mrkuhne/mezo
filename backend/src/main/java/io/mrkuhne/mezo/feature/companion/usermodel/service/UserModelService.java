@@ -71,6 +71,7 @@ public class UserModelService {
     private final ObjectProvider<CharacterPromptSource> character;
     private final OwnerToday ownerToday;
     private final PromptPersona persona;
+    private final io.mrkuhne.mezo.feature.companion.repository.PatternRepository patterns;
 
     public boolean on() {
         return atlas.userModel();
@@ -84,7 +85,12 @@ public class UserModelService {
     /** {@code siblings} false: the facts alone — for a prompt that does not carry the background next to them. */
     private UserModel of(UUID userId, List<KnowledgeFactEntity> rankedFacts, boolean siblings) {
         LocalDate today = ownerToday.today();
-        List<FactInput> ranked = rankedFacts.stream().map(fact -> input(fact, today)).toList();
+        Set<UUID> older = olderObservations(userId, rankedFacts, today);
+        List<FactInput> ranked = new ArrayList<>();
+        // Atlas 3.2: an observation Atlas has not seen again for a long time keeps its uncertainty — it goes to the
+        // end of the rank (so it leaves the compact picture first) and says so; it stays in Tudás and in recall
+        rankedFacts.stream().filter(fact -> !older.contains(fact.getId())).forEach(fact -> ranked.add(input(fact, today)));
+        rankedFacts.stream().filter(fact -> older.contains(fact.getId())).forEach(fact -> ranked.add(older(input(fact, today))));
         List<BlockLine> blocks = new ArrayList<>();
         if (siblings) {
             blocks.addAll(backgroundLines(userId, today));
@@ -181,6 +187,54 @@ public class UserModelService {
 
     private List<Line> detail(UserModel model, String question) {
         return UserModelComposer.detail(model, UserModelDomains.of(question), atlas.userModelBudget().detailChars());
+    }
+
+    /** What an older observation's suffix says. */
+    static final String OLDER_OBSERVATION = "régebbi megfigyelés";
+
+    /**
+     * Atlas 3.2 ({@code background-synthesis}): the pattern-sourced facts that showed no sign of life for more than
+     * {@code synthesis-budget.observation-stale-days} before the owner's today. A sign of life is the newest of: the
+     * pattern's last detection (frozen once the pattern is confirmed), its last re-check, the fact's last
+     * reinforcement (how a confirmed pattern that keeps recurring shows) and the owner's confirmation. Empty while the
+     * switch is off. Day precision on purpose: the cached prompt prefix must not change from turn to turn.
+     */
+    private Set<UUID> olderObservations(UUID userId, List<KnowledgeFactEntity> rankedFacts, LocalDate today) {
+        if (!atlas.backgroundSynthesis() || rankedFacts.stream()
+                .noneMatch(fact -> KnowledgeFactEntity.SOURCE_PATTERN.equals(fact.getSource()))) {
+            return Set.of();
+        }
+        java.time.Instant horizon = today.minusDays(atlas.synthesisBudget().observationStaleDays())
+                .atStartOfDay(ownerToday.zone()).toInstant();
+        java.util.Map<UUID, KnowledgeFactEntity> patternFacts = rankedFacts.stream()
+                .filter(fact -> KnowledgeFactEntity.SOURCE_PATTERN.equals(fact.getSource()))
+                .collect(java.util.stream.Collectors.toMap(KnowledgeFactEntity::getId, fact -> fact, (a, b) -> a));
+        return patterns.findByCreatedByAndPromotedFactIdIsNotNullAndDeletedFalse(userId).stream()
+                .filter(pattern -> patternFacts.containsKey(pattern.getPromotedFactId()))
+                .filter(pattern -> {
+                    java.time.Instant seen = lastSeen(pattern, patternFacts.get(pattern.getPromotedFactId()));
+                    return seen != null && seen.isBefore(horizon);
+                })
+                .map(io.mrkuhne.mezo.feature.companion.entity.PatternEntity::getPromotedFactId)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    private static java.time.Instant lastSeen(io.mrkuhne.mezo.feature.companion.entity.PatternEntity pattern,
+                                              KnowledgeFactEntity fact) {
+        return java.util.stream.Stream.of(pattern.getLastDetectedAt(), pattern.getRecheckedAt(),
+                        fact.getLastReinforcedAt(), fact.getOwnerConfirmedAt())
+                .filter(java.util.Objects::nonNull).max(java.util.Comparator.naturalOrder()).orElse(null);
+    }
+
+    private static FactInput older(FactInput fact) {
+        if (fact.suffix().isEmpty()) {
+            return fact; // provenance labels are off: nothing is appended to any line
+        }
+        String suffix = fact.suffix().endsWith(")")
+                ? fact.suffix().substring(0, fact.suffix().length() - 1) + " · " + OLDER_OBSERVATION + ")"
+                : fact.suffix() + " (" + OLDER_OBSERVATION + ")";
+        return new FactInput(fact.id(), fact.category(), fact.label(), fact.text(), suffix, fact.origin(),
+                fact.temporary(), fact.keep());
     }
 
     private FactInput input(KnowledgeFactEntity fact, LocalDate today) {

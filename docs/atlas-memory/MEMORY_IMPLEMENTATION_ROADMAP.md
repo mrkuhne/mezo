@@ -37,7 +37,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 | 2.3 Auto-tanulás (built after 2.4) | .485.7 | R19 | C03, C04 | none; paid eval run 2 of 3 at its end |
 | 2.4 Megbízható háttér | .485.8 | R20 | C20 (part) | table writes per turn |
 | 3.1 Egy kép rólad | .485.9 | R21 | C12 4→4 (simpler) | fewer prompt tokens (measured: a 74-fact profile prompt −21 %, its cached fact block −60 %) — **merged 2026-12-19** (switch off; `.485.27` before switch-on) |
-| 3.2 Háttérszintézis | .485.10 | R22 | C10 3→4, C11 3→4 | nightly batch |
+| 3.2 Háttérszintézis | .485.10 | R22 | C10 3→4, C11 3→4 | nightly batch, bounded: at most 5 summary rewrites a night outside the catch-up window, no model call on unchanged input — **merged 2026-12-19** (switch off) |
 | 3.3 Változások története | .485.11 | R23 | C08 →4, C15 | none |
 | 4.1 Egységes keret | .485.12 | R24 | C14 3→4 | lower prompt cost |
 | 4.2 Szándék és dátum | .485.13 | R25, R26 | C06 3→4, C17 →4 | none |
@@ -58,5 +58,5 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 |---|---|---|
 | 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **done 2026-12-17**, all six switches on in production |
 | 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **done 2026-12-18**, all five switches on in production since 2026-12-19; order was 2.1 → 2.2 → 2.4 → 2.3 |
-| 3 Élő felhasználómodell | `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` | **approved 2026-12-19**; 3.1 merged 2026-12-19; order 3.1 → 3.2 → 3.3; the picture is code-built (no LLM, no stored copy); 3.2 is digest-driven (ledger), 3.3 adds a revision table + the history look from the spike |
+| 3 Élő felhasználómodell | `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` | **approved 2026-12-19**; 3.1 and 3.2 merged 2026-12-19; order 3.1 → 3.2 → 3.3; the picture is code-built (no LLM, no stored copy); 3.2 is digest-driven (ledger), 3.3 adds a revision table + the history look from the spike |
 | 4–5 | written at the start of each phase from what the previous one taught | — |

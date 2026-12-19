@@ -97,6 +97,21 @@ public class DailySummaryService {
     private final AppNotificationEmitter appNotificationEmitter;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+
+    /**
+     * Atlas 3.2 ({@code background-synthesis}): the digest of what was LOGGED for the day, or null for a day with
+     * nothing logged. The nightly refresh compares it with the one stored on the summary: a difference is late data
+     * (something logged, edited or removed for that day after its summary was written). It hashes the day's own
+     * records only — not the model's whole input: the nutrition target and the medication's name and phase are
+     * computed "as of now" for a past day, so a new weigh-in or a changed goal would otherwise make every day of the
+     * window look changed, night after night. Line order does not matter (ties between same-day rows may flip).
+     */
+    @Transactional(readOnly = true)
+    public String inputDigest(UUID userId, LocalDate date) {
+        String logged = digest(userId, date, true);
+        return logged == null ? null : io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(logged);
+    }
 
     /**
      * Generates (or returns the existing) summary for one finished day. Returns null for an
@@ -116,7 +131,7 @@ public class DailySummaryService {
         if (existing != null) {
             return existing;
         }
-        String digest = digest(userId, date);
+        String digest = digest(userId, date, false);
         if (digest == null) {
             log.debug("No L0 data for {} on {} — no summary", userId, date);
             return null;
@@ -128,6 +143,10 @@ public class DailySummaryService {
         summary.setCreatedBy(userId);
         summary.setSummaryDate(date);
         summary.setNarrative(narrative);
+        if (atlas.backgroundSynthesis()) {
+            // Atlas 3.2: what this narrative was written from, stored with it (same transaction)
+            summary.setInputDigest(inputDigest(userId, date));
+        }
         DailySummaryEntity saved = dailySummaryRepository.saveAndFlush(summary);
         appNotificationEmitter.emit(userId, AppNotificationKind.MEMORY_NOTE,
                 "Napi összefoglaló kész",
@@ -138,18 +157,21 @@ public class DailySummaryService {
     }
 
     /** Deterministic date-scoped digest — one labelled Hungarian line per present L0 block. */
-    private String digest(UUID userId, LocalDate date) {
+    private String digest(UUID userId, LocalDate date, boolean loggedOnly) {
         List<String> blocks = new ArrayList<>();
         addTrain(blocks, userId, date);
-        addFuel(blocks, userId, date);
+        addFuel(blocks, userId, date, loggedOnly);
         addSleep(blocks, userId, date);
         addWeight(blocks, userId, date);
-        addMedication(blocks, userId, date);
+        addMedication(blocks, userId, date, loggedOnly);
         addCheckIns(blocks, userId, date);
         addMentions(blocks, userId, date);
         addIntention(blocks, userId, date);
         if (blocks.isEmpty()) {
             return null;
+        }
+        if (loggedOnly) {
+            java.util.Collections.sort(blocks); // a change stamp, not a prompt: order must not move it
         }
         return "Dátum: " + date + "\n" + String.join("\n", blocks);
     }
@@ -186,13 +208,20 @@ public class DailySummaryService {
                 });
     }
 
-    private void addFuel(List<String> blocks, UUID userId, LocalDate date) {
+    private void addFuel(List<String> blocks, UUID userId, LocalDate date, boolean loggedOnly) {
         FuelDayResponse day = fuelDayService.getDay(userId, date);
         if (day.getMeals().isEmpty()) {
             return;
         }
         String titles = day.getMeals().stream().map(MealResponse::getTitle)
                 .collect(Collectors.joining(", "));
+        if (loggedOnly) {
+            // what was eaten; the target and the day's mode are today's reading of a past day
+            blocks.add("Étkezés: " + ToolText.num(day.getConsumed().getKcal()) + " kcal, fehérje "
+                    + ToolText.num(day.getConsumed().getP()) + " g, " + day.getMeals().size() + " étkezés ("
+                    + titles + ")");
+            return;
+        }
         if (FuelModeText.isUnjudged(day)) {
             // Kihagyás S3: a kímélő day has no judged target — what was eaten, with the shared tag.
             blocks.add("Étkezés: " + ToolText.num(day.getConsumed().getKcal()) + " kcal, fehérje "
@@ -232,7 +261,7 @@ public class DailySummaryService {
                         "Súly: " + ToolText.huWeight(w.getWeightKg()) + " kg"));
     }
 
-    private void addMedication(List<String> blocks, UUID userId, LocalDate date) {
+    private void addMedication(List<String> blocks, UUID userId, LocalDate date, boolean loggedOnly) {
         MedicationEntity med = medicationRepository
                 .findFirstByCreatedByAndActiveTrueAndDeletedFalse(userId).orElse(null);
         if (med == null) {
@@ -247,6 +276,12 @@ public class DailySummaryService {
                         userId, med.getId(), date)
                 .orElse(null);
         boolean dosedThatDay = lastOnOrBefore != null && date.equals(lastOnOrBefore.getAdministeredDate());
+        if (loggedOnly) {
+            // the cycle day follows from the logged doses; the name and the phase label are today's configuration
+            blocks.add("Gyógyszer: " + cycle.cycleDay() + ". ciklusnap"
+                    + (dosedThatDay ? ", dózis beadva: " + ToolText.num(lastOnOrBefore.getDose()) : ""));
+            return;
+        }
         blocks.add("Gyógyszer: " + med.getName() + " " + cycle.cycleDay() + ". ciklusnap ("
                 + cycle.phaseLabel() + ")"
                 + (dosedThatDay ? ", dózis beadva: " + ToolText.num(lastOnOrBefore.getDose()) + " " + med.getDoseUnit() : ""));

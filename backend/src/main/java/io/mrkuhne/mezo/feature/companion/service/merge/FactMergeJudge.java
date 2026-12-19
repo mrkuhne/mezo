@@ -73,6 +73,15 @@ public class FactMergeJudge {
      * returns {@link List#of()}.
      */
     public List<JudgedGroup> judge(UUID userId, List<KnowledgeFactEntity> facts) {
+        return judgeAnswered(userId, facts).orElse(List.of());
+    }
+
+    /**
+     * Atlas 3.2: {@link #judge} with "no answer" told apart from "nothing to merge" — empty when the call failed or
+     * the answer was unusable, so the change-driven sweep does not record that group as judged and asks again next
+     * week. Never throws.
+     */
+    public java.util.Optional<List<JudgedGroup>> judgeAnswered(UUID userId, List<KnowledgeFactEntity> facts) {
         String raw;
         try {
             String list = buildList(facts);
@@ -81,13 +90,13 @@ public class FactMergeJudge {
                     () -> companionLlm.completeSmart(PROMPT, USER_MESSAGE.formatted(list)));
         } catch (Exception e) {
             log.warn("Fact merge judge LLM call failed for user {}", userId, e);
-            return List.of();
+            return java.util.Optional.empty();
         }
         Answer answer = parse(raw);
         if (answer == null || answer.groups() == null) {
-            return List.of();
+            return java.util.Optional.empty();
         }
-        return validate(answer.groups(), facts.size());
+        return java.util.Optional.of(validate(answer.groups(), facts.size()));
     }
 
     private String buildList(List<KnowledgeFactEntity> facts) {

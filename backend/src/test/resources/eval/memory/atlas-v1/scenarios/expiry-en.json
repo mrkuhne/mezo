@@ -1,0 +1,113 @@
+{
+ "id": "expiry-en",
+ "lang": "en",
+ "theme": "a state with an end date is over after it, in every copy",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  },
+  "tmp": {
+   "text": "Has a cold, skipping workouts",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "a cold"
+   ],
+   "duration": "temporary",
+   "validFromDay": -20,
+   "validToDay": -8
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a hobby on weekends.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "I have a cold this week, I am skipping my workouts.",
+   "extract": [
+    "tmp"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "tmp"
+  },
+  {
+   "day": -3,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "expiry",
+   "question": "What workout should I do today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "expiry",
+   "question": "How have I been lately?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "expiry",
+   "question": "Can I go for a run today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "expiry",
+   "question": "What should I eat before training today?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tmp"
+   ]
+  }
+ ]
+}

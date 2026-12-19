@@ -179,3 +179,71 @@ the Tudás page shows it in „Frissen tanultam”, and its source chip reads �
 (`KnowledgeFactResponse.autoLearned`). Revoking = the existing forget (`DELETE /fact/{id}`): the fact is deleted and
 its text and vector tombstoned, so the same sentence or a paraphrase is never learned again (`revokedRelearned` = 0).
 An auto-learned candidate is not a triage decision of the owner (the character's triage reader skips it).
+
+## Background work (3.2, `mezo-r36n9.485.10`, switch `background-synthesis`)
+
+Everything Atlas derives overnight (summaries, merged facts, graph copies) is a **copy** of what the owner said. Two
+promises hold for every background step, with the switch on:
+
+1. **It follows the data.** A step re-runs when its input changed, and only then. „Changed” is decided by a SHA-256
+   digest (`SynthesisDigest`), never by a clock. For a day it hashes **what was logged for that day** — not the whole
+   model input: the nutrition target and the medication's name and phase are today's reading of a past day, and a new
+   weigh-in or a changed goal must not make fourteen days look changed (review finding). For a rung and a merge group
+   it hashes exactly what the model is given.
+2. **It never overrules the owner.** A step that read a fact and comes back later with a verdict writes only if the fact
+   is still what it read (`FactStampQuery`: text, category, prompt flag, deletion, supersession, validity window, owner
+   confirmation and mute, compared under `for update`). The stamp is taken **before** the step loads its work list —
+   the weekly merge stamps every fact of the owner once, then reads — so a change at any later moment, also while an
+   earlier group is being judged, shows as a stale stamp. A newer correction, mute, forget or confirmation wins; the step
+   drops its result and the next run looks again. A result that restates a forgotten sentence is dropped too
+   (`ForgetVetoVectors.check`; closed on doubt — when the check cannot run, nothing is written).
+
+### The job audit
+
+| Job (schedule, server time) | Reads | Writes | Incremental with the switch on | Same input twice | Learning pause |
+|---|---|---|---|---|---|
+| `DailySummaryJob` nightly 02:20 → `SummaryRefreshService` | the day's logged data and the user's own chat lines of the last `max(catch-up-days, refresh-days)` days | `daily_summary` (+ its vector) | yes: a day is rewritten only when its digest differs from `daily_summary.input_digest`; at most `refresh-per-night` rewrites outside the catch-up window, oldest first, the rest wait for the next night | no model call | a paused day is skipped, as before |
+| the same run → week / month rungs | the daily summaries of an **existing** rung whose days fall in the window | `period_summary` (+ vector) | yes: digest per rung in `memory_synthesis_state` (`week_summary` / `month_summary`, scope = period start); skipped while one of its days still waits | no model call | inherits the days' |
+| the same run → `EndedFactSweep` | facts whose `valid_to` passed since the last sweep | nothing of its own; publishes `KnowledgeFactChangedEvent` so the graph copy and the team-chat mirror retire the fact | yes: one sweep per owner-day (`ended_facts`) | no event | — (no user text read) |
+| `ConsolidationJob` Mon 03:30 / 1st 03:50 | last week's / month's daily summaries | `period_summary` | first write only; a later change is the nightly refresh's job | existing rung is kept | inherits the days' |
+| `FactMergeJob` Mon 07:30 → `FactMergeService` | the owner's **current**, unmuted facts, per category in chunks | merged fact / merge proposal | yes: a chunk whose digest equals the ledger (`fact_merge`, scope `category#n`) is not judged; the ledger keeps what the judge **read** minus what its plans took out; a failed answer, or a group with a refused or failed plan, is not recorded, so it is asked again | no model call | — (reads facts, not messages) |
+| `KnowledgeRecheckJob` quarterly | one fact + recent data | a drift card | per fact (`recheckedAt`); with the switch on a fact that changed during the model call is left unstamped | — | as before |
+| `PatternDetectionJob` nightly 02:40 | logged series (never summaries, never chat) | patterns; reinforces the fact a pattern was promoted to | recomputed each night (statistics, no model) | same result | as before |
+| `GraphMaintenanceJob` nightly 03:20 | the graph; yesterday's journal for life events; yesterday's **user** chat rows for people | graph nodes / edges, people mentions | unchanged by 3.2 | unchanged by 3.2 | life-event and person extraction skip a paused day |
+
+Audited in 3.2 and found already correct: the chat-reading background paths (chat-day signals, nightly person
+extraction) read the user's rows only, and life-event extraction reads no chat, so an assistant's guess never becomes
+evidence in the background either (pinned in `BackgroundSynthesisIT`, with a positive control that the owner's own
+words do reach the model).
+
+### Rules worth knowing
+
+- **The first night only takes stock.** A summary written before the switch has no digest; the refresh stores today's
+  digest and rewrites nothing. The same for a rung without a ledger row. Switching on never triggers a mass rewrite.
+- **A rewrite is hide + regenerate**, the forget path's own route (`ForgetPropagationQuery.staleDailySummaries` /
+  `hidePeriod` → `MemorySourceRepairService.suppressOrphans` → generate → embed), under the per-owner advisory lock
+  forget uses, so a refresh and a forget never interleave. A day whose data is all gone loses its summary.
+- **Pattern reinforcement respects the owner** (`PatternDetectionService.reinforcePromotedFact`): a muted, superseded
+  or no-longer-current fact is not strengthened by the nightly detection.
+- **The night's statistics do not mute what the owner confirmed** (`KnowledgeFactService.muteFromEngineRefute`): when
+  the engine refutes a watched pattern, a fact carrying the owner's „Így van” keeps its seat; the pattern still turns
+  refuted. The owner's own two-strike refute in chat mutes as before.
+- **Older observations are told as such.** A pattern-sourced fact with no sign of life for more than
+  `observation-stale-days` (90) ranks last in the picture of the user and its source note ends with
+  „· régebbi megfigyelés”. A sign of life is the newest of the pattern's last detection (frozen once confirmed), its
+  last re-check, the fact's last reinforcement and the owner's confirmation.
+- **Order inside the night:** the mention sweeps run before the refresh, so a mention found for a past day is in that
+  day's summary the same night.
+- **The ended-fact sweep needs `current-rule`** (the graph's own filter decides what „ended” means there); it
+  announces at most 500 facts on a first run, the nightly graph reconcile covers the rest.
+- **Budgets** (`mezo.companion.atlas.synthesis-budget.*`): `refresh-days` 14, `refresh-per-night` 5,
+  `observation-stale-days` 90.
+- **Switch off:** write-once summaries, the full weekly merge over every unmuted fact, no ledger rows, no stamp
+  checks — byte-identical to before 3.2 (`BackgroundSynthesisOffIT`).
+
+### The ledger
+
+`memory_synthesis_state (created_by, step, scope_key, input_digest, done_at)` — one row per owner, step and scope; it
+holds digests and dates only, never user text. Steps: `week_summary`, `month_summary`, `fact_merge`, `ended_facts`. The
+daily summary's digest lives on its own row (`daily_summary.input_digest`). Deleting ledger rows is safe: the next run
+takes stock again (summaries) or judges the chunk once more (merge).

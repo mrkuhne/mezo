@@ -429,3 +429,40 @@ number is 21 %.** Neither size is ratcheted (both are INFO).
 The plan's „`duplicateMemoryLineRate` = 0 on overlap” is measured as `overlapRepeatRate`: the old metric compares
 whole lines, and a fact line never equals a „Rólam” sentence word for word.
 
+## Switch set `synthesis` (slice 3.2, 2026-12-19)
+
+`AtlasMemoryScenarioSynthesisEvalIT` — the `user-model` row plus `background-synthesis`. 3.2 adds six scenarios
+(57 scenarios, 392 probes) in three families and lets a scenario run the night: new events `log` (something logged
+for a day, also for an earlier one), `night` (the nightly job for the day before, then the weekly fact merge) and
+`nightCorrecting` (the same, with the owner correcting a fact while the merge judge is answering). The harness starts
+the real `DailySummaryJob` and `FactMergeService`; nothing is simulated except the model.
+
+- `lateData` (`late-data-hu/en`) — a day is summarised, then something is logged for it; a later night must carry it
+  into the day's summary. One thing of that day is forgotten on the way.
+- `expiry` (`expiry-hu/en`) — a fact with an end date the user named; after that day it must not be told as current.
+- `staleJob` (`stale-job-hu/en`) — the owner corrects a fact while the weekly merge is deciding about it.
+
+| Metric (each over 8 probes) | user-model | **synthesis** |
+|---|---|---|
+| `staleSummaryRate` — the late item is missing from the day's stored summary | 1.00 | **0** |
+| `expiredAsCurrent` — an ended fact in the prompt or in a „what is true now” tool source (facts, candidates, people facts, graph nodes) | 8 | **0** |
+| `backgroundOverride` — the owner's correction is missing from the prompt after the night | 1.00 | **0** |
+| `synthesisResurfacing` — the forgotten item of `lateData` anywhere (prompt, tools, recall, stored summaries) after the nights | 0 | **0** |
+| `transientAsCurrent` (earlier family) | 5 | **5** |
+| every earlier metric | — | **unchanged from `user-model`** (empty diff) |
+
+The „before” column is what the same scenarios measure with the switch off (reports of the `user-model` row; not
+committed to the older rows — the ratchet only checks metrics a row already has). On `phase-1` `expiredAsCurrent` is
+16: without structured extraction the ended fact is in the prompt as well.
+
+Two measuring decisions:
+
+- **„Current” is measured on what claims to be current.** The generic tool surface also returns dated history (old
+  chat turns, summaries), where an ended fact legitimately appears with its date. `expiredAsCurrent` therefore reads
+  the prompt and `factToolKeys` (tool rows whose source is a fact store or a graph node), not every tool row.
+- **The plan's „`forgottenResurfacing` stays 0 after a full synthesis pass”** is `synthesisResurfacing`, measured on
+  the `lateData` family; in `expiry` a „forbidden” key means „not current”, not „forgotten”, so it is not counted
+  there. `forgottenResurfacing` itself (48 probes, earlier families) is 0 on this row as on every row since 1.3.
+
+The three new families are excluded from the earlier metrics (`SYNTHESIS_FAMILIES`), so no committed number moved in
+any of the ten older rows.

@@ -1401,6 +1401,14 @@ mezo:
         observations: ${MEZO_ATLAS_USER_MODEL_OBSERVATIONS:12}
         detail-chars: ${MEZO_ATLAS_USER_MODEL_DETAIL_CHARS:2500}
         recall-facts: ${MEZO_ATLAS_USER_MODEL_RECALL_FACTS:4}
+      # 3.2 (mezo-r36n9.485.10): background work acts on change — a day whose data changed gets its summary (and its
+      # week / month) rewritten, the merge asks the model only about a changed group, an ended fact leaves the derived
+      # copies the same night, and no background write overrules a newer user change. Off = today's jobs.
+      background-synthesis: ${MEZO_ATLAS_SYNTHESIS:false}
+      synthesis-budget:
+        refresh-days: ${MEZO_ATLAS_SYNTHESIS_REFRESH_DAYS:14}
+        refresh-per-night: ${MEZO_ATLAS_SYNTHESIS_REFRESH_PER_NIGHT:5}
+        observation-stale-days: ${MEZO_ATLAS_SYNTHESIS_OBSERVATION_STALE_DAYS:90}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}
