@@ -47,15 +47,14 @@ struct PEtelPage: View {
             }
             if !pending.isEmpty { PEtelJobCards(cards: pending, online: online, onAction: onCard) }
             readings
-            Group {
-                searchDoor
-                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
-                if !model.meals.isEmpty { glucose }
-            }
+            // owner, 2026-12-19: the goals and the factors come before what he already logged; the meals are one
+            // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
+            searchDoor
             Group {
                 goals
                 factors
-                timeline
+                PEtelMealShelf(model: model, onMeal: onMeal, onAdd: onAdd)
+                if let menu { PEtelWeekDoors(menu: menu, onOpen: onWeek) }
             }
         }
     }
@@ -206,19 +205,6 @@ struct PEtelPage: View {
         .accessibilityLabel("\(name): \(Int(v)) gramm, cél \(Int(goal)) gramm")
     }
 
-    // MARK: - Glucose day
-
-    private var glucose: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .top) {
-                PCGroupHead("Vércukorhatás ma")
-                Spacer(minLength: 8)
-                PCStatusPill("becsült", hue: .neutral).padding(.top, 4)
-            }
-            PEtelGlucoseWell(model: model, onMeal: onMeal)
-        }
-    }
-
     // MARK: - Goals
 
     private var goals: some View {
@@ -231,7 +217,7 @@ struct PEtelPage: View {
             Button { onOpen(.goals) } label: {
                 PCTile {
                     VStack(alignment: .leading, spacing: 16) {
-                        goalGroup("Energia és makrók", model.goalsEnergy)
+                        // energy and the macros stand right above, in the lead card and its three tiles
                         goalGroup("Érd el", Array(model.goalsTarget.prefix(3)), more: model.goalsTarget.count - 3)
                         goalGroup("Ne lépd túl", model.goalsLimit)
                     }
@@ -281,17 +267,6 @@ struct PEtelPage: View {
                 .buttonStyle(PCPress(tick: false))
                 .accessibilityLabel("Mind a \(all.count) tényező")
             }
-        }
-    }
-
-    // MARK: - The day on its hours
-
-    private var timeline: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Idővonal", line: model.meals.isEmpty
-                        ? (model.isToday ? "Még nem rögzítettél ma." : "Erre a napra nincs rögzített étkezés.")
-                        : nil)
-            PEtelDayGrid(model: model, onMeal: onMeal, onAdd: onAdd)
         }
     }
 }
