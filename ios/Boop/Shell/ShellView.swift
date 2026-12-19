@@ -61,8 +61,6 @@ struct ShellView: View {
     /// The „Új kinézet" switch (`PCLook`): with it on, the „+" panel, the quick loggers and the account sheet open in
     /// Porcelán (Átépítés 1 · Keret, `mezo-r36n9.421.10`). Read here so a flip takes effect at once.
     @AppStorage(PCLook.key) private var newLook = false
-    /// The Porcelán page in view (the shell's own key), for the DEBUG lent-hue variant of the account sheet.
-    @SceneStorage("ptab") private var ptab = PCTab.ma.rawValue
     private var porcelain: Bool { newLook && PorcelanLook.on }
 
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
@@ -154,14 +152,6 @@ struct ShellView: View {
         return [.medium, .large]
     }
 
-    /// The look round's alternative (`-pcKeretHue lend`, DEBUG): the page in view lends its hue to the account sheet.
-    private var lentSkin: PCSkin? {
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "pcKeretHue") == "lend" { return (PCTab(rawValue: ptab) ?? .ma).skin }
-        #endif
-        return nil
-    }
-
     /// A sheet or cover of the shell's own is up: the workout waits for it (`RitmusRouter.workoutReady`).
     private var covered: Bool {
         capturing || account || meal != nil || penzCapture || quick != nil
@@ -246,7 +236,7 @@ struct ShellView: View {
         }
         .sheet(isPresented: $account, onDismiss: openCoverAfterSheet) {
             if porcelain {
-                PAccountSheet(me: me, lent: lentSkin).pcSheetStyle(Self.accountDetents)
+                PAccountSheet(me: me).pcSheetStyle(Self.accountDetents)
             } else {
                 AccountSheet(me: me)
                     .vkSheetStyle()

@@ -8,8 +8,6 @@ import BoopDesign
 /// no main page, so it wears no area hue (`kanon.md` §9): white tiles on the shared ground, the action colour only.
 struct PAccountSheet: View {
     let me: Me
-    /// DEBUG look round only (`-pcKeretHue lend`): the page it was opened from lends its hue to the lead.
-    var lent: PCSkin?
     @Environment(Session.self) private var session
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
@@ -62,26 +60,23 @@ struct PAccountSheet: View {
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
     }
 
-    /// Who is signed in: read, never tapped, so it is pressed in (or, in the lent-hue variant, the page's lead card).
-    @ViewBuilder private var who: some View {
+    /// Who is signed in: read, never tapped, so it is pressed in.
+    private var who: some View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                   : AnyLayout(HStackLayout(spacing: 14))
-        let line = layout {
-            Text(String(me.name.prefix(1))).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                .frame(width: 54, height: 54)
-                .background { PCRaised(radius: 27) }
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(me.name).font(PCFont.tile).foregroundStyle(PC.ink)
-                Text(me.email).font(PCFont.body).foregroundStyle(PC.ink2)
+        return PCWell(padding: PC.tilePadding) {
+            layout {
+                Text(String(me.name.prefix(1))).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    .frame(width: 54, height: 54)
+                    .background { PCRaised(radius: 27) }
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(me.name).font(PCFont.tile).foregroundStyle(PC.ink)
+                    Text(me.email).font(PCFont.body).foregroundStyle(PC.ink2)
+                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-        if let lent {
-            PCTile(tint: lent.hue, lead: true) { line }
-        } else {
-            PCWell(padding: PC.tilePadding) { line }
+            .accessibilityElement(children: .combine)
         }
     }
 
