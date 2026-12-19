@@ -37,6 +37,9 @@ public record AtlasMemoryProperties(
         /** 3.1 — one code-built picture of the user replaces the facts-always dump (the background and the dossier keep
          *  their own blocks; the picture reads them so the chat does not say a thing twice). */
         boolean userModel,
+        /** 3.2 — background work acts on change: summaries follow late data, the merge asks only about a changed
+         *  group, an ended fact is retired from the derived copies, no background write overrules a newer user change. */
+        boolean backgroundSynthesis,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
@@ -44,7 +47,9 @@ public record AtlasMemoryProperties(
         /** 2.2 — cosine from which (up to the same-threshold) a neighbour is ambiguous and the relation call labels it. */
         @DefaultValue("0.80") double decisionAmbiguousSimilarity,
         /** 3.1 — the picture's budgets (read only with user-model). */
-        @DefaultValue UserModelBudget userModelBudget) {
+        @DefaultValue UserModelBudget userModelBudget,
+        /** 3.2 — the synthesis bounds (read only with background-synthesis). */
+        @DefaultValue SynthesisBudget synthesisBudget) {
 
     /**
      * 3.1 budgets: characters of the compact fact part, how many of Atlas's own observations it may carry, characters
@@ -56,6 +61,18 @@ public record AtlasMemoryProperties(
             @DefaultValue("2500") int detailChars,
             @DefaultValue("4") int recallFacts) {
         public static final UserModelBudget DEFAULTS = new UserModelBudget(6000, 12, 2500, 4);
+    }
+
+    /**
+     * 3.2 bounds: how many past days the nightly pass checks for late data, how many summaries it may rewrite per user
+     * and night (the rest waits for the next night), and after how many days without re-detection one of Atlas's own
+     * observations counts as an older one (ranked last in the picture).
+     */
+    public record SynthesisBudget(
+            @DefaultValue("14") int refreshDays,
+            @DefaultValue("5") int refreshPerNight,
+            @DefaultValue("90") int observationStaleDays) {
+        public static final SynthesisBudget DEFAULTS = new SynthesisBudget(14, 5, 90);
     }
 
     /** 2.2: the decision engine runs only on structured candidates — a switch whose prerequisite is off is off. */
