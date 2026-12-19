@@ -50,7 +50,7 @@ public class UserModelService {
 
     /** The compact block's header — the facts-always header's wording, for the picture. */
     public static final String HEADER =
-            "\n\nKÉP {{NÉV}} személyéről (ezt tudod róla korábbról; a saját szavai elöl):\n"
+            "\n\nKÉP {{NÉV}} személyéről (ezt tudod róla korábbról):\n"
             + "Használd természetesen, amikor releváns — ne sorold fel. "
             + "Ritkán, ha illik, egy félmondatban jelezheted, hogy tudod („ahogy mondtad…\").\n";
 

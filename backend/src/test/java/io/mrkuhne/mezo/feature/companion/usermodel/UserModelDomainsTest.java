@@ -26,4 +26,10 @@ class UserModelDomainsTest {
         assertThat(UserModelDomains.of("Eszembe jutott valami.")).isEmpty();
         assertThat(UserModelDomains.of(null)).isEmpty();
     }
+
+    @Test
+    void testOf_shouldNotReadWorkoutAsWork() {
+        assertThat(UserModelDomains.of("What workout do you suggest for tomorrow?")).containsExactly("train");
+        assertThat(UserModelDomains.of("How should I plan my work next week?")).containsExactly("life");
+    }
 }

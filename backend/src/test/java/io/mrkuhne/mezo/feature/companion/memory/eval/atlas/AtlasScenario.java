@@ -40,6 +40,9 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * as the iPhone drawer sends it), {@code filler} ({@code n} irrelevant turns, each in its own conversation), {@code acceptOffered} (accept the
      * candidate of {@code fact} if one was offered; Atlas 2.1 — a gate may have dropped it), {@code revoke} (Atlas 2.3:
      * „Visszavonom” — forget the live fact of {@code fact}; while it is still a proposal, the owner's „Ne”).
+     * Atlas 3.1 (a large profile without hundreds of chat turns): {@code tell} — {@code fact} is a live fact he said in
+     * chat; {@code observe} — {@code fact} is a live observation mined from his data, reinforced {@code n} times;
+     * {@code about} — {@code user} is the „Rólam” text he wrote in the settings.
      */
     public record Event(int day, String type, String persona, String conversation, String user, String assistant,
                         List<String> extract, List<String> extractFromAssistant, String fact, String from, Integer n) {
@@ -63,5 +66,6 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
 
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
-            "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision", "autoLearn", "remember");
+            "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision", "autoLearn", "remember",
+            "profile", "overlap");
 }

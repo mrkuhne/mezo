@@ -1,7 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.usermodel;
 
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget;
-import io.mrkuhne.mezo.feature.companion.service.FactExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.FactNeighbourLookup;
 import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Line;
 import io.mrkuhne.mezo.feature.companion.usermodel.UserModel.Origin;
@@ -23,10 +22,15 @@ import java.util.UUID;
  */
 public final class UserModelComposer {
 
-    /** Share of a fact's word stems another block's line must carry for the fact to say nothing new. */
-    static final double CONTAINED = 0.8;
-    /** A fact with fewer stems than this is never judged contained (two shared words prove nothing). */
-    static final int MIN_STEMS = 3;
+    /** A fact with fewer content words (four letters or more) than this is never judged contained: two shared words
+     *  prove nothing. */
+    static final int MIN_WORDS = 3;
+    /** A content word is a word of at least this many letters; shorter ones must match exactly. */
+    private static final int CONTENT = 4;
+    /** Two forms of one word share at least this long a start… */
+    private static final int SHARED_START = 3;
+    /** …and differ in endings no longer than this („eszem” / „eszik”, "eats" / "eat", „dolgozom” / „dolgozik”). */
+    private static final int ENDING = 2;
 
     private UserModelComposer() {
     }
@@ -47,10 +51,10 @@ public final class UserModelComposer {
 
     public static UserModel compose(List<FactInput> rankedFacts, List<BlockLine> blockLines, UserModelBudget budget) {
         List<List<SourceRef>> blockSources = new ArrayList<>();
-        List<Set<String>> blockStems = new ArrayList<>();
+        List<List<String>> blockWords = new ArrayList<>();
         for (BlockLine line : blockLines) {
             blockSources.add(new ArrayList<>(List.of(line.source())));
-            blockStems.add(FactExtractionService.stems(line.text()));
+            blockWords.add(words(line.text()));
         }
 
         // 1. duplicates out: a fact repeated word for word, and a fact a sibling block's line already says
@@ -67,7 +71,7 @@ public final class UserModelComposer {
                 dropped++;
                 continue;
             }
-            int carrier = carrier(fact.text(), blockLines, blockStems);
+            int carrier = carrier(fact.text(), blockLines, blockWords);
             if (carrier >= 0) {
                 blockSources.get(carrier).add(own);
                 dropped++;
@@ -180,21 +184,51 @@ public final class UserModelComposer {
         return "- " + (fact.label().isEmpty() ? "" : "(" + fact.label() + ") ") + fact.text() + fact.suffix() + "\n";
     }
 
-    /** The first sibling-block line that already says what {@code fact} says, or -1. */
-    private static int carrier(String fact, List<BlockLine> blockLines, List<Set<String>> blockStems) {
-        Set<String> stems = FactExtractionService.stems(fact);
-        if (stems.size() < MIN_STEMS) {
+    /**
+     * The first sibling-block line that already says everything {@code fact} says, or -1. Strict on purpose — the
+     * fact is dropped from the prompt, so the line must carry EVERY word of it: content words in the same or another
+     * form (the block is written in the first person, the fact in the third), short words exactly (a number word, a
+     * negation), and no number or negation may differ. A fact that adds a single word stays.
+     */
+    private static int carrier(String fact, List<BlockLine> blockLines, List<List<String>> blockWords) {
+        List<String> words = words(fact);
+        if (words.stream().filter(word -> word.length() >= CONTENT).count() < MIN_WORDS) {
             return -1;
         }
         for (int i = 0; i < blockLines.size(); i++) {
-            Set<String> other = blockStems.get(i);
-            long shared = stems.stream().filter(other::contains).count();
-            if (shared / (double) stems.size() >= CONTAINED
+            List<String> other = blockWords.get(i);
+            if (words.stream().allMatch(word -> other.stream().anyMatch(candidate -> sameWord(word, candidate)))
                     && !FactNeighbourLookup.conflictCue(fact, blockLines.get(i).text())) {
                 return i;
             }
         }
         return -1;
+    }
+
+    /** Lower-cased words of two letters or more. */
+    static List<String> words(String text) {
+        List<String> words = new ArrayList<>();
+        for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{N}]+")) {
+            if (word.length() >= 2) {
+                words.add(word);
+            }
+        }
+        return words;
+    }
+
+    /** The same word, or — for a content word — two forms of it: a shared start and short endings on both. */
+    static boolean sameWord(String word, String candidate) {
+        if (word.equals(candidate)) {
+            return true;
+        }
+        if (word.length() < CONTENT) {
+            return false;
+        }
+        int shared = 0;
+        while (shared < word.length() && shared < candidate.length() && word.charAt(shared) == candidate.charAt(shared)) {
+            shared++;
+        }
+        return shared >= SHARED_START && word.length() - shared <= ENDING && candidate.length() - shared <= ENDING;
     }
 
     static String normalise(String text) {

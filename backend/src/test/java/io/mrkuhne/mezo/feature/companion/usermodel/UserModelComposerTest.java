@@ -141,6 +141,47 @@ class UserModelComposerTest {
     }
 
     @Test
+    void testCompose_shouldDropAFactWrittenInAnotherPerson() {
+        FactInput hu = said("fuel", "Laktózérzékeny, tejterméket nem eszik.");
+        FactInput en = said("fuel", "Lactose intolerant, eats no dairy.");
+        List<BlockLine> about = List.of(
+                new BlockLine(Section.PROFILE, "Laktózérzékeny vagyok, tejterméket nem eszem.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "I am lactose intolerant and eat no dairy.", new SourceRef("about_me", "u1")));
+
+        UserModel model = UserModelComposer.compose(List.of(hu, en), about, BUDGET);
+
+        assertThat(model.compactFacts()).isEmpty();
+        assertThat(model.droppedDuplicates()).isEqualTo(2);
+    }
+
+    @Test
+    void testCompose_shouldKeepAFactThatSaysOneWordMore_orAnotherNumberWord() {
+        FactInput more = said("fuel", "Laktózérzékeny, tejterméket és glutént nem eszik.");
+        FactInput numberWord = said("train", "Trains four times a week at home.");
+        FactInput shortNumber = said("life", "Reggel hatkor kel, hétvégén is.");
+        List<BlockLine> about = List.of(
+                new BlockLine(Section.PROFILE, "Laktózérzékeny vagyok, tejterméket nem eszem.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "I train three times a week at home.", new SourceRef("about_me", "u1")),
+                new BlockLine(Section.PROFILE, "Reggel hétkor kelek, hétvégén is.", new SourceRef("about_me", "u1")));
+
+        UserModel model = UserModelComposer.compose(List.of(more, numberWord, shortNumber), about, BUDGET);
+
+        assertThat(model.compactFactIds()).containsExactlyInAnyOrder(more.id(), numberWord.id(), shortNumber.id());
+        assertThat(model.droppedDuplicates()).isZero();
+    }
+
+    @Test
+    void testSameWord_shouldAcceptFormsOfOneWordOnly() {
+        assertThat(UserModelComposer.sameWord("eszik", "eszem")).isTrue();
+        assertThat(UserModelComposer.sameWord("eats", "eat")).isTrue();
+        assertThat(UserModelComposer.sameWord("dolgozik", "dolgozom")).isTrue();
+        assertThat(UserModelComposer.sameWord("four", "three")).isFalse();
+        assertThat(UserModelComposer.sameWord("kedden", "kedves")).isFalse();
+        assertThat(UserModelComposer.sameWord("six", "sit")).isFalse();
+        assertThat(UserModelComposer.sameWord("nem", "nem")).isTrue();
+    }
+
+    @Test
     void testCompose_shouldNotJudgeAShortFactContained() {
         FactInput shortFact = said("train", "Reggel edz.");
         BlockLine about = new BlockLine(Section.PROFILE, "Reggel edzek, este olvasok.", new SourceRef("about_me", "u1"));

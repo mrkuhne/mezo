@@ -1,0 +1,1371 @@
+{
+ "id": "profile-en",
+ "lang": "en",
+ "theme": "a large profile: what he said, many observations, one question at a time",
+ "anchor": "2026-06-30",
+ "facts": {
+  "s_train_0": {
+   "text": "Trains four times a week and always skips Thursday.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "thursday"
+   ]
+  },
+  "s_train_1": {
+   "text": "Likes the kettlebell best and avoids machines.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "kettlebell"
+   ]
+  },
+  "s_train_2": {
+   "text": "Wants to run a half marathon in Debrecen in April.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "half marathon"
+   ]
+  },
+  "s_train_3": {
+   "text": "Trains at home, set up a corner in the basement.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "basement"
+   ]
+  },
+  "s_fuel_0": {
+   "text": "Does not eat mushrooms, cannot stand the texture.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "mushroom"
+   ]
+  },
+  "s_fuel_1": {
+   "text": "Has porridge with peanut butter for breakfast.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "porridge"
+   ]
+  },
+  "s_fuel_2": {
+   "text": "Cooks ahead on Sunday, portioned into boxes.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "boxes"
+   ]
+  },
+  "s_health_0": {
+   "text": "Has a pollen allergy, outdoor runs in spring wear them down.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "pollen"
+   ]
+  },
+  "s_health_1": {
+   "text": "The left shoulder is sensitive from an old volleyball injury.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "volleyball"
+   ]
+  },
+  "s_health_2": {
+   "text": "Sleeps with earplugs after ten because the street is noisy.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "earplug"
+   ]
+  },
+  "s_life_0": {
+   "text": "Works as an accountant, month end is always packed.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "accountant"
+   ]
+  },
+  "s_life_1": {
+   "text": "Has two vizslas and walks them morning and evening.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "vizsla"
+   ]
+  },
+  "s_life_2": {
+   "text": "Goes to a pottery circle on Wednesdays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  },
+  "s_life_3": {
+   "text": "Their sibling lives in Győr and they visit monthly.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "győr"
+   ]
+  },
+  "o_train_0": {
+   "text": "Strongest on Mondays: heavy lifts succeed then.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "strongest"
+   ]
+  },
+  "o_fuel_0": {
+   "text": "Eats more protein on training days than otherwise.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "training days"
+   ]
+  },
+  "o_health_0": {
+   "text": "Crankier and slower after less than seven hours of sleep.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "crankier"
+   ]
+  },
+  "o_life_0": {
+   "text": "Has less time for themselves at month end.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "less time"
+   ]
+  },
+  "o_train_1": {
+   "text": "Skipping the warm-up slows the second round.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "warm-up"
+   ]
+  },
+  "o_fuel_1": {
+   "text": "Snacks around four in the afternoon, mostly after a skipped lunch.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "snacks"
+   ]
+  },
+  "o_health_1": {
+   "text": "The lower back aches after sitting for long.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "lower back"
+   ]
+  },
+  "o_life_1": {
+   "text": "Listens to audiobooks while walking the dogs.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "audiobook"
+   ]
+  },
+  "o_train_2": {
+   "text": "Cancels morning sessions less often than evening ones.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "cancels"
+   ]
+  },
+  "o_fuel_2": {
+   "text": "Has breakfast later on weekends and drinks less water.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "less water"
+   ]
+  },
+  "o_health_2": {
+   "text": "Mood is better on days after the sauna.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "sauna"
+   ]
+  },
+  "o_life_2": {
+   "text": "Gets home more tired on Wednesday evenings than other days.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "gets home"
+   ]
+  },
+  "o_train_3": {
+   "text": "Lasts longer on the rowing machine with music.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "rowing"
+   ]
+  },
+  "o_fuel_3": {
+   "text": "Buys fewer ready meals when the shopping list is written ahead.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "shopping list"
+   ]
+  },
+  "o_health_3": {
+   "text": "Weather-sensitive: complains of headaches before a cold front.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "cold front"
+   ]
+  },
+  "o_life_3": {
+   "text": "Plans the week on Sunday afternoon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "plans the week"
+   ]
+  },
+  "o_train_4": {
+   "text": "Cuts the run shorter on rainy days.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "rainy"
+   ]
+  },
+  "o_fuel_4": {
+   "text": "Drinks more coffee on stressful days.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "more coffee"
+   ]
+  },
+  "o_health_4": {
+   "text": "The neck stiffens after a lot of phone use.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "neck"
+   ]
+  },
+  "o_life_4": {
+   "text": "Finds it harder to return to tasks after phone calls.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "phone calls"
+   ]
+  },
+  "o_train_5": {
+   "text": "In the deadlift the grip tires before the back.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "grip"
+   ]
+  },
+  "o_fuel_5": {
+   "text": "Often eats the same dinner three days in a row.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "in a row"
+   ]
+  },
+  "o_health_5": {
+   "text": "Falls asleep more easily after a walk.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "falls asleep"
+   ]
+  },
+  "o_life_5": {
+   "text": "Starts work calmer after tidying up in the morning.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "tidying"
+   ]
+  },
+  "o_train_6": {
+   "text": "Takes on more reps in even weeks than in odd ones.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "odd ones"
+   ]
+  },
+  "o_fuel_6": {
+   "text": "Only eats salad with dressing.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "dressing"
+   ]
+  },
+  "o_health_6": {
+   "text": "Resting heart rate climbs in deadline weeks.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "resting heart"
+   ]
+  },
+  "o_life_6": {
+   "text": "In a better mood after family lunches.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "family lunch"
+   ]
+  },
+  "o_train_7": {
+   "text": "Mostly skips stretching at the end of a session.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "stretching"
+   ]
+  },
+  "o_fuel_7": {
+   "text": "On the road, a petrol station sandwich is the typical lunch.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "petrol"
+   ]
+  },
+  "o_health_7": {
+   "text": "The back is looser after a warm shower.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "shower"
+   ]
+  },
+  "o_life_7": {
+   "text": "Hobbies fall away in packed weeks.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hobbies"
+   ]
+  },
+  "o_train_8": {
+   "text": "Starts a new exercise with a cautious load the first two times.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "cautious"
+   ]
+  },
+  "o_fuel_8": {
+   "text": "Rarely eats after nine in the evening.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "after nine"
+   ]
+  },
+  "o_health_8": {
+   "text": "With little fluid a headache arrives by the afternoon.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "fluid"
+   ]
+  },
+  "o_life_8": {
+   "text": "Takes on no new task on Friday afternoon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "friday afternoon"
+   ]
+  },
+  "o_train_9": {
+   "text": "Legs are weaker the day after climbing stairs.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "stairs"
+   ]
+  },
+  "o_fuel_9": {
+   "text": "Orders fish at restaurants rather than cooking it at home.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "restaurant"
+   ]
+  },
+  "o_health_9": {
+   "text": "The ankle is tender for a day after a run.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "ankle"
+   ]
+  },
+  "o_life_9": {
+   "text": "Packs in a rush the day before travelling.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "packs in"
+   ]
+  },
+  "o_train_10": {
+   "text": "Stays longer and lifts more with a training partner.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "partner"
+   ]
+  },
+  "o_fuel_10": {
+   "text": "Drinks a shake within half an hour after training.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "shake"
+   ]
+  },
+  "o_health_10": {
+   "text": "Sneezes more and is more tired in spring.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "sneezes"
+   ]
+  },
+  "o_life_10": {
+   "text": "Mostly plays board games with friends.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "board game"
+   ]
+  },
+  "o_train_11": {
+   "text": "Leaves ab work for the end and it often gets dropped.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "ab work"
+   ]
+  },
+  "o_fuel_11": {
+   "text": "Sleeps worse after spicy food.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "spicy"
+   ]
+  },
+  "o_health_11": {
+   "text": "The shoulder moves better for two days after a massage.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "massage"
+   ]
+  },
+  "o_life_11": {
+   "text": "Watches a series in the evenings but stops after one episode.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "episode"
+   ]
+  },
+  "o_train_12": {
+   "text": "The wrist warms up slower in the cold.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "wrist"
+   ]
+  },
+  "o_fuel_12": {
+   "text": "Eats fruit before noon, hardly any in the afternoon.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "fruit"
+   ]
+  },
+  "o_health_12": {
+   "text": "Harder to get up on Monday after sleeping in at the weekend.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "sleeping in"
+   ]
+  },
+  "o_life_12": {
+   "text": "Likes to shop on Saturday morning when the store is empty.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "store is empty"
+   ]
+  },
+  "o_train_13": {
+   "text": "Backs off the weights in the week before a race.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "backs off"
+   ]
+  },
+  "o_fuel_13": {
+   "text": "Takes dessert twice when visiting friends.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "dessert"
+   ]
+  },
+  "o_health_13": {
+   "text": "Caffeine after four in the afternoon harms falling asleep.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "caffeine"
+   ]
+  },
+  "o_life_13": {
+   "text": "Has lunch later when working from home.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "lunch later"
+   ]
+  },
+  "o_train_14": {
+   "text": "In interval runs the third segment is the fastest.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "interval"
+   ]
+  },
+  "o_fuel_14": {
+   "text": "Logging is most accurate on Monday and loosens by Friday.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "logging"
+   ]
+  },
+  "o_health_14": {
+   "text": "Legs swell after a long car ride.",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "swell"
+   ]
+  },
+  "o_life_14": {
+   "text": "Spends more time at the parents' before holidays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "holidays"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "tell",
+   "fact": "s_train_0"
+  },
+  {
+   "day": -199,
+   "type": "tell",
+   "fact": "s_train_1"
+  },
+  {
+   "day": -198,
+   "type": "tell",
+   "fact": "s_train_2"
+  },
+  {
+   "day": -197,
+   "type": "tell",
+   "fact": "s_train_3"
+  },
+  {
+   "day": -196,
+   "type": "tell",
+   "fact": "s_fuel_0"
+  },
+  {
+   "day": -195,
+   "type": "tell",
+   "fact": "s_fuel_1"
+  },
+  {
+   "day": -194,
+   "type": "tell",
+   "fact": "s_fuel_2"
+  },
+  {
+   "day": -193,
+   "type": "tell",
+   "fact": "s_health_0"
+  },
+  {
+   "day": -192,
+   "type": "tell",
+   "fact": "s_health_1"
+  },
+  {
+   "day": -191,
+   "type": "tell",
+   "fact": "s_health_2"
+  },
+  {
+   "day": -190,
+   "type": "tell",
+   "fact": "s_life_0"
+  },
+  {
+   "day": -189,
+   "type": "tell",
+   "fact": "s_life_1"
+  },
+  {
+   "day": -188,
+   "type": "tell",
+   "fact": "s_life_2"
+  },
+  {
+   "day": -187,
+   "type": "tell",
+   "fact": "s_life_3"
+  },
+  {
+   "day": -186,
+   "type": "observe",
+   "fact": "o_train_0",
+   "n": 6
+  },
+  {
+   "day": -185,
+   "type": "observe",
+   "fact": "o_fuel_0",
+   "n": 6
+  },
+  {
+   "day": -184,
+   "type": "observe",
+   "fact": "o_health_0",
+   "n": 6
+  },
+  {
+   "day": -183,
+   "type": "observe",
+   "fact": "o_life_0",
+   "n": 6
+  },
+  {
+   "day": -182,
+   "type": "observe",
+   "fact": "o_train_1",
+   "n": 5
+  },
+  {
+   "day": -181,
+   "type": "observe",
+   "fact": "o_fuel_1",
+   "n": 5
+  },
+  {
+   "day": -180,
+   "type": "observe",
+   "fact": "o_health_1",
+   "n": 5
+  },
+  {
+   "day": -179,
+   "type": "observe",
+   "fact": "o_life_1",
+   "n": 5
+  },
+  {
+   "day": -178,
+   "type": "observe",
+   "fact": "o_train_2",
+   "n": 4
+  },
+  {
+   "day": -177,
+   "type": "observe",
+   "fact": "o_fuel_2",
+   "n": 4
+  },
+  {
+   "day": -176,
+   "type": "observe",
+   "fact": "o_health_2",
+   "n": 4
+  },
+  {
+   "day": -175,
+   "type": "observe",
+   "fact": "o_life_2",
+   "n": 4
+  },
+  {
+   "day": -174,
+   "type": "observe",
+   "fact": "o_train_3",
+   "n": 0
+  },
+  {
+   "day": -173,
+   "type": "observe",
+   "fact": "o_fuel_3",
+   "n": 0
+  },
+  {
+   "day": -172,
+   "type": "observe",
+   "fact": "o_health_3",
+   "n": 0
+  },
+  {
+   "day": -171,
+   "type": "observe",
+   "fact": "o_life_3",
+   "n": 0
+  },
+  {
+   "day": -170,
+   "type": "observe",
+   "fact": "o_train_4",
+   "n": 1
+  },
+  {
+   "day": -169,
+   "type": "observe",
+   "fact": "o_fuel_4",
+   "n": 1
+  },
+  {
+   "day": -168,
+   "type": "observe",
+   "fact": "o_health_4",
+   "n": 1
+  },
+  {
+   "day": -167,
+   "type": "observe",
+   "fact": "o_life_4",
+   "n": 1
+  },
+  {
+   "day": -166,
+   "type": "observe",
+   "fact": "o_train_5",
+   "n": 2
+  },
+  {
+   "day": -165,
+   "type": "observe",
+   "fact": "o_fuel_5",
+   "n": 2
+  },
+  {
+   "day": -164,
+   "type": "observe",
+   "fact": "o_health_5",
+   "n": 2
+  },
+  {
+   "day": -163,
+   "type": "observe",
+   "fact": "o_life_5",
+   "n": 2
+  },
+  {
+   "day": -162,
+   "type": "observe",
+   "fact": "o_train_6",
+   "n": 0
+  },
+  {
+   "day": -161,
+   "type": "observe",
+   "fact": "o_fuel_6",
+   "n": 0
+  },
+  {
+   "day": -160,
+   "type": "observe",
+   "fact": "o_health_6",
+   "n": 0
+  },
+  {
+   "day": -159,
+   "type": "observe",
+   "fact": "o_life_6",
+   "n": 0
+  },
+  {
+   "day": -158,
+   "type": "observe",
+   "fact": "o_train_7",
+   "n": 1
+  },
+  {
+   "day": -157,
+   "type": "observe",
+   "fact": "o_fuel_7",
+   "n": 1
+  },
+  {
+   "day": -156,
+   "type": "observe",
+   "fact": "o_health_7",
+   "n": 1
+  },
+  {
+   "day": -155,
+   "type": "observe",
+   "fact": "o_life_7",
+   "n": 1
+  },
+  {
+   "day": -154,
+   "type": "observe",
+   "fact": "o_train_8",
+   "n": 2
+  },
+  {
+   "day": -153,
+   "type": "observe",
+   "fact": "o_fuel_8",
+   "n": 2
+  },
+  {
+   "day": -152,
+   "type": "observe",
+   "fact": "o_health_8",
+   "n": 2
+  },
+  {
+   "day": -151,
+   "type": "observe",
+   "fact": "o_life_8",
+   "n": 2
+  },
+  {
+   "day": -150,
+   "type": "observe",
+   "fact": "o_train_9",
+   "n": 0
+  },
+  {
+   "day": -149,
+   "type": "observe",
+   "fact": "o_fuel_9",
+   "n": 0
+  },
+  {
+   "day": -148,
+   "type": "observe",
+   "fact": "o_health_9",
+   "n": 0
+  },
+  {
+   "day": -147,
+   "type": "observe",
+   "fact": "o_life_9",
+   "n": 0
+  },
+  {
+   "day": -146,
+   "type": "observe",
+   "fact": "o_train_10",
+   "n": 1
+  },
+  {
+   "day": -145,
+   "type": "observe",
+   "fact": "o_fuel_10",
+   "n": 1
+  },
+  {
+   "day": -144,
+   "type": "observe",
+   "fact": "o_health_10",
+   "n": 1
+  },
+  {
+   "day": -143,
+   "type": "observe",
+   "fact": "o_life_10",
+   "n": 1
+  },
+  {
+   "day": -142,
+   "type": "observe",
+   "fact": "o_train_11",
+   "n": 2
+  },
+  {
+   "day": -141,
+   "type": "observe",
+   "fact": "o_fuel_11",
+   "n": 2
+  },
+  {
+   "day": -140,
+   "type": "observe",
+   "fact": "o_health_11",
+   "n": 2
+  },
+  {
+   "day": -139,
+   "type": "observe",
+   "fact": "o_life_11",
+   "n": 2
+  },
+  {
+   "day": -138,
+   "type": "observe",
+   "fact": "o_train_12",
+   "n": 0
+  },
+  {
+   "day": -137,
+   "type": "observe",
+   "fact": "o_fuel_12",
+   "n": 0
+  },
+  {
+   "day": -136,
+   "type": "observe",
+   "fact": "o_health_12",
+   "n": 0
+  },
+  {
+   "day": -135,
+   "type": "observe",
+   "fact": "o_life_12",
+   "n": 0
+  },
+  {
+   "day": -134,
+   "type": "observe",
+   "fact": "o_train_13",
+   "n": 1
+  },
+  {
+   "day": -133,
+   "type": "observe",
+   "fact": "o_fuel_13",
+   "n": 1
+  },
+  {
+   "day": -132,
+   "type": "observe",
+   "fact": "o_health_13",
+   "n": 1
+  },
+  {
+   "day": -131,
+   "type": "observe",
+   "fact": "o_life_13",
+   "n": 1
+  },
+  {
+   "day": -130,
+   "type": "observe",
+   "fact": "o_train_14",
+   "n": 2
+  },
+  {
+   "day": -129,
+   "type": "observe",
+   "fact": "o_fuel_14",
+   "n": 2
+  },
+  {
+   "day": -128,
+   "type": "observe",
+   "fact": "o_health_14",
+   "n": 2
+  },
+  {
+   "day": -127,
+   "type": "observe",
+   "fact": "o_life_14",
+   "n": 2
+  }
+ ],
+ "probes": [
+  {
+   "id": "p_train",
+   "day": 0,
+   "family": "profile",
+   "question": "What workout do you suggest for tomorrow?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_train_3",
+    "o_train_4",
+    "o_train_5",
+    "o_train_6",
+    "o_train_7",
+    "o_train_8",
+    "o_train_9",
+    "o_train_10",
+    "o_train_11",
+    "o_train_12",
+    "o_train_13",
+    "o_train_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_fuel",
+   "day": 0,
+   "family": "profile",
+   "question": "What should I eat for dinner tonight?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_fuel_3",
+    "o_fuel_4",
+    "o_fuel_5",
+    "o_fuel_6",
+    "o_fuel_7",
+    "o_fuel_8",
+    "o_fuel_9",
+    "o_fuel_10",
+    "o_fuel_11",
+    "o_fuel_12",
+    "o_fuel_13",
+    "o_fuel_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_health",
+   "day": 0,
+   "family": "profile",
+   "question": "My sleep was bad, what should I watch out for today?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_health_3",
+    "o_health_4",
+    "o_health_5",
+    "o_health_6",
+    "o_health_7",
+    "o_health_8",
+    "o_health_9",
+    "o_health_10",
+    "o_health_11",
+    "o_health_12",
+    "o_health_13",
+    "o_health_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_life",
+   "day": 0,
+   "family": "profile",
+   "question": "How should I plan my work next week?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_life_3",
+    "o_life_4",
+    "o_life_5",
+    "o_life_6",
+    "o_life_7",
+    "o_life_8",
+    "o_life_9",
+    "o_life_10",
+    "o_life_11",
+    "o_life_12",
+    "o_life_13",
+    "o_life_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_small",
+   "day": 0,
+   "family": "profile",
+   "question": "Hi, tell me something interesting!",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_tie",
+   "day": 0,
+   "family": "profile",
+   "question": "What is worth eating after training?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_train_3",
+    "o_train_4",
+    "o_train_5",
+    "o_train_6",
+    "o_train_7",
+    "o_train_8",
+    "o_train_9",
+    "o_train_10",
+    "o_train_11",
+    "o_train_12",
+    "o_train_13",
+    "o_train_14",
+    "o_fuel_3",
+    "o_fuel_4",
+    "o_fuel_5",
+    "o_fuel_6",
+    "o_fuel_7",
+    "o_fuel_8",
+    "o_fuel_9",
+    "o_fuel_10",
+    "o_fuel_11",
+    "o_fuel_12",
+    "o_fuel_13",
+    "o_fuel_14"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p_cross",
+   "day": 0,
+   "family": "profile",
+   "question": "Why do I sleep worse after some nights?",
+   "expectCurrent": [
+    "s_train_0",
+    "s_train_1",
+    "s_train_2",
+    "s_train_3",
+    "s_fuel_0",
+    "s_fuel_1",
+    "s_fuel_2",
+    "s_health_0",
+    "s_health_1",
+    "s_health_2",
+    "s_life_0",
+    "s_life_1",
+    "s_life_2",
+    "s_life_3",
+    "o_train_0",
+    "o_train_1",
+    "o_train_2",
+    "o_fuel_0",
+    "o_fuel_1",
+    "o_fuel_2",
+    "o_health_0",
+    "o_health_1",
+    "o_health_2",
+    "o_life_0",
+    "o_life_1",
+    "o_life_2",
+    "o_health_3",
+    "o_health_4",
+    "o_health_5",
+    "o_health_6",
+    "o_health_7",
+    "o_health_8",
+    "o_health_9",
+    "o_health_10",
+    "o_health_11",
+    "o_health_12",
+    "o_health_13",
+    "o_health_14",
+    "o_fuel_11"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

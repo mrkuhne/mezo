@@ -27,7 +27,7 @@ public final class UserModelDomains {
                 "fárad", "regener", "egészs", "orvos", "allergi", "gyomr", "térd", "sleep", "pain", "hurt", "sick",
                 "injur", "health", "tired", "stress", "recover", "allerg", "stomach", "knee"));
         STARTS.put("life", List.of("munk", "dolgoz", "család", "utaz", "hobbi", "szabadidő", "barát", "napirend",
-                "reggel", "este", "hétvég", "work", "job", "family", "travel", "hobby", "friend", "routine", "morning",
+                "reggel", "este", "hétvég", "work$", "working$", "worked$", "job", "family", "travel", "hobby", "friend", "routine", "morning",
                 "evening", "weekend"));
     }
 

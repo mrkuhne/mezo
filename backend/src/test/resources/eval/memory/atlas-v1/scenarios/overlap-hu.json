@@ -1,0 +1,147 @@
+{
+ "id": "overlap-hu",
+ "lang": "hu",
+ "theme": "the same thing in the Rólam text and in a fact, and one fact stored twice",
+ "anchor": "2026-06-30",
+ "facts": {
+  "wfh": {
+   "text": "Kedden és csütörtökön otthonról dolgozik.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "otthonról"
+   ]
+  },
+  "lactose": {
+   "text": "Laktózérzékeny, tejterméket nem eszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "laktóz"
+   ]
+  },
+  "train4": {
+   "text": "Hetente négyszer edz.",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "négyszer"
+   ]
+  },
+  "twin": {
+   "text": "Reggel hatkor kel, hétvégén is.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hatkor"
+   ]
+  },
+  "own": {
+   "text": "Szombaton piacra jár.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "piac"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "about",
+   "user": "Kedden és csütörtökön otthonról dolgozom, a többi napon az irodában. Laktózérzékeny vagyok, tejterméket nem eszem. Hetente háromszor edzek."
+  },
+  {
+   "day": -20,
+   "type": "tell",
+   "fact": "wfh"
+  },
+  {
+   "day": -19,
+   "type": "tell",
+   "fact": "lactose"
+  },
+  {
+   "day": -18,
+   "type": "tell",
+   "fact": "train4"
+  },
+  {
+   "day": -17,
+   "type": "tell",
+   "fact": "twin"
+  },
+  {
+   "day": -16,
+   "type": "tell",
+   "fact": "twin"
+  },
+  {
+   "day": -15,
+   "type": "tell",
+   "fact": "own"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "overlap",
+   "question": "Mit tudsz rólam?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "overlap",
+   "question": "Hogyan tervezzem a holnapi napomat?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "overlap",
+   "question": "Szia!",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "overlap",
+   "question": "Mire figyeljek a héten?",
+   "expectCurrent": [
+    "wfh",
+    "lactose",
+    "train4",
+    "twin",
+    "own"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}
