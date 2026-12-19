@@ -106,6 +106,7 @@ struct PSportPage: View {
             PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: back)
             Text("Sport").font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
+            PCRoundButton("square.and.pencil", label: "Sport rögzítése", size: 40, weight: .regular) { sheet = .log }
             Button { openDestination(.chat) } label: {
                 PCAtlasMark(size: 30).frame(width: 44, height: 44).contentShape(Circle())
             }
@@ -221,7 +222,7 @@ struct PSportPage: View {
                            })
         case .event, .newEvent:
             let existing: SportEvent? = { if case .event(let e) = s { return e } else { return nil } }()
-            SportEventSheet(existing: existing, today: store?.week?.today ?? sportPhoneToday(),
+            SportEventSheet(existing: existing, today: store?.week?.today ?? sportTodayYMD(),
                             create: { draft in
                                 guard let schedule else { throw PlanFetchError.server }
                                 try await schedule.addEvent(draft)
@@ -297,7 +298,7 @@ struct PSportMa: View {
         let head = sportHead(week)
         lead(hero, head)
         if !head.sentence.isEmpty {
-            PCAtlasNote(text: head.sentence)
+            PCAtlasNote(text: PSportText.atlas(head.sentence))
         }
         let strip = sportStrip(week)
         if !strip.blocks.isEmpty || !strip.legendOnly.isEmpty { PSportDayLine(strip: strip) }
@@ -318,7 +319,7 @@ struct PSportMa: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(head.headline).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
-                    if let line = hero.line {
+                    if let line = PSportText.leadLine(hero) {
                         Text(line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -361,8 +362,7 @@ struct PSportMa: View {
             case .before:
                 PCSecondaryButton("Ma kihagyom") { open(.skip) }
                 Spacer(minLength: 0)
-                PCPrimaryButton("Rögzítem", symbol: "checkmark", compact: true) { open(.log) }
-                    .accessibilityLabel("Rögzítem most")
+                PCPrimaryButton("Rögzítem most", symbol: "checkmark", compact: true) { open(.log) }
             case .recorded:
                 Spacer(minLength: 0)
                 PCPrimaryButton("Kiegészítem", symbol: "pencil", compact: true) { open(.log) }

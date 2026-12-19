@@ -31,10 +31,27 @@ enum PSportText {
     }
 
     /// The lead's words for VoiceOver: the eyebrow (day part, clock), the headline and the session's line, in one go.
+    /// With no sport today the eyebrow repeats the headline, so it is left out and the next session is named instead.
     static func leadSpoken(_ hero: SportHero, head: SportHead) -> String {
+        if hero.moment == .none {
+            return [head.headline, leadLine(hero)].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". ")
+        }
         let eyebrow = hero.eyebrow.lowercased().replacingOccurrences(of: " · ", with: ", ")
         return [firstUpper(eyebrow), head.headline, hero.line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". ")
     }
+
+    /// The line under the lead's headline. With no sport today it names the next one (the old hero's big title):
+    /// „Legközelebb: Röplabda · szerda 18:00"; „Ezen a héten nincs több" stands alone.
+    static func leadLine(_ hero: SportHero) -> String? {
+        guard hero.moment == .none else { return hero.line }
+        guard hero.eyebrow.contains("LEGKÖZELEBB") else {
+            return [hero.title, hero.line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+        }
+        return "Legközelebb: " + [hero.title, hero.line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+
+    /// Shared sentences still say the app's old name in one place (a capacity skip); the new face says Atlas.
+    static func atlas(_ s: String) -> String { s.replacingOccurrences(of: "Boop ", with: "Atlas ") }
 
     /// The day page of the week row: the day and its lines, said once („Szerda, ma: kondi 7:00, kész; röplabda 18:00").
     static func daySpoken(_ d: SportDayCard) -> String { sportCardLabel(d) }

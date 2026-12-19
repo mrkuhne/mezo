@@ -17,6 +17,7 @@ struct PSportHet: View {
 
     var body: some View {
         lead
+        PCAtlasNote(text: PSportText.atlas(sportWeekHead(week).sentence))
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Terhelés · 6 hét", line: "megterhelés × perc")
             PCWell(padding: 16, radius: PC.tileRadius) { loadChart }
@@ -35,6 +36,9 @@ struct PSportHet: View {
     private var lead: some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load, lead: true) {
             VStack(alignment: .leading, spacing: 16) {
+                Text(sportWeekHead(week).headline).font(PCFont.tile).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
                 PSportFigures(figures: sportWeekFigures(week))
                 HStack(alignment: .bottom, spacing: 8) {
                     ForEach(sportLanes(week)) { d in
@@ -276,6 +280,7 @@ struct PSportNaplo: View {
             }
             PCPrimaryButton("Sport rögzítése", symbol: "plus", action: log)
         } else {
+            PCAtlasNote(text: sportJournalHead(sessions, today: today).sentence)
             if !sessions.isEmpty { lead(sportJournalHero(sessions, today: today)) }
             PCTray {
                 ForEach(Array(waiting.enumerated()), id: \.offset) { i, p in
@@ -398,7 +403,10 @@ struct PSportTest: View {
         if offline {
             PSportOffline(text: "Nincs net — a legutóbb látott képet mutatom.")
         }
-        if let b = body_ { map(b) }
+        if let b = body_ {
+            PCAtlasNote(text: sportTestHead(b).sentence)
+            map(b)
+        }
         if let s = shoulder {
             VStack(alignment: .leading, spacing: 14) {
                 PCGroupHead("A vállad · 6 hét", line: "sport után, 1–10")
@@ -418,14 +426,13 @@ struct PSportTest: View {
         let heat = sportBodyHeat(b, mode).map { NKBodyHeat(muscle: $0.muscle, level: $0.level) }
         return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 8) {
+                NKFlowRow(spacing: 8, rowSpacing: 8) {
                     ForEach(SportMapMode.allCases, id: \.self) { m in
                         PCChip(m.label(sportName: sportName), selected: m == mode) {
                             if reduceMotion { mode = m } else { withAnimation(PCMotion.component) { mode = m } }
                         }
                         .accessibilityLabel(m.label(sportName: sportName))
                     }
-                    Spacer(minLength: 0)
                 }
                 NKBodyMap(heat, hue: mode == .gym ? .mozgas : .sport, views: .both)
                     .frame(height: 230).frame(maxWidth: .infinity)

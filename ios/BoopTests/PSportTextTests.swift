@@ -57,6 +57,29 @@ import BoopCore
         #expect(spoken.hasSuffix("meccs · Sportcsarnok"))
     }
 
+    @Test func withNoSportTodayTheNextOneIsNamedOnceAndSpokenOnce() {
+        let w = week([SportWeekDay(date: "2026-12-18", sport: [sport("volleyball")])])
+        let hero = sportHero(w), head = sportHead(w)
+        #expect(hero.moment == .none)
+        let line = PSportText.leadLine(hero)
+        #expect(line?.hasPrefix("Legközelebb: \(hero.title)") == true)
+        let spoken = PSportText.leadSpoken(hero, head: head)
+        #expect(spoken.components(separatedBy: "Ma nincs sport").count == 2)
+        #expect(spoken.contains(hero.title))
+    }
+
+    @Test func aDayLineKeepsItsOwnLine() {
+        let w = week([SportWeekDay(date: "2026-12-16", sport: [sport("volleyball")])],
+                     tonight: SportTonight(sport: "volleyball", time: "18:00", durationMin: 90, kind: "match",
+                                           location: "Sportcsarnok", moment: "BEFORE"))
+        #expect(PSportText.leadLine(sportHero(w)) == sportHero(w).line)
+    }
+
+    @Test func theNewFaceSaysAtlas() {
+        #expect(PSportText.atlas("Boop átrendezte a napodat.") == "Atlas átrendezte a napodat.")
+        #expect(PSportText.atlas("Holnap röpi.") == "Holnap röpi.")
+    }
+
     @Test func objectsFollowTheKind() {
         #expect(PSportText.object(.volleyball).name == "pc-obj-ropi")
         #expect(PSportText.object(.running).name == "pc-obj-futas")

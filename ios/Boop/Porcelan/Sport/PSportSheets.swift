@@ -138,9 +138,10 @@ extension SportSlotSheet {
 // MARK: - Egyszeri esemény
 
 extension SportEventSheet {
-    var porcelain: some View {
-        PCSheetPage(existing.map(sportEventTitle) ?? "Új esemény", scene: "naptar", onClose: { dismiss() }) {
-            if let e = existing {
+    /// A saved event is read and deleted (no foot); a new one is a form with its foot.
+    @ViewBuilder var porcelain: some View {
+        if let e = existing {
+            PCSheetPage(sportEventTitle(e), scene: "naptar", onClose: { dismiss() }) {
                 PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .load, lead: true) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("\(sportEventDateLabel(e.date)) · \(sportEventLine(e))").font(PCFont.tile).foregroundStyle(PC.ink)
@@ -159,7 +160,10 @@ extension SportEventSheet {
                 }
                 .disabled(busy)
                 .frame(maxWidth: .infinity)
-            } else {
+            }
+            .environment(\.pcSkin, .edzes)
+        } else {
+            PCSheetPage("Mikor lesz?", scene: "naptar", onClose: { dismiss() }) {
                 PSportKindPicker(selected: SportKind(wire: draft.sport)) { draft.sport = $0.rawValue }
                 PCStepper(label: "Melyik nap?", value: sportEventDateLabel(draft.date),
                           onDown: { if draft.date > today { draft.date = sportAddDays(draft.date, -1) } },
@@ -172,17 +176,15 @@ extension SportEventSheet {
                 PSportField(title: "Hol?", prompt: "például: Sportcsarnok", text: $place)
                 let day = sportEventDateLabel(draft.date)
                 PSportEffect(text: "\(day.prefix(1).uppercased() + day.dropFirst()) \(draft.time)-kor \(draft.sportKind.name.lowercased()), \(sportLength(draft.durationMin)). \(sportEventEffect)")
-            }
-        } foot: {
-            if existing == nil {
+            } foot: {
                 PCSheetFoot(problem != nil ? "Újra próbálom" : "Felveszem", busy: busy, problem: problem) {
                     var d = draft
                     d.location = place
                     Task { await run { try await create(d) } }
                 }
             }
+            .environment(\.pcSkin, .edzes)
         }
-        .environment(\.pcSkin, .edzes)
     }
 }
 
