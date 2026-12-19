@@ -174,8 +174,8 @@ struct PAHetedPage: View {
     @ViewBuilder private var sections: some View {
         if let week, week.hasContent || !week.numbers.isEmpty {
             if !week.numbers.isEmpty { numbers(week.numbers).id("numbers") }
-            if let memoir = week.memoir { story(memoir).id("story") }
             if let m = week.month { month(m).id("month") }
+            if let memoir = week.memoir { story(memoir).id("story") }
             if week.hasLessons, let r = week.review { lessons(r).id("lessons") }
             if isReviewed && (!week.patterns.isEmpty || !week.candidates.isEmpty) && store.offline {
                 HStack(spacing: 8) {
@@ -477,7 +477,7 @@ struct PAHetedPage: View {
 
     private var hetiTanulas: some View {
         let reviewed = store.hetiReviewed
-        let marks = PAHetedMarks.marks(monday: store.reviewed, days: hetiDays)
+        let marks = aHetedDayMarks(monday: store.reviewed, days: hetiDays)
         let toMark = hetiDays.isEmpty ? 0 : marks.filter { $0 == nil }.count
         let action = reviewed ? "Újra megnyitom" : (toMark > 0 ? "\(toMark) napot még jelölj meg" : "Átnézem")
         return Button {
@@ -529,7 +529,13 @@ struct PAHetedPage: View {
             }
         }
         .buttonStyle(PCPress())
-        .accessibilityHint("Megnyitja a heti tanulást")
+        // One short label instead of every line merged: status, the change, what is left, then the action.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["Heti tanulás", reviewed ? "átnézted" : "a zárás előtt nézd át",
+                             shownCard.map { "\(tdSigned($0.stepKcal)) kalória a napi alapodhoz" }, action]
+            .compactMap { $0 }.joined(separator: ". "))
+        .accessibilityHint("Megnyitja a heti tanulást. A teljesnek jelölt napok evéséből és a súlytrendedből számolom, mennyit égetsz valójában.")
+        .accessibilityAddTraits(.isButton)
     }
 
     private func dayMarks(_ marks: [Int?]) -> some View {

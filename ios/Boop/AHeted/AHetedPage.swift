@@ -483,14 +483,7 @@ struct AHetedPage: View {
     // MARK: Heti tanulás (required before closing)
 
     /// 1 = teljes, 0 = hiányos, nil = még jelölni kell — per day of the reviewed week.
-    private var marks: [Int?] {
-        (0..<7).map { i in
-            guard let date = tdAddDays(store.reviewed, i), let d = hetiDays.first(where: { $0.date == date }) else { return nil }
-            if d.mark == "complete" || d.status == "confirmed_complete" || d.status == "usable" { return 1 }
-            if d.mark == "incomplete" || d.status == "marked_incomplete" { return 0 }
-            return nil
-        }
-    }
+    private var marks: [Int?] { aHetedDayMarks(monday: store.reviewed, days: hetiDays) }
 
     private var hetiTanulas: some View {
         let reviewed = store.hetiReviewed

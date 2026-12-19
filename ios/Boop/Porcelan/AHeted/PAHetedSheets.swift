@@ -12,6 +12,8 @@ struct PAHetedEvidenceSheet: View {
         PCSheetPage(ask.title, scene: "tervez", onClose: onClose) {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 12) {
+                    Text("Mire alapozom").font(PCFont.label).foregroundStyle(ask.pcHue.text).textCase(.uppercase).tracking(0.6)
+                        .accessibilityAddTraits(.isHeader)
                     if ask.hits + ask.misses > 0 {
                         Text("\(ask.hits + ask.misses) alkalomból \(ask.hits)-szer volt igaz").font(PCFont.tile).foregroundStyle(PC.ink)
                         HStack(spacing: 4) {

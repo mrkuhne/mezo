@@ -95,6 +95,6 @@ struct PAHetedRewardPage: View {
         }
         .frame(maxWidth: .infinity, alignment: big ? .leading : .center)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(n) a \(of)-ből. \(sub)")
+        .accessibilityLabel("\(label): \(of) közül \(n). \(sub)")
     }
 }
