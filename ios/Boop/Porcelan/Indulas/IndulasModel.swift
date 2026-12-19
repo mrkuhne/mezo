@@ -84,7 +84,12 @@ struct IndulasInsight: Identifiable, Equatable, Sendable {
     enum Chart: Equatable, Sendable {
         case columns([PCColumns.Column], marked: Int?, badge: String?)
         case line([Double?], from: String, to: String)
+        /// The usual bedtime and the span around it, on the evening's clock.
+        case band(fromMinute: Int, toMinute: Int, usual: Int)
+        /// Plain averages: two big numbers, nothing to compare.
+        case numbers([Number])
     }
+    struct Number: Equatable, Sendable { let value: String; let label: String }
     let id: Int
     let sentence: String
     let chart: Chart

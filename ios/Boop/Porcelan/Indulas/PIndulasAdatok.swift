@@ -167,6 +167,52 @@ struct PIInsightCard: View {
                 }
             }
             .accessibilityHidden(true)
+        case .band(let from, let to, let usual):
+            PIBedBand(from: from, to: to, usual: usual).accessibilityHidden(true)
+        case .numbers(let numbers):
+            HStack(alignment: .bottom, spacing: 18) {
+                ForEach(numbers, id: \.label) { n in
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(n.value).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                            .minimumScaleFactor(0.6).lineLimit(1)
+                        Text(n.label).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// The evening's clock from 20:00 to 03:00 as a pressed groove: the span the bedtimes fall in, filled, and a bead at the
+/// usual one.
+struct PIBedBand: View {
+    let from: Int, to: Int, usual: Int
+    /// Minutes after 20:00, so the evening reads left to right across midnight.
+    private func x(_ minute: Int) -> Double { Double((minute - 20 * 60 + 1440) % 1440) / Double(7 * 60) }
+    var body: some View {
+        VStack(spacing: 10) {
+            Text(piClock(usual)).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            GeometryReader { geo in
+                let w = geo.size.width
+                let a = min(max(x(from), 0), 1) * w, b = min(max(x(to), 0), 1) * w, u = min(max(x(usual), 0), 1) * w
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PC.shade(0.06).shadow(.inner(color: PC.shade(0.16), radius: 3, y: 1)))
+                    Capsule().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .leading, endPoint: .trailing))
+                        .frame(width: max(b - a, 14)).offset(x: a)
+                    Circle().fill(.white).frame(width: 22, height: 22).shadow(color: PC.shade(0.25), radius: 3, y: 1)
+                        .offset(x: u - 11)
+                }
+            }
+            .frame(height: 26)
+            HStack {
+                ForEach(["20:00", "22:00", "0:00", "2:00"], id: \.self) { t in
+                    Text(t).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                    if t != "2:00" { Spacer() }
+                }
+            }
         }
     }
 }

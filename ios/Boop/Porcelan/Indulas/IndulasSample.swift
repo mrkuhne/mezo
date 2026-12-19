@@ -61,19 +61,8 @@ import BoopDesign
     }
 
     func insights() async -> [IndulasInsight] {
-        [
-            IndulasInsight(id: 1, sentence: "Hétvégén átlagosan 52 perccel többet alszol, mint hétköznap.",
-                           chart: .columns([.init(0, name: "Hétköznap", value: 408, text: "6 ó 48 p"),
-                                            .init(1, name: "Hétvégén", value: 460, text: "7 ó 40 p")], marked: 1, badge: "+52 perc"),
-                           basis: "58 éjszaka alapján"),
-            IndulasInsight(id: 2, sentence: "A 6 óránál rövidebb éjszakáid utáni napokon átlagosan 2 100 lépéssel kevesebbet mentél.",
-                           chart: .columns([.init(0, name: "Rövid éjszaka után", value: 6300, text: "6 300"),
-                                            .init(1, name: "A többi napon", value: 8400, text: "8 400")], marked: 0, badge: "−2 100 lépés"),
-                           basis: "11 rövid éjszaka és 47 másik alapján"),
-            IndulasInsight(id: 3, sentence: "A nyugalmi pulzusod 60 nap alatt 61-ről 58-ra ment le.",
-                           chart: .line([61, 61, 62, 60, 61, 60, 60, 59, 60, 59, 59, 58, 59, 58, 58], from: "61", to: "58"),
-                           basis: "60 nap alapján"),
-        ]
+        indulasFindings(nights: IndulasSampleData.nights(), days: IndulasSampleData.days(), calendar: IndulasSampleData.calendar)
+            .enumerated().map { indulasInsight($0.element, id: $0.offset + 1) }
     }
 
     func askCalendar() async { await wait(0.2) }
