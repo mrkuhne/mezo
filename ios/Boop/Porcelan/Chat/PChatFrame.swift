@@ -7,13 +7,13 @@ import BoopDesign
 // The chat's frame in Atlas · Porcelán: the head, the empty page, his own bubble, Atlas looking things up, the offline
 // and „learning paused" lines. `BoopTabView` keeps every state and action; with the door open it draws these parts in
 // place of the old ones. The chat has no main page, so it wears no area hue (`kanon.md` §9, #274): the shared ground,
-// white raised things, the action colour only. Atlas's answers are row 3 and are not drawn here.
+// white raised things, the action colour only. Atlas's answers (row 3a) live in `PChatAnswer.swift` / `PChatCards.swift`.
 
 /// Whether the chat shows its Porcelán frame: the new look is on and the frame's door is open.
 enum PChatDoor {
-    /// Opens with row 3 („Beszélgetés · válaszok"), so the new frame never holds old answers (see the run's plan).
-    static let opened = false
-    /// DEBUG / stills: `-pcChat YES` opens the frame before row 3.
+    /// Opened with row 3a („Beszélgetés · válaszok", `mezo-r36n9.421.19`, owner „Mehet"): frame and answers together.
+    static let opened = true
+    /// DEBUG / stills: `-pcChat YES` (kept for older still scripts; the door is open anyway).
     private static let preview = UserDefaults.standard.bool(forKey: "pcChat")
     static var open: Bool { isOpen(look: PorcelanLook.on) }
     /// The new look must be on; then the door is open once row 3 lands, or for a still.
