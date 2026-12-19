@@ -120,7 +120,7 @@ file pickers: unchanged.
 ## Pictures
 
 Two new clay icons, `gallery` (a small stack of photo prints) and `file` (a sheet of paper with a folded corner), round
-`ch1`, `round_cap_usd` 0.10. Ledger committed today: **9.67 USD**; with this run at most **9.77 USD** of the 10 USD
+`ch1`, `round_cap_usd` 0.10. Ledger committed before this run: **9.37 USD** (the OK message said 9.67 by a miscount); with this run at most **9.47 USD**, spent 0.018 of the 10 USD
 ceiling (under `TOTAL_TARGET` 9.8, no script change). Wired through `PCIconSet.keys` (`photo.on.rectangle.angled`,
 `doc.text.fill`) and `kepek.md` §3.
 
@@ -144,4 +144,4 @@ ceiling (under `TOTAL_TARGET` 9.8, no script change). Wired through `PCIconSet.k
 ## Amire most adsz engedélyt
 
 Merge to main (behind the switch and the closed door: nothing changes on the phone) · two new icons for at most 0.10 USD
-(eddig 9,67, ezzel legfeljebb 9,77 dollár) · no phone install · no files of another session.
+(eddig 9,37, ezzel legfeljebb 9,47 dollár; a jóváhagyáskor tévesen 9,67 → 9,77 szerepelt, a napló a 9,37-et adja; elköltve 0,018) · no phone install · no files of another session.

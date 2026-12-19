@@ -15,7 +15,9 @@ enum PChatDoor {
     static let opened = false
     /// DEBUG / stills: `-pcChat YES` opens the frame before row 3.
     private static let preview = UserDefaults.standard.bool(forKey: "pcChat")
-    static var open: Bool { PorcelanLook.on && (opened || preview) }
+    static var open: Bool { isOpen(look: PorcelanLook.on) }
+    /// The new look must be on; then the door is open once row 3 lands, or for a still.
+    static func isOpen(look: Bool, opened: Bool = opened, preview: Bool = preview) -> Bool { look && (opened || preview) }
 }
 
 /// The chat's head: back, the thread list, the conversation's name with the pearl, a new conversation.
