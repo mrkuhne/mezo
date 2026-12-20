@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-19
+updated: 2026-12-20
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2426,6 +2426,34 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   there is none today, `atlas()` for the one shared „Boop …" sentence). Tests `BoopTests/PSportTextTests.swift` (9).
 - 146 / 146 parity rows (plan [`2026-12-19-atepites-23-sport`](../superpowers/plans/2026-12-19-atepites-23-sport.md));
   switch off unchanged; no new picture (0 USD).
+
+### Porcelán Súly and Alvás (rows 24 + 24b, `mezo-r36n9.421.16`, 2026-12-20)
+
+- **Doors:** `SulyRoom.body`, `AlvasRoom.body` and `SleepSheet.body` pick the Porcelán face when `PCLook.on`; the
+  shell's `roomPage(.suly)` already shows `PTestWeightPage`. So the Test page's two cards, the chat links, the bell's
+  Súly to-do and its notification, the habits and every old page that drills into the rooms land on the new pages.
+- **Súly** (`ios/Boop/Porcelan/Test/`, teal): head back · „i" (pace explainer) · bell · settings. `PSulyTop`: three
+  stat cards (today's weight → the week page, weekly pace → 12 weeks, fat % → body) beside the `merleg` figure
+  (hidden at accessibility sizes). `PSulyStatus`: one card with the verdict, Atlas's sentence, the weeks to the goal
+  as one bar (`PSulyGoalTime`, the Rutin's date while ahead, else the pace) and the no-net line; a tap opens the chat.
+  No pace dial and no log button on the page (the „+" logs). **A hét** (`PSulyHetPage`): week pager by the arrows
+  (12 weeks), the week's average, step and energy averages, the days as a `PCCarousel` of day cards. **12 hét**
+  (`PSulyCurveSheet`): the 12 weeks' numbers, the trend's change week by week (`PSulyWeekSteps`, plan as a dashed
+  line), the Rutin's road with its door (only while the Rutin page is shown, as today), the weeks' averages as cards.
+  **Testösszetétel** (`PSulyBodySheet`): fat % · lean · BMI, each 90-day series as then-and-now.
+- **Alvás** (violet): the same shape — three stat cards (the night → `PAlvasNightSheet`, deep sleep → the deep
+  drawer, weekly average → `PAlvasHistoryPage`) beside `ebredes`; the score card (dial, headline, Atlas's sentence,
+  opens the chat); resting pulse (hidden area, as today); „Mit tehetsz" stays a list with the bedtime reminder. The
+  deep drawer's bars carry their minutes; „Ami hatott rá" and the history's nights are card carousels.
+- **Accessibility sizes:** number rows stack (`PStatRow`, `AnyLayout` switches), carousels become stacks (the kit),
+  chart labels stay at the standard size (`pChartTextCap`), every card has one spoken sentence.
+- **Logic is shared** (`SulyStore`, `NapBrief`, `VitalsStore`, the energy sources); the pure builders
+  (`PSulyWeekBuild`, `PSulyCurveBuild`, `PSulyGoalTime`, `PSulyText`, `PAlvasHistoryBuild`, `PAlvasPage`'s numbers)
+  are tested in `BoopTests/PSulyAlvasTests.swift` (17). Kit: `PCSubpage.swift` (`PCPlanCurve`, `PCHypnogram`,
+  `PCStageLegend`, `PCWeekBars` with optional bar numbers).
+- 83 / 83 parity rows (plan [`2026-12-19-atepites-24-suly-alvas`](../superpowers/plans/2026-12-19-atepites-24-suly-alvas.md));
+  switch off unchanged; no new picture (0 USD). Preview flags: `-ptab test -testOpen weight|sleep`,
+  `-sulyOpen het|gorbe|test`, `-alvasOpen mely|elozmenyek`, `-sulyState offline|noseason`.
 
 ### Porcelán Bejelentkezés — the daily check-in (row 9, `mezo-r36n9.421.22`, 2026-12-19)
 

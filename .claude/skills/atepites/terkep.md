@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 19 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Bejelentkezés, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 21 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Bejelentkezés, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -68,8 +68,8 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 24 | Súly | a Súly oldala három füllel (Ma · Test · Napló), magyarázó lap | 560 | igen (más alakban, türkiz) | hátra |
-| 24b | Alvás | az Alvás oldala és lapja | ~400 | képek megvannak | hátra |
+| 24 | Súly | a Súly oldala három füllel (Ma · Test · Napló), magyarázó lap | 560 | igen (más alakban, türkiz) | kész 2026-12-20 (`mezo-r36n9.421.16`, #287) |
+| 24b | Alvás | az Alvás oldala és lapja | ~400 | képek megvannak | kész 2026-12-20 (`mezo-r36n9.421.16`, #287) |
 | 25 | Testadatok | Testadatok oldala, beállító varázsló, szerkesztő lapok | ~2 000 | igen (oldal) | hátra |
 | 26 | Heti tanulás | a Heti tanulás oldala és kártyája | ~1 000 | részben | hátra |
 
