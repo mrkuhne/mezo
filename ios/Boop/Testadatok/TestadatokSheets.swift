@@ -58,13 +58,8 @@ struct TDEditSheet: View {
     }
 
     private func fill() {
-        let p = store.profile
-        male = p?.sex != "F"
-        if let b = p?.birthDate.flatMap(tdDate) { birth = b }
-        if let h = p?.heightCm { height = h.rounded() }
-        if let f = p?.bodyFatPct { fat = f } else if let h = healthFat { fat = h.value }
-        fatOn = p?.bodyFatPct != nil || editor == .bodyFat
-        if let a = p?.activityLevel.flatMap(TDActivity.init(rawValue:)) { activity = a }
+        let d = TDEditDraft(profile: store.profile, healthFat: healthFat?.value, editor: editor)
+        male = d.male; birth = d.birth; height = d.height; fat = d.fat; fatOn = d.fatOn; activity = d.activity
         let sa = store.season?.season.draft.sleepAnchor
         wake = (store.sleep?.anchor ?? sa?.anchor ?? "WAKE") != "BED"
         if let t = tdClock(store.sleep?.anchorTime ?? sa?.time) { anchor = t }
@@ -126,15 +121,10 @@ struct TDEditSheet: View {
                 await saveAnchor()
                 return
             }
-            var edit = TDProfileEdit()
-            switch editor {
-            case .sex: edit.sex = male ? "M" : "F"
-            case .birth: edit.birthDate = tdDayString(birth)
-            case .height: edit.heightCm = height
-            case .bodyFat: if fatOn { edit.bodyFatPct = (fat * 10).rounded() / 10 } else { edit.clearBodyFat = true }
-            case .activity: edit.activityLevel = activity.rawValue
-            case .anchor: break
-            }
+            var draft = TDEditDraft()
+            draft.male = male; draft.birth = birth; draft.height = height; draft.fat = fat; draft.fatOn = fatOn
+            draft.activity = activity
+            let edit = draft.edit(for: editor)
             do throws(PlanFetchError) {
                 try await store.saveProfile(edit)
                 onSaved("Elmentettem. Újraszámoltam a napi keretedet.")

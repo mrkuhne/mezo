@@ -2,7 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438), the Porcelán face of `TestadatokPage`.
+// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438; synced with today's page in Átépítés 25,
+// `mezo-r36n9.421.31`), the Porcelán face of `TestadatokPage`. The hero is the page's one coloured card (Test violet);
+// Test's own data wears violet on its marks, food honey, movement rose.
 // Same `TestadatokStore` / `SulyStore`, the same sheets, the same actions (wizard / Rutin, edit sheets, weigh-in log,
 // adopt Health body fat, the weekly learning page); only the face changes. Text diet: values and icons, the words
 // of every card go to VoiceOver.
@@ -103,19 +105,25 @@ struct PTestadatokPage: View {
         let v = s.value <= 1 ? s.value * 100 : s.value
         return ((v * 10).rounded() / 10, s.date)
     }
-    private var firstLoad: Bool { store.profile == nil && store.problem == nil }
+    private var leads: Bool { PCFigure.shows("meres", sex: figureSex, typeSize: typeSize) }
+    private var firstLoad: Bool { (store.profile == nil && store.problem == nil) || ReviewSwitch.holdLoading }
 
     var body: some View {
         PCPage(tab: .test, lean: nil) {
             HStack(spacing: 8) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
+                if !leads {
+                    // no scene (no sex in the profile, accessibility sizes): the title moves up beside the back button
+                    Text("Testadatok").font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+                        .accessibilityAddTraits(.isHeader)
+                }
                 Spacer(minLength: 8)
                 PCWordmark(compact: true)
             }
             .frame(height: 48)
         } content: {
             if store.offline {
-                Label((store.ageText ?? "Nincs internet"), systemImage: "wifi.slash")
+                PTDLabel(store.ageText ?? "Nincs internet", symbol: "wifi.slash")
                     .font(PCFont.footnote).foregroundStyle(PC.ink3)
                     .accessibilityLabel("Nincs internet" + (store.ageText.map { ", \($0)" } ?? "") + ". Megnézni lehet, módosítani csak nettel.")
             }
@@ -127,7 +135,7 @@ struct PTestadatokPage: View {
             } else if let p = store.problem, store.profile == nil {
                 problemCard(p)
             } else {
-                if PCFigure.shows("meres", sex: figureSex, typeSize: typeSize) { PCPageLead("Testadatok", scene: "meres") }
+                if leads { PCPageLead("Testadatok", scene: "meres") }
                 hero
                 goalCard
                 learnedCard
@@ -149,6 +157,18 @@ struct PTestadatokPage: View {
             if store.history?.weeks.isEmpty ?? true { usable28 = await store.usableLast28() }
         }
         .task { await loadFood() }
+        #if DEBUG
+        // Simulator review: `-tdSheet goal|sex|birth|height|bodyFat|activity|anchor|diet`.
+        .task {
+            guard let s = UserDefaults.standard.string(forKey: "tdSheet") else { return }
+            try? await Task.sleep(for: .milliseconds(900))
+            switch s {
+            case "goal": sheet = .goal
+            case "diet": sheet = .diet
+            default: if let e = TDEditor(rawValue: s) { sheet = .edit(e) }
+            }
+        }
+        #endif
     }
 
     private func loadFood() async {
@@ -161,11 +181,18 @@ struct PTestadatokPage: View {
 
     @ViewBuilder private func sheetView(_ s: PTDSheet) -> some View {
         switch s {
-        case .edit(let e):
-            TDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
+        case .edit(.anchor):
+            // reached only with the Rutin off (it owns the sleep time): today's sheet
+            TDEditSheet(editor: .anchor, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
                 Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
             })
             .vkSheetStyle([.large])
+        case .edit(let e):
+            PTDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
+                Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
+            })
+            // a short editor opens at half height; the date wheel needs the room
+            .pcSheetStyle(e == .birth || e == .activity ? [.large] : [.medium, .large])
         case .goal:
             TDGoalSheet(store: store, weight: weight) { toast = $0 }
                 .vkSheetStyle([.large])
@@ -197,7 +224,7 @@ struct PTestadatokPage: View {
                 + (learned ? "\(tdConfidenceWord(e.baseConfidence ?? "low"))" + (e.baseSdKcal.map { ", plusz-mínusz \($0) kalória" } ?? "") + (weeks.map { ", \($0) hét adatából" } ?? "")
                    : "Képlet szerint, a tanuláshoz még gyűjtöm a napokat")
                 + ". Mai keret \(tdKcal(e.targetKcal)) kalória: alap \(tdKcal(e.baseKcal)), mozgás \(tdKcal(movement)), cél \(tdSigned(e.balanceKcal))."
-            PCTile(tint: .food) {
+            PCTile(tint: .lavender, lead: true) {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .center, spacing: 10) {
                         PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 34, plinth: false)
@@ -216,11 +243,11 @@ struct PTestadatokPage: View {
         } else {
             let words = missing.isEmpty ? "Minden adat megvan. A mai keretedet a következő frissítéskor mutatom."
                 : "Még nem tudom kiszámolni. Ehhez kell még: \(tdMissingWords(missing))."
-            PCTile {
+            PCTile(tint: .lavender, lead: true) {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         PCObject("pc-ico-flame", fallback: "flame.fill", hue: .neutral, size: 34, plinth: false)
-                        Text(missing.isEmpty ? "–" : tdMissingWords(missing)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                        Text(missing.isEmpty ? "Hamarosan kiszámolom" : tdMissingWords(missing)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !missing.isEmpty { PCPrimaryButton("Beállítom", symbol: "arrow.right", action: onWizard) }
@@ -256,10 +283,10 @@ struct PTestadatokPage: View {
             spoken += ": még nincs célod. " + (RutinFeature.enabled ? "A célodat a Rutinban állítod be, abból jön a napi kereted."
                                               : "Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
         }
-        return PCTile(tint: .load) {
+        return PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
-                    PCGlyphSeat(g?.trajectory.symbol ?? "target", hue: .load, size: 40)
+                    PCGlyphSeat(g?.trajectory.symbol ?? "target", hue: .lavender, size: 40)
                     if let g {
                         if let t = g.targetKg {
                             Text("\(tdKg(t))").font(PCFont.number(34, .semibold, relativeTo: .title))
@@ -274,13 +301,13 @@ struct PTestadatokPage: View {
                 }
                 if let g, g.trajectory != .maintain, let t = g.targetKg {
                     HStack(spacing: 14) {
-                        PCStatusPill(g.tempo?.name ?? "Saját", hue: .load)
+                        PCStatusPill(g.tempo?.name ?? "Saját", hue: .lavender)
                         if let k = g.kgPerWeek {
-                            Label("\(tdKg(abs(k), digits: 2))", systemImage: k < 0 ? "arrow.down.right" : "arrow.up.right")
+                            PTDLabel(tdKg(abs(k), digits: 2), symbol: k < 0 ? "arrow.down.right" : "arrow.up.right")
                                 .font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                         }
                         if let d = g.targetDate {
-                            Label(tdDateText(d, year: false), systemImage: "calendar").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                            PTDLabel(tdDateText(d, year: false), symbol: "calendar").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                         }
                         Spacer(minLength: 0)
                     }
@@ -308,10 +335,10 @@ struct PTestadatokPage: View {
                 + (w.stepKcal == 0 ? head + ": az alap maradt." : head + ": \(abs(w.stepKcal)) kcal-lal \(w.stepKcal < 0 ? "lejjebb" : "feljebb") vettem.")
         }
         return Button(action: onHeti) {
-            PCTile(tint: .recovery) {
+            PCTile {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
-                        PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .recovery, size: 40)
+                        PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .lavender, size: 40)
                         Spacer(minLength: 0)
                         if let w = latest { PTDWeekStatus(status: w.status) }
                         Image(systemName: "arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.ink3)
@@ -319,7 +346,6 @@ struct PTestadatokPage: View {
                     if latest != nil {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(tdKcal(formula)).font(PCFont.number(18, .medium, relativeTo: .body)).foregroundStyle(PC.ink3).strikethrough()
-                            Image(systemName: "arrow.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                             Text(tdKcal(learned)).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             Spacer(minLength: 0)
@@ -330,7 +356,7 @@ struct PTestadatokPage: View {
                             }
                             .foregroundStyle(PC.coolDeep)
                         }
-                        if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .recovery).frame(height: 56) }
+                        if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
                     } else {
                         HStack(spacing: 5) {
                             ForEach(0..<10, id: \.self) { i in
@@ -356,7 +382,7 @@ struct PTestadatokPage: View {
     private var bodyTray: some View {
         let a = profile.activityLevel.flatMap(TDActivity.init(rawValue:))
         return PCTray {
-            PTDRow(symbol: profile.sex == "M" ? "figure.stand" : "figure.stand.dress", label: "Nem",
+            PTDRow(symbol: profile.sex == "F" ? "figure.stand.dress" : "figure.stand", label: "Nem",
                    value: profile.sex.map { $0 == "F" ? "Nő" : "Férfi" }) { sheet = .edit(.sex) }
             PCRule()
             PTDRow(symbol: "calendar", label: "Születési dátum",
@@ -389,9 +415,9 @@ struct PTestadatokPage: View {
             PCRule()
             Button { sheet = .edit(.activity) } label: {
                 HStack(spacing: 12) {
-                    PCGlyphSeat(a?.symbol ?? "figure.walk", hue: .recovery, size: 38)
+                    PCGlyphSeat(a?.symbol ?? "figure.walk", hue: .lavender, size: 38)
                     Spacer(minLength: 8)
-                    if let a { TDLevelBars(level: a.level, hue: PC.recovery) }
+                    if let a { TDLevelBars(level: a.level, hue: PCHue.lavender.strong) }
                     Text(a?.title ?? "–").font(PCFont.bodyStrong).foregroundStyle(a == nil ? PC.ink3 : PC.ink)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 }
@@ -430,7 +456,7 @@ struct PTestadatokPage: View {
         let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\(RutinFeature.enabled ? "a Rutinodból" : "az edzésedből számolva")). "
             + "\(wake ? "Ébredés" : "Lefekvés")\(RutinFeature.enabled ? "" : ", te adod meg"): \(anchor.map(tdTime) ?? "nincs megadva")"
             + (other.map { ", \(wake ? "lefekvés" : "ébredés") \(tdTime($0))" } ?? "")
-        return PCTile(tint: .sleep) {
+        return PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
                     PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 34, plinth: false)
@@ -441,14 +467,14 @@ struct PTestadatokPage: View {
                 }
                 if let bed, let up {
                     HStack(spacing: 8) {
-                        Label(tdTime(bed), systemImage: "bed.double.fill")
+                        PTDLabel(tdTime(bed), symbol: "bed.double.fill")
                         Spacer(minLength: 0)
-                        Label(tdTime(up), systemImage: "sunrise.fill")
+                        PTDLabel(tdTime(up), symbol: "sunrise.fill")
                     }
                     .font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PCHue.sleep.text)
                     PTDNightStrip(bed: bed, wake: up)
                 } else if let anchor {
-                    Label(tdTime(anchor), systemImage: wake ? "sunrise.fill" : "bed.double.fill")
+                    PTDLabel(tdTime(anchor), symbol: wake ? "sunrise.fill" : "bed.double.fill")
                         .font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PCHue.sleep.text)
                 }
             }
@@ -488,11 +514,24 @@ struct PTestadatokPage: View {
 
 // MARK: - Pieces
 
+/// A value with its symbol in front, through the icon set (the clay picture when the set knows the symbol).
+private struct PTDLabel: View {
+    let text: String
+    let symbol: String
+    init(_ text: String, symbol: String) { self.text = text; self.symbol = symbol }
+    var body: some View {
+        HStack(spacing: 5) {
+            PCSymbol(symbol).accessibilityHidden(true)
+            Text(text)
+        }
+    }
+}
+
 /// A Porcelán row of the Testem / Kaja trays: a glyph seat, the value (the label is spoken), a chevron or a trailing
 /// control. A missing value reads „–".
 private struct PTDRow<Trailing: View>: View {
     let symbol: String
-    var hue: PCHue = .recovery
+    var hue: PCHue = .lavender
     let label: String
     let value: String?
     var hint: String? = nil
@@ -500,7 +539,7 @@ private struct PTDRow<Trailing: View>: View {
     var action: (() -> Void)? = nil
     let trailing: Trailing
 
-    init(symbol: String, hue: PCHue = .recovery, label: String, value: String?, hint: String? = nil, spoken: String? = nil,
+    init(symbol: String, hue: PCHue = .lavender, label: String, value: String?, hint: String? = nil, spoken: String? = nil,
          action: (() -> Void)? = nil, @ViewBuilder control: () -> Trailing) {
         self.symbol = symbol; self.hue = hue; self.label = label; self.value = value; self.hint = hint
         self.spoken = spoken; self.action = action; self.trailing = control()
@@ -509,7 +548,8 @@ private struct PTDRow<Trailing: View>: View {
     var body: some View {
         let row = HStack(spacing: 12) {
             PCGlyphSeat(symbol, hue: hue, size: 38)
-            Text(value ?? "–").font(PCFont.bodyStrong).foregroundStyle(value == nil ? PC.ink3 : PC.ink)
+            // an empty value names the row instead of a dash: he cannot tell an empty row by its icon alone
+            Text(value ?? label).font(value == nil ? PCFont.body : PCFont.bodyStrong).foregroundStyle(value == nil ? PC.ink3 : PC.ink)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 8)
             trailing
@@ -534,7 +574,7 @@ private struct PTDRow<Trailing: View>: View {
 }
 
 extension PTDRow where Trailing == EmptyView {
-    fileprivate init(symbol: String, hue: PCHue = .recovery, label: String, value: String?, hint: String? = nil,
+    fileprivate init(symbol: String, hue: PCHue = .lavender, label: String, value: String?, hint: String? = nil,
                      spoken: String? = nil, action: (() -> Void)? = nil) {
         self.init(symbol: symbol, hue: hue, label: label, value: value, hint: hint, spoken: spoken, action: action, control: { EmptyView() })
     }
@@ -570,7 +610,7 @@ private struct PTDBuildBar: View {
                 let cut = min(w, w * Double(abs(balance)) / total)
                 ZStack(alignment: .leading) {
                     HStack(spacing: 2) {
-                        Capsule().fill(PC.recovery).frame(width: max(bw - 2, 0))
+                        Capsule().fill(PCHue.lavender.strong).frame(width: max(bw - 2, 0))
                         if movement > 0 { Capsule().fill(PC.load).frame(width: max(mw, 0)) }
                         if balance > 0 { Capsule().fill(PC.better).frame(width: cut) }
                     }
@@ -583,7 +623,7 @@ private struct PTDBuildBar: View {
             }
             .frame(height: 12)
             HStack(spacing: 16) {
-                item("figure.stand", PC.recovery, tdKcal(base))
+                item("figure.stand", PCHue.lavender.strong, tdKcal(base))
                 item("figure.walk", PC.load, "+\(tdKcal(movement))")
                 if balance != 0 { item(balance < 0 ? "arrow.down" : "arrow.up", balance < 0 ? PC.ink3 : PC.better, tdSigned(balance)) }
                 Spacer(minLength: 0)
@@ -614,7 +654,7 @@ private struct PTDCourse: View {
         let span = start - target
         let frac = abs(span) < 0.05 ? 1 : min(max((start - now) / span, 0), 1)
         VStack(spacing: 6) {
-            PCBar(fraction: frac, hue: .load, height: 8)
+            PCBar(fraction: frac, hue: .lavender, height: 8)
             HStack {
                 Text(tdKg(start)).font(PCFont.footnote).foregroundStyle(PC.ink3)
                 Spacer()
