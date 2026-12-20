@@ -759,7 +759,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### fuel
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-14, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-20, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/fuel`
   - **entities→tables:** `FuelSettingsEntity`→`fuel_settings`, `MealSlotTemplateEntity`→`meal_slot_template`,
@@ -1015,7 +1015,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### meal
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-14, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-20, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/meal`
   - **sub-features:** `port`
@@ -1050,16 +1050,17 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     DELETE /api/meal/{id} · POST /api/meal/ai-draft · POST /api/meal/ai-draft-jobs · GET /api/meal/ai-draft-jobs ·
     GET /api/meal/ai-draft-jobs/{id} · POST /api/meal/ai-draft-jobs/{id}/consume · GET /api/recipe/{id}/logs ·
     GET /api/meal/coach · GET /api/meal/{id}/coach · POST /api/water-log · DELETE /api/water-log/{id}
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 38 IT + 20 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/meal` — 39 IT + 20 unit
   - **ITs:** `ClientRefIdempotencyIT`, `FoodAliasServiceIT`, `FuelDayMovementIT`, `FuelDayRecoveryIT`,
     `FuelDayServiceIT`, `GoalDailyIntakeAdapterIT`, `GoalIntakeAdherenceAdapterIT`, `KajaDayApiIT`,
     `KajaDayFuelAdapterIT`, `KajaGoalServiceIT`, `MealAiDraftApiIT`, `MealAiDraftServiceIT`,
     `MealAiDraftSwitchOffApiIT`, `MealAiLlmUnavailableApiIT`, `MealAiUploadLimitApiIT`, `MealApiIT`, `MealCoachApiIT`,
     `MealCoachServiceIT`, `MealCoachSingleFlightIT`, `MealCoachStoreIT`, `MealCoachSwitchOffApiIT`,
     `MealDraftJobApiIT`, `MealDraftJobServiceIT`, `MealDraftReadyPushIT`, `MealDrinkApiIT`,
-    `MealItemRecipeOverridesIT`, `MealOverridesIT`, `MealOverridesScoringIT`, `MealOverridesServiceIT`, `MealPhotoIT`,
-    `MealRecipeCompositeScoringIT`, `MealRepositoryIT`, `MealRescoreRunnerIT`, `MealSaturatedFatBackfillRunnerIT`,
-    `MealServiceIT`, `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`, `WaterLogApiIT`
+    `MealItemRecipeOverridesIT`, `MealMidnightDayIT`, `MealOverridesIT`, `MealOverridesScoringIT`,
+    `MealOverridesServiceIT`, `MealPhotoIT`, `MealRecipeCompositeScoringIT`, `MealRepositoryIT`, `MealRescoreRunnerIT`,
+    `MealSaturatedFatBackfillRunnerIT`, `MealServiceIT`, `NutritionTargetsPropertiesIT`, `RecipeLogsServiceIT`,
+    `WaterLogApiIT`
   - **populators:** `ApnsDevicePopulator`, `BiometricProfilePopulator`, `DatabasePopulator`, `GoalPopulator`,
     `MealPopulator`, `PantryCatalogPopulator`, `PantryItemPopulator`, `PlannedSkipPopulator`, `RecipePopulator`,
     `RecoveryPeriodPopulator`, `SleepLogPopulator`, `TrainPopulator`, `WaterLogPopulator`, `WeightLogPopulator`
@@ -1116,7 +1117,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### nutrition
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-14, done)
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-20, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/nutrition`
   - **sub-features:** `port`
@@ -1499,7 +1500,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### train
 
-*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-14, done) ·
+*BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-20, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-18, done)

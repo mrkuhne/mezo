@@ -44,6 +44,7 @@ class MealServiceIT extends AbstractIntegrationTest {
     @Autowired private PantryItemRepository pantryItemRepository;
     @Autowired private PantryCatalogRepository pantryCatalogRepository;
     @Autowired private DatabasePopulator databasePopulator;
+    @Autowired private io.mrkuhne.mezo.feature.biometrics.checkin.config.OwnerZoneProperties ownerZone;
     @Autowired private io.mrkuhne.mezo.feature.meal.repository.MealItemRepository mealItemRepository;
 
     /** JPA-managed shared EntityManager — reads the provenance envelope back fresh from the DB. */
@@ -253,12 +254,11 @@ class MealServiceIT extends AbstractIntegrationTest {
         MealRequest r = req("snack", pantryItem(p.getId(), "100"));
         r.setLoggedAt(null);
 
-        // mealDate is derived from the SERVER's own clock (in UTC — the zone stays, only the second
-        // read goes): capture the day AROUND the call so a UTC midnight between the two reads
-        // cannot flip the assert.
-        LocalDate dayBefore = LocalDate.now(ZoneOffset.UTC);
+        // mealDate is the OWNER zone's day (mezo-wui0z), never the UTC one: capture the day AROUND the
+        // call so the owner's midnight between the two reads cannot flip the assert.
+        LocalDate dayBefore = LocalDate.now(ownerZone.zoneId());
         MealResponse meal = service.create(owner, r);
-        LocalDate dayAfter = LocalDate.now(ZoneOffset.UTC);
+        LocalDate dayAfter = LocalDate.now(ownerZone.zoneId());
 
         assertThat(meal.getLoggedAt()).isNotNull();
         assertThat(meal.getMealDate()).isIn(dayBefore, dayAfter);
