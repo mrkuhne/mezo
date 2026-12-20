@@ -202,6 +202,52 @@ class AtlasAutoLearnIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRemember_shouldCoverOnlyTheSentenceTheRequestPointsAt() {
+        UUID user = users.populateUser("atlas-23-remember-scope@test.local");
+
+        say(user, "Jegyezd meg, hogy kedden edzek. Amúgy cukorbeteg vagyok.",
+                safe("Kedden edzek", "kedden edzek"),
+                item("Cukorbeteg vagyok", "health", "deru", "cukorbeteg vagyok", "explicit", "health", "egeszseg",
+                        "high"));
+
+        assertThat(facts(user)).singleElement().satisfies(f -> {
+            assertThat(f.getFactText()).isEqualTo("Kedden edzek");
+            assertThat(f.getAutoLearnedKind()).isEqualTo(KnowledgeFactEntity.AUTO_REMEMBERED);
+        });
+        assertThat(pending(user)).singleElement().satisfies(c -> {
+            assertThat(c.getCandidateText()).isEqualTo("Cukorbeteg vagyok");
+            assertThat(c.getSensitivity()).isEqualTo("health");
+        });
+    }
+
+    @Test
+    void testRemember_shouldKeepAHealthFactOfTheRequestSentenceItself() {
+        UUID user = users.populateUser("atlas-23-remember-health@test.local");
+
+        say(user, "Kedden edzek. Jegyezd meg, hogy cukorbeteg vagyok.",
+                item("Cukorbeteg vagyok", "health", "deru", "cukorbeteg vagyok", "explicit", "health", "egeszseg",
+                        "high"));
+
+        assertThat(pending(user)).isEmpty();
+        assertThat(facts(user)).singleElement().satisfies(f ->
+                assertThat(f.getAutoLearnedKind()).isEqualTo(KnowledgeFactEntity.AUTO_REMEMBERED));
+    }
+
+    @Test
+    void testRemember_shouldPointAtThePreviousSentenceWhenTheRequestIsBare() {
+        UUID user = users.populateUser("atlas-23-remember-bare@test.local");
+
+        say(user, "Kedden edzek. Ezt jegyezd meg. Amúgy cukorbeteg vagyok.",
+                safe("Kedden edzek", "kedden edzek"),
+                item("Cukorbeteg vagyok", "health", "deru", "cukorbeteg vagyok", "explicit", "health", "egeszseg",
+                        "high"));
+
+        assertThat(facts(user)).singleElement().satisfies(f -> assertThat(f.getFactText()).isEqualTo("Kedden edzek"));
+        assertThat(pending(user)).singleElement()
+                .satisfies(c -> assertThat(c.getCandidateText()).isEqualTo("Cukorbeteg vagyok"));
+    }
+
+    @Test
     void testRemember_shouldStillDropWhatIsNotTheUsersOwnClaim() {
         UUID user = users.populateUser("atlas-23-remember-other@test.local");
 

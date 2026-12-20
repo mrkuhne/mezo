@@ -8481,6 +8481,34 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/companion/user-model:
+    get:
+      tags:
+        - CompanionPreferences
+      operationId: getCompanionUserModel
+      summary: >-
+        The one picture the companion holds of the caller, every line with the
+        records it came from
+      description: >-
+        Read-only inspection of the Atlas user model (mezo-r36n9.485.9).
+        Composed on the call from the canonical stores (current, prompt-enabled
+        facts; the personal background; the experts' dossier) — nothing is
+        stored. `enabled` says whether the prompts are served from it (switch
+        `mezo.companion.atlas.user-model`); the picture itself is computable
+        either way.
+      responses:
+        '200':
+          description: The picture as of now
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CompanionUserModelResponse'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/companion/flags/trace:
     get:
       tags:
@@ -33350,6 +33378,77 @@ components:
         included:
           type: boolean
         editPath:
+          type: string
+    CompanionUserModelResponse:
+      type: object
+      required:
+        - enabled
+        - compactText
+        - droppedDuplicates
+        - lines
+      properties:
+        enabled:
+          type: boolean
+          description: >-
+            Whether the prompts are served from the picture (the user-model
+            switch).
+        compactText:
+          type: string
+          description: >-
+            The compact fact block exactly as a prompt carries it while enabled;
+            empty when there is no fact.
+        droppedDuplicates:
+          type: integer
+          description: >-
+            Facts left out because another fact or a sibling block already says
+            them (their records stay cited).
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/CompanionUserModelLine'
+    CompanionUserModelLine:
+      type: object
+      required:
+        - section
+        - origin
+        - placement
+        - text
+        - sources
+      properties:
+        section:
+          type: string
+          description: now | said | observed | profile | character
+        origin:
+          type: string
+          description: said | written | answered | observed | inferred | profile
+        placement:
+          type: string
+          description: >-
+            compact (in every prompt) | reserve (only with a question of its
+            domain, or recalled) | own_block (rendered by the personal
+            background or the dossier, read here for duplicates)
+        domain:
+          type: string
+          description: >-
+            train | fuel | health | life; absent on background and dossier
+            lines.
+        text:
+          type: string
+        sources:
+          type: array
+          description: The records the line came from — never empty.
+          items:
+            $ref: '#/components/schemas/CompanionUserModelSource'
+    CompanionUserModelSource:
+      type: object
+      required:
+        - kind
+        - id
+      properties:
+        kind:
+          type: string
+          description: 'knowledge_fact | character_claim | personal_context:<section>'
+        id:
           type: string
     TranscriptionResponse:
       type: object

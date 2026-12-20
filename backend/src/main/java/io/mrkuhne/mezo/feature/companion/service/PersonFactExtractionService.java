@@ -6,12 +6,17 @@ import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
+import io.mrkuhne.mezo.feature.people.service.MentionDetectionService;
 import io.mrkuhne.mezo.feature.people.service.PersonFactService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import io.mrkuhne.mezo.techcore.text.TextFold;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -21,7 +26,6 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -68,7 +72,21 @@ public class PersonFactExtractionService {
             feltételezés; "quoted", ha mást idéz; "question", ha kérdez; "instruction", ha utasítás. \
             "quote": {{NÉV}} saját szavai, betű szerint kimásolva, amelyeken a tény alapul.
             [{"name":"...","kind":"preference","fact":"...","confidence":"low|medium|high",\
-            "modality":"asserted","quote":"..."}]""";
+            "modality":"asserted","quote":"..."}]
+
+            Egyszeri terv vagy esemény egyetlen alkalomra („kedden nálam alszik", „holnap találkozunk") NEM \
+            tartós tény: shared_activity csak akkor, ha {{NÉV}} szavaiból kiderül, hogy rendszeres („keddenként", \
+            „minden héten"). A nevet pontosan úgy írd, ahogy az ISMERT SZEMÉLYEK listán áll, ékezettel együtt.
+
+            Ha kapsz EDDIGI TÉNYEK listát, minden elemnek két további, elhagyható mezője lehet. "replaces": a lista \
+            száma, ha {{NÉV}} mostani állítása kijavítja azt a tényt vagy elavulttá teszi. "retract": true, ha {{NÉV}} \
+            csak visszavon vagy átigazít valamit, ami maga nem tartós tény — ilyenkor a "fact" üres lehet. Az ELŐZMÉNY \
+            csak háttér: belőle új tényt nem veszel fel. Például: az EDDIGI TÉNYEK 1. sora „Zalán — shared_activity — \
+            Kedden nálam alszik", {{NÉV}} pedig azt írja: „Bocs, szerdán alszik itt." Válasz: \
+            [{"name":"Zalán","kind":"shared_activity","fact":"","replaces":1,"retract":true,"modality":"asserted"}]. \
+            Másik példa: az 1. sor „Zalán — preference — Szereti a tengert", {{NÉV}} azt mondja: „Zalán már nem szereti \
+            a tengert." Válasz: [{"name":"Zalán","kind":"preference","fact":"Nem szereti a tengert",\
+            "replaces":1,"modality":"asserted","quote":"már nem szereti a tengert"}].""";
 
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -84,10 +102,21 @@ public class PersonFactExtractionService {
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     /** Atlas 2.4 (durable-jobs): the save transaction marks the turn's job done — a replay never saves twice. */
     private final MemoryJobs memoryJobs;
+    /** mezo-r36n9.485.29: the linked context reads the previous message and detects named persons (read-only). */
+    private final AiMessageRepository messageRepository;
+    private final ObjectProvider<MentionDetectionService> mentionDetection;
+    private final io.mrkuhne.mezo.feature.auth.service.LearningPauseService learningPause;
 
     /** Egy kinyert elem, ahogy az LLM visszaadja. */
     record ExtractedPersonFact(String name, String kind, String fact, String confidence, String modality,
-                               String quote) {}
+                               String quote, Integer replaces, Boolean retract) {}
+
+    /** A fact the model was shown in EDDIGI TÉNYEK: its number is the position in the list + 1. */
+    record ListedFact(UUID factId, UUID personId) {}
+
+    static final int FACTS_PER_PERSON = 8;
+    static final int FACTS_TOTAL = 20;
+    static final int PREVIOUS_MAX_CHARS = 600;
 
     /** A teljes kinyerés egy commitolt fordulóra; a perzisztált tények számát adja vissza. */
     public int extractFromTurn(UUID userId, UUID userMessageId, String userContent, String assistantContent) {
@@ -111,16 +140,28 @@ public class PersonFactExtractionService {
         if (userOnly && MemoryEvidence.refusesTurn(userContent)) {
             return 0;
         }
-        String transcript = PromptPersona.USER_TURN_LABEL + userContent
-                + (userOnly ? "" : "\nBoop: " + assistantContent)
-                + "\n\nISMERT SZEMÉLYEK: " + names;
+        // B7: refused per sentence — the model sees only the user's usable sentences
+        String evidence = userOnly ? MemoryEvidence.usableText(userContent) : userContent;
+        boolean structured = atlas.structuredExtraction();
+        StringBuilder transcript = new StringBuilder(PromptPersona.USER_TURN_LABEL + evidence
+                + (userOnly ? "" : "\nBoop: " + assistantContent));
+        String scope = atlas.explicitRememberActive() ? RememberIntent.scope(userContent) : "";
+        scope = userOnly && !scope.isEmpty() ? MemoryEvidence.usableText(scope) : scope;
+        if (!scope.isBlank()) {
+            transcript.append("\n\nKIFEJEZETT KÉRÉS: a felhasználó kifejezetten azt kérte, hogy jegyezd meg: «")
+                    .append(oneLine(scope)).append("». Amit ez egy ISMERT SZEMÉLYRŐL állít és belefér valamelyik fajtába, "
+                            + "azt add vissza akkor is, ha jelentéktelennek tűnik.");
+        }
+        transcript.append("\n\nISMERT SZEMÉLYEK: ").append(names);
+        List<ListedFact> listed = structured ? appendLinkedContext(transcript, facts, known, userId, userMessageId,
+                userContent) : List.of();
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
                     new LlmCallContext("companion_person_fact_extract", "extract", null, null),
                     () -> companionLlm.complete(promptPersona.render(userId,
-                            atlas.structuredExtraction() ? EXTRACTION_PROMPT + STRUCTURED_ADDENDUM : EXTRACTION_PROMPT),
-                            transcript));
+                            structured ? EXTRACTION_PROMPT + STRUCTURED_ADDENDUM : EXTRACTION_PROMPT),
+                            transcript.toString()));
         } catch (Exception e) {
             log.warn("Person-fact extraction LLM call failed for user {}", userId, e);
             if (strict) {
@@ -129,25 +170,46 @@ public class PersonFactExtractionService {
             return 0;
         }
         ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
-        boolean structured = atlas.structuredExtraction();
-        List<PersonFactService.PersonFactCapture> captures = parse(raw).stream()
+        List<ExtractedPersonFact> parsed = parse(raw);
+        List<PersonFactService.PersonFactCapture> captures = parsed.stream()
                 .filter(f -> !structured || asserted(f))
-                .map(f -> structured ? capped(f, userContent) : f)
-                .map(f -> resolve(known, f))
+                .map(f -> structured ? capped(f, evidence) : f)
+                .map(f -> resolve(known, f, listed))
                 .filter(Objects::nonNull)
-                .filter(c -> !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
-                .filter(c -> relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
+                .filter(c -> c.text() == null || !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
+                .filter(c -> c.text() == null || relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {
+            recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), 0, 0, 0, parsed.size()));
             return 0;
         }
         // S8 (mezo-d6ivw.12): gate + save in ONE transaction — the gate's FOR SHARE must be held
         // until the capture commits, or a forget could slip in between.
         // Atlas 2.4: and an earlier run of this turn's job that already saved makes a replay save nothing
-        Integer saved = transactionTemplate.execute(status -> extractionGate.isBlocked(userMessageId)
-                || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId) ? 0
-                : facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures).size());
+        Integer saved = transactionTemplate.execute(status -> {
+            if (extractionGate.isBlocked(userMessageId)
+                    || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId)) {
+                return 0;
+            }
+            int stored = facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures,
+                    structured).size();
+            // what was not stored was already known, vetoed, or a named retraction — the request did something
+            recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), stored, 0, captures.size() - stored,
+                    parsed.size() - captures.size()));
+            return stored;
+        });
         return saved == null ? 0 : saved;
+    }
+
+    /** mezo-r36n9.485.29: the turn's counts on its PERSON_FACT_EXTRACTION job — the honest follow-up line reads them.
+     *  Never fails the extraction. */
+    private void recordOutcome(UUID userMessageId, MemoryTurnOutcome outcome) {
+        try {
+            memoryJobs.recordOutcome(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId, outcome);
+        } catch (RuntimeException e) {
+            log.warn("Person-fact outcome of message {} could not be recorded: {}", userMessageId, e.toString());
+        }
+        log.info("Person-fact extraction outcome for message {}: {}", userMessageId, outcome.describe());
     }
 
     /** Atlas 2.1: only the user's own assertion about a person is kept (a missing label counts as asserted). */
@@ -163,7 +225,8 @@ public class PersonFactExtractionService {
         if (verified || !"high".equals(f.confidence())) {
             return f;
         }
-        return new ExtractedPersonFact(f.name(), f.kind(), f.fact(), "medium", f.modality(), f.quote());
+        return new ExtractedPersonFact(f.name(), f.kind(), f.fact(), "medium", f.modality(), f.quote(),
+                f.replaces(), f.retract());
     }
 
     /** Defensive parse: first '['..last ']' substring — a {@code FactExtractionService.parse} idióma. */
@@ -174,19 +237,125 @@ public class PersonFactExtractionService {
             return List.of();
         }
         try {
-            return objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
+            // item by item: one malformed optional field („replaces”: "1.", „retract”: "igen") names nothing and
+            // costs nothing else of the answer
+            List<ExtractedPersonFact> items = new ArrayList<>();
+            for (tools.jackson.databind.JsonNode n : objectMapper.readTree(raw.substring(start, end + 1))) {
+                if (!n.isObject()) {
+                    continue;
+                }
+                tools.jackson.databind.JsonNode replaces = n.path("replaces");
+                Integer number = replaces.isIntegralNumber() ? Integer.valueOf(replaces.intValue())
+                        : replaces.isString() && replaces.asString().strip().matches("\\d{1,3}")
+                                ? Integer.valueOf(replaces.asString().strip()) : null;
+                tools.jackson.databind.JsonNode retract = n.path("retract");
+                boolean withdrawn = retract.isBoolean() ? retract.booleanValue()
+                        : retract.isString() && "true".equalsIgnoreCase(retract.asString().strip());
+                items.add(new ExtractedPersonFact(text(n, "name"), text(n, "kind"), text(n, "fact"),
+                        text(n, "confidence"), text(n, "modality"), text(n, "quote"), number, withdrawn));
+            }
+            return items;
         } catch (Exception e) {
             log.warn("Person-fact extraction answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return List.of();
         }
     }
 
+    private static String text(tools.jackson.databind.JsonNode item, String field) {
+        tools.jackson.databind.JsonNode value = item.path(field);
+        return value.isValueNode() && !value.isNull() ? value.asString() : null;
+    }
+
+    private static String oneLine(String text) {
+        return text.replaceAll("[\\r\\n\\t\\p{Cc}]+", " ").strip();
+    }
+
+    /**
+     * Atlas people memory (mezo-r36n9.485.29): the linked context of the structured request — the user's previous
+     * message (context only) and the numbered ACTIVE facts of the persons named in this or the previous message, or
+     * whose facts were captured from the previous message. Appends nothing when there is nothing; returns the list
+     * the numbers refer to. Fail-open: a failed read leaves the request as the unlinked one.
+     */
+    private List<ListedFact> appendLinkedContext(StringBuilder transcript, PersonFactService facts,
+            List<PersonFactService.KnownPerson> known, UUID userId, UUID userMessageId, String userContent) {
+        try {
+            String previous = null;
+            UUID previousId = null;
+            if (userMessageId != null) {
+                AiMessageEntity current = messageRepository.findById(userMessageId)
+                        .filter(m -> userId.equals(m.getCreatedBy())).orElse(null);
+                AiMessageEntity before = current == null ? null : messageRepository
+                        .findFirstByConversationIdAndRoleAndCreatedByAndDeletedFalseAndCreatedAtLessThanOrderByCreatedAtDesc(
+                                current.getConversation().getId(), AiMessageEntity.ROLE_USER, userId,
+                                current.getCreatedAt()).orElse(null);
+                // a message written while learning was paused is no context either
+                if (before != null && !before.isExtractionBlocked()
+                        && !learningPause.isPausedRecord(userId, before.getCreatedAt())) {
+                    String usable = oneLine(MemoryEvidence.usableText(before.getContent()));
+                    if (!usable.isBlank()) {
+                        previous = usable.length() > PREVIOUS_MAX_CHARS ? usable.substring(0, PREVIOUS_MAX_CHARS) + "…"
+                                : usable;
+                        previousId = before.getId();
+                    }
+                }
+            }
+            java.util.Set<UUID> people = new java.util.LinkedHashSet<>();
+            mentionedIn(userId, userContent, known.size(), people);
+            if (previous != null) {
+                mentionedIn(userId, previous, known.size(), people);
+                facts.bySourceRefs(userId, PersonFactEntity.SOURCE_CHAT_TURN, List.of(previousId.toString()))
+                        .forEach(f -> people.add(f.getPersonId()));
+            }
+            if (previous != null) {
+                transcript.append("\n\nELŐZMÉNY (a felhasználó előző üzenete — csak háttér, ebből új tényt nem "
+                        + "veszel fel): ").append(previous);
+            }
+            Map<UUID, String> names = known.stream().collect(
+                    Collectors.toMap(PersonFactService.KnownPerson::id, PersonFactService.KnownPerson::name, (a, b) -> a));
+            List<ListedFact> listed = new ArrayList<>();
+            StringBuilder lines = new StringBuilder();
+            for (UUID personId : people) {
+                if (!names.containsKey(personId)) {
+                    continue; // a candidate / archived person: no facts are written for it
+                }
+                // a muted fact (include_in_prompt = false) is never sent to a model — here neither
+                for (PersonFactEntity f : facts.byPerson(userId, personId).stream()
+                        .filter(PersonFactEntity::isIncludeInPrompt).limit(FACTS_PER_PERSON).toList()) {
+                    if (listed.size() >= FACTS_TOTAL) {
+                        break;
+                    }
+                    listed.add(new ListedFact(f.getId(), personId));
+                    lines.append('\n').append(listed.size()).append(". ").append(names.get(personId)).append(" — ")
+                            .append(f.getKind()).append(" — ").append(oneLine(f.getFactText()));
+                }
+            }
+            if (!listed.isEmpty()) {
+                transcript.append("\n\nEDDIGI TÉNYEK:").append(lines);
+            }
+            return listed;
+        } catch (RuntimeException e) {
+            log.warn("Person-fact linked context skipped for user {}: {}", userId, e.toString());
+            return List.of();
+        }
+    }
+
+    /** The known persons a text names (name or alias, TextFold, at a word start — the mention detector's rule). */
+    private void mentionedIn(UUID userId, String text, int max, java.util.Set<UUID> into) {
+        MentionDetectionService detector = mentionDetection.getIfAvailable();
+        if (detector == null) {
+            return;
+        }
+        detector.matchActivePersons(userId, text, max).forEach(m -> into.add(m.id()));
+    }
+
     /** Pontosan EGY aktív személyre illeszkedő név (név vagy alias, TextFold: kisbetű + ékezet
      *  nélkül — „Dori" = „Dóri") — különben eldobás. S8 óta ugyanaz a szabály, mint az éjszakai
-     *  {@code PersonExtractionService.validFacts}-é. */
+     *  {@code PersonExtractionService.validFacts}-é. A {@code listed} kiegészítés (linked context): egy érvényes
+     *  {@code replaces} (listázott szám, ugyanannak a személynek a ténye) a capture-be kerül; üres, de visszavonó
+     *  elem ({@code retract} + érvényes {@code replaces}) csak a deaktiválást viszi. */
     private static PersonFactService.PersonFactCapture resolve(
-            List<PersonFactService.KnownPerson> known, ExtractedPersonFact f) {
-        if (f.name() == null || f.fact() == null || !PersonFactEntity.KINDS.contains(f.kind())) {
+            List<PersonFactService.KnownPerson> known, ExtractedPersonFact f, List<ListedFact> listed) {
+        if (f.name() == null) {
             return null;
         }
         String needle = TextFold.fold(f.name().strip());
@@ -197,7 +366,21 @@ public class PersonFactExtractionService {
         if (matches.size() != 1) {
             return null; // 0 = ismeretlen név (jelölt-út dolga), 2+ = kétértelmű — sosem találgatunk
         }
-        return new PersonFactService.PersonFactCapture(
-                matches.getFirst().id(), f.kind(), f.fact(), f.confidence());
+        UUID personId = matches.getFirst().id();
+        UUID replaces = null;
+        if (f.replaces() != null && f.replaces() >= 1 && f.replaces() <= listed.size()
+                && listed.get(f.replaces() - 1).personId().equals(personId)) {
+            replaces = listed.get(f.replaces() - 1).factId();
+        }
+        // „retract” says the corrected value is not to be kept (a one-off moved to another day) — its text is dropped
+        boolean storable = f.fact() != null && !f.fact().isBlank() && PersonFactEntity.KINDS.contains(f.kind())
+                && !Boolean.TRUE.equals(f.retract());
+        if (!storable) {
+            // nothing to save: only a named, valid replacement of a withdrawn fact is left to do
+            return replaces != null && Boolean.TRUE.equals(f.retract())
+                    ? new PersonFactService.PersonFactCapture(personId, f.kind(), null, f.confidence(), replaces)
+                    : null;
+        }
+        return new PersonFactService.PersonFactCapture(personId, f.kind(), f.fact(), f.confidence(), replaces);
     }
 }

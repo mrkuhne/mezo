@@ -273,28 +273,40 @@ public class MealService {
     }
 
     /**
-     * Header fields, with the server-side date write-path: {@code logged_at} defaults to now when
-     * the request omits it, and {@code meal_date} is always derived from {@code logged_at}'s date
-     * part (cf. CheckInService's server-side date handling). Both stored in UTC.
-     *
-     * @return the offset-bearing request instant — its LOCAL wall-clock time feeds the scoring
-     *     context (timing fit), which the UTC-converted {@code Instant} could not reproduce.
-     */
-    /**
-     * The meal's moment: Boop's {@code capturedAt} (window-checked in the OWNER zone, its own offset dates the
-     * meal) wins over {@code loggedAt}, which wins over now (UTC) — the web path is unchanged.
+     * The moment a NEW meal is filed at: Boop's {@code capturedAt} (window-checked in the OWNER zone, its own
+     * offset dates the meal) wins over {@code loggedAt}, which wins over now. "Now" is read in the owner zone
+     * ({@code mezo.wearable.zone}) off the application clock, never as a UTC date: between the owner's midnight
+     * and UTC's the two calendars disagree, and a UTC "today" files the meal on yesterday (mezo-wui0z).
      */
     private OffsetDateTime momentOf(MealRequest req) {
+        Clock now = clock.getIfAvailable(Clock::systemUTC);
         if (req.getCapturedAt() != null) {
-            return CapturedAtWindow.require(req.getCapturedAt(), ownerZone.zoneId(), clock.getIfAvailable(Clock::systemUTC));
+            return CapturedAtWindow.require(req.getCapturedAt(), ownerZone.zoneId(), now);
         }
-        return req.getLoggedAt() == null ? OffsetDateTime.now(ZoneOffset.UTC) : req.getLoggedAt();
+        return req.getLoggedAt() == null ? OffsetDateTime.now(now.withZone(ownerZone.zoneId())) : req.getLoggedAt();
     }
 
+    /**
+     * Header fields, with the server-side date write-path: {@code meal_date} is always the date part of the
+     * meal's moment ({@link #momentOf}), in that moment's own offset.
+     *
+     * <p>A request without a timestamp on a meal that already has one (an update, or the second pass of
+     * {@link #createIdempotent}) keeps the stored moment AND the stored day: an edit says what was eaten, not
+     * when, so it must not re-stamp the meal to the time of the edit (mezo-wui0z) - the same rule as the plan
+     * window below.
+     *
+     * @return the offset-bearing moment - its LOCAL wall-clock time feeds the scoring context (timing fit),
+     *     which the stored UTC {@code Instant} alone could not reproduce. A kept moment is read in the owner zone.
+     */
     private OffsetDateTime applyHeader(MealEntity meal, MealRequest req) {
-        OffsetDateTime loggedAt = momentOf(req);
-        meal.setLoggedAt(loggedAt.toInstant());
-        meal.setMealDate(loggedAt.toLocalDate());
+        OffsetDateTime loggedAt;
+        if (req.getCapturedAt() == null && req.getLoggedAt() == null && meal.getLoggedAt() != null) {
+            loggedAt = meal.getLoggedAt().atZone(ownerZone.zoneId()).toOffsetDateTime();
+        } else {
+            loggedAt = momentOf(req);
+            meal.setLoggedAt(loggedAt.toInstant());
+            meal.setMealDate(loggedAt.toLocalDate());
+        }
         meal.setSlot(req.getSlot());
         // mezo-6g52f: a tervező-ablak csak akkor íródik, ha a kérés hozza — frissítéskor a hiánya
         // megtartja a tárolt ablakot (a szerkesztő nem ismeri az eredeti ablakot).

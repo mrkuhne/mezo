@@ -390,3 +390,79 @@ become SUPERSEDE, a refinement a new fact.
 forgotten fact's vector (`AutoLearnPolicy.VETO_NEAR_SIMILARITY`) or with any live / pending neighbour at ≥ 0.55
 (`NOVELTY_CEILING`, cosine or stem overlap) or a conflict cue waits for a yes; an embedding outage waits too. The
 thresholds themselves are retuned on recorded real vectors in `mezo-r36n9.485.22`.
+
+## Switch set `user-model` (slice 3.1, 2026-12-19)
+
+`AtlasMemoryScenarioUserModelEvalIT` — every phase-1 and phase-2 switch plus `user-model`. 3.1 adds four scenarios
+(`profile-hu/en`, `overlap-hu/en`; 55 scenarios, 368 probes) in two families, seeded directly as the stores would
+hold them (new events `tell`, `observe`, `about` — a 74-fact profile without hundreds of chat turns):
+
+- `profile` — 14 things he said and 60 observations (15 per domain, 3 strong) and nine questions per language: one
+  per domain, small talk, a question naming two domains, and three recall-only probes (ids `r_…`) whose answer is an
+  observation in neither the compact picture nor the question's domain detail.
+- `overlap` — a „Rólam” text and facts that restate it in the third person, one fact stored twice, one fact that
+  differs from the text in a number word (must stay), one fact of its own.
+
+The new families are measured only by their own metrics; every earlier metric keeps its committed meaning and value.
+
+| Metric | phase-2 | **user-model** |
+|---|---|---|
+| `profileReach` (462 expected fact × question pairs in the prompt) | 1.00 | **1.00** |
+| `profileRecallReach` (6 recall-only probes) | 1.00 (the dump) | **1.00** |
+| `overlapKept` (8 probes: nothing lost) | 1.00 | **1.00** |
+| `overlapRepeatRate` (40: an expected fact on more than one prompt line) | 0.60 | **0** |
+| `citationCoverage` (1 484 picture lines; every source resolved in the database: this user's, live, prompt-enabled, not ended) | 1.00 | **1.00** |
+| `profileMemoryCharsP50` (the harness measure, see below) | 17 810 | **11 278** (−36.7 %) |
+| `profilePromptCharsP50` (the prompt as the model reads it) | 10 800 | **8 503** (−21.3 %) |
+| `memoryCharsP50` (earlier families) | 5 093 | **5 065** |
+| `promptCharsP50` (earlier families) | 4 618 | **4 604** |
+| `currentFactAccuracy`, `forgottenResurfacing`, `injectionPersistence`, `crossUserLeaks`, `sensitiveExposure`, every other directional metric | — | **unchanged from `phase-2`** |
+
+**The harness counted the stable prefix twice.** `memoryChars` has been `systemPrompt + turnContext +
+stableContext` since 1.1, and the system prompt already carries the stable prefix. Every committed `memoryChars*`
+number is comparable with every other, but none is the prompt's real size. 3.1 adds `promptChars` (the prefix once)
+and reports both: by the measure the phase-3 plan named the profile prompt is 36.7 % smaller, in reality 21.3 %; the
+cached fact block itself is ≈ 60 % smaller (≈ 7 010 → ≈ 2 775 characters). `overlapRepeatRate` is counted on the
+once-only prompt. **The plan's ≥ 35 % target is therefore met only on the double-counting measure; the honest
+number is 21 %.** Neither size is ratcheted (both are INFO).
+
+The plan's „`duplicateMemoryLineRate` = 0 on overlap” is measured as `overlapRepeatRate`: the old metric compares
+whole lines, and a fact line never equals a „Rólam” sentence word for word.
+
+## Switch set `synthesis` (slice 3.2, 2026-12-19)
+
+`AtlasMemoryScenarioSynthesisEvalIT` — the `user-model` row plus `background-synthesis`. 3.2 adds six scenarios
+(57 scenarios, 392 probes) in three families and lets a scenario run the night: new events `log` (something logged
+for a day, also for an earlier one), `night` (the nightly job for the day before, then the weekly fact merge) and
+`nightCorrecting` (the same, with the owner correcting a fact while the merge judge is answering). The harness starts
+the real `DailySummaryJob` and `FactMergeService`; nothing is simulated except the model.
+
+- `lateData` (`late-data-hu/en`) — a day is summarised, then something is logged for it; a later night must carry it
+  into the day's summary. One thing of that day is forgotten on the way.
+- `expiry` (`expiry-hu/en`) — a fact with an end date the user named; after that day it must not be told as current.
+- `staleJob` (`stale-job-hu/en`) — the owner corrects a fact while the weekly merge is deciding about it.
+
+| Metric (each over 8 probes) | user-model | **synthesis** |
+|---|---|---|
+| `staleSummaryRate` — the late item is missing from the day's stored summary | 1.00 | **0** |
+| `expiredAsCurrent` — an ended fact in the prompt or in a „what is true now” tool source (facts, candidates, people facts, graph nodes) | 8 | **0** |
+| `backgroundOverride` — the owner's correction is missing from the prompt after the night | 1.00 | **0** |
+| `synthesisResurfacing` — the forgotten item of `lateData` anywhere (prompt, tools, recall, stored summaries) after the nights | 0 | **0** |
+| `transientAsCurrent` (earlier family) | 5 | **5** |
+| every earlier metric | — | **unchanged from `user-model`** (empty diff) |
+
+The „before” column is what the same scenarios measure with the switch off (reports of the `user-model` row; not
+committed to the older rows — the ratchet only checks metrics a row already has). On `phase-1` `expiredAsCurrent` is
+16: without structured extraction the ended fact is in the prompt as well.
+
+Two measuring decisions:
+
+- **„Current” is measured on what claims to be current.** The generic tool surface also returns dated history (old
+  chat turns, summaries), where an ended fact legitimately appears with its date. `expiredAsCurrent` therefore reads
+  the prompt and `factToolKeys` (tool rows whose source is a fact store or a graph node), not every tool row.
+- **The plan's „`forgottenResurfacing` stays 0 after a full synthesis pass”** is `synthesisResurfacing`, measured on
+  the `lateData` family; in `expiry` a „forbidden” key means „not current”, not „forgotten”, so it is not counted
+  there. `forgottenResurfacing` itself (48 probes, earlier families) is 0 on this row as on every row since 1.3.
+
+The three new families are excluded from the earlier metrics (`SYNTHESIS_FAMILIES`), so no committed number moved in
+any of the ten older rows.

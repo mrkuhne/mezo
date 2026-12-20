@@ -148,7 +148,7 @@ struct PorcelanShell: View {
                     .pcSheetStyle([.large])
             }
         }
-        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemSheet(store: credit) } }
         .task { await loadForBell() }
         .task(id: bellKey) { await refreshBell() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refreshBell() } } }
@@ -166,6 +166,7 @@ struct PorcelanShell: View {
         #if DEBUG
         .onAppear(perform: applyPreview)
         .onAppear { if UserDefaults.standard.bool(forKey: "previewBell") { bellOpen = true } }
+        .onAppear { if UserDefaults.standard.bool(forKey: "previewKeretem") { keretemOpen = true } }
         #endif
     }
 
@@ -243,7 +244,7 @@ struct PorcelanShell: View {
                 }
         case .aHeted:
             if let aHetedStore {
-                AHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })
+                PAHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })   // row 5
             }
         case .testadatok(let start):
             if start == .page { PTestadatokRoot(onClose: pop) } else { TestadatokRoot(start: start, onClose: pop) }

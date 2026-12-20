@@ -59,6 +59,8 @@ public class PersonFactService {
      *  kept 3 of 5 people's facts from a single sentence. Now 3 per person per source, 15 overall. */
     static final int MAX_FACTS_PER_PERSON_PER_SOURCE = 3;
     static final int MAX_FACTS_PER_SOURCE = 15;
+    /** mezo-r36n9.485.29: how many facts one linked capture may retire by name. */
+    static final int MAX_RETIRED_PER_SOURCE = 2;
     private static final Set<String> CONFIDENCES = Set.of("low", "medium", "high");
     private static final String CONFIDENCE_FALLBACK = "medium";
     private static final String STATUS_ACTIVE = "active";
@@ -68,7 +70,13 @@ public class PersonFactService {
     private final ApplicationEventPublisher eventPublisher;
 
     /** Egy kinyert tény-javaslat, ahogy a companion-oldali írók átadják. */
-    public record PersonFactCapture(UUID personId, String kind, String text, String confidence) {}
+    public record PersonFactCapture(UUID personId, String kind, String text, String confidence,
+                                    UUID replacesFactId) {
+        /** Every caller but the linked chat extractor: no named fact to retire. */
+        public PersonFactCapture(UUID personId, String kind, String text, String confidence) {
+            this(personId, kind, text, confidence, null);
+        }
+    }
 
     /** Aktív személy a kinyerők földeléséhez (név/alias szerinti feloldás az íróknál). */
     public record KnownPerson(UUID id, String name, List<String> aliases) {}
@@ -82,6 +90,21 @@ public class PersonFactService {
     @Transactional
     public List<PersonFactEntity> capture(UUID userId, String sourceRefKind, String sourceRefId,
             List<PersonFactCapture> captures) {
+        return capture(userId, sourceRefKind, sourceRefId, captures, false);
+    }
+
+    /**
+     * {@link #capture(UUID, String, String, List)} for the linked chat extractor ({@code linked = true}): a capture
+     * may name the ACTIVE fact it replaces ({@link PersonFactCapture#replacesFactId}); that fact is deactivated
+     * (the row stays, so its text is never re-learned) even when the new text is a duplicate / vetoed or absent
+     * (a pure retraction), and the VOLATILE-by-kind deactivation is NOT applied — only a named replacement retires.
+     */
+    @Transactional
+    public List<PersonFactEntity> capture(UUID userId, String sourceRefKind, String sourceRefId,
+            List<PersonFactCapture> captures, boolean linked) {
+        if (linked) {
+            retireNamed(userId, captures);
+        }
         List<PersonFactEntity> saved = new ArrayList<>();
         Map<UUID, Integer> perPerson = new java.util.HashMap<>();
         for (PersonFactCapture c : captures) {
@@ -104,7 +127,7 @@ public class PersonFactService {
             if (duplicate) {
                 continue; // aktív duplum VAGY visszavont vétó — egyik sem íródik újra
             }
-            if (PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
+            if (!linked && PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
                 existing.stream()
                     .filter(f -> f.isActive() && c.kind().equals(f.getKind()))
                     .forEach(f -> {
@@ -124,6 +147,35 @@ public class PersonFactService {
             perPerson.merge(c.personId(), 1, Integer::sum);
         }
         return saved;
+    }
+
+    /** The named replacements of a linked capture: an owned, live, ACTIVE fact of the capture's person; never the
+     *  fact whose text the capture restates (a restated text is a duplicate and would leave nothing active). */
+    private void retireNamed(UUID userId, List<PersonFactCapture> captures) {
+        int retired = 0;
+        for (PersonFactCapture c : captures) {
+            if (c.replacesFactId() == null || c.personId() == null) {
+                continue;
+            }
+            if (retired >= MAX_RETIRED_PER_SOURCE) {
+                break; // one answer never empties a person's memory: a retired text is vetoed for good
+            }
+            PersonFactEntity named = personFactRepository
+                .findByIdAndCreatedByAndPersonIdAndDeletedFalse(c.replacesFactId(), userId, c.personId())
+                .filter(PersonFactEntity::isActive)
+                .filter(f -> c.text() == null || !normalize(f.getFactText()).equals(normalize(c.text())))
+                // a replacement retires only its own kind (a preference never retires a sensitivity); a pure
+                // retraction (no text) names the fact itself
+                .filter(f -> c.text() == null || f.getKind().equals(c.kind()))
+                .orElse(null);
+            if (named != null) {
+                named.setActive(false);
+                personFactRepository.save(named);
+                retired++;
+                log.info("Person fact {} retired by a named {} from the chat", named.getId(),
+                        c.text() == null ? "retraction" : "replacement");
+            }
+        }
     }
 
     /** Visszavonás/nyugdíjazás: {@code active=false} — a sor megmarad vétónak. A
@@ -243,5 +295,15 @@ public class PersonFactService {
 
     private static String normalize(String text) {
         return text.trim().toLowerCase().replaceAll("\\s+", " ");
+    }
+
+    /**
+     * Atlas 2.3 follow-up (mezo-r36n9.485.29): whether any person fact — active or withdrawn — was kept from this
+     * source (a chat turn's user message). Deliberately NOT {@code @Transactional}, like {@link #bySourceRefs}: the
+     * chat turn's memory block calls it and must stay fail-open.
+     */
+    public boolean hasFactsFromSource(UUID userId, String sourceRefKind, String sourceRefId) {
+        return personFactRepository.existsByCreatedByAndSourceRefKindAndSourceRefIdAndDeletedFalse(
+            userId, sourceRefKind, sourceRefId);
     }
 }

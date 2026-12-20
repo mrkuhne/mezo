@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 class PersonFactStructuredGateTest {
 
     private static ExtractedPersonFact f(String modality, String quote, String confidence) {
-        return new ExtractedPersonFact("Bence", "preference", "Bence szereti a jazzt.", confidence, modality, quote);
+        return new ExtractedPersonFact("Bence", "preference", "Bence szereti a jazzt.", confidence, modality, quote, null, null);
     }
 
     @Test

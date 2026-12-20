@@ -14,17 +14,20 @@ struct CheckinDone: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     @Environment(KapacitasStore.self) private var kapacitas: KapacitasStore?
     @State private var selected: UUID?
-    @State private var voice: VoiceRowPhase = .idle
-    @State private var micProblem: String?
+    @State private var note: CheckinNoteModel
     @State private var summary: CheckinSummaryModel?
     @State private var ringIn = false
+
+    init(env: RitmusEnvironment, flow: CheckinFlow, motion: OrbMotion, onClose: @escaping () -> Void) {
+        self.env = env; self.flow = flow; self.motion = motion; self.onClose = onClose
+        _note = State(initialValue: CheckinNoteModel(env: env, flow: flow))
+    }
 
     private var day: DayLedger { env.ledger.ledger(for: flow.date) }
     private var predicted: [Double] {
         guard let brief = morning?.brief, brief.date == flow.date else { return [] }
         return brief.energy.hourly
     }
-    private func hour(_ date: Date) -> Double { EnergyCurveGeometry.hour(of: date, calendar: env.calendar) }
 
     var body: some View {
         ScrollView {
@@ -55,9 +58,9 @@ struct CheckinDone: View {
                     }
                 }
                 VStack(alignment: .leading, spacing: 10) {
-                    VKVoiceRecorderRow(phase: voice, prompt: "Mondj hozzá egy mondatot", micEnabled: env.recorder != nil,
-                                     onMic: mic, onTyped: typed)
-                    if let problem = micProblem ?? flow.saveProblem {
+                    VKVoiceRecorderRow(phase: note.voice, prompt: "Mondj hozzá egy mondatot", micEnabled: env.recorder != nil,
+                                     onMic: note.mic, onTyped: note.typed)
+                    if let problem = note.micProblem ?? flow.saveProblem {
                         Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -83,9 +86,7 @@ struct CheckinDone: View {
         }
         .onChange(of: morning?.brief) { _, b in summary?.briefChanged(b) }
         .sensoryFeedback(.success, trigger: ringIn) { _, new in new && (summary?.celebrate ?? false) }
-        .onDisappear {
-            if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }
-        }
+        .onDisappear { note.leave() }
     }
 
     // MARK: - Hero: Boop's mood
@@ -129,10 +130,13 @@ struct CheckinDone: View {
         .accessibilityLabel("\(s.fourDone.filter { $0 }.count) bejelentkezés kész a négyből")
     }
 
-    private var monday: String {
+    private var monday: String { Self.monday(env, date: flow.date) }
+
+    /// The Monday of the check-in's week (the capacity store's key).
+    static func monday(_ env: RitmusEnvironment, date: String) -> String {
         var cal = env.calendar
         cal.firstWeekday = 2
-        guard let d = env.dayDate(flow.date), let start = cal.dateInterval(of: .weekOfYear, for: d)?.start else { return flow.date }
+        guard let d = env.dayDate(date), let start = cal.dateInterval(of: .weekOfYear, for: d)?.start else { return date }
         return env.day(of: start)
     }
 
@@ -141,10 +145,13 @@ struct CheckinDone: View {
     }
 
     /// Today's answers per chart item, with their check-in ids (tap → detail).
-    private var dots: [String: [CheckinChartDot]] {
+    private var dots: [String: [CheckinChartDot]] { Self.dots(day, calendar: env.calendar) }
+
+    static func dots(_ day: DayLedger, calendar: Calendar) -> [String: [CheckinChartDot]] {
         var out: [String: [CheckinChartDot]] = [:]
         for c in day.checkIns.sorted(by: { $0.capturedAt < $1.capturedAt }) {
-            for (key, v) in c.values { out[key, default: []].append(CheckinChartDot(id: c.id, hour: hour(c.capturedAt), value: v)) }
+            let hour = EnergyCurveGeometry.hour(of: c.capturedAt, calendar: calendar)
+            for (key, v) in c.values { out[key, default: []].append(CheckinChartDot(id: c.id, hour: hour, value: v)) }
         }
         return out
     }
@@ -173,55 +180,6 @@ struct CheckinDone: View {
             .vkTint(VK.terheles, strength: 0.16)
             .accessibilityElement(children: .combine)
             .transition(.opacity)
-        }
-    }
-
-    // MARK: - The sentence
-
-    /// The row shows "Elmentve" only once the phone has kept the sentence.
-    private func typed(_ text: String) {
-        Task { if await flow.addNote(text) { voice = .saved(text: text, typed: true) } }
-    }
-
-    /// One tap to talk, one to stop. The phone's transcript becomes the note right away; a recording it could not write
-    /// down waits as a `voice` item and becomes the note once the server has written it (spec §7.2, Task 10 ruling).
-    private func mic() {
-        guard let recorder = env.recorder else { return }
-        switch voice {
-        case .idle:
-            micProblem = nil
-            Task {
-                do { try await recorder.start(); voice = .recording(seconds: 0); tick() }
-                catch { voice = .idle; micProblem = MicCopy.line(for: error) }
-            }
-        case .recording:
-            voice = .transcribing
-            Task {
-                switch await recorder.stop() {
-                case .transcript(let raw)?:
-                    let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-                    voice = await flow.addNote(text) ? .saved(text: text, typed: false) : .idle
-                case .recording(let name)?:
-                    switch await flow.addVoiceNote(fileName: name) {
-                    case .transcribed(let text): voice = .saved(text: text.isEmpty ? nil : text, typed: false)
-                    case .waiting: voice = .saved(text: nil, typed: false)
-                    case .failed: voice = .idle
-                    }
-                case nil:
-                    voice = .idle
-                }
-            }
-        default: break
-        }
-    }
-
-    /// The recording's seconds.
-    private func tick() {
-        Task {
-            while case .recording(let s) = voice {
-                try? await Task.sleep(for: .seconds(1))
-                if case .recording = voice { voice = .recording(seconds: s + 1) }
-            }
         }
     }
 

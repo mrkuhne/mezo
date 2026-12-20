@@ -1,0 +1,156 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// **One chain's editor in Porcelán** (row 29, `mezo-r36n9.421.25`): the same changes as `LancSzerkeszto` — rename,
+/// pause, reorder (the „Miután …" anchors follow), edit or delete a habit, „Új szokás ebbe a láncba" — each sent to the
+/// server at once. The name is typed in a well; the pause is a switch row; the habits are one tray, each row with its
+/// round up, down, pencil and bin; a bin asks once more before it deletes.
+struct PLancSzerkesztoPage: View {
+    let store: HabitStore
+    let chainKey: String
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var title = ""
+    @State private var armedDelete: String?
+    @State private var busy = false
+    @State private var wizard: SzWizardLaunch?
+    @FocusState private var naming: Bool
+
+    private var chain: SzChainView? { store.chains.first { $0.key == chainKey } }
+
+    var body: some View {
+        PSzBackPage(title: chain?.title ?? "Lánc", scene: "szokas", onClose: { dismiss() }) {
+            if let c = chain {
+                name(c)
+                pause(c)
+                order(c)
+                PCPrimaryButton("Új szokás ebbe a láncba", symbol: "plus") { wizard = SzWizardLaunch.new(store, chainKey: c.key) }
+                if let line = store.errorLine {
+                    Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .disabled(busy)
+        .onAppear { title = chain?.title ?? "" }
+        .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
+    }
+
+    // MARK: Name and pause
+
+    private func name(_ c: SzChainView) -> some View {
+        let t = title.trimmingCharacters(in: .whitespaces)
+        let changed = !t.isEmpty && t != c.title
+        return PCWell(padding: 14, radius: PC.tileRadius) {
+            HStack(spacing: 10) {
+                PCGlyphSeat(PSz.symbol(c.hue), hue: PSz.hue(c.hue), size: 40)
+                TextField("A lánc neve", text: $title)
+                    .font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
+                    .focused($naming).submitLabel(.done).onSubmit { rename(c) }
+                    .accessibilityLabel("A lánc neve")
+                if changed {
+                    PCRoundButton("checkmark", label: "Mentem", filled: true, size: 40) { rename(c) }
+                }
+            }
+        }
+    }
+
+    private func pause(_ c: SzChainView) -> some View {
+        PCTray {
+            PCSwitchRow("Szünetel",
+                        line: c.isActive ? "Most fut: a Ma oldalon és az emlékeztetőben is ott van."
+                                         : "Nem számít bele a napba, a sorozatod sem szakad meg.",
+                        isOn: Binding(get: { !c.isActive }, set: { pause in
+                            run { cl throws(PlanFetchError) in _ = try await cl.updateChain(id: c.chainId, SzChainPatch(isActive: !pause)) }
+                        }))
+        }
+    }
+
+    // MARK: The order
+
+    private func order(_ c: SzChainView) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            PCGroupHead("Sorrend")
+            if c.habits.isEmpty {
+                PCWell { Text("Még nincs benne szokás.").font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
+            } else {
+                PCTray {
+                    ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
+                        if i > 0 { PCRule(inset: 66) }
+                        row(h, i, c)
+                    }
+                }
+            }
+            PCSheetNote("Ha átrendezed, a „Miután …” mondatok is követik: mindegyik az előtte lévőhöz kötődik.")
+        }
+    }
+
+    private func row(_ h: SzHabitView, _ i: Int, _ c: SzChainView) -> some View {
+        let armed = armedDelete == h.key
+        return VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 12) {
+                PCGlyphSeat(h.pcSymbol(c.hue), hue: PSz.hue(c.hue), size: 38)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(h.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(PSzLines.anchor(h, index: i, in: c)).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .accessibilityElement(children: .combine)
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 6) {
+                arrow("chevron.up", "Feljebb: \(h.title)", enabled: i > 0) { move(c, i, i - 1) }
+                arrow("chevron.down", "Lejjebb: \(h.title)", enabled: i < c.habits.count - 1) { move(c, i, i + 1) }
+                PCRoundButton("pencil", label: "Szerkesztem: \(h.title)", size: 36) {
+                    wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c))
+                }
+                Spacer(minLength: 0)
+                if armed {
+                    PCSecondaryButton("Biztosan törlöm", symbol: "trash", destructive: true) {
+                        armedDelete = nil
+                        run { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) }
+                    }
+                    .accessibilityHint("a szokás és a múltja törlődik")
+                    PCRoundButton("xmark", label: "Mégsem törlöm", size: 36) { armedDelete = nil }
+                } else {
+                    PCRoundButton("trash", label: "Törlöm: \(h.title)", size: 36) { withAnimation(reduceMotion ? PCMotion.fade : PCMotion.micro) { armedDelete = h.key } }
+                        .accessibilityHint("még egy koppintás kell a törléshez")
+                }
+            }
+            .padding(.leading, 44)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+        PCRoundButton(symbol, label: label, size: 36, action: action)
+            .disabled(!enabled).opacity(enabled ? 1 : 0.35)
+    }
+
+    // MARK: Changes (the old editor's)
+
+    private func rename(_ c: SzChainView) {
+        naming = false
+        let t = title.trimmingCharacters(in: .whitespaces)
+        guard !t.isEmpty, t != c.title else { return }
+        run { cl throws(PlanFetchError) in _ = try await cl.updateChain(id: c.chainId, SzChainPatch(title: t)) }
+    }
+
+    private func move(_ c: SzChainView, _ from: Int, _ to: Int) {
+        let r = ChainEdit.move(c.habits, from: from, to: to)
+        run { client throws(PlanFetchError) in
+            try await client.reorder(chainId: c.chainId, defIds: r.order)
+            for (id, anchor) in r.anchorUpdates {
+                _ = try await client.updateDef(id: id, SzDefPatch(anchorHabitKey: anchor ?? ""))
+            }
+        }
+    }
+
+    private func run(_ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
+        busy = true
+        Task {
+            _ = await store.apply(change)
+            busy = false
+        }
+    }
+}

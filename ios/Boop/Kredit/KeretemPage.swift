@@ -61,12 +61,7 @@ struct KeretemPage: View {
         }
     }
 
-    private var title: String {
-        guard let o = store.overview else { return "Keretem" }
-        let name = o.tier.prefix(1) + o.tier.dropFirst().lowercased()
-        guard let row = o.tiers.first(where: { $0.tier == o.tier }), row.priceHuf > 0 else { return String(name) }
-        return "\(name) · \(row.priceHuf.formatted(.number.locale(Locale(identifier: "hu_HU")))) Ft / hó"
-    }
+    private var title: String { KeretemRules.title(store.overview) }
 
     static func why(_ d: CreditDenial) -> String {
         let what = d.feature.flatMap(KeretemLabels.label(for:)) ?? "Ez"
@@ -109,23 +104,11 @@ struct KeretemPage: View {
 
     // MARK: meters
 
-    private func meters(_ o: CreditOverview) -> [CreditAllowance] {
-        KeretemLabels.order.compactMap { f in
-            guard let a = o.allowance(f), KeretemLabels.label(for: f) != nil else { return nil }
-            // a feature the tier has none of and cannot buy is not a meter („Gyors válasz” on Free is in the price list)
-            if a.total == 0 && f != "COUNCIL" && f != "NIGHT_SEARCH" { return nil }
-            // unlimited everyday items need no meter
-            if a.unlimited && (f == "QUICK_ANSWER" || f == "BASE_AI") { return nil }
-            return a
-        }
-    }
+    private func meters(_ o: CreditOverview) -> [CreditAllowance] { KeretemRules.meters(o) }
 
-    private func isBackground(_ f: String) -> Bool { f == "COUNCIL" || f == "NIGHT_SEARCH" }
+    private func isBackground(_ f: String) -> Bool { KeretemRules.isBackground(f) }
 
-    private func unit(_ a: CreditAllowance, _ o: CreditOverview) -> String {
-        if a.feature == "MA_REFRESH" && o.tier == "FREE" { return "e héten" }
-        return KeretemLabels.unit(for: a.feature)
-    }
+    private func unit(_ a: CreditAllowance, _ o: CreditOverview) -> String { KeretemRules.unit(a, o) }
 
     @ViewBuilder private func meter(_ a: CreditAllowance, _ o: CreditOverview) -> some View {
         let label = KeretemLabels.label(for: a.feature) ?? ""
@@ -134,7 +117,7 @@ struct KeretemPage: View {
                 Text(label).nkFont(16, .semibold).foregroundStyle(VK.fg)
                 Spacer()
                 if isBackground(a.feature) {
-                    Text(a.unlimited ? "minden nap" : (a.total == 0 ? "nincs benne" : "hetente \(a.total)"))
+                    Text(KeretemRules.backgroundValue(a))
                         .nkFont(15).foregroundStyle(VK.ink2)
                 } else if a.unlimited {
                     Text("korlátlan").nkFont(15).foregroundStyle(VK.ink2)
@@ -159,7 +142,7 @@ struct KeretemPage: View {
 
     @ViewBuilder private func extraButton(_ a: CreditAllowance, _ o: CreditOverview) -> some View {
         let night = a.feature == "NIGHT_SEARCH"
-        let price = o.price(a.feature) ?? (night ? 10 : 5)
+        let price = KeretemRules.extraPrice(a, o)
         if a.used > 0 {
             Text(night ? "Ma éjjel lesz egy plusz" : "Ma este lesz egy plusz").nkFont(13).foregroundStyle(VK.ink2)
         } else {
@@ -209,7 +192,7 @@ struct KeretemPage: View {
         VStack(alignment: .leading, spacing: 10) {
             NKPill("Szint váltása") { if o.storeEnabled && purchaser != nil { choosing = true } else { soon = true } }
             // at the accessibility text sizes the short form keeps the price on screen
-            NKPill("\(typeSize.isAccessibilitySize ? "" : "Kredit vásárlása · ")\(o.packTenths % 10 == 0 ? "\(o.packTenths / 10)" : creditText(o.packTenths)) kredit · \(purchaser?.product(StorePurchaser.pack)?.displayPrice ?? "1 990 Ft")",
+            NKPill("\(typeSize.isAccessibilitySize ? "" : "Kredit vásárlása · ")\(KeretemRules.packAmount(o.packTenths)) kredit · \(KeretemRules.packPrice(purchaser: purchaser))",
                    primary: false) { if o.storeEnabled && purchaser != nil { buyingPack = true } else { soon = true } }
             if soon && !o.storeEnabled {
                 Text("Szintet váltani és kreditet venni hamarosan itt lehet.").nkFont(14).foregroundStyle(VK.ink2)
@@ -237,8 +220,7 @@ struct KeretemPage: View {
 
     /// The 80 % note: once per cycle in total (Keretem and the chat share the key).
     private func markWarning() {
-        guard let o = store.overview, o.tier != "FREE", let deep = o.allowance("DEEP_ANSWER"), deep.total > 0,
-              Double(deep.used) / Double(deep.total) >= 0.8 else { return }
+        guard let o = store.overview, KeretemRules.deepNearlyUsed(o) else { return }
         let cycle = o.renewsOn ?? ""
         if warnedCycle != cycle {
             showWarning = true

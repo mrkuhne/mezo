@@ -43,4 +43,9 @@ public class DailySummaryEntity extends OwnedEntity {
     @NotNull
     @Column(nullable = false, columnDefinition = "text")
     private String narrative;
+
+    /** Atlas 3.2: SHA-256 of the day's data this narrative was written from; null = written before 3.2 or with
+     *  {@code background-synthesis} off. Never the data itself. */
+    @Column(name = "input_digest", length = 64)
+    private String inputDigest;
 }

@@ -304,4 +304,65 @@ class StructuredFactGateTest {
         assertThat(v.fact().topic()).isEqualTo("edzes");
         assertThat(v.fact().duration()).isEqualTo("durable");
     }
+
+    // --- B2: health rests on code, not only on the model's labels ---
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Laktózérzékeny vagyok.|laktózérzékeny vagyok|fuel",
+        "Altatót szedek.|altatót szedek|life",
+        "I have celiac disease.|I have celiac disease|life",
+        "Cukorbeteg vagyok.|cukorbeteg vagyok|train",
+        "Asztmás vagyok.|asztmás vagyok|train",
+        "Szorongásom van.|szorongásom van|life",
+        "I take antibiotics.|I take antibiotics|fuel",
+        "I have high blood pressure.|I have high blood pressure|train",
+        "Tavaly műtötték a térdemet.|műtötték a térdemet|train",
+        // final review: Hungarian compounds carry the health word inside, not at the start
+        "Térdsérülésem van.|térdsérülésem van|train",
+        "Tejallergiám van.|tejallergiám van|fuel",
+        "Lisztérzékeny vagyok.|lisztérzékeny vagyok|fuel",
+        "Szívbetegségem van.|szívbetegségem van|life",
+        "Térdműtétem volt tavaly.|térdműtétem volt|train",
+        "Fejfájáscsillapítót szedek.|fejfájáscsillapítót szedek|life",
+        "Hisztaminintoleranciám van.|hisztaminintoleranciám van|fuel",
+        "I'm lactose intolerant.|I'm lactose intolerant|fuel",
+        "I take insulin.|I take insulin|life",
+    })
+    void testSensitivity_shouldRaiseHealthFromWordsWhateverTheModelLabelled(String text, String quote,
+                                                                          String category) {
+        Verdict v = judge(fact(text, category, "mocor", "self", "asserted", "explicit", quote, "durable", null, null,
+                "none", "etkezes", "high"), text);
+
+        assertThat(v.kept()).isTrue();
+        assertThat(v.fact().sensitivity()).isEqualTo("health");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+        "Kedden és csütörtökön edzek.|Kedden és csütörtökön edzek",
+        "Fájdalmasan jó a reggeli futás.|reggeli futás",
+        "Rákóczi úton futok.|futok",
+        "Szedek a piacról zöldséget.|zöldséget",
+        "I train on Tuesdays.|I train on Tuesdays",
+        "Heti négy edzés a terhelésem.|négy edzés a terhelésem",
+    })
+    void testSensitivity_shouldLeaveEverydayFitnessWordsAlone(String text, String quote) {
+        Verdict v = judge(plain(text, quote), text);
+        assertThat(v.fact().sensitivity()).isEqualTo("none");
+    }
+
+    @Test
+    void testSensitivity_shouldReadAMissingLabelAsTheStrictest() {
+        ExtractedFact f = new ExtractedFact("Reggel edzek.", "train", "mocor", null, "self", "asserted", "explicit",
+                "Reggel edzek", "durable", null, null, null, "edzes", "high");
+        assertThat(judge(f, "Reggel edzek.").fact().sensitivity()).isEqualTo("special");
+    }
+
+    @Test
+    void testSensitivity_shouldCompareTheResolvedOwner() {
+        ExtractedFact f = fact("Reggel edzek.", "train", "Deru ", "self", "asserted", "explicit", "reggel edzek",
+                "durable", null, null, "none", "edzes", "high");
+        assertThat(judge(f, "Reggel edzek.").fact().sensitivity()).isEqualTo("health");
+    }
 }

@@ -331,8 +331,8 @@ struct KajaSearchPage: View {
     @State private var loading = true
     @State private var failed = false
 
-    enum Mode: String, CaseIterable { case all = "Mind", recipes = "Receptek", usuals = "Szokásos", pantry = "Kamra" }
-    enum Filter: String, CaseIterable { case starred = "Kedvencek", protein = "Magas fehérje", quick = "15 perc alatt", home = "Van itthon" }
+    typealias Mode = KajaSearch.Mode
+    typealias Filter = KajaSearch.Filter
 
     private struct Row: Identifiable {
         let id: String, title: String, sub: String, glyph: String, color: Color, start: MealStart?
@@ -343,52 +343,22 @@ struct KajaSearchPage: View {
         var macros: [(DayMacro, Double)] = []
     }
 
+    /// The shared results (`KajaSearch`) in this page's dress: each kind's glyph, colour, picture and what a tap opens.
     private var rows: [Row] {
-        let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        func hit(_ s: String) -> Bool { q.isEmpty || s.lowercased().contains(q) }
-        var out: [Row] = []
-        if mode == .all || mode == .recipes, !filters.contains(.home) {
-            for r in recipes where hit(r.name) {
-                let s = Double(max(r.servings, 1))
-                let p = r.macros.p / s, kcal = r.macros.kcal / s
-                let mins = (r.prepMins ?? 0) + (r.cookMins ?? 0)
-                if filters.contains(.starred) && !r.starred { continue }
-                if filters.contains(.protein) && p < 25 { continue }
-                if filters.contains(.quick) && (mins == 0 || mins > 15) { continue }
-                var parts = ["recept"]
-                if mins > 0 { parts.append("\(mins) perc") }
-                parts.append("adagonként")
-                var start = MealStart(entrance: .recipe); start.recipe = r
-                out.append(Row(id: "r" + r.id.uuidString, title: r.name, sub: parts.joined(separator: " · "),
-                               glyph: "book.closed.fill", color: VK.carbs, start: start,
-                               open: { [onOpenRecipe] in onOpenRecipe(r.id) }, macros: [(.kcal, kcal), (.protein, p)]))
+        KajaSearch.items(mode: mode, filters: filters, query: query, recipes: recipes, usuals: usuals, pantry: pantry).map { i in
+            switch i.kind {
+            case .recipe(let r):
+                return Row(id: i.id, title: i.title, sub: i.sub, glyph: "book.closed.fill", color: VK.carbs, start: i.start,
+                           open: { [onOpenRecipe] in onOpenRecipe(r.id) }, macros: i.macros)
+            case .usual:
+                return Row(id: i.id, title: i.title, sub: i.sub, glyph: "arrow.counterclockwise", color: VKHue.kaja.light,
+                           start: i.start, macros: i.macros)
+            case .pantry(let p):
+                return Row(id: i.id, title: i.title, sub: i.sub, glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35),
+                           start: i.start, open: { [onOpenPantry] in onOpenPantry(p) },
+                           picture: "food-\(EtelGroup.of(p.category).art)", macros: i.macros)
             }
         }
-        if mode == .all || mode == .usuals, !filters.contains(.quick), !filters.contains(.home), !filters.contains(.starred) {
-            for u in usuals where hit(u.title) {
-                if filters.contains(.protein) { continue }
-                var start = MealStart(entrance: .usual); start.usual = u
-                out.append(Row(id: "u" + u.key, title: u.title,
-                               sub: "szokásos · \(u.count)×",
-                               glyph: "arrow.counterclockwise", color: VKHue.kaja.light, start: start,
-                               macros: u.kcal.map { [(.kcal, Double($0))] } ?? []))
-            }
-        }
-        if mode == .all || mode == .pantry, !filters.contains(.quick), !filters.contains(.starred) {
-            for p in pantry where hit(p.name) {
-                if filters.contains(.home) && !p.onShelf { continue }
-                if filters.contains(.protein) && (p.proteinG ?? 0) < 15 { continue }
-                let basis = p.per.map { "\(Int($0)) \(p.unit ?? "g")" } ?? ""
-                let facts: [(DayMacro, Double)] = [p.kcal.map { (DayMacro.kcal, $0) }, p.proteinG.map { (DayMacro.protein, $0) }].compactMap { $0 }
-                let sub = (["kamra"] + (p.brand.map { [$0] } ?? []) + (basis.isEmpty || facts.isEmpty ? [] : [basis + "-onként"]))
-                    .joined(separator: " · ")
-                let start = p.servingFacts.map { MealStart(entrance: .serving, serving: $0) }
-                out.append(Row(id: "p" + ((p.id ?? p.catalogId)?.uuidString ?? p.name), title: p.name, sub: sub,
-                               glyph: "cabinet.fill", color: Color(red: 0.85, green: 0.62, blue: 0.35), start: start,
-                               open: { [onOpenPantry] in onOpenPantry(p) }, picture: "food-\(EtelGroup.of(p.category).art)", macros: facts))
-            }
-        }
-        return out
     }
 
     var body: some View {
@@ -456,8 +426,7 @@ struct KajaSearchPage: View {
                         }
                         .padding(.top, 12)
                     } else if list.isEmpty {
-                        Text(failed ? "Most nem érem el a listákat. Húzd le, vagy próbáld újra később."
-                                    : (query.isEmpty ? "Nincs találat ezekkel a szűrőkkel." : "Nincs találat erre: „\(query)”."))
+                        Text(KajaSearch.emptyLine(failed: failed, query: query))
                             .font(.subheadline).foregroundStyle(VK.ink3).multilineTextAlignment(.center)
                             .frame(maxWidth: .infinity).padding(.top, 40)
                     }
@@ -524,13 +493,9 @@ struct KajaSearchPage: View {
     }
 
     private func load() async {
-        guard let food else { loading = false; failed = true; return }
-        async let r = try? food.recipes()
-        async let u = try? food.usuals()
-        async let p = try? food.pantry()
-        let (rr, uu, pp) = await (r, u, p)
-        recipes = rr ?? []; usuals = uu ?? []; pantry = pp ?? []
-        failed = rr == nil && uu == nil && pp == nil
+        let l = await KajaSearch.load(food)
+        recipes = l.recipes; usuals = l.usuals; pantry = l.pantry
+        failed = l.failed
         loading = false
     }
 }
@@ -702,30 +667,11 @@ struct KVFactorWeekChart: View {
     @State private var lead: String?
     @State private var keep: String?
 
-    private struct Day: Identifiable {
-        let id: String
-        let label: String
-        let number: String
-        let value: KVFactor?
-    }
+    private typealias Day = KVFactorWeek.Day
 
-    private var rows: [Day] {
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
-        let names = ["V", "H", "K", "Sze", "Cs", "P", "Szo"]
-        var cal = Calendar(identifier: .gregorian); cal.timeZone = .current
-        return days.map { d in
-            let date = f.date(from: d) ?? Date()
-            let hit = week[d]?.first { $0.key == factor.key }
-            return Day(id: d, label: names[cal.component(.weekday, from: date) - 1], number: String(cal.component(.day, from: date)),
-                       value: (hit?.hasData ?? false) ? hit : nil)
-        }
-    }
+    private var rows: [Day] { KVFactorWeek.rows(days: days, week: week, key: factor.key) }
 
-    private func text(_ v: KVFactor?) -> String {
-        guard let v else { return "–" }
-        let p = v.points.rounded()
-        return p > 0 ? "+\(Int(p))" : (p < 0 ? "−\(Int(abs(p)))" : "0")
-    }
+    private func text(_ v: KVFactor?) -> String { KVFactorWeek.text(v) }
 
     /// No card: the strip runs to both screen edges. Seven days stand clear, the one before and after fade out
     /// to show it scrolls; it opens on the shown day and loads older days as it nears the start.
@@ -734,14 +680,13 @@ struct KVFactorWeekChart: View {
         let loaded = !days.isEmpty && rows.contains { week[$0.id] != nil }
         let start = lead.flatMap { id in rows.firstIndex { $0.id == id } } ?? max(rows.count - 7, 0)
         let visible = rows.isEmpty ? [] : Array(rows[start..<min(start + 7, rows.count)])
-        let known = visible.compactMap(\.value)
-        let avg = known.isEmpty ? nil : known.map(\.points).reduce(0, +) / Double(known.count)
+        let avg = KVFactorWeek.average(visible)
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline) {
                 Text(rangeTitle(visible)).font(.headline).foregroundStyle(VK.ink)
                 Spacer()
                 if let avg {
-                    Text("átlag \(avg > 0 ? "+" : avg < 0 ? "−" : "")\(String(format: "%.1f", abs(avg)).replacingOccurrences(of: ".", with: ","))")
+                    Text(KVFactorWeek.averageText(avg))
                         .font(.subheadline.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
                         .contentTransition(.numericText())
                 }
@@ -796,19 +741,11 @@ struct KVFactorWeekChart: View {
         }
         .padding(.vertical, 6)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(rangeTitle(visible) + ": " + visible.map { "\($0.label) \($0.number): \($0.value == nil ? "nincs adat" : text($0.value) + " pont")" }.joined(separator: ", "))
+        .accessibilityLabel(KVFactorWeek.spoken(visible, title: rangeTitle(visible)))
         .accessibilityHint("Húzd jobbra vagy balra a korábbi napokért")
     }
 
-    /// „Az elmúlt 7 nap" at the newest week, otherwise the dates the clear seven span.
-    private func rangeTitle(_ v: [Day]) -> String {
-        guard let first = v.first, let last = v.last else { return "Az elmúlt 7 nap" }
-        if last.id == days.last { return "Az elmúlt 7 nap" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
-        let m = DateFormatter(); m.locale = Locale(identifier: "hu_HU"); m.dateFormat = "MMM d."
-        guard let a = f.date(from: first.id), let b = f.date(from: last.id) else { return "Az elmúlt 7 nap" }
-        return "\(m.string(from: a)) – \(m.string(from: b))"
-    }
+    private func rangeTitle(_ v: [Day]) -> String { KVFactorWeek.rangeTitle(v, newest: days.last) }
 
     private func column(_ d: Day, isShown: Bool, isPicked: Bool, w: CGFloat) -> some View {
         let v = d.value

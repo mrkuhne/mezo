@@ -54,6 +54,8 @@ public class PatternDetectionService {
     private final AppNotificationEmitter appNotificationEmitter;
     private final NotificationFeedProperties feedProperties;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final OwnerToday ownerToday;
 
     /**
      * Runs detection for one user over the finished-days window; returns pairs upserted.
@@ -251,6 +253,12 @@ public class PatternDetectionService {
         Instant cooldownFloor = Instant.now().minus(
                 properties.patterns().reinforceCooldownDays(), ChronoUnit.DAYS);
         knowledgeFactRepository.findById(pattern.getPromotedFactId()).ifPresent(fact -> {
+            if (atlas.backgroundSynthesis() && (!fact.isIncludeInPrompt() || fact.getSupersededBy() != null
+                    || !CurrentFactRule.isCurrent(fact, ownerToday.today()))) {
+                // Atlas 3.2: the owner muted, replaced or closed this fact — a re-detected pattern does not
+                // strengthen (and announce) what he said is over
+                return;
+            }
             if (fact.getLastReinforcedAt() != null && fact.getLastReinforcedAt().isAfter(cooldownFloor)) {
                 return; // the sliding window re-counts the SAME evidence — cool down (review finding)
             }

@@ -87,7 +87,7 @@ struct NaploPage: View {
                 }
             }
         }
-        .sheet(isPresented: $keretemOpen) { if let credit { KeretemPage(store: credit).vkSheetStyle([.large]) } }
+        .sheet(isPresented: $keretemOpen) { if let credit { KeretemSheet(store: credit) } }
         .sheet(isPresented: $calendarOpen) {
             if let env {
                 let d = day(env)

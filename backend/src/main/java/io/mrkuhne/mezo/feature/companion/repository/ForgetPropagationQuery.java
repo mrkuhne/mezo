@@ -83,6 +83,14 @@ public class ForgetPropagationQuery {
                 .toList();
     }
 
+    /** Atlas 3.2: one rung is hidden (soft-deleted) because what it was condensed from changed; whether it existed. */
+    public boolean hidePeriod(UUID owner, Period period) {
+        return jdbc.update("update period_summary set is_deleted = true where created_by = :owner and not is_deleted"
+                        + " and granularity = :granularity and period_start = :start",
+                new MapSqlParameterSource("owner", owner).addValue("granularity", period.granularity())
+                        .addValue("start", period.periodStart())) > 0;
+    }
+
     /**
      * A stale week/month rung is replaced, not revived: {@code uq_period_summary} is a full unique constraint (a
      * soft-deleted rung would block the regenerated one), so the hidden row and its legacy vector are removed for good
@@ -142,6 +150,19 @@ public class ForgetPropagationQuery {
                         + " and (embedding is null or embedding_version is distinct from :version) order by created_at",
                 new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
                         .addValue("ids", ids).addValue("version", version), String.class);
+    }
+
+    /**
+     * Atlas memória B3 (mezo-r36n9.485.23): the keys of the owner's {@code fact_text} vetoes that carry no vector of
+     * {@code version} — a rejected proposal's (no vector on purpose) and a forget whose embedding step failed or has
+     * not run. The decision engine compares a new candidate to these texts so a paraphrase is never auto-learned.
+     */
+    public List<String> vetoKeysWithoutVector(UUID owner, String version) {
+        return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and domain = :domain and (embedding is null or embedding_version is distinct from :version)"
+                        + " order by created_at desc",
+                new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
+                        .addValue("version", version), String.class);
     }
 
     /** Whether the owner has any veto vector of this generation (the cheap check before an embedding call). */

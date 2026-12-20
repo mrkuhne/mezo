@@ -528,10 +528,10 @@ struct PNaploHetedDoor: View {
         let done = store.done(hasHeti: hasHeti)
         let line = store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen")
         Button(action: onOpen) {
-            PCTile(padding: 0, tint: .sleep) {
-                PNaploRow(symbol: "book.pages.fill", hue: .sleep, title: "A heted · " + store.range, value: nil, opens: true) {
+            PCTile(padding: 0, tint: .sky) {   // row 5: A heted wears Napló blue
+                PNaploRow(symbol: "book.pages.fill", hue: PAHeted.hue, title: "A heted · " + store.range, value: nil, opens: true) {
                     if steps > 0 {
-                        PCDial(value: Double(store.isDone ? steps : done), max: Double(steps), hue: .sleep, size: 44,
+                        PCDial(value: Double(store.isDone ? steps : done), max: Double(steps), hue: PAHeted.hue, size: 44,
                                valueText: store.isDone ? "kész" : "\(done)/\(steps)", accessibilityName: "A heted")
                     }
                 }

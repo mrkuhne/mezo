@@ -70,6 +70,10 @@ kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult es
 
 A tulajdonos kérdése: „generálsz ikonkészletet is ami passzol a mostani karakterhez?”, a próbakör után: „Mehet a teljes készlet”.
 48 ikon készült a karakter anyagából és színeiből (matt agyag; farmerkék, krém, homok, kevés barack). 68 cent, 75 képből 48 maradt.
+2026-12-19 (Átépítés 2, a beszélgetés kerete): +2 ikon, `gallery` (képek halma) és `file` (lap behajtott sarokkal) a
+„+" lap Galéria és Fájl ajtajához és a fájlkártyához; 1,8 cent. Összesen 50 ikon.
+2026-12-19 (Átépítés 12, az Étel aloldalai): +3 ikon a makróknak, `protein` (csirkecomb), `carbs` (cipó) és `fat`
+(fél avokádó) az étkezések soraihoz, a makró-csempékhez és a keresés találataihoz; 5,4 cent. Összesen 53 ikon.
 
 | Terület | Ikonok |
 |---|---|

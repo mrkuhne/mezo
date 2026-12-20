@@ -759,6 +759,8 @@ public class ChatService {
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
                             fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
+                                    // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
+                                    + (askScope ? "" : fenced("Kép rólad", knowledgeFactService.renderDetailBlock(userId, userContent)))
                                     + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
@@ -846,7 +848,9 @@ public class ChatService {
      * "" when empty or switched off). The planner gets the same text at the end of its own stable prompt.
      */
     private String stableContext(UUID userId) {
-        return fenced("Megerősített tények", knowledgeFactService.renderPromptBlock(userId))
+        // Atlas 3.1 (user-model): the same call renders the compact picture instead of the dump
+        return fenced(knowledgeFactService.pictureOn() ? "Kép rólad" : "Megerősített tények",
+                        knowledgeFactService.renderChatPromptBlock(userId))
                 + fenced("Karakter", characterBlock(userId));
     }
 
@@ -870,8 +874,12 @@ public class ChatService {
                 // Atlas 1.4: these two fence only their stored lines — their headers are the app's own instructions
                 + chatMemoryBlocks.conversationBlock(userId, conversation.getId())
                 + chatMemoryBlocks.forgetBlock(userId, forgotten)
+                // Atlas memória review A3b (forget-v2): sounds like a forget request but none ran — say so honestly
+                + (forgotten == null ? chatMemoryBlocks.notForgottenBlock(userId, userContent) : "")
                 // Atlas 2.3 (explicit-remember): „jegyezd meg” — confirm briefly, or say there was nothing to remember
                 + chatMemoryBlocks.rememberBlock(userId, userContent)
+                // Atlas 2.3 follow-up (mezo-r36n9.485.29): the PREVIOUS „jegyezd meg” kept nothing — say so honestly
+                + (forgotten == null ? chatMemoryBlocks.rememberFailedBlock(userId, conversation.getId(), userContent) : "")
                 // mezo-rrjxe: last, so it overrides the voice's "megjegyzem a háttérben" promise
                 + chatMemoryBlocks.pauseBlock(userId);
     }

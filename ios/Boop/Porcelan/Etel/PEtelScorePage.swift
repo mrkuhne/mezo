@@ -3,15 +3,17 @@ import BoopCore
 import BoopDesign
 
 /// **The Étel score detail in Porcelán**: why this number, what it is made of. The same inputs and outputs as
-/// `KajaScorePage` (read-only; a meal row opens that meal). Pushed under the Étel page, so it draws its own way back.
+/// `KajaScorePage` (read-only; a meal row opens that meal), on the Ma score pages' frame (`PEtelReadingPage`, row 12,
+/// `mezo-r36n9.421.17`): the dial on its plinth with the eating scene, the day's word, the week's average; „Hogyan
+/// számolunk?" in the „i" sheet. Pushed under the Étel page, so it draws its own way back.
 struct PEtelScorePage: View {
     let model: KVModel
     let onClose: () -> Void
     let onMeal: (UUID) -> Void
     let onFactor: (KVFactor) -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
     private static let letters = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
+    static let how = "A pontszám a minőségi tényezőkből adódik össze. A felfelé vivők együtt legfeljebb 100 pontot adnak, a határok túllépése levon. Amihez nincs adat, az kimarad, és a többi tényező súlya nő. Csak akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted."
 
     private var weekAverage: Int? {
         let s = model.week.compactMap(\.score)
@@ -25,38 +27,24 @@ struct PEtelScorePage: View {
         return d == 0 ? "Pont a heti átlagod (\(avg))." : "A heti átlagod \(avg) — ez \(abs(d)) ponttal \(d > 0 ? "jobb" : "gyengébb")."
     }
 
+    private var reading: PEtelReading {
+        PEtelReading(title: "Napi pontszám", scene: "etkezik", value: model.locked ? nil : model.score.map(Double.init),
+                     hue: .food, word: model.dayWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs pontszám"),
+                     sentence: averageLine, how: Self.how, symbol: "fork.knife")
+    }
+
     var body: some View {
         let plus = model.factors.filter { $0.points > 0 }.reduce(0) { $0 + $1.points }
         let minus = model.factors.filter { $0.points < 0 }.reduce(0) { $0 + $1.points }
         let counted = model.factors.filter { abs($0.points) >= 0.5 }.sorted { abs($0.points) > abs($1.points) }
-        PEtelBackPage(title: "Napi pontszám", scene: "etkezik", onClose: onClose) {
-            headline
+        PEtelReadingPage(reading: reading, onClose: onClose) {
             if !model.locked, let score = model.score {
                 breakdown(plus: plus, minus: minus, score: score)
                 PEtelFactorShelf(title: "Ami a legtöbbet számított", factors: Array(counted.prefix(5)), onFactor: onFactor)
             }
             if !model.meals.isEmpty { meals }
             if !model.week.isEmpty { week }
-            PEtelHow(text: "A pontszám a minőségi tényezőkből adódik össze. A felfelé vivők együtt legfeljebb 100 pontot adnak, a határok túllépése levon. Amihez nincs adat, az kimarad, és a többi tényező súlya nő. Csak akkor nyílik meg, ha a napi kalóriacélod 40 %-át már rögzítetted.")
         }
-    }
-
-    // MARK: Dial and the sentence
-
-    private var headline: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14)) : AnyLayout(HStackLayout(spacing: 18))
-        return PCTile(tint: .food) {
-            layout {
-                PCDial(value: model.locked ? nil : model.score.map(Double.init), hue: .food, size: 132, accessibilityName: "Étel-pontszám")
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(model.dayWord.map(kajaSentence) ?? (model.locked ? "Még zárva" : "Nincs pontszám"))
-                        .font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text(averageLine).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: How it adds up

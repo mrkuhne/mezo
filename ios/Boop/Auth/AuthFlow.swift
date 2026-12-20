@@ -30,8 +30,11 @@ private struct AuthHead: View {
 /// Sign-in, with a way to register with an invite code.
 struct AuthFlow: View {
     @State private var registering = UserDefaults.standard.bool(forKey: "register")
+    /// „Új kinézet": the new welcome, registration and sign-in (`Porcelan/Indulas`, mezo-r36n9.421.18). Off = today's.
+    @AppStorage(PCLook.key) private var newLook = false
     var body: some View {
-        if registering { RegisterView { registering = false } }
+        if newLook && PorcelanLook.on { PAuthFlow() }
+        else if registering { RegisterView { registering = false } }
         else { SignInView { registering = true } }
     }
 }

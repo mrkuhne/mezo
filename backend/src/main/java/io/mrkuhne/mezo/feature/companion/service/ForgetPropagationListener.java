@@ -67,7 +67,7 @@ public class ForgetPropagationListener {
         UUID user = event.userId();
         try {
             if (memoryJobs.runFresh(MemoryJobs.FORGET_PROPAGATION, event.forgetId(),
-                    () -> query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts())))) {
+                    () -> query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts(), true)))) {
                 return;
             }
         } catch (RuntimeException e) {
@@ -75,7 +75,7 @@ public class ForgetPropagationListener {
             return;
         }
         try {
-            query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts()));
+            query.underOwnerLock(user, () -> propagate(user, event.days(), event.vetoTexts(), false));
         } catch (RuntimeException e) {
             log.warn("Forget propagation could not run for user {} — the nightly job heals it", user, e);
         }
@@ -91,11 +91,24 @@ public class ForgetPropagationListener {
             return;
         }
         query.underOwnerLock(user, () -> propagate(user, forgottenDays,
-                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion())));
+                query.vetoKeysWithoutVector(user, vetoIds, platform.servingEmbeddingVersion()), true));
     }
 
-    private void propagate(UUID user, Set<LocalDate> forgottenDays, List<String> vetoTexts) {
-        step(user, "veto vectors", () -> vetoVectors.embed(user, vetoTexts));
+    /**
+     * @param strict a durable job runs this (fresh or replayed): a failed "veto vectors" step is rethrown AFTER every
+     *     other step ran, so the job is recorded {@code failed} and retried with backoff — no nightly job embeds a veto
+     *     (Atlas memória review A5). Not strict (no job): swallow and log as before.
+     */
+    private void propagate(UUID user, Set<LocalDate> forgottenDays, List<String> vetoTexts, boolean strict) {
+        RuntimeException vetoFailure = null;
+        try {
+            vetoVectors.embed(user, vetoTexts);
+        } catch (RuntimeException e) {
+            log.warn("Forget propagation step 'veto vectors' failed for user {} — {}", user,
+                    strict ? "the job is recorded as failed and retried" : "no job to retry it: the exact-text veto still holds, "
+                            + "a paraphrase may come back until the forget is repeated", e);
+            vetoFailure = e;
+        }
         List<LocalDate> days = attempt(user, "stale daily summaries",
                 () -> query.staleDailySummaries(user, forgottenDays));
         List<ForgetPropagationQuery.Period> periods = attempt(user, "stale period summaries",
@@ -124,6 +137,9 @@ public class ForgetPropagationListener {
         LocalDate today = ownerToday.today();
         if (!learningPause.isPausedDay(user, today)) {
             profile.ifAvailable(p -> step(user, "profile rebuild", () -> p.rebuild(user, Quarters.startOf(today))));
+        }
+        if (strict && vetoFailure != null) {
+            throw vetoFailure;
         }
     }
 

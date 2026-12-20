@@ -80,7 +80,8 @@ struct NapView: View {
                             // Súly's room (mezo-r36n9.158): the season's weight course, the trend and the weigh-ins.
                             SulyRoom()
                         } else if hue == .sport {
-                            SportRoom()   // mezo-r36n9.203
+                            // mezo-r36n9.203; the Porcelán face with the „Új kinézet" switch on (row 23, mezo-r36n9.421.21)
+                            if PorcelanLook.on { PSportPage() } else { SportRoom() }
                         } else if hue == .alvas {
                             // Alvás's room in the new look (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
                             AlvasRoom(brief: morning.brief ?? brief, ctx: ctx) { sheet = DetailSheet($0) }

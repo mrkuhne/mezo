@@ -87,6 +87,8 @@ public class KnowledgeFactService {
     private final OwnerToday ownerToday;
     private final CurrentFactRule currentFactRule;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    /** Atlas 3.1: the picture that renders the facts while user-model is on — lazy, it reads this service's facts. */
+    private final ObjectProvider<io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -231,6 +233,11 @@ public class KnowledgeFactService {
      * so it may only sort what the real signal has already made indistinguishable.
      */
     public String renderPromptBlock(UUID userId) {
+        // Atlas 3.1 (user-model): the compact picture replaces the dump on every channel that asks for this block
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        if (picture != null) {
+            return picture.compactBlock(userId, false);
+        }
         List<KnowledgeFactEntity> facts = topFactsForPrompt(userId);
         if (facts.isEmpty()) {
             return "";
@@ -265,7 +272,7 @@ public class KnowledgeFactService {
      * feltételezés)”. Month precision for the start (the day a fact was said is rarely the day it became true), the day
      * for an end the user named. Nothing for an unknown start and source.
      */
-    static String provenanceSuffix(KnowledgeFactEntity fact) {
+    public static String provenanceSuffix(KnowledgeFactEntity fact) {
         List<String> parts = new java.util.ArrayList<>();
         String time = (fact.getValidFrom() == null ? "" : fact.getValidFrom().toString().substring(0, 7) + " óta")
                 + (fact.getValidTo() == null ? "" : (fact.getValidFrom() == null ? "" : ", ") + fact.getValidTo() + "-ig");
@@ -290,8 +297,42 @@ public class KnowledgeFactService {
      */
     /** mezo-r36n9.371: the facts-always list exactly as the chat prompt carries it (same order, same cap) — what the
      *  post-hoc answer attribution offers as the facts Boop saw. */
-    public List<KnowledgeFactEntity> promptFacts(UUID userId) {
+    public List<KnowledgeFactEntity> promptFacts(UUID userId, String question, java.util.Set<UUID> recalled) {
+        // Atlas 3.1 (user-model): the chat was given the compact picture, this question's detail and the recalled
+        // facts — not every fact
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        return picture == null ? topFactsForPrompt(userId) : picture.offeredFacts(userId, question, recalled);
+    }
+
+    /**
+     * Atlas 3.1: the fact block of the CHAT's stable prefix. The chat prompt carries the personal background next to
+     * the facts, so with user-model on a fact the background already says is left out here; every other consumer
+     * asks {@link #renderPromptBlock} and gets every fact. Off: the same dump as {@link #renderPromptBlock}.
+     */
+    public String renderChatPromptBlock(UUID userId) {
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        return picture == null ? renderPromptBlock(userId) : picture.compactBlock(userId, true);
+    }
+
+    /** Atlas 3.1: whether the picture renders the facts (user-model on and its bean present). */
+    public boolean pictureOn() {
+        return atlas.userModel() && userModel.getIfAvailable() != null;
+    }
+
+    /** Atlas 3.1: the question's domain detail from the picture — "" while user-model is off or nothing applies. */
+    public String renderDetailBlock(UUID userId, String question) {
+        var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
+        return picture == null ? "" : picture.detailBlock(userId, question);
+    }
+
+    /** Atlas 3.1: every current, prompt-enabled fact, strongest first — the picture's fact input (never the picture). */
+    public List<KnowledgeFactEntity> rankedPromptFacts(UUID userId) {
         return topFactsForPrompt(userId);
+    }
+
+    /** The category as a prompt line prints it. */
+    public static String categoryLabel(String category) {
+        return CATEGORY_LABELS.getOrDefault(category, category == null ? "" : category);
     }
 
     private List<KnowledgeFactEntity> topFactsForPrompt(UUID userId) {
@@ -364,6 +405,23 @@ public class KnowledgeFactService {
         fact.mute(KnowledgeFactEntity.MUTED_REFUTED, Instant.now());
         repository.save(fact);
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, factId));
+    }
+
+    /**
+     * Atlas 3.2 ({@code background-synthesis}): the NIGHTLY engine's refute — {@link #muteFromRefutedPattern}, except
+     * that a fact the owner confirmed himself („Így van”) is left alone: the night's statistics never overrule his
+     * word. The pattern still turns refuted; only the fact keeps its seat. Switch off: the plain mute, as before.
+     */
+    @Transactional
+    public void muteFromEngineRefute(UUID userId, UUID factId) {
+        if (atlas.backgroundSynthesis()) {
+            KnowledgeFactEntity fact = repository.findByIdAndCreatedByAndDeletedFalse(factId, userId).orElse(null);
+            if (fact != null && fact.getOwnerConfirmedAt() != null) {
+                log.info("Engine refute leaves fact {} of user {} in place — the owner confirmed it", factId, userId);
+                return;
+            }
+        }
+        muteFromRefutedPattern(userId, factId);
     }
 
     /**

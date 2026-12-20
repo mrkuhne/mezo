@@ -111,6 +111,9 @@ public class KnowledgeRecheckService {
     private final PromptPersona promptPersona;
     private final PlatformTransactionManager transactionManager;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final io.mrkuhne.mezo.feature.companion.repository.FactStampQuery factStamps;
+    private final io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors forgetVeto;
 
     /**
      * One quarterly pass over ONE user's confirmed, plan-less, still-prompt-eligible facts.
@@ -178,6 +181,10 @@ public class KnowledgeRecheckService {
             log.info("Knowledge recheck skipping pattern {} — a drift row already exists", row.getId());
             return false;
         }
+        // Atlas 3.2 stale-input guard: the fact is stamped BEFORE it is loaded (and long before the slow model
+        // call), so a change that lands at any later moment leaves a stale stamp behind ...
+        java.util.Map<UUID, String> stamp = atlas.backgroundSynthesis() && row.getPromotedFactId() != null
+                ? factStamps.stamps(userId, List.of(row.getPromotedFactId())) : java.util.Map.of();
         KnowledgeFactEntity fact = knowledgeFactRepository
                 .findByIdAndCreatedByAndDeletedFalse(row.getPromotedFactId(), userId).orElse(null);
         if (fact == null) {
@@ -199,6 +206,23 @@ public class KnowledgeRecheckService {
             return false;
         }
         RecheckAnswer answer = ask(userId, row, fact);
+        if (atlas.backgroundSynthesis()) {
+            // a background write that creates text is checked against the forget tombstones first: before any row
+            // lock (the check may call the embedding service), and closed on doubt
+            if (answer != null && "drift".equals(answer.verdict())
+                    && (restatesForgotten(userId, answer.text()) || restatesForgotten(userId, answer.claim()))) {
+                log.info("Knowledge recheck for pattern {} refused — the observation may restate a forgotten fact",
+                        row.getId());
+                return false;
+            }
+            // ... and when the owner edited, muted, closed or forgot it meanwhile, the verdict is about a text that
+            // no longer stands: nothing is written, not even the "checked" date
+            if (stamp.isEmpty() || !factStamps.unchanged(userId, stamp)) {
+                log.info("Knowledge recheck for pattern {} refused — its fact changed while it was being judged",
+                        row.getId());
+                return false;
+            }
+        }
         if (answer != null && ("holds".equals(answer.verdict()) || "drift".equals(answer.verdict()))) {
             // S6 (mezo-d6ivw.6): the hub's "legutóbb ellenőrizve <dátum>" — only an actual verdict
             // counts as a check; unknown/failed/skipped rows keep their honest older date.
@@ -221,6 +245,13 @@ public class KnowledgeRecheckService {
                     "observation_new:" + event.getId());
         }
         return true;
+    }
+
+    /** A sentence that restates a forgotten fact, or that cannot be checked right now, is not written. */
+    private boolean restatesForgotten(UUID userId, String text) {
+        var check = forgetVeto.check(userId, text);
+        return check == io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors.Check.RESTATES
+                || check == io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors.Check.UNKNOWN;
     }
 
     /** Any failure or unparseable answer means NO drift observation, never an exception (the

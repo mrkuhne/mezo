@@ -41,28 +41,18 @@ struct SzintValaszto: View {
         .task { await purchaser.load() }
     }
 
-    private var renewalText: String {
-        // a price never breaks across lines
-        let plus = (purchaser.product(StorePurchaser.plus)?.displayPrice ?? "6 990 Ft")
-            .replacingOccurrences(of: " ", with: "\u{00A0}")
-        return "Az előfizetés havonta megújul, amíg le nem mondod az App Store-ban, legalább 24 órával a megújulás előtt. A próbahét után a Plus \(plus) / hó."
-    }
+    private var renewalText: String { KeretemRules.renewalText(purchaser: purchaser) }
 
     private func link(_ t: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Text(t).nkFont(14, .semibold).foregroundStyle(VK.fg).underline().frame(minHeight: 44) }
             .buttonStyle(.plain)
     }
 
-    private func productId(_ tier: String) -> String? {
-        tier == "PLUS" ? StorePurchaser.plus : tier == "PRO" ? StorePurchaser.pro : nil
-    }
+    private func productId(_ tier: String) -> String? { KeretemRules.productId(tier) }
 
-    private func name(_ tier: String) -> String { tier.prefix(1) + tier.dropFirst().lowercased() }
+    private func name(_ tier: String) -> String { KeretemRules.tierName(tier) }
 
-    private func price(_ row: CreditTierRow) -> String {
-        if let id = productId(row.tier), let p = purchaser.product(id) { return p.displayPrice }
-        return row.priceHuf == 0 ? "0 Ft" : "\(row.priceHuf.formatted(.number.locale(Locale(identifier: "hu_HU")))) Ft"
-    }
+    private func price(_ row: CreditTierRow) -> String { KeretemRules.tierPrice(row, purchaser: purchaser) }
 
     @ViewBuilder private func card(_ row: CreditTierRow) -> some View {
         let mine = row.tier == overview.tier

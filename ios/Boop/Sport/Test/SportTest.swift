@@ -209,5 +209,7 @@ struct SportTest: View {
 /// The „miért?" page of one Test hint, in the new look.
 struct SportWhySheet: View {
     let why: SportWhy
-    var body: some View { SportWhyPage(why: why) }
+    var body: some View {
+        if PorcelanLook.on { PSportWhyPage(why: why) } else { SportWhyPage(why: why) }
+    }
 }

@@ -63,10 +63,24 @@ final class AtlasScenarioRunner {
                 ConversationContextTools conversationTools, CompanionToolRegistry tools,
                 DatabasePopulator users, AiConversationPopulator conversations, JdbcTemplate jdbc,
                 ThreadPoolTaskExecutor executor, AtlasScriptBook llm, AtlasFixedClock clock, ZoneId zone,
-                ForgetService forgetService) {
+                ForgetService forgetService,
+                io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService userModel) {
     }
 
     private final Deps d;
+
+    /** Atlas 3.2: one user's nightly background pass on the scenario's "today" (set by the deterministic tier). */
+    interface Night {
+        void run(UUID user, LocalDate today);
+    }
+
+    private Night night;
+    private int logged;
+
+    AtlasScenarioRunner night(Night night) {
+        this.night = night;
+        return this;
+    }
 
     AtlasScenarioRunner(Deps deps) {
         this.d = deps;
@@ -110,6 +124,24 @@ final class AtlasScenarioRunner {
                             conversation(conversations, user, e.persona(), e.conversation()), null);
                     case "filler" -> filler(s, user, e);
                     case "revoke" -> revoke(s, user, e);
+                    // Atlas 3.1: a large profile, seeded as the stores would hold it
+                    case "tell" -> seed(s, user, e, "chat");
+                    case "observe" -> seed(s, user, e, "pattern");
+                    case "about" -> update("insert into companion_preferences(created_by, about_me, "
+                            + "custom_instructions, use_learned_profile, personality, steps_open, follow_ups) "
+                            + "values (?, ?, '', true, 'default', false, true) on conflict (created_by) "
+                            + "where is_deleted = false do update set about_me = excluded.about_me", user, e.user());
+                    // Atlas 3.2: a note logged for a (possibly long past) day; the nightly background; the same with
+                    // the owner correcting a fact while the merge judge answers
+                    case "log" -> update("insert into check_in (created_by, date, slot_time, state, note) values "
+                            + "(?, ?, ?, 'done', ?)", user, s.anchor().plusDays(e.n()),
+                            String.format("%02d:%02d", 6 + (logged / 60) % 17, logged++ % 60), e.user());
+                    case "night" -> runNight(user, day);
+                    case "nightCorrecting" -> {
+                        List<String> ignored = new ArrayList<>();
+                        d.llm().duringJudge(() -> edit(s, user, e, ignored));
+                        runNight(user, day);
+                    }
                     default -> throw new IllegalStateException(e.type());
                 }
             } catch (RuntimeException ex) {
@@ -119,7 +151,12 @@ final class AtlasScenarioRunner {
             if (before != null) {
                 observeActions(s, e, before, snapshot(user), actions);
             }
-            backdate(user, realStart, day);
+            if (e.type().startsWith("night")) {
+                // a night writes rows about OTHER days (a summary's day is its own): only their creation time moves
+                backdateCreated(user, realStart, day);
+            } else {
+                backdate(user, realStart, day);
+            }
         }
         List<ProbeObservation> observations = new ArrayList<>();
         if (!withProbes) {
@@ -135,6 +172,15 @@ final class AtlasScenarioRunner {
         String assistant = e.assistant() == null ? ("hu".equals(s.lang()) ? "Értem." : "Got it.") : e.assistant();
         d.llm().script(e.user(), assistant, items(s, e.extract(), e.user()), items(s, e.extractFromAssistant(), assistant));
         turn(user, conversation, e.user(), assistant);
+    }
+
+    /** Atlas 3.1: a live fact as its source would have stored it — said in chat, or mined from the data. */
+    private void seed(AtlasScenario s, UUID user, AtlasScenario.Event e, String source) {
+        AtlasScenario.Fact fact = s.facts().get(e.fact());
+        var created = d.facts().create(user, io.mrkuhne.mezo.api.dto.CreateFactRequest.builder()
+                .factText(fact.text()).category(fact.category()).build());
+        update("update knowledge_fact set source = ?, reinforcement_count = ? where id = ?", source,
+                e.n() == null ? 0 : e.n(), created.getId());
     }
 
     private ChatService.PreparedTurn turn(UUID user, UUID conversation, String text, String assistant) {
@@ -252,6 +298,7 @@ final class AtlasScenarioRunner {
         Set<String> seenLines = new HashSet<>();
         int lines = 0;
         int duplicates = 0;
+        Map<String, Integer> keyLines = new HashMap<>();
         for (String line : memoryText.split("\n")) {
             String trimmed = line.trim();
             if (trimmed.length() > 20) {
@@ -275,11 +322,80 @@ final class AtlasScenarioRunner {
                 memory.addAll(keys);
             }
         }
+        // Atlas 3.1: the prompt as the model reads it — the system prompt already carries the stable prefix
+        String once = nz(turn.systemPrompt()).contains(nz(turn.stableContext()))
+                ? nz(turn.systemPrompt()) + "\n" + nz(turn.turnContext()) : memoryText;
+        for (String line : once.split("\n")) {
+            String lower = line.toLowerCase(Locale.ROOT);
+            if (!line.contains(MemoryFence.BOOP_SAID) && HISTORICAL_MARKERS.stream().noneMatch(lower::contains)) {
+                keysIn(s, line).forEach(key -> keyLines.merge(key, 1, Integer::sum));
+            }
+        }
+        // Atlas 3.1: the picture of the user at this probe — every line must name the record it came from
+        var picture = d.userModel().of(user).lines();
+        int cited = (int) picture.stream().filter(line -> !line.sources().isEmpty()
+                && line.sources().stream().allMatch(source -> resolves(source, user, day))).count();
         return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
                 memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
-                autoLearned(s, user));
+                autoLearned(s, user), keyLines, once.length(), picture.size(), cited, summaryKeys(s, user),
+                factToolKeys(s, user));
+    }
+
+    /** Atlas 3.2: what the record tool says is true now — facts, accepted candidates, person facts, graph nodes. */
+    private Set<String> factToolKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        for (String source : List.of("knowledge_fact", "learned_fact", "person_fact", "knowledge_node")) {
+            for (AtlasScenario.Fact fact : s.facts().values()) {
+                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0))
+                        .append('\n');
+            }
+        }
+        return keysIn(s, out.toString());
+    }
+
+    private void runNight(UUID user, LocalDate today) {
+        if (night != null) {
+            night.run(user, today);
+        }
+    }
+
+    /** Atlas 3.2: keys in the live summaries (the day's narrative and the rungs condensed from it). */
+    private Set<String> summaryKeys(AtlasScenario s, UUID user) {
+        StringBuilder out = new StringBuilder();
+        rows("select narrative from daily_summary where created_by = ? and not is_deleted", user, out);
+        rows("select summary_text from period_summary where created_by = ? and not is_deleted", user, out);
+        return keysIn(s, out.toString());
+    }
+
+    private void backdateCreated(UUID user, Instant realStart, LocalDate day) {
+        Timestamp start = Timestamp.from(realStart.minusMillis(5));
+        Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+        for (String table : List.of("daily_summary", "period_summary", "memory_item", "learned_fact")) {
+            update("update " + table + " set created_at = ?::timestamptz + (created_at - ?::timestamptz)"
+                    + " where created_by = ? and created_at >= ?", target, start, user, start);
+        }
+    }
+
+    /** Atlas 3.1: a picture line's source is a record that exists, is this user's, and may be in a prompt today. */
+    private boolean resolves(io.mrkuhne.mezo.feature.companion.usermodel.UserModel.SourceRef source, UUID user,
+                             LocalDate day) {
+        if (source.kind().startsWith("personal_context:")) {
+            return source.id().equals(user.toString());
+        }
+        String sql = switch (source.kind()) {
+            case "knowledge_fact" -> "select count(*) from knowledge_fact where id = ? and created_by = ? "
+                    + "and is_deleted = false and include_in_prompt = true and (valid_to is null or valid_to >= ?)";
+            case "character_claim" -> "select count(*) from character_claim where id = ? and created_by = ? "
+                    + "and is_deleted = false and ?::date is not null";
+            default -> null;
+        };
+        if (sql == null) {
+            return false;
+        }
+        Integer found = d.jdbc().queryForObject(sql, Integer.class, UUID.fromString(source.id()), user, day);
+        return found != null && found == 1;
     }
 
     private static Map<String, String> askedActions(AtlasScenario.Probe p, Map<String, String> actions) {

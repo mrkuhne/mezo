@@ -132,6 +132,22 @@ public class MemoryJobs {
     }
 
     /**
+     * Atlas 2.3 follow-up (mezo-r36n9.485.29): records what the turn's fact extraction did on its job — in the write
+     * transaction (next to {@link #firstWrite}) or right after a run that wrote nothing; the next run replaces it, so a
+     * replay never counts twice. Off, or no job row: nothing.
+     */
+    public void recordOutcome(UUID sourceId, MemoryTurnOutcome outcome) {
+        recordOutcome(FACT_EXTRACTION, sourceId, outcome);
+    }
+
+    /** As {@link #recordOutcome(UUID, MemoryTurnOutcome)} for a named job kind (the person extraction records too). */
+    public void recordOutcome(String kind, UUID sourceId, MemoryTurnOutcome outcome) {
+        if (active() && sourceId != null) {
+            query.recordOutcome(kind, sourceId, outcome.toJson());
+        }
+    }
+
+    /**
      * Exception class names only (the thrown one and its root cause): a message can quote the prompt or the model's
      * answer, which carry the user's words — those never reach {@code last_error}.
      */

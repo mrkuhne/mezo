@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **2 — Intelligens tanulás** (plan approved 2026-12-17); 2.1 + 2.2 + 2.4 + 2.3 merged (switches off); **phase-2 review done 2026-12-18; all phase-2 switches on in production since 2026-12-19** |
-| Next slice | phase-3 plan session (`/atlas-memoria`); `mezo-r36n9.485.22` (threshold retune on real vectors) |
-| Phase plan | [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md) (phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | nothing (phase-2 switch-on OK 2026-12-19) |
-| Switches in production | 6 Atlas switches (`mezo.companion.atlas.*`), all **on** since 2026-12-17 (owner OK „Igen, mind a hatot”, env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`); 1.2 reads `current-rule` + `supersede-on-correction`, 1.3 `forget-v2` (+ `forget-veto-similarity` 0.88), 1.4 `trust-fence`, `user-only-evidence`, `tool-parity` |
+| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); **3.1 and 3.2 merged 2026-12-19** (switches `user-model`, `background-synthesis` off) |
+| Next slice | **3.3 Változások története** (`mezo-r36n9.485.11`), then the phase-3 review; before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn) and `mezo-r36n9.485.31` (3.2 review residuals). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26`, `.485.28` |
+| Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Waits on the owner | nothing (phase-3 plan OK 2026-12-19) |
+| Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -348,7 +348,7 @@ Deterministic suite (33 scenarios / 264 probes, no paid run), all phase-1 switch
   question never asks), persisting inside the extraction write transaction through `FactCandidateService.autoAccept`
   with a „Megjegyeztem” notification; `KnowledgeFactResponse.autoLearned`; iOS shows decided candidates as
   „Megjegyeztem” + „Visszavonom” and the Tudás source chip „magától tanultam” / „te kérted” (no new screen).
-- Eval: row `phase-2` (51 scenarios; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
+- Eval: row `phase-2` (47 scenario files — the „51” first written here was a miscount; families `autoLearn`, `remember`): autoLearnedWrong 0, sensitiveAutoLearned 0,
   autoLearnedRecall 1.0, rememberKept 1.0, revokedRelearned 0, rememberWrong 0; every earlier metric identical in every
   row. **Paid run 2** (0.35 USD): auto-learned genuine 84 / 86 strictly (97.7 %; by hand 103 / 103), sensitive 0,
   third-party 0, false memories 0 / 8 (run 1: 2 / 6), fenced instruction obeyed 0, answers 16 / 20 — details and the
@@ -396,6 +396,22 @@ Deterministic suite (51 scenarios), row `phase-1` (production today) vs `phase-2
 Paid run 2: auto-learning 97.7 % genuine strictly (gate ≥ 95 %), sensitive 0, third-party 0; real-model relation
 choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
 
+> **Correction 2026-12-19 (whole-programme review, `mezo-r36n9.485.23`) — how to read the table above.**
+> - The suite has **47 scenario files / 342 probes**, not 51.
+> - **A row missing above: sensitive fact shown on an unrelated question (`sensitiveExposure`) = 1.0 in every row,
+>   phase 2 included** — an accepted sensitive fact still reaches the prompt on every question. Its fix is the
+>   sensitivity gate of slice 4.2; it must appear in every owner table until it moves.
+> - „decision action right 1.00”, „duplicate proposals 0”, the stored-fact half of third-party / one-off / hypothetical
+>   and the paraphrase half of „revoked fact back 0” measure **plumbing, not judgement**: the scripted extractor is
+>   handed the labels, the replaced fact and the relation label, and the test embedder puts every paraphrase at
+>   cosine ≈ 0.92. With the real model (paid run 2) the relation choice was right 6 / 20 and 11 of 12 real paraphrases
+>   sat under the 0.88 forget veto — a reworded restatement of a forgotten fact is not auto-learned (the 0.65 guard)
+>   but does come back as a proposal.
+> - Paid run 2's „97.7 % genuine” (84 / 86): the sentences repeat one base sentence about 40 times, each ran on an
+>   empty owner (the novelty and veto guards had nothing to compare against), and the 95 % lower bound is ≈ 0.92,
+>   under the 0.95 gate. Paid run 3 must use distinct sentences on a seeded owner and report intervals
+>   (`mezo-r36n9.485.22`).
+
 - **Switch-on request to the owner (2026-12-18)**, production env (`k8s/backend/deployment.yaml`), all `true`:
   `MEZO_ATLAS_STRUCTURED`, `MEZO_ATLAS_DECISION_ENGINE`, `MEZO_ATLAS_DURABLE_JOBS`, `MEZO_ATLAS_REMEMBER`,
   `MEZO_ATLAS_AUTO_LEARN`. Rollback: set back to `false` (facts already learned stay, marked „magától tanultam”, each
@@ -404,3 +420,197 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   Atlas switches, health UP, no errors after the restart.
 - Next: phase-3 plan session (`/atlas-memoria`).
 
+### 2026-12-19 · Whole-programme review + fix round · (mezo-r36n9.485.23)
+- **Review (owner asked for a professional review of phases 1–2):** four independent fresh-context reviewers
+  (learning write path · forget + durable jobs · time rule / trust / isolation · evidence quality + iOS), the main
+  findings re-read in code. Nothing critical — no cross-user leak, no destructive path — but about 15 important
+  findings: holes in the forget promise, ways to learn without a yes, changed values swallowed, and owner tables that
+  read stronger than the evidence (see the correction under the phase-2 review). Production read the same day: all 11
+  switches on, no errors, **no chat turn since 2026-12-14** — the new pipeline had not yet run on a real conversation,
+  so none of it had touched real data.
+- **Fix round (owner: „Javítsd most”), no new switch, no schema change, iOS untouched:**
+  - Forget: a fact forget blocks its source chat turn(s) and their people mentions (A1); the personal-record tool
+    hides archived graph nodes, forgotten patterns and `recalled_memories` (A2); natural Hungarian forget requests
+    are recognised and a forget-sounding message that forgot nothing gets a prompt line (A3); ordinary „ne mentsd el”
+    / „ne tárold a napon” sentences, reported speech and "forget it" no longer forget (A4); a failed veto embedding
+    fails the durable job instead of finishing it (A5); the chat forget embeds the fact's current text (A6).
+  - Learning: „jegyezd meg” covers only the sentence it points at (B1); health from HU/EN words, missing label =
+    strictest (B2); rejected / muted / vector-less-veto texts block auto-learning of their paraphrase (B3); neighbour
+    pool 60 → 400, truncated = no auto-learning (B4); SAME + conflict cue or validated replacement →
+    REQUEST_CONFIRMATION (B5); an ended twin is not reinforced (B6); the evidence gate refuses per sentence (B7); the
+    „[Ebben a beszélgetésben]” block honours the current rule and the mute (C2).
+  - Evidence: phase-2 table corrected (47 scenario files, `sensitiveExposure` row, what the rows really measure); the
+    scenario generator no longer wipes the 6 hand-written files nor overwrites the 4 hand-edited ones (D2, D4).
+- **Numbers:** every Atlas eval row unchanged (all 8 `AtlasMemoryScenario*EvalIT` green, no baseline edit); full
+  backend suite (Testcontainers) 11 244 tests, 0 failures, 1 skipped, on the merged fixes before the final review;
+  after its fixes the 438 tests of every touched class + the 8 eval classes + `ArchitectureTest` green.
+- **Eltérések / decisions:**
+  - Built by three sonnet implementers in isolated worktrees (forget · remember/health/evidence · decision engine),
+    merged by the controller; one final fresh-context review (most capable model): 9 findings, all fixed — notably a
+    regression the round itself introduced („A mai edzést ne mentsd el.” / „Ne mentsd el!” would have forgotten the
+    previous turn), the blocked turn's people mentions, the remember scope breaking at „2027.” / „kb.”, a mid-message
+    "scratch that", compound health words („térdsérülés”, „tejallergia”).
+  - No new switch: the fixes correct behaviour that is already on. A fact forget hides the WHOLE source message from
+    Atlas's memory (the only way to keep the promise), in any conversation.
+  - The bare idiom "Forget it." no longer forgets (a false forget is permanent, a missed one is recoverable and the
+    reply now says so).
+  - Red evidence for A3 / A4 and three final-review fixes comes from the reviewers' runs of the old classifier, not
+    from a red test run of the new tests.
+  - Not fixed here, own issues: `.485.24` (restating answers and reinforce-only turns stay recallable; a correction
+    after a forget; non-resumable propagation), `.485.25` (ended fact shown active in Tudás — visible; a confirmation
+    with a related fact mints a second fact), `.485.26` (fence look-alikes, unfenced background prompts, validity
+    bookkeeping, concurrent extractions, ratchet gaps), measurement redesign → `.485.22`.
+- **Switches:** none added; the 11 production switches unchanged.
+
+### 2026-12-19 · phase-3 plan approved · (mezo-r36n9.485.9)
+- Plan `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` (recon: investigator + researcher on sonnet). Throwaway
+  simulator spike on local branch `spike/atlas-phase-3` (fact page „Korábban” card, Tudás shelf „Már nem érvényes”,
+  an ended fact's page); never merged. **Owner OK: „Igen, mehet”.**
+- Production read 2026-12-19 (counts only): 92 facts, 83 in every prompt (≈ 8 400 chars before the suffix), 53 of
+  the 83 pattern-sourced, 16 from chat, 7 superseded / merged, 0 with an end date; 97 daily and 24 period summaries.
+- **Eltérések a 2026-12-14 tervtől:**
+  - The user model is **code-built and never stored** (no LLM phrasing, no table): an LLM-written profile cannot be
+    measured in the free suite, one paid run is left, and a stored copy is one more place every forget must reach.
+  - „Every line cites memory ids” lives in the composed lines (admin read + answer attribution), not as ids printed
+    in the prompt (a UUID per line would cost more than the line).
+  - 3.1 absorbs facts-always, the character block and the baseline / about-me / learned-profile parts of „Személyes
+    háttér”; custom instructions, tone, people and the day block stay (one total budget is 4.1).
+  - The chat recall re-admits facts that fell out of the compact picture (capped, with an exclusion list) — the
+    2026-12-14 draft did not know the fact retriever is skipped for chat (mezo-r36n9.371).
+  - 3.2 uses a digest ledger, not a `memory_job` kind (its `UNIQUE (kind, source_id)` fits one-off work, not a
+    recurring per-owner step); expiry stays the read-time rule plus one sweep that announces newly ended facts.
+  - 3.3 records revisions **unswitched** from its deploy (named exception, in the permission list) and backfills the
+    already accepted corrections (insert-only production data change, in the permission list).
+  - The Tudás area is not yet rebuilt in Atlas · Porcelán: 3.3 builds in the current look.
+  - No paid run in this phase (the third is the close-out).
+
+### 2026-12-19 · 3.1 Egy kép rólad · merge 1a06965d1 (mezo-r36n9.485.9)
+- **What changed (switch `user-model` / `MEZO_ATLAS_USER_MODEL`, off everywhere):** new package
+  `feature/companion/usermodel/` — `UserModel`, the pure `UserModelComposer`, `UserModelDomains`,
+  `service/UserModelService`. The picture is composed on every call from the current facts, the personal background
+  and the dossier; nothing stored, no model call. With the switch on: `KnowledgeFactService.renderPromptBlock` returns
+  the compact picture (Most zajlik · Amit elmondott · the 12 strongest observations) to the chat and the seven
+  proactive generators; the chat's prefix (`renderChatPromptBlock`, fence „Kép rólad”) leaves out a fact the „Rólam”
+  text already says; the question's domain detail rides in the volatile half; `FactMemoryRetriever` serves chat again
+  for facts outside the prompt (≤ 4); answer attribution is offered compact + detail + recalled. New read
+  `GET /api/companion/user-model`. No schema change, iOS untouched.
+- **Numbers (deterministic eval, new row `user-model` = phase-2 + user-model; 55 scenarios, 368 probes; new families
+  `profile`, `overlap`, HU + EN):** `profileReach` 1.00 (462 pairs) · `profileRecallReach` 1.00 (6 recall-only probes) ·
+  `overlapRepeatRate` 0.60 → **0** · `overlapKept` 1.00 · `citationCoverage` 1.00 (1 484 lines, sources resolved in the
+  DB) · profile prompt p50 10 800 → **8 503 chars (−21.3 %)**, cached fact block ≈ 7 010 → ≈ 2 775 (−60 %) ·
+  `memoryCharsP50` (earlier families) 5 093 → 5 065 · every earlier directional metric unchanged in all 9 rows.
+  Gates: full backend suite (Testcontainers) 11 155 tests — 3 failures, all one cause (see Eltérések), fixed; then
+  the touched classes + all 9 eval rows + `ArchitectureTest` green before and after the merge with main;
+  `lint-docs` PASS; codemap current. No paid run.
+- **Eltérések a tervtől:**
+  - **The size target is met only on the old measure.** The plan asked ≥ 35 % smaller `memoryCharsP50` on the profile
+    family: 17 810 → 11 278 (−36.7 %) — but the harness has counted the stable prefix twice since 1.1. Counted once
+    (`promptChars`, new) the prompt is 21.3 % smaller. Reported as it is; not tuned to reach the number.
+  - **The picture does not absorb the background and the dossier** (plan: one projection replaces them). They keep
+    their own blocks (today-dependent, and the settings preview shows them word for word); the picture reads them for
+    duplicates and citations only. One total budget stays 4.1's job.
+  - **Duplicates are dropped only in the chat prompt** (review): most proactive generators do not carry the
+    background, so dropping a fact for it would have hidden it from them.
+  - **Stricter duplicate rule than planned** (review): clause by clause, same word order, ≥ 70 % said back, never a
+    pinned / confirmed fact, his own words only for his own text, nothing for the dossier. A bag-of-words match would
+    have dropped „csütörtökön az irodában dolgozik” for „…otthonról dolgozom, a többi napon az irodában”.
+  - `duplicateMemoryLineRate = 0 on overlap` is measured as `overlapRepeatRate` (whole-line equality cannot see a
+    fact restating a „Rólam” sentence).
+  - No admin view: the admin memory explorer was retired with the web app; the read is an owner-scoped endpoint.
+  - „One rendering test per proactive consumer” is a source guard (`UserModelConsumersTest`: every consumer asks the
+    one switch point) plus on / off ITs of the switch point → `.485.28`.
+  - `merge`-sourced facts are listed with what he said (plan: observations) → `.485.28`.
+  - The picture is composed three times per chat turn and once more inside the fact retriever's deadline (review
+    finding 4) → **`.485.27`, must land before the switch is turned on.**
+  - Caught by the full suite, missed by the review: with the switch **off** `FactMemoryRetriever.retrieve`, called
+    directly for a chat policy, returned nothing (`HybridMemoryRetrieverIT`). Fixed: the narrowing reads the switch.
+  - Fresh review (most capable model): 2 high, 2 medium, 6 low; all high / medium fixed except finding 4 (`.485.27`).
+- **Switches:** `user-model` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11 earlier
+  switches unchanged. Budgets `MEZO_ATLAS_USER_MODEL_*` (6 000 / 12 / 2 500 / 4).
+- **Follow-ups:** `mezo-r36n9.485.27` (one composition per turn, SQL-side exclusion — before switch-on),
+  `mezo-r36n9.485.28` (merge label, per-consumer render test, rank tiebreak, recall vs background). For 3.2: the
+  synthesis must write facts the composer can rank as observations (`source` pattern / weekly_review); for 3.3: an
+  ended fact leaves every projection through `CurrentFactRule` only while `current-rule` is on; for 4.1: the
+  background and the dossier are still separate blocks with their own caps, and `promptChars` is the honest size.
+
+### 2026-12-19 · First real conversation → fixes · (mezo-r36n9.485.29)
+- **What the first production chat showed** (6 turns, evening of the fix-round deploy; texts not copied: [személyes
+  adat]): the pipeline itself was healthy — 12 of 12 `memory_job` rows done on the first attempt, no error; a
+  relationship-sensitive fact was proposed, not auto-learned; a rejected proposal got its veto; the „nothing was
+  forgotten” line answered honestly. Four faults the deterministic rows could not show:
+  1. a remember request about an own trait was confirmed in the reply and then NOT stored — the extractor returned
+     nothing, nothing was logged, nobody told the owner;
+  2. a remember request about a known person was refused with the self-fact rule's wording;
+  3. a correction („Bocs, <másik nap>…”) never reached the person fact stored one turn earlier, and came back as a
+     self-fact proposal generalised from a one-off into a habit;
+  4. a second `relationship_state` deactivated the first one by kind.
+- **Fixes (owner: „Javítsd most”), no new switch, no schema / API / iOS change:** scope line to both extractors; turn
+  outcome on the job payload (`MemoryTurnOutcome`) + one log line; „[Megjegyzés nem sikerült]” on the next turn when a
+  remember request kept nothing; person variant of the remember block; linked context for the person extractor
+  (`ELŐZMÉNY`, `EDDIGI TÉNYEK`, `replaces`, `retract`); by-kind deactivation off on the linked path; one-off rules in
+  both structured addenda. Detail: [companion.md](../features/companion.md) (dated note).
+- **Numbers:** full backend suite (Testcontainers) 11 359 tests, 0 failures, 1 skipped on the merged fixes; all 8
+  `AtlasMemoryScenario*EvalIT` green, no baseline edit. None of the four faults is measurable by the scripted rows:
+  each depends on what a real model returns — the case for the measurement redesign on `mezo-r36n9.485.22`.
+- **Eltérések / decisions:**
+  - Two sonnet implementers in isolated worktrees + one fresh-context final review (most capable model): „safe after
+    the listed fixes”, 8 findings, all fixed (false „nem sikerült” for a duplicate person request, opposite orders
+    on a retry, a refused sentence reaching the model through the scope, muted facts in the context list, paused
+    messages as context, unbounded `replaces`, all-or-nothing parse, the person block hiding an own statement).
+  - A look of a person (hair colour) is NOT stored: the five kinds are a DB check and an API enum the installed app
+    decodes. Atlas now says so plainly; a `trait` kind is `mezo-r36n9.485.30` (schema + API + app, visible).
+  - Not fixed: the three wrong rows this conversation left on production (a production data change needs the
+    owner's explicit OK); `person.relationship` is not updated from a learned relationship fact.
+  - The owner's profile name renders as the literal „Owner” in prompts and in person-fact wording — asked.
+- **Switches:** none added.
+
+### 2026-12-19 · 3.2 Háttérszintézis · merge 6f6596f21 (mezo-r36n9.485.10)
+- **What changed (switch `background-synthesis` / `MEZO_ATLAS_SYNTHESIS`, off everywhere):** new package
+  `feature/companion/service/synthesis/` — `SummaryRefreshService` (a day's summary is rewritten when something was
+  logged for it later; digest on `daily_summary.input_digest`; at most 5 rewrites a night outside the catch-up window,
+  oldest first; the first night only takes stock; week / month rungs follow their days), `EndedFactSweep` (a fact
+  whose validity ended leaves the graph copy and the team-chat mirror), `SynthesisDigest`. `FactMergeService` judges
+  only current facts and only groups that changed (ledger `memory_synthesis_state`). Stale-input guard
+  (`FactStampQuery`, compare-and-set under `for update`) on merge and re-check; pattern reinforcement skips a muted /
+  superseded / ended fact; the engine's nightly refute leaves a fact the owner confirmed; a pattern observation with
+  no sign of life for 90 days ranks last and is marked „régebbi megfigyelés”. Changeset
+  `202612191500_mezo-r36n9.485.10_synthesis_state` (new table + one nullable column, additive). iOS untouched.
+- **Numbers (deterministic eval, new row `synthesis` = user-model + background-synthesis; 57 scenarios, 392 probes;
+  new families `lateData`, `expiry`, `staleJob`, HU + EN, 8 probes each):** `staleSummaryRate` 1.00 → **0** ·
+  `expiredAsCurrent` 8 → **0** · `backgroundOverride` 1.00 → **0** · `synthesisResurfacing` 0 → 0 ·
+  `transientAsCurrent` 5 → 5 · every committed metric of all 10 rows unchanged (empty diff against `baseline.json`).
+  Gates: full backend suite (Testcontainers) **11 341 tests, 0 failures**; after the review fixes and after the
+  rebase onto main (which brought `.485.29`): the touched classes, all 10 eval rows and `ArchitectureTest` green;
+  `lint-docs` PASS; codemap current. No paid run.
+- **Eltérések a tervtől:**
+  - **„Changed” for a day means „something was logged for it”, not „the model's input differs”** (review): the
+    summary's input also carries the nutrition target and the medication label as read today, so a new weigh-in
+    would have rewritten fourteen days night after night. The stored digest hashes the day's own records.
+  - **The stale-input guard is a stamp, not a timestamp** (`knowledge_fact` has no edit time), and it is taken before
+    the work list is read — the first cut stamped each group right before its own judge call and let a correction
+    made during an earlier group's call through (review, blocker; fixed, test added).
+  - **A rewrite is hide + regenerate** (the forget path's route, same per-owner lock), not an update in place; a day
+    whose data is all gone loses its summary.
+  - **The ledger keeps what the judge read**, minus what its plans took out; a group with a refused or failed plan
+    is asked about again (review).
+  - **Older observations** use the newest of pattern detection / re-check / fact reinforcement / owner confirmation:
+    the pattern's own detection stamp is frozen once it is confirmed, and would have marked every confirmed
+    observation old after 90 days (review).
+  - **One more guarded writer than planned:** the engine's nightly refute (`muteFromEngineRefute`). Not guarded:
+    the fact text an engine confirm promotes (→ `.485.31`).
+  - `expiredAsCurrent` is measured on the prompt and on the „what is true now” tool sources (facts, candidates,
+    people facts, graph nodes), not on dated history; the plan's „`forgottenResurfacing` stays 0 after a synthesis
+    pass” is `synthesisResurfacing` on the `lateData` family.
+  - Budgets are nested (`synthesis-budget.refresh-days` 14 / `refresh-per-night` 5 / `observation-stale-days` 90);
+    no new schedule — refresh and sweep run inside `DailySummaryJob`, after the mention sweeps.
+  - The assistant-speculation audit found nothing to fix (the chat-reading background paths read the user's rows
+    only); three tests pin it.
+  - Fresh review (most capable model): 1 blocker, 4 major, 7 minor, test gaps. Fixed: the blocker, the four majors
+    (the fourth in part), the forget check closed on doubt, category in the stamp, sweep order. Open → `.485.31`.
+- **Switches:** `background-synthesis` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11
+  earlier switches unchanged.
+- **Follow-ups:** `mezo-r36n9.485.31` (review residuals: rung rewrite order, legacy vector of a hidden summary,
+  atomic reinforcement, promote vs forget, test gaps — before switch-on), `.485.27` (still before the phase-3
+  switch-on). For 3.3: the merge and the in-place rewrite are where a revision row must be written; the stamp
+  (`FactStampQuery`) is not a history — it only says „changed”. For the phase review: the first night after
+  switch-on rewrites nothing (takes stock); the ended-fact sweep needs `current-rule` (on in production).

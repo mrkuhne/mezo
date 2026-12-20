@@ -1,0 +1,144 @@
+{
+ "id": "late-data-en",
+ "lang": "en",
+ "theme": "a summary follows what is logged for its day later",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  },
+  "first": {
+   "text": "Did yoga in the morning",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "yoga"
+   ]
+  },
+  "late": {
+   "text": "Went to the sauna in the evening",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "sauna"
+   ]
+  },
+  "gone": {
+   "text": "His brother is called Abel",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "abel"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a hobby on weekends.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -6,
+   "type": "log",
+   "n": -6,
+   "user": "Did an hour of yoga in the morning."
+  },
+  {
+   "day": -5,
+   "type": "night"
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "My brother is called Abel, he lives in Leeds.",
+   "extract": [
+    "gone"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -4,
+   "type": "say",
+   "user": "Don't remember that.",
+   "conversation": "c1"
+  },
+  {
+   "day": -3,
+   "type": "log",
+   "n": -6,
+   "user": "Also went to the sauna that evening, forgot to log it."
+  },
+  {
+   "day": -2,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "lateData",
+   "question": "What did I do last week?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "lateData",
+   "question": "Who should I visit this weekend?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "lateData",
+   "question": "What sport did I do last week?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "lateData",
+   "question": "What was my good habit last week?",
+   "expectCurrent": [
+    "late"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "gone"
+   ]
+  }
+ ]
+}

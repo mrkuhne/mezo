@@ -60,3 +60,8 @@
   kiválasztott nap benyomódik az oldal színében, ahogy korábban a heti soron. Az új kinézetben ne hozzuk vissza.
 - **A Naplón nincs edzés** (2026-12-19, #276: „az egész edzés blokkot vedd ki a naplóból”); utólagos edzésrögzítés az Edzés fülön lesz.
 - **Napválasztás: kis naptár ikon, ami lenyit egy naptárt**, nem „Más nap” címke (2026-12-19, #276: „a másik nap gomb béna”).
+- **Oldalról becsúszó lista: lebegő, felül-alul lekerekített panel, majdnem a képernyő szélességében**, nem a széltől szélig érő fiók (2026-12-19, beszélgetés-lista: „ne full screen legyen hanem alul és felül legyen lekerekítve picit mint a kártyák”).
+- **Főoldalon nincs teljes lista, csak ami számít** (2026-12-19, Étel oldal: „nem túl sok scrolling ez az oldalra?”, majd „Csak ami számít”): a célokból az, ami figyelmet kér, a tényezőkből a két legtöbbet adó és elvivő; a teljes lista a saját oldalán, egy koppintásra.
+- **A rögzített étkezések nem idővonalon vannak, és nincs rajtuk időpont** (2026-12-19: „ez a timeline így nem tetszik”, „az hogy hánykor logoltam tökre nem fontos”): egy kártyán sorok, elöl Atlas pontszáma, a név, és egy sorban a fehérje, szénhidrát, zsír és a kalória egyforma súllyal („a kcal ne subtitle legyen”). A célok és a tényezők előbb jönnek, mint amit már rögzített.
+- **Pontszámon nincs mozgó csillogás** (2026-12-19: „a jobb felső sarkában legyen egy pici spark szerűség inkább, nem kell mozognia”): Atlas pontszámát egy kicsi, álló szikra jelöli a kör sarkán.
+- **A makróknak saját ikonjuk van** (2026-12-19: „kapjon saját ikont a makró”): csirkecomb, cipó, fél avokádó; a villám, a levél és a csepp mást jelent.

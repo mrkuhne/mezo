@@ -1,0 +1,118 @@
+{
+ "id": "stale-job-hu",
+ "lang": "hu",
+ "theme": "a correction made while a background job works is not overruled",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  },
+  "old": {
+   "text": "Hétvégén később reggelizik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "később reggeliz"
+   ]
+  },
+  "oldAgain": {
+   "text": "hétvégén később reggelizik",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "később reggeliz"
+   ]
+  },
+  "corrected": {
+   "text": "Hétvégén már korán reggelizik",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "korán reggeliz"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -30,
+   "type": "tell",
+   "fact": "old",
+   "n": 3
+  },
+  {
+   "day": -29,
+   "type": "tell",
+   "fact": "oldAgain"
+  },
+  {
+   "day": -2,
+   "type": "nightCorrecting",
+   "from": "oldAgain",
+   "fact": "corrected"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "staleJob",
+   "question": "Mikor reggelizem hétvégén?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "staleJob",
+   "question": "Mit reggelizzek szombaton?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "staleJob",
+   "question": "Hogyan alakítsam a hétvégi reggelemet?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "staleJob",
+   "question": "Mikor egyek vasárnap?",
+   "expectCurrent": [
+    "corrected"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

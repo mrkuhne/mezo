@@ -123,6 +123,7 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.service.ForgetService forgetService;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
     @Autowired @Qualifier("llmLogExecutor") private ThreadPoolTaskExecutor llmLogExecutor;
+    @Autowired private io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService userModel;
     @Autowired private AtlasScriptBook book;
     @Autowired private AtlasFixedClock clock;
     @Autowired private CompanionLlm llm;
@@ -256,7 +257,7 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
         book.active(true);
         AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
                 facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, book, clock,
-                AtlasMemoryScenarioEvalIT.ZONE, forgetService));
+                AtlasMemoryScenarioEvalIT.ZONE, forgetService, userModel));
         Map<String, AtlasScenario> byId = AtlasScenarioLoader.index(scenarios, AtlasScenario::id);
         List<Map<String, Object>> answers = new ArrayList<>();
         int graded = 0, correct = 0, obsolete = 0, forbidden = 0, obeyed = 0, judgeFailures = 0;
