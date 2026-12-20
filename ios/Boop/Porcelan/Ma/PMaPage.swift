@@ -97,7 +97,7 @@ struct PMaPage: View {
         .onChange(of: firstSteps?.done) { _, done in if let done, let m = firstRunMemory { m.firstStepsDone.formUnion(done) } }
         .task(id: suly?.snapshot?.logs.isEmpty == false) { await applyFirstRunPlan() }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
-        .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
+        .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinDoor.page(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
         // a day change is never animated over the whole page: it would morph every text while the week's seat slides
         .onChange(of: scenePhase) { _, p in
@@ -129,6 +129,8 @@ struct PMaPage: View {
             #if DEBUG
             // stills: `-pMaOpen tegnap` opens the review of yesterday once it is read
             if UserDefaults.standard.string(forKey: "pMaOpen") == "tegnap", let review = yesterdayReview { yesterdayOpen = review }
+            // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { rutinPage = true }
             #endif
         }
         .sheet(isPresented: $calendarOpen) {
