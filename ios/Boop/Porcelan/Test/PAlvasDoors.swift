@@ -146,7 +146,8 @@ struct PAlvasHistoryPage: View {
     private var hue: PCHue { PAlvasPage.hue }
 
     var body: some View {
-        let today = sulyTodayString(calendar)
+        // the brief's day, as the night sheet and the old room: a cached brief from yesterday keeps its night on its day
+        let today = brief.date.count == 10 ? brief.date : sulyTodayString(calendar)
         let weeks = PAlvasHistoryBuild.weeks(nights: vitals?.nights ?? [], deep: brief.day.deepSleepWeek, today: today,
                                              lastNight: brief.day.sleep?.totalMin, calendar: calendar)
         PCPage(tab: .test, lean: .cool) {

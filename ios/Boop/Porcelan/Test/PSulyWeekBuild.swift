@@ -52,23 +52,27 @@ enum PSulyWeekBuild {
     static let shortDays = ["H", "K", "Sze", "Cs", "P", "Szo", "V"]
     static let months = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."]
 
-    static func formatter(_ calendar: Calendar) -> DateFormatter {
-        let f = DateFormatter(); f.calendar = calendar; f.timeZone = calendar.timeZone
-        f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
-        return f
+    /// „yyyy-MM-dd" → the day's start in `calendar`, without a DateFormatter (these run many times per render).
+    static func date(_ ymd: String, calendar: Calendar) -> Date? {
+        let p = ymd.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+    }
+
+    static func ymd(_ date: Date, calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
     static func add(_ days: Int, to ymd: String, calendar: Calendar) -> String {
-        let f = formatter(calendar)
-        guard let d = f.date(from: ymd), let n = calendar.date(byAdding: .day, value: days, to: d) else { return ymd }
-        return f.string(from: n)
+        guard let d = date(ymd, calendar: calendar), let n = calendar.date(byAdding: .day, value: days, to: d) else { return ymd }
+        return Self.ymd(n, calendar: calendar)
     }
 
     /// The Mondays of the last `count` weeks, this week first.
     static func weekStarts(today: String, calendar: Calendar, count: Int = 12) -> [String] {
-        let f = formatter(calendar)
-        guard let t = f.date(from: today), let monday = calendar.dateInterval(of: .weekOfYear, for: t)?.start else { return [] }
-        return (0..<count).compactMap { calendar.date(byAdding: .day, value: -7 * $0, to: monday).map(f.string) }
+        guard let t = date(today, calendar: calendar), let monday = calendar.dateInterval(of: .weekOfYear, for: t)?.start else { return [] }
+        return (0..<count).compactMap { calendar.date(byAdding: .day, value: -7 * $0, to: monday).map { ymd($0, calendar: calendar) } }
     }
 
     /// „dec. 15–21." · „dec. 29–jan. 4."
@@ -166,26 +170,34 @@ final class PSulyEnergyLoader {
         busy.insert(start); defer { busy.remove(start) }
         let dates = (0..<7).map { PSulyWeekBuild.add($0, to: start, calendar: calendar) }.filter { $0 <= today }
         async let intakeRead = testadatok?.days(weekStart: start) ?? []
-        async let todayRead: Int? = {
+        // the today read: nil = nothing to read; .some(nil) = failed
+        async let todayRead: Int?? = {
             guard dates.contains(today), let food else { return nil }
-            return try? await food.kajaDay(today, week: false).energy.eatenKcal
+            do { return .some(try await food.kajaDay(today, week: false).energy.eatenKcal) } catch { return .some(nil) }
         }()
-        async let movementRead: [String: DayMovement] = Self.movement(dates: dates, calendar: calendar, train: train)
+        async let movementRead: [String: DayMovement]? = Self.movement(dates: dates, calendar: calendar, train: train)
         await vitals?.load()
-        let intake = await intakeRead, todayEaten = await todayRead, movement = await movementRead
+        let intake = await intakeRead, todayOutcome = await todayRead, movementOutcome = await movementRead
+        // a page left before the reads finished keeps nothing, so it reads again when shown
+        guard !Task.isCancelled else { return }
+        let todayEaten = todayOutcome ?? nil, movement = movementOutcome ?? [:]
         let active = Dictionary((vitals?.days ?? []).map { ($0.date, $0.activeKcal) }, uniquingKeysWith: { a, _ in a })
         for d in dates {
             let eaten = d == today ? todayEaten : intake.first(where: { $0.date == d })?.kcal
             byDate[d] = PSulyWeekBuild.energy(eaten: eaten, active: active[d] ?? nil, movement: movement[d])
         }
-        done.insert(start)
+        // a failed source (no net) is read again the next time the week is shown
+        let todayFailed = todayOutcome.map { $0 == nil } ?? false
+        if !todayFailed, movementOutcome != nil { done.insert(start) }
     }
 
-    private static func movement(dates: [String], calendar: Calendar, train: TrainClient?) async -> [String: DayMovement] {
+    /// The week's workouts; nil when the read failed (an empty map when there is nothing to read).
+    private static func movement(dates: [String], calendar: Calendar, train: TrainClient?) async -> [String: DayMovement]? {
         guard let train, let first = dates.first, let last = dates.last else { return [:] }
-        let f = PSulyWeekBuild.formatter(calendar)
-        guard let from = f.date(from: first), let to = f.date(from: last).flatMap({ calendar.date(byAdding: .day, value: 1, to: $0) }),
-              let days = try? await train.movementDays(from: from, to: to) else { return [:] }
+        guard let from = PSulyWeekBuild.date(first, calendar: calendar),
+              let to = PSulyWeekBuild.date(last, calendar: calendar).flatMap({ calendar.date(byAdding: .day, value: 1, to: $0) })
+        else { return [:] }
+        guard let days = try? await train.movementDays(from: from, to: to) else { return nil }
         return await withTaskGroup(of: (String, DayMovement?).self) { g in
             for d in dates where days.contains(d) { g.addTask { (d, try? await train.dayMovement(date: d)) } }
             var out: [String: DayMovement] = [:]

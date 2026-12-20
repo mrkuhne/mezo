@@ -37,8 +37,7 @@ enum PSulyCurveBuild {
 
     /// A date's place on the 12 weeks, 0…1.
     static func x(_ date: String, today: String, calendar: Calendar) -> Double {
-        let f = PSulyWeekBuild.formatter(calendar)
-        guard let d = f.date(from: date), let t = f.date(from: today),
+        guard let d = PSulyWeekBuild.date(date, calendar: calendar), let t = PSulyWeekBuild.date(today, calendar: calendar),
               let n = calendar.dateComponents([.day], from: d, to: t).day else { return 0 }
         return min(max(1 - Double(n) / Double(days - 1), 0), 1)
     }

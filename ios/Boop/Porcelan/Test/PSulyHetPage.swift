@@ -206,20 +206,24 @@ struct PWeekPager<Page: View>: View {
     @State private var older = true
 
     var body: some View {
+        // the week list can shrink under the page (the phone's nights reload): never show past its end
+        let shown = min(index, max(count - 1, 0))
         VStack(spacing: PC.gap * 2) {
             bar
-            page(index)
-                .id(index)
+            page(shown)
+                .id(shown)
                 .transition(reduceMotion ? .opacity
                             : .asymmetric(insertion: .move(edge: older ? .leading : .trailing).combined(with: .opacity),
                                           removal: .opacity))
                 // the weeks change by the arrows only: the days and nights inside swipe sideways as cards (owner
                 // 2026-12-19), and two sideways swipes on one page would fight
         }
+        .onChange(of: count) { _, n in if index >= n { index = max(n - 1, 0) } }
     }
 
     private var bar: some View {
-        let (name, range) = title(index)
+        let shownIndex = min(index, max(count - 1, 0))
+        let (name, range) = title(shownIndex)
         return HStack(spacing: 4) {
             arrow("chevron.left", label: "Előző hét", enabled: index < count - 1) { go(index + 1) }
             VStack(spacing: 1) {
@@ -238,7 +242,7 @@ struct PWeekPager<Page: View>: View {
 
     private func arrow(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.body.weight(.bold)).foregroundStyle(enabled ? PC.ink : PC.ink3.opacity(0.4))
+            PCSymbol(symbol).font(.body.weight(.bold)).foregroundStyle(enabled ? PC.ink : PC.ink3.opacity(0.4))
                 .frame(width: 44, height: 44).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())

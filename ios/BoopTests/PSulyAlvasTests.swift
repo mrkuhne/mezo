@@ -65,6 +65,14 @@ struct PSulyAlvasTests {
         #expect(PSulyWeekBuild.weekStarts(today: Self.today, calendar: Self.cal, count: 2) == ["2026-12-14", "2026-12-07"])
     }
 
+    @Test func datesRoundTripWithoutAFormatter() {
+        #expect(PSulyWeekBuild.date("2026-02-30", calendar: Self.cal).map { PSulyWeekBuild.ymd($0, calendar: Self.cal) } == "2026-03-02")
+        #expect(PSulyWeekBuild.date("nem dátum", calendar: Self.cal) == nil)
+        #expect(PSulyWeekBuild.add(12, to: "2026-12-25", calendar: Self.cal) == "2027-01-06")
+        #expect(PSulyWeekBuild.add(-1, to: "2027-03-01", calendar: Self.cal) == "2027-02-28")
+        #expect(PSulyWeekBuild.weekStarts(today: "2027-01-03", calendar: Self.cal, count: 1) == ["2026-12-28"])
+    }
+
     @Test func rangeAndTitleNameTheWeek() {
         #expect(PSulyWeekBuild.range(start: "2026-12-14", calendar: Self.cal) == "dec. 14–20.")
         #expect(PSulyWeekBuild.range(start: "2026-12-28", calendar: Self.cal) == "dec. 28–jan. 3.")

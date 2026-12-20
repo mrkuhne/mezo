@@ -78,7 +78,7 @@ struct PTestWeightPage: View {
             if let store { PSulyBodySheet(store: store, hue: Self.hue, ask: ask).pcSheetStyle([.large]) }
         }
         .navigationDestination(isPresented: $weekOpen) {
-            PSulyHetPage(store: store, hue: Self.hue, onBack: { weekOpen = false })
+            PSulyHetPage(store: store, hue: Self.hue, onBack: { weekOpen = false }).vkPage()
         }
         .toolbar(.hidden, for: .navigationBar)
     }

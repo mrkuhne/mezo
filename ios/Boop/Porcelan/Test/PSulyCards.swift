@@ -45,7 +45,8 @@ struct PSulyTop: View {
 
     private func todayCard(_ s: SulySnapshot) -> some View {
         let today = sulyTodayString(calendar)
-        let last = s.logs.max { $0.date < $1.date }
+        // the latest weigh-in: the last of the newest day (the old room's `sulyToday`, the week page's day card)
+        let last = s.logs.enumerated().max { ($0.element.date, $0.offset) < ($1.element.date, $1.offset) }?.element
         let word = last.map { $0.date == today ? "Mai súly" : "Mérés, \(sulyShortDate($0.date))" } ?? "Mai súly"
         let spoken = last.map { "\(word): \(sulyKg($0.kg)) kilogramm" } ?? "Még nincs mérésed"
         return PSulyStatCard(symbol: "scalemass.fill", hue: hue, word: word,
@@ -159,6 +160,8 @@ struct PSulyStatus: View {
                         PSulyGoalTimeline(line: line, hue: hue).padding(.top, 4)
                     } else if let band = bandLine {
                         Text(band).font(PText.strong).foregroundStyle(hue.text)
+                    } else if let goal = goalLine {
+                        Text(goal).font(PText.strong).foregroundStyle(hue.text)
                     }
                     PSulyAgeLine(store: store)
                 }
@@ -168,7 +171,7 @@ struct PSulyStatus: View {
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([head.headline, head.sentence.isEmpty ? nil : head.sentence,
-                             line.map(PSulyGoalTimeline.spoken), bandLine,
+                             line.map(PSulyGoalTimeline.spoken), bandLine, line == nil ? goalLine : nil,
                              store.offline ? store.ageText.map { "Nincs net, a \($0) elmentett adatot látod" } : nil]
             .compactMap { $0?.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }.joined(separator: ". "))
         .accessibilityHint("Megnyitja a beszélgetést Atlasszal.")
@@ -186,6 +189,14 @@ struct PSulyStatus: View {
     }
 
     /// Holding a weight: the band in place of the bar („A sáv 81,0–83,0 kg").
+    /// The goal while the weeks' bar cannot show it (the trend stands or goes the other way), as the old goal row said
+    /// it: „A cél 82,0 kg · január 30.".
+    private var goalLine: String? {
+        guard let season = s.season, SulyCourse(trajectory: season.head.trajectory) != .maintain,
+              let target = season.weight.targetKg else { return nil }
+        return "A cél \(sulyKg(target)) kg" + (sulyDateText(season.pillars.weight.targetDate).map { " · \($0)" } ?? "")
+    }
+
     private var bandLine: String? {
         guard let season = s.season, SulyCourse(trajectory: season.head.trajectory) == .maintain,
               let band = season.weight.band ?? season.pillars.weight.band else { return nil }
@@ -236,7 +247,8 @@ struct PSulyGoalTimeline: View {
     var body: some View {
         VStack(spacing: 8) {
             Canvas { ctx, size in
-                let n = max(line.weeks, 1)
+                // past a year of weeks the pieces would be thinner than a hairline: one plain bar then
+                let n = line.weeks > 52 ? 1 : max(line.weeks, 1)
                 let gap: CGFloat = n > 20 ? 1.5 : 4
                 let w = (size.width - gap * CGFloat(n - 1)) / CGFloat(n)
                 for k in 0..<n {

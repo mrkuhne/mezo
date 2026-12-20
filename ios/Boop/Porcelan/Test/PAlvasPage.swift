@@ -52,7 +52,7 @@ struct PAlvasPage: View {
         .sheet(isPresented: $info) { PScoreInfoSheet(kind: .alvas).pcSheetStyle() }
         .sheet(isPresented: $deepOpen) { PAlvasDeepSheet(brief: brief, ask: ask).pcSheetStyle([.large]) }
         .navigationDestination(isPresented: $historyOpen) {
-            PAlvasHistoryPage(brief: brief, onBack: { historyOpen = false })
+            PAlvasHistoryPage(brief: brief, onBack: { historyOpen = false }).vkPage()
         }
         .task { await vitals?.load() }
         .toolbar(.hidden, for: .navigationBar)
