@@ -23,97 +23,70 @@ shows only the picture rounds (the scenes `merleg`, `ebredes`, `alvas`), the A1 
 | Ma: the Alvás score tile | row 8 | the sleep **score** page, not this one (unchanged) |
 | The bedtime reminder's notification | — | opens no page (checked: its taps route to the daily-loop covers only) |
 
-## Screens (second cut, owner 2026-12-19)
+## Screens (final cut, owner rounds 2026-12-19 → 12-20)
 
-The owner rejected the first cut's three inner tabs („nagyon sok a bloat info … rendezetlenek a szövegek … a napló meg
-egy végtelen görgetés") and chose, in three answers: **one page with doors**; the week page's day shows **weight,
-eaten, burned, the workout's part apart**; **Alvás the same way**.
+The owner rejected the first cut's inner tabs, then the wide graphic cards, and shaped the page in rounds: a reference
+picture (small stacked cards left, the figure large right, one wide card below), bell and settings back in the head, no
+pace dial, no „Súly rögzítése" button (the „+" logs it), no Atlas mark, one hue in every chart, verdict and Atlas's
+sentence in **one** card, the drawers' charts **C, B, B**, then every list on both pages as **swipeable cards** — except
+Alvás „Mit tehetsz", which stays a list.
 
-- `PTestWeightPage` — hero (pace dial + scale, headline, „Súly rögzítése"), `PSulyTrendCard` (trend + weekly pace vs
-  plan, the one coloured card), `PSulyGoal` (the goal's road `PCGoalRoad`: start · now · goal or the band; done · left
-  · weeks; Rutin door; no Rutin: the count), `PSulyDoors` (A hét with its 7 day dots · 12 hét with a spark · Test with
-  the fat %), ask Atlas. States: loaded, bones, error / no net with retry, cached „Nincs net" line, no Rutin, empty.
-- `PSulyHetPage` (pushed) — `PWeekPager`: the week's name between two arrows, swiped sideways back 12 weeks; the
-  week's average and step, eaten / burned per day averages, workouts; `PCEnergyWeek` (weight beads over eaten vs
-  burned bars, workout part solid) + `PCEnergyKey`; the days newest first (weight, note, eaten · burned · workout with
-  its name). Energy read per shown week: intake days (`TestadatokStore.days`), today's eaten (`kajaDay`), Health
-  active energy (`VitalsStore.days`, 90 days), workouts (`movementDays` + `dayMovement`). No server change.
-- `PSulyCurveSheet` (drawer) — 12 weeks' numbers, `PCWeighChart` (every weigh-in, the trend, the goal), the Rutin's
-  road (`PCPlanCurve`), the weeks' averages with their steps (the old Napló's weekly averages).
-- `PSulyBodySheet` (drawer) — fat % · lean · BMI, the two 90-day lines, the body explainer inline, ask Atlas.
-- `PSulyInfoSheet` — the pace explainer.
-- `PAlvasPage` — hero (sleep score + `ebredes`), the night card (opens `PAlvasNightSheet`), Atlas's sentence, two doors
-  (Mélyalvás with mini bars · Előzmények with the 7 nights' average), Pulzus (hidden area), „Mit tehetsz" with the
-  bedtime reminder, ask Atlas.
-- `PAlvasDeepSheet` (drawer) — today · week average · best, the 7 bars, „Ami hatott rá" (the old Hét tab).
-- `PAlvasHistoryPage` (pushed) — `PWeekPager` over the nights the phone keeps (`VitalsStore.nights`, 31): average,
-  best night, bars, nights with deep minutes where the brief has them (the old Előzmények tab, now week by week).
+- `PTestWeightPage` — head: back · „i" (pace explainer) · bell · gear. `PSulyTop`: three stat cards (today's weight ·
+  weekly pace · fat %) beside the `merleg` figure (hidden at accessibility sizes); each card opens its page or drawer.
+  `PSulyStatus`: the one card with the verdict, Atlas's full sentence and `PSulyGoalTimeline` (the weeks to the goal as
+  one bar, the goal's date); tapping it opens the chat. States: loaded, bones, error / no net with retry, cached line,
+  no Rutin (the weigh-in count), empty.
+- `PSulyHetPage` (pushed) — `PWeekPager` with arrows, 12 weeks back; the week's average, step, eaten / burned
+  averages, workouts; the days as a **carousel of day cards** (weight or „nem mértél", eaten and burned bars, the
+  workout or „Nem edzettél", the note). Energy read as before, no server change.
+- `PSulyCurveSheet` (drawer) — „Hétről hétre": the trend's change week by week as bars with the plan's line (B); the
+  Rutin's road (`PCPlanCurve`) with the Rutin door; „Heti átlagok" as a **carousel**.
+- `PSulyBodySheet` (drawer) — fat % · lean · BMI as then-and-now (B), the 90-day count, the explainer, ask Atlas.
+- `PAlvasPage` — the same shape: head with „i" · bell · gear; three stat cards (Az éjszaka → night sheet · Mély alvás →
+  deep drawer · Heti átlag → history) beside the `ebredes` figure; the status card (score dial, headline, Atlas's
+  sentence, opens the chat); resting pulse row (hidden area as today); „Mit tehetsz" list with the bedtime reminder.
+- `PAlvasDeepSheet` (drawer) — the 7 bars with their minutes on top, today · average · best, „Ami hatott rá" as a
+  **carousel**.
+- `PAlvasHistoryPage` (pushed) — the average, the nights as a **carousel of night cards**, newest first (length, bar,
+  deep minutes or „nincs szakaszadat").
 - `PAlvasNightSheet` — unchanged from the first cut.
 
 ## Parity list (83 rows: 83 megvan)
 
-**Súly page (43):** back · log action (primary button) · pace dial with its spoken label · head line and sentence ·
-the head's no-net / server-error words · three tabs (and `-sulyTab`) · pull to refresh · reload on open · both
-explainers (header „i" and the Test tab's row) · Ma: today's weigh-in line, this week's count, the direction (arrow +
-spoken), the cached-data line, the trend, the goal or the band, the weekly rate with the plan's („terv 0,4"), the
-no-Rutin count („N mérés eddig"), the curve against the plan with its week labels and trailing („12 hét"), done ·
-left · weeks on this pace, the curve's empty line, this week's weigh-ins (count, rows with weekday · date, source or
-note, kg, the pencil for a note), the empty week line, the goal's door to the Rutin (only while the Rutin page is
-shown, as today), ask Atlas · Test: fat %, lean kg and BMI with direction, „BMI · nincs magasság", the cached line,
-the two 90-day lines with first date, „ma" and the source line, the Feelfit empty note, ask Atlas · Napló: twelve weeks
-by week with their average, the empty note, the older-weigh-ins line · the loading and failed states of every tab.
-
-**Alvás page (30):** back · „i" → the score's explainer · score dial and its spoken label · headline · Atlas's
-sentence (now in Atlas's own note, once) · three tabs (and `-previewRoomTab`) · the night card → the night's details ·
-total sleep · deep sleep with its week direction · resting pulse · bed and wake times · the hypnogram with its times
-(its footnote is spoken) · the pulse door (hidden area, as today) · the bedtime reminder's switch with its time (the
-old icon grid's „Lefekvés" and the step's „Emlékeztess" are one switch now) · the grid's „Előzmények" and „Mi hat rá"
-are the tabs themselves · Hét: seven days of deep sleep with labels and average, the no-week line, average · best ·
-today (with direction), what affected it · Előzmények: the days, newest first, with bars, the empty note · „Mit
-tehetsz": the steps (time, title, line, done or planned), the no-stages line, tonight's tip · ask Atlas (three).
-
-**Night sheet (10):** the night's length as title · the sleeping scene · Mély with its delta to the week · Elalvás with
-the wake time · the stages with four clock times · the legend (stage, time, share) · the no-stages line · seven days of
-deep sleep · Atlas's reading · the no-data note.
-
-**From the prototype, left out on purpose:** its 30 / 90 day switch and the gap-to-trend number (today's page has
-neither; nothing is invented).
+Every row of the first cut's list stands (Súly 43, Alvás 30, night sheet 10). Moved, not lost: the log action → the
+„+" logger; the pace dial's value → the „Heti tempó" card (spoken label kept); „Kérdezd Atlast" → the status card; the
+Rutin door → the 12 weeks' drawer; the three Alvás tabs → the two stat cards and their pages; this week's weigh-ins →
+the week page's day cards. Left out on purpose, as before: the prototype's 30 / 90 day switch and gap-to-trend number.
 
 ## Az én döntéseim (he can correct them)
 
-- **No inner tabs**; the first cut's `PCInnerTabs` is removed from the kit. Doors are raised tiles; drawers open large.
-- **New kit parts** (all in `PCSubpage.swift`, native vector): `PCGoalRoad`, `PCWeighChart`, `PCEnergyWeek` +
-  `PCEnergyKey`; `PCWeekBars` gained `lit:`. Kept from the first cut: `PCPlanCurve`, `PCHypnogram`, `PCStageLegend`.
-- **Eaten wears the food hue, burned the training hue** on the week page, so the source reads at a glance.
-- **Burned = Health's active energy**, the workout's part inside it (never added on top); a day without active energy
-  falls back to the movement day's own burn.
-- **Text diet**: with data the Súly head's sentence is spoken, not shown (it repeats the trend card and the goal's
-  road); the Alvás night card drops the clock times (they stand in „Mit tehetsz"); the hypnogram lives in the night
-  sheet only.
-- **The 12 weeks' first number is labelled with its date** (the trend may start later than 12 weeks back).
-
-## The owner's question (one)
-
-The weight page's colour: **türkiz** (as its card on the Test page and the prototype; my pick) or **lila** (the Test
-page's). The sleep page is violet either way (Alvás's own colour is the Test page's). For the Ma score pages he chose
-„saját szín" (#275).
+- **Súly türkiz, Alvás lila**, each in one hue across its charts.
+- **Weeks change by the arrows only** on the week page and the history page: a sideways swipe now pages the cards, and
+  the two gestures would fight. (Before, a swipe also changed the week.)
+- **Carousels become a plain stack at the largest text sizes** (the kit part does this); the figure hides there.
+- **Equal card heights**: a day without a workout says „Nem edzettél", so the cards do not jump while swiping.
+- Kit: `PCSubpage.swift` keeps `PCPlanCurve`, `PCHypnogram`, `PCStageLegend`, `PCWeekBars` (now with numbers on the
+  bars); the first cut's inner tabs and the unused charts are removed.
 
 ## Kész, ha…
 
 - [ ] Parity: 83 / 83 rows *megvan*, with stills or tests.
 - [ ] Switch off: the old Súly room, Alvás room and sleep sheet unchanged (app tests pass, one still each).
-- [ ] Entries: the Test page's two cards, a chat link, a habit, `-previewRoom suly|alvas` land on the new pages.
+- [ ] Entries: the Test page's two cards, a chat link, a habit, `-previewRoom suly|alvas` land on the new pages; every
+      stat card and the status card open their target.
 - [ ] Looks: light and dark, largest accessibility size, the smallest iPhone, loading / error / no net / no Rutin /
-      empty states, Reduce Motion.
+      empty states, Reduce Motion; the carousels swipe and stack at the largest size.
 - [ ] VoiceOver: every control labelled, removed texts spoken, the figures hidden.
 - [ ] Canon: one coloured card, the hue, one scene per screen, `PCSymbol` everywhere, checked against `kanon.md`,
       `kepek.md`, `docs/IZLES.md`.
 - [ ] Gates: `xcodebuild test` BoopKit and Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` rows 24 and 24b, `kanon.md` §10 (inner tabs, plan curve and night charts), `boop-ios.md`,
-      roadmap + milestone, decision in `14-decisions.md`.
+- [ ] Books: `terkep.md` rows 24 and 24b, `kanon.md` §10 (stat cards beside the figure, one status card, lists as
+      swipeable cards except action lists), `boop-ios.md`, roadmap + milestone, decision in `14-decisions.md`,
+      `docs/IZLES.md` lines for what he rejected.
 - [ ] Shipped: merged to main. **Phone install: later**, the owner's word (2026-12-19, „majd telepítjük később").
 
 ## Amire most adsz engedélyt
 
 Merge to main after the gates and a fresh review. **No picture spending** (0 USD; the ledger stands at 9,67 USD of the
-10). No phone install. The shared kit gets one **new** file (`PCSubpage.swift`); no existing kit or shell file changes.
+10; the figures are existing scenes). **No phone install** in this run. The shared kit gets one **new** file
+(`PCSubpage.swift`); no existing kit or shell file changes.
