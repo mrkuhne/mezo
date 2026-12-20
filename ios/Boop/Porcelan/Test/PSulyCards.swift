@@ -168,7 +168,9 @@ struct PSulyStatus: View {
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([head.headline, head.sentence.isEmpty ? nil : head.sentence,
-                             line.map(PSulyGoalTimeline.spoken), bandLine].compactMap { $0 }.joined(separator: ". "))
+                             line.map(PSulyGoalTimeline.spoken), bandLine,
+                             store.offline ? store.ageText.map { "Nincs net, a \($0) elmentett adatot látod" } : nil]
+            .compactMap { $0?.trimmingCharacters(in: CharacterSet(charactersIn: ". ")) }.joined(separator: ". "))
         .accessibilityHint("Megnyitja a beszélgetést Atlasszal.")
         .accessibilityAddTraits(.isButton)
     }
