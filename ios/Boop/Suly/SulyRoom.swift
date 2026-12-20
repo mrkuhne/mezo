@@ -30,10 +30,20 @@ struct SulyRoom: View {
         return ("A súlyod", "Töltöm a trendedet…")
     }
 
+    /// The shared door (row 24, `mezo-r36n9.421.16`): with the „Új kinézet" switch on every entry that reaches this
+    /// room (an old page's drill, a habit, a notification) lands on the Porcelán page; off, the room is unchanged.
     var body: some View {
+        if PCLook.on {
+            PTestWeightPage(onBack: { if let closeRoom { closeRoom() } else { dismiss() } })
+        } else {
+            room
+        }
+    }
+
+    private var room: some View {
         let h = head
         let score = store?.score
-        ScrollView {
+        return ScrollView {
             VStack(spacing: VK.gap) {
                 hero(h, score: score)
                 VStack(spacing: VK.gap) {

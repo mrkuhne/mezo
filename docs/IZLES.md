@@ -40,6 +40,10 @@
 - **Kategóriacím, amit a tartalom úgyis elárul** („nem kell kiírni, hogy Szokások”, 2026-12-13).
 - **Alcím minden alá**, sablonos dicséret vagy töltelékmondat („Jó nap volt”, 2026-12-13).
 - **Ugyanaz az értesítésjel minden kártyán** (2026-12-13).
+- **Széles, grafikonos kártyák egy aloldal tetején** és ütem-számlap a Súlyon (2026-12-19, Súly: „nagyon nem. küldtem egy
+  referencet, ilyesmire gondoltam”; „84 ütem herot engedjük el”). Helyette kis kártyák egymás alatt, mellettük a figura.
+- **Több szín egy grafikonon**, Atlas-ikon az üzenetkártyán, külön ítélet- és Atlas-kártya (2026-12-19, Súly: „megint három
+  különböző színt haszálunk”, „az atlas ikon nem kell mégse”, „Igen, egy kártya”).
 - **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel: a Porcelánban a vezérlők, például nyíl, pipa, plusz, egyvonalas
   jelek maradnak, minden más jel a saját agyag ikonkészletből jön, #263), „Mezo” a feliratokban (#260).
 
@@ -65,3 +69,6 @@
 - **A rögzített étkezések nem idővonalon vannak, és nincs rajtuk időpont** (2026-12-19: „ez a timeline így nem tetszik”, „az hogy hánykor logoltam tökre nem fontos”): egy kártyán sorok, elöl Atlas pontszáma, a név, és egy sorban a fehérje, szénhidrát, zsír és a kalória egyforma súllyal („a kcal ne subtitle legyen”). A célok és a tényezők előbb jönnek, mint amit már rögzített.
 - **Pontszámon nincs mozgó csillogás** (2026-12-19: „a jobb felső sarkában legyen egy pici spark szerűség inkább, nem kell mozognia”): Atlas pontszámát egy kicsi, álló szikra jelöli a kör sarkán.
 - **A makróknak saját ikonjuk van** (2026-12-19: „kapjon saját ikont a makró”): csirkecomb, cipó, fél avokádó; a villám, a levél és a csepp mást jelent.
+- **Az aloldalak listái lapozható kártyák** (2026-12-19, Súly és Alvás: „mindenhol ahol listák vannak most a súly és alvás
+  aloldalon, azokat váltsuk le kérlek carouselre lapozható kártyákra”); a teendők listája marad lista („az alvásnál a mit
+  tehetsz maradhat lista, bocs”).

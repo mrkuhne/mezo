@@ -19,9 +19,19 @@ struct AlvasRoom: View {
 
     private static let hue = VK.alvas2
 
+    /// The shared door (row 24b, `mezo-r36n9.421.16`): with the „Új kinézet" switch on every entry of the room (the
+    /// Test page's card, a habit, the chat, an old page's drill) lands on the Porcelán page; off, the room is unchanged.
     var body: some View {
+        if PCLook.on {
+            PAlvasPage(brief: brief, ctx: ctx, onLink: onLink, onBack: back)
+        } else {
+            room
+        }
+    }
+
+    private var room: some View {
         let c = maiCopy(brief, .alvas)
-        ScrollView {
+        return ScrollView {
             VStack(spacing: VK.gap) {
                 hero(c)
                 VStack(spacing: VK.gap) {

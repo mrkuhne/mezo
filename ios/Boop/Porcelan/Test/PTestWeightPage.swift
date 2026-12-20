@@ -2,288 +2,191 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The weight trend in Porcelán** (experiment mezo-r36n9.438): the representative detail of the Test page and the
-/// Porcelán face of the Súly entry. Same store as the Súly room (`SulyStore`) and the same log action
-/// (`openPick(.quick(.weight))` → the shell's `WeightSheet`); no new logic. Header: a back button instead of the wordmark.
+/// **The Súly page in Atlas · Porcelán** (row 24, `mezo-r36n9.421.16`). Owner, 2026-12-19: one calm page with no
+/// inner tabs, built after his reference picture: three small cards on the left (today's weight → the week page, the
+/// weekly pace → the 12 weeks' drawer, body fat → the body drawer) with the scale figure large on the right; under them
+/// one card with the verdict, Atlas's whole sentence and the weeks to the goal as a bar (→ the chat); the Rutin opens
+/// from the 12 weeks' drawer. The head carries the bell and the settings. No pace dial and no log button
+/// (the „+" logs weight). The same store (`SulyStore`), the same two explainers; no new logic. Opened by
+/// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
 struct PTestWeightPage: View {
     let onBack: () -> Void
 
     @Environment(SulyStore.self) private var store: SulyStore?
-    @Environment(VitalsStore.self) private var vitals: VitalsStore?
-    @Environment(\.openPick) private var openPick
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// 30 or 90 days of trend.
-    @State private var days = 30
+    @Environment(\.openDestination) private var openDestination
+    @Environment(\.openAccount) private var openAccount
+    @Environment(\.openBell) private var openBell
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
+    @State private var info: SulyInfo?
+    @State private var weekOpen = false
+    @State private var curveOpen = false
+    @State private var evadNext = false
+    @State private var bodyOpen = false
 
-    private var today: String { vitals?.today.isEmpty == false ? vitals!.today : testDay(Date()) }
-    private var snapshot: SulySnapshot? { store?.snapshot }
-    private var reading: WeightReading { weightReading(snapshot, today: today) }
-
-    /// The trend's points for the chosen window, oldest first.
-    private var trend: [SulyTrendPoint] {
-        let todayNo = vitalsDayNumber(today) ?? 0
-        return (snapshot?.trend?.ewmaSeries ?? []).filter { (vitalsDayNumber($0.date) ?? .min) > todayNo - days }
-            .sorted { $0.date < $1.date }
+    init(onBack: @escaping () -> Void) {
+        self.onBack = onBack
+        #if DEBUG
+        // Simulator review: `-sulyOpen het|gorbe|test` opens that door at once.
+        switch UserDefaults.standard.string(forKey: "sulyOpen") {
+        case "het": _weekOpen = State(initialValue: true)
+        case "gorbe": _curveOpen = State(initialValue: true)
+        case "test": _bodyOpen = State(initialValue: true)
+        default: break
+        }
+        #endif
     }
 
     var body: some View {
         PCPage(tab: .test, lean: nil) {
             HStack(spacing: 8) {
+                // back on the left; the explainer, the bell and the settings on the right, as on the main pages
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
-                PCWordmark(compact: true)
+                PCRoundButton("info", label: PSulyText.rule.title, size: 40) { info = PSulyText.rule }
+                PCBellButton(count: csengo?.count ?? 0) { openBell() }
+                PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular) { openAccount() }
             }
             .frame(height: 48)
         } content: {
-            if snapshot == nil {
-                empty
+            PSulyTop(s: store?.snapshot, head: head, hue: Self.hue, openWeek: { weekOpen = true },
+                     openCurve: { curveOpen = true }, openBody: { bodyOpen = true })
+            if let store, let s = store.snapshot {
+                VStack(spacing: PC.gap * 2) {
+                    PSulyStatus(s: s, head: head, hue: Self.hue, store: store, ask: ask)
+                }
             } else {
-                hero
-                chart
-                readings
-                bodyGroup
-                logs
+                PSulyBlockState(store: store)
+                PSulyAsk(title: "Kérdezd Atlast a súlyodról", ask: ask)
             }
-            PCPrimaryButton("Súly rögzítése", symbol: "plus") { openPick(.quick(.weight)) }
         }
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: days)
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: snapshot != nil)
         .refreshable { await store?.load(force: true) }
+        // Opening the page reads again: the scale's morning weigh-in reaches the server through the Health sync,
+        // which bumps no tick (the same as the old room).
         .task { await store?.load(force: true) }
+        .sheet(item: Binding(get: { [i = info] in i }, set: { info = $0 })) { i in
+            PSulyInfoSheet(info: i, hue: Self.hue).pcSheetStyle()
+        }
+        .sheet(isPresented: $curveOpen, onDismiss: {
+            // the drawer's Rutin door opens once the drawer is down
+            if evadNext { evadNext = false; openDestination(.room(RoomEntry(.evad, tab: "Terv"))) }
+        }) {
+            if let s = store?.snapshot {
+                PSulyCurveSheet(s: s, hue: Self.hue, openEvad: { evadNext = true; curveOpen = false }).pcSheetStyle([.large])
+            }
+        }
+        .sheet(isPresented: $bodyOpen) {
+            if let store { PSulyBodySheet(store: store, hue: Self.hue, ask: ask).pcSheetStyle([.large]) }
+        }
+        .navigationDestination(isPresented: $weekOpen) {
+            PSulyHetPage(store: store, hue: Self.hue, onBack: { weekOpen = false }).vkPage()
+        }
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    // MARK: - States
+    private func ask() { openDestination(.chat) }
 
-    @ViewBuilder private var empty: some View {
+    /// The page's hue. The prototype wore teal under the violet Test page (the weight card on the Test page is teal);
+    /// the owner chooses in the look round. `-pSulyHue test` shows the Test page's violet for the comparison still.
+    static var hue: PCHue {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pSulyHue") == "test" { return .lavender }
+        #endif
+        return .recovery
+    }
+
+    // MARK: - The head's words (shown while there is no data, spoken with it)
+
+    private var head: SulyHead {
+        if let store, store.snapshot != nil { return store.head }
         if let p = store?.problem {
-            PCAtlasNote(title: "A súlyodat most nem érem el",
-                        text: p == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.")
-        } else {
-            PCWell(padding: 18, radius: PC.tileRadius) {
-                VStack(alignment: .leading, spacing: 10) {
-                    PCBone(width: 160, height: 28); PCBone(height: 120, radius: 14)
-                }
-            }
-            .accessibilityLabel("Betöltés")
+            return SulyHead(headline: "A súlyodat most nem érem el",
+                            sentence: p == .offline ? "Nincs net, és még nincs elmentett adatom." : "A szerver most nem válaszolt.")
         }
+        return SulyHead(headline: "A súlyod", sentence: "Töltöm a trendedet…")
     }
 
-    // MARK: - Hero
+}
 
-    /// The scale, the trend as the one number with its weekly rate as arrow + figure; the goal as a flag, a bar and the
-    /// kilos left. „Súlytrend", the goal sentence and the offline sentence go to VoiceOver.
-    private var hero: some View {
-        let r = reading
-        let hue = PCHue.recovery
-        let spoken = ["Súlytrend", r.trendKg.map { "\(testNum($0)) kilogramm" },
-                      r.kgPerWeek.map { "\(testSigned($0)) kilogramm hetente" }, goalLine(r),
-                      store?.ageText.map { "\($0) adat, nincs net" }].compactMap { $0 }.joined(separator: ". ")
-        return VStack(alignment: .leading, spacing: PC.gap) {
-            PCCheckinFigure("merleg", height: 210) {
-                PCObject("pc-obj-test", fallback: "scalemass.fill", hue: hue, size: 132)
-            }
-            .frame(maxWidth: .infinity)
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(r.trendKg.map { testNum($0) } ?? "–").font(PCFont.number(56, .semibold, relativeTo: .largeTitle))
-                        .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    if r.trendKg != nil { Text("kg").font(.system(.title2, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3) }
-                    Spacer(minLength: 0)
-                    if let rate = r.kgPerWeek {
-                        HStack(spacing: 4) {
-                            PCSymbol(rate > 0.04 ? "arrow.up.right" : (rate < -0.04 ? "arrow.down.right" : "arrow.right"))
-                                .font(.headline.weight(.bold))
-                            Text(testSigned(rate)).font(PCFont.number(20, .semibold, relativeTo: .title3))
-                        }
-                        .foregroundStyle(verdictColor(r.verdict))
-                    }
-                    if store?.ageText != nil {
-                        Image(systemName: "wifi.slash").font(.subheadline).foregroundStyle(PC.ink3)
-                    }
+// MARK: - The explainer sheet
+
+/// One of the page's two explainers („Honnan tudom, hogy pályán vagy?", „Honnan jön a testzsír és az izom?") on the
+/// approved sheet ground, built like the score's explainer (`PScoreInfoSheet`): the glyph in the page's hue, the
+/// title, the words as flat text (bold kept), a close button. No scene: the page behind it has one.
+struct PSulyInfoSheet: View {
+    let info: SulyInfo
+    let hue: PCHue
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                HStack(alignment: .center, spacing: 12) {
+                    PCGlyphSeat("scalemass.fill", hue: hue, size: 44)
+                    Text(info.title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                        .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                    Spacer(minLength: 8)
+                    PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
                 }
-                goalMarker(r)
+                ForEach(Array(PSulyText.blocks(info.body).enumerated()), id: \.offset) { _, block in
+                    ((try? AttributedString(markdown: block, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                        .map(Text.init) ?? Text(block))
+                        .font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
+                }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken)
+            .padding(.horizontal, PC.margin).padding(.top, 26).padding(.bottom, 28)
         }
+        .scrollIndicators(.hidden)
+        .background { PCGround().ignoresSafeArea() }
+        .environment(\.pcSkin, .test)
+    }
+}
+
+/// The Porcelán page's own words (pure, tested in `PSulyAlvasTests`). The two explainers say what the old room's say,
+/// in today's names: Rutin instead of „évad", Atlas instead of „Boop"; the pace score left with the dial (owner 2026-12-19).
+enum PSulyText {
+    static let rule = SulyInfo(title: "Honnan tudom, hogy pályán vagy?", body: """
+A mérleg napról napra ugrál, ezért nem egy mérést nézek, hanem a **trendedet**: a méréseid kisimított vonalát, amit a szerver minden mérés után újraszámol.
+
+A **tempód** a trended elmúlt négy hetének heti változása. Ezt mérem a Rutin tervezett heti üteméhez: ha közel jársz hozzá, pályán vagy; ha lassabb vagy gyorsabb, azt is megmondom. Hogy nem túl gyors-e, azt a Rutin őrei nézik (az erőd és az izmod).
+
+Tartó Rutinnál azt nézem, a trended a tartó sávon belül van-e.
+
+Rutin nélkül nincs mit követni: a trended és a méréseid viszont itt vannak. A célt a Rutinban állítod.
+""")
+
+    static let body = SulyInfo(title: "Honnan jön a testzsír és az izom?", body: """
+A Feelfit mérleg minden méréskor az Apple Egészségbe írja a testzsír százalékot és az izomtömeget; Atlas onnan olvassa, a telefonon.
+
+Egy mérés sosem a te tested: a mérleg a lábadon átfolyó áram ellenállásából becsül, és ezt a hidratáltság is mozgatja. Ezért azt nézd, **mennyit változott 90 nap alatt**, ne egy mérést. Harminc napnál régebbi mérést már nem mondok „mostaninak”.
+
+A BMI a trended súlyából és a profilod magasságából számolt szám — tájékoztató, izmos testnél félrevezet.
+""")
+
+    /// The text's paragraphs (blank-line separated), the words unchanged.
+    static func blocks(_ text: String) -> [String] {
+        text.components(separatedBy: "\n\n").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
     }
 
-    private func verdictColor(_ v: WeightVerdict) -> Color {
-        switch v { case .better: PC.better; case .worse: PC.worse; case .neutral: PC.ink2 }
+    /// „Ma mérve" · „Tegnap mérve" · „3 napja mérve".
+    static func when(_ daysAgo: Int) -> String {
+        daysAgo <= 0 ? "Ma mérve" : (daysAgo == 1 ? "Tegnap mérve" : "\(daysAgo) napja mérve")
     }
 
-    /// The goal drawn: flag + target, a progress bar from where the 30-day trend began, the kilos left.
-    @ViewBuilder private func goalMarker(_ r: WeightReading) -> some View {
-        if r.hasSeason, let t = r.targetKg {
-            let left: Double? = r.trendKg.map { k in
-                switch r.course { case .cut: k - t; case .bulk: t - k; case .maintain: abs(k - t) }
-            }
-            let rr = left.map { ($0 * 10).rounded() / 10 }
-            let frac: Double? = {
-                guard r.course != .maintain, let k = r.trendKg, let s0 = r.series.first, abs(s0 - t) > 0.05 else { return nil }
-                return min(max((s0 - k) / (s0 - t), 0), 1)
-            }()
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 6) {
-                    PCSymbol("flag.checkered").font(.subheadline.weight(.semibold))
-                    Text("\(testKg(t)) kg").font(PCFont.number(18, .semibold, relativeTo: .body))
-                    Spacer(minLength: 0)
-                    if let rr { Text(rr < 0.1 ? "elérted" : "−\(testNum(rr)) kg").font(PCFont.bodyStrong) }
-                }
-                .foregroundStyle(PC.coolDeep)
-                if let frac { PCBar(fraction: frac, hue: .recovery, height: 8) }
-            }
-        } else if r.hasSeason {
-            Image(systemName: "equal.circle").font(.subheadline.weight(.semibold)).foregroundStyle(PC.coolDeep)
-        }
+    /// The weekly rate's spoken direction, the same thresholds as the old room's head.
+    static func direction(_ rate: Double?) -> String {
+        guard let rate else { return "a trendhez még kevés a mérés" }
+        return rate < -0.05 ? "a trend tovább csúszik lefelé" : (rate > 0.05 ? "a trend felfelé megy" : "a trend áll")
     }
 
-    private func goalLine(_ r: WeightReading) -> String? {
-        guard r.hasSeason else { return nil }
-        let word = switch r.course { case .cut: "fogyás"; case .bulk: "izomépítés"; case .maintain: "súlytartás" }
-        guard let t = r.targetKg else { return "Rutin: \(word)" }
-        var s = "Cél: \(testKg(t)) kg · \(word)"
-        if let k = r.trendKg {
-            let left = switch r.course { case .cut: k - t; case .bulk: t - k; case .maintain: abs(k - t) }
-            let rr = (left * 10).rounded() / 10
-            s += rr < 0.1 ? " · elérted a célt" : " · még \(testNum(rr)) kg"
-        }
-        return s
+    /// The planned weekly rate beside the actual one („terv 0,4", with the plan's way when the trend runs the other way).
+    static func planned(rate: Double?, plan: Double?) -> String? {
+        guard let plan else { return nil }
+        let wrongWay = rate.map { ($0 > 0) != (plan > 0) } ?? false
+        return "terv \(sulyKg(abs(plan)))" + (wrongWay ? (plan > 0 ? " felfelé" : " lefelé") : "")
     }
 
-    // MARK: - Trend chart (30 / 90 days)
-
-    private var chart: some View {
-        let pts = trend
-        return VStack(alignment: .leading, spacing: PC.gap) {
-            HStack(spacing: 8) {
-                PCChip("30 nap", selected: days == 30) { days = 30 }
-                PCChip("90 nap", selected: days == 90) { days = 90 }
-                Spacer(minLength: 0)
-            }
-            PCWell(padding: 16, radius: PC.tileRadius) {
-                if pts.count > 1 {
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack {
-                            Text(testNum(pts.map(\.trendKg).max() ?? 0)).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                            Spacer()
-                            Text(testNum(pts.map(\.trendKg).min() ?? 0)).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        }
-                        PCSpark(values: pts.map { Optional($0.trendKg) }, hue: .recovery, target: goalTarget(pts))
-                            .frame(height: 170)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Súlytrend az elmúlt \(days) napban, \(sulyDateText(String(pts.first?.date.prefix(10) ?? "")) ?? "")–\(sulyDateText(String(pts.last?.date.prefix(10) ?? "")) ?? ""): \(testNum(pts.first?.trendKg ?? 0)) kilóról \(testNum(pts.last?.trendKg ?? 0)) kilóra, legalacsonyabb \(testNum(pts.map(\.trendKg).min() ?? 0)), legmagasabb \(testNum(pts.map(\.trendKg).max() ?? 0))")
-                } else {
-                    Text("Ehhez az időszakhoz még kevés a mérés.")
-                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-
-    /// The goal as a dashed line, only when it sits near the trend (a far-off goal would flatten the line).
-    private func goalTarget(_ pts: [SulyTrendPoint]) -> Double? {
-        guard reading.hasSeason, let t = reading.targetKg else { return nil }
-        let v = pts.map(\.trendKg)
-        guard let lo = v.min(), let hi = v.max() else { return nil }
-        return (t >= lo - 3 && t <= hi + 3) ? t : nil
-    }
-
-    // MARK: - Latest weigh-in and distance to the trend
-
-    /// Icon + number pairs: the scale and the last weigh-in, an arrow and the gap to the trend, BMI. The words
-    /// („Ma mérve", „a trendhez képest") are spoken.
-    private var readings: some View {
-        let r = reading
-        let when: String? = r.lastWeighInDaysAgo.map { $0 <= 0 ? "Ma mérve" : ($0 == 1 ? "Tegnap mérve" : "\($0) napja mérve") }
-        let gap: Double? = {
-            guard let kg = r.latestKg, let t = r.trendKg else { return nil }
-            return ((kg - t) * 10).rounded() / 10
-        }()
-        let spoken = ["Utolsó mérés", when, r.latestKg.map { "\(testNum($0)) kilogramm" },
-                      gap.map { $0 == 0 ? "pont a trenden" : "\(testSigned($0)) kilogramm a trendhez" },
-                      store?.bmi.map { "BMI \(sulyKg($0))" }].compactMap { $0 }.joined(separator: ", ")
-        return PCWell(padding: 16, radius: PC.tileRadius, tint: .lavender) {
-            HStack(alignment: .center, spacing: 16) {
-                HStack(spacing: 8) {
-                    PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 26, plinth: false)
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text(r.latestKg.map { testNum($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3))
-                            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                        if let d = r.lastWeighInDaysAgo {
-                            Text(d <= 0 ? "ma" : (d == 1 ? "tegnap" : "\(d) napja")).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                        }
-                    }
-                }
-                if let gap {
-                    HStack(spacing: 4) {
-                        PCSymbol(gap > 0 ? "arrow.up.right" : (gap < 0 ? "arrow.down.right" : "arrow.right")).font(.subheadline.weight(.bold))
-                        Text(testSigned(gap)).font(PCFont.number(20, .semibold, relativeTo: .title3))
-                    }
-                    .foregroundStyle(PC.ink2)
-                }
-                Spacer(minLength: 0)
-                if let bmi = store?.bmi {
-                    VStack(alignment: .trailing, spacing: 0) {
-                        Text(sulyKg(bmi)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        Text("BMI").pcLabel()
-                    }
-                }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-    }
-
-    // MARK: - Body fat / lean (only when the scale gave them)
-
-    @ViewBuilder private var bodyGroup: some View {
-        let now = Date()
-        let fat = snapshot.flatMap { sulyLatest($0.fatPct, now: now) }
-        let lean = snapshot.flatMap { sulyLatest($0.leanKg, now: now) }
-        if fat != nil || lean != nil {
-            PCWell(padding: 16, radius: PC.tileRadius, tint: .sky) {
-                HStack(spacing: 20) {
-                    HStack(spacing: 8) {
-                        PCGlyphSeat("percent", hue: .recovery, size: 30)
-                        Text(fat.map { sulyKg($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        if fat != nil { Text("%").font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                    }
-                    HStack(spacing: 8) {
-                        PCGlyphSeat("figure.strengthtraining.traditional", hue: .recovery, size: 30)
-                        Text(lean.map { sulyKg($0) } ?? "–").font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        if lean != nil { Text("kg").font(PCFont.footnote).foregroundStyle(PC.ink3) }
-                    }
-                    Spacer(minLength: 0)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Testösszetétel a mérleged szerint, az Egészségen át: testzsír \(fat.map { sulyKg($0) + " százalék" } ?? "nincs"), izomtömeg \(lean.map { sulyKg($0) + " kilogramm" } ?? "nincs")")
-        }
-    }
-
-    // MARK: - Recent weigh-ins
-
-    @ViewBuilder private var logs: some View {
-        let recent = Array((snapshot?.logs ?? []).sorted { $0.date > $1.date }.prefix(5))
-        if !recent.isEmpty {
-            VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Legutóbbi mérések")
-                PCTray {
-                    ForEach(Array(recent.enumerated()), id: \.element.id) { i, log in
-                        if i > 0 { PCRule() }
-                        PCShelfRow(symbol: log.note == nil ? "scalemass.fill" : "pencil", hue: .recovery,
-                                   title: "\(sulyLogTitle(log, calendar: .current)) · \(sulyShortDate(log.date))",
-                                   line: log.note) {
-                            Text("\(sulyKg(log.kg)) kg").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                        }
-                    }
-                }
-            }
-        }
+    /// Weeks left on this pace to the goal; nil when the trend does not move towards it.
+    static func weeksLeft(left: Double, rate: Double) -> Int? {
+        abs(rate) > 0.01 && (left * rate) < 0 ? Int((abs(left) / abs(rate)).rounded(.up)) : nil
     }
 }
