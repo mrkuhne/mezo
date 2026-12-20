@@ -248,12 +248,11 @@ struct PMaSzakertokRow: View {
             }
         }
         .navigationDestination(isPresented: $pageOpen) {
-            SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage(Self.zoom).vkPage()
+            SzakertokDoor.page(store: store, zoom: Self.zoom, onClose: { pageOpen = false })
         }
         .sheet(isPresented: $todayOpen) {
-            SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
+            SzakertokDoor.today(store: store, onAll: { todayOpen = false; pageOpen = true },
                                 onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
-                .vkSheetStyle([.large])
         }
         .task { await store.load() }
         #if DEBUG
@@ -273,15 +272,7 @@ struct PMaSzakertokCard: View {
     /// „Hasznos” / „Nem hasznos” on the Monday weekly card (mezo-r36n9.457).
     var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
 
-    private func hue(_ e: SzExpertKey) -> PCHue {
-        switch e {
-        case .edzo: .load
-        case .szomnologus: .sleep
-        case .taplalkozo: .food
-        case .doki: .recovery
-        default: .action
-        }
-    }
+    private func hue(_ e: SzExpertKey) -> PCHue { PSzk.hue(e) }
     private func seat(_ k: SzKind) -> String {
         switch k {
         case .tick: "checkmark.circle"
@@ -319,16 +310,21 @@ struct PMaSzakertokCard: View {
                     let t = PMaSzakertokCard.copy(lead, allAnswered: d.allAnswered)
                     Button(action: onOpenToday) {
                         HStack(alignment: .top, spacing: 12) {
-                            PCGlyphSeat(seat(lead.kind), hue: h, size: 38)
-                            Text(t.text).font(PCFont.body).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            // row 4: the expert's own face, and Atlas names it (#234) — the old card's name chip
+                            PSzkFace(expert: e, size: 38)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(PSzk.voice(t.label)).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                Text(PSzk.voice(t.text)).font(PCFont.body).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                                    .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                            }
                             Spacer(minLength: 0)
                         }
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(t.label). \(t.text)")
+                    .accessibilityLabel("\(PSzk.voice(t.label)). \(PSzk.voice(t.text))")
                     .accessibilityHint("Megnyitja a szakértők mai kártyáit")
                     .accessibilityAddTraits(.isHeader)
                 }
@@ -406,6 +402,9 @@ struct PMaSzakertokCard: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")
+        } else {
+            // row 4: the old card's council when there is no experiment or record to draw
+            PSzkCouncil(size: 30, label: "Hét szakértő figyel rád")
         }
     }
 

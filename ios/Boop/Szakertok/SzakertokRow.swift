@@ -26,12 +26,11 @@ struct SzakertokRow: View {
             }
         }
         .navigationDestination(isPresented: $pageOpen) {
-            SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage(Self.zoom).vkPage()
+            SzakertokDoor.page(store: store, zoom: Self.zoom, onClose: { pageOpen = false })
         }
         .sheet(isPresented: $todayOpen) {
-            SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
+            SzakertokDoor.today(store: store, onAll: { todayOpen = false; pageOpen = true },
                                 onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
-                .vkSheetStyle([.large])
         }
         .task { await store.load() }
         #if DEBUG
