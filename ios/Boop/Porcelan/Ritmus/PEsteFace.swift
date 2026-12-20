@@ -76,6 +76,7 @@ struct PEstePage: View {
     private var spring: Animation? { reduceMotion ? nil : .spring(response: 0.5, dampingFraction: 0.85) }
 
     var body: some View {
+        ScrollViewReader { proxy in
         ScrollView {
             VStack(spacing: PC.groupGap) {
                 VStack(spacing: PC.gap) {
@@ -84,9 +85,19 @@ struct PEstePage: View {
                     if flow.showsSummary { PCAtlasNote(text: flow.boopText).transition(.opacity) }
                 }
                 if flow.showsSummary { summary.transition(.opacity) } else { steps.transition(.opacity) }
+                Color.clear.frame(height: 1).id("foot")
             }
             .padding(.horizontal, PC.margin).padding(.bottom, 32)
             .animation(spring, value: flow.showsSummary)
+        }
+        #if DEBUG
+        // stills: `-pEsteScroll YES` shows the page's foot
+        .task {
+            guard UserDefaults.standard.bool(forKey: "pEsteScroll") else { return }
+            try? await Task.sleep(for: .seconds(2))
+            proxy.scrollTo("foot", anchor: .bottom)
+        }
+        #endif
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -121,7 +132,8 @@ struct PEstePage: View {
                 Text(closed ? "Jó éjszakát" : "Zárjuk le a napot").font(PCFont.display(28, .semibold, relativeTo: .title))
                     .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                if closed && flow.offline { PEsteOfflinePill() }
+                // offline, Atlas's own note under the card already says the day waits on the phone for the net
+                if closed && flow.offline && !PEsteText.noteSaysOffline(flow.boopText) { PEsteOfflinePill() }
             }
         }
     }

@@ -6,6 +6,7 @@ import BoopDesign
 // with its tick, the goal's three outcomes, Atlas's own goals, the balance dial, the closed day's rows.
 
 /// The face's words that carry meaning (pure, tested in `PEsteTextTests`).
+@MainActor
 enum PEsteText {
     /// The scene card's overline: „LEZÁRVA · 21:33" once closed, „PÓTLÁS · TEGNAP" on a past day, else the minute.
     static func overline(closedLabel: String?, catchUpDay: String?) -> String {
@@ -27,6 +28,9 @@ enum PEsteText {
         "\(n). lépés: \(title)" + (done ? ", kész" : optional ? ", ha van kedved" : "")
     }
 
+    /// Atlas's note is the calm offline line: the offline pill would say the same words again.
+    static func noteSaysOffline(_ text: String) -> Bool { text == EsteFlow.offlineLine }
+
     /// The right side of one of Atlas's goals: what the data says, „még előtted" while it is still ahead, else nothing.
     static func goalResult(_ g: PlanGoalPayload) -> String {
         g.result.isEmpty ? (g.met == nil ? "még előtted" : "") : g.result
@@ -40,7 +44,7 @@ enum PEsteText {
 }
 
 /// One numbered step: the tick (a number pressed in until it is answered, then filled in the hue with a tick), the
-/// step's name, „ha van kedved" on the optional one, then its content. Flat on the table: only its controls are raised.
+/// step's name, then its content. Flat on the table: only its controls are raised.
 struct PEsteStep<Content: View>: View {
     let n: Int
     let title: String
@@ -63,7 +67,7 @@ struct PEsteStep<Content: View>: View {
                 .frame(width: 28, height: 28)
                 Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Spacer(minLength: 8)
-                if optional { Text("ha van kedved").font(PCFont.footnote).foregroundStyle(PC.ink2) }
+                // „ha van kedved" is not repeated here: the sentence row under it says it (spoken in the label)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             .accessibilityElement(children: .ignore)

@@ -29,6 +29,12 @@ struct PEsteTests {
         #expect(PEsteText.stepSpoken(4, "Mesélj", done: false, optional: true) == "4. lépés: Mesélj, ha van kedved")
     }
 
+    /// Offline the note says it already: the pill is not shown twice.
+    @Test func offlinePillGivesWayToTheNote() {
+        #expect(PEsteText.noteSaysOffline(EsteFlow.offlineLine))
+        #expect(!PEsteText.noteSaysOffline(EsteFlow.waitingLine))
+    }
+
     /// Atlas's own goals keep the old right side: the data's result, „még előtted" while open, else nothing.
     @Test func atlasGoalsKeepTheOldResult() {
         let met = PlanGoalPayload(id: "protein", title: "150 g fehérje", result: "152 g", met: true)
