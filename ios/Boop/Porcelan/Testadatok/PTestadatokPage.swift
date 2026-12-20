@@ -294,7 +294,7 @@ struct PTestadatokPage: View {
                             Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                         }
                     } else {
-                        Text("–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink3)
+                        Text("Még nincs célod").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                     }
                     Spacer(minLength: 0)
                     ownerButton(edit: .goal, hint: g == nil ? "Cél beállítása" : "Cél szerkesztése")
@@ -418,7 +418,7 @@ struct PTestadatokPage: View {
                     PCGlyphSeat(a?.symbol ?? "figure.walk", hue: .lavender, size: 38)
                     Spacer(minLength: 8)
                     if let a { TDLevelBars(level: a.level, hue: PCHue.lavender.strong) }
-                    Text(a?.title ?? "–").font(PCFont.bodyStrong).foregroundStyle(a == nil ? PC.ink3 : PC.ink)
+                    Text(a?.title ?? "Életmód").font(a == nil ? PCFont.body : PCFont.bodyStrong).foregroundStyle(a == nil ? PC.ink3 : PC.ink)
                     Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10).frame(minHeight: 56).contentShape(Rectangle())
