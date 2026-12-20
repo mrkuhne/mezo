@@ -14,6 +14,7 @@ struct PRutinPage: View {
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @Environment(\.planClient) private var plan
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// The training block running now (mezo-r36n9.357): the close dialog offers to stop it too; nil = none runs.
     @State private var runningBlock: WireBlock?
     @State private var launch: RutinLaunch?
@@ -131,14 +132,28 @@ struct PRutinPage: View {
                     .font(PCFont.footnote).foregroundStyle(PC.ink2)
             }
         } foot: {
-            HStack(spacing: 14) {
-                PCDial(value: Double(h.week), max: Double(max(h.weeks, 1)), hue: PRutin.hue, size: 64,
-                       valueText: "\(h.week).", accessibilityName: "Rutin")
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("hét / \(h.weeks)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    PCStatusPill(pace, hue: PRutin.hue)
+            let dial = PCDial(value: Double(h.week), max: Double(max(h.weeks, 1)), hue: PRutin.hue, size: 64,
+                              valueText: "\(h.week).", accessibilityName: "Rutin")
+            Group {
+                if typeSize.isAccessibilitySize {
+                    // the largest sizes: one under the other, the pace as words that may wrap
+                    VStack(alignment: .leading, spacing: 8) {
+                        dial
+                        Text("hét / \(h.weeks)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                        Text(pace).font(PCFont.bodyStrong).foregroundStyle(PRutin.hue.text)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    HStack(spacing: 14) {
+                        dial
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("hét / \(h.weeks)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            PCStatusPill(pace, hue: PRutin.hue)
+                        }
+                        Spacer(minLength: 0)
+                    }
                 }
-                Spacer(minLength: 0)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(h.week). hét a \(h.weeks)-ból. \(pace)")
@@ -149,10 +164,12 @@ struct PRutinPage: View {
     private func weight(_ o: EvadOverview, kgPerWeek: Double) -> some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .firstTextBaseline) {
+                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                                          : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                layout {
                     Text("Súlyod").pcLabel()
-                    Spacer(minLength: 8)
-                    VStack(alignment: .trailing, spacing: 2) {
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
                         Text(PRutinLines.trend(o.weight.trendKg)).font(PCFont.number(17, .semibold, relativeTo: .headline))
                             .foregroundStyle(PC.ink)
                         if let l = latestLine { Text(l).font(PCFont.footnote).foregroundStyle(PC.ink2) }
@@ -160,7 +177,7 @@ struct PRutinPage: View {
                 }
                 .accessibilityElement(children: .combine)
                 PCSpark(values: PRutinLines.course(kgPerWeek: kgPerWeek, weeks: o.head.weeks), hue: PRutin.hue)
-                    .frame(height: 96)
+                    .frame(height: 80)
                     .accessibilityHidden(true)
             }
         }
@@ -176,7 +193,8 @@ struct PRutinPage: View {
                        PRutinLines.weekFraction(week: o.head.week, weeks: o.head.weeks))
                 PCRule()
                 pillar("fork.knife", .food, "Étel",
-                       PRutinLines.food(train: p.food.trainDayKcal, rest: p.food.restDayKcal, protein: p.food.proteinG), nil)
+                       PRutinLines.food(train: p.food.trainDayKcal, rest: p.food.restDayKcal, protein: p.food.proteinG)
+                        .replacingOccurrences(of: " kcal", with: "\u{00A0}kcal").replacingOccurrences(of: " g ", with: "\u{00A0}g "), nil)
                 PCRule()
                 pillar("moon.fill", .lavender, "Alvás",
                        PRutinLines.sleep(needMin: p.sleep.needMin, bedtime: p.sleep.bedtime),

@@ -91,7 +91,13 @@ struct PMaPage: View {
         .navigationDestination(isPresented: $szokasokRoom) {
             if let szokasok { SzokasokDoor.room(store: szokasok, onOpenLog: { onRoom($0.room) }) }
         }
-        .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
+        .task(id: rutin != nil) {
+            if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() }
+            #if DEBUG
+            // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { try? await Task.sleep(for: .seconds(1.2)); rutinPage = true }
+            #endif
+        }
         // the first days (mezo-r36n9.421.18): a done step stays ticked; the goal chosen without a weigh-in is applied
         // once, after the first one
         .onChange(of: firstSteps?.done) { _, done in if let done, let m = firstRunMemory { m.firstStepsDone.formUnion(done) } }
@@ -129,8 +135,6 @@ struct PMaPage: View {
             #if DEBUG
             // stills: `-pMaOpen tegnap` opens the review of yesterday once it is read
             if UserDefaults.standard.string(forKey: "pMaOpen") == "tegnap", let review = yesterdayReview { yesterdayOpen = review }
-            // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
-            if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { rutinPage = true }
             #endif
         }
         .sheet(isPresented: $calendarOpen) {

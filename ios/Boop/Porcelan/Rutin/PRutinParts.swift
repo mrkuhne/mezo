@@ -22,7 +22,13 @@ enum RutinDoor {
 enum PRutin {
     /// The page wears Ma's teal: Rutin has no main page of its own and its card lives on Ma (as Szokások, #282).
     static var tab: PCTab { .ma }
-    static let hue: PCHue = .recovery
+    static var hue: PCHue {
+        #if DEBUG
+        // look round only: `-pRutinNeutral YES` shows the neutral candidate (#274)
+        if UserDefaults.standard.bool(forKey: "pRutinNeutral") { return .neutral }
+        #endif
+        return .recovery
+    }
 }
 
 /// The same values and wording the old page builds inline, as pure functions (one source for the new page's text).
@@ -93,6 +99,10 @@ struct PRutinBackPage<Content: View>: View {
         } content: {
             content
         }
+        #if DEBUG
+        // stills: `-pRutinBottom YES` opens the page scrolled to its foot
+        .defaultScrollAnchor(UserDefaults.standard.bool(forKey: "pRutinBottom") ? .bottom : nil)
+        #endif
         .navigationBarBackButtonHidden()
         .onAppear { chrome?.folded = false }
         .onDisappear { chrome?.folded = false }
