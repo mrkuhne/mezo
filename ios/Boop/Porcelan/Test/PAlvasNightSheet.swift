@@ -110,7 +110,7 @@ struct PAlvasNightSheet: View {
                 PCWell(padding: 16, radius: PC.tileRadius) {
                     PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count), hue: hue,
                                average: w.average)
-                        .frame(height: 150)
+                        .frame(height: 150).pChartTextCap()
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(PAlvasPage.weekSpoken(brief.day.deepSleepWeek))

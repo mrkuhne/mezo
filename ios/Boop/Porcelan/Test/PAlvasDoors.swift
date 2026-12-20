@@ -20,7 +20,7 @@ struct PAlvasDeepSheet: View {
             if let w = weekSeries(values) {
                 if let n = PAlvasPage.weekNumbers(values) {
                     PCWell(padding: 18, radius: PC.tileRadius, tint: hue, lead: true) {
-                        HStack(alignment: .top, spacing: 8) {
+                        PStatRow {
                             HStack(alignment: .lastTextBaseline, spacing: 4) {
                                 PCStat("ma", value: n.today.map { "\($0)" } ?? "–", unit: "p", hue: hue, size: 26)
                                 if let t = n.today, t != n.average {
@@ -39,7 +39,7 @@ struct PAlvasDeepSheet: View {
                 PCWell(padding: 16, radius: PC.tileRadius) {
                     PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count),
                                hue: hue, average: w.average, valueText: { "\(Int($0.rounded()))" })
-                        .frame(height: 190)
+                        .frame(height: 190).pChartTextCap()
                 }
                 .accessibilityHidden(true)
             } else {
@@ -140,6 +140,7 @@ struct PAlvasHistoryPage: View {
     @Environment(\.openAccount) private var openAccount
     @Environment(\.openBell) private var openBell
     @Environment(CsengoModel.self) private var csengo: CsengoModel?
+    @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var index = 0
     private let calendar = sulyCalendar()
     private var hue: PCHue { PAlvasPage.hue }
@@ -174,22 +175,26 @@ struct PAlvasHistoryPage: View {
     private func summary(_ w: PAlvasWeek) -> some View {
         let slept = w.nights.filter { ($0.minutes ?? 0) > 0 }.count
         return PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
-            HStack(alignment: .bottom, spacing: 12) {
+            // at the accessibility sizes the best night goes under the average, so neither breaks
+            let big = dynamicType.isAccessibilitySize
+            let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))
+            layout {
                 // the value with its word beside it, as the Súly week's „84,3 kg átlag" (no caption over a value)
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(w.average.map { hoursMinutes($0) } ?? "–").font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                         .foregroundStyle(w.average == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    if w.average != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3) }
+                    if w.average != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3).fixedSize() }
                 }
-                Spacer(minLength: 8)
-                VStack(alignment: .trailing, spacing: 4) {
+                if !big { Spacer(minLength: 8) }
+                VStack(alignment: big ? .leading : .trailing, spacing: 4) {
                     if let b = w.best, let m = b.minutes {
                         Text("a hét legjobbja").font(PText.label).foregroundStyle(PC.ink3)
                         Text("\(b.weekday) · \(hoursMinutes(m))").font(PText.strong).foregroundStyle(PC.ink)
                     }
                     Text("\(slept) éjszaka adattal").font(PText.small).foregroundStyle(PC.ink3)
                 }
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(big ? nil : 1).minimumScaleFactor(big ? 1 : 0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

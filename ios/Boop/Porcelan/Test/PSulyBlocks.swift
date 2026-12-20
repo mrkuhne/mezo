@@ -118,7 +118,7 @@ struct PFactRow<Value: View>: View {
         HStack(spacing: 12) {
             PCGlyphSeat(symbol, hue: hue, size: 34)
             value.font(PText.row).foregroundStyle(PC.ink)
-                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .padding(.vertical, 12)
@@ -126,3 +126,21 @@ struct PFactRow<Value: View>: View {
     }
 }
 
+
+/// A row of numbers side by side that stacks at the accessibility text sizes, so no number is cut („8… kg").
+struct PStatRow<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var dynamicType
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let layout = dynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 8))
+        layout { content }
+    }
+}
+
+extension View {
+    /// Chart labels sit on tight bars and ticks: they stay at the standard size, so the numbers never run together; the
+    /// chart's numbers are spoken and stated in larger text around it.
+    func pChartTextCap() -> some View { dynamicTypeSize(...DynamicTypeSize.large) }
+}

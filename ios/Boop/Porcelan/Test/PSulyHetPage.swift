@@ -20,6 +20,7 @@ struct PSulyHetPage: View {
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
     @Environment(\.foodClient) private var food
     @Environment(\.trainClient) private var train
+    @Environment(\.dynamicTypeSize) private var dynamicType
     @State private var index = 0
     @State private var energy = PSulyEnergyLoader()
     private let calendar = sulyCalendar()
@@ -70,17 +71,22 @@ struct PSulyHetPage: View {
     private func summary(_ m: PSulyWeekSummary, loading: Bool) -> some View {
         PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
             VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "Nem mértél").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
-                        .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                    if m.averageKg != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3) }
-                    Spacer(minLength: 8)
+                // at the accessibility sizes the step goes under the average, so neither number breaks
+                let head = dynamicType.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                head {
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(m.averageKg.map { "\(sulyKg($0)) kg" } ?? "Nem mértél").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        if m.averageKg != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3).fixedSize() }
+                    }
+                    if !dynamicType.isAccessibilitySize { Spacer(minLength: 8) }
                     if let c = m.change, abs(c) >= 0.05 {
                         HStack(spacing: 3) {
                             PCSymbol(c < 0 ? "arrow.down.right" : "arrow.up.right").font(.subheadline.weight(.bold))
                             Text("\(sulyKg(abs(c))) kg").font(PCFont.number(19, .semibold, relativeTo: .title3))
                         }
-                        .foregroundStyle(PC.ink2)
+                        .foregroundStyle(PC.ink2).fixedSize()
                     }
                 }
                 .padding(.bottom, 14)
@@ -147,7 +153,7 @@ struct PSulyHetPage: View {
                     PCSymbol("dumbbell.fill").font(.footnote).foregroundStyle(PCHue.load.text)
                     Text((d.energy.workouts.first.map { $0 + (d.energy.workouts.count > 1 ? " +\(d.energy.workouts.count - 1)" : "") + ", " } ?? "")
                          + PSulyWeekBuild.kcal(wk) + " kcal")
-                        .font(PText.small).foregroundStyle(PC.ink2).lineLimit(1)
+                        .font(PText.small).foregroundStyle(PC.ink2).lineLimit(dynamicType.isAccessibilitySize ? nil : 1)
                 }
             } else {
                 // the line is always there, so the cards stand at one height
@@ -171,7 +177,7 @@ struct PSulyHetPage: View {
     /// One thin bar on the week's scale with its glyph in front and its number after it.
     private func bar(_ symbol: String, _ v: Int?, top: Double, hue: PCHue) -> some View {
         HStack(spacing: 8) {
-            PCSymbol(symbol).font(.caption).foregroundStyle(hue.text).frame(width: 16)
+            PCSymbol(symbol).font(.caption).foregroundStyle(hue.text).frame(minWidth: 16)
             GeometryReader { g in
                 Capsule().fill(hue.strong.opacity(v == nil ? 0 : 0.85))
                     .frame(width: v.map { max(6, g.size.width * CGFloat(Double($0) / top)) } ?? 0, height: 8)
@@ -179,7 +185,8 @@ struct PSulyHetPage: View {
             }
             .frame(height: 12)
             Text(v.map(PSulyWeekBuild.kcal) ?? "–").font(PCFont.number(14, .medium, relativeTo: .footnote))
-                .foregroundStyle(v == nil ? PC.ink3 : PC.ink2).frame(width: 52, alignment: .trailing)
+                .foregroundStyle(v == nil ? PC.ink3 : PC.ink2).fixedSize()
+                .frame(minWidth: 52, alignment: .trailing)
         }
     }
 

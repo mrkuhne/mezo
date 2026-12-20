@@ -81,7 +81,7 @@ struct PSulyCurveSheet: View {
         let first = pts.first?.kg ?? 0, last = pts.last?.kg ?? 0
         let since = pts.first.map { sulyShortDate($0.date) } ?? ""
         return PCWell(padding: 18, radius: PC.tileRadius, tint: hue, lead: true) {
-            HStack(alignment: .top, spacing: 8) {
+            PStatRow {
                 PCStat(since, value: sulyKg(first), unit: "kg", size: 24).frame(maxWidth: .infinity, alignment: .leading)
                 PCStat("most", value: sulyKg(last), unit: "kg", hue: hue, size: 24).frame(maxWidth: .infinity, alignment: .leading)
                 PCStat("változás", value: (last - first < 0 ? "−" : "+") + sulyKg(abs(last - first)), unit: "kg", size: 24)
@@ -103,7 +103,7 @@ struct PSulyCurveSheet: View {
             PCGroupHead("Hétről hétre", line: "mennyit változott a trended egy hét alatt")
             PCWell(padding: 16, radius: PC.tileRadius) {
                 VStack(alignment: .leading, spacing: 8) {
-                    PSulyWeekSteps(steps: steps, plan: plan, cut: course != .bulk, hue: hue).frame(height: 170)
+                    PSulyWeekSteps(steps: steps, plan: plan, cut: course != .bulk, hue: hue).frame(height: 170).pChartTextCap()
                     HStack { Text(sulyShortDate(first)); Spacer(); Text("ez a hét") }
                         .font(PText.small).foregroundStyle(PC.ink3)
                 }
@@ -129,7 +129,7 @@ struct PSulyCurveSheet: View {
                 PCWell(padding: 16, radius: PC.tileRadius) {
                     VStack(alignment: .leading, spacing: 16) {
                         PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)
-                            .frame(height: 170)
+                            .frame(height: 170).pChartTextCap()
                         if let plan = season.weight.kgPerWeek {
                             PFactRow(symbol: plan > 0 ? "arrow.up.right" : "arrow.down.right", hue: hue) {
                                 Text("A terv heti \(sulyKg(abs(plan))) kg " + (plan > 0 ? "felfelé" : "lefelé"))
@@ -137,7 +137,7 @@ struct PSulyCurveSheet: View {
                         }
                         if let target = season.weight.targetKg, let start = season.weight.series.first?.kg,
                            let trend = s.trend?.latestTrendKg ?? season.weight.trendKg {
-                            HStack(alignment: .top, spacing: 8) {
+                            PStatRow {
                                 PCStat(start - trend < 0 ? "eddig feljött" : "eddig lement", value: sulyKg(abs(start - trend)), unit: "kg", hue: hue, size: 22)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                 PCStat("van még hátra", value: sulyKg(abs(trend - target)), unit: "kg", size: 22)
@@ -192,7 +192,7 @@ struct PSulyAverageCard: View {
                         Text(item.step == nil ? "az első hét" : "mint az előző")
                     }
                 }
-                .font(PText.small).foregroundStyle(PC.ink3).lineLimit(1)
+                .font(PText.small).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -210,6 +210,7 @@ struct PSulyBodySheet: View {
     let hue: PCHue
     let ask: () -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicType
 
     var body: some View {
         PCSheetPage("Testösszetétel", onClose: { dismiss() }) {
@@ -246,7 +247,7 @@ struct PSulyBodySheet: View {
                       store.ageText.map { "a \($0) elmentett adat, nincs net" } ?? "Frissítve"].joined(separator: ", ")
         return PCWell(padding: 18, radius: PC.tileRadius, tint: hue, lead: true) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top, spacing: 8) {
+                PStatRow {
                     reading("percent", value: fat, unit: "%", label: "testzsír", trend: fatTrend)
                     reading("figure.strengthtraining.traditional", value: lean, unit: "kg", label: "izomtömeg", trend: leanTrend)
                     reading("scalemass.fill", value: store.bmi, unit: "", label: bmiLabel, trend: 0)
@@ -291,7 +292,11 @@ struct PSulyBodySheet: View {
             VStack(alignment: .leading, spacing: PC.gap) {
                 PCGroupHead(label, line: "90 nap · \(samples.count) mérés")
                 PCWell(padding: 18, radius: PC.tileRadius) {
-                    HStack(alignment: .center, spacing: 12) {
+                    // at the accessibility sizes then, the change and now stand under each other
+                    let big = dynamicType.isAccessibilitySize
+                    let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+                        : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+                    layout {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(sulyKg(a.value)).font(PCFont.number(24, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink3)
                             Text(shortDate(a.date)).font(PText.small).foregroundStyle(PC.ink3)
@@ -301,7 +306,7 @@ struct PSulyBodySheet: View {
                             Text((d < 0 ? "−" : "+") + sulyKg(abs(d)) + " " + unit).font(PText.label)
                                 .foregroundStyle(good == true ? hue.text : PC.ink2)
                         }
-                        VStack(alignment: .trailing, spacing: 2) {
+                        VStack(alignment: big ? .leading : .trailing, spacing: 2) {
                             HStack(alignment: .firstTextBaseline, spacing: 3) {
                                 Text(sulyKg(z.value)).font(PCFont.number(30, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                                 Text(unit).font(PText.quiet).foregroundStyle(PC.ink3)
