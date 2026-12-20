@@ -177,36 +177,27 @@ struct PAlvasPage: View {
                                  time: ctx.reminder.isOn ? ctx.reminder.time : nil)
         VStack(alignment: .leading, spacing: PC.gap) {
             PCGroupHead("Mit tehetsz")
-            // the steps as cards to swipe (owner 2026-12-19: lists become cards), the bedtime reminder under them
-            if !steps.isEmpty {
-                PCCarousel(items: steps, pageWidthFraction: 0.7) { st in
-                    PCTile(padding: 18) {
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .center) {
-                                PCGlyphSeat(vkSymbol(st.glyph), hue: st.done ? Self.hue : .neutral, size: 40)
-                                Spacer(minLength: 8)
-                                Text(st.time).font(PCFont.number(22, .semibold, relativeTo: .title3)).monospacedDigit()
-                                    .foregroundStyle(st.done ? PC.ink3 : PC.ink)
-                            }
-                            Text(st.title).font(PText.strong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                            if !st.sub.isEmpty {
-                                Text(st.sub).font(PText.small).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                            }
-                            stepExtra(st)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? nil : 132, alignment: .topLeading)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityValue(st.done ? "megtörtént" : "tervezett")
-                }
-            }
-            // the area's bedtime reminder (the old icon grid's „Lefekvés" and the step's „Emlékeztess")
             PCTray {
-                PCSwitchRow("Lefekvés emlékeztető",
-                            line: ctx.reminder.isOn ? (ctx.reminder.time.map { reminderPillTitle($0) } ?? "Bekapcsolva") : "Kikapcsolva",
-                            symbol: ctx.reminder.isOn ? "bell.fill" : "bell.slash.fill",
-                            isOn: Binding(get: { ctx.reminder.isOn }, set: { if $0 != ctx.reminder.isOn { ctx.toggleReminder() } }))
-                    .padding(.horizontal, 18).padding(.vertical, 6)
+                VStack(spacing: 0) {
+                    ForEach(Array(steps.enumerated()), id: \.element.id) { k, st in
+                        if k > 0 { PCRule() }
+                        PCShelfRow(symbol: vkSymbol(st.glyph), hue: st.done ? Self.hue : .neutral, title: st.title,
+                                   line: st.sub.isEmpty ? nil : st.sub) {
+                            Text(st.time).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).monospacedDigit()
+                                .foregroundStyle(st.done ? PC.ink3 : PC.ink)
+                        }
+                        .accessibilityElement(children: .combine)
+                        .accessibilityValue(st.done ? "megtörtént" : "tervezett")
+                        stepExtra(st)
+                    }
+                    if !steps.isEmpty { PCRule() }
+                    // the area's bedtime reminder (the old icon grid's „Lefekvés" and the step's „Emlékeztess")
+                    PCSwitchRow("Lefekvés emlékeztető",
+                                line: ctx.reminder.isOn ? (ctx.reminder.time.map { reminderPillTitle($0) } ?? "Bekapcsolva") : "Kikapcsolva",
+                                symbol: ctx.reminder.isOn ? "bell.fill" : "bell.slash.fill",
+                                isOn: Binding(get: { ctx.reminder.isOn }, set: { if $0 != ctx.reminder.isOn { ctx.toggleReminder() } }))
+                        .padding(.horizontal, 18).padding(.vertical, 6)
+                }
             }
         }
     }
@@ -216,11 +207,12 @@ struct PAlvasPage: View {
         case "sleep-night":
             if let s = brief.day.sleep, !roomShowsHypnogram(s) {
                 Text("Az alvásszakaszaidat erről az éjszakáról nem látom.").font(PText.small).foregroundStyle(PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
             }
         case "bedtime", "wind-down":
             if !brief.tonightTip.isEmpty {
-                Text(brief.tonightTip).font(PText.small).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(brief.tonightTip).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 66).padding(.trailing, 18).padding(.bottom, 12)
             }
         default:
             EmptyView()
