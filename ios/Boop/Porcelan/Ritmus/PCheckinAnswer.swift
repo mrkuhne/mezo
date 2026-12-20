@@ -34,12 +34,14 @@ struct PCheckinDial: View {
     let low: String
     let high: String
     let size: CGFloat
+    /// false = no answer yet (the evening's balance before its first touch): spoken as not chosen.
+    var chosen: Bool = true
     let onChange: (Int) -> Void
     @State private var dragBase: Int?
     @State private var click = UIImpactFeedbackGenerator(style: .rigid)
 
     private func set(_ next: Int) {
-        guard next != value else { return }
+        guard next != value || !chosen else { return }
         click.impactOccurred(intensity: 1.0)
         click.prepare()
         onChange(next)
@@ -71,7 +73,7 @@ struct PCheckinDial: View {
             )
             .accessibilityElement()
             .accessibilityLabel(label)
-            .accessibilityValue(CheckinDial.spokenValue(value, chosen: true))
+            .accessibilityValue(CheckinDial.spokenValue(value, chosen: chosen))
             .accessibilityHint(CheckinDial.anchorsHint(low: low, high: high))
             .accessibilityAdjustableAction { dir in
                 switch dir {
