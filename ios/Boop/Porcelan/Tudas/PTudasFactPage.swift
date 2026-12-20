@@ -1,0 +1,331 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// **A group's facts, one page each** (row 6, `mezo-r36n9.421.35`): `TudasDeck` in Porcelán. Paged sideways, the
+/// same order and the same start fact; a forget steps to a neighbour first, the deck closes when the group empties.
+struct PTudasDeck: View {
+    @Environment(TudasStore.self) private var store: TudasStore?
+    let target: TudasDeckTarget
+    let onClose: () -> Void
+    let onForget: (String) -> Void
+    @State private var page: String?
+
+    private var group: TudasGroup? { store?.page?.group(target.groupID) }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            PCGround(lean: .pale).ignoresSafeArea()
+            if let group, !group.facts.isEmpty {
+                let hue = PTudasLook.groupHue(store?.page, group.id)
+                ScrollView(.horizontal) {
+                    LazyHStack(spacing: 0) {
+                        ForEach(Array(group.facts.enumerated()), id: \.element.id) { i, f in
+                            PTudasFactPage(fact: f, groupName: group.name, symbol: PTudasLook.groupSymbol(group), hue: hue,
+                                           index: i, count: group.facts.count, onForget: { forget(f) })
+                                .containerRelativeFrame(.horizontal)
+                                .id(f.id)
+                        }
+                    }
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.paging)
+                .scrollPosition(id: $page)
+                .scrollIndicators(.hidden)
+                .safeAreaInset(edge: .top, spacing: 0) { topBar(group).hidden().accessibilityHidden(true) }
+                topBar(group)
+            }
+        }
+        .onAppear { page = target.startFactID ?? group?.facts.first?.id }
+        .onChange(of: group?.facts.isEmpty ?? true) { _, empty in if empty { onClose() } }
+    }
+
+    private func topBar(_ group: TudasGroup) -> some View {
+        let index = group.facts.firstIndex { $0.id == page } ?? 0
+        return HStack {
+            PCRoundButton("chevron.down", label: "Bezárom", size: 40, weight: .regular, action: onClose)
+            Spacer()
+            Group {
+                switch TudasShelves.deckIndicator(count: group.facts.count, index: index) {
+                case .dots(let count, let i): PCDots(count: count, index: i)
+                case .text(let s):
+                    Text(s).font(.system(.subheadline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(PC.ink2)
+                }
+            }
+            .padding(.horizontal, 12).frame(minHeight: 36)
+            .background { PCPressed(radius: 18) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(index + 1). a \(group.facts.count)-ből")
+        }
+        .padding(.horizontal, PC.margin - 4).frame(height: 52)
+    }
+
+    private func forget(_ f: TudasFact) {
+        guard let store, store.canWrite else { return }
+        // Step to a neighbour first, so the deck does not jump to the start.
+        if let facts = group?.facts, let i = facts.firstIndex(where: { $0.id == f.id }), facts.count > 1 {
+            page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
+        }
+        store.forget(factID: f.id, personID: f.personID)
+        onForget(f.id)
+    }
+}
+
+/// One fact: its group as a coloured overline, the fact big, the group's clay icon beside it; where and when it came
+/// from (read, so pressed in); how sure Atlas is with „Igaz, megerősítem"; where it was used; „Honnan tudom"; and the
+/// three round actions. A person's fact has no certainty, use or evidence, and no pause, as before.
+struct PTudasFactPage: View {
+    @Environment(TudasStore.self) private var store: TudasStore?
+    @Environment(\.dynamicTypeSize) private var typeSize
+    let fact: TudasFact
+    let groupName: String
+    let symbol: String
+    let hue: PCHue
+    let index: Int
+    let count: Int
+    let onForget: () -> Void
+    @State private var editing = false
+    @State private var busy = false
+    @State private var note: String?
+
+    private var isPerson: Bool { fact.personID != nil }
+    private var canWrite: Bool { store?.canWrite ?? false }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: PC.gap + 4) {
+                head
+                origin
+                if fact.muted { mutedLine }
+                if !isPerson { certainty }
+                if !isPerson, store?.page?.hasUsage == true { usage }
+                if !isPerson { PTudasEvidence(factID: fact.id, hue: hue) }
+                if let note {
+                    Text(note).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.worseText)
+                }
+                actions.padding(.top, 4)
+            }
+            .padding(.horizontal, PC.margin).padding(.top, 8).padding(.bottom, 40)
+        }
+        .scrollIndicators(.hidden)
+        .sheet(isPresented: $editing) { PTudasEditSheet(fact: fact).pcSheetStyle() }
+        #if DEBUG
+        .task { if index == 0, UserDefaults.standard.string(forKey: "pTudasSheet") == "edit" { editing = true } }
+        #endif
+    }
+
+    // MARK: Head
+
+    private var head: some View {
+        HStack(alignment: .top, spacing: 14) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(groupName.uppercased()).font(PCFont.label).tracking(1.2).foregroundStyle(isPerson ? PC.ink3 : hue.text)
+                    .accessibilityHidden(true)
+                Text(fact.text).font(PCFont.display(27, .semibold, relativeTo: .title)).foregroundStyle(fact.muted ? PC.ink2 : PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("\(groupName), \(index + 1). a \(count)-ből: \(fact.text)")
+                    .accessibilityAddTraits(.isHeader)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            if !typeSize.isAccessibilitySize {
+                PCGlyphSeat(symbol, hue: hue, size: 76).opacity(fact.muted ? 0.5 : 1)
+            }
+        }
+        .padding(.top, 6)
+    }
+
+    /// Where and when it came from: read only, so pressed in.
+    private var origin: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { sourceChip; dateChip }
+            VStack(alignment: .leading, spacing: 8) { sourceChip; dateChip }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sourceChip: some View { chip(PTudasLook.symbol(art: fact.sourceArt), fact.sourceWord) }
+
+    @ViewBuilder private var dateChip: some View {
+        if let d = TudasShelves.shortDate(fact.createdAt) { chip("calendar", d) }
+    }
+
+    private func chip(_ symbol: String, _ text: String) -> some View {
+        HStack(spacing: 6) {
+            PCSymbol(symbol, size: 16).foregroundStyle(PC.ink2).accessibilityHidden(true)
+            Text(text).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
+        }
+        .padding(.horizontal, 12).frame(minHeight: 36)
+        .background { PCPressed(radius: 18) }
+    }
+
+    private var mutedLine: some View {
+        PCWell {
+            HStack(spacing: 10) {
+                PCSymbol("pause.fill", size: 16).foregroundStyle(PC.ink2).accessibilityHidden(true)
+                Text("Most nem használom. Megvan, de egyik üzenetemben sem veszem elő.")
+                    .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    // MARK: Certainty
+
+    private var certainty: some View {
+        let c = fact.certainty
+        let mine = fact.ownerConfirmed
+        return PCTile {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    HStack(spacing: 4) {
+                        ForEach(0..<3, id: \.self) { i in
+                            Capsule().fill(i < c.bars ? PC.action : PC.well).frame(width: 22, height: 10)
+                        }
+                    }
+                    .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(PTudasLook.capitalized(c.word)).font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text(PTudasLook.confirmations(fact)).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Bizonyosság: \(c.word). \(fact.confirmations) megerősítés.")
+                if mine {
+                    PCWell(padding: 0) {
+                        HStack(spacing: 10) {
+                            PCSymbol("checkmark", size: 15).font(.subheadline.weight(.heavy)).foregroundStyle(PC.onAction)
+                                .frame(width: 30, height: 30).background(Circle().fill(PC.better)).accessibilityHidden(true)
+                            Text("Megerősítetted").font(PCFont.tile).foregroundStyle(PC.ink)
+                            Spacer(minLength: 0)
+                        }
+                        .padding(.horizontal, 12).frame(minHeight: 52)
+                    }
+                    .accessibilityElement(children: .combine)
+                } else {
+                    PCPrimaryButton("Igaz, megerősítem", symbol: "checkmark") { confirm() }
+                        .disabled(busy || !canWrite)
+                        .opacity(canWrite ? 1 : 0.5)
+                }
+            }
+        }
+    }
+
+    private func confirm() {
+        busy = true; note = nil
+        Task {
+            if await store?.confirm(factID: fact.id) == false { note = "Nem sikerült megerősíteni, próbáld újra." }
+            busy = false
+        }
+    }
+
+    // MARK: Use
+
+    private var usage: some View {
+        let use = fact.use
+        let total = use?.total ?? 0
+        return PCTile {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(PTudasLook.useTitle(total)).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                if let use, total > 0 {
+                    ForEach(use.rows) { u in useRow(u, total: total) }
+                    if !use.recent.isEmpty { recent(use.recent) }
+                    if let last = TudasShelves.relativeDay(use.lastUsedAt, now: Date()) {
+                        Text("utoljára: \(last)").font(PCFont.label).foregroundStyle(PC.ink3)
+                    }
+                } else {
+                    Text(fact.muted ? "Most nem használom, mert szüneteltetted."
+                                    : "Megvan, de még egyik üzenetemhez sem kellett. Ha már nem igaz, nyugodtan felejtsd el.")
+                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    private func useRow(_ u: TudasUseRow, total: Int) -> some View {
+        HStack(spacing: 10) {
+            PCGlyphSeat(PTudasLook.symbol(art: u.art), hue: .neutral, size: 32)
+            VStack(alignment: .leading, spacing: 5) {
+                HStack {
+                    Text(u.label).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    Spacer()
+                    Text("\(u.count)").font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit().foregroundStyle(PC.ink)
+                }
+                PCBar(fraction: Double(u.count) / Double(max(total, 1)), hue: hue)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(u.label): \(u.count)-szor")
+    }
+
+    private func recent(_ lines: [TudasRecentLine]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Legutóbb ehhez kellett").font(PCFont.bodyStrong).foregroundStyle(PC.ink).padding(.top, 4)
+                .accessibilityAddTraits(.isHeader)
+            PCWell {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(lines.enumerated()), id: \.element.id) { i, r in
+                        if i > 0 { PCRule(inset: 0) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("\(r.dateText) · \(r.label)").font(PCFont.label).foregroundStyle(PC.ink3)
+                            if let q = r.question {
+                                Text("„\(q)”").font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Actions
+
+    private var actions: some View {
+        HStack(alignment: .top, spacing: 12) {
+            action("pencil", "Javítom", "Javítom") { editing = true }
+            if !isPerson {
+                if fact.muted {
+                    action("play.fill", "Használd\nújra", "Használd újra") { setUse(true) }
+                } else {
+                    action("pause.fill", "Most ne\nhasználd", "Most ne használd") { setUse(false) }
+                }
+            }
+            action("trash", "Felejtsd el", "Felejtsd el", destructive: true, run: onForget)
+        }
+        .disabled(!canWrite || busy)
+        .opacity(canWrite ? 1 : 0.5)
+    }
+
+    private func setUse(_ use: Bool) {
+        busy = true; note = nil
+        Task {
+            if await store?.setUse(factID: fact.id, use) == false { note = "Nem sikerült, próbáld újra." }
+            busy = false
+        }
+    }
+
+    /// A round action with its word under it; the whole column is one button (the old three tiles' targets).
+    private func action(_ symbol: String, _ title: String, _ a11y: String, destructive: Bool = false,
+                        run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            VStack(spacing: 8) {
+                PCSymbol(symbol).font(.system(size: 19, weight: .semibold, design: .rounded))
+                    .foregroundStyle(destructive ? PC.worseText : PC.ink)
+                    .frame(width: 52, height: 52)
+                    .background { PCRaised(radius: 26) }
+                Text(title).font(PCFont.label).foregroundStyle(destructive ? PC.worseText : PC.ink2)
+                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 6)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(a11y)
+        .accessibilityAddTraits(.isButton)
+    }
+}

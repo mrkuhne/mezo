@@ -79,7 +79,13 @@ struct TudasScreen: View {
     @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
+    /// The door of the area (Átépítés 6, `mezo-r36n9.421.35`): every entry opens `TudasScreen`, so with the new look on
+    /// each of them lands on the Porcelán page; off, this screen as it always was.
     var body: some View {
+        if PCLook.on { PTudasScreen(initialDeck: initialDeck) } else { classic }
+    }
+
+    private var classic: some View {
         ZStack {
             TudasShelfPage(onClose: { dismiss() }, openDeck: { deck = $0 }, startReview: { reviewing = true })
             if let deck {
