@@ -2451,6 +2451,11 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   (`PSulyWeekBuild`, `PSulyCurveBuild`, `PSulyGoalTime`, `PSulyText`, `PAlvasHistoryBuild`, `PAlvasPage`'s numbers)
   are tested in `BoopTests/PSulyAlvasTests.swift` (17). Kit: `PCSubpage.swift` (`PCPlanCurve`, `PCHypnogram`,
   `PCStageLegend`, `PCWeekBars` with optional bar numbers).
+- **Review round:** a week's energy read that is left early or fails (no net) is read again when the week is shown
+  (`PSulyEnergyLoader` marks a week done only after every source answered); „Mai súly" is the day's latest weigh-in
+  (as `sulyToday`); the week builders parse dates without a `DateFormatter`; the nights page counts from the brief's
+  day; `PWeekPager` clamps its index; while the trend stands or goes the other way the status card states the goal
+  („A cél 82,0 kg · január 30.").
 - 83 / 83 parity rows (plan [`2026-12-19-atepites-24-suly-alvas`](../superpowers/plans/2026-12-19-atepites-24-suly-alvas.md));
   switch off unchanged; no new picture (0 USD). Preview flags: `-ptab test -testOpen weight|sleep`,
   `-sulyOpen het|gorbe|test`, `-alvasOpen mely|elozmenyek`, `-sulyState offline|noseason`.
