@@ -38,7 +38,7 @@ struct PAlvasDeepSheet: View {
                 }
                 PCWell(padding: 16, radius: PC.tileRadius) {
                     PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count),
-                               hue: hue, average: w.average)
+                               hue: hue, average: w.average, valueText: { "\(Int($0.rounded()))" })
                         .frame(height: 190)
                 }
                 .accessibilityHidden(true)
@@ -48,22 +48,19 @@ struct PAlvasDeepSheet: View {
             if !brief.day.observations.isEmpty {
                 VStack(alignment: .leading, spacing: PC.gap) {
                     PCGroupHead("Ami hatott rá")
-                    PCTray {
-                        VStack(spacing: 0) {
-                            ForEach(Array(brief.day.observations.enumerated()), id: \.offset) { k, o in
-                                if k > 0 { PCRule() }
-                                // one sentence with its key words in bold: the old card's bold title repeated them
-                                let p = observationParts(o)
-                                HStack(alignment: .top, spacing: 12) {
-                                    PCGlyphSeat("sparkles", hue: hue, size: 38)
-                                    (Text(p.lead) + Text(o.bold).fontWeight(.semibold).foregroundColor(PC.ink) + Text(p.tail))
-                                        .font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                                        .frame(maxWidth: .infinity, alignment: .leading)
-                                }
-                                .padding(.horizontal, 16).padding(.vertical, 12)
-                                .accessibilityElement(children: .combine)
+                    // the findings as cards to swipe (owner 2026-12-19: lists become cards)
+                    PCCarousel(items: brief.day.observations.enumerated().map { PAlvasFinding(id: $0.offset, o: $0.element) },
+                               pageWidthFraction: 0.82) { f in
+                        let p = observationParts(f.o)
+                        PCTile(padding: 20) {
+                            VStack(alignment: .leading, spacing: 12) {
+                                PCGlyphSeat("sparkles", hue: hue, size: 40)
+                                (Text(p.lead) + Text(f.o.bold).fontWeight(.semibold).foregroundColor(PC.ink) + Text(p.tail))
+                                    .font(PText.row).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                             }
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .accessibilityElement(children: .combine)
                     }
                 }
             }
@@ -71,6 +68,12 @@ struct PAlvasDeepSheet: View {
         }
         .environment(\.pcSkin, .test)
     }
+}
+
+/// One finding of „Ami hatott rá", numbered for the carousel.
+struct PAlvasFinding: Identifiable {
+    let id: Int
+    let o: Brief.Observation
 }
 
 // MARK: - Pure: the nights by week (tested in `PAlvasTextTests`)
@@ -134,6 +137,9 @@ struct PAlvasHistoryPage: View {
     let onBack: () -> Void
 
     @Environment(VitalsStore.self) private var vitals: VitalsStore?
+    @Environment(\.openAccount) private var openAccount
+    @Environment(\.openBell) private var openBell
+    @Environment(CsengoModel.self) private var csengo: CsengoModel?
     @State private var index = 0
     private let calendar = sulyCalendar()
     private var hue: PCHue { PAlvasPage.hue }
@@ -144,18 +150,19 @@ struct PAlvasHistoryPage: View {
                                              lastNight: brief.day.sleep?.totalMin, calendar: calendar)
         PCPage(tab: .test, lean: .cool) {
             HStack(spacing: 8) {
+                // the Súly page's head: back, then the bell and the settings (no wordmark on a subpage)
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onBack)
                 Spacer(minLength: 8)
-                PCWordmark(compact: true)
-                Spacer(minLength: 8)
-                Color.clear.frame(width: 40, height: 40)
+                PCBellButton(count: csengo?.count ?? 0) { openBell() }
+                PCRoundButton("gearshape", label: "Beállítások", size: 40, weight: .regular) { openAccount() }
             }
             .frame(height: 48)
         } content: {
             PWeekPager(count: weeks.count, index: $index, title: { i in (weeks[i].title, i <= 1 ? weeks[i].range : nil) }) { i in
                 VStack(spacing: PC.gap * 2) {
+                    // the nights as rows only, each with its own bar (owner 2026-12-19 chose rows over a chart on
+                    // the Súly week page; the same here)
                     summary(weeks[i])
-                    chart(weeks[i])
                     rows(weeks[i])
                 }
             }
@@ -168,10 +175,11 @@ struct PAlvasHistoryPage: View {
         let slept = w.nights.filter { ($0.minutes ?? 0) > 0 }.count
         return PCWell(padding: 20, radius: PC.tileRadius, tint: hue, lead: true) {
             HStack(alignment: .bottom, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("átlag alvás").font(PText.label).foregroundStyle(hue.text)
+                // the value with its word beside it, as the Súly week's „84,3 kg átlag" (no caption over a value)
+                HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(w.average.map { hoursMinutes($0) } ?? "–").font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                         .foregroundStyle(w.average == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                    if w.average != nil { Text("átlag").font(PText.strong).foregroundStyle(PC.ink3) }
                 }
                 Spacer(minLength: 8)
                 VStack(alignment: .trailing, spacing: 4) {
@@ -191,44 +199,28 @@ struct PAlvasHistoryPage: View {
                             + ", \(slept) éjszaka adattal")
     }
 
-    private func chart(_ w: PAlvasWeek) -> some View {
-        let todayIndex = w.nights.firstIndex(where: \.isToday)
-        let values: [Double?] = (0..<7).map { k in k < w.nights.count ? w.nights[k].minutes.map { Double($0) / 60 } : nil }
-        return PCWell(padding: 16, radius: PC.tileRadius) {
-            PCWeekBars(values: values, labels: PSulyWeekBuild.shortDays, hue: hue,
-                       average: w.average.map { Double($0) / 60 }, lit: todayIndex ?? -1)
-                .frame(height: 170)
-        }
-        .accessibilityHidden(true)   // every night is spoken by its row
-    }
-
+    /// The nights as cards to swipe, the latest first (owner 2026-12-19: lists become cards).
     @ViewBuilder private func rows(_ w: PAlvasWeek) -> some View {
         let top = max(w.nights.compactMap(\.minutes).max() ?? 1, 1)
         if w.nights.isEmpty {
             PSulyQuiet(text: "Ez a hét még nem kezdődött el.")
         } else {
-            PCTray {
-                VStack(spacing: 0) {
-                    ForEach(Array(w.nights.reversed().enumerated()), id: \.element.id) { i, n in
-                        if i > 0 { PCRule() }
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(n.weekday + (n.isToday ? " · ma" : "")).font(PText.strong).foregroundStyle(PC.ink)
-                                    Text(n.deep.map { "\(sulyShortDate(n.date)) · mély \($0) p" } ?? sulyShortDate(n.date))
-                                        .font(PText.small).foregroundStyle(PC.ink3)
-                                }
-                                Spacer(minLength: 8)
-                                Text(n.minutes.map { hoursMinutes($0) } ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3))
-                                    .foregroundStyle(n.minutes == nil ? PC.ink3 : PC.ink)
-                            }
-                            PCBar(fraction: Double(n.minutes ?? 0) / Double(top), hue: hue, height: 8)
+            PCCarousel(items: Array(w.nights.reversed()), pageWidthFraction: 0.7) { n in
+                PCTile(padding: 20) {
+                    VStack(alignment: .leading, spacing: 10) {
+                        Text((n.isToday ? "Ma, " : "\(n.weekday), ") + sulyShortDate(n.date)).font(PText.strong).foregroundStyle(PC.ink2)
+                        Text(n.minutes.map { hoursMinutes($0) } ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                            .foregroundStyle(n.minutes == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+                        PCBar(fraction: Double(n.minutes ?? 0) / Double(top), hue: hue, height: 8)
+                        HStack(spacing: 6) {
+                            PCSymbol("moon.fill").font(.footnote).foregroundStyle(hue.text)
+                            Text(n.deep.map { "\($0) perc mély alvás" } ?? "nincs szakaszadat").font(PText.small).foregroundStyle(PC.ink2)
                         }
-                        .padding(.horizontal, 18).padding(.vertical, 14)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(PAlvasHistoryBuild.spoken(n))
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(PAlvasHistoryBuild.spoken(n))
             }
         }
     }

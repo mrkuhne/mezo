@@ -154,39 +154,51 @@ struct PSulyCurveSheet: View {
         }
     }
 
-    /// The weeks' averages, newest first, each with its step from the week before.
+    /// The weeks' averages as cards to swipe, newest first (owner 2026-12-19: lists become cards), each with its step
+    /// from the week before.
     @ViewBuilder private var averages: some View {
         let weeks = sulyWeeks(s.logs, today: sulyTodayString(calendar), calendar: calendar).filter { $0.averageKg != nil }
         if !weeks.isEmpty {
+            let items = weeks.enumerated().map { i, w in
+                PSulyAverageCard.Item(label: w.label, kg: w.averageKg ?? 0,
+                                      step: i + 1 < weeks.count ? weeks[i + 1].averageKg.map { (w.averageKg ?? 0) - $0 } : nil)
+            }
             VStack(alignment: .leading, spacing: PC.gap) {
                 PCGroupHead("Heti átlagok")
-                PCTray {
-                    VStack(spacing: 0) {
-                        ForEach(Array(weeks.enumerated()), id: \.element.label) { i, w in
-                            if i > 0 { PCRule() }
-                            let step = i + 1 < weeks.count ? weeks[i + 1].averageKg.flatMap { p in w.averageKg.map { $0 - p } } : nil
-                            HStack(spacing: 12) {
-                                Text(vkSentence(w.label)).font(PText.strong).foregroundStyle(PC.ink)
-                                Spacer(minLength: 8)
-                                if let step, abs(step) >= 0.05 {
-                                    HStack(spacing: 2) {
-                                        PCSymbol(step < 0 ? "arrow.down.right" : "arrow.up.right").font(.caption.weight(.bold))
-                                        Text(sulyKg(abs(step))).font(PText.small.weight(.semibold))
-                                    }
-                                    .foregroundStyle(PC.ink3)
-                                }
-                                Text("\(sulyKg(w.averageKg ?? 0)) kg").font(PCFont.number(17, .semibold, relativeTo: .body))
-                                    .foregroundStyle(PC.ink).frame(minWidth: 72, alignment: .trailing)
-                            }
-                            .padding(.horizontal, 18).frame(minHeight: 50)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(vkSentence(w.label)): átlag \(sulyKg(w.averageKg ?? 0)) kilogramm"
-                                                + (step.map { abs($0) >= 0.05 ? ", \(sulyKg(abs($0))) kilóval \($0 < 0 ? "kevesebb" : "több")" : "" } ?? ""))
-                        }
-                    }
-                }
+                PCCarousel(items: items, pageWidthFraction: 0.62) { PSulyAverageCard(item: $0) }
             }
         }
+    }
+}
+
+/// One week's average weight as a card: the week, the kg, the step from the week before.
+struct PSulyAverageCard: View {
+    struct Item: Identifiable { let label: String; let kg: Double; let step: Double?; var id: String { label } }
+    let item: Item
+
+    var body: some View {
+        PCTile(padding: 20) {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(vkSentence(item.label)).font(PText.strong).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(sulyKg(item.kg)).font(PCFont.number(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                    Text("kg").font(PText.quiet).foregroundStyle(PC.ink3)
+                }
+                HStack(spacing: 4) {
+                    if let st = item.step, abs(st) >= 0.05 {
+                        PCSymbol(st < 0 ? "arrow.down.right" : "arrow.up.right").font(.caption.weight(.bold))
+                        Text("\(sulyKg(abs(st))) kg az előzőhöz")
+                    } else {
+                        Text(item.step == nil ? "az első hét" : "mint az előző")
+                    }
+                }
+                .font(PText.small).foregroundStyle(PC.ink3).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(vkSentence(item.label)): átlag \(sulyKg(item.kg)) kilogramm"
+                            + (item.step.map { abs($0) >= 0.05 ? ", \(sulyKg(abs($0))) kilóval \($0 < 0 ? "kevesebb" : "több")" : "" } ?? ""))
     }
 }
 

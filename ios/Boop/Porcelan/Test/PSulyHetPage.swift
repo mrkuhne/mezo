@@ -115,41 +115,32 @@ struct PSulyHetPage: View {
 
     // MARK: The days
 
-    /// The days in order, Monday first (owner 2026-12-19, „C"): each a row with its weight and, under it, two thin bars on
-    /// one scale for the week, what he ate and what he burned, with their numbers; the workout and his note when there
-    /// is one. Read like a table; the old chart over it left.
+    /// The days as cards to swipe (owner 2026-12-19: „listák … carouselre lapozható kártyákra"), the latest first:
+    /// each with its weight, two thin bars on one scale for the week (what he ate and what he burned, with their
+    /// numbers), the workout and his note when there is one.
     @ViewBuilder private func days(_ w: PSulyWeek) -> some View {
         if w.days.isEmpty {
             PSulyQuiet(text: "Ez a hét még nem kezdődött el.")
         } else {
             let top = Double(max(w.days.flatMap { [$0.energy.eaten ?? 0, $0.energy.burned ?? 0] }.max() ?? 0, 1))
-            PCTray {
-                VStack(spacing: 0) {
-                    ForEach(Array(w.days.enumerated()), id: \.element.id) { i, d in
-                        if i > 0 { PCRule() }
-                        dayRow(d, top: top)
-                    }
-                }
+            PCCarousel(items: Array(w.days.reversed()), pageWidthFraction: 0.86) { d in
+                PCTile(padding: 20) { dayCard(d, top: top) }
             }
         }
     }
 
-    private func dayRow(_ d: PSulyDay, top: Double) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(d.isToday ? "Ma" : "\(d.weekday), \(sulyShortDate(d.date))").font(PText.strong).foregroundStyle(PC.ink)
-                Spacer(minLength: 8)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text(d.weight.map(sulyKg) ?? "–").font(PCFont.number(22, .semibold, relativeTo: .title3))
-                        .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
-                    if d.weight != nil { Text("kg").font(PText.small).foregroundStyle(PC.ink3) }
-                }
+    private func dayCard(_ d: PSulyDay, top: Double) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(d.isToday ? "Ma, \(sulyShortDate(d.date))" : "\(d.weekday), \(sulyShortDate(d.date))")
+                .font(PText.strong).foregroundStyle(PC.ink2)
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                Text(d.weight.map(sulyKg) ?? "–").font(PCFont.number(34, .semibold, relativeTo: .largeTitle))
+                    .foregroundStyle(d.weight == nil ? PC.ink3 : PC.ink)
+                Text(d.weight == nil ? "nem mértél" : "kg").font(PText.quiet).foregroundStyle(PC.ink3)
             }
-            if d.energy.eaten != nil || d.energy.burned != nil {
-                VStack(spacing: 6) {
-                    bar("fork.knife", d.energy.eaten, top: top, hue: .food)
-                    bar("flame.fill", d.energy.burned, top: top, hue: .load)
-                }
+            VStack(spacing: 6) {
+                bar("fork.knife", d.energy.eaten, top: top, hue: .food)
+                bar("flame.fill", d.energy.burned, top: top, hue: .load)
             }
             if let wk = d.energy.workout {
                 HStack(spacing: 6) {
@@ -158,15 +149,21 @@ struct PSulyHetPage: View {
                          + PSulyWeekBuild.kcal(wk) + " kcal")
                         .font(PText.small).foregroundStyle(PC.ink2).lineLimit(1)
                 }
+            } else {
+                // the line is always there, so the cards stand at one height
+                HStack(spacing: 6) {
+                    PCSymbol("dumbbell.fill").font(.footnote).foregroundStyle(PC.ink3)
+                    Text("Nem edzettél").font(PText.small).foregroundStyle(PC.ink3)
+                }
             }
             if let note = d.logs.first?.note {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     PCSymbol("pencil").font(.footnote).foregroundStyle(hue.text)
-                    Text(note).font(PText.quiet).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text(note).font(PText.quiet).foregroundStyle(PC.ink2).lineLimit(3)
                 }
             }
         }
-        .padding(.horizontal, 18).padding(.vertical, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(PSulyWeekBuild.spoken(d))
     }
@@ -191,8 +188,7 @@ struct PSulyHetPage: View {
 // MARK: - Week by week
 
 /// A page per week: the week's name between two arrows in one raised bar, the page under it swiped sideways (right
-/// = an older week, as time runs left to right). Only the shown week is built; a sideways swipe is a UIKit pan that
-/// begins only when the finger moves more sideways than down, so the page keeps scrolling up and down. Shared by the
+/// = an older week). Only the shown week is built; the weeks change by the arrows, since the page's days swipe as cards. Shared by the
 /// Súly week page and the Alvás nights page. Reduce Motion steps without the slide.
 struct PWeekPager<Page: View>: View {
     let count: Int
@@ -210,8 +206,8 @@ struct PWeekPager<Page: View>: View {
                 .transition(reduceMotion ? .opacity
                             : .asymmetric(insertion: .move(edge: older ? .leading : .trailing).combined(with: .opacity),
                                           removal: .opacity))
-                .contentShape(Rectangle())
-                .gesture(PSidewaysSwipe { go(index + $0) })
+                // the weeks change by the arrows only: the days and nights inside swipe sideways as cards (owner
+                // 2026-12-19), and two sideways swipes on one page would fight
         }
     }
 
@@ -226,7 +222,7 @@ struct PWeekPager<Page: View>: View {
             .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            .accessibilityHint("Oldalra húzva másik hétre lapozol")
+            .accessibilityHint("A nyilakkal másik hétre lapozol")
             arrow("chevron.right", label: "Következő hét", enabled: index > 0) { go(index - 1) }
         }
         .padding(6)
@@ -247,33 +243,5 @@ struct PWeekPager<Page: View>: View {
         guard (0..<count).contains(i), i != index else { return }
         older = i > index
         if reduceMotion { index = i } else { withAnimation(.snappy(duration: 0.32)) { index = i } }
-    }
-}
-
-/// A sideways swipe that never takes a vertical scroll: it begins only when the finger moves clearly more sideways
-/// than up or down. +1 = swiped right (towards the past), −1 = swiped left.
-struct PSidewaysSwipe: UIGestureRecognizerRepresentable {
-    let onSwipe: (Int) -> Void
-
-    final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
-            guard let pan = g as? UIPanGestureRecognizer else { return false }
-            let v = pan.velocity(in: pan.view)
-            return abs(v.x) > abs(v.y) * 1.5
-        }
-    }
-
-    func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator { Coordinator() }
-
-    func makeUIGestureRecognizer(context: Context) -> UIPanGestureRecognizer {
-        let pan = UIPanGestureRecognizer()
-        pan.delegate = context.coordinator
-        return pan
-    }
-
-    func handleUIGestureRecognizerAction(_ pan: UIPanGestureRecognizer, context: Context) {
-        guard pan.state == .ended else { return }
-        let t = pan.translation(in: pan.view)
-        if abs(t.x) > 50 { onSwipe(t.x > 0 ? 1 : -1) }
     }
 }

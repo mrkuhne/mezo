@@ -157,10 +157,14 @@ public struct PCWeekBars: View {
     var hue: PCHue
     var average: Double?
     var lit: Int?
+    var valueText: ((Double) -> String)?
 
-    /// `lit`: the day drawn solid (default the last).
-    public init(values: [Double?], labels: [String], hue: PCHue, average: Double? = nil, lit: Int? = nil) {
+    /// `lit`: the day drawn solid (default the last). `valueText`: when given, each bar carries its number on top
+    /// (owner 2026-12-19: a chart is read by its numbers, not by guessing heights).
+    public init(values: [Double?], labels: [String], hue: PCHue, average: Double? = nil, lit: Int? = nil,
+                valueText: ((Double) -> String)? = nil) {
         self.values = values; self.labels = labels; self.hue = hue; self.average = average; self.lit = lit
+        self.valueText = valueText
     }
 
     public var body: some View {
@@ -168,7 +172,8 @@ public struct PCWeekBars: View {
             Canvas { ctx, size in
                 guard !values.isEmpty else { return }
                 let hi = max((values.compactMap { $0 } + (average.map { [$0] } ?? [])).max() ?? 1, 1) * 1.12
-                func y(_ v: Double) -> CGFloat { size.height * CGFloat(1 - v / hi) }
+                let room: CGFloat = valueText == nil ? 0 : 24   // the numbers' row above the tallest bar
+                func y(_ v: Double) -> CGFloat { room + (size.height - room) * CGFloat(1 - v / hi) }
                 let slot = size.width / CGFloat(values.count)
                 let w = max(slot * 0.5, 4)
                 for (i, v) in values.enumerated() {
@@ -182,6 +187,11 @@ public struct PCWeekBars: View {
                     let rect = CGRect(x: x, y: y(v), width: w, height: max(size.height - y(v), 2))
                     let lit = i == (self.lit ?? values.count - 1)
                     ctx.fill(Path(roundedRect: rect, cornerRadius: min(w / 2, 8)), with: .color(lit ? hue.strong : hue.strong.opacity(0.42)))
+                    if let valueText {
+                        ctx.draw(Text(valueText(v)).font(PCFont.number(14, lit ? .semibold : .regular, relativeTo: .footnote))
+                                    .foregroundStyle(lit ? PC.ink : PC.ink2),
+                                 at: CGPoint(x: x + w / 2, y: y(v) - 4), anchor: .bottom)
+                    }
                 }
                 if let average {
                     var a = Path(); a.move(to: CGPoint(x: 0, y: y(average))); a.addLine(to: CGPoint(x: size.width, y: y(average)))
