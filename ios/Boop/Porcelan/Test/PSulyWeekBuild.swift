@@ -4,7 +4,7 @@ import BoopCore
 
 // „A hét" — the Súly page's week page (row 24, `mezo-r36n9.421.16`; owner 2026-12-19: one page with doors, the week
 // page swipeable by week, a day showing the weight, what he ate and what he burned, the workout's part apart). The
-// pure part: which weeks, which days, which numbers. Tested in `PSulyWeekBuildTests`.
+// pure part: which weeks, which days, which numbers. Tested in `PSulyAlvasTests`.
 
 /// One day's energy: eaten (the food log, via the intake days; today from the Kaja day), burned (the Health active
 /// energy), the workouts' part of it (the movement day's blocks). Burned is never less than the workouts' part:

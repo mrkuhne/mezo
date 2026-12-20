@@ -141,7 +141,7 @@ struct PSulyInfoSheet: View {
     }
 }
 
-/// The Porcelán page's own words (pure, tested in `PSulyTextTests`). The two explainers say what the old room's say,
+/// The Porcelán page's own words (pure, tested in `PSulyAlvasTests`). The two explainers say what the old room's say,
 /// in today's names: Rutin instead of „évad", Atlas instead of „Boop"; the pace score left with the dial (owner 2026-12-19).
 enum PSulyText {
     static let rule = SulyInfo(title: "Honnan tudom, hogy pályán vagy?", body: """

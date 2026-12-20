@@ -6,7 +6,7 @@ import BoopDesign
 // drawer és meg tudod nézni a 12 hetes grafikont … gazdagítani meg rendezni"). The 12 weeks: every weigh-in and the
 // trend over them, the Rutin's road, the weeks' averages. The body: the scale's readings and their 90-day lines.
 
-// MARK: - Pure: the 12 weeks' points (tested in `PSulyWeekBuildTests`)
+// MARK: - Pure: the 12 weeks' points (tested in `PSulyAlvasTests`)
 
 struct PSulyKgPoint: Equatable, Sendable { let date: String; let kg: Double }
 

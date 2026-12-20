@@ -219,7 +219,7 @@ struct PAlvasPage: View {
         }
     }
 
-    // MARK: - Pure words and numbers (tested in `PAlvasTextTests`)
+    // MARK: - Pure words and numbers (tested in `PSulyAlvasTests`)
 
     static func deepTrend(_ deep: Int?, week: [Int?]) -> Int {
         guard let deep, let delta = deepDelta(deep: deep, week: week) else { return 0 }

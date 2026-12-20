@@ -76,7 +76,7 @@ struct PAlvasFinding: Identifiable {
     let o: Brief.Observation
 }
 
-// MARK: - Pure: the nights by week (tested in `PAlvasTextTests`)
+// MARK: - Pure: the nights by week (tested in `PSulyAlvasTests`)
 
 struct PAlvasNight: Equatable, Identifiable, Sendable {
     let date: String, weekday: String, short: String
