@@ -18,7 +18,7 @@ struct PSzakertokTodaySheet: View {
     var body: some View {
         PCSheetPage("Ma a szakértőktől", closeLabel: "Kész", onClose: { dismiss() }) {
             if let today = store.today {
-                PAHetedDeck(items: today.cards, current: $current) { card in
+                PSzkDeck(items: today.cards, current: $current) { card in
                     PSzkCard(card: card,
                              decision: card.experimentId.flatMap { store.decisions[$0] },
                              builtIn: SzokasokFeature.enabled && szokasok != nil

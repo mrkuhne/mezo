@@ -90,7 +90,7 @@ struct PSzkCouncil: View {
     /// What VoiceOver reads for the row; nil hides it (a sentence beside it already says it).
     var label: String? = "A hét szakértő: " + SzExpertKey.council.map(\.name).joined(separator: ", ")
     var body: some View {
-        HStack(spacing: -size * 0.18) {
+        HStack(spacing: size * 0.1) {
             ForEach(SzExpertKey.council) { e in
                 PSzkFace(expert: e, size: size)
                     .background(Circle().fill(PC.tile).padding(-2))
@@ -257,14 +257,19 @@ struct PSzkAnswers: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 10) { buttons }
-            VStack(spacing: 10) { buttons }
+            HStack(spacing: 10) { buttons(answers) }
+            VStack(alignment: .leading, spacing: 10) {
+                buttons(Array(answers.prefix(1)))
+                HStack(spacing: 10) { buttons(Array(answers.dropFirst()), offset: 1) }
+            }
+            VStack(alignment: .leading, spacing: 10) { buttons(answers) }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    @ViewBuilder private var buttons: some View {
-        ForEach(Array(answers.enumerated()), id: \.element.id) { i, a in
-            if i == 0 {
+    @ViewBuilder private func buttons(_ list: [Answer], offset: Int = 0) -> some View {
+        ForEach(Array(list.enumerated()), id: \.element.id) { i, a in
+            if i + offset == 0 {
                 PCPrimaryButton(a.title, compact: true, action: a.action).accessibilityHint(a.hint)
             } else {
                 PCSecondaryButton(a.title, action: a.action).accessibilityHint(a.hint)
@@ -290,5 +295,34 @@ struct PSzkStamp: View {
             .padding(.horizontal, 12).frame(minHeight: 52)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A resolved prediction's verdict inside a well: a small good / quiet mark, never a coloured card.
+struct PSzkVerdict: View {
+    let hit: Bool
+    var body: some View {
+        HStack(spacing: 5) {
+            Image(systemName: hit ? "checkmark" : "xmark").font(.caption.weight(.bold)).accessibilityHidden(true)
+            Text(hit ? "Bejött" : "Nem jött be").font(.system(.subheadline, design: .rounded).weight(.semibold))
+        }
+        .foregroundStyle(hit ? PC.better : PC.ink2)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(Capsule().fill(hit ? PC.better.opacity(0.14) : PC.tile))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// „A heted"'s question deck; a single card takes the whole width instead of 90 %.
+struct PSzkDeck<Item: Identifiable, Page: View>: View {
+    let items: [Item]
+    @Binding var current: Item.ID?
+    @ViewBuilder let page: (Item) -> Page
+    var body: some View {
+        if items.count == 1, let only = items.first {
+            page(only)
+        } else {
+            PAHetedDeck(items: items, current: $current, page: page)
+        }
     }
 }

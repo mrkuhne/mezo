@@ -51,7 +51,6 @@ struct PSzakertokPage: View {
             }
         }
         .task { await store.loadPage() }
-        .refreshable { await store.loadPage() }
     }
 
     // MARK: Lead
@@ -60,7 +59,7 @@ struct PSzakertokPage: View {
     private func lead(summary: String?) -> some View {
         PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .recovery, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
-                PSzkCouncil(size: 42)
+                PSzkCouncil(size: 38)
                 Text(SzExpertKey.council.map(\.name).joined(separator: " · "))
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .accessibilityHidden(true)
@@ -189,7 +188,7 @@ struct PSzakertokPage: View {
             case .hit, .miss:
                 let hit = p.status == .hit
                 PSzkHead(expert: x, line: p.weekly ? "Heti jóslat" : "\(cap(PSzk.yours(x))) jóslata")
-                PSzkStamp(text: hit ? "Bejött" : "Nem jött be", good: hit)
+                PSzkVerdict(hit: hit)
                 if let s = p.sentence { quote(s) }
                 if let note = p.note {
                     Text(note).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -256,7 +255,7 @@ struct PSzakertokPage: View {
                 calm("Most nincs nyitott vélemény", "Amit a szakértők gondolnak rólad, itt jelenik meg, és megmondhatod, igaz-e.")
             } else {
                 let cards = list.map { PSzkPageModel.card($0, answered: store.answers[$0.claimId] != nil) }
-                PAHetedDeck(items: cards, current: $opinion) { card in
+                PSzkDeck(items: cards, current: $opinion) { card in
                     PSzkCard(card: card, onAnswer: { answer in
                         if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
                     })
