@@ -72,3 +72,5 @@
 - **Az aloldalak listái lapozható kártyák** (2026-12-19, Súly és Alvás: „mindenhol ahol listák vannak most a súly és alvás
   aloldalon, azokat váltsuk le kérlek carouselre lapozható kártyákra”); a teendők listája marad lista („az alvásnál a mit
   tehetsz maradhat lista, bocs”).
+- **Egy rövid folyamat lépésenként, teljes képernyőn** (2026-12-21, Esti zárás: „nem kell a 4 egység címe, hanem ez legyen
+  négy külön full screen oldal, kicsit mint a wizard vagy az onboarding”): nem egy hosszú oldal számozott lépéscímekkel.
