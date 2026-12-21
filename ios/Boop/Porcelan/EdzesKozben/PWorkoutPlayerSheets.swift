@@ -103,6 +103,16 @@ extension WorkoutPlayer {
             PCTray {
                 // Note, records and technique sit under the exercise's name now; the two swaps and ±1 set are one row
                 // each (owner, 2026-12-21: „van amit összevonni, van amit pici ikonnal kitenni").
+                // On the rest, the questions and the half reps the exercise's head (and its small doors) is not on screen:
+                // there the menu keeps note, records and technique, so they stay one tap away („rest or no rest").
+                if !pHeadOnScreen {
+                    pMenuRow("book.fill", "Jegyzet a gyakorlathoz") { sheet = .note(id) }
+                    PCRule(inset: 66)
+                    pMenuRow("medal.fill", "Rekordok") { sheet = .records(id) }
+                    PCRule(inset: 66)
+                    pMenuRow("camera.fill", "Technika") { openTechnique(id) }
+                    PCRule(inset: 66)
+                }
                 pMenuRow("list.clipboard.fill", "Eligazítás — a mai edzés") { sheet = nil; onBriefing() }
                 PCRule(inset: 66)
                 PKozbenSwapRow(today: { sheet = .swap(id, false) }, forGood: { sheet = .swap(id, true) })
@@ -127,9 +137,9 @@ extension WorkoutPlayer {
                 PCStepper(label: "Szettek", value: "\(e.setCount)",
                           onDown: {
                               guard e.setCount - 1 >= max(1, e.logged.count) else { return }
-                              session.dropSet(from: id); say("Egy szettel kevesebb")
+                              session.dropSet(from: id)
                           },
-                          onUp: { session.addSet(to: id); say("Egy szettel több") })
+                          onUp: { session.addSet(to: id) })
                 .frameProbe("menu.sets")
             }
             PCTray {
@@ -139,6 +149,14 @@ extension WorkoutPlayer {
                     sheet = nil; onFinish()
                 }
             }
+        }
+    }
+
+    /// The lift and the technique steps draw the exercise's head with its small doors; the other screens do not.
+    private var pHeadOnScreen: Bool {
+        switch session.step {
+        case .set, .techniqueRest, .leg: true
+        default: false
         }
     }
 

@@ -76,7 +76,7 @@ extension WorkoutPlayer {
     @ViewBuilder private var pLifting: some View {
         if let e = session.current {
             VStack(spacing: 16) {
-                pExerciseHead(e)
+                pExerciseHead(e, noteShown: true)
                 if let note = e.note, !note.isEmpty {
                     Button { sheet = .note(e.id) } label: {
                         HStack(alignment: .top, spacing: 10) {
@@ -120,7 +120,7 @@ extension WorkoutPlayer {
         }
     }
 
-    private func pExerciseHead(_ e: SessionExercise) -> some View {
+    private func pExerciseHead(_ e: SessionExercise, noteShown: Bool = false) -> some View {
         HStack(alignment: .top, spacing: 13) {
             if showsVideoButton(e) {
                 Button { openTechnique(e.id) } label: {
@@ -147,7 +147,7 @@ extension WorkoutPlayer {
                     PKozbenSkippedLine(text: line, challenge: e.skippedToday?.challenge == true)
                         .padding(.top, 2)
                 }
-                pQuickRow(e).padding(.top, 6)
+                pQuickRow(e, noteShown: noteShown).padding(.top, 6)
             }
             Spacer(minLength: 0)
         }
@@ -157,14 +157,14 @@ extension WorkoutPlayer {
 
     /// Small doors under the name, taken out of the „…" menu (owner, 2026-12-21): his best with the medal (Rekordok),
     /// the note when the card shows none yet, the technique page when the picture does not open it already.
-    private func pQuickRow(_ e: SessionExercise) -> some View {
+    private func pQuickRow(_ e: SessionExercise, noteShown: Bool) -> some View {
         let best: String? = e.bestKg.map { kg in [nkKg(kg), e.bestReps.map { "× \($0)" }].compactMap { $0 }.joined(separator: " ") }
         return HStack(spacing: 8) {
             PKozbenQuickButton(symbol: "medal.fill", text: best, label: best.map { "Rekordok, csúcsod: \($0)" } ?? "Rekordok") {
                 sheet = .records(e.id)
             }
             .frameProbe("player.quick.records")
-            if (e.note ?? "").isEmpty {
+            if !noteShown || (e.note ?? "").isEmpty {
                 PKozbenQuickButton(symbol: "book.fill", label: "Jegyzet a gyakorlathoz") { sheet = .note(e.id) }
                     .frameProbe("player.quick.note")
             }
@@ -201,7 +201,7 @@ extension WorkoutPlayer {
             .frameProbe("player.reps")
             PKozbenScale(label: "Tartalék", value: Double(rir), step: 1, range: 0...5, tag: tag,
                          plan: plan?.targetRIR.map(Double.init), format: { $0 >= 5 ? "5+" : "\(Int($0))" },
-                         onChange: { rir = min(5, max(0, Int($0))) })
+                         onChange: { rir = min(5, max(0, Int($0))); touched = true })
             .frameProbe("player.rir")
         }
     }

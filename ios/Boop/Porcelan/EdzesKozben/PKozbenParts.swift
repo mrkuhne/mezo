@@ -155,7 +155,7 @@ struct PKozbenScale: View {
                     ForEach(0..<count, id: \.self) { i in
                         neighbour(around[i], far: count - i > 1, towardPlan: i == count - 1 && (plan.map { $0 < value } ?? false))
                     }
-                    number.frame(minWidth: 0, maxWidth: .infinity)
+                    number(room: g.size.width - CGFloat(count) * 2 * (neighbours == 1 ? 28 : 36)).frame(minWidth: 0, maxWidth: .infinity)
                     ForEach(0..<count, id: \.self) { i in
                         neighbour(around[count + i], far: i > 0, towardPlan: i == 0 && (plan.map { $0 > value } ?? false))
                     }
@@ -189,14 +189,14 @@ struct PKozbenScale: View {
         }
     }
 
-    @ViewBuilder private var number: some View {
+    @ViewBuilder private func number(room: CGFloat) -> some View {
         let ink = editing ? PC.actionText : (tag == nil ? hue.text : PC.ink2)
         if let onSet {
             TextField("", text: $draft)
                 .keyboardType(step < 1 ? .decimalPad : .numberPad)
                 .multilineTextAlignment(.center)
                 .focused($editing)
-                .font(PCFont.number(fitted(draft), .semibold, relativeTo: .largeTitle))
+                .font(PCFont.number(fitted(draft, room: room), .semibold, relativeTo: .largeTitle))
                 .foregroundStyle(ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityLabel("\(label), beírható")
@@ -213,15 +213,16 @@ struct PKozbenScale: View {
                 }
         } else {
             Text(format(value))
-                .font(PCFont.number(fitted(format(value)), .semibold, relativeTo: .largeTitle)).foregroundStyle(ink)
+                .font(PCFont.number(fitted(format(value), room: room), .semibold, relativeTo: .largeTitle)).foregroundStyle(ink)
                 .contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
     }
 
-    /// A text field does not shrink to fit, so a long number („12,5", „102,5") gets a smaller face up front.
-    private func fitted(_ text: String) -> CGFloat {
-        numberSize * min(1, 2.6 / CGFloat(max(text.count, 1)))
+    /// A text field does not shrink to fit, so a long number („12,5", „102,5") gets a smaller face up front, sized to the room it has (a digit is about 0.6 of the face): „102,5" on the smallest phone still fits.
+    private func fitted(_ text: String, room: CGFloat) -> CGFloat {
+        let count = CGFloat(max(text.count, 1))
+        return max(12, min(numberSize * min(1, 2.6 / count), room / (count * 0.6)))
     }
 
     @ViewBuilder private func neighbour(_ v: Double?, far: Bool, towardPlan: Bool) -> some View {
