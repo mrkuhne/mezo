@@ -2,24 +2,22 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **„Ma a szakértőktől" in Porcelán** (row 4, `mezo-r36n9.421.30`): the same cards, answers, decisions and the
-/// „Megtartom" habit wizard as `SzakertokTodaySheet`. The canon's sheet (title, round close, no scene: the experts
-/// have their own faces); the cards are „A heted"'s question deck — raised cards in a swipe row with the dots, stacked
-/// at the accessibility sizes; an answer sinks into a stamp.
-struct PSzakertokTodaySheet: View {
+/// **„A mai teendő"** (row 4, `mezo-r36n9.421.30`, owner round 2026-12-21: „A mai teendő", „Lapozva a tetején"): the
+/// Szakértők page's hero. The day's cards one after the other in the page's one coloured card, „A heted"'s swipe deck
+/// with the dots; an answer sinks into a stamp and the deck steps on. It replaces the old „Ma a szakértőktől" sheet in
+/// the new look: the same cards, answers, decisions and the „Megtartom" habit wizard as `SzakertokTodaySheet`.
+struct PSzkTodayHero: View {
     let store: SzakertokStore
-    let onAll: () -> Void
     var onCheckin: (() -> Void)? = nil
-    @Environment(\.dismiss) private var dismiss
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @State private var keepWizard: SzWizardLaunch?
     @State private var current: String?
 
     var body: some View {
-        PCSheetPage("Ma a szakértőktől", closeLabel: "Kész", onClose: { dismiss() }) {
-            if let today = store.today {
+        VStack(alignment: .leading, spacing: 10) {
+            if let today = store.today, !today.cards.isEmpty {
                 PSzkDeck(items: today.cards, current: $current) { card in
-                    PSzkCard(card: card,
+                    PSzkCard(card: card, tint: .recovery,
                              decision: card.experimentId.flatMap { store.decisions[$0] },
                              builtIn: SzokasokFeature.enabled && szokasok != nil
                                 ? card.experimentId.map { szokasok?.builtInExperiments.contains($0) ?? false } : nil,
@@ -30,9 +28,10 @@ struct PSzakertokTodaySheet: View {
                              onMeasure: { value in Task { await store.measure(value) } },
                              onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } },
                              onDecide: { decide(card, $0) },
-                             onAll: onAll,
                              onCheckin: onCheckin)
                 }
+            } else {
+                PSzkCard(card: SzCardData(kind: .record, expertKey: "boop"), tint: .recovery)
             }
             if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
@@ -57,10 +56,12 @@ struct PSzakertokTodaySheet: View {
     }
 }
 
-/// One card of the day in Porcelán: a white raised card, the expert's face and Atlas's line on top, the big value,
-/// the sentence, and its answers at the foot (or the stamp once answered). Every kind of `SzCardView`.
+/// One card of the day, every kind of `SzCardView`, in one structure (owner round 2026-12-21: „egységes struktúra",
+/// few plain words): the expert's face and a small eyebrow (what it is · whose), one big sentence, at most one quieter
+/// line, one status line, then the answers (or the stamp once answered).
 struct PSzkCard: View {
     let card: SzCardData
+    var tint: PCHue? = nil
     var decision: SzDecision? = nil
     var builtIn: Bool? = nil
     var onAnswer: (SzAnswer) -> Void = { _ in }
@@ -68,17 +69,15 @@ struct PSzkCard: View {
     var onMeasure: (Double) -> Void = { _ in }
     var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
     var onDecide: (SzDecision) -> Void = { _ in }
-    var onAll: () -> Void = {}
     var onCheckin: (() -> Void)? = nil
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var expert: SzExpertKey { card.expert }
     private var hue: PCHue { PSzk.hue(expert) }
-    private func title(_ fallback: String) -> String { PSzk.voice(card.title ?? fallback) }
 
     var body: some View {
-        PCTile {
-            VStack(alignment: .leading, spacing: 14) { content }
+        PCTile(tint: tint, lead: tint != nil) {
+            VStack(alignment: .leading, spacing: 12) { content }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .animation(reduceMotion ? nil : PCMotion.component, value: card.answered)
@@ -87,33 +86,36 @@ struct PSzkCard: View {
 
     @ViewBuilder private var content: some View {
         switch card.kind {
-        case .confirm: confirm
-        case .record: record
         case .tick: tick
         case .experimentOffer: offer
         case .experimentResult: result
         case .predictionNew: predictionNew
         case .predictionResult: predictionResult
+        case .confirm: confirm
         case .waiting: waiting
+        case .record: record
         case .weekly:
-            PSzkHead(expert: .boop, line: title("A héted jóslata"))
+            PSzkEyebrow(expert: .boop, text: "A heted jóslata")
             PSzWeeklyBlock(card: card, hue: .recovery, onFeedback: onFeedback)
         }
     }
 
-    private func quote(_ s: String) -> some View {
-        Text("„\(s)”").font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+    private func headline(_ s: String) -> some View {
+        Text(s).font(szPQuoteFont(s)).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+    private func detail(_ s: String) -> some View {
+        Text(s).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Experiment kinds
 
     @ViewBuilder private var tick: some View {
-        PSzkHead(expert: expert, line: "Kísérlet · \(PSzk.name(expert))", trailing: card.metricLabel)
-        PSzkBig(value: "\(card.dayIndex ?? 0)/\(card.totalDays ?? 14)", unit: "nap", hue: hue,
-                spoken: "\(card.dayIndex ?? 0). nap a \(card.totalDays ?? 14)-ból")
-        if let t = card.title { Text(t).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true) }
-        if let days = card.days { PSzkDayBeads(days: days, hue: hue) }
-        if let ask = card.body { Text(ask).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
+        let n = card.dayIndex ?? 0, total = card.totalDays ?? 14
+        PSzkEyebrow(expert: expert, text: "Kísérlet · \(PSzk.name(expert))")
+        headline(PSzk.voice(card.body ?? card.title ?? "Sikerült tegnap?"))
+        PSzkProgress(text: [card.title, "\(n). nap a \(szBol(total))"].compactMap { $0 }.joined(separator: " · "),
+                     done: n, total: total, hue: hue)
         Spacer(minLength: 0)
         if card.answered {
             PSzkStamp(text: tickRecorded, good: tickMissed ? nil : true).transition(.opacity)
@@ -132,11 +134,12 @@ struct PSzkCard: View {
     private var tickRecorded: String { tickMissed ? "Rögzítve · holnap újra" : "Rögzítve · \(card.dayIndex ?? 0). nap kész" }
 
     @ViewBuilder private var offer: some View {
-        PSzkHead(expert: expert, line: "\(cap(PSzk.yours(expert))) javasolja")
-        PSzkBig(value: "\(card.totalDays ?? 14)", unit: "napos próba", hue: hue)
-        if let t = card.title { Text(t).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true) }
-        if let body = card.body { Text(body).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
-        if let metric = card.metricLabel { PSzkNote(symbol: "chart.line.uptrend.xyaxis", text: "Mérjük: \(metric)") }
+        PSzkEyebrow(expert: expert, text: "Új kísérlet · \(PSzk.name(expert))")
+        headline(card.title ?? "Próbáljunk ki valamit")
+        if let body = card.body { detail(body) }
+        PSzkNote(symbol: "calendar",
+                 text: ["\(card.totalDays ?? 14) napos próba", card.metricLabel.map { "mérjük: \($0)" }].compactMap { $0 }
+                    .joined(separator: " · "))
         Spacer(minLength: 0)
         if card.answered {
             PSzkStamp(text: decision == .dismiss ? "Rendben, később visszatérünk rá" : "Rögzítve · ma este indul",
@@ -148,15 +151,9 @@ struct PSzkCard: View {
     }
 
     @ViewBuilder private var result: some View {
-        PSzkHead(expert: expert, line: "Kísérlet kész · \(PSzk.name(expert))", trailing: "\(card.totalDays ?? 14) nap")
-        if let value = card.value {
-            let parts = value.components(separatedBy: " vs ")
-            PSzkBig(value: parts.first ?? value, unit: parts.count > 1 ? "vs \(parts[1])" : nil, hue: hue)
-        } else {
-            Text("Kevés adat").font(PCFont.number(32, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-        }
-        if let body = card.body { Text(body).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true) }
-        if let metric = card.metricLabel { Text(cap(metric)).font(PCFont.body).foregroundStyle(PC.ink2) }
+        PSzkEyebrow(expert: expert, text: "Kísérlet vége · \(PSzk.name(expert))")
+        headline(card.body ?? card.title ?? "Lezárult a kísérlet")
+        detail(PSzk.compare(card.value, metric: card.metricLabel))
         Spacer(minLength: 0)
         if card.answered {
             PSzkStamp(text: resultRecorded, good: decision == .drop ? false : true).transition(.opacity)
@@ -180,63 +177,31 @@ struct PSzkCard: View {
     // MARK: Prediction kinds
 
     @ViewBuilder private var predictionNew: some View {
-        let tomorrow = card.note?.hasPrefix("Holnap") == true
-        PSzkHead(expert: expert, line: title("\(cap(PSzk.yours(expert))) jósol"), trailing: tomorrow ? "holnapra" : nil)
-        PSzkBig(value: card.value ?? "", unit: card.metricLabel, hue: hue, spoken: szSpokenThreshold(card.value, card.metricLabel))
-        if let body = card.body { quote(body) }
+        PSzkEyebrow(expert: expert, text: "Új jóslat · \(PSzk.name(expert))")
+        headline(card.body ?? szSpokenThreshold(card.value, card.metricLabel))
         Spacer(minLength: 0)
         if let note = card.note { PSzkNote(symbol: "clock", text: note) }
     }
 
     @ViewBuilder private var predictionResult: some View {
         let hit = card.value == "Bejött" || card.verdict == "hit"
-        PSzkHead(expert: expert, line: title("\(cap(PSzk.yours(expert))) jóslata"))
-        PSzkStamp(text: card.value ?? "", good: hit)
-        if let body = card.body { quote(body) }
-        if let note = card.note { Text(note).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
+        HStack(alignment: .center, spacing: 8) {
+            PSzkEyebrow(expert: expert, text: "Kiderült · \(PSzk.name(expert))")
+            PSzkVerdict(hit: hit)
+        }
+        if let body = card.body { headline(body) }
+        if let note = card.note { detail(note) }
         Spacer(minLength: 0)
         if let recent = card.recent, !recent.isEmpty {
-            PCWell(padding: 12) {
-                HStack(spacing: 10) {
-                    PSzkHitBeads(recent: recent, hue: hue)
-                    Spacer(minLength: 0)
-                    Text(szRecordLine(recent)).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(szSentence(szRecordLabel(recent)))
+            PSzkNote(symbol: "target", text: "\(PSzk.name(expert)): \(szRecordLabel(recent))")
         }
     }
 
-    // MARK: Waiting
-
-    @ViewBuilder private var waiting: some View {
-        if card.ready {
-            PSzkHead(expert: .boop, line: title("Holnap reggel érkezik"))
-            Text(card.value ?? "Az első kísérlet és jóslat úton van").font(PCFont.display(24, .semibold, relativeTo: .title2))
-                .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-            if let body = card.body { Text(body).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
-            Spacer(minLength: 0)
-            if let status = card.dataStatus { PCWell(padding: 14) { PSzkDataBars(status: status, readyOnly: true) } }
-        } else {
-            PSzkHead(expert: .boop, line: title("A kísérlet és a jóslat adatra vár"))
-            PSzkBig(value: card.value ?? "", unit: "nap", hue: .recovery)
-            if let body = card.body { Text(body).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
-            if let status = card.dataStatus { PCWell(padding: 14) { PSzkDataBars(status: status) } }
-            Spacer(minLength: 0)
-            if let onCheckin {
-                PCPrimaryButton("Reggeli kérdés kitöltése", symbol: "arrow.right", compact: true, action: onCheckin)
-                    .accessibilityHint("Megnyitja a reggeli kérdéseket")
-            }
-        }
-    }
-
-    // MARK: Opinion and record
+    // MARK: Opinion, waiting, a quiet day
 
     @ViewBuilder private var confirm: some View {
-        PSzkHead(expert: expert, line: title("\(cap(PSzk.yours(expert))) szerint"))
-        Text("„\(card.body ?? "")”").font(szPQuoteFont(card.body ?? "")).foregroundStyle(PC.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        PSzkEyebrow(expert: expert, text: "Vélemény · \(PSzk.name(expert))")
+        headline("„\(card.body ?? "")”")
         Spacer(minLength: 0)
         if card.answered {
             PSzkStamp(text: "Rögzítve").transition(.opacity)
@@ -245,25 +210,32 @@ struct PSzkCard: View {
         }
     }
 
-    @ViewBuilder private var record: some View {
-        PSzkHead(expert: card.recent?.isEmpty == false ? expert : .boop, line: "Ma nincs új hír")
-        if let recent = card.recent, !recent.isEmpty {
-            PSzkBig(value: "\(recent.filter { $0 }.count)/\(recent.count)", unit: "bejött", hue: hue)
-            Text("\(PSzk.name(expert)) mérlege: \(szRecordLabel(recent))").font(PCFont.body).foregroundStyle(PC.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-            PSzkHitBeads(recent: recent, hue: hue, size: 13)
+    @ViewBuilder private var waiting: some View {
+        PSzkEyebrow(expert: .boop, text: "Atlas")
+        if card.ready {
+            headline(PSzk.voice(card.value ?? "Az első kísérlet és jóslat úton van"))
+            detail("Holnap reggel érkezik.")
         } else {
-            Text(PSzk.voice(card.title ?? "Hét szakértő figyel rád")).font(PCFont.display(24, .semibold, relativeTo: .title2))
-                .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-            if let body = card.body { Text(body).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true) }
-            PSzkCouncil(size: 30, label: nil)
+            headline("Még gyűjtöm hozzá az adatot")
+            if let s = card.dataStatus {
+                PSzkProgress(text: "\(s.best) nap a \(szBol(s.needed))", done: s.best, total: s.needed, hue: .recovery)
+            }
+            Spacer(minLength: 0)
+            if let onCheckin {
+                PCPrimaryButton("Reggeli kérdés kitöltése", symbol: "arrow.right", compact: true, action: onCheckin)
+                    .accessibilityHint("Megnyitja a reggeli kérdéseket")
+            }
         }
-        Spacer(minLength: 0)
-        PCPrimaryButton("Mind a szakértők", symbol: "arrow.right", compact: true, action: onAll)
-            .accessibilityHint("Megnyitja a szakértők oldalát")
     }
 
-    private func cap(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+    @ViewBuilder private var record: some View {
+        PSzkEyebrow(expert: .boop, text: "Atlas")
+        headline("Ma nincs új hír")
+        detail("Ha egy szakértő kérdez vagy jósol valamit, itt látod először.")
+        if let recent = card.recent, !recent.isEmpty {
+            PSzkNote(symbol: "target", text: "\(PSzk.name(expert)): \(szRecordLabel(recent))")
+        }
+    }
 }
 
 /// „Így van" filled, „Már nem igaz" and „Nem tudom" raised; they wrap, never shrink.
@@ -278,7 +250,7 @@ struct PSzkConfirmAnswers: View {
     }
 }
 
-/// The opinion's size by its length: short ones big, long ones a step down.
+/// The headline's size by its length: short ones big, long ones a step down.
 func szPQuoteFont(_ text: String) -> Font {
     switch text.count {
     case ..<70: PCFont.display(24, .semibold, relativeTo: .title2)

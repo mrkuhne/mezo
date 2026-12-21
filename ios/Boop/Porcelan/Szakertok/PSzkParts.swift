@@ -2,11 +2,11 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Row 4 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.30`): the Szakértők page and the day's sheet. The prefix is
+// Row 4 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.30`): the Szakértők page, its hero and its three pages. The prefix is
 // `PSzk` (`PSz` belongs to Szokások). Same store, calls and routes as `SzakertokPage` / `SzakertokTodaySheet`.
 
-/// **The Szakértők door**: every caller opens the page and the day's sheet through here (Ma's card in both looks, the
-/// sheet's „Mind a szakértők"), so the switch picks the screen in one place.
+/// **The Szakértők door**: every caller opens the page through here (Ma's card in both looks), so the switch picks the
+/// screen in one place. In the new look the day's cards live in the page's hero; the old sheet stays the old look's.
 enum SzakertokDoor {
     @MainActor @ViewBuilder
     static func page(store: SzakertokStore, zoom: String, onClose: @escaping () -> Void) -> some View {
@@ -14,15 +14,6 @@ enum SzakertokDoor {
             PSzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
         } else {
             SzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
-        }
-    }
-
-    @MainActor @ViewBuilder
-    static func today(store: SzakertokStore, onAll: @escaping () -> Void, onCheckin: (() -> Void)?) -> some View {
-        if PorcelanLook.on {
-            PSzakertokTodaySheet(store: store, onAll: onAll, onCheckin: onCheckin).pcSheetStyle([.large])
-        } else {
-            SzakertokTodaySheet(store: store, onAll: onAll, onCheckin: onCheckin).vkSheetStyle([.large])
         }
     }
 }
@@ -68,6 +59,30 @@ enum PSzk {
         for prefix in ["Boop · ", "Boop· ", "Atlas · "] where t.hasPrefix(prefix) { t = String(t.dropFirst(prefix.count)) }
         t = t.replacingOccurrences(of: "Boopot", with: "Atlast").replacingOccurrences(of: "Boop", with: "Atlas")
         return t.prefix(1).uppercased() + t.dropFirst()
+    }
+
+    /// What each expert watches, for the „i" sheet: the server's own life areas (`CharacterCoreCatalog`).
+    static func area(_ e: SzExpertKey) -> String {
+        switch e {
+        case .edzo: "Edzés és sport"
+        case .szomnologus: "Alvás és regeneráció"
+        case .taplalkozo: "Étkezés"
+        case .pszichologus: "Hangulat és érzelmek"
+        case .doki: "A tested és az egészséged"
+        case .drill: "Motiváció és fegyelem"
+        case .antropologus: "Élet és kapcsolatok"
+        case .boop: "Atlas, aki velük gondolkodik"
+        }
+    }
+
+    /// A finished experiment's two means in words: „7,4 vs 6,6" + „alvásminőség" → „Alvásminőség: 7,4 az igen-napokon,
+    /// 6,6 a többin".
+    static func compare(_ value: String?, metric: String?) -> String {
+        guard let value, !value.isEmpty else { return "Kevés adat gyűlt össze, hogy mérni lehessen." }
+        let parts = value.components(separatedBy: " vs ")
+        let head = metric.map { $0.prefix(1).uppercased() + $0.dropFirst() + ": " } ?? ""
+        guard parts.count == 2 else { return head + value }
+        return "\(head)\(parts[0]) az igen-napokon, \(parts[1]) a többin"
     }
 }
 
@@ -323,6 +338,106 @@ struct PSzkDeck<Item: Identifiable, Page: View>: View {
             page(only)
         } else {
             PAHetedDeck(items: items, current: $current, page: page)
+        }
+    }
+}
+
+// MARK: - Round 2 parts (owner round 2026-12-21)
+
+/// A card's small top line: the face and what it is · whose („Kísérlet · Szomnológus").
+struct PSzkEyebrow: View {
+    let expert: SzExpertKey
+    let text: String
+    var body: some View {
+        HStack(spacing: 10) {
+            PSzkFace(expert: expert, size: 32)
+            Text(text).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// One status line with a thin drawn bar: how far it is („Képernyő nélküli esték · 6. nap a 14-ből").
+struct PSzkProgress: View {
+    let text: String
+    let done: Int
+    let total: Int
+    var hue: PCHue = .recovery
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(text).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            GeometryReader { g in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(PC.shade(0.10))
+                    Capsule().fill(hue.strong)
+                        .frame(width: g.size.width * min(1, CGFloat(max(0, done)) / CGFloat(max(1, total))))
+                }
+            }
+            .frame(height: 6)
+            .accessibilityHidden(true)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A door to one of the area's own pages: a raised card, its clay icon, the name, one line, a chevron.
+struct PSzkDoorCard: View {
+    let symbol: String
+    let title: String
+    let line: String
+    var hint: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            PCTile {
+                HStack(spacing: 14) {
+                    PCGlyphSeat(symbol, hue: .recovery, size: 52)
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 0)
+                    PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+                        .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(title). \(line)")
+        .accessibilityHint(hint)
+        .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Behind the page's „i": who the seven are and what each watches, and how the area works.
+struct PSzkInfoSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        PCSheetPage("Kik a szakértők?", closeLabel: "Kész", onClose: { dismiss() }) {
+            Text("Hét szakértő figyeli a napjaidat, mindegyik a maga területét. Atlas velük gondolkodik: amit jósolnak, azt utána meg is mérjük, és kéthetes kísérleteket javasolnak.")
+                .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            PCWell(padding: 0) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(SzExpertKey.council.enumerated()), id: \.element) { i, e in
+                        if i > 0 { PCRule() }
+                        HStack(spacing: 12) {
+                            PSzkFace(expert: e, size: 40)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(PSzk.name(e)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                                Text(PSzk.area(e)).font(PCFont.body).foregroundStyle(PC.ink2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .padding(14)
+                        .accessibilityElement(children: .combine)
+                    }
+                }
+            }
         }
     }
 }

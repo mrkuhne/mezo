@@ -29,8 +29,9 @@ struct SzakertokRow: View {
             SzakertokDoor.page(store: store, zoom: Self.zoom, onClose: { pageOpen = false })
         }
         .sheet(isPresented: $todayOpen) {
-            SzakertokDoor.today(store: store, onAll: { todayOpen = false; pageOpen = true },
+            SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
                                 onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
+                .vkSheetStyle([.large])
         }
         .task { await store.load() }
         #if DEBUG
