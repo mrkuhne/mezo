@@ -120,3 +120,12 @@ before → after follows the same one-size rule.
 
 Merge to main and push. No phone install (the coordinator's). Picture budget: **0 dollár** (eddig 10,94, ezzel is
 10,94). No file of another running issue.
+
+## Review round (fresh context, 2026-12-21)
+
+Fixed: the base before → after and its unit row stack at the largest text sizes instead of truncating; a week change
+clears the last week's tiles; the Miért group keeps its heading (only the headline sentence went); the „i" sheet's
+„Mit jelent a ± szám?" became „Mennyire vagyok biztos?" (the lead shows no ± any more); unmarkable days are no longer
+read as buttons. Left as in the classic page (parity, not new): the collecting dial shows while history first loads,
+and a failed first load with nothing cached reads „Még nem tanultam". The weeks strip fits the 12 weeks the client asks
+for; more weeks would need wider spacing.
