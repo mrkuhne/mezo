@@ -177,13 +177,13 @@ struct PEsteWizardPage<Content: View, Buttons: View>: View {
         VStack(spacing: 8) {
             Text(overline).font(PCFont.label).tracking(1.6).foregroundStyle(PCHue.recovery.text)
                 .multilineTextAlignment(.center)
+            // a goal's long word at the largest sizes would break inside the word: it shrinks instead
             Text(title).font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                 .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+                .lineLimit(4).minimumScaleFactor(0.6)
                 .accessibilityAddTraits(.isHeader)
         }
-        // a goal's long word at the largest sizes would break inside the word
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .padding(.horizontal, 28).padding(.top, 14)
     }
 }
@@ -248,6 +248,7 @@ struct PEsteRatePage: View {
                 }
                 VStack(alignment: .leading, spacing: 10) {
                     PCVoiceRow(phase: voice, prompt: "Mesélj a napodról", micEnabled: env.recorder != nil, onMic: onMic, onTyped: onTyped)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     if let micProblem { PEsteProblem(text: micProblem, centred: false) }
                 }
             }
