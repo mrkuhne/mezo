@@ -122,3 +122,13 @@ page shows a cached Rutin offline, a quiet „… órája" age line sits under t
   hogy 7. hét és alatta 12 db csík … már van ilyen design. nem kell több"): the hero's foot is „7. hét" over the Ma
   card's weeks road (`PRutinWeekRoad`, the drawing of `PMaRutinScene.weeks`); the dial and the pace pill go. The pace
   stays on the Súly page (its pill over the chart), so nothing is lost.
+
+## Eredmény (2026-12-21)
+
+- Owner OK: „Mehet így" (typed in this session, after round 3). Decision #293.
+- Review (fresh, most capable model) fixes: part pages pushed with `.vkPage()` (swipe back, no system bar); training
+  marks from gym and run sessions; the weight chart on dates; the pace pill and the word „trend" always shown; count
+  and marks from one response; one-shot DEBUG push; Szokások chain label without a wrong case ending. Kept as stated:
+  the error card instead of „Nincs futó Rutinod" when the server cannot be read.
+- Gates: app tests 1 277 passed; BoopKit 2 197 with one known timing test (`LearningPauseTests`) failing under the
+  parallel run and passing alone (no BoopKit change); `PRutinLinesTests` 11 passed.

@@ -47,6 +47,7 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **Széles, grafikonos kártyák egy aloldal tetején** és ütem-számlap a Súlyon (2026-12-19, Súly: „nagyon nem. küldtem egy referencet, ilyesmire gondoltam”; „84 ütem herot engedjük el”). Helyette kis kártyák egymás alatt, mellettük a figura.
 - **Több szín egy grafikonon**, Atlas-ikon az üzenetkártyán, külön ítélet- és Atlas-kártya (2026-12-19, Súly: „megint három különböző színt haszálunk”, „az atlas ikon nem kell mégse”, „Igen, egy kártya”).
 - **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel: a Porcelánban a vezérlők, például nyíl, pipa, plusz, egyvonalas jelek maradnak, minden más jel a saját agyag ikonkészletből jön, #263), „Mezo” a feliratokban (#260).
+- Egy kártya alján több eltérő egység (számlap + „hét / 12” + jelvény), és egy oldal részei egy polcra ömlesztve: egy egység elég („7. hét” és a hetek csíkja), a részek kártyák, mindegyik saját részletes oldallal (Rutin, 2026-12-21, #293).
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).
