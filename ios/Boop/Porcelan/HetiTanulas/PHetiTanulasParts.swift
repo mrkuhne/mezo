@@ -154,72 +154,6 @@ struct PHTDayStrip: View {
     }
 }
 
-// MARK: - What learning needs
-
-/// One need: its icon, its name, the days as small cells (the needed one ringed) and „have / need".
-struct PHTNeedRow: View {
-    let label: String
-    let symbol: String
-    let have: Int
-    let need: Int
-    let hue: PCHue
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-            : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            HStack(spacing: 10) {
-                PCGlyphSeat(symbol, hue: hue, size: 34)
-                Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-            }
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
-            HStack(spacing: 4) {
-                ForEach(0..<7, id: \.self) { i in
-                    Capsule().fill(i < have ? hue.strong : PC.ink3.opacity(0.18)).frame(width: 9, height: 18)
-                        .overlay { if i == need - 1 { Capsule().strokeBorder(PC.ink2, lineWidth: 1.4).padding(-3) } }
-                }
-            }
-            // A fixed check slot and a fixed number column, so every row's bars and numbers stand in one line.
-            HStack(spacing: 4) {
-                PCSymbol("checkmark").font(.caption.weight(.heavy)).foregroundStyle(PC.better)
-                    .frame(width: 14).opacity(have >= need ? 1 : 0)
-                Text("\(have)/\(need)").font(PCFont.number(16, .semibold, relativeTo: .subheadline)).monospacedDigit()
-                    .foregroundStyle(have >= need ? PC.ink : PC.ink2)
-                    .frame(minWidth: 32, alignment: .leading)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(have), kell \(need)")
-    }
-}
-
-/// The new learner: a dial filling to 10 good days, with the rule beside it.
-struct PHTCollecting: View {
-    let have: Int?
-    let need: Int
-    let hue: PCHue
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var body: some View {
-        let n = min(have ?? 0, need)
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .center, spacing: 16))
-        layout {
-            PCDial(value: have.map { Double(min($0, need)) }, max: Double(need), hue: hue, size: 92,
-                   valueText: have.map { _ in "\(n)" }, unit: "/ \(need)", accessibilityName: "Jól felírt napok")
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Még gyűjtöm a napokat").font(PCFont.tile).foregroundStyle(PC.ink)
-                Text("Az első tanuláshoz 4 hét alatt 10 jól felírt nap kell. Addig a képlet szerinti alapot használom.")
-                    .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(have.map { "Még gyűjtöm a napokat: \(min($0, 10)) / 10" } ?? "Még gyűjtöm a napokat")
-        .accessibilityValue("Az első tanuláshoz 4 hét alatt 10 jól felírt nap kell. Addig a képlet szerinti alapot használom.")
-    }
-}
-
 // MARK: - The weeks
 
 /// The reviewed weeks as capsule bars of the applied base (zoomed to its range), coloured by status; the picked week's
@@ -262,6 +196,103 @@ struct PHTWeeksStrip: View {
                 .accessibilityLabel("\(tdWeekRange(w.weekStart)): \(w.appliedBaseKcal) kilokalória, \(tdStatusWord(w.status))")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 .accessibilityHint("Megmutatja ezt a hetet")
+            }
+        }
+    }
+}
+
+// MARK: - Korábbi hetek — the page behind the head's history button
+
+/// The last weeks: the strip of bars (status colours, the shown week pressed in) and the same weeks as rows, the latest
+/// first. Picking a week opens it on the Heti tanulás page.
+struct PHTHistoryPage: View {
+    let weeks: [TDWeek]
+    let selected: String?
+    let tab: PCTab
+    let onClose: () -> Void
+    let onPick: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    private var hue: PCHue { tab.skin.hue }
+
+    var body: some View {
+        PCPage(tab: tab) {
+            HStack(spacing: 8) {
+                PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
+                Spacer(minLength: 8)
+                PCWordmark(compact: true)
+                Spacer(minLength: 8)
+                Color.clear.frame(width: 40, height: 40).accessibilityHidden(true)
+            }
+            .frame(height: 48)
+        } content: {
+            PCPageLead("Korábbi hetek", scene: "naptar")
+            VStack(alignment: .leading, spacing: 12) {
+                PHTWeeksStrip(weeks: weeks, selected: selected, hue: hue, onPick: onPick)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { legend }
+                    VStack(alignment: .leading, spacing: 4) { legend }
+                }
+                .accessibilityElement(children: .combine)
+            }
+            PCWell(padding: 0, radius: PC.wellRadius) {
+                LazyVStack(spacing: 0) {
+                    ForEach(Array(weeks.reversed().enumerated()), id: \.element.weekStart) { i, w in
+                        if i > 0 { PCRule(inset: 18) }
+                        row(w, latest: i == 0)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous))
+            }
+        }
+        .navigationBarBackButtonHidden()
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    private func row(_ w: TDWeek, latest: Bool) -> some View {
+        let before = w.appliedBaseKcal - w.stepKcal
+        let on = w.weekStart == selected
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return Button { onPick(w.weekStart) } label: {
+            layout {
+                Capsule().fill(PHT.barColor(w.status, page: hue)).frame(width: 6, height: 28).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(tdWeekRange(w.weekStart)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    Text(latest ? "Legutóbbi hét · \(tdStatusWord(w.status))" : tdStatusWord(w.status))
+                        .font(PCFont.footnote).foregroundStyle(PC.ink3)
+                }
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                HStack(spacing: 6) {
+                    if w.stepKcal != 0 {
+                        Text(tdKcal(before)).foregroundStyle(PC.ink3)
+                        PCSymbol("arrow.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
+                    }
+                    Text(tdKcal(w.appliedBaseKcal)).foregroundStyle(PC.ink)
+                }
+                .font(PCFont.number(17, .semibold, relativeTo: .headline)).lineLimit(1)
+                if !typeSize.isAccessibilitySize {
+                    PCSymbol("chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 18).padding(.vertical, 12)
+            .background { if on { Rectangle().fill(hue.soft.opacity(0.55)) } }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(tdWeekRange(w.weekStart) + ", " + tdStatusWord(w.status).lowercased() + ", "
+                            + (w.stepKcal == 0 ? "alap \(w.appliedBaseKcal) kilokalória"
+                               : "alap \(before) helyett \(w.appliedBaseKcal) kilokalória"))
+        .accessibilityHint("Megmutatja ezt a hetet")
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    @ViewBuilder private var legend: some View {
+        ForEach(["updated", "stable", "holding", "learning"], id: \.self) { s in
+            HStack(spacing: 5) {
+                Capsule().fill(PHT.barColor(s, page: hue)).frame(width: 6, height: 12).accessibilityHidden(true)
+                Text(tdStatusWord(s)).font(PCFont.footnote).foregroundStyle(PC.ink3)
             }
         }
     }

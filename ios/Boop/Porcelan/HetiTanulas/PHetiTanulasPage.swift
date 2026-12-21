@@ -3,10 +3,11 @@ import BoopCore
 import BoopDesign
 
 // ATLAS · Porcelán — Heti tanulás (map row 26, `mezo-r36n9.421.34`), the Porcelán face of `HetiTanulasClassicPage`.
-// The same `TestadatokStore` / `SulyStore`, the same day tiles (`tdDayTiles`), gauge (`tdGauge`), marks and words;
-// only the face changes. Top to bottom: the lead (the week's base, before struck through, the step, how sure), the
-// week's seven days (a raised day opens its mark sheet), Atlas's „Miért", what learning needs, the last weeks as a
-// strip that picks a week. „Hogyan számolok?" lives behind the „i" in the head (the score-page rule, `kanon.md` §10).
+// The same `TestadatokStore` / `SulyStore`, the same day tiles (`tdDayTiles`), marks and words; only the face changes.
+// Top to bottom: the title, the week and the base before → after beside the figure; the week's seven days (a raised day
+// opens its mark sheet); Atlas's „Miért". The last weeks sit on their own page behind the head's history button
+// (`PHTHistoryPage`), „Hogyan számolok?" behind the „i" (the score-page rule, `kanon.md` §10). „Mennyi kell a
+// tanuláshoz" was removed on the owner's word (round 2, 2026-12-21: it repeated the Miért rows).
 
 struct PHetiTanulasPage: View {
     let store: TestadatokStore
@@ -21,6 +22,7 @@ struct PHetiTanulasPage: View {
     @State private var daysLoading = false
     @State private var daySheet: TDDayTile?
     @State private var info = false
+    @State private var history = false
     @State private var usable28: Int?
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,17 +41,22 @@ struct PHetiTanulasPage: View {
     var body: some View {
         ScrollViewReader { proxy in
             PCPage(tab: tab) {
-                HStack(spacing: 8) {
-                    PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
-                    Spacer(minLength: 8)
+                ZStack {
                     PCWordmark(compact: true)
-                    Spacer(minLength: 8)
-                    PCRoundButton("info", label: "Hogyan számolok?", size: 40) { info = true }
+                    HStack(spacing: 8) {
+                        PCRoundButton("chevron.left", label: "Vissza", size: 40, action: onClose)
+                        Spacer(minLength: 8)
+                        // Korábbi hetek live on their own page (owner round 2: „jobb fentre max tegyünk egy history ikont").
+                        if !weeks.isEmpty {
+                            PCRoundButton("clock.arrow.circlepath", label: "Korábbi hetek", size: 40) { history = true }
+                        }
+                        PCRoundButton("info", label: "Hogyan számolok?", size: 40) { info = true }
+                    }
                 }
                 .frame(height: 48)
             } content: {
                 pageHead.id("top")
-                lead
+                if week == nil { lead } else if !isLatest { olderNote }
                 if store.offline {
                     PHTQuietLine(symbol: "wifi.slash",
                                  text: "Nincs internet" + (store.ageText.map { " · \($0)" } ?? "") + ". Jelölni csak nettel lehet.")
@@ -58,13 +65,11 @@ struct PHetiTanulasPage: View {
                     dayGroup
                     if isLatest, let x = store.explanation, x.weekStart == week?.weekStart { whyGroup(x) }
                 }
-                needGroup.id("gauge")
-                if !weeks.isEmpty { historyGroup.id("history") }
             }
             .onChange(of: picked) { withAnimation(anim) { proxy.scrollTo("top", anchor: .top) } }
             #if DEBUG
             // Stills: `-tdExplainer YES` (the „i" sheet), `-tdWeek N` (N weeks back), `-tdDay N` (that day's sheet),
-            // `-tdScroll gauge|history`.
+            // `-tdHistory YES` (the Korábbi hetek page), `-tdScroll <id>`.
             .task {
                 let d = UserDefaults.standard
                 if d.bool(forKey: "tdExplainer") { info = true }
@@ -74,6 +79,7 @@ struct PHetiTanulasPage: View {
                     try? await Task.sleep(for: .milliseconds(800))
                     if tiles.indices.contains(i) { daySheet = tiles[i] }
                 }
+                if d.bool(forKey: "tdHistory") { history = true }
                 if let to = d.string(forKey: "tdScroll") { try? await Task.sleep(for: .milliseconds(300)); proxy.scrollTo(to, anchor: .top) }
             }
             #endif
@@ -82,6 +88,12 @@ struct PHetiTanulasPage: View {
         .toolbar(.hidden, for: .navigationBar)
         .sheet(item: $daySheet) { t in
             PHTDaySheet(tile: t, store: store, tab: tab) { await loadDays() }.pcSheetStyle()
+        }
+        .navigationDestination(isPresented: $history) {
+            PHTHistoryPage(weeks: weeks, selected: week?.weekStart, tab: tab, onClose: { history = false }) { s in
+                picked = s == latest?.weekStart ? nil : s
+                history = false
+            }
         }
         .sheet(isPresented: $info) {
             PHTInfoSheet(collecting: weeks.isEmpty, usable28: usable28, tab: tab).pcSheetStyle()
@@ -110,8 +122,8 @@ struct PHetiTanulasPage: View {
         daysLoading = false
     }
 
-    // MARK: Head — the title, the week under it, the figure beside (owner round 1: a bigger picture, the date under the
-    // title, no „Legutóbbi hét")
+    // MARK: Head — the title, the week, the base before → after under them, the figure beside (owner rounds 1–2: no empty
+    // space above the title, no unit text and no status pill; a kcal icon by the new value)
 
     private var pageHead: some View {
         HStack(alignment: .bottom, spacing: 8) {
@@ -122,42 +134,47 @@ struct PHetiTanulasPage: View {
                     Text(tdWeekRange(w.weekStart)).font(.system(.headline, design: .rounded).weight(.semibold))
                         .foregroundStyle(PC.ink2).contentTransition(.numericText())
                         .accessibilityLabel((isLatest ? "Legutóbbi hét, " : "Korábbi hét, ") + tdWeekRange(w.weekStart))
+                    baseLine(w).padding(.top, 10)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, PC.groupGap)
-            PCHeadFigure("merleg", height: 210, maxWidth: 200).padding(.trailing, 10)
+            .padding(.bottom, 4)
+            PCHeadFigure("merleg", height: 176, maxWidth: 170).padding(.trailing, 6)
         }
-        .padding(.top, -20)
-        .padding(.bottom, -PC.groupGap)
+        .padding(.top, -24)
     }
 
-    // MARK: Lead — the one coloured card: the base before → after in one size, the status; nothing else (owner round 1)
+    /// The base before → after in one size, the clay kcal flame by the new value; the after drops under the before at the
+    /// largest sizes. The status is spoken only.
+    private func baseLine(_ w: TDWeek) -> some View {
+        let before = w.appliedBaseKcal - w.stepKcal
+        return ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 8) { baseFigures(w, before: before) }
+            VStack(alignment: .leading, spacing: 2) { baseFigures(w, before: before) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel((w.stepKcal == 0 ? "Alap: \(w.appliedBaseKcal) kilokalória"
+                             : "Alap: \(before) helyett \(w.appliedBaseKcal) kilokalória") + ", " + tdStatusWord(w.status).lowercased())
+    }
+
+    @ViewBuilder private func baseFigures(_ w: TDWeek, before: Int) -> some View {
+        let font = PCFont.number(38, .semibold, relativeTo: .largeTitle)
+        if w.stepKcal != 0 {
+            HStack(alignment: .center, spacing: 8) {
+                Text(tdKcal(before)).font(font).foregroundStyle(PC.ink3).lineLimit(1)
+                PCSymbol("arrow.right").font(.system(.title3, design: .rounded).weight(.bold)).foregroundStyle(PC.ink3)
+            }
+        }
+        HStack(alignment: .center, spacing: 6) {
+            Text(tdKcal(w.appliedBaseKcal)).font(font).foregroundStyle(PC.ink).lineLimit(1).contentTransition(.numericText())
+            PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 30, plinth: false)
+        }
+    }
+
+    // MARK: Lead — only without a week: loading, or not learned yet
 
     @ViewBuilder private var lead: some View {
-        if let w = week {
-            let before = w.appliedBaseKcal - w.stepKcal
-            PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
-                VStack(alignment: .leading, spacing: 10) {
-                    // One line while it fits, the after under the before at the largest sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 10) { baseFigures(w, before: before) }
-                        VStack(alignment: .leading, spacing: 2) { baseFigures(w, before: before) }
-                    }
-                    .font(PCFont.number(44, .semibold, relativeTo: .largeTitle))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(w.stepKcal == 0 ? "Alap: \(w.appliedBaseKcal) kilokalória"
-                                        : "Alap: \(before) helyett \(w.appliedBaseKcal) kilokalória")
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 10) { baseUnit(w) }
-                        VStack(alignment: .leading, spacing: 8) { baseUnit(w) }
-                    }
-                    if !isLatest { olderNote }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else if store.history == nil && store.problem == nil {
+        if store.history == nil && store.problem == nil {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
                 VStack(alignment: .leading, spacing: 12) { PCBone(width: 200, height: 40); PCBone(width: 140, height: 14) }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,28 +193,14 @@ struct PHetiTanulasPage: View {
         }
     }
 
-    @ViewBuilder private func baseFigures(_ w: TDWeek, before: Int) -> some View {
-        if w.stepKcal != 0 {
-            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(tdKcal(before)).foregroundStyle(PC.ink3)
-                PCSymbol("arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(PC.ink3)
-                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
-            }
-        }
-        Text(tdKcal(w.appliedBaseKcal)).foregroundStyle(PC.ink).contentTransition(.numericText())
-    }
-
-    @ViewBuilder private func baseUnit(_ w: TDWeek) -> some View {
-        Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
-        PCStatusPill(tdStatusWord(w.status), hue: PHT.statusHue(w.status, page: hue))
-    }
-
     private var olderNote: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCRule(inset: 0)
-            Text("Korábbi hétnél a részletes magyarázat nem érhető el, csak a hét összesítése.")
-                .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            PCSecondaryButton("Legutóbbi hét", symbol: "arrow.uturn.backward") { withAnimation(anim) { picked = nil } }
+        PCWell(padding: PC.tilePadding, radius: PC.wellRadius) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Korábbi hétnél a részletes magyarázat nem érhető el, csak a hét összesítése.")
+                    .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                PCSecondaryButton("Legutóbbi hét", symbol: "arrow.uturn.backward") { withAnimation(anim) { picked = nil } }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -245,65 +248,6 @@ struct PHetiTanulasPage: View {
                         PHTWhyRow(row: r, hue: hue)
                     }
                 }
-            }
-        }
-    }
-
-    // MARK: Mennyi kell a tanuláshoz
-
-    private var gauge: TDGauge {
-        guard let w = week else { return .collecting(have: usable28 ?? 0, need: 10) }
-        if isLatest { return tdGauge(week: w, card: cardForWeek, usableLast28: usable28 ?? 0) }
-        return .weekly(goodDays: w.usableDays, needDays: 4, weighIns: w.weighInDays, needWeighIns: 2)
-    }
-
-    private var needGroup: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Mennyi kell a tanuláshoz").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                .fixedSize(horizontal: false, vertical: true)
-            PCWell(padding: PC.tilePadding, radius: PC.wellRadius) {
-                switch gauge {
-                case .collecting(_, let need):
-                    PHTCollecting(have: usable28, need: need, hue: hue)
-                case .weekly(let good, let needDays, let weigh, let needWeigh):
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text("Heti \(needDays) jól felírt nap és \(needWeigh) mérés").font(PCFont.tile).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        PHTNeedRow(label: "Jó napok", symbol: "calendar", have: good, need: needDays, hue: hue)
-                        PCRule(inset: 0)
-                        PHTNeedRow(label: "Mérések", symbol: "scalemass.fill", have: weigh, need: needWeigh, hue: hue)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        }
-    }
-
-    // MARK: Korábbi hetek
-
-    private var historyGroup: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline) {
-                Text("Korábbi hetek").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                Text("\(weeks.count) hét").font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink3)
-            }
-            PHTWeeksStrip(weeks: weeks, selected: week?.weekStart, hue: hue) { s in
-                withAnimation(anim) { picked = s == latest?.weekStart ? nil : s }
-            }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { legend }
-                VStack(alignment: .leading, spacing: 4) { legend }
-            }
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    @ViewBuilder private var legend: some View {
-        ForEach(["updated", "stable", "holding", "learning"], id: \.self) { s in
-            HStack(spacing: 5) {
-                Capsule().fill(PHT.barColor(s, page: hue)).frame(width: 6, height: 12).accessibilityHidden(true)
-                Text(tdStatusWord(s)).font(PCFont.footnote).foregroundStyle(PC.ink3)
             }
         }
     }
