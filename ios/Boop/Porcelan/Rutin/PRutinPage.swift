@@ -23,6 +23,7 @@ struct PRutinPage: View {
     @State private var closing = false
     @State private var problem: String?
     @State private var szokasokRoom = false
+    @State private var openPart: PRutinPart?
 
     var body: some View {
         PRutinBackPage(onClose: { dismiss() }) {
@@ -38,6 +39,7 @@ struct PRutinPage: View {
         }
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
         .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokDoor.room(store: szokasok) } }
+        .navigationDestination(item: $openPart) { PRutinPartPage(part: $0) }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             if let block = runningBlock {
                 Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
@@ -64,6 +66,10 @@ struct PRutinPage: View {
             runningBlock = try? await plan?.runningBlock()
             #if DEBUG
             if PRutinPreview.state == "block" { runningBlock = PRutinPreview.block }
+            // stills: `-pRutinPart edzes|etel|alvas|suly` opens a part's page
+            if let k = UserDefaults.standard.string(forKey: "pRutinPart"), let part = PRutinPart(rawValue: k) {
+                try? await Task.sleep(for: .seconds(0.8)); openPart = part
+            }
             #endif
         }
     }
@@ -95,12 +101,6 @@ struct PRutinPage: View {
         return store?.problem
     }
 
-    /// „Ma mérve 81,6 kg" / „3 napja mérve 81,6 kg" from the Súly snapshot; nil before it loads or with no weigh-in.
-    private var latestLine: String? {
-        let r = weightReading(suly?.snapshot, today: testDay(Date()))
-        return PRutinLines.latest(kg: r.latestKg, daysAgo: r.lastWeighInDaysAgo)
-    }
-
     // MARK: The running Rutin
 
     @ViewBuilder private func content(_ o: EvadOverview) -> some View {
@@ -108,8 +108,9 @@ struct PRutinPage: View {
         if store?.offline == true, let age = store?.ageText {
             Text(age).font(PCFont.footnote).foregroundStyle(PC.ink3)
         }
-        if let kg = o.weight.kgPerWeek { weight(o, kgPerWeek: kg) }
-        pillars(o)
+        parts(o)
+        // an insight the parts do not own stays on the page
+        ForEach(o.insights.filter { PRutinPart.of(insight: $0.key) == nil }, id: \.key) { PCAtlasNote(title: $0.title, text: $0.body) }
         if SzokasokFeature.enabled, let szokasok { PRutinChainsTile(store: szokasok) { szokasokRoom = true } }
         VStack(alignment: .leading, spacing: 12) {
             if let problem { problemLine(problem) }
@@ -160,60 +161,37 @@ struct PRutinPage: View {
         }
     }
 
-    /// The weight course the Rutin plans, read-only: the trend and the last weigh-in over the drawn line.
-    private func weight(_ o: EvadOverview, kgPerWeek: Double) -> some View {
-        PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
-            VStack(alignment: .leading, spacing: 12) {
-                let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                                                          : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
-                layout {
-                    Text("Súlyod").pcLabel()
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    VStack(alignment: typeSize.isAccessibilitySize ? .leading : .trailing, spacing: 2) {
-                        Text(PRutinLines.trend(o.weight.trendKg)).font(PCFont.number(17, .semibold, relativeTo: .headline))
-                            .foregroundStyle(PC.ink)
-                        if let l = latestLine { Text(l).font(PCFont.footnote).foregroundStyle(PC.ink2) }
-                    }
-                }
-                .accessibilityElement(children: .combine)
-                PCSpark(values: PRutinLines.course(kgPerWeek: kgPerWeek, weeks: o.head.weeks), hue: PRutin.hue)
-                    .frame(height: 80)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-
-    /// The Rutin's three parts on one read-only shelf; each in its own area's colour, on its mark only.
-    private func pillars(_ o: EvadOverview) -> some View {
+    /// The four parts as tiles, two by two (one under the other at the largest sizes); a tap opens the part's page.
+    private func parts(_ o: EvadOverview) -> some View {
         let p = o.pillars
-        return PCWell(padding: 0, radius: PC.tileRadius) {
-            VStack(spacing: 0) {
-                pillar("dumbbell.fill", .load, p.block.title ?? "Edzésblokk",
-                       PRutinLines.block(gymDays: p.block.gymDays.count, sport: p.block.sport.count),
-                       PRutinLines.weekFraction(week: o.head.week, weeks: o.head.weeks))
-                PCRule()
-                pillar("fork.knife", .food, "Étel",
-                       PRutinLines.food(train: p.food.trainDayKcal, rest: p.food.restDayKcal, protein: p.food.proteinG)
-                        .replacingOccurrences(of: " kcal", with: "\u{00A0}kcal").replacingOccurrences(of: " g ", with: "\u{00A0}g "), nil)
-                PCRule()
-                pillar("moon.fill", .lavender, "Alvás",
-                       PRutinLines.sleep(needMin: p.sleep.needMin, bedtime: p.sleep.bedtime),
-                       PRutinLines.sleepFraction(avgMin: p.sleep.avgMin, needMin: p.sleep.needMin))
+        let a = o.adherence
+        let sport = p.block.sport.count
+        let tiles: [PRutinPartTile] = [
+            PRutinPartTile(part: .edzes, value: "heti \(p.block.gymDays.count) nap",
+                           line: sport > 0 ? "+ \(sport) sport · \(p.block.title ?? "edzésblokk")" : p.block.title,
+                           count: PRutinLines.count(.edzes, a)) { openPart = .edzes },
+            PRutinPartTile(part: .etel, value: p.food.trainDayKcal.map { "\($0)\u{00A0}kcal" } ?? "–",
+                           line: p.food.proteinG.map { "edzésnapon · \($0)\u{00A0}g fehérje" } ?? "edzésnapon",
+                           count: PRutinLines.count(.etel, a)) { openPart = .etel },
+            PRutinPartTile(part: .alvas, value: p.sleep.needMin.map(PRutinLines.hm) ?? "–",
+                           line: p.sleep.bedtime.map { "lefekvés \($0)" },
+                           count: PRutinLines.count(.alvas, a)) { openPart = .alvas },
+            PRutinPartTile(part: .suly, value: o.weight.trendKg.map { "\(evadKg($0))\u{00A0}kg" } ?? "nincs mérés",
+                           line: (o.weight.targetKg ?? p.weight.targetKg).map { "cél \(evadKg($0)) kg" }
+                                ?? (o.weight.band ?? p.weight.band).map { "sáv \(evadBandText($0))" },
+                           count: nil, course: (o.weight.series + o.weight.projection).map { Optional($0.kg) }) { openPart = .suly },
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("A Rutinod részei").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 12) { ForEach(tiles, id: \.part) { $0 } }
+            } else {
+                Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                    GridRow { tiles[0]; tiles[1] }
+                    GridRow { tiles[2]; tiles[3] }
+                }
             }
-            .padding(.vertical, 4)
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("A Rutinod")
-    }
-
-    private func pillar(_ symbol: String, _ hue: PCHue, _ title: String, _ line: String, _ fraction: Double?) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            PCShelfRow(symbol: symbol, hue: hue, title: title, line: line.isEmpty ? nil : line)
-            if let fraction {
-                PCBar(fraction: fraction, hue: hue, height: 6).padding(.leading, 66).padding(.trailing, 16).padding(.bottom, 12)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: Loading, failure, no Rutin

@@ -95,3 +95,26 @@ page shows a cached Rutin offline, a quiet „… órája" age line sits under t
 - Merge to main and push, without further questions.
 - No picture money (0 USD; the running total stays as booked).
 - No file another open issue owns; the weight page's Rutin door stays the Súly session's and meets `RutinDoor` there.
+
+## Második kör (owner, 2026-12-21)
+
+> „a hero oké, de minegyik más túlságosan egybefolyik és jelentkételennek tűnik … építsd át úgy hogy, tudjak nézni infot
+> ha akarok részletesen beágyazott oldalon a részegységekről" (+ a reference of card-grid smart-home UI, own colours kept)
+
+- The page keeps the lead card; the weight well and the one-shelf pillars are replaced by **„A Rutinod részei"**: four
+  raised tiles two by two (one column at accessibility sizes) — Edzés · Étel · Alvás · Súly — each with its clay mark in
+  its own hue, its main number, one line, and the last seven days' count as a bar (Súly: its course). A tap pushes the
+  part's page (`PRutinPartPage`, `PRutinDetail.swift`). Szokások tile and the two actions stay.
+- Every part page: the part's tinted lead card (its one coloured card) with the plan's numbers; „Az elmúlt 7 nap"
+  (the overview's `adherence`, the same count as the tile, plus seven day marks read with `EvadClient.adherence` for
+  the same seven days); the part's own sections; Atlas's insight that belongs to it (`PRutinPart.of(insight:)`).
+  - Edzés: block title and its Rutin weeks, gym days / sport / block weeks, the week plan (gym and sport days), the
+    sport slots, the Rutin's weeks strip (`evadSeasonWeeks`) with the lighter week and the end (`upcoming`).
+  - Étel: edzésnapon kcal, pihenőnapon, edzés + sport napon (when any), fehérje; engedett ételek, receptek, NOVA.
+  - Alvás: need, bedtime, average; base need, anchor, the average against the need.
+  - Súly: trend, last weigh-in, target or band, pace per week; the course chart (measured, plan, target / band) with
+    the pace pill; target, band, target date, change to the end, the pace verdict.
+- **Parity moves (nothing lost):** the trend and the last weigh-in line move from the page to the Súly tile and page;
+  the block / food / sleep lines move into the tiles and their pages. Everything shown is from the overview the page
+  already reads (the old hidden Évad room showed the same fields); the only new read is the seven judged days.
+- An insight with an unknown key stays on the Rutin page as an Atlas note.
