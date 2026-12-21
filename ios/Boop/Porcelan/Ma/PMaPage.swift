@@ -96,6 +96,11 @@ struct PMaPage: View {
             #if DEBUG
             // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
             if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { try? await Task.sleep(for: .seconds(1.2)); rutinPage = true }
+            // `-pMaOpen szokasok` opens the Szokások page (row 29b's stills, with `-pSzOpen wizard|edit|javasol`)
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "szokasok" {
+                for _ in 0..<20 where szokasok == nil { try? await Task.sleep(for: .milliseconds(300)) }
+                try? await Task.sleep(for: .seconds(1.2)); if szokasok != nil { szokasokRoom = true }
+            }
             #endif
         }
         // the first days (mezo-r36n9.421.18): a done step stays ticked; the goal chosen without a weigh-in is applied
