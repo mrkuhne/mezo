@@ -821,5 +821,32 @@
   "wear": "a soft slate-blue home T-shirt, off-white joggers",
   "gaze": "{he} looks at the viewer, deeply content, with a broad relaxed smile.",
   "frame": "Seen from the waist up, body turned slightly to the left, the face large and clearly readable, the whole gesture inside the picture."
+ },
+ "kiserlet": {
+  "screen": "Szakertok",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a small chunky glass flask with a little muted peach liquid up at eye level in one hand and studies it, a small slate-blue notebook held against {his} chest with the other hand.",
+  "wear": "a soft slate-blue sweater, off-white trousers",
+  "gaze": "{he} looks at the flask with curious concentration and a small interested smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "joslat": {
+  "screen": "Szakertok",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} holds a round crystal ball in both hands at chest height, its inside glowing a soft warm cream, and looks into it.",
+  "wear": "a soft slate-blue sweater, off-white trousers",
+  "gaze": "{he} looks down into the crystal ball with a playful knowing smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
+ },
+ "velemeny": {
+  "screen": "Szakertok",
+  "ratio": "3:4",
+  "whole": false,
+  "action": "The {who} stands relaxed with {his} head slightly tilted, one hand raised to {his} chin in a thoughtful listening pose, the other arm folded loosely across {his} waist, as if hearing someone out.",
+  "wear": "a soft slate-blue sweater, off-white trousers",
+  "gaze": "{he} looks slightly to the left of the picture as if listening to someone, attentive and open, with a warm small smile.",
+  "frame": "Seen from the hips up, three-quarter view turned towards the left of the picture."
  }
 }

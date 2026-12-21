@@ -16,7 +16,7 @@ struct PSzkExperimentsPage: View {
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
 
     var body: some View {
-        PSzBackPage(title: "Kísérletek", scene: "szokas", onClose: onClose) {
+        PSzBackPage(title: "Kísérletek", scene: "kiserlet", onClose: onClose) {
             if let page = store.page {
                 let m = PSzkPageModel(page: page, todayCards: store.today?.cards ?? [])
                 if let r = page.running {
@@ -110,7 +110,7 @@ struct PSzkPredictionsPage: View {
     let onClose: () -> Void
 
     var body: some View {
-        PSzBackPage(title: "Jóslatok", scene: "naptar", onClose: onClose) {
+        PSzBackPage(title: "Jóslatok", scene: "joslat", onClose: onClose) {
             if let page = store.page {
                 let pending = page.predictions.filter { $0.status == .pending }
                 let done = page.predictions.filter { $0.status != .pending }
@@ -227,7 +227,7 @@ struct PSzkOpinionsPage: View {
     @State private var current: String?
 
     var body: some View {
-        PSzBackPage(title: "Vélemények rólad", scene: "beszelget", onClose: onClose) {
+        PSzBackPage(title: "Vélemények rólad", scene: "velemeny", onClose: onClose) {
             if let page = store.page {
                 let list = PSzkPageModel(page: page, todayCards: []).opinions
                 if list.isEmpty {

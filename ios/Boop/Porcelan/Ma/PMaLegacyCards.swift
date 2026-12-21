@@ -256,8 +256,6 @@ struct PMaSzakertokRow: View {
 
 /// The door card: the area's clay icon on a seat, „Szakértők", one line, the round arrow — the whole card is the button.
 struct PMaSzakertokCard: View {
-    /// The area's own icon (a stand-in until the new one, `kepek.md`).
-    static let symbol = "brain.fill"
     let line: String
     let errorLine: String?
     let onOpenPage: () -> Void
@@ -267,7 +265,7 @@ struct PMaSzakertokCard: View {
             PCTile {
                 VStack(alignment: .leading, spacing: 10) {
                     HStack(spacing: 14) {
-                        PCGlyphSeat(Self.symbol, hue: .recovery, size: 52)
+                        PSzkIcon(art: .szakertok, size: 52)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
                             Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)

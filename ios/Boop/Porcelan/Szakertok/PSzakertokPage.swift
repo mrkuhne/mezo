@@ -41,11 +41,11 @@ struct PSzakertokPage: View {
                 let m = PSzkPageModel(page: page, todayCards: store.today?.cards ?? [])
                 PSzkTodayHero(store: store, onCheckin: router.map { r in { r.open(.checkin) } })
                 VStack(spacing: PC.gap) {
-                    PSzkDoorCard(symbol: PSzkSub.kiserletek.symbol, title: "Kísérletek", line: m.experimentsLine,
+                    PSzkDoorCard(icon: .kiserlet, title: "Kísérletek", line: m.experimentsLine,
                                  hint: "Megnyitja a kísérleteket") { sub = .kiserletek }
-                    PSzkDoorCard(symbol: PSzkSub.joslatok.symbol, title: "Jóslatok", line: m.predictionsLine,
+                    PSzkDoorCard(icon: .joslat, title: "Jóslatok", line: m.predictionsLine,
                                  hint: "Megnyitja a jóslatokat") { sub = .joslatok }
-                    PSzkDoorCard(symbol: PSzkSub.velemenyek.symbol, title: "Vélemények rólad",
+                    PSzkDoorCard(icon: .velemeny, title: "Vélemények rólad",
                                  line: m.opinionsLine(answered: Set(store.answers.keys)),
                                  hint: "Megnyitja a szakértők véleményeit") { sub = .velemenyek }
                 }
@@ -92,14 +92,6 @@ struct PSzakertokPage: View {
 enum PSzkSub: String, Identifiable, Hashable {
     case kiserletek, joslatok, velemenyek
     var id: String { rawValue }
-    /// The door's clay icon (stand-ins until the area's own icons, `kepek.md`).
-    var symbol: String {
-        switch self {
-        case .kiserletek: "chart.line.uptrend.xyaxis"
-        case .joslatok: "wand.and.stars"
-        case .velemenyek: "quote.bubble"
-        }
-    }
 }
 
 /// „Most nem sikerült betölteni." with a raised „Újra".

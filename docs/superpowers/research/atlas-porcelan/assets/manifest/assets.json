@@ -14697,5 +14697,563 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-kiserlet-e13-2",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: kiserlet",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single chunky laboratory flask standing upright: a wide round warm cream white body with a short thick neck, filled halfway with muted peach liquid, a small rounded dusty denim blue stopper on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single chunky laboratory flask standing upright: a wide round warm cream white body with a short thick neck, filled halfway with muted peach liquid, a small rounded dusty denim blue stopper on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 99,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 99,
+    "request_id": "01a298be-b81a-7102-84be-50c1b6fa368e",
+    "generated_at": "2026-12-21T13:16:08.791Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-kiserlet-e13-2.png",
+    "bytes": 1135031,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-szakertok-e13",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma, Szakértők"
+    ],
+    "purpose": "Icon set: szakertok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Three small rounded bust figures standing close together side by side in a gentle arc like a little council, the middle one slightly taller: each a chunky simple round head on soft rounded shoulders, no faces, one dusty denim blue, one warm cream white, one soft sand beige. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "Three small rounded bust figures standing close together side by side in a gentle arc like a little council, the middle one slightly taller: each a chunky simple round head on soft rounded shoulders, no faces, one dusty denim blue, one warm cream white, one soft sand beige. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 14721,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 14721,
+    "request_id": "01a298be-b833-7570-8994-6eb8d4e86c91",
+    "generated_at": "2026-12-21T13:16:09.045Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-szakertok-e13.png",
+    "bytes": 1147169,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-szakertok-e13-2",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Ma, Szakértők"
+    ],
+    "purpose": "Icon set: szakertok",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Three small rounded bust figures standing close together side by side in a gentle arc like a little council, the middle one slightly taller: each a chunky simple round head on soft rounded shoulders, no faces, one dusty denim blue, one warm cream white, one soft sand beige. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "Three small rounded bust figures standing close together side by side in a gentle arc like a little council, the middle one slightly taller: each a chunky simple round head on soft rounded shoulders, no faces, one dusty denim blue, one warm cream white, one soft sand beige. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 51466,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 51466,
+    "request_id": "01a298be-b818-7ae0-b202-7043121f14aa",
+    "generated_at": "2026-12-21T13:16:09.088Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-szakertok-e13-2.png",
+    "bytes": 1120944,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-kiserlet-e13",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: kiserlet",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single chunky laboratory flask standing upright: a wide round warm cream white body with a short thick neck, filled halfway with muted peach liquid, a small rounded dusty denim blue stopper on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single chunky laboratory flask standing upright: a wide round warm cream white body with a short thick neck, filled halfway with muted peach liquid, a small rounded dusty denim blue stopper on top. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 17481,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 17481,
+    "request_id": "01a298be-b83a-7d70-bc53-ca087cfa6e38",
+    "generated_at": "2026-12-21T13:16:11.231Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-kiserlet-e13.png",
+    "bytes": 1103820,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-joslat-e13-2",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: joslat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single round crystal ball resting on a low chunky dusty denim blue stand: the ball smooth warm cream white with a soft sand beige swirl inside and a faint muted peach glow at its heart. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single round crystal ball resting on a low chunky dusty denim blue stand: the ball smooth warm cream white with a soft sand beige swirl inside and a faint muted peach glow at its heart. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 41506,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 41506,
+    "request_id": "01a298be-c6b0-7d72-aed5-298bd76f168a",
+    "generated_at": "2026-12-21T13:16:12.398Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-joslat-e13-2.png",
+    "bytes": 1153959,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-joslat-e13",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: joslat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "A single round crystal ball resting on a low chunky dusty denim blue stand: the ball smooth warm cream white with a soft sand beige swirl inside and a faint muted peach glow at its heart. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "A single round crystal ball resting on a low chunky dusty denim blue stand: the ball smooth warm cream white with a soft sand beige swirl inside and a faint muted peach glow at its heart. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 16907,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 16907,
+    "request_id": "01a298be-c598-7392-b7f5-06be51c4b4f6",
+    "generated_at": "2026-12-21T13:16:12.551Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-joslat-e13.png",
+    "bytes": 1175905,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-velemeny-e13",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: velemeny",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Two overlapping chunky rounded speech bubbles: a dusty denim blue one behind and slightly higher, a warm cream white one in front with a short rounded tail pointing down to the left, both plain with nothing written on them. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "Two overlapping chunky rounded speech bubbles: a dusty denim blue one behind and slightly higher, a warm cream white one in front with a short rounded tail pointing down to the left, both plain with nothing written on them. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 35839,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 35839,
+    "request_id": "01a298be-c6cb-7c93-a181-4858b30bb3a1",
+    "generated_at": "2026-12-21T13:16:14.632Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-velemeny-e13.png",
+    "bytes": 1258495,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ico-velemeny-e13-2",
+    "round": "e13",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakértők"
+    ],
+    "purpose": "Icon set: velemeny",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+    "prompt": "Two overlapping chunky rounded speech bubbles: a dusty denim blue one behind and slightly higher, a warm cream white one in front with a short rounded tail pointing down to the left, both plain with nothing written on them. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "input": {
+      "prompt": "Two overlapping chunky rounded speech bubbles: a dusty denim blue one behind and slightly higher, a warm cream white one in front with a short rounded tail pointing down to the left, both plain with nothing written on them. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+      "image_size": {
+        "width": 1024,
+        "height": 1024
+      },
+      "num_images": 1,
+      "seed": 11978,
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": 11978,
+    "request_id": "01a298be-cf1f-7d70-a308-e9204f601650",
+    "generated_at": "2026-12-21T13:16:14.922Z",
+    "cost_usd": 0.009,
+    "billable_units": "1.0",
+    "width": 1024,
+    "height": 1024,
+    "file": "raw/e13/pc-ico-velemeny-e13-2.png",
+    "bytes": 1251499,
+    "references": [],
+    "reference_fields": {},
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-joslat-f-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene joslat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman holds a round crystal ball in both hands at chest height, its inside glowing a soft warm cream, and looks into it. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks down into the crystal ball with a playful knowing smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman holds a round crystal ball in both hands at chest height, its inside glowing a soft warm cream, and looks into it. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks down into the crystal ball with a playful knowing smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-3c7b-7c60-b727-30129648dd3b",
+    "generated_at": "2026-12-21T13:16:47.349Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-joslat-f-s23.png",
+    "bytes": 1216821,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-joslat-m-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene joslat",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man holds a round crystal ball in both hands at chest height, its inside glowing a soft warm cream, and looks into it. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks down into the crystal ball with a playful knowing smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man holds a round crystal ball in both hands at chest height, its inside glowing a soft warm cream, and looks into it. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks down into the crystal ball with a playful knowing smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-3bec-7083-8385-fe96e13cf4be",
+    "generated_at": "2026-12-21T13:16:49.900Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-joslat-m-s23.png",
+    "bytes": 1066087,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-kiserlet-m-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene kiserlet",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man holds a small chunky glass flask with a little muted peach liquid up at eye level in one hand and studies it, a small slate-blue notebook held against his chest with the other hand. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks at the flask with curious concentration and a small interested smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man holds a small chunky glass flask with a little muted peach liquid up at eye level in one hand and studies it, a small slate-blue notebook held against his chest with the other hand. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks at the flask with curious concentration and a small interested smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-3bb8-7441-bba4-a3d011421168",
+    "generated_at": "2026-12-21T13:16:49.939Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-kiserlet-m-s23.png",
+    "bytes": 1112780,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-kiserlet-f-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene kiserlet",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman holds a small chunky glass flask with a little muted peach liquid up at eye level in one hand and studies it, a small slate-blue notebook held against her chest with the other hand. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks at the flask with curious concentration and a small interested smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman holds a small chunky glass flask with a little muted peach liquid up at eye level in one hand and studies it, a small slate-blue notebook held against her chest with the other hand. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks at the flask with curious concentration and a small interested smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-3a7c-7d91-9d30-6e5045677439",
+    "generated_at": "2026-12-21T13:16:50.980Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-kiserlet-f-s23.png",
+    "bytes": 1149427,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-velemeny-m-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene velemeny",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man stands relaxed with his head slightly tilted, one hand raised to his chin in a thoughtful listening pose, the other arm folded loosely across his waist, as if hearing someone out. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks slightly to the left of the picture as if listening to someone, attentive and open, with a warm small smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The man stands relaxed with his head slightly tilted, one hand raised to his chin in a thoughtful listening pose, the other arm folded loosely across his waist, as if hearing someone out. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: he looks slightly to the left of the picture as if listening to someone, attentive and open, with a warm small smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-5dae-7422-bf1c-5f2bfd85b9d2",
+    "generated_at": "2026-12-21T13:16:56.286Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-velemeny-m-s23.png",
+    "bytes": 1069200,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-fig-velemeny-f-s23",
+    "round": "s23",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Szakertok"
+    ],
+    "purpose": "Round 8 scene velemeny",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman stands relaxed with her head slightly tilted, one hand raised to her chin in a thoughtful listening pose, the other arm folded loosely across her waist, as if hearing someone out. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks slightly to the left of the picture as if listening to someone, attentive and open, with a warm small smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+    "input": {
+      "prompt": "A soft matte 3D character render of the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, and the same sculpted matte clay-and-porcelain 3D style, grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the clothes of the reference. The woman stands relaxed with her head slightly tilted, one hand raised to her chin in a thoughtful listening pose, the other arm folded loosely across her waist, as if hearing someone out. Clothes: a soft slate-blue sweater, off-white trousers. The face is alive: she looks slightly to the left of the picture as if listening to someone, attentive and open, with a warm small smile. Both eyes point at exactly the same spot, irises clearly visible with a bright catchlight, small natural muscle tension around the eyes and mouth. Never a blank or absent stare. Correct human anatomy, natural adult proportions, both hands complete with five natural fingers. Seen from the hips up, three-quarter view turned towards the left of the picture. Soft key light from the upper left, no cast shadow. Generous empty margin on every side, nothing cropped by the picture edge except the body at the bottom. Plain flat very light grey background, one person only, no other furniture, no text, no logo.",
+      "aspect_ratio": "3:4",
+      "resolution": "1k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a298bf-6830-79e1-80be-bbaf81603c7e",
+    "generated_at": "2026-12-21T13:17:00.817Z",
+    "cost_usd": 0.03,
+    "billable_units": "1",
+    "width": 880,
+    "height": 1184,
+    "file": "raw/s23/pc-fig-velemeny-f-s23.png",
+    "bytes": 1359093,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

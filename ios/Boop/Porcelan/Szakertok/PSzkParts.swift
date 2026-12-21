@@ -384,7 +384,7 @@ struct PSzkProgress: View {
 
 /// A door to one of the area's own pages: a raised card, its clay icon, the name, one line, a chevron.
 struct PSzkDoorCard: View {
-    let symbol: String
+    let icon: PSzkIcon.Art
     let title: String
     let line: String
     var hint: String
@@ -393,7 +393,7 @@ struct PSzkDoorCard: View {
         Button(action: action) {
             PCTile {
                 HStack(spacing: 14) {
-                    PCGlyphSeat(symbol, hue: .recovery, size: 52)
+                    PSzkIcon(art: icon, size: 52)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                         Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
@@ -439,5 +439,38 @@ struct PSzkInfoSheet: View {
                 }
             }
         }
+    }
+}
+
+/// The area's own clay icons (round e13, 2026-12-21), drawn by name on a teal seat like `PCGlyphSeat`: they stand
+/// for no system symbol, so the kit's icon table is not touched (as Étel's macro icons). Switch off: the drawn symbol.
+struct PSzkIcon: View {
+    enum Art {
+        case szakertok, kiserlet, joslat, velemeny
+        var picture: String { "pc-ico-\(self)" }
+        var symbol: String {
+            switch self {
+            case .szakertok: "person.3.fill"
+            case .kiserlet: "flask.fill"
+            case .joslat: "wand.and.stars"
+            case .velemeny: "quote.bubble.fill"
+            }
+        }
+    }
+    let art: Art
+    var size: CGFloat = 52
+    var body: some View {
+        Group {
+            if PCIconSet.on {
+                Image(art.picture).resizable().scaledToFit().frame(width: size * 0.62, height: size * 0.62)
+                    .shadow(color: .black.opacity(0.16), radius: 1.2, y: 0.8)
+            } else {
+                Image(systemName: art.symbol).font(.system(size: size * 0.42, weight: .semibold, design: .rounded))
+                    .foregroundStyle(PCHue.recovery.text)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Circle().fill(PCHue.recovery.soft))
+        .accessibilityHidden(true)
     }
 }
