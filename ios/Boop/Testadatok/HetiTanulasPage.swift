@@ -7,7 +7,23 @@ import BoopDesign
 // learning needs, the last 12 weeks and a short explainer. Only the latest week has the server's full explanation; an
 // older week shows what its history row carries plus its own day strip.
 
+/// The door every entry goes through (Ma's card, A heted, the Testadatok page in both looks, the `het` start): with the
+/// „Új kinézet" switch on the Porcelán page (`PHetiTanulasPage`, row 26), off the classic page below, unchanged.
 struct HetiTanulasPage: View {
+    let store: TestadatokStore
+    let suly: SulyStore?
+    let onClose: () -> Void
+
+    var body: some View {
+        if PorcelanLook.on {
+            PHetiTanulasPage(store: store, suly: suly, onClose: onClose)
+        } else {
+            HetiTanulasClassicPage(store: store, suly: suly, onClose: onClose)
+        }
+    }
+}
+
+struct HetiTanulasClassicPage: View {
     let store: TestadatokStore
     let suly: SulyStore?
     let onClose: () -> Void

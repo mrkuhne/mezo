@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2426,6 +2426,13 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   there is none today, `atlas()` for the one shared „Boop …" sentence). Tests `BoopTests/PSportTextTests.swift` (9).
 - 146 / 146 parity rows (plan [`2026-12-19-atepites-23-sport`](../superpowers/plans/2026-12-19-atepites-23-sport.md));
   switch off unchanged; no new picture (0 USD).
+
+### Porcelán Heti tanulás (row 26, `mezo-r36n9.421.34`, 2026-12-21)
+
+- **Door:** `HetiTanulasPage` (`Testadatok/HetiTanulasPage.swift`) picks `PHetiTanulasPage` when `PorcelanLook.on`, else `HetiTanulasClassicPage` (the old page, unchanged). Every entry goes through it: the `.testadatok(.het)` route (Ma card, A heted in both shells), `TestadatokRoot` and `PTestadatokRoot`.
+- **One store:** `TestadatokStore` (history, card, explanation, days, mark, usableLast28) and `SulyStore` weigh-ins; the day tiles are `tdDayTiles`, the gauge `tdGauge`, the words `tdStatusWord` and friends; the only new builder is `PHTWhy` (the Miért rows, classic words).
+- **Screens** (`ios/Boop/Porcelan/HetiTanulas/`): `PHetiTanulasPage` (title + week + `merleg`, the lead with base before → after in one size and the status pill, `PHTDayStrip`, the Miért `PCAtlasNote` + rows, `PHTNeedRow` / `PHTCollecting`, `PHTWeeksStrip` that picks a week), `PHTDaySheet` (`iras`; two raised answers, clear, result with before → after), `PHTInfoSheet` („Hogyan számolok?", `tervez`). Hue Test violet (`PHT.tab = .test`, #288).
+- Review: `-preview shell -porcelan YES -previewTestadatok het [-tdWeek N] [-tdDay N] [-tdExplainer YES] [-tdScroll gauge|history] [-previewOffline YES]`. Tests: `BoopTests/PHetiTanulasTests`. Plan and parity: [`2026-12-20-atepites-26-heti-tanulas`](../superpowers/plans/2026-12-20-atepites-26-heti-tanulas.md).
 
 ### Porcelán Súly and Alvás (rows 24 + 24b, `mezo-r36n9.421.16`, 2026-12-20)
 
