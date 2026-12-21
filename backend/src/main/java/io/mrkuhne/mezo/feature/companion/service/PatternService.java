@@ -73,6 +73,8 @@ public class PatternService {
     private final ApplicationEventPublisher eventPublisher;
     private final FactSupersession factSupersession;
     private final OwnerToday ownerToday;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final ForgetVetoVectors vetoVectors;
     /** mezo-d20.7.7 — absent when the proactive switch is off; then the signal is null, not 0. */
     private final ObjectProvider<HighlightCitationSource> citationSource;
 
@@ -227,7 +229,11 @@ public class PatternService {
         // S6 (mezo-d6ivw.6): a forgotten observation's knowledge is never re-minted.
         if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(
                 userId, MemoryForgetVetoEntity.DOMAIN_PATTERN, pattern.getId().toString())) return;
-        pattern.setPromotedFactId(promote(userId, pattern, source));
+        UUID promoted = promote(userId, pattern, source);
+        if (promoted == null) {
+            return; // Atlas 3.2 residual (mezo-r36n9.485.31): the owner made Atlas forget this very sentence
+        }
+        pattern.setPromotedFactId(promoted);
         recordEvent(pattern, PatternEventEntity.KIND_PROMOTED,
                 PatternEventPayloadEnvelope.promoted(pattern.getPromotedFactId()));
         // the fact's own graph node syncs now, not at the nightly reconcile
@@ -242,14 +248,29 @@ public class PatternService {
      * re-minting.
      */
     private UUID promote(UUID userId, PatternEntity pattern, String source) {
+        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
+        if (atlas.backgroundSynthesis() && forgotten(userId, text)) {
+            // Atlas 3.2 residual: the engine's nightly confirm must not bring back a sentence the owner forgot — the
+            // pattern-id veto above guards the pattern, this one the TEXT (same checks as every fact writer: the
+            // word-for-word veto, then the paraphrase vectors)
+            log.info("Pattern {} confirmed, but its fact text was forgotten by user {} — not promoted",
+                    pattern.getId(), userId);
+            return null;
+        }
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
-        fact.setFactText(FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()));
+        fact.setFactText(text);
         fact.setCategory("response".equals(pattern.getCategory()) ? "train" : "health");
         fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
         fact.setValidFrom(ownerToday.today()); // Atlas 1.2: true since the owner confirmed it
         fact.setProvenance(MemoryProvenanceEnvelope.patternPromotion(pattern.getId(), source));
         return knowledgeFactRepository.saveAndFlush(fact).getId();
+    }
+
+    private boolean forgotten(UUID userId, String text) {
+        return vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(userId,
+                MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(text))
+                || vetoVectors.relearns(userId, text);
     }
 
     /**

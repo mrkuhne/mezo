@@ -220,11 +220,23 @@ words do reach the model).
 
 - **The first night only takes stock.** A summary written before the switch has no digest; the refresh stores today's
   digest and rewrites nothing. The same for a rung without a ledger row. Switching on never triggers a mass rewrite.
-- **A rewrite is hide + regenerate**, the forget path's own route (`ForgetPropagationQuery.staleDailySummaries` /
-  `hidePeriod` → `MemorySourceRepairService.suppressOrphans` → generate → embed), under the per-owner advisory lock
-  forget uses, so a refresh and a forget never interleave. A day whose data is all gone loses its summary.
+- **A day's rewrite is hide + regenerate**, the forget path's own route (`ForgetPropagationQuery.staleDailySummaries` →
+  `MemorySourceRepairService.suppressOrphans` → generate → embed), under the per-owner advisory lock forget uses, so a
+  refresh and a forget never interleave. A day whose data is all gone loses its summary **and its legacy vector**
+  (`MemoryEmbeddingWriter.retireDailySummary`, in the same operation). A **blank** model answer is never stored (it
+  would carry a matching digest and look „up to date” forever): nothing is saved and the next night asks again.
+- **A rung's rewrite is generate, then swap** (`PeriodSummaryService.regenerate`): the model is asked first; only a
+  usable answer replaces the old week / month (old row, its canonical items and vector removed, new row and its ledger
+  digest written in one transaction). A failed or blank answer leaves the old rung and its old digest, so the next
+  night retries; the period is never absent because of a model failure.
 - **Pattern reinforcement respects the owner** (`PatternDetectionService.reinforcePromotedFact`): a muted, superseded
-  or no-longer-current fact is not strengthened by the nightly detection.
+  or no-longer-current fact is not strengthened by the nightly detection. With the switch on it is **one guarded
+  `UPDATE`** (`FactReinforceQuery`: owner, not deleted, in the prompt, not muted, not superseded, current today,
+  cooldown — all in the `WHERE`) that writes only the two counters, so an edit, mute or forget landing at any moment
+  is neither overwritten nor strengthened.
+- **A confirm never brings back a forgotten sentence** (`PatternService.promoteIfFirst`, switch on): besides the
+  pattern-id veto, the composed fact text is checked against the owner's forgotten texts (word-for-word, then the
+  paraphrase vectors, `ForgetVetoVectors.relearns`); a hit means no fact is promoted (the pattern itself stays confirmed).
 - **The night's statistics do not mute what the owner confirmed** (`KnowledgeFactService.muteFromEngineRefute`): when
   the engine refutes a watched pattern, a fact carrying the owner's „Így van” keeps its seat; the pattern still turns
   refuted. The owner's own two-strike refute in chat mutes as before.
@@ -234,8 +246,15 @@ words do reach the model).
   last re-check, the fact's last reinforcement and the owner's confirmation.
 - **Order inside the night:** the mention sweeps run before the refresh, so a mention found for a past day is in that
   day's summary the same night.
-- **The ended-fact sweep needs `current-rule`** (the graph's own filter decides what „ended” means there); it
-  announces at most 500 facts on a first run, the nightly graph reconcile covers the rest.
+- **The ended-fact sweep needs `current-rule`** (the graph's own filter decides what „ended” means there); it walks
+  the ended facts in pages of 500, up to 20 pages (10 000) per run — a first run announces them all; the nightly graph
+  reconcile stays the backstop beyond that and for a listener that fails after the ledger committed (the listeners
+  run after commit, so the ledger cannot wait for them).
+- **Accepted, not changed:** (a) a refreshed day's „Napi összefoglaló kész” notice carries the dedupe key
+  `memory_note:<date>`, so a rewrite never produces a second notice (the first one's `refId` points at the replaced
+  row; the deeplink is generic, nothing breaks); (b) a medication switch changes the logged-day stamp of every day in the
+  window once (the cycle day is derived from the active medication) — a one-time re-stamp, rewritten at most
+  `refresh-per-night` days a night with the same facts, no user-visible effect.
 - **Budgets** (`mezo.companion.atlas.synthesis-budget.*`): `refresh-days` 14, `refresh-per-night` 5,
   `observation-stale-days` 90.
 - **Switch off:** write-once summaries, the full weekly merge over every unmuted fact, no ledger rows, no stamp

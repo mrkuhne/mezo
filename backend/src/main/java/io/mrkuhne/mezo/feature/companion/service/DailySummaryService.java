@@ -139,6 +139,12 @@ public class DailySummaryService {
         String narrative = llmCallContextHolder.runWith(
                 new LlmCallContext("companion_daily_summary", "narrative", null, null),
                 () -> companionLlm.complete(promptPersona.render(userId, NARRATIVE_PROMPT), digest));
+        if (atlas.backgroundSynthesis() && (narrative == null || narrative.isBlank())) {
+            // Atlas 3.2 residual (mezo-r36n9.485.31): a blank answer is not a summary — storing it with a matching
+            // digest would mark the day "up to date" for good. Nothing is saved, so the next night asks again.
+            log.warn("Blank daily-summary answer for {} on {} — nothing stored, the next night retries", userId, date);
+            return null;
+        }
         DailySummaryEntity summary = new DailySummaryEntity();
         summary.setCreatedBy(userId);
         summary.setSummaryDate(date);

@@ -53,11 +53,18 @@ public class MemorySynthesisStateQuery {
 
     /** The owner's facts whose validity ended on a day in {@code [since, before)} ({@code since} null = any earlier day). */
     public java.util.List<UUID> factsEndedBetween(UUID owner, java.time.LocalDate since, java.time.LocalDate before, int limit) {
+        return factsEndedBetween(owner, since, before, limit, 0);
+    }
+
+    /** {@link #factsEndedBetween(UUID, java.time.LocalDate, java.time.LocalDate, int)} from the {@code offset}th row on (stable order). */
+    public java.util.List<UUID> factsEndedBetween(UUID owner, java.time.LocalDate since, java.time.LocalDate before,
+                                                  int limit, int offset) {
         return jdbc.queryForList("select id from knowledge_fact where created_by = :owner and not is_deleted"
                         + " and valid_to is not null and valid_to < :before"
-                        + (since == null ? "" : " and valid_to >= :since") + " order by valid_to, id limit :limit",
+                        + (since == null ? "" : " and valid_to >= :since")
+                        + " order by valid_to, id limit :limit offset :offset",
                 new MapSqlParameterSource("owner", owner).addValue("before", before).addValue("since", since)
-                        .addValue("limit", limit), UUID.class);
+                        .addValue("limit", limit).addValue("offset", offset), UUID.class);
     }
 
     private static MapSqlParameterSource parameters(UUID owner, String step, String scope) {

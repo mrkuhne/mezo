@@ -20,6 +20,15 @@ import io.mrkuhne.mezo.feature.companion.service.DailySummaryService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactChangedEvent;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.PeriodSummaryService;
+import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
+import io.mrkuhne.mezo.feature.companion.repository.FactReinforceQuery;
+import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
+import io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery;
+import io.mrkuhne.mezo.feature.companion.service.FactTextComposer;
+import io.mrkuhne.mezo.feature.companion.service.ForgetService;
+import io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors;
+import io.mrkuhne.mezo.feature.companion.service.PatternService;
+import io.mrkuhne.mezo.feature.companion.service.synthesis.SummaryRefreshService;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJudge;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeService;
 import io.mrkuhne.mezo.feature.companion.service.synthesis.EndedFactSweep;
@@ -113,6 +122,13 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogs;
     @Autowired private io.mrkuhne.mezo.support.populator.MealPopulator meals;
     @Autowired private ApplicationEvents events;
+    @Autowired private ForgetService forgetService;
+    @Autowired private ForgetVetoVectors vetoVectors;
+    @Autowired private PatternService patternService;
+    @Autowired private ForgetPropagationQuery forgetQuery;
+    @Autowired private SummaryRefreshService refresh;
+    @Autowired private MemorySynthesisStateQuery ledger;
+    @Autowired private FactReinforceQuery reinforceQuery;
     @Autowired @Qualifier("applicationTaskExecutor") private ThreadPoolTaskExecutor executor;
 
     private final LocalDate yesterday = LocalDate.now().minusDays(1);
@@ -554,6 +570,369 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         assertThat(llm.inputs).noneMatch(input -> input.contains("neheztel"));
     }
 
+    // ---- review residuals (mezo-r36n9.485.31) -----------------------------------------------------------------------
+
+    /** A week rung that exists, taken stock of, and then made stale by a late check-in on one of its days. */
+    private LocalDate staleWeek(UUID owner, boolean withMonth) {
+        LocalDate week = yesterday.minusDays(8).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        weights.createWeightLog(owner, week, new BigDecimal("80.0"));
+        night(owner);
+        periodPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_WEEK, week);
+        if (withMonth) {
+            periodPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_MONTH, week.withDayOfMonth(1));
+        }
+        night(owner); // takes stock of the rungs written before the switch
+        checkIns.createCheckIn(owner, week, "20:00", 3, 3, "késve beírt megjegyzés");
+        llm.reset();
+        return week;
+    }
+
+    @Test
+    void testRung_shouldKeepTheOldWeek_whenTheModelFailsDuringTheRebuild() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = staleWeek(owner, false);
+        PeriodSummaryEntity old = rung(owner, week);
+        llm.failRungs = true;
+
+        night(owner);
+
+        assertThat(rung(owner, week).getId()).as("the old rung stays when the model fails").isEqualTo(old.getId());
+        assertThat(llm.rungs.get()).isEqualTo(1);
+        llm.reset();
+        night(owner);
+        assertThat(rung(owner, week).getId()).as("the next night rebuilds it").isNotEqualTo(old.getId());
+        assertThat(count("select count(*) from period_summary where created_by = ? and granularity = 'week'"
+                + " and period_start = ?", owner, week)).isEqualTo(1);
+    }
+
+    @Test
+    void testRung_shouldKeepTheOldWeek_whenTheModelAnswersBlank() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = staleWeek(owner, false);
+        PeriodSummaryEntity old = rung(owner, week);
+        llm.blankRungs = true;
+
+        night(owner);
+
+        PeriodSummaryEntity kept = rung(owner, week);
+        assertThat(kept.getId()).isEqualTo(old.getId());
+        assertThat(kept.getSummaryText()).isEqualTo(old.getSummaryText());
+        llm.reset();
+        night(owner);
+        assertThat(rung(owner, week).getId()).isNotEqualTo(old.getId());
+    }
+
+    @Test
+    void testRung_shouldRebuildTheMonthAboveARewrittenWeek_andKeepItWhenTheModelFails() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = staleWeek(owner, true);
+        LocalDate month = week.withDayOfMonth(1);
+        PeriodSummaryEntity oldMonth = periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month).orElseThrow();
+        PeriodSummaryEntity oldWeek = rung(owner, week);
+
+        night(owner);
+
+        assertThat(rung(owner, week).getId()).isNotEqualTo(oldWeek.getId());
+        assertThat(periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month).orElseThrow().getId()).isNotEqualTo(oldMonth.getId());
+        assertThat(llm.rungs.get()).as("one week, one month").isEqualTo(2);
+        llm.reset();
+        night(owner);
+        assertThat(llm.total.get()).as("settled").isZero();
+    }
+
+    @Test
+    void testRung_shouldKeepTheOldMonth_whenTheModelFailsOnTheMonth() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = staleWeek(owner, true);
+        LocalDate month = week.withDayOfMonth(1);
+        PeriodSummaryEntity oldMonth = periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month).orElseThrow();
+        llm.failMonth = true;
+
+        night(owner);
+
+        assertThat(periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month).orElseThrow().getId()).isEqualTo(oldMonth.getId());
+        llm.reset();
+        night(owner);
+        assertThat(periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month).orElseThrow().getId()).isNotEqualTo(oldMonth.getId());
+    }
+
+    @Test
+    void testNightly_shouldStoreNoSummary_whenTheModelAnswersBlank_andWriteItTheNextNight() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(4);
+        weights.createWeightLog(owner, day, new BigDecimal("80.0"));
+        llm.blankSummaries = true;
+
+        night(owner);
+
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).as("a blank answer is no summary").isEmpty();
+        llm.reset();
+        night(owner);
+        DailySummaryEntity written = dailySummaries.findByCreatedByAndSummaryDate(owner, day).orElseThrow();
+        assertThat(written.getNarrative()).isNotBlank();
+        assertThat(written.getInputDigest()).isNotNull();
+    }
+
+    @Test
+    void testNightly_shouldRetireTheLegacyVectorToo_whenTheDaysDataIsGone() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(4); // outside the 3-day catch-up window: no heal would ever look at it
+        var weight = weights.createWeightLog(owner, day, new BigDecimal("80.0"));
+        night(owner);
+        String live = "select count(*) from memory_embedding where created_by = ? and kind = 'daily_summary'"
+                + " and occurred_on = ? and not is_deleted";
+        assertThat(count(live, owner, day)).as("written with its legacy vector").isEqualTo(1);
+
+        jdbc.update("update weight_log set is_deleted = true where id = ?", weight.getId());
+        night(owner);
+
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isEmpty();
+        assertThat(count(live, owner, day)).as("the vector goes with the summary").isZero();
+    }
+
+    @Test
+    void testNightly_shouldWaitForAForgetHoldingTheOwnerLock_andNeverInterleaveWithIt() throws Exception {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(2);
+        weights.createWeightLog(owner, day, new BigDecimal("80.0"));
+        AtomicReference<SummaryRefreshService.Outcome> outcome = new AtomicReference<>();
+        Thread nightly = new Thread(() -> outcome.set(refresh.run(owner, yesterday)));
+
+        forgetQuery.underOwnerLock(owner, () -> {
+            nightly.start();
+            try {
+                nightly.join(1_000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            assertThat(nightly.isAlive()).as("the refresh waits for the forget").isTrue();
+            assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isEmpty();
+        });
+        nightly.join(20_000);
+
+        assertThat(nightly.isAlive()).isFalse();
+        assertThat(outcome.get().written()).isEqualTo(1);
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isPresent();
+    }
+
+    // ---- reinforcement: one guarded update ----------------------------------------------------------------------------
+
+    @Test
+    void testPatternDetection_shouldNotReinforce_whenTheOwnerMutedTheFactByTimestampOnly() {
+        UUID owner = users.createUser().getId();
+        KnowledgeFactEntity fact = recurringObservation(owner, f -> f.setMutedAt(Instant.now().truncatedTo(ChronoUnit.MICROS)));
+
+        patternDetection.detect(owner);
+
+        assertThat(facts.findById(fact.getId()).orElseThrow().getReinforcementCount()).isZero();
+    }
+
+    @Test
+    void testReinforce_shouldOnlyTouchTheCounters_andRefuseAFactTheOwnerClosedMeanwhile() {
+        UUID owner = users.createUser().getId();
+        KnowledgeFactEntity fact = fact(owner, "Stressz rontja az alvást.", null);
+        LocalDate today = LocalDate.now();
+        Instant floor = Instant.now().minus(7, ChronoUnit.DAYS);
+        jdbc.update("update knowledge_fact set fact_text = ? where id = ?", "Az owner átírta.", fact.getId());
+
+        var done = reinforceQuery.reinforce(owner, fact.getId(), today, floor, Instant.now());
+
+        assertThat(done).isPresent();
+        assertThat(done.get().count()).isEqualTo(1);
+        assertThat(done.get().factText()).as("his edit is read, never overwritten").isEqualTo("Az owner átírta.");
+        assertThat(facts.findById(fact.getId()).orElseThrow().getFactText()).isEqualTo("Az owner átírta.");
+        assertThat(reinforceQuery.reinforce(owner, fact.getId(), today, floor, Instant.now())).as("cooldown").isEmpty();
+        for (String closed : new String[] {"include_in_prompt = false", "muted_at = now()", "is_deleted = true",
+            "valid_to = current_date - 1", "superseded_by = id"}) {
+            KnowledgeFactEntity other = fact(owner, "Másik " + closed, null);
+            jdbc.update("update knowledge_fact set " + closed + " where id = ?", other.getId());
+            assertThat(reinforceQuery.reinforce(owner, other.getId(), today, floor, Instant.now())).as(closed).isEmpty();
+        }
+        assertThat(reinforceQuery.reinforce(UUID.randomUUID(), fact.getId(), today, Instant.now().plusSeconds(1), Instant.now()))
+                .as("another owner").isEmpty();
+    }
+
+    // ---- an engine confirm never brings back a forgotten sentence --------------------------------------------------
+
+    @Test
+    void testEngineConfirm_shouldNotPromoteAFactWhoseTextTheOwnerForgot() {
+        UUID owner = users.createUser().getId();
+        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
+        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
+        forgetService.vetoFactText(owner, text);
+
+        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+
+        assertThat(pattern.getPromotedFactId()).isNull();
+        assertThat(count("select count(*) from knowledge_fact where created_by = ? and source = 'pattern'", owner)).isZero();
+        assertThat(pattern.getStatus()).as("the pattern itself is still confirmed").isEqualTo(PatternEntity.STATUS_CONFIRMED);
+    }
+
+    @Test
+    void testEngineConfirm_shouldNotPromoteAParaphraseOfAForgottenSentence() {
+        UUID owner = users.createUser().getId();
+        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
+        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
+        // the veto is of the same text but keyed apart (a trailing note): only the vector check can catch it
+        String forgotten = text + " [fake-embed:1 0]";
+        forgetService.vetoFactText(owner, forgotten);
+        vetoVectors.embed(owner, java.util.List.of(forgotten));
+        pattern.setMechanism(pattern.getMechanism() + " [fake-embed:1 0]");
+
+        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+
+        assertThat(pattern.getPromotedFactId()).isNull();
+    }
+
+    @Test
+    void testEngineConfirm_shouldStillPromote_whenNothingWasForgotten() {
+        UUID owner = users.createUser().getId();
+        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
+
+        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+
+        assertThat(pattern.getPromotedFactId()).isNotNull();
+    }
+
+    // ---- the owner guard: mute / confirm / forget while the judge answers --------------------------------------------
+
+    private void assertMergeRefusedWhen(java.util.function.BiConsumer<UUID, UUID> ownerAct) {
+        UUID owner = users.createUser().getId();
+        KnowledgeFactEntity first = fact(owner, "Hétvégén később reggelizik.", null);
+        KnowledgeFactEntity second = fact(owner, "hétvégén később reggelizik", null);
+        llm.duringJudge.set(() -> ownerAct.accept(owner, second.getId()));
+
+        assertThat(merge.runFor(owner)).isEqualTo(new FactMergeService.Outcome(0, 0));
+
+        assertThat(count("select count(*) from knowledge_fact where created_by = ? and superseded_by is not null", owner)).isZero();
+        assertThat(facts.findById(first.getId()).orElseThrow().getReinforcementCount()).isZero();
+        assertThat(mergeLedger.findByCreatedByAndDeletedFalse(owner)).isEmpty();
+    }
+
+    @Test
+    void testMerge_shouldRefuseThePlan_whenTheOwnerMutedAMemberWhileTheJudgeWasAnswering() {
+        assertMergeRefusedWhen((owner, factId) -> {
+            UpdateFactRequest mute = new UpdateFactRequest();
+            mute.setIncludeInPrompt(false);
+            factService.update(owner, factId, mute);
+        });
+    }
+
+    @Test
+    void testMerge_shouldRefuseThePlan_whenTheOwnerConfirmedAMemberWhileTheJudgeWasAnswering() {
+        assertMergeRefusedWhen((owner, factId) -> factService.confirm(owner, factId));
+    }
+
+    @Test
+    void testMerge_shouldRefuseThePlan_whenTheOwnerForgotAMemberWhileTheJudgeWasAnswering() {
+        assertMergeRefusedWhen((owner, factId) -> forgetService.forgetFact(owner, factId));
+    }
+
+    @Test
+    void testMerge_shouldRefuseAProposalWhoseSentenceRestatesAForgottenFact() {
+        UUID owner = users.createUser().getId();
+        UUID control = users.createUser().getId();
+        for (UUID who : new UUID[] {owner, control}) {
+            fact(who, "Reggel kávét iszik #comb", null);
+            fact(who, "Este teát iszik #comb", null);
+        }
+        String combined = "Összevont mondat a teszthez.";
+        forgetService.vetoFactText(owner, combined);
+        vetoVectors.embed(owner, java.util.List.of(combined));
+
+        assertThat(merge.runFor(owner)).as("the forgotten sentence is not written again")
+                .isEqualTo(new FactMergeService.Outcome(0, 0));
+        assertThat(merge.runFor(control).proposed()).as("the same proposal for an owner who forgot nothing").isEqualTo(1);
+        assertThat(count("select count(*) from learned_fact where created_by = ? and not is_deleted", owner)).isZero();
+    }
+
+    @Test
+    void testRecheck_shouldWriteNoDriftObservation_whenItsClaimRestatesAForgottenFact() {
+        UUID owner = users.createUser().getId();
+        PatternEntity row = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_CONFIRMED);
+        KnowledgeFactEntity fact = fact(owner, "Reggelente fél liter vizet iszik.", null);
+        row.setPromotedFactId(fact.getId());
+        row = patternPopulator.save(row);
+        String claim = "Mostanában ez másképp alakul."; // what the fake model's drift verdict claims
+        forgetService.vetoFactText(owner, claim);
+        vetoVectors.embed(owner, java.util.List.of(claim));
+
+        assertThat(recheck.runFor(owner)).isZero();
+
+        assertThat(patterns.findById(row.getId()).orElseThrow().getRecheckedAt()).isNull();
+        assertThat(count("select count(*) from pattern where created_by = ? and pair_key like 'drift-%'", owner)).isZero();
+    }
+
+    // ---- the ledger and the digest ----------------------------------------------------------------------------------
+
+    @Test
+    void testLedger_shouldRecordReplaceAndForgetOneRowPerOwnerStepAndScope() {
+        UUID owner = users.createUser().getId();
+        UUID other = users.createUser().getId();
+        assertThat(ledger.lastSeen(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05")).isEmpty();
+
+        ledger.record(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05", "a");
+        ledger.record(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05", "b");
+        ledger.record(owner, MemorySynthesisStateQuery.STEP_MONTH, "2026-01-05", "m");
+        ledger.record(other, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05", "x");
+
+        assertThat(ledger.lastSeen(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05")).contains("b");
+        assertThat(ledger.lastSeen(owner, MemorySynthesisStateQuery.STEP_MONTH, "2026-01-05")).contains("m");
+        assertThat(ledger.lastSeen(other, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05")).contains("x");
+        assertThat(count("select count(*) from memory_synthesis_state where created_by = ?", owner)).isEqualTo(2);
+        ledger.forget(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05");
+        assertThat(ledger.lastSeen(owner, MemorySynthesisStateQuery.STEP_WEEK, "2026-01-05")).isEmpty();
+        assertThat(ledger.lastSeen(owner, MemorySynthesisStateQuery.STEP_MONTH, "2026-01-05")).contains("m");
+    }
+
+    @Test
+    void testLedger_shouldPageTheEndedFactsInAStableOrder_withinTheWindowOnly() {
+        UUID owner = users.createUser().getId();
+        LocalDate today = LocalDate.now();
+        for (int i = 0; i < 5; i++) {
+            fact(owner, "Lejárt " + i, today.minusDays(10L - i));
+        }
+        fact(owner, "Még érvényes", today.plusDays(3));
+        fact(owner, "Határozatlan", null);
+
+        var all = ledger.factsEndedBetween(owner, null, today, 10);
+        var first = ledger.factsEndedBetween(owner, null, today, 2, 0);
+        var second = ledger.factsEndedBetween(owner, null, today, 2, 2);
+        var third = ledger.factsEndedBetween(owner, null, today, 2, 4);
+        var windowed = ledger.factsEndedBetween(owner, today.minusDays(7), today, 10);
+
+        assertThat(all).hasSize(5);
+        assertThat(first).hasSize(2);
+        assertThat(third).hasSize(1);
+        assertThat(java.util.stream.Stream.of(first, second, third).flatMap(java.util.List::stream).toList()).isEqualTo(all);
+        assertThat(windowed).hasSize(2);
+    }
+
+    @Test
+    void testEndedFactSweep_shouldAnnounceEveryEndedFactOfAFirstRun_notOnlyTheFirstPage() {
+        UUID owner = users.createUser().getId();
+        java.util.List<KnowledgeFactEntity> batch = new java.util.ArrayList<>();
+        for (int i = 0; i < 1_005; i++) {
+            KnowledgeFactEntity fact = new KnowledgeFactEntity();
+            fact.setCreatedBy(owner);
+            fact.setFactText("Lejárt tény " + i);
+            fact.setCategory("fuel");
+            fact.setSource(KnowledgeFactEntity.SOURCE_CHAT);
+            fact.setIncludeInPrompt(true);
+            fact.setValidTo(yesterday.minusDays(2));
+            batch.add(fact);
+        }
+        facts.saveAllAndFlush(batch);
+
+        assertThat(endedFacts.run(owner)).isEqualTo(1_005);
+        assertThat(endedFacts.run(owner)).isZero();
+    }
+
     // ---- helpers --------------------------------------------------------------------------------------------------
 
     private void night(UUID owner) {
@@ -637,6 +1016,11 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         final AtomicInteger judge = new AtomicInteger();
         final AtomicReference<Runnable> duringJudge = new AtomicReference<>();
         final AtomicReference<Runnable> duringRecheck = new AtomicReference<>();
+        /** Make the model fail (rung prompts) or answer blank (daily-summary / rung prompts) on demand. */
+        volatile boolean failRungs;
+        volatile boolean failMonth;
+        volatile boolean blankRungs;
+        volatile boolean blankSummaries;
         /** Every user message a background call sent to the model. */
         final java.util.List<String> inputs = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -647,6 +1031,10 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             judge.set(0);
             duringJudge.set(null);
             duringRecheck.set(null);
+            failRungs = false;
+            failMonth = false;
+            blankRungs = false;
+            blankSummaries = false;
             inputs.clear();
         }
 
@@ -657,9 +1045,19 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
             if (systemPrompt.startsWith(DailySummaryService.SUMMARY_MARKER)) {
                 summaries.incrementAndGet();
             }
-            if (systemPrompt.startsWith(PeriodSummaryService.WEEKLY_MARKER)
-                    || systemPrompt.startsWith(PeriodSummaryService.MONTHLY_MARKER)) {
+            boolean rung = systemPrompt.startsWith(PeriodSummaryService.WEEKLY_MARKER)
+                    || systemPrompt.startsWith(PeriodSummaryService.MONTHLY_MARKER);
+            if (rung) {
                 rungs.incrementAndGet();
+                if (failRungs || failMonth && systemPrompt.startsWith(PeriodSummaryService.MONTHLY_MARKER)) {
+                    throw new IllegalStateException("the model is down");
+                }
+                if (blankRungs) {
+                    return "";
+                }
+            }
+            if (blankSummaries && systemPrompt.startsWith(DailySummaryService.SUMMARY_MARKER)) {
+                return "  ";
             }
             return super.complete(systemPrompt, userMessage);
         }

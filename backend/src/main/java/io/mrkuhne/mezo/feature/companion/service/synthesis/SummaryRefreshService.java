@@ -164,6 +164,7 @@ public class SummaryRefreshService {
     /** The forget path's own two steps: the row is hidden, then every item whose source is now gone is suppressed. */
     private void hide(UUID userId, LocalDate date) {
         forgetQuery.staleDailySummaries(userId, List.of(date));
+        embeddingWriter.retireDailySummary(userId, date); // the legacy vector goes with the row, not at some later heal
         sourceRepair.suppressOrphans(userId, SUPPRESS_BUDGET);
     }
 
@@ -228,13 +229,13 @@ public class SummaryRefreshService {
             if (seen.isPresent() && seen.get().equals(digest)) {
                 return false;
             }
-            forgetQuery.hidePeriod(userId, period);
-            forgetQuery.dropStalePeriod(userId, period);
-            PeriodSummaryEntity rebuilt = month
-                    ? periodSummaries.generateMonth(userId, start) : periodSummaries.generateWeek(userId, start);
-            if (rebuilt != null) {
-                embeddingWriter.writePeriodSummary(rebuilt);
+            // generate first, swap in one transaction: a failed or blank model answer leaves the old rung (and its
+            // ledger digest, so the next night asks again)
+            PeriodSummaryEntity rebuilt = periodSummaries.regenerate(userId, granularity, start);
+            if (rebuilt == null) {
+                return false;
             }
+            embeddingWriter.writePeriodSummary(rebuilt);
             return true;
         } catch (Exception e) {
             log.warn("Rung refresh failed for user {} {} {} — the next night retries it", userId, granularity, start, e);

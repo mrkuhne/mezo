@@ -90,6 +90,20 @@ public class MemoryEmbeddingWriter {
     }
 
     /**
+     * Atlas 3.2 residual (mezo-r36n9.485.31): a day whose summary was retired (its data is gone) must not stay
+     * recallable through its legacy vector: every live {@code daily_summary} embedding of the day is soft-deleted and
+     * its canonical projection suppressed, in the same operation that hides the summary row.
+     */
+    @Transactional
+    public void retireDailySummary(UUID userId, LocalDate day) {
+        memoryEmbeddingRepository.findByCreatedByAndKindAndOccurredOn(userId, MemoryEmbeddingEntity.KIND_DAILY_SUMMARY, day)
+                .forEach(stale -> {
+                    memoryEmbeddingRepository.delete(stale); // @SQLDelete → soft delete
+                    publishSuppression(stale);
+                });
+    }
+
+    /**
      * Embeds one committed chat turn as ONE unit (question gives the topic, answer the content —
      * V2.2 decision #5), loading both halves from the message rows: {@code occurred_on} is the
      * assistant row's creation day (the episode's day, never the embed day) on BOTH the live
