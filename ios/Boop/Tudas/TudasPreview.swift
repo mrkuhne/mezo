@@ -187,7 +187,9 @@ struct TudasPreviewRoot: View {
         Group {
             if let store {
                 switch state {
-                case "review": TudasReview(queue: store.page?.reviewQueue ?? []).environment(store)
+                case "review":
+                    if PCLook.on { PTudasReview(queue: store.page?.reviewQueue ?? []).environment(store) }
+                    else { TudasReview(queue: store.page?.reviewQueue ?? []).environment(store) }
                 case "deck": TudasDeckPreview().environment(store)
                 default: TudasScreen().environment(store)
                 }

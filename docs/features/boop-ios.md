@@ -2560,6 +2560,23 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   a first-week programme `.515`, the „A Boop…" permission texts `.421.28`, the preview user's name `.516`, the chat's
   first-days empty page `.421.29`.
 
+### Porcelán „Mit tud rólam Atlas” (row 6, `mezo-r36n9.421.35`, 2026-12-21)
+
+- **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen` when `PCLook.on`, else the old page; the
+  account sheet, the chat settings (both looks) and `-previewTudas` all open `TudasScreen`. The stores (`TudasStore`,
+  `LearningPauseStore`) are shared; forget/undo/commit, confirm, edit (person facts too), mute and pause call them as before.
+- **Screens** (`ios/Boop/Porcelan/Tudas/`): `PTudasPage` (lead „Így ismerlek” + `PCAtlasNote` portrait + topic count chips,
+  pause strip, „Igaz még?” row, `PCCarousel` shelves fresh / most-used / resting, topic trays, people tray, `PTudasPauseRow`;
+  empty, failed, offline, loading), `PTudasFactPage` (`PTudasDeck` paged pages: overline, fact as header, seat, origin
+  chips, muted well, certainty tile, use tile, „Honnan tudom”, three round actions), `PTudasSheets` (edit sheet, evidence,
+  pause row, sheet and strip), `PTudasReview` (the A heted deck `PAHetedDeck`: „Igaz” / „Már nem igaz” buttons, the answer
+  sinks in as a stamp, auto-advance, the Javítom / Felejtsd el dialog, „Köszönöm!” summary). Rules in `PTudasLook`
+  (hues: neutral page, topic hue per `PChatDetailLook`; art key → clay icon; counts; feet; summary; „-szor/-szer/-ször”;
+  spoken labels). Tests: `PTudasLookTests`.
+- **Deviations from the old screen (decision #291):** the review answers by buttons (a swipe pages the deck); the
+  eyebrow and the „ÚJ”/„PIHEN” labels only in VoiceOver; the use count's ending agrees with the number; the page is hidden
+  from VoiceOver under an open deck.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules
