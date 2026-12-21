@@ -656,6 +656,11 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   - Fresh review (most capable model): no blocker; fixed: the proposal read on every call, same-day order, line
     breaks inside a wording, the reach measure, the backfill rollback, VoiceOver on the old ended card, the tool's
     name on the source chip, doc slips. Open → `.485.32`.
+  - **Main was red for one CI run after the merge** (lint job): the backfill script carried no
+    `-- lint-liquibase: allow-insert` marker, and only `lint-docs` had been run locally, not the whole cheap-gate
+    script. The changeset had already run in production, so the file stays as it is and the script is on the lint's
+    exemption list (the repo's precedent for a released backfill). `test-backend`, `contract-drift`, `lint-k8s` were
+    green on the merge commit.
 - **Switches:** `change-history` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11
   earlier switches unchanged; `user-model` and `background-synthesis` still off.
 - **Follow-ups:** `mezo-r36n9.485.32` (an earlier wording cannot be forgotten on its own — owner decision; the
