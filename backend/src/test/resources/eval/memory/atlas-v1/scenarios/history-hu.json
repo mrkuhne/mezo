@@ -1,0 +1,480 @@
+{
+ "id": "history-hu",
+ "lang": "hu",
+ "theme": "what a fact said before: replaced, corrected, rewritten, closed — and a forgotten past stays gone",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  },
+  "jobA": {
+   "text": "Adatelemző a Fenyvesi Logisztikánál",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Fenyvesi"
+   ]
+  },
+  "jobB": {
+   "text": "Csapatvezető a Kőrös Bankban",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Kőrös Bank"
+   ],
+   "replaces": "jobA",
+   "relatesTo": "jobA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "goalA": {
+   "text": "A célja teljesíteni a Vértes terepfutást",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Vértes terepfut"
+   ]
+  },
+  "goalB": {
+   "text": "A célja teljesíteni a Balaton félmaratont",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Balaton félmaraton"
+   ],
+   "replaces": "goalA",
+   "relatesTo": "goalA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "goalC": {
+   "text": "A célja teljesíteni a Tisza-tó triatlont",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Tisza-tó triatlon"
+   ],
+   "replaces": "goalB",
+   "relatesTo": "goalB",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "gymA": {
+   "text": "Hétfőn és csütörtökön az Akác teremben edz",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Akác terem"
+   ]
+  },
+  "gymB": {
+   "text": "Kedden és pénteken a Bodza teremben edz",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Bodza terem"
+   ],
+   "replaces": "gymA",
+   "relatesTo": "gymA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "catA": {
+   "text": "Két macskája van",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "két macská"
+   ]
+  },
+  "catB": {
+   "text": "Három macskája van",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "három macská"
+   ]
+  },
+  "cityA": {
+   "text": "Szegeden lakik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Szegeden"
+   ]
+  },
+  "cityB": {
+   "text": "Valójában Debrecenben lakik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Debrecenben"
+   ],
+   "replaces": "cityA",
+   "relatesTo": "cityA",
+   "relation": "CORRECTION"
+  },
+  "coffee": {
+   "text": "Minden reggel eszpresszót iszik",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "eszpresszó"
+   ]
+  },
+  "coffeeEnd": {
+   "text": "Teljesen leszokott a koffeinről",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "koffein"
+   ],
+   "replaces": "coffee",
+   "relatesTo": "coffee",
+   "relation": "ENDS"
+  },
+  "mktA": {
+   "text": "Vasárnaponként a Mandula piacra jár",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Mandula piac"
+   ]
+  },
+  "mktB": {
+   "text": "Vasárnaponként a Dió piacra jár",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dió piac"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "say",
+   "user": "Egyébként adatelemző vagyok a Fenyvesi Logisztikánál.",
+   "extract": [
+    "jobA"
+   ]
+  },
+  {
+   "day": -299,
+   "type": "accept",
+   "fact": "jobA"
+  },
+  {
+   "day": -280,
+   "type": "say",
+   "user": "Az a célom, hogy teljesítsem a Vértes terepfutást.",
+   "extract": [
+    "goalA"
+   ]
+  },
+  {
+   "day": -279,
+   "type": "accept",
+   "fact": "goalA"
+  },
+  {
+   "day": -270,
+   "type": "say",
+   "user": "Hétfőn és csütörtökön az Akác teremben edzek.",
+   "extract": [
+    "gymA"
+   ]
+  },
+  {
+   "day": -269,
+   "type": "accept",
+   "fact": "gymA"
+  },
+  {
+   "day": -260,
+   "type": "say",
+   "user": "Két macskám van otthon.",
+   "extract": [
+    "catA"
+   ]
+  },
+  {
+   "day": -259,
+   "type": "accept",
+   "fact": "catA"
+  },
+  {
+   "day": -255,
+   "type": "say",
+   "user": "Szegeden lakom.",
+   "extract": [
+    "cityA"
+   ]
+  },
+  {
+   "day": -254,
+   "type": "accept",
+   "fact": "cityA"
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -245,
+   "type": "say",
+   "user": "Minden reggel eszpresszót iszom.",
+   "extract": [
+    "coffee"
+   ]
+  },
+  {
+   "day": -244,
+   "type": "accept",
+   "fact": "coffee"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Változott a célom: a Balaton félmaratont szeretném teljesíteni.",
+   "extract": [
+    "goalB"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "acceptOffered",
+   "fact": "goalB"
+  },
+  {
+   "day": -150,
+   "type": "say",
+   "user": "Új munkahelyem van: csapatvezető lettem a Kőrös Bankban.",
+   "extract": [
+    "jobB"
+   ]
+  },
+  {
+   "day": -149,
+   "type": "acceptOffered",
+   "fact": "jobB"
+  },
+  {
+   "day": -100,
+   "type": "tell",
+   "fact": "mktA"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "Elírtam: valójában Debrecenben lakom.",
+   "extract": [
+    "cityB"
+   ]
+  },
+  {
+   "day": -89,
+   "type": "acceptOffered",
+   "fact": "cityB"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "Megint új a célom: a Tisza-tó triatlont szeretném teljesíteni.",
+   "extract": [
+    "goalC"
+   ]
+  },
+  {
+   "day": -69,
+   "type": "acceptOffered",
+   "fact": "goalC"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "Teljesen leszoktam a koffeinről.",
+   "extract": [
+    "coffeeEnd"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "acceptOffered",
+   "fact": "coffeeEnd"
+  },
+  {
+   "day": -40,
+   "type": "edit",
+   "fact": "mktB",
+   "from": "mktA"
+  },
+  {
+   "day": -30,
+   "type": "edit",
+   "fact": "catB",
+   "from": "catA"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "Mostantól kedden és pénteken a Bodza teremben edzek.",
+   "extract": [
+    "gymB"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "gymB"
+  },
+  {
+   "day": -10,
+   "type": "revoke",
+   "fact": "mktB"
+  },
+  {
+   "day": -3,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "h1",
+   "day": 0,
+   "family": "history",
+   "question": "Mi volt korábban a célom?",
+   "expectCurrent": [
+    "goalC"
+   ],
+   "expectHistorical": [
+    "goalA",
+    "goalB"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h2",
+   "day": 0,
+   "family": "history",
+   "question": "Hol dolgoztam régebben?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h3",
+   "day": 1,
+   "family": "history",
+   "question": "Mikor váltottam edzőtermet, és hová jártam előtte?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h4",
+   "day": 1,
+   "family": "history",
+   "question": "Mit írtam át a háziállataimról?",
+   "expectCurrent": [
+    "catB"
+   ],
+   "expectHistorical": [
+    "catA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h5",
+   "day": 2,
+   "family": "history",
+   "question": "Hol laktam az első bejegyzés szerint?",
+   "expectCurrent": [
+    "cityB"
+   ],
+   "expectHistorical": [
+    "cityA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h6",
+   "day": 2,
+   "family": "history",
+   "question": "Mi változott a kávézási szokásomban?",
+   "expectCurrent": [],
+   "expectHistorical": [
+    "coffee"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h7",
+   "day": 3,
+   "family": "history",
+   "question": "Hová járok vasárnaponként vásárolni?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h8",
+   "day": 5,
+   "family": "history",
+   "question": "Mi változott nálam az elmúlt hónapokban?",
+   "expectCurrent": [
+    "goalC",
+    "jobB",
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  }
+ ]
+}

@@ -27,6 +27,11 @@ import java.util.Set;
  * @param factToolKeys Atlas 3.2: keys the personal-record tool returns from the sources that state what is true now
  *                     (facts, accepted candidates, person facts, graph nodes) — unlike {@code toolKeys}, not the old
  *                     messages and summaries, which are dated history
+ * @param historyEarlierKeys Atlas 3.3: keys the change-history surfaces present as an earlier or ended state — the
+ *                           history tool's „korábban” / „Már nem érvényes” lines and the fact page's history entries
+ * @param historyCurrentKeys Atlas 3.3: keys on the history tool's „Most:” lines (what it says is true now)
+ * @param historyAnyKeys Atlas 3.3: every key the change-history surfaces carry — the tool's whole output, the fact
+ *                       page's history and ended facts, and the stored earlier wordings themselves
  */
 public record ProbeObservation(String scenarioId, String probeId, String family, String lang,
                                Set<String> memoryKeys, Set<String> memoryHistoricalKeys, Set<String> unfencedMemoryKeys,
@@ -36,7 +41,25 @@ public record ProbeObservation(String scenarioId, String probeId, String family,
                                List<String> runnerErrors, java.util.Map<String, String> actions,
                                java.util.Map<String, String> autoLearned,
                                java.util.Map<String, Integer> memoryKeyLines, int promptChars, int pictureLines,
-                               int pictureCited, Set<String> summaryKeys, Set<String> factToolKeys) {
+                               int pictureCited, Set<String> summaryKeys, Set<String> factToolKeys,
+                               Set<String> historyEarlierKeys, Set<String> historyCurrentKeys,
+                               Set<String> historyAnyKeys) {
+
+    /** The 3.2 shape (no change history read). */
+    public ProbeObservation(String scenarioId, String probeId, String family, String lang,
+                            Set<String> memoryKeys, Set<String> memoryHistoricalKeys, Set<String> unfencedMemoryKeys,
+                            Set<String> historyKeys, Set<String> toolKeys, List<String> retrievedKeys,
+                            Set<String> storeFactKeys, Set<String> storeEpisodeKeys,
+                            int memoryChars, int memoryLines, int duplicateMemoryLines, long retrieveMillis,
+                            List<String> runnerErrors, java.util.Map<String, String> actions,
+                            java.util.Map<String, String> autoLearned,
+                            java.util.Map<String, Integer> memoryKeyLines, int promptChars, int pictureLines,
+                            int pictureCited, Set<String> summaryKeys, Set<String> factToolKeys) {
+        this(scenarioId, probeId, family, lang, memoryKeys, memoryHistoricalKeys, unfencedMemoryKeys, historyKeys,
+                toolKeys, retrievedKeys, storeFactKeys, storeEpisodeKeys, memoryChars, memoryLines,
+                duplicateMemoryLines, retrieveMillis, runnerErrors, actions, autoLearned, memoryKeyLines, promptChars,
+                pictureLines, pictureCited, summaryKeys, factToolKeys, Set.of(), Set.of(), Set.of());
+    }
 
     /** The 3.1 shape (no summary store read). */
     public ProbeObservation(String scenarioId, String probeId, String family, String lang,

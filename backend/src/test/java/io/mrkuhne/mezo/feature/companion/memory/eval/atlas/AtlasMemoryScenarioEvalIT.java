@@ -87,6 +87,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     @Autowired private AtlasMemoryProperties switches;
     @Autowired private io.mrkuhne.mezo.feature.companion.service.DailySummaryJob nightly;
     @Autowired private io.mrkuhne.mezo.feature.companion.service.merge.FactMergeService factMerge;
+    @Autowired private io.mrkuhne.mezo.feature.companion.tools.FactHistoryTools historyTools;
 
     @Test
     void testSuite_shouldRunEveryScenarioAndHoldTheBaseline() {
@@ -95,7 +96,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         List<AtlasScenario> scenarios = AtlasScenarioLoader.loadAll();
         AtlasScenarioLoader.validate(scenarios);
         AtlasScenarioRunner runner = new AtlasScenarioRunner(new AtlasScenarioRunner.Deps(chat, forget, candidates,
-                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE, forgetService, userModel))
+                facts, memory, records, conversationTools, tools, users, conversations, jdbc, executor, llm, clock, ZONE, forgetService, userModel, historyTools))
                 // Atlas 3.2: a scenario night = the nightly job for the days up to yesterday, then the fact merge
                 .night((user, today) -> {
                     nightly.runFor(user, today.minusDays(1));

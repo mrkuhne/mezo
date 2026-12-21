@@ -1,6 +1,6 @@
 # Atlas memória — data model
 
-> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2 and 5.2 extend it. Describes the
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2, 3.3 and 5.2 extend it. Describes the
 > memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
 > [`docs/features/companion.md`](../features/companion.md).
 
@@ -100,3 +100,34 @@ Migration `202612191500_mezo-r36n9.485.10_synthesis_state.sql`. Written only whi
 | `input_digest`, `done_at` | what the step last saw and when — never any user text |
 
 How the steps use it: `MEMORY_LIFECYCLE_SPEC.md` §Background work.
+
+## Fact revisions (3.3, `mezo-r36n9.485.11`, switch `change-history` for reading only)
+
+Migrations `202612211500_mezo-r36n9.485.11_fact_revision.sql` (the table) and
+`202612211510_mezo-r36n9.485.11_fact_revision_backfill.sql` (insert-only, idempotent: the earlier wording of every
+accepted CORRECT / REFINE proposal that still has a live target fact). **Written regardless of the switch** from the
+deploy on; the switch only decides whether anything reads it.
+
+`knowledge_fact_revision` — what a fact's text said before an in-place rewrite. One writer: `FactRevisions.record`.
+
+| Column | Meaning |
+|---|---|
+| `fact_id` | the fact that was rewritten; `on delete cascade` |
+| `created_by` | owner; `on delete cascade` with the user |
+| `text_before` | the wording before the rewrite |
+| `valid_from_before` | the fact's start date before the rewrite (null on backfilled rows) |
+| `change_kind` | `corrected` (CORRECT proposal accepted) · `refined` (REFINE proposal accepted) · `edited` (the owner rewrote it in the editor) |
+| `source_candidate_id` | the proposal that caused it, when one did — the replay key: unique per `(fact_id, source_candidate_id)`, so a redelivered accept writes nothing twice. No foreign key (a proposal may be purged) |
+| `changed_at` | when the rewrite happened (backfill: the proposal's creation time) |
+
+A row is never written when the new text equals the old one after normalisation, when the old text is blank, or when
+the old text is on the owner's forget list (`memory_forget_veto`, domain `fact_text`).
+
+What is **not** in this table: a replaced fact. A change („munkahelyet váltottam”) keeps the old fact as its own
+`knowledge_fact` row (`superseded_by`, `muted_reason = superseded | merged`, `valid_to`); `FactHistoryService` reads the
+two sources together into one list of earlier versions. Rows the owner muted himself or that were refuted are not
+history.
+
+Forget: `ForgetService.deleteAndVeto` deletes the fact's revisions with the fact; a forgotten text deletes every
+revision carrying it; the forget propagation and the nightly job heal the rest (orphans, vetoed texts, paraphrases of a
+vetoed text). Details: `MEMORY_LIFECYCLE_SPEC.md` §Change history.

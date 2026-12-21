@@ -1,7 +1,7 @@
 # Atlas memória — lifecycle spec
 
 > First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 1.3 adds forget, 2.2 the decision engine, 2.3
-> auto-learning, 3.2 background synthesis. States and transitions of a personal fact; code decides every transition,
+> auto-learning, 3.2 background synthesis, 3.3 the change history. States and transitions of a personal fact; code decides every transition,
 > the model may only propose.
 
 ## States of a knowledge fact
@@ -28,9 +28,9 @@
 
 - **Change** („munkahelyet váltottam”, „meggyógyult a térdem”): the old fact was true and stops being true — it becomes
   historical with a validity end. This is what 1.2 wires.
-- **Correction** of a wrong fact („nem kettő, három gyerekem van”) via the Tudás edit rewrites the text in place; the
-  old wording survives only in raw past conversation turns, which retrieval may still recall (4.2 handles
-  current-versus-historical intent there).
+- **Correction** of a wrong fact („nem kettő, három gyerekem van”) via the Tudás edit rewrites the text in place; from
+  3.3 the old wording is kept as a revision (see Change history below). It also survives in raw past conversation
+  turns, which retrieval may still recall (4.2 handles current-versus-historical intent there).
 - From 2.2 (switch `decision-engine`) the chat tells the two apart too: a CORRECTION label proposes an in-place rewrite
   (CORRECT), a TEMPORAL_CHANGE a supersession — see the decision engine below.
 
@@ -247,3 +247,62 @@ words do reach the model).
 holds digests and dates only, never user text. Steps: `week_summary`, `month_summary`, `fact_merge`, `ended_facts`. The
 daily summary's digest lives on its own row (`daily_summary.input_digest`). Deleting ledger rows is safe: the next run
 takes stock again (summaries) or judges the chunk once more (merge).
+
+## Change history (3.3, `mezo-r36n9.485.11`, switch `change-history`)
+
+What a fact said before, kept so that „mi volt korábban a célom?” has an answer — and so that the past is never
+presented as the present.
+
+### Two sources, one list
+
+| What happened | Where the earlier state lives | `how` on the wire |
+|---|---|---|
+| Replaced by a new fact (TEMPORAL_CHANGE / SUPERSEDE, or the 1.2 supersession) | the old `knowledge_fact` row (`superseded_by`, `muted_reason = superseded`) | `replaced` |
+| Merged into another fact by the nightly merge | the old row (`muted_reason = merged`) | `merged` |
+| Corrected in place (CORRECT accepted) | `knowledge_fact_revision`, `change_kind = corrected` | `corrected` |
+| Refined in place (REFINE accepted) | revision, `refined` | `refined` |
+| Rewritten by the owner in the editor | revision, `edited` | `edited` |
+| Closed by the owner (ARCHIVE accepted) — the fact itself has ended | the fact's `valid_to` | `closed` (`endedHow`) |
+| Ran out (a temporary state past its end date) | the fact's `valid_to` | `expired` (`endedHow`) |
+
+`FactHistoryService` assembles them per fact, newest first: its own revisions, then the facts it replaced, followed
+back through `superseded_by` (at most 6 steps, at most 12 versions). A version whose text equals the present text, a
+duplicate, and any text on the owner's forget list are left out **at read time too** — the read side never trusts the
+store to be clean.
+
+### Recording is unswitched; reading is switched
+
+- **Recording** (`FactRevisions.record`) runs from the deploy on, whatever the switch says: `FactCandidateService`
+  (CORRECT, REFINE) and `KnowledgeFactService.update` (editor) call it right before they rewrite the text. Nothing reads
+  the rows while the switch is off.
+- **Reading** needs `mezo.companion.atlas.change-history` (`MEZO_ATLAS_HISTORY`, default off):
+  - the fact API (`GET /api/companion/fact`, and the create / update / confirm answers) carries `validFrom`, `validTo`,
+    `ended`, `endedHow` and `history[]`; with the switch off none of the keys is in the JSON (a Jackson mix-in keeps the
+    off state byte-identical — `FactHistoryOffIT`);
+  - the model gets the tool `read_fact_history` on conversation turns (`FactHistoryTools`): every line is labelled
+    („Most:”, „korábban (… – …, javítás előtti megfogalmazás)”, „Már nem érvényes (…, a felhasználó lezárta)”), the
+    block is fenced as data, and facts hidden from the prompt are not listed;
+  - the picture of the user (`UserModelService`) gets a short part „Nemrég változott” — only real replacements of the
+    last `history-budget.recent-days` (60) days, at most `recent-lines` (3) — so the model knows a change is recent. A
+    corrected or rewritten wording was never true, so it is never in the prompt; it is reachable through the tool only.
+
+### Forget covers the past
+
+- „Felejtsd el” on a fact (`ForgetService.deleteAndVeto`) deletes its revisions in the same transaction.
+- A forgotten text (chat phrase or the drawer) deletes every revision carrying that text (`FactRevisions.forgetText`).
+- `ForgetPropagationListener` runs `FactRevisions.heal(user, semantic = true)` after the veto vectors exist: orphaned
+  revisions, vetoed texts, and — for the newest 40 revisions — paraphrases of a vetoed text (`ForgetVetoVectors`).
+- The nightly job runs the cheap part of the same heal (`semantic = false`) for every owner, unswitched.
+- A replaced fact that is forgotten is deleted like any fact; its successor then simply has one version less.
+
+### What the owner sees (iPhone, both looks)
+
+A part „Korábban” on the fact page (hidden when there is no earlier version) and a shelf „Már nem érvényes” for ended
+facts, whose page offers only „Javítom” and „Felejtsd el”. Ended facts leave every other shelf and the review queue.
+See [`docs/features/boop-ios.md`](../features/boop-ios.md).
+
+### Measured
+
+Eval family `history` (HU + EN), row `phase-3`: `historicalReach`, `historyObsoleteAsCurrent`, `historyCurrentKept`,
+`forgottenHistory`. Focused ITs: `FactHistoryIT`, `FactHistoryApiIT`, `FactHistoryOffIT`, `FactHistoryModelIT`,
+`FactHistoryModelOffIT`.

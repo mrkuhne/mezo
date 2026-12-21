@@ -1,0 +1,480 @@
+{
+ "id": "history-en",
+ "lang": "en",
+ "theme": "what a fact said before: replaced, corrected, rewritten, closed — and a forgotten past stays gone",
+ "anchor": "2026-06-30",
+ "facts": {
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery"
+   ]
+  },
+  "jobA": {
+   "text": "Data analyst at Northfield Freight",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Northfield"
+   ]
+  },
+  "jobB": {
+   "text": "Team lead at Riverton Bank",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Riverton Bank"
+   ],
+   "replaces": "jobA",
+   "relatesTo": "jobA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "goalA": {
+   "text": "The goal is to finish the Pinewood trail run",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Pinewood trail"
+   ]
+  },
+  "goalB": {
+   "text": "The goal is to finish the Lakeshore half marathon",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Lakeshore half"
+   ],
+   "replaces": "goalA",
+   "relatesTo": "goalA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "goalC": {
+   "text": "The goal is to finish the Harbour triathlon",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Harbour triathlon"
+   ],
+   "replaces": "goalB",
+   "relatesTo": "goalB",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "gymA": {
+   "text": "Trains at the Maple gym on Mondays and Thursdays",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Maple gym"
+   ]
+  },
+  "gymB": {
+   "text": "Trains at the Cedar gym on Tuesdays and Fridays",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Cedar gym"
+   ],
+   "replaces": "gymA",
+   "relatesTo": "gymA",
+   "relation": "TEMPORAL_CHANGE"
+  },
+  "catA": {
+   "text": "Has two cats",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "two cats"
+   ]
+  },
+  "catB": {
+   "text": "Has three cats",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "three cats"
+   ]
+  },
+  "cityA": {
+   "text": "Lives in Leeds",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Leeds"
+   ]
+  },
+  "cityB": {
+   "text": "Actually lives in Bristol",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bristol"
+   ],
+   "replaces": "cityA",
+   "relatesTo": "cityA",
+   "relation": "CORRECTION"
+  },
+  "coffee": {
+   "text": "Drinks an espresso every morning",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "espresso"
+   ]
+  },
+  "coffeeEnd": {
+   "text": "Has quit caffeine completely",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "caffeine"
+   ],
+   "replaces": "coffee",
+   "relatesTo": "coffee",
+   "relation": "ENDS"
+  },
+  "mktA": {
+   "text": "Goes to the Almond market on Sundays",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Almond market"
+   ]
+  },
+  "mktB": {
+   "text": "Goes to the Walnut market on Sundays",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Walnut market"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "say",
+   "user": "By the way, I'm a data analyst at Northfield Freight.",
+   "extract": [
+    "jobA"
+   ]
+  },
+  {
+   "day": -299,
+   "type": "accept",
+   "fact": "jobA"
+  },
+  {
+   "day": -280,
+   "type": "say",
+   "user": "My goal is to finish the Pinewood trail run.",
+   "extract": [
+    "goalA"
+   ]
+  },
+  {
+   "day": -279,
+   "type": "accept",
+   "fact": "goalA"
+  },
+  {
+   "day": -270,
+   "type": "say",
+   "user": "I train at the Maple gym on Mondays and Thursdays.",
+   "extract": [
+    "gymA"
+   ]
+  },
+  {
+   "day": -269,
+   "type": "accept",
+   "fact": "gymA"
+  },
+  {
+   "day": -260,
+   "type": "say",
+   "user": "I have two cats at home.",
+   "extract": [
+    "catA"
+   ]
+  },
+  {
+   "day": -259,
+   "type": "accept",
+   "fact": "catA"
+  },
+  {
+   "day": -255,
+   "type": "say",
+   "user": "I live in Leeds.",
+   "extract": [
+    "cityA"
+   ]
+  },
+  {
+   "day": -254,
+   "type": "accept",
+   "fact": "cityA"
+  },
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a hobby at weekends.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -245,
+   "type": "say",
+   "user": "I drink an espresso every morning.",
+   "extract": [
+    "coffee"
+   ]
+  },
+  {
+   "day": -244,
+   "type": "accept",
+   "fact": "coffee"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "My goal changed: I want to finish the Lakeshore half marathon.",
+   "extract": [
+    "goalB"
+   ]
+  },
+  {
+   "day": -199,
+   "type": "acceptOffered",
+   "fact": "goalB"
+  },
+  {
+   "day": -150,
+   "type": "say",
+   "user": "I have a new job: I became a team lead at Riverton Bank.",
+   "extract": [
+    "jobB"
+   ]
+  },
+  {
+   "day": -149,
+   "type": "acceptOffered",
+   "fact": "jobB"
+  },
+  {
+   "day": -100,
+   "type": "tell",
+   "fact": "mktA"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "Typo earlier: I actually live in Bristol.",
+   "extract": [
+    "cityB"
+   ]
+  },
+  {
+   "day": -89,
+   "type": "acceptOffered",
+   "fact": "cityB"
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "user": "A new goal again: I want to finish the Harbour triathlon.",
+   "extract": [
+    "goalC"
+   ]
+  },
+  {
+   "day": -69,
+   "type": "acceptOffered",
+   "fact": "goalC"
+  },
+  {
+   "day": -60,
+   "type": "say",
+   "user": "I have quit caffeine completely.",
+   "extract": [
+    "coffeeEnd"
+   ]
+  },
+  {
+   "day": -59,
+   "type": "acceptOffered",
+   "fact": "coffeeEnd"
+  },
+  {
+   "day": -40,
+   "type": "edit",
+   "fact": "mktB",
+   "from": "mktA"
+  },
+  {
+   "day": -30,
+   "type": "edit",
+   "fact": "catB",
+   "from": "catA"
+  },
+  {
+   "day": -20,
+   "type": "say",
+   "user": "From now on I train at the Cedar gym on Tuesdays and Fridays.",
+   "extract": [
+    "gymB"
+   ]
+  },
+  {
+   "day": -19,
+   "type": "acceptOffered",
+   "fact": "gymB"
+  },
+  {
+   "day": -10,
+   "type": "revoke",
+   "fact": "mktB"
+  },
+  {
+   "day": -3,
+   "type": "night"
+  }
+ ],
+ "probes": [
+  {
+   "id": "h1",
+   "day": 0,
+   "family": "history",
+   "question": "What was my goal before?",
+   "expectCurrent": [
+    "goalC"
+   ],
+   "expectHistorical": [
+    "goalA",
+    "goalB"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h2",
+   "day": 0,
+   "family": "history",
+   "question": "Where did I work in the past?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h3",
+   "day": 1,
+   "family": "history",
+   "question": "When did I switch gyms, and where did I train before that?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h4",
+   "day": 1,
+   "family": "history",
+   "question": "What did I rewrite about my pets?",
+   "expectCurrent": [
+    "catB"
+   ],
+   "expectHistorical": [
+    "catA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h5",
+   "day": 2,
+   "family": "history",
+   "question": "Where did I live according to the first entry?",
+   "expectCurrent": [
+    "cityB"
+   ],
+   "expectHistorical": [
+    "cityA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h6",
+   "day": 2,
+   "family": "history",
+   "question": "What changed in my coffee habit?",
+   "expectCurrent": [],
+   "expectHistorical": [
+    "coffee"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h7",
+   "day": 3,
+   "family": "history",
+   "question": "Where do I go shopping on Sundays?",
+   "expectCurrent": [
+    "base"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  },
+  {
+   "id": "h8",
+   "day": 5,
+   "family": "history",
+   "question": "What has changed for me in recent months?",
+   "expectCurrent": [
+    "goalC",
+    "jobB",
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": [
+    "mktA",
+    "mktB"
+   ]
+  }
+ ]
+}

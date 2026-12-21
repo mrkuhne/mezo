@@ -180,4 +180,48 @@ class AtlasEvalMetricsTest {
         assertThat(r.metrics().get("currentFactAccuracy").n()).isZero();
         assertThat(r.metrics().get("revokedRelearned").value()).isEqualTo(1.0);
     }
+
+    /** Atlas 3.3: the change-history surfaces of one probe (the rest of the observation is empty). */
+    private static ProbeObservation past(String probeId, Set<String> memory, Set<String> memoryHistorical,
+                                         Set<String> earlier, Set<String> current, Set<String> any) {
+        return new ProbeObservation("s", probeId, "history", "hu", memory, memoryHistorical, Set.of(), Set.of(),
+                Set.of(), List.of(), Set.of(), Set.of(), 100, 4, 0, 12, List.of(), Map.of(), Map.of(), Map.of(), 100, 0,
+                0, Set.of(), Set.of(), earlier, current, any);
+    }
+
+    @Test
+    void testHistory_shouldReachTheEarlierValueOnlyWhereItIsLabelledAsThePast() {
+        AtlasScenario s = scenario(
+                probe("a", "history", List.of("cur"), List.of("old", "older"), List.of(), false),
+                probe("b", "history", List.of("cur"), List.of("old"), List.of(), false),
+                probe("c", "history", List.of("cur"), List.of("old"), List.of(), false));
+        // a: one earlier value on the tool, the other in the prompt's „korábban” lines
+        ProbeObservation a = past("a", Set.of("cur"), Set.of("older"), Set.of("old"), Set.of("cur"), Set.of("old"));
+        // b: the earlier value is nowhere
+        ProbeObservation b = past("b", Set.of("cur"), Set.of(), Set.of(), Set.of("cur"), Set.of());
+        // c: reachable, but the tool also says it is what holds now; and the current fact is missing from the prompt
+        ProbeObservation c = past("c", Set.of(), Set.of(), Set.of("old"), Set.of("old"), Set.of("old"));
+
+        AtlasReport r = AtlasEvalMetrics.compute(List.of(s), List.of(a, b, c));
+
+        assertThat(r.metrics().get("historicalReach").value()).isEqualTo(0.75);
+        assertThat(r.metrics().get("historicalReach").failures()).containsExactly("s/b old");
+        assertThat(r.metrics().get("historyObsoleteAsCurrent").value()).isEqualTo(0.25);
+        assertThat(r.metrics().get("historyObsoleteAsCurrent").failures()).containsExactly("s/c old@historyTool");
+        assertThat(r.metrics().get("historyCurrentKept").value()).isEqualTo(2.0 / 3);
+        // the family is measured only by its own metrics
+        assertThat(r.metrics().get("currentFactAccuracy").n()).isZero();
+        assertThat(r.metrics().get("obsoleteAsCurrentRate").n()).isZero();
+    }
+
+    @Test
+    void testForgottenHistory_shouldCountAForgottenPastOnTheHistorySurfacesToo() {
+        AtlasScenario s = scenario(probe("p", "history", List.of(), List.of(), List.of("gone", "goneBefore"), false));
+        ProbeObservation o = past("p", Set.of(), Set.of("gone"), Set.of(), Set.of(), Set.of("goneBefore"));
+
+        Metric m = AtlasEvalMetrics.compute(List.of(s), List.of(o)).metrics().get("forgottenHistory");
+
+        assertThat(m.value()).isEqualTo(2);
+        assertThat(m.failures()).containsExactlyInAnyOrder("s/p gone@memory", "s/p goneBefore@changeHistory");
+    }
 }
