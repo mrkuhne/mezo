@@ -192,8 +192,10 @@ the plan; every item is checkable with evidence. It always covers:
   chart-heavy); cached content shows instantly, fresh data loads behind it; no heavy work at app launch.
 - **What the owner sees:** each screen of the approved spike, empty / loading / error / offline
   states, smallest iPhone width, reduced motion; never emoji, never "Mezo" in a visible string.
-- **Parity:** every control and data field of each touched screen still present; no behaviour
-  change outside the spec.
+- **Parity:** every control, input and route of each touched screen still works, and every data field is still
+  **reachable**: in front or one tap away, not necessarily on the first screen (owner, 2026-12-21, #292). A shown
+  data field or text may be dropped only when the owner agreed to it at the look OK. No behaviour change outside the
+  spec. For a rebuild run: `.claude/skills/atepites/elso-valtozat.md`.
 - **Gates:** backend focused ITs + `ArchitectureTest` (`-Dmezo.test.use-testcontainers=true`) if
   the backend changed; `xcodebuild test` for BoopKit and Boop if iOS changed;
   `node scripts/gen-codemap.mjs`; `node scripts/lint-docs.mjs` 0 errors / 0 stale.
