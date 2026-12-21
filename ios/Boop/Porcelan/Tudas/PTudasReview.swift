@@ -12,7 +12,6 @@ struct PTudasReview: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var queue: [TudasFactRef]
     @State private var answers: [String: Answer] = [:]
     @State private var current: String?
@@ -92,23 +91,24 @@ struct PTudasReview: View {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .center, spacing: 12) {
                     PCGlyphSeat(group.map(PTudasLook.groupSymbol) ?? PTudasLook.symbol(art: "ikon-facts"), hue: hue, size: 44)
+                        .accessibilityHidden(true)
                     Text((group?.name ?? "").uppercased()).font(PCFont.label).tracking(1.2).foregroundStyle(hue.text)
-                        .lineLimit(1)
+                        .lineLimit(1).accessibilityHidden(true)
                     Spacer(minLength: 0)
                 }
-                .accessibilityHidden(true)
+                // The card's label carries the group, the fact and its foot; inside it VoiceOver meets the answers.
                 Text(ref.fact.text).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(foot).font(PCFont.label).foregroundStyle(PC.ink3)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
+                Text(foot).font(PCFont.label).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 Spacer(minLength: 0)
                 if let a = answers[ref.id] {
                     PTudasStamp(answer: a)
                 } else {
-                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                                              : AnyLayout(HStackLayout(spacing: 10))
-                    layout {
-                        PCSecondaryButton("Már nem igaz", symbol: "xmark") { asking = ref }
-                        PCPrimaryButton("Igaz", symbol: "checkmark") { isTrue(ref) }
+                    // Side by side where both words fit whole (not on the smallest iPhone, nor at the largest
+                    // text sizes); stacked otherwise, so „Már nem igaz" is never cut.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { answerButtons(ref) }
+                        VStack(alignment: .leading, spacing: 10) { answerButtons(ref) }
                     }
                     .disabled(!canWrite)
                     .opacity(canWrite ? 1 : 0.5)
@@ -117,9 +117,14 @@ struct PTudasReview: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(group?.name ?? ""): \(ref.fact.text). \(foot)")
+        .accessibilityLabel("\(group?.name ?? ""): " + PTudasLook.spoken([ref.fact.text, foot]))
         .accessibilityAction(named: "Igaz") { if answers[ref.id] == nil, canWrite { isTrue(ref) } }
         .accessibilityAction(named: "Már nem igaz") { if answers[ref.id] == nil, canWrite { asking = ref } }
+    }
+
+    @ViewBuilder private func answerButtons(_ ref: TudasFactRef) -> some View {
+        PCSecondaryButton("Már nem igaz", symbol: "xmark") { asking = ref }
+        PCPrimaryButton("Igaz", symbol: "checkmark") { isTrue(ref) }
     }
 
     private func isTrue(_ ref: TudasFactRef) {

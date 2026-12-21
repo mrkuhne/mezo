@@ -111,5 +111,18 @@ enum PTudasLook {
         return n % 1_000_000 != 0 ? "szer" : "szor"  // ezer · millió
     }
 
+    /// What VoiceOver reads for a card: the parts joined by „. ", without a doubled full stop where a fact already
+    /// ends in one.
+    static func spoken(_ parts: [String?]) -> String {
+        parts.compactMap { $0?.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+            .map { $0.hasSuffix(".") ? String($0.dropLast()) : $0 }.joined(separator: ". ")
+    }
+
+    /// The most-used card's count as it is said: „22-szer használtam" (the card shows „22×").
+    static func spokenUse(_ ref: TudasFactRef) -> String {
+        let n = ref.fact.use?.total ?? 0
+        return "\(n)-\(timesEnding(n)) használtam"
+    }
+
     static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
 }

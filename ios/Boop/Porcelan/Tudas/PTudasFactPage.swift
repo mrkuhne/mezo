@@ -227,7 +227,7 @@ struct PTudasFactPage: View {
         let total = use?.total ?? 0
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
-                Text(PTudasLook.useTitle(total)).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                Text(PTudasLook.useTitle(total).replacingOccurrences(of: "-", with: "-\u{2060}"))  // „14-szer" stays whole.font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 if let use, total > 0 {
                     ForEach(use.rows) { u in useRow(u, total: total) }
                     if !use.recent.isEmpty { recent(use.recent) }
@@ -257,7 +257,7 @@ struct PTudasFactPage: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(u.label): \(u.count)-szor")
+        .accessibilityLabel("\(u.label): \(u.count)-\(PTudasLook.timesEnding(u.count))")
     }
 
     private func recent(_ lines: [TudasRecentLine]) -> some View {

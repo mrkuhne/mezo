@@ -67,6 +67,8 @@ import BoopDesign
         #expect(PTudasLook.freshFoot(ref) == TudasShelves.shortDate(ref.fact.createdAt))
         #expect(PTudasLook.usedFoot(ref) == "leginkább: \(TudasShelves.placeLabel("morning"))")
         #expect(PTudasLook.usedCount(ref) == "12×")
+        #expect(PTudasLook.spokenUse(ref) == "12-szer használtam")
+        #expect(PTudasLook.spoken(["Reggel edzel.", nil, "", "dec. 20."]) == "Reggel edzel. dec. 20")
 
         let unused = Self.page([Self.f("2", "health", age: 3)])
         let quietRef = try! #require(unused.fresh.first)

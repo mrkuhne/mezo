@@ -22,6 +22,7 @@ struct PTudasScreen: View {
     var body: some View {
         ZStack {
             PTudasShelfPage(onClose: { dismiss() }, openDeck: { deck = $0 }, startReview: { reviewing = true })
+                .accessibilityHidden(deck != nil)  // VoiceOver reads only the open deck, not the page beneath it
             if let deck {
                 PTudasDeck(target: deck, onClose: { self.deck = nil }, onForget: forgot)
                     .transition(reduceMotion ? .opacity : .move(edge: .bottom))
@@ -252,7 +253,7 @@ private struct PTudasShelfPage: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([ref.fact.text, count.map { "\($0) használtam" }, foot].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityLabel(PTudasLook.spoken([ref.fact.text, count.map { _ in PTudasLook.spokenUse(ref) }, foot]))
         .accessibilityAddTraits(.isButton)
     }
 
