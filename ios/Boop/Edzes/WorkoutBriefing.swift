@@ -29,11 +29,15 @@ struct WorkoutBriefing: View {
     let onClose: () -> Void
     let onStart: () -> Void
 
-    @State private var why: TrainMission?
+    @State var why: TrainMission?
 
-    private var taken: [TrainMission] { missions.filter { !released.contains($0.exerciseId) } }
+    var taken: [TrainMission] { missions.filter { !released.contains($0.exerciseId) } }
 
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    var classicFace: some View {
         ScrollView {
             VStack(spacing: 0) {
                 // The day's name and what it asks, on the lit head panel (the page's own tone is the training one).
@@ -80,7 +84,7 @@ struct WorkoutBriefing: View {
 
     // MARK: Head
 
-    private var header: some View {
+    var header: some View {
         HStack(spacing: 12) {
             VKCloseButton(symbol: "chevron.down", label: "Vissza", action: onClose)
                 .frameProbe("brief.close")
@@ -97,7 +101,7 @@ struct WorkoutBriefing: View {
     }
 
     /// „Pull Day." — the day's own name, big. The title is the server's.
-    private var title: some View {
+    var title: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(workout.title ?? "A mai edzés")
                 .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
@@ -110,7 +114,7 @@ struct WorkoutBriefing: View {
     }
 
     /// „5 gyakorlat, 16 éles sorozat. Hát, bicepsz." — counted from the plan, never rounded up.
-    private var lede: String {
+    var lede: String {
         var parts: [String] = []
         let sets = workingSets
         parts.append("\(workout.exercises.count) gyakorlat\(sets > 0 ? ", \(sets) éles sorozat" : "")")
@@ -121,11 +125,11 @@ struct WorkoutBriefing: View {
     }
 
     /// The movement the day is about (`TrainScene`).
-    private var scene: String {
+    var scene: String {
         TrainScene.workout(workout.exercises.map { .init(muscle: $0.muscle, sets: $0.sets.count) }, name: workout.title)
     }
 
-    private var workingSets: Int {
+    var workingSets: Int {
         workout.exercises.reduce(0) { sum, e in
             let w = e.sets.filter { $0.kind == .working }.count
             return sum + (w > 0 ? w : e.workingCount)
@@ -134,7 +138,7 @@ struct WorkoutBriefing: View {
 
     /// The muscles today loads, hardest first, grouped by **the name he reads** — the catalog splits a muscle
     /// into parts (`back-wide`, `back-mid`), and „Hát, Hát, Bicepsz" is how that looked on screen.
-    private var orderedMuscles: [String] {
+    var orderedMuscles: [String] {
         var sets: [String: Int] = [:]
         for e in workout.exercises {
             let w = e.sets.filter { $0.kind == .working }.count
@@ -143,7 +147,7 @@ struct WorkoutBriefing: View {
         return sets.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.map(\.key)
     }
 
-    private var numbers: some View {
+    var numbers: some View {
         VKStatRow([
             VKStat(value: "\(workout.exercises.count)", label: "gyakorlat", hot: true),
             VKStat(value: workingSets > 0 ? "\(workingSets)" : nil, label: "éles sorozat"),
@@ -154,7 +158,7 @@ struct WorkoutBriefing: View {
     // MARK: Watch out
 
     /// The one thing worth a warning today: a kímélő-mód comeback, or an exercise the server marked.
-    private var warning: (title: String, line: String)? {
+    var warning: (title: String, line: String)? {
         if let c = workout.comeback {
             return ("Kímélő mód · \(c.index) / \(c.total)",
                     "Visszatérés után vagy: a mai terhelés szándékosan könnyebb. Ha jól megy, a következő alkalom már többet kér.")
@@ -165,7 +169,7 @@ struct WorkoutBriefing: View {
         return nil
     }
 
-    private func warningCard(_ w: (title: String, line: String)) -> some View {
+    func warningCard(_ w: (title: String, line: String)) -> some View {
         VKGlassCard(padding: 14) {
             HStack(alignment: .top, spacing: 11) {
                 VKWGlyph("bolt-peach", VK.terheles2, size: 19)
@@ -182,7 +186,7 @@ struct WorkoutBriefing: View {
 
     // MARK: Missions
 
-    private var missionSection: some View {
+    var missionSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Mit vállalsz ma?").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
@@ -209,19 +213,19 @@ struct WorkoutBriefing: View {
         }
     }
 
-    private func targetText(_ m: TrainMission) -> String {
+    func targetText(_ m: TrainMission) -> String {
         [m.targetKg.map { nkKg($0) }, m.targetReps.map { "\($0)" }]
             .compactMap { $0 }.joined(separator: " × ")
     }
 
-    private func fromText(_ m: TrainMission) -> String? {
+    func fromText(_ m: TrainMission) -> String? {
         guard let kg = m.fromKg, let reps = m.fromReps else { return nil }
         return "legutóbb \(nkKg(kg)) × \(reps)"
     }
 
     // MARK: The line-up
 
-    private var lineUp: some View {
+    var lineUp: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("A mai sor").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
@@ -242,7 +246,7 @@ struct WorkoutBriefing: View {
         }
     }
 
-    private func lineUpRow(_ number: Int, _ e: PlannedExercise) -> some View {
+    func lineUpRow(_ number: Int, _ e: PlannedExercise) -> some View {
         HStack(spacing: 12) {
             Text(String(format: "%02d", number))
                 .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
@@ -266,11 +270,11 @@ struct WorkoutBriefing: View {
 
     /// Boop's one line before the first set — **the engine's own sentence about the first mission**, not a new
     /// one written here. With no mission at all there is nothing to say and the card does not appear.
-    private var sentence: String? {
+    var sentence: String? {
         taken.first?.why ?? workout.exercises.compactMap { $0.rationale }.first
     }
 
-    private func boopCard(_ text: String) -> some View {
+    func boopCard(_ text: String) -> some View {
         VKGlassCard(padding: 14) {
             HStack(alignment: .top, spacing: 11) {
                 VKBoopDot(size: 26)
@@ -285,13 +289,13 @@ struct WorkoutBriefing: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var startButton: some View {
+    var startButton: some View {
         VKButton(startLabel, icon: "bolt.fill", height: 58, action: onStart)
             .padding(.top, 4)
             .frameProbe("brief.start")
     }
 
-    private var startLabel: String {
+    var startLabel: String {
         if running { return "Vissza az edzéshez" }
         guard !missions.isEmpty else { return "Indulás" }
         return taken.isEmpty ? "Indulás küldetés nélkül" : "Indulás · \(taken.count) küldetéssel"

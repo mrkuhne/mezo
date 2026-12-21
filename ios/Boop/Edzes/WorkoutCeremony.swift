@@ -32,20 +32,20 @@ struct WorkoutCeremony: View {
     @Binding var noteOpen: Bool
     let onDone: () -> Void
 
-    private enum Focus { case stars, verdict }
+    enum Focus { case stars, verdict }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// The first ones, from when the cover opened, are kept: a later redraw of the room changes nothing here.
-    @State private var facts: WorkoutCeremonyFacts
-    @State private var pass: CeremonyPass
-    @State private var details: Bool
+    @State var facts: WorkoutCeremonyFacts
+    @State var pass: CeremonyPass
+    @State var details: Bool
     /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
     /// would end the workout.
-    @State private var editingNote = false
+    @State var editingNote = false
     /// When „Részletek" was pressed; `nil` when the page opened on step two.
-    @State private var steppedAt: ContinuousClock.Instant?
-    @State private var eyebrowHeight: CGFloat = 14
-    @AccessibilityFocusState private var focus: Focus?
+    @State var steppedAt: ContinuousClock.Instant?
+    @State var eyebrowHeight: CGFloat = 14
+    @AccessibilityFocusState var focus: Focus?
 
     init(session: WorkoutSession, hue: Hue, energy: WorkoutEnergy?, closedAt: Date, review: Bool,
          notes: ClosingNotes?, noteOpen: Binding<Bool> = .constant(false), onDone: @escaping () -> Void) {
@@ -71,13 +71,15 @@ struct WorkoutCeremony: View {
             let k = min(g.size.width / 340,
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
-                VK.ground.ignoresSafeArea()
+                if PorcelanLook.on { PCGround().ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
                 if details {
                     WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 } else {
-                    stepOne(width: g.size.width, k: k, safeTop: safeTop)
+                    Group {
+                        if PorcelanLook.on { pStepOne(safeTop: safeTop) } else { stepOne(width: g.size.width, k: k, safeTop: safeTop) }
+                    }
                         .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
                 }
             }
@@ -95,7 +97,7 @@ struct WorkoutCeremony: View {
         .onChange(of: editingNote, initial: true) { noteOpen = editingNote }
     }
 
-    private func go(toDetails: Bool) {
+    func go(toDetails: Bool) {
         // VoiceOver can press the button while the pass still runs: leaving the page finishes it.
         pass.skip()
         steppedAt = toDetails ? .now : nil
@@ -104,14 +106,14 @@ struct WorkoutCeremony: View {
 
     /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not
     /// end the workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
-    private func leave() {
+    func leave() {
         if let steppedAt, ContinuousClock.now - steppedAt < .milliseconds(600) { return }
         onDone()
     }
 
     // MARK: - Step one
 
-    private func stepOne(width: CGFloat, k: CGFloat, safeTop: CGFloat) -> some View {
+    func stepOne(width: CGFloat, k: CGFloat, safeTop: CGFloat) -> some View {
         let stage = CeremonyStage(k: k, hasStars: facts.result.stars != nil)
         let stageTop: CGFloat = 14 + eyebrowHeight + 12
         return ScrollView {
@@ -179,7 +181,7 @@ struct WorkoutCeremony: View {
 
     /// The stars as one element for VoiceOver, over the drawn stage. Without stars it is only room.
     @ViewBuilder
-    private func starsElement(height: CGFloat) -> some View {
+    func starsElement(height: CGFloat) -> some View {
         if let stars = facts.result.stars {
             Color.clear.frame(height: height)
                 .accessibilityElement()
@@ -190,7 +192,7 @@ struct WorkoutCeremony: View {
         }
     }
 
-    private var verdict: some View {
+    var verdict: some View {
         VStack(spacing: 6) {
             Text(facts.result.verdict)
                 .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
