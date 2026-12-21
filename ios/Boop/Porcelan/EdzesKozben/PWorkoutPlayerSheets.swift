@@ -83,7 +83,7 @@ extension WorkoutPlayer {
                                      })
                     }
                     .frameProbe("edit.scales")
-                    PCStepper(label: "Tartalék · ismétlés", value: set.rir.map { $0 >= 5 ? "5+" : "\($0)" } ?? "–",
+                    PCStepper(label: "Tartalék", value: set.rir.map { $0 >= 5 ? "5+" : "\($0)" } ?? "–",
                               onDown: { correct(setId, kg: set.kg, reps: set.reps, rir: max(0, (set.rir ?? 2) - 1)) },
                               onUp: { correct(setId, kg: set.kg, reps: set.reps, rir: min(5, (set.rir ?? 2) + 1)) })
                     .frameProbe("edit.rir")

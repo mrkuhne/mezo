@@ -294,6 +294,7 @@ struct PKozbenRestBar: View {
     let remaining: TimeInterval
     let total: TimeInterval
     @ScaledMetric(relativeTo: .largeTitle) private var big: CGFloat = 64
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var soon: Bool { remaining <= 10 }
     private var level: Double { total > 0 ? min(1, max(0, remaining / total)) : 0 }
@@ -311,7 +312,7 @@ struct PKozbenRestBar: View {
                 .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .contentTransition(.numericText(countsDown: true))
             PKozbenTicks(fraction: level, colour: PKozben.hue.strong).frame(height: 30)
-                .animation(.linear(duration: 1), value: level)
+                .animation(reduceMotion ? nil : .linear(duration: 1), value: level)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Pihenő, \(Int(max(0, remaining))) másodperc van hátra")
@@ -360,6 +361,8 @@ struct PKozbenSetTable<Rows: View>: View {
             .padding(.bottom, 7)
             VStack(spacing: 6) { rows }
         }
+        // The columns are fixed widths: past xxxLarge the headers break letter by letter. VoiceOver reads each row whole.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     private func head(_ text: String, width: CGFloat? = nil, align: Alignment = .leading) -> some View {

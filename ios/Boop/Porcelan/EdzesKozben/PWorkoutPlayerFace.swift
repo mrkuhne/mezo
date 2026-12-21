@@ -186,7 +186,9 @@ extension WorkoutPlayer {
     /// Where the numbers came from („terv", „előző") is read out by VoiceOver.
     private var pNumberPads: some View {
         let plan = session.current.flatMap { $0.plan(at: $0.logged.count) }
-        return HStack(spacing: 8) {
+        // At the accessibility text sizes three across do not fit their names: one under the other then.
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             PKozbenScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, tag: tag, plan: plan?.targetKg,
                          format: { $0 > 0 ? Self.plain($0) : "–" },
                          onChange: { kg = $0; touched = true },
