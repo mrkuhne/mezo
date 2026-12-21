@@ -290,10 +290,13 @@ struct PTestadatokPage: View {
                     PCGlyphSeat("target", hue: .lavender, size: 40)
                     if let g {
                         if let t = g.targetKg {
-                            Text("\(tdKg(t))").font(PCFont.number(34, .semibold, relativeTo: .title))
-                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            Text("kg célsúly").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
-                                .lineLimit(1).minimumScaleFactor(0.7)
+                            let number = Text("\(tdKg(t))").font(PCFont.number(34, .semibold, relativeTo: .title))
+                                .foregroundStyle(PC.ink)
+                            let words = Text("kg célsúly").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                            ViewThatFits(in: .horizontal) {
+                                HStack(alignment: .firstTextBaseline, spacing: 8) { number; words }.lineLimit(1)
+                                VStack(alignment: .leading, spacing: 2) { number.lineLimit(1); words.lineLimit(1) }
+                            }
                         }
                     } else {
                         Text("Még nincs célod").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
@@ -566,16 +569,31 @@ private struct PTDBuildBar: View {
                 }
             }
             .frame(height: 12)
-            HStack(spacing: 16) {
-                item("figure.walk", PC.load, "+\(tdKcal(movement))")
-                if balance != 0 { item(balance < 0 ? "arrow.down" : "arrow.up", balance < 0 ? PC.ink3 : PC.better, tdSigned(balance)) }
-                Spacer(minLength: 0)
-                HStack(spacing: 4) {
-                    Image(systemName: "equal").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
-                    Text(tdKcal(target)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+            // one row; at the largest text sizes the parts stack instead of being cut off
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 16) {
+                    parts
+                    Spacer(minLength: 0)
+                    budget
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    parts
+                    budget
                 }
             }
-            .lineLimit(1).minimumScaleFactor(0.7)
+            .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private var parts: some View {
+        item("figure.walk", PC.load, "+\(tdKcal(movement))")
+        if balance != 0 { item(balance < 0 ? "arrow.down" : "arrow.up", balance < 0 ? PC.ink3 : PC.better, tdSigned(balance)) }
+    }
+
+    private var budget: some View {
+        HStack(spacing: 4) {
+            PCSymbol("equal").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
+            Text(tdKcal(target)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
         }
     }
 
