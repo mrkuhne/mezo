@@ -279,7 +279,8 @@ struct PMealComposer: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             if let note = model.usualNote { PCSheetNote(note) }
-            if let chip = model.chip { PMealWellLine(symbol: "wifi.slash", text: chip) }
+            // offline the tile above already says it; the line stays for any other reason it was kept
+            if let chip = model.chip, model.isOnline { PMealWellLine(symbol: "wifi.slash", text: chip) }
         } foot: {
             PCSheetFoot("Rendben") { onDone(.toast("Eltettem a telefonra")) }
         }
@@ -293,6 +294,7 @@ struct PMealComposer: View {
         case "recipes": model.show(.recipes)
         case "pantry": model.show(.pantry)
         case "usuals": model.show(.usuals)
+        case "queued": model.show(.queued)
         default: break
         }
     }
