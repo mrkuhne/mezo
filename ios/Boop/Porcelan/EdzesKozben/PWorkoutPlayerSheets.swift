@@ -107,18 +107,9 @@ extension WorkoutPlayer {
                 PCRule(inset: 66)
                 PKozbenSwapRow(today: { sheet = .swap(id, false) }, forGood: { sheet = .swap(id, true) })
                 PCRule(inset: 66)
-                pMenuRow("dumbbell.fill", "Foglalt a gép — mást csinálok most") { sheet = .pick }
-                PCRule(inset: 66)
-                pMenuRow("clock.fill", "Később csinálom meg") {
-                    guard session.canPostpone(id) else {
-                        sheet = nil
-                        say("Ez az utolsó hátralévő gyakorlat, nincs mögé mit tenni.")
-                        return
-                    }
-                    let before = sentIds
-                    let step = session.postpone(id); sendNew(since: before); sheet = nil
-                    say(Self.questionsFirst(step) ? Self.questionsFirstLine : "A gyakorlat a sor végére került")
-                }
+                // „Foglalt a gép" and „Később csinálom meg" are one door (owner, 2026-12-21): the pick sheet offers the end of
+                // the line first, then any other exercise.
+                pMenuRow("clock.fill", "Most mást csinálok, ezt később") { sheet = .pick }
                 PCRule(inset: 66)
                 pMenuRow("forward.end.fill", "Kihagyom ezt a gyakorlatot") {
                     let before = sentIds
@@ -170,6 +161,24 @@ extension WorkoutPlayer {
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             } else {
+                if let current = session.currentExerciseId {
+                    PCTray {
+                        Button {
+                            guard session.canPostpone(current) else {
+                                sheet = nil
+                                say("Ez az utolsó hátralévő gyakorlat, nincs mögé mit tenni.")
+                                return
+                            }
+                            let before = sentIds
+                            let step = session.postpone(current); sendNew(since: before); sheet = nil
+                            say(Self.questionsFirst(step) ? Self.questionsFirstLine : "A gyakorlat a sor végére került")
+                        } label: {
+                            PCShelfRow(symbol: "clock.fill", hue: PKozben.hue, title: "A sor végére teszem", opens: true)
+                        }
+                        .buttonStyle(PCPress())
+                        .frameProbe("pick.later")
+                    }
+                }
                 PCTray {
                     ForEach(Array(others.enumerated()), id: \.element.id) { i, e in
                         if i > 0 { PCRule(inset: 70) }
