@@ -615,6 +615,13 @@ extension MealComposerModel {
             if which == "scan" { minWorking = .seconds(20) }
             await submit()
         }
+        // `card`: the confirmation card itself, read in the foreground instead of handed to the background queue;
+        // `working`: the reading step held on screen.
+        if which == "card" || which == "working" {
+            backgroundJobs = false
+            if which == "working" { minWorking = .seconds(30) }
+            await submit()
+        }
     }
     #endif
 }

@@ -16,6 +16,7 @@ struct PMealPage<Content: View, Foot: View>: View {
     var figureShown = true
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
+    @Environment(\.pcSkin) private var skin
     @Environment(\.dismiss) private var dismiss
     @Environment(\.pcFigureSex) private var sex
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -44,7 +45,7 @@ struct PMealPage<Content: View, Foot: View>: View {
             if Foot.self != EmptyView.self {
                 foot
                     .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
-                    .background(PC.ground.opacity(0.92))
+                    .background(skin.ground.opacity(0.92))
             }
         }
     }
@@ -88,26 +89,34 @@ struct PMealDoor: Identifiable {
 }
 
 /// **The ways in that need no describing** (a recipe, a shelf food, a barcode, a usual meal; on a draft also a photo):
-/// one raised tray, the doors side by side; two rows at the accessibility sizes.
+/// one raised tray, the doors side by side; one a row at the accessibility sizes.
 struct PMealDoorRow: View {
     let doors: [PMealDoor]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top),
-                            count: typeSize.isAccessibilitySize ? 2 : doors.count)
+                            count: typeSize.isAccessibilitySize ? 1 : doors.count)
         LazyVGrid(columns: columns, spacing: 10) {
             ForEach(doors) { door in
                 Button(action: door.action) {
-                    VStack(spacing: 7) {
-                        PCSymbol(door.symbol, size: 24).foregroundStyle(PC.ink2)
-                            .frame(width: 50, height: 50)
-                            .background { PCRaised(radius: 25) }
-                        Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
-                            .lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                    let icon = PCSymbol(door.symbol, size: 24).foregroundStyle(PC.ink2)
+                        .frame(width: 50, height: 50)
+                        .background { PCRaised(radius: 25) }
+                    let name = Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
+                    if typeSize.isAccessibilitySize {
+                        // the largest sizes: one door a row, the name beside its icon, never broken mid-word
+                        HStack(spacing: 14) { icon; name.frame(maxWidth: .infinity, alignment: .leading) }
+                            .padding(.horizontal, 6).padding(.vertical, 4)
+                            .contentShape(Rectangle())
+                    } else {
+                        VStack(spacing: 7) {
+                            icon
+                            name.lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity).padding(.vertical, 4)
+                        .contentShape(Rectangle())
                     }
-                    .frame(maxWidth: .infinity).padding(.vertical, 4)
-                    .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel(door.label ?? door.title)
@@ -193,6 +202,7 @@ struct PMealWhenRow: View {
     @State private var open = false
     @State private var picking = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// „Most · Ebéd" for now; „Ebéd · tegnap 19:30" for another moment.
     static func label(slot: String, at: Date, now: Bool, calendar: Calendar = .current) -> String {
@@ -206,16 +216,38 @@ struct PMealWhenRow: View {
         Self.label(slot: etelSlotLabel(model.slot(at: model.capturedAt)), at: model.capturedAt, now: model.chosenAt == nil)
     }
 
+    private var chevron: some View {
+        Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+            .rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
+    }
+
+    private var title: some View {
+        Text(model.kind == .drink ? "Mikor ittad" : "Mikor etted").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Button { toggle() } label: {
-                HStack(spacing: 12) {
-                    PCGlyphSeat("clock", hue: .food, size: 38)
-                    Text(model.kind == .drink ? "Mikor ittad" : "Mikor etted").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                    Spacer(minLength: 8)
-                    Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.trailing)
-                    Image(systemName: "chevron.down").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
-                        .rotationEffect(.degrees(open ? 180 : 0)).accessibilityHidden(true)
+                Group {
+                if typeSize.isAccessibilitySize {
+                    // the largest sizes: the question above, the moment under it, never broken mid-word
+                    HStack(alignment: .top, spacing: 12) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            title
+                            Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        chevron.padding(.top, 6)
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        PCGlyphSeat("clock", hue: .food, size: 38)
+                        title
+                        Spacer(minLength: 8)
+                        Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.trailing)
+                        chevron
+                    }
+                }
                 }
                 .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 58)
                 .contentShape(Rectangle())

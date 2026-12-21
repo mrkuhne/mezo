@@ -11,6 +11,7 @@ struct PMealListPage: View {
     @Binding var query: String
     @Binding var filter: String?
     @FocusState private var searching: Bool
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var title: String {
         switch model.stage {
@@ -174,16 +175,29 @@ struct PMealListPage: View {
     private func row<Values: View>(_ title: String, score: Int?, symbol: String, values: Values, spoken: String,
                                    action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            let seal = Group {
                 if let score { PEtelScoreSeal(score: score, size: 40) } else { PCGlyphSeat(symbol, hue: .food, size: 40) }
-                VStack(alignment: .leading, spacing: 5) {
-                    Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.leading)
-                    values
+            }
+            let plus = Image(systemName: "plus").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(PC.ink)
+                .frame(width: 36, height: 36).background { PCRaised(radius: 18) }
+                .accessibilityHidden(true)
+            let name = Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+            Group {
+                if typeSize.isAccessibilitySize {
+                    // the largest sizes: seal and „+" above, the name and its values the row's whole width
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack { seal; Spacer(minLength: 8); plus }
+                        name
+                        values
+                    }
+                } else {
+                    HStack(spacing: 12) {
+                        seal
+                        VStack(alignment: .leading, spacing: 5) { name.lineLimit(2); values }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                        plus
+                    }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "plus").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(PC.ink)
-                    .frame(width: 36, height: 36).background { PCRaised(radius: 18) }
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 60)
             .contentShape(Rectangle())

@@ -25,6 +25,7 @@ struct PMealComposer: View {
     @FocusState private var typing: Bool
     private let food: FoodClient
     @Environment(CreditStore.self) private var credit: CreditStore?
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (MealSaved?) -> Void) {
         self.start = start; self.food = food; self.onDone = onDone
@@ -215,9 +216,13 @@ struct PMealComposer: View {
     private var words: some View {
         PCWell(padding: 0) {
             HStack(alignment: .top, spacing: 10) {
-                PCSymbol("pencil", size: 16).foregroundStyle(PC.ink3).padding(.top, 2).accessibilityHidden(true)
+                if !typeSize.isAccessibilitySize {
+                    PCSymbol("pencil", size: 16).foregroundStyle(PC.ink3).padding(.top, 2).accessibilityHidden(true)
+                }
                 TextField("", text: $model.text,
-                          prompt: Text(model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes"
+                          // the largest sizes: a short prompt, so the example is never cut to „…"
+                          prompt: Text(typeSize.isAccessibilitySize ? (model.hasPhoto ? "Segíts a fotóhoz" : model.kind == .drink ? "Írd le, mit ittál" : "Írd le, mit ettél")
+                                       : model.hasPhoto ? "pl. másfél adag, olívaolajjal sütve, a szósz tejszínes"
                                        : model.kind == .drink ? "pl. gombakávé zabtejjel mézzel" : "pl. vacsora: csirke rizzsel és salátával")
                               .foregroundStyle(PC.ink3),
                           axis: .vertical)

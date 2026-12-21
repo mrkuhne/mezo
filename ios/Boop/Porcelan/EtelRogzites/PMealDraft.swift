@@ -209,7 +209,7 @@ struct PMealDraftLine: View {
                 TextField("", value: Binding(get: { item.amount }, set: { model.setAmount(index, $0) }), format: .number)
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     .font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                    .frame(minWidth: 44, maxWidth: 64)
+                    .frame(minWidth: 44, maxWidth: big ? .infinity : 64)
                     .accessibilityLabel("\(item.name) mennyisége")
                 Text(item.unit).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).fixedSize()
             }
@@ -218,8 +218,11 @@ struct PMealDraftLine: View {
         }
         .padding(3)
         .background { PCPressed(radius: 24) }
-        .fixedSize()
+        // The largest sizes: the capsule takes the row, so the number is never cut to „…".
+        .fixedSize(horizontal: !big, vertical: true)
     }
+
+    private var big: Bool { typeSize.isAccessibilitySize }
 
     private func stepButton(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
