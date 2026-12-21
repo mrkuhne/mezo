@@ -235,7 +235,9 @@ struct KajaRoot: View {
         // analysis (mezo-r36n9.421.5, .17). Once per launch: the page's task runs again whenever the Étel page comes
         // back, and it must not pull him back to the same page every time.
         .task {
-            guard PorcelanLook.on, !KajaPreviewOnce.done, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
+            // `meal` and `recipe` also run with the switch off: the old pages are row 14's switch-off evidence
+            guard !KajaPreviewOnce.done, let raw = UserDefaults.standard.string(forKey: "previewEtelSub"),
+                  PorcelanLook.on || raw == "meal" || raw == "recipe" else { return }
             KajaPreviewOnce.done = true
             try? await Task.sleep(for: .seconds(1.5))
             if let s = Sub(rawValue: raw) { sub = s }
