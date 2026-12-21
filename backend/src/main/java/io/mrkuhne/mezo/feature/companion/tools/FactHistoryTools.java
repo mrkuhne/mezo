@@ -74,7 +74,7 @@ public class FactHistoryTools {
                 .filter(p -> p.fact().isIncludeInPrompt())
                 .toList();
         if (factId != null && !factId.isBlank()) {
-            pasts = pasts.stream().filter(p -> p.fact().getId().toString().equals(factId.trim())).toList();
+            pasts = pasts.stream().filter(p -> p.fact().getId().toString().equalsIgnoreCase(factId.trim())).toList();
         }
         if (pasts.isEmpty()) {
             return ToolText.NO_DATA;
@@ -101,9 +101,10 @@ public class FactHistoryTools {
         KnowledgeFactEntity fact = past.fact();
         if (past.history().ended()) {
             out.append("- Már nem érvényes (").append(span(fact.getValidFrom(), fact.getValidTo())).append(", ")
-                    .append(HOW_HU.get(past.history().endedHow())).append("): ").append(fact.getFactText()).append('\n');
+                    .append(HOW_HU.get(past.history().endedHow())).append("): ").append(oneLine(fact.getFactText()))
+                    .append('\n');
         } else {
-            out.append("- Most: ").append(fact.getFactText());
+            out.append("- Most: ").append(oneLine(fact.getFactText()));
             if (fact.getValidFrom() != null) {
                 out.append(" (").append(fact.getValidFrom()).append(" óta)");
             }
@@ -112,8 +113,13 @@ public class FactHistoryTools {
         for (Version version : past.history().earlier()) {
             out.append("  · korábban (").append(span(version.from(), version.until())).append(", ")
                     .append(HOW_HU.getOrDefault(version.how(), "megváltozott")).append("): ")
-                    .append(version.text()).append('\n');
+                    .append(oneLine(version.text())).append('\n');
         }
+    }
+
+    /** A wording on one line: a line break inside a fact must not start a line that reads as another label. */
+    static String oneLine(String text) {
+        return text == null ? "" : text.replaceAll("\\s+", " ").strip();
     }
 
     private static String span(LocalDate from, LocalDate until) {

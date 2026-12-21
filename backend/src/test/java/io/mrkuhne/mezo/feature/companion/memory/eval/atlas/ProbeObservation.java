@@ -27,8 +27,8 @@ import java.util.Set;
  * @param factToolKeys Atlas 3.2: keys the personal-record tool returns from the sources that state what is true now
  *                     (facts, accepted candidates, person facts, graph nodes) — unlike {@code toolKeys}, not the old
  *                     messages and summaries, which are dated history
- * @param historyEarlierKeys Atlas 3.3: keys the change-history surfaces present as an earlier or ended state — the
- *                           history tool's „korábban” / „Már nem érvényes” lines and the fact page's history entries
+ * @param historyEarlierKeys Atlas 3.3: keys the history tool, asked with the probe's question, presents as an
+ *                           earlier or ended state („korábban” / „Már nem érvényes” lines)
  * @param historyCurrentKeys Atlas 3.3: keys on the history tool's „Most:” lines (what it says is true now)
  * @param historyAnyKeys Atlas 3.3: every key the change-history surfaces carry — the tool's whole output, the fact
  *                       page's history and ended facts, and the stored earlier wordings themselves

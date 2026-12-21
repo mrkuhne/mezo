@@ -274,7 +274,9 @@ store to be clean.
 
 - **Recording** (`FactRevisions.record`) runs from the deploy on, whatever the switch says: `FactCandidateService`
   (CORRECT, REFINE) and `KnowledgeFactService.update` (editor) call it right before they rewrite the text. Nothing reads
-  the rows while the switch is off.
+  the rows while the switch is off. One in-place writer records nothing on purpose: a re-answered one-time question
+  (`QuestionAnswerService`) — its class contract is „one opinion, not a history of them”. Wording backfills
+  (`FactTextBackfillService`, `PatternWordingBackfillService`) are not changes of meaning and record nothing either.
 - **Reading** needs `mezo.companion.atlas.change-history` (`MEZO_ATLAS_HISTORY`, default off):
   - the fact API (`GET /api/companion/fact`, and the create / update / confirm answers) carries `validFrom`, `validTo`,
     `ended`, `endedHow` and `history[]`; with the switch off none of the keys is in the JSON (a Jackson mix-in keeps the
@@ -292,7 +294,7 @@ store to be clean.
 - A forgotten text (chat phrase or the drawer) deletes every revision carrying that text (`FactRevisions.forgetText`).
 - `ForgetPropagationListener` runs `FactRevisions.heal(user, semantic = true)` after the veto vectors exist: orphaned
   revisions, vetoed texts, and — for the newest 40 revisions — paraphrases of a vetoed text (`ForgetVetoVectors`).
-- The nightly job runs the cheap part of the same heal (`semantic = false`) for every owner, unswitched.
+- The nightly job runs the cheap part of the same heal (`semantic = false`) for every active owner, unswitched.
 - A replaced fact that is forgotten is deleted like any fact; its successor then simply has one version less.
 
 ### What the owner sees (iPhone, both looks)
@@ -300,6 +302,14 @@ store to be clean.
 A part „Korábban” on the fact page (hidden when there is no earlier version) and a shelf „Már nem érvényes” for ended
 facts, whose page offers only „Javítom” and „Felejtsd el”. Ended facts leave every other shelf and the review queue.
 See [`docs/features/boop-ios.md`](../features/boop-ios.md).
+
+### Known limits (before switch-on)
+
+- An earlier wording cannot be forgotten on its own: the only way is „Felejtsd el” on the whole fact. An owner who
+  rewrites a fact to make Atlas stop knowing part of it still has the old sentence under „Korábban” and in the tool
+  (`mezo-r36n9.485.32`).
+- The paraphrase heal looks at the newest 40 revisions per forget; the read side filters exact texts only.
+- Dates on the iPhone carry no year.
 
 ### Measured
 

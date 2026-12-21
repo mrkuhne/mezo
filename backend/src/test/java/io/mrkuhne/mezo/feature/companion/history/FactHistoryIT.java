@@ -125,6 +125,19 @@ class FactHistoryIT extends AbstractIntegrationTest {
         });
     }
 
+    @Test
+    void testHistory_shouldListTwoRewritesOfOneDayNewestFirst() {
+        UUID user = users.populateUser("atlas-33-sameday@test.local");
+        KnowledgeFactEntity fact = knowledgeFacts.fact(user, "Első változat.", "life", 1);
+
+        factService.update(user, fact.getId(), UpdateFactRequest.builder().factText("Második változat.").build());
+        factService.update(user, fact.getId(), UpdateFactRequest.builder().factText("Harmadik változat.").build());
+
+        assertThat(history.historyOf(user, facts.findById(fact.getId()).orElseThrow()).earlier())
+                .extracting(FactHistoryService.Version::text)
+                .containsExactly("Második változat.", "Első változat.");
+    }
+
     // ---- the backfill changeset
 
     @Test

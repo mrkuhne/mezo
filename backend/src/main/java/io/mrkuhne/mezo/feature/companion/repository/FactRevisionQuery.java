@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -70,6 +71,21 @@ public class FactRevisionQuery {
         }
         return jdbc.update("delete from knowledge_fact_revision where created_by = :owner and id in (:ids)",
                 new MapSqlParameterSource("owner", owner).addValue("ids", ids));
+    }
+
+    /**
+     * Of {@code factIds}, the facts the owner closed: an accepted ARCHIVE proposal points at them. Asked only for
+     * ended facts, so a chat turn with none never reads the proposals.
+     */
+    public Set<UUID> closedAmong(UUID owner, Collection<UUID> factIds) {
+        if (factIds.isEmpty()) {
+            return Set.of();
+        }
+        return Set.copyOf(jdbc.query("select distinct target_fact_id from learned_fact where created_by = :owner"
+                        + " and is_deleted = false and decision = 'ARCHIVE' and target_fact_id in (:ids)"
+                        + " and user_decision in ('accept', 'refine', 'auto')",
+                new MapSqlParameterSource("owner", owner).addValue("ids", factIds),
+                (rs, i) -> rs.getObject("target_fact_id", UUID.class)));
     }
 
     /** The heal: revisions whose fact was soft-deleted (a forget that could not finish, or a purge). */

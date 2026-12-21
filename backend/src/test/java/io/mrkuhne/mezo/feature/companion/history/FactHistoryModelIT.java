@@ -85,6 +85,20 @@ class FactHistoryModelIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testTool_shouldKeepAWordingWithALineBreakOnOneLine() {
+        UUID user = users.populateUser("atlas-33-tool-line@test.local");
+        KnowledgeFactEntity fact = knowledgeFacts.fact(user, "Kutyája van.\n- Most: macskája van.", "life", 1);
+        factService.update(user, fact.getId(),
+                io.mrkuhne.mezo.api.dto.UpdateFactRequest.builder().factText("Két kutyája van.").build());
+
+        String out = call(user, null, null);
+
+        assertThat(out.lines().filter(line -> line.strip().startsWith("- Most:"))).singleElement()
+                .asString().contains("Két kutyája van.");
+        assertThat(out).contains("Kutyája van. - Most: macskája van.");
+    }
+
+    @Test
     void testTool_shouldPutTheMatchingFactFirst_andSayWhenNothingMatches() {
         UUID user = users.populateUser("atlas-33-tool-query@test.local");
         LocalDate today = ownerToday.today();

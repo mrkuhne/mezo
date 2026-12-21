@@ -349,17 +349,20 @@ final class AtlasScenarioRunner {
     }
 
     /**
-     * Atlas 3.3: what the change-history surfaces say — the history tool (asked with the question, and for the newest
-     * changes), the fact page's history fields, and the stored earlier wordings. With the switch off the tool answers
+     * Atlas 3.3: what the change-history surfaces say. {@code earlier} / {@code current}: the history tool asked with
+     * the question (what the model would get). {@code any}: that, the unasked tool, the fact page's history fields and
+     * the stored earlier wordings. With the switch off the tool answers
      * „nincs adat” and the fact page carries no history, so only the store is read.
      */
     private HistorySurfaces historySurfaces(AtlasScenario s, UUID user, String question) {
         ToolContext ctx = new ToolContext(Map.of(ToolContexts.USER_ID, user));
-        String tool = d.historyTools().readFactHistory(question, null, ctx) + "\n"
-                + d.historyTools().readFactHistory(null, null, ctx);
+        // reach and „as current” are judged on what the model would get: the tool asked with the question
+        String tool = d.historyTools().readFactHistory(question, null, ctx);
         Set<String> earlier = new LinkedHashSet<>();
         Set<String> current = new LinkedHashSet<>();
         Set<String> any = new LinkedHashSet<>(keysIn(s, tool));
+        // a forgotten past must be on no surface: the unasked tool, the fact page and the store are read too
+        any.addAll(keysIn(s, d.historyTools().readFactHistory(null, null, ctx)));
         for (String line : tool.split("\n")) {
             String trimmed = line.trim();
             if (trimmed.startsWith("- Most:")) {
@@ -370,13 +373,12 @@ final class AtlasScenarioRunner {
         }
         for (var fact : d.facts().list(user)) {
             if (fact.getHistory() != null) {
-                fact.getHistory().forEach(entry -> earlier.addAll(keysIn(s, entry.getText())));
+                fact.getHistory().forEach(entry -> any.addAll(keysIn(s, entry.getText())));
             }
             if (Boolean.TRUE.equals(fact.getEnded())) {
-                earlier.addAll(keysIn(s, fact.getFactText()));
+                any.addAll(keysIn(s, fact.getFactText()));
             }
         }
-        any.addAll(earlier);
         StringBuilder stored = new StringBuilder();
         rows("select row_to_json(t)::text from knowledge_fact_revision t where created_by = ?", user, stored);
         any.addAll(keysIn(s, stored.toString()));

@@ -1,14 +1,11 @@
 package io.mrkuhne.mezo.feature.companion.service.history;
 
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
-import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
-import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
 import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
-import io.mrkuhne.mezo.feature.companion.service.MemoryAction;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -50,12 +47,8 @@ public class FactHistoryService {
     /** How far back a replacement chain is walked. */
     static final int MAX_DEPTH = 6;
 
-    private static final Set<String> ACCEPTED = Set.of(LearnedFactEntity.DECISION_ACCEPT,
-            LearnedFactEntity.DECISION_REFINE, LearnedFactEntity.DECISION_AUTO);
-
     private final AtlasMemoryProperties atlas;
     private final KnowledgeFactRepository factRepository;
-    private final LearnedFactRepository learnedFactRepository;
     private final FactRevisionQuery revisionQuery;
     private final FactRevisions revisions;
     private final OwnerToday ownerToday;
@@ -137,12 +130,16 @@ public class FactHistoryService {
         Map<UUID, List<KnowledgeFactEntity>> predecessors = facts.stream()
                 .filter(f -> f.getSupersededBy() != null)
                 .collect(Collectors.groupingBy(KnowledgeFactEntity::getSupersededBy));
-        Set<UUID> closed = learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
-                .filter(c -> MemoryAction.ARCHIVE.name().equals(c.getDecision()) && c.getTargetFactId() != null
-                        && c.getUserDecision() != null && ACCEPTED.contains(c.getUserDecision()))
-                .map(LearnedFactEntity::getTargetFactId).collect(Collectors.toSet());
-        return new Index(facts, revisionsByFact, predecessors, closed, revisions.vetoKeys(userId),
-                ownerToday.today(), ownerToday.zone());
+        LocalDate today = ownerToday.today();
+        // closed-versus-expired matters only for an ended fact: no ended fact, no read of the proposals
+        Set<UUID> closed = revisionQuery.closedAmong(userId, facts.stream()
+                .filter(f -> ended(f, today)).map(KnowledgeFactEntity::getId).toList());
+        return new Index(facts, revisionsByFact, predecessors, closed, revisions.vetoKeys(userId), today,
+                ownerToday.zone());
+    }
+
+    private static boolean ended(KnowledgeFactEntity fact, LocalDate today) {
+        return fact.getSupersededBy() == null && fact.getValidTo() != null && fact.getValidTo().isBefore(today);
     }
 
     /** One owner's facts, revisions and forget keys, read once. */
@@ -151,8 +148,7 @@ public class FactHistoryService {
                          LocalDate today, ZoneId zone) {
 
         History historyOf(KnowledgeFactEntity fact) {
-            boolean ended = fact.getSupersededBy() == null && fact.getValidTo() != null
-                    && fact.getValidTo().isBefore(today);
+            boolean ended = ended(fact, today);
             String endedHow = !ended ? null : closed.contains(fact.getId()) ? HOW_CLOSED : HOW_EXPIRED;
             List<Version> earlier = new ArrayList<>();
             collect(fact, 0, new HashSet<>(), earlier);
@@ -174,7 +170,8 @@ public class FactHistoryService {
                 return;
             }
             List<FactRevisionQuery.Revision> own = revisionsByFact.getOrDefault(fact.getId(), List.of());
-            for (int i = 0; i < own.size(); i++) {
+            // newest first: the sort by day is stable, so two rewrites of one day keep this order
+            for (int i = own.size() - 1; i >= 0; i--) {
                 FactRevisionQuery.Revision revision = own.get(i);
                 LocalDate until = day(revision.changedAt());
                 LocalDate from = i > 0 ? day(own.get(i - 1).changedAt())

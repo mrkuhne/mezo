@@ -273,7 +273,8 @@ private struct TudasShelfPage: View {
             shelf(TudasShelves.endedName, sub: "\(page.endedRefs.count) dolog") {
                 VKSceneCarousel(items: page.endedRefs, widthFraction: 0.78, height: 150) { ref in
                     Button { openDeck(.init(groupID: ref.groupID, startFactID: ref.id)) } label: {
-                        TudasRefCard(ref: ref, eyebrow: "KORÁBBAN", hue: .neutral, art: "ikon-facts", foot: ref.fact.endedLine ?? "")
+                        TudasRefCard(ref: ref, eyebrow: "KORÁBBAN", hue: .neutral, art: "ikon-facts", foot: ref.fact.endedLine ?? "",
+                                     spoken: "Korábban, \(ref.fact.endedLine ?? TudasShelves.howWord(nil)): \(ref.fact.text)")
                     }
                     .buttonStyle(.plain)
                 }
@@ -381,6 +382,8 @@ private struct TudasRefCard: View {
     let hue: VKHue
     let art: String
     let foot: String
+    /// What VoiceOver says instead of „text. foot” (the ended shelf: the eyebrow carries the meaning).
+    var spoken: String? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -400,7 +403,7 @@ private struct TudasRefCard: View {
         }
         .shadow(color: hue.strong.opacity(0.3), radius: 12, y: 8)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(ref.fact.text). \(foot)")
+        .accessibilityLabel(spoken ?? "\(ref.fact.text). \(foot)")
         .accessibilityAddTraits(.isButton)
     }
 }

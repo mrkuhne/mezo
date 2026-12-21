@@ -141,7 +141,8 @@ public class UserModelService {
             body += recentChanges(userId, ranked);
         }
         if (body.length() > atlas.userModelBudget().compactChars()) {
-            // only what he said (and pinned / confirmed observations) is left, and that is never trimmed
+            // only what he said (and pinned / confirmed observations) is left, and that is never trimmed; the
+            // recent-changes lines (Atlas 3.3, at most history-budget.recent-lines) count here too
             log.warn("User model: the compact picture of user {} is {} chars, over its budget of {}", userId,
                     body.length(), atlas.userModelBudget().compactChars());
         }
@@ -182,13 +183,18 @@ public class UserModelService {
         changes.stream().limit(Math.max(0, atlas.historyBudget().recentLines())).forEach(change -> block
                 .append("- Korábban: ").append(sentence(change.before()))
                 .append(" (").append(java.time.YearMonth.from(change.until())).append("-ig). Most: ")
-                .append(change.now().strip()).append('\n'));
+                .append(oneLine(change.now())).append('\n'));
         return block.toString();
+    }
+
+    /** A wording on one line: a line break inside a fact must not start a line of its own in the prompt. */
+    private static String oneLine(String text) {
+        return text.replaceAll("\\s+", " ").strip();
     }
 
     /** A wording without its closing full stop (the date follows in brackets). */
     private static String sentence(String text) {
-        String trimmed = text.strip();
+        String trimmed = oneLine(text);
         return trimmed.endsWith(".") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
     }
 

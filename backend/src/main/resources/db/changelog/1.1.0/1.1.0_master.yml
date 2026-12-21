@@ -1101,4 +1101,6 @@ databaseChangeLog:
             path: script/202612211510_mezo-r36n9.485.11_fact_revision_backfill.sql
       rollback:
         - sql:
-            sql: delete from knowledge_fact_revision where source_candidate_id is not null and valid_from_before is null;
+            # no-op: a backfilled row cannot be told from one recorded live (same shape); the table's own changeset
+            # drops everything on its rollback
+            sql: select 1;
