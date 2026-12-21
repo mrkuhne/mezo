@@ -48,7 +48,7 @@
 |---|---|---|---|---|---|
 | 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **kész** (2026-12-19, `mezo-r36n9.421.17`, beolvasztás: `feat/atepites-12-etel-aloldalai`, #278; a pontszám-oldalak a Ma pontszám-keretét és „i" lapját kapták; új: egy tényező oldala, keresés, célok és célszerkesztő; a tulajdonos kérésére maga az Étel oldal is rövidült: csak ami számít a célokból és a tényezőkből, az étkezések egy kártyán időpont nélkül, elöl Atlas pontszámával, a vércukorgörbe csak a saját oldalán; három makróikon) |
 | 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
-| 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, receptimport | ~3 500 | nem | hátra |
+| 14 | Étkezés és recept oldala | étkezés részletei, recept oldala (a receptimport külön sor lesz: 14b) | ~1 950 | nem | **folyamatban** (`mezo-r36n9.421.45`) |
 | 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
 | 16 | Étel · többi | vércukor nézetek, érzékenységek, kiegészítők, beállító lapok | ~2 500 | nem | hátra |
 
