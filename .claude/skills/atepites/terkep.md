@@ -57,7 +57,7 @@
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
 | 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés | ~3 000 | részben | hátra |
-| 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül) | hátra |
+| 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül) | folyamatban (`mezo-r36n9.421.40`) |
 | 19 | Edzés eleje és vége | eligazítás, zárás és ünneplés, technikavideó | ~2 500 | nem | hátra |
 | 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
 | 21 | Blokképítő | Izmok · Napok · Blokk, napi szerkesztő lapok, hetek | ~3 000 | nem | hátra |

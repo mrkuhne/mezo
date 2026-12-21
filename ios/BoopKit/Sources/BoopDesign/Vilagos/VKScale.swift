@@ -214,14 +214,14 @@ public struct VKScale: View {
 
     /// How many faint steps fit a side: two from 190 pt, one from 160 pt, none below (two scales side by side on a
     /// 320-pt phone leave ~135 pt each, and the number he logs must never be cut) or at accessibility text sizes.
-    nonisolated static func neighbourCount(width: CGFloat, accessibility: Bool) -> Int {
+    nonisolated public static func neighbourCount(width: CGFloat, accessibility: Bool) -> Int {
         if accessibility { return 0 }
         return width >= 190 ? 2 : (width >= 160 ? 1 : 0)
     }
 
     /// The faint steps beside the number: `count` below (farthest first), then `count` above (nearest first); a step
     /// outside the range is `nil`.
-    nonisolated static func neighbours(of value: Double, step: Double, range: ClosedRange<Double>, count: Int) -> [Double?] {
+    nonisolated public static func neighbours(of value: Double, step: Double, range: ClosedRange<Double>, count: Int) -> [Double?] {
         func at(_ k: Int) -> Double? {
             let v = ((value + Double(k) * step) * 1000).rounded() / 1000
             return v >= range.lowerBound - step / 2 && v <= range.upperBound + step / 2 ? v : nil
@@ -230,7 +230,7 @@ public struct VKScale: View {
     }
 
     /// Snaps to the step and the range, in thousandths so 0,1 + 0,2 lands on a clean number.
-    nonisolated static func snap(_ raw: Double, step: Double, range: ClosedRange<Double>) -> Double {
+    nonisolated public static func snap(_ raw: Double, step: Double, range: ClosedRange<Double>) -> Double {
         let snapped = (raw / step).rounded() * step
         let clamped = min(range.upperBound, max(range.lowerBound, snapped))
         return (clamped * 1000).rounded() / 1000
