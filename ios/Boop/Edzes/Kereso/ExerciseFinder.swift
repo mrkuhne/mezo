@@ -44,8 +44,8 @@ struct ExerciseFinder<Top: View>: View {
     let onPick: ([UUID]) -> Void
     let top: Top
 
-    @State private var selection = FinderSelection()
-    @State private var path: [UUID] = []
+    @State var selection = FinderSelection()
+    @State var path: [UUID] = []
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 176
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -63,15 +63,25 @@ struct ExerciseFinder<Top: View>: View {
         _selection = State(initialValue: FinderSelection(initialSelection))
     }
 
-    private var result: FinderResult {
+    var result: FinderResult {
         finderSections(items: items, history: history, filters: filters, excludedIds: excludedIds,
                        excludedNames: excludedNames, suggestions: suggestions, lacks: lacks)
     }
-    private var byId: [UUID: FinderItem] {
+    var byId: [UUID: FinderItem] {
         Dictionary((items + [config.outgoing].compactMap { $0 }).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     var body: some View {
+        // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PExerciseFinder.swift`) — the same inputs, the same
+        // selection and path, the same `finderSections`; only the face differs.
+        if PorcelanLook.on {
+            PExerciseFinder(finder: self, selection: $selection, path: $path)
+        } else {
+            classicBody
+        }
+    }
+
+    private var classicBody: some View {
         NavigationStack(path: $path) {
             let r = result
             ZStack(alignment: .bottom) {

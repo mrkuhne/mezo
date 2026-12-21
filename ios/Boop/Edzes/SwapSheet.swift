@@ -44,19 +44,19 @@ struct SwapSheet: View {
     @State private var filters = FinderFilters()
     @State private var records: [ExerciseRecord] = []
     @State private var started = false
-    @State private var note: String?
+    @State var note: String?
     /// The undo of the last change; the sentence when it could not be undone, nil when it was.
-    @State private var undo: (@MainActor () async -> String?)?
+    @State var undo: (@MainActor () async -> String?)?
     /// A chip or *visszavonom* is talking to the server: a second tap waits (like the player's `swapping`).
-    @State private var busy = false
+    @State var busy = false
     /// The kinds to choose from when the exercise needs several portable ones.
-    @State private var asking: [EquipmentKind]?
+    @State var asking: [EquipmentKind]?
     /// The chip lights at the tap, not when the server answers.
-    @State private var discomfortPending: Bool?
+    @State var discomfortPending: Bool?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var outRow: CatalogExercise? { catalogRow(named: outgoing?.name, in: catalog) }
-    private var failed: Bool { if case .failed = load { true } else { false } }
+    var outRow: CatalogExercise? { catalogRow(named: outgoing?.name, in: catalog) }
+    var failed: Bool { if case .failed = load { true } else { false } }
     /// The suggestions read has finished one way or the other: an empty catalogue after it is not „still loading".
     private var answered: Bool { if case .loading = load { false } else { true } }
 
@@ -93,6 +93,8 @@ struct SwapSheet: View {
                        notice: swapping ? "Cserélem…" : problem,
                        filters: $filters, busy: swapping,
                        onPick: { ids in if let id = ids.first, let c = byId[id] { onPick(c) } }) {
+            // Átépítés 17: the same chips, notes and door in Porcelán (`Porcelan/EdzesAloldalak/PSwapTop.swift`).
+            if PorcelanLook.on { porcelainTop } else {
             VStack(alignment: .leading, spacing: 10) {
                 // The chips need the outgoing exercise's catalogue row; a custom exercise has none, and then
                 // neither chip has anything true to say.
@@ -109,6 +111,7 @@ struct SwapSheet: View {
                 }
                 .buttonStyle(.plain)
                 .frameProbe("swap.gym")
+            }
             }
         }
         .task {
@@ -142,13 +145,13 @@ struct SwapSheet: View {
     }
 
     /// One server conversation at a time; a tap while one runs is dropped.
-    private func guarded(_ work: @escaping @MainActor () async -> Void) {
+    func guarded(_ work: @escaping @MainActor () async -> Void) {
         guard !busy else { return }
         busy = true
         Task { await work(); busy = false }
     }
 
-    private func toggleEquipment(_ out: CatalogExercise) async {
+    func toggleEquipment(_ out: CatalogExercise) async {
         if asking != nil { asking = nil; return }
         let gym = actions.gym()
         if gym.lacks(out) {
@@ -167,7 +170,7 @@ struct SwapSheet: View {
         }
     }
 
-    private func apply(_ edit: MissingEdit, _ out: CatalogExercise) async {
+    func apply(_ edit: MissingEdit, _ out: CatalogExercise) async {
         asking = nil
         if let failure = await actions.markMissing(edit) {
             note = failure; undo = nil
@@ -185,7 +188,7 @@ struct SwapSheet: View {
         await refresh()
     }
 
-    private func toggleDiscomfort(_ on: Bool) async {
+    func toggleDiscomfort(_ on: Bool) async {
         discomfortPending = on
         let ok = await actions.setDiscomfort(on, exerciseId)
         discomfortPending = nil
@@ -295,7 +298,7 @@ struct SwapSheet: View {
 
     // MARK: Loading
 
-    private func refresh() async {
+    func refresh() async {
         if let fresh = await actions.substitutes(exerciseId) { load = .ready(fresh) } else { load = .failed }
     }
 }

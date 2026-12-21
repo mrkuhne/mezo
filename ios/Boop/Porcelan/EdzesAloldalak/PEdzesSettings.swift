@@ -106,7 +106,7 @@ extension RestEndSheet {
                 VStack(spacing: 0) {
                     pChoice(.vibrate, "bell.fill", "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
                     PCRule(inset: 66)
-                    pChoice(.alarm, "alarm.fill", "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
+                    pChoice(.alarm, "clock.fill", "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
                 }
             }
             .sensoryFeedback(.selection, trigger: mode)
