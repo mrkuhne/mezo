@@ -24,6 +24,9 @@ struct PRutinPage: View {
     @State private var problem: String?
     @State private var szokasokRoom = false
     @State private var openPart: PRutinPart?
+    #if DEBUG
+    @State private var stillOpened = false
+    #endif
 
     var body: some View {
         PRutinBackPage(onClose: { dismiss() }) {
@@ -39,7 +42,7 @@ struct PRutinPage: View {
         }
         .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
         .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokDoor.room(store: szokasok) } }
-        .navigationDestination(item: $openPart) { PRutinPartPage(part: $0) }
+        .navigationDestination(item: $openPart) { PRutinPartPage(part: $0).vkPage() }
         .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
             if let block = runningBlock {
                 Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
@@ -67,7 +70,8 @@ struct PRutinPage: View {
             #if DEBUG
             if PRutinPreview.state == "block" { runningBlock = PRutinPreview.block }
             // stills: `-pRutinPart edzes|etel|alvas|suly` opens a part's page
-            if let k = UserDefaults.standard.string(forKey: "pRutinPart"), let part = PRutinPart(rawValue: k) {
+            if !stillOpened, let k = UserDefaults.standard.string(forKey: "pRutinPart"), let part = PRutinPart(rawValue: k) {
+                stillOpened = true
                 try? await Task.sleep(for: .seconds(0.8)); openPart = part
             }
             #endif
@@ -160,8 +164,9 @@ struct PRutinPage: View {
                            line: p.sleep.bedtime.map { "lefekvés \($0)" },
                            count: PRutinLines.count(.alvas, a)) { openPart = .alvas },
             PRutinPartTile(part: .suly, value: o.weight.trendKg.map { "\(evadKg($0))\u{00A0}kg" } ?? "nincs mérés",
-                           line: (o.weight.targetKg ?? p.weight.targetKg).map { "cél \(evadKg($0)) kg" }
-                                ?? (o.weight.band ?? p.weight.band).map { "sáv \(evadBandText($0))" },
+                           line: ((o.weight.trendKg == nil ? [] : ["trend"]) + [(o.weight.targetKg ?? p.weight.targetKg).map { "cél \(evadKg($0)) kg" }
+                                ?? (o.weight.band ?? p.weight.band).map { "sáv \(evadBandText($0))" }].compactMap { $0 })
+                                .joined(separator: " · "),
                            count: nil, course: (o.weight.series + o.weight.projection).map { Optional($0.kg) }) { openPart = .suly },
         ]
         return VStack(alignment: .leading, spacing: 12) {
@@ -329,7 +334,7 @@ struct PRutinChainsTile: View {
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(c.title), \(c.done) kész a \(c.total)-ból. \(PSzWeekBeads.spoken(c.streak))")
+        .accessibilityLabel("\(c.title), \(c.done) kész, összesen \(c.total). \(PSzWeekBeads.spoken(c.streak))")
     }
 }
 

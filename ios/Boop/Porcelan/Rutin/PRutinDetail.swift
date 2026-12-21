@@ -73,6 +73,8 @@ struct PRutinPartPage: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The seven judged days behind the count (yesterday and the six before); nil until read or offline.
     @State private var days: [EvadAdherenceDay]?
+    /// The same response's count, so the number and the marks always cover the same seven days.
+    @State private var summary: EvadAdherence?
     private var dates: [String] { PRutinLines.lastSeven(today: evadYMD(BoopClock.now())) }
 
     var body: some View {
@@ -91,14 +93,14 @@ struct PRutinPartPage: View {
         }
         .task {
             guard part != .suly, let d = dates.first, let e = dates.last else { return }
-            days = try? await store?.client?.adherence(from: d, to: e).days
+            if let r = try? await store?.client?.adherence(from: d, to: e) { days = r.days; summary = r.summary }
         }
     }
 
     // MARK: Shared pieces
 
     /// The server's count of the last seven days (the overview's), the same the tile shows.
-    private var adherence: EvadAdherence? { store?.overview?.adherence }
+    private var adherence: EvadAdherence? { summary ?? store?.overview?.adherence }
 
     /// The part's lead card: its mark, a headline, a line, then the plan's numbers side by side.
     private func lead(_ headline: String, line: String?, stats: [(String, String, String?)]) -> some View {
@@ -281,19 +283,20 @@ struct PRutinPartPage: View {
         let latest = PRutinLines.latest(kg: r.latestKg, daysAgo: r.lastWeighInDaysAgo)
         let band = w.band ?? pw.band
         let target = w.targetKg ?? pw.targetKg
-        lead(w.trendKg.map { "\(evadKg($0)) kg" } ?? "Nincs mérés", line: latest ?? (w.trendKg == nil ? nil : "a trended"), stats: [
+        lead(w.trendKg.map { "\(evadKg($0)) kg" } ?? "Nincs mérés",
+             line: w.trendKg == nil ? latest : (["trend"] + [latest].compactMap { $0 }).joined(separator: " · "), stats: [
             target.map { ("Cél", evadKg($0), "kg") } ?? band.map { ("Sáv", "\(evadKg($0.lowKg))–\(evadKg($0.highKg))", "kg") },
             (w.kgPerWeek ?? pw.kgPerWeek).map { ("Tempó", PRutinLines.perWeek($0).replacingOccurrences(of: " kg / hét", with: ""), "kg/hét") },
         ].compactMap { $0 })
-        let values = (w.series + w.projection).map(\.kg)
-        if values.count > 1 {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Az utad").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                PCWell(padding: 16, radius: PC.tileRadius) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        PCStatusPill(PRutinLines.pace(o.head.status), hue: part.hue)
-                        PRutinWeightChart(series: w.series.map(\.kg), projection: w.projection.map(\.kg), target: target,
-                                          band: band, week: o.head.week, weeks: o.head.weeks, hue: part.hue)
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Az utad").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            PCWell(padding: 16, radius: PC.tileRadius) {
+                VStack(alignment: .leading, spacing: 12) {
+                    // the pace is always said (the old hero's pill), also when the points are too few to draw
+                    PCStatusPill(PRutinLines.pace(o.head.status), hue: part.hue)
+                    if w.series.count + w.projection.count > 1 {
+                        PRutinWeightChart(series: w.series, projection: w.projection, target: target, band: band,
+                                          start: o.season.startDate, end: o.season.endDate, weeks: o.head.weeks, hue: part.hue)
                             .frame(height: 180)
                     }
                 }
@@ -398,24 +401,34 @@ struct PRutinSeasonWeeks: View {
     }
 }
 
-/// The weight so far and the plan ahead: measured line solid, plan dashed, the target or the band behind.
+/// The weight so far and the plan ahead on the season's calendar: measured line solid, plan dashed, the target or
+/// the band behind. Points sit on their own dates (weigh-ins are irregular, the plan is weekly).
 struct PRutinWeightChart: View {
-    let series: [Double]
-    let projection: [Double]
+    let series: [EvadWeightPoint]
+    let projection: [EvadWeightPoint]
     let target: Double?
     let band: EvadBand?
-    let week: Int
+    let start: String
+    let end: String
     let weeks: Int
     let hue: PCHue
 
+    private struct Pt: Identifiable { let id: Int; let date: Date; let kg: Double }
+
     var body: some View {
-        let all = series + projection + [target, band?.lowKg, band?.highKg].compactMap { $0 }
+        let measured = points(series)
+        // the plan continues from the last weigh-in when there is one
+        let plan = (measured.last.map { [$0] } ?? []) + points(projection, offset: 1000)
+        let all = (measured + plan).map(\.kg) + [target, band?.lowKg, band?.highKg].compactMap { $0 }
         let lo = (all.min() ?? 0) - 0.6, hi = (all.max() ?? 1) + 0.6
-        let now = max(0, series.count - 1)
-        let last = series.count + projection.count - 1
+        let dates = (measured + plan).map(\.date)
+        let first = [PRutinLines.date(start), dates.min()].compactMap { $0 }.min() ?? Date()
+        let last = [PRutinLines.date(end), dates.max()].compactMap { $0 }.max() ?? first.addingTimeInterval(86_400)
+        let now = Calendar.current.startOfDay(for: BoopClock.now())
+        let marks = [first, now, last].filter { $0 >= first && $0 <= last }
         Chart {
             if let band {
-                RectangleMark(xStart: .value("tól", 0), xEnd: .value("ig", last),
+                RectangleMark(xStart: .value("tól", first), xEnd: .value("ig", last),
                               yStart: .value("alsó", band.lowKg), yEnd: .value("felső", band.highKg))
                     .foregroundStyle(hue.soft)
             }
@@ -426,26 +439,26 @@ struct PRutinWeightChart: View {
                         Text("cél \(evadKg(target))").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink3)
                     }
             }
-            ForEach(Array(series.enumerated()), id: \.offset) { i, kg in
-                LineMark(x: .value("hét", i), y: .value("kg", kg), series: .value("vonal", "mért"))
+            ForEach(measured) { p in
+                LineMark(x: .value("nap", p.date), y: .value("kg", p.kg), series: .value("vonal", "mért"))
                     .foregroundStyle(hue.strong).lineStyle(StrokeStyle(lineWidth: 3, lineCap: .round))
                     .interpolationMethod(.catmullRom)
             }
-            if let lastKg = series.last {
-                ForEach(Array(([lastKg] + projection).enumerated()), id: \.offset) { i, kg in
-                    LineMark(x: .value("hét", now + i), y: .value("kg", kg), series: .value("vonal", "terv"))
-                        .foregroundStyle(hue.strong.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
-                }
-                PointMark(x: .value("hét", now), y: .value("kg", lastKg)).foregroundStyle(hue.strong).symbolSize(90)
+            ForEach(plan) { p in
+                LineMark(x: .value("nap", p.date), y: .value("kg", p.kg), series: .value("vonal", "terv"))
+                    .foregroundStyle(hue.strong.opacity(0.6)).lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, dash: [5, 5]))
+            }
+            if let p = measured.last {
+                PointMark(x: .value("nap", p.date), y: .value("kg", p.kg)).foregroundStyle(hue.strong).symbolSize(90)
             }
         }
         .chartYScale(domain: lo...hi)
-        .chartXScale(domain: 0...max(last, 1))
+        .chartXScale(domain: first...last)
         .chartXAxis {
-            AxisMarks(values: [0, now, last]) { v in
+            AxisMarks(values: marks) { v in
                 AxisValueLabel {
-                    let i = v.as(Int.self) ?? 0
-                    Text(i == 0 ? "1. hét" : (i == now ? "most" : "\(weeks). hét"))
+                    let d = v.as(Date.self) ?? first
+                    Text(d == first ? "1. hét" : (d == last ? "\(weeks). hét" : "most"))
                         .font(.system(.caption2, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
                 }
             }
@@ -457,7 +470,11 @@ struct PRutinWeightChart: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Súlygörbe: most \(series.last.map(evadKg) ?? "–") kg"
-            + (projection.last.map { ", a terv a Rutin végére \(evadKg($0)) kg" } ?? ""))
+        .accessibilityLabel("Súlygörbe: most \(series.last.map { evadKg($0.kg) } ?? "–") kg"
+            + (projection.last.map { ", a terv a Rutin végére \(evadKg($0.kg)) kg" } ?? ""))
+    }
+
+    private func points(_ p: [EvadWeightPoint], offset: Int = 0) -> [Pt] {
+        p.enumerated().compactMap { i, w in PRutinLines.date(w.date).map { Pt(id: offset + i, date: $0, kg: w.kg) } }
     }
 }

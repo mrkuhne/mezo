@@ -56,6 +56,21 @@ struct PRutinLinesTests {
         #expect(PRutinLines.spoken([.kept, .rest], dates: ["2026-12-14", "2026-12-15"]) == "hétfő megvolt, kedd pihenő")
     }
 
+    @Test func trainingMarksCountGymAndRunNotSport() {
+        func day(_ date: String, _ s: [EvadDaySession]) -> EvadAdherenceDay {
+            EvadAdherenceDay(date: date, judged: true, excused: false, excuse: nil, sessionPlanned: !s.isEmpty, sessions: s)
+        }
+        let days = [
+            day("2026-12-14", [EvadDaySession(kind: "sport", excused: false, done: true)]),
+            day("2026-12-15", [EvadDaySession(kind: "gym", excused: false, done: true),
+                               EvadDaySession(kind: "sport", excused: false, done: false)]),
+            day("2026-12-16", [EvadDaySession(kind: "gym", excused: true, done: nil)]),
+            day("2026-12-17", [EvadDaySession(kind: "run", excused: false, done: false)]),
+        ]
+        #expect(PRutinLines.marks(.edzes, dates: ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17"], days: days)
+                == [.rest, .kept, .excused, .slipped])
+    }
+
     @Test func aMissedPlannedSessionSlips() {
         let d = EvadAdherenceDay(date: "2026-12-14", judged: true, excused: false, excuse: nil, sessionPlanned: true,
                                  sessionDone: false)

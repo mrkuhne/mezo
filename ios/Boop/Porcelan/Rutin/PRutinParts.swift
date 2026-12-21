@@ -124,13 +124,30 @@ extension PRutinLines {
         return (g.component(.weekday, from: d) + 5) % 7
     }
 
+    /// A `yyyy-MM-dd` date at the phone's local midnight; nil when it does not parse.
+    static func date(_ ymd: String) -> Date? {
+        let p = ymd.split(separator: "-").compactMap { Int($0) }
+        guard p.count == 3 else { return nil }
+        return Calendar(identifier: .gregorian).date(from: DateComponents(year: p[0], month: p[1], day: p[2]))
+    }
+
     /// One mark per date for one part, from the server's judged days; a day the server did not send reads as open.
     static func marks(_ part: PRutinPart, dates: [String], days: [EvadAdherenceDay]) -> [PRutinMark] {
         dates.map { date in
             guard let d = days.first(where: { $0.date == date }) else { return .open }
             if part == .edzes {
+                if d.excused { return d.sessionPlanned ? .excused : .rest }
+                // gym and run only, as the server's training count (`trainingDone/Planned`); a sport day is not one
+                let training = d.sessions.filter { $0.kind != "sport" }
+                if !d.sessions.isEmpty {
+                    guard !training.isEmpty else { return .rest }
+                    let open = training.filter { !$0.excused }
+                    if open.isEmpty { return .excused }               // a reasoned skip excuses its own session
+                    if open.contains(where: { $0.done == false }) { return .slipped }
+                    return open.allSatisfy { $0.done == true } ? .kept : .open
+                }
+                // an older server sends no sessions: the day's one flag
                 guard d.sessionPlanned else { return .rest }
-                if d.excused { return .excused }
                 return d.sessionDone == true ? .kept : (d.sessionDone == false ? .slipped : .open)
             }
             if d.excused { return .excused }
