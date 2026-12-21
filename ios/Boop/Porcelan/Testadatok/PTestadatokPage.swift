@@ -86,7 +86,6 @@ struct PTestadatokPage: View {
     @State private var usable28: Int?
     @State private var diet: DietSettings?
     @State private var fuel: FuelSettings?
-    @State private var adopting = false
     @Environment(\.openPick) private var openPick
     @Environment(\.foodClient) private var food
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -142,11 +141,13 @@ struct PTestadatokPage: View {
                 bodyTray
                 sleepCard
                 kajaTray
-                PCPrimaryButton(RutinFeature.enabled ? "Rutin" : "Beállítás", symbol: "arrow.triangle.2.circlepath", action: onWizard)
-                    .accessibilityLabel(RutinFeature.enabled ? "Megnyitom a Rutint" : "Végigmegyek a beállításon")
-                    .accessibilityHint(RutinFeature.enabled
-                        ? "A célod, az alvásod, a napi étkezéseid és a kalóriád a Rutinból jön. Itt a testadataidat, a kaja beállításaidat és a koffein-stopot írod át."
-                        : "Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
+                // With the Rutin on, the goal and sleep cards' round buttons open it (#292: one route, one place);
+                // off, this button is the only door to the guided setup.
+                if !RutinFeature.enabled {
+                    PCPrimaryButton("Beállítás", symbol: "arrow.triangle.2.circlepath", action: onWizard)
+                        .accessibilityLabel("Végigmegyek a beállításon")
+                        .accessibilityHint("Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -247,7 +248,7 @@ struct PTestadatokPage: View {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 10) {
                         PCObject("pc-ico-flame", fallback: "flame.fill", hue: .neutral, size: 34, plinth: false)
-                        Text(missing.isEmpty ? "Hamarosan kiszámolom" : tdMissingWords(missing)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                        Text(missing.isEmpty ? "Hamarosan kiszámolom" : ptdMissingSentence(missing)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     if !missing.isEmpty { PCPrimaryButton("Beállítom", symbol: "arrow.right", action: onWizard) }
@@ -286,7 +287,7 @@ struct PTestadatokPage: View {
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
-                    PCGlyphSeat(g?.trajectory.symbol ?? "target", hue: .lavender, size: 40)
+                    PCGlyphSeat("target", hue: .lavender, size: 40)
                     if let g {
                         if let t = g.targetKg {
                             Text("\(tdKg(t))").font(PCFont.number(34, .semibold, relativeTo: .title))
@@ -334,42 +335,38 @@ struct PTestadatokPage: View {
                 + tdStatusWord(w.status) + ". "
                 + (w.stepKcal == 0 ? head + ": az alap maradt." : head + ": \(abs(w.stepKcal)) kcal-lal \(w.stepKcal < 0 ? "lejjebb" : "feljebb") vettem.")
         }
-        return Button(action: onHeti) {
-            PCTile {
-                VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .center, spacing: 10) {
-                        PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .lavender, size: 40)
-                        if latest != nil {
-                            // Owner, 2026-12-21: only the learned base, in the row of the mark, as on the other cards;
-                            // the formula value and the difference to it are spoken, not shown.
-                            Text(tdKcal(learned)).font(PCFont.number(34, .semibold, relativeTo: .title))
-                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+        return PCTile {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .center, spacing: 10) {
+                    PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .lavender, size: 40)
+                    if latest != nil {
+                        // Owner, 2026-12-21: only the learned base, in the row of the mark, as on the other cards;
+                        // the formula value, the difference and the week's state are spoken, not shown (#292).
+                        Text(tdKcal(learned)).font(PCFont.number(34, .semibold, relativeTo: .title))
+                            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                        Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                    }
+                    Spacer(minLength: 0)
+                    PCRoundButton("arrow.right", label: "Heti tanulás", action: onHeti)
+                        .accessibilityHint("Megnyitja a heti tanulást")
+                }
+                if latest != nil {
+                    if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
+                } else {
+                    // the dots are the count (#292: the „7 / 10" text said it twice)
+                    HStack(spacing: 5) {
+                        ForEach(0..<10, id: \.self) { i in
+                            Circle().fill(i < (usable28 ?? 0) ? PC.better : PC.ink3.opacity(0.25)).frame(width: 12, height: 12)
                         }
                         Spacer(minLength: 0)
-                        if let w = latest { PTDWeekStatus(status: w.status) }
-                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.ink3)
-                    }
-                    if latest != nil {
-                        if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
-                    } else {
-                        HStack(spacing: 5) {
-                            ForEach(0..<10, id: \.self) { i in
-                                Circle().fill(i < (usable28 ?? 0) ? PC.better : PC.ink3.opacity(0.25)).frame(width: 12, height: 12)
-                            }
-                            Spacer(minLength: 0)
-                            Text("\(min(usable28 ?? 0, 10)) / 10").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink2)
-                        }
                     }
                 }
             }
         }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(latest == nil
             ? "Tanult alap: még gyűjtöm a napokat\(usable28.map { ": \(min($0, 10)) / 10" } ?? ""). Az első tanuláshoz 4 hét alatt 10 jól felírt nap kell. Addig a képlet szerinti alapot használom."
             : spoken)
-        .accessibilityHint("Megnyitja a heti tanulást")
     }
 
     // MARK: - Testem
@@ -393,20 +390,6 @@ struct PTestadatokPage: View {
             PTDRow(symbol: "percent", label: "Testzsír", value: profile.bodyFatPct.map { "\(tdKg($0)) %" }, hint: "nem kötelező") {
                 sheet = .edit(.bodyFat)
             }
-            if let h = healthFat, profile.bodyFatPct.map({ abs($0 - h.value) >= 0.1 }) ?? true {
-                PCRule()
-                HStack(spacing: 12) {
-                    PCGlyphSeat("heart.fill", hue: .load, size: 38)
-                    Text("\(tdKg(h.value)) %").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                    Text(tdDateText(h.date, year: false)).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                    Spacer(minLength: 0)
-                    PCRoundButton("checkmark", label: "Átveszem", filled: true, size: 40) { adopt(h) }
-                        .disabled(adopting || store.offline)
-                }
-                .padding(.horizontal, 18).padding(.vertical, 10)
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Az Egészség appban \(tdKg(h.value)) százalék, \(tdDateText(h.date, year: false))")
-            }
             PCRule()
             Button { sheet = .edit(.activity) } label: {
                 HStack(spacing: 12) {
@@ -422,19 +405,6 @@ struct PTestadatokPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Életmód: \(a?.title ?? "Nincs megadva")" + (a.map { ". \($0.line)" } ?? ". Milyen egy átlagos napod edzés nélkül?"))
             .accessibilityAddTraits(.isButton)
-        }
-    }
-
-    private func adopt(_ h: (value: Double, date: Date)) {
-        adopting = true
-        Task {
-            defer { adopting = false }
-            do throws(PlanFetchError) {
-                try await store.saveProfile(TDProfileEdit(bodyFatPct: h.value))
-                toast = "Átvettem: \(tdKg(h.value)) % testzsír."
-            } catch {
-                if error == .rejected(TestadatokStore.profileIncomplete) { onWizard() } else { toast = tdErrorText(error) }
-            }
         }
     }
 
@@ -454,8 +424,8 @@ struct PTestadatokPage: View {
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(alignment: .center, spacing: 10) {
-                    PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 34, plinth: false)
-                    Text(need.map(tdNeedText) ?? "–").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    PCGlyphSeat("moon.fill", hue: .sleep, size: 40)
+                    Text(need.map(tdNeedText) ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
                     ownerButton(edit: .edit(.anchor), hint: "Ébredési idő szerkesztése")
@@ -495,9 +465,6 @@ struct PTestadatokPage: View {
             if RutinFeature.enabled {
                 PTDRow(symbol: "mug.fill", hue: .food, label: "Koffein-stop", value: fuel.map { $0.caffeineCutoff },
                        spoken: fuel.map { "Koffein-stop: az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Koffein-stop: az utolsó koffein ideje") { sheet = .rhythm }
-                PCRule()
-                PTDRow(symbol: "clock", hue: .food, label: "Napi étkezések", value: fuel.map { rhythmSummary($0.mealsPerDay) },
-                       hint: "A Rutinban módosítod", action: onWizard)
             } else {
                 PTDRow(symbol: "clock", hue: .food, label: "Napi ritmus",
                        value: fuel.map { "\($0.mealsPerDay) · \($0.caffeineCutoff)" },
@@ -576,20 +543,6 @@ extension PTDRow where Trailing == EmptyView {
 }
 
 /// The learning status of the last week as one tinted glyph (the word is spoken by the card).
-private struct PTDWeekStatus: View {
-    let status: String
-    var body: some View {
-        let (symbol, color): (String, Color) = switch status {
-        case "updated": ("arrow.triangle.2.circlepath", PC.recovery)
-        case "stable": ("checkmark.circle.fill", PC.recovery)
-        case "holding": ("pause.circle.fill", PC.load)
-        default: ("hourglass", PC.ink3)
-        }
-        return PCSymbol(symbol, size: 18).foregroundStyle(color)
-    }
-}
-
-/// How today's target is built: base + movement ± the goal's share as one bar; three icon + number pairs under it.
 private struct PTDBuildBar: View {
     let base: Int
     let movement: Int
@@ -618,7 +571,6 @@ private struct PTDBuildBar: View {
             }
             .frame(height: 12)
             HStack(spacing: 16) {
-                item("figure.stand", PCHue.lavender.strong, tdKcal(base))
                 item("figure.walk", PC.load, "+\(tdKcal(movement))")
                 if balance != 0 { item(balance < 0 ? "arrow.down" : "arrow.up", balance < 0 ? PC.ink3 : PC.better, tdSigned(balance)) }
                 Spacer(minLength: 0)
@@ -655,7 +607,7 @@ private struct PTDCourse: View {
                 Spacer()
                 Text(tdKg(now)).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
                 Spacer()
-                Text(tdKg(target)).font(PCFont.footnote).foregroundStyle(PC.ink3)
+                PCSymbol("target").font(.footnote).accessibilityHidden(true)
             }
         }
         .accessibilityElement(children: .ignore)
@@ -686,4 +638,19 @@ private struct PTDNightStrip: View {
         .frame(height: 10)
         .accessibilityHidden(true)
     }
+}
+
+/// The empty hero's one sentence: what the count still needs, in his words (#292 check 6).
+func ptdMissingSentence(_ m: [TDMissing]) -> String {
+    let words = m.map { x -> String in
+        switch x {
+        case .sex: "a nemed"
+        case .height: "a magasságod"
+        case .birthDate: "a születési dátumod"
+        case .activity: "az életmódod"
+        case .goal: "a célod"
+        }
+    }
+    let list = words.count > 1 ? words.dropLast().joined(separator: ", ") + " és " + words.last! : (words.first ?? "")
+    return "A számoláshoz még kell " + list + "."
 }

@@ -41,3 +41,15 @@ struct TDEditDraftTests {
         #expect(d.edit(for: .bodyFat) == TDProfileEdit(clearBodyFat: true))
     }
 }
+
+/// The empty Testadatok hero says what is missing in one sentence (#292 check 6).
+struct PTDMissingSentenceTests {
+    @Test func oneMissingValue() {
+        #expect(ptdMissingSentence([.height]) == "A számoláshoz még kell a magasságod.")
+    }
+
+    @Test func severalMissingValuesEndWithAnd() {
+        #expect(ptdMissingSentence([.sex, .height, .birthDate, .activity, .goal])
+                == "A számoláshoz még kell a nemed, a magasságod, a születési dátumod, az életmódod és a célod.")
+    }
+}

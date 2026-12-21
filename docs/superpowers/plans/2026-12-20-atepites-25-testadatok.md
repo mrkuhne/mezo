@@ -36,9 +36,25 @@ doors 6, editors 5); every one *megvan* in the first cut.
    one's line in a well. Same store call, same errors, same wizard fallback.
 3. `TDEditDraft` (new, pure, tested): the editors' start values and payload, used by both looks' sheets.
 
+## Sorting by place (`elso-valtozat.md` §2, #292; owner 2026-12-21: „Igen, rendezd át”)
+
+The page shows 35 rows. **Elöl 28** (hero: base, learned mark, build bar, movement, goal cut, today's budget; goal: target,
+tempo, kg/week, date, course start/now, Rutin door; learned base: value, spark, Heti door; body: sex, birth+age, height,
+weight + log, body fat, activity; sleep: need, bed, wake, night strip, Rutin door; food: diet, caffeine stop).
+**Ajtó mögött 2:** the Health body-fat value + „Átveszem” (only in the Testzsír sheet, adopt then „Mentem”); the
+week's state mark (on the Heti tanulás page; spoken on the card). **Elhagyva 5** (owner OK): the base number in the
+hero legend (the big number), the target number under the course (the card's big number; a target mark ends the bar),
+„Napi étkezések” (Rutin's data; the Rutin opens from the goal and sleep cards), the big „Rutin” button with the Rutin
+on (kept with it off: the only door to the setup), the „7 / 10” text on a new user (the dots; spoken).
+The learned card keeps the learned value although the hero shows the same number: the owner's own word (2026-12-21).
+The weight row stays although the goal course shows the weight: this pushed page has no shared „+”, so its „+” is the
+only way to log weight here. Checks §3 ticked on the page and the five sheets: sibling cards share icon-in-seat +
+number + round button; goal icon the clay target; sleep mark in its seat at the same number size; the empty hero says
+one sentence (`ptdMissingSentence`, tested); Életmód has one note.
+
 ## Kész, ha…
 
-- [ ] 52 / 52 parity rows with a still or test; switch off unchanged (app tests pass, one still)
+- [ ] every parity row reachable (elöl or ajtó mögött) or dropped by the owner (the five above), with a still or test; `elso-valtozat.md` §3 ticked; switch off unchanged (app tests pass, one still)
 - [ ] both entries land on the new page; light, dark, largest text, smallest iPhone, loading / empty / error / offline
 - [ ] VoiceOver: every control labelled, removed words in labels, figures hidden
 - [ ] canon: one coloured card, violet, one scene, `PCSymbol`, drawn controls

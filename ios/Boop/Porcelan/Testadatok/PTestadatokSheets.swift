@@ -31,7 +31,10 @@ struct PTDEditSheet: View {
     var body: some View {
         PCSheetPage(editor.title, scene: scene, onClose: { dismiss() }) {
             content
-            PCSheetNote("A mentés után újraszámolom a napi keretedet.")
+            // one note per sheet (#292): Életmód says what the choice covers in the same sentence
+            PCSheetNote(editor == .activity
+                ? "Az edzés nélküli napod: az edzéseket külön számolom. A mentés után újraszámolom a napi keretedet."
+                : "A mentés után újraszámolom a napi keretedet.")
         } foot: {
             PCSheetFoot("Mentem", busy: saving, disabled: store.offline,
                         problem: error ?? (store.offline ? "Ehhez internet kell. Amint lesz net, itt menthetsz." : nil)) { save() }
@@ -88,7 +91,6 @@ struct PTDEditSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
             .accessibilityLabel("\(draft.activity.title): \(draft.activity.line)")
-            PCSheetNote("Az edzés nélküli napod. Az edzéseket külön számolom.")
         case .anchor:
             EmptyView()           // never opened here: `PTestadatokPage` keeps today's sheet for it
         }
