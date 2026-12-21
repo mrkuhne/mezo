@@ -47,7 +47,7 @@ extension WorkoutBriefing {
         .scrollIndicators(.hidden)
         .background { PCGround().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PCPrimaryButton(startLabel, symbol: running ? "arrow.uturn.backward" : "play.fill", action: onStart)
+            PKozbenButton(title: startLabel, symbol: running ? "arrow.uturn.backward" : "play.fill", action: onStart)
                 .frameProbe("brief.start")
                 .padding(.horizontal, PC.margin).padding(.top, 14).padding(.bottom, 8)
                 .background { PElejeFootFade() }
@@ -66,7 +66,7 @@ extension WorkoutBriefing {
                 Text("Eligazítás").font(PCFont.display(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
                 if let dayLine {
                     Text(dayLine).font(PCFont.number(13, .medium, relativeTo: .caption)).foregroundStyle(PC.ink2)
-                        .lineLimit(1).minimumScaleFactor(0.8)
+                        .multilineTextAlignment(.center).lineLimit(3).minimumScaleFactor(0.8)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -212,20 +212,27 @@ struct PElejeTimeRange: View {
     let minutes: Int
     let caption = "a saját tempód alapján"
     private let axis = 90.0
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var low: Int { max(1, Int((Double(minutes) * 0.9).rounded())) }
     private var high: Int { Int((Double(minutes) * 1.1).rounded()) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .center, spacing: 12) {
-                PCSymbol("clock", size: 30)
-                HStack(alignment: .firstTextBaseline, spacing: 5) {
-                    Text("\(low)–\(high)").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                    Text("perc").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+            let big = typeSize.isAccessibilitySize
+            let head = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+            head {
+                HStack(alignment: .center, spacing: 12) {
+                    PCSymbol("clock", size: 30)
+                    HStack(alignment: .firstTextBaseline, spacing: 5) {
+                        Text("\(low)–\(high)").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                            .lineLimit(1).minimumScaleFactor(0.6)
+                        Text("perc").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize()
+                    }
                 }
-                Spacer(minLength: 8)
+                if !big { Spacer(minLength: 8) }
                 Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink2)
-                    .multilineTextAlignment(.trailing).frame(maxWidth: 120, alignment: .trailing)
+                    .multilineTextAlignment(big ? .leading : .trailing)
+                    .frame(maxWidth: big ? .infinity : 120, alignment: big ? .leading : .trailing)
             }
             GeometryReader { geo in
                 let w = geo.size.width

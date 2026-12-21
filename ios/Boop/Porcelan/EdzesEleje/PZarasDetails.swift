@@ -39,7 +39,7 @@ extension WorkoutCeremonyDetails {
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) {
             VStack(spacing: 2) {
-                PCPrimaryButton(review ? "Vissza" : "Vissza a mai napra", action: onDone)
+                PKozbenButton(title: review ? "Vissza" : "Vissza a mai napra", action: onDone)
                     .frameProbe("cer.done")
                 Button(action: onBack) {
                     Text("Vissza az értékeléshez").font(PCFont.bodyStrong).foregroundStyle(PC.actionText)
@@ -52,6 +52,12 @@ extension WorkoutCeremonyDetails {
             .background { PElejeFootFade() }
         }
         .environment(\.pcSkin, .edzes)
+        .task {
+            if PZaras.opensNote, !review, notes != nil {
+                try? await Task.sleep(for: .seconds(1))
+                onNote()
+            }
+        }
     }
 
     /// The stars, the verdict and how long it was, beside the `kesz` scene: the page's one rose card.

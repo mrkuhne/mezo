@@ -39,7 +39,7 @@ extension WorkoutCeremony {
         .scrollIndicators(.hidden)
         .scrollDisabled(!pass.settled)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PCPrimaryButton("Részletek", symbol: "chevron.right") { go(toDetails: true) }
+            PKozbenButton(title: "Részletek", trailing: "chevron.right") { go(toDetails: true) }
                 .frameProbe("cer.details")
                 .padding(.horizontal, PC.margin).padding(.top, 14).padding(.bottom, 8)
                 .background { PElejeFootFade() }
@@ -139,6 +139,15 @@ enum PZaras {
     static var showsToday: Bool {
         #if DEBUG
         UserDefaults.standard.bool(forKey: "pzarasA")
+        #else
+        false
+        #endif
+    }
+
+    /// `-pzarasNote YES`: step two opens the note sheet by itself, for the keyboard still (DEBUG only).
+    static var opensNote: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "pzarasNote")
         #else
         false
         #endif
@@ -244,7 +253,15 @@ struct PZarasRing: View {
     var body: some View {
         TimelineView(.animation(paused: pass.paused)) { tl in
             let rise = CeremonyClock.ease(pass.time(at: tl.date) / CeremonyClock.starsEnd)
-            PCDial(value: ratio * rise * 100, max: 100, hue: PEleje.hue, size: 120, valueText: "", accessibilityName: "Teljesítés")
+            ZStack {
+                Circle().stroke(PC.shade(0.12), lineWidth: 14)
+                Circle().trim(from: 0, to: max(0.001, ratio * rise))
+                    .stroke(LinearGradient(colors: [PEleje.hue.strong.opacity(0.75), PEleje.hue.strong],
+                                           startPoint: .top, endPoint: .bottom),
+                            style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+            }
+            .frame(width: 120, height: 120)
         }
         .accessibilityHidden(true)
     }
