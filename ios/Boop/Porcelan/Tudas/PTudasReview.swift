@@ -19,6 +19,11 @@ struct PTudasReview: View {
     @State private var editing: TudasFact?
     @State private var editedRef: TudasFactRef?
     @State private var allDone = false
+    /// Each card's group as it was when the review opened: a forgotten fact can empty its group, and an answered card
+    /// stays reachable in the deck, so it must not lose its name, hue and icon.
+    @State private var groups: [String: TudasGroup] = [:]
+    /// A fixed card shows the text he saved, under its „Kijavítottad" stamp.
+    @State private var fixedText: [String: String] = [:]
     @State private var tick = 0
 
     enum Answer: Equatable { case confirmed, fixed, forgotten }
@@ -62,6 +67,10 @@ struct PTudasReview: View {
             Button("Mégse", role: .cancel) { asking = nil }
         }
         .sheet(item: $editing, onDismiss: { fixedIfEdited() }) { f in PTudasEditSheet(fact: f).pcSheetStyle() }
+        .onAppear {
+            guard groups.isEmpty, let page = store?.page else { return }
+            for ref in queue where groups[ref.groupID] == nil { groups[ref.groupID] = page.group(ref.groupID) }
+        }
         .vkScheme()
     }
 
@@ -84,8 +93,9 @@ struct PTudasReview: View {
     // MARK: A card
 
     private func card(_ ref: TudasFactRef) -> some View {
-        let hue = PTudasLook.groupHue(store?.page, ref.groupID)
-        let group = store?.page?.group(ref.groupID)
+        let group = groups[ref.groupID] ?? store?.page?.group(ref.groupID)
+        let hue = PTudasLook.groupHue(group)
+        let text = fixedText[ref.id] ?? ref.fact.text
         let foot = [ref.fact.sourceWord, TudasShelves.shortDate(ref.fact.createdAt)].compactMap { $0 }.joined(separator: " · ")
         return PCTile {
             VStack(alignment: .leading, spacing: 14) {
@@ -97,7 +107,7 @@ struct PTudasReview: View {
                     Spacer(minLength: 0)
                 }
                 // The card's label carries the group, the fact and its foot; inside it VoiceOver meets the answers.
-                Text(ref.fact.text).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                Text(text).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
                 Text(foot).font(PCFont.label).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 Spacer(minLength: 0)
@@ -117,7 +127,7 @@ struct PTudasReview: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(group?.name ?? ""): " + PTudasLook.spoken([ref.fact.text, foot]))
+        .accessibilityLabel("\(group?.name ?? ""): " + PTudasLook.spoken([text, foot]))
         .accessibilityAction(named: "Igaz") { if answers[ref.id] == nil, canWrite { isTrue(ref) } }
         .accessibilityAction(named: "Már nem igaz") { if answers[ref.id] == nil, canWrite { asking = ref } }
     }
@@ -130,7 +140,15 @@ struct PTudasReview: View {
     private func isTrue(_ ref: TudasFactRef) {
         guard answers[ref.id] == nil else { return }
         answer(ref, .confirmed)
-        Task { if await store?.confirm(factID: ref.fact.id) == false { answers[ref.id] = nil } }
+        Task {
+            guard await store?.confirm(factID: ref.fact.id) == false else { return }
+            // Not saved: the card waits again; if nothing else waits, go back to it rather than sit on a stamp.
+            answers[ref.id] = nil
+            allDone = false
+            if !queue.contains(where: { answers[$0.id] == nil && $0.id != ref.id }) {
+                if reduceMotion { current = ref.id } else { withAnimation(PCMotion.navigate) { current = ref.id } }
+            }
+        }
     }
 
     private func answer(_ ref: TudasFactRef, _ a: Answer) {
@@ -155,7 +173,7 @@ struct PTudasReview: View {
         guard let ref = editedRef, answers[ref.id] == nil else { return }
         editedRef = nil
         let now = store?.page?.group(ref.groupID)?.facts.first { $0.id == ref.fact.id }?.text
-        if let now, now != ref.fact.text { answer(ref, .fixed) }
+        if let now, now != ref.fact.text { fixedText[ref.id] = now; answer(ref, .fixed) }
     }
 
     private func close() {

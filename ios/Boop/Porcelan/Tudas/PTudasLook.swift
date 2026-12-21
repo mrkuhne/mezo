@@ -18,9 +18,13 @@ enum PTudasLook {
 
     /// A group wears its topic's hue; a person's group stays neutral.
     static func groupHue(_ page: TudasPage?, _ groupID: String) -> PCHue {
-        if groupID.hasPrefix("person|") { return .neutral }
-        guard let topic = page?.group(groupID)?.topic else { return .neutral }
-        return topicHue(topic)
+        groupID.hasPrefix("person|") ? .neutral : groupHue(page?.group(groupID))
+    }
+
+    /// The same for a group already in hand (the review keeps its groups from when it opened).
+    static func groupHue(_ group: TudasGroup?) -> PCHue {
+        guard let group, !group.id.hasPrefix("person|") else { return .neutral }
+        return topicHue(group.topic)
     }
 
     /// The server's group drawing (`PortraitArt`, an old-look art key) as the system symbol whose clay icon stands for

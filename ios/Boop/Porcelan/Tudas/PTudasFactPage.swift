@@ -227,7 +227,9 @@ struct PTudasFactPage: View {
         let total = use?.total ?? 0
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
-                Text(PTudasLook.useTitle(total).replacingOccurrences(of: "-", with: "-\u{2060}"))  // „14-szer" stays whole.font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                // the word joiner keeps „14-szer" whole on the smallest iPhone
+                Text(PTudasLook.useTitle(total).replacingOccurrences(of: "-", with: "-\u{2060}"))
+                    .font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 if let use, total > 0 {
                     ForEach(use.rows) { u in useRow(u, total: total) }
                     if !use.recent.isEmpty { recent(use.recent) }

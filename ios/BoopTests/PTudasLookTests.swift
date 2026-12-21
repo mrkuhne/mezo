@@ -34,6 +34,9 @@ import BoopDesign
         #expect(PTudasLook.groupHue(p, "person|p") == .neutral)
         #expect(PTudasLook.groupHue(p, "nincs ilyen") == .neutral)
         #expect(PTudasLook.groupHue(nil, "train|Térd") == .neutral)
+        #expect(PTudasLook.groupHue(p.group("train|Térd")) == .load)
+        #expect(PTudasLook.groupHue(p.group("person|p")) == .neutral)
+        #expect(PTudasLook.groupHue(nil) == .neutral)
     }
 
     /// The server's drawing becomes a clay icon; the general drawing takes the topic's mark; unknown ones the book.
