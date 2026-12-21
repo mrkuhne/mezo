@@ -53,3 +53,25 @@ struct PTDMissingSentenceTests {
                 == "A számoláshoz még kell a nemed, a magasságod, a születési dátumod, az életmódod és a célod.")
     }
 }
+
+/// The goal card's one sentence (owner, 2026-12-21: „mi a saját, mi a 0,4 mi a febr 1.").
+struct PTDGoalSentenceTests {
+    private func day(_ y: Int, _ m: Int, _ d: Int) -> Date {
+        Calendar.current.date(from: DateComponents(year: y, month: m, day: d, hour: 12))!
+    }
+
+    @Test func saysWhereHeIsThePaceAndTheDate() {
+        #expect(ptdGoalSentence(now: 84.1, target: 82, kgPerWeek: -0.4, targetDate: day(2027, 2, 1), today: day(2026, 12, 21))
+                == "Most 84,1 kg, még 2,1 kg van hátra. Heti 0,4 kg-mal február 1. körül éred el.")
+    }
+
+    @Test func aFinerPaceKeepsTwoDigitsAndAFarDateItsYear() {
+        #expect(ptdGoalSentence(now: 70, target: 75, kgPerWeek: 0.25, targetDate: day(2027, 12, 1), today: day(2026, 12, 21))
+                == "Most 70,0 kg, még 5,0 kg van hátra. Heti 0,25 kg-mal 2027. december 1. körül éred el.")
+    }
+
+    @Test func withoutDateOrWeight() {
+        #expect(ptdGoalSentence(now: nil, target: 82, kgPerWeek: -0.5, targetDate: nil) == "Heti 0,5 kg-mal haladsz.")
+        #expect(ptdGoalSentence(now: 82.02, target: 82, kgPerWeek: -0.5, targetDate: nil) == "Elérted a célsúlyodat.")
+    }
+}

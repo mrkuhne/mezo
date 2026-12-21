@@ -292,7 +292,8 @@ struct PTestadatokPage: View {
                         if let t = g.targetKg {
                             Text("\(tdKg(t))").font(PCFont.number(34, .semibold, relativeTo: .title))
                                 .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                            Text("kg célsúly").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                                .lineLimit(1).minimumScaleFactor(0.7)
                         }
                     } else {
                         Text("Még nincs célod").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
@@ -300,20 +301,15 @@ struct PTestadatokPage: View {
                     Spacer(minLength: 0)
                     ownerButton(edit: .goal, hint: g == nil ? "Cél beállítása" : "Cél szerkesztése")
                 }
-                if let g, g.trajectory != .maintain, let t = g.targetKg {
-                    HStack(spacing: 14) {
-                        PCStatusPill(g.tempo?.name ?? "Saját", hue: .lavender)
-                        if let k = g.kgPerWeek {
-                            PTDLabel(tdKg(abs(k), digits: 2), symbol: k < 0 ? "arrow.down.right" : "arrow.up.right")
-                                .font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                        }
-                        if let d = g.targetDate {
-                            PTDLabel(tdDateText(d, year: false), symbol: "calendar").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                    .lineLimit(1).minimumScaleFactor(0.7)
+                // Owner, 2026-12-21: „nem értem … mi a saját, mi a 0,4 mi a febr 1." — the tempo name, the pace and the
+                // date become one plain sentence under a bare progress bar; the tempo name is spoken only.
+                if let g, g.trajectory == .maintain {
+                    Text("A mostani súlyod körül tartjuk, nincs céldátum.").font(PCFont.body).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let g, let t = g.targetKg {
                     if let now = weight { PTDCourse(start: g.startKg ?? now, now: now, target: t) }
+                    Text(ptdGoalSentence(now: weight, target: t, kgPerWeek: g.kgPerWeek, targetDate: g.targetDate.flatMap(tdDate)))
+                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -600,18 +596,9 @@ private struct PTDCourse: View {
     var body: some View {
         let span = start - target
         let frac = abs(span) < 0.05 ? 1 : min(max((start - now) / span, 0), 1)
-        VStack(spacing: 6) {
-            PCBar(fraction: frac, hue: .lavender, height: 8)
-            HStack {
-                Text(tdKg(start)).font(PCFont.footnote).foregroundStyle(PC.ink3)
-                Spacer()
-                Text(tdKg(now)).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
-                Spacer()
-                PCSymbol("target").font(.footnote).accessibilityHidden(true)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kezdés \(tdKg(start)), most \(tdKg(now)), cél \(tdKg(target)) kilogramm")
+        PCBar(fraction: frac, hue: .lavender, height: 8)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Kezdés \(tdKg(start)), most \(tdKg(now)), cél \(tdKg(target)) kilogramm")
     }
 }
 
@@ -653,4 +640,28 @@ func ptdMissingSentence(_ m: [TDMissing]) -> String {
     }
     let list = words.count > 1 ? words.dropLast().joined(separator: ", ") + " és " + words.last! : (words.first ?? "")
     return "A számoláshoz még kell " + list + "."
+}
+
+/// The goal card's one sentence: where he is, what is left, at what pace and by when (owner, 2026-12-21).
+func ptdGoalSentence(now: Double?, target: Double, kgPerWeek: Double?, targetDate: Date?, today: Date = Date()) -> String {
+    var parts: [String] = []
+    if let now {
+        let left = abs(now - target)
+        if left < 0.05 { return "Elérted a célsúlyodat." }
+        parts.append("Most \(tdKg(now)) kg, még \(tdKg(left)) kg van hátra.")
+    }
+    let when: String? = targetDate.map { d in
+        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU")
+        let far = (Calendar.current.dateComponents([.day], from: today, to: d).day ?? 0) > 300
+        f.dateFormat = far ? "y. MMMM d." : "MMMM d."
+        return f.string(from: d)
+    }
+    if let k = kgPerWeek, abs(k) >= 0.005 {
+        let v = (abs(k) * 100).rounded()
+        let pace = tdKg(v / 100, digits: v.truncatingRemainder(dividingBy: 10) == 0 ? 1 : 2)
+        parts.append("Heti \(pace) kg-mal " + (when.map { "\($0) körül éred el." } ?? "haladsz."))
+    } else if let when {
+        parts.append("Várhatóan \(when) körül éred el.")
+    }
+    return parts.joined(separator: " ")
 }

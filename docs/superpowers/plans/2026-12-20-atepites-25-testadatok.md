@@ -51,6 +51,10 @@ The weight row stays although the goal course shows the weight: this pushed page
 only way to log weight here. Checks §3 ticked on the page and the five sheets: sibling cards share icon-in-seat +
 number + round button; goal icon the clay target; sleep mark in its seat at the same number size; the empty hero says
 one sentence (`ptdMissingSentence`, tested); Életmód has one note.
+Goal card (owner 2026-12-21: „nem értem … mi a saját, mi a 0,4 mi a febr 1."): „82,0 kg célsúly” on top, a bare progress
+bar, then one sentence („Most 84,1 kg, még 2,1 kg van hátra. Heti 0,4 kg-mal február 1. körül éred el.”,
+`ptdGoalSentence`, tested); the tempo name „Saját” is spoken only; maintain shows today's line. IZLES gets a dated line
+for both of his corrections in the last commit.
 
 ## Kész, ha…
 
