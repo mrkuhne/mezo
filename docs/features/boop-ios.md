@@ -2601,6 +2601,28 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **DEBUG:** `-szakertokPage YES`, `-szakertokSub kiserletek|joslatok|velemenyek`, `-szakertokInfo YES`,
   `-pSzkState loading|failed|offline`.
 
+### Porcelán Testadatok — the page and the body-value sheets (row 25, `mezo-r36n9.421.31`, 2026-12-21)
+
+- **Door:** `PorcelanShell` routes `.testadatok(.page)` to `PTestadatokRoot` (`ios/Boop/Porcelan/Testadatok/PTestadatokPage.swift`);
+  the Test page's Testadatok card and round arrow (`PTestPage`) and the chat's `openScreen("testadatok")` push it. `.het` and
+  `.wizard` stay the old screens. The stores (`TestadatokStore`, the food client) are shared with `TestadatokPage`.
+- **Page:** lead `PCTile(tint: .lavender, lead: true)` hero (base kcal, learned/formula mark, `PTDBuildBar` with movement, goal
+  cut and today's budget; empty: one sentence from `ptdMissingSentence` + „Beállítom”), goal card (clay target seat,
+  „N kg célsúly”, `PTDCourse` bar, `ptdGoalSentence`; maintain line; owner button opens the Rutin, or the goal sheet with the
+  Rutin off), learned-base card (value beside its seat, `PCSpark`, round button → Heti tanulás; collecting: ten dots), body
+  tray (Nem, Születési dátum, Magasság, Súly with „+” → quick weigh-in, Testzsír, Életmód), sleep card (need, bed, wake,
+  night strip; Rutin door), food tray (diet sheet; Rutin on: caffeine stop; off: Napi ritmus); the „Beállítás” button only
+  with the Rutin off. Loading bones (`ReviewSwitch.holdLoading`), problem card with retry, offline line. Sorting per #292 in
+  the plan; removed texts are spoken.
+- **Sheets (`PTestadatokSheets.swift`, `PTDEditSheet`):** `PCSheetPage` + `PCSheetFoot("Mentem")`; Nem two figure tiles,
+  Születési dátum wheel ≤ today with the age, Magasság `PCScale` 120…230 step 1, Testzsír switch + `PCScale` 4…50 step 0.1
+  with the Health value to adopt, Életmód three tiles with level bars. Start and payload come from `TDEditDraft`
+  (`ios/Boop/Testadatok/TDEditDraft.swift`), which today's `TDEditSheet` uses too, so both looks save the same values. The
+  anchor editor, `TDGoalSheet`, `TDWizard`, `DietSettingsSheet` and `RhythmSheet` open in the old look.
+- **Tests:** `ios/BoopTests/TDEditDraftTests.swift` (`TDEditDraftTests`, `PTDMissingSentenceTests`, `PTDGoalSentenceTests`).
+  DEBUG stills: `-ptab test -testOpen testadatok`, `-tdSheet sex|birth|height|bodyFat|activity|goal|diet`,
+  `-previewTestadatok empty -evadState empty`, `-previewOffline YES`, `-holdLoading YES`.
+
 ### Porcelán „Mit tud rólam Atlas” (row 6, `mezo-r36n9.421.35`, 2026-12-21)
 
 - **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen` when `PCLook.on`, else the old page; the
