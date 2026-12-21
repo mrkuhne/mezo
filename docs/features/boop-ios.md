@@ -2487,6 +2487,25 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   [-pCheckinItem pain|painYes|craving|<key>]`. Plan and parity (50 rows):
   [`2026-12-19-atepites-9-bejelentkezes`](../superpowers/plans/2026-12-19-atepites-9-bejelentkezes.md).
 
+### Porcelán Esti zárás — the evening close as a wizard (row 10, `mezo-r36n9.421.33`, 2026-12-21)
+
+- **One door.** `EsteView` (`ios/Boop/Ritmus/EsteView.swift`) shows `PEsteFace` when `PCLook` is on and
+  `PorcelanLook.on`; every entry constructs it (the router's `.este` cover in `ShellView` — Ma's first steps, the old Ma's
+  evening card, `boop://este` —, and the catch-up covers of `PNaploPage`, `NaploPage`, `NapokTab`). The recording logic,
+  the refresh, the brief follow-up and the leave-cleanup stay in `EsteView` and serve both faces.
+- **Screens** over the same `EsteFlow` (same writes: ledger → outbox → flush), a wizard whose page is view state only:
+  `PCheckinQuestion` (row 9) over `flow.run` → `PEsteGoalPage` (only when Ma has a goal; `cel` scene, `PEsteOutcomes`
+  tall, „Tovább”) → `PEsteRatePage` (the day's check-in scene following the rating, `PEsteRating` 1–5, `PCVoiceRow`,
+  „Lezárom a napot” once rated) → `PEsteSummary` (`PCSceneCard` sleeper, `PCAtlasNote`, `PEsteClosedDay` with row 11's
+  rows, `PEsteAtlasGoals`, the bedtime row, Módosítom / Kész). Frame: `PEsteWizardPage` (kanon §10). Hue: Ma's teal.
+- **Rating 1–5 over the stored 1–10:** `PEsteText.balance(forRating:)` stores ×2, `rating(forBalance:)` shows
+  (b + 1) / 2 (the old `dayRating` rule); `PNaploEvening.rows` shows the balance as „n / 5” too. The old face keeps its
+  1–10 dial.
+- Tests `BoopTests/PEsteTests` (pages, overlines, the rating mapping, the summary rows). Review:
+  `-preview shell -porcelan YES -previewOpen este|esteDone [-pEste goal|rate|picked|closed] [-pEsteScroll YES]
+  [-previewOffline YES]`. Plan and parity (57 rows):
+  [`2026-12-20-atepites-10-esti-zaras`](../superpowers/plans/2026-12-20-atepites-10-esti-zaras.md).
+
 ### Porcelán Belépés és indulás — the new first run (row 30, `mezo-r36n9.421.18`, 2026-12-19)
 
 Not a re-skin: the first run was redesigned after research on how leading apps onboard (spec

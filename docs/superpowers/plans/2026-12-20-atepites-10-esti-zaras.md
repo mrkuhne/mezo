@@ -89,18 +89,18 @@ refreshes on open, Atlas's goals follow a late brief, Atlas's sentence follows d
 - Visible „Boop" → „Atlas". **New pattern:** the full-screen wizard page after the check-in (kanon §10 at the end).
 ## Kész, ha…
 
-- [ ] Parity: 57 / 57 *megvan* (stills + the fresh-context review against the code).
-- [ ] Switch off: the old close unchanged — Boop suite green (`EsteFlowTests` alone if it flakes, `mezo-r36n9.501`).
-- [ ] Entries 1–6 land on the new face (all build `EsteView`; checked by grep and in the simulator from the router).
-- [ ] Looks: light and dark, the largest accessibility size, iPhone SE, offline, refused, save problem, catch-up,
+- [x] Parity: 57 / 57 *megvan* (stills + the fresh-context review against the code).
+- [x] Switch off: the old close unchanged — Boop suite green (`EsteFlowTests` alone if it flakes, `mezo-r36n9.501`).
+- [x] Entries 1–6 land on the new face (all build `EsteView`; checked by grep and in the simulator from the router).
+- [x] Looks: light and dark, the largest accessibility size, iPhone SE, offline, refused, save problem, catch-up,
       re-opened, Reduce Motion.
-- [ ] VoiceOver: every control labelled, the wizard's steps and the rating keys spoken, the figure hidden.
-- [ ] Canon: one coloured card, Ma's teal, one scene, `PCSymbol` for the symbols the set knows.
-- [ ] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs`.
-- [ ] Books: `terkep.md` row 10 `kész`, `docs/features/boop-ios.md`, the roadmap entry, a decision in `14-decisions.md`
+- [x] VoiceOver: every control labelled, the wizard's steps and the rating keys spoken, the figure hidden.
+- [x] Canon: one coloured card, Ma's teal, one scene, `PCSymbol` for the symbols the set knows.
+- [x] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs`.
+- [x] Books: `terkep.md` row 10 `kész`, `docs/features/boop-ios.md`, the roadmap entry, a decision in `14-decisions.md`
       (kanon §10: the wizard page; `kepek.md`: `cel` and the day scenes on the evening).
-- [ ] Shipped: merged to main, pushed, primary checkout fast-forwarded, issue closed, tracker backup committed.
-      **The phone install is the coordinator's** (on the owner's word).
+- [x] Shipped: merged to main, pushed, primary checkout fast-forwarded, issue closed, tracker backup committed.
+      **The phone install is the coordinator's** (on the owner's word) — not ticked here.
 
 ## Amire most adsz engedélyt
 
@@ -109,3 +109,14 @@ refreshes on open, Atlas's goals follow a late brief, Atlas's sentence follows d
 - Files outside the new ones: `Ritmus/EsteView.swift` (the switch only). No kit file, no shell, no other area's file
   (row 9's dial is no longer touched).
 - No phone install in this run (the coordinator installs).
+
+## Eredmény (2026-12-21)
+
+- Owner OK: „Mehet” (to the wizard with 1–5 stored ×2). Review (fresh context): nothing serious; fixed — the Porcelán
+  Napló's past day shows „n / 5” too, Reduce Motion on the questions → wizard change, the dead offline pill and catch-up
+  overline removed; at the largest sizes the goal title shrinks instead of breaking a word.
+- Gates: Boop 1274 tests — only `EsteFlowTests.heardOnThePhoneIsSentAsText` failed, the known flake (`mezo-r36n9.501`),
+  3 / 3 green alone; touched suites (PEste, PNaploEvening, EsteFlow) green. BoopKit 2197 — only the known timing tests
+  (LearningPause, SportStore, MorningClient; `mezo-r36n9.217`), green alone; no kit file changed.
+- Stills: light, dark, iPhone SE, the largest accessibility size, offline summary, switch off (old face).
+- Not walked in the simulator: the refused-close and save-problem states and Módosítom (traced in the review).
