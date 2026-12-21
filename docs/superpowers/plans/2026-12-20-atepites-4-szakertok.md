@@ -58,15 +58,15 @@ two speech bubbles) and 3 scenes, man and woman (`kiserlet`, `joslat`, `velemeny
 
 ## Kész, ha…
 
-- [ ] Parity as above, stills light + dark: Ma card, page, the three pages, „i", every card kind in the hero.
-- [ ] Switch off unchanged: `SzakertokMaCardTests` and the app suite green; one still with the switch off.
-- [ ] Entries land on the new screens.
-- [ ] Looks: largest accessibility size, iPhone SE width, empty / loading / failed / offline, Reduce Motion.
-- [ ] VoiceOver: every control labelled, faces hidden, doors read as one button.
-- [ ] Canon: one coloured card per page, Ma's teal, symbols via `PCSymbol`; `kanon.md` §10 gets the two patterns.
-- [ ] Gates: `xcodebuild test` BoopKit + app; `PSzkTests` (voice, compare, maLine, door lines); `gen-codemap`;
+- [x] Parity as above, stills light + dark: Ma card, page, the three pages, „i", every card kind in the hero.
+- [x] Switch off unchanged: `SzakertokMaCardTests` and the app suite green; one still with the switch off.
+- [x] Entries land on the new screens.
+- [x] Looks: largest accessibility size, iPhone SE width, empty / loading / failed / offline, Reduce Motion.
+- [x] VoiceOver: every control labelled, faces hidden, doors read as one button.
+- [x] Canon: one coloured card per page, Ma's teal, symbols via `PCSymbol`; `kanon.md` §10 gets the two patterns.
+- [x] Gates: `xcodebuild test` BoopKit + app; `PSzkTests` (voice, compare, maLine, door lines); `gen-codemap`;
       `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row `kész`, `kepek.md` new icons + scenes, `boop-ios.md`, roadmap + milestone, decision in
+- [x] Books: `terkep.md` row `kész`, `kepek.md` new icons + scenes, `boop-ios.md`, roadmap + milestone, decision in
       `14-decisions.md`.
 - [ ] Shipped: merged to main (`--no-ff`, detached `origin/main`), pushed, primary checkout fast-forwarded.
       **Phone install: the coordinator, on the owner's word.**
@@ -76,3 +76,11 @@ two speech bubbles) and 3 scenes, man and woman (`kiserlet`, `joslat`, `velemeny
 - Merge to main and push (switch default off).
 - The Ma card change in `PMaLegacyCards.swift` and the door line in `SzakertokRow.swift`.
 - Picture budget: **at most 0.50 USD** for 4 icons and 3 scenes (so far 10.94 spent, with this at most 11.44 of 13).
+
+## Evidence (2026-12-21)
+
+Stills light + dark of the Ma card, the page, the three pages and „i"; loading, failed, offline, not available, no data;
+the largest accessibility size; iPhone SE (3rd gen); switch off (the old page). VoiceOver tree: every door, answer and
+the „i" labelled, faces hidden. App tests 1308 / 1308; BoopKit 2197 with one known timing flake
+(`LearningPauseTests`, passes alone). `PSzkTests` 11 / 11. Fresh-context review (most capable model): 3 should-fix and
+7 nits, all fixed in `fix(ios): Szakértők review round`. Pictures: e13 + s23, 0.252 USD (ledger 11.19 of 13).

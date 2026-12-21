@@ -2580,6 +2580,27 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `ios/BoopTests/PRutinLinesTests.swift`. DEBUG stills: `-pMaOpen rutin`, `-pRutinPart <part>`,
   `-pRutinBottom YES`, `-pRutinState loading|empty|offline|failed|block`.
 
+### Porcelán Szakértők — a hub with three pages (row 4, `mezo-r36n9.421.30`, 2026-12-21)
+
+- **Door:** `SzakertokDoor.page` (`ios/Boop/Porcelan/Szakertok/PSzkParts.swift`) picks `PSzakertokPage` when
+  `PorcelanLook.on`, else the old `SzakertokPage`; both Ma cards (`SzakertokRow`, `PMaSzakertokRow`) go through it. The old
+  look keeps its card, sheet (`SzakertokTodaySheet`) and page unchanged. The store (`SzakertokStore`) is shared.
+- **Ma card** (`PMaSzakertokCard`, `ios/Boop/Porcelan/Ma/PMaLegacyCards.swift`): one raised door, the area's clay icon
+  (`pc-ico-szakertok`), „Szakértők", one line from `PSzkPageModel.maLine` (a tick stays open while its measurement is due).
+- **Page** (`PSzakertokPage`): back · title · „i" (`PSzkInfoSheet`: the seven and what each watches, the server's life
+  areas). The hero `PSzkTodayHero` is today's cards as the swipe deck in the page's teal card, drawn from `store.today`
+  alone (answerable while the page data loads, fails or is offline), stepping on after an answer; it replaces the day's
+  sheet in the new look (tick, 1–10 / hours, offer, result + the „Megtartom" habit wizard, confirm, weekly feedback,
+  check-in door). Then three `PSzkDoorCard`s to `PSzkExperimentsPage`, `PSzkPredictionsPage`, `PSzkOpinionsPage`
+  (`PSzkSubpages.swift`), each with its own scene (`kiserlet`, `joslat`, `velemeny`).
+- **One card structure** (`PSzkCard`): face + eyebrow, one sentence, one status line (`PSzkProgress`), answers or stamp.
+  Server texts go through `PSzk.voice` (old „Boop" → Atlas; server rename `mezo-r36n9.421.36`).
+- **Removed on the owner's word (#294):** the Ma card's inline answers, beads, „+N" and Monday block (all in the hero),
+  the predictions' big threshold and weekly baseline, the page summary line.
+- **Tests:** `PSzkTests` (voice, comparison, Ma line, door lines, day line and article, council order).
+- **DEBUG:** `-szakertokPage YES`, `-szakertokSub kiserletek|joslatok|velemenyek`, `-szakertokInfo YES`,
+  `-pSzkState loading|failed|offline`.
+
 ### Porcelán „Mit tud rólam Atlas” (row 6, `mezo-r36n9.421.35`, 2026-12-21)
 
 - **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen` when `PCLook.on`, else the old page; the

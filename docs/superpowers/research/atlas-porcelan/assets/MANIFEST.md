@@ -91,6 +91,7 @@ The list of scenes and where they show: `../07-karakterkepek.md`.
 | s20 | `kihagy-m` `szunet-m` with nano | the lift drops furniture; nano returns a transparent picture |
 | s21 | `ci-digestion-1`, `ci-hunger-1` again for both (a swollen belly), two women again, the rest of the women | |
 | s22 | `piheno-f` with nano | the lift had dropped the cushion |
+| s23 | `kiserlet` `joslat` `velemeny`, man and woman: the Szakértők pages (Átépítés 4, `mezo-r36n9.421.30`; owner OK 2026-12-21 „Mehet, így”, cap 0.50 USD with e13) | one try each, all six kept; 0.18 USD |
 
 Raw pictures of s12–s22 are kept as WebP q92. `manifest/assets.json` marks each one `accepted` or `replaced` (with its successor).
 
@@ -113,8 +114,9 @@ ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, cat
 | i9 | `haze`, the afternoon sun behind a cloud | the four parts of the day are four different icons |
 | ch1 | `gallery` (a stack of photo prints), `file` (a sheet with a folded corner) for the chat's „+" sheet and file card (Átépítés 2, `mezo-r36n9.421.15`; owner OK 2026-12-19 „Mehet”, cap 0.10 USD) | both kept, `FILL=1`; 0.018 USD |
 | e12 | `protein` (a chicken drumstick), `carbs` (a round loaf), `fat` (a half avocado): the macros' own icons on the Étel meal rows, macro tiles and search rows (Átépítés 12, `mezo-r36n9.421.17`; owner OK 2026-12-19 „Mehet így”, cap 0.15 USD) | two tries each, the second drumstick and avocado and the first loaf kept; shown by name, no system symbol; 0.054 USD |
+| e13 | `szakertok` (three busts), `kiserlet` (a flask), `joslat` (a crystal ball), `velemeny` (two speech bubbles): the Szakértők area's doors (Átépítés 4, `mezo-r36n9.421.30`; owner OK 2026-12-21 „Mehet, így”) | two tries each; the second flask and ball, the first busts and bubbles kept; shown by name, no system symbol; 0.072 USD |
 
-83 pictures, 53 kept, 0.747 USD (i1–i9: 75 / 48 / 0.675; ch1: 2 / 2 / 0.018; e12: 6 / 3 / 0.054). `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
+91 pictures, 57 kept, 0.819 USD (i1–i9: 75 / 48 / 0.675; ch1: 2 / 2 / 0.018; e12: 6 / 3 / 0.054; e13: 8 / 4 / 0.072). `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
 The symbol table in `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` mirrors the `symbols` lists of `prompts/icons.json`.
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
