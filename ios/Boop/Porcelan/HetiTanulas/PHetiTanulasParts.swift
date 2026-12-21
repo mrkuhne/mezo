@@ -7,8 +7,8 @@ import BoopDesign
 
 // MARK: - Miért (pure)
 
-/// What the „Miért" group says for a week's explanation: the headline, the method sentence and the reason rows.
-/// The words are the classic page's, one for one.
+/// What the „Miért" group says for a week's explanation: the method sentence and the reason rows, in the classic page's
+/// words. The classic headline („Elég jó napod és mérésed volt…") is left out on the owner's word (look round 2026-12-21).
 struct PHTWhy: Equatable {
     struct Row: Equatable {
         let symbol: String
@@ -17,15 +17,11 @@ struct PHTWhy: Equatable {
         /// true = met, false = not met, nil = a plain fact.
         let ok: Bool?
     }
-    let headline: String
     let method: String
     let rows: [Row]
 
     init(_ x: TDExplanation, card: TDWeeklyCard?) {
         let needDays = card?.minUsableDays ?? 4, needWeigh = card?.minWeighInDays ?? 2
-        headline = x.usableDays >= needDays && x.weighInDays >= needWeigh
-            ? "Elég jó napod és mérésed volt, ezért frissítettem az alapot."
-            : "Kevés jó nap vagy mérés volt, ezért a régi alap marad."
         method = "A felírt evésedet összevetettem azzal, ahogy a súlytrended mozgott. Ha kevesebbet mutat a mérleg, mint amit az evésed alapján várnék, többet égetsz, mint gondoltam — és fordítva."
         var r: [Row] = [
             Row(symbol: "calendar", title: "Jó napok", line: "\(x.usableDays) volt, \(needDays) kell", ok: x.usableDays >= needDays),
@@ -184,12 +180,14 @@ struct PHTNeedRow: View {
                         .overlay { if i == need - 1 { Capsule().strokeBorder(PC.ink2, lineWidth: 1.4).padding(-3) } }
                 }
             }
+            // A fixed check slot and a fixed number column, so every row's bars and numbers stand in one line.
             HStack(spacing: 4) {
-                if have >= need { PCSymbol("checkmark").font(.caption.weight(.heavy)).foregroundStyle(PC.better) }
+                PCSymbol("checkmark").font(.caption.weight(.heavy)).foregroundStyle(PC.better)
+                    .frame(width: 14).opacity(have >= need ? 1 : 0)
                 Text("\(have)/\(need)").font(PCFont.number(16, .semibold, relativeTo: .subheadline)).monospacedDigit()
                     .foregroundStyle(have >= need ? PC.ink : PC.ink2)
+                    .frame(minWidth: 32, alignment: .leading)
             }
-            .frame(minWidth: 44, alignment: .trailing)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(label): \(have), kell \(need)")
@@ -391,16 +389,17 @@ struct PHTDaySheet: View {
                 .font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             if let b = res.r.appliedBaseBeforeKcal, let a = res.r.appliedBaseAfterKcal {
                 PCWell(padding: PC.tilePadding, radius: PC.wellRadius, tint: hue, lead: true) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        if a != b {
-                            Text(tdKcal(b)).strikethrough().font(PCFont.number(19, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink3)
+                    VStack(alignment: .leading, spacing: 6) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            if a != b {
+                                Text(tdKcal(b)).foregroundStyle(PC.ink3)
+                                PCSymbol("arrow.right").font(.system(size: 18, weight: .bold)).foregroundStyle(PC.ink3)
+                                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+                            }
+                            Text(tdKcal(a)).foregroundStyle(PC.ink).contentTransition(.numericText())
                         }
-                        Text(tdKcal(a)).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                            .contentTransition(.numericText())
-                        Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
-                        Spacer(minLength: 0)
-                        Text(a == b ? "nem változott" : "\(tdSigned(a - b)) kcal")
-                            .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(hue.text)
+                        .font(PCFont.number(34, .semibold, relativeTo: .title)).lineLimit(1).minimumScaleFactor(0.6)
+                        Text(a == b ? "kcal alap · nem változott" : "kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }

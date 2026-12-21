@@ -46,7 +46,7 @@ struct PHetiTanulasPage: View {
                 }
                 .frame(height: 48)
             } content: {
-                PCPageLead("Heti tanulás", scene: "merleg").id("top")
+                pageHead.id("top")
                 lead
                 if store.offline {
                     PHTQuietLine(symbol: "wifi.slash",
@@ -104,44 +104,59 @@ struct PHetiTanulasPage: View {
         daysLoading = false
     }
 
-    // MARK: Lead — the one coloured card
+    // MARK: Head — the title, the week under it, the figure beside (owner round 1: a bigger picture, the date under the
+    // title, no „Legutóbbi hét")
+
+    private var pageHead: some View {
+        HStack(alignment: .bottom, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Heti tanulás").font(PCFont.display(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                if let w = week {
+                    Text(tdWeekRange(w.weekStart)).font(.system(.headline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(PC.ink2).contentTransition(.numericText())
+                        .accessibilityLabel((isLatest ? "Legutóbbi hét, " : "Korábbi hét, ") + tdWeekRange(w.weekStart))
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.bottom, PC.groupGap)
+            PCHeadFigure("merleg", height: 210, maxWidth: 200).padding(.trailing, 10)
+        }
+        .padding(.top, -20)
+        .padding(.bottom, -PC.groupGap)
+    }
+
+    // MARK: Lead — the one coloured card: the base before → after in one size, the status; nothing else (owner round 1)
 
     @ViewBuilder private var lead: some View {
         if let w = week {
             let before = w.appliedBaseKcal - w.stepKcal
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
-                VStack(alignment: .leading, spacing: 12) {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) { leadHead(w) }
-                        VStack(alignment: .leading, spacing: 6) { leadHead(w) }
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(alignment: .firstTextBaseline, spacing: 10) {
                         if w.stepKcal != 0 {
-                            Text(tdKcal(before)).strikethrough().font(PCFont.number(19, .semibold, relativeTo: .headline))
-                                .foregroundStyle(PC.ink3)
+                            Text(tdKcal(before)).foregroundStyle(PC.ink3)
+                            PCSymbol("arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(PC.ink3)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
                         }
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(tdKcal(w.appliedBaseKcal)).font(PCFont.number(52, .semibold, relativeTo: .largeTitle))
-                                .foregroundStyle(PC.ink).contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.6)
-                            Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
-                        }
+                        Text(tdKcal(w.appliedBaseKcal)).foregroundStyle(PC.ink).contentTransition(.numericText())
                     }
+                    .font(PCFont.number(44, .semibold, relativeTo: .largeTitle))
+                    .lineLimit(1).minimumScaleFactor(0.6)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(w.stepKcal == 0 ? "Alap: \(w.appliedBaseKcal) kilokalória"
                                         : "Alap: \(before) helyett \(w.appliedBaseKcal) kilokalória")
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 14) { leadFacts(w) }
-                        VStack(alignment: .leading, spacing: 8) { leadFacts(w) }
+                    HStack(spacing: 10) {
+                        Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
+                        PCStatusPill(tdStatusWord(w.status), hue: PHT.statusHue(w.status, page: hue))
                     }
-                    Text(tdStatusLine(w.status) + ".").font(PCFont.body).foregroundStyle(PC.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
                     if !isLatest { olderNote }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else if store.history == nil && store.problem == nil {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
-                VStack(alignment: .leading, spacing: 12) { PCBone(width: 140); PCBone(width: 200, height: 40); PCBone(height: 12) }
+                VStack(alignment: .leading, spacing: 12) { PCBone(width: 200, height: 40); PCBone(width: 140, height: 14) }
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .accessibilityElement(children: .ignore).accessibilityLabel("Betöltés")
@@ -156,29 +171,6 @@ struct PHetiTanulasPage: View {
             }
             .accessibilityElement(children: .combine)
         }
-    }
-
-    @ViewBuilder private func leadHead(_ w: TDWeek) -> some View {
-        Text(tdWeekRange(w.weekStart)).font(PCFont.tile).foregroundStyle(PC.ink)
-            .accessibilityLabel((isLatest ? "Legutóbbi hét, " : "Korábbi hét, ") + tdWeekRange(w.weekStart))
-        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-        PCStatusPill(tdStatusWord(w.status), hue: PHT.statusHue(w.status, page: hue))
-    }
-
-    @ViewBuilder private func leadFacts(_ w: TDWeek) -> some View {
-        HStack(spacing: 5) {
-            if w.stepKcal != 0 {
-                PCSymbol(w.stepKcal > 0 ? "arrow.up.right" : "arrow.down.right").font(.subheadline.weight(.bold))
-                    .foregroundStyle(hue.text).accessibilityHidden(true)
-            }
-            Text(w.stepKcal == 0 ? "nem változott" : "\(tdSigned(w.stepKcal)) kcal")
-                .font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(w.stepKcal == 0 ? PC.ink2 : hue.text)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(w.stepKcal == 0 ? "Nem változott" : "Változás: \(tdSigned(w.stepKcal)) kilokalória")
-        Text("± \(w.posteriorSdKcal) kcal · \(tdConfidenceWord(w.confidence).lowercased())")
-            .font(.system(.subheadline, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
-            .accessibilityLabel("Plusz-mínusz \(w.posteriorSdKcal) kilokalória, \(tdConfidenceWord(w.confidence).lowercased())")
     }
 
     private var olderNote: some View {
@@ -225,7 +217,7 @@ struct PHetiTanulasPage: View {
     private func whyGroup(_ x: TDExplanation) -> some View {
         let why = PHTWhy(x, card: cardForWeek)
         return VStack(alignment: .leading, spacing: 12) {
-            PCAtlasNote(title: why.headline, text: why.method)
+            PCAtlasNote(text: why.method)
             PCWell(padding: 0, radius: PC.wellRadius) {
                 VStack(spacing: 0) {
                     ForEach(Array(why.rows.enumerated()), id: \.offset) { i, r in
@@ -299,13 +291,8 @@ struct PHetiTanulasPage: View {
 
 /// The page's hue and the status colours, in one place.
 enum PHT {
-    /// The main page the page sits under. Default Test violet; `-htHue naplo` shows it in Napló blue (the look round).
-    static var tab: PCTab {
-        #if DEBUG
-        if UserDefaults.standard.string(forKey: "htHue") == "naplo" { return .naplo }
-        #endif
-        return .test
-    }
+    /// The main page the page sits under: Test violet (owner, look round 2026-12-21: „mehet a lila").
+    static let tab: PCTab = .test
 
     /// The status pill's hue: a week that moved the base in the page's hue, a held one warm, a learning one quiet.
     static func statusHue(_ status: String, page: PCHue) -> PCHue {
