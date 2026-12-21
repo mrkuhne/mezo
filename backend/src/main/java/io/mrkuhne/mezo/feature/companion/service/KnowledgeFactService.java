@@ -89,6 +89,8 @@ public class KnowledgeFactService {
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     /** Atlas 3.1: the picture that renders the facts while user-model is on — lazy, it reads this service's facts. */
     private final ObjectProvider<io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
+    /** Atlas 3.3: the earlier-wording writer (the editor) and the history the fact API carries while the switch is on. */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -149,6 +151,10 @@ public class KnowledgeFactService {
     public KnowledgeFactResponse update(UUID userId, UUID factId, UpdateFactRequest request) {
         KnowledgeFactEntity fact = getOwned(userId, factId);
         if (request.getFactText() != null) {
+            // Atlas 3.3: the editor rewrites in place — the wording it had is kept as an earlier version (not
+            // switch-gated; an unchanged text writes nothing)
+            factRevisions.record(userId, fact, request.getFactText(),
+                    io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery.KIND_EDITED, null);
             fact.setFactText(request.getFactText());
         }
         if (request.getCategory() != null) {

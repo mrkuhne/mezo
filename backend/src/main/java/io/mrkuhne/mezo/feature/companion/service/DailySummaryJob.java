@@ -55,6 +55,8 @@ public class DailySummaryJob {
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     private final io.mrkuhne.mezo.feature.companion.service.synthesis.SummaryRefreshService summaryRefresh;
     private final io.mrkuhne.mezo.feature.companion.service.synthesis.EndedFactSweep endedFactSweep;
+    /** Atlas 3.3: the nightly repair of the earlier-wording table (a forget's own cleanup is the first line). */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
     @Scheduled(cron = "${mezo.companion.summary.cron}")
     public void run() {
@@ -148,6 +150,13 @@ public class DailySummaryJob {
             } catch (Exception e) {
                 log.warn("Ended-fact sweep failed for user {}", userId, e);
             }
+        }
+        // Atlas 3.3, whatever the switches say: no earlier wording outlives its forgotten fact or a forgotten text
+        // (exact rules only here — the paraphrase check runs with the forget itself)
+        try {
+            factRevisions.heal(userId, false);
+        } catch (Exception e) {
+            log.warn("Fact history heal failed for user {}", userId, e);
         }
         log.info("Daily-summary run for user {}: {} day(s) processed, {} note(s) embedded in window {}..{}",
                 userId, generated, notes, from, yesterday);

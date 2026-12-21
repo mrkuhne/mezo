@@ -52,6 +52,8 @@ public class ForgetService {
     private final ApplicationEventPublisher eventPublisher;
     private final AtlasMemoryProperties atlas;
     private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.MentionDetectionService> mentionDetectionService;
+    /** Atlas 3.3: a forgotten fact takes its earlier wordings with it; a forgotten text is nobody's earlier wording. */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
     @Transactional
     public void forgetFact(UUID userId, UUID factId) {
@@ -220,6 +222,7 @@ public class ForgetService {
     void deleteAndVeto(UUID userId, KnowledgeFactEntity fact) {
         veto(userId, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(fact.getFactText()));
         factRepository.delete(fact); // @SQLDelete → soft delete
+        factRevisions.forgetOfFact(userId, fact.getId()); // Atlas 3.3: hard delete, whatever the switches say
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, fact.getId()));
         releaseSuperseded(userId, fact.getId());
         withdrawMergeProposals(userId, fact.getId());
@@ -275,6 +278,9 @@ public class ForgetService {
     }
 
     private void veto(UUID userId, String domain, String key) {
+        if (MemoryForgetVetoEntity.DOMAIN_FACT_TEXT.equals(domain)) {
+            factRevisions.forgetText(userId, key); // Atlas 3.3: also when the veto row already exists (idempotent)
+        }
         if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(userId, domain, key)) return;
         MemoryForgetVetoEntity veto = new MemoryForgetVetoEntity();
         veto.setCreatedBy(userId);

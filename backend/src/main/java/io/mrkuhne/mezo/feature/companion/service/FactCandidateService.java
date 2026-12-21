@@ -43,6 +43,8 @@ public class FactCandidateService {
     private final OwnerToday ownerToday;
     private final FactSupersession factSupersession;
     private final CandidateReplacement candidateReplacement;
+    /** Atlas 3.3: keeps the wording a CORRECT / REFINE rewrites. */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
     public List<FactCandidateResponse> listPending(UUID userId) {
         return learnedFactRepository
@@ -234,6 +236,11 @@ public class FactCandidateService {
             return null;
         }
         candidate.setPreviousText(target.getFactText());
+        // Atlas 3.3: the wording it had becomes a history row of the fact itself (not switch-gated; a replayed accept
+        // of the same proposal writes nothing twice)
+        factRevisions.record(userId, target, factText, MemoryAction.CORRECT.name().equals(candidate.getDecision())
+                ? io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery.KIND_CORRECTED
+                : io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery.KIND_REFINED, candidate.getId());
         target.setFactText(factText);
         carryLabels(candidate, target);
         knowledgeFactRepository.save(target);
