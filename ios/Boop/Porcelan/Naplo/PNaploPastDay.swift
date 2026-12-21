@@ -22,7 +22,9 @@ enum PNaploEvening {
     static func rows(for close: LedgerClose) -> [Row] {
         EsteFlow.summaryRows(for: close).map { r in
             switch r.label {
-            case "A nap mérlege": Row(symbol: "star.fill", label: r.label, value: r.value)
+            // the day's rating 1–5 over the stored 1–10, as the evening close shows it (row 10, owner 2026-12-21)
+            case "A nap mérlege": Row(symbol: "star.fill", label: r.label,
+                                      value: PEsteText.rating(forBalance: close.dayBalance).map { "\($0) / 5" } ?? r.value)
             case "A nap célja": Row(symbol: "target", label: r.label, value: r.value)
             case "Energia este": Row(symbol: "bolt.fill", label: r.label, value: r.value)
             // „Boop céljai": the companion's visible name is Atlas

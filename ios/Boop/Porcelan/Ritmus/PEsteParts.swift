@@ -8,13 +8,6 @@ import BoopDesign
 /// The face's words that carry meaning (pure, tested in `PEsteTextTests`).
 @MainActor
 enum PEsteText {
-    /// The scene card's overline: „LEZÁRVA · 21:33" once closed, „PÓTLÁS · TEGNAP" on a past day, else the minute.
-    static func overline(closedLabel: String?, catchUpDay: String?) -> String {
-        if let closedLabel { return closedLabel }
-        if let catchUpDay { return "PÓTLÁS · \(catchUpDay.uppercased())" }
-        return "ESTI ZÁRÁS · EGY PERC"
-    }
-
     /// Top right of the evening questions: „ESTE · 21:04", or „PÓTLÁS · ESTE" on a past day.
     static func questionsLabel(catchUp: Bool, clock: String) -> String { catchUp ? "PÓTLÁS · ESTE" : "ESTE · \(clock)" }
 
@@ -43,21 +36,12 @@ enum PEsteText {
         "\(r) \(mezoOf(5))" + (r == 1 ? ", nagyon rossz" : r == 5 ? ", nagyon jó" : "")
     }
 
-    /// The closed day's rows: row 11's rows, the balance shown on the 1–5 scale, and without the „Atlas céljai n / m"
+    /// The closed day's rows: row 11's rows (the balance on the 1–5 scale there too), without the „Atlas céljai n / m"
     /// count when the goals are listed one by one under them.
     static func closedRows(for close: LedgerClose) -> [PNaploEvening.Row] {
         let listed = !(close.planGoals ?? []).isEmpty
-        return PNaploEvening.rows(for: close).compactMap { r in
-            if listed && r.label.hasPrefix("Atlas céljai") { return nil }
-            if r.label == "A nap mérlege", let b = rating(forBalance: close.dayBalance) {
-                return PNaploEvening.Row(symbol: r.symbol, label: r.label, value: "\(b) / 5")
-            }
-            return r
-        }
+        return PNaploEvening.rows(for: close).filter { !(listed && $0.label.hasPrefix("Atlas céljai")) }
     }
-
-    /// Atlas's note is the calm offline line: the offline pill would say the same words again.
-    static func noteSaysOffline(_ text: String) -> Bool { text == EsteFlow.offlineLine }
 
     /// The right side of one of Atlas's goals: what the data says, „még előtted" while it is still ahead, else nothing.
     static func goalResult(_ g: PlanGoalPayload) -> String {
@@ -173,6 +157,7 @@ struct PEsteRating: View {
             HStack { Text("Nagyon rossz"); Spacer(); Text("Nagyon jó") }
                 .font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2)
                 .padding(.horizontal, 6)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                 .accessibilityHidden(true)
         }
         .sensoryFeedback(.selection, trigger: rating)
@@ -235,21 +220,6 @@ struct PEsteClosedDay: View {
             PCSecondaryButton("Újra", action: action).accessibilityLabel("Újra küldöm")
         }
         .accessibilityElement(children: .contain)
-    }
-}
-
-/// „Nincs net · a telefonon van, elküldöm, amint lesz" on the closed day's scene card (the old offline chip's words).
-struct PEsteOfflinePill: View {
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 6) {
-            PCSymbol("icloud.slash", size: 13).foregroundStyle(PC.ink2)
-            Text("Nincs net · a telefonon van, elküldöm, amint lesz").font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 12).padding(.vertical, 6)
-        .background { PCPressed(radius: 14) }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Nincs net · a telefonon van, elküldöm, amint lesz")
     }
 }
 

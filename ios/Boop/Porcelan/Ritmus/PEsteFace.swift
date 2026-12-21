@@ -139,6 +139,8 @@ struct PEsteWizardPage<Content: View, Buttons: View>: View {
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            // what scrolls under the top row and the pinned button fades out (the large type sizes scroll)
+            .scrollEdgeEffectStyle(.soft, for: [.top, .bottom])
             .safeAreaInset(edge: .top, spacing: 0) { topBar }
             .safeAreaInset(edge: .bottom, spacing: 0) {
                 buttons
@@ -180,6 +182,8 @@ struct PEsteWizardPage<Content: View, Buttons: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
         }
+        // a goal's long word at the largest sizes would break inside the word
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .padding(.horizontal, 28).padding(.top, 14)
     }
 }
@@ -328,8 +332,9 @@ struct PEsteSummary: View {
 
     /// The one coloured card: the closed label and „Jó éjszakát" on the left, the sleeper on the right.
     private var hero: some View {
-        let overline = PEsteText.overline(closedLabel: flow.closedLabel ?? "LEZÁRVA",
-                                          catchUpDay: flow.isCatchUp ? NaploDate.label(flow.date, today: env.today, calendar: env.calendar) : nil)
+        // „LEZÁRVA · 21:33"; offline, Atlas's note under the card says the day waits on the phone (the old offline chip's
+        // words), so the card does not say it again
+        let overline = flow.closedLabel ?? "LEZÁRVA"
         return PCSceneCard(hue: .recovery, scene: "alvas", object: "pc-obj-sleep", fallback: "moon.fill", height: 190) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(overline).font(PCFont.label).tracking(1.4).foregroundStyle(PCHue.recovery.text)
@@ -337,8 +342,6 @@ struct PEsteSummary: View {
                 Text("Jó éjszakát").font(PCFont.display(28, .semibold, relativeTo: .title))
                     .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
-                // offline, Atlas's own note under the card already says the day waits on the phone for the net
-                if flow.offline && !PEsteText.noteSaysOffline(flow.boopText) { PEsteOfflinePill() }
             }
         }
     }

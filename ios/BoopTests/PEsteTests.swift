@@ -6,12 +6,6 @@ import BoopCore
 /// The Porcelán evening close (row 10, mezo-r36n9.421.33): the words the face builds from the flow's state. Invented values.
 @MainActor
 struct PEsteTests {
-    @Test func overlineFollowsTheState() {
-        #expect(PEsteText.overline(closedLabel: nil, catchUpDay: nil) == "ESTI ZÁRÁS · EGY PERC")
-        #expect(PEsteText.overline(closedLabel: nil, catchUpDay: "Tegnap") == "PÓTLÁS · TEGNAP")
-        #expect(PEsteText.overline(closedLabel: "LEZÁRVA · 21:33", catchUpDay: "Tegnap") == "LEZÁRVA · 21:33")
-    }
-
     @Test func questionsLabelIsTheOldOne() {
         #expect(PEsteText.questionsLabel(catchUp: false, clock: "21:04") == "ESTE · 21:04")
         #expect(PEsteText.questionsLabel(catchUp: true, clock: "21:04") == "PÓTLÁS · ESTE")
@@ -48,13 +42,7 @@ struct PEsteTests {
         #expect(PEsteText.closedRows(for: close)[0].value == "4 / 5")
         close.planGoals = nil
         close.dayBalance = nil
-        #expect(PEsteText.closedRows(for: close)[0].value == PNaploEvening.rows(for: close)[0].value)
-    }
-
-    /// Offline the note says it already: the pill is not shown twice.
-    @Test func offlinePillGivesWayToTheNote() {
-        #expect(PEsteText.noteSaysOffline(EsteFlow.offlineLine))
-        #expect(!PEsteText.noteSaysOffline(EsteFlow.waitingLine))
+        #expect(PEsteText.closedRows(for: close)[0].value == EsteFlow.summaryRows(for: close)[0].value)
     }
 
     /// Atlas's own goals keep the old right side: the data's result, „még előtted" while open, else nothing.

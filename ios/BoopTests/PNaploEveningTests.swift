@@ -16,7 +16,7 @@ struct PNaploEveningTests {
                                 dayBalance: 7)
         let rows = PNaploEvening.rows(for: close)
         #expect(rows.map(\.label) == ["A nap mérlege", "A nap célja", "Energia este", "Atlas céljai"])
-        #expect(rows.map(\.value) == ["7 / 10", "Részben", "6", "1 / 2"])
+        #expect(rows.map(\.value) == ["4 / 5", "Részben", "6", "1 / 2"])
         #expect(rows.map(\.symbol) == ["star.fill", "target", "bolt.fill", "checklist"])
     }
 
