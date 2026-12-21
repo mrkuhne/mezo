@@ -197,4 +197,11 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 - `knowledge_fact` has no edit timestamp: "did the owner change it meanwhile" is a compare-and-set stamp
   (`FactStampQuery`), never a clock comparison (3.2).
 - The eval rows without `forget-v2` carry 8 known `runnerErrors` (info); that is the baseline, not a new failure.
+- A new eval row needs its `baseline.json` row before the first run (copy the row it extends); the run writes
+  `target/atlas-eval/<row>/report.json` first, so the new metrics are read from there and added to **every** row (3.3).
+- An eval "reach" metric must read only what the model would get (the prompt, the tool asked with the question) — a
+  second unasked tool call or the owner's API in the same set makes the metric unable to fail (3.3 review).
+- `AtlasMemoryProperties` is positional: a new field breaks every `new AtlasMemoryProperties(...)`, five of them
+  written fully qualified over several lines — grep for `AtlasMemoryProperties(` across `src/test`, not for the import (3.3).
+- `xcodebuild -destination 'name=iPhone 17 Pro Max'` fails when that device is not on the newest runtime; pass `id=<udid>` (3.3).
 - Add new traps here (short, one line each) when a slice pays for one.

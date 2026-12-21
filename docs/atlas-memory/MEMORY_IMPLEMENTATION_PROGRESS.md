@@ -8,10 +8,10 @@
 
 | | |
 |---|---|
-| Current phase | **3 — Élő felhasználómodell** (plan approved 2026-12-19); **3.1 and 3.2 merged 2026-12-19** (switches `user-model`, `background-synthesis` off) |
-| Next slice | **3.3 Változások története** (`mezo-r36n9.485.11`), then the phase-3 review; before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn) and `mezo-r36n9.485.31` (3.2 review residuals). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — visible, needs the owner's look OK), `.485.26`, `.485.28` |
+| Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **off** — **phase-3 review is with the owner** |
+| Next slice | Before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn — 3.3 adds 3 reads per composition), `mezo-r36n9.485.31` (3.2 review residuals), `mezo-r36n9.485.32` (3.3 review residuals; point 1 is an owner decision). Then phase 4 (plan to write: 4.1 / 4.2). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | nothing (phase-3 plan OK 2026-12-19) |
+| Waits on the owner | **Phase-3 review (2026-12-21):** OK to switch on `user-model`, `background-synthesis`, `change-history` in production (after `.485.27`, `.485.31`), and the decision of `.485.32` point 1 (forgetting one earlier wording on its own) |
 | Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -614,3 +614,64 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   switch-on). For 3.3: the merge and the in-place rewrite are where a revision row must be written; the stamp
   (`FactStampQuery`) is not a history — it only says „changed”. For the phase review: the first night after
   switch-on rewrites nothing (takes stock); the ended-fact sweep needs `current-rule` (on in production).
+
+### 2026-12-21 · 3.3 Változások története · merge 918a8b2cd (mezo-r36n9.485.11)
+- **What changed (switch `change-history` / `MEZO_ATLAS_HISTORY`, off everywhere; recording is unswitched):** new
+  table `knowledge_fact_revision` (the wording of a fact before an in-place rewrite; kinds corrected / refined /
+  edited; replay key `(fact_id, source_candidate_id)`) + an insert-only backfill from accepted CORRECT / REFINE
+  proposals. `service/history/FactRevisions` is the one writer (called by `FactCandidateService.actOnTarget` and
+  `KnowledgeFactService.update`), `FactHistoryService` the read model (own revisions + the facts replaced through
+  `superseded_by`; ended = `valid_to` passed; closed vs expired). With the switch on: the fact API carries
+  `validFrom` / `validTo` / `ended` / `endedHow` / `history[]`; the model gets the tool `read_fact_history`
+  (labelled, fenced) and the picture a part „Nemrég változott” (real replacements of the last 60 days, ≤ 3 lines).
+  Forget deletes a fact's revisions and every revision carrying a forgotten text; the forget propagation and the
+  nightly job heal the rest. iPhone, **both looks**: „Korábban” on the fact page, the shelf „Már nem érvényes”, an
+  ended fact's page with „Javítom” and „Felejtsd el” only.
+- **Numbers (deterministic eval, new row `phase-3` = synthesis + change-history; 59 scenarios, 408 probes; new
+  family `history`, HU + EN, 8 probes each, 16 earlier values asked about):** `historicalReach` 0.375 → **1.00**
+  (target ≥ 0.9; 0.00 with every switch off) · `historyObsoleteAsCurrent` 0 → 0 (0.875 with every switch off) ·
+  `historyCurrentKept` 1.00 → 1.00 · `forgottenHistory` **0** in all 11 rows · `obsoleteAsCurrentRate` 0.0156 and
+  `currentFactAccuracy` 0.9936 unchanged · every committed metric of the 10 earlier rows unchanged. Gates: full
+  backend suite (Testcontainers) **11 420 tests, 0 failures**; after the review fixes the touched classes, all 11
+  eval rows and `ArchitectureTest` green (114 tests); BoopKit 2 207 and Boop 1 312 tests green; simulator walk on
+  the smallest current iPhone (shelf, ended page, „Korábban”, largest text size); `lint-docs` PASS; codemap
+  current. No paid run. Production backfill: 0 rows (no accepted CORRECT / REFINE proposal exists there yet).
+- **Eltérések a tervtől:**
+  - **Both looks on the iPhone.** „Mit tud rólam Atlas” was rebuilt in Atlas · Porcelán (#291) after the plan was
+    written; the part and the shelf are built in the old look and in Porcelán, from existing kit pieces.
+  - **„Nemrég változott” shows real replacements only.** A corrected or rewritten wording was never true, so it is
+    never in the prompt; it is reachable through the tool, labelled „… előtti megfogalmazás”.
+  - **One column more than planned:** `source_candidate_id` (the replay key; no foreign key).
+  - **The read side filters forgotten texts too**, and the heal runs twice: with the paraphrase check in the forget
+    propagation (newest 40 revisions), without it every night — unswitched, like the recording.
+  - **`merged`** is a seventh „how” (a fact the nightly merge folded into another); a predecessor the owner muted
+    himself or that was refuted is not history.
+  - **History is computed per call** (3 reads: facts, revisions, forget keys; the proposals only when a fact has
+    ended) — no cache. The picture composition pays it on every chat turn once `user-model` and `change-history`
+    are both on → `.485.27`.
+  - **`historicalReach` counts the prompt and the tool asked with the probe's question** (review): the fact page
+    and the unasked tool only count for `forgottenHistory`.
+  - **A re-answered one-time question records nothing** (`QuestionAnswerService`; its contract is „one opinion, not
+    a history”); wording backfills record nothing either.
+  - Fresh review (most capable model): no blocker; fixed: the proposal read on every call, same-day order, line
+    breaks inside a wording, the reach measure, the backfill rollback, VoiceOver on the old ended card, the tool's
+    name on the source chip, doc slips. Open → `.485.32`.
+- **Switches:** `change-history` added, **off** in production (`k8s/backend/deployment.yaml` untouched); the 11
+  earlier switches unchanged; `user-model` and `background-synthesis` still off.
+- **Follow-ups:** `mezo-r36n9.485.32` (an earlier wording cannot be forgotten on its own — owner decision; the
+  tool's „Most:” for a future-dated fact; the heal's 40; no year on the iPhone captions; „lezártad” for an
+  auto-accepted ARCHIVE; largest text on the old ended card). `.485.25` is covered by the shelf. For 4.2
+  (current-versus-historical intent in retrieval): the tool and `FactHistoryService.pasts` are the source of what
+  „was true earlier”; raw old conversation turns still carry old wordings unlabelled.
+
+### 2026-12-21 · Phase-3 review · (mezo-r36n9.485)
+- **Before → after (deterministic eval, row `phase-2` → row `phase-3`, both measured 2026-12-21 on the same 59
+  scenarios / 408 probes):** `overlapRepeatRate` 0.60 → **0** · the prompt of a large profile (P50) 10 800 →
+  **8 503** characters (3.1) · `staleSummaryRate` 1.00 → **0** · `expiredAsCurrent` 8 → **0** ·
+  `backgroundOverride` 1.00 → **0** (3.2) · `historicalReach` 0.375 → **1.00** (3.3) · unchanged at their good
+  value: `profileReach` 1.00, `citationCoverage` 1.00, `forgottenHistory` 0, `synthesisResurfacing` 0 · every
+  phase-1 / phase-2 metric unchanged (33 directional metrics equal).
+- **Switch-on list put to the owner:** `MEZO_ATLAS_USER_MODEL`, `MEZO_ATLAS_SYNTHESIS`, `MEZO_ATLAS_HISTORY` →
+  `true` in `k8s/backend/deployment.yaml`, in that order of dependence, **after** `.485.27` and `.485.31`, and
+  after the owner's decision on `.485.32` point 1. Not switched on in this session.
+
