@@ -10,7 +10,7 @@ description: Session driver for Atlas (called Boop until 2026-12-17), the native
 > old ones change with `mezo-r36n9.421`.
 >
 > **The final look is Atlas · Porcelán** (owner, 2026-12-18, #263). The app moves to it area by area, behind a switch
-> (#264), with the **`/atepites` skill** (`.claude/skills/atepites/`: procedure, `kanon.md` = the look, `terkep.md` =
+> (#264), with the **`/atepites` skill** (`.claude/skills/atepites/`: procedure, `kanon.md` = the look, `elso-valtozat.md` = what a first cut must get right, `terkep.md` =
 > what is done). A change to an area that is already rebuilt (`kész` in the map) lands in **both** its old screen and
 > its `P…` screen in the same change, the new one following `kanon.md`; an area not rebuilt yet keeps today's look
 > until its run. Do not mix the two on one screen and do not start another look direction.
