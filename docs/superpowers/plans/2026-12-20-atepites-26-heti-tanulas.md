@@ -39,22 +39,22 @@ formula line). `MaTanulasCard` in `HetiTanulasParts.swift` is dead code (nothing
 - `PHTInfoSheet`: „Hogyan számolok?" behind the „i" (the score-page rule): the four explainer parts in one well.
 - `PHTWhy`: a pure builder of the „Miért" words and rows (tested in `PHetiTanulasTests`).
 
-## Parity (37 / 37)
+## Parity (37 rows: 33 megvan, 4 removed on the owner's word)
 
 | # | Old | New | |
 |---|---|---|---|
 | 1 | Back | round back | megvan |
 | 2 | Title „Heti tanulás" | page lead | megvan |
-| 3 | Eyebrow Az alapod / Legutóbbi hét / Korábbi hét | VoiceOver label of the week (text diet, §5.1) | megvan |
-| 4 | Week range | lead head | megvan |
-| 5 | Before → after kcal | before struck, after big, no arrow in text | megvan |
+| 3 | Eyebrow Az alapod / Legutóbbi hét / Korábbi hét | VoiceOver label of the week (owner: „a legutóbbi hét felirat nem kell") | megvan |
+| 4 | Week range | under the title (owner round) | megvan |
+| 5 | Before → after kcal | before → after in one size (owner round) | megvan |
 | 6 | Status pill | `PCStatusPill` | megvan |
-| 7 | Step kcal / „nem változott" | drawn arrow + value | megvan |
-| 8 | ± and confidence | same line | megvan |
-| 9 | Status sentence | same | megvan |
+| 7 | Step kcal / „nem változott" | removed by the owner („a 30 és 90 meg a biztos nem kell"); before → after says it | eltávolítva |
+| 8 | ± and confidence | removed by the owner (same words) | eltávolítva |
+| 9 | Status sentence | removed by the owner („ilyen bullshit szövegek nem kellenek") | eltávolítva |
 | 10 | Loading | bones in the lead | megvan |
 | 11 | Empty „Még nem tanultam" + line | lead well | megvan |
-| 12 | Scene `merleg` | page lead | megvan |
+| 12 | Scene `merleg` | beside the title, bigger (owner round) | megvan |
 | 13 | Offline line | quiet line | megvan |
 | 14 | Older-week note + „Legutóbbi hét" | under a rule in the lead | megvan |
 | 15 | Seven days: weekday, mark, kcal, short word | cells; the short word goes to VoiceOver (the mark says it) | megvan |
@@ -63,7 +63,7 @@ formula line). `MaTanulasCard` in `HetiTanulasParts.swift` is dead code (nothing
 | 18 | „N jó nap" | group head | megvan |
 | 19 | Days loading / no data / error | bone / quiet line | megvan |
 | 20 | Accessibility sizes: days as rows | rows | megvan |
-| 21 | Miért: headline, rows (jó napok, mérések, kihagyott, víz), method, ✓/✗ | pearl note + well rows | megvan |
+| 21 | Miért: headline, rows (jó napok, mérések, kihagyott, víz), method, ✓/✗ | pearl note (method) + well rows; the headline removed by the owner | megvan |
 | 22 | Gauge: collecting (X / 10) or weekly (headline + two rows) | dial / capsule rows | megvan |
 | 23 | 12 weeks chart, tap picks, value of the picked, index labels | capsule strip, same | megvan |
 | 24 | Legend of four statuses, „N hét" | same | megvan |
@@ -82,6 +82,18 @@ formula line). `MaTanulasCard` in `HetiTanulasParts.swift` is dead code (nothing
 | 37 | Result sentence (3), before/after or formula line, „Kész" | same | megvan |
 
 Not carried: the old page's `toast` state (never set anywhere: dead).
+
+## Owner round (2026-12-21)
+
+His words: „mehet a lila. a felső rész nagyon kaotikus … a kép legyen nagyobb. a legutóbbi hét felirat nem kell. a
+dátumot tegyük a heti tanulás alá … a kalória változás legyen egységes info, nem kell külön méret. az elég jó nap volt,
+frissítettem nem kell … a frissült állapot mehet, mellette ez a 30 és 90 meg a biztos nem kell. a miért részben ez az
+»elég jó napod volt« szöveg nem kell. a mennyi kell a tanuláshoz részen a 4/4 és 3/2 nincs egy sorban."
+
+Done: violet fixed (the `-htHue` switch removed); the date under the title, the figure at 210 pt; the lead keeps only
+before → after in one size, „kcal alap" and the status pill; the status sentence, step, ± and confidence are gone (also
+from VoiceOver); the Miért headline is gone; the need rows have a fixed check slot and number column. The day sheet's
+before → after follows the same one-size rule.
 
 ## Az én döntéseim
 
