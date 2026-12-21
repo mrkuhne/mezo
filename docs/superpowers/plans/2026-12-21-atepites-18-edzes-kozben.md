@@ -164,3 +164,21 @@ VoiceOver still reads it from the strip. Kept in the first cut until he decides.
 - Picture budget: **0 dollár** (no new picture; the ledger stays where it is).
 - Files another issue owns: none (`WorkoutPlayer.swift` and `VKScale.swift` are not owned by a running issue).
 - The phone install is the coordinator's, on his word.
+
+## Eredmény (2026-12-21)
+
+- Owner OK: **„mehet végig"** (typed in this session, after five correction rounds). Decision #296.
+- Rounds (all applied): the plan card's set-of line and „csúcsod" off, then the whole plan card off; the verdict as an
+  arrow and one sentence (the old two lines could contradict: weight above plan, reps on plan); weight · reps · reserve
+  in one row with one neighbour each; records / note / technique as small doors under the name, the two swaps as one row,
+  ±1 set as a stepper; „Foglalt a gép" and „Később" as one door. Parity after the rounds: every control, route and state
+  reachable; dropped on his word: the plan card (set-of line, „csúcsod", chips, strip, „nincs ajánlott súly") and the
+  verdict's eyebrow and second line (VoiceOver keeps them).
+- Review (fresh, most capable model) fixes: note / records / technique in the menu where the head is not on screen (rest,
+  questions, half reps); the weight sized to its room; no toast behind the sets stepper; the reserve clears the source tag.
+- Checked: light and dark, the five states, the sheets, largest text (scales stack, table capped at xxxLarge), iPhone SE,
+  a record in dark, switch off, the Edzés hero entry. Not checked live: resume after kill and offline (the preview user
+  keeps no `workout.json`; both are the untouched store's), Reduce Motion by eye (the rest bar drops its animation).
+- Gates: app tests 1 311 / 1 312 (the known `EsteFlowTests.heardOnThePhoneIsSentAsText` flake, `mezo-r36n9.501`);
+  BoopKit 2 197 with five timing tests failing in the parallel run and passing alone (39 / 39); `PEdzesKozbenTests` 1.
+
