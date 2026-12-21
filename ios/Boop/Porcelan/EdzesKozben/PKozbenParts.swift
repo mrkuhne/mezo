@@ -667,3 +667,52 @@ extension PKozben {
         }
     }
 }
+
+
+/// A small door under the exercise's name: a clay icon in a raised capsule, with a short value beside it when it has one
+/// (the medal with his best). The hit area is 44 pt tall whatever the drawn size.
+struct PKozbenQuickButton: View {
+    let symbol: String
+    var text: String? = nil
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 5) {
+                PCSymbol(symbol, size: 20)
+                if let text {
+                    Text(text).font(PCFont.number(14, .semibold, relativeTo: .subheadline)).foregroundStyle(PKozben.goldText)
+                        .lineLimit(1)
+                }
+            }
+            .padding(.horizontal, text == nil ? 7 : 10).frame(minWidth: 36, minHeight: 34)
+            .background { PCRaised(radius: 17) }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .accessibilityLabel(label)
+    }
+}
+
+/// „Lecserélem" as one row (owner, 2026-12-21): it asks how long the swap lasts — today only, or in the mesocycle
+/// too — and opens the same swap sheet as the two old rows did.
+struct PKozbenSwapRow: View {
+    let today: () -> Void
+    let forGood: () -> Void
+    @State private var asking = false
+
+    var body: some View {
+        Button { asking = true } label: {
+            PCShelfRow(symbol: "arrow.triangle.2.circlepath", hue: PKozben.hue, title: "Lecserélem másra", opens: true)
+        }
+        .buttonStyle(PCPress())
+        .frameProbe("menu.swap")
+        .confirmationDialog("Meddig cseréljük?", isPresented: $asking, titleVisibility: .visible) {
+            Button("Csak ma") { today() }
+            Button("A mezociklusban is") { forGood() }
+            Button("Mégse", role: .cancel) {}
+        }
+    }
+}

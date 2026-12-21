@@ -147,11 +147,32 @@ extension WorkoutPlayer {
                     PKozbenSkippedLine(text: line, challenge: e.skippedToday?.challenge == true)
                         .padding(.top, 2)
                 }
+                pQuickRow(e).padding(.top, 6)
             }
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .frameProbe("player.head")
+    }
+
+    /// Small doors under the name, taken out of the „…" menu (owner, 2026-12-21): his best with the medal (Rekordok),
+    /// the note when the card shows none yet, the technique page when the picture does not open it already.
+    private func pQuickRow(_ e: SessionExercise) -> some View {
+        let best: String? = e.bestKg.map { kg in [nkKg(kg), e.bestReps.map { "× \($0)" }].compactMap { $0 }.joined(separator: " ") }
+        return HStack(spacing: 8) {
+            PKozbenQuickButton(symbol: "medal.fill", text: best, label: best.map { "Rekordok, csúcsod: \($0)" } ?? "Rekordok") {
+                sheet = .records(e.id)
+            }
+            .frameProbe("player.quick.records")
+            if (e.note ?? "").isEmpty {
+                PKozbenQuickButton(symbol: "book.fill", label: "Jegyzet a gyakorlathoz") { sheet = .note(e.id) }
+                    .frameProbe("player.quick.note")
+            }
+            if !showsVideoButton(e) {
+                PKozbenQuickButton(symbol: "camera.fill", label: "Technika") { openTechnique(e.id) }
+                    .frameProbe("player.quick.technique")
+            }
+        }
     }
 
     /// The server's demo still, rounded like the cards, on a white seat.

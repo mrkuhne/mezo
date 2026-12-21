@@ -101,27 +101,11 @@ extension WorkoutPlayer {
         return PCSheetPage("Mit csinálunk vele?", onClose: pClose) {
             pOwner(e?.name)
             PCTray {
-                pMenuRow("book.fill", "Jegyzet a gyakorlathoz") { sheet = .note(id) }
-                PCRule(inset: 66)
+                // Note, records and technique sit under the exercise's name now; the two swaps and ±1 set are one row
+                // each (owner, 2026-12-21: „van amit összevonni, van amit pici ikonnal kitenni").
                 pMenuRow("list.clipboard.fill", "Eligazítás — a mai edzés") { sheet = nil; onBriefing() }
                 PCRule(inset: 66)
-                pMenuRow("arrow.triangle.2.circlepath", "Ma mást csinálok helyette") { sheet = .swap(id, false) }
-                PCRule(inset: 66)
-                pMenuRow("calendar", "Lecserélem a mezociklusban is") { sheet = .swap(id, true) }
-                PCRule(inset: 66)
-                pMenuRow("medal.fill", "Rekordok") { sheet = .records(id) }
-                PCRule(inset: 66)
-                pMenuRow("camera.fill", "Technika") { openTechnique(id) }
-                PCRule(inset: 66)
-                pMenuRow("plus", "Egy szettel több") {
-                    session.addSet(to: id); sheet = nil; say("Egy szettel több")
-                }
-                if let e, e.setCount - 1 >= max(1, e.logged.count) {
-                    PCRule(inset: 66)
-                    pMenuRow("minus", "Egy szettel kevesebb") {
-                        session.dropSet(from: id); sheet = nil; say("Egy szettel kevesebb")
-                    }
-                }
+                PKozbenSwapRow(today: { sheet = .swap(id, false) }, forGood: { sheet = .swap(id, true) })
                 PCRule(inset: 66)
                 pMenuRow("dumbbell.fill", "Foglalt a gép — mást csinálok most") { sheet = .pick }
                 PCRule(inset: 66)
@@ -147,6 +131,15 @@ extension WorkoutPlayer {
                     say("Kihagyva — az összegzés nem büntet érte")
                     if step == .finish { onFinish() }
                 }
+            }
+            if let e {
+                PCStepper(label: "Szettek", value: "\(e.setCount)",
+                          onDown: {
+                              guard e.setCount - 1 >= max(1, e.logged.count) else { return }
+                              session.dropSet(from: id); say("Egy szettel kevesebb")
+                          },
+                          onUp: { session.addSet(to: id); say("Egy szettel több") })
+                .frameProbe("menu.sets")
             }
             PCTray {
                 pMenuRow("flag.checkered", left > 0 ? "Befejezem az edzést · \(left) szett hátra" : "Lezárom az edzést") {
