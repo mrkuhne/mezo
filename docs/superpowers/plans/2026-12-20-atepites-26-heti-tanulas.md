@@ -129,3 +129,19 @@ clears the last week's tiles; the Miért group keeps its heading (only the headl
 read as buttons. Left as in the classic page (parity, not new): the collecting dial shows while history first loads,
 and a failed first load with nothing cached reads „Még nem tanultam". The weeks strip fits the 12 weeks the client asks
 for; more weeks would need wider spacing.
+
+## Owner round 2 (2026-12-21, decision #290)
+
+His words: „most a heti tanulás felett van üres tér, az ne legyen, és alá menjen be a kcal változás. kcal alap nem kell,
+tegyünk kcal ikont a második szám mellé. frissült nem kell. a mennyi kell a tanulásgoz szekció fölösleges, mert duplázva
+van az info, vegyük ki. korábbi hetek minek van itt? jobb fentre max tegyünk egy history ikont és ott ha megnyitod vigyen
+egy korábbi hetek oldalra, ahol lehet nézegetni korábbi heteket, de ennyi, ide nem kell."
+
+Done: the base before → after under the week beside the figure (figure 176 pt, no empty space above the title), the
+clay kcal flame by the new value, no unit text, no status pill (the status is in the VoiceOver label); the coloured
+card remains only for loading and „Még nem tanultam". „Mennyi kell a tanuláshoz" removed (`PHTNeedRow`, `PHTCollecting`
+gone; the collecting count stays in the „i" sheet's „Az elején" part). Korábbi hetek: a clock round button in the head
+(only when there are weeks) pushes `PHTHistoryPage` (scene `naptar`, the strip, the legend, one row a week, latest
+first); a pick opens that week on the page with the older-week note and „Legutóbbi hét". Parity rows 6 (status pill),
+22 (gauge) and 24 (history on the page) change accordingly: the pill and the gauge removed on his word, the history
+moved.
