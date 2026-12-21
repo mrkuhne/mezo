@@ -8,8 +8,14 @@ struct OtherDaySheet: View {
     let choices: [OtherDayChoice]
     let hue: Hue
     let onPick: (UUID) -> Void
+    @Environment(\.dismiss) var dismissSheet
 
     var body: some View {
+        // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`).
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    private var classicFace: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Másik nap", title: "Melyik napot csinálod ma?", scene: "naptar") {
             VKGlassCard(padding: 0) {
                 VStack(spacing: 0) {

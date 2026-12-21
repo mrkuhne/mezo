@@ -7,8 +7,9 @@ struct RestEndSheet: View {
     let userKey: String
     var onChanged: () -> Void = {}
     private let alarms: AlarmScheduling
-    @State private var mode: RestEndMode
-    @State private var denied = false
+    @State var mode: RestEndMode
+    @State var denied = false
+    @Environment(\.dismiss) var dismissSheet
 
     init(hue: Hue, userKey: String, alarms: AlarmScheduling = SystemAlarmScheduler(), onChanged: @escaping () -> Void = {}) {
         self.hue = hue; self.userKey = userKey; self.alarms = alarms; self.onChanged = onChanged
@@ -16,6 +17,11 @@ struct RestEndSheet: View {
     }
 
     var body: some View {
+        // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`), same state and writes.
+        if PorcelanLook.on { porcelainFace.pcSheetStyle([.large]).environment(\.pcSkin, .edzes) } else { classicFace }
+    }
+
+    private var classicFace: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Pihenő vége", scene: "szunet") {
             VStack(alignment: .leading, spacing: 12) {
                 Text("Mi szóljon, ha lezárt telefonnál lejár a pihenő?")
@@ -66,7 +72,7 @@ struct RestEndSheet: View {
         .frameProbe("restend.\(title)")
     }
 
-    private func choose(_ m: RestEndMode) {
+    func choose(_ m: RestEndMode) {
         guard m != mode else { return }
         guard m == .alarm else { denied = false; commit(.vibrate); return }
         Task {

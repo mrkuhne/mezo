@@ -7,7 +7,7 @@ import BoopDesign
 // ones in `WorkoutPlayer.swift`; the canon's sheet frame (`PCSheetPage`: the title big, a round close, the one saving
 // action as a filled round button). The exercise's name, the old frame's eyebrow, is the quiet rose line under the title.
 //
-// The swap, the records, the technique video and the gym open in today's look until row 17 („Edzés aloldalai").
+// The swap, the records, the technique video and the gym: row 17 („Edzés aloldalai", `Porcelan/EdzesAloldalak/`).
 
 extension WorkoutPlayer {
     @ViewBuilder func porcelainSheet(for sheet: PlayerSheet) -> some View {
@@ -16,7 +16,12 @@ extension WorkoutPlayer {
         case .editSet(let id): pEditSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle()
         case .exerciseMenu(let id): pMenuSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle()
         case .pick: pPickSheet.environment(\.pcSkin, .edzes).pcSheetStyle()
-        case .swap, .records, .technique, .gym: self.sheet(for: sheet)
+        // Row 17 (`Porcelan/EdzesAloldalak/`): the swap, the records, the technique video and the gym in Porcelán too,
+        // full height as before; each old sheet picks its Porcelán face itself.
+        case .swap(let id, let whole): swapSheet(id, wholeBlock: whole).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
+        case .records(let id): recordsSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
+        case .technique(let id): techniqueSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
+        case .gym: gymSheet?().environment(\.pcSkin, .edzes).pcSheetStyle([.large])
         }
     }
 
