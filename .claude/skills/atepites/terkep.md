@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 26 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Szakértők, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 27 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291), a Testadatok kész (25, #295) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Szakértők, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -70,7 +70,7 @@
 |---|---|---|---|---|---|
 | 24 | Súly | a Súly oldala három füllel (Ma · Test · Napló), magyarázó lap | 560 | igen (más alakban, türkiz) | kész 2026-12-20 (`mezo-r36n9.421.16`, #287) |
 | 24b | Alvás | az Alvás oldala és lapja | ~400 | képek megvannak | kész 2026-12-20 (`mezo-r36n9.421.16`, #287) |
-| 25 | Testadatok | Testadatok oldala, beállító varázsló, szerkesztő lapok | ~2 000 | igen (oldal) | hátra |
+| 25 | Testadatok | Testadatok oldala, beállító varázsló, szerkesztő lapok | ~2 000 | igen (oldal) | **kész** (2026-12-21, `mezo-r36n9.421.31`, #295, beolvasztás: `feat/atepites-25-testadatok`; az oldal és az öt testadat-lap új kinézetben, válogatva (#292): 28 elöl, 2 ajtó mögött, 5 elhagyva; a varázsló, a cél- és az alvásidő-lap csak kikapcsolt Rutinnal nyílik, ezért régi marad (tulajdonos: „Mehet így”); a Kaja beállítások és a Koffein-stop lapja az Étel soráé (16)) |
 | 26 | Heti tanulás | a Heti tanulás oldala és kártyája | ~1 000 | részben | kész 2026-12-21 (`mezo-r36n9.421.34`, #288) |
 
 ## Rutin és szokások

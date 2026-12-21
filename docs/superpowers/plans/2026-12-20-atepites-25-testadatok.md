@@ -58,13 +58,13 @@ for both of his corrections in the last commit.
 
 ## Kész, ha…
 
-- [ ] every parity row reachable (elöl or ajtó mögött) or dropped by the owner (the five above), with a still or test; `elso-valtozat.md` §3 ticked; switch off unchanged (app tests pass, one still)
-- [ ] both entries land on the new page; light, dark, largest text, smallest iPhone, loading / empty / error / offline
-- [ ] VoiceOver: every control labelled, removed words in labels, figures hidden
-- [ ] canon: one coloured card, violet, one scene, `PCSymbol`, drawn controls
-- [ ] `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors
-- [ ] books: `terkep.md` row 25, `docs/features/boop-ios.md`, roadmap, decision in `14-decisions.md`
-- [ ] merged to main and pushed; phone install by the coordinator on the owner's word
+- [x] every parity row reachable (elöl or ajtó mögött) or dropped by the owner (the five above), with a still or test; `elso-valtozat.md` §3 ticked; switch off unchanged (app tests pass, one still) — fresh review: old sheet behaviour-identical, every route reachable
+- [x] both entries land on the new page (shell route `.testadatok(.page)`); light, dark, largest text (legend and goal row stack), smallest iPhone (SE 3rd gen), loading / empty / error / offline (no saved data); real-scroll header shelf
+- [x] VoiceOver: every control labelled, removed words in labels, figures hidden
+- [x] canon: one coloured card, violet, one scene, `PCSymbol`, drawn controls
+- [x] `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors (app 1236 passed; EsteFlowTests and kit MorningClientTests failed under load, passed alone — known `mezo-r36n9.501` / `.217`)
+- [x] books: `terkep.md` row 25, `docs/features/boop-ios.md`, roadmap, decision in `14-decisions.md`
+- [x] merged to main and pushed; [ ] phone install by the coordinator on the owner's word
 
 ## Amire most adsz engedélyt
 
