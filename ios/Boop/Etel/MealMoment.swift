@@ -186,8 +186,12 @@ private struct MealMomentPresenter: ViewModifier {
         content
             .sheet(item: Binding(get: { [p = model.presented] in p }, set: { if $0 == nil { model.dismissMoment() } }),
                    onDismiss: { model.momentGone() }) { moment in
-                MealMomentSheet(moment: moment) { model.openDetails() }
-                    .onAppear { model.sheetShown() }
+                // the Porcelán face behind the switch (`mezo-r36n9.421.41`); the gate and the details page are shared
+                Group {
+                    if PorcelanLook.on { PMealMomentSheet(moment: moment) { model.openDetails() } }
+                    else { MealMomentSheet(moment: moment) { model.openDetails() } }
+                }
+                .onAppear { model.sheetShown() }
             }
             .fullScreenCover(item: Binding(get: { [d = model.details] in d }, set: { if $0 == nil { model.details = nil } }),
                              onDismiss: { model.detailsGone() }) { meal in

@@ -1,0 +1,73 @@
+import Foundation
+import Testing
+import BoopCore
+import BoopDesign
+@testable import Boop
+
+/// Átépítés 13 · Étkezés rögzítése (`mezo-r36n9.421.41`): the Porcelán capture shares the old sheet's model and its
+/// opening moves; these pin the shared opening and the new face's pure choices.
+@MainActor struct EtelRogzitesPorcelanTests {
+    struct NoDrafter: MealDrafting {
+        func draft(date: Date, text: String?, photo: Data?, barcode: String?) async throws -> MealDraft {
+            MealDraft(date: "2026-12-21", slot: "lunch", title: nil, items: [])
+        }
+    }
+
+    private func model() -> MealComposerModel {
+        MealComposerModel(drafter: NoDrafter(), saver: { _, _, _ in throw FoodFetchError.offline }, outbox: nil)
+    }
+
+    /// Every entrance opens the same step in both looks (`MealComposerModel.begin`, shared by the two sheets).
+    @Test func everyEntranceOpensItsStep() async {
+        let photo = model(); #expect(await photo.begin(MealStart(entrance: .photo)) == .photo); #expect(photo.stage == .pick)
+        let text = model(); #expect(await text.begin(MealStart(entrance: .text)) == .type)
+        let pick = model(); #expect(await pick.begin(MealStart(entrance: .pick)) == .none); #expect(pick.stage == .pick)
+        let barcode = model(); _ = await barcode.begin(MealStart(entrance: .barcode)); #expect(barcode.stage == .barcode)
+        let pantry = model(); _ = await pantry.begin(MealStart(entrance: .pantry)); #expect(pantry.stage == .pantry)
+        let recipe = model(); _ = await recipe.begin(MealStart(entrance: .recipe)); #expect(recipe.stage == .recipes)
+        let usual = model(); _ = await usual.begin(MealStart(entrance: .usual)); #expect(usual.stage == .usuals)
+        let facts = LookupItem(name: "Joghurt", per: 100, unit: "g", kcal: 60, proteinG: 4, carbsG: 5, fatG: 3, allergens: [:])
+        let serving = model(); _ = await serving.begin(MealStart(entrance: .serving, serving: facts))
+        #expect(serving.stage == .serving)
+        #expect(serving.scanned?.item.name == "Joghurt")
+    }
+
+    /// The folded „Mikor" row says the window, and the moment only when it is not now (owner: the time of a logged
+    /// meal does not matter; here it is the value being set).
+    @Test func whenRowSaysTheWindowAndOnlyAnOtherMoment() {
+        let cal = Calendar.current
+        let now = Date()
+        #expect(PMealWhenRow.label(slot: "Ebéd", at: now, now: true) == "Most · Ebéd")
+        let yesterday = cal.date(bySettingHour: 19, minute: 30, second: 0, of: cal.date(byAdding: .day, value: -1, to: now)!)!
+        #expect(PMealWhenRow.label(slot: "Vacsora", at: yesterday, now: false) == "Vacsora · tegnap 19:30")
+        let earlier = cal.date(bySettingHour: 0, minute: 5, second: 0, of: now)!
+        #expect(PMealWhenRow.label(slot: "Reggeli", at: earlier, now: false) == "Reggeli · ma 00:05")
+    }
+
+    /// Four equal values; a value the label lacks reads „–", never a made-up zero, and VoiceOver hears it in words.
+    @Test func macroLineNeverMakesUpAZero() {
+        #expect(PMealMacroLine.text(.kcal, 612.4) == "612 kcal")
+        #expect(PMealMacroLine.text(.protein, 41.6) == "42")
+        #expect(PMealMacroLine.text(.fat, nil) == "–")
+        #expect(PMealMacroLine.spoken(kcal: 612, p: 41, c: nil, f: 22)
+                == "fehérje 41 gramm, szénhidrát nincs adat, zsír 22 gramm, 612 kilokalória")
+    }
+
+    /// The capture's doors wear the „+" panel's icons, so a door looks the same wherever it opens from; all but the
+    /// barcode (drawn on the panel too) are clay pictures.
+    @Test func doorsWearThePanelsIcons() {
+        #expect(PMealDoorRow.recipe == PCapturePanel.symbol(.meal(.recipe, text: "")))
+        #expect(PMealDoorRow.pantry == PCapturePanel.symbol(.meal(.pantry, text: "")))
+        #expect(PMealDoorRow.barcode == PCapturePanel.symbol(.meal(.barcode, text: "")))
+        #expect(PMealDoorRow.photo == PCapturePanel.symbol(.meal(.photo, text: "")))
+        for symbol in [PMealDoorRow.recipe, PMealDoorRow.pantry, PMealDoorRow.usual, PMealDoorRow.photo, PMealDoorRow.gallery] {
+            #expect(PCIconSet.keys[symbol] != nil, "\(symbol) has no clay icon")
+        }
+    }
+
+    /// The working step reads the same steps as the old sheet.
+    @Test func workingStepsAreShared() {
+        #expect(MealScanView.steps(photo: true).first == "Megnézem a képet…")
+        #expect(MealScanView.steps(photo: false).count == 3)
+    }
+}
