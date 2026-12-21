@@ -91,13 +91,19 @@ struct PMaPage: View {
         .navigationDestination(isPresented: $szokasokRoom) {
             if let szokasok { SzokasokDoor.room(store: szokasok, onOpenLog: { onRoom($0.room) }) }
         }
-        .task(id: rutin != nil) { if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() } }
+        .task(id: rutin != nil) {
+            if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() }
+            #if DEBUG
+            // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { try? await Task.sleep(for: .seconds(1.2)); rutinPage = true }
+            #endif
+        }
         // the first days (mezo-r36n9.421.18): a done step stays ticked; the goal chosen without a weigh-in is applied
         // once, after the first one
         .onChange(of: firstSteps?.done) { _, done in if let done, let m = firstRunMemory { m.firstStepsDone.formUnion(done) } }
         .task(id: suly?.snapshot?.logs.isEmpty == false) { await applyFirstRunPlan() }
         .fullScreenCover(item: $rutinLaunch) { l in if let rutin { RutinWizardCover(launch: l, hub: rutin) } }
-        .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinPage(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
+        .navigationDestination(isPresented: $rutinPage) { if let rutin { RutinDoor.page(hub: rutin).vkZoomPage(rutinZoom).vkPage() } }
         .animation(reduceMotion ? nil : PCMotion.component, value: testadatok?.card)
         // a day change is never animated over the whole page: it would morph every text while the week's seat slides
         .onChange(of: scenePhase) { _, p in

@@ -1,0 +1,350 @@
+import SwiftUI
+import BoopCore
+import BoopDesign
+
+/// The Rutin page in Porcelán (row 27, `mezo-r36n9.421.32`). The same stores, the same wizard, the same close and stop
+/// actions and the same confirmations, word for word, as `RutinPage`; only the look is new:
+/// glance = the lead scene card (the season's name and dates, the week dial, the pace) · explore = the weight course,
+/// the three parts of the Rutin on one read-only shelf, the two chains · the two actions at the foot.
+struct PRutinPage: View {
+    let hub: RutinHub
+    @Environment(EvadStore.self) private var store: EvadStore?
+    /// The Súly snapshot: the latest weigh-in shown beside the trend (mezo-r36n9.337).
+    @Environment(SulyStore.self) private var suly: SulyStore?
+    @Environment(HabitStore.self) private var szokasok: HabitStore?
+    @Environment(\.planClient) private var plan
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The training block running now (mezo-r36n9.357): the close dialog offers to stop it too; nil = none runs.
+    @State private var runningBlock: WireBlock?
+    @State private var launch: RutinLaunch?
+    @State private var confirmClose = false
+    @State private var confirmStopBlock = false
+    @State private var closing = false
+    @State private var problem: String?
+    @State private var szokasokRoom = false
+    @State private var openPart: PRutinPart?
+    #if DEBUG
+    @State private var stillOpened = false
+    #endif
+
+    var body: some View {
+        PRutinBackPage(onClose: { dismiss() }) {
+            if let o = overview {
+                content(o)
+            } else if loading {
+                skeleton
+            } else if let failed = failure {
+                status(failed)
+            } else {
+                empty
+            }
+        }
+        .fullScreenCover(item: $launch) { l in RutinWizardCover(launch: l, hub: hub) }
+        .navigationDestination(isPresented: $szokasokRoom) { if let szokasok { SzokasokDoor.room(store: szokasok) } }
+        .navigationDestination(item: $openPart) { PRutinPartPage(part: $0).vkPage() }
+        .confirmationDialog("Lezárod a Rutint?", isPresented: $confirmClose, titleVisibility: .visible) {
+            if let block = runningBlock {
+                Button("Lezárom az edzésblokkal együtt", role: .destructive) { Task { await close(stopping: block) } }
+                    .accessibilityHint("A Rutin és az edzésblokkod (\(block.title)) is ma véget ér")
+                Button("Csak a Rutint zárom le") { Task { await close(stopping: nil) } }
+                    .accessibilityHint("Az edzésblokk fut tovább, az Edzésben továbbra is látod a napjait")
+            } else {
+                Button("Lezárom", role: .destructive) { Task { await close(stopping: nil) } }
+            }
+            Button("Mégse", role: .cancel) {}
+        } message: {
+            if let block = runningBlock {
+                Text("A Rutin ma véget ér. Az edzésblokkod (\(block.title)) még fut: ha nem állítod le, az Edzés továbbra is mutatja a napjait. Az adataid megmaradnak.")
+            } else {
+                Text("A Rutin ma véget ér. Az adataid megmaradnak.")
+            }
+        }
+        .confirmationDialog("Leállítod az edzésblokkot?", isPresented: $confirmStopBlock, titleVisibility: .visible) {
+            Button("Leállítom", role: .destructive) { Task { await stopBlock() } }
+            Button("Mégse", role: .cancel) {}
+        } message: { Text("Ma véget ér, az Edzés nem mutat több napot belőle. Az eddigi edzéseid megmaradnak.") }
+        .task {
+            await store?.load(); await suly?.load()
+            runningBlock = try? await plan?.runningBlock()
+            #if DEBUG
+            if PRutinPreview.state == "block" { runningBlock = PRutinPreview.block }
+            // stills: `-pRutinPart edzes|etel|alvas|suly` opens a part's page
+            if !stillOpened, let k = UserDefaults.standard.string(forKey: "pRutinPart"), let part = PRutinPart(rawValue: k) {
+                stillOpened = true
+                try? await Task.sleep(for: .seconds(0.8)); openPart = part
+            }
+            #endif
+        }
+    }
+
+    // MARK: State (a DEBUG still can force one: `-pRutinState loading|empty|offline|failed|block`)
+
+    private var overview: EvadOverview? {
+        #if DEBUG
+        if ["loading", "empty", "offline", "failed", "block"].contains(PRutinPreview.state) { return nil }
+        #endif
+        return store?.overview
+    }
+    private var loading: Bool {
+        #if DEBUG
+        if PRutinPreview.state == "loading" { return true }
+        if PRutinPreview.state != nil { return false }
+        #endif
+        return store?.loading ?? false
+    }
+    private var failure: PlanFetchError? {
+        #if DEBUG
+        switch PRutinPreview.state {
+        case "offline": return .offline
+        case "failed": return .server
+        case "empty", "block": return nil
+        default: break
+        }
+        #endif
+        return store?.problem
+    }
+
+    // MARK: The running Rutin
+
+    @ViewBuilder private func content(_ o: EvadOverview) -> some View {
+        lead(o)
+        if store?.offline == true, let age = store?.ageText {
+            Text(age).font(PCFont.footnote).foregroundStyle(PC.ink3)
+        }
+        parts(o)
+        // an insight the parts do not own stays on the page
+        ForEach(o.insights.filter { PRutinPart.of(insight: $0.key) == nil }, id: \.key) { PCAtlasNote(title: $0.title, text: $0.body) }
+        if SzokasokFeature.enabled, let szokasok { PRutinChainsTile(store: szokasok) { szokasokRoom = true } }
+        VStack(alignment: .leading, spacing: 12) {
+            if let problem { problemLine(problem) }
+            PCPrimaryButton("Rutin módosítása", symbol: "pencil") { launch = hub.modifyLaunch(o.season) }
+            PCSecondaryButton(closing ? "Lezárom…" : "Rutin lezárása", destructive: true) { confirmClose = true }
+                .disabled(closing)
+        }
+    }
+
+    /// The hero: the season's name and dates beside the figure; the week and the weeks road on the white panel.
+    private func lead(_ o: EvadOverview) -> some View {
+        let h = o.head
+        return PCSceneCard(hue: PRutin.hue, scene: "cel", object: "pc-obj-test", fallback: "target", height: 150) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(h.title).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+                Text(PRutinLines.dates(start: o.season.startDate, end: o.season.endDate))
+                    .font(PCFont.footnote).foregroundStyle(PC.ink2)
+            }
+        } foot: {
+            // owner, 2026-12-21: one unit only — „7. hét" and the weeks as the Ma card's road, no dial, no pace pill
+            // (the pace lives on the Súly page)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("\(h.week). hét").font(PCFont.number(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                PRutinWeekRoad(week: h.week, weeks: h.weeks)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(h.week). hét a \(h.weeks) hétből")
+        }
+    }
+
+    /// The four parts as tiles, two by two (one under the other at the largest sizes); a tap opens the part's page.
+    private func parts(_ o: EvadOverview) -> some View {
+        let p = o.pillars
+        let a = o.adherence
+        let sport = p.block.sport.count
+        let tiles: [PRutinPartTile] = [
+            PRutinPartTile(part: .edzes, value: "heti \(p.block.gymDays.count) nap",
+                           line: sport > 0 ? "+ \(sport) sport · \(p.block.title ?? "edzésblokk")" : p.block.title,
+                           count: PRutinLines.count(.edzes, a)) { openPart = .edzes },
+            PRutinPartTile(part: .etel, value: p.food.trainDayKcal.map { "\($0)\u{00A0}kcal" } ?? "–",
+                           line: p.food.proteinG.map { "edzésnapon · \($0)\u{00A0}g fehérje" } ?? "edzésnapon",
+                           count: PRutinLines.count(.etel, a)) { openPart = .etel },
+            PRutinPartTile(part: .alvas, value: p.sleep.needMin.map(PRutinLines.hm) ?? "–",
+                           line: p.sleep.bedtime.map { "lefekvés \($0)" },
+                           count: PRutinLines.count(.alvas, a)) { openPart = .alvas },
+            PRutinPartTile(part: .suly, value: o.weight.trendKg.map { "\(evadKg($0))\u{00A0}kg" } ?? "nincs mérés",
+                           line: ((o.weight.trendKg == nil ? [] : ["trend"]) + [(o.weight.targetKg ?? p.weight.targetKg).map { "cél \(evadKg($0)) kg" }
+                                ?? (o.weight.band ?? p.weight.band).map { "sáv \(evadBandText($0))" }].compactMap { $0 })
+                                .joined(separator: " · "),
+                           count: nil, course: (o.weight.series + o.weight.projection).map { Optional($0.kg) }) { openPart = .suly },
+        ]
+        return VStack(alignment: .leading, spacing: 12) {
+            Text("A Rutinod részei").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            if typeSize.isAccessibilitySize {
+                VStack(spacing: 12) { ForEach(tiles, id: \.part) { $0 } }
+            } else {
+                Grid(horizontalSpacing: 12, verticalSpacing: 12) {
+                    GridRow { tiles[0]; tiles[1] }
+                    GridRow { tiles[2]; tiles[3] }
+                }
+            }
+        }
+    }
+
+    // MARK: Loading, failure, no Rutin
+
+    private var skeleton: some View {
+        VStack(alignment: .leading, spacing: PC.groupGap) {
+            PCBone(height: 230, radius: PC.tileRadius)
+            PCBone(height: 150, radius: PC.tileRadius)
+            PCBone(height: 190, radius: PC.tileRadius)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Töltöm a Rutinodat")
+    }
+
+    /// No overview and the server could not be read: one line and a retry (the old page showed „Nincs futó Rutinod").
+    private func status(_ error: PlanFetchError) -> some View {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
+            HStack(spacing: 12) {
+                PCGlyphSeat(error == .offline ? "wifi.slash" : "exclamationmark.triangle.fill", hue: .neutral, size: 40)
+                Text(evadErrorText(error)).font(PCFont.body).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                PCRoundButton("arrow.clockwise", label: "Újra") { Task { await store?.load(force: true) } }
+            }
+        }
+    }
+
+    private var empty: some View {
+        VStack(alignment: .leading, spacing: PC.groupGap) {
+            PCSceneCard(hue: PRutin.hue, scene: "tervez", object: "pc-obj-test", fallback: "sparkles", height: 150) {
+                Text("Nincs futó Rutinod").font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                if let problem { problemLine(problem) }
+                PCPrimaryButton("Építsük fel", symbol: "plus") { launch = hub.startLaunch() }
+            }
+            // A block left running without a Rutin (mezo-r36n9.357): Edzés no longer ends blocks, so it is ended here.
+            if let block = runningBlock {
+                PCWell(padding: PC.tilePadding, radius: PC.tileRadius) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack(alignment: .top, spacing: 12) {
+                            PCGlyphSeat("dumbbell.fill", hue: .load, size: 38)
+                            Text("Még fut egy edzésblokkod (\(block.title)), ezért az Edzés mutatja a napjait.")
+                                .font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        }
+                        PCSecondaryButton(closing ? "Leállítom…" : "Leállítom az edzésblokkot", destructive: true) {
+                            confirmStopBlock = true
+                        }
+                        .disabled(closing)
+                    }
+                }
+            }
+        }
+    }
+
+    private func problemLine(_ text: String) -> some View {
+        Text(text).font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+    }
+
+    // MARK: Actions (the old page's, unchanged)
+
+    /// Closes the Rutin and, when `block` is given, the running training block with it (mezo-r36n9.357).
+    func close(stopping block: WireBlock?) async {
+        guard let season = store?.overview?.season else { return }
+        closing = true; problem = nil
+        defer { closing = false }
+        let plan = self.plan
+        do throws(PlanFetchError) {
+            let outcome = try await RutinClose.run(
+                closeSeason: { () async throws(PlanFetchError) in try await hub.close(season) },
+                blockId: block?.id,
+                closeBlock: { (id: String) async throws(PlanFetchError) in
+                    guard let plan else { throw .offline }
+                    _ = try await plan.closeBlock(id: id, selfEval: nil)
+                })
+            await store?.load(force: true)
+            switch outcome {
+            case .done: dismiss()
+            case .blockStillRunning:
+                runningBlock = try? await plan?.runningBlock()
+                problem = "A Rutin lezárult, de az edzésblokkot nem sikerült leállítani. Próbáld újra lent."
+            }
+        } catch { problem = evadErrorText(error) }
+    }
+
+    /// Ends a block that runs without a Rutin (mezo-r36n9.357).
+    func stopBlock() async {
+        guard let block = runningBlock, let plan else { problem = evadErrorText(.offline); return }
+        closing = true; problem = nil
+        defer { closing = false }
+        do throws(PlanFetchError) {
+            _ = try await plan.closeBlock(id: block.id, selfEval: nil)
+            runningBlock = nil
+        } catch {
+            problem = error == .offline ? evadErrorText(error) : "Az edzésblokkot nem sikerült leállítani. Próbáld újra később."
+        }
+    }
+}
+
+/// The two chains at a glance (spec §4.9), as the old page's tile: a small dial and the streak each; a tap opens
+/// the Szokások page.
+struct PRutinChainsTile: View {
+    let store: HabitStore
+    let open: () -> Void
+
+    var body: some View {
+        let chains = Array(store.chains.filter(\.isActive).prefix(2))
+        Button(action: open) {
+            PCTile {
+                VStack(alignment: .leading, spacing: 14) {
+                    HStack {
+                        Text("Szokások").font(PCFont.tile).foregroundStyle(PC.ink)
+                        Spacer(minLength: 8)
+                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+                            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                    }
+                    if chains.allSatisfy({ $0.habits.isEmpty }) {
+                        Text("Még nincs láncod. Építs egyet a reggeledre vagy az estédre.").font(PCFont.footnote)
+                            .foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    } else {
+                        ViewThatFits(in: .horizontal) {
+                            HStack(alignment: .top, spacing: 12) { ForEach(chains, id: \.key) { half($0) } }
+                            VStack(alignment: .leading, spacing: 12) { ForEach(chains, id: \.key) { half($0) } }
+                        }
+                    }
+                }
+            }
+        }
+        .buttonStyle(PCPress())
+        .accessibilityHint("Megnyitja a Szokások szobát")
+    }
+
+    private func half(_ c: SzChainView) -> some View {
+        let h = PSz.hue(c.hue)
+        let days = c.streak?.streakDays ?? 0
+        return HStack(spacing: 10) {
+            PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 48, valueText: "\(c.done)/\(c.total)",
+                   accessibilityName: c.title)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(c.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.8)
+                HStack(spacing: 4) {
+                    PCSymbol(days == 0 ? "arrow.counterclockwise" : "flame.fill").font(.caption.weight(.semibold))
+                        .foregroundStyle(days == 0 ? PC.ink3 : h.strong)
+                    if days > 0 {
+                        Text("\(days)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
+                    }
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(c.title), \(c.done) kész, összesen \(c.total). \(PSzWeekBeads.spoken(c.streak))")
+    }
+}
+
+#if DEBUG
+/// Stills: `-pMaOpen rutin` opens the page from Ma; `-pRutinState loading|empty|offline|failed|block` forces a state.
+enum PRutinPreview {
+    static var state: String? { UserDefaults.standard.string(forKey: "pRutinState") }
+    static var block: WireBlock? {
+        let json = #"{"id":"preview-block","title":"Erő · 8 hét","status":"ACTIVE","weeks":8,"currentWeek":3,"phaseCurve":[]}"#
+        return try? JSONDecoder().decode(WireBlock.self, from: Data(json.utf8))
+    }
+}
+#endif

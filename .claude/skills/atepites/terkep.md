@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 24 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel és a Szakértők oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 25 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel és a Szakértők oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -77,7 +77,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 27 | Rutin oldala | a Rutin oldala és kártyája | ~2 000 | nem | hátra |
+| 27 | Rutin oldala | a Rutin oldala és kártyája | ~2 000 | nem | kész 2026-12-21 (`mezo-r36n9.421.32`, #293) |
 | 28 | Rutin varázsló | a húszlépéses felépítő | ~2 000 | nem (a lépések szándékosan karakter nélkül) | hátra |
 | 29 | Szokások | Szokások oldala, egy szokás oldala, láncszerkesztő, „Atlas javasol" | ~1 330 | nem | **kész** (2026-12-19, `mezo-r36n9.421.25`, beolvasztás: `feat/atepites-29-szokasok`, #282; 64 / 64 megvan, türkiz (a Ma színe, a tulajdonos választása), a láncok a saját színükben; új minta: a lánc kötele, a napok rácsa; ajtó: Ma kártya, értesítés, Rutin) |
 | 29b | Szokás varázsló | az új szokás hétlépéses varázslója (szerkesztés, javaslatból és kísérletből indítva is) | ~900 | nem | hátra (addig a régi kinézetben nyílik; a lépés-oldalt a 9. és a 30. sor is most tervezi, azt vegye át) |

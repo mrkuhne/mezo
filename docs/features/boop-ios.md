@@ -2560,6 +2560,26 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   a first-week programme `.515`, the „A Boop…" permission texts `.421.28`, the preview user's name `.516`, the chat's
   first-days empty page `.421.29`.
 
+### Porcelán Rutin oldala — the page and its parts (row 27, `mezo-r36n9.421.32`, 2026-12-21)
+
+- **Door:** `RutinDoor.page(hub:)` (`ios/Boop/Porcelan/Rutin/PRutinParts.swift`) picks `PRutinPage` with `PorcelanLook.on`,
+  else today's `RutinPage`; `MaPage` and `PMaPage` (the Ma card and the running Rutin's scene in both looks) open it.
+- **Page (`PRutinPage.swift`):** the same `EvadStore` / `SulyStore` / `HabitStore` / `planClient`; lead `PCSceneCard`
+  (scene `cel`, Ma's teal) with the name, the dates and „N. hét" over `PRutinWeekRoad`; four `PRutinPartTile`s
+  (Edzés · Étel · Alvás · Súly) showing `overview.adherence` (the seven days ending yesterday) through
+  `PRutinLines.count`; the Szokások tile opens `SzokasokDoor.room`; „Rutin módosítása" / „Rutin lezárása" and the
+  close / stop-block dialogs are the old page's, word for word; loading bones, an error card with „Újra", the empty
+  state with „Építsük fel" and the running-block stop. Insights with an unknown key stay on the page.
+- **Part pages (`PRutinDetail.swift`, `PRutinPartPage`, pushed with `.vkPage()`):** the part's tinted lead card, „Az
+  elmúlt 7 nap" (count and day marks from one `EvadClient.adherence(from:to:)` response; training marks from gym and
+  run sessions, as `trainingDone/Planned`), then Edzés: block, week plan, sport slots, the Rutin's weeks and
+  `upcoming`; Étel: the kcal frame, protein, allowed foods, recipes, NOVA; Alvás: need, base, anchor, bedtime,
+  average; Súly: trend and last weigh-in, the pace pill, `PRutinWeightChart` on dates (measured, plan, target / band),
+  target, band, date, change, pace verdict. `PRutinPart.of(insight:)` places `guard` / `learned_expenditure` /
+  `short_night_intake`.
+- **Tests:** `ios/BoopTests/PRutinLinesTests.swift`. DEBUG stills: `-pMaOpen rutin`, `-pRutinPart <part>`,
+  `-pRutinBottom YES`, `-pRutinState loading|empty|offline|failed|block`.
+
 ### Porcelán „Mit tud rólam Atlas” (row 6, `mezo-r36n9.421.35`, 2026-12-21)
 
 - **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen` when `PCLook.on`, else the old page; the
