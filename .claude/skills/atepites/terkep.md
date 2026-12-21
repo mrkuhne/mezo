@@ -57,7 +57,7 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés; a lejátszóból nyíló csere, rekordok, technikavideó, terem, „Pihenő vége" és „A terv szerint csináltam" lapok (18 után) | ~3 000 | részben | hátra |
+| 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés; a lejátszóból nyíló csere, rekordok, technikavideó, terem, „Pihenő vége" és „A terv szerint csináltam" lapok (18 után) | ~3 000 | részben | folyamatban (`mezo-r36n9.421.43`) |
 | 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül; a pihenőn a padon ülő jelenet marad) | kész 2026-12-21 (`mezo-r36n9.421.40`, #296) |
 | 19 | Edzés eleje és vége | eligazítás, „Miért ez?", zárás, a nap eredménye, záró jegyzet (a technikavideó a 17-ben) | ~2 500 | nem | **kész** (2026-12-22, `mezo-r36n9.421.42`, beolvasztás: `claude/atepites-19-edzes-eleje-vege-1ffd28`, #300; a zárás két lépése egy tagolt oldal lett, a küldetéskártyán nincs szám, az indoklás magyar mondatokban szól) |
 | 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
