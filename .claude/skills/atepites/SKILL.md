@@ -17,7 +17,7 @@ Five files drive it, all in this folder:
 | `kanon.md` | The final look: grammar, colours, frame, text rules, character, icons, motion | Only §10 (new patterns), at the end of a run |
 | `terkep.md` | Every area of the app with its rebuild state, size and order | Every run, at start (claim) and end (done) |
 | `kepek.md` | Every character scene, icon and object that exists, and how each is used in code | A run that adds a picture |
-| `elso-valtozat.md` | What the first cut must already get right: the sorting table and the ten checks, from the owner's recurring corrections | A run that meets a new kind of correction (its §6) |
+| `elso-valtozat.md` | What the first cut must already get right: the sorting table and the checks, from the owner's recurring corrections | A run that meets a new kind of correction (its §6) |
 | `SKILL.md` | This procedure | Only when the owner changes how the rebuild works |
 
 ## 0. Standing decisions — do not re-litigate
@@ -85,7 +85,8 @@ only where the area knows them).
 
 **Parity list** — per screen, every control (what it does), every data field (where it comes from), every route out,
 every visible string that carries meaning, every accessibility label, every AI part (generated text, proposal,
-„miért?", memory, expert line). This list is the contract: each row ends the run as *megvan* with evidence.
+„miért?", memory, expert line). This list is the contract: each row ends the run reachable (*elöl* or *ajtó mögött*) with evidence, or dropped by the
+owner at the look OK (§0, #292).
 
 Also note what changed in the area since 2026-12-13 (`git log --since=2026-12-13 --oneline -- <paths>`) and whether
 the prototype already has a Porcelán version (`ios/Boop/Porcelan/<Area>/`): then the run is a *sync*, and the diff
@@ -130,7 +131,7 @@ page): show both in the look round with your pick.
 ## 5. The look, then one OK
 
 Build the first cut of the real screens behind the switch on the run's branch and open it in **your own simulator**,
-light and dark, with real-looking sample content. **Before he sees anything, tick the ten checks of
+light and dark, with real-looking sample content. **Before he sees anything, tick the checks of
 `elso-valtozat.md` §3 on every screen and fix the misses.** Leave the simulator panel open on the screen he should
 look at, show stills, say what to tap, and give the sorting table's result (what is in front, what went behind a
 door, what you would drop and why). **No paid picture call before
@@ -140,7 +141,7 @@ OK and shown in the final report. For `/atepites` this first cut
 is never HTML.
 
 Then one message asks for the OK of look and plan together (`superpowers:writing-plans`, in
-`docs/superpowers/plans/`): what he gets, the new patterns he just saw, the parity count („N elemből N elérhető: x elöl, y ajtó mögött, z elhagyásra javasolva"), the
+`docs/superpowers/plans/`): what he gets, the new patterns he just saw, the parity count („N elemből x elöl, y ajtó mögött, z elhagyásra javasolva"), the
 *Kész, ha…* list (§8), and **„Amire most adsz engedélyt"**: merge, phone install, the exact picture budget, files
 another issue owns. After the OK the run goes to the end without questions (`munkamenet` §After the plan OK).
 **One OK per run is the rule here**, also for a run of several screens with a picture budget (the owner asked for it
@@ -202,11 +203,12 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 - [ ] **Entries:** every entry of the area lands on the new screen with the switch on.
 - [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, the empty / loading /
       error / offline states, Reduce Motion; a past day where the area has one.
-- [ ] **VoiceOver:** every control labelled, every removed text carried by a label, the figure hidden.
+- [ ] **VoiceOver:** every control labelled, every moved or replaced text carried by a label (a row the owner dropped
+      is dropped here too), the figure hidden.
 - [ ] **Canon:** one coloured card, the area's hue, one scene, no title or subtitle that repeats; every symbol through
       `PCSymbol` (no bare `Image(systemName:)` for a symbol the set knows), controls drawn; checked against
       `kanon.md`, `kepek.md` and `docs/IZLES.md`.
-- [ ] **First cut:** the ten checks of `elso-valtozat.md` §3 ticked on every screen, also after his corrections.
+- [ ] **First cut:** the checks of `elso-valtozat.md` §3 ticked on every screen, also after his corrections.
 - [ ] **Speed:** a day or tab change mostly 34–42 frames of 42 (`-pcSlide YES`) where the area has one.
 - [ ] **Gates:** `xcodebuild test` for BoopKit and the app; `gen-codemap`; `lint-docs` 0 errors.
 - [ ] **Books:** `terkep.md` row, `kanon.md` §10 for new patterns, `docs/features/boop-ios.md`, the roadmap row and

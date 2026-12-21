@@ -23,21 +23,31 @@ Give every row of the parity list one place, and show him the result with the fi
 | **Ajtó mögött** | On the detail page of its card, or behind an icon button (`i`, history, calendar) | The default for history, full lists, explanations, breakdowns, settings of the thing |
 | **Elhagynám** | You propose to drop it | Only shown data or text: a duplicate, filler, a number nobody acts on. Never a control, an input, a route or a state. He decides at the look OK |
 
-The message with the first cut gives the three counts, lists every *Elhagynám* row with one reason each, and names
-anything that moved to another page. The first cut is built as proposed. A row he wants back goes back; a row he
-drops keeps its meaning for VoiceOver where another element carries it.
+The message with the first cut gives the three counts, names what is in front and why it earns the place, lists
+every *Elhagynám* row with one reason each, and names anything that moved to another page. It also says that the
+checks of §3 were ticked, and which one could not be met and why. The first cut is built as proposed. A row he wants
+back goes back.
+
+**Two ways to fail the sorting.** *Too much:* in front is the lead part plus at most five groups (`kanon.md` §2.7);
+more is a miss, whatever the reasons. *Too little:* every card in front still tells the state of its thing by itself,
+with one value or one graphic and one plain line („nem kapok róla elég infot", Rutin; „most sokkal kevesebb van
+rajta", Súly). Emptying the page is not curating.
+
+**VoiceOver.** A text that moved or was replaced by an icon or a graphic keeps its meaning in the label of the element
+that now carries it (`kanon.md` §5.4). A row he drops is dropped for VoiceOver too.
 
 ## 3. The ten checks
 
 Tick each against every screen of the first cut. A miss is fixed before he sees it, not after.
 
 1. **Only what matters is in front.** No old value struck through, no difference, no confidence or „±" number, no
-   time stamp, no count, unless he acts on it. „nagyon sok a bloat info" (Súly) · „az hogy hánykor logoltam tökre
+   time stamp, no count, unless that number is what the page is about (the change on Heti tanulás, the trend on
+   Súly). „nagyon sok a bloat info" (Súly) · „az hogy hánykor logoltam tökre
    nem fontos" (Étel) · „az áthúzott kalória nem kell" (Testadatok) · „jelentéktelen infok" (Rutin).
 2. **Nothing twice.** One fact in one place. What a graphic shows is not also written. What has a shared control
    (the „+", the header calendar) gets no second button on the page. A verdict and a message that say the same are one
    card. „fölösleges, mert duplázva van az info" (Heti tanulás) · „minek írjuk ki? látom" · „rögzítés nem kell, ott a
-   + gomb rá" (Súly) · „felesleges … a hétváltó sor … úgyis ott a naptár" (főoldalak, #267).
+   + gomb rá" · „mi a különbség a pályán vagy és az alatta lévő üzenet között?" (Súly).
 3. **Not everything on one card or one page.** One lead part on top, then a few cards, each about one thing, each
    opening its own detail page where the rich content lives. „minden be van tömörítve egy kártyára" (Súly) ·
    „egybefolyik és jelentéktelennek tűnik … ömlesztve" (Rutin) · „túl sok minden keveredik egy helyre" (Szakértők).
@@ -46,25 +56,28 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
    figyeljek, a trend indokolatlanul nagy" · „miért vannak eltérő betűk mindenhol?" (Súly) · „a felső rész nagyon
    kaotikus … nem kell külön méret" (Heti tanulás) · „három eltérő egység. nem jó így" (Rutin).
 5. **No grey subtitle or label under a number.** Number, unit and meaning are one line („x hét a célodig"). An icon
-   replaces a label. No section title the content gives away, no status badge. „szürke subtitlek vannak így
+   replaces a label. No section title the content gives away, no badge that only repeats the number or the sentence
+   beside it (the pills of `kanon.md` §10 stay). „szürke subtitlek vannak így
    összevissza … nem kell subtitle" (Súly) · „a kcal ne subtitle legyen" (Étel) · „a legutóbbi hét felirat nem kell …
    kcal alap nem kell, tegyünk kcal ikont" (Heti tanulás) · „nem kell a 4 egység címe" (Esti zárás).
 6. **No filler and no machine wording.** One whole, plain sentence about what is happening and what it means for
    him. No signs in the sentence (>, ±, →), no praise, no restating. „ilyen bullshit szövegek nem kellenek" (Heti
    tanulás) · „magyartalan és adat heavy … ebből nem értem mi a jóslat?" (Szakértők).
 7. **Sibling cards share one skeleton; reuse before you invent.** Same order (icon, sentence, state line), same
-   alignment, one row with the icon as on the neighbouring cards. An element that exists (the week strips, the
-   question deck, the stat cards) is used again, not redrawn another way. One colour per chart. „nincsen egységes
+   alignment, one row with the icon as on the neighbouring cards. An element that exists (the Rutin progress strips,
+   one per week with the past ones filled; the question deck; the stat cards) is used again, not redrawn another way. One colour per chart. „nincsen egységes
    struktúra" (Szakértők) · „legyen egy sorban az ikonnal mint a többi kártyán" (Testadatok) · „már van ilyen design.
    nem kell több" (Rutin) · „megint három különböző színt használunk" (Súly).
 8. **Every card has a speaking icon; every graphic reads without a legend.** The icon comes from the clay set
-   (`kepek.md`); if none fits, say so and ask for the icon in the plan's picture budget, never ship a vague one. Usual
+   (`kepek.md`); if none fits, the first cut uses the nearest one as a stand-in and says so, and the plan asks for
+   the new icon in its picture budget; a vague icon never ships. Usual
    actions are icon buttons (calendar, history, `i`), not word buttons. A chart must answer by itself what the line is
-   and where the goal is. The scene picture is large. „kapjon saját ikont a makró" (Étel) · „beszédes ikonokra"
+   and where the goal is. „kapjon saját ikont a makró" (Étel) · „beszédes ikonokra"
    (Rutin) · „kártyák saját ikonokkal" (Szakértők) · „nem értem most a csík az a cél vagy … mi a vége?" (Súly) · „a
    másik nap gomb béna, legyen egy kis naptár ikon" (Napló) · „ez a két bar nem tetszik" (onboarding).
 9. **The main view is one or two screens.** No endless scroll, no full list, no explanation in front: history, the
-   whole list and „who is who" sit behind an icon on their own page. „nem túl sok scrolling ez?" → „Csak ami számít"
+   whole list and „who is who" sit behind an icon on their own page. Judge it on the standard iPhone at the default
+   text size. „nem túl sok scrolling ez az oldalra?" → „Csak ami számít"
    (Étel, #278) · „tegyük egy info gomb mögé" (Szakértők) · „korábbi hetek minek van itt? … history ikon" (Heti
    tanulás) · „végtelen görgetés" (Napló).
 10. **He can see it, and nothing vanishes silently.** The first cut is open in the simulator panel on the screen he
@@ -72,7 +85,7 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
     (§2). The frame (bell, settings, wordmark, bottom bar) is not yours to change. „tedd ki simulatorba pls" (five
     sessions) · „miket vettünk le az oldalról?" · „eltűnt az értesítések és beállítások … azokat kérem vissza" (Súly).
 
-## 4. What he approved after the corrections
+## 4. What he approved after the corrections, and where he pointed
 
 - **Súly, Alvás** (#287): the figure on the left, three small stat cards beside it, each with its own small graphic;
   one card for the verdict with Atlas's sentence; lists as swipe cards; the long chart on its own page.
@@ -81,8 +94,9 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
 - **Heti tanulás** (#288, #290): title, date, then the one change as two numbers of the same size with an icon; no
   state badge; earlier weeks on their own page behind a history icon.
 - **Esti zárás** (#289): a short flow is full-screen steps, not one long page with numbered heads.
-- **Where he pointed for Rutin and Szakértők** (2026-12-21): a hero with the most important thing, under it door cards
-  with their own icon, one main number and a short line, each opening its own detailed page.
+- **Where he pointed for Rutin and Szakértők** (2026-12-21, not yet approved): a hero with the most important thing,
+  under it cards with their own speaking icon, each opening its own detailed page („legyen egy hero ahol a legfontosabb
+  adatot kitesszük", „mindegyiknek saját oldalán legyen kidolgozva a sok részletes információ").
 
 ## 5. When you are unsure
 
