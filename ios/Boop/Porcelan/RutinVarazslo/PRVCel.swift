@@ -83,21 +83,28 @@ struct PRVWeightWell: View {
     let now: Double
     let then: Double
     let weeks: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         let same = abs(then - now) < 0.05
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            if same {
-                Text("\(rtDec(now)) kg").foregroundStyle(PC.ink)
-            } else {
-                Text(rtDec(now)).foregroundStyle(PC.ink3)
-                PCSymbol("arrow.right").font(.title3.weight(.bold)).foregroundStyle(PC.ink3)
-                Text("\(rtDec(then)) kg").foregroundStyle(PC.ink).contentTransition(.numericText(value: then))
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                                  : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
+        layout {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                if same {
+                    Text("\(rtDec(now)) kg").foregroundStyle(PC.ink)
+                } else {
+                    Text(rtDec(now)).foregroundStyle(PC.ink3)
+                    PCSymbol("arrow.right").font(.title3.weight(.bold)).foregroundStyle(PC.ink3)
+                    Text("\(rtDec(then)) kg").foregroundStyle(PC.ink).contentTransition(.numericText(value: then))
+                }
             }
-            Spacer(minLength: 6)
+            .lineLimit(1).minimumScaleFactor(0.6)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 6) }
             Text(same ? "marad \(weeks) hétig" : "\(weeks) hét múlva").font(PCFont.bodyStrong).foregroundStyle(PRVChapter.cel.hue.text)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .font(PCFont.number(30, .semibold, relativeTo: .title))
-        .lineLimit(1).minimumScaleFactor(0.6)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 18).padding(.vertical, 16)
         .background { PCPressed(radius: PC.wellRadius) }
         .accessibilityElement(children: .ignore)

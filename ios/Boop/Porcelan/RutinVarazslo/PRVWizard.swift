@@ -178,13 +178,15 @@ struct PRVFoot: View {
     let step: RutinStep
     var title = "Tovább"
     var busy = false
+    /// Why this step cannot go on yet, when the step itself knows it (no programme picked); the model's own reason wins.
+    var hold: String?
     @Environment(RTModel.self) private var d
     @Environment(RTWizardFlow.self) private var flow
     @Environment(\.prvMove) private var move
 
     var body: some View {
         let problem = [.jovahagy, .program, .hangsuly].contains(step) ? flow.problem : nil
-        let blocked = d.blocked(on: step)
+        let blocked = d.blocked(on: step) ?? hold
         VStack(spacing: 8) {
             if problem == nil, blocked == nil, let status = d.netStatus {
                 HStack(spacing: 8) {

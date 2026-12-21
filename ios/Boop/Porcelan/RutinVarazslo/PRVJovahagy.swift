@@ -11,6 +11,7 @@ struct PRVJovahagy: View {
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @Environment(RTWizardFlow.self) private var flow
     @Environment(\.prvMove) private var move
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Row: Identifiable {
         let symbol: String
@@ -68,7 +69,7 @@ struct PRVJovahagy: View {
             .padding(.vertical, 4)
             .background { PCRaised(radius: PC.tileRadius) }
         } foot: {
-            PRVFoot(step: .jovahagy, title: PRVLines.approveTitle(d.draft))
+            PRVFoot(step: .jovahagy, title: typeSize.isAccessibilitySize ? PRVLines.approveShort(d.draft) : PRVLines.approveTitle(d.draft))
         }
     }
 }

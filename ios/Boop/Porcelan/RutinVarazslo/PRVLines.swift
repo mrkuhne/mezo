@@ -88,6 +88,10 @@ enum PRVLines {
             : draft.seasonId != nil ? "Jóváhagyom a változást"
             : draft.startToday ? "Jóváhagyom — ma indul" : "Jóváhagyom — hétfőn indul"
     }
+    /// The same at the accessibility text sizes, where the long one would be cut: the lead card says when it starts.
+    static func approveShort(_ draft: RutinDraft) -> String {
+        draft.needsProgramme ? "Programot választok" : "Jóváhagyom"
+    }
     /// What the approve means, in one sentence (today's footer line).
     static func approveMeans(_ draft: RutinDraft) -> String {
         draft.seasonId != nil ? "Jóváhagyás után a változás azonnal él."
