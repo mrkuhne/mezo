@@ -155,7 +155,7 @@ struct PMealPage: View {
 
 #if DEBUG
 /// `-peoDoor` opens its page once per launch.
-@MainActor enum PEOStill { static var opened = false }
+@MainActor enum PEOStill { static var opened = false, logged = false }
 #endif
 
 /// What the meal was made of: the recipe parts under their recipe's name, then the foods logged on their own — each

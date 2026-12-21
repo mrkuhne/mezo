@@ -61,6 +61,18 @@ extension RecipeDetailPage {
                 .onDisappear { moment.undo.commitAllNow() }
                 .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
                 .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
+                #if DEBUG
+                // stills: `-peoLog sheet|details` logs one serving; `details` then takes the moment sheet's „Részletek"
+                .task {
+                    guard let mode = UserDefaults.standard.string(forKey: "peoLog"), !PEOStill.logged else { return }
+                    PEOStill.logged = true
+                    try? await Task.sleep(for: .seconds(2))
+                    await log(recipe)
+                    guard mode == "details" else { return }
+                    try? await Task.sleep(for: .seconds(2.5))
+                    moment.openDetails()
+                }
+                #endif
         } else {
             PEtelBackPage(title: "Nincs meg ez a recept", onClose: onClose) {
                 PEONote(text: "Úgy tűnik, már nincs a könyvtáradban.", symbol: "questionmark.circle")
