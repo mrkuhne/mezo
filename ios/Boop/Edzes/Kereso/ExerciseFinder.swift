@@ -63,7 +63,10 @@ struct ExerciseFinder<Top: View>: View {
         _selection = State(initialValue: FinderSelection(initialSelection))
     }
 
-    var result: FinderResult {
+    var result: FinderResult { result(for: filters) }
+    /// The sections for given filters: the Porcelán face passes its own live binding's value, because a binding read
+    /// through a stored copy of this view hands back the value of its last update.
+    func result(for filters: FinderFilters) -> FinderResult {
         finderSections(items: items, history: history, filters: filters, excludedIds: excludedIds,
                        excludedNames: excludedNames, suggestions: suggestions, lacks: lacks)
     }
@@ -75,7 +78,7 @@ struct ExerciseFinder<Top: View>: View {
         // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PExerciseFinder.swift`) — the same inputs, the same
         // selection and path, the same `finderSections`; only the face differs.
         if PorcelanLook.on {
-            PExerciseFinder(finder: self, selection: $selection, path: $path)
+            PExerciseFinder(finder: self, selection: $selection, path: $path, filters: $filters)
         } else {
             classicBody
         }

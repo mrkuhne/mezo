@@ -40,7 +40,7 @@ extension SwapSheet {
                 PCChip("nem esik jól", selected: sore) { guarded { await toggleDiscomfort(!sore) } }
                     .frameProbe("swap.chip.nem esik jól")
             }
-            .lineLimit(1).minimumScaleFactor(0.8)
+            .lineLimit(1...3).fixedSize(horizontal: false, vertical: true)
             .disabled(off || busy)
             .opacity(off ? 0.4 : 1)
         }

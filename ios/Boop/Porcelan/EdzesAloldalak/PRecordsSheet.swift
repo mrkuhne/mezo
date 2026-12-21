@@ -89,8 +89,13 @@ struct PRecordsFace: View {
 
     private func allTime(_ best: RecordSet) -> some View {
         PCTray {
-            PCShelfRow(symbol: "trophy.fill", hue: PAloldal.hue, title: "Összesített csúcs") {
-                Text(recordText(best)).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+            if type.isAccessibilitySize {
+                // The shelf row keeps title and value side by side, which breaks the title mid-word at these sizes.
+                numberRow("trophy.fill", "Összesített csúcs", recordText(best))
+            } else {
+                PCShelfRow(symbol: "trophy.fill", hue: PAloldal.hue, title: "Összesített csúcs") {
+                    Text(recordText(best)).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+                }
             }
         }
         .accessibilityElement(children: .ignore)

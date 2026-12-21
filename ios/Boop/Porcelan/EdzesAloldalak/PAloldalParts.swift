@@ -66,10 +66,11 @@ struct PAloldalPill: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 if let symbol { PCSymbol(symbol).font(.footnote.weight(.semibold)).accessibilityHidden(true) }
-                Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold)).lineLimit(1)
+                Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    .lineLimit(1...2).fixedSize(horizontal: false, vertical: true)
             }
             .foregroundStyle(PC.ink)
-            .padding(.horizontal, 16).frame(minHeight: 40)
+            .padding(.horizontal, 16).padding(.vertical, 6).frame(minHeight: 40)
             .background { PCRaised(radius: 20) }
             .frame(minHeight: 44)
             .contentShape(Capsule())

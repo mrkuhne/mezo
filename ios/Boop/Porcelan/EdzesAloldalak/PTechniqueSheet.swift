@@ -187,15 +187,23 @@ extension TechniqueSheet {
 
     /// „Megnyitás kint" keeps its word; replacing and removing the video are round icons beside it.
     private var pActions: some View {
-        HStack(spacing: 10) {
-            if let url = state.outsideURL { PAloldalPill(title: "Megnyitás kint", symbol: "arrow.up.right") { openURL(url) } }
-            Spacer(minLength: 0)
-            if state.canEdit {
-                PCRoundButton("pencil", label: "A videó cseréje", size: 40) { animate { state.stop(); state.startEditing() } }
-                    .disabled(state.saving)
-                PCRoundButton("trash", label: "A videó törlése", size: 40) { Task { await state.remove() } }
-                    .disabled(state.saving)
-            }
+        // Side by side while the words fit; at the largest sizes the round icons go under the pill.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 10) { pOutside; Spacer(minLength: 0); pEditButtons }
+            VStack(alignment: .leading, spacing: 10) { pOutside; HStack(spacing: 10) { pEditButtons } }
+        }
+    }
+
+    @ViewBuilder private var pOutside: some View {
+        if let url = state.outsideURL { PAloldalPill(title: "Megnyitás kint", symbol: "arrow.up.right") { openURL(url) } }
+    }
+
+    @ViewBuilder private var pEditButtons: some View {
+        if state.canEdit {
+            PCRoundButton("pencil", label: "A videó cseréje", size: 40) { animate { state.stop(); state.startEditing() } }
+                .disabled(state.saving)
+            PCRoundButton("trash", label: "A videó törlése", size: 40) { Task { await state.remove() } }
+                .disabled(state.saving)
         }
     }
 

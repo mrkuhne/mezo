@@ -12,6 +12,8 @@ struct PExerciseFinder<Top: View>: View {
     let finder: ExerciseFinder<Top>
     @Binding var selection: FinderSelection
     @Binding var path: [UUID]
+    /// The finder's filters as this view's own binding: read through `finder` alone, a change would not redraw the list.
+    @Binding var filters: FinderFilters
     @FocusState private var typing: Bool
     @State private var pinned = false
     @Environment(\.dismiss) private var dismiss
@@ -21,11 +23,10 @@ struct PExerciseFinder<Top: View>: View {
 
     private static var trayRows: Int { 12 }
     private var config: FinderConfig { finder.config }
-    private var filters: FinderFilters { finder.filters }
 
     var body: some View {
         NavigationStack(path: $path) {
-            let r = finder.result
+            let r = finder.result(for: filters)
             ZStack(alignment: .bottom) {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -101,14 +102,14 @@ struct PExerciseFinder<Top: View>: View {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").font(.body.weight(.semibold)).foregroundStyle(PC.ink3)
                         .accessibilityHidden(true)
-                    TextField("", text: finder.$filters.query,
+                    TextField("", text: $filters.query,
                               prompt: Text("Keresés név vagy izom szerint").foregroundStyle(PC.ink3))
                         .foregroundStyle(PC.ink).autocorrectionDisabled().textInputAutocapitalization(.never)
                         .submitLabel(.search).focused($typing)
                         .accessibilityLabel("Keresés")
                         .accessibilityValue("\(r.shownCount) gyakorlat")
                     if !filters.query.isEmpty {
-                        Button { finder.filters.query = "" } label: {
+                        Button { filters.query = "" } label: {
                             Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(PC.ink3)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
                         }
@@ -119,11 +120,11 @@ struct PExerciseFinder<Top: View>: View {
                 .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
             }
             chipRow {
-                PCChip("Ami a termemben van", selected: filters.gymOnly) { finder.filters.gymOnly.toggle() }
-                PCChip("Csináltam már", selected: filters.doneOnly) { finder.filters.doneOnly.toggle() }
+                PCChip("Ami a termemben van", selected: filters.gymOnly) { filters.gymOnly.toggle() }
+                PCChip("Csináltam már", selected: filters.doneOnly) { filters.doneOnly.toggle() }
                 if filters.isNarrowed {
                     PCRoundButton("xmark", label: "Szűrők törlése", size: 36) {
-                        finder.filters.query = ""; finder.filters.groups = []; finder.filters.parts = []; finder.filters.doneOnly = false
+                        filters.query = ""; filters.groups = []; filters.parts = []; filters.doneOnly = false
                     }
                 }
             }
@@ -139,7 +140,7 @@ struct PExerciseFinder<Top: View>: View {
                     ForEach(open) { g in
                         ForEach(g.parts) { p in
                             PCChip(g.standalone ? p.short : "\(g.name) · \(p.short)", selected: filters.parts.contains(p.id)) {
-                                if filters.parts.contains(p.id) { finder.filters.parts.remove(p.id) } else { finder.filters.parts.insert(p.id) }
+                                if filters.parts.contains(p.id) { filters.parts.remove(p.id) } else { filters.parts.insert(p.id) }
                             }
                         }
                     }
@@ -165,10 +166,10 @@ struct PExerciseFinder<Top: View>: View {
 
     private func toggleGroup(_ g: SubMuscles.Group) {
         if filters.groups.contains(g.id) {
-            finder.filters.groups.remove(g.id)
-            finder.filters.parts.subtract(g.parts.map(\.id))
+            filters.groups.remove(g.id)
+            filters.parts.subtract(g.parts.map(\.id))
         } else {
-            finder.filters.groups.insert(g.id)
+            filters.groups.insert(g.id)
         }
     }
 
@@ -259,12 +260,12 @@ struct PExerciseFinder<Top: View>: View {
                 HStack(spacing: 10) {
                     Text("\(n) gyakorlat elrejtve: nincs hozzá eszközöd.").font(PCFont.body).foregroundStyle(PC.ink2)
                     Spacer(minLength: 4)
-                    PAloldalPill(title: "Mutasd") { finder.filters.gymOnly = false }
+                    PAloldalPill(title: "Mutasd") { filters.gymOnly = false }
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     Text("\(n) gyakorlat elrejtve: nincs hozzá eszközöd.").font(PCFont.body).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
-                    PAloldalPill(title: "Mutasd") { finder.filters.gymOnly = false }
+                    PAloldalPill(title: "Mutasd") { filters.gymOnly = false }
                 }
             }
         }
@@ -296,10 +297,10 @@ struct PExerciseFinder<Top: View>: View {
     }
 
     @ViewBuilder private func emptyActions(_ r: FinderResult) -> some View {
-        if !filters.groups.isEmpty { PAloldalPill(title: "Izomszűrő ki") { finder.filters.groups = []; finder.filters.parts = [] } }
-        if !filters.query.isEmpty { PAloldalPill(title: "Keresés törlése") { finder.filters.query = "" } }
-        if filters.doneOnly { PAloldalPill(title: "Csináltam már ki") { finder.filters.doneOnly = false } }
-        if filters.gymOnly && r.hiddenByGym > 0 { PAloldalPill(title: "Mutasd az elrejtetteket") { finder.filters.gymOnly = false } }
+        if !filters.groups.isEmpty { PAloldalPill(title: "Izomszűrő ki") { filters.groups = []; filters.parts = [] } }
+        if !filters.query.isEmpty { PAloldalPill(title: "Keresés törlése") { filters.query = "" } }
+        if filters.doneOnly { PAloldalPill(title: "Csináltam már ki") { filters.doneOnly = false } }
+        if filters.gymOnly && r.hiddenByGym > 0 { PAloldalPill(title: "Mutasd az elrejtetteket") { filters.gymOnly = false } }
     }
 
     private var bones: some View {
