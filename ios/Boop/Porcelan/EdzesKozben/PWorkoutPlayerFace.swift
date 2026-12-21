@@ -301,7 +301,7 @@ extension WorkoutPlayer {
         #else
         let set = logged
         #endif
-        return HStack(alignment: .top, spacing: 12) {
+        return HStack(alignment: .center, spacing: 12) {
             Group {
                 switch set.verdict {
                 case .record: PCSymbol("medal.fill", size: 30)
@@ -311,17 +311,14 @@ extension WorkoutPlayer {
             }
             .frame(width: 30)
             .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(verdictEyebrow(set, exercise))
-                    .font(PCFont.number(12, .medium, relativeTo: .caption2)).foregroundStyle(PC.ink2)
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 1).minimumScaleFactor(0.8)
-                Text(set.recordMark.map(recordTitle) ?? set.verdict.hungarian)
-                    .font(PCFont.display(21, .semibold, relativeTo: .title3))
-                    .foregroundStyle(set.verdict == .record ? PKozben.goldText : PC.ink)
-                Text(verdictLine(set, exercise))
-                    .font(PCFont.footnote).foregroundStyle(PC.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            // One sentence, nothing above or under it (owner, 2026-12-21). VoiceOver keeps the set, and a record's old best.
+            Text(PKozben.verdictSentence(set.verdict, record: set.recordMark.map(recordTitle)))
+                .font(PCFont.display(20, .semibold, relativeTo: .title3))
+                .foregroundStyle(set.verdict == .record ? PKozben.goldText : PC.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel(PKozben.verdictSentence(set.verdict, record: set.recordMark.map(recordTitle))
+                    + " " + verdictEyebrow(set, exercise) + (set.recordMark.map { ". " + recordLine($0) } ?? ""))
             Spacer(minLength: 0)
         }
         .pkCard(lead: true, padding: 15)

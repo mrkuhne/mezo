@@ -648,3 +648,17 @@ struct PKozbenPlayBadge: View {
             .accessibilityHidden(true)
     }
 }
+
+
+extension PKozben {
+    /// The one sentence under the arrow after a set (owner, 2026-12-21: „elég annyi, hogy felfelé mutató nyíl és egy
+    /// mondat"). The verdict alone decides it, so weight and reps can never tell two different stories.
+    static func verdictSentence(_ verdict: SetVerdict, record title: String?) -> String {
+        switch verdict {
+        case .record: "\(title ?? "Új rekord")!"
+        case .above: "A tervezettnél jobban sikerült!"
+        case .onTarget: "Pont a terv szerint sikerült."
+        case .below: "Ez most a tervezettnél kevesebb lett."
+        }
+    }
+}
