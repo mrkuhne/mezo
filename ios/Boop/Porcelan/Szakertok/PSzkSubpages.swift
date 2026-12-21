@@ -81,10 +81,11 @@ struct PSzkExperimentsPage: View {
             Text(e.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             if let outcome = e.outcome {
                 Text(outcome).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            }
+            } else {
             Text(PSzk.compare(e.yesMean.map(szHours).flatMap { y in e.noMean.map { "\(y) vs \(szHours($0))" } },
                               metric: e.metricLabel))
-                .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+            }
             if e.decision != nil {
                 HStack(spacing: 6) {
                     Image(systemName: kept ? "checkmark" : "xmark").font(.caption.weight(.bold)).accessibilityHidden(true)
