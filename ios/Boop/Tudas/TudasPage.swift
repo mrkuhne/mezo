@@ -20,6 +20,7 @@ enum TudasLook {
     /// Group tiles cycle the four hues by index from their topic's hue, so neighbours differ.
     static func groupHue(_ page: TudasPage?, _ groupID: String) -> VKHue {
         if groupID.hasPrefix("person|") { return .alvas }
+        if groupID == TudasShelves.endedGroupID { return .neutral }
         guard let page else { return .alvas }
         for t in page.topics {
             if let i = t.groups.firstIndex(where: { $0.id == groupID }) {
@@ -263,6 +264,16 @@ private struct TudasShelfPage: View {
                         TudasRefCard(ref: ref, eyebrow: "PIHEN", hue: .neutral,
                                      art: page.group(ref.groupID)?.art ?? "ikon-facts",
                                      foot: "Ha már nem igaz, felejtsd el")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        if !page.endedRefs.isEmpty {
+            shelf(TudasShelves.endedName, sub: "\(page.endedRefs.count) dolog") {
+                VKSceneCarousel(items: page.endedRefs, widthFraction: 0.78, height: 150) { ref in
+                    Button { openDeck(.init(groupID: ref.groupID, startFactID: ref.id)) } label: {
+                        TudasRefCard(ref: ref, eyebrow: "KORÁBBAN", hue: .neutral, art: "ikon-facts", foot: ref.fact.endedLine ?? "")
                     }
                     .buttonStyle(.plain)
                 }

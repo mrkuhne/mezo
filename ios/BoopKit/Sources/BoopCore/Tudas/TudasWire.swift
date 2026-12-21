@@ -22,6 +22,27 @@ private extension KeyedDecodingContainer {
     func date(_ k: Key) -> Date? { TudasDate.parse(str(k)) }
 }
 
+/// One earlier version of a fact (Atlas 3.3 / mezo-r36n9.485.11): its old wording, when it was current (`from`,
+/// `until`, day strings, either may be missing) and how it stopped being the current one (`how`: replaced, corrected,
+/// refined, edited, closed, expired, merged; any other word is kept and read as „megváltozott”).
+public struct FactHistoryEntry: Codable, Equatable, Sendable {
+    public var text: String
+    public var from: String?
+    public var until: String?
+    public var how: String?
+
+    public init(text: String, from: String? = nil, until: String? = nil, how: String? = nil) {
+        self.text = text; self.from = from; self.until = until; self.how = how
+    }
+
+    enum Keys: String, CodingKey { case text, from, until, how }
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: Keys.self)
+        func str(_ k: Keys) -> String? { ((try? c.decodeIfPresent(String.self, forKey: k)) ?? nil).flatMap { $0.isEmpty ? nil : $0 } }
+        self.init(text: str(.text) ?? "", from: str(.from), until: str(.until), how: str(.how))
+    }
+}
+
 /// A confirmed fact (`KnowledgeFactResponse`).
 public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     public var id: String
@@ -37,11 +58,22 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     public var ownerConfirmedAt: Date?
     /// Atlas 2.3 (mezo-r36n9.485.7): "auto" = Boop learned it by itself, "remember" = he asked („jegyezd meg”).
     public var autoLearned: String?
+    /// Atlas 3.3 (mezo-r36n9.485.11), all absent while the server's switch is off: when the fact's validity began and
+    /// ended (day strings), whether it is over (`ended == true` = history, not current), how it ended (`closed` |
+    /// `expired`), and the EARLIER versions, newest first (never the current text).
+    public var validFrom: String?
+    public var validTo: String?
+    public var ended: Bool?
+    public var endedHow: String?
+    public var history: [FactHistoryEntry]
 
     public init(id: String, text: String, category: String, source: String, includeInPrompt: Bool = true,
                 reinforcementCount: Int = 0, mutedReason: String? = nil, createdAt: Date? = nil,
                 lastReinforcedAt: Date? = nil, patternTitle: String? = nil, ownerConfirmedAt: Date? = nil,
-                autoLearned: String? = nil) {
+                autoLearned: String? = nil, validFrom: String? = nil, validTo: String? = nil, ended: Bool? = nil,
+                endedHow: String? = nil, history: [FactHistoryEntry] = []) {
+        self.validFrom = validFrom; self.validTo = validTo; self.ended = ended; self.endedHow = endedHow
+        self.history = history
         self.id = id; self.text = text; self.category = category; self.source = source
         self.includeInPrompt = includeInPrompt; self.reinforcementCount = reinforcementCount
         self.mutedReason = mutedReason; self.createdAt = createdAt; self.lastReinforcedAt = lastReinforcedAt
@@ -51,16 +83,20 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
     enum Keys: String, CodingKey {
         case id, factText, text, category, source, includeInPrompt, reinforcementCount, mutedReason, createdAt
         case lastReinforcedAt, patternTitle, ownerConfirmedAt, autoLearned
+        case validFrom, validTo, ended, endedHow, history
     }
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: Keys.self)
         guard let id = c.str(.id) else { throw DecodingError.keyNotFound(Keys.id, .init(codingPath: [], debugDescription: "id")) }
+        // the history is read leniently: a malformed list is no history, never a failed fact
+        let history = (((try? c.decodeIfPresent([FactHistoryEntry].self, forKey: .history)) ?? nil) ?? []).filter { !$0.text.isEmpty }
         self.init(id: id, text: c.str(.factText) ?? c.str(.text) ?? "", category: c.str(.category) ?? "life",
                   source: c.str(.source) ?? "", includeInPrompt: c.bool(.includeInPrompt) ?? true,
                   reinforcementCount: c.int(.reinforcementCount) ?? 0, mutedReason: c.str(.mutedReason),
                   createdAt: c.date(.createdAt), lastReinforcedAt: c.date(.lastReinforcedAt),
                   patternTitle: c.str(.patternTitle), ownerConfirmedAt: c.date(.ownerConfirmedAt),
-                  autoLearned: c.str(.autoLearned))
+                  autoLearned: c.str(.autoLearned), validFrom: c.str(.validFrom), validTo: c.str(.validTo),
+                  ended: c.bool(.ended), endedHow: c.str(.endedHow), history: history)
     }
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: Keys.self)
@@ -73,6 +109,9 @@ public struct KnowledgeFact: Codable, Identifiable, Equatable, Sendable {
         try c.encodeIfPresent(patternTitle, forKey: .patternTitle)
         try c.encodeIfPresent(TudasDate.format(ownerConfirmedAt), forKey: .ownerConfirmedAt)
         try c.encodeIfPresent(autoLearned, forKey: .autoLearned)
+        try c.encodeIfPresent(validFrom, forKey: .validFrom); try c.encodeIfPresent(validTo, forKey: .validTo)
+        try c.encodeIfPresent(ended, forKey: .ended); try c.encodeIfPresent(endedHow, forKey: .endedHow)
+        if !history.isEmpty { try c.encode(history, forKey: .history) }
     }
 }
 

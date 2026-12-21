@@ -39,6 +39,15 @@ import BoopDesign
         #expect(PTudasLook.groupHue(nil) == .neutral)
     }
 
+    /// Atlas 3.3: the ended shelf is neutral, and its card is spoken as one label, the caption first.
+    @Test func endedShelfIsNeutralAndSpokenWhole() {
+        var gone = Self.f("e", "train"); gone.ended = true; gone.validTo = "2026-11-28"; gone.endedHow = "expired"
+        let p = Self.page([Self.f("1", "train"), gone])
+        #expect(PTudasLook.groupHue(p, "ended") == .neutral)
+        #expect(PTudasLook.groupHue(p.group("ended")) == .neutral)
+        #expect(PTudasLook.spokenEnded(p.endedRefs[0]) == "Korábban, nov. 28-ig · lejárt: Tény e")
+    }
+
     /// The server's drawing becomes a clay icon; the general drawing takes the topic's mark; unknown ones the book.
     @Test func groupSymbols() {
         #expect(PTudasLook.symbol(art: "ikon-sleep") == "moon.zzz.fill")

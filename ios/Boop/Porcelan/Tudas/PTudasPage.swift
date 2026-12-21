@@ -199,6 +199,13 @@ private struct PTudasShelfPage: View {
                 }
             }
         }
+        if !page.endedRefs.isEmpty {
+            group(TudasShelves.endedName, line: "\(page.endedRefs.count) dolog") {
+                PCCarousel(items: page.endedRefs, pageWidthFraction: 0.78) { ref in
+                    factCard(ref, page: page, badge: "Korábban", resting: true, foot: ref.fact.endedLine ?? "")
+                }
+            }
+        }
         if !page.people.isEmpty {
             group("Akikről meséltél", line: "\(page.people.count) ember") {
                 PCTray {
@@ -223,7 +230,9 @@ private struct PTudasShelfPage: View {
     }
 
     /// A fact on its own card: the group's clay icon in its topic's hue, the fact, the foot line. Raised: it opens.
-    private func factCard(_ ref: TudasFactRef, page: TudasPage, count: String? = nil, resting: Bool = false, foot: String) -> some View {
+    /// An ended fact (`badge`) is neutral and dimmed like a resting one, but says its foot („nov. 28-ig · lejárt”).
+    private func factCard(_ ref: TudasFactRef, page: TudasPage, count: String? = nil, badge: String? = nil,
+                          resting: Bool = false, foot: String) -> some View {
         let hue: PCHue = resting ? .neutral : PTudasLook.groupHue(page, ref.groupID)
         let symbol = page.group(ref.groupID).map(PTudasLook.groupSymbol) ?? PTudasLook.symbol(art: "ikon-facts")
         return Button { openDeck(.init(groupID: ref.groupID, startFactID: ref.id)) } label: {
@@ -231,7 +240,7 @@ private struct PTudasShelfPage: View {
                 HStack(alignment: .top) {
                     PCGlyphSeat(symbol, hue: hue, size: 40)
                     Spacer(minLength: 8)
-                    if let count {
+                    if let count = count ?? badge {
                         Text(count).font(.system(.subheadline, design: .rounded).weight(.bold)).monospacedDigit()
                             .foregroundStyle(hue.text)
                             .padding(.horizontal, 10).frame(minHeight: 28)
@@ -242,7 +251,7 @@ private struct PTudasShelfPage: View {
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Spacer(minLength: 0)
-                if !foot.isEmpty && !resting {
+                if !foot.isEmpty && (!resting || badge != nil) {
                     Text(foot).font(PCFont.label).foregroundStyle(PC.ink3).lineLimit(1)
                 }
             }
@@ -253,7 +262,8 @@ private struct PTudasShelfPage: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(PTudasLook.spoken([ref.fact.text, count.map { _ in PTudasLook.spokenUse(ref) }, foot]))
+        .accessibilityLabel(badge != nil ? PTudasLook.spokenEnded(ref)
+                            : PTudasLook.spoken([ref.fact.text, count.map { _ in PTudasLook.spokenUse(ref) }, foot]))
         .accessibilityAddTraits(.isButton)
     }
 

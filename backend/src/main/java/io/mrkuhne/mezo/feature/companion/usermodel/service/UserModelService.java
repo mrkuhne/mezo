@@ -72,6 +72,12 @@ public class UserModelService {
     private final OwnerToday ownerToday;
     private final PromptPersona persona;
     private final io.mrkuhne.mezo.feature.companion.repository.PatternRepository patterns;
+    /** Atlas 3.3: the „Nemrég változott” lines (only while change-history is on). */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
+
+    /** The header of the recent-changes part of the compact picture. */
+    public static final String RECENT_HEADER =
+            "[Nemrég változott — a „Korábban” érték már NEM igaz, a „Most” az érvényes; csak akkor említsd, ha a változásról van szó]\n";
 
     public boolean on() {
         return atlas.userModel();
@@ -103,6 +109,9 @@ public class UserModelService {
     public CompanionUserModelResponse view(UUID userId) {
         UserModel model = of(userId);
         String body = UserModelComposer.renderCompact(model);
+        if (!body.isEmpty()) {
+            body += recentChanges(userId, facts.rankedPromptFacts(userId));
+        }
         return CompanionUserModelResponse.builder()
                 .enabled(on())
                 .compactText(body.isEmpty() ? "" : persona.render(userId, HEADER) + body)
@@ -126,13 +135,61 @@ public class UserModelService {
      * other prompt gets every fact.
      */
     public String compactBlock(UUID userId, boolean chat) {
-        String body = UserModelComposer.renderCompact(of(userId, facts.rankedPromptFacts(userId), chat));
+        List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
+        String body = UserModelComposer.renderCompact(of(userId, ranked, chat));
+        if (!body.isEmpty()) {
+            body += recentChanges(userId, ranked);
+        }
         if (body.length() > atlas.userModelBudget().compactChars()) {
             // only what he said (and pinned / confirmed observations) is left, and that is never trimmed
             log.warn("User model: the compact picture of user {} is {} chars, over its budget of {}", userId,
                     body.length(), atlas.userModelBudget().compactChars());
         }
         return body.isEmpty() ? "" : persona.render(userId, HEADER) + body;
+    }
+
+    /**
+     * Atlas 3.3 (switch {@code change-history}): what changed lately, as „Korábban … Most …” pairs — only a real
+     * change of the world (a newer fact replaced an older one), never a corrected wording (that was never true), at
+     * most {@code history-budget.recent-lines} from the last {@code recent-days}, newest first. "" while the switch
+     * is off or nothing changed. Older history is the history tool's. The text depends only on the facts and the
+     * day, so the cached prompt prefix stays stable between two changes.
+     */
+    String recentChanges(UUID userId, List<KnowledgeFactEntity> rankedFacts) {
+        if (!atlas.changeHistory() || rankedFacts.isEmpty()) {
+            return "";
+        }
+        LocalDate since = ownerToday.today().minusDays(atlas.historyBudget().recentDays());
+        var histories = factHistory.historiesOf(userId, rankedFacts);
+        record Change(LocalDate until, String before, String now) {}
+        List<Change> changes = new ArrayList<>();
+        for (KnowledgeFactEntity fact : rankedFacts) {
+            var history = histories.get(fact.getId());
+            if (history == null || history.ended()) {
+                continue;
+            }
+            history.earlier().stream()
+                    .filter(v -> io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService.HOW_REPLACED
+                            .equals(v.how()) && v.until() != null && !v.until().isBefore(since))
+                    .findFirst()
+                    .ifPresent(v -> changes.add(new Change(v.until(), v.text(), fact.getFactText())));
+        }
+        if (changes.isEmpty()) {
+            return "";
+        }
+        changes.sort(java.util.Comparator.comparing(Change::until).reversed().thenComparing(Change::now));
+        StringBuilder block = new StringBuilder(RECENT_HEADER);
+        changes.stream().limit(Math.max(0, atlas.historyBudget().recentLines())).forEach(change -> block
+                .append("- Korábban: ").append(sentence(change.before()))
+                .append(" (").append(java.time.YearMonth.from(change.until())).append("-ig). Most: ")
+                .append(change.now().strip()).append('\n'));
+        return block.toString();
+    }
+
+    /** A wording without its closing full stop (the date follows in brackets). */
+    private static String sentence(String text) {
+        String trimmed = text.strip();
+        return trimmed.endsWith(".") ? trimmed.substring(0, trimmed.length() - 1) : trimmed;
     }
 
     /** The facts of the question's domain that did not fit the compact picture — "" when there is none. */

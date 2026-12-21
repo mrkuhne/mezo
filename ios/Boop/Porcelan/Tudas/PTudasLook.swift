@@ -18,12 +18,12 @@ enum PTudasLook {
 
     /// A group wears its topic's hue; a person's group stays neutral.
     static func groupHue(_ page: TudasPage?, _ groupID: String) -> PCHue {
-        groupID.hasPrefix("person|") ? .neutral : groupHue(page?.group(groupID))
+        groupID.hasPrefix("person|") || groupID == TudasShelves.endedGroupID ? .neutral : groupHue(page?.group(groupID))
     }
 
     /// The same for a group already in hand (the review keeps its groups from when it opened).
     static func groupHue(_ group: TudasGroup?) -> PCHue {
-        guard let group, !group.id.hasPrefix("person|") else { return .neutral }
+        guard let group, !group.id.hasPrefix("person|"), group.id != TudasShelves.endedGroupID else { return .neutral }
         return topicHue(group.topic)
     }
 
@@ -126,6 +126,11 @@ enum PTudasLook {
     static func spokenUse(_ ref: TudasFactRef) -> String {
         let n = ref.fact.use?.total ?? 0
         return "\(n)-\(timesEnding(n)) használtam"
+    }
+
+    /// An ended card as it is said: „Korábban, nov. 28-ig · lejárt: <the fact>” (one label, the old wording last).
+    static func spokenEnded(_ ref: TudasFactRef) -> String {
+        "Korábban, \(ref.fact.endedLine ?? TudasShelves.howWord(nil)): \(ref.fact.text)"
     }
 
     static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }

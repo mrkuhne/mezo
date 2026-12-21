@@ -156,3 +156,84 @@ struct TudasShelvesCollisionTests {
         #expect(p.topics[0].groups.map(\.name) == ["Térd", "Egyéb"])
     }
 }
+
+struct TudasChangeHistoryTests {
+    static func fact(_ id: String, _ cat: String = "life", reinforced: Int = 0, age: Double = 40, ended: Bool? = nil,
+                     validTo: String? = nil, how: String? = nil, history: [FactHistoryEntry] = []) -> KnowledgeFact {
+        KnowledgeFact(id: id, text: "Tény \(id)", category: cat, source: "chat", reinforcementCount: reinforced,
+                      createdAt: TudasShelvesTests.daysAgo(age), validTo: validTo, ended: ended, endedHow: how,
+                      history: history)
+    }
+
+    @Test func untilWordDropsTheFullStopBeforeIg() {
+        #expect(TudasShelves.untilWord("2026-11-28") == "nov. 28-ig")
+        #expect(TudasShelves.untilWord("2026-03-02") == "márc. 2-ig")
+        #expect(TudasShelves.untilWord("2026-11-28T10:00:00Z") == "nov. 28-ig")
+    }
+
+    @Test func howWordsAndUnknown() {
+        let words = ["replaced": "újabb váltotta", "corrected": "javítottad", "refined": "pontosítottad",
+                     "edited": "átírtad", "closed": "lezártad", "expired": "lejárt", "merged": "összevontam"]
+        for (k, v) in words { #expect(TudasShelves.howWord(k) == v) }
+        #expect(TudasShelves.howWord("valami új") == "megváltozott")
+        #expect(TudasShelves.howWord(nil) == "megváltozott")
+    }
+
+    @Test func whenLineWithAndWithoutUntil() {
+        #expect(TudasShelves.whenLine(until: "2026-11-28", how: "replaced") == "nov. 28-ig · újabb váltotta")
+        #expect(TudasShelves.whenLine(until: nil, how: "corrected") == "javítottad")
+        #expect(TudasShelves.whenLine(until: "", how: "expired") == "lejárt")
+        #expect(TudasShelves.whenLine(until: "2026-11-28", how: "x") == "nov. 28-ig · megváltozott")
+    }
+
+    @Test func absentFieldsGiveTodaysPage() {
+        let p = TudasShelvesTests.build([TudasShelvesTests.f("1", "health"), TudasShelvesTests.f("2", "life", reinforced: 2)])
+        #expect(p.ended == nil && p.endedRefs.isEmpty)
+        let all = p.topics.flatMap(\.groups).flatMap(\.facts)
+        #expect(all.allSatisfy { $0.earlier.isEmpty && !$0.ended && $0.endedLine == nil })
+        #expect(p.group("ended") == nil)
+    }
+
+    @Test func earlierVersionsKeepOrderAndCaption() {
+        let h = [FactHistoryEntry(text: "Kétszer.", from: "2026-09-01", until: "2026-11-28", how: "replaced"),
+                 FactHistoryEntry(text: "Egyszer.", until: nil, how: "corrected")]
+        let p = TudasShelvesTests.build([Self.fact("1", history: h)])
+        let f = p.topics[0].groups[0].facts[0]
+        #expect(f.earlier.map(\.whenText) == ["nov. 28-ig · újabb váltotta", "javítottad"])
+        #expect(f.earlier.map(\.text) == ["Kétszer.", "Egyszer."])
+        #expect(f.earlier[0].spoken == "Korábban, nov. 28-ig · újabb váltotta: Kétszer.")
+        #expect(Set(f.earlier.map(\.id)).count == 2)
+        #expect(!f.ended && f.endedLine == nil)
+    }
+
+    @Test func endedFactsLeaveEveryShelfAndSitOnTheEndedShelfNewestFirst() {
+        let usage = [FactUsage(factId: "e1", total: 9, places: ["chat": 9], lastUsedAt: nil, recent: [])]
+        let p = TudasShelvesTests.build(
+            [Self.fact("live", age: 1), Self.fact("e1", age: 2, ended: true, validTo: "2026-10-31", how: "closed"),
+             Self.fact("e2", age: 3, ended: true, validTo: "2026-11-28", how: "expired"),
+             Self.fact("e3", age: 4, ended: true, validTo: nil, how: nil)],
+            groups: [.init(topic: "life", name: "Rutin", art: "x", factIds: ["live", "e1", "e2"])], usage: usage)
+        // current shelves hold only the live fact
+        #expect(p.topics.flatMap(\.groups).flatMap(\.facts).map(\.id) == ["live"])
+        #expect(p.factCount == 1)
+        #expect(p.fresh.map(\.fact.id) == ["live"] && p.reviewQueue.map(\.fact.id) == ["live"])
+        #expect(p.mostUsed.isEmpty && p.unused.map(\.fact.id) == ["live"])
+        // the ended shelf: newest-ended first, the one without a day last
+        #expect(p.ended?.facts.map(\.id) == ["e2", "e1", "e3"])
+        #expect(p.endedRefs.map(\.groupID) == ["ended", "ended", "ended"])
+        #expect(p.ended?.facts.map(\.endedLine) == ["nov. 28-ig · lejárt", "okt. 31-ig · lezártad", "megváltozott"])
+        #expect(p.ended?.facts.allSatisfy(\.ended) == true)
+        #expect(p.group("ended")?.name == "Már nem érvényes")
+    }
+
+    @Test func aPageOfOnlyEndedFactsIsNotEmpty() {
+        let p = TudasShelvesTests.build([Self.fact("e", ended: true, validTo: "2026-11-28", how: "closed")])
+        #expect(p.factCount == 0 && p.ended != nil && !p.isEmpty)
+    }
+
+    @Test func endedButHiddenReasonStaysHidden() {
+        var gone = Self.fact("e", ended: true, validTo: "2026-11-28", how: "closed")
+        gone.mutedReason = "merged"
+        #expect(TudasShelvesTests.build([gone]).ended == nil)
+    }
+}

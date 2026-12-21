@@ -100,9 +100,11 @@ struct TudasFactPage: View {
             VStack(alignment: .leading, spacing: 18) {
                 head
                 chips.padding(.horizontal, 20)
-                if fact.muted { mutedLine.padding(.horizontal, 16) }
-                if !isPerson { certaintyCard.padding(.horizontal, 16) }
-                if !isPerson, store?.page?.hasUsage == true { usageCard.padding(.horizontal, 16) }
+                if let line = fact.endedLine { endedNote(line).padding(.horizontal, 16) }
+                else if fact.muted { mutedLine.padding(.horizontal, 16) }
+                if !isPerson, !fact.ended { certaintyCard.padding(.horizontal, 16) }
+                if !fact.earlier.isEmpty { earlierCard.padding(.horizontal, 16) }
+                if !isPerson, !fact.ended, store?.page?.hasUsage == true { usageCard.padding(.horizontal, 16) }
                 if !isPerson { TudasEvidenceCard(factID: fact.id, hue: hue).padding(.horizontal, 16) }
                 if let note { Text(note).font(.footnote.weight(.semibold)).foregroundStyle(VK.worse).padding(.horizontal, 20) }
                 actions.padding(.horizontal, 16).padding(.bottom, 40)
@@ -171,6 +173,47 @@ struct TudasFactPage: View {
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+    }
+
+    // MARK: History (Atlas 3.3)
+
+    /// A fact whose validity is over: grey, never the certainty card.
+    private func endedNote(_ line: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            PCSymbol("clock.arrow.circlepath").foregroundStyle(VK.ink2).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TudasShelves.endedName).font(.headline).foregroundStyle(VK.ink)
+                Text("\(line). Megőrzöm, de nem használom úgy, mintha most is igaz volna.")
+                    .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 18).fill(VK.track))
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The earlier versions: a dated caption and the old wording under it.
+    private var earlierCard: some View {
+        VKCard(padding: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Korábban").font(.headline).foregroundStyle(VK.ink).accessibilityAddTraits(.isHeader)
+                ForEach(fact.earlier) { e in
+                    HStack(alignment: .top, spacing: 10) {
+                        RoundedRectangle(cornerRadius: 2).fill(hue.strong.opacity(0.45)).frame(width: 3).accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.whenText).font(.caption.weight(.semibold)).foregroundStyle(VK.ink3)
+                                .fixedSize(horizontal: false, vertical: true)
+                            Text(e.text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(e.spoken)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     // MARK: Certainty
@@ -289,7 +332,7 @@ struct TudasFactPage: View {
     private var actions: some View {
         HStack(spacing: 12) {
             action("pencil", "Javítom", "Javítom", VK.fat) { editing = true }
-            if !isPerson {
+            if !isPerson, !fact.ended {
                 if fact.muted {
                     action("play.fill", "Használd\nújra", "Használd újra", VK.better) { setUse(true) }
                 } else {

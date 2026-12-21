@@ -182,6 +182,10 @@ public class FactHistoryService {
                 out.add(new Version(fact.getId(), revision.textBefore(), ordered(from, until), until, revision.kind()));
             }
             for (KnowledgeFactEntity old : predecessors.getOrDefault(fact.getId(), List.of())) {
+                if (!KnowledgeFactEntity.MUTED_SUPERSEDED.equals(old.getMutedReason())
+                        && !KnowledgeFactEntity.MUTED_MERGED.equals(old.getMutedReason())) {
+                    continue; // re-muted by the owner or refuted since: not something that "was true earlier"
+                }
                 LocalDate until = old.getValidTo() != null ? old.getValidTo() : day(old.getMutedAt());
                 String how = KnowledgeFactEntity.MUTED_MERGED.equals(old.getMutedReason()) ? HOW_MERGED : HOW_REPLACED;
                 out.add(new Version(old.getId(), old.getFactText(), ordered(startOf(old), until), until, how));

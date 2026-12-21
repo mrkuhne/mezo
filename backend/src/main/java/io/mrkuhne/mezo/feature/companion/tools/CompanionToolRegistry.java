@@ -48,6 +48,9 @@ public class CompanionToolRegistry {
     private final CapacityTools capacityTools;
     /** mezo-r36n9.407: the action cards' proposing tools; no bean = read-only chat. */
     private final ObjectProvider<ChatActionPort> chatActions;
+    /** Atlas 3.3 (mezo-r36n9.485.11): read_fact_history — offered only while change-history is on. */
+    private final FactHistoryTools factHistoryTools;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
     /** Same owned source readers, without a fabricated current conversation. */
     public List<ToolCallback> feedCallbacks(ToolCallAudit audit) {
@@ -62,6 +65,11 @@ public class CompanionToolRegistry {
         var all = new java.util.ArrayList<>(callbacks(audit));
         Arrays.stream(ToolCallbacks.from(conversationContextTools, personalRecordTools, dayTools))
                 .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add);
+        if (atlas.changeHistory()) {
+            // Atlas 3.3: off = the catalogue (and so the planner prompt) is what it was
+            Arrays.stream(ToolCallbacks.from(factHistoryTools))
+                    .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add);
+        }
         chatActions.ifAvailable(port -> port.tools().stream()
                 .map(cb -> new RecordingToolCallback(cb, audit)).forEach(all::add));
         return List.copyOf(all);
