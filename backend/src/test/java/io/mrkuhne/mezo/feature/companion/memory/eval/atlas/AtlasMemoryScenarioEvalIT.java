@@ -63,7 +63,8 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     }
 
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS);
+        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
+                AtlasMemoryProperties.HistoryBudget.DEFAULTS);
     }
     static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
 

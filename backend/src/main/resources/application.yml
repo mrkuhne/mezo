@@ -1409,6 +1409,13 @@ mezo:
         refresh-days: ${MEZO_ATLAS_SYNTHESIS_REFRESH_DAYS:14}
         refresh-per-night: ${MEZO_ATLAS_SYNTHESIS_REFRESH_PER_NIGHT:5}
         observation-stale-days: ${MEZO_ATLAS_SYNTHESIS_OBSERVATION_STALE_DAYS:90}
+      # 3.3 (mezo-r36n9.485.11): a fact's earlier versions — in the fact API (validFrom / validTo / ended / history),
+      # through the read_fact_history tool, and as at most recent-lines „Nemrég változott” lines of the picture (those
+      # need user-model). Recording the earlier wording of a rewritten fact is NOT behind this switch. Off = no reader.
+      change-history: ${MEZO_ATLAS_HISTORY:false}
+      history-budget:
+        recent-days: ${MEZO_ATLAS_HISTORY_RECENT_DAYS:60}
+        recent-lines: ${MEZO_ATLAS_HISTORY_RECENT_LINES:3}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

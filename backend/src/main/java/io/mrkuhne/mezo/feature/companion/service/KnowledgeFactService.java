@@ -91,6 +91,7 @@ public class KnowledgeFactService {
     private final ObjectProvider<io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
     /** Atlas 3.3: the earlier-wording writer (the editor) and the history the fact API carries while the switch is on. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
 
     public List<KnowledgeFactResponse> list(UUID userId) {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
@@ -105,11 +106,42 @@ public class KnowledgeFactService {
                 .collect(Collectors.toMap(LearnedFactEntity::getPromotedFactId,
                         LearnedFactEntity::getDerivedFromMessageId, (first, second) -> first));
         Map<UUID, Integer> cited = citedWeeks(userId);
-        return repository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)
-                .stream()
-                .map(fact -> mapper.toKnowledgeFactResponse(fact, patternTitleByFactId.get(fact.getId()),
-                        citedWeeksOf(cited, fact.getId()), sourceMessageByFactId.get(fact.getId())))
+        List<KnowledgeFactEntity> facts =
+                repository.findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId);
+        // Atlas 3.3: empty while change-history is off — then no history field is set and the JSON is unchanged
+        var histories = factHistory.historiesOf(userId, facts);
+        return facts.stream()
+                .map(fact -> withHistory(mapper.toKnowledgeFactResponse(fact, patternTitleByFactId.get(fact.getId()),
+                        citedWeeksOf(cited, fact.getId()), sourceMessageByFactId.get(fact.getId())),
+                        fact, histories.get(fact.getId())))
                 .toList();
+    }
+
+    /**
+     * Atlas 3.3 (switch {@code change-history}): the validity window, whether the fact is over and its earlier
+     * versions on the response. {@code history} null (switch off) leaves the response exactly as the mapper made it.
+     */
+    private static KnowledgeFactResponse withHistory(KnowledgeFactResponse response, KnowledgeFactEntity fact,
+            io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService.History history) {
+        if (history == null) {
+            return response;
+        }
+        response.setValidFrom(fact.getValidFrom());
+        response.setValidTo(fact.getValidTo());
+        response.setEnded(history.ended());
+        response.setEndedHow(history.endedHow() == null ? null
+                : KnowledgeFactResponse.EndedHowEnum.fromValue(history.endedHow()));
+        response.setHistory(history.earlier().stream()
+                .map(v -> io.mrkuhne.mezo.api.dto.FactHistoryEntry.builder()
+                        .text(v.text()).from(v.from()).until(v.until())
+                        .how(io.mrkuhne.mezo.api.dto.FactHistoryEntry.HowEnum.fromValue(v.how()))
+                        .build())
+                .toList());
+        return response;
+    }
+
+    private KnowledgeFactResponse withHistory(UUID userId, KnowledgeFactResponse response, KnowledgeFactEntity fact) {
+        return factHistory.on() ? withHistory(response, fact, factHistory.historyOf(userId, fact)) : response;
     }
 
     /**
@@ -143,7 +175,8 @@ public class KnowledgeFactService {
         KnowledgeFactEntity saved = repository.saveAndFlush(fact);
         // a just-created fact has no citations yet — but 0 and "not measurable" are still
         // different answers, so the port decides which one this is
-        return mapper.toKnowledgeFactResponse(saved, null, citedWeeksOf(citedWeeks(userId), saved.getId()));
+        return withHistory(userId,
+                mapper.toKnowledgeFactResponse(saved, null, citedWeeksOf(citedWeeks(userId), saved.getId())), saved);
     }
 
     /** Partial update — only the provided fields are applied (contract: UpdateFactRequest). */
@@ -186,8 +219,9 @@ public class KnowledgeFactService {
         // this service must not learn about the graph switch (with the graph off, no bean
         // consumes this).
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, factId));
-        return mapper.toKnowledgeFactResponse(
-                repository.save(fact), null, citedWeeksOf(citedWeeks(userId), factId));
+        KnowledgeFactEntity saved = repository.save(fact);
+        return withHistory(userId,
+                mapper.toKnowledgeFactResponse(saved, null, citedWeeksOf(citedWeeks(userId), factId)), saved);
     }
 
     /**
@@ -201,8 +235,9 @@ public class KnowledgeFactService {
         fact.setReinforcementCount(fact.getReinforcementCount() + 1);
         fact.setLastReinforcedAt(now);
         fact.setOwnerConfirmedAt(now);
-        return mapper.toKnowledgeFactResponse(
-                repository.save(fact), null, citedWeeksOf(citedWeeks(userId), factId));
+        KnowledgeFactEntity saved = repository.save(fact);
+        return withHistory(userId,
+                mapper.toKnowledgeFactResponse(saved, null, citedWeeksOf(citedWeeks(userId), factId)), saved);
     }
 
     /**
