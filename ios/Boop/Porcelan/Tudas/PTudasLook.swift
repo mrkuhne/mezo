@@ -95,9 +95,20 @@ enum PTudasLook {
                                 : "\(fact.confirmations)× megerősítve\(fact.ownerConfirmed ? " · te is" : "")"
     }
 
-    /// The use card's title, the old one.
+    /// The use card's title, the old one, with the multiplier's ending agreeing with the number („7-szer",
+    /// „3-szor", „5-ször"), where the old card always wrote „-szor".
     static func useTitle(_ total: Int) -> String {
-        total == 0 ? "Az elmúlt hónapban nem használtam" : "Az elmúlt hónapban \(total)-szor használtam"
+        total == 0 ? "Az elmúlt hónapban nem használtam" : "Az elmúlt hónapban \(total)-\(timesEnding(total)) használtam"
+    }
+
+    /// The ending of „n-szor" by the number's last spoken word (egy·két·négy·hét·kilenc·tíz·negyven·ötven·hetven·
+    /// kilencven·ezer → szer; öt → ször; the rest → szor).
+    static func timesEnding(_ n: Int) -> String {
+        let n = abs(n)
+        if n % 10 != 0 { return ["", "szer", "szer", "szor", "szer", "ször", "szor", "szer", "szor", "szer"][n % 10] }
+        if n % 100 != 0 { return ["", "szer", "szor", "szor", "szer", "szer", "szor", "szer", "szor", "szer"][(n / 10) % 10] }
+        if n % 1000 != 0 { return "szor" }          // száz
+        return n % 1_000_000 != 0 ? "szer" : "szor"  // ezer · millió
     }
 
     static func capitalized(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
