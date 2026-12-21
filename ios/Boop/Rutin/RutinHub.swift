@@ -79,14 +79,19 @@ struct RutinWizardCover: View {
     var body: some View {
         Group {
             if let plan = plan.orPreview {
-                RTWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt,
-                         close: { hub.reload(); dismiss() },
-                         done: {
-                             hub.reload()
-                             Task { await evad?.load(force: true) }
-                             finished()
-                             dismiss()
-                         })
+                let close = { hub.reload(); dismiss() }
+                let done = {
+                    hub.reload()
+                    Task { await evad?.load(force: true) }
+                    finished()
+                    dismiss()
+                }
+                // the one door every caller goes through (Átépítés 28): the new look once all its pages exist
+                if PorcelanLook.on && PRVReady.on {
+                    PRVWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt, close: close, done: done)
+                } else {
+                    RTWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt, close: close, done: done)
+                }
             }
         }
         .vkScheme()
