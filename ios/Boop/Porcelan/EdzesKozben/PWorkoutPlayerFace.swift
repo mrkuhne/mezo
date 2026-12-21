@@ -193,21 +193,20 @@ extension WorkoutPlayer {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 PCSymbol(special ? "sparkles" : "chart.bar.fill", size: 30).frame(width: 34, height: 34)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(special ? "Különleges szett jön" : "A terv erre a szettre")
-                        .font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    Text(e.logged.count < e.setCount ? "\(e.logged.count + 1). szett / \(e.setCount)" : "\(e.logged.count + 1). szett")
-                        .font(.caption).foregroundStyle(PC.ink3)
-                }
+                // The set's place is drawn by the strip below and the medal says „record": no grey lines (owner,
+                // 2026-12-21). VoiceOver still hears both.
+                Text(special ? "Különleges szett jön" : "A terv erre a szettre")
+                    .font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    .accessibilityLabel((special ? "Különleges szett jön, " : "A terv erre a szettre, ")
+                        + (e.logged.count < e.setCount ? "\(e.logged.count + 1). szett / \(e.setCount)" : "\(e.logged.count + 1). szett"))
                 Spacer(minLength: 6)
                 if let best {
-                    HStack(spacing: 5) {
-                        PCSymbol("medal.fill", size: 18)
-                        VStack(alignment: .trailing, spacing: 1) {
-                            Text("csúcsod").font(.caption2).foregroundStyle(PC.ink3)
-                            Text(best).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PKozben.goldText)
-                        }
+                    HStack(spacing: 6) {
+                        PCSymbol("medal.fill", size: 22)
+                        Text(best).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PKozben.goldText)
                     }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Csúcsod: \(best)")
                 }
             }
             if known == nil {
