@@ -141,14 +141,14 @@ public class FactHistoryTools {
         return (int) stems.stream().filter(text::contains).count();
     }
 
-    /** The topic words of a query as short stems (Hungarian inflects at the end of the word). */
+    /** The topic words of a query as short stems (Hungarian inflects at the end of the word: „célom” is „cél”). */
     static List<String> stems(String query) {
         if (query == null || query.isBlank()) {
             return List.of();
         }
         return Arrays.stream(query.toLowerCase(Locale.ROOT).split("[^\\p{L}\\p{Nd}]+"))
                 .filter(w -> w.length() >= 3 && !NOISE.contains(w))
-                .map(w -> w.length() > 5 ? w.substring(0, 5) : w)
+                .map(w -> w.substring(0, w.length() <= 3 ? w.length() : w.length() <= 5 ? 3 : w.length() <= 8 ? 4 : 5))
                 .distinct().toList();
     }
 }
