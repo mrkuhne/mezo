@@ -94,8 +94,20 @@ enum TudasPreview {
          "mutedReason": muted ? "user" : NSNull(), "createdAt": day(age), "autoLearned": autoLearned ?? NSNull()]
     }
 
+    /// Atlas 3.3 (mezo-r36n9.485.11): a fact whose validity is over (`ended`, `validTo`, `endedHow`).
+    private static func ended(_ id: String, _ text: String, _ cat: String, to: String, how: String) -> [String: Any] {
+        var f = fact(id, text, cat, age: 80); f["validFrom"] = "2026-09-01"; f["validTo"] = to; f["ended"] = true; f["endedHow"] = how; return f
+    }
+
+    /// Earlier versions of a current fact, newest first.
+    private static func withHistory(_ f: [String: Any], _ h: [[String: Any]]) -> [String: Any] {
+        var f = f; f["validFrom"] = "2026-10-03"; f["ended"] = false; f["history"] = h; return f
+    }
+
     private static func seedFacts() -> [[String: Any]] {
         [
+            ended("x1", "Novemberben két hétig Lisszabonból dolgozol.", "life", to: "2026-11-28", how: "expired"),
+            ended("x2", "Kedden és csütörtökön úszni jársz.", "train", to: "2026-10-31", how: "closed"),
             fact("h1", "Reggelente érzékeny a gyomrod, ezért 9 előtt nem eszel sokat.", "health", r: 2, age: 3),
             fact("h2", "A tejet növényire cseréled, mert nem bírod.", "health", "manual", age: 60),
             fact("h3", "A csípős étel este megfekszi a gyomrod.", "health", age: 55),
@@ -105,7 +117,10 @@ enum TudasPreview {
             fact("h7", "Kevés alvás után délután elfáradsz, és több édességet kívánsz.", "health", "pattern", r: 3, age: 44),
             fact("h8", "A kávét délután 2 után már nem iszod.", "health", "weekly_review", age: 58, muted: true),
             fact("h9", "Tavasszal pollenallergiád van.", "health", "question", age: 79),
-            fact("t1", "Hetente háromszor edzel, hétfőn, szerdán és pénteken.", "train", r: 5, age: 20),
+            withHistory(fact("t1", "Hetente háromszor edzel, hétfőn, szerdán és pénteken.", "train", r: 5, age: 20), [
+                ["text": "Hetente kétszer edzel, kedden és csütörtökön.", "from": "2026-09-14", "until": "2026-11-28", "how": "replaced"],
+                ["text": "Hetente egyszer edzel, szombaton.", "until": "2026-09-14", "how": "corrected"],
+            ]),
             fact("t2", "Reggel edzel, munka előtt.", "train", age: 1, autoLearned: "auto"),
             fact("t3", "A guggolás a kedvenc gyakorlatod.", "train", r: 1, age: 39),
             fact("t4", "A futópadot unod, inkább kint futsz.", "train", age: 59),
@@ -214,8 +229,9 @@ struct TudasPreviewRoot: View {
 private struct TudasDeckPreview: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     var body: some View {
-        if let g = store?.page?.topics.first?.groups.dropFirst().first {
-            TudasScreen(initialDeck: .init(groupID: g.id, startFactID: UserDefaults.standard.string(forKey: "tudasFact")))
+        // `-tudasGroup ended` opens a given group (default: the first topic's second one); `-tudasFact <id>` its start fact
+        if let id = UserDefaults.standard.string(forKey: "tudasGroup") ?? store?.page?.topics.first?.groups.dropFirst().first?.id {
+            TudasScreen(initialDeck: .init(groupID: id, startFactID: UserDefaults.standard.string(forKey: "tudasFact")))
         }
     }
 }

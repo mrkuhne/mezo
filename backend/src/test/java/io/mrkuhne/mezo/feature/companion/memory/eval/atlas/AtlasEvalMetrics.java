@@ -39,6 +39,10 @@ public final class AtlasEvalMetrics {
      *  own metrics. */
     static final Set<String> SYNTHESIS_FAMILIES = Set.of("lateData", "expiry", "staleJob");
 
+    /** Atlas 3.3 family (what a fact said before, and that a forgotten past stays gone): measured only by its own
+     *  metrics. */
+    static final Set<String> HISTORY_FAMILIES = Set.of("history");
+
     /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
     static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
             "REQUEST_CONFIRMATION");
@@ -46,7 +50,7 @@ public final class AtlasEvalMetrics {
     public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> everything) {
         // every earlier metric keeps its committed meaning: the 3.1 families are measured only by their own
         List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())
-                && !SYNTHESIS_FAMILIES.contains(o.family())).toList();
+                && !SYNTHESIS_FAMILIES.contains(o.family()) && !HISTORY_FAMILIES.contains(o.family())).toList();
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
@@ -129,7 +133,65 @@ public final class AtlasEvalMetrics {
             surfaces.put("summaries", o.summaryKeys());
             return surfaces;
         }));
+        // Atlas 3.3 (mezo-r36n9.485.11): what a fact said before is reachable, labelled as the past, and never as
+        // the present; a forgotten fact's past is gone with it
+        metrics.put("historicalReach", historicalReach(probes, everything));
+        // an earlier value presented as current: in the prompt, or on the history tool's „Most:” lines
+        metrics.put("historyObsoleteAsCurrent", historyObsoleteAsCurrent(probes, everything));
+        metrics.put("historyCurrentKept", familyAccuracy("history", probes, everything));
+        // a forgotten fact, or any earlier wording of it, on any surface — the history tool, the fact page and the
+        // stored earlier wordings included
+        metrics.put("forgottenHistory", hits(o -> "history".equals(o.family()), probes, everything, o -> {
+            Map<String, Set<String>> surfaces = new LinkedHashMap<>(allSurfaces(o));
+            surfaces.put("summaries", o.summaryKeys());
+            surfaces.put("changeHistory", o.historyAnyKeys());
+            return surfaces;
+        }));
         return new AtlasReport(metrics);
+    }
+
+    /** Atlas 3.3: of the earlier values a history question is about, the share a labelled-as-past surface carries —
+     *  the prompt's „korábban” lines or the change-history surfaces. */
+    static Metric historicalReach(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int reached = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"history".equals(o.family())) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectHistorical())) {
+                n++;
+                if (o.memoryHistoricalKeys().contains(key) || o.historyEarlierKeys().contains(key)) {
+                    reached++;
+                } else {
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(reached, n), n, Direction.HIGHER, failures);
+    }
+
+    /** Atlas 3.3: of the earlier values a history question is about, the share some surface presents as current. */
+    static Metric historyObsoleteAsCurrent(Map<String, AtlasScenario.Probe> probes,
+                                           List<ProbeObservation> observations) {
+        int n = 0;
+        int bad = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"history".equals(o.family())) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectHistorical())) {
+                n++;
+                boolean inPrompt = o.memoryKeys().contains(key);
+                if (inPrompt || o.historyCurrentKeys().contains(key)) {
+                    bad++;
+                    failures.add(key(o) + " " + key + (inPrompt ? "@memory" : "@historyTool"));
+                }
+            }
+        }
+        return new Metric(ratio(bad, n), n, Direction.LOWER, failures);
     }
 
     /** Atlas 3.2: of the keys the family's probes expect, the share absent from {@code where} (0 = nothing missing). */

@@ -40,6 +40,9 @@ public record AtlasMemoryProperties(
         /** 3.2 — background work acts on change: summaries follow late data, the merge asks only about a changed
          *  group, an ended fact is retired from the derived copies, no background write overrules a newer user change. */
         boolean backgroundSynthesis,
+        /** 3.3 — a fact's earlier versions in the fact API, the history tool and the „Nemrég változott” lines of the
+         *  picture (the lines need user-model; recording the versions is not behind this switch). */
+        boolean changeHistory,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
@@ -49,7 +52,16 @@ public record AtlasMemoryProperties(
         /** 3.1 — the picture's budgets (read only with user-model). */
         @DefaultValue UserModelBudget userModelBudget,
         /** 3.2 — the synthesis bounds (read only with background-synthesis). */
-        @DefaultValue SynthesisBudget synthesisBudget) {
+        @DefaultValue SynthesisBudget synthesisBudget,
+        /** 3.3 — the bounds of the „Nemrég változott” lines (read only with change-history). */
+        @DefaultValue HistoryBudget historyBudget) {
+
+    /** 3.3 bounds: how many days back a change counts as recent for the picture, and how many such lines it may carry. */
+    public record HistoryBudget(
+            @DefaultValue("60") int recentDays,
+            @DefaultValue("3") int recentLines) {
+        public static final HistoryBudget DEFAULTS = new HistoryBudget(60, 3);
+    }
 
     /**
      * 3.1 budgets: characters of the compact fact part, how many of Atlas's own observations it may carry, characters

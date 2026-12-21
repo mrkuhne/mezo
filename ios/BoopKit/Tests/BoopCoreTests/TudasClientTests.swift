@@ -25,6 +25,43 @@ struct TudasClientTests {
         #expect(facts[1].ownerConfirmedAt != nil)
     }
 
+    @Test func decodesChangeHistoryWithAndWithoutIt() async throws {
+        let stub = StubTransport()
+        stub.on("listFacts", .json(200, """
+        [{"id":"a","factText":"Hetente háromszor edzel.","category":"train","source":"chat"},
+         {"id":"b","factText":"Hetente háromszor edzel.","category":"train","source":"chat",
+          "validFrom":"2026-10-03","validTo":null,"ended":false,
+          "history":[{"text":"Hetente kétszer edzel.","from":"2026-09-01","until":"2026-11-28","how":"replaced"},
+                     {"text":"Hetente egyszer edzel.","until":"2026-09-14","how":"corrected"},
+                     {"text":"Valami régi.","how":"csinaltvalamit"},
+                     {"text":"","how":"edited"},
+                     {"how":"edited"}]},
+         {"id":"c","factText":"Lisszaboni hetek.","category":"life","source":"chat",
+          "validFrom":"2026-11-01","validTo":"2026-11-28","ended":true,"endedHow":"expired","history":"nem lista"},
+         {"id":"d","factText":"Úszás.","category":"train","source":"chat","ended":"igen","history":null,"validTo":7}]
+        """))
+        let facts = try await Self.client(stub).facts()
+        #expect(facts.map(\.id) == ["a", "b", "c", "d"])
+        // absent fields: exactly today's fact
+        #expect(facts[0].ended == nil && facts[0].history.isEmpty && facts[0].validFrom == nil && facts[0].validTo == nil)
+        #expect(facts[1].validFrom == "2026-10-03" && facts[1].validTo == nil && facts[1].ended == false)
+        // entries without text are dropped, an unknown how is kept as it came
+        #expect(facts[1].history.map(\.text) == ["Hetente kétszer edzel.", "Hetente egyszer edzel.", "Valami régi."])
+        #expect(facts[1].history[0].from == "2026-09-01" && facts[1].history[0].until == "2026-11-28")
+        #expect(facts[1].history[1].from == nil && facts[1].history[2].how == "csinaltvalamit")
+        #expect(facts[2].ended == true && facts[2].endedHow == "expired" && facts[2].validTo == "2026-11-28")
+        #expect(facts[2].history.isEmpty)       // a malformed list is no history, the fact still decodes
+        #expect(facts[3].ended == nil && facts[3].history.isEmpty && facts[3].validTo == nil)
+    }
+
+    @Test func changeHistorySurvivesTheCacheRoundTrip() throws {
+        let f = KnowledgeFact(id: "x", text: "t", category: "life", source: "chat", validFrom: "2026-10-03",
+                              validTo: "2026-11-28", ended: true, endedHow: "closed",
+                              history: [FactHistoryEntry(text: "r", from: "2026-09-01", until: "2026-10-03", how: "edited")])
+        let back = try JSONDecoder().decode(KnowledgeFact.self, from: JSONEncoder().encode(f))
+        #expect(back == f)
+    }
+
     @Test func updateSendsOnlyGivenFields() async throws {
         let stub = StubTransport()
         stub.on("updateFact", .json(200, #"{"id":"f1","factText":"x","includeInPrompt":false}"#))

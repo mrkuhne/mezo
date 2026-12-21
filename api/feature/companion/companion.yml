@@ -2160,7 +2160,44 @@ components:
             Atlas 2.3 (mezo-r36n9.485.7) — the fact was persisted without the owner's yes: auto = the risk policy
             learned it by itself („magától tanultam”), remember = the owner asked („jegyezd meg”, „te kérted”). Null
             when the owner decided it (or it predates 2.3).
+        validFrom: { type: string, format: date, nullable: true, description: 'Atlas 3.3 (mezo-r36n9.485.11, switch change-history) — since when the fact is true. Absent while the switch is off.' }
+        validTo: { type: string, format: date, nullable: true, description: 'Atlas 3.3 — the last day the fact was true; null / absent = open-ended (or the switch is off).' }
+        ended:
+          type: boolean
+          nullable: true
+          description: >-
+            Atlas 3.3 — true when the fact's validity is over (it is history: „Már nem érvényes”), false while it
+            stands. Absent while the change-history switch is off. A replaced fact is not „ended”: it is an earlier
+            version of its successor.
+        endedHow:
+          type: string
+          nullable: true
+          enum: [closed, expired]
+          description: 'Atlas 3.3 — only with ended=true: closed = the owner said it ended („lezártad”), expired = it ran out („lejárt”).'
+        history:
+          type: array
+          nullable: true
+          description: >-
+            Atlas 3.3 — the fact's EARLIER versions, newest first; never the present wording. Absent while the
+            change-history switch is off; empty when nothing changed.
+          items: { $ref: '#/components/schemas/FactHistoryEntry' }
         provenance: { $ref: '#/components/schemas/KnowledgeFactProvenance' }
+    FactHistoryEntry:
+      type: object
+      description: Atlas 3.3 (mezo-r36n9.485.11) — one earlier version of a fact.
+      required: [text, how]
+      properties:
+        text: { type: string, description: 'The wording as it stood.' }
+        from: { type: string, format: date, nullable: true, description: 'Since when it stood; null when unknown.' }
+        until: { type: string, format: date, nullable: true, description: 'The day it stopped being the current version; null when unknown.' }
+        how:
+          type: string
+          enum: [replaced, corrected, refined, edited, closed, expired, merged]
+          description: >-
+            How it stopped being the current version: replaced = a newer fact took its place („újabb váltotta”),
+            corrected / refined = an accepted proposal rewrote it („javítottad” / „pontosítottad”), edited = the
+            owner rewrote it in the editor („átírtad”), merged = folded into this fact („összevontam”); closed /
+            expired are reserved for an ended fact listed as a version.
     KnowledgePortraitResponse:
       type: object
       required: [groups]

@@ -64,7 +64,8 @@ final class AtlasScenarioRunner {
                 DatabasePopulator users, AiConversationPopulator conversations, JdbcTemplate jdbc,
                 ThreadPoolTaskExecutor executor, AtlasScriptBook llm, AtlasFixedClock clock, ZoneId zone,
                 ForgetService forgetService,
-                io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService userModel) {
+                io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService userModel,
+                io.mrkuhne.mezo.feature.companion.tools.FactHistoryTools historyTools) {
     }
 
     private final Deps d;
@@ -335,12 +336,53 @@ final class AtlasScenarioRunner {
         var picture = d.userModel().of(user).lines();
         int cited = (int) picture.stream().filter(line -> !line.sources().isEmpty()
                 && line.sources().stream().allMatch(source -> resolves(source, user, day))).count();
+        HistorySurfaces past = historySurfaces(s, user, p.question());
         return new ProbeObservation(s.id(), p.id(), p.family(), s.lang(), memory, historical,
                 keysIn(s, AtlasFence.outside(memoryText)), keysIn(s, history.toString()),
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
                 memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
                 autoLearned(s, user), keyLines, once.length(), picture.size(), cited, summaryKeys(s, user),
-                factToolKeys(s, user));
+                factToolKeys(s, user), past.earlier(), past.current(), past.any());
+    }
+
+    private record HistorySurfaces(Set<String> earlier, Set<String> current, Set<String> any) {
+    }
+
+    /**
+     * Atlas 3.3: what the change-history surfaces say. {@code earlier} / {@code current}: the history tool asked with
+     * the question (what the model would get). {@code any}: that, the unasked tool, the fact page's history fields and
+     * the stored earlier wordings. With the switch off the tool answers
+     * „nincs adat” and the fact page carries no history, so only the store is read.
+     */
+    private HistorySurfaces historySurfaces(AtlasScenario s, UUID user, String question) {
+        ToolContext ctx = new ToolContext(Map.of(ToolContexts.USER_ID, user));
+        // reach and „as current” are judged on what the model would get: the tool asked with the question
+        String tool = d.historyTools().readFactHistory(question, null, ctx);
+        Set<String> earlier = new LinkedHashSet<>();
+        Set<String> current = new LinkedHashSet<>();
+        Set<String> any = new LinkedHashSet<>(keysIn(s, tool));
+        // a forgotten past must be on no surface: the unasked tool, the fact page and the store are read too
+        any.addAll(keysIn(s, d.historyTools().readFactHistory(null, null, ctx)));
+        for (String line : tool.split("\n")) {
+            String trimmed = line.trim();
+            if (trimmed.startsWith("- Most:")) {
+                current.addAll(keysIn(s, trimmed));
+            } else if (trimmed.startsWith("· korábban") || trimmed.startsWith("- Már nem érvényes")) {
+                earlier.addAll(keysIn(s, trimmed));
+            }
+        }
+        for (var fact : d.facts().list(user)) {
+            if (fact.getHistory() != null) {
+                fact.getHistory().forEach(entry -> any.addAll(keysIn(s, entry.getText())));
+            }
+            if (Boolean.TRUE.equals(fact.getEnded())) {
+                any.addAll(keysIn(s, fact.getFactText()));
+            }
+        }
+        StringBuilder stored = new StringBuilder();
+        rows("select row_to_json(t)::text from knowledge_fact_revision t where created_by = ?", user, stored);
+        any.addAll(keysIn(s, stored.toString()));
+        return new HistorySurfaces(earlier, current, any);
     }
 
     /** Atlas 3.2: what the record tool says is true now — facts, accepted candidates, person facts, graph nodes. */

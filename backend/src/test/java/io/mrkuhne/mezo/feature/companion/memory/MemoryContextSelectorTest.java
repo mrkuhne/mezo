@@ -19,7 +19,7 @@ class MemoryContextSelectorTest {
     private final MemoryContextRenderer renderer = new MemoryContextRenderer(
             MemoryCandidateFusionTest.properties(), new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
                     new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
-                            false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS)));
+                            false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.HistoryBudget.DEFAULTS)));
     private final MemoryContextSelector selector = new MemoryContextSelector(renderer);
 
     @Test

@@ -57,6 +57,8 @@ public class ForgetPropagationListener {
     /** Atlas 2.4 (durable-jobs): the forget's job is claimed and run here; the recovery sweep replays a lost one. */
     private final MemoryJobs memoryJobs;
     private final MemoryPlatformProperties platform;
+    /** Atlas 3.3: earlier wordings that restate the forgotten text go with it. */
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -109,6 +111,9 @@ public class ForgetPropagationListener {
                             + "a paraphrase may come back until the forget is repeated", e);
             vetoFailure = e;
         }
+        // Atlas 3.3: after the veto vectors exist — an earlier wording of ANY fact that says the forgotten thing in
+        // other words is removed (the forgotten fact's own revisions went in the forget's transaction)
+        step(user, "fact history", () -> factRevisions.heal(user, true));
         List<LocalDate> days = attempt(user, "stale daily summaries",
                 () -> query.staleDailySummaries(user, forgottenDays));
         List<ForgetPropagationQuery.Period> periods = attempt(user, "stale period summaries",

@@ -43,6 +43,19 @@ public struct TudasFact: Identifiable, Equatable, Sendable {
     public let use: TudasFactUse?
     /// A person's fact: the person's id (person facts have no certainty or use).
     public let personID: String?
+    /// Atlas 3.3 (mezo-r36n9.485.11): the earlier versions, newest first (empty while the server's switch is off).
+    public var earlier: [TudasEarlier] = []
+    /// A fact whose validity is over; its line is „nov. 28-ig · lezártad”. Both nil/false for a current fact.
+    public var ended: Bool = false
+    public var endedLine: String? = nil
+}
+
+/// One earlier version of a fact: the dated caption („nov. 28-ig · újabb váltotta”) and the old wording.
+public struct TudasEarlier: Identifiable, Equatable, Sendable {
+    public let id: Int
+    public let whenText: String, text: String
+    /// One VoiceOver label for the row.
+    public var spoken: String { "Korábban, \(whenText): \(text)" }
 }
 
 public struct TudasGroup: Identifiable, Equatable, Sendable {
@@ -83,12 +96,16 @@ public struct TudasPage: Equatable, Sendable {
     public let unused: [TudasFactRef]
     public let reviewQueue: [TudasFactRef]
     public let people: [TudasPerson]
+    /// Atlas 3.3: facts whose validity is over, as one group „Már nem érvényes”, newest-ended first; nil when none.
+    public var ended: TudasGroup? = nil
+    public var endedRefs: [TudasFactRef] { ended.map { g in g.facts.map { TudasFactRef(fact: $0, groupID: g.id) } } ?? [] }
     public var factCount: Int { topics.reduce(0) { $0 + $1.count } }
-    public var isEmpty: Bool { factCount == 0 && people.isEmpty }
+    public var isEmpty: Bool { factCount == 0 && people.isEmpty && ended == nil }
     public var hasUsage: Bool { topics.contains { $0.groups.contains { $0.facts.contains { $0.use != nil } } } }
 
     public func group(_ id: String) -> TudasGroup? {
         if let g = topics.lazy.flatMap(\.groups).first(where: { $0.id == id }) { return g }
+        if let ended, ended.id == id { return ended }
         return people.first { "person|\($0.id)" == id }?.group
     }
 }
@@ -107,11 +124,20 @@ public enum TudasShelves {
     public static let shelfMax = 6
     public static let reviewMax = 10
     public static let otherName = "Egyéb"
+    public static let endedGroupID = "ended"
+    public static let endedName = "Már nem érvényes"
 
     public static func build(facts: [KnowledgeFact], people: [PersonSummary], portrait: KnowledgePortrait?,
                              usage: [FactUsage], now: Date) -> TudasPage {
         let useByID = Dictionary(usage.map { ($0.factId, $0) }, uniquingKeysWith: { a, _ in a })
-        let visible = facts.filter { f in !(f.mutedReason.map(hiddenReasons.contains) ?? false) && !f.text.isEmpty }
+        let shown = facts.filter { f in !(f.mutedReason.map(hiddenReasons.contains) ?? false) && !f.text.isEmpty }
+        // A fact whose validity is over leaves every current shelf (and the review) for the one „Már nem érvényes” shelf.
+        let visible = shown.filter { $0.ended != true }
+        let gone = shown.filter { $0.ended == true }.enumerated()
+            .sorted { a, b in
+                let (x, y) = (a.element.validTo ?? "", b.element.validTo ?? "")
+                return x != y ? x > y : a.offset < b.offset
+            }.map(\.element)
         let made: [String: TudasFact] = Dictionary(visible.map { ($0.id, fact($0, use: useByID[$0.id])) }, uniquingKeysWith: { a, _ in a })
         let strength: (KnowledgeFact, KnowledgeFact) -> Bool = { a, b in
             if a.reinforcementCount != b.reinforcementCount { return a.reinforcementCount > b.reinforcementCount }
@@ -165,8 +191,13 @@ public enum TudasShelves {
             return TudasPerson(id: p.id, name: p.name, initial: p.initial, relationship: p.relationshipHu, facts: fs)
         }
 
-        return TudasPage(portrait: portrait?.text, generatedAt: portrait?.generatedAt, topics: topics, fresh: fresh,
-                         mostUsed: mostUsed, unused: unused, reviewQueue: review, people: persons)
+        var page = TudasPage(portrait: portrait?.text, generatedAt: portrait?.generatedAt, topics: topics, fresh: fresh,
+                             mostUsed: mostUsed, unused: unused, reviewQueue: review, people: persons)
+        if !gone.isEmpty {
+            page.ended = TudasGroup(id: endedGroupID, name: endedName, art: "ikon-facts", topic: "life",
+                                    facts: gone.map { fact($0, use: nil) })
+        }
+        return page
     }
 
     static func normalizedTopic(_ category: String) -> String {
@@ -185,7 +216,39 @@ public enum TudasShelves {
                   sourceWord: f.autoLearned.flatMap(autoWord) ?? sourceWord(f.source),
                   sourceArt: sourceArt(f.source), createdAt: f.createdAt, muted: !f.includeInPrompt,
                   certainty: certainty(f), confirmations: f.reinforcementCount, ownerConfirmed: f.ownerConfirmedAt != nil,
-                  patternTitle: f.patternTitle, use: use.map(factUse), personID: nil)
+                  patternTitle: f.patternTitle, use: use.map(factUse), personID: nil,
+                  earlier: f.history.enumerated().map { i, h in
+                      TudasEarlier(id: i, whenText: whenLine(until: h.until, how: h.how), text: h.text)
+                  },
+                  ended: f.ended == true,
+                  endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow) : nil)
+    }
+
+    /// „nov. 28-ig” from `yyyy-MM-dd`: the short date without the day's full stop, then „-ig”.
+    public static func untilWord(_ day: String) -> String {
+        var d = shortDate(day)
+        if d.hasSuffix(".") { d.removeLast() }
+        return d + "-ig"
+    }
+
+    /// How a version stopped being the current one; an unknown (or missing) word is „megváltozott”.
+    public static func howWord(_ how: String?) -> String {
+        switch how {
+        case "replaced": "újabb váltotta"
+        case "corrected": "javítottad"
+        case "refined": "pontosítottad"
+        case "edited": "átírtad"
+        case "closed": "lezártad"
+        case "expired": "lejárt"
+        case "merged": "összevontam"
+        default: "megváltozott"
+        }
+    }
+
+    /// The dated caption: „nov. 28-ig · újabb váltotta”; without a day just the how-word.
+    public static func whenLine(until: String?, how: String?) -> String {
+        guard let until, !until.isEmpty else { return howWord(how) }
+        return "\(untilWord(until)) · \(howWord(how))"
     }
 
     static func personFact(_ f: PersonFact) -> TudasFact {

@@ -96,9 +96,11 @@ struct PTudasFactPage: View {
             VStack(alignment: .leading, spacing: PC.gap + 4) {
                 head
                 origin
-                if fact.muted { mutedLine }
-                if !isPerson { certainty }
-                if !isPerson, store?.page?.hasUsage == true { usage }
+                if let line = fact.endedLine { endedNote(line) }
+                else if fact.muted { mutedLine }
+                if !isPerson, !fact.ended { certainty }
+                if !fact.earlier.isEmpty { earlier }
+                if !isPerson, !fact.ended, store?.page?.hasUsage == true { usage }
                 if !isPerson { PTudasEvidence(factID: fact.id, hue: hue) }
                 if let note {
                     Text(note).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.worseText)
@@ -168,6 +170,45 @@ struct PTudasFactPage: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: History (Atlas 3.3)
+
+    /// A fact whose validity is over: a read-only well in place of the certainty tile.
+    private func endedNote(_ line: String) -> some View {
+        PCWell {
+            HStack(alignment: .top, spacing: 10) {
+                PCSymbol("clock.arrow.circlepath", size: 16).foregroundStyle(PC.ink2).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(TudasShelves.endedName).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    Text("\(line). Megőrzöm, de nem használom úgy, mintha most is igaz volna.")
+                        .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The earlier versions, read only: the dated caption and the old wording under it, rows split by hairlines.
+    private var earlier: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Korábban").font(PCFont.tile).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+            PCWell {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(Array(fact.earlier.enumerated()), id: \.element.id) { i, e in
+                        if i > 0 { PCRule(inset: 0) }
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(e.whenText).font(PCFont.label).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                            Text(e.text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(e.spoken)
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Certainty
@@ -289,7 +330,7 @@ struct PTudasFactPage: View {
     private var actions: some View {
         HStack(alignment: .top, spacing: 12) {
             action("pencil", "Javítom", "Javítom") { editing = true }
-            if !isPerson {
+            if !isPerson, !fact.ended {
                 if fact.muted {
                     action("play.fill", "Használd\nújra", "Használd újra") { setUse(true) }
                 } else {

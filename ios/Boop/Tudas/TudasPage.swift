@@ -20,6 +20,7 @@ enum TudasLook {
     /// Group tiles cycle the four hues by index from their topic's hue, so neighbours differ.
     static func groupHue(_ page: TudasPage?, _ groupID: String) -> VKHue {
         if groupID.hasPrefix("person|") { return .alvas }
+        if groupID == TudasShelves.endedGroupID { return .neutral }
         guard let page else { return .alvas }
         for t in page.topics {
             if let i = t.groups.firstIndex(where: { $0.id == groupID }) {
@@ -268,6 +269,17 @@ private struct TudasShelfPage: View {
                 }
             }
         }
+        if !page.endedRefs.isEmpty {
+            shelf(TudasShelves.endedName, sub: "\(page.endedRefs.count) dolog") {
+                VKSceneCarousel(items: page.endedRefs, widthFraction: 0.78, height: 150) { ref in
+                    Button { openDeck(.init(groupID: ref.groupID, startFactID: ref.id)) } label: {
+                        TudasRefCard(ref: ref, eyebrow: "KORÁBBAN", hue: .neutral, art: "ikon-facts", foot: ref.fact.endedLine ?? "",
+                                     spoken: "Korábban, \(ref.fact.endedLine ?? TudasShelves.howWord(nil)): \(ref.fact.text)")
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
         if !page.people.isEmpty {
             shelf("Akikről meséltél", sub: "\(page.people.count) ember") {
                 VKSceneCarousel(items: page.people, widthFraction: 0.34, height: 150) { p in
@@ -370,6 +382,8 @@ private struct TudasRefCard: View {
     let hue: VKHue
     let art: String
     let foot: String
+    /// What VoiceOver says instead of „text. foot” (the ended shelf: the eyebrow carries the meaning).
+    var spoken: String? = nil
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -389,7 +403,7 @@ private struct TudasRefCard: View {
         }
         .shadow(color: hue.strong.opacity(0.3), radius: 12, y: 8)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(ref.fact.text). \(foot)")
+        .accessibilityLabel(spoken ?? "\(ref.fact.text). \(foot)")
         .accessibilityAddTraits(.isButton)
     }
 }
