@@ -308,7 +308,7 @@ struct PTestadatokPage: View {
                         .fixedSize(horizontal: false, vertical: true)
                 } else if let g, let t = g.targetKg {
                     if let now = weight { PTDCourse(start: g.startKg ?? now, now: now, target: t) }
-                    Text(ptdGoalSentence(now: weight, target: t, kgPerWeek: g.kgPerWeek, targetDate: g.targetDate.flatMap(tdDate)))
+                    Text(ptdGoalSentence(now: weight, target: t, losing: g.trajectory == .cut, kgPerWeek: g.kgPerWeek, targetDate: g.targetDate.flatMap(tdDate)))
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -642,19 +642,17 @@ func ptdMissingSentence(_ m: [TDMissing]) -> String {
     return "A számoláshoz még kell " + list + "."
 }
 
-/// The goal card's one sentence: where he is, what is left, at what pace and by when (owner, 2026-12-21).
-func ptdGoalSentence(now: Double?, target: Double, kgPerWeek: Double?, targetDate: Date?, today: Date = Date()) -> String {
+/// The goal card's one sentence: where he is, what is left and which way, at what pace and by when (owner, 2026-12-21).
+/// Past the target in the goal's direction it says so (review: a cut at 81 kg towards 82 is reached, not „1 kg left").
+func ptdGoalSentence(now: Double?, target: Double, losing: Bool, kgPerWeek: Double?, targetDate: Date?, today: Date = Date()) -> String {
     var parts: [String] = []
     if let now {
-        let left = abs(now - target)
-        if left < 0.05 { return "Elérted a célsúlyodat." }
-        parts.append("Most \(tdKg(now)) kg, még \(tdKg(left)) kg van hátra.")
+        if losing ? now <= target + 0.05 : now >= target - 0.05 { return "Elérted a célsúlyodat." }
+        parts.append("Most \(tdKg(now)) kg, még \(tdKg(abs(now - target))) kg \(losing ? "fogyás" : "gyarapodás") van hátra.")
     }
     let when: String? = targetDate.map { d in
-        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU")
         let far = (Calendar.current.dateComponents([.day], from: today, to: d).day ?? 0) > 300
-        f.dateFormat = far ? "y. MMMM d." : "MMMM d."
-        return f.string(from: d)
+        return (far ? ptdLongDateWithYear : ptdLongDate).string(from: d)
     }
     if let k = kgPerWeek, abs(k) >= 0.005 {
         let v = (abs(k) * 100).rounded()
@@ -665,3 +663,10 @@ func ptdGoalSentence(now: Double?, target: Double, kgPerWeek: Double?, targetDat
     }
     return parts.joined(separator: " ")
 }
+
+private let ptdLongDate: DateFormatter = {
+    let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "MMMM d."; return f
+}()
+private let ptdLongDateWithYear: DateFormatter = {
+    let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "y. MMMM d."; return f
+}()
