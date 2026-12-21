@@ -98,7 +98,7 @@ struct PRVRutinLead: View {
 }
 
 /// The week as seven marks: training rose, sport blue, both a rose mark with a blue dot, rest an empty groove; each
-/// day's energy small under it.
+/// day's energy small under it when the days differ.
 struct PRVWeekMarks: View {
     @Environment(RTModel.self) private var d
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -115,7 +115,8 @@ struct PRVWeekMarks: View {
                         if kind == "Dupla" { Circle().fill(PCHue.sky.strong).frame(width: 10, height: 10).offset(x: 11, y: -11) }
                     }
                     .frame(width: 30, height: 30)
-                    if !typeSize.isAccessibilitySize {
+                    // the same energy every day is the row's one number: written once, not seven times
+                    if !typeSize.isAccessibilitySize, Set((0..<7).map { prvK(d.dayKcal($0)) }).count > 1 {
                         Text(prvK(d.dayKcal(i))).font(PCFont.number(10, .semibold, relativeTo: .caption2)).foregroundStyle(PC.ink2)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
