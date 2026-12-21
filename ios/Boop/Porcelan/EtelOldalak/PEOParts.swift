@@ -52,13 +52,13 @@ struct PEOLead<Sentence: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var photoHeight: CGFloat = 214
+    @ScaledMetric(relativeTo: .body) private var photoHeight: CGFloat = 184
 
     var body: some View {
         PCWell(padding: 0, radius: PC.tileRadius, tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 0) {
                 if let photo {
-                    Color.clear.frame(height: min(photoHeight, 300))
+                    Color.clear.frame(height: typeSize.isAccessibilitySize ? 140 : min(photoHeight, 230))
                         .overlay { Image(uiImage: photo).resizable().scaledToFill() }
                         .clipShape(UnevenRoundedRectangle(topLeadingRadius: PC.tileRadius - 4, bottomLeadingRadius: 16,
                                                           bottomTrailingRadius: 16, topTrailingRadius: PC.tileRadius - 4, style: .continuous))
@@ -156,10 +156,22 @@ struct PEODoor: View {
     let line: String?
     var hint = "Megnyitja"
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: action) {
             PCTile {
+                if typeSize.isAccessibilitySize {
+                    // the largest text sizes: the icon above, the words the whole width, no arrow (the tile opens)
+                    VStack(alignment: .leading, spacing: 10) {
+                        PCGlyphSeat(symbol, hue: .food, size: 48)
+                        Text(title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        if let line {
+                            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
                 HStack(spacing: 14) {
                     PCGlyphSeat(symbol, hue: .food, size: 48)
                     VStack(alignment: .leading, spacing: 3) {
@@ -172,6 +184,7 @@ struct PEODoor: View {
                     Spacer(minLength: 0)
                     PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
                         .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                }
                 }
             }
         }

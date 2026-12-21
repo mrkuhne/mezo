@@ -141,8 +141,22 @@ struct PMealPage: View {
                          subject: .meal, onDimension: onDimension, onClose: { scoreOpen = false }) { EmptyView() }
                 .toolbar(.hidden, for: .navigationBar)
         }
+        #if DEBUG
+        // stills: `-peoDoor ingredients|score` opens that page once the meal page is up
+        .task {
+            guard let d = UserDefaults.standard.string(forKey: "peoDoor"), !PEOStill.opened else { return }
+            PEOStill.opened = true
+            try? await Task.sleep(for: .milliseconds(700))
+            if d == "ingredients" { ingredientsOpen = true } else if d == "score" { scoreOpen = true }
+        }
+        #endif
     }
 }
+
+#if DEBUG
+/// `-peoDoor` opens its page once per launch.
+@MainActor enum PEOStill { static var opened = false }
+#endif
 
 /// What the meal was made of: the recipe parts under their recipe's name, then the foods logged on their own — each
 /// with its amount and what it brought in energy.
@@ -185,6 +199,7 @@ struct PEOScorePage<Extra: View>: View {
     let onDimension: (DimensionEntry) -> Void
     let onClose: () -> Void
     @ViewBuilder var extra: Extra
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PEtelBackPage(title: "Miért ennyi?", onClose: onClose) {
@@ -205,16 +220,28 @@ struct PEOScorePage<Extra: View>: View {
     private func row(_ e: DimensionEntry) -> some View {
         let weak = e.id == extremes.weakest, strong = e.id == extremes.strongest
         let mark = weak ? "leggyengébb pontja" : strong ? "legerősebb pontja" : nil
-        return HStack(spacing: 12) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(e.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                if let mark { Text(mark).font(PCFont.footnote).foregroundStyle(weak ? PCHue.load.text : PCHue.recovery.text) }
+        let name = VStack(alignment: .leading, spacing: 2) {
+            Text(e.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            if let mark { Text(mark).font(PCFont.footnote).foregroundStyle(weak ? PCHue.load.text : PCHue.recovery.text) }
+        }
+        let value = Text(e.points.map(String.init) ?? "–").font(PCFont.number(17, .semibold, relativeTo: .subheadline))
+            .foregroundStyle(PC.ink).monospacedDigit().frame(minWidth: 30, alignment: .trailing)
+        let bar = PCBar(fraction: Double(e.points ?? 0) / 100, hue: weak ? .load : .food, height: 6)
+        return Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    name
+                    HStack(spacing: 12) { bar; value }
+                }
+            } else {
+                HStack(spacing: 12) {
+                    name
+                    Spacer(minLength: 8)
+                    bar.frame(width: 64)
+                    value
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                }
             }
-            Spacer(minLength: 8)
-            PCBar(fraction: Double(e.points ?? 0) / 100, hue: weak ? .load : .food, height: 6).frame(width: 64)
-            Text(e.points.map(String.init) ?? "–").font(PCFont.number(17, .semibold, relativeTo: .subheadline))
-                .foregroundStyle(PC.ink).monospacedDigit().frame(minWidth: 30, alignment: .trailing)
-            Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
         }
         .padding(.horizontal, 16).padding(.vertical, 13)
         .frame(minHeight: 56)

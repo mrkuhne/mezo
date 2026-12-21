@@ -230,7 +230,7 @@ struct KajaRoot: View {
         }
         .task { await watchJobs() }
         #if DEBUG
-        // review stills: `-previewEtelSub score|quality|glucose|factors|goals|search` opens that page, `factor` the
+        // review stills: `-previewEtelSub score|quality|glucose|factors|goals|search|meal|recipe` opens that page, `factor` the
         // first factor's page; `calendar` the day picker with its marks, `ready` the drawer of a finished background
         // analysis (mezo-r36n9.421.5, .17). Once per launch: the page's task runs again whenever the Étel page comes
         // back, and it must not pull him back to the same page every time.
@@ -241,6 +241,12 @@ struct KajaRoot: View {
             if let s = Sub(rawValue: raw) { sub = s }
             else if raw == "factor", let f = model.flatMap({ KVFactor.all($0.factors).first }) { factor = f; await loadFactorWeek() }
             else if raw == "calendar" { calendarOpen = true }
+            // row 14 (`mezo-r36n9.421.45`): `meal` the day's last meal, `recipe` the first saved recipe
+            else if raw == "meal", let m = etel.day?.meals.last { detailMeal = m }
+            else if raw == "recipe", let food {
+                if etel.recipes.isEmpty { await etel.loadRecipes(food: food) }
+                if let r = etel.recipes.first { recipePage = KajaRecipeRef(id: r.id) }
+            }
             else if raw == "ready" {
                 let d = MealDraft(date: today, slot: "lunch", title: "Csirkés rizstál", items: [], barcode: nil, lookupSource: LookupSource.none)
                 watcher.offer = PendingDraft(id: UUID(), capturedAt: Date(), date: today, text: nil, barcode: nil, photoRef: nil, state: .ready(d))

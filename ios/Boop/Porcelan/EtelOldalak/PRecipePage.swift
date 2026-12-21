@@ -155,6 +155,15 @@ struct PRecipePage: View {
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        #if DEBUG
+        // stills: `-peoDoor ingredients|steps|score|history` opens that page once the evaluation is in
+        .task(id: state == .ready) {
+            guard state == .ready, let d = UserDefaults.standard.string(forKey: "peoDoor"), !PEOStill.opened else { return }
+            PEOStill.opened = true
+            try? await Task.sleep(for: .milliseconds(700))
+            door = ["ingredients": .ingredients, "steps": .steps, "score": .score, "history": .history][d]
+        }
+        #endif
     }
 
     /// The one word under the name: Atlas's verdict, or the state while there is none.
