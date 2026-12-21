@@ -35,11 +35,14 @@ struct PSzakertokPage: View {
         PSzBackPage(title: "Szakértők", onClose: onClose) {
             PCRoundButton("info", label: "Kik a szakértők?", size: 40, weight: .regular) { info = true }
         } content: {
-            if page == nil && pageState == .failed {
+            // the day's cards come from Ma's own load: answerable while the page data loads, fails or is offline
+            if store.today?.cards.isEmpty == false {
+                PSzkTodayHero(store: store, onCheckin: router.map { r in { r.open(.checkin) } })
+            }
+            if page == nil && (pageState == .failed || pageState == .offline) {
                 retryRow
             } else if let page, page.available {
                 let m = PSzkPageModel(page: page, todayCards: store.today?.cards ?? [])
-                PSzkTodayHero(store: store, onCheckin: router.map { r in { r.open(.checkin) } })
                 VStack(spacing: PC.gap) {
                     PSzkDoorCard(icon: .kiserlet, title: "Kísérletek", line: m.experimentsLine,
                                  hint: "Megnyitja a kísérleteket") { sub = .kiserletek }
@@ -74,7 +77,6 @@ struct PSzakertokPage: View {
 
     private var loading: some View {
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCBone(height: 260, radius: PC.tileRadius)
             PCBone(height: 84, radius: PC.tileRadius)
             PCBone(height: 84, radius: PC.tileRadius)
             PCBone(height: 84, radius: PC.tileRadius)

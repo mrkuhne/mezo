@@ -15,7 +15,9 @@ struct PSzkPageModel {
     static func maLine(_ cards: [SzCardData]) -> String {
         let open = cards.filter { c in
             switch c.kind {
-            case .tick, .confirm, .experimentOffer, .experimentResult: !c.answered
+            // a tick stays open while its measurement is still due (the old `SzMaDigest.isOpen`)
+            case .tick: !c.answered || c.ask != nil
+            case .confirm, .experimentOffer, .experimentResult: !c.answered
             case .predictionNew, .predictionResult, .weekly: true
             case .waiting, .record: false
             }
@@ -34,7 +36,7 @@ struct PSzkPageModel {
             }
         }
         if let w = cards.first(where: { $0.kind == .waiting }) {
-            return w.ready ? "Holnap reggel érkezik az első kísérlet" : "Még gyűjtik hozzád az adatot"
+            return w.ready ? PSzk.voice(w.value ?? "Úton van a következő kísérlet") : "Még gyűjtöm hozzá az adatot"
         }
         return "Ma nincs új hír"
     }
@@ -43,8 +45,8 @@ struct PSzkPageModel {
 
     /// „Képernyő nélküli esték · 6. nap a 14-ből", or what the group has instead.
     var experimentsLine: String {
-        if let r = page.running { return "\(r.title) · \(r.dayIndex ?? 0). nap a \(szBol(r.totalDays))" }
-        if let s = statusCard { return s.ready ? "Holnap reggel érkezik az első" : "Még gyűjtöm hozzá az adatot" }
+        if let r = page.running { return "\(r.title) · \(PSzk.dayLine(r.dayIndex, of: r.totalDays))" }
+        if let s = statusCard { return s.ready ? PSzk.voice(s.value ?? "Úton van a következő kísérlet") : "Még gyűjtöm hozzá az adatot" }
         if !page.closed.isEmpty { return "\(page.closed.count) lezárt kísérlet" }
         return "Még nem próbáltunk ki semmit"
     }

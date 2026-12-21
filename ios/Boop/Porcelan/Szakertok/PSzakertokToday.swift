@@ -4,14 +4,16 @@ import BoopDesign
 
 /// **„A mai teendő"** (row 4, `mezo-r36n9.421.30`, owner round 2026-12-21: „A mai teendő", „Lapozva a tetején"): the
 /// Szakértők page's hero. The day's cards one after the other in the page's one coloured card, „A heted"'s swipe deck
-/// with the dots; an answer sinks into a stamp and the deck steps on. It replaces the old „Ma a szakértőktől" sheet in
-/// the new look: the same cards, answers, decisions and the „Megtartom" habit wizard as `SzakertokTodaySheet`.
+/// with the dots; an answer sinks into a stamp and the deck steps on to the next card. It replaces the old „Ma a
+/// szakértőktől" sheet in the new look: the same cards, answers, decisions and the „Megtartom" habit wizard as
+/// `SzakertokTodaySheet`. Drawn from today's cards alone, so it works while the page data is loading, failed or offline.
 struct PSzkTodayHero: View {
     let store: SzakertokStore
     var onCheckin: (() -> Void)? = nil
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @State private var keepWizard: SzWizardLaunch?
     @State private var current: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -23,15 +25,17 @@ struct PSzkTodayHero: View {
                                 ? card.experimentId.map { szokasok?.builtInExperiments.contains($0) ?? false } : nil,
                              onAnswer: { answer in
                                  if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
+                                 stepOn(from: card)
                              },
-                             onTick: { did in Task { await store.tick(did: did) } },
-                             onMeasure: { value in Task { await store.measure(value) } },
+                             onTick: { did in
+                                 Task { await store.tick(did: did) }
+                                 if card.ask == nil { stepOn(from: card) }
+                             },
+                             onMeasure: { value in Task { await store.measure(value) }; stepOn(from: card) },
                              onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } },
-                             onDecide: { decide(card, $0) },
+                             onDecide: { decide(card, $0); stepOn(from: card) },
                              onCheckin: onCheckin)
                 }
-            } else {
-                PSzkCard(card: SzCardData(kind: .record, expertKey: "boop"), tint: .recovery)
             }
             if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
@@ -43,6 +47,16 @@ struct PSzkTodayHero: View {
                                onSaved: { if let id = l.experimentId { szokasok.markBuiltIn(id) } },
                                keepsDraft: l.keepsDraft)
             }
+        }
+    }
+
+    /// After an answer the stamp shows a moment, then the deck moves to the next card (as „A heted").
+    private func stepOn(from card: SzCardData) {
+        guard let cards = store.today?.cards, let i = cards.firstIndex(where: { $0.id == card.id }), i + 1 < cards.count else { return }
+        let next = cards[i + 1].id
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            if reduceMotion { current = next } else { withAnimation(PCMotion.component) { current = next } }
         }
     }
 
@@ -100,22 +114,23 @@ struct PSzkCard: View {
         }
     }
 
-    private func headline(_ s: String) -> some View {
-        Text(s).font(szPQuoteFont(s)).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+    private func headline(_ raw: String) -> some View {
+        let s = PSzk.voice(raw)
+        return Text(s).font(szPQuoteFont(s)).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
     private func detail(_ s: String) -> some View {
-        Text(s).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+        Text(PSzk.voice(s)).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: Experiment kinds
 
     @ViewBuilder private var tick: some View {
-        let n = card.dayIndex ?? 0, total = card.totalDays ?? 14
+        let total = card.totalDays ?? 14
         PSzkEyebrow(expert: expert, text: "Kísérlet · \(PSzk.name(expert))")
-        headline(PSzk.voice(card.body ?? card.title ?? "Sikerült tegnap?"))
-        PSzkProgress(text: [card.title, "\(n). nap a \(szBol(total))"].compactMap { $0 }.joined(separator: " · "),
-                     done: n, total: total, hue: hue)
+        headline(card.body ?? card.title ?? "Sikerült tegnap?")
+        PSzkProgress(text: [card.title, PSzk.dayLine(card.dayIndex, of: total)].compactMap { $0 }.joined(separator: " · "),
+                     done: card.dayIndex ?? 0, total: total, hue: hue)
         Spacer(minLength: 0)
         if card.answered {
             PSzkStamp(text: tickRecorded, good: tickMissed ? nil : true).transition(.opacity)
@@ -213,12 +228,14 @@ struct PSzkCard: View {
     @ViewBuilder private var waiting: some View {
         PSzkEyebrow(expert: .boop, text: "Atlas")
         if card.ready {
-            headline(PSzk.voice(card.value ?? "Az első kísérlet és jóslat úton van"))
-            detail("Holnap reggel érkezik.")
+            // the server's own words: „ma" or „holnap reggel érkezik", first or a new one (`SzakertokFeedService`)
+            headline(card.value ?? "Úton van a következő kísérlet")
+            if let when = card.title { detail(when) }
+            if let body = card.body { detail(body) }
         } else {
             headline("Még gyűjtöm hozzá az adatot")
             if let s = card.dataStatus {
-                PSzkProgress(text: "\(s.best) nap a \(szBol(s.needed))", done: s.best, total: s.needed, hue: .recovery)
+                PSzkProgress(text: "\(s.best) nap \(PSzk.aBol(s.needed))", done: s.best, total: s.needed, hue: .recovery)
             }
             Spacer(minLength: 0)
             if let onCheckin {

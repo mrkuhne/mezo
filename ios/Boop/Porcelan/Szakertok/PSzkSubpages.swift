@@ -54,17 +54,16 @@ struct PSzkExperimentsPage: View {
 
     /// The lead: whose, what, why, how far (the fourteen days), what it measures, where the day's question comes.
     private func running(_ e: SzExperimentData) -> some View {
-        let n = e.dayIndex ?? 0
         return PCTile(tint: .recovery, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
                 PSzkEyebrow(expert: e.expert, text: "Futó kísérlet · \(PSzk.name(e.expert))")
                 Text(e.title).font(szPQuoteFont(e.title)).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 if let why = e.hypothesis {
-                    Text(why).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text(PSzk.voice(why)).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("\(n). nap a \(szBol(e.totalDays))").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    Text(PSzk.dayLine(e.dayIndex, of: e.totalDays)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     PSzkDayBeads(days: e.days, hue: .recovery)
                 }
                 if let metric = e.metricLabel { PSzkNote(symbol: "chart.line.uptrend.xyaxis", text: "Mérjük: \(metric)") }
@@ -80,7 +79,7 @@ struct PSzkExperimentsPage: View {
             PSzkEyebrow(expert: e.expert, text: "\(PSzk.name(e.expert)) · \(e.totalDays) nap")
             Text(e.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             if let outcome = e.outcome {
-                Text(outcome).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                Text(PSzk.voice(outcome)).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
             Text(PSzk.compare(e.yesMean.map(szHours).flatMap { y in e.noMean.map { "\(y) vs \(szHours($0))" } },
                               metric: e.metricLabel))
@@ -186,7 +185,7 @@ struct PSzkPredictionsPage: View {
             Text(PSzk.voice(p.sentence ?? szSpokenThreshold(p.value, p.metricLabel)))
                 .font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             if let note = p.note {
-                PSzkNote(symbol: p.status == .pending ? "clock" : "target", text: note)
+                PSzkNote(symbol: p.status == .pending ? "clock" : "target", text: PSzk.voice(note))
             }
             if p.weekly && p.status != .pending {
                 PSzFeedbackRow(answer: store.feedbacks[p.id] ?? p.feedback) { answer in
@@ -238,6 +237,13 @@ struct PSzkOpinionsPage: View {
                     PSzkDeck(items: cards, current: $current) { card in
                         PSzkCard(card: card, tint: .recovery, onAnswer: { answer in
                             if let id = card.claimId { Task { await store.answer(claimID: id, kind: answer) } }
+                            if let i = cards.firstIndex(where: { $0.id == card.id }), i + 1 < cards.count {
+                                let next = cards[i + 1].id
+                                Task { @MainActor in
+                                    try? await Task.sleep(for: .milliseconds(900))
+                                    if reduceMotion { current = next } else { withAnimation(PCMotion.component) { current = next } }
+                                }
+                            }
                         })
                     }
                     .animation(reduceMotion ? nil : PCMotion.component, value: list.map(\.claimId))

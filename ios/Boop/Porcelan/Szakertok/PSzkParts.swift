@@ -61,6 +61,18 @@ enum PSzk {
         return t.prefix(1).uppercased() + t.dropFirst()
     }
 
+    /// „a 14-ből", „az 5-ből": the article before a number read aloud (egy, öt…, ezer… take „az").
+    static func aBol(_ n: Int) -> String {
+        let az = n == 1 || String(n).hasPrefix("5") || (1000...1999).contains(n)
+        return (az ? "az " : "a ") + szBol(n)
+    }
+
+    /// „6. nap a 14-ből"; before the first day is counted, „14 napos próba" (never „0. nap").
+    static func dayLine(_ n: Int?, of total: Int) -> String {
+        guard let n, n >= 1 else { return "\(total) napos próba" }
+        return "\(n). nap \(aBol(total))"
+    }
+
     /// What each expert watches, for the „i" sheet: the server's own life areas (`CharacterCoreCatalog`).
     static func area(_ e: SzExpertKey) -> String {
         switch e {

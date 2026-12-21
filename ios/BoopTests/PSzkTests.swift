@@ -41,8 +41,8 @@ struct PSzkTests {
     }
 
     @Test func maLineOnAWaitingDay() {
-        #expect(PSzkPageModel.maLine([SzCardData(kind: .waiting, expertKey: "boop")]) == "Még gyűjtik hozzád az adatot")
-        #expect(PSzkPageModel.maLine([SzCardData(kind: .waiting, expertKey: "boop", ready: true)]) == "Holnap reggel érkezik az első kísérlet")
+        #expect(PSzkPageModel.maLine([SzCardData(kind: .waiting, expertKey: "boop")]) == "Még gyűjtöm hozzá az adatot")
+        #expect(PSzkPageModel.maLine([SzCardData(kind: .waiting, expertKey: "boop", ready: true)]) == "Úton van a következő kísérlet")
         #expect(PSzkPageModel.maLine([SzCardData(kind: .record, expertKey: "boop")]) == "Ma nincs új hír")
     }
 
@@ -85,5 +85,32 @@ struct PSzkTests {
         #expect(m.opinions.map(\.claimId) == ["c2", "c3", "c1"])
         #expect(PSzkPageModel(page: SzakertokPageData(available: true), todayCards: []).opinionsLine(answered: [])
                 == "Most nincs nyitott vélemény")
+    }
+
+    // MARK: Review round (2026-12-21)
+
+    @Test func aTickWithItsMeasurementStillDueStaysOpen() {
+        let ask = SzAskData(metric: "sleep_quality", label: "Milyen volt az alvásod minősége?", input: .scale, day: "2026-12-21")
+        #expect(PSzkPageModel.maLine([SzCardData(kind: .tick, expertKey: "szomnologus", answered: true, ask: ask)])
+                == "Egy kérdés vár rád a kísérletről")
+    }
+
+    @Test func aReadyDaySaysTheServersOwnWords() {
+        let first = SzCardData(kind: .waiting, expertKey: "boop", title: "Boop · ma reggel érkezik",
+                               value: "Az első kísérlet és jóslat úton van", ready: true)
+        #expect(PSzkPageModel.maLine([first]) == "Az első kísérlet és jóslat úton van")
+        let page = SzakertokPageData(available: true)
+        #expect(PSzkPageModel(page: page, todayCards: [first]).experimentsLine == "Az első kísérlet és jóslat úton van")
+    }
+
+    @Test func dayLineAndArticle() {
+        #expect(PSzk.dayLine(6, of: 14) == "6. nap a 14-ből")
+        #expect(PSzk.dayLine(nil, of: 14) == "14 napos próba")
+        #expect(PSzk.dayLine(0, of: 21) == "21 napos próba")
+        #expect(PSzk.aBol(5) == "az 5-ből")
+        #expect(PSzk.aBol(1) == "az 1-ből")
+        #expect(PSzk.aBol(50) == "az 50-ből")
+        #expect(PSzk.aBol(10) == "a 10-ből")
+        #expect(PSzk.aBol(1500) == "az 1500-ból")
     }
 }
