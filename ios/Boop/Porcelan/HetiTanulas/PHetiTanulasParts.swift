@@ -124,7 +124,7 @@ struct PHTDayStrip: View {
         .allowsHitTesting(d.markable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label(d))
-        .accessibilityAddTraits(d.markable ? .isButton : [])
+        .accessibilityRemoveTraits(d.markable ? [] : .isButton)
         .accessibilityHint(d.markable ? "Megnyitja a nap jelölését" : "")
     }
 
@@ -149,7 +149,7 @@ struct PHTDayStrip: View {
         .allowsHitTesting(d.markable)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(label(d))
-        .accessibilityAddTraits(d.markable ? .isButton : [])
+        .accessibilityRemoveTraits(d.markable ? [] : .isButton)
         .accessibilityHint(d.markable ? "Megnyitja a nap jelölését" : "")
     }
 }
@@ -457,7 +457,8 @@ struct PHTInfoSheet: View {
     private var parts: [(String, String)] {
         [("Képlet és tanult alap", "Az elején egy képletből becsülöm, mennyit égetsz: a korodból, a magasságodból, a súlyodból és az életmódodból. Utána hetente összevetem azzal, amit felírsz, és ahogy a súlyod mozog — így az alap egyre inkább rólad szól."),
          ("Miért hagyok ki napokat?", "Ha egy nap nem írtál fel semmit, vagy szokatlanul keveset a szokásos napjaidhoz képest, valószínűleg hiányos. Ezeket kihagyom, hogy ne higgyem azt, kevesebbet eszel, mint valójában. Te bármikor jelölheted: teljes volt vagy hiányos."),
-         ("Mit jelent a ± szám?", "Mennyire vagyok biztos az alapban. Minél több jó napod és mérésed van, annál kisebb."),
+         // The lead no longer shows the ± (owner, 2026-12-21), so the part says what it means without the sign.
+         ("Mennyire vagyok biztos?", "Minél több jó napod és mérésed van, annál biztosabb az alap, és annál bátrabban igazítok rajta."),
          ("Az elején", collecting
             ? "Az első tanuláshoz 4 hét alatt 10 jól felírt nap kell. Még gyűjtöm a napokat: \(min(usable28 ?? 0, 10)) / 10."
             : "Az első tanuláshoz 4 hét alatt 10 jól felírt nap kellett. Azóta hetente 4 jó nap és 2 mérés elég egy frissítéshez.")]

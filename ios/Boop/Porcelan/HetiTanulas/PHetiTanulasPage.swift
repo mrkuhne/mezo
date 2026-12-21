@@ -16,6 +16,8 @@ struct PHetiTanulasPage: View {
     /// The picked week (`weekStart`); nil = the latest.
     @State private var picked: String?
     @State private var days: [TDIntakeDay] = []
+    /// The week `days` belong to.
+    @State private var daysWeek: String?
     @State private var daysLoading = false
     @State private var daySheet: TDDayTile?
     @State private var info = false
@@ -97,10 +99,14 @@ struct PHetiTanulasPage: View {
     private var anim: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.35) }
 
     private func loadDays() async {
-        guard let w = week else { days = []; return }
+        guard let w = week else { days = []; daysWeek = nil; return }
+        // Another week: no tile of the last one stays under the new title while this one loads.
+        if daysWeek != w.weekStart { days = [] }
         daysLoading = true
         let d = await store.days(weekStart: w.weekStart)
-        if week?.weekStart == w.weekStart { days = d }
+        guard week?.weekStart == w.weekStart else { return }
+        days = d
+        daysWeek = w.weekStart
         daysLoading = false
     }
 
@@ -133,22 +139,19 @@ struct PHetiTanulasPage: View {
             let before = w.appliedBaseKcal - w.stepKcal
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: hue, lead: true) {
                 VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        if w.stepKcal != 0 {
-                            Text(tdKcal(before)).foregroundStyle(PC.ink3)
-                            PCSymbol("arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(PC.ink3)
-                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
-                        }
-                        Text(tdKcal(w.appliedBaseKcal)).foregroundStyle(PC.ink).contentTransition(.numericText())
+                    // One line while it fits, the after under the before at the largest sizes.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) { baseFigures(w, before: before) }
+                        VStack(alignment: .leading, spacing: 2) { baseFigures(w, before: before) }
                     }
                     .font(PCFont.number(44, .semibold, relativeTo: .largeTitle))
-                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .lineLimit(1).minimumScaleFactor(0.8)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(w.stepKcal == 0 ? "Alap: \(w.appliedBaseKcal) kilokalória"
                                         : "Alap: \(before) helyett \(w.appliedBaseKcal) kilokalória")
-                    HStack(spacing: 10) {
-                        Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
-                        PCStatusPill(tdStatusWord(w.status), hue: PHT.statusHue(w.status, page: hue))
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 10) { baseUnit(w) }
+                        VStack(alignment: .leading, spacing: 8) { baseUnit(w) }
                     }
                     if !isLatest { olderNote }
                 }
@@ -171,6 +174,22 @@ struct PHetiTanulasPage: View {
             }
             .accessibilityElement(children: .combine)
         }
+    }
+
+    @ViewBuilder private func baseFigures(_ w: TDWeek, before: Int) -> some View {
+        if w.stepKcal != 0 {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                Text(tdKcal(before)).foregroundStyle(PC.ink3)
+                PCSymbol("arrow.right").font(.system(size: 22, weight: .bold)).foregroundStyle(PC.ink3)
+                    .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 8 }
+            }
+        }
+        Text(tdKcal(w.appliedBaseKcal)).foregroundStyle(PC.ink).contentTransition(.numericText())
+    }
+
+    @ViewBuilder private func baseUnit(_ w: TDWeek) -> some View {
+        Text("kcal alap").font(PCFont.body).foregroundStyle(PC.ink2)
+        PCStatusPill(tdStatusWord(w.status), hue: PHT.statusHue(w.status, page: hue))
     }
 
     private var olderNote: some View {
@@ -217,6 +236,7 @@ struct PHetiTanulasPage: View {
     private func whyGroup(_ x: TDExplanation) -> some View {
         let why = PHTWhy(x, card: cardForWeek)
         return VStack(alignment: .leading, spacing: 12) {
+            Text("Miért").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
             PCAtlasNote(text: why.method)
             PCWell(padding: 0, radius: PC.wellRadius) {
                 VStack(spacing: 0) {
