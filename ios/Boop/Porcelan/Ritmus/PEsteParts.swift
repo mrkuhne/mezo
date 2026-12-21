@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The evening close's own parts (Átépítés 10 · Esti zárás, `mezo-r36n9.421.33`), composed from the kit: a step's head
-// with its tick, the goal's three outcomes, Atlas's own goals, the balance dial, the closed day's rows.
+// The evening close's own parts (Átépítés 10 · Esti zárás, `mezo-r36n9.421.33`), composed from the kit: the goal's three
+// outcomes, the day's 1–5 rating, Atlas's own goals, the closed day's rows.
 
 /// The face's words that carry meaning (pure, tested in `PEsteTextTests`).
 @MainActor
@@ -18,14 +18,42 @@ enum PEsteText {
     /// Top right of the evening questions: „ESTE · 21:04", or „PÓTLÁS · ESTE" on a past day.
     static func questionsLabel(catchUp: Bool, clock: String) -> String { catchUp ? "PÓTLÁS · ESTE" : "ESTE · \(clock)" }
 
-    /// Step 1 once the questions are behind him.
-    static func questionsDone(energy: Int?) -> String {
-        energy.map { "Energia \($0) · a kérdések megvannak" } ?? "A kérdések megvannak"
+    /// The wizard's pages after the questions: the day's goal (only when Ma has one), then the rating with *Mesélj*.
+    enum Page: Equatable { case goal, rate }
+
+    static func pages(hasGoal: Bool) -> [Page] { hasGoal ? [.goal, .rate] : [.rate] }
+
+    /// A wizard page's overline: „A NAP CÉLJA", „A NAP MÉRLEGE"; „PÓTLÁS · TEGNAP · …" on a past day.
+    static func pageOverline(_ page: Page, catchUpDay: String?) -> String {
+        let name = page == .goal ? "A NAP CÉLJA" : "A NAP MÉRLEGE"
+        return catchUpDay.map { "PÓTLÁS · \($0.uppercased()) · \(name)" } ?? name
     }
 
-    /// A step's head for VoiceOver: „2. lépés: A nap célja, kész" (the tick is drawn, so it is spoken here).
-    static func stepSpoken(_ n: Int, _ title: String, done: Bool, optional: Bool) -> String {
-        "\(n). lépés: \(title)" + (done ? ", kész" : optional ? ", ha van kedved" : "")
+    /// The wizard's steps for VoiceOver: „1. lépés a 2-ből".
+    static func pageSpoken(index: Int, count: Int) -> String { "\(index + 1). lépés \(mezoOf(count))" }
+
+    /// The day's rating 1–5 over the stored balance 1–10 (the close keeps its 1–10 field): 1 → 2 … 5 → 10.
+    static func balance(forRating r: Int) -> Int { max(1, min(5, r)) * 2 }
+
+    /// The rating a stored balance shows as — the old close's 1–5 `dayRating` rule, (balance + 1) / 2: 7 → 4, 10 → 5.
+    static func rating(forBalance b: Int?) -> Int? { b.map { max(1, min(5, ($0 + 1) / 2)) } }
+
+    /// One rating button for VoiceOver: „1 az 5-ből, nagyon rossz" … „5 az 5-ből, nagyon jó".
+    static func ratingSpoken(_ r: Int) -> String {
+        "\(r) \(mezoOf(5))" + (r == 1 ? ", nagyon rossz" : r == 5 ? ", nagyon jó" : "")
+    }
+
+    /// The closed day's rows: row 11's rows, the balance shown on the 1–5 scale, and without the „Atlas céljai n / m"
+    /// count when the goals are listed one by one under them.
+    static func closedRows(for close: LedgerClose) -> [PNaploEvening.Row] {
+        let listed = !(close.planGoals ?? []).isEmpty
+        return PNaploEvening.rows(for: close).compactMap { r in
+            if listed && r.label.hasPrefix("Atlas céljai") { return nil }
+            if r.label == "A nap mérlege", let b = rating(forBalance: close.dayBalance) {
+                return PNaploEvening.Row(symbol: r.symbol, label: r.label, value: "\(b) / 5")
+            }
+            return r
+        }
     }
 
     /// Atlas's note is the calm offline line: the offline pill would say the same words again.
@@ -43,45 +71,11 @@ enum PEsteText {
     }
 }
 
-/// One numbered step: the tick (a number pressed in until it is answered, then filled in the hue with a tick), the
-/// step's name, then its content. Flat on the table: only its controls are raised.
-struct PEsteStep<Content: View>: View {
-    let n: Int
-    let title: String
-    let done: Bool
-    var optional = false
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                ZStack {
-                    if done {
-                        Circle().fill(PCHue.recovery.strong)
-                        Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(PC.onAction)
-                    } else {
-                        Circle().fill(PC.ink3.opacity(0.001)).background { PCPressed(radius: 14) }
-                        Text("\(n)").font(.system(.footnote, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(PC.ink2)
-                    }
-                }
-                .frame(width: 28, height: 28)
-                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                Spacer(minLength: 8)
-                // „ha van kedved" is not repeated here: the sentence row under it says it (spoken in the label)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(PEsteText.stepSpoken(n, title, done: done, optional: optional))
-            .accessibilityAddTraits(.isHeader)
-            content
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 /// The goal's *Sikerült · Részben · Nem*: three raised tiles, the chosen one pressed in with the hue's text.
 struct PEsteOutcomes: View {
     let picked: String?
+    /// On the goal's own page: tall tiles like the question pages' Nem / Igen.
+    var tall = false
     let onPick: (String) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -91,12 +85,16 @@ struct PEsteOutcomes: View {
             ForEach(EsteFlow.outcomes, id: \.id) { o in
                 let on = picked == o.id
                 Button { onPick(o.id) } label: {
-                    Text(o.label).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    Text(o.label).font(tall ? PCFont.display(20, .semibold, relativeTo: .title3)
+                                            : .system(.subheadline, design: .rounded).weight(.semibold))
                         .foregroundStyle(on ? PCHue.recovery.text : PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity).frame(minHeight: 48)
-                        .background { if on { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
-                        .contentShape(Capsule())
+                        .frame(maxWidth: .infinity).frame(minHeight: tall && !typeSize.isAccessibilitySize ? 88 : 48)
+                        .background {
+                            let r: CGFloat = tall ? PC.tileRadius : 24
+                            if on { PCPressed(radius: r) } else { PCRaised(radius: r) }
+                        }
+                        .contentShape(RoundedRectangle(cornerRadius: tall ? PC.tileRadius : 24, style: .continuous))
                 }
                 .buttonStyle(PCPress(tick: false))
                 .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
@@ -143,30 +141,43 @@ struct PEsteAtlasGoals: View {
     }
 }
 
-/// „A nap mérlege" 1–10: row 9's dial on its plinth, the ends' words under it; until the first touch it waits, dimmed,
-/// with how to set it. Required to close, no skip.
-struct PEsteBalance: View {
-    let balance: Int?
+/// „Értékeld a napot" 1–5: five raised round keys, the chosen one pressed in and filled in the hue, the ends' words
+/// under them. Required to close, no skip.
+struct PEsteRating: View {
+    let rating: Int?
     let onPick: (Int) -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        let key: CGFloat = typeSize.isAccessibilitySize ? 52 : 58
         VStack(spacing: 10) {
-            Text("Milyen volt a napod összességében?").font(PCFont.body).foregroundStyle(PC.ink2)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            PCheckinDial(value: balance ?? 5, label: "A nap mérlege", low: "Nagyon rossz", high: "Nagyon jó",
-                         size: typeSize.isAccessibilitySize ? 170 : 200, chosen: balance != nil, onChange: onPick)
-                .opacity(balance == nil ? 0.6 : 1)
-                .padding(.vertical, 8)
+            HStack(spacing: 0) {
+                ForEach(1...5, id: \.self) { r in
+                    let on = rating == r
+                    Button { onPick(r) } label: {
+                        Text("\(r)").font(PCFont.display(24, .semibold, relativeTo: .title2)).monospacedDigit()
+                            .foregroundStyle(on ? PC.onAction : PC.ink)
+                            .frame(width: key, height: key)
+                            .background {
+                                if on { Circle().fill(PCHue.recovery.strong) } else { PCRaised(radius: key / 2) }
+                            }
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(PCPress(tick: false))
+                    .frame(maxWidth: .infinity)
+                    .accessibilityLabel(PEsteText.ratingSpoken(r))
+                    .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
+                }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
             HStack { Text("Nagyon rossz"); Spacer(); Text("Nagyon jó") }
                 .font(PCFont.footnote.weight(.medium)).foregroundStyle(PC.ink2)
-                .padding(.horizontal, 24)
+                .padding(.horizontal, 6)
                 .accessibilityHidden(true)
-            if balance == nil {
-                Text("Húzd vagy koppints a tárcsán.").font(PCFont.footnote).foregroundStyle(PC.ink2)
-            }
         }
-        .frame(maxWidth: .infinity)
+        .sensoryFeedback(.selection, trigger: rating)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("A nap értékelése")
     }
 }
 
@@ -180,7 +191,7 @@ struct PEsteClosedDay: View {
     let onRetrySend: (() -> Void)?
 
     var body: some View {
-        let rows = PNaploEvening.rows(for: close)
+        let rows = PEsteText.closedRows(for: close)
         VStack(spacing: 0) {
             ForEach(Array(rows.enumerated()), id: \.element.label) { k, r in
                 if k > 0 { PCRule(inset: 66) }
