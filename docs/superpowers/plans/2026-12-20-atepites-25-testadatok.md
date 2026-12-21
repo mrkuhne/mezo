@@ -24,8 +24,10 @@ doors 6, editors 5); every one *megvan* in the first cut.
 ## Changes
 
 1. `PTestadatokPage`: the hero is the one coloured card (`lead`, violet); goal, learned base and sleep cards white;
-   Test's data on violet marks (seats, spark, course bar, base segment), food honey, movement rose; no arrow between the
-   formula and the learned base (IZLES #237); symbols through `PCSymbol`; an empty row names itself in grey; no goal →
+   Test's data on violet marks (seats, spark, course bar, base segment), food honey, movement rose; the learned-base
+   card shows only the learned value, in the row of its mark like the goal card (owner, 2026-12-21: „az áthúzott
+   kalória nem kell, elég a 2183 és legyen egy sorban az ikonnal”); the formula value and the difference to it are
+   carried by the VoiceOver label; symbols through `PCSymbol`; an empty row names itself in grey; no goal →
    „Még nincs célod”; no data yet but complete → „Hamarosan kiszámolom”; without the scene the title sits beside the
    back button; `-holdLoading` and the DEBUG `-tdSheet` hook as on today's page.
 2. `PTDEditSheet` (`PTestadatokSheets.swift`): `PCSheetPage` + `PCSheetFoot`; Nem as two tiles with the man and the

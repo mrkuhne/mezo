@@ -337,25 +337,20 @@ struct PTestadatokPage: View {
         return Button(action: onHeti) {
             PCTile {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(spacing: 10) {
+                    HStack(alignment: .center, spacing: 10) {
                         PCGlyphSeat("chart.line.uptrend.xyaxis", hue: .lavender, size: 40)
+                        if latest != nil {
+                            // Owner, 2026-12-21: only the learned base, in the row of the mark, as on the other cards;
+                            // the formula value and the difference to it are spoken, not shown.
+                            Text(tdKcal(learned)).font(PCFont.number(34, .semibold, relativeTo: .title))
+                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                            Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink3)
+                        }
                         Spacer(minLength: 0)
                         if let w = latest { PTDWeekStatus(status: w.status) }
-                        Image(systemName: "arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.ink3)
+                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.ink3)
                     }
                     if latest != nil {
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text(tdKcal(formula)).font(PCFont.number(18, .medium, relativeTo: .body)).foregroundStyle(PC.ink3).strikethrough()
-                            Text(tdKcal(learned)).font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                                .lineLimit(1).minimumScaleFactor(0.6)
-                            Spacer(minLength: 0)
-                            let d = learned - formula
-                            HStack(spacing: 3) {
-                                PCSymbol(d > 0 ? "arrow.up.right" : (d < 0 ? "arrow.down.right" : "arrow.right")).font(.footnote.weight(.bold))
-                                Text(tdSigned(d)).font(PCFont.number(17, .semibold, relativeTo: .body))
-                            }
-                            .foregroundStyle(PC.coolDeep)
-                        }
                         if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
                     } else {
                         HStack(spacing: 5) {
