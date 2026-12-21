@@ -118,3 +118,7 @@ page shows a cached Rutin offline, a quiet „… órája" age line sits under t
   the block / food / sleep lines move into the tiles and their pages. Everything shown is from the overview the page
   already reads (the old hidden Évad room showed the same fields); the only new read is the seven judged days.
 - An insight with an unknown key stays on the Rutin page as an Atlas note.
+- Round 3 (owner, 2026-12-21: „a 7. hét / 12 és karikában plusz a tempóban vagy pillanat három eltérő egység … legyen az,
+  hogy 7. hét és alatta 12 db csík … már van ilyen design. nem kell több"): the hero's foot is „7. hét" over the Ma
+  card's weeks road (`PRutinWeekRoad`, the drawing of `PMaRutinScene.weeks`); the dial and the pace pill go. The pace
+  stays on the Súly page (its pill over the chart), so nothing is lost.

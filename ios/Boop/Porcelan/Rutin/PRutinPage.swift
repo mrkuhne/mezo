@@ -120,10 +120,9 @@ struct PRutinPage: View {
         }
     }
 
-    /// The hero: the season's name and dates beside the figure; the week dial and the pace on the white panel.
+    /// The hero: the season's name and dates beside the figure; the week and the weeks road on the white panel.
     private func lead(_ o: EvadOverview) -> some View {
         let h = o.head
-        let pace = PRutinLines.pace(h.status)
         return PCSceneCard(hue: PRutin.hue, scene: "cel", object: "pc-obj-test", fallback: "target", height: 150) {
             VStack(alignment: .leading, spacing: 6) {
                 Text(h.title).font(PCFont.display(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
@@ -133,31 +132,15 @@ struct PRutinPage: View {
                     .font(PCFont.footnote).foregroundStyle(PC.ink2)
             }
         } foot: {
-            let dial = PCDial(value: Double(h.week), max: Double(max(h.weeks, 1)), hue: PRutin.hue, size: 64,
-                              valueText: "\(h.week).", accessibilityName: "Rutin")
-            Group {
-                if typeSize.isAccessibilitySize {
-                    // the largest sizes: one under the other, the pace as words that may wrap
-                    VStack(alignment: .leading, spacing: 8) {
-                        dial
-                        Text("hét / \(h.weeks)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                        Text(pace).font(PCFont.bodyStrong).foregroundStyle(PRutin.hue.text)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
-                    HStack(spacing: 14) {
-                        dial
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("hét / \(h.weeks)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                            PCStatusPill(pace, hue: PRutin.hue)
-                        }
-                        Spacer(minLength: 0)
-                    }
-                }
+            // owner, 2026-12-21: one unit only — „7. hét" and the weeks as the Ma card's road, no dial, no pace pill
+            // (the pace lives on the Súly page)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("\(h.week). hét").font(PCFont.number(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                PRutinWeekRoad(week: h.week, weeks: h.weeks)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(h.week). hét a \(h.weeks)-ból. \(pace)")
+            .accessibilityLabel("\(h.week). hét a \(h.weeks)-ból")
         }
     }
 

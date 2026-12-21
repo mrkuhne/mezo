@@ -247,3 +247,19 @@ struct PRutinBackPage<Content: View>: View {
         .onDisappear { chrome?.folded = false }
     }
 }
+
+/// The Rutin's weeks as a road, the Ma card's (`PMaRutinScene.weeks`): weeks behind filled, this week taller, the
+/// rest an empty groove.
+struct PRutinWeekRoad: View {
+    let week: Int
+    let weeks: Int
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(1...max(weeks, 1), id: \.self) { i in
+                Capsule().fill(i < week ? PC.recovery : (i == week ? PC.action : PC.ink3.opacity(0.22)))
+                    .frame(height: i == week ? 12 : 8)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
