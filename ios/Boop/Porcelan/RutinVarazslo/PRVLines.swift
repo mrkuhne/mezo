@@ -77,9 +77,9 @@ enum PRVLines {
     /// „Hétfőn indul, dec. 28." / „Ma indul" / the fixed start of a running Rutin.
     static func starts(_ draft: RutinDraft, start: Date, calendar: Calendar = .current, today: Date) -> String {
         if calendar.isDate(start, inSameDayAs: today) { return "Ma indul" }
-        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "EEEE"
-        let weekday = f.string(from: start)
-        return draft.seasonId != nil ? "Indult: \(day(start))" : "\(weekday.prefix(1).uppercased() + weekday.dropFirst()) indul, \(day(start))"
+        if draft.seasonId != nil { return "Indult: \(day(start))" }
+        let on = ["Vasárnap", "Hétfőn", "Kedden", "Szerdán", "Csütörtökön", "Pénteken", "Szombaton"][calendar.component(.weekday, from: start) - 1]
+        return "\(on) indul, \(day(start))"
     }
 
     /// The approve step's one action, word for word as today.
@@ -97,7 +97,7 @@ enum PRVLines {
     /// The week's energy in one line: one number when every day is the same, else the range.
     static func kcalLine(_ kcals: [Double]) -> String {
         guard let lo = kcals.min(), let hi = kcals.max() else { return "" }
-        return lo == hi ? "\(rtNum(lo)) kcal naponta" : "\(rtNum(lo))–\(rtNum(hi)) kcal naponta"
+        return lo == hi ? "\(prvK(lo)) kcal naponta" : "\(prvK(lo))–\(prvK(hi)) kcal naponta"
     }
 
     /// The finale's checklist: only what this Rutin really set (today's lines).
@@ -113,9 +113,8 @@ enum PRVLines {
     static func finaleText(_ draft: RutinDraft, start: Date) -> String {
         if draft.seasonId != nil { return "A változás él: a mai naptól ezzel számolok." }
         if draft.startToday { return "Ma indulunk." }
-        let f = DateFormatter(); f.locale = Locale(identifier: "hu_HU"); f.dateFormat = "EEEE, MMM d."
-        let s = f.string(from: start)
-        return "\(s.prefix(1).uppercased() + s.dropFirst()) indulunk. Addig minden marad a régiben."
+        let on = ["Vasárnap", "Hétfőn", "Kedden", "Szerdán", "Csütörtökön", "Pénteken", "Szombaton"][Calendar.current.component(.weekday, from: start) - 1]
+        return "\(on) indulunk, \(day(start)) Addig minden marad a régiben."
     }
 
     /// The loader's rows, each with what it really holds (no sample numbers): the block's name and length, the picked
@@ -131,7 +130,10 @@ enum PRVLines {
 
     /// The pace of a goal in its meaning: kilos a week when his weight is known, the share of it otherwise.
     static func pace(_ pct: Double, weightKg: Double?) -> String {
-        if let w = weightKg { return "\(rtDec(w * pct / 100, w * pct / 100 < 0.1 ? 2 : 1)) kg" }
+        if let w = weightKg { return "\(rtDec(w * pct / 100, 2)) kg" }
         return "\(String(format: "%.2g", pct).replacingOccurrences(of: ".", with: ",")) %"
     }
 }
+
+/// 2546.4 → „2 546": a whole number with a space every three digits that never breaks the line.
+func prvK(_ v: Double) -> String { piThousands(Int(v.rounded())) }

@@ -89,7 +89,7 @@ struct PRVSport: View {
             if d.sportOn {
                 HStack(spacing: 12) {
                     PCSymbol("flame.fill", size: 24).foregroundStyle(PCHue.food.strong)
-                    Text("+\(rtNum(d.sportKcal)) kcal").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    Text("+\(prvK(d.sportKcal)) kcal").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                         .contentTransition(.numericText(value: d.sportKcal))
                     Text("egy \(d.sportName.lowercased()) alkalom").font(PCFont.bodyStrong).foregroundStyle(PCHue.sky.text)
                         .fixedSize(horizontal: false, vertical: true)
@@ -164,13 +164,15 @@ struct PRVHet: View {
             }
             .buttonStyle(PCPress())
             .accessibilityHint("Atlas kijelöli a napokat")
+            // the serious one that holds „Tovább" back is said once, in the foot
+            let shown = d.warnings.filter { $0.title != d.blocked(on: .het) }
             if d.warnings.isEmpty {
                 Label { Text("Rendben a hét: minden edzés között van elég pihenő.").font(PCFont.body).foregroundStyle(PC.ink2) } icon: {
                     PCSymbol("checkmark").font(.caption.weight(.bold)).foregroundStyle(PC.better)
                 }
-            } else {
+            } else if !shown.isEmpty {
                 VStack(spacing: 0) {
-                    ForEach(Array(d.warnings.enumerated()), id: \.element.id) { i, w in
+                    ForEach(Array(shown.enumerated()), id: \.element.id) { i, w in
                         if i > 0 { PCRule(inset: 40) }
                         HStack(alignment: .top, spacing: 12) {
                             Circle().fill(w.mild ? PCHue.food.strong : PC.worse).frame(width: 10, height: 10).padding(.top, 5).accessibilityHidden(true)

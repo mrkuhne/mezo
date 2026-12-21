@@ -115,13 +115,13 @@ struct PRVWeekMarks: View {
                     }
                     .frame(width: 30, height: 30)
                     if !typeSize.isAccessibilitySize {
-                        Text(rtNum(d.dayKcal(i))).font(PCFont.number(10, .semibold, relativeTo: .caption2)).foregroundStyle(PC.ink2)
+                        Text(prvK(d.dayKcal(i))).font(PCFont.number(10, .semibold, relativeTo: .caption2)).foregroundStyle(PC.ink2)
                             .lineLimit(1).minimumScaleFactor(0.7)
                     }
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(rtDayNames[i]): \(kind.lowercased()), \(rtNum(d.dayKcal(i))) kilokalória")
+                .accessibilityLabel("\(rtDayNames[i]): \(kind.lowercased()), \(prvK(d.dayKcal(i))) kilokalória")
             }
         }
     }

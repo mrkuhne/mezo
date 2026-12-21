@@ -30,22 +30,51 @@ struct PRVCel: View {
             if d.goal != 1 {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Tempó, hetente").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    PCChoiceTiles(Array(0..<3), selected: d.pace, name: { PRVLines.pace(d.paceSet[$0], weightKg: d.weightKg) },
-                                  hint: { $0 == 1 ? "A legtöbbeknek ez tartható" : nil },
-                                  onPick: { d.pace = $0 }) { i in
-                        PIPaceSeat(level: i + 1, picked: d.pace == i)
-                    }
+                    PRVPacePicker(labels: (0..<3).map { PRVLines.pace(d.paceSet[$0], weightKg: d.weightKg) }, selected: d.pace) { d.pace = $0 }
                     Text("A középső a legtöbbeknek tartható.").font(PCFont.footnote).foregroundStyle(PC.ink3)
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                PCStepper(label: "Hossza", value: "\(Int(d.weeks)) hét",
-                          onDown: { d.weeks = max(4, d.weeks - 1) }, onUp: { d.weeks = min(8, d.weeks + 1) })
-                    .accessibilityHint("4 és 8 hét között; a blokkod is ennyi hetes lesz")
-                Text(PRVLines.starts(d.draft, start: d.draft.startDate(today: d.clock(), calendar: .current), today: d.clock()))
-                    .font(PCFont.footnote).foregroundStyle(PC.ink3)
+            PCStepper(label: PRVLines.starts(d.draft, start: d.draft.startDate(today: d.clock(), calendar: .current), today: d.clock()),
+                      value: "\(Int(d.weeks)) hét",
+                      onDown: { d.weeks = max(4, d.weeks - 1) }, onUp: { d.weeks = min(8, d.weeks + 1) })
+                .accessibilityHint("A Rutin hossza, 4 és 8 hét között; a blokkod is ennyi hetes lesz")
+        }
+    }
+}
+
+/// Three paces as low raised keys in a row (one under the other at the accessibility sizes): the drawn pace (rising
+/// bars) and its amount; the chosen one pressed in.
+struct PRVPacePicker: View {
+    let labels: [String]
+    let selected: Int
+    let onPick: (Int) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        layout {
+            ForEach(Array(labels.enumerated()), id: \.offset) { i, t in
+                let on = i == selected
+                Button { onPick(i) } label: {
+                    HStack(spacing: 8) {
+                        HStack(alignment: .bottom, spacing: 2) {
+                            ForEach(1...3, id: \.self) { b in
+                                Capsule().fill(b <= i + 1 ? (on ? PC.action : PC.ink3) : PC.ink3.opacity(0.22))
+                                    .frame(width: 4, height: CGFloat(5 + b * 4))
+                            }
+                        }
+                        Text(t).font(PCFont.number(16, .semibold, relativeTo: .body)).foregroundStyle(on ? PC.ink : PC.ink2)
+                            .lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 52)
+                    .background { if on { PCPressed(radius: 18) } else { PCRaised(radius: 18) } }
+                    .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+                .buttonStyle(PCPress(tick: false))
+                .accessibilityLabel(["Lassú", "Közepes", "Gyors"][i] + " tempó: heti \(t)")
+                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
+        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
@@ -90,9 +119,8 @@ struct PRVEletmod: View {
         PRVStep(step: .eletmod, title: "Milyen egy napod?", why: "Edzés nélkül, egy átlagos hétköznapon.") {
             HStack(spacing: 12) {
                 PCSymbol("flame.fill", size: 26).foregroundStyle(PCHue.food.strong)
-                Text("\(rtNum(d.base)) kcal").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                    .contentTransition(.numericText(value: d.base)).lineLimit(1).minimumScaleFactor(0.6)
-                Text("egy pihenőnapon").font(PCFont.bodyStrong).foregroundStyle(PRVChapter.cel.hue.text)
+                (Text("\(prvK(d.base)) kcal").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                 + Text("  egy\u{00A0}pihenőnapon").font(PCFont.bodyStrong).foregroundStyle(PRVChapter.cel.hue.text))
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 PCRoundButton("info", label: "Hogyan számoltam?", size: 40) { how = true }
@@ -106,14 +134,14 @@ struct PRVEletmod: View {
                 }
             }
             .sensoryFeedback(.selection, trigger: d.activity)
-            VStack(spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
+                PRVGroupHead(title: "Lépés naponta")
                 PCScale(label: "Lépés naponta", value: d.steps, step: 500, range: 2000...20000, hue: .recovery,
-                        format: { rtNum($0) },
+                        format: { piThousands(Int($0)) },
                         onChange: { d.steps = $0 },
                         onSet: { typed in
                             if let v = Double(typed.filter(\.isNumber)) { d.steps = min(20000, max(2000, (v / 500).rounded() * 500)) }
                         })
-                Text("lépés naponta").font(PCFont.body).foregroundStyle(PC.ink3).frame(maxWidth: .infinity)
             }
         }
         .sheet(isPresented: $how) { PRVHowSheet().environment(d).pcSheetStyle([.large]) }
@@ -157,7 +185,7 @@ struct PRVHowSheet: View {
                 PCSymbol("flame.fill", size: 22).foregroundStyle(PCHue.food.strong)
                 Text("Pihenőnapi keret").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 Spacer()
-                Text("\(rtNum(d.base)) kcal").font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                Text("\(prvK(d.base)) kcal").font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
             }
             .padding(.horizontal, 18).padding(.vertical, 14)
             .background { PCPressed(radius: PC.wellRadius) }

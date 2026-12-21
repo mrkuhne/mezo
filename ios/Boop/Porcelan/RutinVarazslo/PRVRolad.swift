@@ -106,11 +106,11 @@ struct PRVIsmerlek: View {
     @Environment(\.prvMove) private var move
     @Environment(RTWizardFlow.self) private var flow
 
-    private var facts: [(String, String)] {
-        var f: [(String, String)] = [("Alapégetés", "\(rtNum(d.bmr)) kcal")]
+    private var facts: [PRVFact] {
+        var f = [PRVFact(symbol: "flame.fill", value: "\(prvK(d.bmr)) kcal", name: "Alapégetés")]
         if let fat = d.profile?.bodyFatPct, let w = d.weightKg {
-            f.insert(("Sovány tömeg", "\(rtDec(w * (1 - fat / 100))) kg"), at: 0)
-            f.append(("Testzsír", "\(rtNum(fat)) %"))
+            f.insert(PRVFact(symbol: "figure.stand", value: "\(rtDec(w * (1 - fat / 100))) kg", name: "Sovány tömeg"), at: 0)
+            f.append(PRVFact(symbol: "drop.fill", value: "\(rtNum(fat)) %", name: "Testzsír"))
         }
         return f
     }
@@ -126,25 +126,37 @@ struct PRVIsmerlek: View {
     }
 }
 
-/// A few numbers of one kind side by side, one size, each its name under it; stacked at the accessibility sizes.
+/// One number with the clay mark that names it (the name is spoken, not printed under the number).
+struct PRVFact: Identifiable {
+    let symbol: String
+    let value: String
+    let name: String
+    var id: String { name }
+}
+
+/// A few numbers in one sunken well, one per line: its clay mark and name on the left, number and unit on the right.
 struct PRVFacts: View {
-    let facts: [(String, String)]
+    let facts: [PRVFact]
     let hue: PCHue
-    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            ForEach(facts, id: \.0) { f in
-                VStack(spacing: 4) {
-                    Text(f.1).font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                        .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(f.0).font(PCFont.label).foregroundStyle(hue.text).lineLimit(2).multilineTextAlignment(.center)
+        VStack(spacing: 0) {
+            ForEach(Array(facts.enumerated()), id: \.element.id) { i, f in
+                if i > 0 { PCRule(inset: 0) }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { mark(f); name(f); Spacer(minLength: 8); value(f) }
+                    VStack(alignment: .leading, spacing: 4) { HStack(spacing: 10) { mark(f); name(f) }; value(f) }
                 }
-                .padding(.vertical, 14).padding(.horizontal, 8)
-                .frame(maxWidth: .infinity)
-                .background { PCPressed(radius: PC.wellRadius) }
-                .accessibilityElement(children: .combine)
+                .padding(.vertical, 12)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(f.name): \(f.value)")
             }
         }
+        .padding(.horizontal, 16)
+        .background { PCPressed(radius: PC.wellRadius) }
+    }
+    private func mark(_ f: PRVFact) -> some View { PCSymbol(f.symbol, size: 22).foregroundStyle(hue.text) }
+    private func name(_ f: PRVFact) -> some View { Text(f.name).font(PCFont.body).foregroundStyle(PC.ink2) }
+    private func value(_ f: PRVFact) -> some View {
+        Text(f.value).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
     }
 }
