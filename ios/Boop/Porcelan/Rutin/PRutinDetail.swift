@@ -57,7 +57,7 @@ struct PRutinPartTile: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([part.title, value, line, count.map { "Az elmúlt 7 napban \($0.done) a \($0.of)-ból, \(PRutinLines.countWord(part))" }]
+        .accessibilityLabel([part.title, value, line, count.map { "Az elmúlt 7 napban \($0.spoken(PRutinLines.countWord(part)))" }]
             .compactMap { $0 }.joined(separator: ". "))
         .accessibilityHint("Megnyitja a részleteket")
         .accessibilityAddTraits(.isButton)
@@ -142,7 +142,7 @@ struct PRutinPartPage: View {
                             PCBar(fraction: count.fraction, hue: part.hue, height: 8)
                         }
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("\(count.done) a \(count.of)-ból, \(PRutinLines.countWord(part))")
+                        .accessibilityLabel(count.spoken(PRutinLines.countWord(part)))
                     } else {
                         Text("Még nincs mit nézni: az első napok után látod, hogy megy.").font(PCFont.body).foregroundStyle(PC.ink2)
                             .fixedSize(horizontal: false, vertical: true)
@@ -393,7 +393,7 @@ struct PRutinSeasonWeeks: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(now). hét a \(weeks.count)-ból" + (weeks.filter(\.lighter).isEmpty ? ""
+        .accessibilityLabel("\(now). hét a \(weeks.count) hétből" + (weeks.filter(\.lighter).isEmpty ? ""
             : ", könnyebb hét: " + weeks.filter(\.lighter).map { "\($0.week)." }.joined(separator: ", ")))
     }
 }

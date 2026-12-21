@@ -140,7 +140,7 @@ struct PRutinPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(h.week). hét a \(h.weeks)-ból")
+            .accessibilityLabel("\(h.week). hét a \(h.weeks) hétből")
         }
     }
 
