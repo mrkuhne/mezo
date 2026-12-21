@@ -111,11 +111,10 @@ extension WorkoutPlayer {
             .pkCard(lead: true)
 
             pNumberPads
-            VStack(spacing: 18) {
-                pPlanLine(e)
-                pSetList(e)
-            }
-            .pkCard(padding: 14)
+            // No „A terv erre a szettre" card (owner, 2026-12-21): the plan shows on the scales and in the waiting
+            // rows; his best is one tap away under Rekordok.
+            pSetList(e)
+                .pkCard(padding: 14)
 
             pPrimary(liftLabel(e)) { logSet() }
         }
@@ -162,81 +161,26 @@ extension WorkoutPlayer {
             .background { PCRaised(radius: size * 0.28).padding(-2) }
     }
 
+    /// Weight, reps and reps in reserve in one row (owner, 2026-12-21), one neighbour on each side: tap it, or drag.
+    /// Where the numbers came from („terv", „előző") is read out by VoiceOver.
     private var pNumberPads: some View {
         let plan = session.current.flatMap { $0.plan(at: $0.logged.count) }
-        return VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                PKozbenScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, tag: tag, plan: plan?.targetKg,
-                             format: { $0 > 0 ? Self.plain($0) : "–" },
-                             onChange: { kg = $0; touched = true },
-                             onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
-                .frameProbe("player.kg")
-                PKozbenScale(label: "Ismétlés", value: Double(reps), step: 1, range: 1...60, tag: tag,
-                             plan: plan?.targetReps.map(Double.init), format: { "\(Int($0))" },
-                             onChange: { reps = max(1, Int($0)); touched = true },
-                             onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v > 0 { reps = v; touched = true } })
-                .frameProbe("player.reps")
-            }
-            PCStepper(label: "Tartalék · ismétlés", value: rir >= 5 ? "5+" : "\(rir)",
-                      onDown: { rir = max(0, rir - 1) }, onUp: { rir = min(5, rir + 1) })
+        return HStack(spacing: 8) {
+            PKozbenScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, tag: tag, plan: plan?.targetKg,
+                         format: { $0 > 0 ? Self.plain($0) : "–" },
+                         onChange: { kg = $0; touched = true },
+                         onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
+            .frameProbe("player.kg")
+            PKozbenScale(label: "Ismétlés", value: Double(reps), step: 1, range: 1...60, tag: tag,
+                         plan: plan?.targetReps.map(Double.init), format: { "\(Int($0))" },
+                         onChange: { reps = max(1, Int($0)); touched = true },
+                         onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v > 0 { reps = v; touched = true } })
+            .frameProbe("player.reps")
+            PKozbenScale(label: "Tartalék", value: Double(rir), step: 1, range: 0...5, tag: tag,
+                         plan: plan?.targetRIR.map(Double.init), format: { $0 >= 5 ? "5+" : "\(Int($0))" },
+                         onChange: { rir = min(5, max(0, Int($0))) })
             .frameProbe("player.rir")
         }
-    }
-
-    /// The plan's own line, which stays whatever the scales say: the chart icon, the three numbers in wells, his best in
-    /// gold beside them, one bar per set.
-    private func pPlanLine(_ e: SessionExercise) -> some View {
-        let plan = e.plan(at: e.logged.count)
-        let known = plan?.targetKg.map { nkKg($0) }
-        let special = plan?.technique != nil
-        let best: String? = e.bestKg.map { kg in [nkKg(kg), e.bestReps.map { "× \($0)" }].compactMap { $0 }.joined(separator: " ") }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                PCSymbol(special ? "sparkles" : "chart.bar.fill", size: 30).frame(width: 34, height: 34)
-                // The set's place is drawn by the strip below and the medal says „record": no grey lines (owner,
-                // 2026-12-21). VoiceOver still hears both.
-                Text(special ? "Különleges szett jön" : "A terv erre a szettre")
-                    .font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    .accessibilityLabel((special ? "Különleges szett jön, " : "A terv erre a szettre, ")
-                        + (e.logged.count < e.setCount ? "\(e.logged.count + 1). szett / \(e.setCount)" : "\(e.logged.count + 1). szett"))
-                Spacer(minLength: 6)
-                if let best {
-                    HStack(spacing: 6) {
-                        PCSymbol("medal.fill", size: 22)
-                        Text(best).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PKozben.goldText)
-                    }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Csúcsod: \(best)")
-                }
-            }
-            if known == nil {
-                Text("Ehhez még nincs ajánlott súly, az első alkalom után lesz.").font(PCFont.footnote).foregroundStyle(PC.ink2)
-            }
-            HStack(spacing: 8) {
-                pPlanChip(known ?? "–", "súly", ink: PKozben.hue.text)
-                pPlanChip(plan?.targetReps.map { "\($0)" } ?? "–", "ismétlés", ink: PC.ink)
-                pPlanChip(plan?.targetRIR.map { "\($0)" } ?? "–", "tartalék", ink: PC.ink)
-            }
-            HStack(spacing: 5) {
-                ForEach(0..<max(e.setCount, 1), id: \.self) { i in
-                    Capsule().fill(i < e.logged.count ? AnyShapeStyle(PKozben.hue.strong)
-                                   : i == e.logged.count ? AnyShapeStyle(PKozben.hue.strong.opacity(0.4)) : AnyShapeStyle(PC.ink3.opacity(0.18)))
-                        .frame(height: 5)
-                }
-            }
-            .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private func pPlanChip(_ value: String, _ label: String, ink: Color) -> some View {
-        VStack(spacing: 1) {
-            Text(value).font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption2).foregroundStyle(PC.ink3)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .pkWell(radius: 14)
     }
 
     private func pSetList(_ e: SessionExercise) -> some View {

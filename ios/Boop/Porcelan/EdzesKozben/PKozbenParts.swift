@@ -133,23 +133,23 @@ struct PKozbenScale: View {
     @FocusState private var editing: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// Neighbours on each side of the number: the player shows one (owner, 2026-12-21); nil counts by width.
+    var neighbours: Int? = 1
+    var numberSize: CGFloat = 34
+
     private var pxPerStep: CGFloat { step < 1 ? 9 : 12 }
     private var majorEvery: Int { step < 1 ? 10 : 5 }
-    private let numberSize: CGFloat = 40
     private var hue: PCHue { PKozben.hue }
 
     var body: some View {
         VStack(spacing: 8) {
-            HStack(spacing: 5) {
-                Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                if let tag { Text("· \(tag)").font(PCFont.body).foregroundStyle(PC.ink3) }
-            }
-            .lineLimit(1).minimumScaleFactor(0.8)
+            Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                .lineLimit(1).minimumScaleFactor(0.7)
 
             GeometryReader { g in
                 // Counted on the card's width, as `VKScale` counts it (it has no well inside), so both looks show as many
                 // faint steps on the same phone.
-                let count = VKScale.neighbourCount(width: g.size.width + 16, accessibility: typeSize.isAccessibilitySize)
+                let count = neighbours ?? VKScale.neighbourCount(width: g.size.width + 16, accessibility: typeSize.isAccessibilitySize)
                 let around = VKScale.neighbours(of: VKScale.snap(value, step: step, range: range), step: step, range: range, count: count)
                 HStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { i in
@@ -179,7 +179,7 @@ struct PKozbenScale: View {
         .frame(maxWidth: .infinity)
         .background { PCRaised(radius: 24) }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(label): \(format(value))")
+        .accessibilityLabel("\(label): \(format(value))" + (tag.map { ", \($0)" } ?? ""))
         .accessibilityAdjustableAction { direction in
             switch direction {
             case .increment: commit(value + step)
@@ -196,7 +196,7 @@ struct PKozbenScale: View {
                 .keyboardType(step < 1 ? .decimalPad : .numberPad)
                 .multilineTextAlignment(.center)
                 .focused($editing)
-                .font(PCFont.number(numberSize, .semibold, relativeTo: .largeTitle))
+                .font(PCFont.number(fitted(draft), .semibold, relativeTo: .largeTitle))
                 .foregroundStyle(ink)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .accessibilityLabel("\(label), beírható")
@@ -213,10 +213,15 @@ struct PKozbenScale: View {
                 }
         } else {
             Text(format(value))
-                .font(PCFont.number(numberSize, .semibold, relativeTo: .largeTitle)).foregroundStyle(ink)
+                .font(PCFont.number(fitted(format(value)), .semibold, relativeTo: .largeTitle)).foregroundStyle(ink)
                 .contentTransition(.numericText())
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
+    }
+
+    /// A text field does not shrink to fit, so a long number („12,5", „102,5") gets a smaller face up front.
+    private func fitted(_ text: String) -> CGFloat {
+        numberSize * min(1, 2.6 / CGFloat(max(text.count, 1)))
     }
 
     @ViewBuilder private func neighbour(_ v: Double?, far: Bool, towardPlan: Bool) -> some View {
@@ -228,7 +233,7 @@ struct PKozbenScale: View {
                     .lineLimit(1).minimumScaleFactor(0.5)
                 Circle().fill(hue.strong).frame(width: 4, height: 4).opacity(towardPlan && v != nil ? 0.9 : 0)
             }
-            .frame(width: far ? 26 : 36).frame(maxHeight: .infinity).contentShape(Rectangle())
+            .frame(width: far ? 26 : (neighbours == 1 ? 28 : 36)).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .disabled(v == nil)
