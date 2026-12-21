@@ -147,7 +147,9 @@ struct PKozbenScale: View {
             .lineLimit(1).minimumScaleFactor(0.8)
 
             GeometryReader { g in
-                let count = VKScale.neighbourCount(width: g.size.width, accessibility: typeSize.isAccessibilitySize)
+                // Counted on the card's width, as `VKScale` counts it (it has no well inside), so both looks show as many
+                // faint steps on the same phone.
+                let count = VKScale.neighbourCount(width: g.size.width + 16, accessibility: typeSize.isAccessibilitySize)
                 let around = VKScale.neighbours(of: VKScale.snap(value, step: step, range: range), step: step, range: range, count: count)
                 HStack(spacing: 0) {
                     ForEach(0..<count, id: \.self) { i in
@@ -158,7 +160,6 @@ struct PKozbenScale: View {
                         neighbour(around[count + i], far: i > 0, towardPlan: i == 0 && (plan.map { $0 > value } ?? false))
                     }
                 }
-                .padding(.horizontal, 4)
                 .frame(width: g.size.width, height: g.size.height)
             }
             .frame(height: numberSize * 1.2 + 10)
@@ -174,7 +175,7 @@ struct PKozbenScale: View {
                 .highPriorityGesture(drag)
                 .accessibilityHidden(true)
         }
-        .padding(12)
+        .padding(.horizontal, 8).padding(.vertical, 12)
         .frame(maxWidth: .infinity)
         .background { PCRaised(radius: 24) }
         .accessibilityElement(children: .contain)

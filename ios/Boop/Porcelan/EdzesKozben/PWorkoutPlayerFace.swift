@@ -38,7 +38,6 @@ extension WorkoutPlayer {
                     .padding(.bottom, 40)
                 }
                 .scrollIndicators(.hidden)
-                .scrollDismissesKeyboard(.interactively)
             }
         }
         .environment(\.pcSkin, .edzes)
@@ -443,7 +442,8 @@ extension WorkoutPlayer {
                 pQuestion("Ízületi fájdalom", ["Nincs", "Enyhe", "Erős"], value: $feedback.jointPain)
                 pQuestion("Akarunk még?", ["Kevés volt", "Pont jó", "Sok volt"], value: $feedback.workload)
             }
-            .pkCard(lead: true)
+            // White, not the rose lead: a chosen answer is pressed in, in the rose, and must stand out from its card.
+            .pkCard()
 
             Button { sheet = .note(e.id) } label: {
                 HStack(spacing: 10) {
