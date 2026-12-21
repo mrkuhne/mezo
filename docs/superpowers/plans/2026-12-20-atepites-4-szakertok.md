@@ -1,74 +1,78 @@
-# Átépítés — 4 Szakértők (plan)
+# Átépítés — 4 Szakértők (plan, round 2)
 
 Issue `mezo-r36n9.421.30` · branch `claude/atepites-4-szakertok-2683a7` · skill `/atepites` · epic `mezo-r36n9.421`.
 
+Round 1 (council lead, four groups on one page, a busy Ma card) was rejected by the owner on 2026-12-21: „túl sok
+minden keverdeik egy helyre", the cards „rendszeretelenül össze-vissza", „magyartalan és adat heavy". His answers in
+the brainstorm: the hero is **„A mai teendő"**, the day's other items **„Lapozva a tetején"**.
+
 ## What he gets
 
-With „Új kinézet" on, the Szakértők page and the day's sheet („Ma a szakértőktől") open in Atlas · Porcelán, in Ma's
-teal; Ma's Szakértők card names the expert and shows the council when there is nothing else to draw. Switch off: the
-old screens, untouched.
+With „Új kinézet" on, in Ma's teal; switch off: the old screens, untouched.
 
-- **Door** `SzakertokDoor` (`ios/Boop/Porcelan/Szakertok/PSzkParts.swift`): page + sheet, used by both Ma cards
-  (`SzakertokRow`, `PMaSzakertokRow`). Every entry goes through it.
-- **Page** `PSzakertokPage`: the council lead (the one coloured card: seven faces, names, summary, Atlas's line),
-  then Kísérlet · Jóslatok · Mérleg · Véleményeik rólad; read-only facts in wells, the opinions as „A heted"'s deck.
-- **Sheet** `PSzakertokTodaySheet` + `PSzkCard`: the canon's sheet, the day's cards as the deck (single card full
-  width), every kind with its answers; an answer sinks into a stamp; „Megtartom" still opens the habit wizard
-  (old look until row 29b).
-- **Expert faces**: each expert's clay icon on a seat in the hue of the area it speaks for (Edző rose, Szomnológus
-  violet, Táplálkozó honey, Doki teal, the rest the action colour); Atlas is the pearl. No new picture, no character
-  (canon §6: the experts have their own faces).
-- **Words**: the server still writes „Boop · …" titles; the new screens say Atlas (`PSzk.voice`, tested); the server
-  rename is `mezo-r36n9.421.36`.
+- **Ma card** (`PMaSzakertokRow` / `PMaSzakertokCard`, `PMaLegacyCards.swift`): one raised door — the area's clay icon,
+  „Szakértők", one line of what waits today (`PSzkPageModel.maLine`: „Egy kérdés vár rád a kísérletről", „Ma 3 dolog
+  vár rád", „Ma nincs új hír"), the round arrow. No „Most jön", no Igen/Nem, no „+1".
+- **Szakértők page** (`PSzakertokPage`): back · title · „i". The hero „A mai teendő" (`PSzkTodayHero`): the day's
+  cards one after the other in the page's one coloured card, „A heted"'s swipe deck with the dots; an answer sinks into
+  a stamp. It replaces the „Ma a szakértőktől" sheet in the new look. Then three doors (`PSzkDoorCard`): **Kísérletek**,
+  **Jóslatok**, **Vélemények rólad**, each with its icon and one line.
+- **One card structure** (`PSzkCard`, every kind): face + small eyebrow (what · whose), one big sentence, at most one
+  quieter line, one status line (a thin bar for „6. nap a 14-ből"), then the answers. Predictions lead with Atlas's own
+  sentence and „hétfő reggel kiderül"; the „> 4 · múlt héten 4" numbers are gone.
+- **„i" sheet** (`PSzkInfoSheet`): who the seven are and what each watches (the server's own life areas).
+- **Kísérletek page**: the running one as the lead (what, why, the fourteen days, what it measures), else the waiting
+  card with the data per measure; „Korábbi kísérletek" with what each showed and kept / let go.
+- **Jóslatok page**: lead „18/27 bejött eddig"; „Most futnak" (sentence + when it turns out); „Kiderültek" (verdict,
+  what was measured, „Hasznos volt?" on the weekly ones); „Ki hányszor talált" + the percent footnote.
+- **Vélemények rólad page**: the opinions as the deck, three answers each; one line on what the answers do.
+- **Expert faces**: each expert's clay icon on a seat in the hue of the area it speaks for; Atlas is the pearl.
+- **Words**: the server still writes „Boop · …"; the new screens say Atlas (`PSzk.voice`); server rename
+  `mezo-r36n9.421.36`.
 
-## Entries (each lands on the new screen with the switch on)
+## Entries
 
-1. Ma card head „Szakértők ›" → page. 2. Ma card lead line, „+N", the round action buttons → sheet. 3. Monday
-„+N heti jóslat a Szakértőknél" → page. 4. Sheet's record card „Mind a szakértők" → page. Checked and not entries:
-the chat's Szakértők sheet (no door to the page), the check-in's finishing page (only the exit to the check-in), A heted,
-the bell.
+1. Ma card → page (the only door in the new look). 2. Old look: Ma card head → page through `SzakertokDoor`.
+Checked and not entries: the chat's Szakértők sheet, the check-in's finishing page, A heted, the bell.
 
-## Parity: 56 / 56 rows megvan
+## Parity
 
-Ma card (16): head door · expert named · lead line → sheet · weekly block + feedback · „+N heti jóslat" · experiment
-beads · record beads · council when neither · „+N további ma" · tick Igen/Nem · Rögzítem a mérést · Döntök ·
-Válaszolok · Megnézem a próbát · Reggeli kérdés kitöltése · error line.
-Page (23): back · council faces + spoken names · summary · Atlas's line · running experiment (whose, n/14, title, days,
-what is measured, where it is answered) · status card with data bars · closed experiments (yes vs no means, outcome,
-kept / let go) · calm Kísérlet · pending prediction (threshold, sentence, when; weekly: baseline) · resolved (verdict,
-note) · weekly „Hasznos volt?" · calm Jóslatok · records (hits/total, percent from 10, last ones, one spoken sentence) ·
-percent footnote · calm Mérleg · opinion count · three answers · answered stamp · calm opinions · error line · not yet
-available · loading · failed / offline with „Újra".
-Sheet (17): title + close · deck with dots · confirm · record + „Mind a szakértők" · tick (n/14, days, question,
-Igen/Nem, recorded line) · 1–10 one-tap ask · hours stepper + Rögzítem · offer Belevágok / Most nem + recorded ·
-result Megtartom / Még 7 nap / Elengedem + recorded · Megtartom → habit wizard · new prediction (+ holnapra) ·
-resolved prediction (+ last five) · waiting + bars + check-in · ready · weekly block + feedback · error line ·
-VoiceOver hints on every answer.
-DEBUG: `-szakertokPage` / `-szakertokToday` kept; `-szakertokScroll` replaced by the kit's `-pcScrollY`; new
-`-pSzkState failed|offline|loading`.
+Every control and data field of round 1 is still there, moved: the day's answers (tick, 1–10 / hours, offer, result +
+habit wizard, confirm, weekly feedback, check-in door) from the Ma card and the sheet into the hero; the groups into
+the three pages; the council names behind „i". **Removed on the owner's word** (2026-12-21): the Ma card's lead line,
+beads, „+N", round answers and Monday's weekly block (all in the hero now); the predictions' big threshold and the
+weekly baseline („múlt héten 4"); the page summary line. **Not built, no data:** a history of answered opinions (the
+server only sends open ones).
 
 ## New patterns
 
-None. Built from `PCWell`, `PCTile`, `PCGlyphSeat`, `PCAtlasMark`, `PCGroupHead`, `PCSheetPage`, `PCStepper`, the
-primary / secondary buttons, „A heted"'s deck (`PAHetedDeck`) and the weekly block of A2 (`PSzWeeklyBlock`).
+1. **Area hub** — a hero deck of today's items in the page's coloured card, then doors (raised: icon, name, one line,
+   round arrow) to the area's own pages. 2. **One card structure** for an area's mixed cards (eyebrow, one sentence,
+   one status line, answers).
+
+## Pictures — after the OK
+
+Stand-ins now: Ma card `brain`, Kísérletek `chart`, Jóslatok `sparkle`, Vélemények `chat`; page scenes `szokas`,
+`naptar`, `beszelget`. New: 4 icons (`szakertok` the council, `kiserlet` a flask, `joslat` a crystal ball, `velemeny`
+two speech bubbles) and 3 scenes, man and woman (`kiserlet`, `joslat`, `velemeny`). About 0.05 + 0.35 USD.
 
 ## Kész, ha…
 
-- [ ] Parity 56 / 56 with stills (light + dark) — page, sheet kinds, Ma card.
+- [ ] Parity as above, stills light + dark: Ma card, page, the three pages, „i", every card kind in the hero.
 - [ ] Switch off unchanged: `SzakertokMaCardTests` and the app suite green; one still with the switch off.
-- [ ] Entries 1–4 land on the new screens (stills / tap-through in the simulator).
+- [ ] Entries land on the new screens.
 - [ ] Looks: largest accessibility size, iPhone SE width, empty / loading / failed / offline, Reduce Motion.
-- [ ] VoiceOver: every control labelled, faces hidden, council read once.
-- [ ] Canon: one coloured card, Ma's teal, no character, symbols via `PCSymbol`; `kanon.md`, `kepek.md`, `IZLES.md`.
-- [ ] Gates: `xcodebuild test` BoopKit + app; `PSzkTests` (voice, page model); `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row `kész`, `kepek.md` expert-face line, `boop-ios.md`, roadmap + milestone, decision in
+- [ ] VoiceOver: every control labelled, faces hidden, doors read as one button.
+- [ ] Canon: one coloured card per page, Ma's teal, symbols via `PCSymbol`; `kanon.md` §10 gets the two patterns.
+- [ ] Gates: `xcodebuild test` BoopKit + app; `PSzkTests` (voice, compare, maLine, door lines); `gen-codemap`;
+      `lint-docs` 0 errors.
+- [ ] Books: `terkep.md` row `kész`, `kepek.md` new icons + scenes, `boop-ios.md`, roadmap + milestone, decision in
       `14-decisions.md`.
 - [ ] Shipped: merged to main (`--no-ff`, detached `origin/main`), pushed, primary checkout fast-forwarded.
       **Phone install: the coordinator, on the owner's word.**
 
 ## Amire most adsz engedélyt
 
-- Merge to main and push (switch default off, so nothing changes for him until he flips it).
-- The small Ma-card change (expert named, council fallback) in `PMaLegacyCards.swift` and the door line in
-  `SzakertokRow.swift`.
-- Picture budget: **0 USD** (no new picture).
+- Merge to main and push (switch default off).
+- The Ma card change in `PMaLegacyCards.swift` and the door line in `SzakertokRow.swift`.
+- Picture budget: **at most 0.50 USD** for 4 icons and 3 scenes (so far 10.94 spent, with this at most 11.44 of 13).
