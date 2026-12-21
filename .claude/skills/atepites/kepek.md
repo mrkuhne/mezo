@@ -19,7 +19,7 @@ Choosing a scene from data is already written: `TrainScene` (a gym day from its 
 kind, with the stand-ins) and `PCCheckinScene` (a check-in question's low / middle / high picture). Use them; do not
 write a second chooser.
 
-## 2. Character scenes (91 scenes × man and woman, + 1 shared picture)
+## 2. Character scenes (94 scenes × man and woman, + 1 shared picture)
 
 | Group | Scene keys |
 |---|---|
@@ -28,6 +28,7 @@ write a second chooser.
 | Sports | `roplabda` `futas` `joga` `tura` `bicikli` `uszas` `foci` `kosar` `tenisz` `trx` `cross` `sport` (stand-in: tying a shoe) |
 | Body data, scores | `merleg` `meres` `alvas` `ebredes` `regen` `terheles` `eletmod` `cel` |
 | Food | `etkezik` `fozes` `bevasarlas` `kamra` `recept` `foto` `alma` `seta` `viz` `kave` `kiegeszito` |
+| Experts (row 4, 2026-12-21) | `kiserlet` (studies a small flask, a notebook at the chest) `joslat` (looks into a crystal ball) `velemeny` (listens, hand at the chin) — the Kísérletek, Jóslatok and Vélemények rólad pages |
 | Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles-p` (the pair, one picture, no `-m`/`-f`) |
 | Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 scenes; where a third has no picture the nearest one stands in) |
 
@@ -37,9 +38,9 @@ Edzés (day card, briefing, rest, summary, mesocycles, new block, custom workout
 Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerlek", the chat's empty page, Keretem (`tervez`) and the tier chooser (`cel`) (row 7).
 **Deliberately no character:** sets during a workout and the exercise video, small number editors, the first page of
 the workout's closing, the Rutin's question steps, a meal / recipe / pantry item page (the food photo is the picture),
-the experts (own portraits), hidden areas.
+the experts themselves (each has its own clay face; their three pages do have scenes, row 4), hidden areas.
 
-## 3. Icons (50, matte clay in the character's own colours)
+## 3. Icons (54, matte clay in the character's own colours)
 
 One family: sculpted matte clay, dusty denim blue, cream, sand and a little peach, the same light as the character.
 They replaced the two earlier glossy icons (`flame`, `heart`) under the same names.
@@ -54,6 +55,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Other | `star` · `sparkle` · `bell` · `gear` · `lock` · `chat` (bubble) · `clipboard` (list, checklist) · `tudas` (open book) · `brain` · `chart` |
 | Macros (row 12, 2026-12-19) | `protein` chicken drumstick · `carbs` round loaf · `fat` half avocado — shown by name through `PEtelMacroIcon` (meal rows, macro tiles, search rows), with `flame` for energy; they stand for no system symbol, so `bolt`, `leaf` and `drop` keep their own meaning elsewhere |
 | Sending (row 2, 2026-12-19) | `gallery` stack of photo prints (Galéria) · `file` a sheet with a folded corner (a file, `doc.text.fill`) |
+| Szakértők (row 4, 2026-12-21) | `szakertok` three busts (the Ma card) · `kiserlet` a flask · `joslat` a crystal ball on a stand · `velemeny` two speech bubbles — the area's doors, shown by name through `PSzkIcon` (no system symbol, so `PCIconSet.keys` is untouched); the experts' own faces stay the existing icons (`PSzk.symbol`) |
 | Credit (row 7, 2026-12-19) | no new key: `PKredit.symbol` (`ios/Boop/Porcelan/Kredit/PKreditParts.swift`) gives the credit features and the day's earnable items their existing icons (`brain`, `chat`, `sparkle`, `sun`, `calendar`, `horizon`, `moon`, `clipboard`, `etel`, `edzes`, `star`); the mail item's envelope stays drawn |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
@@ -86,7 +88,7 @@ an **icon**, a new moment is a **scene**.
    tab size and at row size before keeping it.
 4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
 
-Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **9.44 USD of the owner's 10** (2026-12-19, after row 12's three macro icons).
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **11.19 USD of the owner's 13** (2026-12-21, after row 4's four icons and three scenes).
 
 ## 6. Open, the owner has not looked through everything
 

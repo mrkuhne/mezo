@@ -26,7 +26,7 @@ struct SzakertokRow: View {
             }
         }
         .navigationDestination(isPresented: $pageOpen) {
-            SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage(Self.zoom).vkPage()
+            SzakertokDoor.page(store: store, zoom: Self.zoom, onClose: { pageOpen = false })
         }
         .sheet(isPresented: $todayOpen) {
             SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },

@@ -15,7 +15,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 - A legnagyobb (akadálymentes) betűméreteknél a kép félreáll a fejrészekből, hogy a szövegnek jusson hely. Felolvasó
   (VoiceOver) nem olvassa fel.
 
-## 1. A képek (91 jelenet férfival és nővel + 1 közös kép = 183; a `reggel` a korábbi körből maradt)
+## 1. A képek (94 jelenet férfival és nővel + 1 közös kép = 189; a `reggel` a korábbi körből maradt)
 
 | Csoport | Jelenetek |
 |---|---|
@@ -39,6 +39,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 | Edzés | a nap kártyája, eligazítás, pihenő, összegzés, mezociklusok, új blokk, egyedi edzés, gyakorlatkereső, aznapi mozgás, lapok |
 | Sport | az oldal feje és a rögzítő, kihagyó, heti lapok |
 | Test | főkártya, Testadatok, Súly, Heti tanulás, a szerkesztő lapok |
+| Szakértők (4. sor, 2026-12-21) | Kísérletek `kiserlet`, Jóslatok `joslat`, Vélemények rólad `velemeny`; a Szakértők oldala maga kép nélkül (a mai teendő a fő) |
 | Rutin, szokások, tudás | nyitó, közbenső, felépítő és záró lap, Rutin oldala, Szokások, „Így ismerlek”, beszélgetés üres lapja |
 | Keret (új kinézet) | gyors rögzítők: víz `viz`, súly `merleg`, alvás `ebredes`, kiegészítő `kiegeszito`; fiók `profil`; csengő üresen `piheno` (teendővel kép nélkül); a „+” panelen nincs kép |
 
@@ -50,7 +51,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 | Edzés zárásának első lapja | saját színpada van a csillagokkal; a második lapon ott a kép |
 | A Rutin kérdező lépései | a lépés saját számai és grafikája a főszereplő |
 | Étkezés, recept, kamratétel oldala | ott az étel fotója a kép |
-| Szakértők | a hét szakértőnek saját portréja van |
+| Szakértők oldala és a szakértők arca | a hét szakértőnek saját agyag ikonja az arca; a három aloldalnak van jelenete (4. sor) |
 | Rejtett területek (Pénz, Levél, Évad régi lapjai, Energia, Kapacitás, Emlékeztetők, régi kezdőlap) | most nem elérhetők |
 
 ## 4. Miből választ az app képet (`TrainScene`, `PCCheckinScene`)
@@ -62,7 +63,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 
 ## 5. Ár
 
-9,37 dollár a 10-ből, minden eddigi körrel együtt (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
+11,19 dollár a 13-ból, minden eddigi körrel együtt (2026-12-21, a Szakértők négy ikonja és három jelenete után) (a program ennyit könyvelt; a szolgáltató egyenlege szerint ennél valamivel
 kevesebb ment el). Modell: `blackforestlabs/flux-3.1/edit-image`, a bonyolult eszközökhöz `google/nano-banana-3/edit`, az ikonokhoz
 `blackforestlabs/flux-3/klein/text-to-image`.
 

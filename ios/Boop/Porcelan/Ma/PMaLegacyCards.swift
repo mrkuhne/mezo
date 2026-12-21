@@ -226,208 +226,63 @@ struct PMaRutinScene: View {
 
 // MARK: - Szakértők (SzakertokRow + SzakertokMaCard)
 
-/// The row: the same navigation, sheet and loading as `SzakertokRow`, the card in Porcelán.
+/// The row (owner round 2026-12-21: „csak egy sima kártya … egy új saját képpel / ikonnal and that's it"): one
+/// raised door to the Szakértők page, its clay icon, the name and one line of what waits today. The day's cards are
+/// answered in the page's hero; the same loading and navigation as `SzakertokRow`.
 struct PMaSzakertokRow: View {
     private static let zoom = "szakertok-card"
     let store: SzakertokStore
     @State private var pageOpen = false
-    @State private var todayOpen = false
-    @Environment(RitmusRouter.self) private var router: RitmusRouter?
 
     var body: some View {
         Group {
             if let today = store.today {
-                PMaSzakertokCard(cards: today.cards, errorLine: store.errorLine,
-                                 onOpenPage: { pageOpen = true }, onOpenToday: { todayOpen = true },
-                                 onTick: { did in Task { await store.tick(did: did) } },
-                                 onCheckin: router.map { r in { r.open(.checkin) } },
-                                 onFeedback: { id, answer in Task { await store.rate(predictionID: id, answer) } })
+                PMaSzakertokCard(line: PSzkPageModel.maLine(today.cards), errorLine: store.errorLine,
+                                 onOpenPage: { pageOpen = true })
                     .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4)
             }
         }
         .navigationDestination(isPresented: $pageOpen) {
-            SzakertokPage(store: store, onClose: { pageOpen = false }).vkZoomPage(Self.zoom).vkPage()
-        }
-        .sheet(isPresented: $todayOpen) {
-            SzakertokTodaySheet(store: store, onAll: { todayOpen = false; pageOpen = true },
-                                onCheckin: router.map { r in { todayOpen = false; r.open(.checkin) } })
-                .vkSheetStyle([.large])
+            SzakertokDoor.page(store: store, zoom: Self.zoom, onClose: { pageOpen = false })
         }
         .task { await store.load() }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "szakertokPage") { pageOpen = true } }
-        .task { if UserDefaults.standard.bool(forKey: "szakertokToday") { todayOpen = true } }
         #endif
     }
 }
 
+/// The door card: the area's clay icon on a seat, „Szakértők", one line, the round arrow — the whole card is the button.
 struct PMaSzakertokCard: View {
-    let cards: [SzCardData]
+    let line: String
     let errorLine: String?
     let onOpenPage: () -> Void
-    let onOpenToday: () -> Void
-    let onTick: (Bool) -> Void
-    var onCheckin: (() -> Void)? = nil
-    /// „Hasznos” / „Nem hasznos” on the Monday weekly card (mezo-r36n9.457).
-    var onFeedback: (String, SzFeedback) -> Void = { _, _ in }
-
-    private func hue(_ e: SzExpertKey) -> PCHue {
-        switch e {
-        case .edzo: .load
-        case .szomnologus: .sleep
-        case .taplalkozo: .food
-        case .doki: .recovery
-        default: .action
-        }
-    }
-    private func seat(_ k: SzKind) -> String {
-        switch k {
-        case .tick: "checkmark.circle"
-        case .experimentResult: "flag.checkered"
-        case .confirm: "quote.bubble"
-        case .experimentOffer: "flask"
-        case .predictionNew, .predictionResult, .weekly: "wand.and.stars"
-        case .waiting: "hourglass"
-        case .record: "chart.bar"
-        }
-    }
 
     var body: some View {
-        let d = SzMaDigest(cards)
-        let e = (d.lead ?? d.experiment)?.expert ?? .boop
-        let h = hue(e)
-        PCTile(tint: .sky) {
-            VStack(alignment: .leading, spacing: 14) {
-                Button(action: onOpenPage) {
-                    HStack(spacing: 8) {
-                        Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
+        Button(action: onOpenPage) {
+            PCTile {
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 14) {
+                        PSzkIcon(art: .szakertok, size: 52)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
+                            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         Spacer(minLength: 0)
-                        Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PCHue.sky.text).accessibilityHidden(true)
+                        PMaDoorDisc()
                     }
-                    .frame(minHeight: 32).contentShape(Rectangle())
-                }
-                .buttonStyle(PCPress())
-                .accessibilityLabel("Szakértők" + (e == .boop ? "" : ", \(e.name)"))
-                .accessibilityHint("Megnyitja a szakértők oldalát")
-
-                if let lead = d.lead, lead.kind == .weekly {
-                    // Monday (mezo-r36n9.457): Atlas's weekly prediction leads, ahead of every expert card
-                    weeklyLead(lead, hue: h)
-                } else if let lead = d.lead {
-                    let t = PMaSzakertokCard.copy(lead, allAnswered: d.allAnswered)
-                    Button(action: onOpenToday) {
-                        HStack(alignment: .top, spacing: 12) {
-                            PCGlyphSeat(seat(lead.kind), hue: h, size: 38)
-                            Text(t.text).font(PCFont.body).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-                                .lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                            Spacer(minLength: 0)
-                        }
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PCPress())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(t.label). \(t.text)")
-                    .accessibilityHint("Megnyitja a szakértők mai kártyáit")
-                    .accessibilityAddTraits(.isHeader)
-                }
-                if d.lead?.kind != .weekly { graphic(d, hue: h) }
-                HStack(spacing: 12) {
-                    if d.more > 0 {
-                        Button(action: onOpenToday) {
-                            Text("+\(d.more)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.actionText)
-                                .frame(minWidth: 44, minHeight: 44).padding(.horizontal, 6)
-                                .background(Capsule().fill(PC.actionSoft))
-                        }
-                        .buttonStyle(PCPress())
-                        .accessibilityLabel("+\(d.more) további ma")
-                        .accessibilityHint("Megnyitja a szakértők mai kártyáit")
-                    }
-                    Spacer(minLength: 0)
-                    if let lead = d.lead, lead.kind != .weekly { actions(lead) }
-                }
-                if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
-            }
-        }
-    }
-
-    /// The weekly prediction's head, its block, and „+N heti jóslat" to the Szakértők page.
-    @ViewBuilder private func weeklyLead(_ lead: SzCardData, hue h: PCHue) -> some View {
-        HStack(spacing: 12) {
-            PCGlyphSeat(seat(.weekly), hue: h, size: 38)
-            Text("A héted jóslata").font(PCFont.bodyStrong).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-        }
-        PSzWeeklyBlock(card: lead, hue: h, onFeedback: onFeedback)
-        // the other weekly predictions live on the Szakértők page: a worded door, so it never reads as today's „+N"
-        if let more = lead.more, more > 0 {
-            Button(action: onOpenPage) {
-                HStack(spacing: 6) {
-                    Text("+\(more) heti jóslat a Szakértőknél").font(PCFont.bodyStrong).foregroundStyle(PC.actionText)
-                    Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.actionText)
-                        .accessibilityHidden(true)
-                    Spacer(minLength: 0)
-                }
-                .frame(minHeight: 44).contentShape(Rectangle())
-            }
-            .buttonStyle(PCPress())
-            .accessibilityHint("Megnyitja a szakértők oldalát")
-        }
-    }
-
-    /// The running experiment's days, else the prediction record — beads and one number, the sentence is spoken.
-    @ViewBuilder private func graphic(_ d: SzMaDigest, hue h: PCHue) -> some View {
-        if let c = d.experiment, let days = c.days, let n = c.dayIndex {
-            PCWell(padding: 12) {
-                HStack(spacing: 10) {
-                    PMaBeads(beads: days.map { s in
-                        switch s {
-                        case .done: .done
-                        case .missed: .missed
-                        case .pending: .ring
-                        case .open: .open
-                        case .future: .quiet
-                        }
-                    }, hue: h, size: 11)
-                    Spacer(minLength: 0)
-                    Text("\(n)/\(c.totalDays ?? days.count)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink2)
+                    if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                 }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(c.title ?? "Kísérlet"), \(n). nap a \(szBol(c.totalDays ?? days.count)). \(szDaysLabel(days))")
-        } else if let r = d.record {
-            PCWell(padding: 12) {
-                HStack(spacing: 10) {
-                    PMaBeads(beads: r.map { $0 ? .done : .ring }, hue: h, size: 11)
-                    Spacer(minLength: 0)
-                    Text("\(r.filter { $0 }.count)/\(r.count)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink2)
-                }
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Jóslatok: \(szRecordLabel(r))")
         }
-    }
-
-    /// Every button of the shipping card as an icon with its spoken word.
-    @ViewBuilder private func actions(_ c: SzCardData) -> some View {
-        switch c.kind {
-        case .tick where !c.answered:
-            PCRoundButton("xmark", label: "Nem", size: 48) { onTick(false) }
-            PCRoundButton("checkmark", label: "Igen", filled: true, size: 48) { onTick(true) }
-        case .tick: PCRoundButton("pencil", label: "Rögzítem a mérést", filled: true, size: 48, action: onOpenToday)
-        case .experimentResult where !c.answered: PCRoundButton("arrow.right", label: "Döntök", filled: true, size: 48, action: onOpenToday)
-        case .confirm where !c.answered: PCRoundButton("arrow.right", label: "Válaszolok", filled: true, size: 48, action: onOpenToday)
-        case .experimentOffer where !c.answered: PCRoundButton("arrow.right", label: "Megnézem a próbát", filled: true, size: 48, action: onOpenToday)
-        case .waiting where !c.ready:
-            if let onCheckin { PCRoundButton("pencil", label: "Reggeli kérdés kitöltése", filled: true, size: 48, action: onCheckin) }
-        default: EmptyView()
-        }
-    }
-
-    /// The same label + sentence per card kind as the shipping card (`SzakertokMaCard.copy`).
-    static func copy(_ c: SzCardData, allAnswered: Bool) -> (label: String, text: String) {
-        SzakertokMaCard.copy(c, allAnswered: allAnswered)
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(["Szakértők", line, errorLine].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityHint("Megnyitja a szakértők oldalát")
+        .accessibilityAddTraits(.isButton)
     }
 }
 
