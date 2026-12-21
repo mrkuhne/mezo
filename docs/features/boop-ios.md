@@ -2642,6 +2642,30 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   eyebrow and the „ÚJ”/„PIHEN” labels only in VoiceOver; the use count's ending agrees with the number; the page is hidden
   from VoiceOver under an open deck.
 
+### Porcelán Edzés közben — the running-workout player (row 18, `mezo-r36n9.421.40`, 2026-12-21)
+
+- **Door:** `WorkoutPlayer.body` (`ios/Boop/Edzes/WorkoutPlayer.swift`) picks `porcelainFace` with `PorcelanLook.on`, else
+  `classicFace` (today's content, moved verbatim); the sheet closure picks `porcelainSheet(for:)` or `sheet(for:)`. The
+  player is only made in `EdzesRoom`'s full-screen cover, so every entry (Edzés hero and menu, the Ma card, the rest-end
+  notification / Live Activity route, the chat start, a resumed `workout.json`) lands on the face the switch picks.
+- **No fork:** the face is an extension of `WorkoutPlayer` (`ios/Boop/Porcelan/EdzesKozben/PWorkoutPlayerFace.swift`,
+  `PWorkoutPlayerSheets.swift`): the same `@State`, `session`, tick, `loadCurrent`, `logSet` / `logLeg` / `correct` /
+  `sendNew`, toasts and callbacks; `WorkoutPlayer.swift` only lost its `private` keywords. `VKScale`'s `snap` /
+  `neighbours` / `neighbourCount` became public. `WorkoutSession`, `EdzesStore`, the outbox, `WorkoutActivityController`,
+  progression, timers and haptics are untouched.
+- **Screens:** lift (lead rose card: picture, name, small doors `PKozbenQuickButton` — records with the medal and best,
+  note when none is shown, technique when the picture does not open the video —, the note; `PKozbenScale` ×3 weight · reps
+  · reserve in one row, one neighbour, stacked at accessibility sizes; `PKozbenSetTable`; the teal action), rest
+  (`PKozbenRestBar` beside the bench scene `szunet`, the verdict as an arrow or medal and one sentence from
+  `PKozben.verdictSentence`, the table, next up, +30 mp / Tovább), technique steps (`PKozbenStepCard`), half reps
+  (`PKozbenPartials`), the three questions, „nothing left". Sheets in the new look: note (`iras`), set correction, the
+  „…" menu (briefing, `PKozbenSwapRow` asking „Csak ma / A mezociklusban is", „Most mást csinálok, ezt később", skip, a
+  sets `PCStepper`, finish; note / records / technique rows only where the head is not on screen), „Mit csinálsz
+  helyette?" (`terem`; „A sor végére teszem" first, then the other exercises). Swap, records, technique video, gym,
+  briefing and closing open in today's look (rows 17 and 19).
+- **Dropped on the owner's word (#296):** the „A terv erre a szettre" card and the verdict's eyebrow and second line; VoiceOver
+  still reads the set, the „terv / előző" source and a record's old best. Tests: `PEdzesKozbenTests`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

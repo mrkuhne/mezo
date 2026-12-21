@@ -49,6 +49,8 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **Egy terület mindene egy oldalon összekeverve**, rendezetlen, adatnehéz kártyák (2026-12-21, Szakértők: „túl sok minden keverdeik egy helyre”, „magyartalan és adat heavy”). Helyette: felül a mai teendő, alatta ajtók a saját oldalakra, minden kártya egy szerkezetben.
 - **Emoji**, rendszerikon a saját rajzok helyett (#208; kivétel: a Porcelánban a vezérlők, például nyíl, pipa, plusz, egyvonalas jelek maradnak, minden más jel a saját agyag ikonkészletből jön, #263), „Mezo” a feliratokban (#260).
 - Egy kártya alján több eltérő egység (számlap + „hét / 12” + jelvény), és egy oldal részei egy polcra ömlesztve: egy egység elég („7. hét” és a hetek csíkja), a részek kártyák, mindegyik saját részletes oldallal (Rutin, 2026-12-21, #293).
+- Egy eredményről két sor, ami ellentmondhat egymásnak („A terv fölött", alatta „Pontosan annyi, amennyit a terv kért"): egy jel és egy mondat, amit egyetlen eredmény dönt el (Edzés közben, 2026-12-21, #296).
+- Egy menüben ugyanaz kétszer (két csere, +1 és −1 szett, „Foglalt a gép" és „Később"), vagy ami a gyakorlathoz tartozik (jegyzet, rekordok, technika): összevonva, a gyakorlathoz tartozók kis ikonként a neve alatt (Edzés közben, 2026-12-21, #296).
 
 ## Szövegek
 - Magyar, emberi, rövid. Statisztika helyett egész mondat arról, mit jelent neki (#237).

@@ -67,63 +67,44 @@ struct WorkoutPlayer: View {
     /// cannot present anything while the player's cover is up (boop-ios.md §9). Nil: the link says „hamarosan".
     var gymSheet: (() -> AnyView)? = nil
 
-    @State private var kg: Double = 0
-    @State private var reps: Int = 0
-    @State private var rir: Int = 2
-    @State private var touched = false
+    @State var kg: Double = 0
+    @State var reps: Int = 0
+    @State var rir: Int = 2
+    @State var touched = false
     /// Where the pads' numbers came from (the plan, the previous set, nowhere) — the small word beside the label.
-    @State private var source: WorkoutSession.PrefillSource = .none
+    @State var source: WorkoutSession.PrefillSource = .none
     /// The note sheet's text and which exercise it is about; committed when the sheet closes, however it closed.
-    @State private var noteDraft = ""
-    @State private var noteOpen: UUID?
-    @FocusState private var noteFocused: Bool
+    @State var noteDraft = ""
+    @State var noteOpen: UUID?
+    @FocusState var noteFocused: Bool
     /// The half reps he has counted so far in the partials moment.
-    @State private var partials = 0
+    @State var partials = 0
     /// Sets corrected while the correction sheet is open; sent once, when it closes, not on every tap.
-    @State private var edited: Set<UUID> = []
-    @State private var feedback = ExerciseFeedback()
-    @State private var sheet: PlayerSheet?
+    @State var edited: Set<UUID> = []
+    @State var feedback = ExerciseFeedback()
+    @State var sheet: PlayerSheet?
     /// The exercise the Technika sheet opened on.
-    @State private var techniqueTarget: TechniqueTarget?
-    @State private var swapping = false
+    @State var techniqueTarget: TechniqueTarget?
+    @State var swapping = false
     /// Why the last swap could not be done. It stays **in the sheet**, not in a toast: a message that explains
     /// why nothing happened has to be where he is still looking.
-    @State private var swapProblem: String?
+    @State var swapProblem: String?
     /// The player's own toast. The room's lives **behind** this full-screen cover, so a message raised here
     /// was never seen — the swap's „nincs net" among them.
-    @State private var toast: String?
+    @State var toast: String?
     /// See `allDone`.
-    @State private var allDoneShown = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State var allDoneShown = false
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.dynamicTypeSize) var typeSize
     /// Ticks once a second so the countdown moves; nothing else depends on it.
-    @State private var now = Date()
-    private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    @State var now = Date()
+    let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
+    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EdzesKozben/`, row 18), else this one. One state,
+    /// one session, the same writes: only the drawing differs.
     var body: some View {
-        ZStack {
-            // **The player is dark** — the new look's grey ground, the training orange on the numbers and the
-            // set table, white for the one big button. No painted sky: a gym at 7 p.m. wants the number, not a view.
-            VK.ground.ignoresSafeArea()
-            VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(spacing: 18) {
-                        switch session.step {
-                        case .set: lifting
-                        case .rest: resting
-                        case .debrief: debrief
-                        case .techniqueRest, .leg: techniqueStep
-                        case .partials: partialsMoment
-                        case .finish: allDone
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 14)
-                    .padding(.bottom, 40)
-                }
-                .scrollIndicators(.hidden)
-            }
+        Group {
+            if PorcelanLook.on { porcelainFace } else { classicFace }
         }
         .vkScheme()
         .vkToast($toast)
@@ -179,13 +160,43 @@ struct WorkoutPlayer: View {
         // Each step of a technique set has its own numbers: the drop's lighter weight, a mini-set's few reps.
         .onChange(of: session.technique?.legs.count) { loadCurrent() }
         .onChange(of: session.technique == nil) { loadCurrent() }
-        .sheet(item: $sheet, onDismiss: sheetClosed) { sheet(for: $0) }
+        .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
+            if PorcelanLook.on { porcelainSheet(for: sheet) } else { self.sheet(for: sheet) }
+        }
+    }
+
+    /// Today's look (Világos): the dark ground, the header, the scrolling steps.
+    var classicFace: some View {
+        ZStack {
+            // **The player is dark** — the new look's grey ground, the training orange on the numbers and the
+            // set table, white for the one big button. No painted sky: a gym at 7 p.m. wants the number, not a view.
+            VK.ground.ignoresSafeArea()
+            VStack(spacing: 0) {
+                header
+                ScrollView {
+                    VStack(spacing: 18) {
+                        switch session.step {
+                        case .set: lifting
+                        case .rest: resting
+                        case .debrief: debrief
+                        case .techniqueRest, .leg: techniqueStep
+                        case .partials: partialsMoment
+                        case .finish: allDone
+                        }
+                    }
+                    .padding(.horizontal, 18)
+                    .padding(.top, 14)
+                    .padding(.bottom, 40)
+                }
+                .scrollIndicators(.hidden)
+            }
+        }
     }
 
     /// Nothing left to do, and the ceremony is not up: a session saved here (the app was closed on the ceremony), or
     /// one an older build left with no way out (mezo-r36n9.240.3). It waits a moment: on a normal finish the player is
     /// already sliding away for the ceremony, and this must not flash up on it.
-    private var allDone: some View {
+    var allDone: some View {
         VStack(spacing: 18) {
             Text("Minden gyakorlat végére értél.")
                 .font(.body).foregroundStyle(VK.ink)
@@ -205,7 +216,7 @@ struct WorkoutPlayer: View {
 
     // MARK: - The top
 
-    private var header: some View {
+    var header: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
                 VKCloseButton(symbol: "chevron.down", label: "Kis méretre — az edzés tovább fut", action: onMinimise)
@@ -238,11 +249,11 @@ struct WorkoutPlayer: View {
         .padding(.bottom, 12)
     }
 
-    private var title: String { "Edzés" }
+    var title: String { "Edzés" }
 
-    private var minutes: Int { max(0, Int(now.timeIntervalSince(session.startedAt) / 60)) }
+    var minutes: Int { max(0, Int(now.timeIntervalSince(session.startedAt) / 60)) }
 
-    private var strip: [NKSetStrip.Group] {
+    var strip: [NKSetStrip.Group] {
         session.all.map { e in
             NKSetStrip.Group(
                 id: e.id.uuidString, sets: e.setCount, done: e.logged.count,
@@ -254,7 +265,7 @@ struct WorkoutPlayer: View {
 
     // MARK: - Lifting
 
-    @ViewBuilder private var lifting: some View {
+    @ViewBuilder var lifting: some View {
         if let e = session.current {
             // **The exercise card** (spec §5.5): the name, today's technique line, the note and the technique set's
             // steps as one unit. A `VStack` with the page's own 18 spacing, so not a point of the layout moves.
@@ -308,7 +319,7 @@ struct WorkoutPlayer: View {
 
     /// The exercise: its photograph, the muscle group above its name, and the one „…" that holds everything
     /// else he can do with it.
-    private func exerciseHead(_ e: SessionExercise) -> some View {
+    func exerciseHead(_ e: SessionExercise) -> some View {
         HStack(alignment: .top, spacing: 13) {
             if showsVideoButton(e) {
                 // Card B (#179): the photo itself opens the technique video; the badge says so. Nothing plays yet.
@@ -349,31 +360,31 @@ struct WorkoutPlayer: View {
     }
 
     /// Only an exercise with a video link gets the photo button; any other keeps today's plain photo.
-    private func showsVideoButton(_ e: SessionExercise) -> Bool {
+    func showsVideoButton(_ e: SessionExercise) -> Bool {
         if case .link = videos.shown(catalogId: e.catalogId, copy: e.videoURL) { return true }
         return false
     }
 
     /// Opens the Technika sheet on this exercise as it is now: the sheet stays on it if the workout moves on.
-    private func openTechnique(_ id: UUID) {
+    func openTechnique(_ id: UUID) {
         techniqueTarget = session.exercises[id].map { TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }
         sheet = .technique(id)
     }
 
     /// The technique to put on the head: the exercise's own, unless the challenge already says it (the challenge's
     /// technique is always the half reps).
-    private func techniqueToShow(_ e: SessionExercise) -> SetTechnique? {
+    func techniqueToShow(_ e: SessionExercise) -> SetTechnique? {
         // From today's prescription, not the stored pick: with the block's switch off the server still echoes it.
         let t = e.liveTechnique
         return t == .partials && e.liveChallenge ? nil : t
     }
 
     /// The plan of the set he is on, when it is a technique set the player walks through.
-    private func techniquePlan(_ e: SessionExercise) -> PrescribedSet? {
+    func techniquePlan(_ e: SessionExercise) -> PrescribedSet? {
         e.plan(at: e.logged.count).flatMap { $0.isTechnique ? $0 : nil }
     }
 
-    private func liftLabel(_ e: SessionExercise) -> String {
+    func liftLabel(_ e: SessionExercise) -> String {
         if let plan = techniquePlan(e) {
             if plan.technique == .partials { return e.liveChallenge ? "Megvan · jöhet a kihívás" : "Megvan · jöhetnek a félismétlések" }
             let rest = plan.legs.first?.restBeforeSec ?? 0
@@ -384,12 +395,12 @@ struct WorkoutPlayer: View {
 
     /// The server's own demo still for the exercise. The session model keeps only what the player needs, so
     /// the picture is looked up by name — which also survives a swap, because the new row brings its own name.
-    private func photo(for e: SessionExercise) -> String? { photos[e.name.lowercased()] }
+    func photo(for e: SessionExercise) -> String? { photos[e.name.lowercased()] }
 
     /// Weight and reps side by side, **the reserve directly under them** — the owner's own layout from round 4,
     /// with the stepper swapped for **a scale he drags with a finger** (owner, 2026-11-23: „súly és ismétlés legyen
     /// görgetős / tekerős", the weight in 0,5 kg steps). Typing stays: a tap on the number opens the keyboard.
-    private var numberPads: some View {
+    var numberPads: some View {
         let plan = session.current.flatMap { $0.plan(at: $0.logged.count) }
         return VStack(spacing: 10) {
             HStack(spacing: 10) {
@@ -412,7 +423,7 @@ struct WorkoutPlayer: View {
     }
 
     /// The small word beside the pad's label — where its number came from — until he changes it.
-    private var tag: String? {
+    var tag: String? {
         guard !touched else { return nil }
         switch source {
         case .plan: return "terv"
@@ -424,7 +435,7 @@ struct WorkoutPlayer: View {
     /// **The plan's own line, which stays** (owner, 2026-11-23: „nem mutatja, hogy mennyi a recommended súly").
     /// The pads start from it, but once he changed a number the plan was gone from the screen — now it is here,
     /// under them, whatever the pads say. With no weight from the server it says so instead of a dash.
-    private func planLine(_ e: SessionExercise) -> some View {
+    func planLine(_ e: SessionExercise) -> some View {
         // Owner 2026-12-08 („a terv … puritán, hiányzik belőle az extra"): the plan as a lit head — a drawn
         // icon, the three numbers as glass chips, his best beside them and one dot per set.
         let plan = e.plan(at: e.logged.count)
@@ -477,7 +488,7 @@ struct WorkoutPlayer: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func planChip(_ value: String, _ label: String, tint: Color) -> some View {
+    func planChip(_ value: String, _ label: String, tint: Color) -> some View {
         VStack(spacing: 1) {
             Text(value).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(tint)
                 .lineLimit(1).minimumScaleFactor(0.7)
@@ -501,7 +512,7 @@ struct WorkoutPlayer: View {
 
     /// The exercise's sets as a list: what was lifted, the reserve, and **how it went against the plan** on the
     /// right. A done set opens for correction; the waiting ones show what the plan asks.
-    private func setList(_ e: SessionExercise) -> some View {
+    func setList(_ e: SessionExercise) -> some View {
         VKSetTable(hue: hue) {
             ForEach(Array(e.logged.enumerated()), id: \.element.id) { i, set in
                 VKSetRow(index: i + 1, kg: set.kg.map(Self.plain) ?? "–", reps: "\(set.reps)",
@@ -525,7 +536,7 @@ struct WorkoutPlayer: View {
     }
 
     /// The line under a technique set's row: its mark and what it adds (planned) or what was done (logged).
-    private func techniqueNote(_ text: String, _ t: SetTechnique?) -> some View {
+    func techniqueNote(_ text: String, _ t: SetTechnique?) -> some View {
         // The challenge's half reps wear the challenge's flag and yellow, like its pill in the head.
         let challenge = t == .partials && session.current?.liveChallenge == true
         let tint = challenge ? planWarn : VK.terheles
@@ -542,7 +553,7 @@ struct WorkoutPlayer: View {
     /// A weight without its unit — the column header already says „KG".
     static func plain(_ kg: Double) -> String { nkKg(kg).replacingOccurrences(of: " kg", with: "") }
 
-    private func mark(_ verdict: SetVerdict) -> VKSetMark {
+    func mark(_ verdict: SetVerdict) -> VKSetMark {
         switch verdict {
         case .record: .record
         case .above: .above
@@ -551,23 +562,23 @@ struct WorkoutPlayer: View {
         }
     }
 
-    private func setText(_ set: SessionSet) -> String {
+    func setText(_ set: SessionSet) -> String {
         [set.kg.map { nkKg($0).replacingOccurrences(of: " kg", with: "") }, "\(set.reps)"]
             .compactMap { $0 }.joined(separator: " × ")
     }
 
-    private func planText(_ e: SessionExercise, _ i: Int) -> String {
+    func planText(_ e: SessionExercise, _ i: Int) -> String {
         guard let plan = e.plan(at: i) else { return "–" }
         let w = plan.targetKg.map { nkKg($0).replacingOccurrences(of: " kg", with: "") } ?? "–"
         guard let reps = plan.targetReps else { return w }
         return "\(w) × \(reps)"
     }
 
-    private var index: Int { session.all.firstIndex { $0.id == session.currentExerciseId } ?? 0 }
+    var index: Int { session.all.firstIndex { $0.id == session.currentExerciseId } ?? 0 }
 
     // MARK: - Rest
 
-    @ViewBuilder private var resting: some View {
+    @ViewBuilder var resting: some View {
         if let current = session.current {
             PCBeside("szunet", height: 150, maxWidth: 130) {
                 VKRestBar(remaining: remaining, total: session.restTotal ?? WorkoutSession.restSeconds, hue: hue)
@@ -591,14 +602,14 @@ struct WorkoutPlayer: View {
 
     /// Read from the rest's own end instant, not from `step`: during the three questions the step is
     /// `.debrief` while the clock is still running behind them, and asking `step` showed a frozen 0:00.
-    private var remaining: TimeInterval {
+    var remaining: TimeInterval {
         _ = now     // the view redraws every second through this
         guard let ends = session.restEndsAt else { return 0 }
         return max(0, ends.timeIntervalSince(now))
     }
 
     /// **The verdict of the set just done** — the reason the rest screen exists at all.
-    private func verdictCard(_ logged: SessionSet, exercise: SessionExercise) -> some View {
+    func verdictCard(_ logged: SessionSet, exercise: SessionExercise) -> some View {
         #if DEBUG
         let set = RecordsDemo.rest(logged)
         #else
@@ -634,14 +645,14 @@ struct WorkoutPlayer: View {
 
     /// „3. szett · 80 × 8", and the exercise's name too when the set belongs to the one he has just finished
     /// rather than the one in front of him, or when a swap carried it over (the name it was done under).
-    private func verdictEyebrow(_ set: SessionSet, _ e: SessionExercise) -> String {
+    func verdictEyebrow(_ set: SessionSet, _ e: SessionExercise) -> String {
         let index = (e.logged.firstIndex { $0.id == set.id } ?? e.logged.count - 1) + 1
         let name = set.carriedFrom ?? (e.id == session.currentExerciseId ? nil : e.name)
         let head = name.map { "\($0) · " } ?? ""
         return "\(head)\(index). szett · \(setText(set))"
     }
 
-    private func verdictLine(_ set: SessionSet, _ e: SessionExercise) -> String {
+    func verdictLine(_ set: SessionSet, _ e: SessionExercise) -> String {
         if let mark = set.recordMark { return recordLine(mark) }
         let index = e.logged.firstIndex { $0.id == set.id } ?? max(0, e.logged.count - 1)
         guard let plan = e.plan(at: index), let target = plan.targetReps else { return "Rögzítve." }
@@ -651,14 +662,14 @@ struct WorkoutPlayer: View {
         return "Pontosan annyi, amennyit a terv kért."
     }
 
-    private var nextUp: (exercise: SessionExercise, setIndex: Int)? {
+    var nextUp: (exercise: SessionExercise, setIndex: Int)? {
         guard let current = session.current else { return nil }
         if !current.isDone { return (current, current.logged.count) }
         guard let next = session.all.first(where: { !$0.isDone && $0.id != current.id }) else { return nil }
         return (next, next.logged.count)
     }
 
-    private func nextRow(_ next: (exercise: SessionExercise, setIndex: Int)) -> some View {
+    func nextRow(_ next: (exercise: SessionExercise, setIndex: Int)) -> some View {
         HStack(spacing: 12) {
             NKRemoteThumb(BoopConfig.mediaURL(photo(for: next.exercise)), size: 40)
             VStack(alignment: .leading, spacing: 2) {
@@ -680,7 +691,7 @@ struct WorkoutPlayer: View {
 
     /// The short rest and the next step of a technique set: the step card with the countdown in it, and — when it
     /// is time to lift — the step's own numbers.
-    @ViewBuilder private var techniqueStep: some View {
+    @ViewBuilder var techniqueStep: some View {
         if let e = session.current, let run = session.technique, let plan = techniquePlanOfRun(e) {
             exerciseHead(e).vkWorkoutCard()
             let card = TechniqueLines.lines(plan: plan, run: run)
@@ -701,11 +712,11 @@ struct WorkoutPlayer: View {
         }
     }
 
-    private func techniquePlanOfRun(_ e: SessionExercise) -> PrescribedSet? {
+    func techniquePlanOfRun(_ e: SessionExercise) -> PrescribedSet? {
         e.plan(at: e.logged.count)
     }
 
-    private var techniqueRemaining: TimeInterval {
+    var techniqueRemaining: TimeInterval {
         _ = now
         guard let ends = session.technique?.restEndsAt else { return 0 }
         // `now` ticks once a second, so right after the tap it can be up to a second old: never show more than the
@@ -714,7 +725,7 @@ struct WorkoutPlayer: View {
     }
 
     /// The step's weight and reps. A drop says what it came off; „ugyanannyi" is prefilled with the reps he did.
-    private func legPads(_ run: TechniqueRun) -> some View {
+    func legPads(_ run: TechniqueRun) -> some View {
         VStack(spacing: 6) {
             HStack(spacing: 10) {
                 VKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: VK.terheles,
@@ -735,7 +746,7 @@ struct WorkoutPlayer: View {
         }
     }
 
-    private func legLabel(_ run: TechniqueRun) -> String {
+    func legLabel(_ run: TechniqueRun) -> String {
         switch run.next?.kind {
         case .mini?: return "Megvan a mini szett"
         default: return "Megvan a drop"
@@ -743,7 +754,7 @@ struct WorkoutPlayer: View {
     }
 
     /// The half reps — the challenge's own moment after the last full set.
-    @ViewBuilder private var partialsMoment: some View {
+    @ViewBuilder var partialsMoment: some View {
         if let e = session.current {
             PartialsCounter(count: $partials, best: e.liveChallenge ? e.challengeBest : nil, challenge: e.liveChallenge)
             primary(partials == 0 ? "Most nem megy · kihagyom" : "Megvan: \(partials) félismétlés") {
@@ -756,14 +767,14 @@ struct WorkoutPlayer: View {
         }
     }
 
-    private func secondary(_ label: String, action: @escaping () -> Void) -> some View {
+    func secondary(_ label: String, action: @escaping () -> Void) -> some View {
         VKButton(label, primary: false, height: 56, action: action)
             .frameProbe("player.secondary.\(label)")
     }
 
     // MARK: - The three questions
 
-    @ViewBuilder private var debrief: some View {
+    @ViewBuilder var debrief: some View {
         if let e = session.current {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
@@ -828,7 +839,7 @@ struct WorkoutPlayer: View {
     }
 
     /// „Új csúcs: 9 félismétlés" — a beaten half-rep best is a record, so it is gold; otherwise the plain count.
-    private func partialsLine(_ e: SessionExercise) -> (text: String, beaten: Bool)? {
+    func partialsLine(_ e: SessionExercise) -> (text: String, beaten: Bool)? {
         guard let today = e.partialsToday else { return nil }
         if e.isChallenge, let best = e.challengeBest, today > best {
             return ("Új csúcs: \(today) félismétlés · eddig \(best)", true)
@@ -838,7 +849,7 @@ struct WorkoutPlayer: View {
     }
 
 
-    private func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
+    func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
             HStack(spacing: 7) {
@@ -860,15 +871,15 @@ struct WorkoutPlayer: View {
 
     // MARK: - Shared bits
 
-    private func primary(_ label: String, action: @escaping () -> Void) -> some View {
+    func primary(_ label: String, action: @escaping () -> Void) -> some View {
         VKButton(label, icon: "checkmark", height: 60, action: action)
             .padding(.top, 2)
             .frameProbe("player.primary")
     }
 
-    private func say(_ text: String) { toast = text }
+    func say(_ text: String) { toast = text }
 
-    private func loadCurrent() {
+    func loadCurrent() {
         guard let e = session.current else { return }
         if let run = session.technique, run.exerciseId == e.id, let leg = run.next {
             let d = WorkoutSession.legDefaults(leg, main: run.main, plannedKg: techniquePlanOfRun(e)?.targetKg)
@@ -888,7 +899,7 @@ struct WorkoutPlayer: View {
         feedback = e.feedback ?? ExerciseFeedback()
     }
 
-    private func logSet() {
+    func logSet() {
         guard session.currentExerciseId != nil else { return }
         let before = sentIds
         let step = session.log(kg: kg > 0 ? kg : nil, reps: reps, rir: rir)
@@ -898,7 +909,7 @@ struct WorkoutPlayer: View {
         if step == .finish { onFinish() }
     }
 
-    private func logLeg() {
+    func logLeg() {
         let before = sentIds
         let step = session.logLeg(kg: kg > 0 ? kg : nil, reps: reps)
         sendNew(since: before)
@@ -907,7 +918,7 @@ struct WorkoutPlayer: View {
     }
 
     /// „Elég volt": the technique's steps stop; the challenge after them, if any, still comes.
-    private func stopSteps() {
+    func stopSteps() {
         let before = sentIds
         let step = session.stopTechniqueSteps()
         sendNew(since: before)
@@ -921,12 +932,12 @@ struct WorkoutPlayer: View {
     static let questionsFirstLine = "A sorozat mentve — előbb a három kérdés"
 
     /// A correction of a logged set: applied on the phone at once, sent when the sheet closes.
-    private func correct(_ setId: UUID, kg: Double?, reps: Int, rir: Int?) {
+    func correct(_ setId: UUID, kg: Double?, reps: Int, rir: Int?) {
         session.edit(setId: setId, kg: kg, reps: reps, rir: rir)
         edited.insert(setId)
     }
 
-    private func sendEdits() {
+    func sendEdits() {
         guard !edited.isEmpty else { return }
         for e in session.all {
             for set in e.logged where edited.contains(set.id) { onEdited(e.id, set) }
@@ -936,9 +947,9 @@ struct WorkoutPlayer: View {
 
     /// Every logged set's id — the player sends whatever is new after a tap, whichever way it was finished (a
     /// step, „elég volt", or a skip or switch that closes a technique set half done).
-    private var sentIds: Set<UUID> { Set(session.loggedSets.map(\.id)) }
+    var sentIds: Set<UUID> { Set(session.loggedSets.map(\.id)) }
 
-    private func sendNew(since before: Set<UUID>) {
+    func sendNew(since before: Set<UUID>) {
         for e in session.all {
             for set in e.logged where !before.contains(set.id) { onLogged(e.id, set) }
         }
@@ -946,7 +957,7 @@ struct WorkoutPlayer: View {
 
     // MARK: - Sheets
 
-    private enum PlayerSheet: Identifiable {
+    enum PlayerSheet: Identifiable {
         /// The swap's flag: true = the block's remaining days too, false = today only.
         case note(UUID), swap(UUID, Bool), exerciseMenu(UUID), editSet(UUID), pick, records(UUID), technique(UUID), gym
         var id: String {
@@ -968,7 +979,7 @@ struct WorkoutPlayer: View {
         var isTechnique: Bool { if case .technique = self { true } else { false } }
     }
 
-    @ViewBuilder private func sheet(for sheet: PlayerSheet) -> some View {
+    @ViewBuilder func sheet(for sheet: PlayerSheet) -> some View {
         Group {
             switch sheet {
             case .note(let id): noteSheet(id)
@@ -988,7 +999,7 @@ struct WorkoutPlayer: View {
     /// a Kész over the keyboard, a Mentés under the field, and the note goes to the server as the exercise's own
     /// when the sheet closes — however it closed. Before this it was written to the session only, and the session
     /// is thrown away with the workout.
-    private func noteSheet(_ id: UUID) -> some View {
+    func noteSheet(_ id: UUID) -> some View {
         VKSheetFrame(tone: .terheles, eyebrow: session.exercises[id]?.name ?? "Gyakorlat", title: "Jegyzet", scene: "iras") {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 14) {
@@ -1021,12 +1032,12 @@ struct WorkoutPlayer: View {
     }
 
     /// The sheet is gone, whichever way: corrections go out, and the note is kept and queued if it changed.
-    private func sheetClosed() {
+    func sheetClosed() {
         sendEdits()
         commitNote()
     }
 
-    private func commitNote() {
+    func commitNote() {
         guard let id = noteOpen else { return }
         noteOpen = nil
         noteFocused = false
@@ -1037,7 +1048,7 @@ struct WorkoutPlayer: View {
         onNote(id, note)
     }
 
-    private func editSheet(_ setId: UUID) -> some View {
+    func editSheet(_ setId: UUID) -> some View {
         let found = session.all.compactMap { e in e.logged.first { $0.id == setId }.map { (e, $0) } }.first
         return VKSheetFrame(tone: .terheles, eyebrow: found?.0.name ?? "Szett", title: "Szett javítása") {
             if let (e, set) = found {
@@ -1079,7 +1090,7 @@ struct WorkoutPlayer: View {
 
     /// **Everything that is not lifting** lives here (owner, round 4). The order follows how often he reaches
     /// for it in a gym, not how the code is organised.
-    private func exerciseMenuSheet(_ id: UUID) -> some View {
+    func exerciseMenuSheet(_ id: UUID) -> some View {
         let e = session.exercises[id]
         let left = session.progress.total - session.progress.done
         return VKSheetFrame(tone: .terheles, eyebrow: e?.name ?? "Gyakorlat", title: "Mit csinálunk vele?") {
@@ -1139,7 +1150,7 @@ struct WorkoutPlayer: View {
     /// **„Most másik gyakorlatot csinálok"** — the machine is taken, so he picks another one off today's list
     /// and carries on with it. It is deliberately not a reorder: the plan's order stands, and when this one is
     /// finished the session goes back to the first unfinished exercise after it, exactly as it would have.
-    private var pickSheet: some View {
+    var pickSheet: some View {
         let others = session.all.filter { !$0.isDone && $0.id != session.currentExerciseId }
         return VKSheetFrame(tone: .terheles, eyebrow: "Edzés", title: "Mit csinálsz helyette?", scene: "terem") {
             if others.isEmpty {
@@ -1189,7 +1200,7 @@ struct WorkoutPlayer: View {
     /// The swap (mezo-r36n9.66): the server's reasoned suggestions over the full catalogue, and **the one write
     /// in the player that needs a connection** — the server mints the replacement row's id and every set after it
     /// is addressed by that id. The sheet itself lives in `SwapSheet.swift`.
-    private func swapSheet(_ id: UUID, wholeBlock: Bool) -> some View {
+    func swapSheet(_ id: UUID, wholeBlock: Bool) -> some View {
         SwapSheet(exerciseId: id, outgoing: session.exercises[id], catalog: catalog,
                   today: session.all.map(\.name), hue: hue, actions: swap,
                   swapping: swapping, problem: swapProblem, wholeBlock: wholeBlock,
@@ -1199,7 +1210,7 @@ struct WorkoutPlayer: View {
                   })
     }
 
-    private func pickSwap(_ id: UUID, _ c: CatalogExercise, wholeBlock: Bool) {
+    func pickSwap(_ id: UUID, _ c: CatalogExercise, wholeBlock: Bool) {
         guard !swapping else { return }
         swapping = true
         swapProblem = nil
@@ -1220,7 +1231,7 @@ struct WorkoutPlayer: View {
         }
     }
 
-    @ViewBuilder private func recordsSheet(_ id: UUID) -> some View {
+    @ViewBuilder func recordsSheet(_ id: UUID) -> some View {
         if let e = session.exercises[id] {
             #if DEBUG
             let model = RecordsDemo.model ?? RecordsSheetModel(exercise: e, records: recordsLoad, today: localDay(Date()))
@@ -1233,13 +1244,13 @@ struct WorkoutPlayer: View {
 
     /// The Technika sheet (mezo-r36n9.234): the exercise's technique video, its stills and the note. The target was
     /// captured when the sheet opened; the rest line reads the session's rest end live.
-    @ViewBuilder private func techniqueSheet(_ id: UUID) -> some View {
+    @ViewBuilder func techniqueSheet(_ id: UUID) -> some View {
         if let target = techniqueTarget ?? session.exercises[id].map({ TechniqueTarget.from(exercise: $0, catalog: videos.catalog) }) {
             TechniqueSheet(target: target, videos: videos, hue: hue, restEnds: { session.currentRestEndsAt }, onBack: nil)
         }
     }
 
-    private func menuRow(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {
+    func menuRow(_ glyph: String, _ label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
                 VKWGlyph(glyph, glyph.hasSuffix("-sun") ? vkGold : VK.ink2, size: 17).frame(width: 26)

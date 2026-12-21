@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 27 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291), a Testadatok kész (25, #295) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Szakértők, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 28 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291), a Testadatok kész (25, #295) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Szakértők, az Edzés közben, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -56,8 +56,8 @@
 
 | # | Terület | Mi van benne | Méret | Proto | Állapot |
 |---|---|---|---|---|---|
-| 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés | ~3 000 | részben | hátra |
-| 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül) | hátra |
+| 17 | Edzés aloldalai | aznapi mozgás, gyakorlatkereső, csere, rekordok, terem, technika lapok, egyedi edzés; a lejátszóból nyíló csere, rekordok, technikavideó, terem, „Pihenő vége" és „A terv szerint csináltam" lapok (18 után) | ~3 000 | részben | hátra |
+| 18 | Edzés közben | a lejátszó (szettek, pihenő, súlybevitel) | ~2 500 | nem (szándékosan karakter nélkül; a pihenőn a padon ülő jelenet marad) | kész 2026-12-21 (`mezo-r36n9.421.40`, #296) |
 | 19 | Edzés eleje és vége | eligazítás, zárás és ünneplés, technikavideó | ~2 500 | nem | hátra |
 | 20 | Mezociklusok | otthon, részletek, jelentés, heti átnézés | ~3 100 | nem | hátra |
 | 21 | Blokképítő | Izmok · Napok · Blokk, napi szerkesztő lapok, hetek | ~3 000 | nem | hátra |
