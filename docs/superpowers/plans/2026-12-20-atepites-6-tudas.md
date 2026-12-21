@@ -89,14 +89,14 @@ offline · 67 „Köszönöm!", the summary sentence, „Amit megerősítesz…"
 
 ## Kész, ha…
 
-- [ ] Parity: the 71 rows above *megvan*, with a still or a test.
-- [ ] Switch off: `TudasScreen` unchanged (app tests pass; one still).
-- [ ] Entries: account sheet and chat settings land on the new page with the switch on.
-- [ ] Looks: light, dark, AX XXXL, smallest iPhone, empty / loading / error / offline, Reduce Motion.
-- [ ] VoiceOver: every control labelled, removed texts carried by labels, figures hidden.
-- [ ] Canon: neutral, one scene, `PCSymbol` everywhere, controls drawn; `kanon.md`, `kepek.md`, `docs/IZLES.md`.
-- [ ] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row 6, `kanon.md` §10 (no new pattern expected), `boop-ios.md`, roadmap + milestone,
+- [x] Parity: the 71 rows above *megvan*, with a still or a test.
+- [x] Switch off: `TudasScreen` unchanged (app tests pass; one still).
+- [x] Entries: account sheet and chat settings land on the new page with the switch on.
+- [x] Looks: light, dark, AX XXXL, smallest iPhone, empty / loading / error / offline, Reduce Motion.
+- [x] VoiceOver: every control labelled, removed texts carried by labels, figures hidden.
+- [x] Canon: neutral, one scene, `PCSymbol` everywhere, controls drawn; `kanon.md`, `kepek.md`, `docs/IZLES.md`.
+- [x] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors.
+- [x] Books: `terkep.md` row 6, `kanon.md` §10 (no new pattern expected), `boop-ios.md`, roadmap + milestone,
       `14-decisions.md`.
 - [ ] Shipped: merged to main and pushed. Phone install: the coordinator's, on the owner's word.
 
@@ -113,3 +113,12 @@ offline · 67 „Köszönöm!", the summary sentence, „Amit megerősítesz…"
 
 Merge to main and push. No picture (0 USD; ledger stays ~10.94 of 13). No file of another issue. Phone install: the
 coordinator, on your word.
+
+## Result (2026-12-21)
+
+Owner OK „Mehet így” (decision #291). Evidence: stills light/dark, AX XXXL, iPhone SE, empty/error/offline/paused,
+switch-off; VoiceOver tree read on the SE; `PTudasLookTests` 6/6; BoopKit 2197 green; Boop 1176 green, `EsteFlowTests`
+flaky (mezo-r36n9.501) 24/24 alone. Deviations decided in the run: the use count's ending agrees with the number
+(„7-szer”, „5-ször”); review answers stack where „Már nem igaz” would be cut; spoken labels without doubled stops; the
+page hidden from VoiceOver under an open deck; review cards keep their group and fixed text; a failed confirm returns
+to its card (fresh review on the most capable model). Phone install: the coordinator's.

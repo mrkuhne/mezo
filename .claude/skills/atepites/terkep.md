@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 23 / 40 kész** (a Zárás nélkül). Következő: **Mit tud rólam Atlas (6)**: a beszélgetés „Tudom rólad" lapja mellé; a beszélgetés egésze kész (2, 3a, 3b, #283), bekapcsolt új kinézetnél semmi sem nyílik belőle régiben, csak a saját soraikra váró oldalak (Étel, Szakértők, Mit tud rólam Atlas); semleges (#274) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 24 / 40 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel és a Szakértők oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -30,7 +30,7 @@
 | 3b | Beszélgetés · válaszok lapjai | a „miért / források" lap négy fajtája (utánanézett, emlékek, tudom rólad, szakértők) és belső oldala, az emlékcsoportok; a recept / heti menü oldala | ~950 | nem | **kész** (2026-12-19, `mezo-r36n9.421.20`, beolvasztás: `claude/atepites-3b-chat-lapok-780b57`, #283; 42 / 42 megvan, semleges, a forrás és a témakör csak a jelén viseli a területe színét, az Egészség lila; két új minta: összecsukható csoportok, idővonal; a 3a két maradéka javítva; nincs új kép) |
 | 4 | Szakértők | sor és kártya a Ma oldalon, a Szakértők oldala, a mai lap | 1 870 | részben (Ma kártya) | hátra |
 | 5 | A heted | heti oldal, finomító lap, jutalomképernyő, belépő kártyák | 1 250 | nem | **kész** (2026-12-19, `mezo-r36n9.421.23`, beolvasztás: `claude/atepites-5-a-heted-b74f30`, #281; 54 / 54 megvan; Napló kék, a Napló ajtaja is kék lett; minden belépő, a Ma kártya, a Napló sor, a csengő és a beszélgetés, az új oldalra visz; nincs konfetti, a rezgés megmaradt; nincs új kép; a Heti tanulás oldala a 23. sorral jön) |
-| 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | hátra |
+| 6 | Mit tud rólam Atlas | `Tudas`: teljes képernyő, ténykártyák, szerkesztő, szüneteltetés, átnézés | 1 400 | nem | **kész** (2026-12-21, `mezo-r36n9.421.35`, #291; semleges, a témák jele a területük színében; ténykártyák lapozható kártyákon, a tény oldala a régi minden adatával, az „Igaz még?” az A heted kérdéssora gombokkal; 71 / 71) |
 | 7 | Keretem és kredit | Keretem lap, szintválasztó, kreditcsomag, feloldó lap | 830 | nem | kész 2026-12-19 (`mezo-r36n9.421.24`, #280) |
 
 ## Ma és a napi ritmus
