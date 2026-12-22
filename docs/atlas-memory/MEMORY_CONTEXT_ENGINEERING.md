@@ -66,6 +66,14 @@ second time in the chat (`overlapRepeatRate` 0.6 → 0). The seven proactive gen
 every fact (no detail, no recall — they have no question; most of them do not carry the background, so nothing is
 dropped for it).
 
+**Composed once per turn** (`UserModelService.forTurn`, `mezo-r36n9.485.27`): `ChatService.routeAndAssemble` composes
+the picture on the turn's own thread and transaction; the stable block, the detail and the ids the recall may bring back
+all come from that one composition, and so does the history index (`change-history`). The ids travel in
+`MemoryRequest.recallableFactIds` and restrict `KnowledgeFactRetrievalQuery` itself, so the fact retriever reads nothing
+else on its pool thread and a fact forgotten in the turn cannot be recalled in it. A narrowed caller that composed no
+picture gets it from `MemoryRetriever.onCallerThread`, before the fan-out. The answer attribution composes once more,
+in the background after the answer.
+
 Budgets (`mezo.companion.atlas.user-model-budget.*`): `compact-chars` 6 000, `observations` 12, `detail-chars`
 2 500, `recall-facts` 4.
 

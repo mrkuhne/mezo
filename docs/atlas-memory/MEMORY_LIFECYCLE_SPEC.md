@@ -234,9 +234,10 @@ words do reach the model).
   `UPDATE`** (`FactReinforceQuery`: owner, not deleted, in the prompt, not muted, not superseded, current today,
   cooldown — all in the `WHERE`) that writes only the two counters, so an edit, mute or forget landing at any moment
   is neither overwritten nor strengthened.
-- **A confirm never brings back a forgotten sentence** (`PatternService.promoteIfFirst`, switch on): besides the
+- **An engine confirm never brings back a forgotten sentence** (`PatternService.promoteIfFirst`, switch on): besides the
   pattern-id veto, the composed fact text is checked against the owner's forgotten texts (word-for-word, then the
   paraphrase vectors, `ForgetVetoVectors.relearns`); a hit means no fact is promoted (the pattern itself stays confirmed).
+  The owner's own confirm („Igen, ez igaz rám”) is his newer word and promotes as before.
 - **The night's statistics do not mute what the owner confirmed** (`KnowledgeFactService.muteFromEngineRefute`): when
   the engine refutes a watched pattern, a fact carrying the owner's „Így van” keeps its seat; the pattern still turns
   refuted. The owner's own two-strike refute in chat mutes as before.

@@ -249,10 +249,10 @@ public class PatternService {
      */
     private UUID promote(UUID userId, PatternEntity pattern, String source) {
         String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
-        if (atlas.backgroundSynthesis() && forgotten(userId, text)) {
+        if (atlas.backgroundSynthesis() && CONFIRM_SOURCE_ENGINE.equals(source) && forgotten(userId, text)) {
             // Atlas 3.2 residual: the engine's nightly confirm must not bring back a sentence the owner forgot — the
             // pattern-id veto above guards the pattern, this one the TEXT (same checks as every fact writer: the
-            // word-for-word veto, then the paraphrase vectors)
+            // word-for-word veto, then the paraphrase vectors). The owner's own confirm is his newer word: it promotes
             log.info("Pattern {} confirmed, but its fact text was forgotten by user {} — not promoted",
                     pattern.getId(), userId);
             return null;

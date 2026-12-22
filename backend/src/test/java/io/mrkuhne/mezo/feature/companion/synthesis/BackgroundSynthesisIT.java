@@ -790,6 +790,18 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testOwnerConfirm_shouldPromoteEvenAForgottenSentence_becauseHisWordIsNewer() {
+        UUID owner = users.createUser().getId();
+        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
+        forgetService.vetoFactText(owner,
+                FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()));
+
+        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_USER);
+
+        assertThat(pattern.getPromotedFactId()).isNotNull();
+    }
+
+    @Test
     void testEngineConfirm_shouldStillPromote_whenNothingWasForgotten() {
         UUID owner = users.createUser().getId();
         PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
