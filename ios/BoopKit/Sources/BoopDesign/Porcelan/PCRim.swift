@@ -47,8 +47,7 @@ public struct PCSeatDisc: View {
             let strong = level == .strong
             let edge = (strong ? 2.0 : 1.4) * Swift.min(1.2, Swift.max(0.8, size / 40))
             ZStack {
-                if lift { cast(strong) }
-                Circle().fill(skin.tile)
+                if lift { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
                 Circle().fill(fill)
                 // the face: a breath of light on top, of shade below
                 Circle().fill(LinearGradient(colors: [PCRimInk.faceLight(strong), .clear, PCRimInk.faceShade(strong)],
@@ -66,6 +65,7 @@ public struct PCSeatDisc: View {
                                                      startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: edge)
             }
             .frame(width: size, height: size)
+            .background { if lift { cast(strong) } }   // behind, so its reach never stretches the disc
         }
     }
 
