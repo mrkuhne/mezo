@@ -138,4 +138,19 @@ struct EdzesAloldalakTests {
         let shown = try await labels(view, until: ["Nincs találat"])
         #expect(shown.contains { $0.label.contains("Nincs találat") }, "still shows \(shown.map(\.label))")
     }
+
+    /// Every shelf shows its rows, not only the first: the lazy stack drops a tray whose identity another shelf has.
+    @Test func everyShelfShowsItsRows() async throws {
+        let automation = try #require(setAutomation(1), "the labels can't be read without the automation switch")
+        defer { _ = setAutomation(automation) }
+        let filters = FinderFilters(groups: ["back"])
+        let sections = finderSections(items: FinderFixtures.items, history: FinderFixtures.history, filters: filters,
+                                      excludedIds: [], excludedNames: [], suggestions: [], lacks: { _ in false }).sections
+        #expect(sections.count >= 2)
+        let firsts = sections.compactMap { $0.items.first?.name }
+        let (window, view) = try host(Outer(box: FilterBox(), atAppear: filters), height: 3000)
+        defer { window.isHidden = true }
+        let shown = try await labels(view, until: firsts)
+        for name in firsts { #expect(shown.contains { $0.label.contains(name) }, "\(name) is missing") }
+    }
 }

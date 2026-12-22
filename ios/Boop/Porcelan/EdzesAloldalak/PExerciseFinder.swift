@@ -127,6 +127,16 @@ struct PExerciseFinder<Top: View>: View {
                 }
                 // Beside the scrolling chips, so it is always in sight while something narrows the list.
                 .padding(.trailing, filters.isNarrowed ? PC.margin : 0)
+                // The chips fade out under the button instead of ending in a hard cut.
+                .mask {
+                    HStack(spacing: 0) {
+                        Color.black.padding(.leading, -PC.margin).padding(.trailing, filters.isNarrowed ? 0 : -PC.margin)
+                        if filters.isNarrowed {
+                            LinearGradient(colors: [.black, .clear], startPoint: .leading, endPoint: .trailing).frame(width: 18)
+                        }
+                    }
+                    .padding(.vertical, -20)
+                }
                 if filters.isNarrowed {
                     PCRoundButton("xmark", label: "Szűrők törlése", size: 36) {
                         filters.query = ""; filters.groups = []; filters.parts = []; filters.doneOnly = false
@@ -231,16 +241,19 @@ struct PExerciseFinder<Top: View>: View {
 
     /// A group: its name, then trays of a dozen rows (lazy). The count beside the name left the face; VoiceOver says it.
     @ViewBuilder private func shelf(_ title: String, _ items: [FinderItem], first: Bool) -> some View {
-        let trays = stride(from: 0, to: items.count, by: Self.trayRows).map { Array(items[$0..<min($0 + Self.trayRows, items.count)]) }
+        let trays = stride(from: 0, to: items.count, by: Self.trayRows).map {
+            PFinderTray(id: "\(title)-\($0)", items: Array(items[$0..<min($0 + Self.trayRows, items.count)]))
+        }
         PCGroupHead(title)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(title), \(items.count) gyakorlat")
             .accessibilityAddTraits(.isHeader)
             .padding(.top, first ? 14 : PC.groupGap)
-        ForEach(Array(trays.enumerated()), id: \.offset) { _, tray in
+        // All shelves share one lazy stack: a bare offset would repeat, and a repeated identity is not drawn.
+        ForEach(trays) { tray in
             PCTray {
                 VStack(spacing: 0) {
-                    ForEach(Array(tray.enumerated()), id: \.element.id) { i, item in
+                    ForEach(Array(tray.items.enumerated()), id: \.element.id) { i, item in
                         if i > 0 { PCRule(inset: 74) }
                         row(item)
                     }
@@ -394,6 +407,12 @@ struct PFinderLastLine: View {
             Text("Még nem csináltad").font(PCFont.footnote).foregroundStyle(PC.ink3)
         }
     }
+}
+
+/// A dozen rows of one shelf, with an identity no other shelf has.
+private struct PFinderTray: Identifiable {
+    let id: String
+    let items: [FinderItem]
 }
 
 /// A muscle group chip with the week's „kevés" badge (the mezociklus add).
