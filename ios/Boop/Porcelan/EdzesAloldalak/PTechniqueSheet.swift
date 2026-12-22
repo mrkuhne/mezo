@@ -19,7 +19,7 @@ extension TechniqueSheet {
                     .foregroundStyle(PC.ink)
                     .padding(.horizontal, 14).frame(minHeight: 40)
                     .background { PCRaised(radius: 20) }
-                    .frame(minHeight: 44)
+                    .frame(minHeight: 44).contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Vissza a beállításokhoz")
@@ -129,7 +129,7 @@ extension TechniqueSheet {
                         .accessibilityLabel("Tölt a videó") }
                 }
                 .frame(height: stageHeight(link))
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                // YouTube's player keeps its own corners, as on the old face.
                 if case .loading(true) = state.playback.state {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Lassan töltődik").font(PCFont.body).foregroundStyle(PC.ink)
@@ -165,7 +165,7 @@ extension TechniqueSheet {
                 }
             }
             .frame(maxWidth: .infinity, minHeight: 200)
-            .background { PCPressed(radius: 20) }
+            .background { PCRaised(radius: 20) }
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .buttonStyle(PCPress())
@@ -201,9 +201,9 @@ extension TechniqueSheet {
     @ViewBuilder private var pEditButtons: some View {
         if state.canEdit {
             PCRoundButton("pencil", label: "A videó cseréje", size: 40) { animate { state.stop(); state.startEditing() } }
-                .disabled(state.saving)
+                .disabled(state.saving).opacity(state.saving ? 0.45 : 1)
             PCRoundButton("trash", label: "A videó törlése", size: 40) { Task { await state.remove() } }
-                .disabled(state.saving)
+                .disabled(state.saving).opacity(state.saving ? 0.45 : 1)
         }
     }
 
@@ -226,9 +226,9 @@ extension TechniqueSheet {
             }
             .buttonBorderShape(.capsule).tint(PC.action)
             if let problem = state.problem { pProblem(problem) }
-            HStack(spacing: 10) {
+            (dynamicTypeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))) {
                 PCSecondaryButton("Mégse") { animate { state.cancelEditing() } }
-                    .disabled(state.saving)
+                    .disabled(state.saving).opacity(state.saving ? 0.45 : 1)
                 PCPrimaryButton(state.saving ? "Mentem" : "Mentés", symbol: "checkmark") { Task { await state.save() } }
                     .disabled(state.saving || state.draft.isEmpty)
                     .opacity(state.saving || state.draft.isEmpty ? 0.5 : 1)
@@ -269,8 +269,11 @@ extension TechniqueSheet {
         PCWell {
             HStack(alignment: .top, spacing: 12) {
                 PCSymbol("book.fill", size: 22)
-                Text(note).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Jegyzet").font(PCFont.label).foregroundStyle(PC.ink3)
+                    Text(note).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
         .accessibilityElement(children: .combine)

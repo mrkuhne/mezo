@@ -44,6 +44,8 @@ struct ExerciseFinder<Top: View>: View {
     let onPick: ([UUID]) -> Void
     let top: Top
 
+    /// Which face shows: the app-wide switch; a test hosts the Porcelán one without flipping it.
+    var porcelain = PorcelanLook.on
     @State var selection = FinderSelection()
     @State var path: [UUID] = []
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 176
@@ -77,7 +79,7 @@ struct ExerciseFinder<Top: View>: View {
     var body: some View {
         // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PExerciseFinder.swift`) — the same inputs, the same
         // selection and path, the same `finderSections`; only the face differs.
-        if PorcelanLook.on {
+        if porcelain {
             PExerciseFinder(finder: self, selection: $selection, path: $path, filters: $filters)
         } else {
             classicBody

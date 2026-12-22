@@ -20,6 +20,7 @@ extension GymSheet {
                 pMissing
             } else if !editor.failed {
                 PAloldalRetry(text: "Most nem érem el a termed beállításait.") { Task { await editor.retry() } }
+                pGymNote
             }
             pRestEndDoor
         }
@@ -43,8 +44,12 @@ extension GymSheet {
                     }
                 }
             }
-            PCSheetNote("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt cserénél nem ajánlom, de a teljes listából továbbra is választhatod.")
+            pGymNote
         }
+    }
+
+    private var pGymNote: some View {
+        PCSheetNote("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt cserénél nem ajánlom, de a teljes listából továbbra is választhatod.")
     }
 
     private var pMissing: some View {

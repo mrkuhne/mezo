@@ -72,7 +72,7 @@ struct PRecordsFace: View {
                     PCSymbol("star.fill", size: 28)
                     Text(title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 }
-                Text("Ezen a napon ez az első alkalmad: a mai edzésed lesz az alap.")
+                Text("Ezen a napon ez az első alkalmad. A mai edzésed lesz az alap.")
                     .font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -216,15 +216,18 @@ struct PRecordsFace: View {
         }
     }
 
-    /// One number on the shelf: its icon, its name, the value; a date goes to VoiceOver only.
-    private func numberRow(_ symbol: String, _ label: String, _ value: String, date: String? = nil, gold: Bool = false,
-                           spoken: String? = nil) -> some View {
+    /// One number on the shelf: its icon, its name, the value; a date is on screen only where nothing else tells when.
+    private func numberRow(_ symbol: String, _ label: String, _ value: String, date: String? = nil, showsDate: Bool = false,
+                           gold: Bool = false, spoken: String? = nil) -> some View {
         let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                               : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             HStack(spacing: 12) {
                 PCGlyphSeat(symbol, hue: gold ? .food : PAloldal.hue, size: 38)
-                Text(label).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(label).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    if showsDate, let date { Text(date).font(PCFont.footnote).foregroundStyle(PC.ink3) }
+                }
             }
             if !type.isAccessibilitySize { Spacer(minLength: 8) }
             Text(value).font(PCFont.number(16, .semibold, relativeTo: .subheadline))
@@ -248,7 +251,7 @@ struct PRecordsFace: View {
                     if let best = r.bestSet {
                         numberRow("medal.fill", "A legnehezebb szett",
                                   [best.weightKg.map(nkKg), "\(best.reps) ismétlés"].compactMap { $0 }.joined(separator: " × "),
-                                  date: evesDate(best.date), gold: true)
+                                  date: evesDate(best.date), showsDate: true, gold: true)
                         PCRule(inset: 66)
                     }
                     rows(r)

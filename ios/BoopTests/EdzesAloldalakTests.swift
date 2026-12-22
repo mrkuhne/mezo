@@ -83,27 +83,36 @@ struct EdzesAloldalakTests {
 
     // MARK: Finder
 
-    @Observable final class FilterBox { var filters = FinderFilters() }
+    /// Lets the test write the owner's own state from outside, as typing in the field does.
+    final class FilterBox { var write: ((FinderFilters) -> Void)? }
 
+    /// The swap and the day editor own the filters as plain `@State` and never read them in their body.
     private struct Outer: View {
-        @Bindable var box: FilterBox
-        var body: some View { Middle(filters: $box.filters) }
-    }
-
-    /// Stands where `ExerciseFinder.body` does: it hands the filters on without reading them.
-    private struct Middle: View {
-        @Binding var filters: FinderFilters
-        @State private var selection = FinderSelection()
-        @State private var path: [UUID] = []
+        let box: FilterBox
+        var atAppear: FinderFilters?
+        @State private var filters = FinderFilters()
         var body: some View {
-            PExerciseFinder(finder: ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: "", title: "Mit teszünk bele?"),
-                                                   items: FinderFixtures.items, history: FinderFixtures.history, suggestions: [],
-                                                   suggestionsFailed: false, filters: $filters, onPick: { _ in }),
-                            selection: $selection, path: $path, filters: $filters)
+            Middle(filters: $filters).onAppear {
+                box.write = { filters = $0 }
+                if let atAppear { filters = atAppear }
+            }
         }
     }
 
-    /// The first cut kept the old list on screen after a typed query: it read the filters through the stored finder.
+    /// The real finder with the Porcelán face, as its callers put it on screen.
+    private struct Middle: View {
+        @Binding var filters: FinderFilters
+        var body: some View {
+            var finder = ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: "", title: "Mit teszünk bele?"),
+                                        items: FinderFixtures.items, history: FinderFixtures.history, suggestions: [],
+                                        suggestionsFailed: false, filters: $filters, onPick: { _ in })
+            finder.porcelain = true
+            return finder
+        }
+    }
+
+    /// The list follows the filters. (The first cut's stale list, seen in the simulator, does not come back when hosted
+    /// here even with the old code: this guards the behaviour, not that exact miss.)
     @Test func aChangedFilterRedrawsTheList() async throws {
         let automation = try #require(setAutomation(1), "the labels can't be read without the automation switch")
         defer { _ = setAutomation(automation) }
@@ -112,9 +121,21 @@ struct EdzesAloldalakTests {
         defer { window.isHidden = true }
         let before = try await labels(view, until: ["Legutóbb csináltad"])
         #expect(before.contains { $0.label.contains("Legutóbb csináltad") })
-        box.filters = FinderFilters(query: "hatlab sarok", groups: ["chest"])
+        let write = try #require(box.write)
+        write(FinderFilters(query: "hatlab sarok", groups: ["chest"]))
         let after = try await labels(view, until: ["Nincs találat"])
         #expect(after.contains { $0.label.contains("Nincs találat") }, "still shows \(after.map(\.label))")
         #expect(!after.contains { $0.label.contains("Legutóbb csináltad") })
+    }
+
+    /// The swap opens with its muscle filter set as it appears: the first list must already follow it.
+    @Test func aFilterSetAsItAppearsIsFollowed() async throws {
+        let automation = try #require(setAutomation(1), "the labels can't be read without the automation switch")
+        defer { _ = setAutomation(automation) }
+        let start = FinderFilters(query: "hatlab sarok", groups: ["chest"])
+        let (window, view) = try host(Outer(box: FilterBox(), atAppear: start), height: 1200)
+        defer { window.isHidden = true }
+        let shown = try await labels(view, until: ["Nincs találat"])
+        #expect(shown.contains { $0.label.contains("Nincs találat") }, "still shows \(shown.map(\.label))")
     }
 }

@@ -96,9 +96,13 @@ struct PFinderDetail: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                HStack(spacing: 10) {
-                    still(start, "Kiinduló")
-                    still(end, "Végpont")
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 10) {
+                        still(start, "Kiinduló")
+                        still(end, "Végpont")
+                    }
+                    Text("Ehhez a gyakorlathoz nincs videó.").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
@@ -167,9 +171,9 @@ struct PFinderDetail: View {
     }
 
     private func lastBlock(_ last: RecordSet) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(finderSetText(last)).font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PAloldal.hue.text)
-            Text("legutóbb").font(PCFont.footnote).foregroundStyle(PC.ink2)
+            Text("legutóbb · \(finderDay(last.date))").font(PCFont.footnote).foregroundStyle(PC.ink2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Legutóbb \(finderSetText(last)), \(finderDay(last.date))")
@@ -177,9 +181,12 @@ struct PFinderDetail: View {
 
     @ViewBuilder private func bestBlock(_ r: FinderRecord) -> some View {
         if let best = r.best {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                PCSymbol("medal.fill", size: 18)
-                Text(finderSetText(best)).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    PCSymbol("medal.fill", size: 18)
+                    Text(finderSetText(best)).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
+                }
+                Text("legjobb · \(finderDay(best.date))").font(PCFont.footnote).foregroundStyle(PC.ink2)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Legjobb \(finderSetText(best)), \(finderDay(best.date))")
@@ -189,12 +196,15 @@ struct PFinderDetail: View {
     // MARK: Muscles and facts
 
     private var muscles: some View {
-        PCTray {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .center, spacing: 14) { bodyMap.frame(width: 120, height: 140); muscleList; Spacer(minLength: 0) }
-                VStack(alignment: .leading, spacing: 12) { bodyMap.frame(height: 160).frame(maxWidth: .infinity); muscleList }
+        VStack(alignment: .leading, spacing: 10) {
+            PCGroupHead("Megdolgozott izmok")
+            PCTray {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: 14) { bodyMap.frame(width: 120, height: 140); muscleList; Spacer(minLength: 0) }
+                    VStack(alignment: .leading, spacing: 12) { bodyMap.frame(height: 160).frame(maxWidth: .infinity); muscleList }
+                }
+                .padding(16)
             }
-            .padding(16)
         }
     }
 
@@ -255,9 +265,10 @@ struct PFinderDetail: View {
                 Text(notice).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             }
             if mode.isMulti && selected {
-                PCSecondaryButton(title, action: onPrimary).disabled(disabled)
+                PCSecondaryButton(title, action: onPrimary).disabled(disabled).opacity(disabled ? 0.45 : 1)
             } else {
-                PCPrimaryButton(title, symbol: mode.isMulti ? "plus" : "checkmark", action: onPrimary).disabled(disabled)
+                PCPrimaryButton(title, symbol: mode.isMulti ? "plus" : "checkmark", action: onPrimary)
+                    .disabled(disabled).opacity(disabled ? 0.45 : 1)
             }
         }
         .padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 8)

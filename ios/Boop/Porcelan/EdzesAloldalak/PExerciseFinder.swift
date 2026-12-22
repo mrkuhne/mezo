@@ -32,9 +32,10 @@ struct PExerciseFinder<Top: View>: View {
                     LazyVStack(alignment: .leading, spacing: 0, pinnedViews: [.sectionHeaders]) {
                         head.padding(.bottom, 14)
                         Section {
-                            VStack(alignment: .leading, spacing: PC.groupGap) { content(r) }
-                                .padding(.top, 14)
-                                .padding(.bottom, (config.mode.isMulti && !selection.isEmpty ? 120 : 40) + (finder.notice == nil ? 0 : 60))
+                            // Heads and trays are the lazy stack's own children, so a tray is built when it comes near.
+                            content(r)
+                            Color.clear.accessibilityHidden(true)
+                                .frame(height: (config.mode.isMulti && !selection.isEmpty ? 120 : 40) + (finder.notice == nil ? 0 : 60))
                         } header: {
                             controls(r)
                         }
@@ -53,7 +54,7 @@ struct PExerciseFinder<Top: View>: View {
                 if let item = finder.byId[id] {
                     PFinderDetail(item: item, record: finder.history.of(id), mode: config.mode,
                                   selected: selection.contains(id), disabled: finder.busy, notice: finder.notice) {
-                        if config.mode.isMulti { toggle(id); path.removeLast() } else { finder.onPick([id]) }
+                        if config.mode.isMulti { toggle(id); if !path.isEmpty { path.removeLast() } } else { finder.onPick([id]) }
                     }
                 }
             }
@@ -107,7 +108,7 @@ struct PExerciseFinder<Top: View>: View {
                         .foregroundStyle(PC.ink).autocorrectionDisabled().textInputAutocapitalization(.never)
                         .submitLabel(.search).focused($typing)
                         .accessibilityLabel("Keresés")
-                        .accessibilityValue("\(r.shownCount) gyakorlat")
+                        .accessibilityHint("\(r.shownCount) gyakorlat látszik")
                     if !filters.query.isEmpty {
                         Button { filters.query = "" } label: {
                             Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(PC.ink3)
@@ -119,9 +120,13 @@ struct PExerciseFinder<Top: View>: View {
                 }
                 .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
             }
-            chipRow {
-                PCChip("Ami a termemben van", selected: filters.gymOnly) { filters.gymOnly.toggle() }
-                PCChip("Csináltam már", selected: filters.doneOnly) { filters.doneOnly.toggle() }
+            HStack(spacing: 8) {
+                chipRow {
+                    PCChip("Ami a termemben van", selected: filters.gymOnly) { filters.gymOnly.toggle() }
+                    PCChip("Csináltam már", selected: filters.doneOnly) { filters.doneOnly.toggle() }
+                }
+                // Beside the scrolling chips, so it is always in sight while something narrows the list.
+                .padding(.trailing, filters.isNarrowed ? PC.margin : 0)
                 if filters.isNarrowed {
                     PCRoundButton("xmark", label: "Szűrők törlése", size: 36) {
                         filters.query = ""; filters.groups = []; filters.parts = []; filters.doneOnly = false
@@ -182,24 +187,26 @@ struct PExerciseFinder<Top: View>: View {
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.top, 14)
         }
         if finder.items.isEmpty && (finder.loading || !finder.unreachable) {
-            bones
+            bones.padding(.top, 14)
         } else if finder.items.isEmpty {
             PCWell {
                 Text("A gyakorlatlistát most nem érem el. Próbáld újra, ha lesz internet.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            .padding(.top, 14)
         } else if r.sections.isEmpty {
-            emptyState(r)
+            emptyState(r).padding(.top, 14)
         } else {
-            ForEach(r.sections) { section in sectionView(section) }
-            if filters.gymOnly && r.hiddenByGym > 0 { hiddenLine(r.hiddenByGym) }
+            ForEach(r.sections) { section in sectionView(section, first: section.id == r.sections.first?.id) }
+            if filters.gymOnly && r.hiddenByGym > 0 { hiddenLine(r.hiddenByGym).padding(.top, PC.groupGap) }
         }
     }
 
-    @ViewBuilder private func sectionView(_ s: FinderSection) -> some View {
+    @ViewBuilder private func sectionView(_ s: FinderSection, first: Bool) -> some View {
         switch s.kind {
         case .suggested:
             VStack(alignment: .leading, spacing: 10) {
@@ -211,34 +218,35 @@ struct PExerciseFinder<Top: View>: View {
                                               selected: selection.contains(item.id), lead: item.id == s.items.first?.id)
                     }
                     .buttonStyle(PCPress())
-                    .disabled(finder.busy)
+                    .disabled(finder.busy).opacity(finder.busy ? 0.45 : 1)
                 }
             }
+            .padding(.top, first ? 14 : PC.groupGap)
         case .recent:
-            shelf("Legutóbb csináltad", s.items)
+            shelf("Legutóbb csináltad", s.items, first: first)
         case .group(let g):
-            shelf(SubMuscles.groups.first { $0.id == g }?.name ?? "Egyéb", s.items)
+            shelf(SubMuscles.groups.first { $0.id == g }?.name ?? "Egyéb", s.items, first: first)
         }
     }
 
     /// A group: its name, then trays of a dozen rows (lazy). The count beside the name left the face; VoiceOver says it.
-    private func shelf(_ title: String, _ items: [FinderItem]) -> some View {
+    @ViewBuilder private func shelf(_ title: String, _ items: [FinderItem], first: Bool) -> some View {
         let trays = stride(from: 0, to: items.count, by: Self.trayRows).map { Array(items[$0..<min($0 + Self.trayRows, items.count)]) }
-        return VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead(title)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(title), \(items.count) gyakorlat")
-                .accessibilityAddTraits(.isHeader)
-            ForEach(Array(trays.enumerated()), id: \.offset) { _, tray in
-                PCTray {
-                    VStack(spacing: 0) {
-                        ForEach(Array(tray.enumerated()), id: \.element.id) { i, item in
-                            if i > 0 { PCRule(inset: 74) }
-                            row(item)
-                        }
+        PCGroupHead(title)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(title), \(items.count) gyakorlat")
+            .accessibilityAddTraits(.isHeader)
+            .padding(.top, first ? 14 : PC.groupGap)
+        ForEach(Array(trays.enumerated()), id: \.offset) { _, tray in
+            PCTray {
+                VStack(spacing: 0) {
+                    ForEach(Array(tray.enumerated()), id: \.element.id) { i, item in
+                        if i > 0 { PCRule(inset: 74) }
+                        row(item)
                     }
                 }
             }
+            .padding(.top, 10)
         }
     }
 
@@ -324,12 +332,14 @@ struct PExerciseFinder<Top: View>: View {
     // MARK: The bottom
 
     private var selectionBar: some View {
-        HStack(spacing: 10) {
+        let stacked = typeSize.isAccessibilitySize
+        let layout = stacked ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             PCSecondaryButton("Törlés") { withMotion { selection.clear() } }
                 .accessibilityLabel("Kijelölések törlése")
                 .fixedSize()
             PCPrimaryButton("\(selection.count) hozzáadása", symbol: "plus") { finder.onPick(selection.ids) }
-                .disabled(finder.busy)
+                .disabled(finder.busy).opacity(finder.busy ? 0.45 : 1)
                 .accessibilityLabel("\(selection.count) gyakorlat hozzáadása")
         }
         .padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 8)
@@ -404,8 +414,8 @@ struct PFinderMuscleChip: View {
             .foregroundStyle(on ? PC.onAction : PC.ink2)
             .padding(.horizontal, 16).frame(minHeight: 40)
             .background { if on { Capsule().fill(PC.action) } else { PCPressed(radius: 20) } }
-            .contentShape(Capsule())
             .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))
         .sensoryFeedback(.selection, trigger: on)
@@ -424,6 +434,7 @@ struct PFinderRow: View {
     let disabled: Bool
     let open: () -> Void
     let pick: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         HStack(spacing: 4) {
@@ -435,7 +446,12 @@ struct PFinderRow: View {
                             .lineLimit(3).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         Text(finderRole(item)).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(2)
                         if let quiet {
-                            PCStatusPill(quiet, hue: .neutral)
+                            // The pill is one line; the reason must stay whole at the largest sizes.
+                            if type.isAccessibilitySize {
+                                Text(quiet).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            } else {
+                                PCStatusPill(quiet, hue: .neutral)
+                            }
                         } else {
                             PFinderLastLine(record: record)
                         }
@@ -460,7 +476,7 @@ struct PFinderRow: View {
                     PCRoundButton("checkmark", label: "\(item.name), ezt választom", size: 36, action: pick)
                 }
             }
-            .disabled(disabled)
+            .disabled(disabled).opacity(disabled ? 0.45 : 1)
             .padding(.trailing, 8)
         }
         .frame(minHeight: 64)
@@ -477,6 +493,7 @@ struct PFinderSuggestionCard: View {
     let selected: Bool
     let lead: Bool
     @ScaledMetric(relativeTo: .body) private var height: CGFloat = 176
+    @Environment(\.dynamicTypeSize) private var type
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -495,15 +512,22 @@ struct PFinderSuggestionCard: View {
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 0)
-            HStack(spacing: 8) {
+            if type.isAccessibilitySize {
                 PFinderLastLine(record: record)
-                if let label = suggestion?.label { PCStatusPill(label, hue: .neutral) }
+                if let label = suggestion?.label {
+                    Text(label).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                HStack(spacing: 8) {
+                    PFinderLastLine(record: record)
+                    if let label = suggestion?.label { PCStatusPill(label, hue: .neutral) }
+                }
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, minHeight: height, alignment: .topLeading)
         .background {
-            if selected { PCPressed(radius: PC.tileRadius, tint: PAloldal.hue) } else { PCRaised(tint: lead ? PAloldal.hue : nil) }
+            if selected { PCPressed(radius: PC.tileRadius) } else { PCRaised(tint: lead ? PAloldal.hue : nil) }
         }
         .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         .accessibilityElement(children: .combine)

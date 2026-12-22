@@ -94,7 +94,7 @@ extension SwapSheet {
                     await refresh()
                 }
             }
-            .disabled(busy)
+            .disabled(busy).opacity(busy ? 0.45 : 1)
         }
     }
 }
