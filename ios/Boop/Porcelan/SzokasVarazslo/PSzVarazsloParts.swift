@@ -274,13 +274,15 @@ struct PSzChainRope: View {
                 let habits = all.filter { $0.defId != draft.editingDefId }
                 ForEach(habits) { h in
                     let resting = draft.parkDefId == h.defId
-                    Button { onPark(h.defId) } label: {
-                        bead(h.title, h.pcSymbol(rules.szHue), hue: hue, state: resting ? .resting : .plain, last: false)
+                    let row = bead(h.title, h.pcSymbol(rules.szHue), hue: hue, state: resting ? .resting : .plain, last: false)
+                    if rules.needsPark {
+                        Button { onPark(h.defId) } label: { row }
+                            .buttonStyle(.plain)
+                            .accessibilityLabel(resting ? "\(h.title), pihen" : h.title)
+                            .accessibilityHint("koppints, ha ez pihenjen")
+                    } else {
+                        row   // nothing to tap: a plain row, not a dimmed button
                     }
-                    .buttonStyle(.plain)
-                    .disabled(!rules.needsPark)
-                    .accessibilityLabel(resting ? "\(h.title), pihen" : h.title)
-                    .accessibilityHint(rules.needsPark ? "koppints, ha ez pihenjen" : "")
                 }
                 bead(mine, mineSymbol, hue: hue, state: .new, last: true)
             }
