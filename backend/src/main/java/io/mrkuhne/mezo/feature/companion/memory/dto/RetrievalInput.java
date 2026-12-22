@@ -22,4 +22,9 @@ public record RetrievalInput(
          * empty rather than burn a pooled connection and a slice of the deadline (mezo-eq85.10).
          */
         String sourceKind) {
+
+    /** The same run with another request (a retriever's caller-thread preparation, mezo-r36n9.485.27). */
+    public RetrievalInput withRequest(MemoryRequest other) {
+        return new RetrievalInput(other, query, embeddingVersion, candidateLimit, queryEmbedding, sourceKind);
+    }
 }

@@ -751,16 +751,20 @@ public class ChatService {
             // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
             // context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
             // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
+            // Atlas 3.1 (mezo-r36n9.485.27): the picture is composed ONCE per turn, here on the turn's thread — the
+            // stable block, the question's detail and the recall's allowed facts all come from it; null while off
+            var picture = knowledgeFactService.turnPicture(userId, userContent);
             ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
-                    : conversationRecall(userId, conversation, userContent, history, today);
+                    : conversationRecall(userId, conversation, userContent, history, today,
+                            picture == null ? null : picture.recallableFactIds());
             // mezo-r36n9.391: facts + the experts' dossier change rarely, so they ride the STABLE system prompt
             // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
-            String stable = stableContext(userId);
+            String stable = stableContext(userId, picture);
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
                             fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
                                     // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
-                                    + (askScope ? "" : fenced("Kép rólad", knowledgeFactService.renderDetailBlock(userId, userContent)))
+                                    + (askScope || picture == null ? "" : fenced("Kép rólad", picture.detailBlock()))
                                     + blocks), people, stable);
         }
         TurnGear gear = turnGearRouter.route(userContent);
@@ -800,12 +804,13 @@ public class ChatService {
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
     private ChatMemoryPayload conversationRecall(UUID userId, AiConversationEntity conversation, String userContent,
-            List<Turn> history, LocalDate today) {
+            List<Turn> history, LocalDate today, java.util.Set<UUID> recallableFactIds) {
         if (!conversationRecall.enabled()) {
             return ChatMemoryPayload.empty();
         }
         try {
-            return chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today);
+            return chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today,
+                    recallableFactIds);
         } catch (RuntimeException e) {
             log.warn("Ambient recall failed for conversation {}; answering without memories", conversation.getId(), e);
             return ChatMemoryPayload.empty();
@@ -847,10 +852,11 @@ public class ChatService {
      * are identity, not data lookup; preamble in FACTS_HEADER) and the experts' [Karakter] dossier (mezo-r36n9.321,
      * "" when empty or switched off). The planner gets the same text at the end of its own stable prompt.
      */
-    private String stableContext(UUID userId) {
-        // Atlas 3.1 (user-model): the same call renders the compact picture instead of the dump
-        return fenced(knowledgeFactService.pictureOn() ? "Kép rólad" : "Megerősített tények",
-                        knowledgeFactService.renderChatPromptBlock(userId))
+    private String stableContext(UUID userId,
+            io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture) {
+        // Atlas 3.1 (user-model): the turn's compact picture instead of the dump
+        return fenced(picture != null ? "Kép rólad" : "Megerősített tények",
+                        picture != null ? picture.compactBlock() : knowledgeFactService.renderChatPromptBlock(userId))
                 + fenced("Karakter", characterBlock(userId));
     }
 

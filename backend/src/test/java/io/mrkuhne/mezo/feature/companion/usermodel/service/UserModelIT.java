@@ -65,7 +65,7 @@ class UserModelIT extends AbstractIntegrationTest {
         assertThat(block).doesNotContain("MEGERŐSÍTETT TÉNYEK");
         assertThat(block.indexOf("[Amit elmondott")).isLessThan(block.indexOf("[Megfigyelések"));
         assertThat(facts.renderPromptBlock(user)).isEqualTo(block);
-        assertThat(facts.pictureOn()).isTrue();
+        assertThat(facts.turnPicture(user, "Szia!")).isNotNull();
     }
 
     @Test

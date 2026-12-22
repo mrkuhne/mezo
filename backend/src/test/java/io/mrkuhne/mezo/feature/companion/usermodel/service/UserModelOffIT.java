@@ -32,8 +32,7 @@ class UserModelOffIT extends AbstractIntegrationTest {
         assertThat(block).contains("MEGERŐSÍTETT TÉNYEK").doesNotContain("KÉP ", "[Megfigyelések", "[Amit elmondott");
         assertThat(block.lines().filter(line -> line.startsWith("- (egészség) "))).hasSize(15);
         assertThat(facts.promptFacts(user, "Mit edzek ma?", java.util.Set.of())).hasSize(15);
-        assertThat(facts.renderDetailBlock(user, "Mit edzek ma?")).isEmpty();
+        assertThat(facts.turnPicture(user, "Mit edzek ma?")).isNull();
         assertThat(facts.renderChatPromptBlock(user)).isEqualTo(block);
-        assertThat(facts.pictureOn()).isFalse();
     }
 }

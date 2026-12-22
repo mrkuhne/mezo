@@ -44,13 +44,14 @@ public class KnowledgeFactRetrievalQuery {
             select * from eligible where score > 0
         ), ranked_seeds as (
             select * from seeds
+            %ONLY_SEEDS%
             order by pinned desc, score desc, reinforcement_count desc, id
             limit :candidateLimit
         ), candidates as (
             select * from ranked_seeds
             union
             select e.* from eligible e
-            join ranked_seeds s on e.id = s.conflicts_with or e.conflicts_with = s.id
+            join %PEER_SOURCE% s on e.id = s.conflicts_with or e.conflicts_with = s.id
         )
         select c.id, c.category, c.fact_text, c.occurred_on, c.score, c.pinned,
                exists (
@@ -64,6 +65,7 @@ public class KnowledgeFactRetrievalQuery {
                    limit 1
                )) as conflicting_with_id
         from candidates c
+        %ONLY_CANDIDATES%
         order by c.pinned desc, c.score desc, c.reinforcement_count desc, c.id
         """;
 
@@ -80,6 +82,21 @@ public class KnowledgeFactRetrievalQuery {
     private final NamedParameterJdbcTemplate jdbc;
 
     public List<Hit> search(UUID userId, String rawQuery, LocalDate asOf, int candidateLimit) {
+        return search(userId, rawQuery, asOf, candidateLimit, null);
+    }
+
+    /**
+     * {@code onlyIds} (mezo-r36n9.485.27): when given, only these facts may come back — the restriction is part
+     * of the query, so the candidate limit counts the facts that are allowed, not the ones a later filter would
+     * drop. The conflict flags still look at every eligible fact, and an allowed fact still comes back as the
+     * conflict peer of ANY matching fact (also one outside the allowed set, e.g. a fact the prompt already
+     * carries). An empty collection finds nothing.
+     */
+    public List<Hit> search(UUID userId, String rawQuery, LocalDate asOf, int candidateLimit,
+            java.util.Collection<UUID> onlyIds) {
+        if (onlyIds != null && onlyIds.isEmpty()) {
+            return List.of();
+        }
         // mezo-lb2yb: a context-dump query is shaped into a few keywords (see MemoryKeywordQuery).
         MemoryKeywordQuery shaped = MemoryKeywordQuery.of(rawQuery);
         MapSqlParameterSource params = new MapSqlParameterSource()
@@ -88,7 +105,13 @@ public class KnowledgeFactRetrievalQuery {
                 .addValue("tsQuery", shaped.tsQuery())
                 .addValue("asOf", asOf)
                 .addValue("candidateLimit", candidateLimit);
-        String sql = SQL.replace("%TSQUERY%", shaped.tsQuerySql());
+        if (onlyIds != null) {
+            params.addValue("onlyIds", onlyIds);
+        }
+        String sql = SQL.replace("%TSQUERY%", shaped.tsQuerySql())
+                .replace("%ONLY_SEEDS%", onlyIds == null ? "" : "where id in (:onlyIds)")
+                .replace("%PEER_SOURCE%", onlyIds == null ? "ranked_seeds" : "seeds")
+                .replace("%ONLY_CANDIDATES%", onlyIds == null ? "" : "where c.id in (:onlyIds)");
         return underSavepoint(template -> template.query(sql, params, ROW_MAPPER));
     }
 

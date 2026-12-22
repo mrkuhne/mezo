@@ -318,9 +318,15 @@ public class MemoryContextService {
         // mezo-eq85.10 FIX 1: kind scoping is POLICY-derived and applied inside each retriever's
         // query, because the fused rank is truncated to the token budget below — a caller-side
         // filter only ever sees what survived that truncation.
-        RetrievalInput input = new RetrievalInput(
+        RetrievalInput bare = new RetrievalInput(
                 request, query, properties.servingEmbeddingVersion(), candidateLimit, queryEmbedding,
                 request.consumerPolicy().scopedSourceKind());
+        // mezo-r36n9.485.27: what a retriever must read in the caller's transaction is read here, once
+        RetrievalInput prepared = bare;
+        for (MemoryRetriever retriever : retrievers.values()) {
+            prepared = retriever.onCallerThread(prepared);
+        }
+        RetrievalInput input = prepared;
         Map<String, RetrieverTask> tasks = new LinkedHashMap<>();
         long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverTimeoutMs());
         long queueWaitNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverQueueWaitMs());

@@ -34,4 +34,13 @@ public interface MemoryRetriever {
     default boolean appliesTo(RetrievalInput input) {
         return true;
     }
+
+    /**
+     * Called once per run on the CALLER's thread, before the fan-out and outside the per-retriever deadline: the
+     * place for anything a retriever must read in the caller's own transaction (mezo-r36n9.485.27). The returned
+     * input is the one every retriever of the run gets.
+     */
+    default RetrievalInput onCallerThread(RetrievalInput input) {
+        return input;
+    }
 }

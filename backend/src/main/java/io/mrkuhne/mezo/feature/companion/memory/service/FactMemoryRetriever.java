@@ -49,36 +49,47 @@ public class FactMemoryRetriever implements MemoryRetriever {
         return atlas.userModel() && skippedForPolicy(input);
     }
 
-    /** The most facts a prompt ranks (the facts-always cap). */
-    private static final int PROMPT_FACT_CAP = 200;
-
     private boolean skippedForPolicy(RetrievalInput input) {
         return properties.recallShapeFor(input.request().consumerPolicy()).skippedRetrievers().contains(name());
     }
 
-    /** Atlas 3.1: for a policy that skips facts, only the facts outside this question's prompt, capped. */
-    private List<KnowledgeFactRetrievalQuery.Hit> outsideThePrompt(RetrievalInput input,
-            List<KnowledgeFactRetrievalQuery.Hit> hits) {
-        if (!narrowed(input)) {
-            return hits;
+    /**
+     * Atlas 3.1 (mezo-r36n9.485.27): when the caller did not say which facts are outside this question's prompt,
+     * compose it here — on the caller's thread, in its transaction, outside the retriever deadline. The chat turn
+     * always says it (it composed the picture anyway), so this is the path of every other narrowed caller.
+     */
+    @Override
+    public RetrievalInput onCallerThread(RetrievalInput input) {
+        if (!narrowed(input) || input.sourceKind() != null || input.request().recallableFactIds() != null) {
+            return input;
         }
         var picture = userModel.getIfAvailable();
         if (picture == null) {
-            return List.of(); // no picture bean: the dump still carries every fact
+            return input; // no picture bean: the dump still carries every fact — retrieve() finds nothing
         }
-        var allowed = picture.recallableFactIds(input.request().userId(), input.query().rawQuery());
-        return hits.stream().filter(hit -> allowed.contains(hit.id()))
-                .limit(atlas.userModelBudget().recallFacts()).toList();
+        return input.withRequest(input.request().withRecallableFactIds(
+                picture.recallableFactIds(input.request().userId(), input.query().rawQuery())));
+    }
+
+    /** The facts a narrowed run may return: the ones the caller composed, capped; nothing when it composed none. */
+    private List<KnowledgeFactRetrievalQuery.Hit> search(RetrievalInput input) {
+        if (!narrowed(input)) {
+            return query.search(input.request().userId(), input.query().rawQuery(), input.request().asOf(),
+                    input.candidateLimit());
+        }
+        var allowed = input.request().recallableFactIds();
+        if (allowed == null || allowed.isEmpty()) {
+            return List.of();
+        }
+        // the restriction is in the query: no fact-table read here beyond the search itself
+        return query.search(input.request().userId(), input.query().rawQuery(), input.request().asOf(),
+                        input.candidateLimit(), allowed)
+                .stream().limit(atlas.userModelBudget().recallFacts()).toList();
     }
 
     @Override
     public List<MemoryCandidate> retrieve(RetrievalInput input) {
-        // Atlas 3.1: the filter below keeps only out-of-prompt facts — search the whole fact set, so the facts already
-        // in the prompt cannot fill the candidate window
-        int limit = narrowed(input) ? Math.max(input.candidateLimit(), PROMPT_FACT_CAP) : input.candidateLimit();
-        return outsideThePrompt(input, query.search(
-                        input.request().userId(), input.query().rawQuery(),
-                        input.request().asOf(), limit))
+        return search(input)
                 .stream()
                 .map(hit -> new MemoryCandidate(
                         name(), "knowledge_fact", hit.id(), null, hit.id(), "knowledge_fact",
