@@ -10,6 +10,8 @@ import BoopDesign
 /// A page pushed over the Étel page with doors in its head: back on the left, its round buttons on the right. The
 /// page's name is the lead's title, never repeated in the head.
 struct PEOPage<Trailing: View, Content: View>: View {
+    /// The page opens with a photo behind its head: the shelf waits until the photo is scrolled away.
+    var hasPhoto = false
     let onClose: () -> Void
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var content: Content
@@ -17,15 +19,19 @@ struct PEOPage<Trailing: View, Content: View>: View {
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
 
     var body: some View {
-        PCPage(tab: .etel) {
-            HStack(spacing: 8) {
-                PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose)
-                Spacer(minLength: 8)
-                trailing
+        GeometryReader { geo in
+            PCPage(tab: .etel, shelfAfter: hasPhoto ? PEOTop.photo - 40 : 6) {
+                HStack(spacing: 8) {
+                    PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose)
+                    Spacer(minLength: 8)
+                    trailing
+                }
+                .frame(height: 48)
+            } content: {
+                content
             }
-            .frame(height: 48)
-        } content: {
-            content
+            .environment(\.peoStatusBar, geo.safeAreaInsets.top)
+            .coordinateSpace(.named(PEOTop.space))
         }
         // it opens and closes with the whole bar, whatever the page under it was scrolled to (as the Étel subpages)
         .onAppear { chrome?.folded = false }
@@ -33,9 +39,24 @@ struct PEOPage<Trailing: View, Content: View>: View {
     }
 }
 
-/// **The lead of a meal or a recipe:** the one coloured card of the page, pressed in (it only shows). His photo on
-/// top when there is one, then Atlas's score as the seal with its small still spark, the name and the one word, and
-/// Atlas's sentence. The values are tiles of their own under it (`PEOMacroTiles`; owner, 2026-12-22).
+/// The measures of the full-width top.
+enum PEOTop {
+    static let space = "peo-page"
+    /// The head (48 + 4) and the page's top padding (6): what the top reaches up through, under the status bar.
+    static let head: CGFloat = 58
+    /// How much of the photo shows under the head.
+    static let photo: CGFloat = 196
+}
+
+extension EnvironmentValues {
+    /// The status bar's height on a meal's or a recipe's page, so its top can start at the screen's edge.
+    @Entry var peoStatusBar: CGFloat = 0
+}
+
+/// **The lead of a meal or a recipe:** no card, the full width of the screen (owner, 2026-12-22: „ne legyen hero kártya a
+/// felső, hanem full screen width"). His photo starts at the screen's top edge, behind the status bar and the round
+/// buttons, and melts into the honey light of the page; then Atlas's score as the seal, the name, the one word and the
+/// sentence. Without a photo the honey light alone is the top. The values are tiles under it (`PEOMacroTiles`).
 struct PEOLead<Sentence: View, Foot: View>: View {
     let photo: UIImage?
     let title: String
@@ -51,28 +72,54 @@ struct PEOLead<Sentence: View, Foot: View>: View {
     @ViewBuilder var foot: Foot
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var photoHeight: CGFloat = 184
+    @Environment(\.peoStatusBar) private var statusBar
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        PCWell(padding: 0, radius: PC.tileRadius, tint: .food, lead: true) {
-            VStack(alignment: .leading, spacing: 0) {
-                if let photo {
-                    Color.clear.frame(height: typeSize.isAccessibilitySize ? 140 : min(photoHeight, 230))
-                        .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                        .clipShape(UnevenRoundedRectangle(topLeadingRadius: PC.tileRadius - 4, bottomLeadingRadius: 16,
-                                                          bottomTrailingRadius: 16, topTrailingRadius: PC.tileRadius - 4, style: .continuous))
-                        .padding(6)
-                        .accessibilityLabel(photoLabel)
-                        .accessibilityAddTraits(.isImage)
-                }
-                VStack(alignment: .leading, spacing: 14) {
-                    head
-                    sentence
-                    foot
-                }
-                .padding(PC.tilePadding)
-            }
+        VStack(alignment: .leading, spacing: 14) {
+            if let photo { picture(photo) }
+            head
+            sentence
+            foot
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            LinearGradient(stops: [.init(color: PCHue.food.tint, location: 0), .init(color: PCHue.food.tint, location: 0.55),
+                                   .init(color: PCHue.food.tint.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+                .padding(.horizontal, -PC.margin).padding(.top, -rise).padding(.bottom, -PC.groupGap)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// From the lead's own place up to the screen's top edge.
+    private var rise: CGFloat { statusBar + PEOTop.head }
+
+    private func picture(_ photo: UIImage) -> some View {
+        let still = reduceMotion, bar = statusBar
+        return Color.clear
+            .frame(height: rise + (typeSize.isAccessibilitySize ? 130 : PEOTop.photo))
+            .overlay { Image(uiImage: photo).resizable().scaledToFill() }
+            .clipped()
+            // the clock and the battery stay readable on any photo
+            .overlay(alignment: .top) {
+                LinearGradient(colors: [PC.ground.opacity(0.6), PC.ground.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: rise)
+            }
+            .mask {
+                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.72),
+                                       .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom)
+            }
+            // pulled down, the photo grows with the finger instead of leaving a gap above it
+            .visualEffect { content, geo in
+                let pull = still ? 0 : max(0, geo.frame(in: .named(PEOTop.space)).minY + bar)
+                return content.scaleEffect(1 + pull / max(1, geo.size.height), anchor: .bottom)
+            }
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(photoLabel)
+            .accessibilityAddTraits(.isImage)
+            .padding(.horizontal, -PC.margin)
+            .padding(.top, -rise)
     }
 
     @ViewBuilder private var head: some View {

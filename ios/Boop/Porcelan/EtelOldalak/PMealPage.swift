@@ -99,7 +99,7 @@ struct PMealPage: View {
     }
 
     var body: some View {
-        PEOPage(onClose: onClose) {
+        PEOPage(hasPhoto: photo != nil, onClose: onClose) {
             HStack(spacing: 8) {
                 PCRoundButton("pencil", label: "Javítás", size: 40, action: onEdit)
                     .accessibilityHint("Megnyitja a rögzítőt kitöltve, és erre az étkezésre ment")

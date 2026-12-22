@@ -115,7 +115,7 @@ struct PRecipePage: View {
     private var points: Int? { scored.map { Int(($0.value * 100).rounded()) } ?? etelPoints(recipe.fit) }
 
     var body: some View {
-        PEOPage(onClose: onClose) {
+        PEOPage(hasPhoto: photo != nil, onClose: onClose) {
             HStack(spacing: 8) {
                 PCRoundButton("clock.arrow.circlepath", label: "Mikor etted", size: 40) { door = .history }
                     .accessibilityValue(PEO.historyLine(logs, problem: logsProblem) ?? "betöltöm")

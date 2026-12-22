@@ -73,9 +73,18 @@ No control, input, route or state is dropped.
 - The recipe's other blocks (good for, „Ha ma megennéd", rank, tips, processing, vote) stay one tap away, behind
   „Illik a napodba?".
 
+Second round, the same day, his answer to „Mehet így a két oldal a végéig, a fő változatba olvasztással együtt?":
+
+> „oksa, szerintem ne legyen hero kártya a felső hanem full screen width legyen"
+
+- No lead card: the photo runs edge to edge from the screen's top, behind the status bar and the round buttons, and
+  melts into a full-width honey light; seal, name, word and sentence stand on the page. Without a photo the light alone.
+- `PCPage` (kit) gains `shelfAfter` (default 6, unchanged elsewhere): the header's shelf waits until the photo is gone.
+- This is the OK for look and plan, with that change.
+
 ## Az én döntéseim
 
-1. **Lead card = the food:** his photo on top of the one honey card, then seal, name, word, sentence.
+1. **The top = the food, full width, no card:** his photo, then seal, name, word, sentence.
    No character scene on these pages (the food photo is the picture, `kanon.md` §6). Without a photo the card starts
    at the seal.
 2. **Three or four doors** (raised tiles with a clay icon and the name only) carry everything else; each opens its
@@ -89,7 +98,7 @@ No control, input, route or state is dropped.
    chart (macros), flask (processing), heart (salt, sugar), jar (fibre), drop (fat), leaf (plants), bolt (density),
    sun (the day), cutlery (portion).
 
-New patterns (two): **the food-photo lead card** and **the score tiles** (with the value tiles above them).
+New patterns (two): **the full-width food-photo top** and **the score tiles** (with the value tiles above them).
 
 ## Kész, ha…
 
