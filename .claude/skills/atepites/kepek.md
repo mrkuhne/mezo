@@ -58,6 +58,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Sending (row 2, 2026-12-19) | `gallery` stack of photo prints (Galéria) · `file` a sheet with a folded corner (a file, `doc.text.fill`) |
 | Szakértők (row 4, 2026-12-21) | `szakertok` three busts (the Ma card) · `kiserlet` a flask · `joslat` a crystal ball on a stand · `velemeny` two speech bubbles — the area's doors, shown by name through `PSzkIcon` (no system symbol, so `PCIconSet.keys` is untouched); the experts' own faces stay the existing icons (`PSzk.symbol`) |
 | Credit (row 7, 2026-12-19) | no new key: `PKredit.symbol` (`ios/Boop/Porcelan/Kredit/PKreditParts.swift`) gives the credit features and the day's earnable items their existing icons (`brain`, `chat`, `sparkle`, `sun`, `calendar`, `horizon`, `moon`, `clipboard`, `etel`, `edzes`, `star`); the mail item's envelope stays drawn |
+| Score tiles (row 14, 2026-12-22) | no new key: `PEOScoreTiles.picture` (`ios/Boop/Porcelan/EtelOldalak/PEOParts.swift`) gives each part of the food score an existing icon: `chart` macros · `kiserlet` processing · `heart` salt and sugar · `jar` fibre · `fat` fat quality · `leaf` plants · `bolt` energy density · `sun` the day · `etel` portion. `heart`, `jar` and `kiserlet` are the nearest fit, not their own picture |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
 `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` (it mirrors the `symbols` lists of

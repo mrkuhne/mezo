@@ -318,14 +318,17 @@ public struct PCWordmark: View {
 public struct PCPage<Header: View, Content: View>: View {
     let tab: PCTab
     var lean: PCLean?
+    /// How far the content scrolls before the header gains its shelf: a page that opens with a full-width photo behind
+    /// the header waits until the photo is gone.
+    var shelfAfter: CGFloat
     @ViewBuilder var header: Header
     @ViewBuilder var content: Content
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var under = false
 
-    public init(tab: PCTab, lean: PCLean? = nil, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
-        self.tab = tab; self.lean = lean
+    public init(tab: PCTab, lean: PCLean? = nil, shelfAfter: CGFloat = 6, @ViewBuilder header: () -> Header, @ViewBuilder content: () -> Content) {
+        self.tab = tab; self.lean = lean; self.shelfAfter = shelfAfter
         self.header = header(); self.content = content()
     }
 
@@ -353,7 +356,7 @@ public struct PCPage<Header: View, Content: View>: View {
                 }
         }
         .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y + $0.contentInsets.top } action: { old, new in
-            let isUnder = new > 6
+            let isUnder = new > shelfAfter
             if isUnder != under { withAnimation(reduceMotion ? PCMotion.fade : PCMotion.micro) { under = isUnder } }
             // direction folds or opens the bottom bar; near the top it is always open
             guard let chrome else { return }

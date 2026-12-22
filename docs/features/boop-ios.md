@@ -2691,6 +2691,29 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   line, pace, loader and finale lines; the shared moves: Láncaid skip both ways, review without a programme, review
   rows, stale-programme bounce, back keeps answers).
 
+### Porcelán Étkezés és recept oldala — one meal's page and the recipe page (row 14, `mezo-r36n9.421.45`, 2026-12-22)
+
+- **Door:** `MealDetailPage.body` and `RecipeDetailPage.body` (`ios/Boop/Etel/`) pick `porcelain` with `PorcelanLook.on`,
+  else `classic` (today's content, moved verbatim), so every host lands on the face the switch picks: the Étel page's
+  meal rows, the day score and factor pages, search, and the moment sheet's „Részletek" cover (`MealMomentDetail`, which
+  gets a `NavigationStack` with the switch on). The Receptek list and the import have no way in with the switch on
+  until row 14b.
+- **No fork:** the faces are extensions (`ios/Boop/Porcelan/EtelOldalak/PMealPage.swift`, `PRecipePage.swift`) over the
+  same stores, `MealUndo`, `loadExtras` / `pollProse`, vote, photo and one-tap log. The recipe's open inner page
+  (`recipeDoor`) and its load and prose tasks live on `RecipeDetailPage`: a push fires the covered page's `onDisappear`
+  and ends its `.task`s, so they are cancelled, and a waiting delete is sent, only when the recipe itself is closed.
+- **Screens:** `PEOPage` + `PEOLead` (photo full width behind the status bar, or the honey light alone; seal, name, word,
+  sentence; `PCPage(shelfAfter:)` holds the header's shelf back until the photo is gone), `PEOMacroTiles`, `PEOScoreTiles`
+  (tap → `PEODimensionSheet`: points, weight and coverage, numbers, source, how to improve), `PEODoor` (name only, the
+  state is its VoiceOver value). Meal: „Miből állt", „Vércukorhatás" (`PEOGlucoseSheet`), edit, delete with undo.
+  Recipe: „Megeszem 1 adagot", the attention marks, Hozzávalók (allergen facts, processing level), Elkészítés,
+  „Illik a napodba?" (`PRecipeScoreExtras`: good for, the day with one serving, rank, tips, vote), „Mikor etted" behind the
+  clock, the photo menu behind the camera, „Menübe jöhet".
+- **Dropped on the owner's word (#298):** the slot and time pills, the item count, repeated headings and labels, the rosette,
+  the rank dot strip. **Tests:** `BoopTests/PEtelOldalakTests.swift` (`PEO` line builders, a clay picture per dimension).
+  **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
+  `-receptState`, `-peoDoor`, `-peoLog`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

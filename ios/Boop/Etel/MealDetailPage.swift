@@ -8,7 +8,7 @@ import BoopDesign
 
 struct MealDetailPage: View {
     /// The room look the page was opened with (Étel or Kaja); its drawers keep it.
-    @Environment(\.nkRoomLook) private var look
+    @Environment(\.nkRoomLook) var look
     let store: EtelStore
     /// The meal as it was when the page opened; after a correction the page reads it again from the day by id.
     let initial: BoopCore.Meal
@@ -21,23 +21,29 @@ struct MealDetailPage: View {
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var composer: MealStart?
+    @State var composer: MealStart?
     /// The page is a full-screen cover: the room's sheets and toast cannot show over it, so it keeps its own.
-    @State private var drawer: MealDrawer?
-    @State private var toast: String?
+    @State var drawer: MealDrawer?
+    @State var toast: String?
 
-    private var meal: BoopCore.Meal { store.day?.meals.first { $0.id == initial.id } ?? initial }
-    private var coach: MealCoach? { store.coach[meal.id] }
+    var meal: BoopCore.Meal { store.day?.meals.first { $0.id == initial.id } ?? initial }
+    var coach: MealCoach? { store.coach[meal.id] }
     private var isDrink: Bool { meal.slot == "drink" }
-    private var title: String { mealTitle(meal, slotLabel: label) }
-    private var online: Bool { ritmus?.online ?? true }
+    var title: String { mealTitle(meal, slotLabel: label) }
+    var online: Bool { ritmus?.online ?? true }
     /// The head: the large picture (own photo, else the one recipe's), the row picture while it loads; nil = the sky.
     private var photo: Image? { (store.largeKey(of: meal).flatMap(store.large) ?? store.picture(of: meal)).map { Image(uiImage: $0) } }
     private var time: String {
         let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "hu_HU"); return f.string(from: meal.loggedAt)
     }
 
+    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PMealPage.swift`), else this one —
+    /// one state, one store, one composer; every host that opens a meal lands on the face the switch picks.
     var body: some View {
+        if PorcelanLook.on { porcelain } else { classic }
+    }
+
+    private var classic: some View {
         NKAreaSubPage(hue: .fuel, crumb: look.card?.shine == true ? "Kaja" : "Étel", eyebrow: isDrink ? "Ital" : "Étkezés", title: title, photo: photo, onBack: onClose) {
             VStack(spacing: 12) {
                 facts

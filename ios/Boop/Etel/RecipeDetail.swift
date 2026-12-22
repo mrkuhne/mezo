@@ -27,45 +27,58 @@ struct RecipeDetailPage: View {
     let onClose: () -> Void
 
     /// The page covers the room, so the room's toast cannot show over it: it keeps its own.
-    @State private var toast: String?
-    @State private var logs: [RecipeLog]?
-    @State private var logsProblem = false
-    @State private var breakdown: RecipeBreakdown?
-    @State private var breakdownState: LoadState = .loading
-    @State private var logRef = UUID()
+    @State var toast: String?
+    @State var logs: [RecipeLog]?
+    @State var logsProblem = false
+    @State var breakdown: RecipeBreakdown?
+    @State var breakdownState: LoadState = .loading
+    @State var logRef = UUID()
     /// The meal sheet after a one-tap log: this page presents it over itself, since a cover hides the room's sheets (spec §5.4).
-    @State private var moment = MealMomentModel()
-    @Environment(\.scenePhase) private var scenePhase
-    @State private var logging = false
-    @State private var showLibrary = false
-    @State private var showCamera = false
-    @State private var busyPhoto = false
-    @State private var askRemove = false
+    @State var moment = MealMomentModel()
+    @Environment(\.scenePhase) var scenePhase
+    @State var logging = false
+    @State var showLibrary = false
+    @State var showCamera = false
+    @State var busyPhoto = false
+    @State var askRemove = false
     /// The dimension whose explanation is open (the page's own drawer).
-    @State private var openDim: DimensionEntry?
-    @State private var vote: Bool?
+    @State var openDim: DimensionEntry?
+    @State var vote: Bool?
     /// He tapped a vote on this page: the stored one read later must not overwrite it.
     @State private var voteTouched = false
     @State private var voteWrite: Task<Void, Never>?
     /// The re-fetch for the background explanation ran out of time (`RecipeProsePoll.maxWait`): stop saying it is being
     /// written, offer a look by hand instead (mezo-r36n9.231).
-    @State private var proseGaveUp = false
-    @State private var proseChecking = false
+    @State var proseGaveUp = false
+    @State var proseChecking = false
     /// What went wrong with the explanation: stays on the card (a toast would vanish, and looks like a success).
-    @State private var proseProblem: String?
+    @State var proseProblem: String?
     private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The room look it was opened with (Étel or Kaja); its drawer keeps it.
     @Environment(\.nkRoomLook) private var look
 
-    private enum LoadState { case loading, ready, unavailable }
+    enum LoadState { case loading, ready, unavailable }
 
-    private var recipe: Recipe? { store.recipes.first { $0.id == recipeId } }
+    // The Porcelán face opens its parts by pushing, and a push ends the covered page's own tasks: its load and its wait
+    // for the explanation are kept here instead, and end only when the recipe itself is closed.
+    @State var recipeDoor: PRecipePage.Door?
+    @State var extrasTask: Task<Void, Never>?
+    @State var extrasFor: UUID?
+    @State var proseTask: Task<Void, Never>?
+
+    var recipe: Recipe? { store.recipes.first { $0.id == recipeId } }
 
     /// The card is shown and Boop is still writing its words — the page re-fetches until they arrive.
-    private var proseWriting: Bool { !proseGaveUp && RecipeProsePoll.awaitingProse(breakdown) }
+    var proseWriting: Bool { !proseGaveUp && RecipeProsePoll.awaitingProse(breakdown) }
 
+    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PRecipePage.swift`), else this one —
+    /// one state, one load, one log; the Étel room, the Kaja pages and the search all land on the face the switch picks.
     var body: some View {
+        if PorcelanLook.on { porcelain } else { classic }
+    }
+
+    @ViewBuilder private var classic: some View {
         if let recipe {
             page(title: recipe.name, photo: store.large(.recipe(recipe.id)) ?? store.recipeImages[recipe.id]) {
                 header(recipe)
@@ -239,7 +252,7 @@ struct RecipeDetailPage: View {
 
     /// Optimistic vote; on failure it snaps back and says so. Writes are serialized (a fast toggle never lands out of
     /// order on the server), and once he has tapped, a late read of the stored vote no longer overwrites his choice.
-    private func setVote(_ value: Bool?, _ r: Recipe) {
+    func setVote(_ value: Bool?, _ r: Recipe) {
         let before = vote
         vote = value
         voteTouched = true
@@ -340,9 +353,9 @@ struct RecipeDetailPage: View {
 
     // MARK: actions
 
-    private func show(_ text: String) { toast = text }
+    func show(_ text: String) { toast = text }
 
-    private func loadExtras(_ r: Recipe) async {
+    func loadExtras(_ r: Recipe) async {
         guard let food = store.currentFood else { breakdownState = .unavailable; logsProblem = true; return }
         async let l: Result<[RecipeLog], Error> = { do { return .success(try await food.recipeLogs(r.id)) } catch { return .failure(error) } }()
         async let b: Result<RecipeBreakdown, Error> = { do { return .success(try await food.recipeBreakdown(r.id)) } catch { return .failure(error) } }()
@@ -371,7 +384,7 @@ struct RecipeDetailPage: View {
 
     /// Boop writes the explanation in the background (~2 min on the server, mezo-r36n9.219): re-fetch every ~8 s until
     /// it arrives, for at most `RecipeProsePoll.maxWait`. A failed fetch just waits for the next round; closing the page cancels it.
-    private func pollProse(_ r: Recipe) async {
+    func pollProse(_ r: Recipe) async {
         let started = Date()
         while RecipeProsePoll.shouldPoll(breakdown, elapsed: Date().timeIntervalSince(started)) {
             try? await Task.sleep(for: RecipeProsePoll.interval)
@@ -391,7 +404,7 @@ struct RecipeDetailPage: View {
     }
 
     /// „Megnézem újra” after the wait ran out: one fetch by hand. Still being written → the automatic wait starts over.
-    private func checkProse(_ r: Recipe) async {
+    func checkProse(_ r: Recipe) async {
         guard !proseChecking else { return }
         proseProblem = nil
         proseChecking = true; defer { proseChecking = false }
@@ -404,7 +417,7 @@ struct RecipeDetailPage: View {
         await loadVote(r)
     }
 
-    private func log(_ r: Recipe) async {
+    func log(_ r: Recipe) async {
         guard !logging else { return }
         logging = true; defer { logging = false }
         switch await store.logRecipe(r, clientRef: logRef) {
@@ -417,7 +430,7 @@ struct RecipeDetailPage: View {
         }
     }
 
-    private func setPhoto(_ data: Data, _ r: Recipe) async {
+    func setPhoto(_ data: Data, _ r: Recipe) async {
         busyPhoto = true; defer { busyPhoto = false }
         show(await store.setRecipeImage(data, recipeId: r.id))
     }

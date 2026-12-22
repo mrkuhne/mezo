@@ -21,6 +21,12 @@ struct MealMomentDetail: View {
     private var store: EtelStore { hostStore ?? own }
 
     var body: some View {
+        // The Porcelán page opens what it was made of by pushing: a cover has no stack of
+        // its own, so with the switch on it gets one. The old page pushes nothing.
+        if PorcelanLook.on { NavigationStack { page.toolbar(.hidden, for: .navigationBar) } } else { page }
+    }
+
+    private var page: some View {
         MealDetailPage(store: store, initial: meal, label: etelSlotLabel(meal.slot),
                        onSaved: { reload(); onSaved() },
                        onDelete: { m, title in

@@ -69,3 +69,5 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **A makróknak saját ikonjuk van** (2026-12-19: „kapjon saját ikont a makró”): csirkecomb, cipó, fél avokádó; a villám, a levél és a csepp mást jelent.
 - **Az aloldalak listái lapozható kártyák** (2026-12-19, Súly és Alvás: „mindenhol ahol listák vannak most a súly és alvás aloldalon, azokat váltsuk le kérlek carouselre lapozható kártyákra”); a teendők listája marad lista („az alvásnál a mit tehetsz maradhat lista, bocs”).
 - **Egy rövid folyamat lépésenként, teljes képernyőn** (2026-12-21, Esti zárás: „nem kell a 4 egység címe, hanem ez legyen négy külön full screen oldal, kicsit mint a wizard vagy az onboarding”): nem egy hosszú oldal számozott lépéscímekkel.
+- **Az ajtókártyákon elég a cím** (2026-12-22, Étkezés és recept: „subtlte nem kell a kártyákra elég a cím”): nincs alattuk állapotsor. **A kalória, a makrók és a „miért ennyi” értékelései magán az oldalon vannak**, nem ajtó mögött („jöjjenek ki a főloldalra kérlek”).
+- **Egy étel oldalának tetején nincs kártya, a fotó teljes szélességű** (2026-12-22: „ne legyen hero kártya a felső hanem full screen width legyen”).
