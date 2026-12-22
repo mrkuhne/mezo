@@ -2730,6 +2730,26 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -porcelan YES -pMaOpen szokasok -pSzOpen wizard|edit|javasol
   [-pSzStep N -pSzSample YES -pSzVow YES]`; the sample app has no server, so „Vállalom" always shows the failure line there.
 
+### Porcelán Edzés eleje és vége — the briefing, the closing, the note (row 19, `mezo-r36n9.421.42`, 2026-12-22)
+
+- **Door:** `WorkoutBriefing`, `WorkoutCeremony` and `ClosingNoteSheet` (`ios/Boop/Edzes/`) pick the new face with
+  `PorcelanLook.on`. Only `EdzesRoom`'s covers build them, so every entry in both looks (Edzés page, menu, player's
+  „Eligazítás", a finished workout's „Megnézem a mai eredményt") lands on the picked face.
+- **No fork:** the faces are extensions (`ios/Boop/Porcelan/EdzesEleje/`) over the old views' state; `WorkoutCeremonyFacts`,
+  `CeremonyPass`, `EdzesStore.energy` and the note's save queue are shared. `PZarasFacts` only arranges the facts.
+- **Briefing** (`PElejeBriefing`): the rose head card, the time as a well, mission cards with a taken check and no
+  numbers, the day's row, Atlas's line, the start pinned. `PElejeWhySheet` shows last time and today in one frame and
+  the reason in sentences: `PElejeWhy` reads the engine's rule from its text and takes the numbers from the plan; an
+  unknown wording falls back to what changes. **A new wording of the engine needs a case there.**
+- **Closing** (`PZarasPage`): one page of `PZarasSection`s for the fresh closing and the later result; the old look keeps
+  its two steps. A tap ends the pass; the way out is deaf for 600 ms after it. Muscles and loads use the server's day
+  only when its block is this workout's.
+- **Dropped on the owner's word (#300):** the list and the parity table (82 rows) are in
+  [`2026-12-21-atepites-19-edzes-eleje-vege`](../superpowers/plans/2026-12-21-atepites-19-edzes-eleje-vege.md).
+- **Tests:** `BoopTests/PElejeWhyTests.swift`, `PZarasFactsTests.swift`. **Stills:** `-preview shell -porcelan YES -ptab edzes`
+  with `-previewEdzesBriefing YES [-previewEdzesPlain YES | -previewEdzesComeback YES]` or `-previewEdzesCeremony
+  estimate|watch|none -previewCeremonyState eros|kihagyott|visszanezes [-previewRekord zaras -pzarasDay YES -pzarasNote YES]`.
+
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
 - **Pictures** `ios/Boop/Assets.xcassets/Porcelan/pc-fig-<scene>-<m|f>` (and `-p`, the pair); list and rules

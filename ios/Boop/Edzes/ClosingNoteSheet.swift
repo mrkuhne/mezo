@@ -5,9 +5,9 @@ import BoopDesign
 /// its own flag, and never with a `dismiss` that could reach the ceremony. Closed any other way, the edit is dropped.
 struct ClosingNoteSheet: View {
     let onSave: (String) -> Void
-    @State private var draft: String
-    @FocusState private var focused: Bool
-    @Environment(\.dynamicTypeSize) private var type
+    @State var draft: String
+    @FocusState var focused: Bool
+    @Environment(\.dynamicTypeSize) var type
 
     init(initial: String, onSave: @escaping (String) -> Void) {
         self.onSave = onSave
@@ -15,6 +15,10 @@ struct ClosingNoteSheet: View {
     }
 
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    var classicFace: some View {
         // It scrolls, so the field and the button can both be reached at the largest text sizes over the keyboard. There
         // the field is short and scrolls inside, and the page follows it as it grows: the line he types stays in sight.
         ScrollView {

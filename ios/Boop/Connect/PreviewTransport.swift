@@ -940,8 +940,10 @@ struct PreviewTransport: ClientTransport {
             let picked = previewBlockDays.indices.first { path.contains("c1c2c3d4-001\($0)-") }
             let weekday = (Calendar.current.component(.weekday, from: Date()) + 5) % 7
             let (label, title) = picked.map { (previewBlockDays[$0].0, previewBlockDays[$0].1) } ?? (previewBlockDays[weekday].0, "Vállak és hát")
+            // `-previewEdzesComeback YES` (mezo-r36n9.421.42): the first of two lighter sessions after kímélő mód.
+            let comeback = UserDefaults.standard.bool(forKey: "previewEdzesComeback") ? #","comeback":{"index":1,"total":2,"mode":"RAMP"}"# : ""
             let id = picked.map { "c1c2c3d4-001\($0)-4a2b-9c3d-111122223333" } ?? previewSessionId
-            return json(#"{"templateSessionId":"\#(id)","dayLabel":"\#(label)","title":"\#(title)","durationEst":68,"exercises":[\#(list)],"weekDoneDates":["\#(done)"],"overloadSummary":{"weightUp":2,"weightDown":0,"repUp":1,"hold":2}}"#)
+            return json(#"{"templateSessionId":"\#(id)","dayLabel":"\#(label)","title":"\#(title)","durationEst":68,"exercises":[\#(list)],"weekDoneDates":["\#(done)"],"overloadSummary":{"weightUp":2,"weightDown":0,"repUp":1,"hold":2}\#(comeback)}"#)
         case "listMesocycles": return json("[\(previewMesocycle)]")
         case "getMesocycleVolumeArc": return json(previewVolumeArc)
         case "getExerciseCatalog": return json(previewCatalog)

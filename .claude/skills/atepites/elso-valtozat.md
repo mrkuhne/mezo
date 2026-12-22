@@ -100,6 +100,8 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
 
 - **Étkezés és recept** (#298): the photo full width with no hero card; energy, macros and the score's parts as tiles
   on the page itself, because they are what he opens it for („jöjjenek ki a főoldalra"); doors with their name only.
+- **Edzés eleje és vége** (#300): the closing on one page of equal titled parts instead of two steps; a card shows the
+  name, the kind and a taken check, its numbers and the reason one tap away, in whole Hungarian sentences.
 
 ## 5. When you are unsure
 

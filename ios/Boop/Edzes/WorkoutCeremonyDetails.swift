@@ -15,31 +15,59 @@ struct WorkoutCeremonyDetails: View {
     let notes: ClosingNotes?
     let review: Bool
     let safeTop: CGFloat
+    /// The new look shows the whole closing on this one page, so the ceremony's pass runs here (`PZarasPage`).
+    var pass: CeremonyPass? = nil
+    var onSkip: () -> Void = {}
     let onNote: () -> Void, onBack: () -> Void, onDone: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var type
-    @Environment(\.pcFigureSex) private var figureSex
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @AccessibilityFocusState private var recapFocused: Bool
-    @Environment(\.trainClient) private var train
-    @Environment(\.serverCache) private var cache
+    @Environment(\.dynamicTypeSize) var type
+    @Environment(\.pcFigureSex) var figureSex
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @AccessibilityFocusState var recapFocused: Bool
+    @Environment(\.trainClient) var train
+    @Environment(\.serverCache) var cache
     /// The day's movement read: once it holds this session's block, the block swaps in with comparison and effort.
-    @State private var movement: NapiMozgasStore?
+    @State var movement: NapiMozgasStore?
 
-    private var day: DayMovement? {
+    var day: DayMovement? {
+        #if DEBUG
+        if let sample = PZaras.sampleDay(session, closedAt: closedAt) { return sample }
+        #endif
         if case .loaded(let d, _) = movement?.state { return d }
         return nil
     }
 
-    private var localID: String { "gym:\(session.ref.uuidString)" }
+    var localID: String { "gym:\(session.ref.uuidString)" }
 
-    private var block: MovementBlock {
+    var block: MovementBlock {
         Self.pick(local: .gym(session: session, energy: energy, closedAt: closedAt), day: day,
                   sessionStart: session.startedAt)
     }
-    private let hue = Hue.mozgas
+    let hue = Hue.mozgas
 
     var body: some View {
+        Group { if PorcelanLook.on { porcelainFace } else { classicFace } }
+        // The day read re-runs when the server's kcal arrives (the finish has landed), and once more a little later.
+        .task(id: energy) {
+            if movement == nil {
+                movement = NapiMozgasStore(date: EdzesFulBuild.ymd(closedAt), train: train, cache: cache)
+            }
+            await movement?.load()
+            try? await Task.sleep(for: .seconds(6))
+            if !Task.isCancelled { await movement?.load() }
+        }
+        .task {
+            // Once, after the step has changed: VoiceOver can't be pointed at a page that is still arriving.
+            try? await Task.sleep(for: .seconds(0.6))
+            if !Task.isCancelled { recapFocused = true }
+            // In the new look this is the cover's first page: the first try can come before the cover is up.
+            guard PorcelanLook.on else { return }
+            try? await Task.sleep(for: .seconds(0.8))
+            if !Task.isCancelled, !recapFocused { recapFocused = true }
+        }
+    }
+
+    var classicFace: some View {
         ScrollView {
             VStack(spacing: 14) {
                 recap
@@ -75,20 +103,6 @@ struct WorkoutCeremonyDetails: View {
                 }
             }
         }
-        // The day read re-runs when the server's kcal arrives (the finish has landed), and once more a little later.
-        .task(id: energy) {
-            if movement == nil {
-                movement = NapiMozgasStore(date: EdzesFulBuild.ymd(closedAt), train: train, cache: cache)
-            }
-            await movement?.load()
-            try? await Task.sleep(for: .seconds(6))
-            if !Task.isCancelled { await movement?.load() }
-        }
-        .task {
-            // Once, after the step has changed: VoiceOver can't be pointed at a page that is still arriving.
-            try? await Task.sleep(for: .seconds(0.6))
-            if !Task.isCancelled { recapFocused = true }
-        }
     }
 
     /// This session's block from the day answer — a gym block starting within two minutes of the session — or the
@@ -106,7 +120,7 @@ struct WorkoutCeremonyDetails: View {
     /// The short day summary replaces the muscle card only once the day answer exists, so nothing is lost offline.
     static func showsSummary(_ day: DayMovement?) -> Bool { !(day?.blocks.isEmpty ?? true) }
 
-    private var backButton: some View {
+    var backButton: some View {
         Button(action: onBack) {
             Text("Vissza az értékeléshez").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
                 .multilineTextAlignment(.center)
@@ -115,7 +129,7 @@ struct WorkoutCeremonyDetails: View {
         .buttonStyle(VKPressStyle())
     }
 
-    private var recap: some View {
+    var recap: some View {
         VStack(spacing: 10) {
             if let stars = facts.result.stars { StarRow(stars: stars, size: 30) }
             Text(facts.result.verdict).font(.title.weight(.bold)).foregroundStyle(VK.ink)
@@ -136,7 +150,7 @@ struct WorkoutCeremonyDetails: View {
         .padding(.bottom, 6)
     }
 
-    private var muscleCard: some View {
+    var muscleCard: some View {
         let layout = type.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 18))
                                               : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
         return VStack(alignment: .leading, spacing: 14) {
@@ -170,7 +184,7 @@ struct WorkoutCeremonyDetails: View {
         .background { VKGlass() }
     }
 
-    private func noteRow(_ saved: String) -> some View {
+    func noteRow(_ saved: String) -> some View {
         Button(action: onNote) {
             HStack(spacing: 12) {
                 VKWGlyph("book-sage", VK.fg.opacity(0.85), size: 18)
