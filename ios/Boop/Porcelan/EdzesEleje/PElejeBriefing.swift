@@ -36,8 +36,8 @@ extension WorkoutBriefing {
                 }
                 if !missions.isEmpty { pMissions }
                 pLineUp
-                if let sentence {
-                    PCAtlasNote(text: sentence)
+                if let pSentence {
+                    PCAtlasNote(text: pSentence)
                 }
             }
             .padding(.horizontal, PC.margin)
@@ -101,7 +101,7 @@ extension WorkoutBriefing {
             Text("Mit vállalsz ma?").font(PCFont.group).foregroundStyle(PC.ink)
                 .accessibilityAddTraits(.isHeader)
             PCCarousel(items: missions, pageWidthFraction: 0.78) { m in
-                PElejeMissionCard(mission: m, target: targetText(m), from: fromText(m),
+                PElejeMissionCard(mission: m, target: targetText(m),
                                   taken: !released.contains(m.exerciseId), locked: running, hue: hue,
                                   onWhy: { why = m },
                                   onToggle: {
@@ -151,7 +151,8 @@ extension WorkoutBriefing {
             }
             Spacer(minLength: 0)
             if let mission {
-                PCSymbol(PEleje.symbol(mission.kind), size: 26)
+                PCSymbol(PEleje.symbol(mission.kind), size: PEleje.markSize(mission.kind, 26))
+                    .frame(width: 36)
                     .accessibilityLabel(mission.kind.hungarian)
             }
         }
@@ -162,15 +163,28 @@ extension WorkoutBriefing {
 
     // MARK: Why
 
+    /// Atlas's line under the line-up: the first taken mission's reason, else the first exercise that has one, in the
+    /// same plain Hungarian as „Miért ez?", with the exercise named.
+    private var pSentence: String? {
+        if let m = taken.first { return "\(m.exerciseName): \(PElejeWhy(m).text)" }
+        for e in workout.exercises {
+            if let why = PElejeWhy(e) { return "\(e.name): \(why.text)" }
+        }
+        return nil
+    }
+
     private func pWhySheet(_ mission: TrainMission) -> some View {
-        PCSheetPage(mission.kind.hungarian, scene: "rekord", onClose: { why = nil }) {
-            Text(mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(PEleje.hue.text)
-            Text(mission.why).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(3)
+        let why = PElejeWhy(mission)
+        let tint = mission.kind == .record ? PEleje.goldText : PEleje.hue.text
+        return PCSheetPage(mission.kind.hungarian, scene: "rekord", onClose: { self.why = nil }) {
+            Text(mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(tint)
+            PElejeStep(why: why, color: tint)
+            Text(why.text).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(4)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(16)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { PCPressed(radius: PC.wellRadius) }
-            PCSheetNote("Ezt a mondatot az edzésmotor írta, nem Atlas fogalmazta újra.")
+                .background { PCRaised(radius: PC.wellRadius) }
+            PCSheetNote("A számok a korábbi edzéseidből jönnek.")
         }
         .environment(\.pcSkin, .edzes)
         .pcSheetStyle([.medium, .large])
@@ -193,6 +207,9 @@ enum PEleje {
         case .record: "medal.fill"
         }
     }
+
+    /// The stack's picture is wide where the other two are tall: drawn smaller, so the three marks weigh the same.
+    static func markSize(_ kind: TrainMissionKind, _ size: CGFloat) -> CGFloat { kind == .reps ? size * 0.72 : size }
 }
 
 /// The ground under a pinned bottom action: the page fades out under it, never a hard band.
@@ -260,12 +277,12 @@ struct PElejeTimeRange: View {
     }
 }
 
-/// One card of „Mit vállalsz ma?": the exercise's photo, what the engine asks, and the two taps. Taken: full, with the
-/// rose rim; let go: faded. The small pill says where it stands, the button what the tap does.
+/// One card of „Mit vállalsz ma?": the exercise's photo, its name with the mission's kind beside it, and the two taps
+/// (owner, 2026-12-22: no numbers here, they are in „Miért ez?"). Taken: the check in the photo's corner and the rose
+/// rim; let go: faded, no check.
 struct PElejeMissionCard: View {
     let mission: TrainMission
     let target: String
-    let from: String?
     let taken: Bool
     let locked: Bool
     let hue: Hue
@@ -274,41 +291,37 @@ struct PElejeMissionCard: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var record: Bool { mission.kind == .record }
+    private var accent: Color { record ? PEleje.gold : PEleje.hue.strong }
 
     var body: some View {
+        let big = typeSize.isAccessibilitySize
         VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                NKRemoteBanner(BoopConfig.mediaURL(mission.photo), hue: hue, height: 118)
-                    .opacity(taken ? 1 : 0.45)
+            NKRemoteBanner(BoopConfig.mediaURL(mission.photo), hue: hue, height: 136)
+                .opacity(taken ? 1 : 0.45)
+                .overlay(alignment: .topTrailing) {
+                    if taken { check.padding(12).transition(.scale(scale: 0.6).combined(with: .opacity)) }
+                }
+                .clipShape(UnevenRoundedRectangle(topLeadingRadius: PC.tileRadius, topTrailingRadius: PC.tileRadius,
+                                                  style: .continuous))
+            let line = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                           : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+            line {
+                Text(mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    .lineLimit(big ? 6 : 2)
+                    .frame(maxWidth: .infinity, minHeight: big ? nil : 44, alignment: .leading)
                 HStack(spacing: 6) {
-                    PCSymbol(PEleje.symbol(mission.kind), size: 18)
-                    Text(vkSentence(mission.kind.hungarian)).font(PCFont.label)
-                        .foregroundStyle(record ? PEleje.goldText : PC.ink)
+                    PCSymbol(PEleje.symbol(mission.kind), size: PEleje.markSize(mission.kind, 22)).frame(width: 28)
+                    Text(mission.kind.hungarian).font(PCFont.label)
+                        .foregroundStyle(record ? PEleje.goldText : PEleje.hue.text)
+                        .fixedSize(horizontal: !big, vertical: true)
                 }
-                .padding(.horizontal, 10).padding(.vertical, 6)
-                .background { Capsule().fill(PC.tile.opacity(0.92)) }
-                .padding(10)
-                .accessibilityHidden(true)
             }
-            .clipShape(UnevenRoundedRectangle(topLeadingRadius: PC.tileRadius, topTrailingRadius: PC.tileRadius,
-                                              style: .continuous))
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(mission.exerciseName).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1)
-                    Spacer(minLength: 6)
-                    if !taken {
-                        Text("Elengedve").font(PCFont.label).foregroundStyle(PC.ink3).accessibilityHidden(true)
-                    }
-                }
-                Text(target).font(PCFont.number(26, .semibold, relativeTo: .title2)).monospacedDigit()
-                    .foregroundStyle(taken ? (record ? PEleje.goldText : PEleje.hue.text) : PC.ink3)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-                if let from { Text(from).font(PCFont.footnote).foregroundStyle(PC.ink3).lineLimit(1) }
-            }
-            .padding(.horizontal, 16).padding(.top, 12)
-            .opacity(taken ? 1 : 0.7)
-            Spacer(minLength: 12)
-            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+            .padding(.horizontal, 16).padding(.top, 14)
+            .opacity(taken ? 1 : 0.6)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(mission.exerciseName), \(mission.kind.hungarian), \(taken ? "vállalva" : "elengedve")")
+            Spacer(minLength: 14)
+            let row = big ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
             row {
                 PElejeCapsule(title: "Miért ez?", filled: false, action: onWhy)
                     .accessibilityLabel("Miért ez? \(mission.exerciseName)")
@@ -318,15 +331,24 @@ struct PElejeMissionCard: View {
             }
             .padding(.horizontal, 12).padding(.bottom, 12)
         }
-        .frame(maxWidth: .infinity, minHeight: typeSize.isAccessibilitySize ? nil : 290, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background { PCRaised(radius: PC.tileRadius) }
         .overlay {
             RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-                .strokeBorder(taken ? (record ? PEleje.gold : PEleje.hue.strong).opacity(0.85) : .clear, lineWidth: 1.5)
+                .strokeBorder(taken ? accent.opacity(0.85) : .clear, lineWidth: 1.5)
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("\(mission.kind.hungarian), \(mission.exerciseName), \(target)"
-                            + (from.map { ", \($0)" } ?? "") + " — \(taken ? "vállalva" : "elengedve")")
+        .accessibilityLabel("\(mission.exerciseName), \(target)")
+    }
+
+    /// „Vállalva": a filled round check that stays readable on any photo.
+    private var check: some View {
+        Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
+            .frame(width: 34, height: 34)
+            .background { Circle().fill(record ? PEleje.gold : PEleje.hue.strong) }
+            .overlay { Circle().strokeBorder(.white.opacity(0.9), lineWidth: 2) }
+            .shadow(color: .black.opacity(0.3), radius: 5, y: 2)
+            .accessibilityHidden(true)
     }
 }
 

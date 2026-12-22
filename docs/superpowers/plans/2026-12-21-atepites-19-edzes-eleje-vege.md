@@ -61,7 +61,7 @@ Briefing 1–34 · step one 35–51 · Részletek 52–76 · note 77–82. „Sa
 | 11–12 | the warning: kímélő „n / N" + sentence, or an exercise's warning | a well, clay heart (kímélő) or bolt | elöl |
 | 13 | „Mit vállalsz ma?" | group head | elöl |
 | 14 | „passzolni ér" | — | **elhagynám**: the line under the cards says it |
-| 15–20 | mission card: photo, kind + mark, state, name, target, „legutóbb" | raised card; taken = rose rim (gold for a record), let go = faded + „Elengedve"; clay chart / stack / medal | elöl |
+| 15–20 | mission card: photo, kind + mark, state, name, target, „legutóbb" | owner 2026-12-22: photo with a round check in its corner when taken; under it the name and, beside it, the kind with its mark; let go = faded, no check. **Target and „legutóbb" moved into „Miért ez?"**, „Elengedve" dropped (the check, the fade and „Vállalom" say it; VoiceOver still does) | elöl; numbers ajtó mögött |
 | 21 | „Miért ez?" | raised capsule → sheet | elöl |
 | 22–23 | „Elengedem / Vállalom", locked while running | capsule, the „Vállalom" one filled | elöl |
 | 24 | the line under the cards (two variants) | same | elöl |
@@ -70,7 +70,7 @@ Briefing 1–34 · step one 35–51 · Részletek 52–76 · note 77–82. „Sa
 | 27–31 | row: number, photo, muscle, name, mission mark | one well of rows; the mark is the mission's clay icon (gold medal only for a record; today a gold star for every mission) | elöl |
 | 32 | Boop's card („Boop" + the engine's sentence) | `PCAtlasNote` (the pearl), no name | elöl |
 | 33 | the start: „Indulás", „Indulás · N küldetéssel", „Indulás küldetés nélkül", „Vissza az edzéshez" | pinned at the bottom (was at the page's end) | elöl |
-| 34 | „Miért ez?" sheet: kind, exercise, the why, „…nem Boop fogalmazta újra" | `PCSheetPage` + `rekord` scene; „nem Atlas" | ajtó mögött (as today) |
+| 34 | „Miért ez?" sheet: kind, exercise, the why, „…nem Boop fogalmazta újra" | `PCSheetPage` + `rekord` scene; „Legutóbb" / „Ma" in one framed well, then the reason in whole Hungarian sentences (`PElejeWhy`), note: „A számok a korábbi edzéseidből jönnek." | ajtó mögött (as today) |
 | 35 | „Edzés lezárva · N perc" / „A mai edzésed · N perc" | on the rose card | elöl |
 | 36 | five stars (halves), lighting in turn, one haptic | drawn stars filling in the rose (gold is a record's) | elöl |
 | 37 | the fill ring under the stars | — | **elhagynám** (B): the same value as the stars |
@@ -148,3 +148,17 @@ thing** (the stars and the ring are the same value).
 - Picture budget: **0 dollár** (every scene and icon exists).
 - Files of another issue: none (the room and the player are not touched).
 - The phone install: the coordinating session, on his word.
+
+## The owner's round of 2026-12-22
+
+> „a mit vállalsz ma kártyán jobb felső sarokban legyen egy ikon ami jlezi, hogy vállalt státuszban van. a túélterhelés
+> vagy töb ismétlés kerüljön le a kép alá és a legutúbb szöve nem kell és a súly sem. legyen a gyakorlat neve és mellett
+> pedig csak a típus hogy túlterehlés stb. a miért ez magyarázat nagyon magyartalan meg ez a -> + 2,5kg béna. ezt
+> fogalmazzuk meg szépen mindig kérlek, rajuk keretbe vagy valami."
+
+- **Card and sheet:** rows 15–20 and 34 above.
+- **The words** (`PElejeWhy.swift`, `PElejeWhyTests`): the app names the engine's rule from its text and says it in
+  sentences, with the numbers of the plan's own fields; every wording the server has today is covered, an unknown one
+  falls back to what changes. Atlas's line at the bottom of the briefing uses the same words and names the exercise.
+  No server change; the old look keeps the engine's text.
+- For the last commit: a line in `docs/IZLES.md` (no engine shorthand, no arrows or plus signs in an explanation).
