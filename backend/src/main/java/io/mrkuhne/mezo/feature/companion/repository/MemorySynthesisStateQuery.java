@@ -38,6 +38,16 @@ public class MemorySynthesisStateQuery {
                 + " done_at = excluded.done_at", parameters(owner, step, scope).addValue("digest", digest));
     }
 
+    /** In place of a digest: the scope is owed a rebuild (its input changed or went away and no new text exists yet). */
+    public static final String OWED = "owed";
+
+    /** The scopes of a step still owed a rebuild, oldest first. */
+    public java.util.List<String> owed(UUID owner, String step) {
+        return jdbc.queryForList("select scope_key from memory_synthesis_state where created_by = :owner"
+                        + " and step = :step and input_digest = :owed order by scope_key",
+                new MapSqlParameterSource("owner", owner).addValue("step", step).addValue("owed", OWED), String.class);
+    }
+
     /** The scope no longer exists (a rung with no days left): the next writer starts clean. */
     public void forget(UUID owner, String step, String scope) {
         jdbc.update("delete from memory_synthesis_state where created_by = :owner and step = :step"

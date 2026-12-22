@@ -623,6 +623,72 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRung_shouldAskAgainTheNextNight_whenTheFirstRebuildOfARungFromBeforeTheSwitchFailed() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = yesterday.minusDays(8).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        // no stock night: the rung has no ledger row when its day is written for the first time
+        PeriodSummaryEntity old = periodPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_WEEK, week);
+        weights.createWeightLog(owner, week, new BigDecimal("80.0"));
+        llm.failRungs = true;
+        night(owner);
+        assertThat(rung(owner, week).getId()).isEqualTo(old.getId());
+
+        llm.reset();
+        night(owner);
+
+        assertThat(rung(owner, week).getId()).as("not taken for up to date").isNotEqualTo(old.getId());
+        llm.reset();
+        night(owner);
+        assertThat(llm.total.get()).as("settled").isZero();
+    }
+
+    @Test
+    void testRung_shouldDropTheWeekAndTheMonth_whenADaysDataIsGoneAndTheModelFails_andWriteThemLater() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = yesterday.minusDays(8).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        LocalDate month = week.withDayOfMonth(1);
+        var gone = weights.createWeightLog(owner, week, new BigDecimal("80.0"));
+        weights.createWeightLog(owner, week.plusDays(1), new BigDecimal("81.0"));
+        night(owner);
+        periodPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_WEEK, week);
+        periodPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_MONTH, month);
+        night(owner);
+        jdbc.update("update weight_log set is_deleted = true where id = ?", gone.getId());
+        llm.reset();
+        llm.failRungs = true;
+
+        night(owner);
+
+        assertThat(count("select count(*) from period_summary where created_by = ?", owner))
+                .as("neither text may go on telling the deleted day").isZero();
+        assertThat(llm.rungs.get()).as("the month waits for its week").isEqualTo(1);
+
+        llm.reset();
+        night(owner);
+
+        assertThat(rung(owner, week)).isNotNull();
+        assertThat(periodSummaries.findByCreatedByAndGranularityAndPeriodStart(
+                owner, PeriodSummaryEntity.GRANULARITY_MONTH, month)).isPresent();
+        llm.reset();
+        night(owner);
+        assertThat(llm.total.get()).as("settled").isZero();
+    }
+
+    @Test
+    void testRung_shouldStillBeRebuilt_whenItsWeekHasLeftTheRefreshWindow() {
+        UUID owner = users.createUser().getId();
+        LocalDate week = staleWeek(owner, false);
+        PeriodSummaryEntity old = rung(owner, week);
+        llm.failRungs = true;
+        night(owner);
+        llm.reset();
+
+        job.runFor(owner, week.plusDays(45)); // the 30-day window no longer reaches the week
+
+        assertThat(rung(owner, week).getId()).isNotEqualTo(old.getId());
+    }
+
+    @Test
     void testRung_shouldRebuildTheMonthAboveARewrittenWeek_andKeepItWhenTheModelFails() {
         UUID owner = users.createUser().getId();
         LocalDate week = staleWeek(owner, true);
@@ -705,12 +771,11 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
 
         forgetQuery.underOwnerLock(owner, () -> {
             nightly.start();
-            try {
-                nightly.join(1_000);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
-            assertThat(nightly.isAlive()).as("the refresh waits for the forget").isTrue();
+            org.awaitility.Awaitility.await("the refresh waits for the forget's lock").atMost(java.time.Duration.ofSeconds(15))
+                    .until(() -> count("select count(*) from pg_locks where locktype = 'advisory' and not granted"
+                            + " and classid = (hashtext('atlas-forget')::bigint & 4294967295)::oid"
+                            + " and objid = (hashtext(?)::bigint & 4294967295)::oid", owner.toString()) == 1);
+            assertThat(nightly.isAlive()).isTrue();
             assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isEmpty();
         });
         nightly.join(20_000);
@@ -759,34 +824,66 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
 
     // ---- an engine confirm never brings back a forgotten sentence --------------------------------------------------
 
-    @Test
-    void testEngineConfirm_shouldNotPromoteAFactWhoseTextTheOwnerForgot() {
-        UUID owner = users.createUser().getId();
-        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
-        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
-        forgetService.vetoFactText(owner, text);
-
-        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+    /** Nothing of the pattern may speak: no fact, no confirmed row (the insights tool lists those), no graph node. */
+    private void assertEngineLeavesItUnconfirmed(UUID owner, PatternEntity pattern) {
+        assertThat(patternService.applyEngineConfirm(owner, pattern)).isFalse();
 
         assertThat(pattern.getPromotedFactId()).isNull();
+        assertThat(pattern.getStatus()).isEqualTo(PatternEntity.STATUS_MONITORING);
         assertThat(count("select count(*) from knowledge_fact where created_by = ? and source = 'pattern'", owner)).isZero();
-        assertThat(pattern.getStatus()).as("the pattern itself is still confirmed").isEqualTo(PatternEntity.STATUS_CONFIRMED);
+        assertThat(count("select count(*) from pattern_event where pattern_id = ? and kind = 'confirmed'", pattern.getId())).isZero();
+        assertThat(count("select count(*) from knowledge_node where created_by = ? and source_id = ?", owner, pattern.getId())).isZero();
+    }
+
+    private PatternEntity watched(UUID owner, String title, String mechanism) {
+        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_MONITORING);
+        pattern.setTitle(title);
+        pattern.setMechanism(mechanism);
+        return patternPopulator.save(pattern);
     }
 
     @Test
-    void testEngineConfirm_shouldNotPromoteAParaphraseOfAForgottenSentence() {
+    void testEngineConfirm_shouldLeaveThePatternUnconfirmed_whenTheOwnerForgotItsSentence() {
         UUID owner = users.createUser().getId();
-        PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
-        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
-        // the veto is of the same text but keyed apart (a trailing note): only the vector check can catch it
-        String forgotten = text + " [fake-embed:1 0]";
+        PatternEntity pattern = watched(owner, "Kávé és alvás", "Délutáni kávé után rosszabbul alszik.");
+        forgetService.vetoFactText(owner, "Délutáni kávé után rosszabbul alszik.");
+
+        assertEngineLeavesItUnconfirmed(owner, pattern);
+    }
+
+    @Test
+    void testEngineConfirm_shouldLeaveThePatternUnconfirmed_whenTheOwnerForgotItsTitle() {
+        UUID owner = users.createUser().getId();
+        PatternEntity pattern = watched(owner, "A délutáni kávé rontja az alvását", "Közepes erősségű együttjárás.");
+        forgetService.vetoFactText(owner, "A délutáni kávé rontja az alvását");
+
+        assertEngineLeavesItUnconfirmed(owner, pattern);
+    }
+
+    @Test
+    void testEngineConfirm_shouldLeaveThePatternUnconfirmed_whenItParaphrasesAForgottenSentence() {
+        UUID owner = users.createUser().getId();
+        String forgotten = "Nem alszik jól, ha uzsonnára kávézik [fake-embed:1 0]"; // other words, same vector
         forgetService.vetoFactText(owner, forgotten);
         vetoVectors.embed(owner, java.util.List.of(forgotten));
-        pattern.setMechanism(pattern.getMechanism() + " [fake-embed:1 0]");
+        PatternEntity pattern = watched(owner, "Kávé és alvás", "Délutáni kávé után rosszabbul alszik [fake-embed:1 0]");
 
-        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+        assertEngineLeavesItUnconfirmed(owner, pattern);
+    }
 
-        assertThat(pattern.getPromotedFactId()).isNull();
+    @Test
+    void testEngineConfirm_shouldWaitForTheNextNight_whenTheParaphraseCheckCouldNotRun() {
+        UUID owner = users.createUser().getId();
+        String forgotten = "Valami egészen más [fake-embed:1 0]";
+        forgetService.vetoFactText(owner, forgotten);
+        vetoVectors.embed(owner, java.util.List.of(forgotten));
+        PatternEntity pattern = watched(owner, "Kávé és alvás", "Délutáni kávé után rosszabbul alszik [fake-embed-fail]");
+
+        assertEngineLeavesItUnconfirmed(owner, pattern);
+
+        pattern.setMechanism("Délutáni kávé után rosszabbul alszik [fake-embed:0 1]"); // the embedder is back
+        assertThat(patternService.applyEngineConfirm(owner, pattern)).isTrue();
+        assertThat(pattern.getPromotedFactId()).isNotNull();
     }
 
     @Test
@@ -806,7 +903,7 @@ class BackgroundSynthesisIT extends AbstractIntegrationTest {
         UUID owner = users.createUser().getId();
         PatternEntity pattern = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_PROPOSED);
 
-        patternService.applyConfirm(owner, pattern, PatternService.CONFIRM_SOURCE_ENGINE);
+        assertThat(patternService.applyEngineConfirm(owner, pattern)).isTrue();
 
         assertThat(pattern.getPromotedFactId()).isNotNull();
     }

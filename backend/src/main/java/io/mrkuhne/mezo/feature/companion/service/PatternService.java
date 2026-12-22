@@ -171,6 +171,49 @@ public class PatternService {
     }
 
     /**
+     * The nightly engine's confirm. Atlas 3.2 residual (mezo-r36n9.485.31, switch {@code background-synthesis}): the
+     * engine never confirms what the owner made Atlas forget — a confirmed pattern speaks on its own (graph node,
+     * insights tool), so holding back only the fact would still tell the sentence. The row then keeps its status; when
+     * the check could not run (embedding outage) the next night asks again. Returns whether it was confirmed.
+     */
+    @Transactional
+    public boolean applyEngineConfirm(UUID userId, PatternEntity pattern) {
+        if (atlas.backgroundSynthesis() && !engineMayConfirm(userId, pattern)) {
+            log.info("Pattern {} of user {} not confirmed by the engine: forgotten, or the check could not run",
+                    pattern.getId(), userId);
+            return false;
+        }
+        applyConfirm(userId, pattern, CONFIRM_SOURCE_ENGINE);
+        return true;
+    }
+
+    /** The pattern-id veto, then its fact text and its title: word for word, then as a paraphrase. */
+    private boolean engineMayConfirm(UUID userId, PatternEntity pattern) {
+        if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(
+                userId, MemoryForgetVetoEntity.DOMAIN_PATTERN, pattern.getId().toString())) {
+            return false;
+        }
+        if (pattern.getPromotedFactId() != null && knowledgeFactRepository
+                .findByIdAndCreatedByAndDeletedFalse(pattern.getPromotedFactId(), userId).isPresent()) {
+            return true; // the owner's own word already made it a fact, and he still keeps it
+        }
+        return java.util.stream.Stream.of(
+                        FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()),
+                        pattern.getTitle())
+                .filter(text -> text != null && !text.isBlank()).distinct()
+                .noneMatch(text -> forgottenOrUnknown(userId, text));
+    }
+
+    private boolean forgottenOrUnknown(UUID userId, String text) {
+        if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(userId,
+                MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(text))) {
+            return true;
+        }
+        ForgetVetoVectors.Check check = vetoVectors.check(userId, text);
+        return check == ForgetVetoVectors.Check.RESTATES || check == ForgetVetoVectors.Check.UNKNOWN;
+    }
+
+    /**
      * S2 (mezo-d6ivw.2): the user's "Igen, ez igaz rám". A plan-less row has nothing left to
      * measure — the confirm is terminal. A planned row keeps monitoring: the fact exists from
      * this moment (the user's word is enough), and the engine's own later confirm strengthens
@@ -229,11 +272,7 @@ public class PatternService {
         // S6 (mezo-d6ivw.6): a forgotten observation's knowledge is never re-minted.
         if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(
                 userId, MemoryForgetVetoEntity.DOMAIN_PATTERN, pattern.getId().toString())) return;
-        UUID promoted = promote(userId, pattern, source);
-        if (promoted == null) {
-            return; // Atlas 3.2 residual (mezo-r36n9.485.31): the owner made Atlas forget this very sentence
-        }
-        pattern.setPromotedFactId(promoted);
+        pattern.setPromotedFactId(promote(userId, pattern, source));
         recordEvent(pattern, PatternEventEntity.KIND_PROMOTED,
                 PatternEventPayloadEnvelope.promoted(pattern.getPromotedFactId()));
         // the fact's own graph node syncs now, not at the nightly reconcile
@@ -248,29 +287,14 @@ public class PatternService {
      * re-minting.
      */
     private UUID promote(UUID userId, PatternEntity pattern, String source) {
-        String text = FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism());
-        if (atlas.backgroundSynthesis() && CONFIRM_SOURCE_ENGINE.equals(source) && forgotten(userId, text)) {
-            // Atlas 3.2 residual: the engine's nightly confirm must not bring back a sentence the owner forgot — the
-            // pattern-id veto above guards the pattern, this one the TEXT (same checks as every fact writer: the
-            // word-for-word veto, then the paraphrase vectors). The owner's own confirm is his newer word: it promotes
-            log.info("Pattern {} confirmed, but its fact text was forgotten by user {} — not promoted",
-                    pattern.getId(), userId);
-            return null;
-        }
         KnowledgeFactEntity fact = new KnowledgeFactEntity();
         fact.setCreatedBy(userId);
-        fact.setFactText(text);
+        fact.setFactText(FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()));
         fact.setCategory("response".equals(pattern.getCategory()) ? "train" : "health");
         fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
         fact.setValidFrom(ownerToday.today()); // Atlas 1.2: true since the owner confirmed it
         fact.setProvenance(MemoryProvenanceEnvelope.patternPromotion(pattern.getId(), source));
         return knowledgeFactRepository.saveAndFlush(fact).getId();
-    }
-
-    private boolean forgotten(UUID userId, String text) {
-        return vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(userId,
-                MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(text))
-                || vetoVectors.relearns(userId, text);
     }
 
     /**

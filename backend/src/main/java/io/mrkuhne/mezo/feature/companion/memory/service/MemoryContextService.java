@@ -324,7 +324,12 @@ public class MemoryContextService {
         // mezo-r36n9.485.27: what a retriever must read in the caller's transaction is read here, once
         RetrievalInput prepared = bare;
         for (MemoryRetriever retriever : retrievers.values()) {
-            prepared = retriever.onCallerThread(prepared);
+            try {
+                prepared = retriever.onCallerThread(prepared);
+            } catch (RuntimeException e) {
+                // one retriever's preparation costs that retriever, not the recall (unprepared, it finds nothing)
+                log.warn("Preparing the {} retriever failed — it runs unprepared", retriever.name(), e);
+            }
         }
         RetrievalInput input = prepared;
         Map<String, RetrieverTask> tasks = new LinkedHashMap<>();
