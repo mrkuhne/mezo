@@ -63,7 +63,8 @@ extension WorkoutCeremonyDetails {
     private var pLead: some View {
         PCSceneCard(hue: PEleje.hue, scene: "kesz", object: "pc-obj-edzes", fallback: "dumbbell.fill", height: 206) {
             VStack(alignment: .leading, spacing: 12) {
-                if let stars = facts.result.stars { PZarasStars(stars: stars, pass: pass, size: 30) }
+                // 28: the largest row that fits beside the figure on the smallest iPhone without widening the page.
+                if let stars = facts.result.stars { PZarasStars(stars: stars, pass: pass, size: 28) }
                 VStack(alignment: .leading, spacing: 6) {
                     Text(facts.result.verdict)
                         .font(PCFont.display(32, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)

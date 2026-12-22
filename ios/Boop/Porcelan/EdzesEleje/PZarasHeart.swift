@@ -83,12 +83,12 @@ struct PZarasHeart: View {
                 } else {
                     GridRow {
                         Text("\(z.zone) · \(word)").font(PCFont.footnote).foregroundStyle(PC.ink).fixedSize()
-                        PCBar(fraction: Double(z.seconds) / top, hue: PEleje.hue, height: 8)
+                            // A modifier on a GridRow goes to every cell: said once, by the name.
+                            .accessibilityLabel(spoken)
+                        PCBar(fraction: Double(z.seconds) / top, hue: PEleje.hue, height: 8).accessibilityHidden(true)
                         Text(time).font(PCFont.footnote).monospacedDigit().foregroundStyle(PC.ink2).fixedSize()
-                            .gridColumnAlignment(.trailing)
+                            .gridColumnAlignment(.trailing).accessibilityHidden(true)
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(spoken)
                 }
             }
         }

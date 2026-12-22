@@ -176,20 +176,7 @@ extension WorkoutBriefing {
     }
 
     private func pWhySheet(_ mission: TrainMission) -> some View {
-        let why = PElejeWhy(mission)
-        let tint = mission.kind == .record ? PEleje.goldText : PEleje.hue.text
-        return PCSheetPage(mission.kind.hungarian, scene: "rekord", onClose: { self.why = nil }) {
-            Text(mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(tint)
-            PElejeStep(why: why, color: tint)
-            Text(why.text).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(4)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(16)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background { PCRaised(radius: PC.wellRadius) }
-            PCSheetNote("A számok a korábbi edzéseidből jönnek.")
-        }
-        .environment(\.pcSkin, .edzes)
-        .pcSheetStyle([.medium, .large])
+        PElejeWhySheet(mission: mission) { why = nil }
     }
 }
 
@@ -372,5 +359,31 @@ struct PElejeCapsule: View {
                 .contentShape(Capsule())
         }
         .buttonStyle(PCPress())
+    }
+}
+
+/// „Miért ez?": what moved the exercise, last time and today side by side, and the reason in sentences.
+struct PElejeWhySheet: View {
+    let mission: TrainMission
+    let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        // At the accessibility sizes „Rekordkísérlet" would break inside the word as a title: there it stands with the name.
+        let big = typeSize.isAccessibilitySize
+        let why = PElejeWhy(mission)
+        let tint = mission.kind == .record ? PEleje.goldText : PEleje.hue.text
+        return PCSheetPage(big ? "Miért ez?" : mission.kind.hungarian, scene: "rekord", onClose: onClose) {
+            Text(big ? "\(mission.kind.hungarian) · \(mission.exerciseName)" : mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(tint)
+            PElejeStep(why: why, color: tint)
+            Text(why.text).font(PCFont.body).foregroundStyle(PC.ink).lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background { PCRaised(radius: PC.wellRadius) }
+            PCSheetNote("A számok a korábbi edzéseidből jönnek.")
+        }
+        .environment(\.pcSkin, .edzes)
+        .pcSheetStyle([.medium, .large])
     }
 }

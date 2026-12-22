@@ -179,11 +179,11 @@ struct PZarasMuscles: View {
                 } else {
                     GridRow {
                         Text(row.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            .accessibilityLabel("\(row.name), \(row.value)")
                         bar(row).accessibilityHidden(true)
                         Text(row.value).font(PCFont.footnote).monospacedDigit().foregroundStyle(PC.ink2)
-                            .gridColumnAlignment(.trailing)
+                            .gridColumnAlignment(.trailing).accessibilityHidden(true)
                     }
-                    .accessibilityElement(children: .combine)
                 }
             }
         }
