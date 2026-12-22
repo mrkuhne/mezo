@@ -2738,7 +2738,7 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   is already done. The phone keeps one half-done habit, always a new one (`HabitDraftStore`): an edit neither replaces nor
   clears it, a late save clears only its own. On a full chain it creates first and rests after (tried twice): a failed create
   rests nothing, a failed rest is said in `errorLine` (Szakértők shows it too, after a kept experiment's wizard). The wizard
-  opens without a line another action left. A chain he does not have yet is named by its daypart (`EVENING`) and gets its words.
+  opens without a line another action left, and a failed save is said right above the button in both looks. A chain he does not have yet is named by its daypart (`EVENING`) and gets its words.
   To match the server's rules: positions start at 1, a habit needs an anchor, and an edit that adds a celebration sends
   `framework: FOGG` (built-in habits have none).
 - **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -porcelan YES -pMaOpen szokasok -pSzOpen wizard|edit|javasol
