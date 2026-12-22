@@ -32,7 +32,7 @@ struct TechniqueSheet: View {
         Group {
             // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PTechniqueSheet.swift`), the same state.
             if PorcelanLook.on {
-                porcelainFace
+                porcelainFace.environment(\.pcSkin, .edzes)
             } else {
                 VKSheetFrame(tone: .terheles, eyebrow: state.target.name, title: "Technika") {
                     VStack(alignment: .leading, spacing: 30) {
