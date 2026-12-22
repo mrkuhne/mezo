@@ -88,7 +88,7 @@ struct SzWizardRulesTests {
         #expect(rules(7) { $0.editingDefId = "d1" }.afterLine.hasPrefix("A helye a láncban nem változik"))
     }
 
-    /// Every choice shows its own clay picture in the new look, none a missing symbol.
+    /// Every choice stands for a clay picture the set has, none is a missing symbol (a small seat may still draw it).
     @Test func everyChoiceHasAPicture() {
         let evening = SzWizardRules(draft: HabitDraft(chainKey: "esti"), chains: [chain("esti", evening: true, habits: 0)])
         let morning = rules(2, habits: 0)
@@ -100,6 +100,15 @@ struct SzWizardRulesTests {
         for symbol in anchors + ideas + cheers + metrics + PSzWizardIcons.effort {
             #expect(PCIconSet.name(symbol, look: true) != nil, "\(symbol)")
         }
+    }
+
+    /// The sentence on the last page reads as one sentence; what is saved is untouched.
+    @Test func theSentenceReadsWell() {
+        #expect(rules(7) { $0.anchor = .own("miután leparkoltam"); $0.act = "Kiszállok és nyújtok."; $0.celebration = "Ökölrázás" }
+            .sentence == "Miután leparkoltam, kiszállok és nyújtok. Ünneplésül: ökölrázás.")
+        #expect(rules(7) { $0.anchor = .moment("Felkeltem"); $0.act = "B12-vitamin" }.sentence == "Miután felkeltem, B12-vitamin.")
+        #expect(rules(7) { $0.act = "Napfény"; $0.celebration = "„Igen!”" }.sentence == "Napfény. Ünneplésül: „Igen!”.")
+        #expect(rules(7) { $0.anchor = .moment("Felkeltem") }.sentence == "Miután felkeltem, …")
     }
 
     // MARK: Closing and saving
@@ -149,7 +158,7 @@ struct SzWizardRulesTests {
         var new = HabitDraft(chainKey: "reggeli"); new.act = "iszom egy pohár vizet"; new.anchor = .moment("Felkeltem")
         new.celebration = "Ökölrázás"; d.save(new)
         #expect(await SzWizardRules.commit(store, new, keepsDraft: true, center: center))
-        await SzokasReminders.refresh(store, askPermission: true, center: center)   // waits for the one the save began
+        try await until { center.asked > 0 }   // the save's own reminder round came by, and found them refused
         #expect(center.requests == 0 && center.scheduled == 0)
         #expect(d.load() == nil)
         let body = try #require(wire.created)
@@ -158,14 +167,30 @@ struct SzWizardRulesTests {
         #expect(body["celebration"] as? String == "Ökölrázás")
         #expect(body["mode"] as? String == "MANUAL")
     }
+
+    /// The first vow is when the reminders are worth asking for: the save asks once by itself.
+    @Test func theFirstSaveAsksForTheReminders() async throws {
+        let wire = HabitWire(), center = QuietCenter(.notDetermined)
+        let store = HabitStore(client: wire.client, cache: nil, drafts: drafts())
+        await store.refresh()
+        var new = HabitDraft(chainKey: "reggeli"); new.act = "iszom"; new.anchor = .moment("Felkeltem"); new.celebration = "Ökölrázás"
+        #expect(await SzWizardRules.commit(store, new, keepsDraft: true, center: center))
+        try await until { center.requests > 0 }
+        #expect(center.requests == 1)
+    }
+
+    private func until(_ done: () -> Bool) async throws {
+        for _ in 0..<500 where !done() { try await Task.sleep(for: .milliseconds(10)) }
+        #expect(done())
+    }
 }
 
 /// A notification centre that only counts.
 private final class QuietCenter: ReminderCenter, @unchecked Sendable {
     let permission: ReminderPermission
-    var requests = 0, scheduled = 0
+    var asked = 0, requests = 0, scheduled = 0
     init(_ p: ReminderPermission) { permission = p }
-    func status() async -> ReminderPermission { permission }
+    func status() async -> ReminderPermission { asked += 1; return permission }
     func request() async -> Bool { requests += 1; return false }
     func schedule(id: String, hour: Int, minute: Int, title: String, body: String) async throws { scheduled += 1 }
     func scheduleOnce(id: String, on day: DateComponents, hour: Int, minute: Int, title: String, body: String, route: String) async throws { scheduled += 1 }

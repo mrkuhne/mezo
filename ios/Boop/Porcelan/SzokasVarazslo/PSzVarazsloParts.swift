@@ -226,21 +226,9 @@ struct PSzMetricChip: View {
     }
 }
 
-/// The habit as one sentence on the last step, read-only in a well: „Miután …, … Ünneplésül: …".
+/// The habit as one sentence on the last step (`SzWizardRules.sentence`), read-only in a well.
 struct PSzRecipe: View {
-    let anchor: String?
-    let act: String
-    let cheer: String
-
-    var sentence: String {
-        let c = cheer.trimmingCharacters(in: .whitespaces)
-        let a = act.trimmingCharacters(in: .whitespaces)
-        var s = anchor.map { "Miután \($0), " } ?? ""
-        s += a.isEmpty ? "…" : a
-        s += "."
-        if !c.isEmpty { s += " Ünneplésül: \(c.lowercased().hasPrefix("„") ? c : c.prefix(1).lowercased() + c.dropFirst())." }
-        return s.prefix(1).uppercased() + s.dropFirst()
-    }
+    let sentence: String
 
     var body: some View {
         PCWell {
@@ -288,7 +276,7 @@ struct PSzChainRope: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 8)
-        .background { PCRaised() }
+        .background { if rules.needsPark { PCRaised() } else { PCPressed() } }   // raised only when a row can be tapped
     }
 
     enum State { case plain, resting, new, editing }

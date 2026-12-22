@@ -113,6 +113,28 @@ struct SzWizardRules {
                        : "A Ma oldalon a \(habits.count - (needsPark && draft.parkDefId != nil ? 1 : 0) + 1). helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik."
     }
 
+    /// The habit as one sentence, for reading only (what is saved stays word for word his): a habit's title loses its
+    /// capital inside the sentence, a typed „miután" and a typed full stop are not doubled.
+    var sentence: String {
+        func lowerFirst(_ s: String) -> String {
+            // „B12-vitamin" and „TRX" keep their capitals
+            guard let second = s.dropFirst().first, second.isLowercase else { return s }
+            return s.prefix(1).lowercased() + s.dropFirst()
+        }
+        func trimmed(_ s: String) -> String {
+            var t = s.trimmingCharacters(in: .whitespaces)
+            while t.hasSuffix(".") { t.removeLast() }
+            return t
+        }
+        var anchor = trimmed(anchorText ?? "")
+        if anchor.lowercased().hasPrefix("miután ") { anchor = trimmed(String(anchor.dropFirst("miután ".count))) }
+        let act = trimmed(draft.act), cheer = trimmed(draft.celebration)
+        var s = anchor.isEmpty ? "" : "Miután \(lowerFirst(anchor)), "
+        s += act.isEmpty ? "…" : (anchor.isEmpty ? act : lowerFirst(act)) + "."
+        if !cheer.isEmpty { s += " Ünneplésül: \(lowerFirst(cheer))." }
+        return s.prefix(1).uppercased() + s.dropFirst()
+    }
+
     var vowLine: String { szHue == .morning ? "Holnap reggeltől a láncom része" : "Ma estétől a láncom része" }
 
     // MARK: Saving and closing

@@ -39,6 +39,7 @@ struct PSzokasVarazslo: View {
 
     var body: some View {
         ZStack {
+            PCGround(lean: .pale)   // stays still under the sliding pages
             page.id(step)
                 .transition(reduceMotion ? .opacity
                             : .asymmetric(insertion: .move(edge: forward ? .trailing : .leading).combined(with: .opacity),
@@ -49,6 +50,7 @@ struct PSzokasVarazslo: View {
         .sensoryFeedback(.success, trigger: saved)
         .onAppear(perform: seed)
         .onChange(of: draft) { _, d in if !saving, keepsDraft { store.drafts?.save(d) } }
+        .vkScheme()
         #if DEBUG
         .task { PSzVarazsloPreview.apply(&draft, &vowed) }
         #endif
@@ -67,9 +69,9 @@ struct PSzokasVarazslo: View {
     }
 
     private var foot: some View {
-        let last = step == SzWizardRules.count
+        let shown = step, last = shown == SzWizardRules.count
         return PCStepFoot(last ? (rules.editing ? "Mentem" : "Vállalom") : "Tovább", busy: saving, disabled: !canGo,
-                          problem: last ? store.errorLine : nil) { go(1) }
+                          problem: last ? store.errorLine : nil) { go(1, from: shown) }
             // the page scrolls under the foot: its words may not show through a resting action or behind the failure line
             .background {
                 if last, store.errorLine != nil { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(PC.ground).padding(-10) }
@@ -78,7 +80,10 @@ struct PSzokasVarazslo: View {
     }
 
     /// The first step has no way back: the round close leaves the wizard (keeping his draft).
-    private var back: (() -> Void)? { step == 1 ? nil : { go(-1) } }
+    private var back: (() -> Void)? {
+        let shown = step
+        return shown == 1 ? nil : { go(-1, from: shown) }
+    }
 
     // MARK: 1 · Lánc
 
@@ -116,7 +121,7 @@ struct PSzokasVarazslo: View {
             .sensoryFeedback(.selection, trigger: rules.anchorKey)
             if rules.anchorKey == "own" {
                 PCFieldTray {
-                    PCField("Saját szavakkal", text: $ownAnchor, prompt: "pl. miután leparkoltam", last: true) { if canGo { go(1) } }
+                    PCField("Saját szavakkal", text: $ownAnchor, prompt: "pl. miután leparkoltam", last: true) { go(1, from: 2) }
                         .focused($typing)
                 }
                 .onChange(of: ownAnchor) { _, s in draft.anchor = .own(s) }
@@ -130,7 +135,7 @@ struct PSzokasVarazslo: View {
     private var actPage: some View {
         PCStepPage("Mi a pici tett?", why: why, scene: "iras", mark: mark, figureShown: !typing, onBack: back) {
             PCFieldTray {
-                PSzActField(text: $draft.act) { if canGo { go(1) } else { typing = false } }
+                PSzActField(text: $draft.act) { if canGo { go(1, from: 3) } else { typing = false } }
                     .focused($typing)
             }
             let ideas = SzChoices.ideas(rules.szHue)
@@ -143,7 +148,7 @@ struct PSzokasVarazslo: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: draft.act)
+            .sensoryFeedback(.selection, trigger: ideas.first { $0.title == draft.act }?.title)   // a picked idea, not each typed letter
             PCAtlasNote(title: rules.actIsSmall ? "Pici, jó" : "Lehetne kisebb",
                         text: rules.actIsSmall ? SzWizardRules.smallWhy : SzWizardRules.bigWhy)
                 .accessibilityLabel("Mérete: \(rules.actIsSmall ? "pici, jó" : "lehetne kisebb"). \(rules.actIsSmall ? SzWizardRules.smallWhy : SzWizardRules.bigWhy)")
@@ -165,7 +170,7 @@ struct PSzokasVarazslo: View {
                 }
             }
             .background { PCRaised() }
-            PCAtlasNote(text: SzChoices.effortWhy[level])
+            PCAtlasNote(title: "Miért kérdezem?", text: SzChoices.effortWhy[level])
         } foot: { foot }
     }
 
@@ -219,7 +224,7 @@ struct PSzokasVarazslo: View {
             .sensoryFeedback(.selection, trigger: rules.cheerKey)
             if rules.cheerKey == "own" {
                 PCFieldTray {
-                    PCField("Saját szavakkal", text: $ownCheer, prompt: "pl. tapsolok egyet", last: true) { if canGo { go(1) } }
+                    PCField("Saját szavakkal", text: $ownCheer, prompt: "pl. tapsolok egyet", last: true) { go(1, from: 6) }
                         .focused($typing)
                 }
                 .onChange(of: ownCheer) { _, s in draft.celebration = s.isEmpty ? " " : s }
@@ -234,7 +239,7 @@ struct PSzokasVarazslo: View {
         let r = rules
         // no scene: the chain itself is the picture of this page, and the promise stays on the first screen
         return PCStepPage("Ilyen lesz a láncod", why: why, mark: mark, onBack: back) {
-            PSzRecipe(anchor: r.anchorText, act: draft.act, cheer: draft.celebration)
+            PSzRecipe(sentence: r.sentence)
             if !r.editing {
                 PSzVowRow(line: r.vowLine, vowed: vowed) { vowed.toggle() }
             }
@@ -258,9 +263,11 @@ struct PSzokasVarazslo: View {
         if rules.editing { vowed = true }
     }
 
-    private func go(_ d: Int) {
+    /// `shown` is the page the tap came from: a page still sliding out answers no second tap, so a fast double tap
+    /// can neither skip a step nor save without the vow.
+    private func go(_ d: Int, from shown: Int) {
+        guard shown == step, d < 0 || canGo else { return }
         typing = false
-        if d < 0, step == 1 { close(); return }
         if d > 0, step == SzWizardRules.count { Task { await save() }; return }
         forward = d > 0
         let next = min(max(step + d, 1), SzWizardRules.count)
@@ -276,10 +283,9 @@ struct PSzokasVarazslo: View {
     private func save() async {
         saving = true
         let ok = await SzWizardRules.commit(store, draft, keepsDraft: keepsDraft)
-        saving = false
-        if ok {
-            saved += 1; onSaved()
-            try? await Task.sleep(for: .milliseconds(450)); onClose()
-        }
+        guard ok else { saving = false; return }
+        // still „saving" until the page is gone: a second tap may not make the habit twice
+        saved += 1; onSaved()
+        try? await Task.sleep(for: .milliseconds(450)); onClose()
     }
 }

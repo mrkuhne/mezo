@@ -303,8 +303,8 @@ struct SzokasVarazslo: View {
     }
 
     private var actStep: some View {
-        let words = draft.act.split(separator: " ").count
-        let small = words <= 6
+        let words = rules.actWords
+        let small = rules.actIsSmall
         return VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -347,8 +347,7 @@ struct SzokasVarazslo: View {
                     }
                 }
             }
-            let smallWhy = "A pici tettet a legrosszabb napon is megcsinálod — így nem szakad meg a sorozat. Ha kedved van, csinálj többet; a pipához ennyi elég."
-            let bigWhy = "Ez már egy egész feladat. Vedd ki belőle az első mozdulatot: ne „edzek”, hanem „felveszem a cipőm”."
+            let smallWhy = SzWizardRules.smallWhy, bigWhy = SzWizardRules.bigWhy
             SzWhy(title: "Miért ilyen pici?", line: small ? smallWhy : bigWhy, hue: small ? VK.regen : VK.worse, reserve: [smallWhy, bigWhy])
         }
     }
@@ -471,8 +470,7 @@ struct SzokasVarazslo: View {
                     }
                 }
             }
-            let manualWhy = "Amit a telefon nem lát, azt te pipálod. A koppintás egyben a pillanat is, amikor megünnepled."
-            let dataWhy = "Ha a tett nyomot hagy — mérlegelés, edzés, fehérjés reggeli, lefekvés —, a pipa magától jön, neked csak csinálnod kell."
+            let manualWhy = SzWizardRules.manualWhy, dataWhy = SzWizardRules.dataWhy
             SzWhy(title: derivedMetric == nil ? "Miért pipálj te?" : "Honnan látom?", line: derivedMetric == nil ? manualWhy : dataWhy,
                   hue: derivedMetric == nil ? hue : VK.regen, reserve: [manualWhy, dataWhy])
         }
@@ -544,7 +542,7 @@ struct SzokasVarazslo: View {
     private var vowStep: some View {
         let all = chain?.habits ?? []
         let habits = all.filter { $0.defId != draft.editingDefId }
-        let park = chain.map { draft.needsPark(chain: $0) } ?? false
+        let park = rules.needsPark
         let newArt = SzChoices.ideas(szHue).first { $0.title == draft.act }?.art ?? "ikon-steps"
         let mine = draft.act.isEmpty ? "Új szokás" : draft.act
         return VStack(spacing: 16) {
@@ -585,7 +583,7 @@ struct SzokasVarazslo: View {
                         RTTick(color: hue, size: 32, filled: vowed).scaleEffect(vowed ? 1.1 : 1)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Vállalom").font(.headline).foregroundStyle(VK.ink)
-                            Text(szHue == .morning ? "Holnap reggeltől a láncom része" : "Ma estétől a láncom része")
+                            Text(rules.vowLine)
                                 .font(.footnote).foregroundStyle(VK.ink2)
                         }
                         Spacer()
@@ -602,7 +600,7 @@ struct SzokasVarazslo: View {
                 .accessibilityAddTraits(vowed ? [.isButton, .isSelected] : .isButton)
             }
             SzWhy(title: "Mi történik ezután?",
-                  line: editing ? "A helye a láncban nem változik — a sorrendet a lánc szerkesztőjében állíthatod. A sorozatod és az eddigi pipáid megmaradnak." : "A Ma oldalon a \(habits.count - (park && draft.parkDefId != nil ? 1 : 0) + 1). helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik.",
+                  line: rules.afterLine,
                   hue: hue)
         }
     }
