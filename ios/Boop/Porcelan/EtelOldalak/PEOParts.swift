@@ -34,8 +34,8 @@ struct PEOPage<Trailing: View, Content: View>: View {
 }
 
 /// **The lead of a meal or a recipe:** the one coloured card of the page, pressed in (it only shows). His photo on
-/// top when there is one, then Atlas's score as the seal with its small still spark, the name and the one word,
-/// Atlas's sentence, and the four values in one line of equal weight (owner, 2026-12-19).
+/// top when there is one, then Atlas's score as the seal with its small still spark, the name and the one word, and
+/// Atlas's sentence. The values are tiles of their own under it (`PEOMacroTiles`; owner, 2026-12-22).
 struct PEOLead<Sentence: View, Foot: View>: View {
     let photo: UIImage?
     let title: String
@@ -43,9 +43,8 @@ struct PEOLead<Sentence: View, Foot: View>: View {
     let score: Int?
     /// The one word under the name (Atlas's verdict), or the state while there is none.
     let word: String?
-    let macros: Macros
-    /// The recipe's values are for one serving: the line says so in front.
-    var perServing = false
+    /// What VoiceOver says for the photo.
+    let photoLabel: String
     /// What VoiceOver says for the seal.
     let scoreLabel: String
     @ViewBuilder var sentence: Sentence
@@ -63,14 +62,12 @@ struct PEOLead<Sentence: View, Foot: View>: View {
                         .clipShape(UnevenRoundedRectangle(topLeadingRadius: PC.tileRadius - 4, bottomLeadingRadius: 16,
                                                           bottomTrailingRadius: 16, topTrailingRadius: PC.tileRadius - 4, style: .continuous))
                         .padding(6)
-                        .accessibilityLabel(perServing ? "A recept fotója" : "Az étkezés fotója")
+                        .accessibilityLabel(photoLabel)
                         .accessibilityAddTraits(.isImage)
                 }
                 VStack(alignment: .leading, spacing: 14) {
                     head
                     sentence
-                    PCRule(inset: 0)
-                    PEOMacroLine(macros: macros, perServing: perServing)
                     foot
                 }
                 .padding(PC.tilePadding)
@@ -97,63 +94,155 @@ struct PEOLead<Sentence: View, Foot: View>: View {
 }
 
 extension PEOLead where Foot == EmptyView {
-    init(photo: UIImage?, title: String, score: Int?, word: String?, macros: Macros, perServing: Bool = false, scoreLabel: String,
+    init(photo: UIImage?, title: String, score: Int?, word: String?, photoLabel: String, scoreLabel: String,
          @ViewBuilder sentence: () -> Sentence) {
-        self.init(photo: photo, title: title, score: score, word: word, macros: macros, perServing: perServing,
+        self.init(photo: photo, title: title, score: score, word: word, photoLabel: photoLabel,
                   scoreLabel: scoreLabel, sentence: sentence, foot: { EmptyView() })
     }
 }
 
-/// Protein, carbohydrate, fat and energy in one line, each with its own clay icon (the Étel page's meal row). A
-/// recipe's line starts with „1 adag" so the values are never read as the whole pot.
-struct PEOMacroLine: View {
+/// **Energy and the three macros as four equal tiles** (owner, 2026-12-22: „a makrók, kcal … jöjjenek ki a főoldalra,
+/// az az eredetiben tetszett"): the clay icon, then the number with its unit in one line. Pressed in, they only show.
+/// The largest text sizes list them in one well.
+struct PEOMacroTiles: View {
     let macros: Macros
+    /// The recipe's values are for one serving; VoiceOver says so, the page's head shows it.
     var perServing = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private var p: Int { Int(macros.p.rounded()) }
-    private var c: Int { Int(macros.c.rounded()) }
-    private var f: Int { Int(macros.f.rounded()) }
-    private var kcal: Int { Int(macros.kcal.rounded()) }
+    private var values: [(macro: DayMacro, name: String, amount: Int, unit: String)] {
+        [(.kcal, "energia", Int(macros.kcal.rounded()), "kcal"), (.protein, "fehérje", Int(macros.p.rounded()), "g"),
+         (.carbs, "szénhidrát", Int(macros.c.rounded()), "g"), (.fat, "zsír", Int(macros.f.rounded()), "g")]
+    }
 
     var body: some View {
         Group {
             if typeSize.isAccessibilitySize {
-                Text((perServing ? "Egy adagban: " : "") + "fehérje \(p) g · szénhidrát \(c) g · zsír \(f) g · \(kcal) kcal")
-                    .font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                PCWell {
+                    VStack(alignment: .leading, spacing: 10) {
+                        ForEach(values, id: \.name) { v in
+                            HStack(spacing: 10) {
+                                PEtelMacroIcon(macro: v.macro, size: 34)
+                                Text("\(v.amount) \(v.unit)").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            }
+                        }
+                    }
+                }
             } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 14) { serving; values }
-                    VStack(alignment: .leading, spacing: 8) { serving; HStack(spacing: 14) { values } }
+                HStack(spacing: 8) {
+                    ForEach(values, id: \.name) { v in
+                        PCWell(padding: 0, radius: 20) {
+                            VStack(spacing: 7) {
+                                PEtelMacroIcon(macro: v.macro, size: 32)
+                                HStack(alignment: .firstTextBaseline, spacing: 2) {
+                                    Text("\(v.amount)").font(PCFont.number(20, .semibold, relativeTo: .title3)).monospacedDigit()
+                                    Text(v.unit).font(PCFont.label)
+                                }
+                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
+                            }
+                            .padding(.horizontal, 5).padding(.vertical, 12)
+                            .frame(maxWidth: .infinity)
+                        }
+                    }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel((perServing ? "Egy adagban " : "") + "fehérje \(p) gramm, szénhidrát \(c) gramm, zsír \(f) gramm, \(kcal) kilokalória")
-    }
-
-    @ViewBuilder private var serving: some View {
-        if perServing {
-            Text("1 adag").font(PCFont.label).foregroundStyle(PC.ink2)
-                .padding(.horizontal, 9).frame(height: 24).background(Capsule().fill(PC.well))
-        }
-    }
-
-    @ViewBuilder private var values: some View {
-        PEtelMacroValue(macro: .protein, amount: p)
-        PEtelMacroValue(macro: .carbs, amount: c)
-        PEtelMacroValue(macro: .fat, amount: f)
-        PEtelMacroValue(macro: .kcal, amount: kcal)
+        .accessibilityLabel((perServing ? "Egy adagban " : "") + values.map { "\($0.name) \($0.amount) \($0.unit == "g" ? "gramm" : "kilokalória")" }.joined(separator: ", "))
     }
 }
 
-/// **A door to the page of one thing** (the Szakértők door's skeleton, `PSzkDoorCard`): a raised tile, its own clay icon
-/// on a honey seat, the name, one plain line that tells its state, the round arrow.
+/// **What the score is made of, on the page itself** (owner, 2026-12-22): a raised tile per dimension, four in a row,
+/// with its clay icon, points, bar and short name; a tap opens it in full, one without data too. The weakest one's bar
+/// is red. At the largest text sizes they are rows of one tray.
+struct PEOScoreTiles: View {
+    let entries: [DimensionEntry]
+    let extremes: (weakest: String?, strongest: String?)
+    let subject: ScoreSubject
+    let onDimension: (DimensionEntry) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The clay picture of a dimension (`kepek.md`).
+    static func picture(_ id: String) -> String {
+        "pc-ico-" + (["macro": "chart", "nova": "kiserlet", "who": "heart", "micro": "jar", "fat_quality": "drop",
+                      "plant_diversity": "leaf", "energy_density": "bolt", "context": "sun", "portion": "etel"][id] ?? "sparkle")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            PCGroupHead("Miért ennyi?")
+            if typeSize.isAccessibilitySize {
+                PCTray {
+                    ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
+                        if i > 0 { PCRule(inset: 16) }
+                        button(e) { row(e) }
+                    }
+                }
+            } else {
+                let rows = stride(from: 0, to: entries.count, by: 4).map { Array(entries[$0..<min($0 + 4, entries.count)]) }
+                VStack(spacing: 8) {
+                    ForEach(Array(rows.enumerated()), id: \.offset) { _, line in
+                        HStack(spacing: 8) {
+                            ForEach(line) { e in button(e) { tile(e) } }
+                            ForEach(0..<(4 - line.count), id: \.self) { _ in Color.clear.frame(maxWidth: .infinity) }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            }
+        }
+    }
+
+    private func button(_ e: DimensionEntry, @ViewBuilder label: () -> some View) -> some View {
+        let mark = e.id == extremes.weakest ? subject.weakest : e.id == extremes.strongest ? subject.strongest : nil
+        return Button { onDimension(e) } label: { label() }
+            .buttonStyle(PCPress(tick: false))
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel([e.name, e.points.map { "\($0) pont" } ?? "nincs adat", mark].compactMap { $0 }.joined(separator: ", "))
+            .accessibilityHint("Megnyitja a szempont részleteit")
+            .accessibilityAddTraits(.isButton)
+    }
+
+    private func bar(_ e: DimensionEntry, height: CGFloat) -> some View {
+        PCBar(fraction: Double(e.points ?? 0) / 100, hue: e.id == extremes.weakest ? .load : .food, height: height)
+    }
+
+    private func tile(_ e: DimensionEntry) -> some View {
+        VStack(spacing: 6) {
+            Image(Self.picture(e.id)).resizable().scaledToFit().frame(width: 34, height: 34)
+            Text(e.points.map(String.init) ?? "–").font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink).monospacedDigit()
+            bar(e, height: 5).padding(.horizontal, 6)
+            Text(ScoreDimensionLook.short(e)).font(PCFont.label).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+        }
+        .padding(.horizontal, 5).padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background { PCRaised(radius: 20) }
+        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+
+    private func row(_ e: DimensionEntry) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(e.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                bar(e, height: 6)
+                Text(e.points.map(String.init) ?? "–").font(PCFont.number(17, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink).monospacedDigit()
+            }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 13)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle())
+    }
+}
+
+/// **A door to the page of one thing:** a raised tile, its own clay icon on a honey seat, the name, the round arrow.
+/// Only the name (owner, 2026-12-22: „subtitle nem kell a kártyákra, elég a cím"); VoiceOver still says its state.
 struct PEODoor: View {
     let symbol: String
     let title: String
-    let line: String?
+    /// The state of the thing, for VoiceOver only.
+    let spoken: String?
     var hint = "Megnyitja"
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -161,36 +250,23 @@ struct PEODoor: View {
     var body: some View {
         Button(action: action) {
             PCTile {
-                if typeSize.isAccessibilitySize {
-                    // the largest text sizes: the icon above, the words the whole width, no arrow (the tile opens)
-                    VStack(alignment: .leading, spacing: 10) {
-                        PCGlyphSeat(symbol, hue: .food, size: 48)
-                        Text(title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        if let line {
-                            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                } else {
                 HStack(spacing: 14) {
-                    PCGlyphSeat(symbol, hue: .food, size: 48)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
-                        if let line {
-                            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                    }
+                    PCGlyphSeat(symbol, hue: .food, size: 44)
+                    Text(title).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                        .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.6 : 1)
                     Spacer(minLength: 0)
-                    PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                        .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
-                }
+                    // the largest text sizes: no arrow, the words need the width (the tile opens)
+                    if !typeSize.isAccessibilitySize {
+                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+                            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                    }
                 }
             }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(line.map { "\(title). \($0)" } ?? title)
+        .accessibilityLabel(title)
+        .accessibilityValue(spoken ?? "")
         .accessibilityHint(hint)
         .accessibilityAddTraits(.isButton)
     }

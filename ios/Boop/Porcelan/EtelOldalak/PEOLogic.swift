@@ -1,8 +1,8 @@
 import Foundation
 import BoopCore
 
-// The one-line texts of the Porcelán meal and recipe pages' doors (row 14, `mezo-r36n9.421.45`). Every card in front
-// tells the state of its thing by itself in one plain sentence (`elso-valtozat.md` §2); the words come from the data
+// The one-line texts of the Porcelán meal and recipe pages' doors (row 14, `mezo-r36n9.421.45`). The cards show
+// only their name (owner, 2026-12-22), so these are what VoiceOver says for the state of each; the words come from the data
 // the old pages already show, through the same builders (`recipeEatenLine`, `recipeBadges`) — nothing new is worked out.
 
 enum PEO {
@@ -25,35 +25,6 @@ enum PEO {
         // an acronym or a brand written in capitals keeps its case
         if word.count > 1, word == word.uppercased() { return s }
         return s.prefix(1).lowercased() + s.dropFirst()
-    }
-
-    /// The name of a score's dimension as the subject of a sentence, with its article.
-    static func dimensionPhrase(_ id: String) -> String {
-        switch id {
-        case "macro": "a makrók aránya"
-        case "nova": "a feldolgozottság"
-        case "who": "a WHO-ajánlás"
-        case "micro": "a rost"
-        case "fat_quality": "a zsírminőség"
-        case "plant_diversity": "a növényi változatosság"
-        case "energy_density": "az energiasűrűség"
-        case "context": "a napi helyzet"
-        case "portion": "az adag mérete"
-        default: "ez a szempont"
-        }
-    }
-
-    /// „Legerősebb pontja a makrók aránya, leggyengébb a rost." — the „Miért ennyi?" door. With no extremes it counts
-    /// the dimensions that were scored; with none, nil (the door then says nothing it does not know).
-    static func dimensionLine(_ entries: [DimensionEntry], weakest: String?, strongest: String?) -> String? {
-        switch (strongest, weakest) {
-        case let (s?, w?): return "Legerősebb pontja \(dimensionPhrase(s)), leggyengébb \(dimensionPhrase(w))."
-        case let (s?, nil): return "Legerősebb pontja \(dimensionPhrase(s))."
-        case let (nil, w?): return "Leggyengébb pontja \(dimensionPhrase(w))."
-        case (nil, nil):
-            let scored = entries.filter { $0.points != nil }.count
-            return scored == 0 ? nil : "\(scored) szempont szerint értékeltem."
-        }
     }
 
     /// „6 lépés, 35 perc" — the „Elkészítés" door.

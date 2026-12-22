@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 import BoopCore
 @testable import Boop
 
@@ -7,10 +8,6 @@ import BoopCore
 /// the state of its thing in one plain sentence, from the data the old page already shows — nothing invented.
 @MainActor
 struct PEtelOldalakTests {
-    private func entry(_ id: String, _ points: Int?) -> DimensionEntry {
-        DimensionEntry(id: id, name: id, points: points, dimension: nil)
-    }
-
     @Test func ingredientLineNamesTheFirstThreeAndCountsTheRest() {
         #expect(PEO.ingredientLine([]) == nil)
         #expect(PEO.ingredientLine(["Csirkemell"]) == "Csirkemell")
@@ -23,16 +20,11 @@ struct PEtelOldalakTests {
         #expect(PEO.ingredientLine(["Tojás", "UHT tej"]) == "Tojás és UHT tej")
     }
 
-    @Test func dimensionLineSaysTheStrongestAndTheWeakestInWords() {
-        let rows = [entry("macro", 86), entry("micro", 31), entry("who", 60)]
-        #expect(PEO.dimensionLine(rows, weakest: "micro", strongest: "macro") == "Legerősebb pontja a makrók aránya, leggyengébb a rost.")
-        #expect(PEO.dimensionLine(rows, weakest: nil, strongest: "energy_density") == "Legerősebb pontja az energiasűrűség.")
-        #expect(PEO.dimensionLine(rows, weakest: "who", strongest: nil) == "Leggyengébb pontja a WHO-ajánlás.")
-    }
-
-    @Test func dimensionLineWithoutExtremesCountsWhatWasScored() {
-        #expect(PEO.dimensionLine([entry("macro", 70), entry("micro", nil)], weakest: nil, strongest: nil) == "1 szempont szerint értékeltem.")
-        #expect(PEO.dimensionLine([entry("macro", nil)], weakest: nil, strongest: nil) == nil)
+    @Test func everyDimensionHasItsOwnClayPicture() {
+        let ids = etelDimensionOrder.map(\.id) + ["portion"]
+        let pictures = ids.map(PEOScoreTiles.picture)
+        #expect(Set(pictures).count == ids.count)
+        for p in pictures { #expect(UIImage(named: p) != nil, "\(p)") }
     }
 
     @Test func stepsLineJoinsTheCountAndTheTime() {

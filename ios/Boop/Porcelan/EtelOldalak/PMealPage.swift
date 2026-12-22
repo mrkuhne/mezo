@@ -66,7 +66,7 @@ extension MealDetailPage {
             let ex = mealExtremes(meal)
             PEODimensionSheet(entry: entry, subject: .meal, isWeak: entry.id == ex.weakest, isStrong: entry.id == ex.strongest,
                               tips: (meal.breakdown?.improve ?? []).filter { $0.dimension == entry.id },
-                              note: mealDimensionNote(entry, coach: coach), close: { drawer = nil })
+                              note: mealDimensionNote(entry, coach: coach), confidence: meal.breakdown?.confidence, close: { drawer = nil })
         case .glucose:
             if let response = glucoseResponse(of: meal) {
                 PEOGlucoseSheet(response: response, coachTips: coach?.glucoseTips, close: { drawer = nil })
@@ -75,7 +75,7 @@ extension MealDetailPage {
     }
 }
 
-/// The meal's page: the lead, then three doors. Javítás and Törlés are the round pencil and trash in the head (a delete
+/// The meal's page: the lead, the four values, the eight dimensions, then two doors. Javítás and Törlés are the round pencil and trash in the head (a delete
 /// closes the page and the host offers Visszavonás for a few seconds, as today); without the net both rest and one
 /// line says why.
 struct PMealPage: View {
@@ -91,7 +91,6 @@ struct PMealPage: View {
     let onClose: () -> Void
 
     @State private var ingredientsOpen = false
-    @State private var scoreOpen = false
 
     private var points: Int? { mealPagePoints(meal) }
     private var entries: [DimensionEntry] { dimensionRow(meal) }
@@ -110,25 +109,22 @@ struct PMealPage: View {
             .disabled(!online)
             .opacity(online ? 1 : 0.4)
         } content: {
-            PEOLead(photo: photo, title: title, score: points, word: mealVerdict(meal, coach: coach), macros: meal.macros,
-                    scoreLabel: mealRosetteLabel(points)) {
+            PEOLead(photo: photo, title: title, score: points, word: mealVerdict(meal, coach: coach),
+                    photoLabel: "Az étkezés fotója", scoreLabel: mealRosetteLabel(points)) {
                 if let summary = mealSummary(meal, coach: coach) {
                     Text(summary).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2).fixedSize(horizontal: false, vertical: true)
                 }
             }
             if !online { PEONote(text: etelEditOfflineLine) }
+            PEOMacroTiles(macros: meal.macros)
+            PEOScoreTiles(entries: entries, extremes: mealExtremes(meal), subject: .meal, onDimension: onDimension)
             VStack(spacing: PC.gap) {
                 if !meal.items.isEmpty {
-                    PEODoor(symbol: "basket.fill", title: "Miből állt", line: PEO.ingredientLine(names),
+                    PEODoor(symbol: "basket.fill", title: "Miből állt", spoken: PEO.ingredientLine(names),
                             hint: "Megnyitja a hozzávalókat") { ingredientsOpen = true }
                 }
-                let ex = mealExtremes(meal)
-                PEODoor(symbol: "chart.bar.fill", title: "Miért ennyi?",
-                        line: PEO.dimensionLine(entries, weakest: ex.weakest, strongest: ex.strongest) ?? "Még nincs pontszáma.",
-                        hint: "Megnyitja a nyolc szempontot") { scoreOpen = true }
                 if let response = glucoseResponse(of: meal) {
-                    PEODoor(symbol: "waveform.path.ecg", title: "Vércukorhatás",
-                            line: "\(response.level.word.prefix(1).uppercased() + response.level.word.dropFirst()). \(response.level.headline)",
+                    PEODoor(symbol: "waveform.path.ecg", title: "Vércukorhatás", spoken: "\(response.level.word). \(response.level.headline)",
                             hint: "Megnyitja a részletes magyarázatot", action: onGlucose)
                 }
             }
@@ -136,18 +132,13 @@ struct PMealPage: View {
         .navigationDestination(isPresented: $ingredientsOpen) {
             PMealIngredientsPage(meal: meal) { ingredientsOpen = false }.toolbar(.hidden, for: .navigationBar)
         }
-        .navigationDestination(isPresented: $scoreOpen) {
-            PEOScorePage(entries: entries, extremes: mealExtremes(meal), confidence: meal.breakdown?.confidence,
-                         subject: .meal, onDimension: onDimension, onClose: { scoreOpen = false }) { EmptyView() }
-                .toolbar(.hidden, for: .navigationBar)
-        }
         #if DEBUG
-        // stills: `-peoDoor ingredients|score` opens that page once the meal page is up
+        // stills: `-peoDoor ingredients` opens that page once the meal page is up
         .task {
             guard let d = UserDefaults.standard.string(forKey: "peoDoor"), !PEOStill.opened else { return }
             PEOStill.opened = true
             try? await Task.sleep(for: .milliseconds(700))
-            if d == "ingredients" { ingredientsOpen = true } else if d == "score" { scoreOpen = true }
+            if d == "ingredients" { ingredientsOpen = true }
         }
         #endif
     }
@@ -186,69 +177,5 @@ struct PMealIngredientsPage: View {
                                  kcal: Int(item.contribution.kcal.rounded()))
             }
         }
-    }
-}
-
-/// **Why the score is what it is**: every dimension as a row with its bar and points (the weakest and the strongest
-/// say so), a tap opens it in full; how sure the score is, as one quiet sentence; the recipe adds its own blocks.
-struct PEOScorePage<Extra: View>: View {
-    let entries: [DimensionEntry]
-    let extremes: (weakest: String?, strongest: String?)
-    let confidence: Double?
-    let subject: ScoreSubject
-    let onDimension: (DimensionEntry) -> Void
-    let onClose: () -> Void
-    @ViewBuilder var extra: Extra
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        PEtelBackPage(title: "Miért ennyi?", onClose: onClose) {
-            PCTray {
-                ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
-                    if i > 0 { PCRule(inset: 16) }
-                    Button { onDimension(e) } label: { row(e) }.buttonStyle(PCPress(tick: false))
-                }
-            }
-            if let confidence, confidence > 0 {
-                Text("Ezt az értékelést \(Int((confidence * 100).rounded())) %-os biztonsággal adom.")
-                    .font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4).padding(.top, -14)
-            }
-            extra
-        }
-    }
-
-    private func row(_ e: DimensionEntry) -> some View {
-        let weak = e.id == extremes.weakest, strong = e.id == extremes.strongest
-        let mark = weak ? "leggyengébb pontja" : strong ? "legerősebb pontja" : nil
-        let name = VStack(alignment: .leading, spacing: 2) {
-            Text(e.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-            if let mark { Text(mark).font(PCFont.footnote).foregroundStyle(weak ? PCHue.load.text : PCHue.recovery.text) }
-        }
-        let value = Text(e.points.map(String.init) ?? "–").font(PCFont.number(17, .semibold, relativeTo: .subheadline))
-            .foregroundStyle(PC.ink).monospacedDigit().frame(minWidth: 30, alignment: .trailing)
-        let bar = PCBar(fraction: Double(e.points ?? 0) / 100, hue: weak ? .load : .food, height: 6)
-        return Group {
-            if typeSize.isAccessibilitySize {
-                VStack(alignment: .leading, spacing: 8) {
-                    name
-                    HStack(spacing: 12) { bar; value }
-                }
-            } else {
-                HStack(spacing: 12) {
-                    name
-                    Spacer(minLength: 8)
-                    bar.frame(width: 64)
-                    value
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
-                }
-            }
-        }
-        .padding(.horizontal, 16).padding(.vertical, 13)
-        .frame(minHeight: 56)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(e.name), \(subject.spokenPoints(e.points)) pont" + (mark.map { ", \(subject == .meal ? "az étkezés" : "a recept") \($0)" } ?? ""))
-        .accessibilityHint("Megnyitja a szempont részleteit")
-        .accessibilityAddTraits(.isButton)
     }
 }

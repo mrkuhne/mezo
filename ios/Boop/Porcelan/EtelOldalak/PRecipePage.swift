@@ -34,7 +34,7 @@ extension RecipeDetailPage {
                     let b = breakdown?.breakdown
                     let ex = dimensionExtremes(b?.dimensions ?? [])
                     PEODimensionSheet(entry: e, subject: .recipe, isWeak: e.id == ex.weakest, isStrong: e.id == ex.strongest,
-                                      tips: (b?.improve ?? []).filter { $0.dimension == e.id }, note: e.dimension?.note,
+                                      tips: (b?.improve ?? []).filter { $0.dimension == e.id }, note: e.dimension?.note, confidence: b?.confidence,
                                       close: { openDim = nil })
                         .pcSheetStyle([.large])
                 }
@@ -108,7 +108,7 @@ struct PRecipePage: View {
     let onDimension: (DimensionEntry) -> Void
     let onClose: () -> Void
 
-    private enum Door: Hashable { case ingredients, steps, score, history }
+    private enum Door: Hashable { case ingredients, steps, fit, history }
     @State private var door: Door?
 
     private var scored: MealBreakdown? { state == .ready ? breakdown?.breakdown : nil }
@@ -122,29 +122,34 @@ struct PRecipePage: View {
                 photoMenu
             }
         } content: {
-            PEOLead(photo: photo, title: recipe.name, score: points, word: word, macros: recipe.perServing, perServing: true,
+            PEOLead(photo: photo, title: recipe.name, score: points, word: word, photoLabel: "A recept fotója",
                     scoreLabel: points.map { "A recept pontszáma \($0)" } ?? "A receptnek még nincs pontszáma") {
                 sentence
             } foot: {
                 facts
+            }
+            VStack(alignment: .leading, spacing: 12) {
+                PCGroupHead("1 adag")
+                PEOMacroTiles(macros: recipe.perServing, perServing: true)
             }
             PCPrimaryButton(logging ? "Rögzítem…" : "Megeszem 1 adagot", symbol: "fork.knife", action: onLog)
                 .disabled(logging)
                 .accessibilityHint("Rögzít egy adagot most")
                 .padding(.top, -10)
             attention
+            if let b = scored {
+                PEOScoreTiles(entries: recipeBreakdownRows(b), extremes: dimensionExtremes(b.dimensions), subject: .recipe, onDimension: onDimension)
+            }
             VStack(spacing: PC.gap) {
                 PEODoor(symbol: "basket.fill", title: "Hozzávalók",
-                        line: PEO.ingredientLine(recipe.ingredients.map(\.name)) ?? "Ehhez a recepthez nincs hozzávaló mentve.",
+                        spoken: PEO.ingredientLine(recipe.ingredients.map(\.name)) ?? "Ehhez a recepthez nincs hozzávaló mentve.",
                         hint: "Megnyitja a hozzávalókat és az allergéneket") { door = .ingredients }
                 PEODoor(symbol: "list.clipboard.fill", title: "Elkészítés",
-                        line: PEO.stepsLine(steps: recipe.steps.count, time: recipeTimeText(recipe)) ?? "Ehhez a recepthez nincs lépés mentve.",
+                        spoken: PEO.stepsLine(steps: recipe.steps.count, time: recipeTimeText(recipe)) ?? "Ehhez a recepthez nincs lépés mentve.",
                         hint: "Megnyitja a lépéseket") { door = .steps }
-                if let b = scored {
-                    let ex = dimensionExtremes(b.dimensions)
-                    PEODoor(symbol: "chart.bar.fill", title: "Miért ennyi?",
-                            line: PEO.dimensionLine(recipeBreakdownRows(b), weakest: ex.weakest, strongest: ex.strongest),
-                            hint: "Megnyitja a szempontokat, a mai hatását és a tippeket") { door = .score }
+                if scored != nil {
+                    PEODoor(symbol: "target", title: "Illik a napodba?", spoken: nil,
+                            hint: "Megnyitja a mai hatását, a helyét a receptjeid között és a tippeket") { door = .fit }
                 }
             }
             PEOMenuSwitch(recipe: recipe)
@@ -155,10 +160,9 @@ struct PRecipePage: View {
                 case .ingredients: PRecipeIngredientsPage(recipe: recipe, profile: profile) { door = nil }
                 case .steps: PRecipeStepsPage(recipe: recipe) { door = nil }
                 case .history: PRecipeHistoryPage(logs: logs, problem: logsProblem) { door = nil }
-                case .score:
+                case .fit:
                     if let b = scored {
-                        PEOScorePage(entries: recipeBreakdownRows(b), extremes: dimensionExtremes(b.dimensions), confidence: b.confidence,
-                                     subject: .recipe, onDimension: onDimension, onClose: { door = nil }) {
+                        PEtelBackPage(title: "Illik a napodba?", onClose: { door = nil }) {
                             PRecipeScoreExtras(recipe: recipe, breakdown: breakdown, scored: b, impact: impact, rank: rank,
                                                vote: vote, onVote: onVote)
                         }
@@ -168,12 +172,12 @@ struct PRecipePage: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         #if DEBUG
-        // stills: `-peoDoor ingredients|steps|score|history` opens that page once the evaluation is in
+        // stills: `-peoDoor ingredients|steps|fit|history` opens that page once the evaluation is in
         .task(id: state == .ready) {
             guard state == .ready, let d = UserDefaults.standard.string(forKey: "peoDoor"), !PEOStill.opened else { return }
             PEOStill.opened = true
             try? await Task.sleep(for: .milliseconds(700))
-            door = ["ingredients": .ingredients, "steps": .steps, "score": .score, "history": .history][d]
+            door = ["ingredients": .ingredients, "steps": .steps, "fit": .fit, "history": .history][d]
         }
         #endif
     }

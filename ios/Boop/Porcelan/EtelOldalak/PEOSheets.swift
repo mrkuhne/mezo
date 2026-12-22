@@ -15,6 +15,8 @@ struct PEODimensionSheet: View {
     let isStrong: Bool
     let tips: [MealImprove]
     let note: String?
+    /// How sure the whole score is, 0…1.
+    let confidence: Double?
     let close: () -> Void
 
     private var hue: PCHue { isWeak ? .load : .food }
@@ -66,6 +68,10 @@ struct PEODimensionSheet: View {
                 }
             }
             if let note, !note.isEmpty { PCAtlasNote(text: note) }
+            if let confidence, confidence > 0 {
+                Text("Az egész értékelést \(Int((confidence * 100).rounded())) %-os biztonsággal adom.")
+                    .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
+            }
         }
         .environment(\.pcSkin, .etel)
     }
