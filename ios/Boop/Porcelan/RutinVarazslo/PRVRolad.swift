@@ -7,14 +7,19 @@ import BoopDesign
 /// The first page: what a Rutin is, in one picture and one sentence; the five chapters as their clay marks.
 struct PRVIntro: View {
     @Environment(\.prvMove) private var move
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// A short screen (the smallest iPhones) or the largest text: the marks would push the sentence under the button;
+    /// the chapter bar on the next page shows the same parts.
+    @State private var short = false
     var body: some View {
         PCShowPage(picture: "pc-ind-rutin", title: "Építsük fel együtt",
                    text: "4–8 hét, egy cél, egy edzésblokk. Ebből áll be az egész app.",
                    source: "Kb. 8–10 perc, bármikor félbehagyhatod.") {
-            PRVChapterMarks()
+            if !short && !typeSize.isAccessibilitySize { PRVChapterMarks() }
         } foot: {
             PCStepFoot("Kezdjük", action: move.next)
         }
+        .onGeometryChange(for: Bool.self) { $0.size.height < 720 } action: { short = $0 }
     }
 }
 
