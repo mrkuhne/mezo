@@ -1,7 +1,7 @@
 # Átépítés — 19 Edzés eleje és vége (`mezo-r36n9.421.42`)
 
-> Row 19 of the Atlas · Porcelán rebuild (`/atepites`): the briefing before a workout, the closing ceremony (step one
-> and „Részletek"), the day's result looked at again, and the closing note, in the final look behind the „Új kinézet"
+> Row 19 of the Atlas · Porcelán rebuild (`/atepites`): the briefing before a workout, the closing (on one
+> page), the day's result looked at again, and the closing note, in the final look behind the „Új kinézet"
 > switch. Branch `claude/atepites-19-edzes-eleje-vege-1ffd28`. One OK covers the look and this plan (SKILL.md §5).
 >
 > **A re-skin, not a redesign** (owner on the player, 2026-12-21: „itt nagyon jó már a megévő design és UX, csak az
@@ -14,7 +14,7 @@
 - **The doors.** The Edzés room's three full-screen covers (`EdzesRoom.swift`: briefing, ceremony, the day's result)
   are the only places these views are made. Each view's `body` now picks `porcelainFace` on `PorcelanLook.on`, so
   every entry lands on the new face without touching the room or the player: `WorkoutBriefing`, `WorkoutCeremony`
-  (step one; step two is `WorkoutCeremonyDetails`, which picks itself), `ClosingNoteSheet`.
+  (in the new look it always shows `WorkoutCeremonyDetails`, the one page, and hands it the pass), `ClosingNoteSheet`.
 - The new faces are **extensions** in `ios/Boop/Porcelan/EdzesEleje/` (`PElejeBriefing`, `PZarasCeremony`,
   `PZarasDetails`, `PZarasNote`): the same state, the same frozen `WorkoutCeremonyFacts`, the same `CeremonyPass`
   (clock, single haptic, tap-to-finish, Reduce Motion paints the end at once), the same `pick` / `showsSummary` /
@@ -23,7 +23,7 @@
 - The step-two gym block, day summary and heart section are drawn again in Porcelán from the same `MovementBlock` /
   `DayMovement` (`PZarasGymBlock`, `PZarasSummary`, `PZarasHeart`): row 17 owns the Aznapi mozgás page and its files;
   the two looks never mix on one screen.
-- One pure builder, tested: `PZarasFront` (what step one shows; `PZarasFrontTests`).
+- Pure builders, tested: `PZarasFacts` (what the closing's cards say; `PZarasFactsTests`), `PElejeWhy` (`PElejeWhyTests`).
 - Untouched: `EdzesRoom`, the player, `WorkoutSession` and all of `BoopCore/Train`, `EdzesStore`, the outbox, the
   finish send, Live Activity, haptics, saving. Offline and failed saves queue exactly as today (same `ClosingNotes`,
   same `sendFinish`).
