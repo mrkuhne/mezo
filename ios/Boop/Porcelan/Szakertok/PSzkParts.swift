@@ -482,7 +482,7 @@ struct PSzkIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .background(Circle().fill(PCHue.recovery.soft))
+        .background(PCSeatDisc(fill: PCHue.recovery.soft, size: size))
         .accessibilityHidden(true)
     }
 }

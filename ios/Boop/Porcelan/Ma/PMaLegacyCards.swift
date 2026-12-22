@@ -36,7 +36,7 @@ private struct PMaDoorDisc: View {
     var symbol = "arrow.right"
     var body: some View {
         PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+            .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
     }
 }
 

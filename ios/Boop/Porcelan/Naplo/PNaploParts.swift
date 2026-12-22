@@ -287,7 +287,7 @@ struct PNaploAverageCarousel: View {
                 HStack(spacing: 10) {
                     PCSymbol(Self.symbols[item.id] ?? "circle.fill")
                         .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(h.text)
-                        .frame(width: 36, height: 36).background(Circle().fill(h.soft))
+                        .frame(width: 36, height: 36).background(PCSeatDisc(fill: h.soft, size: 36))
                     Text(item.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     Spacer(minLength: 0)
                     Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
@@ -429,6 +429,7 @@ struct PNaploWellList<Content: View>: View {
         VStack(spacing: 0) { content }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
+            .environment(\.pcSeatLift, false)   // only read here: the seats keep the edge, without a cast shadow
             .background { PCPressed(radius: PC.tileRadius) }
     }
 }

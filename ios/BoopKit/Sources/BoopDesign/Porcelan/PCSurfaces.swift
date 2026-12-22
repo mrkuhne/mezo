@@ -121,6 +121,7 @@ public struct PCWell<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
+            .environment(\.pcSeatLift, false)
             .background { PCPressed(radius: radius, tint: tint) }
     }
 }
@@ -292,7 +293,7 @@ public struct PCGlyphSeat: View {
         PCSymbol(symbol, size: size * 0.42)
             .foregroundStyle(hue.text)
             .frame(width: size, height: size)
-            .background(Circle().fill(hue.soft))
+            .background(PCSeatDisc(fill: hue.soft, size: size))
             .accessibilityHidden(true)
     }
 }
