@@ -128,11 +128,13 @@ public struct HabitDraftStore: Sendable {
 
     public func load() -> HabitDraft? {
         guard let data = try? Data(contentsOf: file), let d = try? JSONDecoder().decode(HabitDraft.self, from: data),
-              d.version == HabitDraft.currentVersion else { return nil }
+              d.version == HabitDraft.currentVersion, d.editingDefId == nil else { return nil }
         return d
     }
 
+    /// Keeps a half-done NEW habit; an edit is never kept, so it cannot take the new one's place.
     public func save(_ draft: HabitDraft) {
+        guard draft.editingDefId == nil else { return }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? JSONEncoder().encode(draft).write(to: file, options: .atomic)
     }

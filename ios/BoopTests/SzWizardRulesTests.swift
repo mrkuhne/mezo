@@ -117,18 +117,63 @@ struct SzWizardRulesTests {
         HabitDraftStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("sz-wizard-\(UUID().uuidString)"))
     }
 
-    @Test func closingKeepsANewDraft_dropsAnEdit_andLeavesAForeignOneAlone() {
+    @Test func closingKeepsANewDraft_andAnEditOrAForeignOneLeavesItAlone() {
         let d = drafts(), store = HabitStore(client: nil, cache: nil, drafts: d)
         var new = HabitDraft(chainKey: "reggeli"); new.step = 3; new.act = "iszom"
-        SzWizardRules.close(store, new, keep: true, keepsDraft: true)
+        SzWizardRules.close(store, new, keepsDraft: true)
         #expect(d.load() == new)
         // a kept experiment opened over his half-done draft
         var kept = HabitDraft(chainKey: "esti"); kept.act = "kísérlet"
-        SzWizardRules.close(store, kept, keep: true, keepsDraft: false)
+        SzWizardRules.close(store, kept, keepsDraft: false)
         #expect(d.load() == new)
+        // editing another habit leaves his half-done new one alone
         var edit = new; edit.editingDefId = "d1"
-        SzWizardRules.close(store, edit, keep: true, keepsDraft: true)
+        SzWizardRules.close(store, edit, keepsDraft: true)
+        #expect(d.load() == new)
+    }
+
+    /// „Vállalom" stays taken until the wizard is gone: a second tap makes no second habit.
+    @Test func aSecondTapAfterTheSaveMakesNoSecondHabit() async {
+        let wire = HabitWire(), store = HabitStore(client: wire.client, cache: nil, drafts: drafts())
+        await store.refresh()
+        var new = HabitDraft(chainKey: "reggeli"); new.act = "iszom"; new.anchor = .moment("Felkeltem")
+        let save = SzWizardSave()
+        #expect(await save.run(store, new, keepsDraft: true, center: QuietCenter(.denied)))
+        #expect(save.busy)
+        #expect(await save.run(store, new, keepsDraft: true, center: QuietCenter(.denied)) == false)
+        #expect(wire.creates == 1)
+    }
+
+    /// Closing while the celebration still shows must not keep the saved habit as a half-done one.
+    @Test func closingRightAfterTheSaveLeavesNoHalfDoneHabit() async {
+        let d = drafts(), wire = HabitWire(), store = HabitStore(client: wire.client, cache: nil, drafts: d)
+        await store.refresh()
+        var new = HabitDraft(chainKey: "reggeli"); new.act = "iszom"; new.anchor = .moment("Felkeltem")
+        let save = SzWizardSave()
+        #expect(await save.run(store, new, keepsDraft: true, center: QuietCenter(.denied)))
+        save.close(store, new, keepsDraft: true)
         #expect(d.load() == nil)
+    }
+
+    @Test func aFailedSaveCanBeTriedAgain() async {
+        let wire = HabitWire(); wire.offlineOnCreate = true
+        let store = HabitStore(client: wire.client, cache: nil, drafts: drafts())
+        await store.refresh()
+        var new = HabitDraft(chainKey: "reggeli"); new.act = "iszom"; new.anchor = .moment("Felkeltem")
+        let save = SzWizardSave()
+        #expect(await save.run(store, new, keepsDraft: true, center: QuietCenter(.denied)) == false)
+        #expect(!save.busy)
+        wire.offlineOnCreate = false
+        #expect(await save.run(store, new, keepsDraft: true, center: QuietCenter(.denied)))
+    }
+
+    /// With no evening chain yet the draft names it by its daypart: evening moments, evening words.
+    @Test func aFirstEveningHabitGetsTheEveningWords() {
+        let r = SzWizardRules(draft: HabitDraft(chainKey: "EVENING"), chains: [chain(habits: 1)])
+        #expect(r.szHue == .evening)
+        #expect(r.vowLine == "Ma estétől a láncom része")
+        #expect(r.anchors.contains { $0.key == "m:\(SzChoices.moments(.evening)[0].title)" })
+        #expect(SzWizardRules(draft: HabitDraft(chainKey: "MORNING"), chains: []).szHue == .morning)
     }
 
     @Test func aFailedSaveKeepsTheDraftAndSaysWhy() async {
@@ -204,6 +249,7 @@ private final class QuietCenter: ReminderCenter, @unchecked Sendable {
 private final class HabitWire: ClientTransport, @unchecked Sendable {
     var offlineOnCreate = false
     private(set) var created: [String: Any]?
+    private(set) var creates = 0
     var client: HabitClient {
         HabitClient(raw: RawJSONClient(transport: self, baseURL: URL(string: "https://example.test")!, token: { "tok" }))
     }
@@ -214,6 +260,7 @@ private final class HabitWire: ClientTransport, @unchecked Sendable {
             json = #"{"chains":[{"id":"c1","chainKey":"reggeli","title":"Reggeli lánc","daypart":"MORNING","position":0,"isActive":true,"defs":[{"id":"d1","habitKey":"feny","chainKey":"reggeli","position":0,"title":"Napfény","mode":"MANUAL","metric":"manual","isActive":true}]}]}"#
         case "getHabitDay": json = #"{"date":"2026-12-22","habits":[]}"#
         case "createHabitDef":
+            creates += 1
             if offlineOnCreate { throw URLError(.notConnectedToInternet) }
             if let body {
                 created = try JSONSerialization.jsonObject(with: try await Data(collecting: body, upTo: 1 << 20)) as? [String: Any]

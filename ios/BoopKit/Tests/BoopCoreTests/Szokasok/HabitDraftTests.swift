@@ -53,4 +53,14 @@ struct HabitDraftTests {
         store.clear()
         #expect(store.load() == nil)
     }
+
+    /// There is one half-done habit on the phone, and it is always a new one: editing another habit never touches it.
+    @Test func anEditNeverTouchesTheHalfDoneNewHabit() {
+        let store = HabitDraftStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("szokas-edit-\(UUID().uuidString)"))
+        var new = HabitDraft(chainKey: "reggeli"); new.step = 3; new.act = "iszom"
+        store.save(new)
+        var edit = HabitDraft(chainKey: "esti"); edit.editingDefId = "d1"; edit.act = "olvasok"
+        store.save(edit)
+        #expect(store.load() == new)
+    }
 }

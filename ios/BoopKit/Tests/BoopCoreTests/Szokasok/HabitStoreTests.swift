@@ -138,7 +138,7 @@ extension HabitStoreTests {
         return #"{"chains":[{"id":"c1","chainKey":"reggeli","title":"Reggeli lánc","daypart":"MORNING","position":0,"isActive":true,"defs":["# + defs + "]}]}"
     }
 
-    @Test func saveParksThenCreates_andClearsTheDraft() async {
+    @Test func saveCreatesThenRests_andClearsTheDraft() async {
         let stub = StubTransport()
         stub.on("getHabitCatalog", .json(200, Self.fullCatalogJSON()))
         stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
@@ -153,9 +153,65 @@ extension HabitStoreTests {
         drafts.save(d)
         #expect(await store.save(d))
         let ops = stub.ops.filter { $0 == "updateHabitDef" || $0 == "createHabitDef" }
-        #expect(ops == ["updateHabitDef", "createHabitDef"])
+        #expect(ops == ["createHabitDef", "updateHabitDef"])      // nothing rests before the new one is in
         #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":false"#) == true)
         #expect(drafts.load() == nil)
+    }
+
+    /// A full morning chain, read `reads` times, and a draft that rests its last habit.
+    static func fullChain(_ stub: StubTransport, reads: Int) -> (HabitStore, HabitDraftStore, HabitDraft) {
+        for _ in 0..<reads {
+            stub.on("getHabitCatalog", .json(200, fullCatalogJSON()))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        let drafts = HabitDraftStore(directory: tempDir("full"))
+        var d = HabitDraft(chainKey: "reggeli"); d.act = "Víz"; d.anchor = .habit("h3"); d.parkDefId = "d4"
+        drafts.save(d)
+        return (HabitStore(client: client(stub), cache: nil, drafts: drafts, clock: { local(2026, 12, 11, 9) }), drafts, d)
+    }
+    static let madeJSON = #"{"id":"d9","habitKey":"h9","chainKey":"reggeli","position":5,"title":"Víz","mode":"MANUAL","metric":"manual","isActive":true}"#
+
+    @Test func aFailedCreateRestsNothing() async {
+        let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        stub.on("createHabitDef", .fail(URLError(.notConnectedToInternet)))
+        #expect(await store.save(d) == false)
+        #expect(!stub.ops.contains("updateHabitDef"))
+        #expect(drafts.load() == d && store.errorLine != nil)
+    }
+
+    /// The new habit is in, only the resting failed: saved (a second try would make it twice), and he is told.
+    @Test func aFailedRestIsSaid_andTheNewHabitCountsAsSaved() async {
+        let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("createHabitDef", .json(201, Self.madeJSON))
+        stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet)))
+        #expect(await store.save(d))
+        #expect(store.errorLine == "Az új szokás megvan, de ezt most nem tudtam pihentetni: H4. A lánc szerkesztőjében megteheted.")
+        #expect(drafts.load() == nil)
+    }
+
+    @Test func savingAnEditKeepsTheHalfDoneNewHabit() async {
+        let stub = StubTransport(), (store, drafts, new) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        var edit = HabitDraft(chainKey: "reggeli"); edit.editingDefId = "d1"; edit.act = "H1 másképp"
+        #expect(await store.save(edit))
+        #expect(drafts.load() == new)
+    }
+
+    /// The wizard starts clean: a line left by a tick elsewhere is not its own.
+    @Test func anOldErrorLineCanBeCleared() async {
+        let stub = StubTransport(); Self.script(stub, day: "2026-12-11")
+        stub.on("checkHabit", .status(409))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { Self.local(2026, 12, 11, 8) })
+        await store.refresh()
+        await store.tick("feny")
+        #expect(store.errorLine == "Ezt Atlas magától méri, vagy a nap már lezárult — nem változtattam rajta.")
+        store.clearError()
+        #expect(store.errorLine == nil)
     }
 
     @Test func saveIntoAMissingDaypartChainCreatesTheChainFirst() async {
