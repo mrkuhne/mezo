@@ -203,7 +203,7 @@ promises hold for every background step, with the switch on:
 | Job (schedule, server time) | Reads | Writes | Incremental with the switch on | Same input twice | Learning pause |
 |---|---|---|---|---|---|
 | `DailySummaryJob` nightly 02:20 → `SummaryRefreshService` | the day's logged data and the user's own chat lines of the last `max(catch-up-days, refresh-days)` days | `daily_summary` (+ its vector) | yes: a day is rewritten only when its digest differs from `daily_summary.input_digest`; at most `refresh-per-night` rewrites outside the catch-up window, oldest first, the rest wait for the next night | no model call | a paused day is skipped, as before |
-| the same run → week / month rungs | the daily summaries of an **existing** rung whose days fall in the window | `period_summary` (+ vector) | yes: digest per rung in `memory_synthesis_state` (`week_summary` / `month_summary`, scope = period start); skipped while one of its days still waits | no model call | inherits the days' |
+| the same run → week / month rungs | the daily summaries of an **existing** rung whose days fall in the window | `period_summary` (+ vector) | yes: digest per rung in `memory_synthesis_state` (`week_summary` / `month_summary`, scope = period start; `owed` in place of a digest = a rebuild is due); waits while one of its days still waits, a month also while a week of it is owed | no model call | inherits the days' |
 | the same run → `EndedFactSweep` | facts whose `valid_to` passed since the last sweep | nothing of its own; publishes `KnowledgeFactChangedEvent` so the graph copy and the team-chat mirror retire the fact | yes: one sweep per owner-day (`ended_facts`) | no event | — (no user text read) |
 | `ConsolidationJob` Mon 03:30 / 1st 03:50 | last week's / month's daily summaries | `period_summary` | first write only; a later change is the nightly refresh's job | existing rung is kept | inherits the days' |
 | `FactMergeJob` Mon 07:30 → `FactMergeService` | the owner's **current**, unmuted facts, per category in chunks | merged fact / merge proposal | yes: a chunk whose digest equals the ledger (`fact_merge`, scope `category#n`) is not judged; the ledger keeps what the judge **read** minus what its plans took out; a failed answer, or a group with a refused or failed plan, is not recorded, so it is asked again | no model call | — (reads facts, not messages) |
@@ -222,22 +222,27 @@ words do reach the model).
   digest and rewrites nothing. The same for a rung without a ledger row. Switching on never triggers a mass rewrite.
 - **A day's rewrite is hide + regenerate**, the forget path's own route (`ForgetPropagationQuery.staleDailySummaries` →
   `MemorySourceRepairService.suppressOrphans` → generate → embed), under the per-owner advisory lock forget uses, so a
-  refresh and a forget never interleave. A day whose data is all gone loses its summary **and its legacy vector**
-  (`MemoryEmbeddingWriter.retireDailySummary`, in the same operation). A **blank** model answer is never stored (it
+  refresh and a forget never interleave. A day whose data is all gone loses **its legacy vector and its
+  summary**, in that order and in separate commits: a failure in between leaves the row, so the next night finishes. A **blank** model answer is never stored (it
   would carry a matching digest and look „up to date” forever): nothing is saved and the next night asks again.
-- **A rung's rewrite is generate, then swap** (`PeriodSummaryService.regenerate`): the model is asked first; only a
-  usable answer replaces the old week / month (old row, its canonical items and vector removed, new row and its ledger
-  digest written in one transaction). A failed or blank answer leaves the old rung and its old digest, so the next
-  night retries; the period is never absent because of a model failure.
+- **A rung's rewrite is generate, then swap** (`PeriodSummaryService.regenerate`): the rung is first marked `owed` in
+  the ledger (its own commit), then the model is asked; only a usable answer replaces the old week / month (old row,
+  its canonical items and vector removed, new row and its ledger digest written in one transaction). A failed or blank
+  answer leaves the old rung and the debt; an owed rung is asked again every night, also after its days left the window.
+- **A deleted day's rung goes first.** When a day's data is all gone, the week and month telling it are dropped before
+  any model call and owed: until a new text exists the period has none. After an edit the old text stays until the
+  rebuild succeeds.
 - **Pattern reinforcement respects the owner** (`PatternDetectionService.reinforcePromotedFact`): a muted, superseded
   or no-longer-current fact is not strengthened by the nightly detection. With the switch on it is **one guarded
   `UPDATE`** (`FactReinforceQuery`: owner, not deleted, in the prompt, not muted, not superseded, current today,
   cooldown — all in the `WHERE`) that writes only the two counters, so an edit, mute or forget landing at any moment
   is neither overwritten nor strengthened.
-- **An engine confirm never brings back a forgotten sentence** (`PatternService.promoteIfFirst`, switch on): besides the
-  pattern-id veto, the composed fact text is checked against the owner's forgotten texts (word-for-word, then the
-  paraphrase vectors, `ForgetVetoVectors.relearns`); a hit means no fact is promoted (the pattern itself stays confirmed).
-  The owner's own confirm („Igen, ez igaz rám”) is his newer word and promotes as before.
+- **The engine never confirms what the owner forgot** (`PatternService.applyEngineConfirm`, switch on): the pattern-id
+  veto, then its fact text and its title against the owner's forgotten texts (word for word, then
+  `ForgetVetoVectors.check`). On a restatement, or when the check could not run, the row keeps its status — no fact, no
+  graph node, nothing for the insights tool — and the next night asks again. A pattern whose fact the owner's own word
+  already minted, and which he still keeps, is confirmed as before. The owner's own confirm („Igen, ez igaz rám”) is his
+  newer word and is not checked.
 - **The night's statistics do not mute what the owner confirmed** (`KnowledgeFactService.muteFromEngineRefute`): when
   the engine refutes a watched pattern, a fact carrying the owner's „Így van” keeps its seat; the pattern still turns
   refuted. The owner's own two-strike refute in chat mutes as before.
