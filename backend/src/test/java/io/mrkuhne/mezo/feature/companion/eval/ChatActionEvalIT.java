@@ -84,7 +84,7 @@ class ChatActionEvalIT extends AbstractIntegrationTest {
     private static final EvalArm ARM = EvalArm.fromSystemProperties();
     private static final String MODEL = ARM != null ? ARM.model() : TARGET.model();
     private static final ZoneId BUD = ZoneId.of("Europe/Budapest");
-    private static final String[] DAY = {"Hét", "Ked", "Sze", "Csü", "Pén", "Szo", "Vas"};
+    private static final String[] DAY = {"Hét", "Kedd", "Sze", "Csü", "Pén", "Szo", "Vas"};
 
     /** {@code cards}: what the LAST answer must carry; {@code |} separates accepted alternatives, "" = no card. */
     private record Case(String id, String cards, String... turns) {}
