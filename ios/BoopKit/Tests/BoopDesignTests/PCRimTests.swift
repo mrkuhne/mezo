@@ -3,7 +3,7 @@ import Testing
 import UIKit
 @testable import BoopDesign
 
-/// The bevelled icon seat (#300): its edge stays fine at every size, and its cast shadow never makes the disc bigger.
+/// The bevelled icon seat (#301): its edge stays fine at every size, and its cast shadow never makes the disc bigger.
 @MainActor struct PCRimTests {
     @Test func theEdgeStaysFineAtEverySize() {
         #expect(PCSeatDisc.edge(40) == 1.4)
@@ -19,6 +19,25 @@ import UIKit
         #expect(inside.r > 200 && inside.a == 255)
         #expect(Int(outside.r) - Int(outside.b) < 20)      // no red past the disc's edge
         #expect(lift ? below.a > 0 : below.a == 0)         // a shadow only where the seat stands off its surface
+    }
+
+    /// The surface decides, not the seat: a well turns the shadow off, a tile on top of it back on.
+    @Test func theSurfaceDecidesAboutTheShadow() {
+        final class Seen { var lift: Bool? }
+        struct Reader: View {
+            let seen: Seen
+            @Environment(\.pcSeatLift) private var lift
+            var body: some View { seen.lift = lift; return Color.red.frame(width: 10, height: 10) }
+        }
+        func lift(_ make: (Reader) -> some View) -> Bool? {
+            let seen = Seen()
+            _ = ImageRenderer(content: make(Reader(seen: seen)).frame(width: 80)).cgImage
+            return seen.lift
+        }
+        #expect(lift { $0 } == true)
+        #expect(lift { r in PCWell { r } } == false)
+        #expect(lift { r in PCWell { PCTile { r } } } == true)
+        #expect(lift { r in PCWell { PCTray { r } } } == true)
     }
 
     @Test func withTheNewLookOffItIsTheFlatDisc() throws {

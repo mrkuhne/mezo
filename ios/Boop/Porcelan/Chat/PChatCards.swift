@@ -684,6 +684,7 @@ private struct PChatMultiCard: View {
                 }
             }
             .padding(.vertical, 2)
+            .environment(\.pcSeatLift, false)
             .background { PCPressed(radius: 20) }
         }
         #if DEBUG

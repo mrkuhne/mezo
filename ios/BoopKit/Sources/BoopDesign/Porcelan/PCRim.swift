@@ -1,6 +1,6 @@
 import SwiftUI
 
-// ATLAS · Porcelán — the bevelled edge of a round icon seat (owner, 2026-12-22, #300: „Mehet a finom").
+// ATLAS · Porcelán — the bevelled edge of a round icon seat (owner, 2026-12-22, #301: „Mehet a finom").
 
 private struct PCSeatLiftKey: EnvironmentKey { static let defaultValue = true }
 public extension EnvironmentValues {

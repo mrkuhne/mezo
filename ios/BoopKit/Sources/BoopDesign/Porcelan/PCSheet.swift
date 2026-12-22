@@ -340,6 +340,7 @@ public struct PCChoiceTiles<Option: Hashable, Art: View>: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity)
+            .environment(\.pcSeatLift, !picked)
             .background { if picked { PCPressed(radius: 20) } else { PCRaised(radius: 20) } }
             .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }

@@ -26,7 +26,7 @@ struct PRutinPartTile: View {
                         PCGlyphSeat(part.symbol, hue: part.hue, size: 46)
                         Spacer(minLength: 6)
                         PCSymbol("chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3)
-                            .frame(width: 28, height: 28).background(Circle().fill(PC.ink.opacity(0.05)))
+                            .frame(width: 28, height: 28).background(PCSeatDisc(fill: PC.ink.opacity(0.05), size: 28))
                             .accessibilityHidden(true)
                     }
                     VStack(alignment: .leading, spacing: 3) {

@@ -135,6 +135,7 @@ public struct PCTray<Content: View>: View {
         VStack(spacing: 0) { content }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
+            .environment(\.pcSeatLift, true)
             .background { PCRaised() }
     }
 }
