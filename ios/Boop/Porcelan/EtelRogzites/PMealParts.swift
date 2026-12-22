@@ -14,6 +14,8 @@ struct PMealPage<Content: View, Foot: View>: View {
     var back: (() -> Void)?
     var closable = true
     var figureShown = true
+    /// The step's own full-width head in place of the title (the confirmation card's plate); it carries the heading.
+    var hero: AnyView?
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @Environment(\.pcSkin) private var skin
@@ -28,15 +30,25 @@ struct PMealPage<Content: View, Foot: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                if let back {
-                    PCRoundButton("chevron.left", label: "Vissza", size: 40, action: back)
-                        .padding(.bottom, -8)
+            VStack(spacing: 0) {
+                if let hero {
+                    hero.overlay(alignment: .topTrailing) {
+                        PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
+                            .padding(.top, 22).padding(.trailing, PC.margin)
+                    }
                 }
-                head
-                content
+                VStack(alignment: .leading, spacing: 18) {
+                    if hero == nil {
+                        if let back {
+                            PCRoundButton("chevron.left", label: "Vissza", size: 40, action: back)
+                                .padding(.bottom, -8)
+                        }
+                        head
+                    }
+                    content
+                }
+                .padding(.horizontal, PC.margin).padding(.top, hero == nil ? 22 : 18).padding(.bottom, 28)
             }
-            .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
@@ -126,7 +138,8 @@ struct PMealDoorRow: View {
 }
 
 /// **Energy and the three macros as four small tiles** (owner, 2026-12-22: „hiányzik hogy lássam kártyákon a logolt étel
-/// makrót és kcalt szépen"): protein, carbohydrate, fat, then the energy, each on a soft tile of its own hue with its
+/// makrót és kcalt szépen"; the order is his too: „mindenhol a kcal legyen elől és utána ch protein és fat"): the energy,
+/// carbohydrate, protein, fat, each on a soft tile of its own hue with its
 /// clay icon (`PEtelMacroIcon`), all of equal weight. `big` is a card's total: the icon above the number. A value the
 /// label does not give reads „–", never a made-up zero.
 struct PMealMacroTiles: View {
@@ -147,8 +160,8 @@ struct PMealMacroTiles: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: 6) {
-                    tile(.protein, p, .protein); tile(.carbs, c, .carbs); tile(.fat, f, .fat)
                     tile(.kcal, kcal, .neutral)
+                    tile(.carbs, c, .carbs); tile(.protein, p, .protein); tile(.fat, f, .fat)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
@@ -187,7 +200,7 @@ struct PMealMacroTiles: View {
     static func spoken(kcal: Double?, p: Double?, c: Double?, f: Double?) -> String {
         func g(_ name: String, _ v: Double?) -> String { v.map { "\(name) \(huInt(Int($0.rounded()))) gramm" } ?? "\(name) nincs adat" }
         let energy = kcal.map { "\(huInt(Int($0.rounded()))) kilokalória" } ?? "kalória nincs adat"
-        return [g("fehérje", p), g("szénhidrát", c), g("zsír", f), energy].joined(separator: ", ")
+        return [energy, g("szénhidrát", c), g("fehérje", p), g("zsír", f)].joined(separator: ", ")
     }
 }
 

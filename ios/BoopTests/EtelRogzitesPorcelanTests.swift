@@ -51,7 +51,7 @@ import BoopDesign
         #expect(PMealMacroTiles.text(.protein, 41.6) == "42 g")
         #expect(PMealMacroTiles.text(.fat, nil) == "–")
         #expect(PMealMacroTiles.spoken(kcal: 612, p: 41, c: nil, f: 22)
-                == "fehérje 41 gramm, szénhidrát nincs adat, zsír 22 gramm, 612 kilokalória")
+                == "612 kilokalória, szénhidrát nincs adat, fehérje 41 gramm, zsír 22 gramm")
     }
 
     /// A usual meal shows the sum of its lines; without lines only the server's energy, never made-up macros.

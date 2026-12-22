@@ -4,7 +4,7 @@ import BoopCore
 import BoopDesign
 
 /// **The confirmation card** („Ezt látom", „Nézd át", „Javítás"): what Atlas read, to look over and save with one tap.
-/// The lead card is the plate: his photo, the meal's name and the total as one line of four equal values. Under it when
+/// The head is the plate (`PMealPlateHero`): his photo across the sheet with the meal's name and total on it. Under it when
 /// he ate (folded), Atlas's notes, the lines on one tray (each: where it came from as an icon, the name he can change,
 /// the amount between − and +, its four values, the marks that matter to him, a round way off the plate), then the
 /// ways to add one more thing. The foot: the round discard on the left, the filled save on the right.
@@ -19,13 +19,13 @@ struct PMealDraftPage: View {
     let onSave: () -> Void
     let onDiscard: () -> Void
 
+    /// What the step is; only spoken, the plate is the heading (owner, 2026-12-22: „az ezt látom rész nem kell").
     private var title: String { model.isEditing ? "Javítás" : model.adopted ? "Nézd át" : "Ezt látom" }
     private var photo: UIImage? { model.photo.flatMap(UIImage.init(data:)) ?? cardPhoto }
 
     var body: some View {
-        PMealPage(title: title, scene: photo == nil ? "etkezik" : nil, figureShown: !typing.wrappedValue) {
+        PMealPage(title: title, hero: model.draft.map { AnyView(PMealPlateHero(step: title, draft: $0, photo: photo, figureShown: !typing.wrappedValue)) }) {
             if let draft = model.draft {
-                lead(draft)
                 PMealWhenRow(model: model)
                 if model.redated {
                     PCSheetNote("Ez a rögzítés több mint egy hete készült, a szerver már nem fogadja el a régi napra — a mai napra kerül.")
@@ -48,31 +48,6 @@ struct PMealDraftPage: View {
                 PCSheetFoot(model.saving ? "Mentem…" : "Mentem", busy: model.saving, disabled: !model.canSave, problem: savingProblem, action: onSave)
             }
         }
-    }
-
-    // MARK: The plate
-
-    private func lead(_ draft: MealDraft) -> some View {
-        let t = draft.total
-        return VStack(alignment: .leading, spacing: 0) {
-            if let photo {
-                Color.clear.frame(maxWidth: .infinity).frame(height: 170)
-                    .overlay { Image(uiImage: photo).resizable().scaledToFill() }
-                    .clipped()
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                Text(draftTitle(draft)).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                PMealMacroTiles(kcal: t.kcal, p: t.p, c: t.c, f: t.f, big: true)
-                    .accessibilityLabel("Összesen: " + PMealMacroTiles.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f))
-            }
-            .padding(PC.tilePadding)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { PCRaised(tint: .food) }
-        .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-        .accessibilityElement(children: .contain)
     }
 
     // MARK: The lines
@@ -119,6 +94,71 @@ struct PMealDraftPage: View {
                 .disabled(empty).opacity(empty ? 0.45 : 1)
             }
             if let p = model.problem { PMealProblem(text: p) }
+        }
+    }
+}
+
+/// **The plate as the page's head** (owner, 2026-12-22: „kaja és a képe legyen legfelül … full screen width és a kártyák
+/// rajta"): his photo edge to edge from the top of the sheet, the meal's name and the four total tiles on it over a
+/// shade. Without a photo the same head in honey with the eating figure. At the accessibility sizes the words stand
+/// under the picture, on the page.
+struct PMealPlateHero: View {
+    let step: String
+    let draft: MealDraft
+    let photo: UIImage?
+    var figureShown = true
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var big: Bool { typeSize.isAccessibilitySize }
+    private var figure: Bool { figureShown && PCFigure.shows("etkezik", sex: sex, typeSize: typeSize) }
+
+    var body: some View {
+        if let photo {
+            if big {
+                VStack(spacing: 0) {
+                    picture(photo).frame(height: 240).clipped()
+                    words(PC.ink).padding(.horizontal, PC.margin).padding(.top, 18)
+                }
+            } else {
+                words(.white)
+                    .padding(.horizontal, PC.margin).padding(.top, 210).padding(.bottom, 16)
+                    .background {
+                        picture(photo).overlay {
+                            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.35), .init(color: .black.opacity(0.62), location: 0.72),
+                                                   .init(color: .black.opacity(0.7), location: 1)], startPoint: .top, endPoint: .bottom)
+                        }
+                    }
+                    .clipped()
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                if figure {
+                    PCHeadFigure("etkezik", height: 130, maxWidth: 150, melts: true)
+                        .frame(maxWidth: .infinity, alignment: .trailing).padding(.trailing, 44)
+                        .padding(.bottom, -34)
+                }
+                words(PC.ink)
+            }
+            .padding(.horizontal, PC.margin).padding(.top, figure ? 22 : 76).padding(.bottom, 18)
+            .background { PCHue.food.tint }
+        }
+    }
+
+    private func picture(_ photo: UIImage) -> some View {
+        Color.clear.overlay { Image(uiImage: photo).resizable().scaledToFill() }.clipped().accessibilityHidden(true)
+    }
+
+    private func words(_ ink: Color) -> some View {
+        let t = draft.total
+        return VStack(alignment: .leading, spacing: 12) {
+            Text(draftTitle(draft)).font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityLabel("\(step): \(draftTitle(draft))")
+                .accessibilityAddTraits(.isHeader)
+            PMealMacroTiles(kcal: t.kcal, p: t.p, c: t.c, f: t.f, big: true)
+                .accessibilityLabel("Összesen: " + PMealMacroTiles.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f))
         }
     }
 }

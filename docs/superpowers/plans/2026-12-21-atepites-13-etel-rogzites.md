@@ -40,7 +40,8 @@
 
 ## Sorting (owner decision #292)
 
-157 rows: **140 elöl, 7 ajtó mögött, 10 elhagyásra javasolva** (second cut, 2026-12-22). Every control, input, route and state stays.
+157 rows: **139 elöl, 7 ajtó mögött, 10 elhagyásra javasolva, 1 dropped by the owner** (the
+confirmation card's title, 2026-12-22). Every control, input, route and state stays.
 
 **Ajtó mögött (7):** the time chips Most · fél órája · 1 órája · 2 órája · Tegnap · Más időpont and the date picker,
 behind the folded „Mikor etted · Most · Ebéd" row (pick and draft).
@@ -65,7 +66,7 @@ szempontból", „a receptek listázáas és a kamra itemek listázása is nagyo
 kártyákon a logolt étel makrót és kcalt szépen". The second cut:
 
 - **Every food is its own raised card** (`PMealFoodCard`): recipes, pantry, usual meals; on the draft every line too.
-- **Four value tiles on every food** (`PMealMacroTiles`): protein, carbohydrate, fat, kcal, each on its own soft hue
+- **Four value tiles on every food** (`PMealMacroTiles`), each on its own soft hue
   with its clay icon; larger with the icon above on the draft's total, the serving page and the moment sheet. The
   pantry now shows all four (it showed only kcal); a usual meal shows the sum of its lines, and no tiles when the
   server sends no lines.
@@ -73,6 +74,13 @@ kártyákon a logolt étel makrót és kcalt szépen". The second cut:
 - **The first page in groups:** when · the photo card with what Atlas does with it · „Vagy írd le" · „Vagy válassz"
   with four raised door cards. Four texts of the first drop list came back this way.
 - Recipe photos stay out: the capture has no loaded copy, each would be an extra download on opening the list.
+
+**His second round (2026-12-22):** „azt ezt látom rész nem kell, kaja és a képe legyen legfelül mint most csak full
+screen width és a kártyák rajta így, de mindenhol a kcal legyen elől és utána ch protein és fat". So the confirmation
+card's head is the plate itself (`PMealPlateHero`): the photo edge to edge from the top of the sheet, the name and the
+four total tiles on it; without a photo the same head in honey with the eating figure. „Ezt látom" / „Nézd át" /
+„Javítás" are only spoken, in front of the name. **The order of the values everywhere in this area: kcal ·
+carbohydrate · protein · fat**, spoken too; the other rebuilt areas are a follow-up issue.
 
 ## Patterns
 
