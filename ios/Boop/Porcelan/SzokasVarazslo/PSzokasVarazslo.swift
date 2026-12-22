@@ -17,7 +17,7 @@ struct PSzokasVarazslo: View {
     @State private var ownAnchor = ""
     @State private var ownCheer = ""
     @State private var vowed = false
-    @State private var saving = false
+    @State private var vow = SzWizardSave()
     @State private var saved = 0
     @State private var forward = true
     @FocusState private var typing: Bool
@@ -26,7 +26,7 @@ struct PSzokasVarazslo: View {
 
     private var rules: SzWizardRules { SzWizardRules(draft: draft, chains: store.chains) }
     private var step: Int { rules.step }
-    private var canGo: Bool { rules.canGo(vowed: vowed, saving: saving) }
+    private var canGo: Bool { rules.canGo(vowed: vowed, saving: vow.busy) }
 
     /// The step's name, spoken by the chapter bar (the old wizard's eyebrow).
     private static let names = ["Lánc", "Horgony", "Pici tett", "Nehézség", "Pipálás", "Ünneplés", "Vállalom"]
@@ -49,7 +49,7 @@ struct PSzokasVarazslo: View {
         .environment(\.pcStepClose, PCStepClose { close() })
         .sensoryFeedback(.success, trigger: saved)
         .onAppear(perform: seed)
-        .onChange(of: draft) { _, d in if !saving, keepsDraft { store.drafts?.save(d) } }
+        .onChange(of: draft) { _, d in if !vow.busy, keepsDraft { store.drafts?.save(d) } }
         .vkScheme()
         #if DEBUG
         .task { PSzVarazsloPreview.apply(&draft, &vowed) }
@@ -70,12 +70,12 @@ struct PSzokasVarazslo: View {
 
     private var foot: some View {
         let shown = step, last = shown == SzWizardRules.count
-        return PCStepFoot(last ? (rules.editing ? "Mentem" : "Vállalom") : "Tovább", busy: saving, disabled: !canGo,
+        return PCStepFoot(last ? (rules.editing ? "Mentem" : "Vállalom") : "Tovább", busy: vow.busy, disabled: !canGo,
                           problem: last ? store.errorLine : nil) { go(1, from: shown) }
             // the page scrolls under the foot: its words may not show through a resting action or behind the failure line
             .background {
                 if last, store.errorLine != nil { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(PC.ground).padding(-10) }
-                else if !canGo, !saving { Capsule().fill(PC.ground) }
+                else if !canGo, !vow.busy { Capsule().fill(PC.ground) }
             }
     }
 
@@ -257,6 +257,7 @@ struct PSzokasVarazslo: View {
     // MARK: Moves
 
     private func seed() {
+        store.clearError()
         if draft.step < 1 { draft.step = 1 }
         if case .own(let s)? = draft.anchor { ownAnchor = s }
         if rules.cheerKey == "own" { ownCheer = draft.celebration }
@@ -276,16 +277,13 @@ struct PSzokasVarazslo: View {
 
     private func close() {
         typing = false
-        SzWizardRules.close(store, draft, keep: true, keepsDraft: keepsDraft)
+        vow.close(store, draft, keepsDraft: keepsDraft)
         onClose()
     }
 
     private func save() async {
-        saving = true
-        let ok = await SzWizardRules.commit(store, draft, keepsDraft: keepsDraft)
-        guard ok else { saving = false; return }
-        // still „saving" until the page is gone: a second tap may not make the habit twice
+        guard await vow.run(store, draft, keepsDraft: keepsDraft) else { return }
         saved += 1; onSaved()
-        try? await Task.sleep(for: .milliseconds(450)); onClose()
+        await vow.finish(onClose)
     }
 }

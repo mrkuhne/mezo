@@ -271,9 +271,11 @@ public struct SzDefPatch: Codable, Equatable, Sendable {
     public var anchorHabitKey: String?
     public var celebration: String?
     public var isActive: Bool?
+    public var framework: String?
     public init(title: String? = nil, anchorCopy: String? = nil, position: Int? = nil, mode: String? = nil,
                 metric: String? = nil, xp: Int? = nil, anchorHabitKey: String? = nil, celebration: String? = nil,
-                isActive: Bool? = nil) {
+                isActive: Bool? = nil, framework: String? = nil) {
+        self.framework = framework
         self.title = title; self.anchorCopy = anchorCopy; self.position = position; self.mode = mode; self.metric = metric
         self.xp = xp; self.anchorHabitKey = anchorHabitKey; self.celebration = celebration; self.isActive = isActive
     }

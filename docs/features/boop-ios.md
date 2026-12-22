@@ -1580,7 +1580,7 @@ round 3) runs seven steps — lánc · horgony · pici tett · nehézség · pip
 (`BoopCore/Szokasok/HabitDraft.swift`) saved to `szokas-draft.json` in the account folder after every change, so closing
 it („Félbehagyom") keeps what he chose and the next open resumes. The recipe sentence fills live; every choice has a
 „miért?" line with reserved height (nothing jumps); the effort step's gauge floats above „Tovább" and shrinks while the
-page scrolls; a full chain (5) makes him pick which habit rests (`updateDef(isActive:false)` before the create).
+page scrolls; a full chain (5) makes him pick which habit rests (`updateDef(isActive:false)` after the create, 2026-12-22).
 „Vállalom" → `HabitStore.save` (park → create or patch → clear the draft → refresh) and a success haptic. Opens from
 Ma's empty card, the room's „Új szokás" tile and „Új szokás ebbe a láncba". **Editing** a habit is the same wizard in
 edit mode (opens at the last step, back walks every field, „Mentem"; the habit keeps its place, streak and ticks). The
@@ -2732,6 +2732,15 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Dropped on the owner's word (#299):** the step's floating icon, the grey line under each question, the „láncból" and
   „minden reggel" tags, the microphone tip, two small headings, the burst at the vow; the habit's sentence shows on the last page only. Parity (48 rows):
   [`2026-12-21-atepites-29b-szokas-varazslo`](../superpowers/plans/2026-12-21-atepites-29b-szokas-varazslo.md).
+- **Saving, both looks (`mezo-r36n9.421.50`, `.49`, 2026-12-22):** `SzWizardSave` holds one „Vállalom": it stays taken until the
+  wizard is gone, so a second tap makes no second habit; closing after the save keeps nothing half-done, and a save that lands
+  after he closed shuts no other wizard. `HabitStore.save` runs one at a time, and the same draft vowed again after it went in
+  is already done. The phone keeps one half-done habit, always a new one (`HabitDraftStore`): an edit neither replaces nor
+  clears it, a late save clears only its own. On a full chain it creates first and rests after (tried twice): a failed create
+  rests nothing, a failed rest is said in `errorLine` (Szakértők shows it too, after a kept experiment's wizard). The wizard
+  opens without a line another action left. A chain he does not have yet is named by its daypart (`EVENING`) and gets its words.
+  To match the server's rules: positions start at 1, a habit needs an anchor, and an edit that adds a celebration sends
+  `framework: FOGG` (built-in habits have none).
 - **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -porcelan YES -pMaOpen szokasok -pSzOpen wizard|edit|javasol
   [-pSzStep N -pSzSample YES -pSzVow YES]`; the sample app has no server, so „Vállalom" always shows the failure line there.
 

@@ -51,6 +51,8 @@ struct SzakertokTodaySheet: View {
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     /// „Megtartom" opens the habit wizard pre-filled (spec §4.10); the experiments that made it into a chain.
     @State private var keepWizard: SzWizardLaunch?
+    /// Said by the kept habit's wizard as it closed: it is in, but the resting one is still awake.
+    @State private var habitLine: String?
 
     /// One height for the carousel: a tick card with its extra measurement row needs more room than the others.
     private func height(of cards: [SzCardData]) -> CGFloat {
@@ -95,7 +97,7 @@ struct SzakertokTodaySheet: View {
                         .padding(.horizontal, 16)
                 }
             }
-            if let line = store.errorLine {
+            if let line = habitLine ?? store.errorLine {
                 Text(line).font(.footnote).foregroundStyle(VK.ink2).padding(.horizontal, 20)
             }
             Spacer(minLength: 0)
@@ -103,7 +105,7 @@ struct SzakertokTodaySheet: View {
         .fullScreenCover(item: $keepWizard) { l in
             if let szokasok {
                 SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
-                               onSaved: { if let id = l.experimentId { szokasok.markBuiltIn(id) } },
+                               onSaved: { habitLine = szokasok.errorLine; if let id = l.experimentId { szokasok.markBuiltIn(id) } },
                                keepsDraft: l.keepsDraft)
             }
         }

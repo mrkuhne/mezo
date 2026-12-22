@@ -12,6 +12,8 @@ struct PSzkTodayHero: View {
     var onCheckin: (() -> Void)? = nil
     @Environment(HabitStore.self) private var szokasok: HabitStore?
     @State private var keepWizard: SzWizardLaunch?
+    /// Said by the kept habit's wizard as it closed: it is in, but the resting one is still awake.
+    @State private var habitLine: String?
     @State private var current: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -37,14 +39,14 @@ struct PSzkTodayHero: View {
                              onCheckin: onCheckin)
                 }
             }
-            if let line = store.errorLine {
+            if let line = habitLine ?? store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
             }
         }
         .fullScreenCover(item: $keepWizard) { l in
             if let szokasok {
                 SzokasVarazslo(store: szokasok, draft: l.draft, onClose: { keepWizard = nil },
-                               onSaved: { if let id = l.experimentId { szokasok.markBuiltIn(id) } },
+                               onSaved: { habitLine = szokasok.errorLine; if let id = l.experimentId { szokasok.markBuiltIn(id) } },
                                keepsDraft: l.keepsDraft)
             }
         }

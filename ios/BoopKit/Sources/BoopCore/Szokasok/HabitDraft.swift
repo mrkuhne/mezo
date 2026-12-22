@@ -77,7 +77,8 @@ public struct HabitDraft: Codable, Equatable, Sendable {
         let chain = chains.first { $0.daypart == daypart && $0.isActive } ?? chains.first { $0.daypart == daypart }
         var d = HabitDraft(chainKey: chain?.key ?? daypart)
         d.act = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let last = chain?.habits.last { d.anchor = .habit(last.key) }
+        // opens on the vow, so it needs an anchor: the chain's last habit, or (empty chain) a moment the wizard offers
+        d.anchor = chain?.habits.last.map { .habit($0.key) } ?? .moment(evening ? "Fogat mostam" : "Felkeltem")
         d.celebration = defaultCelebration   // the kept wizard opens at step 7, past the celebration step
         d.step = 7
         return d
@@ -103,15 +104,18 @@ public struct HabitDraft: Codable, Equatable, Sendable {
                            anchorCopy: anchorCopy, mode: mode, metric: metric,
                            skillKey: tick.skill(evening: chain.hue == .evening), xp: xp, framework: "FOGG",
                            anchorHabitKey: anchorKey, celebration: celebration.isEmpty ? nil : celebration,
-                           position: (chain.habits.map(\.position).max() ?? -1) + 1)
+                           position: max(1, (chain.habits.map(\.position).max() ?? 0) + 1))   // the server counts from 1
     }
 
-    /// The same fields as a partial update, for editing.
+    /// The same fields as a partial update, for editing. A built-in habit has no framework, and the server refuses a
+    /// celebration or a link to another habit without one: both go out together, or neither.
     public func patch() -> SzDefPatch {
         var p = SzDefPatch(title: act.trimmingCharacters(in: .whitespacesAndNewlines), xp: xp,
                            celebration: celebration)
+        let framed = !celebration.isEmpty && anchor != nil
+        if framed { p.framework = "FOGG" }
         switch anchor {
-        case .habit(let k)?: p.anchorHabitKey = k
+        case .habit(let k)?: if framed { p.anchorHabitKey = k }
         case .moment(let s)?, .own(let s)?: p.anchorCopy = s; p.anchorHabitKey = ""   // "" clears the old link
         case nil: break
         }
@@ -128,11 +132,13 @@ public struct HabitDraftStore: Sendable {
 
     public func load() -> HabitDraft? {
         guard let data = try? Data(contentsOf: file), let d = try? JSONDecoder().decode(HabitDraft.self, from: data),
-              d.version == HabitDraft.currentVersion else { return nil }
+              d.version == HabitDraft.currentVersion, d.editingDefId == nil else { return nil }
         return d
     }
 
+    /// Keeps a half-done NEW habit; an edit is never kept, so it cannot take the new one's place.
     public func save(_ draft: HabitDraft) {
+        guard draft.editingDefId == nil else { return }
         try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? JSONEncoder().encode(draft).write(to: file, options: .atomic)
     }

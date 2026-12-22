@@ -19,7 +19,7 @@ struct SzokasVarazslo: View {
     @State private var vowBurst = 0
     @State private var landed = false
     @State private var scrolling = false
-    @State private var saving = false
+    @State private var vow = SzWizardSave()
     @State private var saved = 0
     @FocusState private var typing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -58,7 +58,7 @@ struct SzokasVarazslo: View {
         }
     }
 
-    private var canGo: Bool { rules.canGo(vowed: vowed, saving: saving) }
+    private var canGo: Bool { rules.canGo(vowed: vowed, saving: vow.busy) }
 
     // MARK: Body
 
@@ -82,7 +82,7 @@ struct SzokasVarazslo: View {
                         Spacer()
                         Text(editing ? "Szokás szerkesztése" : "Új szokás").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
                         Spacer()
-                        VKCloseButton(label: "Félbehagyom") { close(keep: true) }
+                        VKCloseButton(label: "Félbehagyom") { close() }
                     }
                     .padding(.horizontal, 16).padding(.top, 8)
                     dots.padding(.top, 12)
@@ -103,9 +103,6 @@ struct SzokasVarazslo: View {
                     .id(step)
                     .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                      removal: .move(edge: .leading).combined(with: .opacity)))
-                if let line = store.errorLine, step == count {
-                    Text(line).font(.footnote).foregroundStyle(VK.worse).padding(.horizontal, 20)
-                }
                 Color.clear.frame(height: 24)
             }
         }
@@ -117,7 +114,13 @@ struct SzokasVarazslo: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 if step == 4 { floatingGauge.transition(.move(edge: .bottom).combined(with: .opacity)) }
-                VKButton(step == count ? (saving ? "Mentem…" : editing ? "Mentem" : "Vállalom") : "Tovább") { go(1) }
+                // Above the button, not at the end of the page: a failed save must be seen where it was tapped.
+                if let line = store.errorLine, step == count {
+                    Text(line).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .background(VK.ground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
+                VKButton(step == count ? (vow.busy ? "Mentem…" : editing ? "Mentem" : "Vállalom") : "Tovább") { go(1) }
                     .disabled(!canGo)
                     .opacity(canGo ? 1 : 0.5)
             }
@@ -126,11 +129,12 @@ struct SzokasVarazslo: View {
         }
         .sensoryFeedback(.success, trigger: saved)
         .onAppear(perform: seedOwn)
-        .onChange(of: draft) { _, d in if !saving, keepsDraft { store.drafts?.save(d) } }
+        .onChange(of: draft) { _, d in if !vow.busy, keepsDraft { store.drafts?.save(d) } }
         .vkScheme()
     }
 
     private func seedOwn() {
+        store.clearError()
         if draft.step < 1 { draft.step = 1 }
         if case .own(let s)? = draft.anchor { ownAnchor = s }
         if cheerKey == "own" { ownCheer = draft.celebration }
@@ -139,25 +143,21 @@ struct SzokasVarazslo: View {
 
     private func go(_ d: Int) {
         typing = false
-        if d < 0, step == 1 { close(keep: true); return }
+        if d < 0, step == 1 { close(); return }
         if d > 0, step == count { Task { await save() }; return }
         draft.step = min(max(step + d, 1), count)
         if draft.step == count { landed = false }
     }
 
-    private func close(keep: Bool) {
-        SzWizardRules.close(store, draft, keep: keep, keepsDraft: keepsDraft)
+    private func close() {
+        vow.close(store, draft, keepsDraft: keepsDraft)
         onClose()
     }
 
     private func save() async {
-        saving = true
-        let ok = await SzWizardRules.commit(store, draft, keepsDraft: keepsDraft)
-        saving = false
-        if ok {
-            saved += 1; onSaved()
-            try? await Task.sleep(for: .milliseconds(450)); onClose()
-        }
+        guard await vow.run(store, draft, keepsDraft: keepsDraft) else { return }
+        saved += 1; onSaved()
+        await vow.finish(onClose)
     }
 
     // MARK: Head

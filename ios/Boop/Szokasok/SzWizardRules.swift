@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 import BoopCore
 
 /// The habit wizard's rules, shared by both looks (`SzokasVarazslo` and Porcelán's `PSzokasVarazslo`, row 29b,
@@ -12,7 +13,8 @@ struct SzWizardRules {
 
     var step: Int { min(max(draft.step, 1), Self.count) }
     var chain: SzChainView? { chains.first { $0.key == draft.chainKey } }
-    var szHue: SzHue { chain?.hue ?? (draft.chainKey.contains("esti") ? .evening : .morning) }
+    /// A chain he does not have yet is named by its daypart (`EVENING`), and made on save.
+    var szHue: SzHue { chain?.hue ?? (draft.chainKey == "EVENING" || draft.chainKey.contains("esti") ? .evening : .morning) }
     var editing: Bool { draft.editingDefId != nil }
 
     // MARK: Choices from his chain
@@ -139,9 +141,11 @@ struct SzWizardRules {
 
     // MARK: Saving and closing
 
-    /// Closing mid-way keeps a new habit's draft (never an edit's), unless this launch must not touch his draft.
-    @MainActor static func close(_ store: HabitStore, _ draft: HabitDraft, keep: Bool, keepsDraft: Bool) {
-        if keepsDraft { if keep, draft.editingDefId == nil { store.drafts?.save(draft) } else { store.drafts?.clear() } }
+    /// Closing mid-way keeps a new habit's draft, unless this launch must not touch his draft. An edit is not kept, and
+    /// leaves the half-done new habit as it was.
+    @MainActor static func close(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool) {
+        guard keepsDraft, draft.editingDefId == nil else { return }
+        store.drafts?.save(draft)
     }
 
     /// „Vállalom": saves through the store (its own offline line on failure); after the first vow the chain reminders
@@ -151,5 +155,34 @@ struct SzWizardRules {
         let ok = await store.save(draft, clearingDraft: keepsDraft)
         if ok { Task { await SzokasReminders.refresh(store, askPermission: true, center: center) } }
         return ok
+    }
+}
+
+/// One „Vállalom" of either look's wizard: busy from the tap until the wizard is gone. A success stays busy, because the
+/// page is still there for its celebration and a second tap would make the habit twice; a failure frees it to try again.
+@MainActor @Observable final class SzWizardSave {
+    private(set) var busy = false
+    private var done = false
+    private var closed = false
+
+    func run(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool, center: ReminderCenter = SystemReminderCenter()) async -> Bool {
+        guard !busy else { return false }
+        busy = true
+        let ok = await SzWizardRules.commit(store, draft, keepsDraft: keepsDraft, center: center)
+        if ok { done = true } else { busy = false }
+        return ok
+    }
+
+    /// The celebration's moment, then the wizard goes, unless he closed it himself: another may be open by now.
+    func finish(after pause: Duration = .milliseconds(450), _ onClose: () -> Void) async {
+        try? await Task.sleep(for: pause)
+        if !closed { onClose() }
+    }
+
+    /// Closing once the habit is in keeps nothing half-done.
+    func close(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool) {
+        closed = true
+        guard !done else { return }
+        SzWizardRules.close(store, draft, keepsDraft: keepsDraft)
     }
 }
