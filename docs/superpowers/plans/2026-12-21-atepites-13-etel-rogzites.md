@@ -40,16 +40,14 @@
 
 ## Sorting (owner decision #292)
 
-157 rows: **136 elöl, 7 ajtó mögött, 14 elhagyásra javasolva.** Every control, input, route and state stays.
+157 rows: **140 elöl, 7 ajtó mögött, 10 elhagyásra javasolva** (second cut, 2026-12-22). Every control, input, route and state stays.
 
 **Ajtó mögött (7):** the time chips Most · fél órája · 1 órája · 2 órája · Tegnap · Más időpont and the date picker,
 behind the folded „Mikor etted · Most · Ebéd" row (pick and draft).
 
-**Elhagynám (14, shown text only):** the eyebrow „Rögzítés · Ebéd · 12:30" (the Mikor row says it); „Boop felismeri,
-mi van rajta és mennyi" (spoken as the photo card's hint, with the credit price); the field labels „VAGY ÍRD LE" /
-„SEGÍTS BOOPNAK A FOTÓHOZ" (the prompt says it; spoken); „VAGY LEÍRÁS NÉLKÜL" (spoken as the doors' group);
+**Elhagynám (10, shown text only):** the eyebrow „Rögzítés · Ebéd · 12:30" (the Mikor row says it);
 „A vázlathoz utána is hozzátehetsz…" (the draft shows the doors); „a fotó megvan" (the photo shows it); the drink
-line „Boop abból tanulja…"; „ÖSSZESEN"; „A TÁNYÉRON · 3 tétel"; „A nyilvános adatbázis adagadata…"; on the moment
+line „Boop abból tanulja…"; „ÖSSZESEN"; „A nyilvános adatbázis adagadata…"; on the moment
 sheet „A NAPOD RÉSZE LETT", the time (owner: the time of a logged meal does not matter), „Boop értékelése" (the
 spark says it) and the five stars (the score says it).
 
@@ -60,12 +58,28 @@ része", „nálad szokásos …"), Atlas's guess on „Melyik volt?", „Mennyi
 discard in the foot (the same confirmation); a correction's „Mégsem" is the close (it did the same); „Vissza a naphoz"
 is the moment sheet's close.
 
+## The owner's first round (2026-12-22) and the second cut
+
+He said of the first cut: „ez picit strukturálatlan lett a mostanihoz képest", „nagyon le lett butítva szép design
+szempontból", „a receptek listázáas és a kamra itemek listázása is nagyon egybefgolyik", „hiányzik hogy lássam
+kártyákon a logolt étel makrót és kcalt szépen". The second cut:
+
+- **Every food is its own raised card** (`PMealFoodCard`): recipes, pantry, usual meals; on the draft every line too.
+- **Four value tiles on every food** (`PMealMacroTiles`): protein, carbohydrate, fat, kcal, each on its own soft hue
+  with its clay icon; larger with the icon above on the draft's total, the serving page and the moment sheet. The
+  pantry now shows all four (it showed only kcal); a usual meal shows the sum of its lines, and no tiles when the
+  server sends no lines.
+- **A pantry food wears its food group's drawing** (`PMealGroupArt`, the pantry's existing 17; no new picture).
+- **The first page in groups:** when · the photo card with what Atlas does with it · „Vagy írd le" · „Vagy válassz"
+  with four raised door cards. Four texts of the first drop list came back this way.
+- Recipe photos stay out: the capture has no loaded copy, each would be an extra download on opening the list.
+
 ## Patterns
 
 Composed from the canon; one new arrangement for the owner to see: **a sheet with steps** (`PMealPage`) — the canon's
 sheet with a round back on the top left and the close beside it, for a step inside a sheet (lists, barcode, serving).
-The confirmation card reuses the meal row's grammar (`PEtelMealShelf`): score first on the moment, one line of four
-equal values with the clay macro icons everywhere.
+The confirmation card reuses the meal row's grammar (`PEtelMealShelf`): score first on the moment, four equal
+value tiles with the clay macro icons everywhere.
 
 ## Az én döntéseim
 
@@ -78,7 +92,7 @@ equal values with the clay macro icons everywhere.
 
 ## Kész, ha…
 
-- [ ] Parity: every row above reachable (still or test), the 14 only if he drops them.
+- [ ] Parity: every row above reachable (still or test), the 10 only if he drops them.
 - [ ] Switch off: the old capture and moment sheet unchanged (focused tests green: MealComposer, Drink, Edit,
       MealMoment, ServingConfirm, PorcelanSwitch); one still.
 - [ ] Entries: each entry of the table lands on the new face (stills / walk-through).
