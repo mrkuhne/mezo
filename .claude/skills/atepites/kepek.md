@@ -59,6 +59,7 @@ They replaced the two earlier glossy icons (`flame`, `heart`) under the same nam
 | Szakértők (row 4, 2026-12-21) | `szakertok` three busts (the Ma card) · `kiserlet` a flask · `joslat` a crystal ball on a stand · `velemeny` two speech bubbles — the area's doors, shown by name through `PSzkIcon` (no system symbol, so `PCIconSet.keys` is untouched); the experts' own faces stay the existing icons (`PSzk.symbol`) |
 | Credit (row 7, 2026-12-19) | no new key: `PKredit.symbol` (`ios/Boop/Porcelan/Kredit/PKreditParts.swift`) gives the credit features and the day's earnable items their existing icons (`brain`, `chat`, `sparkle`, `sun`, `calendar`, `horizon`, `moon`, `clipboard`, `etel`, `edzes`, `star`); the mail item's envelope stays drawn |
 | Score tiles (row 14, 2026-12-22) | no new key: `PEOScoreTiles.picture` (`ios/Boop/Porcelan/EtelOldalak/PEOParts.swift`) gives each part of the food score an existing icon: `chart` macros · `kiserlet` processing · `heart` salt and sugar · `jar` fibre · `fat` fat quality · `leaf` plants · `bolt` energy density · `sun` the day · `etel` portion. `heart`, `jar` and `kiserlet` are the nearest fit, not their own picture |
+| Habit wizard (row 29b, 2026-12-22) | `fogkefe` toothbrush · `telefon` phone · `okol` raised fist · `tukor` hand mirror · `ruha` folded clothes — the wizard's anchors, ideas and celebrations; they have system symbols in `PCIconSet.keys` |
 
 Which system symbols each key stands for is the table `PCIconSet.keys` in
 `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` (it mirrors the `symbols` lists of
@@ -90,7 +91,7 @@ an **icon**, a new moment is a **scene**.
    tab size and at row size before keeping it.
 4. **A new scene**: SKILL.md §7 (man and woman, the candidate-2 references, eyes with a target, clothes that fit).
 
-Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **11.19 USD of the owner's 13** (2026-12-21, after row 4's four icons and three scenes).
+Money and the key: SKILL.md §7.4–§7.5. Spent so far on all pictures: **11.64 USD of the owner's 13** (2026-12-22, after row 28's scenes and row 29b's five icons; the exact sum is `assets/manifest/ledger.json`).
 
 ## 6. Open, the owner has not looked through everything
 

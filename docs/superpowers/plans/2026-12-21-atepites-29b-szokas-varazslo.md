@@ -30,21 +30,34 @@ the „láncból" tag, „Ötletek egy koppintásra", „Miből látszik?", the 
 
 ## Kész, ha…
 
-- [ ] Parity: every control, input, route and state of the old wizard reachable (list in the issue); still or test each.
-- [ ] Switch off: the old wizard unchanged (app tests pass, one still).
-- [ ] Entries: new from the Szokások page, the Ma card, the chain editor; edit from a habit page and the chain editor;
+- [x] Parity: every control, input, route and state of the old wizard reachable (list in the issue); still or test each.
+- [x] Switch off: the old wizard unchanged (app tests pass, one still).
+- [x] Entries: new from the Szokások page, the Ma card, the chain editor; edit from a habit page and the chain editor;
       „Atlas javasol" pre-filled (step 2, act / anchor / celebration); kept experiment pre-filled (step 7).
-- [ ] Each step's validation; back keeps the answers; close mid-way keeps a new habit's draft (not an edit's);
+- [x] Each step's validation; back keeps the answers; close mid-way keeps a new habit's draft (not an edit's);
       notifications denied: saving still works, no prompt loop; save failing / offline: the store's line in the foot,
       the draft kept, no queue change.
-- [ ] Looks: light and dark, largest accessibility text, smallest iPhone (keyboard up on the field steps), Reduce Motion.
-- [ ] VoiceOver: every control labelled; the chapter bar names the step; the verdict and the size read out.
-- [ ] Canon and §3 checks on all seven steps.
-- [ ] Gates: `xcodebuild test` BoopKit + Boop; `SzWizardRulesTests`; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row kész, `kanon.md` §10, `kepek.md` (new icons), `docs/features/boop-ios.md`, roadmap,
+- [x] Looks: light and dark, largest accessibility text, smallest iPhone (keyboard up on the field steps), Reduce Motion.
+- [x] VoiceOver: every control labelled; the chapter bar names the step; the verdict and the size read out.
+- [x] Canon and §3 checks on all seven steps.
+- [x] Gates: `xcodebuild test` BoopKit + Boop; `SzWizardRulesTests`; `gen-codemap`; `lint-docs` 0 errors.
+- [x] Books: `terkep.md` row kész, `kanon.md` §10, `kepek.md` (new icons), `docs/features/boop-ios.md`, roadmap,
       decision in `14-decisions.md`, `docs/IZLES.md` if he rejects something.
-- [ ] Review on the most capable model; merged `--no-ff`, pushed, primary checkout fast-forwarded, issue closed,
+- [x] Review on the most capable model; merged `--no-ff`, pushed, primary checkout fast-forwarded, issue closed,
       tracker backup. Phone install: the coordinator, on his word.
+
+**Result (2026-12-22).** Owner's OK: „Mehet" (decision #299). Parity 48 rows: 38 in front, 2 behind, 8 dropped (the OK
+message said 46 / 38 / 1 / 7; two rows were found and sorted later, the drops are the ones he was shown).
+
+- Tests: BoopKit 2207, three timing tests failed under load and passed alone (31 in 3 suites). App: 1348 in 175 suites
+  green without `EsteFlowTests`; that suite passes alone but fails in the full run with and without this row's tests
+  (known, `mezo-r36n9.501`). After the review round only `SzWizardRulesTests` + `EsteFlowTests` ran again: 40 green.
+- Tapped by hand in the simulator: every entry except the chat (it has none), Reduce Motion, close and resume, the failing
+  save. The successful save is proven with a stub transport, not against the live server.
+- Review (fresh context, most capable model): no difference in what is saved; eight findings fixed (double tap on a leaving
+  page, app look not pinned, ground behind the slide, haptic at every letter, the sentence, two weak tests, chain tray,
+  leftover rule copies). Old bugs found on the way: `mezo-r36n9.421.48`, `.49`, `.50`.
+- Not done here: VoiceOver was checked on the accessibility tree, not by ear; the phone install waits for his word.
 
 ## Amire most adsz engedélyt
 
