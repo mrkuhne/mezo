@@ -19,32 +19,43 @@ struct PEODimensionSheet: View {
     let confidence: Double?
     let close: () -> Void
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     private var hue: PCHue { isWeak ? .load : .food }
+
+    /// How much of the score it gives and how much of the plate Atlas saw; nil when the score does not say.
+    private var share: String? {
+        guard let d = entry.dimension, d.weight > 0 || d.coverage != nil else { return nil }
+        return [d.weight > 0 ? "A pontszám \(Int((d.weight * 100).rounded())) %-át adja." : nil,
+                d.coverage.map { subject.seen($0).prefix(1).uppercased() + subject.seen($0).dropFirst() + "." }]
+            .compactMap { $0 }.joined(separator: " ")
+    }
 
     var body: some View {
         PCSheetPage(entry.name, closeLabel: "Kész", onClose: close) {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food, lead: true) {
                 VStack(alignment: .leading, spacing: 12) {
-                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                    let layout = typeSize.isAccessibilitySize
+                        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                    layout {
                         Text(entry.points.map(String.init) ?? "–").font(PCFont.number(40, .semibold, relativeTo: .largeTitle))
                             .foregroundStyle(PC.ink)
                         Text("/ 100").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                        Spacer(minLength: 0)
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                         if isWeak { PCStatusPill("leggyengébb pontja", hue: .load) }
                         else if isStrong { PCStatusPill("legerősebb pontja", hue: .recovery) }
                     }
                     PCBar(fraction: Double(entry.points ?? 0) / 100, hue: hue, height: 9)
-                    if let d = entry.dimension, d.weight > 0 || d.coverage != nil {
-                        Text([d.weight > 0 ? "A pontszám \(Int((d.weight * 100).rounded())) %-át adja." : nil,
-                              d.coverage.map { subject.seen($0).prefix(1).uppercased() + subject.seen($0).dropFirst() + "." }]
-                            .compactMap { $0 }.joined(separator: " "))
+                    if let share {
+                        Text(share)
                             .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(entry.name): \(subject.spokenPoints(entry.points)) pont a százból"
-                                + (isWeak ? ", \(subject.weakest)" : isStrong ? ", \(subject.strongest)" : ""))
+            .accessibilityLabel("\(entry.name): " + (entry.points.map { "\($0) pont a százból" } ?? "nincs adat")
+                                + (isWeak ? ", \(subject.weakest)" : isStrong ? ", \(subject.strongest)" : "")
+                                + (share.map { ". \($0)" } ?? ""))
             block("Mit mér", subject.measures(entry.id))
             block("Miért ennyi", scoreDimensionWhy(entry, subject: subject))
             if let d = entry.dimension, d.points != nil {
@@ -162,6 +173,7 @@ struct PEOFactRow: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(value).font(PCFont.number(16, .semibold, relativeTo: .subheadline)).foregroundStyle(over ? PC.worseText : PC.ink)
                     if !ref.isEmpty { Text(ref).font(PCFont.footnote).foregroundStyle(PC.ink2) }
+                    if over { PCStatusPill("felett", hue: .load) }
                 }
             }
             if let fraction { PCBar(fraction: min(max(fraction, 0), 1), hue: over ? .load : hue, height: 6) }

@@ -9,8 +9,8 @@ import BoopDesign
 // toast stay the old page's own: nothing is forked.
 //
 // Sorted (`elso-valtozat.md` §2): in front only the meal itself — his photo, Atlas's score with its word and sentence,
-// the four values in one line — then one door each for what it was made of, why the score is what it is, and the
-// blood-sugar response. The eight dimensions, the confidence and every ingredient row live on their own pages.
+// the four values and the eight dimensions as tiles (owner, 2026-12-22) — then one door each for what it was made of
+// and the blood-sugar response. What a dimension means and how sure the score is open from its tile.
 
 extension MealDetailPage {
     /// His photo in page size when it is there, else the row picture while it loads; nil = none.
@@ -130,7 +130,7 @@ struct PMealPage: View {
             }
         }
         .navigationDestination(isPresented: $ingredientsOpen) {
-            PMealIngredientsPage(meal: meal) { ingredientsOpen = false }.toolbar(.hidden, for: .navigationBar)
+            PMealIngredientsPage(meal: meal) { ingredientsOpen = false }.vkPage()
         }
         #if DEBUG
         // stills: `-peoDoor ingredients` opens that page once the meal page is up

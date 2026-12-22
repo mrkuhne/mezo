@@ -212,7 +212,7 @@ struct PEOScoreTiles: View {
 
     /// The clay picture of a dimension (`kepek.md`).
     static func picture(_ id: String) -> String {
-        "pc-ico-" + (["macro": "chart", "nova": "kiserlet", "who": "heart", "micro": "jar", "fat_quality": "drop",
+        "pc-ico-" + (["macro": "chart", "nova": "kiserlet", "who": "heart", "micro": "jar", "fat_quality": "fat",
                       "plant_diversity": "leaf", "energy_density": "bolt", "context": "sun", "portion": "etel"][id] ?? "sparkle")
     }
 

@@ -9,14 +9,14 @@ import BoopDesign
 // page's own: nothing is forked.
 //
 // Sorted (`elso-valtozat.md` §2): in front the recipe itself — its photo, Atlas's score with its word and sentence, one
-// serving's four values, the time and the servings — the one action „Megeszem 1 adagot", and an allergen or sensitivity
-// mark only when one asks for attention. Then one door each for the ingredients, the method and why the score is what
-// it is. The times he ate it sit behind the clock in the head; the photo's three actions behind the camera.
+// serving's four values, the time and the servings — the one action „Megeszem 1 adagot", an allergen or sensitivity
+// mark only when one asks for attention, and the score's dimensions as tiles (owner, 2026-12-22). Then one door each for
+// the ingredients, the method and how it fits his day. The times he ate it sit behind the clock in the head; the photo's three actions behind the camera.
 
 extension RecipeDetailPage {
     @ViewBuilder var porcelain: some View {
         if let recipe {
-            PRecipePage(recipe: recipe, photo: store.large(.recipe(recipe.id)) ?? store.recipeImages[recipe.id],
+            PRecipePage(recipe: recipe, door: $recipeDoor, photo: store.large(.recipe(recipe.id)) ?? store.recipeImages[recipe.id],
                         profile: store.profile, breakdown: breakdown, state: breakdownState,
                         impact: recipeDayImpact(day: store.day, todayYmd: store.currentFood?.ymd(Date()) ?? "", serving: recipe.perServing),
                         rank: recipeRank(id: recipe.id, recipes: store.recipes),
@@ -50,17 +50,25 @@ extension RecipeDetailPage {
                     Button("Törlöm a fotót", role: .destructive) { Task { show(await store.removeRecipeImage(recipe.id)) } }
                     Button("Mégsem", role: .cancel) {}
                 } message: { Text("A recept marad, csak a fotója törlődik.") }
-                .task(id: recipeId) { await loadExtras(recipe) }
+                .onChange(of: recipeId, initial: true) { startExtras(recipe) }
                 .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
                 .mealMoment(moment)
                 .onAppear {
                     moment.onToast = { toast = $0 }
                     moment.onClear = { if toast == $0 { toast = nil } }
                     moment.onRefresh = { onLogged() }
+                    startExtras(recipe)
+                    if proseWriting, proseTask == nil { followProse(recipe) }
                 }
-                .onDisappear { moment.undo.commitAllNow() }
+                .onDisappear {
+                    // covered by one of its own pages: the recipe is still open, so nothing ends here
+                    guard recipeDoor == nil else { return }
+                    extrasTask?.cancel(); extrasTask = nil; extrasFor = nil
+                    proseTask?.cancel(); proseTask = nil
+                    moment.undo.commitAllNow()
+                }
                 .onChange(of: scenePhase) { _, phase in if phase == .background { moment.undo.commitAllNow() } }
-                .task(id: proseWriting) { if proseWriting { await pollProse(recipe) } }
+                .onChange(of: proseWriting) { followProse(recipe) }
                 #if DEBUG
                 // stills: `-peoLog sheet|details` logs one serving; `details` then takes the moment sheet's „Részletek"
                 .task {
@@ -79,10 +87,26 @@ extension RecipeDetailPage {
             }
         }
     }
+
+    /// Loads the evaluation, the times he ate it and his vote once per opening, whatever page of the recipe is shown.
+    private func startExtras(_ r: Recipe) {
+        guard extrasFor != r.id else { return }
+        extrasFor = r.id
+        extrasTask?.cancel()
+        extrasTask = Task { await loadExtras(r) }
+    }
+
+    /// Waits for the explanation Atlas is still writing, or stops waiting.
+    private func followProse(_ r: Recipe) {
+        proseTask?.cancel()
+        proseTask = proseWriting ? Task { await pollProse(r) } : nil
+    }
 }
 
 struct PRecipePage: View {
     let recipe: Recipe
+    /// Which of its own pages is open: the host keeps it, so it knows the recipe is only covered, not closed.
+    @Binding var door: Door?
     let photo: UIImage?
     let profile: SensitivityProfile?
     let breakdown: RecipeBreakdown?
@@ -108,8 +132,7 @@ struct PRecipePage: View {
     let onDimension: (DimensionEntry) -> Void
     let onClose: () -> Void
 
-    private enum Door: Hashable { case ingredients, steps, fit, history }
-    @State private var door: Door?
+    enum Door: Hashable { case ingredients, steps, fit, history }
 
     private var scored: MealBreakdown? { state == .ready ? breakdown?.breakdown : nil }
     private var points: Int? { scored.map { Int(($0.value * 100).rounded()) } ?? etelPoints(recipe.fit) }
@@ -163,13 +186,13 @@ struct PRecipePage: View {
                 case .fit:
                     if let b = scored {
                         PEtelBackPage(title: "Illik a napodba?", onClose: { door = nil }) {
-                            PRecipeScoreExtras(recipe: recipe, breakdown: breakdown, scored: b, impact: impact, rank: rank,
+                            PRecipeScoreExtras(breakdown: breakdown, scored: b, impact: impact, rank: rank,
                                                vote: vote, onVote: onVote)
                         }
                     }
                 }
             }
-            .toolbar(.hidden, for: .navigationBar)
+            .vkPage()
         }
         #if DEBUG
         // stills: `-peoDoor ingredients|steps|fit|history` opens that page once the evaluation is in
@@ -327,6 +350,7 @@ struct PRecipeIngredientsPage: View {
     let recipe: Recipe
     let profile: SensitivityProfile?
     let onClose: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PEtelBackPage(title: "Hozzávalók", onClose: onClose) {
@@ -344,7 +368,15 @@ struct PRecipeIngredientsPage: View {
                 }
             }
             allergens
+            VStack(alignment: .leading, spacing: 12) {
+                PCGroupHead("Feldolgozottság")
+                PCWell { Text("NOVA \(recipe.nova): \(novaWords(recipe.nova))").font(PCFont.body).foregroundStyle(PC.ink) }
+            }
         }
+    }
+
+    private func novaWords(_ n: Int) -> String {
+        switch n { case 1: "alig feldolgozott"; case 2: "konyhai alapanyag"; case 3: "feldolgozott"; default: "ultra-feldolgozott" }
     }
 
     private func amount(_ i: RecipeIngredient) -> String {
@@ -361,9 +393,11 @@ struct PRecipeIngredientsPage: View {
                     VStack(spacing: 0) {
                         ForEach(Array(facts.enumerated()), id: \.element.id) { k, f in
                             if k > 0 { PCRule(inset: 16) }
-                            HStack(spacing: 10) {
+                            let layout = typeSize.isAccessibilitySize
+                                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+                            layout {
                                 Text(f.name).font(PCFont.body).foregroundStyle(f.state == .noData ? PC.ink2 : PC.ink)
-                                Spacer(minLength: 8)
+                                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
                                 switch f.state {
                                 case .contains: PCStatusPill("tartalmazza", hue: .load)
                                 case .traces: PCStatusPill("nyomokban", hue: .food)
@@ -371,6 +405,7 @@ struct PRecipeIngredientsPage: View {
                                 }
                             }
                             .padding(.horizontal, 16).padding(.vertical, 11)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                             .accessibilityElement(children: .combine)
                         }
                         ForEach(processed) { b in
@@ -468,16 +503,16 @@ struct PRecipeHistoryPage: View {
     }
 }
 
-/// What the recipe's „Miért ennyi?" page adds under the dimensions: what it suits, what one serving would do to today,
-/// where it stands among his recipes, how it could be better, how processed it is, and whether the explanation helped.
+/// The recipe's „Illik a napodba?" page: what it suits, what one serving would do to today, where it stands among his
+/// recipes, how it could be better, and whether the explanation helped.
 struct PRecipeScoreExtras: View {
-    let recipe: Recipe
     let breakdown: RecipeBreakdown?
     let scored: MealBreakdown
     let impact: DayImpact?
     let rank: RecipeRank?
     let vote: Bool?
     let onVote: (Bool?) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let fits = fitsLine {
@@ -486,10 +521,6 @@ struct PRecipeScoreExtras: View {
         if let impact { today(impact) }
         if let rank { place(rank) }
         if !scored.improve.isEmpty { tips }
-        VStack(alignment: .leading, spacing: 12) {
-            PCGroupHead("Feldolgozottság")
-            PCWell { Text("NOVA \(recipe.nova): \(novaWords(recipe.nova))").font(PCFont.body).foregroundStyle(PC.ink) }
-        }
         if let summary = scored.summary, !summary.isEmpty { feedback }
     }
 
@@ -498,10 +529,6 @@ struct PRecipeScoreExtras: View {
         guard let fits = breakdown?.fitsFor, !fits.isEmpty else { return nil }
         let line = fits.map(recipeFitLabel).joined(separator: ", ")
         return line.prefix(1).uppercased() + line.dropFirst() + "."
-    }
-
-    private func novaWords(_ n: Int) -> String {
-        switch n { case 1: "alig feldolgozott"; case 2: "konyhai alapanyag"; case 3: "feldolgozott"; default: "ultra-feldolgozott" }
     }
 
     private func today(_ impact: DayImpact) -> some View {
@@ -526,9 +553,13 @@ struct PRecipeScoreExtras: View {
         let unit = row.key == .kcal ? "kcal" : "g"
         let hue: PCHue = switch row.key { case .protein: .protein; case .carbs: .carbs; case .fat: .fat; case .kcal: .food }
         return VStack(alignment: .leading, spacing: 7) {
-            HStack(spacing: 8) {
+            let layout = typeSize.isAccessibilitySize
+                ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 8))
+            layout {
                 PEtelMacroIcon(macro: row.key, size: 18)
-                Spacer(minLength: 6)
+                Text("eddig \(eaten) \(unit)").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 6) }
+                if over, let t = row.target { PCStatusPill("\(after - Int(t.rounded())) \(unit) felett", hue: .load) }
                 Text(row.target.map { "\(after) / \(Int($0.rounded())) \(unit)" } ?? "\(after) \(unit)")
                     .font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(over ? PC.worseText : PC.ink)
             }
@@ -563,9 +594,9 @@ struct PRecipeScoreExtras: View {
             PCGroupHead("A receptjeid között")
             PCWell {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("A \(rank.of) recepted közül a \(rank.position). legjobb.").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    Text(PEO.rankLine(position: rank.position, of: rank.of)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     if let s = rank.standout {
-                        Text("\(["Fehérjében", "Szénhidrátban", "Zsírban"][[DayMacro.protein, .carbs, .fat].firstIndex(of: s.macro) ?? 0]) a \(s.position). egy adagra.")
+                        Text("\(["Fehérjében", "Szénhidrátban", "Zsírban"][[DayMacro.protein, .carbs, .fat].firstIndex(of: s.macro) ?? 0]) \(hungarianArticle(s.position).lowercased()) \(s.position). egy adagra.")
                             .font(PCFont.body).foregroundStyle(PC.ink2)
                     }
                 }
@@ -601,9 +632,11 @@ struct PRecipeScoreExtras: View {
     }
 
     private var feedback: some View {
-        HStack(spacing: 10) {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             Text("Hasznos volt ez az értékelés?").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 4)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 4) }
             PCChip("Igen", selected: vote == true) { onVote(vote == true ? nil : true) }
             PCChip("Nem", selected: vote == false) { onVote(vote == false ? nil : false) }
         }

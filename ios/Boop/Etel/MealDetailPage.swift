@@ -32,7 +32,7 @@ struct MealDetailPage: View {
     var title: String { mealTitle(meal, slotLabel: label) }
     var online: Bool { ritmus?.online ?? true }
     /// The head: the large picture (own photo, else the one recipe's), the row picture while it loads; nil = the sky.
-    var photo: Image? { (store.largeKey(of: meal).flatMap(store.large) ?? store.picture(of: meal)).map { Image(uiImage: $0) } }
+    private var photo: Image? { (store.largeKey(of: meal).flatMap(store.large) ?? store.picture(of: meal)).map { Image(uiImage: $0) } }
     private var time: String {
         let f = DateFormatter(); f.dateFormat = "HH:mm"; f.locale = Locale(identifier: "hu_HU"); return f.string(from: meal.loggedAt)
     }

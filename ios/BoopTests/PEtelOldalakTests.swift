@@ -4,8 +4,8 @@ import UIKit
 import BoopCore
 @testable import Boop
 
-/// The one-line door texts of the Porcelán meal and recipe pages (row 14, `mezo-r36n9.421.45`): each card in front tells
-/// the state of its thing in one plain sentence, from the data the old page already shows — nothing invented.
+/// The small texts of the Porcelán meal and recipe pages (row 14, `mezo-r36n9.421.45`): what VoiceOver says for a card
+/// that shows only its name, the rank sentence, the marks in front, and a clay picture for every dimension.
 @MainActor
 struct PEtelOldalakTests {
     @Test func ingredientLineNamesTheFirstThreeAndCountsTheRest() {
@@ -25,6 +25,11 @@ struct PEtelOldalakTests {
         let pictures = ids.map(PEOScoreTiles.picture)
         #expect(Set(pictures).count == ids.count)
         for p in pictures { #expect(UIImage(named: p) != nil, "\(p)") }
+    }
+
+    @Test func rankLineTakesTheRightArticles() {
+        #expect(PEO.rankLine(position: 1, of: 5) == "Az 5 recepted közül az 1. legjobb.")
+        #expect(PEO.rankLine(position: 2, of: 4) == "A 4 recepted közül a 2. legjobb.")
     }
 
     @Test func stepsLineJoinsTheCountAndTheTime() {

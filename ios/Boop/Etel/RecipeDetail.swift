@@ -56,9 +56,16 @@ struct RecipeDetailPage: View {
     private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The room look it was opened with (Étel or Kaja); its drawer keeps it.
-    @Environment(\.nkRoomLook) var look
+    @Environment(\.nkRoomLook) private var look
 
     enum LoadState { case loading, ready, unavailable }
+
+    // The Porcelán face opens its parts by pushing, and a push ends the covered page's own tasks: its load and its wait
+    // for the explanation are kept here instead, and end only when the recipe itself is closed.
+    @State var recipeDoor: PRecipePage.Door?
+    @State var extrasTask: Task<Void, Never>?
+    @State var extrasFor: UUID?
+    @State var proseTask: Task<Void, Never>?
 
     var recipe: Recipe? { store.recipes.first { $0.id == recipeId } }
 

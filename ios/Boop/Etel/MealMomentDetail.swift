@@ -21,7 +21,7 @@ struct MealMomentDetail: View {
     private var store: EtelStore { hostStore ?? own }
 
     var body: some View {
-        // The Porcelán page opens its own pages (what it was made of, why the score) by pushing: a cover has no stack of
+        // The Porcelán page opens what it was made of by pushing: a cover has no stack of
         // its own, so with the switch on it gets one. The old page pushes nothing.
         if PorcelanLook.on { NavigationStack { page.toolbar(.hidden, for: .navigationBar) } } else { page }
     }

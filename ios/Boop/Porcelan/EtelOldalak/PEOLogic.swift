@@ -27,6 +27,11 @@ enum PEO {
         return s.prefix(1).lowercased() + s.dropFirst()
     }
 
+    /// „Az 5 recepted közül a 2. legjobb." with both articles right.
+    static func rankLine(position: Int, of: Int) -> String {
+        "\(hungarianArticle(of)) \(of) recepted közül \(hungarianArticle(position).lowercased()) \(position). legjobb."
+    }
+
     /// „6 lépés, 35 perc" — the „Elkészítés" door.
     static func stepsLine(steps: Int, time: String?) -> String? {
         let parts = [steps > 0 ? "\(steps) lépés" : nil, time].compactMap { $0 }
