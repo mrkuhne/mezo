@@ -39,6 +39,9 @@ public enum PCIconSet {
         "volleyball.fill": "volleyball", "figure.walk": "walk", "shoeprints.fill": "walk", "applewatch": "watch",
         "applewatch.watchface": "watch", "sportscourt": "whistle", "sportscourt.fill": "whistle", "wineglass": "wine",
         "wineglass.fill": "wine",
+        // the habit wizard's choices (round s24i, row 29b)
+        "mouth.fill": "fogkefe", "iphone": "telefon", "hand.raised.fill": "okol", "face.smiling.inverse": "tukor",
+        "tshirt.fill": "ruha",
     ]
     /// DEBUG `-pcIcons NO` shows the drawn symbols again, to compare.
     private static let allowed = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")

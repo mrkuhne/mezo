@@ -11,7 +11,7 @@ enum PSzWizardIcons {
         switch o.title {
         case "Felkeltem": return "sun.horizon.fill"
         case "Megittam a kávét": return "cup.and.saucer.fill"
-        case "Fogat mostam": return "drop.fill"
+        case "Fogat mostam": return "mouth.fill"
         case "Megvacsoráztam": return "fork.knife"
         case "Ágyba bújtam": return "bed.double.fill"
         default: return "pencil"                        // „Saját szavakkal": the drawn pencil, as every edit control
@@ -24,16 +24,16 @@ enum PSzWizardIcons {
         if t.contains("levegő") { return "lungs.fill" }
         if t.contains("fény") { return "sun.max.fill" }
         if t.contains("olvas") { return "book.pages.fill" }
-        if t.contains("telefon") { return "moon.fill" }
-        if t.contains("ruh") { return "checklist" }
+        if t.contains("telefon") { return "iphone" }
+        if t.contains("ruh") { return "tshirt.fill" }
         return fallback
     }
 
     static func cheer(_ key: String) -> String {
         switch key {
-        case "Ökölrázás": return "trophy.fill"
+        case "Ökölrázás": return "hand.raised.fill"
         case "„Igen!”": return "bubble.left.fill"
-        case "Mosoly a tükörbe": return "sparkles"
+        case "Mosoly a tükörbe": return "face.smiling.inverse"
         case "Mély levegő": return "lungs.fill"
         default: return "pencil"
         }
@@ -357,6 +357,8 @@ struct PSzEffortVerdict: View {
             }
             .frame(height: 22, alignment: .bottom)
             Text(Self.words[level]).font(PCFont.group).foregroundStyle(PC.ink).contentTransition(.interpolate)
+            Text("ennyibe kerül most a szokás").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
         .animation(PCMotion.component, value: level)

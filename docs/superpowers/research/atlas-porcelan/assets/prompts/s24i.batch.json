@@ -1,0 +1,286 @@
+{
+ "round": "s24i",
+ "round_cap_usd": 0.2,
+ "jobs": [
+  {
+   "id": "pc-ico-fogkefe-s24i",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: fogkefe",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky toothbrush standing at a slight diagonal tilt: a thick rounded handle in dusty denim blue, a short fat rounded head with a block of plump warm cream white bristles facing left, one small soft swirl of muted peach toothpaste on top of the bristles. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 77129,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-fogkefe-s24i.png"
+  },
+  {
+   "id": "pc-ico-telefon-s24i",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: telefon",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky mobile phone standing upright seen from the front: a thick slab with very rounded corners, a fat dusty denim blue frame, a plain blank warm cream white screen and one small muted peach crescent moon shape embossed in the middle of the screen. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 55480,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-telefon-s24i.png"
+  },
+  {
+   "id": "pc-ico-okol-s24i",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: okol",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single raised fist held up in celebration seen from the front, very simplified and smooth like a sculpture: four fat rounded folded fingers side by side in a row and a thick thumb folded across them, the hand in warm cream white, on a short thick dusty denim blue cuff. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 72866,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-okol-s24i.png"
+  },
+  {
+   "id": "pc-ico-tukor-s24i",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: tukor",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky round hand mirror standing upright: a thick round dusty denim blue frame with a short fat handle below, a warm cream white mirror face with one simple wide smile curve embossed on it in muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 80440,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-tukor-s24i.png"
+  },
+  {
+   "id": "pc-ico-ruha-s24i",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: ruha",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single neat pile of three folded garments seen from the front: three thick puffy rounded folded cloth slabs stacked on top of each other with soft fold edges at the front, the bottom one dusty denim blue, the middle one warm cream white, the top one muted peach with a small folded shirt collar. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 25581,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-ruha-s24i.png"
+  },
+  {
+   "id": "pc-ico-fogkefe-s24i-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: fogkefe",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky toothbrush standing at a slight diagonal tilt: a thick rounded handle in dusty denim blue, a short fat rounded head with a block of plump warm cream white bristles facing left, one small soft swirl of muted peach toothpaste on top of the bristles. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 17123,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-fogkefe-s24i-2.png"
+  },
+  {
+   "id": "pc-ico-telefon-s24i-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: telefon",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky mobile phone standing upright seen from the front: a thick slab with very rounded corners, a fat dusty denim blue frame, a plain blank warm cream white screen and one small muted peach crescent moon shape embossed in the middle of the screen. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 25794,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-telefon-s24i-2.png"
+  },
+  {
+   "id": "pc-ico-okol-s24i-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: okol",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single raised fist held up in celebration seen from the front, very simplified and smooth like a sculpture: four fat rounded folded fingers side by side in a row and a thick thumb folded across them, the hand in warm cream white, on a short thick dusty denim blue cuff. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 45619,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-okol-s24i-2.png"
+  },
+  {
+   "id": "pc-ico-tukor-s24i-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: tukor",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single chunky round hand mirror standing upright: a thick round dusty denim blue frame with a short fat handle below, a warm cream white mirror face with one simple wide smile curve embossed on it in muted peach. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 69522,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-tukor-s24i-2.png"
+  },
+  {
+   "id": "pc-ico-ruha-s24i-2",
+   "kind": "image",
+   "family": "PORCELAN",
+   "concepts": [
+    "porcelan"
+   ],
+   "screens": [
+    "Szokások"
+   ],
+   "purpose": "Icon set: ruha",
+   "endpoint": "blackforestlabs/flux-3/klein/text-to-image",
+   "unit_price_usd": 0.009,
+   "price_usd": 0.009,
+   "price_source": "model page: $0.009 per image at 1K",
+   "input": {
+    "prompt": "A single neat pile of three folded garments seen from the front: three thick puffy rounded folded cloth slabs stacked on top of each other with soft fold edges at the front, the bottom one dusty denim blue, the middle one warm cream white, the top one muted peach with a small folded shirt collar. It is rendered as a soft matte 3D app icon in a sculpted matte clay-and-porcelain style: smooth chunky rounded forms with softly bevelled edges, thick sturdy parts, no thin or fragile details, matte clay surface with a faint satin sheen. Colours only from this palette: dusty denim blue, warm cream white, soft sand beige and a little muted peach. It is the only thing in the picture, front view seen very slightly from above, bold simple silhouette that stays readable when the icon is tiny, centered with generous empty margin, soft key light from the upper left, no cast shadow, isolated on a plain flat uniform very light grey background, nothing else in the picture, every surface plain and undecorated, refined and grown-up, not a toy, high detail.",
+    "image_size": {
+     "width": 1024,
+     "height": 1024
+    },
+    "num_images": 1,
+    "seed": 81756,
+    "enable_prompt_expansion": false,
+    "output_format": "png"
+   },
+   "out": "raw/s24i/pc-ico-ruha-s24i-2.png"
+  }
+ ]
+}

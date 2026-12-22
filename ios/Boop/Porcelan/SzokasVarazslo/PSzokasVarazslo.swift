@@ -31,8 +31,11 @@ struct PSzokasVarazslo: View {
     /// The step's name, spoken by the chapter bar (the old wizard's eyebrow).
     private static let names = ["Lánc", "Horgony", "Pici tett", "Nehézség", "Pipálás", "Ünneplés", "Vállalom"]
     private var mark: PCStepMark {
-        PCStepMark(chapter: step - 1, of: SzWizardRules.count, fraction: 1, name: Self.names[step - 1])
+        PCStepMark(chapter: step - 1, of: SzWizardRules.count, fraction: 1,
+                   name: "\(rules.editing ? "Szokás szerkesztése" : "Új szokás"), \(Self.names[step - 1])")
     }
+    /// The old bar's name, in sight only where it says something the page does not: that he is rewriting a habit.
+    private var why: String? { rules.editing ? "Szokás szerkesztése" : nil }
 
     var body: some View {
         ZStack {
@@ -76,7 +79,7 @@ struct PSzokasVarazslo: View {
 
     private var chainPage: some View {
         let lanes = store.chains.filter(\.isActive)
-        return PCStepPage("Melyik láncba kerül?", scene: rules.szHue == .evening ? "este" : "reggel", mark: mark, onBack: back) {
+        return PCStepPage("Melyik láncba kerül?", why: why, scene: rules.szHue == .evening ? "este" : "reggel", mark: mark, onBack: back) {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 ForEach(lanes) { c in
@@ -94,7 +97,7 @@ struct PSzokasVarazslo: View {
     // MARK: 2 · Horgony
 
     private var anchorPage: some View {
-        PCStepPage("Mi után jön?", scene: "naptar", mark: mark, figureShown: !typing, onBack: back) {
+        PCStepPage("Mi után jön?", why: why, scene: "naptar", mark: mark, figureShown: !typing, onBack: back) {
             VStack(spacing: 10) {
                 ForEach(rules.anchors) { o in
                     PIChoiceRow(symbol: PSzWizardIcons.anchor(o, chain: rules.chain, hue: rules.szHue), title: o.title, line: o.key.hasPrefix("m:") ? nil : o.line,
@@ -120,7 +123,7 @@ struct PSzokasVarazslo: View {
     // MARK: 3 · Pici tett
 
     private var actPage: some View {
-        PCStepPage("Mi a pici tett?", scene: "iras", mark: mark, figureShown: !typing, onBack: back) {
+        PCStepPage("Mi a pici tett?", why: why, scene: "iras", mark: mark, figureShown: !typing, onBack: back) {
             PCFieldTray {
                 PCField("A tett", text: $draft.act, prompt: "pl. kiiszom egy pohár vizet", last: true) { if canGo { go(1) } }
                     .focused($typing)
@@ -146,7 +149,7 @@ struct PSzokasVarazslo: View {
 
     private var effortPage: some View {
         let level = rules.effortLevel
-        return PCStepPage("Mennyire nehéz?", mark: mark, onBack: back) {
+        return PCStepPage("Mennyire nehéz?", why: why, mark: mark, onBack: back) {
             PSzEffortVerdict(level: level)
             VStack(spacing: 0) {
                 ForEach(Array(SzChoices.effortQuestions.enumerated()), id: \.offset) { k, q in
@@ -165,7 +168,7 @@ struct PSzokasVarazslo: View {
 
     private var tickPage: some View {
         let metric = rules.derivedMetric
-        return PCStepPage("Honnan tudjuk, hogy megvolt?", scene: "cel", mark: mark, onBack: back) {
+        return PCStepPage("Honnan tudjuk, hogy megvolt?", why: why, scene: "cel", mark: mark, onBack: back) {
             PCChoiceTiles([true, false], selected: metric == nil, name: { $0 ? "Én pipálom" : "Az adataimból" },
                           hint: { $0 ? "Egy koppintás a Ma oldalon" : "Magától kipipálódik" },
                           onPick: { manual in
@@ -194,7 +197,7 @@ struct PSzokasVarazslo: View {
     // MARK: 6 · Ünneplés
 
     private var cheerPage: some View {
-        PCStepPage("Hogyan ünnepled?", scene: "siker", mark: mark, figureShown: !typing, onBack: back) {
+        PCStepPage("Hogyan ünnepled?", why: why, scene: "siker", mark: mark, figureShown: !typing, onBack: back) {
             VStack(spacing: 10) {
                 ForEach(rules.cheerOptions) { o in
                     PIChoiceRow(symbol: PSzWizardIcons.cheer(o.key), title: o.title, picked: rules.cheerKey == o.key) {
@@ -220,7 +223,7 @@ struct PSzokasVarazslo: View {
     private var vowPage: some View {
         let r = rules
         // no scene: the chain itself is the picture of this page, and the promise stays on the first screen
-        return PCStepPage("Ilyen lesz a láncod", mark: mark, onBack: back) {
+        return PCStepPage("Ilyen lesz a láncod", why: why, mark: mark, onBack: back) {
             PSzRecipe(anchor: r.anchorText, act: draft.act, cheer: draft.celebration)
             if !r.editing {
                 PSzVowRow(line: r.vowLine, vowed: vowed) { vowed.toggle() }

@@ -53,3 +53,60 @@ the „láncból" tag, „Ötletek egy koppintásra", „Miből látszik?", the 
   folded clothes), round `s24i`; ledger about 11.2 USD before, at most 11.4 after (ceiling 13).
 - Small listed edits outside the folder: `ios/Boop/Szokasok/SzokasVarazslo.swift` (door + rules), the DEBUG still hooks
   in `Porcelan/Szokasok/PSzokasokPage.swift` and `Porcelan/Ma/PMaPage.swift`; `PCIconSet.keys` lines for new icons.
+
+## Parity list (old `SzokasVarazslo` against `PSzokasVarazslo`)
+
+E = in front, A = behind (one step or VoiceOver away), X = dropped with the owner's OK (2026-12-22, „Mehet").
+
+| # | Element of the old wizard | Where now |
+|---|---|---|
+| 1 | Back, answers kept | E round back button on steps 2–7; step 1 had „back = close", now the round close does it |
+| 2 | Leave half-way („Félbehagyom"), new draft kept | E round close on every step |
+| 3 | „Új szokás" / „Szokás szerkesztése" | E as a line under the title when editing; A chapter bar's label when new |
+| 4 | Progress dots, „n. lépés a 7-ből" | E chapter bar |
+| 5 | Floating icon of the step | X |
+| 6 | Step name (Lánc, Horgony …) | A chapter bar's label |
+| 7 | The question | E |
+| 8 | Grey line under the question | X |
+| 9 | The habit sentence filling up | A whole on the last step |
+| 10 | „Tovább" / „Vállalom" / „Mentem", disabled until the step is answered | E |
+| 11 | Saving state | E spinner in the action |
+| 12 | The store's failure line on the last step | E above the action |
+| 13 | Draft saved after every answer | same store call |
+| 14 | Chain tiles (a change clears anchor and rest) | E |
+| 15 | Beads per habit, open bead for the new one | E |
+| 16 | „van hely" / „tele, egy pihen" | E |
+| 17 | Chain locked when editing | E |
+| 18 | Why this chain | E note |
+| 19 | „Kész: …" anchors of the last two habits, „a lánc n. szeme" | E |
+| 20 | „láncból" tag | X |
+| 21 | Moments of the day | E |
+| 22 | „minden reggel / minden este" | X |
+| 23 | „Saját szavakkal", „bármi, ami naponta megvan" | E |
+| 24 | Own anchor's field | E |
+| 25 | Why it is a good anchor | E note |
+| 26 | The act's field | E |
+| 27 | Size verdict „pici, jó" / „lehetne kisebb" | E the note's title |
+| 28 | Microphone tip | X |
+| 29 | „Ötletek egy koppintásra" | X |
+| 30 | Four ideas per chain | E |
+| 31 | Why so small | E note |
+| 32 | Four effort questions | E |
+| 33 | Three grades each | E |
+| 34 | Live gauge, „ennyibe kerül most a szokás" | E above the questions |
+| 35 | What the effort means | E note |
+| 36 | „Én pipálom" / „Az adataimból" with their hints | E |
+| 37 | „Miből látszik?" | X |
+| 38 | The data chips | E |
+| 39 | Why | E note |
+| 40 | Four celebrations | E |
+| 41 | Own celebration and its field | E |
+| 42 | Why celebrate | E note |
+| 43 | „Melyik pihenjen?" on a full chain | E note |
+| 44 | Tap a habit to rest it, tap again to undo | E |
+| 45 | The chain with the new / edited / resting habit | E |
+| 46 | The vow with its start | E |
+| 47 | Burst at the vow | X |
+| 48 | What happens next (new / edit) | E note |
+
+48 elements: 38 in front, 2 behind, 8 dropped. (The OK message said 46 / 38 / 1 / 7.)

@@ -124,9 +124,10 @@ struct SzWizardRules {
 
     /// „Vállalom": saves through the store (its own offline line on failure); after the first vow the chain reminders
     /// are worth asking for (once; the system remembers the answer).
-    @MainActor static func commit(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool) async -> Bool {
+    @MainActor static func commit(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool,
+                                  center: ReminderCenter = SystemReminderCenter()) async -> Bool {
         let ok = await store.save(draft, clearingDraft: keepsDraft)
-        if ok { Task { await SzokasReminders.refresh(store, askPermission: true) } }
+        if ok { Task { await SzokasReminders.refresh(store, askPermission: true, center: center) } }
         return ok
     }
 }
