@@ -60,6 +60,19 @@ on Ma / Napló is offered as a follow-up.
 
 No control, input, route or state is dropped.
 
+## The owner's round, 2026-12-22 (overrides the sorting above)
+
+> „tetszik, de subtlte nem kell a kártyákra elég a cím. a makrók, kcal, és a miért ennyiben lévő értékelések viszont
+> jöjjenek ki a főloldalra kérlek , az az eredetiben tetszett."
+
+- Doors show only their name; their state is VoiceOver's value.
+- Energy and the three macros: four pressed-in tiles on the page (`PEOMacroTiles`), out of the lead card. On a recipe
+  under the head „1 adag".
+- The dimensions: raised tiles on the page, four in a row (`PEOScoreTiles`), a tap opens the same sheet. The page
+  behind „Miért ennyi?" is gone; how sure the score is moved into the dimension's sheet.
+- The recipe's other blocks (good for, „Ha ma megennéd", rank, tips, processing, vote) stay one tap away, behind
+  „Illik a napodba?".
+
 ## Az én döntéseim
 
 1. **Lead card = the food:** his photo on top of the one honey card, then seal, name, word, sentence, the macro line.
@@ -74,7 +87,7 @@ No control, input, route or state is dropped.
 5. **Allergen mark:** a drawn warning sign in the attention well (no clay icon exists for it; no picture spent).
 6. Clay icons reused: basket (ingredients), clipboard (steps), chart (why), pulse (glucose), clock (when), camera.
 
-New patterns (two): **the food-photo lead card** and **the „1 adag" mark** on a macro line.
+New patterns (two): **the food-photo lead card** and **the score tiles** (with the value tiles above them).
 
 ## Kész, ha…
 
