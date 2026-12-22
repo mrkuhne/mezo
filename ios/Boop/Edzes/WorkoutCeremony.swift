@@ -72,14 +72,16 @@ struct WorkoutCeremony: View {
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
                 if PorcelanLook.on { PCGround().ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
-                if details {
+                if PorcelanLook.on {
+                    // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
+                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                                           pass: pass, onSkip: { finishPass() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
+                } else if details {
                     WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
                         .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
                 } else {
-                    Group {
-                        if PorcelanLook.on { pStepOne(safeTop: safeTop) } else { stepOne(width: g.size.width, k: k, safeTop: safeTop) }
-                    }
+                    stepOne(width: g.size.width, k: k, safeTop: safeTop)
                         .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
                 }
             }
@@ -102,6 +104,12 @@ struct WorkoutCeremony: View {
         pass.skip()
         steppedAt = toDetails ? .now : nil
         withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
+    }
+
+    /// The tap that finishes the pass on the one page: its double must not press the way out that has just arrived.
+    func finishPass() {
+        pass.skip()
+        steppedAt = .now
     }
 
     /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not

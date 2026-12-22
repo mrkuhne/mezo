@@ -15,6 +15,9 @@ struct WorkoutCeremonyDetails: View {
     let notes: ClosingNotes?
     let review: Bool
     let safeTop: CGFloat
+    /// The new look shows the whole closing on this one page, so the ceremony's pass runs here (`PZarasPage`).
+    var pass: CeremonyPass? = nil
+    var onSkip: () -> Void = {}
     let onNote: () -> Void, onBack: () -> Void, onDone: () -> Void
 
     @Environment(\.dynamicTypeSize) var type
@@ -27,6 +30,9 @@ struct WorkoutCeremonyDetails: View {
     @State var movement: NapiMozgasStore?
 
     var day: DayMovement? {
+        #if DEBUG
+        if let sample = PZaras.sampleDay(session, closedAt: closedAt) { return sample }
+        #endif
         if case .loaded(let d, _) = movement?.state { return d }
         return nil
     }

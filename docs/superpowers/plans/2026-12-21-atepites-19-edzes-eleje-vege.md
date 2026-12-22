@@ -43,13 +43,12 @@
 |---|---|---|
 | Briefing | `WorkoutBriefing.porcelainFace` | with / without missions; mission taken / let go; running (decisions locked); kímélő comeback; an exercise warning; no time estimate; no Atlas sentence |
 | „Miért ez?" | `pWhySheet` | |
-| Ceremony step one | `pStepOne` | stars / none („Rögzítve."); records / none; all sets / part / none planned; bodyweight (no kg); review |
-| Részletek | `WorkoutCeremonyDetails.porcelainFace` | local block → server block; kcal estimate / watch / none / late; summary or muscles; heart / no heart; review (no note) |
+| Closing (one page) | `WorkoutCeremonyDetails.porcelainFace` (`PZarasPage`), shown by `WorkoutCeremony` with its pass | stars / none („Rögzítve."); records / none; all sets / part / none planned; bodyweight (no kg); local block → server block; kcal estimate / watch / none / late; heart / no heart / no data line; review (no note) |
 | Hogy ment? | `ClosingNoteSheet.porcelainFace` | empty, with text, keyboard up, at the limit |
 
-## Parity list (82 rows: 72 elöl, 1 ajtó mögött, 9 elhagyásra javasolva)
+## Parity list (82 rows; the closing's rows 35–76 as merged on 2026-12-22)
 
-Briefing 1–34 · step one 35–51 · Részletek 52–76 · note 77–82. „Same" = same words, same behaviour, Porcelán skin.
+Briefing 1–34 · closing 35–76 (one page) · note 77–82. „Same" = same words, same behaviour, Porcelán skin.
 
 | # | Today | Porcelán | Place |
 |---|---|---|---|
@@ -71,57 +70,50 @@ Briefing 1–34 · step one 35–51 · Részletek 52–76 · note 77–82. „Sa
 | 32 | Boop's card („Boop" + the engine's sentence) | `PCAtlasNote` (the pearl), no name | elöl |
 | 33 | the start: „Indulás", „Indulás · N küldetéssel", „Indulás küldetés nélkül", „Vissza az edzéshez" | pinned at the bottom (was at the page's end) | elöl |
 | 34 | „Miért ez?" sheet: kind, exercise, the why, „…nem Boop fogalmazta újra" | `PCSheetPage` + `rekord` scene; „Legutóbb" / „Ma" in one framed well, then the reason in whole Hungarian sentences (`PElejeWhy`), note: „A számok a korábbi edzéseidből jönnek." | ajtó mögött (as today) |
-| 35 | „Edzés lezárva · N perc" / „A mai edzésed · N perc" | on the rose card | elöl |
-| 36 | five stars (halves), lighting in turn, one haptic | drawn stars filling in the rose (gold is a record's) | elöl |
-| 37 | the fill ring under the stars | — | **elhagynám** (B): the same value as the stars |
-| 38–39 | the verdict, the sentence („14 szett a 16-ból, és 2 új rekord.") | same | elöl |
-| 40 | „Ez a tiéd mostantól" | white card, clay medal | elöl |
-| 41 | „2 új rekord" | — | **elhagynám** (B): the sentence says it |
-| 42 | record rows: name, level, value, „előtte" | a well, values in gold | elöl |
-| 43 | „14 szett" | — | **elhagynám** (B), only when the sentence counts the sets |
-| 44–45 | ismétlés, kg megmozgatva (counting up) | a well | elöl |
-| 46 | „Részletek" | the player's capsule, pinned | elöl |
-| 47–50 | tap finishes the pass, haptic, VoiceOver focus, Reduce Motion | same | elöl |
-| 51 | the painted sky and the sparks | — (canon §8: only seats and dials move) | motion only |
-| 52–53 | recap: stars, verdict, eyebrow, `kesz` scene | the rose `PCSceneCard` | elöl |
-| 54 | gym block head (title, open / close) | raised card, clay dumbbell | elöl |
-| 55 | „EDZŐTEREM · 16:14–17:18" | — (VoiceOver keeps both) | **elhagynám**: a clock time, and the time is on the head |
-| 56–59 | aktív idő, teljes idő / időtartam, kcal (with its source), megmozgatott súly | a well, Outfit numbers | elöl |
-| 60 | „ÚJ CSÚCSOK" chips | rows with the clay medal, values in gold | elöl |
-| 61–62 | comparison since last time, effort | same; effort as a small rose dial | elöl |
-| 63 | „GYAKORLATOK" + every exercise with its sets | names with set capsules | elöl |
-| 64–67 | heart: curve, zones, recovery, „no heart data" line | one-colour curve and bars | elöl |
-| 68–70 | summary: muscular load, heart load, body map + top 3 | a well | elöl |
-| 71 | „Amit ma megdolgoztattál": body map + rows (before the server's day) | a well | elöl |
-| 72 | „Hogy ment?" row | raised, clay journal | elöl |
-| 73 | „A csillagok a tervezett…" | same | elöl |
-| 74–75 | „Vissza a mai napra" / „Vissza", „Vissza az értékeléshez" | pinned | elöl |
+| 35 | „Edzés lezárva · N perc" / „A mai edzésed · N perc" | lead card | elöl |
+| 36 | five stars (halves), lighting in turn, one haptic | lead card, rose (gold is a record's) | elöl |
+| 37 | the fill ring under the stars | — | **elhagynám**: the same value as the stars |
+| 38–39 | the verdict, the sentence | lead card | elöl |
+| 40, 42, 60 | „Ez a tiéd mostantól", record rows; „ÚJ CSÚCSOK" (the same records again on step two) | one card, a clay medal a row, values in gold; the server's records when the phone has none | elöl, once |
+| 41 | „2 új rekord" | — | **elhagynám**: the sentence says it |
+| 43 | „14 szett" | — | **elhagynám**, only when the sentence counts the sets |
+| 44–45, 59 | ismétlés, megmozgatott súly (counting up) | „Az edzés számokban", first two cells | elöl |
+| 46, 75 | „Részletek", „Vissza az értékeléshez" | — | gone with the second page (his request) |
+| 47–50 | tap finishes the pass, haptic, VoiceOver focus, Reduce Motion | same; the tap's double cannot press the way out (600 ms) | elöl |
+| 51 | the painted sky and the sparks | — (canon §8) | motion only |
+| 52–53 | recap: stars, verdict, eyebrow, `kesz` scene | merged into the lead card with the scene | elöl, once |
+| 54 | gym block title, open / close | the title on „Gyakorlatok"; nothing to fold on one page | open / close gone with the block |
+| 55 | „16:14–17:18" | the line under „Gyakorlatok" | elöl |
+| 56–58 | aktív idő, teljes idő / időtartam, kcal with its source | cells; the whole time only fills an odd card (the lead card has the minutes) | elöl |
+| 61–62 | comparison since last time, effort | „A legutóbbihoz képest" in words („több súly"), „Terhelés" | elöl |
+| 63 | every exercise with its sets | „Gyakorlatok": muscle and set count, sets in three equal columns | elöl |
+| 64–67 | heart: curve, zones, recovery, „no heart data" line | „Pulzus" | elöl |
+| 68–71 | muscular load, heart load; body map + muscles | „Terhelés"; „Amit ma megdolgoztattál" (the day's once the server has it) | elöl |
+| 72–74 | „Hogy ment?", the stars' footnote, „Vissza a mai napra" / „Vissza" | same, the way out pinned | elöl |
 | 76 | kcal and the server block arriving later | same | elöl |
 | 77–82 | note: „Hogy ment?", field + hint, 1000 limit, „Mentem", swipe drops the edit, keyboard at open | Porcelán sheet, `iras` scene (steps out while typing), round save | elöl |
-| — | section titles „ÚJ CSÚCSOK", „GYAKORLATOK" | — | **elhagynám** (2): the medal and the names say it |
 
 ## Az én döntéseim
 
-- Hue: the Edzés rose (`PCHue.load`), one rose card per screen: the head card (briefing), the stars card (step one),
-  the recap (Részletek). Everything else white or pressed in. The teal action for the big buttons, as in the player.
+- Hue: the Edzés rose (`PCHue.load`), one rose card per screen: the head card (briefing),
+  the closing's lead card. Everything else white. The teal action for the big buttons, as in the player.
 - **Gold only for a record** (`docs/IZLES.md`): the stars are rose (today gold); a mission mark is its own clay icon
   (today a gold star for any mission); records keep gold with the clay medal.
-- Scenes: the day's `TrainScene` on the briefing, `kesz` on Részletek, `rekord` on the why sheet, `iras` on the note.
-  Step one stays without a figure (as today, `kepek.md`). No new picture.
+- Scenes: the day's `TrainScene` on the briefing, `kesz` on the closing, `rekord` on the why sheet, `iras` on the note.
+  No new picture.
 - Motion: the pass, its timing, the haptic and tap-to-finish stay; the stars fill like dials; the painted sky and the
   sparks go (canon §8).
 - The start and the ways out are pinned at the bottom (today the start is at the end of the scroll).
 
-## The celebration: A or B (the owner's choice)
+## The closing on one page (the owner, 2026-12-22)
 
-Step one fails two checks of `elso-valtozat.md` §3 as it is today: **nothing twice** (the sentence says „14 szett …
-és 2 új rekord", then the numbers card says „14 szett" and the record card „2 új rekord") and **one way to show one
-thing** (the stars and the ring are the same value).
+> „szerintem vonjuk össze a két oldalt , nem kell két különm page. csillagok, medálok., ismétlés és súly mozgatva,
+> alatta a gyakorlat lista, alatta muslce map. viszont most a design nagyon kis béna, kérlek szépen csináld meg
+> tagoltan, egységesen, szerkezet legyen strukturált, minden legyen helye."
 
-| | What | Cost |
-|---|---|---|
-| A | Today's page in the new skin: ring, „2 új rekord", „14 szett" stay | three repeats on one screen |
-| **B (pick)** | Each fact once: stars without the ring, the sentence counts the sets and records, the cards do not | nothing is lost; with no planned sets the „szett" cell stays |
+This replaces the two-step closing and the A / B choice in the new look; the old look keeps its two steps. Order: lead
+card · records · numbers · exercises · muscles · then, when the server has it, last time · load · heart · then the note.
+Every part is a `PZarasSection`: a title and one white card with the same edge, padding and hairlines.
 
 ## *Kész, ha…*
 
