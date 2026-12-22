@@ -151,12 +151,12 @@ struct PMealFacts: View {
         if item.kcal == nil {
             Text("Ehhez a termékhez nincs tápérték-adat").font(PCFont.footnote).foregroundStyle(PC.ink2)
         } else {
-            HStack(spacing: 10) {
-                Text("\(huNumber(item.per)) \(item.unit)").font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink3)
-                PMealMacroLine(kcal: item.kcal, p: item.proteinG, c: item.carbsG, f: item.fatG)
+            VStack(alignment: .leading, spacing: 8) {
+                PCStatusPill("\(huNumber(item.per)) \(item.unit)", hue: .neutral)
+                PMealMacroTiles(kcal: item.kcal, p: item.proteinG, c: item.carbsG, f: item.fatG, onLead: true)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(huNumber(item.per)) \(item.unit)-ban: " + PMealMacroLine.spoken(kcal: item.kcal, p: item.proteinG, c: item.carbsG, f: item.fatG))
+            .accessibilityLabel("\(huNumber(item.per)) \(item.unit)-ban: " + PMealMacroTiles.spoken(kcal: item.kcal, p: item.proteinG, c: item.carbsG, f: item.fatG))
         }
     }
 }
@@ -212,9 +212,8 @@ struct PMealServingPage: View {
                 }
             }
             if state.hasNutrition {
-                PMealMacroLine(kcal: state.kcal, p: state.facts.proteinG.map { _ in state.proteinG },
+                PMealMacroTiles(kcal: state.kcal, p: state.facts.proteinG.map { _ in state.proteinG },
                                c: state.facts.carbsG.map { _ in state.carbsG }, f: state.facts.fatG.map { _ in state.fatG }, big: true)
-                    .padding(.horizontal, 4)
             } else {
                 PCSheetNote("Ehhez a termékhez nincs tápérték-adat, ezért a kalóriát nem tudom számolni — a vázlatban kézzel javíthatod.")
             }

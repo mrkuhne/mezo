@@ -89,41 +89,31 @@ struct PMealDoor: Identifiable {
 }
 
 /// **The ways in that need no describing** (a recipe, a shelf food, a barcode, a usual meal; on a draft also a photo):
-/// one raised tray, the doors side by side; one a row at the accessibility sizes.
+/// each its own raised card with its clay icon and name, two a row; one a row at the accessibility sizes.
 struct PMealDoorRow: View {
     let doors: [PMealDoor]
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top),
-                            count: typeSize.isAccessibilitySize ? 1 : doors.count)
-        LazyVGrid(columns: columns, spacing: 10) {
+        let columns = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: typeSize.isAccessibilitySize ? 1 : 2)
+        LazyVGrid(columns: columns, spacing: PC.gap) {
             ForEach(doors) { door in
                 Button(action: door.action) {
-                    let icon = PCSymbol(door.symbol, size: 24).foregroundStyle(PC.ink2)
-                        .frame(width: 50, height: 50)
-                        .background { PCRaised(radius: 25) }
-                    let name = Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
-                    if typeSize.isAccessibilitySize {
-                        // the largest sizes: one door a row, the name beside its icon, never broken mid-word
-                        HStack(spacing: 14) { icon; name.frame(maxWidth: .infinity, alignment: .leading) }
-                            .padding(.horizontal, 6).padding(.vertical, 4)
-                            .contentShape(Rectangle())
-                    } else {
-                        VStack(spacing: 7) {
-                            icon
-                            name.lineLimit(2).multilineTextAlignment(.center).minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity).padding(.vertical, 4)
-                        .contentShape(Rectangle())
+                    HStack(spacing: 12) {
+                        PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
+                            .frame(width: 46, height: 46).background(Circle().fill(PCHue.food.soft))
+                        Text(door.title).font(PCFont.tile).foregroundStyle(PC.ink)
+                            .lineLimit(1).minimumScaleFactor(0.75)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .padding(12)
+                    .background { PCRaised(radius: 24) }
+                    .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
                 }
                 .buttonStyle(PCPress())
                 .accessibilityLabel(door.label ?? door.title)
             }
         }
-        .padding(.horizontal, 10).padding(.vertical, 12)
-        .background { PCRaised() }
     }
 
     /// The clay icons of the capture's doors (the „+" panel's choices, `PCapturePanel.symbol`).
@@ -135,15 +125,18 @@ struct PMealDoorRow: View {
     static let gallery = "photo.on.rectangle"
 }
 
-/// **Energy and the three macros in one line, of equal weight** (owner, 2026-12-19: „a kcal ne subtitle legyen"):
-/// protein, carbohydrate, fat, then the energy, each with its own clay icon (`PEtelMacroIcon`). `big` is the lead
-/// card's total. A value the label does not give reads „–", never a made-up zero.
-struct PMealMacroLine: View {
+/// **Energy and the three macros as four small tiles** (owner, 2026-12-22: „hiányzik hogy lássam kártyákon a logolt étel
+/// makrót és kcalt szépen"): protein, carbohydrate, fat, then the energy, each on a soft tile of its own hue with its
+/// clay icon (`PEtelMacroIcon`), all of equal weight. `big` is a card's total: the icon above the number. A value the
+/// label does not give reads „–", never a made-up zero.
+struct PMealMacroTiles: View {
     let kcal: Double?
     let p: Double?
     let c: Double?
     let f: Double?
     var big = false
+    /// On the honey lead card: an opaque ground under the tints keeps the hues clean (a `big` total always has it).
+    var onLead = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -153,37 +146,41 @@ struct PMealMacroLine: View {
                     .font(big ? PCFont.bodyStrong : PCFont.footnote).foregroundStyle(PC.ink2)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: big ? 16 : 10) { values }
-                    VStack(alignment: .leading, spacing: 4) {
-                        HStack(spacing: big ? 16 : 10) { value(.protein, p); value(.carbs, c); value(.fat, f) }
-                        value(.kcal, kcal)
-                    }
+                HStack(spacing: 6) {
+                    tile(.protein, p, .protein); tile(.carbs, c, .carbs); tile(.fat, f, .fat)
+                    tile(.kcal, kcal, .neutral)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(kcal: kcal, p: p, c: c, f: f))
     }
 
-    @ViewBuilder private var values: some View {
-        value(.protein, p); value(.carbs, c); value(.fat, f); value(.kcal, kcal)
-    }
-
-    private func value(_ macro: DayMacro, _ amount: Double?) -> some View {
-        HStack(spacing: big ? 5 : 3) {
-            PEtelMacroIcon(macro: macro, size: big ? 24 : 17)
+    private func tile(_ macro: DayMacro, _ amount: Double?, _ hue: PCHue) -> some View {
+        let layout = big ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        return layout {
+            PEtelMacroIcon(macro: macro, size: big ? 30 : 20)
             Text(Self.text(macro, amount)).monospacedDigit().foregroundStyle(PC.ink)
+                .font(big ? PCFont.number(17, .semibold, relativeTo: .body) : .system(.footnote, design: .rounded).weight(.semibold))
+                .lineLimit(1).minimumScaleFactor(0.75)
         }
-        .font(big ? PCFont.number(20, .semibold, relativeTo: .title3) : .system(.footnote, design: .rounded).weight(.semibold))
-        .lineLimit(1).fixedSize()
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+        // In a card's row the energy keeps the width its words need and the macros share the rest; a total's four are equal.
+        .padding(.horizontal, !big && macro == .kcal ? 9 : 4).padding(.vertical, big ? 10 : 0)
+        .frame(minWidth: !big && macro == .kcal ? 80 : nil, maxWidth: !big && macro == .kcal ? nil : .infinity, minHeight: big ? 72 : 36)
+        .fixedSize(horizontal: !big && macro == .kcal, vertical: false)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: big ? 18 : 12, style: .continuous)
+            if big || onLead { shape.fill(PC.ground) }
+            shape.fill(hue.soft)
+        }
     }
 
     static func text(_ macro: DayMacro, _ amount: Double?) -> String {
         guard let amount else { return "–" }
         let n = huInt(Int(amount.rounded()))
-        return macro == .kcal ? "\(n) kcal" : n
+        return macro == .kcal ? "\(n) kcal" : "\(n) g"
     }
 
     /// The four values in words, for VoiceOver and the largest text sizes.
@@ -191,6 +188,73 @@ struct PMealMacroLine: View {
         func g(_ name: String, _ v: Double?) -> String { v.map { "\(name) \(huInt(Int($0.rounded()))) gramm" } ?? "\(name) nincs adat" }
         let energy = kcal.map { "\(huInt(Int($0.rounded()))) kilokalória" } ?? "kalória nincs adat"
         return [g("fehérje", p), g("szénhidrát", c), g("zsír", f), energy].joined(separator: ", ")
+    }
+}
+
+/// **One food as its own card** (owner, 2026-12-22: the lists „nagyon egybefolynak"): what it is in front (Atlas's score
+/// or its picture), the name with one word that places it, the round „+", and under them the four values. The recipe,
+/// pantry and usual lists all wear it.
+struct PMealFoodCard<Lead: View>: View {
+    let name: String
+    /// What the values belong to, or when he eats it: „100 g", „1 adag", „Reggeli".
+    let tag: String
+    let kcal: Double?
+    let p: Double?
+    let c: Double?
+    let f: Double?
+    let action: () -> Void
+    @ViewBuilder var lead: Lead
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 12) {
+                if typeSize.isAccessibilitySize {
+                    HStack { lead; Spacer(minLength: 8); plus }
+                    title
+                } else {
+                    HStack(spacing: 12) {
+                        lead
+                        title.frame(maxWidth: .infinity, alignment: .leading)
+                        plus
+                    }
+                }
+                // Nothing known (a usual meal without lines): no row of four dashes.
+                if kcal != nil || p != nil || c != nil || f != nil { PMealMacroTiles(kcal: kcal, p: p, c: c, f: f) }
+            }
+            .padding(14)
+            .background { PCRaised(radius: 24) }
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(PCPress(tick: false))
+    }
+
+    private var title: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(name).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 2).fixedSize(horizontal: false, vertical: true)
+            PCStatusPill(tag, hue: .neutral)
+        }
+    }
+
+    private var plus: some View {
+        Image(systemName: "plus").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(PC.actionText)
+            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft))
+            .accessibilityHidden(true)
+    }
+}
+
+/// A shelf food's picture: the pantry's own drawing of its food group (`EtelGroup`), so a jar of turmeric and a salmon
+/// never look the same.
+struct PMealGroupArt: View {
+    let category: String?
+    var size: CGFloat = 48
+    static func picture(_ category: String?) -> String { "food-\(EtelGroup.of(category).art)" }
+
+    var body: some View {
+        Image(Self.picture(category)).resizable().scaledToFit().padding(size * 0.14)
+            .frame(width: size, height: size).background(Circle().fill(PCHue.food.soft))
+            .accessibilityHidden(true)
     }
 }
 

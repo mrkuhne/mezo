@@ -40,7 +40,7 @@ struct PMealMomentSheet: View {
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .opacity(told ? 1 : 0.01)
                 let m = moment.meal.macros
-                PMealMacroLine(kcal: m.kcal, p: m.p, c: m.c, f: m.f, big: true)
+                PMealMacroTiles(kcal: m.kcal, p: m.p, c: m.c, f: m.f, big: true)
             }
             .frame(maxWidth: .infinity)
             ForEach(moment.quiet, id: \.self) { line in
@@ -52,7 +52,7 @@ struct PMealMomentSheet: View {
         }
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { if !told { settle() } })
-        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+        .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(moment.quiet.isEmpty ? 570 : 640), .large])
         .presentationBackground(PC.ground)
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)

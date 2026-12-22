@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UIKit
 import BoopCore
 import BoopDesign
 @testable import Boop
@@ -45,12 +46,31 @@ import BoopDesign
     }
 
     /// Four equal values; a value the label lacks reads „–", never a made-up zero, and VoiceOver hears it in words.
-    @Test func macroLineNeverMakesUpAZero() {
-        #expect(PMealMacroLine.text(.kcal, 612.4) == "612 kcal")
-        #expect(PMealMacroLine.text(.protein, 41.6) == "42")
-        #expect(PMealMacroLine.text(.fat, nil) == "–")
-        #expect(PMealMacroLine.spoken(kcal: 612, p: 41, c: nil, f: 22)
+    @Test func macroTilesNeverMakesUpAZero() {
+        #expect(PMealMacroTiles.text(.kcal, 612.4) == "612 kcal")
+        #expect(PMealMacroTiles.text(.protein, 41.6) == "42 g")
+        #expect(PMealMacroTiles.text(.fat, nil) == "–")
+        #expect(PMealMacroTiles.spoken(kcal: 612, p: 41, c: nil, f: 22)
                 == "fehérje 41 gramm, szénhidrát nincs adat, zsír 22 gramm, 612 kilokalória")
+    }
+
+    /// A usual meal shows the sum of its lines; without lines only the server's energy, never made-up macros.
+    @Test func usualMealSumsItsLines() {
+        let shelf = PantryRow(id: UUID(), name: "Zabpehely", kind: "food", per: 100, unit: "g", kcal: 370, proteinG: 13, carbsG: 60, fatG: 7,
+                              allergens: [:], onShelf: true)
+        let item = DraftItem(pantry: shelf)!
+        let full = PMealListPage.total(UsualMeal(key: "a", title: "Kása", slot: "breakfast", count: 3, lastLoggedAt: .now, items: [item, item]))
+        #expect(full.p == item.contribution.p * 2)
+        #expect(full.kcal == item.contribution.kcal * 2)
+        let bare = PMealListPage.total(UsualMeal(key: "b", title: "Kávé", slot: "snack", count: 3, lastLoggedAt: .now, kcal: 90))
+        #expect(bare.kcal == 90); #expect(bare.p == nil)
+    }
+
+    /// Every pantry group has its picture, and no two groups share one.
+    @Test func everyFoodGroupHasItsOwnPicture() {
+        let pictures = NewPantryFood.categories.map { PMealGroupArt.picture($0.key) }
+        #expect(Set(pictures).count == pictures.count)
+        for p in pictures { #expect(UIImage(named: p) != nil, "\(p) is missing") }
     }
 
     /// The capture's doors wear the „+" panel's icons, so a door looks the same wherever it opens from; all but the

@@ -3,15 +3,14 @@ import BoopCore
 import BoopDesign
 
 /// **The three lists a meal can come from without describing it** (a recipe, a shelf food, a usual meal), in the canon's
-/// long list (row 12, `PEtelSearchPage`): the search in a well and the chips as one head, then the rows on one tray,
-/// each with Atlas's score first where it has one, the name, its values in one line and a round „+". The round back
+/// search head (row 12, `PEtelSearchPage`): the search in a well and the chips, then every food as its own card
+/// (`PMealFoodCard`, owner 2026-12-22) with its picture or score, its name, its four values and a round „+". The round back
 /// returns to the capture (or to the draft he was adding to). The filters and the lines are the old sheet's own.
 struct PMealListPage: View {
     @Bindable var model: MealComposerModel
     @Binding var query: String
     @Binding var filter: String?
     @FocusState private var searching: Bool
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var title: String {
         switch model.stage {
@@ -64,12 +63,15 @@ struct PMealListPage: View {
                 let shown = filterRecipes(recipes, query: query).filter { filter == nil || $0.category == filter }
                 if shown.isEmpty { empty("Ilyen receptet nem találok.") }
                 else {
-                    tray(shown) { r in
-                        row(r.name, score: etelPoints(r.fit), symbol: PMealDoorRow.recipe,
-                            values: PMealMacroLine(kcal: r.macros.kcal / Double(max(r.servings, 1)), p: r.perServing.p, c: r.perServing.c, f: r.perServing.f),
-                            spoken: "\(r.name), adagonként " + PMealMacroLine.spoken(kcal: r.macros.kcal / Double(max(r.servings, 1)), p: r.perServing.p, c: r.perServing.c, f: r.perServing.f)) {
-                            Task { await model.useRecipe(r) }
+                    cards(shown) { r in
+                        let kcal = r.macros.kcal / Double(max(r.servings, 1)), per = r.perServing
+                        let points = etelPoints(r.fit)
+                        PMealFoodCard(name: r.name, tag: "1 adag", kcal: kcal, p: per.p, c: per.c, f: per.f,
+                                      action: { Task { await model.useRecipe(r) } }) {
+                            if let points { PEtelScoreSeal(score: points, size: 48) } else { PCGlyphSeat(PMealDoorRow.recipe, hue: .food, size: 48) }
                         }
+                        .modifier(Spoken("\(r.name), adagonként " + PMealMacroTiles.spoken(kcal: kcal, p: per.p, c: per.c, f: per.f)
+                                         + (points.map { ", pontszám \($0)" } ?? "")))
                     }
                 }
             }
@@ -92,17 +94,11 @@ struct PMealListPage: View {
                 let shown = filterShelf(rows, query: query, category: filter)
                 if shown.isEmpty { empty("Ilyet nem találok a kamrádban.") }
                 else {
-                    tray(Array(shown.enumerated()).map { IndexedRow(index: $0.offset, row: $0.element) }) { p in
-                        let basis = "\(Int(p.row.per ?? 0)) \(p.row.unit ?? "")"
-                        row(p.row.name, score: nil, symbol: PMealDoorRow.pantry,
-                            values: HStack(spacing: 4) {
-                                PEtelMacroIcon(macro: .kcal, size: 17)
-                                Text("\(huInt(Int((p.row.kcal ?? 0).rounded()))) kcal / \(basis)")
-                                    .font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
-                            },
-                            spoken: "\(p.row.name), \(huInt(Int((p.row.kcal ?? 0).rounded()))) kilokalória / \(basis)") {
-                            model.use(DraftItem(pantry: p.row))
-                        }
+                    cards(Array(shown.enumerated()).map { IndexedRow(index: $0.offset, row: $0.element) }) { item in
+                        let r = item.row, basis = "\(huNumber(r.per ?? 0)) \(r.unit ?? "")"
+                        PMealFoodCard(name: r.name, tag: basis, kcal: r.kcal, p: r.proteinG, c: r.carbsG, f: r.fatG,
+                                      action: { model.use(DraftItem(pantry: r)) }) { PMealGroupArt(category: r.category) }
+                        .modifier(Spoken("\(r.name), \(basis): " + PMealMacroTiles.spoken(kcal: r.kcal, p: r.proteinG, c: r.carbsG, f: r.fatG)))
                     }
                 }
             }
@@ -118,18 +114,46 @@ struct PMealListPage: View {
             if usuals.isEmpty {
                 empty("Még nincs elég rögzített étkezésed ahhoz, hogy szokásosat mondjak — pár nap után itt lesznek.")
             } else {
-                tray(usuals) { u in
-                    row(u.title, score: nil, symbol: PMealDoorRow.usual,
-                        values: Text(etelSlotLabel(u.slot)).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2),
-                        spoken: "\(u.title), \(usualMealLine(u))") {
-                        Task { await model.chooseUsual(u) }
+                cards(usuals) { u in
+                    let t = Self.total(u)
+                    PMealFoodCard(name: u.title, tag: etelSlotLabel(u.slot), kcal: t.kcal, p: t.p, c: t.c, f: t.f,
+                                  action: { Task { await model.chooseUsual(u) } }) {
+                        PCGlyphSeat(Self.slotSymbol(u.slot), hue: .food, size: 48)
                     }
+                    .modifier(Spoken("\(u.title), \(usualMealLine(u)), " + PMealMacroTiles.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f)))
                 }
             }
         } else { bones }
     }
 
+    /// A usual meal's values, summed from its lines; no lines, no macros („–"), and the server's own energy stays.
+    static func total(_ u: UsualMeal) -> (kcal: Double?, p: Double?, c: Double?, f: Double?) {
+        guard !u.items.isEmpty else { return (u.kcal.map(Double.init), nil, nil, nil) }
+        let sum = { (key: KeyPath<Macros, Double>) in u.items.reduce(0) { $0 + $1.contribution[keyPath: key] } }
+        return (u.kcal.map(Double.init) ?? sum(\.kcal), sum(\.p), sum(\.c), sum(\.f))
+    }
+
+    /// The part of the day he eats it: sunrise, midday sun, moon; anything between is a leaf.
+    static func slotSymbol(_ slot: String) -> String {
+        switch slot {
+        case "breakfast": "sunrise.fill"
+        case "lunch": "sun.max.fill"
+        case "dinner": "moon.fill"
+        default: "leaf.fill"
+        }
+    }
+
     // MARK: Parts
+
+    /// A card spoken as one button: what it is, its values, and what a tap does.
+    private struct Spoken: ViewModifier {
+        let text: String
+        init(_ text: String) { self.text = text }
+        func body(content: Content) -> some View {
+            content.accessibilityElement(children: .ignore).accessibilityLabel(text)
+                .accessibilityHint("Hozzáadom").accessibilityAddTraits(.isButton)
+        }
+    }
 
     private func search(_ prompt: String) -> some View {
         PCWell(padding: 0) {
@@ -161,52 +185,8 @@ struct PMealListPage: View {
         .scrollClipDisabled()
     }
 
-    private func tray<Item: Identifiable, Row: View>(_ items: [Item], @ViewBuilder row: @escaping (Item) -> Row) -> some View {
-        PCTray {
-            LazyVStack(spacing: 0) {
-                ForEach(Array(items.enumerated()), id: \.element.id) { i, item in
-                    if i > 0 { PCRule(inset: 66) }
-                    row(item)
-                }
-            }
-        }
-    }
-
-    private func row<Values: View>(_ title: String, score: Int?, symbol: String, values: Values, spoken: String,
-                                   action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            let seal = Group {
-                if let score { PEtelScoreSeal(score: score, size: 40) } else { PCGlyphSeat(symbol, hue: .food, size: 40) }
-            }
-            let plus = Image(systemName: "plus").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(PC.ink)
-                .frame(width: 36, height: 36).background { PCRaised(radius: 18) }
-                .accessibilityHidden(true)
-            let name = Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
-            Group {
-                if typeSize.isAccessibilitySize {
-                    // the largest sizes: seal and „+" above, the name and its values the row's whole width
-                    VStack(alignment: .leading, spacing: 8) {
-                        HStack { seal; Spacer(minLength: 8); plus }
-                        name
-                        values
-                    }
-                } else {
-                    HStack(spacing: 12) {
-                        seal
-                        VStack(alignment: .leading, spacing: 5) { name.lineLimit(2); values }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        plus
-                    }
-                }
-            }
-            .padding(.horizontal, 14).padding(.vertical, 11).frame(minHeight: 60)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PCPress(tick: false))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken + (score.map { ", pontszám \($0)" } ?? ""))
-        .accessibilityHint("Hozzáadom")
-        .accessibilityAddTraits(.isButton)
+    private func cards<Item: Identifiable, Card: View>(_ items: [Item], @ViewBuilder card: @escaping (Item) -> Card) -> some View {
+        LazyVStack(spacing: 14) { ForEach(items) { card($0) } }
     }
 
     private func empty(_ text: String) -> some View {
@@ -217,16 +197,19 @@ struct PMealListPage: View {
     }
 
     private var bones: some View {
-        PCTray {
-            VStack(alignment: .leading, spacing: 18) {
-                ForEach(0..<4, id: \.self) { _ in
+        VStack(spacing: 14) {
+            ForEach(0..<4, id: \.self) { _ in
+                VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
-                        PCBone(width: 40, height: 40, radius: 20)
-                        VStack(alignment: .leading, spacing: 8) { PCBone(width: 170); PCBone(width: 110, height: 10) }
+                        PCBone(width: 48, height: 48, radius: 24)
+                        VStack(alignment: .leading, spacing: 8) { PCBone(width: 170); PCBone(width: 60, height: 10) }
                     }
+                    HStack(spacing: 6) { ForEach(0..<4, id: \.self) { _ in PCBone(width: 70, height: 36, radius: 12) } }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(14)
+                .background { PCRaised(radius: 24) }
             }
-            .padding(16)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Betöltés folyamatban")

@@ -138,7 +138,9 @@ struct PMealComposer: View {
                 PCSheetNote("Ez a rögzítés több mint egy hete készült, a szerver már nem fogadja el a régi napra — a mai napra kerül.")
             }
             if model.kind == .drink { usualDrinks }
+            PMealWhenRow(model: model)
             photoTile
+            if !model.hasPhoto { PCGroupHead("Vagy írd le").padding(.top, 4).padding(.bottom, -6) }
             words
             if let code = model.barcode {
                 PMealWellLine(symbol: PMealDoorRow.barcode, text: "Vonalkód: \(code)", mono: true) {
@@ -146,7 +148,7 @@ struct PMealComposer: View {
                 }
                 .accessibilityHint("A vázlathoz teszem")
             }
-            PMealWhenRow(model: model)
+            PCGroupHead("Vagy válassz").padding(.top, 4).padding(.bottom, -6)
             PMealDoorRow(doors: [
                 PMealDoor(symbol: PMealDoorRow.recipe, title: "Recept") { model.show(.recipes) },
                 PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra") { model.show(.pantry) },
@@ -164,9 +166,9 @@ struct PMealComposer: View {
         }
     }
 
-    /// The photo, or the place it goes: the page's one coloured card. Without a photo the card itself takes one (the
-    /// camera, or the library where there is no camera) and a round button opens the library; the price of Atlas's
-    /// reading sits small beside the words.
+    /// The photo, or the place it goes: the page's one coloured card. Without a photo it says what Atlas
+    /// does with one, and its button takes it (the camera, or the library where there is no camera); a round button
+    /// opens the library; the price of Atlas's reading sits small under the words.
     @ViewBuilder private var photoTile: some View {
         if let data = model.photo, let image = UIImage(data: data) {
             Color.clear.frame(maxWidth: .infinity).frame(height: 210)
@@ -183,30 +185,30 @@ struct PMealComposer: View {
                 .accessibilityLabel("A fotó megvan")
         } else {
             let price = credit?.overview?.doorPrice("BASE_AI").map { "\(creditText($0)) kredit" }
-            ZStack(alignment: .topTrailing) {
-                Button { choosePhoto() } label: {
-                    PCTile(tint: .food, lead: true) {
-                        HStack(spacing: 14) {
-                            PCSymbol(PMealDoorRow.photo, size: 34).foregroundStyle(PCHue.food.text)
-                                .frame(width: 64, height: 64).background { PCRaised(radius: 32) }
-                            VStack(alignment: .leading, spacing: 6) {
-                                Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért")
-                                    .font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                if let price { PCStatusPill(price, hue: .food) }
-                            }
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.trailing, PhotoCapture.cameraAvailable ? 48 : 0)
+            let reads = model.kind == .drink ? "Atlas felismeri, mi van benne és mennyi" : "Atlas felismeri, mi van rajta és mennyi"
+            PCTile(tint: .food, lead: true) {
+                VStack(alignment: .leading, spacing: 16) {
+                    let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 16))
+                    row {
+                        PCSymbol(PMealDoorRow.photo, size: 44).foregroundStyle(PCHue.food.text)
+                            .frame(width: 76, height: 76).background { PCRaised(radius: 38) }
+                            .accessibilityHidden(true)
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(model.kind == .drink ? "Fotózd le a poharat" : "Fotózd le a tányért")
+                                .font(PCFont.display(21, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                            Text(reads).font(PCFont.body).foregroundStyle(PC.ink2)
+                            if let price { PCStatusPill(price, hue: .food) }
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .accessibilityElement(children: .combine)
+                    HStack(spacing: 10) {
+                        PCPrimaryButton(PhotoCapture.cameraAvailable ? "Fotózok" : "Képet választok") { choosePhoto() }
+                        if PhotoCapture.cameraAvailable {
+                            PCRoundButton(PMealDoorRow.gallery, label: "Képtárból", size: 52) { showLibrary = true }
                         }
                     }
-                }
-                .buttonStyle(PCPress())
-                .accessibilityLabel(PhotoCapture.cameraAvailable ? "Fotózok" : "Képet választok")
-                .accessibilityHint((model.kind == .drink ? "Atlas felismeri, mi van benne és mennyi" : "Atlas felismeri, mi van rajta és mennyi")
-                                   + (price.map { ", \($0)" } ?? ""))
-                if PhotoCapture.cameraAvailable {
-                    PCRoundButton(PMealDoorRow.gallery, label: "Képtárból", size: 44) { showLibrary = true }
-                        .padding(14)
                 }
             }
         }

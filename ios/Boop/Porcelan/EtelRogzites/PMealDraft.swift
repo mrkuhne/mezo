@@ -64,8 +64,8 @@ struct PMealDraftPage: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(draftTitle(draft)).font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                PMealMacroLine(kcal: t.kcal, p: t.p, c: t.c, f: t.f, big: true)
-                    .accessibilityLabel("Összesen: " + PMealMacroLine.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f))
+                PMealMacroTiles(kcal: t.kcal, p: t.p, c: t.c, f: t.f, big: true)
+                    .accessibilityLabel("Összesen: " + PMealMacroTiles.spoken(kcal: t.kcal, p: t.p, c: t.c, f: t.f))
             }
             .padding(PC.tilePadding)
         }
@@ -85,10 +85,11 @@ struct PMealDraftPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         } else {
-            PCTray {
+            VStack(alignment: .leading, spacing: 14) {
+                PCGroupHead("A tányéron")
                 ForEach(Array(draft.items.enumerated()), id: \.offset) { i, item in
-                    if i > 0 { PCRule(inset: 66) }
                     PMealDraftLine(model: model, index: i, item: item, onSwap: { onSwap(i) })
+                        .background { PCRaised(radius: 24) }
                 }
             }
         }
@@ -153,13 +154,13 @@ struct PMealDraftLine: View {
     var body: some View {
         let badges = draftBadges(for: item, profile: model.profile)
         let c = item.contribution
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .center, spacing: 12) {
-                PCGlyphSeat(symbol, hue: item.source == .estimate ? .neutral : .food, size: 38)
+                PCGlyphSeat(symbol, hue: item.source == .estimate ? .neutral : .food, size: 46)
                     .accessibilityLabel(sourceSpoken)
                 VStack(alignment: .leading, spacing: 6) {
                     TextField("", text: Binding(get: { item.name }, set: { model.rename(index, $0) }), axis: .vertical)
-                        .font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                        .font(PCFont.tile).foregroundStyle(PC.ink)
                         .accessibilityLabel("Tétel neve")
                         .accessibilityHint(sourceSpoken)
                     if item.isUnsure {
@@ -182,44 +183,33 @@ struct PMealDraftLine: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 PCRoundButton("xmark", label: "\(item.name) levétele a tányérról", size: 34) { model.remove(index) }
             }
-            let amount = amountControl
-            let values = PMealMacroLine(kcal: c.kcal, p: c.p, c: c.c, f: c.f)
-            if typeSize.isAccessibilitySize {
-                values; amount
-            } else {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { values; Spacer(minLength: 6); amount }
-                    VStack(alignment: .leading, spacing: 10) { values; HStack { Spacer(minLength: 0); amount } }
-                }
-                .padding(.leading, 50)
-            }
-            if !badges.isEmpty {
-                NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { PMealBadge(badge: $0) } }
-                    .padding(.leading, typeSize.isAccessibilitySize ? 0 : 50)
-            }
+            PMealMacroTiles(kcal: c.kcal, p: c.p, c: c.c, f: c.f)
+            amountControl
+            if !badges.isEmpty { NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { PMealBadge(badge: $0) } } }
         }
-        .padding(.horizontal, 16).padding(.vertical, 14)
+        .padding(14)
     }
 
-    /// − amount + in one pressed-in capsule; the number is typeable.
+    /// − amount + in one pressed-in capsule across the card; the number is typeable.
     private var amountControl: some View {
         HStack(spacing: 0) {
             stepButton("minus", "\(item.name) kevesebb") { model.setAmount(index, max(0, item.amount - step)) }
+            Spacer(minLength: 0)
             HStack(spacing: 4) {
                 TextField("", value: Binding(get: { item.amount }, set: { model.setAmount(index, $0) }), format: .number)
                     .keyboardType(.decimalPad).multilineTextAlignment(.trailing)
                     .font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                    .frame(minWidth: 44, maxWidth: big ? .infinity : 64)
+                    .frame(minWidth: 44, maxWidth: big ? .infinity : 72)
                     .accessibilityLabel("\(item.name) mennyisége")
                 Text(item.unit).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).fixedSize()
             }
             .padding(.horizontal, 4)
+            Spacer(minLength: 0)
             stepButton("plus", "\(item.name) több") { model.setAmount(index, item.amount + step) }
         }
         .padding(3)
         .background { PCPressed(radius: 24) }
-        // The largest sizes: the capsule takes the row, so the number is never cut to „…".
-        .fixedSize(horizontal: !big, vertical: true)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
     private var big: Bool { typeSize.isAccessibilitySize }
