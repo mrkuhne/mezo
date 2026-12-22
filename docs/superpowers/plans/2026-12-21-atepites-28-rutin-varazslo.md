@@ -90,3 +90,25 @@ stays).
 - Képkeret: legfeljebb 0,50 dollár (2 új egész képernyős kép, férfi és nő); eddig 10,78 dollár ment el, ezzel
   legfeljebb 11,28 a 13 dolláros plafonból. Nélküle a beköszöntő képek maradnak (ugyanazokat látja az Indulásban is).
 - A telefonra telepítés a koordináló munkameneté, a te szavadra.
+
+## Result (2026-12-22)
+
+Owner OK: **„Mehet, képekkel"** (look, plan, drops and the 0.50 USD picture budget). Done:
+
+- First cut kept; review fixes: the blocking week warning keeps its fix line, the budget legend wraps at large text,
+  tier keys say their muscle, Reduce Motion on two animations, the burn is shown on „Már ismerlek" only with a known
+  weight, the opening page drops its chapter marks on short screens and at the largest text, the review's per-day
+  energy is written only when the days differ, the approve button is „Jóváhagyom" at the accessibility sizes.
+- Pictures: round f28, `pc-ind-rutin` and `pc-ind-ismer` (man and woman), six made, four kept, 0.36 USD booked;
+  `TOTAL_TARGET` 11.44 → 11.69.
+- Tests: `BoopTests/PRVWizardTests.swift` (19). Full BoopKit and Boop suites run; the only failures were the known
+  timing-flaky kit tests (LearningPause, Sport store, MorningClient; mezo-r36n9.217) and `EsteFlowTests`
+  (mezo-r36n9.501), all green when re-run alone, plus one crash in an unrelated in-flight test that did not repeat.
+- Checked: dark and light, man and woman, the largest text, iPhone SE (3rd generation), the old wizard with the
+  switch off (unchanged), every entry through `RutinWizardCover` (code; only the old onboarding builds the old wizard).
+- Not checked live: approve against the real server (the preview has no server; the path is today's, shared), the
+  phone (the new wizard stays off in release until 28b).
+
+**Eltérések a tervtől:** the Hangsúly „N nap · M perc" line was also dropped (the Edzés and Hét steps show it); the
+picture ledger's committed sum was 11.19, not the 10.78 the plan quoted (the ledger books two rounds more
+conservatively), so the target moved 11.44 → 11.69 and the run used 0.36 of its 0.50.

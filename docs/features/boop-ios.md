@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2665,6 +2665,31 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   briefing and closing open in today's look (rows 17 and 19).
 - **Dropped on the owner's word (#296):** the „A terv erre a szettre" card and the verdict's eyebrow and second line; VoiceOver
   still reads the set, the „terv / előző" source and a record's old best. Tests: `PEdzesKozbenTests`.
+
+### Porcelán Rutin varázsló — the Rutin builder, chapters Rólad · Cél · Edzés · Jóváhagyás (row 28, `mezo-r36n9.421.44`, 2026-12-22)
+
+- **Door:** `RutinWizardCover` (`ios/Boop/Rutin/RutinHub.swift`) opens `PRVWizard` when `PorcelanLook.on && PRVReady.on`,
+  else `RTWizard`. Every caller goes through it (Ma card both looks, Rutin page both looks for new and modify, end of
+  the Porcelán Indulás, chat plan card, Edzés room, Mezociklus home, Testadatok both looks, Test nudge, Diet settings);
+  only the old onboarding builds `RTWizard` directly (old look). `PRVReady` is a DEBUG launch switch (`-prvReady YES`)
+  and **false in release until row 28b** (Étel · Alvás · Láncaid) ships, so a half-new wizard never reaches the phone.
+- **No fork:** `RTWizardFlow` (`ios/Boop/Rutin/RutinWizardFlow.swift`) holds every move both looks draw: index and
+  saved step, the life-style save on leaving step 3, the stale-programme bounce to Hangsúly, the new-block intake sync,
+  the programme template, the one approve (`RTModel.approve()` → `POST /api/seasons/rutin`) with the loader and the
+  finale, the Láncaid skip. `RTModel.blocked(on:)` and `netStatus` moved out of the old frame verbatim.
+- **Screens** (`ios/Boop/Porcelan/RutinVarazslo/`, `PRV…`): the step page (`PRVStep`: chapter bar `PCStepMark` from
+  `PRVLines.mark`, coloured overline `PRVHead`, one why line, `PRVFoot` with the server state, „Újra" and the step's
+  problem), close with „Félbehagyod?" (direct close on the intro). Intro and „Már ismerlek" are `PCShowPage`s with their
+  own scenes (`pc-ind-rutin`, `pc-ind-ismer`); Rólad edits through the Testadatok sheets; Cél (before → after well,
+  four goals, `PRVPacePicker`, length stepper with the start day); Életmód (rest-day energy with „Hogyan számoltam?"
+  sheet, work kinds, steps); Edzés, Sport, Hét (day keys and slots, „Nem tudom még, javasolj", the week's warnings);
+  Hangsúly (`PRVBudget` heti keret, `PRVTierRow`/`PRVTierSwitch`, „Mit jelentenek?" sheet) and Program
+  (`PRVCandidate` with `PRVDayBars`, failure with „Újra") on the shared `NewBlockModel`; Jóváhagyás (`PRVRutinLead`
+  with the week marks, one row per part that opens its step, the approve); building and finale. Steps 9–11 embed
+  today's `BlockBuilderPage` (row 21); steps 12–21 show a placeholder never reached while `PRVReady` is off (row 28b).
+- **Tests:** `BoopTests/PRVWizardTests.swift` (chapters, bar marks, Láncaid, range, start line, approve titles, energy
+  line, pace, loader and finale lines; the shared moves: Láncaid skip both ways, review without a programme, review
+  rows, stale-programme bounce, back keeps answers).
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
