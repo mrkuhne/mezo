@@ -42,8 +42,8 @@ struct PEODimensionSheet: View {
                             .foregroundStyle(PC.ink)
                         Text("/ 100").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                         if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                        if isWeak { PCStatusPill("leggyengébb pontja", hue: .load) }
-                        else if isStrong { PCStatusPill("legerősebb pontja", hue: .recovery) }
+                        if isWeak { PCStatusPill("leggyengébb pontja", hue: .load).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
+                        else if isStrong { PCStatusPill("legerősebb pontja", hue: .recovery).dynamicTypeSize(...DynamicTypeSize.accessibility1) }
                     }
                     PCBar(fraction: Double(entry.points ?? 0) / 100, hue: hue, height: 9)
                     if let share {
