@@ -17,54 +17,35 @@ func rtDec(_ v: Double, _ digits: Int = 1) -> String { String(format: "%.\(digit
 // MARK: - The wizard
 
 struct RTWizard: View {
-    @State private var draft: RTModel
+    @State private var flow: RTWizardFlow
     @Environment(HabitStore.self) private var szokasok: HabitStore?
-    let plan: PlanClient
     var videos: TechniqueVideoModel?
     /// He leaves half-way: the draft is already saved, the caller only dismisses.
     var close: () -> Void
     /// The Rutin is approved and the finale has played.
     var done: () -> Void
-    @State private var index: Int
     @State private var how = false
     @State private var leaving = false
-    @State private var approved = false
-    @State private var built = false
-    @State private var problem: String?
-    @State private var picked: WireCandidate?
-    @State private var working = false
-    @State private var builder: BlockBuilderModel
-    @State private var intake: NewBlockModel?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: RTModel, plan: PlanClient, videos: TechniqueVideoModel? = nil, startAt: Int? = nil,
          close: @escaping () -> Void = {}, done: @escaping () -> Void = {}) {
-        _draft = State(initialValue: model)
-        self.plan = plan; self.videos = videos; self.close = close; self.done = done
-        _index = State(initialValue: startAt ?? RutinStep.resume(index: model.draft.step, lancaidOn: SzokasokFeature.enabled))
-        _builder = State(initialValue: BlockBuilderModel(client: plan, source: model.draft.blockTemplateId.map { .template(id: $0) } ?? .running))
+        _flow = State(initialValue: RTWizardFlow(model: model, plan: plan, startAt: startAt))
+        self.videos = videos; self.close = close; self.done = done
     }
 
-    var page: RTPage { rtFlow[min(index, rtFlow.count - 1)] }
+    private var draft: RTModel { flow.model }
+    var page: RTPage { flow.page }
 
     var body: some View {
         ZStack {
-            content.id(index)
+            content.id(flow.index)
                 .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                   removal: .move(edge: .leading).combined(with: .opacity)))
         }
-        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.55, bounce: 0.18), value: index)
+        .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.55, bounce: 0.18), value: flow.index)
         .sheet(isPresented: $how) { RTHowSheet().environment(draft).vkScheme() }
-        .onChange(of: index, initial: true) { old, new in
-            draft.draft.step = RutinStep.resume(index: new)
-            if rtFlow[min(old, rtFlow.count - 1)] == .eletmod, old != new { Task { await draft.saveLifestyle() } }
-            if [.mezo, .napok, .izmok].contains(page), !draft.draft.blockFresh {
-                // days, minutes or weeks changed since the programme was made: it no longer fits, choose again
-                problem = "Változott a heted vagy az edzésidő, ezért a programot újra kell választani."
-                index = rtFlow.firstIndex(of: .hangsuly) ?? new
-            }
-            syncIntake()
-        }
+        .onChange(of: flow.index, initial: true) { old, new in flow.indexChanged(from: old, to: new) }
         .task { await draft.load() }
         .confirmationDialog("Félbehagyod?", isPresented: $leaving, titleVisibility: .visible) {
             Button("Félbehagyom") { close() }
@@ -75,94 +56,19 @@ struct RTWizard: View {
     }
 
     func builderStep(_ mode: BlockBuilderPage.Mode, _ eyebrow: String, _ title: String, _ sub: String) -> some View {
-        BlockBuilderPage(model: builder, initialMode: mode,
+        BlockBuilderPage(model: flow.builder, initialMode: mode,
                          wizard: .init(step: page.step ?? 0, eyebrow: eyebrow, title: title, sub: sub, weeks: Int(draft.weeks), back: back, next: next),
                          onClose: back)
             .environment(videos)
-            .task(id: builder.phase == .ready) {
-                builder.minutesTarget = [45, 60, 75, 90][draft.minutes]
+            .task(id: flow.builder.phase == .ready) {
+                flow.builder.minutesTarget = [45, 60, 75, 90][draft.minutes]
                 let w = Int(draft.weeks)
-                if let d = builder.draft, d.weeks != w { builder.draft?.setWeeks(w, lightWeek: w, started: 0) }
+                if let d = flow.builder.draft, d.weeks != w { flow.builder.draft?.setWeeks(w, lightWeek: w, started: 0) }
             }
     }
 
-    /// The muscle tiers and the programme choices ride the real new-block model, fed with what the wizard already knows.
-    func syncIntake() {
-        guard page == .hangsuly || page == .program else { return }
-        if draft.gymDays.isEmpty { draft.suggestWeek() }
-        let days = draft.gymDays.keys.sorted()
-        if intake == nil || intake?.days.count != days.count { intake = NewBlockModel(client: plan, seasonGymDays: days) }
-        intake?.minutes = [45, 60, 75, 90][draft.minutes]
-        intake?.weeks = Int(draft.weeks)
-    }
-
-    func next() {
-        if page == .jovahagy, draft.draft.needsProgramme {
-            // a Rutin talked through with Boop arrives without a programme
-            index = rtFlow.firstIndex(of: .hangsuly) ?? index
-            return
-        }
-        if page == .jovahagy { approve(); return }
-        if page == .program { makeTemplate(); return }
-        if page == .arany { draft.commitStyle() }
-        problem = nil
-        if index < rtFlow.count - 1 { index += 1 }
-        if page == .lancaid, !SzokasokFeature.enabled, index < rtFlow.count - 1 { index += 1 }
-    }
-
-    /// Step 9 → 10: the picked programme becomes a template (nothing starts) and the builder opens on it.
-    func makeTemplate() {
-        guard let intake, let picked, !working else { return }
-        working = true; problem = nil
-        Task {
-            defer { working = false }
-            guard let id = await intake.createTemplate(picked) else {
-                problem = intake.createError.map(evadErrorText) ?? "Nem sikerült elkészíteni a programot. Próbáld újra."
-                return
-            }
-            if draft.draft.blockTemplateId != id { builder = BlockBuilderModel(client: plan, source: .template(id: id)) }
-            draft.draft.blockTemplateId = id
-            draft.draft.blockName = picked.template.title
-            draft.draft.blockKey = draft.draft.blockInputs
-            index += 1
-        }
-    }
-    func back() {
-        if index > 0 { index -= 1 }
-        if page == .lancaid, !SzokasokFeature.enabled, index > 0 { index -= 1 }
-    }
-
-    /// „Jóváhagyom": the loader plays while the one server call runs; the finale only after both are done.
-    func approve() {
-        problem = nil; approved = false; built = false
-        index = rtFlow.firstIndex(of: .epitem) ?? index
-        let lancaid = SzokasokFeature.enabled
-            ? LancaidProposal.plan(choice: draft.draft.lancaid, goal: draft.draft.goal, existing: szokasok?.chains ?? [],
-                                 resting: szokasok?.restingMetrics ?? []) : nil
-        Task {
-            if draft.client == nil { approved = true }          // a review launch: nothing to send
-            else {
-                do throws(PlanFetchError) {
-                    _ = try await draft.approve(); approved = true
-                    // the chains follow the Rutin, best effort: a failure leaves „Fejezd be a láncaid" on Ma
-                    if let lancaid, let szokasok {
-                        Task {
-                            if await szokasok.applyLancaid(lancaid) { await SzokasReminders.refresh(szokasok, askPermission: true) }
-                        }
-                    }
-                }
-                catch {
-                    problem = evadErrorText(error)
-                    index = rtFlow.firstIndex(of: .jovahagy) ?? index
-                    return
-                }
-            }
-            finishIfReady()
-        }
-    }
-    func finishIfReady() {
-        if approved, built, page == .epitem { index = rtFlow.firstIndex(of: .kesz) ?? index }
-    }
+    func next() { flow.next(szokasok: szokasok) }
+    func back() { flow.back() }
 
     @ViewBuilder var content: some View {
         switch page {
@@ -170,13 +76,13 @@ struct RTWizard: View {
         case .ismerlek: RTInterstitial(kind: .ismerlek, next: next)
         case .etelKoz: RTInterstitial(kind: .etel, next: next)
         case .alvasKoz: RTInterstitial(kind: .alvas, next: next)
-        case .epitem: RTBuilding(next: { built = true; finishIfReady() })
+        case .epitem: RTBuilding(next: { flow.loaderDone() })
         case .kesz: RTKesz(done: done)
         case .mezo: builderStep(.blokk, "Mezociklus", "Milyen legyen az edzés?", "Edzésmód és technikák. A hossza a Rutinodé, az izmok és a program a következő lépés.")
         case .napok: builderStep(.napok, "Mezociklus", "A napjaid", "Gyakorlatok, sorozatok, ismétlések — bármit átírhatsz.")
         case .izmok: builderStep(.izmok, "Mezociklus", "Az izmaid", "Így oszlik el a heti munka a választott hangsúlyok szerint.")
         default: RTStepFrame(page: page, next: next, back: back, leave: { leaving = true },
-                             problem: [.jovahagy, .program, .hangsuly].contains(page) ? problem : nil) { hero } content: { stepBody }
+                             problem: [.jovahagy, .program, .hangsuly].contains(page) ? flow.problem : nil) { hero } content: { stepBody }
         }
     }
 
@@ -208,8 +114,8 @@ struct RTWizard: View {
         case .arany: RTArany()
         case .hatas: RTHatas()
         case .etkezes: RTEtkezes()
-        case .hangsuly: if let intake { RTHangsuly(model: intake) }
-        case .program: if let intake { RTProgram(model: intake, picked: $picked) }
+        case .hangsuly: if let intake = flow.intake { RTHangsuly(model: intake) }
+        case .program: if let intake = flow.intake { RTProgram(model: intake, picked: $flow.picked) }
         case .celok: RTCelok()
         case .kiegeszitok: RTKiegeszitok()
         case .receptek: RTReceptek()
@@ -217,7 +123,7 @@ struct RTWizard: View {
         case .menu: RTMenu()
         case .alvas: RTAlvas()
         case .lancaid: RTLancaid()
-        case .jovahagy: RTJovahagy(go: { step in if let i = rtFlow.firstIndex(of: step) { index = i } })
+        case .jovahagy: RTJovahagy(go: { flow.go($0) })
         default: EmptyView()
         }
     }
@@ -236,25 +142,8 @@ struct RTStepFrame<H: View, C: View>: View {
     @ViewBuilder let content: C
     @Environment(RTModel.self) private var d
 
-    /// Why he cannot go on from this step yet; nil = free to continue.
-    var blocked: String? {
-        switch page {
-        case .rolad where d.body != nil && !d.profileComplete: "Add meg a nemed, a születési dátumod és a magasságod — ezekből számolok."
-        case .het: d.warnings.first { !$0.mild }?.title
-        case .jovahagy where d.client != nil && d.net == .offline: "Ehhez internet kell. Amint lesz net, jóváhagyhatod."
-        default: nil
-        }
-    }
-    /// What the numbers on this page are: nil when they are the server's.
-    var status: String? {
-        guard d.client != nil else { return nil }
-        switch d.net {
-        case .offline: return "Nincs net: a számok most becslések. Amint lesz, pontosítom."
-        case .failed: return "Nem értem el a szervert: a számok most becslések."
-        case .loading: return "Számolok…"
-        default: return nil
-        }
-    }
+    var blocked: String? { d.blocked(on: page) }
+    var status: String? { d.netStatus }
 
     var meta: (String, String, String, VKHeroTone, String) {
         switch page {
@@ -328,6 +217,28 @@ struct RTStepFrame<H: View, C: View>: View {
             }
             .padding(.horizontal, 16).padding(.top, 34).padding(.bottom, 8)
             .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
+        }
+    }
+}
+
+extension RTModel {
+    /// Why he cannot go on from this step yet; nil = free to continue. Both looks' steps ask this.
+    func blocked(on page: RTPage) -> String? {
+        switch page {
+        case .rolad where body != nil && !profileComplete: "Add meg a nemed, a születési dátumod és a magasságod — ezekből számolok."
+        case .het: warnings.first { !$0.mild }?.title
+        case .jovahagy where client != nil && net == .offline: "Ehhez internet kell. Amint lesz net, jóváhagyhatod."
+        default: nil
+        }
+    }
+    /// What the numbers on this page are: nil when they are the server's.
+    var netStatus: String? {
+        guard client != nil else { return nil }
+        switch net {
+        case .offline: return "Nincs net: a számok most becslések. Amint lesz, pontosítom."
+        case .failed: return "Nem értem el a szervert: a számok most becslések."
+        case .loading: return "Számolok…"
+        default: return nil
         }
     }
 }

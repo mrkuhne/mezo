@@ -34,6 +34,17 @@ SCENES = {
               'hand while talking to a softly glowing pearl-white orb that floats at eye level beside {him}; from the orb a gentle '
               'spiral of small porcelain tiles rises and stacks itself into a tidy little tower: calendar tiles, a tiny dumbbell, '
               'a small bowl, a crescent moon, like a plan being built.',
+    # Átépítés 28, the Rutin wizard's opening page („Építsük fel együtt", mezo-r36n9.421.44)
+    'rutin': 'The {who} kneels happily on a soft porcelain meadow at the foot of rolling hills, setting down the last of a short '
+             'row of large round porcelain stepping stones that leads off toward a distant hilltop with a small soft pennant; '
+             'on the three nearest stones sit tiny sculpted keepsakes: a small dumbbell, a small bowl of colourful salad and a '
+             'crescent moon. Calm fresh morning light.',
+    # Átépítés 28, „Már ismerlek egy kicsit": what Atlas worked out from his body data
+    'ismer': 'The {who}, small in the frame and seen full length, sits relaxed on a big smooth porcelain pebble in a calm mint '
+             'porcelain meadow among gently rolling milky-white porcelain hills, smiling at a softly glowing pearl-white orb that '
+             'floats at eye level beside {him}; between them hover three small round porcelain discs, each holding one tiny '
+             'sculpted object: a coiled tape measure, a small bathroom scale and a little warm flame. Every disc holds an object, '
+             'never a sign, symbol or letter. Soft late-morning light.',
 }
 
 def prompt(scene, sex):

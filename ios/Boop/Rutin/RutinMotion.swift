@@ -9,9 +9,22 @@ import BoopCore
 /// Review launch: `-previewRutin wizard [-rutinStep N]` · `ma` · `oldal` — fixtures only, nothing is sent.
 struct RutinPreviewRoot: View {
     let mode = UserDefaults.standard.string(forKey: "previewRutin") ?? "wizard"
+    /// The sample profile the Porcelán review reads (sex, birth date, height, body fat), so its pages show real-looking
+    /// numbers instead of empty rows.
+    static let previewBody: TestadatokStore = {
+        let raw = RawJSONClient(transport: PreviewTransport(), baseURL: URL(string: "https://preview.invalid")!, token: { "preview" })
+        let store = TestadatokStore(client: TestadatokClient(raw: raw), evad: EvadPreviewFixtures.client, cache: nil)
+        Task { await store.load() }
+        return store
+    }()
     var body: some View {
         switch mode {
         case "ma": RTMaPreview()
+        case "pwizard":
+            // the Porcelán wizard on the same fixtures (Átépítés 28): `-previewRutin pwizard [-rutinStep N]`
+            PRVWizard(model: RTModel(client: nil, body: Self.previewBody, weights: SulyClient(raw: SulyPreview.raw), store: nil),
+                      plan: PlanPreview.client,
+                      videos: PlanPreview.videos, startAt: UserDefaults.standard.integer(forKey: "rutinStep"))
         default:
             RTWizard(model: RTModel(client: nil, body: nil, weights: nil, store: nil), plan: PlanPreview.client,
                      videos: PlanPreview.videos, startAt: UserDefaults.standard.integer(forKey: "rutinStep"))
