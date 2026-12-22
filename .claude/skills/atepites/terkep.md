@@ -7,7 +7,7 @@
 > elején kettébontja. `előzetes` = a kapcsolóval már látszik a prototípus változata, de még nincs a mai apphoz igazítva.
 > Aki végez egy alkalommal, frissíti a sorát, és felveszi, amit leválasztott.
 
-**Állás: 29 / 41 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, az Étel aloldalai (12) után; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291), a Testadatok kész (25, #295) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Rutin varázsló első fele (28; élesben a 28b után nyílik), a Szakértők, az Edzés közben, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
+**Állás: 30 / 42 kész** (a Zárás nélkül). Következő: **Étkezés rögzítése (13)**, utána a **Receptlista és receptimport (14b)**, mert a recepteknek az új kinézetben nincs saját listájuk; a beszélgetésből bekapcsolt új kinézetnél már csak az Étel oldalai nyílnak régiben, a Mit tud rólam Atlas kész (6, #291), a Testadatok kész (25, #295), az Étkezés és recept oldala kész (14, #298) (az öt főoldal, A2–A6, a Keret, a beszélgetés, a Keretem, az A heted, a Szokások, a Sport, a Súly, az Alvás, a Heti tanulás, a Bejelentkezés, az Esti zárás, a Rutin oldala, a Rutin varázsló első fele (28; élesben a 28b után nyílik), a Szakértők, az Edzés közben, a Belépés és indulás, a Ma, a Napló és az Étel aloldalai kész), hármasával (tulajdonos, 2026-12-18, #266); a hiányaik oldalanként: [`2026-12-18-atepites-a1.md`](../../../docs/superpowers/plans/2026-12-18-atepites-a1.md). Az új kinézet főoldalain nincs heti napválasztó sor, napot a naptár vált (#267).
 
 ## Alap — e nélkül más nem építhető
 
@@ -48,7 +48,8 @@
 |---|---|---|---|---|---|
 | 12 | Étel aloldalai | Napi pontszám, tényezők, keresés, célok | ~1 300 | igen (pontszám, „miért") | **kész** (2026-12-19, `mezo-r36n9.421.17`, beolvasztás: `feat/atepites-12-etel-aloldalai`, #278; a pontszám-oldalak a Ma pontszám-keretét és „i" lapját kapták; új: egy tényező oldala, keresés, célok és célszerkesztő; a tulajdonos kérésére maga az Étel oldal is rövidült: csak ami számít a célokból és a tényezőkből, az étkezések egy kártyán időpont nélkül, elöl Atlas pontszámával, a vércukorgörbe csak a saját oldalán; három makróikon) |
 | 13 | Étkezés rögzítése | rögzítő lap, fotó, szöveg, vonalkód, megerősítő kártya, pillanat-lap | ~3 000 | nem | hátra |
-| 14 | Étkezés és recept oldala | étkezés részletei, recept oldala (a receptimport külön sor lesz: 14b) | ~1 950 | nem | **folyamatban** (`mezo-r36n9.421.45`) |
+| 14 | Étkezés és recept oldala | étkezés részletei, recept oldala, a tényezők és a vércukorhatás lapja | ~1 950 | nem | **kész** (2026-12-22, `mezo-r36n9.421.45`, beolvasztás: `claude/atepites-14-etel-oldalak-0f7c22`, #298; teljes szélességű fotó felül, kártya nélkül; az értékek és a tényezők csempéken az oldalon; a többi név szerinti ajtók mögött) |
+| 14b | Receptlista és receptimport | a Receptek lista, a recept behozása linkből, fotóból, szövegből, a hozzávalónkénti átnézés; bekapcsolt új kinézetnél ma nincs út hozzájuk | ~1 360 | nem | hátra |
 | 15 | Kamra, menü, lista | kamra és hozzáadás, heti menü, bevásárlólista | ~3 000 | nem | hátra |
 | 16 | Étel · többi | vércukor nézetek, érzékenységek, kiegészítők, beállító lapok | ~2 500 | nem | hátra |
 

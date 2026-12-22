@@ -95,26 +95,29 @@ Second round, the same day, his answer to „Mehet így a két oldal a végéig,
    today; nothing invented.
 5. **Allergen mark:** a drawn warning sign in the attention well (no clay icon exists for it; no picture spent).
 6. Clay icons reused: basket (ingredients), clipboard (steps), target (fits your day), pulse (glucose), clock (when), camera. On the score tiles:
-   chart (macros), flask (processing), heart (salt, sugar), jar (fibre), drop (fat), leaf (plants), bolt (density),
+   chart (macros), flask (processing), heart (salt, sugar), jar (fibre), half avocado (fat), leaf (plants), bolt (density),
    sun (the day), cutlery (portion).
 
 New patterns (two): **the full-width food-photo top** and **the score tiles** (with the value tiles above them).
 
 ## Kész, ha…
 
-- [ ] Parity: 58 rows sorted as above (23 elöl, 23 ajtó mögött; the 12 drops as the owner decides), every control and
-      state reachable, with stills and the builder tests (`PEtelOldalakTests`).
-- [ ] Switch off: the old meal and recipe pages unchanged (app tests pass; still `9-kapcsolo-ki`).
-- [ ] Entries: Étel meal row, score/factor meal, moment „Részletek", search recipe land on the new pages.
-- [ ] Looks: light and dark, largest accessibility size, smallest iPhone (SE), with and without photo, no score yet,
-      score writing / error, offline, Reduce Motion.
-- [ ] VoiceOver: every control labelled (doors, round buttons, switch, vote), macro line spoken as one sentence.
-- [ ] Canon: honey, one coloured card, `PCSymbol` icons, drawn controls; `kanon.md`, `kepek.md`, `IZLES.md`.
-- [ ] Speed: lists lazy, the large photo loads behind the cached one.
-- [ ] Gates: `xcodebuild test` BoopKit + app; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row 14 `kész` + new row 14b, `kanon.md` §10 (two patterns), `docs/features/boop-ios.md`,
-      roadmap + milestone, a decision in `14-decisions.md`.
-- [ ] Shipped: merged to main. Phone install by the coordinating session, on the owner's word.
+- [x] Parity: 58 rows; 12 dropped as listed to the owner, the rest reachable (his round moved values and score parts to
+      the page). Stills, the review against the list, `PEtelOldalakTests` 7 / 7.
+- [x] Switch off: app tests pass, one still of the old page, clean in the review.
+- [x] Entries: the switch sits in the two old page types, so every host lands on the new page (read in code); tried live:
+      the moment's „Részletek" cover. The meal row and the search row were not tapped live.
+- [x] Looks: light, dark, largest text and SE, with and without photo, no score, writing, error, offline. Reduce Motion
+      is handled in code (no pull-down stretch), not tried live.
+- [x] VoiceOver: labels and values read in the accessibility tree; no walk with VoiceOver speaking.
+- [x] Canon: honey, clay icons from the set, drawn controls; no coloured lead card, on the owner's word (#298).
+- [x] Speed: the large photo loads behind the cached one; no measurement; a recipe with very many ingredients not tried.
+- [x] Live on the simulator: a door opened while the recipe loads fills by itself, swipe back, delete and Visszavonás.
+- [x] Gates: BoopKit 2207 and app 1358 tests; one timing test failed in each full run (`LearningPauseTests`,
+      `EsteFlowTests` = `mezo-r36n9.501`) and passed when run alone. `gen-codemap` current; `lint-docs` 0 errors (two stale docs of the
+      companion area are not this run's).
+- [x] Books: map (14 kész, 14b new), canon §10 (three patterns), `kepek.md`, `IZLES.md`, `boop-ios.md`, roadmap, #298.
+- [x] Shipped: merged to main. Phone install by the coordinating session, on the owner's word.
 
 ## Amire most adsz engedélyt
 

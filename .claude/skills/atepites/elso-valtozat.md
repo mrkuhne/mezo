@@ -98,6 +98,9 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
   under it cards with their own speaking icon, each opening its own detailed page („legyen egy hero ahol a legfontosabb
   adatot kitesszük", „mindegyiknek saját oldalán legyen kidolgozva a sok részletes információ").
 
+- **Étkezés és recept** (#298): the photo full width with no hero card; energy, macros and the score's parts as tiles
+  on the page itself, because they are what he opens it for („jöjjenek ki a főoldalra"); doors with their name only.
+
 ## 5. When you are unsure
 
 Do not guess and ship. He likes to think along: bring two or three options with your pick, and how leading apps
