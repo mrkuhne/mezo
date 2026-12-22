@@ -471,5 +471,40 @@
   "symbols": [],
   "screen": "Szakértők",
   "what": "Two overlapping chunky rounded speech bubbles: a dusty denim blue one behind and slightly higher, a warm cream white one in front with a short rounded tail pointing down to the left, both plain with nothing written on them."
+ },
+ "fogkefe": {
+  "symbols": [
+   "mouth.fill"
+  ],
+  "screen": "Szokások",
+  "what": "A single chunky toothbrush standing at a slight diagonal tilt: a thick rounded handle in dusty denim blue, a short fat rounded head with a block of plump warm cream white bristles facing left, one small soft swirl of muted peach toothpaste on top of the bristles."
+ },
+ "telefon": {
+  "symbols": [
+   "iphone"
+  ],
+  "screen": "Szokások",
+  "what": "A single chunky mobile phone standing upright seen from the front: a thick slab with very rounded corners, a fat dusty denim blue frame, a plain blank warm cream white screen and one small muted peach crescent moon shape embossed in the middle of the screen."
+ },
+ "okol": {
+  "symbols": [
+   "hand.raised.fill"
+  ],
+  "screen": "Szokások",
+  "what": "A single raised fist held up in celebration seen from the front, very simplified and smooth like a sculpture: four fat rounded folded fingers side by side in a row and a thick thumb folded across them, the hand in warm cream white, on a short thick dusty denim blue cuff."
+ },
+ "tukor": {
+  "symbols": [
+   "face.smiling.inverse"
+  ],
+  "screen": "Szokások",
+  "what": "A single chunky round hand mirror standing upright: a thick round dusty denim blue frame with a short fat handle below, a warm cream white mirror face with one simple wide smile curve embossed on it in muted peach."
+ },
+ "ruha": {
+  "symbols": [
+   "tshirt.fill"
+  ],
+  "screen": "Szokások",
+  "what": "A single neat pile of three folded garments seen from the front: three thick puffy rounded folded cloth slabs stacked on top of each other with soft fold edges at the front, the bottom one dusty denim blue, the middle one warm cream white, the top one muted peach with a small folded shirt collar."
  }
 }

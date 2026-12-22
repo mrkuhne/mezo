@@ -25,62 +25,26 @@ struct SzokasVarazslo: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    let count = 7
-    private var step: Int { min(max(draft.step, 1), count) }
-    private var chain: SzChainView? { store.chains.first { $0.key == draft.chainKey } }
-    private var szHue: SzHue { chain?.hue ?? (draft.chainKey.contains("esti") ? .evening : .morning) }
+    let count = SzWizardRules.count
+    private var rules: SzWizardRules { SzWizardRules(draft: draft, chains: store.chains) }
+    private var step: Int { rules.step }
+    private var chain: SzChainView? { rules.chain }
+    private var szHue: SzHue { rules.szHue }
     private var hue: Color { szHue.color }
     private var hue2: Color { szHue == .evening ? VK.regen : VK.terheles2 }
-    private var editing: Bool { draft.editingDefId != nil }
+    private var editing: Bool { rules.editing }
 
     private var grid: [GridItem] {
         typeSize.isAccessibilitySize ? [GridItem(.flexible())] : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     }
 
-    // MARK: Choices from his chain
+    // MARK: Choices from his chain (shared with Porcelán: `SzWizardRules`)
 
-    private var anchors: [SzOption] {
-        var out: [SzOption] = []
-        let habits = (chain?.habits ?? []).filter { $0.defId != draft.editingDefId }
-        for h in habits.suffix(2) {
-            let strong = (h.strengthPct ?? 0) >= 60
-            out.append(SzOption(key: "h:\(h.key)", title: "Kész: \(h.title.lowercased())",
-                                line: "a lánc \((chain?.habits.firstIndex(of: h) ?? 0) + 1). szeme", art: h.art(szHue),
-                                why: strong ? "A lánc előző szeme a legjobb horgony: ez már \(h.strengthPct ?? 0)%-ban magától megy, rá lehet építeni."
-                                            : "Pont utána jön, ugyanott vagy. Tedd a kellékét oda, ahol ezt csinálod, és a jel magától ott lesz.",
-                                tag: "láncból"))
-        }
-        out += SzChoices.moments(szHue).map { var o = $0; o.key = "m:\(o.title)"; return o }
-        out.append(SzOption(key: "own", title: "Saját szavakkal", line: "bármi, ami naponta megvan", art: "ikon-text",
-                            why: SzChoices.ownWhy))
-        return out
-    }
-
-    private var anchorKey: String? {
-        switch draft.anchor {
-        case .habit(let k)?: "h:\(k)"
-        case .moment(let s)?: "m:\(s)"
-        case .own?: "own"
-        case nil: nil
-        }
-    }
-
-    private var anchorText: String? {
-        switch draft.anchor {
-        case .habit(let k)?: chain?.habits.first { $0.key == k }.map { "megvolt: \($0.title.lowercased())" }
-        case .moment(let s)?: s.lowercased()
-        case .own(let s)?: s.isEmpty ? nil : s
-        case nil: nil
-        }
-    }
-
-    private var cheerOptions: [SzOption] {
-        SzChoices.cheers + [SzOption(key: "own", title: "Saját szavakkal", art: "ikon-text", why: SzChoices.cheerOwnWhy)]
-    }
-    private var cheerKey: String? {
-        if draft.celebration.isEmpty { return nil }
-        return SzChoices.cheers.contains { $0.key == draft.celebration } ? draft.celebration : "own"
-    }
+    private var anchors: [SzOption] { rules.anchors }
+    private var anchorKey: String? { rules.anchorKey }
+    private var anchorText: String? { rules.anchorText }
+    private var cheerOptions: [SzOption] { rules.cheerOptions }
+    private var cheerKey: String? { rules.cheerKey }
 
     private var meta: (eyebrow: String, title: String, line: String, art: String) {
         switch step {
@@ -94,26 +58,23 @@ struct SzokasVarazslo: View {
         }
     }
 
-    private var canGo: Bool {
-        switch step {
-        case 2:
-            if case .own(let s)? = draft.anchor { return !s.trimmingCharacters(in: .whitespaces).isEmpty }
-            return draft.anchor != nil
-        case 3: return !draft.act.trimmingCharacters(in: .whitespaces).isEmpty
-        case 6: return !draft.celebration.trimmingCharacters(in: .whitespaces).isEmpty
-        case 7:
-            guard vowed, !saving else { return false }
-            if let chain, draft.needsPark(chain: chain) { return draft.parkDefId != nil }
-            return true
-        default: return true
-        }
-    }
+    private var canGo: Bool { rules.canGo(vowed: vowed, saving: saving) }
 
     // MARK: Body
 
+    /// **The wizard's door**: every caller opens the wizard through this view, so with „Új kinézet" on every entry
+    /// lands on Porcelán's step pages (row 29b); off, the classic wizard below, unchanged.
     var body: some View {
+        if PorcelanLook.on {
+            PSzokasVarazslo(store: store, draft: $draft, onClose: onClose, onSaved: onSaved, keepsDraft: keepsDraft)
+        } else {
+            classic
+        }
+    }
+
+    private var classic: some View {
         let m = meta
-        ScrollView {
+        return ScrollView {
             VStack(spacing: 20) {
                 VStack(spacing: 0) {
                     HStack {
@@ -185,18 +146,16 @@ struct SzokasVarazslo: View {
     }
 
     private func close(keep: Bool) {
-        if keepsDraft { if keep, !editing { store.drafts?.save(draft) } else { store.drafts?.clear() } }
+        SzWizardRules.close(store, draft, keep: keep, keepsDraft: keepsDraft)
         onClose()
     }
 
     private func save() async {
         saving = true
-        let ok = await store.save(draft, clearingDraft: keepsDraft)
+        let ok = await SzWizardRules.commit(store, draft, keepsDraft: keepsDraft)
         saving = false
         if ok {
             saved += 1; onSaved()
-            // the first vow is when the chain reminders are worth asking for (once; the system remembers the answer)
-            Task { await SzokasReminders.refresh(store, askPermission: true) }
             try? await Task.sleep(for: .milliseconds(450)); onClose()
         }
     }
@@ -285,13 +244,7 @@ struct SzokasVarazslo: View {
         }
     }
 
-    private func whyChain(_ c: SzChainView) -> String {
-        let base = c.hue == .morning ? "Reggel még tiszta a fejed, és kevesebb dolog szól közbe."
-                                     : "Az esti lánc a jó alvást készíti elő: ami este rendben van, az reggel energiaként jön vissza."
-        return c.habits.count >= HabitChains.cap
-            ? base + " Ebben már \(c.habits.count) szokás van, ez a határ — ha ezt hozzáteszed, egyet pihentetünk."
-            : base + " Itt még van hely."
-    }
+    private func whyChain(_ c: SzChainView) -> String { SzWizardRules.whyChain(c) }
 
     private func lane(_ c: SzChainView) -> some View {
         let on = draft.chainKey == c.key
@@ -350,8 +303,8 @@ struct SzokasVarazslo: View {
     }
 
     private var actStep: some View {
-        let words = draft.act.split(separator: " ").count
-        let small = words <= 6
+        let words = rules.actWords
+        let small = rules.actIsSmall
         return VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
@@ -394,13 +347,12 @@ struct SzokasVarazslo: View {
                     }
                 }
             }
-            let smallWhy = "A pici tettet a legrosszabb napon is megcsinálod — így nem szakad meg a sorozat. Ha kedved van, csinálj többet; a pipához ennyi elég."
-            let bigWhy = "Ez már egy egész feladat. Vedd ki belőle az első mozdulatot: ne „edzek”, hanem „felveszem a cipőm”."
+            let smallWhy = SzWizardRules.smallWhy, bigWhy = SzWizardRules.bigWhy
             SzWhy(title: "Miért ilyen pici?", line: small ? smallWhy : bigWhy, hue: small ? VK.regen : VK.worse, reserve: [smallWhy, bigWhy])
         }
     }
 
-    private var effortLevel: Int { let t = draft.effort.reduce(0, +); return t <= 2 ? 0 : (t <= 5 ? 1 : 2) }
+    private var effortLevel: Int { rules.effortLevel }
 
     private var effortStep: some View {
         VStack(spacing: 14) {
@@ -493,7 +445,7 @@ struct SzokasVarazslo: View {
         .accessibilityElement().accessibilityLabel("Nehézség: \(label)")
     }
 
-    private var derivedMetric: String? { if case .derived(let m) = draft.tick { return m } else { return nil } }
+    private var derivedMetric: String? { rules.derivedMetric }
 
     private var howStep: some View {
         VStack(spacing: 16) {
@@ -518,8 +470,7 @@ struct SzokasVarazslo: View {
                     }
                 }
             }
-            let manualWhy = "Amit a telefon nem lát, azt te pipálod. A koppintás egyben a pillanat is, amikor megünnepled."
-            let dataWhy = "Ha a tett nyomot hagy — mérlegelés, edzés, fehérjés reggeli, lefekvés —, a pipa magától jön, neked csak csinálnod kell."
+            let manualWhy = SzWizardRules.manualWhy, dataWhy = SzWizardRules.dataWhy
             SzWhy(title: derivedMetric == nil ? "Miért pipálj te?" : "Honnan látom?", line: derivedMetric == nil ? manualWhy : dataWhy,
                   hue: derivedMetric == nil ? hue : VK.regen, reserve: [manualWhy, dataWhy])
         }
@@ -591,7 +542,7 @@ struct SzokasVarazslo: View {
     private var vowStep: some View {
         let all = chain?.habits ?? []
         let habits = all.filter { $0.defId != draft.editingDefId }
-        let park = chain.map { draft.needsPark(chain: $0) } ?? false
+        let park = rules.needsPark
         let newArt = SzChoices.ideas(szHue).first { $0.title == draft.act }?.art ?? "ikon-steps"
         let mine = draft.act.isEmpty ? "Új szokás" : draft.act
         return VStack(spacing: 16) {
@@ -632,7 +583,7 @@ struct SzokasVarazslo: View {
                         RTTick(color: hue, size: 32, filled: vowed).scaleEffect(vowed ? 1.1 : 1)
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Vállalom").font(.headline).foregroundStyle(VK.ink)
-                            Text(szHue == .morning ? "Holnap reggeltől a láncom része" : "Ma estétől a láncom része")
+                            Text(rules.vowLine)
                                 .font(.footnote).foregroundStyle(VK.ink2)
                         }
                         Spacer()
@@ -649,7 +600,7 @@ struct SzokasVarazslo: View {
                 .accessibilityAddTraits(vowed ? [.isButton, .isSelected] : .isButton)
             }
             SzWhy(title: "Mi történik ezután?",
-                  line: editing ? "A helye a láncban nem változik — a sorrendet a lánc szerkesztőjében állíthatod. A sorozatod és az eddigi pipáid megmaradnak." : "A Ma oldalon a \(habits.count - (park && draft.parkDefId != nil ? 1 : 0) + 1). helyen vár. Az első 5 pipa után megmutatom, mennyire megy már magától — és szólok, ha a horgony nem működik.",
+                  line: rules.afterLine,
                   hue: hue)
         }
     }

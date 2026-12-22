@@ -2378,7 +2378,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   Hue: Ma's teal (`PSz.lead`, owner #282); chains morning `.load` rose, evening `.lavender` violet, as on Ma's card.
 - **Shared hand-over:** `SzWizardLaunch.suggestion(_:pickedChain:chains:)` (`Szokasok/SzokasokFeature.swift`) builds
   the wizard draft from an idea for both javasol sheets; tests `BoopTests/SzWizardLaunchSuggestionTests`.
-- **Still old (row 29b):** the seven-step wizard `SzokasVarazslo` opens from „Új szokás", „Szerkesztem" and javasol.
+- **The wizard** behind „Új szokás", „Szerkesztem" and javasol: row 29b, below.
 - Review: `-preview shell -porcelan YES -previewSzokasok YES [-pSzOpen habit|lanc|javasol]
   [-pSzState failed|offline|loading|empty]` (a fresh simulator: launch once with `-porcelan NO` so Ma's brief loads).
   Plan and parity (64 rows): [`2026-12-19-atepites-29-szokasok`](../superpowers/plans/2026-12-19-atepites-29-szokasok.md).
@@ -2713,6 +2713,22 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   the rank dot strip. **Tests:** `BoopTests/PEtelOldalakTests.swift` (`PEO` line builders, a clay picture per dimension).
   **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
   `-receptState`, `-peoDoor`, `-peoLog`.
+
+### Porcelán Szokás varázsló — the seven-step habit wizard (row 29b, `mezo-r36n9.421.27`, 2026-12-22)
+
+- **Door:** `SzokasVarazslo.body` (`ios/Boop/Szokasok/SzokasVarazslo.swift`) shows `PSzokasVarazslo` with `PorcelanLook.on`, else
+  `classic`. Every caller in both looks builds the same type, so all entries land on the picked face: Ma's empty Szokások card,
+  „Új szokás", the chain editor (new and edit), a habit's pencil, „Atlas javasol" and a kept experiment („Megtartom").
+- **No fork:** the decisions of both faces live in `SzWizardRules` (`ios/Boop/Szokasok/SzWizardRules.swift`): when a step may go on,
+  the anchors, the full chain's resting habit, effort, the sentence and `commit` (save, first reminders, failure keeps the draft).
+- **Screens** (`ios/Boop/Porcelan/SzokasVarazslo/`): seven full pages on `PCStepPage` — chain, anchor, act, effort, tick, celebration,
+  the chain as it will be. One question, one figure, clay choices (`PIChoiceRow`, `PCChoiceTiles`), one Atlas note a page; the action is pinned, the failure line sits above it.
+  Closing keeps the answers and the open step. Editing says „Szokás szerkesztése" and „Mentem", and the chain cannot change.
+- **Dropped on the owner's word (#299):** the step's floating icon, the grey line under each question, the „láncból" and
+  „minden reggel" tags, the microphone tip, two small headings, the burst at the vow; the habit's sentence shows on the last page only. Parity (48 rows):
+  [`2026-12-21-atepites-29b-szokas-varazslo`](../superpowers/plans/2026-12-21-atepites-29b-szokas-varazslo.md).
+- **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -porcelan YES -pMaOpen szokasok -pSzOpen wizard|edit|javasol
+  [-pSzStep N -pSzSample YES -pSzVow YES]`; the sample app has no server, so „Vállalom" always shows the failure line there.
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
