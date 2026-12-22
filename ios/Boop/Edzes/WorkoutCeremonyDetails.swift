@@ -60,6 +60,10 @@ struct WorkoutCeremonyDetails: View {
             // Once, after the step has changed: VoiceOver can't be pointed at a page that is still arriving.
             try? await Task.sleep(for: .seconds(0.6))
             if !Task.isCancelled { recapFocused = true }
+            // In the new look this is the cover's first page: the first try can come before the cover is up.
+            guard PorcelanLook.on else { return }
+            try? await Task.sleep(for: .seconds(0.8))
+            if !Task.isCancelled, !recapFocused { recapFocused = true }
         }
     }
 

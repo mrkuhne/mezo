@@ -75,7 +75,7 @@ struct WorkoutCeremony: View {
                 if PorcelanLook.on {
                     // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
                     WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           pass: pass, onSkip: { finishPass() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
+                                           pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
                 } else if details {
                     WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                            onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
@@ -90,6 +90,9 @@ struct WorkoutCeremony: View {
         .sensoryFeedback(.success, trigger: pass.hapticCount)
         .onChange(of: reduceMotion) { if reduceMotion { pass.skip() } }
         .task { await pass.run() }
+        // On the one page the way out arrives with the pass's end: a tap meant to finish the pass, or the double of the
+        // one that opened the page, must not press it.
+        .onChange(of: pass.settled, initial: true) { if PorcelanLook.on, pass.settled { steppedAt = .now } }
         .sheet(isPresented: $editingNote) {
             if let notes {
                 ClosingNoteSheet(initial: notes.saved) { notes.save($0); editingNote = false }
@@ -104,12 +107,6 @@ struct WorkoutCeremony: View {
         pass.skip()
         steppedAt = toDetails ? .now : nil
         withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
-    }
-
-    /// The tap that finishes the pass on the one page: its double must not press the way out that has just arrived.
-    func finishPass() {
-        pass.skip()
-        steppedAt = .now
     }
 
     /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not

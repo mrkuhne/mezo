@@ -80,4 +80,26 @@ struct PElejeWhyTests {
         #expect(mission("Múlt hét 8×10 kg a tartomány tetején → +2.5 kg (+25%) · 12.5 kg nincs a gépen → 15 kg").text
             .contains("nincs meg a gépen"))
     }
+
+    /// The plan's „last week" set and the set the engine decided from can differ: the sentence and the „Legutóbb" cell
+    /// follow the engine's.
+    @Test func theEnginesOwnSetWins() {
+        let top = mission("Múlt hét 8×10 kg a tartomány tetején → +2.5 kg (+25%)", from: (10, 7))
+        #expect(top.text.hasPrefix("Legutóbb 10 kg-mal 8 ismétlés ment"))
+        #expect(top.last == "10 kg × 8")
+        let earned = mission("14 ismétlés 12.5 kg-mal megvan → 15 kg (+20%)", from: (10, 8))
+        #expect(earned.last == "12,5 kg × 14")
+        let reps = mission("Múlt hét 9 rep a tartományban → +1 rep", kind: .reps, to: (20, 10), from: (22.5, 6))
+        #expect(reps.last == "20 kg × 9")
+        #expect(mission("Múlt hét 9 rep a tartományban → +1 rep", kind: .reps, to: (20, 10), from: (20, 9)).last == "20 kg × 9")
+    }
+
+    /// A step up or a lighter weight is said only when the numbers show it.
+    @Test func neverAgainstItsOwnNumbers() {
+        let capped = mission("Testsúlyos — ismétlésre progresszálunk", kind: .reps, to: (nil, 12), from: (0, 15)).text
+        #expect(!capped.contains("lépünk előre"))
+        #expect(mission("Deload hét — visszaveszünk", to: (10, 8), from: (10, 8)).text.contains("nem emelünk"))
+        #expect(mission("Deload hét — visszaveszünk", to: (18, 8), from: (20, 8)).text.contains("könnyebb súlyt"))
+        #expect(mission("Visszatérő edzés — kb. 10%-kal könnyebb", to: (18, 8), from: (20, 8)).text.contains("könnyebb súllyal"))
+    }
 }

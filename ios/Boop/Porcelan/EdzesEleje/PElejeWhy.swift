@@ -6,8 +6,8 @@ import BoopDesign
 //
 // The progression engine writes shorthand („Múlt hét 8×10 kg a tartomány tetején → +2,5 kg (+25%)"). The owner,
 // 2026-12-22: „nagyon magyartalan meg ez a -> + 2,5kg béna. ezt fogalmazzuk meg szépen mindig". So the new look says it
-// in whole sentences. **Nothing is invented:** the engine's text only tells which rule decided; every number comes from
-// the plan's own fields. A text no rule here knows is shown as the server wrote it when it is already a sentence, and
+// in whole sentences. **Nothing is invented:** the engine's text tells which rule decided and which earlier set it was
+// about; every other number comes from the plan's own fields. A text no rule here knows is shown as the server wrote it when it is already a sentence, and
 // otherwise as the plain fact of what changes. The old look keeps the engine's text.
 
 /// Which rule of the engine moved the exercise (`ProgressionDecider`, `SetRecommendationService`, `WorkoutService`).
@@ -66,6 +66,7 @@ struct PElejeWhy: Equatable {
         case .reps: .rep
         case .record: (m.targetKg ?? 0) > (m.fromKg ?? 0) ? .weight : .rep
         }
+        useEngineSet()
     }
 
     /// Any exercise of the day, for Atlas's line when there is no mission; nil when the engine wrote nothing.
@@ -77,6 +78,21 @@ struct PElejeWhy: Equatable {
         targetReps = e.progression?.targetReps ?? working?.targetReps
         fromKg = e.lastWeek?.weightKg; fromReps = e.lastWeek?.reps
         lever = e.progression?.lever ?? .hold
+        useEngineSet()
+    }
+
+    /// The set the engine decided from can differ from the plan's „last week" set (it prefers the same rep range, and
+    /// more reps at the same weight), and the sentence explains the engine's decision: its own set wins.
+    private mutating func useEngineSet() {
+        func number(_ s: Substring) -> Double? { Double(s.replacingOccurrences(of: ",", with: ".")) }
+        if let m = engine.firstMatch(of: /Múlt hét (\d+)×(\d+(?:[.,]\d+)?) kg/) {
+            fromReps = Int(m.1); fromKg = number(m.2)
+        } else if let m = engine.firstMatch(of: /(\d+) ismétlés (\d+(?:[.,]\d+)?) kg-mal megvan/) {
+            fromReps = Int(m.1); fromKg = number(m.2)
+        } else if let m = engine.firstMatch(of: /Múlt hét (\d+) rep a tartományban/), let reps = Int(m.1), reps != fromReps {
+            // This rule keeps the weight; when the machine moved it, the earlier weight is not known.
+            fromReps = reps; fromKg = engine.contains("nincs a gépen") ? nil : targetKg
+        }
     }
 
     /// „12,5 kg × 8", or „8 ismétlés" without a weight.
@@ -146,11 +162,14 @@ struct PElejeWhy: Equatable {
         case .buildReps:
             return say(before.map { "\($0), és van még hova emelni." }, "A súly marad, az ismétlésből kérünk eggyel többet.", goal)
         case .bodyweight:
-            return say("Itt a saját testsúlyoddal dolgozol, ezért nem súllyal, hanem ismétléssel lépünk előre.", goal)
+            // The target stops at the top of the plan's range, so it is not always more than last time.
+            let up = targetReps.flatMap { to in fromReps.map { to > $0 } } ?? true
+            return say(up ? "Itt a saját testsúlyoddal dolgozol, ezért nem súllyal, hanem ismétléssel lépünk előre."
+                          : "Itt a saját testsúlyoddal dolgozol, és már a tervezett ismétlésszám tetején jársz.", goal)
         case .tooHard:
             return say("Legutóbb nehezebben ment a tervezettnél, ezért most nem emelünk.", goal)
         case .bottomOfRange:
-            return say("A súly marad, amíg a tervezett ismétlésszám kényelmesen megvan.", goal)
+            return say("A súly addig marad, amíg a tervezett ismétlésszám kényelmesen meg nem lesz.", goal)
         case .noHeavier:
             return say("Ennél nehezebb súly most nincs, ezért marad a mostani.", goal)
         case .noLighter:
@@ -158,11 +177,13 @@ struct PElejeWhy: Equatable {
         case .tooFew:
             return say("Legutóbb kevesebb ismétlés ment a tervezettnél, ezért könnyebb súllyal építkezünk tovább.", goal)
         case .deload:
-            return say("Pihentető hét van, ezért szándékosan könnyebb súlyt kapsz.", goal)
+            return say(lighter ? "Pihentető hét van, ezért szándékosan könnyebb súlyt kapsz."
+                               : "Pihentető hét van, ezért most nem emelünk.", goal)
         case .lightDay:
             return say("Könnyített napod van, ezért nem emelünk.", goal)
         case .comeback:
-            return say("Most térsz vissza, ezért nagyjából tíz százalékkal könnyebb súllyal kezdünk.", goal)
+            return say(lighter ? "Most térsz vissza, ezért nagyjából tíz százalékkal könnyebb súllyal kezdünk."
+                               : "Most térsz vissza, ezért most nem emelünk.", goal)
         case .firstWeight:
             return say("A tervben megadott kezdő súllyal indulsz.", goal)
         case .firstTime:
@@ -176,9 +197,15 @@ struct PElejeWhy: Equatable {
             case .weight: say(change ?? "Nagyobb súlyt kapsz, mint legutóbb.", goal)
             case .rep: say("A súly marad, az ismétlésszámot emeljük.", goal)
             case .hold: say("Most nem emelünk.", goal)
-            case .deload: say("Most szándékosan könnyebb súlyt kapsz.", goal)
+            case .deload: say(lighter ? "Most szándékosan könnyebb súlyt kapsz." : "Most nem emelünk.", goal)
             }
         }
+    }
+
+    /// Small weights can round back to themselves on a deload, and bodyweight has nothing to take off.
+    private var lighter: Bool {
+        guard let from = fromKg else { return true }
+        return from > 0 && (targetKg.map { $0 < from } ?? true)
     }
 
     private var change: String? {

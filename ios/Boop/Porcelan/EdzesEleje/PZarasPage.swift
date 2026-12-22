@@ -34,6 +34,7 @@ extension WorkoutCeremonyDetails {
         .scrollDisabled(!(pass?.settled ?? true))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PKozbenButton(title: review ? "Vissza" : "Vissza a mai napra", action: onDone)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .frameProbe("cer.done")
                 .padding(.horizontal, PC.margin).padding(.top, 14).padding(.bottom, 8)
                 .background { PElejeFootFade() }
@@ -130,9 +131,13 @@ extension WorkoutCeremonyDetails {
         EdzesFulBuild.dateLine(ymd).split(separator: ",").first.map(String.init) ?? ymd
     }
 
+    /// The day answer, once it holds this workout. The read starts together with the finish, so an earlier answer (or a
+    /// cached one) can hold only the morning's run, and that must not stand here as what this workout did.
+    private var pDay: DayMovement? { block.id == localID ? nil : day }
+
     /// The day's muscles once the day answer is there (sport counts too), this workout's until then.
     @ViewBuilder private var pMuscles: some View {
-        if let day, Self.showsSummary(day), !day.muscles.isEmpty {
+        if let day = pDay, Self.showsSummary(day), !day.muscles.isEmpty {
             PZarasSection("Amit ma megdolgoztattál") {
                 PZarasMuscles(heat: day.muscles.map { NKBodyHeat(muscle: $0.muscle, level: $0.level) },
                               rows: NapiMozgasSummaryCard.lines(day.muscles).prefix(5).map {
@@ -150,7 +155,7 @@ extension WorkoutCeremonyDetails {
 
     /// How hard the workout was and what the whole day loaded: one kind of row, one card.
     @ViewBuilder private var pLoads: some View {
-        let shown = day.flatMap { Self.showsSummary($0) ? $0 : nil }
+        let shown = pDay.flatMap { Self.showsSummary($0) ? $0 : nil }
         let rows: [PZarasBarRow] = {
             var out: [PZarasBarRow] = []
             if let e = block.effort {

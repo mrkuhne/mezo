@@ -48,11 +48,13 @@ extension WorkoutBriefing {
         .background { PCGround().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PKozbenButton(title: startLabel, symbol: running ? "arrow.uturn.backward" : "play.fill", action: onStart)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
                 .frameProbe("brief.start")
                 .padding(.horizontal, PC.margin).padding(.top, 14).padding(.bottom, 8)
                 .background { PElejeFootFade() }
         }
         .environment(\.pcSkin, .edzes)
+        .vkScheme()
         .sheet(item: $why) { mission in pWhySheet(mission) }
     }
 
@@ -163,11 +165,11 @@ extension WorkoutBriefing {
 
     // MARK: Why
 
-    /// Atlas's line under the line-up: the first taken mission's reason, else the first exercise that has one, in the
+    /// Atlas's line under the line-up: the first taken mission's reason, else the first exercise that has one and was not let go, in the
     /// same plain Hungarian as „Miért ez?", with the exercise named.
     private var pSentence: String? {
         if let m = taken.first { return "\(m.exerciseName): \(PElejeWhy(m).text)" }
-        for e in workout.exercises {
+        for e in workout.exercises where !released.contains(e.id) {
             if let why = PElejeWhy(e) { return "\(e.name): \(why.text)" }
         }
         return nil
@@ -246,6 +248,7 @@ struct PElejeTimeRange: View {
                         Text("perc").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize()
                     }
                 }
+                .layoutPriority(1)   // the caption wraps before the number shortens (smallest iPhone)
                 if !big { Spacer(minLength: 8) }
                 Text(caption).font(PCFont.footnote).foregroundStyle(PC.ink2)
                     .multilineTextAlignment(big ? .leading : .trailing)
@@ -307,7 +310,7 @@ struct PElejeMissionCard: View {
                            : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
             line {
                 Text(mission.exerciseName).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    .lineLimit(big ? 6 : 2)
+                    .lineLimit(big ? 6 : 3)
                     .frame(maxWidth: .infinity, minHeight: big ? nil : 44, alignment: .leading)
                 HStack(spacing: 6) {
                     PCSymbol(PEleje.symbol(mission.kind), size: PEleje.markSize(mission.kind, 22)).frame(width: 28)

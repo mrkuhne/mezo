@@ -104,7 +104,9 @@ enum PZarasFacts {
 #if DEBUG
 enum PZaras {
     /// `-pzarasNote YES`: the page opens the note sheet by itself, for the keyboard still.
-    static var opensNote: Bool { UserDefaults.standard.bool(forKey: "pzarasNote") }
+    static var opensNote: Bool {
+        UserDefaults.standard.bool(forKey: "pzarasNote") && UserDefaults.standard.string(forKey: "preview") != nil
+    }
 
     /// `-pzarasDay YES`: the preview's sample day with this session's block in it (comparison, effort, loads, heart),
     /// which the preview transport cannot know. Only in the preview app.
