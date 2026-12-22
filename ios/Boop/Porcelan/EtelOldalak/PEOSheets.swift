@@ -30,8 +30,8 @@ struct PEODimensionSheet: View {
                             .foregroundStyle(PC.ink)
                         Text("/ 100").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                         Spacer(minLength: 0)
-                        if isWeak { PCStatusPill(subject.weakest, hue: .load) }
-                        else if isStrong { PCStatusPill(subject.strongest, hue: .recovery) }
+                        if isWeak { PCStatusPill("leggyengébb pontja", hue: .load) }
+                        else if isStrong { PCStatusPill("legerősebb pontja", hue: .recovery) }
                     }
                     PCBar(fraction: Double(entry.points ?? 0) / 100, hue: hue, height: 9)
                     if let d = entry.dimension, d.weight > 0 || d.coverage != nil {
