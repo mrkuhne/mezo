@@ -70,6 +70,11 @@ struct PSzokasVarazslo: View {
         let last = step == SzWizardRules.count
         return PCStepFoot(last ? (rules.editing ? "Mentem" : "Vállalom") : "Tovább", busy: saving, disabled: !canGo,
                           problem: last ? store.errorLine : nil) { go(1) }
+            // the page scrolls under the foot: its words may not show through a resting action or behind the failure line
+            .background {
+                if last, store.errorLine != nil { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(PC.ground).padding(-10) }
+                else if !canGo, !saving { Capsule().fill(PC.ground) }
+            }
     }
 
     /// The first step has no way back: the round close leaves the wizard (keeping his draft).
@@ -125,7 +130,7 @@ struct PSzokasVarazslo: View {
     private var actPage: some View {
         PCStepPage("Mi a pici tett?", why: why, scene: "iras", mark: mark, figureShown: !typing, onBack: back) {
             PCFieldTray {
-                PCField("A tett", text: $draft.act, prompt: "pl. kiiszom egy pohár vizet", last: true) { if canGo { go(1) } }
+                PSzActField(text: $draft.act) { if canGo { go(1) } else { typing = false } }
                     .focused($typing)
             }
             let ideas = SzChoices.ideas(rules.szHue)
@@ -166,17 +171,22 @@ struct PSzokasVarazslo: View {
 
     // MARK: 5 · Pipálás
 
+    private static let tickHints = (manual: "Egy koppintás a Ma oldalon", data: "Magától kipipálódik")
+
     private var tickPage: some View {
         let metric = rules.derivedMetric
         return PCStepPage("Honnan tudjuk, hogy megvolt?", why: why, scene: "cel", mark: mark, onBack: back) {
             PCChoiceTiles([true, false], selected: metric == nil, name: { $0 ? "Én pipálom" : "Az adataimból" },
-                          hint: { $0 ? "Egy koppintás a Ma oldalon" : "Magától kipipálódik" },
+                          hint: { $0 ? Self.tickHints.manual : Self.tickHints.data },
                           onPick: { manual in
                               if manual { draft.tick = .manual }
                               else if metric == nil { draft.tick = .derived(SzDraftTick.derivedNames[0].metric) }
                           }) { manual in
                 PCSymbol(manual ? "checklist" : "chart.bar.fill", size: 40).foregroundStyle(PC.actionText)
             }
+            // the picked tile's hint in sight (VoiceOver has both on the tiles)
+            Text(metric == nil ? Self.tickHints.manual : Self.tickHints.data).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                .fixedSize(horizontal: false, vertical: true).accessibilityHidden(true)
             if metric != nil {
                 LazyVGrid(columns: typeSize.isAccessibilitySize ? [GridItem(.flexible())]
                                                                : [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)],

@@ -98,8 +98,30 @@ struct PSzChainTile: View {
 /// The small filled tick a picked tile wears (as `PCChoiceTiles`).
 struct PSzPickedMark: View {
     var body: some View {
-        Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(PC.onAction)
+        Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(PC.onAction)   // fixed, as its disc
             .frame(width: 22, height: 22).background(Circle().fill(PC.action)).accessibilityHidden(true)
+    }
+}
+
+/// The act's own field: `PCField`'s look, but the words wrap (a longer act stays readable whole, as in the old wizard).
+/// Return is „Tovább", never a line break in the habit's name.
+struct PSzActField: View {
+    @Binding var text: String
+    let onReturn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text("A tett").font(PCFont.label).foregroundStyle(PC.ink3).accessibilityHidden(true)
+            TextField("A tett", text: $text, prompt: Text("pl. kiiszom egy pohár vizet").foregroundStyle(PC.ink3.opacity(0.7)), axis: .vertical)
+                .font(.system(.body)).foregroundStyle(PC.ink).tint(PC.action).submitLabel(.next)
+                .frame(minHeight: 28).accessibilityLabel("A tett")
+                .onSubmit(onReturn)
+                .onChange(of: text) { _, s in   // a pasted line break
+                    guard s.contains(where: \.isNewline) else { return }
+                    text = s.split(whereSeparator: \.isNewline).joined(separator: " ")
+                }
+        }
+        .padding(.horizontal, 18).padding(.vertical, 11)
     }
 }
 
@@ -113,7 +135,7 @@ struct PSzIdeaTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 34)
+                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 40)   // smaller: the clay lungs fall back to the drawn ones
                 Text(title).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -305,7 +327,7 @@ struct PSzVowRow: View {
             HStack(spacing: 14) {
                 ZStack {
                     Circle().fill(vowed ? AnyShapeStyle(PC.action) : AnyShapeStyle(PC.well)).frame(width: 34, height: 34)
-                    if vowed { Image(systemName: "checkmark").font(.subheadline.weight(.bold)).foregroundStyle(PC.onAction) }
+                    if vowed { Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(PC.onAction) }
                     else { Circle().strokeBorder(PC.ink3.opacity(0.5), lineWidth: 1.5).frame(width: 34, height: 34) }
                 }
                 .accessibilityHidden(true)
@@ -347,9 +369,11 @@ struct PSzEffortVerdict: View {
     let level: Int
     private static let tone: [Color] = [PC.better, PCHue.food.strong, PC.worse]
     private static let words = ["Könnyű", "Közepes", "Nehéz"]
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 10) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             HStack(alignment: .bottom, spacing: 3) {
                 ForEach(0..<3, id: \.self) { b in
                     Capsule().fill(b <= level ? Self.tone[level] : PC.ink3.opacity(0.2)).frame(width: 6, height: CGFloat(9 + b * 6))
@@ -359,8 +383,8 @@ struct PSzEffortVerdict: View {
             Text(Self.words[level]).font(PCFont.group).foregroundStyle(PC.ink).contentTransition(.interpolate)
             Text("ennyibe kerül most a szokás").font(PCFont.footnote).foregroundStyle(PC.ink2)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .animation(PCMotion.component, value: level)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Nehézség: \(Self.words[level])")
