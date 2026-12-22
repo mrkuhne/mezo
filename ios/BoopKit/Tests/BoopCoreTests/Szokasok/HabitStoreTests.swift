@@ -187,10 +187,87 @@ extension HabitStoreTests {
         let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 2)
         await store.refresh()
         stub.on("createHabitDef", .json(201, Self.madeJSON))
-        stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet)))
+        for _ in 0..<2 { stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet))) }
         #expect(await store.save(d))
-        #expect(store.errorLine == "Az új szokás megvan, de ezt most nem tudtam pihentetni: H4. A lánc szerkesztőjében megteheted.")
+        #expect(store.errorLine == "Az új szokás megvan, de ezt most nem tudtam pihentetni: H4. Így eggyel több szokás van a láncban.")
         #expect(drafts.load() == nil)
+    }
+
+    @Test func aRestThatFailsOnceIsTriedAgain() async {
+        let stub = StubTransport(), (store, _, d) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("createHabitDef", .json(201, Self.madeJSON))
+        stub.on("updateHabitDef", .fail(URLError(.networkConnectionLost)))
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        #expect(await store.save(d))
+        #expect(stub.ops.filter { $0 == "updateHabitDef" }.count == 2 && stub.ops.filter { $0 == "createHabitDef" }.count == 1)
+        #expect(store.errorLine == nil)
+    }
+
+    /// He closed the wizard while „Vállalom" was on its way, opened it again and vowed once more.
+    @Test func theSameHabitVowedAgainFromAnotherWizardIsMadeOnce() async {
+        let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 1)
+        await store.refresh()
+        stub.on("createHabitDef", .slowJson(201, Self.madeJSON, ms: 300))
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        let after = Self.fullCatalogJSON().replacingOccurrences(of: #""id":"d4","habitKey":"h4""#, with: #""id":"d9","habitKey":"h9""#)
+        for _ in 0..<2 {
+            stub.on("getHabitCatalog", .json(200, after))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        async let first = store.save(d)
+        while !stub.ops.contains("createHabitDef") { await Task.yield() }
+        #expect(await store.save(d) == false)                     // still on its way
+        #expect(store.errorLine == "Az előző mentés még tart, próbáld újra egy pillanat múlva.")
+        #expect(await first)
+        #expect(await store.save(d))                              // already in: nothing goes out again
+        #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
+        #expect(drafts.load() == nil && store.errorLine == nil)
+    }
+
+    /// A save that lands late clears its own draft only, not the one he began since.
+    @Test func aLateSaveLeavesANewerDraftAlone() async {
+        let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("createHabitDef", .slowJson(201, Self.madeJSON, ms: 200))
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        async let first = store.save(d)
+        while !stub.ops.contains("createHabitDef") { await Task.yield() }
+        var newer = HabitDraft(chainKey: "reggeli"); newer.act = "olvasok"; newer.step = 3
+        drafts.save(newer)
+        #expect(await first)
+        #expect(drafts.load() == newer)
+    }
+
+    /// The chain was not loaded yet when the wizard opened, so nobody asked him which habit rests.
+    @Test func aFullChainAsksWhichOneRestsBeforeAnythingGoesOut() async {
+        let stub = StubTransport(), (store, _, full) = Self.fullChain(stub, reads: 1)
+        var d = full; d.parkDefId = nil
+        #expect(await store.save(d) == false)
+        #expect(store.errorLine == "Ez a lánc tele van: válaszd ki, melyik szokás pihenjen.")
+        #expect(!stub.ops.contains("createHabitDef"))
+    }
+
+    /// The server takes no celebration without what it comes after.
+    @Test func aHabitWithoutAnAnchorIsNotSent() async {
+        let stub = StubTransport(); Self.script(stub, day: "2026-12-11")
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { Self.local(2026, 12, 11, 9) })
+        await store.refresh()
+        var new = HabitDraft(chainKey: "reggeli"); new.act = "Víz"; new.celebration = "Ökölrázás"
+        #expect(await store.save(new) == false)
+        #expect(store.errorLine == "Válaszd ki azt is, mi után jön a szokás. Ez a második lépés.")
+        #expect(!stub.ops.contains("createHabitDef"))
+    }
+
+    /// An edit is not kept on the phone, so the offline line may not promise it.
+    @Test func anOfflineEditPromisesNothing() async {
+        let stub = StubTransport(), (store, _, _) = Self.fullChain(stub, reads: 2)
+        await store.refresh()
+        stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet)))
+        var edit = HabitDraft(chainKey: "reggeli"); edit.editingDefId = "d1"; edit.act = "H1 másképp"
+        #expect(await store.save(edit) == false)
+        #expect(store.errorLine == "Most nincs net, később próbáld újra.")
     }
 
     @Test func savingAnEditKeepsTheHalfDoneNewHabit() async {
@@ -230,10 +307,11 @@ extension HabitStoreTests {
         stub.on("getHabitCatalog", .json(200, #"{"chains":[]}"#))
         stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
         stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
-        var d = HabitDraft(chainKey: "EVENING"); d.act = "Olvasás"
+        var d = HabitDraft(chainKey: "EVENING"); d.act = "Olvasás"; d.anchor = .moment("Fogat mostam")
         #expect(await store.save(d))
         #expect(stub.sent.first { $0.op == "createHabitChain" }?.body?.contains(#""daypart":"EVENING""#) == true)
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"esti""#) == true)
+        #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""position":1"#) == true)   // the server takes no 0
     }
 
     @Test func aBuiltInExperimentIsRememberedAcrossLaunches() {
@@ -305,6 +383,7 @@ extension HabitStoreTests {
         let store = Self.seededStore(stub, refreshes: 2)        // not refreshed: chains == []
         stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"MORNING","position":0,"title":"Víz","mode":"MANUAL","metric":"manual","isActive":true}"#))
         var d = HabitDraft(chainKey: "MORNING"); d.act = "Víz"
+        d.anchor = .moment("Fogat mostam")
         #expect(await store.save(d))
         #expect(!stub.ops.contains("createHabitChain"))
     }

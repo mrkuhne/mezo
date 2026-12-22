@@ -154,7 +154,7 @@ struct SzokasVarazslo: View {
     private func save() async {
         guard await vow.run(store, draft, keepsDraft: keepsDraft) else { return }
         saved += 1; onSaved()
-        try? await Task.sleep(for: .milliseconds(450)); onClose()
+        await vow.finish(onClose)
     }
 
     // MARK: Head

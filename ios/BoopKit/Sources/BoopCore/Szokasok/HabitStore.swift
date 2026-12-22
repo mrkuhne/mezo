@@ -226,15 +226,30 @@ public final class HabitStore {
 
     // MARK: Writing habits (needs the net)
 
+    @ObservationIgnored private var saving = false
+    /// The last habit a wizard made, with the draft it came from.
+    @ObservationIgnored private var lastMade: (draft: HabitDraft, defId: String)?
+
     /// The wizard opens clean: a line another action left behind is not its own.
     public func clearError() { errorLine = nil }
 
     /// The wizard's „Vállalom": creates (or, editing, updates) the habit, then rests the chosen one when the chain is
     /// full, clears the draft and refreshes. Returns false with a Hungarian line when the habit did not go out: then
     /// nothing was rested either. A habit that is in but could not get its place freed counts as saved (a second try
-    /// would make it twice); the line says which one is still awake.
+    /// would make it twice); the line says which one is still awake. One save at a time, whichever wizard asks; the
+    /// same habit vowed again after it went in (he closed the wizard mid-save and resumed it) is already done.
     public func save(_ draft: HabitDraft, clearingDraft: Bool = true) async -> Bool {
+        guard !saving else {
+            errorLine = "Az előző mentés még tart, próbáld újra egy pillanat múlva."
+            return false
+        }
+        saving = true
+        defer { saving = false }
         errorLine = nil
+        if let made = lastMade, made.draft == draft, chains.flatMap(\.habits).contains(where: { $0.defId == made.defId }) {
+            if clearingDraft { forget(draft) }
+            return true
+        }
         guard let client else {
             errorLine = "Most nem tudom elmenteni — nincs kapcsolat."
             return false
@@ -258,29 +273,46 @@ public final class HabitStore {
                 errorLine = "Ez a lánc már nincs meg — válassz egy másikat."
                 return false
             }
+            if draft.anchor == nil, draft.editingDefId == nil || !draft.celebration.isEmpty {
+                errorLine = "Válaszd ki azt is, mi után jön a szokás. Ez a második lépés."
+                return false
+            }
+            if draft.needsPark(chain: chain), draft.parkDefId == nil {   // the chain loaded only now
+                errorLine = "Ez a lánc tele van: válaszd ki, melyik szokás pihenjen."
+                return false
+            }
             if let id = draft.editingDefId {
                 _ = try await client.updateDef(id: id, draft.patch())
             } else {
-                _ = try await client.createDef(draft.createRequest(chain: chain))
+                let made = try await client.createDef(draft.createRequest(chain: chain))
+                lastMade = (draft, made.id)
                 if let park = draft.parkDefId, draft.needsPark(chain: chain) { await rest(park, in: chain, client) }
             }
         } catch {
-            errorLine = error == .offline ? "Most nincs net — a varázsló megőrzi, amit beírtál."
-                                          : "Ezt most nem tudtam elmenteni, próbáld újra."
+            let kept = clearingDraft && draft.editingDefId == nil     // only then is it on the phone
+            errorLine = error != .offline ? "Ezt most nem tudtam elmenteni, próbáld újra."
+                : kept ? "Most nincs net — a varázsló megőrzi, amit beírtál." : "Most nincs net, később próbáld újra."
             await refresh()                                      // a chain made before the failure is seen next time
             return false
         }
-        if clearingDraft, draft.editingDefId == nil { drafts?.clear() }
+        if clearingDraft { forget(draft) }
         await refresh()
+        if clearingDraft { forget(draft) }                       // closed during the refresh: kept once more
         return true
+    }
+
+    /// Clears the half-done habit only when it is this one: he may have begun another since.
+    private func forget(_ draft: HabitDraft) {
+        if drafts?.load() == draft { drafts?.clear() }
     }
 
     private func rest(_ defId: String, in chain: SzChainView, _ client: HabitClient) async {
         do throws(PlanFetchError) {
-            _ = try await client.updateDef(id: defId, SzDefPatch(isActive: false))
+            do throws(PlanFetchError) { _ = try await client.updateDef(id: defId, SzDefPatch(isActive: false)) }
+            catch { _ = try await client.updateDef(id: defId, SzDefPatch(isActive: false)) }   // once more: safe to repeat
         } catch {
             let title = chain.habits.first { $0.defId == defId }?.title ?? "a kiválasztott szokás"
-            errorLine = "Az új szokás megvan, de ezt most nem tudtam pihentetni: \(title). A lánc szerkesztőjében megteheted."
+            errorLine = "Az új szokás megvan, de ezt most nem tudtam pihentetni: \(title). Így eggyel több szokás van a láncban."
         }
     }
 
@@ -339,7 +371,7 @@ public final class HabitStore {
 
     public func clear() {
         generation += 1
-        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastTicked = nil; yesterday = [:]
+        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastMade = nil; lastTicked = nil; yesterday = [:]
     }
 
     // MARK: Internals

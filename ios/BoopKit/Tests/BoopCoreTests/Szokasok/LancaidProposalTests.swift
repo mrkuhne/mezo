@@ -76,6 +76,8 @@ private func chain(_ daypart: String, _ habits: [SzHabitView]) -> SzChainView {
 
     @Test func noChainsStillGivesADraft() {
         let d = HabitDraft.kept(title: "Lefekvés előtt olvasás", hints: [], chains: [])
-        #expect(d.chainKey == "EVENING" && d.anchor == nil)
+        #expect(d.chainKey == "EVENING")
+        #expect(d.anchor == .moment("Fogat mostam"))              // opens on the vow, so it needs what it comes after
+        #expect(HabitDraft.kept(title: "Reggeli séta", hints: [], chains: []).anchor == .moment("Felkeltem"))
     }
 }

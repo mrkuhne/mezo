@@ -163,6 +163,7 @@ struct SzWizardRules {
 @MainActor @Observable final class SzWizardSave {
     private(set) var busy = false
     private var done = false
+    private var closed = false
 
     func run(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool, center: ReminderCenter = SystemReminderCenter()) async -> Bool {
         guard !busy else { return false }
@@ -172,8 +173,15 @@ struct SzWizardRules {
         return ok
     }
 
+    /// The celebration's moment, then the wizard goes, unless he closed it himself: another may be open by now.
+    func finish(after pause: Duration = .milliseconds(450), _ onClose: () -> Void) async {
+        try? await Task.sleep(for: pause)
+        if !closed { onClose() }
+    }
+
     /// Closing once the habit is in keeps nothing half-done.
     func close(_ store: HabitStore, _ draft: HabitDraft, keepsDraft: Bool) {
+        closed = true
         guard !done else { return }
         SzWizardRules.close(store, draft, keepsDraft: keepsDraft)
     }

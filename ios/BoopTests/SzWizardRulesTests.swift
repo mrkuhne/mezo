@@ -155,6 +155,26 @@ struct SzWizardRulesTests {
         #expect(d.load() == nil)
     }
 
+    /// Closed while the save was on its way: it may not shut the wizard he opened since.
+    @Test func aWizardClosedMidSaveClosesNothingLater() async {
+        let wire = HabitWire(), store = HabitStore(client: wire.client, cache: nil, drafts: drafts())
+        var closes = 0
+        let left = SzWizardSave(), stayed = SzWizardSave()
+        left.close(store, HabitDraft(chainKey: "reggeli"), keepsDraft: false)
+        await left.finish(after: .zero) { closes += 1 }
+        #expect(closes == 0)
+        await stayed.finish(after: .zero) { closes += 1 }
+        #expect(closes == 1)
+    }
+
+    /// The moments a kept experiment starts with are ones the wizard offers.
+    @Test func aKeptExperimentsMomentIsOneOfTheChoices() {
+        for (title, hue) in [("Esti olvasás", SzHue.evening), ("Reggeli séta", .morning)] {
+            let r = SzWizardRules(draft: HabitDraft.kept(title: title, hints: [], chains: []), chains: [])
+            #expect(r.szHue == hue && r.anchors.contains { $0.key == r.anchorKey })
+        }
+    }
+
     @Test func aFailedSaveCanBeTriedAgain() async {
         let wire = HabitWire(); wire.offlineOnCreate = true
         let store = HabitStore(client: wire.client, cache: nil, drafts: drafts())

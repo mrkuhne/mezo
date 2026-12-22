@@ -32,6 +32,17 @@ struct HabitDraftTests {
         #expect(r.mode == "DERIVED" && r.metric == "weight_logged_today")
     }
 
+    /// A built-in habit has no framework on the server, and it refuses a celebration without one.
+    @Test func aCelebrationOnAnEditGoesOutWithItsFramework() {
+        var d = HabitDraft(chainKey: "reggeli"); d.editingDefId = "d1"; d.act = "Napfény"; d.anchor = .own("ébredés után")
+        #expect(d.patch().framework == nil)                       // a plain rename changes nothing else
+        d.celebration = "Ökölrázás"
+        #expect(d.patch().framework == "FOGG")
+        // the wizard's own guess for the anchor is not sent alone: the server would refuse the whole edit
+        d.celebration = ""; d.anchor = .habit("reggeli")
+        #expect(d.patch().framework == nil && d.patch().anchorHabitKey == nil)
+    }
+
     @Test func parkNeededAtFive() {
         let defs = (0..<5).map { szDef("h\($0)", chain: "reggeli", pos: $0) }
         let full = HabitChains.build(catalog: SzCatalog(chains: [SzChainDef(id: "c", chainKey: "reggeli", title: "R",
