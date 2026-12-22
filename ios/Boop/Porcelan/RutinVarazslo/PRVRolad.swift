@@ -112,7 +112,8 @@ struct PRVIsmerlek: View {
     @Environment(RTWizardFlow.self) private var flow
 
     private var facts: [PRVFact] {
-        var f = [PRVFact(symbol: "flame.fill", value: "\(prvK(d.bmr)) kcal", name: "Alapégetés")]
+        // without his weight the burn is the model's fallback guess, not something Atlas knows: not shown as a fact
+        var f = d.weightKg == nil ? [] : [PRVFact(symbol: "flame.fill", value: "\(prvK(d.bmr)) kcal", name: "Alapégetés")]
         if let fat = d.profile?.bodyFatPct, let w = d.weightKg {
             f.insert(PRVFact(symbol: "figure.stand", value: "\(rtDec(w * (1 - fat / 100))) kg", name: "Sovány tömeg"), at: 0)
             f.append(PRVFact(symbol: "drop.fill", value: "\(rtNum(fat)) %", name: "Testzsír"))

@@ -56,7 +56,7 @@ struct PRVWizardTests {
     }
 
     @Test func theWeekEnergyIsOneNumberOrTheRange() {
-        #expect(PRVLines.kcalLine([2546.4, 2546.4]) == "2\u{00A0}546 kcal naponta" || PRVLines.kcalLine([2546.4, 2546.4]) == "2 546 kcal naponta")
+        #expect(PRVLines.kcalLine([2546.4, 2546.4]) == "\(piThousands(2546)) kcal naponta")
         #expect(PRVLines.kcalLine([2300, 2700]).hasSuffix("kcal naponta") && PRVLines.kcalLine([2300, 2700]).contains("–"))
         #expect(PRVLines.kcalLine([]) == "")
     }
@@ -84,9 +84,7 @@ struct PRVWizardTests {
 
     private func flow(_ draft: RutinDraft = RutinDraft(), at step: RutinStep, lancaid: Bool) -> RTWizardFlow {
         let model = RTModel(draft: draft, client: nil, body: nil, weights: nil, store: nil)
-        let f = RTWizardFlow(model: model, plan: PlanPreview.client, startAt: RutinStep.flow.firstIndex(of: step)!, lancaidOn: lancaid)
-        f.lancaidOn = { lancaid }
-        return f
+        return RTWizardFlow(model: model, plan: PlanPreview.client, startAt: RutinStep.flow.firstIndex(of: step)!, lancaidOn: lancaid)
     }
 
     @Test func láncaidIsSkippedBothWaysWhenOff() {
@@ -126,9 +124,26 @@ struct PRVWizardTests {
     }
 
     @Test func backKeepsTheAnswers() {
-        var d = RutinDraft(); d.goal = .cut
-        let f = flow(d, at: .eletmod, lancaid: true)
+        let f = flow(at: .cel, lancaid: true)
+        f.model.draft.goal = .cut
+        f.next(szokasok: nil)
+        #expect(f.page == .eletmod)
         f.back()
         #expect(f.page == .cel && f.model.draft.goal == .cut)
+    }
+
+    @Test func aSavedDraftResumesWhereHeLeftIt() {
+        var d = RutinDraft(); d.step = RutinStep.flow.firstIndex(of: .sport)!
+        let f = RTWizardFlow(model: RTModel(draft: d, client: nil, body: nil, weights: nil, store: nil), plan: PlanPreview.client, lancaidOn: true)
+        #expect(f.page == .sport)
+    }
+
+    @Test func aReviewLaunchApprovesWithoutSendingAndShowsTheLoader() async {
+        let f = flow(at: .jovahagy, lancaid: false)
+        f.next(szokasok: nil)
+        #expect(f.page == .epitem)
+        try? await Task.sleep(for: .milliseconds(50))
+        f.loaderDone()
+        #expect(f.page == .kesz && f.problem == nil)
     }
 }

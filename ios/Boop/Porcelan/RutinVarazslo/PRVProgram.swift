@@ -85,14 +85,9 @@ struct PRVBudget: View {
                  + Text("  sorozat egy héten").font(PCFont.body).foregroundStyle(PC.ink2))
                     .contentTransition(.numericText())
                 bar
-                HStack(spacing: 14) {
-                    ForEach([MuscleTier.emphasize, .grow, .maintain], id: \.self) { t in
-                        HStack(spacing: 6) {
-                            Circle().fill(prvTierHue(t).strong).frame(width: 9, height: 9)
-                            Text(t == .emphasize ? "\(t.hungarian) \(data.emphasizeCount) / \(data.emphasizeMax)" : "\(t.hungarian) \(counts[t] ?? 0)")
-                                .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2).lineLimit(1)
-                        }
-                    }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 14) { legend }
+                    VStack(alignment: .leading, spacing: 6) { legend }
                 }
                 if data.over || data.full {
                     Text(data.over ? "Túllépi a keretet: vegyél le egy izmot Tartásra, vagy adj hozzá időt."
@@ -105,6 +100,16 @@ struct PRVBudget: View {
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Heti keret: \(data.used) a \(data.capacity) sorozatból \(data.week). Hangsúly \(data.emphasizeCount) a \(data.emphasizeMax)-ből, Építés \(counts[.grow] ?? 0), Tartás \(counts[.maintain] ?? 0).")
+    }
+
+    @ViewBuilder private var legend: some View {
+        ForEach([MuscleTier.emphasize, .grow, .maintain], id: \.self) { t in
+            HStack(spacing: 6) {
+                Circle().fill(prvTierHue(t).strong).frame(width: 9, height: 9)
+                Text(t == .emphasize ? "\(t.hungarian) \(data.emphasizeCount) / \(data.emphasizeMax)" : "\(t.hungarian) \(counts[t] ?? 0)")
+                    .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2).lineLimit(1)
+            }
+        }
     }
 
     private var bar: some View {
@@ -133,9 +138,9 @@ struct PRVTierRow: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 10) {
                 label.frame(minWidth: 92, alignment: .leading)
-                PRVTierSwitch(tier: tier, disabled: disabled, set: set).frame(maxWidth: 250)
+                PRVTierSwitch(name: name, tier: tier, disabled: disabled, set: set).frame(maxWidth: 250)
             }
-            VStack(alignment: .leading, spacing: 8) { label; PRVTierSwitch(tier: tier, disabled: disabled, set: set) }
+            VStack(alignment: .leading, spacing: 8) { label; PRVTierSwitch(name: name, tier: tier, disabled: disabled, set: set) }
         }
     }
     private var label: some View {
@@ -146,6 +151,8 @@ struct PRVTierRow: View {
 /// Tartás · Építés · Hangsúly drawn as one sunken track; the chosen one is a raised key in its tier's colour; a raise
 /// the budget does not allow is dimmed (a tap still answers, with the reason under the row).
 struct PRVTierSwitch: View {
+    /// The muscle, said with each key so a swipe across rows keeps which muscle a key belongs to.
+    let name: String
     let tier: MuscleTier
     var disabled: (MuscleTier) -> Bool = { _ in false }
     let set: (MuscleTier) -> Void
@@ -166,6 +173,7 @@ struct PRVTierSwitch: View {
                         .contentShape(Capsule())
                 }
                 .buttonStyle(PCPress(tick: false))
+                .accessibilityLabel("\(name): \(item.hungarian)")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 .accessibilityHint(off ? "Most nem fér bele a heti keretbe" : "")
             }
@@ -207,6 +215,7 @@ struct PRVTierSheet: View {
 /// 8 · „Melyik program legyen?": the programmes that fit, the recommended one picked; the template is made on „Tovább".
 struct PRVProgram: View {
     @Environment(RTWizardFlow.self) private var flow
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var shown: WireCandidates?
     @State private var chosen = 0
 
@@ -219,7 +228,7 @@ struct PRVProgram: View {
                         VStack(spacing: 12) {
                             ForEach(Array(c.candidates.enumerated()), id: \.element.splitKey) { i, candidate in
                                 PRVCandidate(candidate: candidate, limit: model.minutes, selected: chosen == i) {
-                                    withAnimation(.snappy) { chosen = i }
+                                    withAnimation(reduceMotion ? nil : .snappy) { chosen = i }
                                     flow.picked = candidate
                                 }
                             }

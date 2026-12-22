@@ -117,6 +117,7 @@ struct PRVSport: View {
 /// 6 · „Mikor edzel?" The training days and their part of the day, the sport days and their start; Atlas can suggest a
 /// week; what it notices (too dense, no rest) is a list, and a serious one holds „Tovább" back.
 struct PRVHet: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(RTModel.self) private var d
     var body: some View {
         PRVStep(step: .het, title: "Mikor edzel?", why: "Te mondod meg a napokat, én szólok, ha valami túl sűrű.") {
@@ -164,8 +165,9 @@ struct PRVHet: View {
             }
             .buttonStyle(PCPress())
             .accessibilityHint("Atlas kijelöli a napokat")
-            // the serious one that holds „Tovább" back is said once, in the foot
-            let shown = d.warnings.filter { $0.title != d.blocked(on: .het) }
+            // the serious one that holds „Tovább" back: its title is said once, in the foot; its line (how to fix it) stays here
+            let holding = d.blocked(on: .het)
+            let shown = d.warnings
             if d.warnings.isEmpty {
                 Label { Text("Rendben a hét: minden edzés között van elég pihenő.").font(PCFont.body).foregroundStyle(PC.ink2) } icon: {
                     PCSymbol("checkmark").font(.caption.weight(.bold)).foregroundStyle(PC.better)
@@ -177,7 +179,9 @@ struct PRVHet: View {
                         HStack(alignment: .top, spacing: 12) {
                             Circle().fill(w.mild ? PCHue.food.strong : PC.worse).frame(width: 10, height: 10).padding(.top, 5).accessibilityHidden(true)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(w.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                                if w.title != holding {
+                                    Text(w.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                                }
                                 Text(w.line).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                             }
                             Spacer(minLength: 0)
@@ -191,7 +195,7 @@ struct PRVHet: View {
                 .background { PCPressed(radius: PC.wellRadius) }
             }
         }
-        .animation(.snappy, value: d.gymDays)
+        .animation(reduceMotion ? nil : .snappy, value: d.gymDays)
     }
 
     private func dayName(_ day: Int) -> some View {

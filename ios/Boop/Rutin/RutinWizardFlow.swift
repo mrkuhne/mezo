@@ -21,9 +21,11 @@ import BoopDesign
     /// The Szokások release switch, read when a move needs it (a test pins it).
     @ObservationIgnored var lancaidOn: () -> Bool = { SzokasokFeature.enabled }
 
-    init(model: RTModel, plan: PlanClient, startAt: Int? = nil, lancaidOn: Bool = SzokasokFeature.enabled) {
+    /// `lancaidOn` pins the Szokások switch for every move (tests); nil reads the live release switch.
+    init(model: RTModel, plan: PlanClient, startAt: Int? = nil, lancaidOn: Bool? = nil) {
         self.model = model; self.plan = plan
-        index = startAt ?? RutinStep.resume(index: model.draft.step, lancaidOn: lancaidOn)
+        if let lancaidOn { self.lancaidOn = { lancaidOn } }
+        index = startAt ?? RutinStep.resume(index: model.draft.step, lancaidOn: lancaidOn ?? SzokasokFeature.enabled)
         builder = BlockBuilderModel(client: plan, source: model.draft.blockTemplateId.map { .template(id: $0) } ?? .running)
     }
 
