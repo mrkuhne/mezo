@@ -8,7 +8,7 @@ import BoopDesign
 struct PRVIntro: View {
     @Environment(\.prvMove) private var move
     var body: some View {
-        PCShowPage(picture: "pc-ind-osszerak", title: "Építsük fel együtt",
+        PCShowPage(picture: "pc-ind-rutin", title: "Építsük fel együtt",
                    text: "4–8 hét, egy cél, egy edzésblokk. Ebből áll be az egész app.",
                    source: "Kb. 8–10 perc, bármikor félbehagyhatod.") {
             PRVChapterMarks()
@@ -116,7 +116,7 @@ struct PRVIsmerlek: View {
     }
 
     var body: some View {
-        PCShowPage(picture: "pc-ind-hajnal", title: "Már ismerlek egy kicsit",
+        PCShowPage(picture: "pc-ind-ismer", title: "Már ismerlek egy kicsit",
                    text: "Ezekből számolom, mennyit éget a tested. Most nézzük, hova akarsz eljutni.",
                    mark: PRVLines.mark(.ismerlek, lancaidOn: flow.lancaidOn()), onBack: move.back) {
             PRVFacts(facts: facts, hue: .recovery)
