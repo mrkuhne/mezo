@@ -103,9 +103,6 @@ struct SzokasVarazslo: View {
                     .id(step)
                     .transition(reduceMotion ? .opacity : .asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity),
                                                                      removal: .move(edge: .leading).combined(with: .opacity)))
-                if let line = store.errorLine, step == count {
-                    Text(line).font(.footnote).foregroundStyle(VK.worse).padding(.horizontal, 20)
-                }
                 Color.clear.frame(height: 24)
             }
         }
@@ -117,6 +114,12 @@ struct SzokasVarazslo: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 if step == 4 { floatingGauge.transition(.move(edge: .bottom).combined(with: .opacity)) }
+                // Above the button, not at the end of the page: a failed save must be seen where it was tapped.
+                if let line = store.errorLine, step == count {
+                    Text(line).font(.footnote).foregroundStyle(VK.worse).multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .background(VK.ground, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                }
                 VKButton(step == count ? (vow.busy ? "Mentem…" : editing ? "Mentem" : "Vállalom") : "Tovább") { go(1) }
                     .disabled(!canGo)
                     .opacity(canGo ? 1 : 0.5)
