@@ -355,15 +355,14 @@ public class KnowledgeFactService {
         return picture == null ? renderPromptBlock(userId) : picture.compactBlock(userId, true);
     }
 
-    /** Atlas 3.1: whether the picture renders the facts (user-model on and its bean present). */
-    public boolean pictureOn() {
-        return atlas.userModel() && userModel.getIfAvailable() != null;
-    }
-
-    /** Atlas 3.1: the question's domain detail from the picture — "" while user-model is off or nothing applies. */
-    public String renderDetailBlock(UUID userId, String question) {
+    /**
+     * Atlas 3.1 (mezo-r36n9.485.27): everything one chat turn needs from the picture, composed once — {@code null}
+     * while user-model is off (the caller then asks {@link #renderChatPromptBlock} for the dump).
+     */
+    public io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture turnPicture(
+            UUID userId, String question) {
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
-        return picture == null ? "" : picture.detailBlock(userId, question);
+        return picture == null ? null : picture.forTurn(userId, question);
     }
 
     /** Atlas 3.1: every current, prompt-enabled fact, strongest first — the picture's fact input (never the picture). */

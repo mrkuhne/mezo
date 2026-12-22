@@ -25,7 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 @org.springframework.context.annotation.Import(ChatActionPlanIT.ClockConfig.class)
 class ChatActionCustomWorkoutIT extends AbstractChatActionIT {
 
-    private static final String[] DAY = {"Hét", "Ked", "Sze", "Csü", "Pén", "Szo", "Vas"};
+    private static final String[] DAY = {"Hét", "Kedd", "Sze", "Csü", "Pén", "Szo", "Vas"};
 
     @Autowired private TrainPopulator train;
     @Autowired private TrainService trainService;

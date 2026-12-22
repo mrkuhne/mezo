@@ -29,8 +29,13 @@ import org.springframework.transaction.annotation.Transactional;
 public class EndedFactSweep {
 
     private static final String SCOPE = "-";
-    /** A first run (or a long outage) is bounded; the nightly graph reconcile is the backstop for anything beyond. */
+    /** One page of the sweep. */
     private static final int LIMIT = 500;
+    /**
+     * A first run (or a long outage) walks the pages up to this bound (10 000 facts); the nightly graph reconcile is
+     * the backstop for anything beyond it, and for a listener that fails after the ledger committed.
+     */
+    private static final int MAX_BATCHES = 20;
 
     private final MemorySynthesisStateQuery ledger;
     private final OwnerToday ownerToday;
@@ -44,7 +49,15 @@ public class EndedFactSweep {
         if (today.toString().equals(last)) {
             return 0; // already swept today: a rerun changes nothing
         }
-        List<UUID> ended = ledger.factsEndedBetween(userId, last == null ? null : LocalDate.parse(last), today, LIMIT);
+        LocalDate since = last == null ? null : LocalDate.parse(last);
+        List<UUID> ended = new java.util.ArrayList<>();
+        for (int batch = 0; batch < MAX_BATCHES; batch++) {
+            List<UUID> page = ledger.factsEndedBetween(userId, since, today, LIMIT, batch * LIMIT);
+            ended.addAll(page);
+            if (page.size() < LIMIT) {
+                break;
+            }
+        }
         ended.forEach(factId -> events.publishEvent(new KnowledgeFactChangedEvent(userId, factId)));
         ledger.record(userId, MemorySynthesisStateQuery.STEP_ENDED_FACTS, SCOPE, today.toString());
         if (!ended.isEmpty()) {

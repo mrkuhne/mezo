@@ -423,17 +423,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `AiConversationRepository`, `AiMessageRepository`, `ChatFileRepository`,
     `ChatPhotoUploadRepository`, `ChatSearchQuery`, `CompanionFlagLogRepository`, `CompanionFlagTraceRepository`,
     `CompanionPreferencesRepository`, `DailySummaryRepository`, `DayReviewRepository`, `DenseMemoryQuery`,
-    `EffectLinkRepository`, `EffectMuteRepository`, `FactMergeLedgerRepository`, `FactRevisionQuery`, `FactStampQuery`,
-    `FactUsageCountRow`, `FactUsagePickRow`, `FeedbackRollupRepository`, `ForgetPropagationQuery`,
-    `GraphEdgeRepository`, `GraphNodeRepository`, `GraphStructureQuery`, `GraphTraversalQuery`, `HistoricalTurnQuery`,
-    `KnowledgeFactRepository`, `KnowledgeFactRetrievalQuery`, `KnowledgePortraitRepository`, `LearnedFactRepository`,
-    `LexicalMemoryQuery`, `MemoryEmbeddingAnnQuery`, `MemoryEmbeddingRepository`, `MemoryForgetVetoRepository`,
-    `MemoryHealthQuery`, `MemoryItemRepository`, `MemoryJobQuery`, `MemoryKeywordQuery`, `MemoryNeighborQuery`,
-    `MemoryPromptTraceQuery`, `MemoryRetrievalFeedbackRepository`, `MemoryRetrievalResultRepository`,
-    `MemoryRetrievalRunCountRow`, `MemoryRetrievalRunRepository`, `MemorySourceRepairQuery`,
-    `MemorySourceVisibilitySql`, `MemorySynthesisStateQuery`, `MemoryVectorPointQuery`, `MemoryVectorRepository`,
-    `MessageFeedbackRepository`, `PatternEventRepository`, `PatternRepository`, `PeriodSummaryRepository`,
-    `PersonalRecordQuery`, `PersonalRecordSource`, `TextSignalRepository`, `WeeklyScoreRepository`
+    `EffectLinkRepository`, `EffectMuteRepository`, `FactMergeLedgerRepository`, `FactReinforceQuery`,
+    `FactRevisionQuery`, `FactStampQuery`, `FactUsageCountRow`, `FactUsagePickRow`, `FeedbackRollupRepository`,
+    `ForgetPropagationQuery`, `GraphEdgeRepository`, `GraphNodeRepository`, `GraphStructureQuery`,
+    `GraphTraversalQuery`, `HistoricalTurnQuery`, `KnowledgeFactRepository`, `KnowledgeFactRetrievalQuery`,
+    `KnowledgePortraitRepository`, `LearnedFactRepository`, `LexicalMemoryQuery`, `MemoryEmbeddingAnnQuery`,
+    `MemoryEmbeddingRepository`, `MemoryForgetVetoRepository`, `MemoryHealthQuery`, `MemoryItemRepository`,
+    `MemoryJobQuery`, `MemoryKeywordQuery`, `MemoryNeighborQuery`, `MemoryPromptTraceQuery`,
+    `MemoryRetrievalFeedbackRepository`, `MemoryRetrievalResultRepository`, `MemoryRetrievalRunCountRow`,
+    `MemoryRetrievalRunRepository`, `MemorySourceRepairQuery`, `MemorySourceVisibilitySql`,
+    `MemorySynthesisStateQuery`, `MemoryVectorPointQuery`, `MemoryVectorRepository`, `MessageFeedbackRepository`,
+    `PatternEventRepository`, `PatternRepository`, `PeriodSummaryRepository`, `PersonalRecordQuery`,
+    `PersonalRecordSource`, `TextSignalRepository`, `WeeklyScoreRepository`
   - **services:** `AboutMeService`, `AboutMeUndoListener`, `AdviceRankPort`, `AnswerAttribution`, `AutoLearnPolicy`,
     `BlockedFactPool`, `BoopDayContext`, `CandidateReplacement`, `CandidateSnooze`, `ChatCreditGate`,
     `ChatDaySignalService`, `ChatFileReader`, `ChatFileService`, `ChatForgetService`, `ChatMemoryBlocks`,
@@ -583,7 +584,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 389 IT + 174 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 390 IT + 175 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AmbientRecallEvalIT`, `AmbientRecallTuningIT`,
     `AnchoredConversationIT`, `AnswerAttributionIT`, `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`,
     `AtlasEndedFactLegacyIT`, `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`,
@@ -688,7 +689,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`,
     `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
     `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
-    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`
+    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BiometricProfilePopulator`,
     `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`,
     `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,

@@ -93,6 +93,34 @@ public class PeriodSummaryService {
                 complete(userId, WEEKLY_PROMPT, payload, "weekly"), payload);
     }
 
+    /**
+     * Atlas 3.2 residual (mezo-r36n9.485.31): an EXISTING rung is replaced only after its successor was written. The
+     * model is asked first; when it fails (the exception propagates and rolls everything back) or answers blank, the
+     * old rung stays untouched. Only then the old row (with its canonical items and legacy vector) is removed and the
+     * new one saved, with its ledger digest, in this one transaction. Returns the new rung, or {@code null} when
+     * there is nothing to condense or the answer was unusable (the old rung, if any, is kept).
+     */
+    @Transactional
+    public PeriodSummaryEntity regenerate(UUID userId, String granularity, LocalDate start) {
+        boolean month = PeriodSummaryEntity.GRANULARITY_MONTH.equals(granularity);
+        String payload = month ? monthPayload(userId, start) : weekPayload(userId, start);
+        if (payload == null) {
+            return null;
+        }
+        String text = complete(userId, month ? MONTHLY_PROMPT : WEEKLY_PROMPT, payload, month ? "monthly" : "weekly");
+        if (text == null || text.isBlank()) {
+            log.warn("Unusable {} consolidation answer for {} period {} — the old rung stays", granularity, userId, start);
+            return null;
+        }
+        staleRungs.ifAvailable(q -> {
+            var period = new io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery.Period(granularity, start);
+            q.hidePeriod(userId, period);
+            q.dropStalePeriod(userId, period);
+        });
+        periodSummaryRepository.flush();
+        return persist(userId, granularity, start, text, payload);
+    }
+
     /** What the week rung is condensed from (its not paused days' summaries), or null when there is nothing. */
     @Transactional(readOnly = true)
     public String weekPayload(UUID userId, LocalDate weekStart) {

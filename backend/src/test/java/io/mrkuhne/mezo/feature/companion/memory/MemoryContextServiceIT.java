@@ -60,6 +60,7 @@ class MemoryContextServiceIT extends AbstractIntegrationTest {
     private static final LocalDate AS_OF = LocalDate.of(2026, 9, 5);
     private static final String VERSION = "gemini-embedding-001-768-v1";
 
+    @Autowired private Map<String, MemoryRetriever> allRetrievers;
     @Autowired private MemoryContextService service;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private MemoryItemPopulator memoryPopulator;
@@ -174,6 +175,39 @@ class MemoryContextServiceIT extends AbstractIntegrationTest {
         assertThat(run.getQueryMode()).isEqualTo("REWRITE");
         assertThat(run.getRawQuery()).isEqualTo(raw);
         assertThat(run.getRewrittenQuery()).isEqualTo("A keddi futás előtti alvás");
+    }
+
+    @Test
+    void testRetrieve_shouldLoseOnlyTheRetrieverWhosePreparationFails() {
+        UUID owner = databasePopulator.populateUser("memory-context-prepare-fail@test.local");
+        item(owner, "Boglárka után jobban aludtam. [fake-embed:1]");
+        MemoryRetriever facts = new MemoryRetriever() {
+            @Override
+            public String name() {
+                return "facts";
+            }
+
+            @Override
+            public io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput onCallerThread(
+                    io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput input) {
+                throw new IllegalStateException("forced preparation failure");
+            }
+
+            @Override
+            public List<io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate> retrieve(
+                    io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput input) {
+                return List.of();
+            }
+        };
+        Map<String, MemoryRetriever> mixed = new java.util.HashMap<>(allRetrievers);
+        mixed.put("facts", facts);
+        MemoryContextService mixedService = new MemoryContextService(
+                queryPreparer, queryEmbedder, mixed, fusion, selector, renderer, reranker,
+                auditWriter, properties, companionProperties, llmCallContextHolder, taskExecutor);
+
+        MemoryContext result = mixedService.retrieve(request(owner, "Mit tudunk Boglárkáról? [fake-embed:1]"));
+
+        assertThat(result.items()).as("the other retrievers still answer").isNotEmpty();
     }
 
     @Test

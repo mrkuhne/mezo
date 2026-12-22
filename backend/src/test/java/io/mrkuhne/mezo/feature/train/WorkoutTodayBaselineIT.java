@@ -168,7 +168,7 @@ class WorkoutTodayBaselineIT extends ApiIntegrationTest {
 
     @Test
     void daysAreInBlockOrderAndOnlyOneIsCurrent() {
-        WorkoutSessionEntity tuesday = day("Ked", 1); // created last, second in the block
+        WorkoutSessionEntity tuesday = day("Kedd", 1); // created last, second in the block
         train.createExercise(user.id(), tuesday.getId(), PULL, 0);
         done(monday, mondayRow, 9, "85", 5);
         done(thursday, thursdayRow, 6, "70", 8);
@@ -178,7 +178,7 @@ class WorkoutTodayBaselineIT extends ApiIntegrationTest {
         assertThat(b).isNotNull();
         assertThat(b.getDays()).extracting(RecordBaselineDay::getTemplateSessionId)
             .containsExactly(monday.getId(), tuesday.getId(), thursday.getId());
-        assertThat(b.getDays()).extracting(RecordBaselineDay::getDayLabel).containsExactly("Hét", "Ked", "Csü");
+        assertThat(b.getDays()).extracting(RecordBaselineDay::getDayLabel).containsExactly("Hét", "Kedd", "Csü");
         assertThat(b.getDays()).extracting(RecordBaselineDay::getIsCurrent).containsExactly(false, false, true);
         assertBest(b.getDays().get(0).getBest(), "85", 5, ago(9));
         assertThat(b.getDays().get(1).getBest()).isNull();

@@ -198,7 +198,7 @@ public class HypothesisEvaluationService {
             if (PatternEntity.STATUS_CONFIRMED.equals(decision.newStatus())) {
                 // the engine confirm goes through the SAME body as the user's own confirm, so the
                 // fact promotion and the graph event can never drift between the two paths
-                patternService.applyConfirm(userId, row, PatternService.CONFIRM_SOURCE_ENGINE);
+                patternService.applyEngineConfirm(userId, row);
             } else {
                 row.setStatus(decision.newStatus());
                 record(row, decision.eventKind(), PatternEventPayloadEnvelope.empty());

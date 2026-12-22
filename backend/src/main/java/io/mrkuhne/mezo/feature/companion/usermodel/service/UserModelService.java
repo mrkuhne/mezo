@@ -136,7 +136,41 @@ public class UserModelService {
      */
     public String compactBlock(UUID userId, boolean chat) {
         List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
-        String body = UserModelComposer.renderCompact(of(userId, ranked, chat));
+        return compactBlock(userId, ranked, of(userId, ranked, chat));
+    }
+
+    /**
+     * Everything one chat turn needs from the picture, composed ONCE (mezo-r36n9.485.27): the fact read, the
+     * composition and (with {@code change-history}) the history index run a single time per turn, on the turn's
+     * own thread — so the turn's own writes (a fact forgotten in it) are already in it.
+     *
+     * @param compactBlock      the stable prefix's fact block ({@link #compactBlock}, chat form)
+     * @param detailBlock       the question's domain detail ({@link #detailBlock})
+     * @param promptFactIds     the facts those two carry
+     * @param recallableFactIds the facts the recall may bring back: the reserve outside the detail. Composed WITH
+     *                          the sibling blocks, so a fact the prompt carries is never recallable
+     */
+    public record TurnPicture(String compactBlock, String detailBlock, Set<UUID> promptFactIds,
+                              Set<UUID> recallableFactIds) {
+    }
+
+    public TurnPicture forTurn(UUID userId, String question) {
+        String asked = question == null ? "" : question;
+        List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
+        UserModel model = of(userId, ranked, true);
+        List<Line> detail = detail(model, asked);
+        Set<UUID> prompt = new LinkedHashSet<>();
+        model.compactFacts().forEach(line -> prompt.add(line.factId()));
+        detail.forEach(line -> prompt.add(line.factId()));
+        Set<UUID> recallable = new LinkedHashSet<>();
+        model.reserve().forEach(line -> recallable.add(line.factId()));
+        recallable.removeAll(prompt);
+        return new TurnPicture(compactBlock(userId, ranked, model), detailBlock(detail),
+                java.util.Collections.unmodifiableSet(prompt), java.util.Collections.unmodifiableSet(recallable));
+    }
+
+    private String compactBlock(UUID userId, List<KnowledgeFactEntity> ranked, UserModel model) {
+        String body = UserModelComposer.renderCompact(model);
         if (!body.isEmpty()) {
             body += recentChanges(userId, ranked);
         }
@@ -203,7 +237,10 @@ public class UserModelService {
         if (UserModelDomains.of(question).isEmpty()) {
             return ""; // small talk: nothing to compose
         }
-        List<Line> lines = detail(of(userId), question);
+        return detailBlock(detail(of(userId), question));
+    }
+
+    private static String detailBlock(List<Line> lines) {
         if (lines.isEmpty()) {
             return "";
         }

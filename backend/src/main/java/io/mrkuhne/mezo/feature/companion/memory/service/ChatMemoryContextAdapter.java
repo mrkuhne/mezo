@@ -43,9 +43,23 @@ public class ChatMemoryContextAdapter {
             String query,
             List<CompanionLlm.Turn> history,
             LocalDate today) {
+        return resolve(userId, conversationId, query, history, today, null);
+    }
+
+    /**
+     * {@code recallableFactIds} (mezo-r36n9.485.27): the facts outside the turn's picture, when the caller already
+     * composed it — {@code null} leaves it to the fact retriever.
+     */
+    public ChatMemoryPayload resolve(
+            UUID userId,
+            UUID conversationId,
+            String query,
+            List<CompanionLlm.Turn> history,
+            LocalDate today,
+            java.util.Set<UUID> recallableFactIds) {
         MemoryRequest request = new MemoryRequest(
                 userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
-                properties.serving().chatMaxTokens(), conversationId, false);
+                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds);
         return switch (properties.servingMode()) {
             case OLD -> legacy(userId, conversationId, query, today);
             case SHADOW -> {

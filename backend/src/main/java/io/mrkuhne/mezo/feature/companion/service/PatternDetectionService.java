@@ -56,6 +56,7 @@ public class PatternDetectionService {
     private final LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     private final OwnerToday ownerToday;
+    private final io.mrkuhne.mezo.feature.companion.repository.FactReinforceQuery factReinforce;
 
     /**
      * Runs detection for one user over the finished-days window; returns pairs upserted.
@@ -252,30 +253,34 @@ public class PatternDetectionService {
         }
         Instant cooldownFloor = Instant.now().minus(
                 properties.patterns().reinforceCooldownDays(), ChronoUnit.DAYS);
+        if (atlas.backgroundSynthesis()) {
+            // Atlas 3.2 residual (mezo-r36n9.485.31): one guarded UPDATE — the owner's edit, mute, forget or
+            // replacement that lands at any moment is never overwritten, and a fact he closed is not strengthened
+            factReinforce.reinforce(pattern.getCreatedBy(), pattern.getPromotedFactId(), ownerToday.today(),
+                    cooldownFloor, Instant.now()).ifPresent(done -> announceReinforced(pattern, pattern.getPromotedFactId(),
+                    done.count(), done.factText()));
+            return;
+        }
         knowledgeFactRepository.findById(pattern.getPromotedFactId()).ifPresent(fact -> {
-            if (atlas.backgroundSynthesis() && (!fact.isIncludeInPrompt() || fact.getSupersededBy() != null
-                    || !CurrentFactRule.isCurrent(fact, ownerToday.today()))) {
-                // Atlas 3.2: the owner muted, replaced or closed this fact — a re-detected pattern does not
-                // strengthen (and announce) what he said is over
-                return;
-            }
             if (fact.getLastReinforcedAt() != null && fact.getLastReinforcedAt().isAfter(cooldownFloor)) {
                 return; // the sliding window re-counts the SAME evidence — cool down (review finding)
             }
             fact.setReinforcementCount(fact.getReinforcementCount() + 1);
             fact.setLastReinforcedAt(Instant.now());
             knowledgeFactRepository.saveAndFlush(fact);
-            patternEventAppender.append(pattern.getCreatedBy(), pattern.getId(),
-                    PatternEventEntity.KIND_REINFORCED,
-                    PatternEventPayloadEnvelope.reinforced(fact.getReinforcementCount()));
-            log.info("Confirmed pattern {} recurred — fact {} reinforced to {}",
-                    pattern.getPairKey(), fact.getId(), fact.getReinforcementCount());
-            appNotificationEmitter.emit(pattern.getCreatedBy(), AppNotificationKind.FACT_REINFORCED,
-                    "Egy tudás megerősödött ×" + fact.getReinforcementCount(),
-                    "„" + fact.getFactText() + "” — újra előjött ugyanabban az irányban.",
-                    AppNotificationKind.FACT_REINFORCED.deeplink(), fact.getId(),
-                    "fact_reinforced:" + fact.getId() + ":" + fact.getReinforcementCount());
+            announceReinforced(pattern, fact.getId(), fact.getReinforcementCount(), fact.getFactText());
         });
+    }
+
+    private void announceReinforced(PatternEntity pattern, UUID factId, int count, String factText) {
+        patternEventAppender.append(pattern.getCreatedBy(), pattern.getId(),
+                PatternEventEntity.KIND_REINFORCED, PatternEventPayloadEnvelope.reinforced(count));
+        log.info("Confirmed pattern {} recurred — fact {} reinforced to {}", pattern.getPairKey(), factId, count);
+        appNotificationEmitter.emit(pattern.getCreatedBy(), AppNotificationKind.FACT_REINFORCED,
+                "Egy tudás megerősödött ×" + count,
+                "„" + factText + "” — újra előjött ugyanabban az irányban.",
+                AppNotificationKind.FACT_REINFORCED.deeplink(), factId,
+                "fact_reinforced:" + factId + ":" + count);
     }
 
     private List<String> evidence(PearsonCorrelation.Result result, LocalDate from, LocalDate to) {

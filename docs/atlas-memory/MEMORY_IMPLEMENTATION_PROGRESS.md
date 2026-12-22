@@ -9,9 +9,9 @@
 | | |
 |---|---|
 | Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **off** — **phase-3 review is with the owner** |
-| Next slice | Before the phase-3 switch-on: `mezo-r36n9.485.27` (one picture composition per chat turn — 3.3 adds 3 reads per composition), `mezo-r36n9.485.31` (3.2 review residuals), `mezo-r36n9.485.32` (3.3 review residuals; point 1 is an owner decision). Then phase 4 (plan to write: 4.1 / 4.2). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Next slice | `mezo-r36n9.485.27` and `mezo-r36n9.485.31` are **done** (2026-12-22). Before the phase-3 switch-on: `mezo-r36n9.485.32` point 1 (owner decision). Then phase 4 (plan to write: 4.1 / 4.2). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | **Phase-3 review (2026-12-21):** OK to switch on `user-model`, `background-synthesis`, `change-history` in production (after `.485.27`, `.485.31`), and the decision of `.485.32` point 1 (forgetting one earlier wording on its own) |
+| Waits on the owner | **Phase-3 review (2026-12-21):** OK to switch on `user-model`, `background-synthesis`, `change-history` in production (`.485.27` and `.485.31`, which he asked for first, are done), and the decision of `.485.32` point 1 (forgetting one earlier wording on its own) |
 | Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -680,3 +680,20 @@ choice 6 / 20 (protected by the 2.3 guards, retune `mezo-r36n9.485.22`).
   `true` in `k8s/backend/deployment.yaml`, in that order of dependence, **after** `.485.27` and `.485.31`, and
   after the owner's decision on `.485.32` point 1. Not switched on in this session.
 
+### 2026-12-22 · Switch-on preparation: .485.27 + .485.31 (mezo-r36n9.485.27, mezo-r36n9.485.31)
+
+Owner on the phase-3 switch-on: „Előbb a két javítás”. Both shipped with the three switches still off.
+
+- **.485.27** — the picture is composed once per chat turn (`UserModelService.forTurn`); the ids the recall may bring
+  back travel in the request and restrict the fact search in its SQL. A fact forgotten in the turn is not recalled in it.
+- **.485.31** — owed rungs retried, a deleted day's week and month dropped first, blank daily answers not stored, legacy
+  vector retired, guarded reinforcement, ended-fact sweep paged, the engine never confirms a forgotten pattern.
+  Accepted as they are, reasons in the issue: the notification dedupe key, the medication re-stamp.
+- **Fresh review:** no merge blocker with the switches off; 4 findings to fix before switch-on and 4 minor, all fixed.
+  The most important: a vetoed fact was held back, but its confirmed pattern still spoke through the graph and the
+  insights tool.
+- **Evidence:** full suite 11 457 tests, the only 4 failures a test fixture that breaks every Tuesday, on main too
+  (`mezo-wj4x2`, fixed here); after the review fixes the touched areas 606 tests green, eval baseline unchanged; the
+  three new rung tests fail on the old code.
+- **Known limits:** a rewritten day is still hide-then-generate (a model failure leaves it without a summary until the
+  next night); the answer attribution composes the picture once more, in the background after the answer.

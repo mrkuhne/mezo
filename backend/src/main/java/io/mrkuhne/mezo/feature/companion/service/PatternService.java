@@ -73,6 +73,8 @@ public class PatternService {
     private final ApplicationEventPublisher eventPublisher;
     private final FactSupersession factSupersession;
     private final OwnerToday ownerToday;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final ForgetVetoVectors vetoVectors;
     /** mezo-d20.7.7 — absent when the proactive switch is off; then the signal is null, not 0. */
     private final ObjectProvider<HighlightCitationSource> citationSource;
 
@@ -166,6 +168,49 @@ public class PatternService {
         // W2.2 (mezo-b3pp.7): every confirm re-syncs the graph node; the promotion itself is
         // an idempotent UPSERT, so a re-confirm costs nothing and never duplicates.
         eventPublisher.publishEvent(new PatternConfirmedEvent(userId, pattern.getId()));
+    }
+
+    /**
+     * The nightly engine's confirm. Atlas 3.2 residual (mezo-r36n9.485.31, switch {@code background-synthesis}): the
+     * engine never confirms what the owner made Atlas forget — a confirmed pattern speaks on its own (graph node,
+     * insights tool), so holding back only the fact would still tell the sentence. The row then keeps its status; when
+     * the check could not run (embedding outage) the next night asks again. Returns whether it was confirmed.
+     */
+    @Transactional
+    public boolean applyEngineConfirm(UUID userId, PatternEntity pattern) {
+        if (atlas.backgroundSynthesis() && !engineMayConfirm(userId, pattern)) {
+            log.info("Pattern {} of user {} not confirmed by the engine: forgotten, or the check could not run",
+                    pattern.getId(), userId);
+            return false;
+        }
+        applyConfirm(userId, pattern, CONFIRM_SOURCE_ENGINE);
+        return true;
+    }
+
+    /** The pattern-id veto, then its fact text and its title: word for word, then as a paraphrase. */
+    private boolean engineMayConfirm(UUID userId, PatternEntity pattern) {
+        if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(
+                userId, MemoryForgetVetoEntity.DOMAIN_PATTERN, pattern.getId().toString())) {
+            return false;
+        }
+        if (pattern.getPromotedFactId() != null && knowledgeFactRepository
+                .findByIdAndCreatedByAndDeletedFalse(pattern.getPromotedFactId(), userId).isPresent()) {
+            return true; // the owner's own word already made it a fact, and he still keeps it
+        }
+        return java.util.stream.Stream.of(
+                        FactTextComposer.compose(pattern.getKind(), pattern.getTitle(), pattern.getMechanism()),
+                        pattern.getTitle())
+                .filter(text -> text != null && !text.isBlank()).distinct()
+                .noneMatch(text -> forgottenOrUnknown(userId, text));
+    }
+
+    private boolean forgottenOrUnknown(UUID userId, String text) {
+        if (vetoRepository.existsByCreatedByAndDomainAndVetoKeyAndDeletedFalse(userId,
+                MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(text))) {
+            return true;
+        }
+        ForgetVetoVectors.Check check = vetoVectors.check(userId, text);
+        return check == ForgetVetoVectors.Check.RESTATES || check == ForgetVetoVectors.Check.UNKNOWN;
     }
 
     /**

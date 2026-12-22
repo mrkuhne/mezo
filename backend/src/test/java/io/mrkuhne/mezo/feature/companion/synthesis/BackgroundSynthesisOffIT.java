@@ -8,7 +8,11 @@ import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.DailySummaryRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.service.DailySummaryJob;
+import io.mrkuhne.mezo.api.dto.UpdateFactRequest;
+import io.mrkuhne.mezo.feature.companion.reflection.service.KnowledgeRecheckService;
+import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.PatternDetectionService;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeService;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.CheckInPopulator;
@@ -56,6 +60,10 @@ class BackgroundSynthesisOffIT extends AbstractIntegrationTest {
     @Autowired private PatternPopulator patternPopulator;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private BackgroundSynthesisIT.CountingLlm llm;
+    @Autowired private KnowledgeRecheckService recheck;
+    @Autowired private PatternRepository patterns;
+    @Autowired private PatternDetectionService patternDetection;
+    @Autowired private io.mrkuhne.mezo.support.populator.SleepLogPopulator sleepLogs;
 
     private final LocalDate yesterday = LocalDate.now().minusDays(1);
 
@@ -111,6 +119,57 @@ class BackgroundSynthesisOffIT extends AbstractIntegrationTest {
 
         assertThat(picture.indexOf(old.getFactText())).isLessThan(picture.indexOf(fresh.getFactText()));
         assertThat(picture).doesNotContain("régebbi megfigyelés");
+    }
+
+    // ---- the residual guards stay switched: off, the old behaviour is byte-identical (mezo-r36n9.485.31) -----------
+
+    @Test
+    void testNightly_shouldStoreABlankNarrativeAsBefore_whenTheSwitchIsOff() {
+        UUID owner = users.createUser().getId();
+        LocalDate day = yesterday.minusDays(3);
+        weights.createWeightLog(owner, day, new BigDecimal("80.0"));
+        llm.blankSummaries = true;
+
+        job.runFor(owner, yesterday);
+
+        assertThat(dailySummaries.findByCreatedByAndSummaryDate(owner, day)).isPresent();
+    }
+
+    @Test
+    void testRecheck_shouldStillWriteTheDriftObservation_whenTheFactChangedDuringTheModelCall_andTheSwitchIsOff() {
+        UUID owner = users.createUser().getId();
+        PatternEntity row = patternPopulator.reflectionNoPlan(owner, PatternEntity.STATUS_CONFIRMED);
+        KnowledgeFactEntity fact = fact(owner, "Reggelente fél liter vizet iszik.");
+        row.setPromotedFactId(fact.getId());
+        patternPopulator.save(row);
+        llm.duringRecheck.set(() -> jdbc.update("update knowledge_fact set fact_text = ? where id = ?",
+                "Reggelente egy liter vizet iszik.", fact.getId()));
+
+        assertThat(recheck.runFor(owner)).isEqualTo(1);
+
+        assertThat(patterns.findById(row.getId()).orElseThrow().getRecheckedAt()).isNotNull();
+    }
+
+    @Test
+    void testPatternDetection_shouldReinforceAFactMutedByTimestamp_whenTheSwitchIsOff() {
+        UUID owner = users.createUser().getId();
+        for (int i = 0; i < 10; i++) {
+            LocalDate day = LocalDate.now().minusDays(1L + i);
+            int stress = (i % 5) + 1;
+            checkIns.createCheckIn(owner, day.minusDays(1), "08:00", 3, stress, null);
+            sleepLogs.createSleepLog(owner, day, new BigDecimal("7.0"), 6 - stress);
+        }
+        KnowledgeFactEntity fact = fact(owner, "Stressz rontja az alvást.");
+        fact.setSource(KnowledgeFactEntity.SOURCE_PATTERN);
+        fact.setMutedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
+        fact = facts.saveAndFlush(fact);
+        PatternEntity pattern = patternPopulator.statistical(owner, "checkin-stress~sleep-quality", PatternEntity.STATUS_CONFIRMED);
+        pattern.setPromotedFactId(fact.getId());
+        patternPopulator.save(pattern);
+
+        patternDetection.detect(owner);
+
+        assertThat(facts.findById(fact.getId()).orElseThrow().getReinforcementCount()).isEqualTo(1);
     }
 
     private KnowledgeFactEntity fact(UUID owner, String text) {
