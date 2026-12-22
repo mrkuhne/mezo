@@ -44,8 +44,10 @@ struct ExerciseFinder<Top: View>: View {
     let onPick: ([UUID]) -> Void
     let top: Top
 
-    @State private var selection = FinderSelection()
-    @State private var path: [UUID] = []
+    /// Which face shows: the app-wide switch; a test hosts the Porcelán one without flipping it.
+    var porcelain = PorcelanLook.on
+    @State var selection = FinderSelection()
+    @State var path: [UUID] = []
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 176
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
@@ -63,15 +65,28 @@ struct ExerciseFinder<Top: View>: View {
         _selection = State(initialValue: FinderSelection(initialSelection))
     }
 
-    private var result: FinderResult {
+    var result: FinderResult { result(for: filters) }
+    /// The sections for given filters: the Porcelán face passes its own live binding's value, because a binding read
+    /// through a stored copy of this view hands back the value of its last update.
+    func result(for filters: FinderFilters) -> FinderResult {
         finderSections(items: items, history: history, filters: filters, excludedIds: excludedIds,
                        excludedNames: excludedNames, suggestions: suggestions, lacks: lacks)
     }
-    private var byId: [UUID: FinderItem] {
+    var byId: [UUID: FinderItem] {
         Dictionary((items + [config.outgoing].compactMap { $0 }).map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
     var body: some View {
+        // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PExerciseFinder.swift`) — the same inputs, the same
+        // selection and path, the same `finderSections`; only the face differs.
+        if porcelain {
+            PExerciseFinder(finder: self, selection: $selection, path: $path, filters: $filters)
+        } else {
+            classicBody
+        }
+    }
+
+    private var classicBody: some View {
         NavigationStack(path: $path) {
             let r = result
             ZStack(alignment: .bottom) {

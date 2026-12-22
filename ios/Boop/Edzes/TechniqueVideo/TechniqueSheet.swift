@@ -11,14 +11,15 @@ struct TechniqueSheet: View {
     let onBack: (() -> Void)?
     /// DEBUG review only: puts the sheet into a state before it is seen.
     let preset: (@MainActor (TechniqueSheetState) async -> Void)?
-    @State private var state: TechniqueSheetState
+    @State var state: TechniqueSheetState
     /// The rest clock lives in its own object: only the rest line redraws each second, not the whole sheet.
-    @State private var restClock = TechniqueRestClock()
+    @State var restClock = TechniqueRestClock()
 
-    @Environment(\.openURL) private var openURL
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.techniquePlayer) private var player
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.openURL) var openURL
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
+    @Environment(\.techniquePlayer) var player
+    @Environment(\.dynamicTypeSize) var dynamicTypeSize
+    @Environment(\.dismiss) var dismissSheet
 
     init(target: TechniqueTarget, videos: TechniqueVideoModel, hue: Hue,
          restEnds: (@MainActor () -> Date?)?, onBack: (() -> Void)?,
@@ -28,13 +29,20 @@ struct TechniqueSheet: View {
     }
 
     var body: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: state.target.name, title: "Technika") {
-            VStack(alignment: .leading, spacing: 30) {
-                if let onBack { backButton(onBack) }
-                if restEnds != nil { TechniqueRestLineBox(clock: restClock, hue: hue) }
-                videoPart
-                stillsPart
-                if let note = state.target.note, !note.isEmpty { notePart(note) }
+        Group {
+            // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PTechniqueSheet.swift`), the same state.
+            if PorcelanLook.on {
+                porcelainFace.environment(\.pcSkin, .edzes)
+            } else {
+                VKSheetFrame(tone: .terheles, eyebrow: state.target.name, title: "Technika") {
+                    VStack(alignment: .leading, spacing: 30) {
+                        if let onBack { backButton(onBack) }
+                        if restEnds != nil { TechniqueRestLineBox(clock: restClock, hue: hue) }
+                        videoPart
+                        stillsPart
+                        if let note = state.target.note, !note.isEmpty { notePart(note) }
+                    }
+                }
             }
         }
         .task {
@@ -52,7 +60,7 @@ struct TechniqueSheet: View {
         .onDisappear { state.stop() }
     }
 
-    private func animate(_ change: () -> Void) { withAnimation(reduceMotion ? nil : .snappy(duration: 0.25), change) }
+    func animate(_ change: () -> Void) { withAnimation(reduceMotion ? nil : .snappy(duration: 0.25), change) }
 
     private func backButton(_ action: @escaping () -> Void) -> some View {
         Button(action: action) {
@@ -187,7 +195,7 @@ struct TechniqueSheet: View {
         }
     }
 
-    private func stageHeight(_ link: TechniqueVideoLink) -> CGFloat {
+    func stageHeight(_ link: TechniqueVideoLink) -> CGFloat {
         if link.provider == .instagram { return state.instaHeight }
         return link.kind == .shorts ? 520 : 210
     }

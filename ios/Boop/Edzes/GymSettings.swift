@@ -86,7 +86,10 @@ final class GymEditor {
 struct GymSheet: View {
     let store: EdzesStore
     let hue: Hue
-    @State private var editor: GymEditor
+    @State var editor: GymEditor
+    /// Átépítés 17: „Pihenő vége" opens from here in the new look (it had no door left in either look).
+    @State var showRestEnd = false
+    @Environment(\.dismiss) var dismissSheet
 
     init(store: EdzesStore, hue: Hue) {
         self.store = store; self.hue = hue
@@ -96,12 +99,20 @@ struct GymSheet: View {
     }
 
     /// Missing exercises in the catalogue's own naming; one the catalogue no longer has still gets a row to undo.
-    private var gone: [(id: UUID, name: String)] {
+    var gone: [(id: UUID, name: String)] {
         editor.profile.missing.map { id in (id, missingName(id, in: store.catalog)) }
             .sorted { $0.name < $1.name }
     }
 
     var body: some View {
+        Group {
+            // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`), the same editor.
+            if PorcelanLook.on { porcelainFace } else { classicFace }
+        }
+        .task { await editor.start() }
+    }
+
+    private var classicFace: some View {
         VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Mi van a termemben", scene: "terem") {
             Text("Amíg nem szólsz, mindent elérhetőnek veszek. Amit kikapcsolsz, azt nem ajánlom cserénél — a teljes listából továbbra is választhatod.")
                 .font(.subheadline).foregroundStyle(VK.ink2)
@@ -111,7 +122,6 @@ struct GymSheet: View {
             if editor.failed { failureRow }
             if editor.loaded || editor.loading { switches } else if !editor.failed { loadFailedRow }
         }
-        .task { await editor.start() }
     }
 
     private var switches: some View {

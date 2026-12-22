@@ -72,8 +72,10 @@ struct FinderPreviewRoot: View {
     var body: some View {
         Color.black.ignoresSafeArea()
             .sheet(isPresented: $shown) {
-                finder.presentationBackground(VK.ground)
-                    .dynamicTypeSize(variant == "nagybetu" ? .accessibility3 : .large)
+                Group {
+                    if PorcelanLook.on { finder.edzesSheetStyle([.large]) } else { finder.presentationBackground(VK.ground) }
+                }
+                    .dynamicTypeSize(variant == "nagybetu" ? .accessibility3 ... .accessibility3 : (PorcelanLook.on ? .xSmall ... .accessibility5 : .large ... .large))
             }
             .preferredColorScheme(.dark)
             .onAppear {
@@ -113,9 +115,13 @@ struct FinderPreviewRoot: View {
                            filters: $filters, onPick: { _ in })
         case "adatlap", "adatlap-uj":
             NavigationStack {
-                FinderDetail(item: FinderFixtures.item(variant == "adatlap" ? 1 : 9),
-                             record: variant == "adatlap" ? FinderFixtures.history.of(FinderFixtures.item(1).id) : nil,
-                             mode: .add, selected: false, disabled: false, onPrimary: {})
+                let item = FinderFixtures.item(variant == "adatlap" ? 1 : 9)
+                let record = variant == "adatlap" ? FinderFixtures.history.of(FinderFixtures.item(1).id) : nil
+                if PorcelanLook.on {
+                    PFinderDetail(item: item, record: record, mode: .add, selected: false, disabled: false, onPrimary: {})
+                } else {
+                    FinderDetail(item: item, record: record, mode: .add, selected: false, disabled: false, onPrimary: {})
+                }
             }
         default:
             ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: "Egyedi edzés", title: "Mit teszünk bele?"),
