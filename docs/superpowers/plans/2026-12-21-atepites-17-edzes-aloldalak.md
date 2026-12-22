@@ -56,20 +56,29 @@ All ten ticked on every screen, with two notes:
 
 ## *Kész, ha…*
 
-- [ ] Parity: every row of the map's parity list reachable (still or test), the 12 above dropped only on his word.
-- [ ] Switch off: old swap, records, gym, technique, finder unchanged (app tests pass; stills taken 2026-12-21).
-- [ ] Entries: with the switch on, the player's swap / records / technique / gym (also during rest), the Edzés page's
+- [x] Parity: every row of the map's parity list reachable (still or test), the 12 above dropped only on his word.
+      → the review found 6 shown texts missing outside the 12; all restored.
+- [x] Switch off: old swap, records, gym, technique, finder unchanged (app tests pass; stills taken 2026-12-21).
+      → app suite 1390 green.
+- [x] Entries: with the switch on, the player's swap / records / technique / gym (also during rest), the Edzés page's
       gym and other-day doors, the day editor's finder and the exercise settings' technique land on the new faces.
-- [ ] Looks: light and dark, accessibility XXXL, iPhone SE (3rd gen), empty / loading / error / offline states
+      → swap and settings also seen from the block builder; the technique from the exercise settings and closing back into the player only read in code.
+- [x] Looks: light and dark, accessibility XXXL, iPhone SE (3rd gen), empty / loading / error / offline states
       (search with no result, swap without suggestions, records with none, video offline / failed / save failed,
       gym with nothing missing), Reduce Motion.
-- [ ] VoiceOver: every control labelled; dropped texts carried by labels where listed; figures hidden.
-- [ ] Canon: one tinted card per sheet, rose (Edzés) hue, one scene, symbols through `PCSymbol` where the set knows them.
-- [ ] Gates: `xcodebuild test` BoopKit and Boop (flaky `EsteFlowTests` / kit timing re-run alone); `gen-codemap`;
+      → stills; Reduce Motion read in code only.
+- [x] VoiceOver: every control labelled; dropped texts carried by labels where listed; figures hidden.
+      → labels read by the tests and the review; not walked with VoiceOver itself.
+- [x] Canon: one tinted card per sheet, rose (Edzés) hue, one scene, symbols through `PCSymbol` where the set knows them.
+      → after the review a picked suggestion no longer adds a second tinted card.
+- [x] Gates: `xcodebuild test` BoopKit and Boop (flaky `EsteFlowTests` / kit timing re-run alone); `gen-codemap`;
       `lint-docs` 0 errors.
-- [ ] Review: one fresh-context review on the most capable model with the parity map and the diff.
-- [ ] Books (last commit, after rebase): `terkep.md` row 17 `kész` + row 17b; `kanon.md` §10 if a new pattern;
+      → kit 2207 (3 timing suites re-run alone), app 635 + 755 (EsteFlowTests re-run).
+- [x] Review: one fresh-context review on the most capable model with the parity map and the diff.
+      → 15 findings, all fixed.
+- [x] Books (last commit, after rebase): `terkep.md` row 17 `kész` + row 17b; `kanon.md` §10 if a new pattern;
       `docs/features/boop-ios.md`; roadmap milestone; decision in `14-decisions.md`; `docs/CODEMAP.md`.
+      → #302.
 - [ ] Shipped: merged `--no-ff` from detached `origin/main`, pushed, primary checkout fast-forwarded, issue closed,
       tracker backup committed, `bd dolt push`. Phone install: by the coordinating session on his word.
 

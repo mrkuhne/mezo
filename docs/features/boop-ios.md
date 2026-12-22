@@ -2666,8 +2666,8 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   (`PKozbenPartials`), the three questions, „nothing left". Sheets in the new look: note (`iras`), set correction, the
   „…" menu (briefing, `PKozbenSwapRow` asking „Csak ma / A mezociklusban is", „Most mást csinálok, ezt később", skip, a
   sets `PCStepper`, finish; note / records / technique rows only where the head is not on screen), „Mit csinálsz
-  helyette?" (`terem`; „A sor végére teszem" first, then the other exercises). Swap, records, technique video, gym,
-  briefing and closing open in today's look (rows 17 and 19).
+  helyette?" (`terem`; „A sor végére teszem" first, then the other exercises). Swap, records, technique video and gym
+  open in row 17's faces, briefing and closing in row 19's.
 - **Dropped on the owner's word (#296):** the „A terv erre a szettre" card and the verdict's eyebrow and second line; VoiceOver
   still reads the set, the „terv / előző" source and a record's old best. Tests: `PEdzesKozbenTests`.
 
@@ -2763,6 +2763,25 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `BoopTests/PElejeWhyTests.swift`, `PZarasFactsTests.swift`. **Stills:** `-preview shell -porcelan YES -ptab edzes`
   with `-previewEdzesBriefing YES [-previewEdzesPlain YES | -previewEdzesComeback YES]` or `-previewEdzesCeremony
   estimate|watch|none -previewCeremonyState eros|kihagyott|visszanezes [-previewRekord zaras -pzarasDay YES -pzarasNote YES]`.
+
+### Porcelán Edzés aloldalai — finder, swap, records, gym, rest end, technique, other day (row 17, `mezo-r36n9.421.43`, 2026-12-22)
+
+- **Door:** `ExerciseFinder`, `RecordsSheet`, `GymSheet`, `RestEndSheet`, `OtherDaySheet` and `TechniqueSheet` pick the face
+  in their own `body`, `SwapSheet` through the finder it wraps, so every caller lands on it: both players, the Edzés page, the
+  day editor's add and swap, the custom workout's add, the exercise settings' technique. `edzesSheetStyle(_:)`
+  (`PAloldalParts.swift`) gives the sheet its ground and the Edzés skin with the switch on, `vkSheetStyle` when off. The block
+  builder (row 21) still presents them with the old sheet style; the faces carry their own ground and skin.
+- **No fork:** the faces (`ios/Boop/Porcelan/EdzesAloldalak/`) read the old views' state, stores and `finderSections`.
+- **Finder** (`PExerciseFinder`): the filters come as the face's **own** `@Binding`; read through the stored `finder` they are
+  the value of its last update and the list ignores typing. Heads and trays are direct children of one `LazyVStack`: a tray's id
+  names its shelf, because a repeated id is not drawn. `PFinderDetail` is the pushed exercise page.
+- **Gym:** „Pihenő vége" opens from the bottom of the gym sheet too. **Technique:** the YouTube player keeps its square corners.
+- **Dropped on the owner's word (#302):** the list of 12 is in
+  [`2026-12-21-atepites-17-edzes-aloldalak`](../superpowers/plans/2026-12-21-atepites-17-edzes-aloldalak.md).
+- **Tests:** `BoopTests/EdzesAloldalakTests.swift`. **Stills:** `-preview shell -porcelan YES -ptab edzes` with `-previewKereso
+  kijelolve|nap|csere|adatlap|ures|rejtett|hibas`, or `-previewHome edzes` with `-previewEdzesGym YES`, `-previewEdzesRestEnd YES`,
+  `-previewOtherDay sheet`, or `-previewEdzesPlayer YES -previewEdzesSheet records|technique|swapBlock` /
+  `-previewEdzesSwap YES`; `-boop.appearance light|dark` picks the appearance.
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 
