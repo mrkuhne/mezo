@@ -75,17 +75,19 @@ No control, input, route or state is dropped.
 
 ## Az én döntéseim
 
-1. **Lead card = the food:** his photo on top of the one honey card, then seal, name, word, sentence, the macro line.
+1. **Lead card = the food:** his photo on top of the one honey card, then seal, name, word, sentence.
    No character scene on these pages (the food photo is the picture, `kanon.md` §6). Without a photo the card starts
    at the seal.
-2. **Three or four doors** (raised tiles with a clay icon and a one-line summary) carry everything else; each opens its
+2. **Three or four doors** (raised tiles with a clay icon and the name only) carry everything else; each opens its
    own page, the bottom bar stays.
 3. **„Megeszem 1 adagot" sits in the page** under the lead card (the bar is visible on these pages, a pinned button
    would cover it).
 4. **Delete stays one tap with the undo toast** (today's behaviour, no new confirm). Portion scaling does not exist
    today; nothing invented.
 5. **Allergen mark:** a drawn warning sign in the attention well (no clay icon exists for it; no picture spent).
-6. Clay icons reused: basket (ingredients), clipboard (steps), chart (why), pulse (glucose), clock (when), camera.
+6. Clay icons reused: basket (ingredients), clipboard (steps), target (fits your day), pulse (glucose), clock (when), camera. On the score tiles:
+   chart (macros), flask (processing), heart (salt, sugar), jar (fibre), drop (fat), leaf (plants), bolt (density),
+   sun (the day), cutlery (portion).
 
 New patterns (two): **the food-photo lead card** and **the score tiles** (with the value tiles above them).
 
