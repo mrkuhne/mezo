@@ -73,7 +73,7 @@ struct PChatFileCard: View {
                 .accessibilityLabel("Elküldött fájl: \(file.name), \(file.line)")
                 .accessibilityHint("Megnyitja a fájlt")
         } else {
-            content.background { PCPressed(radius: 22) }
+            content.environment(\.pcSeatLift, false).background { PCPressed(radius: 22) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Csatolt fájl: \(file.name), \(file.line)")
         }

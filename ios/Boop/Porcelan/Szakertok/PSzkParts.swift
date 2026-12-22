@@ -413,7 +413,7 @@ struct PSzkDoorCard: View {
                     }
                     Spacer(minLength: 0)
                     PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                        .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                        .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
                 }
             }
         }

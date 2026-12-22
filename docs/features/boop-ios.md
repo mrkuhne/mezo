@@ -2152,6 +2152,11 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 - **The kit's doors follow the switch**, so a screen that is not rebuilt needs no branch: `PCIconSet.name` (clay icons),
   `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
   (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
+- **Round icon seats have a fine bevelled edge** (owner, 2026-12-22, #300, `mezo-r36n9.421.46`): `PCSeatDisc`
+  (`BoopDesign/Porcelan/PCRim.swift`) is the disc under `PCGlyphSeat`, `PSzkIcon`, the door arrows of Ma, Rutin and Szakértők, Napló's
+  averages and Ma's timeline. Plain gradient fills, no blur; with `PCLook` off the flat disc. The environment value `pcSeatLift`
+  says whether it casts a shadow: `PCWell` and Napló's read-only shelf set it to false, `PCTile` back to true; a hand-made
+  `PCPressed` background sets it itself. Tested in `BoopDesignTests/PCRimTests`.
 - **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
   done). Until an area's run, its page is the prototype's (`előzetes`); the bell, the credit counter and Ma's weekly lead came
   with A2 (below).
