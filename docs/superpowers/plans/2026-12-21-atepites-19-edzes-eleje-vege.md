@@ -117,22 +117,29 @@ Every part is a `PZarasSection`: a title and one white card with the same edge, 
 
 ## *Kész, ha…*
 
-- [ ] Parity: rows 1–82 reachable with a still or a test; the *elhagynám* rows as he decides.
-- [ ] Switch off: today's briefing, ceremony, details and note unchanged (app tests pass; one still).
-- [ ] Entries: every row of the Entries table lands on the new face with the switch on.
-- [ ] Looks: light and dark; the largest text size; the smallest iPhone; a kímélő day; with and without missions /
+- [x] Parity: rows 1–82 reachable with a still or a test; the *elhagynám* rows as he decides.
+- [x] Switch off: today's briefing, ceremony, details and note unchanged (app tests pass; one still).
+- [x] Entries: every row of the Entries table lands on the new face with the switch on.
+- [x] Looks: light and dark; the largest text size; the smallest iPhone; a kímélő day; with and without missions /
       records / stars / planned sets; review; kcal none / late; offline (the note queues); Reduce Motion (the end at once).
-- [ ] VoiceOver: every control labelled; moved texts carried by labels (the clock span, „Edzőterem", the state of a
+- [x] VoiceOver: every control labelled; moved texts carried by labels (the clock span, „Edzőterem", the state of a
       mission); the figures hidden.
-- [ ] Canon: one rose card a screen, every symbol through `PCSymbol`, gold only for records; checked against
+- [x] Canon: one rose card a screen, every symbol through `PCSymbol`, gold only for records; checked against
       `kanon.md`, `kepek.md`, `docs/IZLES.md`.
-- [ ] First cut: the §3 checks ticked on every screen, also after his corrections.
-- [ ] Gates: `xcodebuild test` for BoopKit and the app (`PZarasFrontTests` new); `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: `terkep.md` row 19 `kész`, `kanon.md` §10 if a pattern is approved, `docs/features/boop-ios.md`, the
+- [x] First cut: the §3 checks ticked on every screen, also after his corrections.
+- [x] Gates: `xcodebuild test` for BoopKit and the app (`PZarasFactsTests`, `PElejeWhyTests` new); `gen-codemap`; `lint-docs` 0 errors.
+- [x] Books: `terkep.md` row 19 `kész`, `kanon.md` §10 if a pattern is approved, `docs/features/boop-ios.md`, the
       roadmap, a decision in `14-decisions.md`, `docs/IZLES.md` if he rejects something.
 - [ ] Shipped: one fresh-context review on the most capable model; merged `--no-ff` from a detached `origin/main`,
       pushed, the primary checkout fast-forwarded, the issue closed, the tracker backup committed. The phone install
       is the coordinator's, on his word.
+
+**Result (2026-12-22, his OK: „Jóváhagyom").** App suite 1387 tests green, kit 2207 (three known timing tests green
+alone, `mezo-r36n9.217`; the kit has no diff). Walked on the smallest iPhone with Reduce Motion on: Edzés page →
+briefing → mission let go → player → „Eligazítás" and back → one set → ended early → closing → result reopened; note
+saved and shown on its row. Fresh-context review: 10 findings, all fixed. By code only: the chat and notification
+entries (every caller goes through the room's three covers, `EdzesRoom.swift`), the offline note (the queue is the old
+look's, unchanged), the 600 ms guard against a double tap.
 
 ## Amire most adsz engedélyt
 
