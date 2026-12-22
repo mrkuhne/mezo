@@ -108,6 +108,7 @@ struct PTDEditSheet: View {
             PCRoundButton("arrow.down", label: "Átveszem", size: 40) { draft.fat = h.value }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
+        .environment(\.pcSeatLift, false)
         .background { PCPressed(radius: PC.wellRadius) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Az Egészség appban: \(tdKg(h.value)) %, \(tdDateText(h.date, year: false)) mérés. Ha ezt használnád, állítsd erre.")

@@ -332,6 +332,7 @@ struct PEtelStateFace: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PC.tilePadding)
+        .environment(\.pcSeatLift, false)
         .background { PCPressed(radius: PC.tileRadius) }
         .accessibilityElement(children: .contain)
     }

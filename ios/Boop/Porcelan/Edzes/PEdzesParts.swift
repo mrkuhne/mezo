@@ -142,7 +142,7 @@ struct PEdzesFree: View {
                         PCObject(object, fallback: fallback, hue: hue, size: 68, plinth: false)
                         Spacer(minLength: 0)
                         Image(systemName: "plus").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                            .frame(width: 32, height: 32).background(Circle().fill(PC.actionSoft))
+                            .frame(width: 32, height: 32).background(PCSeatDisc(fill: PC.actionSoft, size: 32))
                     }
                     Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
                 }

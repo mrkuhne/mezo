@@ -248,6 +248,7 @@ struct PIChoiceRow<Trailing: View>: View {
             }
             .padding(.horizontal, 16).padding(.vertical, 14)
             .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .environment(\.pcSeatLift, !picked)
             .background { if picked { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
             .opacity(enabled ? 1 : 0.5)
@@ -277,7 +278,7 @@ struct PIPaceSeat: View {
             }
         }
         .frame(width: 42, height: 42)
-        .background(Circle().fill(picked ? PC.actionSoft : PC.well))
+        .background(PCSeatDisc(fill: picked ? PC.actionSoft : PC.well, size: 42))
         .accessibilityHidden(true)
     }
 }

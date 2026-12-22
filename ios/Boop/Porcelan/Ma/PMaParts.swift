@@ -278,7 +278,8 @@ struct PMaTimeline: View {
                 if e.planned {
                     Circle().fill(PCSkin.ma.ground).overlay(Circle().strokeBorder(PC.ink3.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
                 } else {
-                    Circle().fill(PC.tile).overlay(Circle().fill(hue.soft)).overlay(Circle().strokeBorder(PC.rim, lineWidth: 1))
+                    // on the open ground, over the line of the day: opaque, with the edge but no cast shadow
+                    Circle().fill(PC.tile).overlay(PCSeatDisc(fill: hue.soft, size: 36)).environment(\.pcSeatLift, false)
                 }
             }
             .accessibilityHidden(true)

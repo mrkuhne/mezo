@@ -208,6 +208,7 @@ struct PEsteClosedDay: View {
         }
         .padding(.vertical, 6)
         .frame(maxWidth: .infinity)
+        .environment(\.pcSeatLift, false)
         .background { PCPressed(radius: PC.tileRadius) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("A napod")

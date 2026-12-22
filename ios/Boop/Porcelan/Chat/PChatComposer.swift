@@ -146,6 +146,7 @@ struct PChatModeMenu: View {
                             }
                         }
                         .padding(.horizontal, 12).padding(.vertical, 10)
+                        .environment(\.pcSeatLift, !chosen)
                         .background { if chosen { PCPressed(radius: 18) } }
                         .contentShape(Rectangle())
                     }

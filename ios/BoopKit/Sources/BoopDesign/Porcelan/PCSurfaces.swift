@@ -103,6 +103,7 @@ public struct PCTile<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
             .environment(\.pcGroove, tint == nil ? nil : PC.shade(0.11))
+            .environment(\.pcSeatLift, true)
             .background { PCRaised(radius: radius, tint: tint) }
             .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
     }
@@ -121,6 +122,7 @@ public struct PCWell<Content: View>: View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(padding)
+            .environment(\.pcSeatLift, false)
             .background { PCPressed(radius: radius, tint: tint) }
     }
 }
@@ -133,6 +135,7 @@ public struct PCTray<Content: View>: View {
         VStack(spacing: 0) { content }
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
+            .environment(\.pcSeatLift, true)
             .background { PCRaised() }
     }
 }
@@ -280,7 +283,8 @@ public struct PCChip: View {
 
 // MARK: - Small pieces
 
-/// A round seat for a glyph: the icon family is SF Symbols, rounded and semibold, always in a seat like this.
+/// A round seat for a glyph: the icon family is SF Symbols, rounded and semibold, always in a seat like this, with the
+/// fine bevelled edge of `PCSeatDisc`.
 public struct PCGlyphSeat: View {
     let symbol: String
     var hue: PCHue
@@ -292,7 +296,7 @@ public struct PCGlyphSeat: View {
         PCSymbol(symbol, size: size * 0.42)
             .foregroundStyle(hue.text)
             .frame(width: size, height: size)
-            .background(Circle().fill(hue.soft))
+            .background(PCSeatDisc(fill: hue.soft, size: size))
             .accessibilityHidden(true)
     }
 }
@@ -411,7 +415,7 @@ public struct PCAtlasNote: View {
                     .lineSpacing(2)
                 if let door, onOpen != nil, let doorSymbol {
                     PCSymbol(doorSymbol).font(.subheadline.weight(.semibold)).foregroundStyle(PC.actionText)
-                        .frame(width: 38, height: 38).background(Circle().fill(PC.actionSoft))
+                        .frame(width: 38, height: 38).background(PCSeatDisc(fill: PC.actionSoft, size: 38))
                         .padding(.top, 4)
                         .accessibilityLabel(door)
                 } else if let door, onOpen != nil {
