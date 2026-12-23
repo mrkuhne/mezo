@@ -11,8 +11,8 @@
   view the four composer hosts present (the shell, `KajaPage`, `EtelRoom`, `MealDetailPage`): it picks
   `PMealComposer` on `PorcelanLook.on`. `MealMomentPresenter` (`ios/Boop/Etel/MealMoment.swift`) is the one presenter
   of the moment sheet: it picks `PMealMomentSheet`. The gate, the „Részletek" page and the undo stay its own.
-- **The model is the old one.** `MealComposerModel` (draft, outbox path, parking, save, correction, clientRef) is
-  untouched; its sheet setup and the entrance's first move moved out of the old host into
+- **The model is the old one.** `MealComposerModel` (draft, outbox path, parking, save, correction, clientRef) saves
+  as before; `isNow` was added for the „Mikor" row; its sheet setup and the entrance's first move moved out of the old host into
   `MealComposerModel.sheet(start:food:ritmus:)` and `.begin(_:)` (and the DEBUG `previewCompose`), which both faces
   call. `MealScanView.steps(photo:)` is shared. `BarcodeScanModel`, `BarcodeScanner`, `ServingConfirmation`,
   `CameraPicker`, `mealPhotoLibrary`, `draftBadges`, `scanSensitivityLine`, `draftNotice` are reused as they are.
@@ -100,19 +100,26 @@ value tiles with the clay macro icons everywhere.
 
 ## Kész, ha…
 
-- [ ] Parity: every row above reachable (still or test), the 10 only if he drops them.
-- [ ] Switch off: the old capture and moment sheet unchanged (focused tests green: MealComposer, Drink, Edit,
-      MealMoment, ServingConfirm, PorcelanSwitch); one still.
-- [ ] Entries: each entry of the table lands on the new face (stills / walk-through).
-- [ ] Looks: light, dark, largest text on the confirmation card, iPhone SE, offline (queued exactly as today through
-      the outbox), the photo being read and its failure, the barcode without camera and with an unknown code, text
-      with the keyboard up, amounts edited on the card, an allergen mark, Reduce Motion on the moment.
-- [ ] VoiceOver: every control labelled; moved texts carried by labels.
-- [ ] Canon: one coloured card, honey, one scene, `PCSymbol` for set symbols; checked against kanon, kepek, IZLES.
-- [ ] First cut: `elso-valtozat.md` §3 ticked on every screen.
-- [ ] Gates: `xcodebuild test` BoopKit and Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books: terkep row 13 kész, kanon §10, boop-ios.md, roadmap, decision, IZLES if he rejects something.
-- [ ] Shipped: merged `--no-ff` from a detached `origin/main`, pushed; the phone install is the coordinator's.
+- [x] Parity: every row reachable; the 10 texts dropped on his „Mehet" (#303). The review gave back what had been lost
+      unnoticed: the word under the points, „N tétel", „Szokásos italaid", „Segíts Atlasnak a fotóhoz", the usual meal's slot and
+      window, the scanning tip, the serving editor's typed amount.
+- [x] Switch off: no difference found by the review; the old card seen in the simulator; app tests green.
+- [x] Entries: „+" (Fotó, Szöveg, Vonalkód, Recept, Kamra, Ital), the Étel page's button, search, the ready drawer,
+      „Javítás", the moment after a save: seen on the new face. The notification lands on the Étel page, whose drawer is
+      the same one. The chat proposal and the Ma rows open no capture.
+- [x] Looks: light, dark, the largest text (first page, card, barcode, moment), iPhone SE, offline, reading, reading
+      failed, barcode without camera, known and unknown code, keyboard up, amounts, allergen line, Reduce Motion.
+      **Not checked:** the live camera, the system's permission question and a real photo recognition (the simulator has
+      no camera; the preview has no server).
+- [x] VoiceOver: labels read from the accessibility tree on every screen above; not listened to on a phone.
+- [x] Canon and first cut: `kanon.md`, `kepek.md`, `IZLES.md`, `elso-valtozat.md` §3.
+- [x] Gates: the app's 1407 tests green; BoopKit (untouched by this row) 2219 tests, only the two known timing tests
+      failed under load (`mezo-r36n9.217`, `mezo-r36n9.443`), both green alone; `lint-docs` 0 errors.
+- [x] Fresh-context review (most capable model): 12 findings, all fixed; two older faults filed (`mezo-r36n9.421.58`, `.59`).
+- [x] Books written. Shipped: see the roadmap entry; the phone install is the coordinator's.
+
+**Changed after his OK:** the empty plate says its message once (two sentences said the same); a capture opened later shows
+its own time; the close is off while a meal is being saved.
 
 ## Amire most adsz engedélyt
 

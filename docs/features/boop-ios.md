@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-22
+updated: 2026-12-23
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2718,6 +2718,27 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   the rank dot strip. **Tests:** `BoopTests/PEtelOldalakTests.swift` (`PEO` line builders, a clay picture per dimension).
   **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
   `-receptState`, `-peoDoor`, `-peoLog`.
+
+### Porcelán Étkezés rögzítése — the meal capture and the meal moment (row 13, `mezo-r36n9.421.41`, 2026-12-23)
+
+- **Doors:** `MealComposerSheet.body` (`ios/Boop/Etel/Composer.swift`), the one view every composer host presents (the
+  shell's „+" panel, `KajaPage`, `EtelRoom`, both faces of the meal page's „Javítás"), picks `PMealComposer` with
+  `PorcelanLook.on`; `MealMomentPresenter` (`ios/Boop/Etel/MealMoment.swift`) picks `PMealMomentSheet`. The Kamra's own
+  add-by-barcode keeps the old `BarcodeScanView`.
+- **No fork:** both faces run on `MealComposerModel`, `BarcodeScanModel` and `ServingConfirmation`; the sheet's setup and first
+  move are `MealComposerModel.sheet(start:food:ritmus:)` and `.begin(_:)`. `isNow` says whether the stamp is now:
+  false for a capture taken over from a card (`keepsCardMoment`) or redone after a failure (`redoesOldCapture`), so
+  the „Mikor" row shows its own time. `MealResult.word` is the word under the points in both looks.
+- **Screens** (`ios/Boop/Porcelan/EtelRogzites/`): `PMealComposer` (first page, drink, reading, kept on the phone),
+  `PMealLists` (recipes, pantry, usual meals as `PMealFoodCard`s), `PMealBarcode` (scan or typed code, the product with
+  its allergen line, `PMealServingPage`), `PMealDraft` (the confirmation card: `PMealPlateHero`, „Mikor etted" folded,
+  one card per line with name, tiles and amount, „Hozzáteszek", „Melyik volt?"), `PMealMoment`, `PMealParts`
+  (`PMealStepPage`, `PMealMacroTiles`, the door cards). Values everywhere: kcal · carbohydrate · protein · fat.
+- **Dropped on the owner's word (#303):** the step title of the confirmation card (spoken only) and ten texts listed in the
+  plan. **Tests:** `BoopTests/EtelRogzitesPorcelanTests.swift`.
+  **Stills:** `-preview shell -porcelan YES -previewOpen meal|drink|barcode|mealText|capture`, with `-etelCompose
+  photo|scan|draft|card|working|failed`, `-pMealStage recipes|pantry|usuals|queued`, `-previewCode`,
+  `-previewServing YES`, `-previewMealMoment ot|ketto|foto`, `-pMealWhen YES`.
 
 ### Porcelán Szokás varázsló — the seven-step habit wizard (row 29b, `mezo-r36n9.421.27`, 2026-12-22)
 
