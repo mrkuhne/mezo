@@ -17,6 +17,10 @@ emoji in a visible string.
 
 1. **Raised = tappable · pressed-in = read-only · flat = text.** `PCTile` always opens or does something; `PCWell`
    only shows. Never a raised tile that does nothing, never a tappable well.
+   **The relief is quiet** (owner, 2026-12-23, #312: the first one „picit ilyen gyurma feelinget ad", then „Legyen
+   50%"): the light and shade around a raised surface, inside a pressed-in one and on a round icon seat keep half of
+   their first strength (`PCRelief`, `BoopDesign/Porcelan/PCRelief.swift`). Never strengthen a shadow locally to make
+   a piece stand out; shapes, colours and the drawn objects are not part of it.
 2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
    other cards are white (dark: deep blue); colour lives in rings, bars and icons.
@@ -235,3 +239,4 @@ The rejected alternative was „the page it was opened from lends its hue".
 | Advice by rules | `PBlokkAdviceCard`, `PlanAdvisor.advice` | Atlas's own values with whole-sentence reasons and one button „Beállítom"; computed on the phone from the plan, never against the server's own proposal; while the plan is being evaluated the last advice stays and its button waits | 21 (#309) |
 | Edit where he asked | `PBlokkMuscleRows` (`PBlokkIzmok.swift`) | A sheet that says „too little" also holds what changes it: the muscle's exercises by day, with the same cards as on the day page | 21 (#309) |
 | Full-width cards | `PCWideCard`, `.pcCard(padding:)`, `.pcWide()`, `.pcNarrow()`, `.pcWidePage()` (`BoopDesign/Porcelan/PCWide.swift`) | §4: a card offered the page's whole column (a side margin of 1–26 pt) runs to the screen's edges in the same layout pass and still reports the column's width, so the page around it does not change; its content steps in to the 20 pt margin (rows in a padding-free kit card bring their own 16). Inside a card, a carousel, a sheet and a step page the width is off. A zoom source follows its card (`VKZoomSource`). `-pcWide NO` shows a page as it was | full-width cards (#311) |
+| Relief strength | `PCRelief` (`BoopDesign/Porcelan/PCRelief.swift`), read by `PCRaised`, `PCPressed`, `PCSeatDisc` | One number for how strong the light and shade of every raised, pressed-in and seated piece is: 0.5 of the first relief. A hand-made surface goes through these three parts, so it follows by itself; a debug build compares with `-pcRelief 1` | 3D hatás (`mezo-r36n9.421.73`, #312) |
