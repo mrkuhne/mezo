@@ -40,6 +40,23 @@ import BoopCore
         #expect(PRecipeAmount.parse("inf") == nil)
     }
 
+    /// 400 deleted to be retyped passes through 40 and 4; the empty field means 400 again, not 4.
+    @Test func anEmptiedFieldKeepsWhatStoodThere() {
+        #expect(PRecipeAmount.typed("4", before: 400, in: 0...1000) == 4)
+        #expect(PRecipeAmount.typed("", before: 400, in: 0...1000) == 400)
+        #expect(PRecipeAmount.typed(",", before: 400, in: 0...1000) == 400)
+        #expect(PRecipeAmount.typed("0", before: 4, in: 1...12) == nil)
+        #expect(PRecipeAmount.typed("120", before: 4, in: 1...12) == nil)
+    }
+
+    @Test func aSmallAmountKeepsItsDecimals() {
+        #expect(PRecipeAmount.show(0.25) == "0,25")
+        #expect(PRecipeAmount.show(0.04) == "0,04")
+        #expect(PRecipeAmount.show(0.3) == "0,3")
+        #expect(PRecipeAmount.show(1.1) == "1,1")
+        #expect(PRecipeAmount.show(400) == "400")
+    }
+
     @Test func aRefusedCameraIsNotAMissingOne() {
         #expect(PRecipeCamera.state(available: false, status: .authorized) == .missing)
         #expect(PRecipeCamera.state(available: true, status: .denied) == .refused)

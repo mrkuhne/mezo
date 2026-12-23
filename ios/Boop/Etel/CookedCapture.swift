@@ -73,7 +73,7 @@ struct CookedCaptureSheet: View {
                 review = RecipeImportModel(mode: .text, food: food, review: RecipeReview(draft: draft), eyebrow: "EZT FŐZTEM")
             }
         }
-        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true)
+        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true || (PorcelanLook.on && review != nil))
         #if DEBUG
         .task { await debugStart() }
         #endif

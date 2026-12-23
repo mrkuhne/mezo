@@ -64,6 +64,8 @@ No control, input, route or state is dropped.
 1. The review is sorted by what needs him: a card per open question on top, the rest one quiet list.
 2. An amount is edited on the ingredient's own sheet; only where the amount itself is the question is it on the card.
 3. **New guard:** a reviewed draft is never thrown away silently; closing asks first, and swiping down is off there.
+   („Vissza a leíráshoz" / „Vissza a beszélgetéshez" go one step back at once, as today: what he wrote stays, the
+   corrections of that review do not.) While a save is on its way the close waits for it.
 4. **New help:** when the camera is refused, the page says so and leads to Beállítások (today: a black camera).
 5. The four ways in sit in one row, so recipes start on the first screen on the smallest iPhone too.
 6. Honey hue; scenes `recept` and `fozes`; „Linkből" wears the document icon (there is no clay link icon).

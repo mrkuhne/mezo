@@ -19,8 +19,8 @@ struct PRecipeWorkshop: View {
     var body: some View {
         Group {
             if let reviewing {
-                PCSheetPage("Új recept", onClose: { leaving = true }) {
-                    PCSecondaryButton("Vissza a beszélgetéshez", symbol: "chevron.left") { self.reviewing = nil }
+                PCSheetPage("Új recept", onClose: { if !reviewing.saving { leaving = true } }) {   // a save on its way finishes first
+                    PCSecondaryButton("Vissza a beszélgetéshez", symbol: "chevron.left") { self.reviewing = nil }.disabled(reviewing.saving)
                     PRecipeReview(model: reviewing, profile: profile)
                 } foot: {
                     PRecipeReviewFoot(model: reviewing, onSaved: onSaved)
@@ -93,7 +93,7 @@ struct PRecipeWorkshop: View {
                             HStack(alignment: .firstTextBaseline, spacing: 10) {
                                 Text(l.name).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                                 Spacer(minLength: 6)
-                                Text("\(huNumber(l.amount)) \(l.unit)").font(PCFont.number(15, .medium, relativeTo: .subheadline)).foregroundStyle(PC.ink2)
+                                Text("\(PRecipeAmount.show(l.amount)) \(l.unit)").font(PCFont.number(15, .medium, relativeTo: .subheadline)).foregroundStyle(PC.ink2)
                             }
                             if l.source != "pantry" { PRecipePill(text: "nincs a kamrádban") }
                         }

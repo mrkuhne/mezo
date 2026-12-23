@@ -37,7 +37,7 @@ struct PRecipesPage: View {
                 if !store.recipesLoaded || ReviewSwitch.holdLoading {
                     bones
                 } else if let problem = shownProblem {
-                    stopped(etelProblemLine(problem))
+                    stopped(etelProblemLine(problem), again: onRetry)
                 } else if store.recipes.isEmpty {
                     PCAtlasNote(text: "Még nincs mentett recepted. Hozz be egyet egy linkkel vagy fotóval, vagy találjuk ki együtt.")
                 } else {
@@ -73,14 +73,25 @@ struct PRecipesPage: View {
 
     // MARK: the recipes
 
+    /// The menu filter answers only from a loaded menu set; without a running season there is nothing to filter by.
+    private var filtering: Bool { menuOnly && seasonId != nil }
+
     @ViewBuilder private var list: some View {
-        let base = menuOnly ? etelMenuFilter(store.recipes, allowed: menuAllowed) : store.recipes
+        if filtering, evad?.menu.recipeOptions == nil {
+            if let problem = evad?.menu.recipeOptionsProblem {
+                stopped(planErrorText(problem)) { Task { await evad?.menu.loadRecipeOptions(force: true) } }
+            } else { bones }
+        } else { found }
+    }
+
+    @ViewBuilder private var found: some View {
+        let base = filtering ? etelMenuFilter(store.recipes, allowed: menuAllowed) : store.recipes
         let shown = filterRecipes(base, query: query).filter { slot == nil || $0.category == slot }
         if let problem = evad?.menu.actionProblem, seasonId != nil {
             Text(pRecipeText(problem)).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         }
         if shown.isEmpty {
-            Text(menuOnly && query.isEmpty && slot == nil
+            Text(filtering && query.isEmpty && slot == nil
                  ? "Még egy recept sincs a menüben. Nyiss meg egyet, és kapcsold be a „Menübe jöhet”-et."
                  : "Ilyen receptet nem találok.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
@@ -93,10 +104,10 @@ struct PRecipesPage: View {
         }
     }
 
-    private func stopped(_ why: String) -> some View {
+    private func stopped(_ why: String, again: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             PEONote(text: "Most nem érem el a receptjeidet. \(pRecipeText(why))")
-            PCSecondaryButton("Újra", symbol: "arrow.clockwise", action: onRetry)
+            PCSecondaryButton("Újra", symbol: "arrow.clockwise", action: again)
         }
     }
 

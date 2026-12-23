@@ -29,8 +29,8 @@ struct PCookedCapture: View {
                                 : ["Megnézem a képeket…", "Kiolvasom a hozzávalókat…", "Összevetem a kamráddal…"])
             case .review:
                 if let review {
-                    PCSheetPage("Új recept", onClose: { leaving = true }) {
-                        PCSecondaryButton("Vissza a leíráshoz", symbol: "chevron.left", action: onBack)
+                    PCSheetPage("Új recept", onClose: { if !review.saving { leaving = true } }) {   // a save on its way finishes first
+                        PCSecondaryButton("Vissza a leíráshoz", symbol: "chevron.left", action: onBack).disabled(review.saving)
                         PRecipeReview(model: review, profile: profile)
                     } foot: {
                         PRecipeReviewFoot(model: review, onSaved: onSaved, onSavedLog: onSavedLog)
@@ -114,9 +114,7 @@ struct PCookedCapture: View {
             ScrollView(.horizontal) {
                 HStack(spacing: 10) {
                     ForEach(Array(capture.photos.enumerated()), id: \.offset) { i, data in
-                        Color.clear.frame(width: 96, height: 96)
-                            .overlay { if let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() } }
-                            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                        PRecipeThumb(data: data)
                             .overlay(alignment: .topTrailing) {
                                 Button { capture.removePhoto(at: i) } label: {
                                     Image(systemName: "xmark").font(.caption.weight(.bold)).foregroundStyle(.white)

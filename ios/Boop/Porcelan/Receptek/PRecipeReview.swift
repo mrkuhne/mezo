@@ -129,6 +129,7 @@ struct PRecipeReview: View {
                     .background { PCRaised(radius: 22) }
                 }
                 .accessibilityLabel("Étkezés típusa")
+                .accessibilityValue(Self.categories.first { $0.key == review.category }?.label ?? "Ebéd")
             }
         }
     }
@@ -283,7 +284,7 @@ private struct PRecipeLineHead: View {
                 Text(pRecipeName(line.line.name)).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 if showsAmount, line.line.amount > 0 {
-                    Text("\(huNumber(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
+                    Text("\(PRecipeAmount.show(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
                 }
             }
             if let said = face.said {
@@ -322,7 +323,7 @@ private struct PRecipeFineRow: View {
                     Text(pRecipeName(line.line.name)).font(PCFont.bodyStrong).foregroundStyle(line.removed ? PC.ink3 : PC.ink).strikethrough(line.removed)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Text("\(huNumber(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
+                    Text("\(PRecipeAmount.show(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
                 }
                 if !pills.isEmpty || !badges.isEmpty {
                     NKFlowRow(spacing: 6, rowSpacing: 6) {
@@ -399,18 +400,20 @@ private struct PRecipeLineSheet: View {
             } else if !l.isMatched {
                 PCStepFoot("Kamrába") { then { Task { await model.quickAdd(l.id) } } }
             } else if face.actions.contains(.confirm) {
-                PCStepFoot("Ez az") { model.confirm(l.id); onClose() }
+                PCStepFoot("Ez az", busy: model.savingFacts.contains(l.id)) { done(l) { model.confirm(l.id) } }
             } else {
                 PCStepFoot("Kész", busy: model.savingFacts.contains(l.id)) { done(l) }
             }
         }
-        .onAppear { if facts == nil, reviewRowFace(l).factsLink != nil { facts = model.facts(of: l.id) } }
+        .onAppear { if face.factsLink != nil { facts = facts ?? model.facts(of: l.id) } }
+        // „Kamrába" may finish while this sheet is open: the facts come then
+        .onChange(of: face.factsLink != nil) { _, has in facts = has ? model.facts(of: l.id) : nil }
     }
 
-    /// The typed food facts are saved only when he changed one.
-    private func done(_ l: ReviewLine) {
-        guard let facts, facts != model.facts(of: l.id) else { onClose(); return }
-        Task { if await model.saveFacts(l.id, facts) { onClose() } }
+    /// The typed food facts are saved only when he changed one; a failed save keeps the sheet open with its reason.
+    private func done(_ l: ReviewLine, also: @escaping () -> Void = {}) {
+        guard let facts, facts != model.facts(of: l.id) else { also(); onClose(); return }
+        Task { if await model.saveFacts(l.id, facts) { also(); onClose() } }
     }
 
     private func factsCard(_ l: ReviewLine) -> some View {
@@ -448,6 +451,7 @@ private struct PRecipeFactField: View {
     let value: Double
     let onChange: (Double) -> Void
     @State private var text = ""
+    @State private var before = 0.0
     @FocusState private var typing: Bool
     var body: some View {
         HStack(spacing: 8) {
@@ -459,9 +463,13 @@ private struct PRecipeFactField: View {
             Text(unit).font(PCFont.body).foregroundStyle(PC.ink3)
         }
         .padding(.horizontal, 18).frame(minHeight: 50).contentShape(Rectangle()).onTapGesture { typing = true }
-        .onAppear { text = huNumber(value) }
-        .onChange(of: value) { _, v in if !typing { text = huNumber(v) } }
-        .onChange(of: text) { _, t in if typing, let v = PRecipeAmount.parse(t) { onChange(v) } }
+        .onAppear { text = PRecipeAmount.show(value) }
+        .onChange(of: value) { _, v in if !typing { text = PRecipeAmount.show(v) } }
+        .onChange(of: text) { _, t in
+            guard typing, t != PRecipeAmount.show(value), let v = PRecipeAmount.typed(t, before: before, in: 0...100_000) else { return }
+            onChange(v)
+        }
+        .onChange(of: typing) { _, now in if now { before = value } else { text = PRecipeAmount.show(value) } }
     }
 }
 

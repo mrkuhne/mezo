@@ -39,7 +39,7 @@ struct PRecipeImport: View {
                                steps: ["Olvasom a receptet…", "Kiveszem a hozzávalókat…", "Megkeresem őket a kamrádban…"],
                                closable: true, onClose: { dismiss() })
             case .review:
-                PCSheetPage("Új recept", onClose: { leaving = true }) {
+                PCSheetPage("Új recept", onClose: { if !model.saving { leaving = true } }) {   // a save on its way finishes first
                     PRecipeReview(model: model, profile: profile)
                 } foot: {
                     PRecipeReviewFoot(model: model, onSaved: onSaved, onSavedLog: onSavedLog)

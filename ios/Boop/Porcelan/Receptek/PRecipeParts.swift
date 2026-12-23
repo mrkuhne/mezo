@@ -91,7 +91,22 @@ struct PRecipeAmount: View {
     var range: ClosedRange<Double> = 0...100_000
     let onChange: (Double) -> Void
     @State private var text = ""
+    /// What stood here when he tapped in: an emptied field means this, never the last digit he deleted.
+    @State private var before = 0.0
     @FocusState private var typing: Bool
+
+    /// The number in the field: a small amount keeps two decimals („0,25").
+    static func show(_ v: Double) -> String {
+        let hundredths = (v * 100).rounded()
+        if hundredths.truncatingRemainder(dividingBy: 10) == 0 { return huNumber(hundredths / 100) }
+        return String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",")
+    }
+
+    /// What a half-typed text means now: its number; `before` when it is empty or no number; nil (no change) out of range.
+    static func typed(_ text: String, before: Double, in range: ClosedRange<Double>) -> Double? {
+        guard let v = parse(text) else { return before }
+        return range.contains(v) ? v : nil
+    }
 
     static func step(_ unit: String) -> Double { ["g", "ml"].contains(unit.lowercased()) ? 10 : 0.5 }
 
@@ -109,7 +124,7 @@ struct PRecipeAmount: View {
                 TextField("", text: $text).keyboardType(.decimalPad).focused($typing).multilineTextAlignment(.trailing)
                     .font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink).tint(PC.action)
                     .frame(minWidth: 34, maxWidth: 84).fixedSize(horizontal: true, vertical: false)
-                    .accessibilityLabel(label).accessibilityValue("\(huNumber(value)) \(unit)")
+                    .accessibilityLabel(label).accessibilityValue("\(Self.show(value)) \(unit)")
                 Text(unit).font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(1).accessibilityHidden(true)
             }
             .padding(.horizontal, 12).frame(minWidth: 84, minHeight: 44)
@@ -118,13 +133,14 @@ struct PRecipeAmount: View {
             PCRoundButton("plus", label: "\(label): több", size: 40) { set(value + step) }
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .onAppear { text = huNumber(value) }
-        .onChange(of: value) { _, v in if !typing || Self.parse(text) != v { text = huNumber(v) } }
+        .onAppear { text = Self.show(value) }
+        .onChange(of: value) { _, v in if !typing { text = Self.show(v) } }
         .onChange(of: text) { _, t in
-            guard typing, let v = Self.parse(t), v != value, range.contains(v) else { return }
+            // the shown text is rounded: only what he changed counts
+            guard typing, t != Self.show(value), let v = Self.typed(t, before: before, in: range), v != value else { return }
             onChange(v)
         }
-        .onChange(of: typing) { _, now in if !now { text = huNumber(value) } }
+        .onChange(of: typing) { _, now in if now { before = value } else { text = Self.show(value) } }
     }
 
     private func set(_ v: Double) {
@@ -225,5 +241,18 @@ struct PRecipeLeaveGuard: ViewModifier {
             Button("Kilépek mentés nélkül", role: .destructive, action: onLeave)
             Button("Maradok", role: .cancel) {}
         }
+    }
+}
+
+/// One photo he added, read from its data once, not on every key he types.
+struct PRecipeThumb: View {
+    let data: Data
+    @State private var image: UIImage?
+
+    var body: some View {
+        Color.clear.frame(width: 96, height: 96)
+            .overlay { if let image { Image(uiImage: image).resizable().scaledToFill() } }
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .task(id: data) { image = UIImage(data: data) }
     }
 }
