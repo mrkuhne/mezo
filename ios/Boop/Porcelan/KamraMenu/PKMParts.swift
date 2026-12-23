@@ -162,7 +162,7 @@ struct PKMMenuHead: Equatable {
             main = .build; second = nil
         case "proposed":
             title = range
-            text = "Elkészült a menüd. Bármelyik ételt lecserélheted. Ha jóváhagyod, bekerül a napi tervedbe, és elkészül a bevásárlólista."
+            text = "Elkészült a menüd. Edzésnapon többet eszel, pihenőnapon kevesebbet. Bármelyik ételt lecserélheted. Ha jóváhagyod, bekerül a napi tervedbe, és elkészül a bevásárlólista."
             main = .approve; second = .again
         default:
             title = range
@@ -196,7 +196,42 @@ func pkmStaple(_ draft: String, in names: [String]) -> String? {
 /// intolerance, avoided) is the mark's colour here and stays in VoiceOver's sentence (`pantrySensitivity`'s own text).
 func pkmPlainMark(_ b: DraftBadge) -> DraftBadge {
     guard let name = b.text.components(separatedBy: " · ").first, name != b.text else { return b }
-    if b.text.hasSuffix(": tartalmazza") { return DraftBadge(text: "\(name) van benne", tone: b.tone) }
-    if b.text.hasSuffix(": nyomokban") { return DraftBadge(text: "\(name) nyomokban lehet benne", tone: b.tone) }
+    let many = ["crustaceans", "nuts", "sulphites", "molluscs"].map(allergenName).contains(name)
+    if b.text.hasSuffix(": tartalmazza") { return DraftBadge(text: "\(name) \(many ? "vannak" : "van") benne", tone: b.tone) }
+    if b.text.hasSuffix(": nyomokban") { return DraftBadge(text: "\(name) nyomokban \(many ? "lehetnek" : "lehet") benne", tone: b.tone) }
     return b
+}
+
+/// What the overview says about his allergens. Never „all fine": no mark may also mean no rules, no answer or no data.
+func pkmShelfWord(_ rows: [PantryRow], profile: SensitivityProfile?) -> String {
+    let count = "A kamrádban \(rows.count) étel van."
+    guard let profile else { return count + " Az allergénszabályaidat most nem érem el, ezért ezekről nem tudok szólni." }
+    guard profile.items.contains(where: \.isStructured) else { return count + " Nem adtál meg allergént, amire figyeljek." }
+    let states = rows.map { pantrySensitivity($0, profile: profile) }
+    let flagged = states.count { if case .flagged = $0 { true } else { false } }
+    let silent = states.count { if case .noData = $0 { true } else { false } }
+    return count + (flagged > 0 ? " Ebből \(flagged) olyan, amiről az allergénjeid miatt szólok." : " Egyikről sem tudok olyat, ami miatt szólnom kellene.")
+        + (silent > 0 ? " \(silent) ételnél nincs allergénadat. Ez nem azt jelenti, hogy nincs benne." : "")
+}
+
+/// What the food page's allergen door says to VoiceOver.
+func pkmAllergenWord(_ row: PantryRow, profile: SensitivityProfile?) -> String {
+    switch pantrySensitivity(row, profile: profile) {
+    case .flagged(let b): return b.map(\.text).joined(separator: ", ")
+    case .noData: return "nincs adat"
+    case .nothing:
+        let declared = declaredAllergens(row)
+        return declared.isEmpty ? (profile == nil ? "a szabályaidat most nem érem el" : "nincs mit jeleznem") : declared.joined(separator: ", ")
+    }
+}
+
+/// What the numbers of the review form belong to: „100 grammban", „100 milliliterben", „1 darabban".
+func pkmPerHeading(per: Double, unit: String) -> String {
+    let n = huNumber(per)
+    switch unit.lowercased() {
+    case "g": return "\(n) grammban"
+    case "ml": return "\(n) milliliterben"
+    case "db": return "\(n) darabban"
+    default: return "\(n) \(unit) értékei"
+    }
 }

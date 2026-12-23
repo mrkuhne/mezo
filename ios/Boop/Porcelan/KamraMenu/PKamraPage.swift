@@ -20,6 +20,7 @@ struct PKamraPage: View {
     @State private var catalogDown = false
     @State private var adding = false
     @State private var overview = false
+    @State private var asked = false
     @FocusState private var typing: Bool
 
     private var trimmed: String { query.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -44,7 +45,13 @@ struct PKamraPage: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .refreshable { await reload() }
-        .task { if !store.shelfLoaded { await reload() } }
+        // Always read on opening: a food added from the search marks the shelf loaded with that one food in it. In its own
+        // task, so covering or leaving the page cannot cut the read off (its marks would be missing, or an error left).
+        .onAppear {
+            guard !asked || store.profile == nil else { return }
+            asked = true
+            Task { await reload() }
+        }
         .task(id: query) { await searchCatalog() }
         .sheet(isPresented: $adding) {
             PKMAddSheet(profile: store.profile) { added in
@@ -111,7 +118,7 @@ struct PKamraPage: View {
             PCGroupHead("A közös katalógusból")
             if catalogDown {
                 PKMNote(text: "A katalógust most nem érem el, csak a kamrád találatait látod.")
-            } else if searching {
+            } else if searching, catalogOnly(hits, shelf: store.shelf).isEmpty {
                 PKMBones(count: 2)
             } else {
                 let found = catalogOnly(hits, shelf: store.shelf)
@@ -228,7 +235,7 @@ struct PKMFoodCard: View {
 }
 
 /// **What the shelf is like as a whole**: how much of it is barely processed, one bar per group, and how many foods carry
-/// a mark for him. The numbers are the old hero's (`shelfStats`, `shelfNovaMix`).
+/// a mark for him. The numbers are the old hero's (`shelfNovaMix`).
 struct PKMShelfOverview: View {
     let rows: [PantryRow]
     let profile: SensitivityProfile?
@@ -236,7 +243,6 @@ struct PKMShelfOverview: View {
 
     var body: some View {
         let mix = shelfNovaMix(rows)
-        let flagged = shelfStats(rows, profile: profile).last?.value ?? "0"
         PCSheetPage("Milyen a kamrád", closeLabel: "Kész", onClose: { dismiss() }) {
             PCWell {
                 VStack(alignment: .leading, spacing: 18) {
@@ -275,8 +281,7 @@ struct PKMShelfOverview: View {
                     }
                 }
             }
-            PCSheetNote(flagged == "0" ? "A kamrádban \(rows.count) étel van, és egyik sem ütközik azzal, amire figyelsz."
-                                       : "A kamrádban \(rows.count) étel van. Ebből \(flagged) olyan, amiről az allergénjeid miatt szólok.")
+            PCSheetNote(pkmShelfWord(rows, profile: profile))
         }
     }
 }

@@ -74,6 +74,7 @@ struct PBevasarlasPage: View {
                             }
                         }
                     }
+                    PCSheetNote("A hét közbeni módosítás után.")
                 }
             }
             ForEach(evadShelfGroups(l), id: \.key) { g in
@@ -106,7 +107,7 @@ struct PBevasarlasPage: View {
 
     private func lead(_ l: EvadShoppingList) -> some View {
         let b = pkmBasket(l)
-        return PCTile(tint: .food, lead: true) {
+        return PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 12) {
                 Text(evadWeekRange(l.weekStart)).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -138,6 +139,7 @@ struct PBevasarlasPage: View {
         VStack(alignment: .leading, spacing: 12) {
             PCGroupHead("Szokásos tételek")
             if !l.staples.isEmpty {
+                PCSheetNote("Koppints arra, ami kell.")
                 NKFlowRow(spacing: 8, rowSpacing: 8) {
                     ForEach(l.staples) { chip in
                         PCChip(chip.name, selected: chip.onList) { Task { await menu.toggleStaple(chip) } }

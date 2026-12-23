@@ -78,13 +78,7 @@ struct PKMItemPage: View {
         #endif
     }
 
-    private var allergenWord: String {
-        switch pantrySensitivity(row, profile: store.profile) {
-        case .flagged(let b): b.map(\.text).joined(separator: ", ")
-        case .noData: "nincs adat"
-        case .nothing: declaredAllergens(row).isEmpty ? "nincs mit jeleznem" : declaredAllergens(row).joined(separator: ", ")
-        }
-    }
+    private var allergenWord: String { pkmAllergenWord(row, profile: store.profile) }
 
     // MARK: The top
 
@@ -100,7 +94,7 @@ struct PKMItemPage: View {
                         PCStatusPill(NewPantryFood.categoryLabel(row.category) ?? "Egyéb", hue: .neutral)
                         if let brand = row.brand, !brand.isEmpty { PCStatusPill(brand, hue: .neutral) }
                         PCStatusPill(pkmBasis(row), hue: .neutral)
-                        if !row.onShelf { PCStatusPill("a katalógusból", hue: .sky) }
+                        PCStatusPill(row.onShelf ? "a kamrádban" : "a katalógusból", hue: row.onShelf ? .neutral : .sky)
                         if kamraShowsEstimate(row) { PCStatusPill("becsült", hue: .food) }
                         ForEach(flags) { PMealBadge(badge: $0) }
                     }
@@ -113,7 +107,7 @@ struct PKMItemPage: View {
 
     /// Atlas's score and what it says about the food; without a score the plain reason.
     private var verdict: some View {
-        PCTile(tint: .food, lead: true) {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food, lead: true) {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
             layout {
                 PEtelScoreSeal(score: points, size: 62)

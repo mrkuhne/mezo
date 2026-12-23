@@ -35,6 +35,42 @@ import BoopCore
         #expect(pkmPlainMark(other) == other)
     }
 
+    /// Some allergens are named in the plural; the sentence follows.
+    @Test func aPluralAllergenKeepsItsGrammar() throws {
+        let nuts = SensitivityProfile(items: [SensitivityItem(key: "nuts", level: .allergy, note: nil)], novaRule: NovaRule(enabled: false, maxLevel: 4))
+        func mark(_ s: AllergenState) throws -> [String] {
+            guard case .flagged(let b) = pantrySensitivity(row(allergens: ["nuts": s]), profile: nuts) else { Issue.record("not flagged"); return [] }
+            return b.map { pkmPlainMark($0).text }
+        }
+        #expect(try mark(.contains) == ["Diófélék vannak benne"])
+        #expect(try mark(.traces) == ["Diófélék nyomokban lehetnek benne"])
+    }
+
+    /// The overview never says a food is safe: „no mark" may also mean no rules, no answer, or no data.
+    @Test func theOverviewSaysWhatItDoesNotKnow() {
+        let known = row(allergens: ["milk": .contains]), silent = row("Zab")
+        let nothingWatched = SensitivityProfile(items: [], novaRule: NovaRule(enabled: false, maxLevel: 4))
+        #expect(pkmShelfWord([known, silent], profile: nil).contains("most nem érem el"))
+        #expect(pkmShelfWord([known, silent], profile: nothingWatched).contains("Nem adtál meg allergént"))
+        let both = pkmShelfWord([known, silent], profile: milk)
+        #expect(both.contains("1 olyan") && both.contains("1 ételnél nincs allergénadat") && both.contains("nem azt jelenti, hogy nincs benne"))
+        for p in [nil, nothingWatched, milk] { #expect(!pkmShelfWord([silent], profile: p).contains("egyik sem")) }
+    }
+
+    @Test func theAllergenDoorSaysWhyItIsSilent() {
+        #expect(pkmAllergenWord(row(), profile: nil) == "a szabályaidat most nem érem el")
+        #expect(pkmAllergenWord(row(), profile: milk) == "nincs adat")
+        #expect(pkmAllergenWord(row(), profile: SensitivityProfile(items: [], novaRule: NovaRule(enabled: false, maxLevel: 4))) == "nincs mit jeleznem")
+        #expect(pkmAllergenWord(row(allergens: ["milk": .contains]), profile: nil) == "Tej: tartalmazza")
+    }
+
+    @Test func theReviewNamesItsOwnBasis() {
+        #expect(pkmPerHeading(per: 100, unit: "g") == "100 grammban")
+        #expect(pkmPerHeading(per: 100, unit: "ml") == "100 milliliterben")
+        #expect(pkmPerHeading(per: 1, unit: "db") == "1 darabban")
+        #expect(pkmPerHeading(per: 30, unit: "adag") == "30 adag értékei")
+    }
+
     /// What the card no longer draws (the group, NOVA, the missing allergen data) is still said by VoiceOver.
     @Test func theCardSaysEverythingTheOldRowDid() {
         let said = PKMFoodCard.spoken(row(brand: "Kék tál", onShelf: false), points: 82, profile: milk)

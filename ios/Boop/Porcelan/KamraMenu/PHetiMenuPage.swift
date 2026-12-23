@@ -36,7 +36,10 @@ struct PHetiMenuPage: View {
             if store?.overview == nil { await store?.load() }
             await loadMenu()
         }
-        .refreshable { await store?.menu.loadMenu(force: true) }
+        .refreshable {
+            if store?.overview == nil { await store?.load(force: true) }
+            await store?.menu.loadMenu(force: true)
+        }
         .sheet(item: $swapMeal) { meal in
             if let menu = store?.menu { PMenuSwapSheet(meal: meal, menu: menu, picture: picture, close: { swapMeal = nil }).pcSheetStyle([.large]) }
         }
@@ -82,6 +85,9 @@ struct PHetiMenuPage: View {
                         Text("Kevés receptet választottál ki, ezért néhány étel ismétlődik.")
                             .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
+                }
+                if h.main == .choose, openRecipes == nil {
+                    PCSheetNote("Az Étel oldalon, a receptjeidnél jelölheted be, melyik jöhet a menübe.")
                 }
                 if let problem = menu.actionProblem { PMealProblem(text: problem) }
                 if let act = h.main, act != .choose || openRecipes != nil { PCPrimaryButton(Self.title(act), symbol: Self.symbol(act)) { run(act, menu) }.disabled(menu.busy) }
@@ -283,6 +289,7 @@ struct PMenuSwapSheet: View {
     let close: @MainActor @Sendable () -> Void
     @State private var options: [EvadMenuAlternative]?
     @State private var problem: String?
+    @State private var swapping = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var row: AnyLayout {
@@ -290,7 +297,7 @@ struct PMenuSwapSheet: View {
     }
 
     var body: some View {
-        PCSheetPage("Mi legyen helyette?", onClose: { close() }) {
+        PCSheetPage("Mi legyen helyette?", onClose: { if !swapping { close() } }) {
             PCWell {
                 row {
                     PKMDish(image: picture(meal), name: meal.name, slot: meal.slot, size: 52)
@@ -304,6 +311,7 @@ struct PMenuSwapSheet: View {
             }
             .accessibilityElement(children: .combine)
             if let problem { PMealProblem(text: problem) }
+            if options == nil, problem != nil { PCSecondaryButton("Újra", symbol: "arrow.clockwise") { Task { await load() } } }
             if let options {
                 if options.isEmpty {
                     PKMNote(text: "Nincs másik kiválasztott recepted, ami ide illene. Ha több receptet engedsz a menübe, lesz miből választani.")
@@ -314,9 +322,13 @@ struct PMenuSwapSheet: View {
                 PKMBones(count: 3, tiles: false)
             }
         }
-        .task {
-            do throws(PlanFetchError) { options = try await menu.alternatives(for: meal) } catch { problem = evadErrorText(error) }
-        }
+        .interactiveDismissDisabled(swapping)
+        .task { await load() }
+    }
+
+    private func load() async {
+        problem = nil
+        do throws(PlanFetchError) { options = try await menu.alternatives(for: meal) } catch { problem = evadErrorText(error) }
     }
 
     private func option(_ a: EvadMenuAlternative) -> some View {
@@ -338,7 +350,7 @@ struct PMenuSwapSheet: View {
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PCPress())
-        .disabled(menu.busy)
+        .disabled(menu.busy || swapping)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([a.name, evadServingsText(a.servings), "\(a.kcal) kilokalória", a.fits ? nil : "kicsit eltér a kerettől"].compactMap { $0 }.joined(separator: ", "))
         .accessibilityHint("Erre cserélem")
@@ -346,7 +358,10 @@ struct PMenuSwapSheet: View {
     }
 
     private func choose(_ a: EvadMenuAlternative) {
+        guard !swapping, !menu.busy else { return }   // a second fast tap would close the sheet before the first is saved
+        swapping = true; problem = nil
         Task {
+            defer { swapping = false }
             await menu.swap(meal, to: a.recipeId)
             if let p = menu.actionProblem { problem = p } else { close() }
         }

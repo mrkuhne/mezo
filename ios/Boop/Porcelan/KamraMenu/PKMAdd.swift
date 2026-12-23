@@ -62,7 +62,6 @@ private struct PKMAddHost: View {
     let profile: SensitivityProfile?
     let onBack: (() -> Void)?
     let onSaved: (PantryRow) -> Void
-    @Environment(\.dismiss) private var dismiss
 
     init(route: PantryAddRoute, food: FoodClient, mode: PantryAddModel.Mode, prefillName: String?, profile: SensitivityProfile?,
          onBack: (() -> Void)?, onSaved: @escaping (PantryRow) -> Void) {
@@ -71,8 +70,14 @@ private struct PKMAddHost: View {
         self.profile = profile; self.onBack = onBack; self.onSaved = onSaved
     }
 
-    /// A step back: to the reader he came from (an unknown code went on to the label), then to the ways, then out.
-    private func back() { if let onBack { onBack() } else { dismiss() } }
+    /// A step back: to the unknown code he came from (it went on to the label photo), then to the four ways. nil = this is
+    /// the first step, so the page shows only its close button.
+    private var back: (() -> Void)? {
+        if model.route == .barcode, model.activeRoute != .barcode, case .miss(let code) = scan.state {
+            return { model.carry(code: code, to: .barcode) }
+        }
+        return onBack
+    }
 
     var body: some View {
         Group {
@@ -152,7 +157,7 @@ struct PKMBarcodePage: View {
     let onFound: (LookupItem) -> Void
     let onLabelPhoto: (String) -> Void
     let onTyped: (String) -> Void
-    let onBack: () -> Void
+    let onBack: (() -> Void)?
     @State private var typed = ""
     @State private var scannerOn = false
     @FocusState private var typing: Bool
@@ -171,8 +176,8 @@ struct PKMBarcodePage: View {
                 another
             case .failed(let code, let offline):
                 PMealWellLine(symbol: offline ? "wifi.slash" : PMealDoorRow.barcode, text: code, mono: true)
-                words(offline ? "Nincs net, ezért a kódot most nem tudom megkeresni. Próbáld újra, ha van jel, vagy írd be kézzel az adatokat."
-                              : "A kódot most nem tudtam megkeresni, mert a szolgáltatás nem válaszolt. Próbáld újra, vagy írd be kézzel az adatokat.")
+                words(offline ? "Nincs net, ezért a kódot most nem tudom megkeresni. Ez nem azt jelenti, hogy nincs meg. Próbáld újra, ha van jel, vagy írd be kézzel az adatokat."
+                              : "A kódot most nem tudtam megkeresni, mert a szolgáltatás nem válaszolt. Ez nem azt jelenti, hogy nincs meg. Próbáld újra, vagy írd be kézzel az adatokat.")
                 PCPrimaryButton("Újra", symbol: "arrow.clockwise") { Task { await model.submit(code) } }
                 PCSecondaryButton("Beírom kézzel", symbol: "pencil") { onTyped(code) }
                 another
@@ -248,7 +253,7 @@ struct PKMBarcodePage: View {
 
     @ViewBuilder private func found(_ item: LookupItem) -> some View {
         let badges = draftBadges(for: ServingConfirmation(facts: item).line(), profile: profile)
-        PCTile(tint: .food, lead: true) {
+        PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 12) {
                     PCGlyphSeat("basket.fill", hue: .food, size: 44)
@@ -292,7 +297,7 @@ struct PKMConfirm: View {
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("100 grammban")
+                PCGroupHead(pkmPerHeading(per: m.food.per, unit: m.food.unit))
                 PCFieldTray {
                     number("Energia", "kcal", $m.food.kcal, required: true)
                     number("Szénhidrát", "g", $m.food.carbsG)
