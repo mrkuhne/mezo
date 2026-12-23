@@ -311,6 +311,24 @@ function callSubscription(request) {
 
 const CALLERS = { openai: callOpenAi, anthropic: callAnthropic, subscription: callSubscription };
 
+/**
+ * One verdict, asked again when it does not hold up: the schema cannot demand one score per answer, and a judge
+ * sometimes returns fewer (seen on the subscription route, mezo-r36n9.524). Every attempt's cost is counted.
+ */
+export async function judgeWithRetry(call, labels, attempts = 3) {
+  let costUsd = 0;
+  for (let attempt = 1; ; attempt++) {
+    const response = await call();
+    costUsd += response.costUsd;
+    try {
+      return { byLabel: parseVerdict(response.text, labels), costUsd };
+    } catch (e) {
+      if (attempt >= attempts) throw new Error(`${e.message} (${attempts} attempts)`);
+      console.error(`judge verdict rejected (${e.message}); asking again`);
+    }
+  }
+}
+
 function args(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -398,11 +416,10 @@ async function main() {
           process.exitCode = 3;
           return;
         }
-        const response = await CALLERS[route]({ model, effort, ...blind });
-        const judgeCostUsd = response.costUsd;
+        const { byLabel, costUsd: judgeCostUsd } = await judgeWithRetry(
+          () => CALLERS[route]({ model, effort, ...blind }), blind.labels);
         spent += judgeCostUsd;
         estimate = Math.max(estimate, judgeCostUsd * 1.5);
-        const byLabel = parseVerdict(response.text, blind.labels);
         const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
         fs.appendFileSync(out, `${JSON.stringify({ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]),
           scores, judgeModel: model, judgeVia: route, judgeEffort: effort, judgeCostUsd })}\n`);
