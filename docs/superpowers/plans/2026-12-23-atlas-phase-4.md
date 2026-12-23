@@ -17,6 +17,8 @@ new `mezo.companion.atlas.*` switch, off in production.
 **Tech Stack:** Spring Boot / Java 21, Postgres + pgvector, Liquibase, JUnit + AssertJ + Testcontainers, Spring AI
 (production chat model: Claude; embeddings: `text-embedding-3-small`, 768). iOS untouched, no visible screen change.
 
+**Owner OK 2026-12-23:** „Igen, mehet” (decision #312).
+
 **Spec:** this document (phase spec + plan in one, `atlas-memoria` skill §1.3). Inputs: brief
 `docs/atlas-memory/inputs/atlas-feladat.md` §9–§12; audit C06, C14, C17, C19; research rows R24–R29
 (`docs/atlas-memory/MEMORY_RESEARCH_SYNTHESIS.md`); `MEMORY_IMPLEMENTATION_PROGRESS.md`; production measurements below.

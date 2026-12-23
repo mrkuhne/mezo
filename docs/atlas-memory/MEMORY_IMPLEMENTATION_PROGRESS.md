@@ -9,9 +9,9 @@
 | | |
 |---|---|
 | Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **on since 2026-12-23** — phase 3 is closed |
-| Next slice | Phase 4 plan **written 2026-12-23, waits for the owner's OK** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | The phase-4 plan OK |
+| Waits on the owner | Nothing |
 | Switches in production | 14 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -729,3 +729,17 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Not seen yet:** a real chat turn with the new picture, and the first night (02:20). Baseline for the comparison: 93 facts
   (none ended), 0 revisions, 0 ledger rows, 98 day summaries without a digest, 12 finished memory jobs.
 - **Rollback:** set the three values to `"false"`; no data to undo.
+
+### 2026-12-23 · phase-4 plan approved · (mezo-r36n9.485.12, decision #312)
+- Plan `docs/superpowers/plans/2026-12-23-atlas-phase-4.md` (recon: investigator + researcher on sonnet; production
+  counts and sizes, no content). **Owner OK: „Igen, mehet”.** Order 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`).
+- **Eltérések a 2026-12-14 tervtől:**
+  - 4.1 does not only bound the total: recall depth follows the question (≤ 20 memories, ≈ 45 for a broad one). Of 64
+    memories that 25 answers used, 58 ranked in the first 20.
+  - 4.2 needs labels first: 1 of 93 facts carries a sensitivity label, `memory_item` has no such column → a labeller and
+    a one-off backfill (named in the permission list).
+  - **4.3 compaction deferred:** the longest conversation is 31 messages of an 80-message window. Trigger: 60 messages
+    or 70 000 characters (reported by 5.1).
+  - 4.4 changes target: lexical timeouts are 6 of 101 since 2026-12-11 (33 of 33 before); the wait is the embedding call
+    after an idle gap (1 693 ms against 186 ms). No LLM reranker on the chat path.
+  - `.485.22` (thresholds on real vectors) joins the phase as 4.5.
