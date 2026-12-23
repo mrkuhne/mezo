@@ -46,7 +46,7 @@ struct PBlokkIzmok: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.outside.count)
         } foot: {
-            if let budget { PBlokkBudget(data: budget) } else {
+            if let budget { PBlokkBudget(data: budget, path: model.evaluation?.path ?? []) } else {
                 Text("Állítsd be a Mezociklus résznél, meddig tarthat egy edzés, és megmutatom, mennyi fér bele egy hétbe.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
@@ -81,16 +81,20 @@ struct PBlokkIzmok: View {
 /// on the tiles, the Hangsúly limit in the muscle's sheet.
 struct PBlokkBudget: View {
     let data: PlanBudget
+    let path: [WirePathWeek]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            (Text("\(data.used)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(data.over ? PC.worseText : PC.ink)
-             + Text("  sorozat \(data.week)").font(PCFont.body).foregroundStyle(PC.ink))
+            (Text("\(base)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+             + Text("  sorozat \(grows ? PBlokkText.baseWeek(path) : "egy héten")").font(PCFont.body).foregroundStyle(PC.ink))
                 .contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
             bar
-            Text("\(data.capacity) fér bele").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { peak; Spacer(minLength: 0); fits }
+                VStack(alignment: .leading, spacing: 4) { peak; fits }
+            }
+            .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
             if data.over || data.full {
                 Text(data.over ? "Ennyi nem fér bele \(data.days) nap \(data.minutes) percébe: vegyél le egy izmot Tartásra, vagy adj hozzá időt."
                                : "A keret tele: feljebb csak úgy tehetsz egy izmot, ha egy másikat lejjebb veszel.")
@@ -99,8 +103,16 @@ struct PBlokkBudget: View {
         }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Heti keret: \(data.used) sorozat \(data.week), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
+        .accessibilityLabel("\(base) sorozat \(grows ? PBlokkText.baseWeek(path) + ", \(data.week) \(data.used)" : "egy héten"), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
     }
+
+    /// The week the muscle cards show; the bar and the limit speak for the heaviest one.
+    private var base: Int { path.first?.total ?? data.used }
+    private var grows: Bool { base != data.used }
+    @ViewBuilder private var peak: some View {
+        if grows { Text("\(data.week) \(data.used)").foregroundStyle(data.over ? PC.worseText : PC.ink2) }
+    }
+    private var fits: some View { Text("\(data.capacity) fér bele") }
 
     private var bar: some View {
         GeometryReader { g in
@@ -272,10 +284,15 @@ struct PBlokkMuscleSheet: View {
     let onClose: () -> Void
     @State private var blocked: String?
     @State private var why = false
+    /// The edit sheets opened over this one (the page's own `ui.sheet` belongs to the page under it).
+    @State private var sheet: DayEditSheet?
+    @State private var picking: TechniquePick?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        if let m = model.muscle(muscle), let draft = model.draft {
+        if let draft = model.draft {
+            // nil once its last exercise is gone: the evaluation drops the muscle, the sheet stays for the undo and the add.
+            let m = model.muscle(muscle)
             let tier = draft.tier(muscle)
             PCSheetPage(SubMuscles.groupName(muscle), scene: TrainScene.workout([.init(muscle: muscle, sets: 1)], name: nil), onClose: onClose) {
                 VStack(alignment: .leading, spacing: 10) {
@@ -288,16 +305,20 @@ struct PBlokkMuscleSheet: View {
                             .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                week(m, draft)
-                proposal(m)
+                if let m { week(m, draft) }
+                PBlokkMuscleRows(model: model, ui: ui, muscle: muscle, sheet: $sheet) { picking = $0 }
+                if let m { proposal(m) }
                 PBlokkCoverage(model: model, ui: ui, muscle: muscle)
-                ForEach(Array((m.consecutiveHeavy ?? []).enumerated()), id: \.offset) { _, c in
+                ForEach(Array((m?.consecutiveHeavy ?? []).enumerated()), id: \.offset) { _, c in
                     if let text = heavy(c, draft) { PCWell { PBlokkWarning(text) } }
                 }
-                weeks
-                reason(m, tier: tier)
+                if let m {
+                    weeks
+                    reason(m, tier: tier)
+                }
             }
             .disabled(model.saveState == .saving)
+            .modifier(PBlokkEditSheets(model: model, ui: ui, sheet: $sheet, picking: $picking))
         }
     }
 
@@ -308,7 +329,7 @@ struct PBlokkMuscleSheet: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text("\(m.weeklySets)").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                         .contentTransition(.numericText())
-                    Text("sorozat egy héten").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    Text("sorozat \(PBlokkText.baseWeek(model.evaluation?.path))").font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
                 VStack(alignment: .leading, spacing: 8) {
@@ -414,5 +435,86 @@ struct PBlokkMuscleSheet: View {
         let name = SubMuscles.groupName(muscle).lowercased()
         let article = "aáeéiíoóöőuúüű".contains(name.first ?? "x") ? "Az" : "A"
         return "\(article) \(name) két egymást követő napon kap nehéz adagot: \(planWeekdayOn(a)) \(c.sets), \(planWeekdayOn(b)) \(c.nextSets) kemény sorozatot. Ha az egyik napról egy gyakorlatot máshová teszel, rendben lesz."
+    }
+}
+
+/// The muscle's exercises under the days they stand on, with the same cards as on Napok: he changes the sets here and
+/// sees the band above move, without having to remember which day to look for.
+struct PBlokkMuscleRows: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    let muscle: String
+    @Binding var sheet: DayEditSheet?
+    let pick: (TechniquePick) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let draft = model.draft {
+            let trained = PBlokkText.trained(draft.days, muscle: muscle)
+            VStack(alignment: .leading, spacing: 14) {
+                PCGroupHead("Gyakorlatok")
+                if trained.isEmpty {
+                    Text("Még nincs rá gyakorlat ezen a héten.").font(PCFont.body).foregroundStyle(PC.ink2)
+                }
+                ForEach(trained, id: \.day) { t in day(draft, t.day, t.rows) }
+                if let d = ui.deleted, d.row.muscle == muscle { PBlokkUndo(model: model, ui: ui) }
+                add(draft)
+            }
+            #if DEBUG
+            .task {
+                // -previewBlokkMuscle settings|add|undo with -previewBlokkWhy <muscle>: the edits that open from here.
+                guard let first = trained.first, let row = first.rows.first.map({ draft.days[first.day].exercises[$0] }) else { return }
+                switch UserDefaults.standard.string(forKey: "previewBlokkMuscle") {
+                case "settings": sheet = .settings(row.id)
+                case "add": sheet = .add(first.day, muscles: [muscle])
+                case "undo": ui.remove(row.id, from: model)
+                default: break
+                }
+            }
+            #endif
+        }
+    }
+
+    private func day(_ draft: BlockDraft, _ index: Int, _ rows: [Int]) -> some View {
+        let d = draft.days[index]
+        let capped = model.indicesFresh ? Set((model.day(index)?.exerciseCapWarnings ?? []).map(\.exerciseIndex)) : []
+        let warned = EditorRules.warnings(d)
+        return VStack(alignment: .leading, spacing: 8) {
+            (Text(d.name).foregroundStyle(PBlokk.hue.text) + Text("  \(d.title)").foregroundStyle(PC.ink2))
+                .font(PCFont.label).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+            ForEach(rows.map { (index: $0, row: d.exercises[$0]) }, id: \.row.id) { r in
+                PBlokkExerciseCard(exercise: r.row, techniques: draft.techniquesEnabled, capped: capped.contains(r.index),
+                                   warnings: warned.filter { $0.exerciseId == r.row.id }, locked: model.lockedDayIndex == index,
+                                   lifted: false, reorder: false,
+                                   step: { model.draft?.step(day: index, exercise: r.index, by: $0) },
+                                   settings: { sheet = .settings(r.row.id) },
+                                   swap: { sheet = .swap(r.row.id) },
+                                   remove: { withAnimation(reduceMotion ? nil : .snappy) { ui.remove(r.row.id, from: model) } },
+                                   technique: { pick(TechniquePick(day: index, exercise: r.index)) },
+                                   move: { _ in }, drag: DragGesture())
+            }
+        }
+    }
+
+    /// He picks the day, then the finder opens on this muscle. The running day is not offered (the server refuses it).
+    private func add(_ draft: BlockDraft) -> some View {
+        Menu {
+            ForEach(Array(draft.days.enumerated()), id: \.offset) { i, d in
+                if i != model.lockedDayIndex {
+                    Button(d.exercises.isEmpty ? "\(d.name), pihenőnap" : "\(d.name), \(d.title)") { sheet = .add(i, muscles: [muscle]) }
+                }
+            }
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: "plus").font(.headline.weight(.semibold)).foregroundStyle(PC.actionText).frame(width: 44, height: 44)
+                    .background { PCRaised(radius: 22) }
+                Text("Gyakorlat hozzáadása").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Spacer(minLength: 0)
+            }
+            .padding(12)
+            .background { PCPressed(radius: 34) }
+            .contentShape(Capsule())
+        }
+        .accessibilityHint("Válaszd ki a napot")
     }
 }

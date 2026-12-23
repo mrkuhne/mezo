@@ -108,3 +108,5 @@ E = in front, A = behind a door (sheet, menu, one tap, VoiceOver label), X = pro
 | 49 | Technique picker: every technique, reasons, descriptions, recommendation, challenge, picked-by note | A sheet, all kept |
 | 50 | Custom workout: back, name field, delete with question and error, line, save rule | E (delete in the menu) |
 | 51 | Wizard steps: progress, title, why, fixed weeks, „Tovább" saves | E |
+| 52 | New (owner 2026-12-23: „az izomcsoport kártyára is ki kéne tenni szerintem a gyakorlatokat a napokra ahol vannak"): the muscle sheet lists its exercises by day with the Napok card (sets, values, technique, swap, delete with undo) and adds to a picked day | A muscle sheet |
+| 53 | New (owner 2026-12-23): the lead card counts the same first week as the muscle cards, the heaviest week and the limit stand under the bar | E |

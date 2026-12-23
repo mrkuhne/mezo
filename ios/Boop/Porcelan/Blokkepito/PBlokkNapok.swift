@@ -222,7 +222,7 @@ struct PBlokkRows: View {
                                        step: { model.draft?.step(day: index, exercise: e, by: $0) },
                                        settings: { ui.sheet = .settings(exercise.id) },
                                        swap: { ui.sheet = .swap(exercise.id) },
-                                       remove: { remove(exercise) },
+                                       remove: { withAnimation(reduceMotion ? nil : .snappy) { ui.remove(exercise.id, from: model) } },
                                        technique: { pick(TechniquePick(day: index, exercise: e)) },
                                        move: { moveBy(exercise, $0) }, drag: drag(exercise))
                         .scaleEffect(lifted && !reduceMotion ? 1.02 : 1)
@@ -249,13 +249,6 @@ struct PBlokkRows: View {
             .contentShape(Capsule())
         }
         .buttonStyle(PCPress())
-    }
-
-    private func remove(_ exercise: DraftExercise) {
-        withAnimation(reduceMotion ? nil : .snappy) {
-            guard let at = model.draft?.locate(exercise.id), let row = model.draft?.remove(day: at.day, at: at.index) else { return }
-            ui.deleted = (row, at.day, at.index)
-        }
     }
 
     /// One place up or down (VoiceOver and the menu), with `onMove` meaning.
@@ -299,6 +292,8 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
     let warnings: [DayWarning]
     let locked: Bool
     let lifted: Bool
+    /// False on a muscle's sheet: the order belongs to the whole day.
+    var reorder = true
     let step: (Int) -> Void
     let settings: () -> Void
     let swap: () -> Void
@@ -313,7 +308,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .center, spacing: 4) {
-                handle
+                if reorder { handle }
                 Button(action: settings) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(exercise.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
@@ -335,7 +330,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
             }
             if exercise.judged, techniques { chip }
         }
-        .padding(.leading, 6).padding(.trailing, 14).padding(.vertical, 12)
+        .padding(.leading, reorder ? 6 : 14).padding(.trailing, 14).padding(.vertical, 12)
         .background { PCRaised(radius: 24, floating: lifted) }
     }
 
@@ -390,8 +385,8 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
                       warn: warnings.contains { $0.kind == .reps })
                 value(exercise.targetRIR == 0 ? "" : r.value, r.word, own: exercise.overrides.contains("targetRir"), warn: exercise.targetRIR == 0)
             }
-            .padding(.leading, 14)
-            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).contentShape(Rectangle())
+            .padding(.leading, 8)
+            .frame(minWidth: 118, maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, minHeight: 52, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
         .accessibilityLabel("\(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")")
@@ -404,7 +399,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
             if !v.isEmpty {
                 Text(v).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(warn ? PC.worseText : PC.ink)
             }
-            Text(w).font(.system(.subheadline, design: .rounded)).foregroundStyle(warn && v.isEmpty ? PC.worseText : PC.ink)
+            Text(w).font(PCFont.footnote).foregroundStyle(warn && v.isEmpty ? PC.worseText : PC.ink)
             if own { Circle().fill(PC.action).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 } }
         }
         .lineLimit(1).minimumScaleFactor(0.7)

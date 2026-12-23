@@ -54,6 +54,29 @@ import BoopCore
         }
     }
 
+    /// A muscle's sheet lists every exercise of that muscle and no other, on the day it stands on.
+    @Test func aMusclesSheetListsItsOwnExercises() async throws {
+        let m = await loaded()
+        let days = try #require(m.draft?.days)
+        for muscle in m.bandedMuscles.map(\.muscle) {
+            let listed = PBlokkText.trained(days, muscle: muscle).flatMap { t in t.rows.map { days[t.day].exercises[$0] } }
+            #expect(listed.allSatisfy { $0.muscle == muscle })
+            #expect(listed.count == days.flatMap(\.exercises).filter { $0.muscle == muscle }.count)
+            // The counted sets add up to the number over the band, for the first week.
+            #expect(listed.filter(\.counts).reduce(0) { $0 + $1.sets } == m.muscle(muscle)?.weeklySets)
+        }
+    }
+
+    @Test func aRowTakenOffRemembersItsPlace() async throws {
+        let m = await loaded()
+        let ui = DayEditUI()
+        let day = try #require(m.draft?.days.firstIndex { $0.exercises.count > 1 })
+        let row = try #require(m.draft?.days[day].exercises[1])
+        ui.remove(row.id, from: m)
+        #expect(m.draft?.locate(row.id) == nil)
+        #expect(ui.deleted?.row.id == row.id && ui.deleted?.day == day && ui.deleted?.index == 1)
+    }
+
     @Test func visibleWordsNeverSayTheOldNames() {
         let words = [PBlokkText.proposalRule, PBlokkText.proposalLocked, PBlokkText.proposalNeedsNew]
             + [MuscleTier.emphasize, .grow, .maintain].map { PBlokkText.bandReason(tier: $0, low: 8, high: 14, sport: true) }

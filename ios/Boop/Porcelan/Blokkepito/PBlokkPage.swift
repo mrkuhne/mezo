@@ -272,29 +272,7 @@ struct PBlokkPage: View {
 
     /// The last deleted exercise can come back from wherever he scrolled to: the line stands over the save button.
     @ViewBuilder private var undo: some View {
-        if mode == .napok, let d = ui.deleted {
-            HStack(spacing: 10) {
-                Text("\(d.row.name) törölve").font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(2)
-                Spacer(minLength: 6)
-                Button {
-                    withAnimation(reduceMotion ? nil : .snappy) {
-                        model.draft?.insert(day: d.day, d.row, at: d.index)
-                        day = d.day
-                        ui.deleted = nil
-                    }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "arrow.uturn.backward").font(.footnote.weight(.bold))
-                        Text("Visszavonom").font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    }
-                    .foregroundStyle(PC.actionText).frame(minHeight: 44).contentShape(Rectangle())
-                }
-                .buttonStyle(PCPress())
-            }
-            .padding(.leading, 18).padding(.trailing, 16).padding(.vertical, 4)
-            .background { PCRaised(radius: 26, floating: true) }
-            .transition(.opacity)
-        }
+        if mode == .napok { PBlokkUndo(model: model, ui: ui) { day = $0 } }
     }
 
     private var discard: some View {
@@ -402,17 +380,33 @@ struct PBlokkWizardStep<Content: View, Foot: View>: View {
     }
 }
 
-/// The builder's sheets: one exercise's settings, add, swap, the technique, and a muscle with everything about it.
+/// The builder's sheets: the edit sheets of a day's row, and a muscle with everything about it.
 struct PBlokkSheets: ViewModifier {
     let model: BlockBuilderModel
     @Bindable var ui: DayEditUI
     @Binding var muscle: PBlokkMuscle?
     @Binding var picking: TechniquePick?
+
+    func body(content: Content) -> some View {
+        content
+            .modifier(PBlokkEditSheets(model: model, ui: ui, sheet: $ui.sheet, picking: $picking))
+            .sheet(item: $muscle) { m in
+                PBlokkMuscleSheet(model: model, ui: ui, muscle: m.id) { muscle = nil }.edzesSheetStyle([.large])
+            }
+    }
+}
+
+/// One exercise's settings, add, swap and the technique. The muscle's sheet opens them over itself with its own `sheet`.
+struct PBlokkEditSheets: ViewModifier {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    @Binding var sheet: DayEditSheet?
+    @Binding var picking: TechniquePick?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .sheet(item: $ui.sheet) { sheet in
+            .sheet(item: $sheet) { sheet in
                 Group {
                     switch sheet {
                     case .settings(let id), .reps(let id), .reserve(let id): PBlokkExerciseSheet(model: model, rowId: id)
@@ -436,9 +430,6 @@ struct PBlokkSheets: ViewModifier {
                                          aiNote: model.aiNote(ex), onClose: { picking = nil })
                         .edzesSheetStyle([.large])
                 }
-            }
-            .sheet(item: $muscle) { m in
-                PBlokkMuscleSheet(model: model, ui: ui, muscle: m.id) { muscle = nil }.edzesSheetStyle([.large])
             }
     }
 }

@@ -64,6 +64,17 @@ enum PBlokkText {
         return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map { ($0.key, $0.value) }
     }
 
+    /// The week the cards' sets stand for: the block's first, or the one running now (the server projects from there).
+    static func baseWeek(_ path: [WirePathWeek]?) -> String { (path?.first?.week ?? 1) > 1 ? "ezen a héten" : "az első héten" }
+
+    /// Where a muscle is trained: each day with its exercises for the muscle, in the week's order.
+    static func trained(_ days: [DraftDay], muscle: String) -> [(day: Int, rows: [Int])] {
+        days.indices.compactMap { d in
+            let rows = days[d].exercises.indices.filter { days[d].exercises[$0].muscle == muscle }
+            return rows.isEmpty ? nil : (d, rows)
+        }
+    }
+
     /// „bukásig" at 0, else „2 tartalék".
     static func reserve(_ rir: Int) -> (value: String, word: String) {
         rir == 0 ? ("0", "bukásig") : ("\(rir)", "tartalék")

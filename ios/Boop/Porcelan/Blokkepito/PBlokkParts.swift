@@ -202,3 +202,45 @@ struct PBlokkState: View {
         .background { PCGround().ignoresSafeArea() }
     }
 }
+
+extension DayEditUI {
+    /// Takes a row off and remembers where it was, for the undo line.
+    func remove(_ id: String, from model: BlockBuilderModel) {
+        guard let at = model.draft?.locate(id), let row = model.draft?.remove(day: at.day, at: at.index) else { return }
+        deleted = (row, at.day, at.index)
+    }
+}
+
+/// The last deleted exercise can come back: its name and „Visszavonom".
+struct PBlokkUndo: View {
+    let model: BlockBuilderModel
+    let ui: DayEditUI
+    var back: (Int) -> Void = { _ in }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        if let d = ui.deleted {
+            HStack(spacing: 10) {
+                Text("\(d.row.name) törölve").font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(2)
+                Spacer(minLength: 6)
+                Button {
+                    withAnimation(reduceMotion ? nil : .snappy) {
+                        model.draft?.insert(day: d.day, d.row, at: d.index)
+                        back(d.day)
+                        ui.deleted = nil
+                    }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "arrow.uturn.backward").font(.footnote.weight(.bold))
+                        Text("Visszavonom").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                    }
+                    .foregroundStyle(PC.actionText).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PCPress())
+            }
+            .padding(.leading, 18).padding(.trailing, 16).padding(.vertical, 4)
+            .background { PCRaised(radius: 26, floating: true) }
+            .transition(.opacity)
+        }
+    }
+}
