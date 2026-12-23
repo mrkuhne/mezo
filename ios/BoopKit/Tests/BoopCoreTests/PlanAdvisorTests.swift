@@ -64,8 +64,43 @@ struct PlanAdvisorTests {
     }
 
     @Test func theCapCountsATechniqueSetTwice() {
-        let a = PlanAdvisor.advice(context(day: 1, row: 1, { $0.step(day: 1, exercise: 1, by: 2) }) { $0.band = 6...20 })
+        let a = PlanAdvisor.advice(context(day: 1, row: 1, { $0.step(day: 1, exercise: 1, by: 2) }) { $0.band = 6...20; $0.techniquesActive = true })
         #expect(a.sets == 4)
+    }
+
+    /// The server's own weights: nothing with the switch off, a technique and a challenge one each, half reps once.
+    @Test func techniquesWeighAsOnTheServer() {
+        func extra(_ t: SetTechnique, _ challenge: Bool, on: Bool = true) -> Int {
+            context { $0.days[0].exercises[0].technique = t; $0.days[0].exercises[0].challenge = challenge } _: { $0.techniquesActive = on }.capExtra
+        }
+        #expect(extra(.drop, false) == 1 && extra(.drop, true) == 2 && extra(.none, true) == 1)
+        #expect(extra(.partials, true) == 1 && extra(.partials, false) == 1 && extra(.none, false) == 0)
+        #expect(extra(.drop, true, on: false) == 0)
+    }
+
+    /// With the switch off a stored technique neither takes the evaluator's set back nor pins the reps.
+    @Test func aStoredTechniqueIsSilentWhenSwitchedOff() {
+        let five = PlanAdvisor.advice(context { $0.days[0].exercises[0].technique = .drop; $0.step(day: 0, exercise: 0, by: 1) } _: { $0.band = 8...16 })
+        #expect(five.sets == 5)
+        let rest = PlanAdvisor.advice(context { $0.days[0].exercises[0].technique = .restPause })
+        #expect(rest.repMax != SetTechnique.restPauseReps)
+    }
+
+    @Test func theEvaluatorsCutWinsOverTheCap() {
+        let a = PlanAdvisor.advice(context { $0.step(day: 0, exercise: 0, by: 3) } _: { $0.band = 3...7; $0.proposed = -3; $0.tier = .maintain })
+        #expect(a.sets == 4)
+        let small = PlanAdvisor.advice(context { $0.step(day: 0, exercise: 0, by: 3) } _: { $0.band = 3...9; $0.proposed = -1 })
+        #expect(small.sets == 5, "the cap takes more than the evaluator")
+    }
+
+    @Test func theRunningDayIsNotTouched() {
+        let a = PlanAdvisor.advice(context { _ in } _: { $0.band = 10...16; $0.proposedOnLockedDay = true })
+        #expect(a.sets == 4 && a.reasons.first?.hasPrefix("Ma ennél többet nem igazítanék") == true)
+    }
+
+    @Test func aStampedZeroIsTheStylesChoice() {
+        let c = context { $0.days[0].exercises[0].targetRIR = 0 } _: { $0.style = .allout; $0.sportLoads = true; $0.heavyNeighbour = "Kedd" }
+        #expect(PlanAdvisor.advice(c).reserve == 0)
     }
 
     @Test func whatTheStyleSetIsNotArguedWith() {

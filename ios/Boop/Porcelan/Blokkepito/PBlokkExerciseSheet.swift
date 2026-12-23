@@ -45,7 +45,8 @@ struct PBlokkExerciseSheet: View {
             }
             .sensoryFeedback(.selection, trigger: [row.sets, row.repMin, row.repMax, row.targetRIR])
             if let context {
-                PBlokkEffects(effects: PlanAdvisor.effects(context), context: context, stale: model.evaluationError != nil)
+                PBlokkEffects(effects: PlanAdvisor.effects(context), context: context, stale: model.evaluationError != nil,
+                              fits: advice.map { $0.says.matches(row) } ?? true)
                 if let advice, model.evaluationError == nil {
                     PBlokkAdviceCard(advice: advice.says, exercise: advice.on, waits: model.evaluationStale) { apply(advice.says, row, at) }
                 }

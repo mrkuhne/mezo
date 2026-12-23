@@ -5,7 +5,8 @@ import Foundation
 //
 // The server stays the judge: the band, the minutes, the heavy neighbour days and the split of missing or extra sets
 // (`proposal`) are its evaluation's, and a value its style stamped is the style's value. The advice therefore never
-// says anything else than „Igazítsd a sávba" does. Only what the evaluator has no answer for is decided here.
+// says anything else than „Igazítsd a sávba" does. Only what the evaluator has no answer for is decided here: his own
+// values, a day that is too long, and more reserve than the style's stamp next to a sport or a heavy day.
 
 /// Everything the advice reads: the row, the plan around it, his goals and his last sets.
 public struct AdvisorContext: Equatable, Sendable {
@@ -20,6 +21,10 @@ public struct AdvisorContext: Equatable, Sendable {
     /// The evaluator's edit for this row, and the row (name, day) it picked instead when it is another one.
     public var proposed: Int
     public var proposedElsewhere: String?
+    /// The evaluator would only touch the running workout's day, which nobody edits today.
+    public var proposedOnLockedDay: Bool
+    /// The server weighs techniques (and pins a rest pause) only with an edzésmód and the Technikák switch on.
+    public var techniquesActive: Bool
     public var minutes: Int?
     public var minutesTarget: Int?
     /// He is losing weight (his running goal).
@@ -34,10 +39,11 @@ public struct AdvisorContext: Equatable, Sendable {
 
     public init(exercise: DraftExercise, dayIndex: Int, days: [DraftDay], tier: MuscleTier = .grow, style: BlockStyle? = nil,
                 band: ClosedRange<Int>? = nil, proposed: Int = 0, proposedElsewhere: String? = nil,
-                minutes: Int? = nil, minutesTarget: Int? = nil, deficit: Bool = false, sportLoads: Bool = false,
+                proposedOnLockedDay: Bool = false, techniquesActive: Bool = false, minutes: Int? = nil, minutesTarget: Int? = nil, deficit: Bool = false, sportLoads: Bool = false,
                 heavyNeighbour: String? = nil, last: RecordSet? = nil, helpers: [String] = []) {
         self.exercise = exercise; self.dayIndex = dayIndex; self.days = days; self.tier = tier; self.style = style
-        self.band = band; self.proposed = proposed; self.proposedElsewhere = proposedElsewhere; self.minutes = minutes
+        self.band = band; self.proposed = proposed; self.proposedElsewhere = proposedElsewhere
+        self.proposedOnLockedDay = proposedOnLockedDay; self.techniquesActive = techniquesActive; self.minutes = minutes
         self.minutesTarget = minutesTarget; self.deficit = deficit; self.sportLoads = sportLoads
         self.heavyNeighbour = heavyNeighbour; self.last = last; self.helpers = helpers
     }
@@ -47,6 +53,13 @@ public struct AdvisorContext: Equatable, Sendable {
     public var daySets: Int {
         guard days.indices.contains(dayIndex) else { return 0 }
         return days[dayIndex].exercises.filter { $0.muscle == exercise.muscle && $0.counts }.reduce(0) { $0 + $1.sets }
+    }
+    /// What the technique set weighs more against the caps: the server's `TechniqueRules.capExtra` with
+    /// `technique.cap-weight` 2 (the half reps of a challenge are the challenge's own, counted once).
+    var capExtra: Int {
+        guard techniquesActive else { return 0 }
+        let technique = exercise.technique != .none && !(exercise.challenge && exercise.technique == .partials)
+        return (technique ? 1 : 0) + (exercise.challenge ? 1 : 0)
     }
     /// „hétfőn"
     public var dayOn: String { days.indices.contains(dayIndex) ? Self.on(days[dayIndex].name) : "" }
@@ -83,11 +96,11 @@ public enum PlanAdvisor {
     private static func sets(_ c: AdvisorContext) -> (Int, String?) {
         let e = c.exercise
         let muscle = SubMuscles.groupName(e.muscle).lowercased()
-        // What the technique set weighs against the caps on the server (`technique.cap-weight` 2: one more).
-        let extra = e.technique != .none || e.challenge ? 1 : 0
-        if e.sets + extra > EditorRules.maxSetsPerExercise {
-            let most = EditorRules.maxSetsPerExercise - extra
-            return (most, extra > 0 ? "A technikás utolsó sorozat kettőnek számít, ezért itt \(most) sorozat a hasznos felső határ."
+        let extra = c.capExtra
+        let most = EditorRules.maxSetsPerExercise - extra
+        // Over the cap, unless the evaluator takes even more away for the week.
+        if e.sets > most, e.sets + min(0, c.proposed) >= most {
+            return (most, extra > 0 ? "A technikás utolsó sorozat \(extra == 1 ? "kettőnek" : "háromnak") számít, ezért itt \(most) sorozat a hasznos felső határ."
                                     : "Egy gyakorlaton \(most) sorozat fölött már csak a fáradás nő.")
         }
         guard let band = c.band else { return (e.sets, nil) }
@@ -97,6 +110,9 @@ public enum PlanAdvisor {
             return (to, c.proposed > 0
                 ? "\(goal(c.tier, muscle)) heti \(band.lowerBound)–\(band.upperBound) sorozat kell, most \(week) van. Itt fér el a legjobban."
                 : "\(goal(c.tier, muscle)) heti \(band.lowerBound)–\(band.upperBound) sorozat elég, most \(week) van. Innen hiányzik a legkevésbé.")
+        }
+        if !band.contains(week), c.proposedOnLockedDay {
+            return (e.sets, "Ma ennél többet nem igazítanék: a mostani edzésed napját érintené. Utána újra megnézem.")
         }
         if week < band.lowerBound {
             let gap = band.lowerBound - week
@@ -134,7 +150,7 @@ public enum PlanAdvisor {
 
     private static func reps(_ c: AdvisorContext) -> ((Int, Int), String?) {
         let e = c.exercise
-        if e.technique == .restPause { return ((SetTechnique.restPauseReps, SetTechnique.restPauseReps), "A Rest pause fix \(SetTechnique.restPauseReps) ismétléssel megy.") }
+        if c.techniquesActive, e.technique == .restPause { return ((SetTechnique.restPauseReps, SetTechnique.restPauseReps), "A Rest pause fix \(SetTechnique.restPauseReps) ismétléssel megy.") }
         guard e.type != "plyo" else { return ((e.repMin, e.repMax), nil) }
         let own = e.overrides.contains("repRange")
         let r = RepRange.recommended(style: c.style, main: e.type == "compound")
@@ -153,6 +169,8 @@ public enum PlanAdvisor {
         let table = baseReserve(style: c.style, exercise: e)
         // Without an edzésmód the table is only a guide: one away from it is still right.
         let base = stamped || (c.style == nil && abs(e.targetRIR - table) <= 1) ? e.targetRIR : table
+        // „Két sorozat bukásig" is a choice of its own: the zero it stamped is not argued with.
+        if stamped, base == 0 { return (base, nil) }
         if base < 2, c.sportLoads { return (2, "Aznap a sport is megdolgoztatja, ezért hagyj benne 2 ismétlést.") }
         if base < 2, let n = c.heavyNeighbour { return (2, "\(sentence(AdvisorContext.on(n))) is sokat kap ez az izom, ezért hagyj benne 2 ismétlést.") }
         if e.targetRIR == base { return (base, nil) }

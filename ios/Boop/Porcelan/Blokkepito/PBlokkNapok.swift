@@ -364,7 +364,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
                 .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
-        .accessibilityLabel("\(exercise.sets) sorozat, \(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")")
+        .accessibilityLabel("\(exercise.sets) sorozat, \(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")\(PBlokkText.ownValues(exercise.overrides))")
         .accessibilityHint("Koppints az átállításhoz")
     }
 

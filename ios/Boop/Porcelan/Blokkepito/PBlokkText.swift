@@ -142,6 +142,12 @@ enum PBlokkText {
     }
 
     static let proposalRule = "A javaslat a legkevesebb sorozatú gyakorlatot tölti fel először, és sosem tesz egy gyakorlatra ötnél, egy edzésen egy izomra nyolcnál több sorozatot."
+    /// The dots, spoken: „. Te állítottad: ismétlés, tartalék".
+    static func ownValues(_ overrides: Set<String>) -> String {
+        let own = [("workingSets", "sorozat"), ("repRange", "ismétlés"), ("targetRir", "tartalék")].filter { overrides.contains($0.0) }.map(\.1)
+        return own.isEmpty ? "" : ". Te állítottad: \(own.joined(separator: ", "))"
+    }
+
     static let proposalLocked = "Ma ennél többet nem igazíthatok: a javaslat a most futó edzésed napját érintené. Utána újra megnézem."
     static let proposalNeedsNew = "Ehhez új gyakorlat kell: a meglévők már tele vannak."
 

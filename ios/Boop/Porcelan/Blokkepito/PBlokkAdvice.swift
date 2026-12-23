@@ -11,7 +11,7 @@ extension BlockBuilderModel {
         guard let draft, let at = draft.locate(rowId) else { return nil }
         let e = draft.days[at.day].exercises[at.index]
         let m = e.judged && !isCustom ? muscle(e.muscle) : nil
-        let edits = indicesFresh ? m?.proposal ?? [] : []
+        let edits = m != nil && indicesFresh ? applicableEdits(e.muscle) : []
         let mine = edits.filter { $0.dayIndex == at.day && $0.exerciseIndex == at.index }.reduce(0) { $0 + $1.delta }
         let other = edits.first { !($0.dayIndex == at.day && $0.exerciseIndex == at.index) }.flatMap { o -> String? in
             guard draft.days.indices.contains(o.dayIndex), draft.days[o.dayIndex].exercises.indices.contains(o.exerciseIndex) else { return nil }
@@ -22,13 +22,15 @@ extension BlockBuilderModel {
             return i.flatMap { draft.days.indices.contains($0) ? draft.days[$0].name : nil }
         }.first
         // By the catalogue row, else by the name: a row he added himself has no catalogue id.
-        let id = e.catalogId.flatMap(UUID.init(uuidString:))
-        let items = finderItems
-        let item = items.first { $0.id == id } ?? items.first { $0.name == e.name }
+        // One row is looked up, not the whole finder list: this runs on every step of the drawer.
+        let row = catalogList.first { $0.id == e.catalogId } ?? catalogList.first { $0.name == e.name }
+        let item = row.flatMap(FinderItem.init)
         var seen: Set<String> = [e.muscle]
         return AdvisorContext(
             exercise: e, dayIndex: at.day, days: draft.days, tier: draft.tier(e.muscle), style: e.ownStyle ?? draft.style,
             band: m.map { $0.band.low...max($0.band.low, $0.band.high) }, proposed: mine, proposedElsewhere: other,
+            proposedOnLockedDay: m != nil && indicesFresh && proposalOnlyOnLockedDay(e.muscle),
+            techniquesActive: draft.style != nil && draft.techniquesEnabled,
             minutes: day(at.day)?.minutesEstimate, minutesTarget: isCustom ? nil : minutesTarget, deficit: evaluation?.deficit ?? false,
             sportLoads: !isCustom && (day(at.day)?.sportSameDay ?? false) && draft.sportGroups.contains(e.muscle),
             heavyNeighbour: heavy, last: item.flatMap { finderHistory.of($0.id)?.last },
@@ -41,13 +43,15 @@ struct PBlokkEffects: View {
     let effects: [PlanAdvisor.Effect]
     let context: AdvisorContext
     let stale: Bool
+    /// The numbers are also what Atlas would set; otherwise the head only says what stands under it.
+    let fits: Bool
 
     var body: some View {
         let count = effects.filter(\.attention).count
         PCTile {
             VStack(alignment: .leading, spacing: 16) {
-                Text(count == 0 ? "Jól illik a tervedbe" : count == 1 ? "Egy dologra figyelj" : "\(count) dologra figyelj")
-                    .font(PCFont.tile).foregroundStyle(count == 0 ? PCHue.recovery.text : PC.worseText).accessibilityAddTraits(.isHeader)
+                Text(count == 0 ? (fits ? "Jól illik a tervedbe" : "Ezt teszi a terveddel") : count == 1 ? "Egy dologra figyelj" : "\(count) dologra figyelj")
+                    .font(PCFont.tile).foregroundStyle(count > 0 ? PC.worseText : fits ? PCHue.recovery.text : PC.ink).accessibilityAddTraits(.isHeader)
                     .contentTransition(.opacity)
                 ForEach(effects) { row($0) }
                 if stale { Text("Most nem tudom frissíteni a perceket és a sávot.").font(PCFont.footnote).foregroundStyle(PC.ink2) }
