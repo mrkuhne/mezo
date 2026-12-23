@@ -15,7 +15,19 @@ struct PRecipeDoors: View {
                 PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", action: onPantry),
             ])
         } else {
-            PEODoor(symbol: PMealDoorRow.recipe, title: "Receptek", spoken: nil, hint: "Megnyitja a receptjeidet", action: onRecipes)
+            Button(action: onRecipes) {
+                PCTile(padding: 14) {
+                    HStack(spacing: 12) {
+                        PCGlyphSeat(PMealDoorRow.recipe, hue: .food, size: 40)
+                        Text("Receptek").font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 8)
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                    }
+                }
+            }
+            .buttonStyle(PCPress())
+            .accessibilityElement(children: .ignore).accessibilityLabel("Receptek").accessibilityHint("Megnyitja a receptjeidet")
+            .accessibilityAddTraits(.isButton)
         }
     }
 }

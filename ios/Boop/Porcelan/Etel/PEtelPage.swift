@@ -50,8 +50,10 @@ struct PEtelPage: View {
             readings
             // owner, 2026-12-19: the goals and the factors come before what he already logged; the meals are one
             // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
-            searchDoor
-            PRecipeDoors(onRecipes: { onOpen(.recipes) })   // row 14b; row 15 adds the pantry beside it
+            VStack(spacing: PC.gap) {
+                searchDoor
+                PRecipeDoors(onRecipes: { onOpen(.recipes) })   // row 14b; row 15 adds the pantry beside it
+            }
             Group {
                 goals
                 factors
@@ -120,7 +122,7 @@ struct PEtelPage: View {
             PCTile(padding: 14) {
                 HStack(spacing: 12) {
                     PCGlyphSeat("magnifyingglass", hue: .action, size: 40)
-                    Text("Receptek, ételek, kamra").font(PCFont.tile).foregroundStyle(PC.ink)
+                    Text("Keresés").font(PCFont.tile).foregroundStyle(PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
@@ -128,7 +130,7 @@ struct PEtelPage: View {
             }
         }
         .buttonStyle(PCPress())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore).accessibilityLabel("Keresés: receptek, ételek, kamra").accessibilityAddTraits(.isButton)
         .accessibilityHint("Keress, és egy érintéssel rögzítsd. Megnyitja a kereső oldalt")
     }
 

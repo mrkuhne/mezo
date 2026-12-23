@@ -20,6 +20,7 @@ struct PRecipeReview: View {
     /// never swap in one tick.
     @State private var after: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     struct Opened: Identifiable, Equatable { let id: UUID; var picking = false }
 
@@ -69,7 +70,7 @@ struct PRecipeReview: View {
                                  then: { after = $0; opened = nil }, onClose: { opened = nil })
                     .environment(\.pcSkin, .etel)
                     // a short page unless it searches or carries the food's facts
-                    .pcSheetStyle(o.picking || model.added[o.id] != nil ? [.large] : [.medium, .large])
+                    .pcSheetStyle(o.picking || model.added[o.id] != nil || typeSize.isAccessibilitySize ? [.large] : [.medium, .large])
             }
             .sheet(isPresented: $details) {
                 PRecipeDetails(review: review) { details = false }.environment(\.pcSkin, .etel).pcSheetStyle([.medium, .large])

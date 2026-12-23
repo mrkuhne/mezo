@@ -211,7 +211,7 @@ struct PRecipeCard: View {
             Color.clear.frame(width: 64, height: 64).overlay { Image(uiImage: image).resizable().scaledToFill() }
                 .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous)).accessibilityHidden(true)
         } else {
-            Image(etelFoodArt(recipe.name, slot: recipe.category)).resizable().scaledToFit().padding(9).frame(width: 64, height: 64)
+            Image("food-" + etelFoodArt(recipe.name, slot: recipe.category)).resizable().scaledToFit().padding(9).frame(width: 64, height: 64)
                 .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(PCHue.food.soft)).accessibilityHidden(true)
         }
     }
