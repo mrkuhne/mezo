@@ -71,15 +71,21 @@ struct PMcPage<Trailing: View, Content: View, Foot: View>: View {
     @Environment(PCChromeState.self) private var chrome: PCChromeState?
 
     var body: some View {
+        Group {
+            // an empty inset takes a whole screen of scroll room, so a page without a foot gets none
+            if Foot.self == EmptyView.self { page } else { page.safeAreaInset(edge: .bottom, spacing: 0) { foot } }
+        }
+        .navigationBarBackButtonHidden()
+        .onAppear { chrome?.folded = false }
+        .onDisappear { chrome?.folded = false }
+    }
+
+    private var page: some View {
         PCPage(tab: .edzes) {
             PMcHead(title: title, onBack: onBack) { trailing }
         } content: {
             content
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) { foot }
-        .navigationBarBackButtonHidden()
-        .onAppear { chrome?.folded = false }
-        .onDisappear { chrome?.folded = false }
     }
 }
 
