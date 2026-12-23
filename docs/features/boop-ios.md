@@ -2783,6 +2783,26 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   [-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin] [-rutinEnabled NO]`, `-previewRutin pwizard -rutinStep 13`.
 - **Dropped on the owner's word (#308):** listed in [`2026-12-23-atepites-16-etel-tobbi`](../superpowers/plans/2026-12-23-atepites-16-etel-tobbi.md).
 
+### Porcelán Aznapi mozgás and Egyedi edzés (row 17b, `mezo-r36n9.421.75`, 2026-12-23)
+
+- **Door:** inside the old views, so every caller lands there: `NapiMozgasPage.body` (`PorcelanLook.on` → `PNapiMozgasPage`,
+  else `classicFace`) and `EdzesFulCustomLayer.body` (→ `porcelainFace` = `PEgyediPage`, else `classicFace`). Entries:
+  the Edzés page's „Aznapi mozgás" button and „Egyedi edzés" door (`EdzesRoom.fulLayer`), the chat's `sajat_edzes`
+  button. Folder `ios/Boop/Porcelan/EdzesTobbi/`.
+- **No fork:** `NapiMozgasStore`, `DayMovement`, `MovementCopy`, `EdzesFulBuild` and the layer's own `load()`, editor
+  cover and start path are shared; the texts come from the pure builder `PTobbiText`.
+- **Aznapi mozgás:** the lead card (date, time moved, energy, workouts; the two loads in its foot), one card per workout
+  (mark, name, stars for a gym workout, three values), the worked muscles, the two cross effects as icon sentences.
+  A card opens `PNapiMozgasBlockPage`: the closing page's parts (`PZaras…`, row 19) with the numbers, records, the last
+  time, effort, exercises and heart. „i" opens the formula, the calendar button another day (`onPick`, the room's day
+  change). A day that is already fresh is not read again on the way back from a workout's page.
+- **Egyedi edzés:** the lead card, one card per workout (the card opens the `BlockBuilderPage` editor, the round button
+  starts through the room → Eligazítás), „Új saját edzés" pinned at the bottom; empty, loading and problem states.
+- **Tests:** `BoopTests/PTobbiTextTests.swift`. **Stills:** `-porcelan YES -previewTobbi
+  mozgas|mozgas-tolt|mozgas-offline|mozgas-hiba|mozgas-regi|lista|lista-sok|lista-ures|lista-tolt|lista-hiba
+  [-pnmDay futas|ures] [-pnmOpen 0|1|info|naptar]`.
+- **Dropped on the owner's word (#317):** listed in [`2026-12-23-atepites-17b-edzes-tobbi`](../superpowers/plans/2026-12-23-atepites-17b-edzes-tobbi.md).
+
 ### Porcelán Blokképítő — Izmok, Napok, Mezociklus, Egyedi edzés (row 21, `mezo-r36n9.421.63`, 2026-12-23)
 
 - **Door:** `BlockBuilderPage.body` (`PorcelanLook.on` → `PBlokkPage`, else `classicFace`), so every caller lands there:
