@@ -133,6 +133,9 @@ extension PRVLines {
 }
 
 extension RTModel {
+    /// The library could not be read (no net or an error), which is not the same as having no recipe.
+    var recipesUnreached: Bool { recipes.isEmpty && (foodNet == .offline || foodNet == .failed) }
+
     /// What is on his shelf at home, for „Kamra": the names only, supplements aside. A failed read throws, so it never
     /// passes for an empty pantry. A review launch gets invented food.
     func pantryNames() async throws -> [String] {

@@ -17,7 +17,10 @@ struct PRVMenu: View {
 
     var body: some View {
         PRVStep(step: .menu, title: "Így nézne ki egy heted", why: d.pickedRecipes.isEmpty ? nil : "Ez még előnézet: a hetet és a bevásárlólistát jóváhagyás után állítom össze.") {
-            if d.pickedRecipes.isEmpty {
+            if d.recipesUnreached {
+                PRVUnreached(title: "A receptjeidet most nem érem el",
+                             line: "Továbbléphetsz: a menüt jóváhagyás után akkor is összeállítom.") { Task { await d.loadFood() } }
+            } else if d.pickedRecipes.isEmpty {
                 Text(d.recipes.isEmpty ? "Még nincs recepted, ezért nincs mit megmutatnom. A receptek lépésénél írok neked párat, ha kéred."
                      : "Nem választottál receptet. Lépj vissza párért, vagy menj tovább: a hetet a meglévő receptjeidből rakom össze.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)

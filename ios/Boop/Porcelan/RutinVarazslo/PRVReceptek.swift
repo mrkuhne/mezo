@@ -81,16 +81,8 @@ struct PRVReceptek: View {
         let picked = d.pickedRecipes.count
         let shown = d.recipes.filter { filter == 0 || RTModel.mealKind($0) == filter }
         PRVStep(step: .receptek, title: "Miből álljon a heted?") {
-            HStack(spacing: 10) {
-                (Text("\(picked) recept").font(PCFont.number(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                 + Text(picked >= 8 ? "  bőven elég" : "  8 kell egy változatos héthez").font(PCFont.bodyStrong)
-                    .foregroundStyle(picked >= 8 ? PCHue.recovery.text : PCHue.food.text))
-                    .contentTransition(.numericText(value: Double(picked))).fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 18).padding(.vertical, 14)
-            .background { PCPressed(radius: PC.wellRadius) }
-            .accessibilityElement(children: .combine)
+            // an unreachable library is not an empty one: no count until it was read
+            if !d.recipesUnreached { tally(picked) }
             if d.foodNet == .live, d.food != nil { PRVFill() }
             PRVWorkshopDoor(title: "Írj nekem új receptet", line: "A célodhoz és ahhoz, amit nem eszel",
                             ask: "Írj egy receptet, ami illik a napi célomhoz: \(rtNum(d.base)) kcal és \(rtNum(d.protein)) g fehérje naponta, \(d.meals) étkezésre elosztva.")
@@ -114,6 +106,19 @@ struct PRVReceptek: View {
                 .sensoryFeedback(.selection, trigger: picked)
             }
         }
+    }
+
+    private func tally(_ picked: Int) -> some View {
+        HStack(spacing: 10) {
+            (Text("\(picked) recept").font(PCFont.number(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+             + Text(picked >= 8 ? "  bőven elég" : "  8 kell egy változatos héthez").font(PCFont.bodyStrong)
+                .foregroundStyle(picked >= 8 ? PCHue.recovery.text : PCHue.food.text))
+                .contentTransition(.numericText(value: Double(picked))).fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, 18).padding(.vertical, 14)
+        .background { PCPressed(radius: PC.wellRadius) }
+        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var empty: some View {
