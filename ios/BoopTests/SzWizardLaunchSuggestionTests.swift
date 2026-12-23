@@ -6,7 +6,7 @@ import BoopCore
 /// „Atlas javasol" → the wizard: the shared hand-over both sheets use (mezo-r36n9.421.25).
 struct SzWizardLaunchSuggestionTests {
     private func chain(_ key: String) -> SzChainView {
-        let json = #"{"key":"\#(key)","chainId":"c-\#(key)","daypart":"\#(key)","title":"T","hue":"morning","isActive":true,"habits":[]}"#
+        let json = #"{"key":"\#(key)","chainId":"c-\#(key)","daypart":"\#(key)","title":"T","hue":"morning","isActive":true,"habits":[],"resting":[]}"#
         return try! JSONDecoder().decode(SzChainView.self, from: Data(json.utf8))
     }
     private func idea(title: String, chainKey: String?, anchor: String?, celebration: String?) -> SzSuggestion {

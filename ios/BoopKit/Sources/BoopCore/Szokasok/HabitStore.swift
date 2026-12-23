@@ -109,7 +109,7 @@ public final class HabitStore {
                 else { chainKey = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: daypart).chainKey }
                 let existing = have?.habits ?? []
                 var last: String?
-                var position = (existing.map(\.position).max() ?? -1) + 1
+                var position = have?.nextPosition ?? 1
                 for h in habits {
                     if let found = existing.first(where: { h.isNew ? ($0.derived && $0.metric == h.metric) : $0.title == h.title }) {
                         last = found.key; continue
@@ -324,10 +324,43 @@ public final class HabitStore {
             try await change(client)
         } catch {
             errorLine = error == .offline ? "Most nincs net, később próbáld újra." : "Ezt most nem tudtam elmenteni, próbáld újra."
+            await refresh()                                      // a change that went half through shows as the server has it
             return false
         }
         await refresh()
         return true
+    }
+
+    /// Moves a running habit within its chain; the „Miután …" links follow.
+    public func move(_ chain: SzChainView, from: Int, to: Int) async -> Bool {
+        let r = ChainEdit.move(chain, from: from, to: to)
+        return await apply { client throws(PlanFetchError) in
+            try await client.reorder(chainId: chain.chainId, defIds: r.order)
+            for l in r.links { try await Self.send(l, client) }
+        }
+    }
+
+    /// Rests a habit for a while: out of the day, its past kept.
+    public func rest(_ habit: SzHabitView, in chain: SzChainView) async -> Bool {
+        await setActive(false, habit, ChainEdit.linksResting(habit, in: chain))
+    }
+
+    /// Brings a resting habit back to its old place. A full chain wakes nothing: another has to rest first.
+    public func wake(_ habit: SzHabitView, in chain: SzChainView) async -> Bool {
+        guard !chain.isFull else { return false }
+        return await setActive(true, habit, ChainEdit.linksWaking(habit, in: chain))
+    }
+
+    /// What he asked for is the resting; a link that did not go through leaves a true sentence behind and is not an error.
+    private func setActive(_ on: Bool, _ habit: SzHabitView, _ links: [SzLink]) async -> Bool {
+        await apply { client throws(PlanFetchError) in
+            _ = try await client.updateDef(id: habit.defId, SzDefPatch(isActive: on))
+            for l in links { try? await Self.send(l, client) }
+        }
+    }
+
+    private static func send(_ l: SzLink, _ client: HabitClient) async throws(PlanFetchError) {
+        _ = try await client.updateDef(id: l.defId, SzDefPatch(anchorCopy: l.anchorCopy, anchorHabitKey: l.anchorHabitKey))
     }
 
     // MARK: Yesterday

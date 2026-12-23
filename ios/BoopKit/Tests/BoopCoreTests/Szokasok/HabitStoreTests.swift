@@ -172,6 +172,66 @@ extension HabitStoreTests {
     }
     static let madeJSON = #"{"id":"d9","habitKey":"h9","chainKey":"reggeli","position":5,"title":"Víz","mode":"MANUAL","metric":"manual","isActive":true}"#
 
+    /// A chain of `active` running habits (h0…) and one resting („Nyújtás", r1).
+    static func withResting(_ stub: StubTransport, active: Int, reads: Int) -> HabitStore {
+        let row = { (id: String, key: String, pos: Int, title: String, on: Bool) in
+            #"{"id":"\#(id)","habitKey":"\#(key)","chainKey":"reggeli","position":\#(pos),"title":"\#(title)","mode":"MANUAL","metric":"manual","isActive":\#(on)}"#
+        }
+        let defs = ((0..<active).map { row("d\($0)", "h\($0)", $0 + 1, "H\($0)", true) } + [row("r1", "nyujtas", 9, "Nyújtás", false)]).joined(separator: ",")
+        for _ in 0..<reads {
+            stub.on("getHabitCatalog", .json(200, #"{"chains":[{"id":"c1","chainKey":"reggeli","title":"Reggeli lánc","daypart":"MORNING","position":0,"isActive":true,"defs":["# + defs + "]}]}"))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        return HabitStore(client: client(stub), cache: nil, drafts: nil, clock: { local(2026, 12, 11, 9) })
+    }
+
+    @Test func aRestingHabitIsListedApart() async {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 2, reads: 1)
+        await store.refresh()
+        #expect(store.chains.first?.habits.map(\.key) == ["h0", "h1"])
+        #expect(store.chains.first?.resting.map(\.title) == ["Nyújtás"])
+        #expect(store.chains.first?.total == 2)
+    }
+
+    @Test func wakingSendsItBackAndReadsAgain() async throws {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 4, reads: 2)
+        await store.refresh()
+        stub.on("updateHabitDef", .json(200, Self.madeJSON))
+        let c = try #require(store.chains.first), h = try #require(c.resting.first)
+        #expect(await store.wake(h, in: c))
+        #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":true"#) == true)
+        #expect(stub.ops.filter { $0 == "getHabitCatalog" }.count == 2 && store.errorLine == nil)
+    }
+
+    @Test func aFullChainWakesNothing() async throws {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 5, reads: 1)
+        await store.refresh()
+        let c = try #require(store.chains.first), h = try #require(c.resting.first)
+        #expect(c.isFull)
+        #expect(await store.wake(h, in: c) == false)
+        #expect(!stub.ops.contains("updateHabitDef"))
+    }
+
+    @Test func restingOneIsSentAndAFailureIsSaid() async throws {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 3, reads: 2)
+        await store.refresh()
+        stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet)))
+        let c = try #require(store.chains.first), h = try #require(c.habits.last)
+        #expect(await store.rest(h, in: c) == false)
+        #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":false"#) == true)
+        #expect(store.errorLine == "Most nincs net, később próbáld újra.")
+    }
+
+    /// The order is in, the links are not: the page reads what the server has, so his next move starts from the truth.
+    @Test func aMoveThatFailsHalfwayReadsAgain() async throws {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 3, reads: 2)
+        await store.refresh()
+        stub.on("reorderHabitChain", .fail(URLError(.networkConnectionLost)))
+        #expect(await store.move(try #require(store.chains.first), from: 0, to: 1) == false)
+        #expect(stub.ops.filter { $0 == "getHabitCatalog" }.count == 2 && store.errorLine != nil)
+    }
+
     @Test func aFailedCreateRestsNothing() async {
         let stub = StubTransport(), (store, drafts, d) = Self.fullChain(stub, reads: 2)
         await store.refresh()
@@ -364,6 +424,7 @@ extension HabitStoreTests {
         #expect(!stub.ops.contains("createHabitChain"))
         #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"EVENING""#) == true)
+        #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""position":1"#) == true)   // behind the resting one
     }
 
     @Test func lancaidRunsOnceAtATime() async {

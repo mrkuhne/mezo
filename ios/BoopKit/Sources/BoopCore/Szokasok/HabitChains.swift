@@ -35,6 +35,8 @@ public struct SzHabitView: Codable, Hashable, Sendable, Identifiable {
     public var celebration: String?
     public var strengthPct: Int?
     public var timing: SzTiming
+    /// The recipe it was made with („FOGG"); a built-in habit has none, and the server refuses it a link.
+    public var framework: String?
     public var isPending: Bool { status == .pending }
 }
 
@@ -48,6 +50,8 @@ public struct SzChainView: Codable, Equatable, Sendable, Identifiable {
     public var hue: SzHue
     public var isActive: Bool
     public var habits: [SzHabitView]
+    /// The habits he rests for a while: out of the day, the count and the links, only the chain's editor shows them.
+    public var resting: [SzHabitView] = []
     public var streak: SzStreak?
 
     public var done: Int { habits.filter { $0.status == .done }.count }
@@ -55,6 +59,12 @@ public struct SzChainView: Codable, Equatable, Sendable, Identifiable {
     public var isComplete: Bool { total > 0 && done == total }
     /// More active habits than the cap: the room suggests resting one.
     public var overCap: Bool { habits.count > HabitChains.cap }
+    /// No room for one more: a new habit or a woken one needs another to rest first.
+    public var isFull: Bool { habits.count >= HabitChains.cap }
+    /// What a chain without a running habit says.
+    public var emptyLine: String { resting.isEmpty ? "Még nincs benne szokás." : "Most minden szokása pihen." }
+    /// The place behind every habit, a resting one too (the server counts from 1).
+    public var nextPosition: Int { max(1, ((habits + resting).map(\.position).max() ?? 0) + 1) }
 }
 
 public enum HabitChains {
@@ -69,17 +79,19 @@ public enum HabitChains {
             .filter { order[$0.daypart] != nil }
             .sorted { (order[$0.daypart]!, $0.position) < (order[$1.daypart]!, $1.position) }
             .map { c in
-                let habits = c.defs.filter(\.isActive).sorted { $0.position < $1.position }.map { d in
+                func view(_ d: SzDef) -> SzHabitView {
                     let row = rows[d.habitKey]
                     return SzHabitView(key: d.habitKey, defId: d.id, title: d.title, position: d.position,
                                        derived: d.mode == "DERIVED", metric: d.metric, status: row?.status ?? .pending,
                                        hint: row?.hint, anchorKey: d.anchorHabitKey, anchorCopy: d.anchorCopy,
                                        celebration: d.celebration, strengthPct: row?.strengthPct,
-                                       timing: SzTiming.of(metric: d.metric))
+                                       timing: SzTiming.of(metric: d.metric), framework: d.framework)
                 }
+                let defs = c.defs.sorted { $0.position < $1.position }
                 return SzChainView(key: c.chainKey, chainId: c.id, daypart: c.daypart, title: c.title,
                                    hue: c.daypart == "EVENING" ? .evening : .morning, isActive: c.isActive,
-                                   habits: habits, streak: streaks.first { $0.chainKey == c.chainKey })
+                                   habits: defs.filter(\.isActive).map(view), resting: defs.filter { !$0.isActive }.map(view),
+                                   streak: streaks.first { $0.chainKey == c.chainKey })
             }
     }
 

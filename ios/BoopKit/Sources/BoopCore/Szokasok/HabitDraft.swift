@@ -89,7 +89,7 @@ public struct HabitDraft: Codable, Equatable, Sendable {
 
     /// A new habit would exceed the five-a-chain cap.
     public func needsPark(chain: SzChainView) -> Bool {
-        editingDefId == nil && chain.habits.count >= HabitChains.cap
+        editingDefId == nil && chain.isFull
     }
 
     public func createRequest(chain: SzChainView) -> SzDefCreate {
@@ -104,7 +104,7 @@ public struct HabitDraft: Codable, Equatable, Sendable {
                            anchorCopy: anchorCopy, mode: mode, metric: metric,
                            skillKey: tick.skill(evening: chain.hue == .evening), xp: xp, framework: "FOGG",
                            anchorHabitKey: anchorKey, celebration: celebration.isEmpty ? nil : celebration,
-                           position: max(1, (chain.habits.map(\.position).max() ?? 0) + 1))   // the server counts from 1
+                           position: chain.nextPosition)
     }
 
     /// The same fields as a partial update, for editing. A built-in habit has no framework, and the server refuses a
