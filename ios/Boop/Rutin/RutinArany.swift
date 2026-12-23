@@ -51,6 +51,7 @@ struct RTAranyRing: View {
                         .contentTransition(.numericText(value: d.avgKcal))
                     Text("kcal / nap").font(.caption2).foregroundStyle(VK.ink2)
                 }
+                .dynamicTypeSize(...DynamicTypeSize.xLarge)     // inside the ring; the amounts beside it grow
             }
             .animation(.spring(duration: 0.6, bounce: 0.25), value: d.macroStyle)
             .accessibilityHidden(true)

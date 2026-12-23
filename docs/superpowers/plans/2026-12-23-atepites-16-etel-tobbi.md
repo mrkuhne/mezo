@@ -51,13 +51,24 @@ style, which stood under the title in the new look, moved into the recommended c
 
 ## Kész, ha…
 
-- [ ] Every row above reachable, with a still or a test; the four dropped rows OK'd by the owner
-- [ ] Save, close without saving, failed save keeps the draft, offline, loading, load error, preview, Rutin on and off
-- [ ] Both Testadatok rows open the new sheets with the switch on; switch off: the old sheets, unchanged
-- [ ] Light, dark, largest text, smallest iPhone, Reduce Motion, VoiceOver labels
-- [ ] `elso-valtozat.md` §3 ticked on both sheets
-- [ ] BoopKit and app tests, codemap, docs lint; fresh-context review
-- [ ] Books updated, merged and pushed; the phone install stays with the coordinator
+- [x] Every row above reachable, with a still or a test; the four dropped rows OK'd by the owner („Mehet", 2026-12-23)
+- [x] Save (closes, says so), close without saving (no question, as today), failed save keeps the draft, load error, preview
+      error, no goal, Rutin on and off: seen in the simulator. Offline is the failed-save path; the loading bones are
+      checked in the code only (they show for less than half a second)
+- [x] Both Testadatok rows open the new sheets with the switch on; switch off: the old sheets, unchanged
+- [x] Light, dark, largest text, smallest iPhone; the number keyboard on the ratio step; VoiceOver labels read from the
+      accessibility tree (not walked with VoiceOver on a phone). Reduce Motion: the sheets have no motion of their own,
+      the ring's is off by code
+- [x] `elso-valtozat.md` §3 ticked on both sheets
+- [x] App tests on the merged base: 1440 passed in one run without `EsteFlowTests`, whose 24 passed alone (its known ordering
+      race, `mezo-r36n9.501`, stopped two full runs); BoopKit tests with one timing miss under load that passed alone twice
+      (`LearningPauseTests`); codemap, docs lint; fresh-context review: no blocker, its findings fixed or answered below
+- [x] Books updated, merged and pushed; the phone install stays with the coordinator
+
+**After the review:** the three rulers are one adjustable element for VoiceOver (`PFoodScale`); „Koffein-stop" stands over
+the time wheel when the sheet is „Napi ritmus"; the protein-level note is today's sentence word for word; the protein
+amount of „Egyéni" stays in one line on the smallest iPhone. Kept: the ring stays while he types the fat share (the
+number is in full sight on the smallest iPhone), and its card is raised (he saw it so).
 
 ## Amire most adsz engedélyt
 
