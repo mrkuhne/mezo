@@ -193,7 +193,15 @@ struct PKMPastListsPage: View {
     let close: @MainActor @Sendable () -> Void
     @Environment(EvadStore.self) private var store: EvadStore?
     @State private var lists: [EvadShoppingListSummary]?
-    @State private var open: EvadShoppingList?
+    /// Opened by item, never by a flag: this page was itself pushed (`kanon.md` §10, `mezo-r36n9.421.60`).
+    @State private var open: Opened?
+
+    struct Opened: Hashable, Identifiable {
+        let list: EvadShoppingList
+        var id: String { list.weekStart }
+        static func == (a: Self, b: Self) -> Bool { a.id == b.id }
+        func hash(into h: inout Hasher) { h.combine(id) }
+    }
     @State private var problem: String?
 
     var body: some View {
@@ -210,9 +218,7 @@ struct PKMPastListsPage: View {
             }
         }
         .task { if lists == nil { await load() } }
-        .navigationDestination(isPresented: Binding(get: { open != nil }, set: { if !$0 { open = nil } })) {
-            if let l = open { PKMPastListPage(list: l, close: { open = nil }).vkPage() }
-        }
+        .navigationDestination(item: $open) { o in PKMPastListPage(list: o.list, close: { open = nil }).vkPage() }
     }
 
     private func card(_ s: EvadShoppingListSummary) -> some View {
@@ -244,7 +250,7 @@ struct PKMPastListsPage: View {
     private func show(_ weekStart: String) {
         guard let menu = store?.menu else { return }
         problem = nil
-        Task { do throws(PlanFetchError) { open = try await menu.list(weekStart: weekStart) } catch { problem = evadErrorText(error) } }
+        Task { do throws(PlanFetchError) { open = Opened(list: try await menu.list(weekStart: weekStart)) } catch { problem = evadErrorText(error) } }
     }
 }
 
@@ -286,7 +292,9 @@ struct PKMStaplesPage: View {
 
     var body: some View {
         PEtelBackPage(title: "Szokásos tételek", scene: typing ? nil : "kamra", onClose: close) {
-            if let problem { PMealProblem(text: problem) }
+            if let problem {
+                if names == nil { PKMNote(text: problem, action: "Újra", symbol: "arrow.clockwise") { Task { await load() } } } else { PMealProblem(text: problem) }
+            }
             if let names {
                 HStack(spacing: 10) {
                     PCWell(padding: 0) {
@@ -316,10 +324,13 @@ struct PKMStaplesPage: View {
             }
         }
         .scrollDismissesKeyboard(.interactively)
-        .task {
-            guard names == nil, let menu = store?.menu else { return }
-            do throws(PlanFetchError) { names = try await menu.staples().names } catch { problem = evadErrorText(error) }
-        }
+        .task { await load() }
+    }
+
+    private func load() async {
+        guard names == nil, let menu = store?.menu else { return }
+        problem = nil
+        do throws(PlanFetchError) { names = try await menu.staples().names } catch { problem = evadErrorText(error) }
     }
 
     private func add() {

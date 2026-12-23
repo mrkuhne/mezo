@@ -328,6 +328,12 @@ struct PKMConfirm: View {
         return untouched ? nil : why(m)
     }
 
+    /// Where an unsure reading came from.
+    static func source(_ origin: NewPantryFood.Origin) -> String {
+        if case .link = origin { return "Ezeket a termék oldaláról olvastam le, és nem vagyok bennük egészen biztos." }
+        return "Ezeket a csomagolásról olvastam le, és nem vagyok bennük egészen biztos."
+    }
+
     /// Why the button rests, in one line.
     static func why(_ m: PantryAddModel) -> String {
         if m.food.name.trimmingCharacters(in: .whitespaces).isEmpty { return "Add meg a nevét." }
@@ -344,7 +350,7 @@ struct PKMConfirm: View {
                     PKMTick(on: m.looked)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Átnéztem, jók a számok").font(PCFont.tile).foregroundStyle(PC.ink)
-                        Text("Ezeket a csomagolásról olvastam le, és nem vagyok bennük egészen biztos.")
+                        Text(Self.source(m.food.origin))
                             .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     }
                     .multilineTextAlignment(.leading)
@@ -370,7 +376,6 @@ struct PKMConfirm: View {
             if f.allergens.isEmpty && f.origin != .manual {
                 PCSheetNote("Ehhez nincs allergén-adat, ezért nem jelzek semmit. Ez nem azt jelenti, hogy nincs benne.")
             }
-            if let code = f.barcode { PMealWellLine(symbol: PMealDoorRow.barcode, text: code, mono: true) }
         }
     }
 
