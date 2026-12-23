@@ -31,7 +31,8 @@ struct PMealDraftPage: View {
                     PCSheetNote("Ez a rögzítés több mint egy hete készült, a szerver már nem fogadja el a régi napra — a mai napra kerül.")
                 }
                 if let text = model.usualNote { PCSheetNote(text) }
-                if let notice = draftNotice(draft) { PCSheetNote(notice) }
+                // an empty plate is said once, by the well under it; a barcode's own reason is said here
+                if let notice = draftNotice(draft), !draft.items.isEmpty || draft.barcode != nil || draft.lookupFailed { PCSheetNote(notice) }
                 lines(draft)
                 if draftHasUnknownAllergens(draft, profile: model.profile) {
                     PCSheetNote("Egyes tételeknél nincs allergén-adat, ezért ott nem jelzek semmit — ez nem azt jelenti, hogy nincs benne.")

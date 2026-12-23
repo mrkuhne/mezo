@@ -414,7 +414,7 @@ extension PMealWellLine where Trailing == EmptyView {
 struct PMealProblem: View {
     let text: String
     var body: some View {
-        Text(text).font(PCFont.footnote).foregroundStyle(PC.worse)
+        Text(text).font(PCFont.footnote).foregroundStyle(PC.worseText)
             .frame(maxWidth: .infinity, alignment: .leading).fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 4)
             .accessibilityLabel("Gond: \(text)")
