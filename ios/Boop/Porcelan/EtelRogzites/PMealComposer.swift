@@ -328,7 +328,7 @@ struct PMealComposerOffline: View {
 
 /// The working step. With a photo: the picture in a well, corner marks, and a line of the action colour sweeping down
 /// and back while the pill says what Atlas is doing (the old sheet's steps, `MealScanView.steps`). With words only:
-/// Atlas's pearl breathing and the same pill. Still when motion is reduced. No close while it works, as today.
+/// Atlas's mark breathing and the same pill. Still when motion is reduced. No close while it works, as today.
 struct PMealWorking: View {
     let image: UIImage?
     let title: String

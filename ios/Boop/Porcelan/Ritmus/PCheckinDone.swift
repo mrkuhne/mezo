@@ -190,7 +190,7 @@ struct PCheckinDone: View {
         }
     }
 
-    /// Atlas's sentence, in its own pearl surface, once it is there.
+    /// Atlas's sentence, in its own surface, once it is there.
     @ViewBuilder private var atlasLine: some View {
         let text: String? = switch flow.line {
         case .line(let s), .offline(let s): s

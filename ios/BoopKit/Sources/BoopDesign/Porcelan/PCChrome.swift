@@ -526,7 +526,7 @@ private struct PCNavBarBody: View, Animatable {
         .accessibilityLabel("Főoldalak")
     }
 
-    // the Atlas entry: the pearl, „Kérdezz Atlastól" and the microphone
+    // the Atlas entry: the mark, „Kérdezz Atlastól" and the microphone
     private func ask(height h: CGFloat) -> some View {
         Button(action: onAsk) {
             HStack(spacing: 10) {

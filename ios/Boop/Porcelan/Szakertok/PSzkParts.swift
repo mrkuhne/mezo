@@ -33,7 +33,7 @@ enum PSzk {
     }
 
     /// An expert's face: the clay icon of the thing it watches (the old glossy object's meaning: dumbbell, sleep,
-    /// plants, journal → mind, heart rate, target, facts). Atlas itself is the pearl (`PSzkFace`).
+    /// plants, journal → mind, heart rate, target, facts). Atlas itself is its mark (`PSzkFace`).
     static func symbol(_ e: SzExpertKey) -> String {
         switch e {
         case .edzo: "dumbbell.fill"
@@ -98,7 +98,7 @@ enum PSzk {
     }
 }
 
-/// An expert's face: its clay icon on a seat in its hue; Atlas's own voice is the pearl.
+/// An expert's face: its clay icon on a seat in its hue; Atlas's own voice is the Atlas mark.
 struct PSzkFace: View {
     let expert: SzExpertKey
     var size: CGFloat = 40
