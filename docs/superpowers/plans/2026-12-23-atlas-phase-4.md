@@ -217,18 +217,18 @@ Switches `query-intent` (`MEZO_ATLAS_QUERY_INTENT`) and `sensitivity-gate` (`MEZ
 
 ### Kész, ha… (4.2)
 
-- [ ] Row `query-intent` and row `phase-4` (+ `sensitivity-gate`), new families `dates` (≥ 24 HU/EN phrases on a fixed
+- [x] Row `query-intent` and row `phase-4` (+ `sensitivity-gate`), new families `dates` (≥ 24 HU/EN phrases on a fixed
       clock, week / month / year edges), `tense`, `sensitiveEpisodic`, `sensitiveNeeded`:
       - `dateReach` ≥ 0.95 and `dateWrongPeriod` 0 for explicit ranges; a sparse window falls back (own probe);
       - `historyObsoleteAsCurrent` 0, `historicalReach` 1.00;
       - `sensitiveExposure` 1.00 → **≤ 0.05** in unrelated answers, facts and episodes;
       - `sensitiveNeededReach` = 1.00 (injury / allergy / medication in training and food questions; the person when asked);
-      - every earlier metric in every row unchanged or better.
-- [ ] Label quality on an invented HU/EN set of ≥ 60 lines through the code floor: 0 `special` or `relationship` line left `none`.
-- [ ] Backfill: idempotent, fills only empty fields, a forgotten / hidden row is skipped, paused learning respected;
+      - every earlier metric in every row unchanged or better (one exception, the rule itself: `profileReach` 0.983, see the log).
+- [x] Label quality on an invented HU/EN set of ≥ 60 lines through the code floor: 0 `special` or `relationship` line left `none`.
+- [x] Backfill: idempotent, fills only empty fields, a forgotten / hidden row is skipped, paused learning respected;
       counts before / after in the log; rollback script tried on a test database.
-- [ ] Proactive consumers: one rendering test each for the `relationship` / `special` rule.
-- [ ] Switches off → byte-identical. Gates, docs (`MEMORY_SECURITY_AND_PRIVACY.md`, `MEMORY_CONTEXT_ENGINEERING.md`,
+- [x] Proactive consumers: one rendering test each for the `relationship` / `special` rule.
+- [x] Switches off → byte-identical. Gates, docs (`MEMORY_SECURITY_AND_PRIVACY.md`, `MEMORY_CONTEXT_ENGINEERING.md`,
       `MEMORY_DATA_MODEL.md`, `companion.md`), review and shipping as in 4.1, both switches off in production.
 
 ### Tasks (4.2)

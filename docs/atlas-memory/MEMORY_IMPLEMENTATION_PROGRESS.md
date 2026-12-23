@@ -774,7 +774,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Shipped:** merge `b6f7c1795`, v3.147.0 live 2026-12-23: the switch is off (not set in the deployment), the new column is
   there and empty, no error in the log.
 
-### 2026-12-24 · 4.2 Szándék, dátum, érzékenység · merge @@SHA@@ (mezo-r36n9.485.13)
+### 2026-12-24 · 4.2 Szándék, dátum, érzékenység · merge 8793733082 (mezo-r36n9.485.13)
 
 - **What changed (two switches, off everywhere):** `query-intent` (`MEZO_ATLAS_QUERY_INTENT`): the period a question names
   is resolved in code and bounds the recall; replaced facts join a question about the past; topics rank. `sensitivity-gate`
@@ -805,4 +805,9 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   `PersonExtractionServiceIT` fail on `main` the same way in the first hour after midnight (`mezo-r36n9.485.36`);
   `TextSignalNameNormalizationIT` failed once and passed twice after. After the last fix the gate tests, `ArchitectureTest`
   and the isolation tests ran again, green.
-- **Shipped:** @@SHIPPED@@
+- **Shipped:** merge `8793733082`, v3.149.0 live 2026-12-24: both switches off (not set in the deployment), no error in the log.
+  **The one-off labelling ran 00:33–00:55** (the approved production change): 321 active memories and the 84 facts in use
+  now have both labels (83 of them by this run, 0 left); 9 muted facts stay unlabelled by rule. Memories: 194 `none`, 63 `health`, 56 `relationship`,
+  8 `special`; facts: 45 / 25 / 14 / 0. 22 calls, 0.03 USD of the 0.50 cap. The texts and the 20 topic lists that existed are
+  byte-identical (checksums before and after). The ids for a rollback are on the owner's machine, outside the repo
+  (`~/Applications/Personal/mezo-mentesek/2026-12-24-atlas-4-2/`). The labelling switch is out of the deployment again.

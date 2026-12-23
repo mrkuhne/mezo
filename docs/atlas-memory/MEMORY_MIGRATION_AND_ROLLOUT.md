@@ -18,7 +18,7 @@
 | `mezo.companion.atlas.context-budget` (`MEZO_ATLAS_CONTEXT_BUDGET`; limits `MEZO_ATLAS_CONTEXT_*`) | 4.1 | **off** — asked at the end of phase 4 with measurements | the prompt is byte-identical to the one before 4.1, no manifest is written | set the env back to false; manifests already written stay, unread |
 | `mezo.companion.atlas.query-intent` (`MEZO_ATLAS_QUERY_INTENT`) | 4.2 | **off** — asked at the end of phase 4 | today's search, byte-identical | set the env back to false; nothing is stored |
 | `mezo.companion.atlas.sensitivity-gate` (`MEZO_ATLAS_SENSITIVITY_GATE`) | 4.2 | **off** — asked at the end of phase 4 | everything may come up as before, no label is written | set the env back to false; labels already written stay, unread by the search |
-| `mezo.companion.memory-labels.backfill` (`MEZO_ATLAS_LABEL_BACKFILL`; `MEZO_ATLAS_LABEL_LINES_PER_DAY`) | 4.2 | one-off, removed after the run | no label is written while the gate is off | `scripts/atlas-memory/label_backfill_rollback.sql` with the ids the run labelled (compared with those noted before it) |
+| `mezo.companion.memory-labels.backfill` (`MEZO_ATLAS_LABEL_BACKFILL`; `MEZO_ATLAS_LABEL_LINES_PER_DAY`) | 4.2 | off — the one-off run was 2026-12-24 (321 memories, 84 facts, 0.03 USD) | no label is written while the gate is off | `scripts/atlas-memory/label_backfill_rollback.sql` with the ids the run labelled (compared with those noted before it) |
 
 ## Migrations
 
