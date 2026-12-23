@@ -83,6 +83,7 @@ public struct PCStepPage<Content: View, Foot: View>: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        .pcNarrow()   // a question page: its answers are controls, they keep the margin (`PCWide`)
         .background { PCGround(lean: .pale) }
         .safeAreaInset(edge: .top, spacing: 0) {
             if mark != nil || onBack != nil || close != nil {
@@ -385,6 +386,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.hidden)
+                .pcNarrow()
                 .scrollBounceBehavior(.basedOnSize)
             }
         }

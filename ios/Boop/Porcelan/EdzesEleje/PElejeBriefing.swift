@@ -45,6 +45,7 @@ extension WorkoutBriefing {
             .padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .pcWidePage()
         .background { PCGround().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PKozbenButton(title: startLabel, symbol: running ? "arrow.uturn.backward" : "play.fill", action: onStart)
@@ -92,7 +93,7 @@ extension WorkoutBriefing {
             Spacer(minLength: 0)
         }
         .padding(16)
-        .background { PCPressed(radius: PC.wellRadius) }
+        .pcCard(padding: 16) { PCPressed(radius: PC.wellRadius) }
         .accessibilityElement(children: .combine)
     }
 
@@ -133,7 +134,7 @@ extension WorkoutBriefing {
                 }
             }
             .padding(.vertical, 4)
-            .background { PCPressed(radius: PC.tileRadius) }
+            .pcCard(padding: 16) { PCPressed(radius: PC.tileRadius) }
         }
     }
 
@@ -261,7 +262,7 @@ struct PElejeTimeRange: View {
             }
         }
         .padding(16)
-        .background { PCPressed(radius: PC.wellRadius) }
+        .pcCard(padding: 16) { PCPressed(radius: PC.wellRadius) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Várható idő \(low)–\(high) perc, \(caption)")
     }

@@ -41,6 +41,7 @@ extension WorkoutPlayer {
             }
         }
         .environment(\.pcSkin, .edzes)
+        .pcNarrow()   // a tool in the hand: its cards and scales stay off the screen edge (the back swipe lives there)
     }
 
     // MARK: - The top

@@ -229,7 +229,7 @@ struct PRecipeCard: View {
                 if !badges.isEmpty { NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { PMealBadge(badge: $0) } } }
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
+            .pcCard(padding: 14) { PCRaised(radius: 24) }
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PCPress(tick: false))

@@ -255,6 +255,7 @@ struct PorcelanShell: View {
             PScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
+                .pcNarrow()   // a conversation: its cards stay in the column of the words
         }
     }
 
