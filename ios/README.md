@@ -120,18 +120,17 @@ and run `scripts/sync-openapi.sh` whenever `api/openapi.yml` changes.
 
 ## App icon
 
-The icon is generated, not hand-drawn — regenerate it after any change to the Napkelte palette:
+The icon is generated, not hand-drawn: the woven ring, five bands in the area colours of Atlas · Porcelán. Regenerate it
+after any change to those colours (`PCTokens.swift`) or to the mark:
 
 ```bash
-swift ios/tools/genappicon.swift /tmp/boopicons napkelte
-cp /tmp/boopicons/napkelte-light.png  ios/Boop/Assets.xcassets/AppIcon.appiconset/icon.png
-cp /tmp/boopicons/napkelte-dark.png   ios/Boop/Assets.xcassets/AppIcon.appiconset/icon-dark.png
-cp /tmp/boopicons/napkelte-tinted.png ios/Boop/Assets.xcassets/AppIcon.appiconset/icon-tinted.png
+swift ios/tools/genatlasicon.swift ios/Boop/Assets.xcassets/AppIcon.appiconset
 ```
 
-The script also renders the two directions the owner did not pick (`arc`, `horizont`) — drop the last argument
-to get all three. Colours and the ridge algorithm are copied from `BoopDesign/Napkelte/{Tokens,Landscape}.swift`
-(BoopDesign itself is iOS-only, so it cannot be imported into a macOS script). Owner decision: `14-decisions.md` #8.
+It writes `icon.png`, `icon-dark.png` and `icon-tinted.png` (1024 px, no alpha). The same drawing is Atlas's mark inside
+the app (`PCAtlasMark` in `BoopDesign/Porcelan/PCSurfaces.swift`); BoopDesign is iOS-only, so the script carries a copy:
+change the two together. Owner decision: `14-decisions.md` #312; the turned-down directions are in
+`docs/superpowers/research/atlas-ikon/`. The Napkelte icon and its script are in git history (#8).
 watchOS has no icon yet (B5).
 
 ## Signing
