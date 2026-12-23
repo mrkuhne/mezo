@@ -9,6 +9,8 @@ struct PBlokkIzmok: View {
     let model: BlockBuilderModel
     let ui: DayEditUI
     let budget: PlanBudget?
+    /// No character on a wizard step.
+    var figure = true
     let open: (String) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -36,7 +38,7 @@ struct PBlokkIzmok: View {
     // MARK: the lead card
 
     private var lead: some View {
-        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: 150, share: 0.36) {
+        PCSceneCard(hue: PBlokk.hue, scene: "tervez", object: "pc-obj-kettlebell", fallback: "list.clipboard.fill", height: figure ? 150 : 0, share: 0.36, figureShown: figure) {
             VStack(alignment: .leading, spacing: 8) {
                 Text(PBlokkText.headline(outside: model.outside.count)).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     .fixedSize(horizontal: false, vertical: true)

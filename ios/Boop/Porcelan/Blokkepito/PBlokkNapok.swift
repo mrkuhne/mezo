@@ -11,6 +11,7 @@ struct PBlokkNapok: View {
     @Binding var day: Int
     /// The Egyedi edzés: one day, no week.
     let single: Bool
+    var figure = true
     let pick: (TechniquePick) -> Void
     @State private var renaming = false
     @State private var newName = ""
@@ -27,7 +28,7 @@ struct PBlokkNapok: View {
             }
             if let d = days[safe: index] {
                 if !single { title(d) }
-                PBlokkDayCard(model: model, day: d, index: index, single: single)
+                PBlokkDayCard(model: model, day: d, index: index, single: single, figure: figure)
                 PBlokkRows(model: model, ui: ui, index: index, pick: pick)
             }
         }
@@ -124,6 +125,7 @@ struct PBlokkDayCard: View {
     let day: DraftDay
     let index: Int
     let single: Bool
+    var figure = true
 
     var body: some View {
         let locked = model.lockedDayIndex == index
@@ -164,7 +166,7 @@ struct PBlokkDayCard: View {
         let split = PBlokkText.split(day)
         let cap = EditorRules.maxSetsPerMuscleSession
         let scene = TrainScene.workout(day.exercises.map { .init(muscle: $0.muscle, sets: $0.sets) }, name: day.title)
-        return PCSceneCard(hue: PBlokk.hue, scene: scene, object: "pc-obj-kettlebell", fallback: "dumbbell.fill", height: 138, share: 0.4) {
+        return PCSceneCard(hue: PBlokk.hue, scene: scene, object: "pc-obj-kettlebell", fallback: "dumbbell.fill", height: figure ? 138 : 0, share: 0.4, figureShown: figure) {
             VStack(alignment: .leading, spacing: 5) {
                 (Text("\(minutes)").font(PCFont.number(40, .semibold, relativeTo: .largeTitle)) + Text(" perc").font(PCFont.body).foregroundStyle(PC.ink2))
                     .foregroundStyle(PC.ink).contentTransition(.numericText())

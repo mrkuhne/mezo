@@ -239,6 +239,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         let first = (block["days"] as? [[String: Any]])?.first?["exercises"] ?? []
         return ["id": Self.customId, "name": "Gyors felsőtest", "exercises": first]
     }
+    private var template: [String: Any]?
     private var proposalStatus = UserDefaults.standard.string(forKey: "previewBlokkState") == "applied" ? "auto_applied" : "pending"
     private var decisions: [String: String] = [:]
 
@@ -288,7 +289,16 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 let split = sent?["split"] as? String ?? "ul"
                 let c = Self.candidates(sent ?? [:])["candidates"] as? [[String: Any]] ?? []
                 return ["template": c.first { $0["splitKey"] as? String == split }?["template"] ?? [:], "llmUsed": false]
-            case "createMesoTemplate": return ["id": "7e000000-0000-4000-8000-0000000000aa"]
+            // Kept, so the wizard's builder steps find a saved program under the new id (mezo-r36n9.421.63).
+            case "createMesoTemplate":
+                var t = templates("").first ?? [:]
+                t["id"] = "7e000000-0000-4000-8000-0000000000aa"
+                template = t
+                return t
+            case "updateMesoTemplate":
+                if let sent { template = sent.merging(["id": "7e000000-0000-4000-8000-0000000000aa"]) { $1 } }
+                return template ?? [:]
+            case "listMesoTemplates": return template.map { [$0] } ?? []
             case "startMesoTemplate":
                 EvesTervPreviewServer.started(yearBlockId: sent?["yearBlockId"] as? String)
                 var b = block; b["status"] = (sent?["status"] as? String) ?? "planned"; b["currentWeek"] = 1

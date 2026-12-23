@@ -108,7 +108,7 @@ struct PBlokkWeeks: View {
     var body: some View {
         if let draft = model.draft {
             let range = draft.weekRange(started: started)
-            PCSceneCard(hue: PBlokk.hue, scene: "naptar", object: "pc-obj-naptar", fallback: "calendar", height: 132, share: 0.36) {
+            PCSceneCard(hue: PBlokk.hue, scene: "naptar", object: "pc-obj-naptar", fallback: "calendar", height: fixedWeeks == nil ? 132 : 0, share: 0.36, figureShown: fixedWeeks == nil) {
                 VStack(alignment: .leading, spacing: 10) {
                     (Text("\(fixedWeeks ?? draft.weeks)").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)) + Text(" hét").font(PCFont.tile))
                         .foregroundStyle(PC.ink).contentTransition(.numericText())

@@ -122,8 +122,8 @@ struct PBlokkPage: View {
         if model.evaluation == nil { evaluationMissing } else {
             Group {
                 switch mode {
-                case .izmok: PBlokkIzmok(model: model, ui: ui, budget: budget) { muscle = PBlokkMuscle(id: $0) }
-                case .napok: PBlokkNapok(model: model, ui: ui, day: $day, single: custom != nil) { picking = $0 }
+                case .izmok: PBlokkIzmok(model: model, ui: ui, budget: budget, figure: wizard == nil) { muscle = PBlokkMuscle(id: $0) }
+                case .napok: PBlokkNapok(model: model, ui: ui, day: $day, single: custom != nil, figure: wizard == nil) { picking = $0 }
                 case .blokk: PBlokkMezo(model: model, fixedWeeks: wizard?.weeks)
                 }
             }
