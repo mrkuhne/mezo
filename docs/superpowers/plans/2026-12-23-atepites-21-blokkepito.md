@@ -27,7 +27,7 @@ open in Porcelán from every entry and save exactly what today's builder saves. 
 | 3 | `MezoDetailPage` (run and template) | same |
 | 4 | `EdzesFulLayers` (Egyedi edzés, new and saved) | same, custom head |
 | 5 | `BoopTabView` (from the chat) | same |
-| 6 | Weekly budget: used / capacity, split bar, level counts, over / full text | E on Izmok as one bar in one colour with „N fér bele"; A the Hangsúly count and limit (muscle sheet); X the split by level and the counts of Építés and Tartás (owner 2026-12-23: „a színeket nem értem a csíkban"; each tile says its level), X on Napok and Mezociklus |
+| 6 | `RutinSteps` (old wizard) | same, step frame |
 | 7 | `PRVWizard.builderStep` (steps 9–11) | same, step frame |
 
 ## Kész, ha…
@@ -62,7 +62,7 @@ E = in front, A = behind a door (sheet, menu, one tap, VoiceOver label), X = pro
 | 3 | „Egy hét · izmonként / naponként", „A teljes blokk · N hét" | X |
 | 4 | Status: N izom kilóg / minden a sávban / frissül… | E (Izmok: the lead card's sentence) |
 | 5 | The three parts | E |
-| 6 | Weekly budget: used / capacity, split bar, level counts, over / full text | E on Izmok; X on Napok and Mezociklus |
+| 6 | Weekly budget: used / capacity, split bar, level counts, over / full text | E on Izmok as one bar in one colour with „N fér bele"; A the Hangsúly count and limit (muscle sheet); X the split by level and the counts of Építés and Tartás (owner 2026-12-23: „a színeket nem értem a csíkban"; each tile says its level), X on Napok and Mezociklus |
 | 7 | Loading, no block + „Új mezociklus", failed + „Újra", evaluation loading / failed | E |
 | 8 | „Mentés" / „Sablon mentése", saving, saved | E |
 | 9 | Disabled „Nincs mit menteni" / „Elmentve" bar at rest | X |
