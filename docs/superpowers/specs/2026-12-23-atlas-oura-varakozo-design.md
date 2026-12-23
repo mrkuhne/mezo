@@ -84,15 +84,19 @@ three cards are truly hidden today.
   (`:181-206`). Where the pulse signal is named to the user it says „éjszakai pulzus” when the night kind is in use.
 - Shown: the Alvás page's night sheet gets the night pulse as one more fact of the night.
 - Experiments, patterns and the chat context keep reading `resting_hr` only (a kind change in the middle of an
-  experiment would fake an effect).
+  experiment would fake an effect). `CapacityDayService`'s `DayRead.restingHr` also flows into the season's load
+  model: the builder checks that reader and keeps it on `resting_hr` unless the same one-kind rule can be applied.
 
 ### A2 One workout per overlapping time window
 
 - Pure function over a day's wearable workouts: two rows belong together when their overlap is at least half of the
   shorter one. From a group keep one: a row **not** written by a ring app wins over a ring app's row (same app list
   as `SleepNightBuilder.sourceRank`: oura, ultrahuman, ringconn), then the one with energy, then the longer.
-- Applied wherever a day's workouts are read: `BurnedEnergy.of` callers (`BoopDayAssembler.java:179`,
-  `KajaDayService.java:285`), `DayMovementHealthAdapter`, and any list of the day's workouts the app shows.
+- Applied **before** every reader of a day's workouts, so no consumer has its own tie-break: `BurnedEnergy.of`
+  callers (`BoopDayAssembler.java:179`, `KajaDayService.java:285`), the session load in `BoopDayAssembler.java:482`
+  (duplicates inflate Terhelés today), `DayMovementHealthAdapter` (`:42-44` keeps the largest energy per session
+  today, which would let a ring row beat the watch), `WatchWorkoutEnergyAdapter.java:35` (the workout-finish energy
+  figure), and any list of the day's workouts the app shows.
 - Rows are not deleted or changed.
 
 ### A3 Smaller fixes on the phone
@@ -115,7 +119,10 @@ active (the sharing needs it), wear the ring at night.
 
 ### B1 The tile (Atlas · Porcelán kit)
 
-One row in the slot of the future card, full width (#311), flatter than a card (#312):
+Two sizes of one element. **Slot size:** one row in the slot of a future card or section, full width (#311),
+flatter than a card (#312). **Inline size:** when the wait sits inside something that stays (one vital among
+several, a load dial, a row of a list, a value on a stat card), the element stays and only its waiting line changes
+to the same grammar: the quiet icon state, the `n / N` count, at most one short sentence. The slot size:
 
 ```
 ◔  Heti összevetés                      4 / 6 edzésnap
@@ -148,14 +155,15 @@ Existing waiting texts and drawings that move onto the tile (their ready state i
 | 1 | Ma, the health door's learning line; Test, each vital | 7 earlier days with a value, in 30 | yes |
 | 2 | Test, body composition | 5 measurements in 90 days | yes (Porcelán shows none today) |
 | 3 | Regeneráció detail, pulse baseline | 7 readings (after A1: of the kind in use) | in a text → as numbers |
-| 4 | Napló check-in, „Atlas tanul rólad” | 8 paired days, 60-day window | yes; today's „Még X nap, és megmondom.” goes (pattern-gated) |
+| 4 | Napló check-in, „Atlas tanul rólad” | the hypothesis closest to its own minimum (`evidenceHits + evidenceMisses` of `testPlan.minN`, `BoopCore/Ritmus/CheckinInsights.swift:91-101`; the server's floor is 8 paired days) | yes. Stays hypothesis-based and count-only: no ready card and no `noFinding` (the finding arrives as Atlas's observation, which has no fixed slot). Today's „Még X nap, és megmondom.” goes (pattern-gated) |
 | 5 | Testadatok / Heti tanulás, learned energy base | first 10 usable days of 28 | yes (10 dots today) |
 | 6 | Szakértők, an experiment's data; the hit rate | 4 of the last 14 days; 10 resolved predictions | yes |
 | 7 | Szokások, formation estimate | 5 repetitions | yes |
 | 8 | Edzés, load dials | 3 earlier weeks with load of the last 4 | yes |
-| 9 | Rutin weight pace; Súly weekly pace | 4 weigh-in days in 21 | **no** → new field |
-| 10 | Day capacity, „Még tanulom, mennyit bírsz” | 14 full days **and** 5 own ratings | only the ratings → both counts and both targets |
-| 11 | Start page, first correlation | says 14 nights; the rule is 8 paired days (`application.yml:2188`) | use the same numbers as row 4; the sentence follows the real rule |
+| 9 | Rutin weight pace | 4 weigh-in days in 21 (`SeasonOverviewService.java:57-58`) | **no** → new field |
+| 9b | Súly weekly pace | a trend exists from 2 weigh-in days (`WeightTrendService.java:112-132`); the number that shows today from 2 days keeps showing | yes (`n / 2`) |
+| 10 | Day capacity, „Még tanulom, mennyit bírsz” | 14 full days **and** 5 days with a day close or any check-in (`CapacityDayService.java:175-176`, `min-labels: 5`); the rule stays, the unit is worded as what it is, not as "ratings" | only the second count → both counts and both targets |
+| 11 | Start page, the empty tile while there is no brief | „n / 14 éjszaka” is only the phone's own gate for this tile (`NapEmptyState.swift:9-16`); nothing happens at the 14th night, and the sentence promising the first correlation there has no rule behind it | the promise goes. The tile says what is being watched, pattern-gated wording, and shows a count only when row 4 has a hypothesis to count; the phone's 14-night gate for hiding the tile may stay |
 
 Cards hidden today that get the tile in their own slot:
 
@@ -180,7 +188,7 @@ waitState: collecting | noFinding   (absent when ready)
 ```
 
 New server fields: weight pace (row 9), capacity learning (row 10), Terhelés (row 12), capacity patterns' state
-(row 13), short-night observation (row 14). Rows 1, 2, 8 are computed on the phone and need none.
+(row 13), short-night observation (row 14). Rows 1, 2, 8, 9b are computed on the phone and need none.
 
 ## 6. Prior art (researcher, 2026-12-23; full list in the research note §3.1)
 
@@ -217,8 +225,9 @@ retention. The quiet swap is our own judgement.
 4. **The three hidden slots** (rows 12–14).
 5. Docs, independent review, ship; A4 when the ring's first night is in.
 
-Before step 3 is built: a first cut of the tile in the simulator (its three states, one count-only and one
-pattern-gated place, largest text size), shown to the owner together with the plan.
+Before step 3 is built: a first cut in the simulator, shown to the owner together with the plan: the slot size
+in a count-only place (row 12) and in a pattern-gated place with its `noFinding` line (row 14), the inline size in
+one place (a vital on Test), the „új” mark on a card that just became ready, and the largest text size.
 
 ## 9. Kész, ha…
 
