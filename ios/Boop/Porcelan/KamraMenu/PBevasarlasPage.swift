@@ -108,6 +108,7 @@ struct PBevasarlasPage: View {
         let b = pkmBasket(l)
         return PCTile(tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 12) {
+                Text(evadWeekRange(l.weekStart)).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text("\(b.done)").font(PCFont.number(40, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink).contentTransition(.numericText())
                     Text("/ \(b.all) a kosárban").font(PCFont.number(18, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
