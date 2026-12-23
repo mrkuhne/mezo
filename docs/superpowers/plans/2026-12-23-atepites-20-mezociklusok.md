@@ -105,7 +105,7 @@ Ticked on home, library, details, report and weekly review: 1, 2, 3, 4, 5, 6, 7,
 - [x] Light and dark, largest text, smallest iPhone, Reduce Motion, VoiceOver labels; charts said in words.
 - [x] No page scrolls past its content (found and fixed in the first cut: an empty foot took a whole screen).
 - [x] BoopKit and app tests, codemap, lint-docs 0 errors; fresh-context review done.
-- [ ] Books, merge, push, issue closed, backup, simulator deleted. Phone install: the coordinator, on his word.
+- [x] Books, merge, push, issue closed, backup, simulator deleted. Phone install: the coordinator, on his word.
 
 ## Amire most adsz engedélyt
 
