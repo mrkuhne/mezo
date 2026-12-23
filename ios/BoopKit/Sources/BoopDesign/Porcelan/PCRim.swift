@@ -37,14 +37,15 @@ public struct PCSeatDisc: View {
             if lift { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
             Circle().fill(fill)
             Circle().fill(LinearGradient(colors: [Self.faceLight, .clear, Self.faceShade],
-                                         startPoint: .topLeading, endPoint: .bottomTrailing))
+                                         startPoint: .topLeading, endPoint: .bottomTrailing)).opacity(PCRelief.k)
             Circle().strokeBorder(LinearGradient(stops: [.init(color: Self.edgeLight, location: 0.12),
                                                          .init(color: Self.edgeLight.opacity(0.25), location: 0.48),
                                                          .init(color: Self.edgeShade, location: 0.90)],
                                                  startPoint: .topLeading, endPoint: .bottomTrailing), lineWidth: Self.edge(size))
+                .opacity(PCRelief.k)
         }
         .frame(width: size, height: size)
-        .background { if lift { cast } }   // behind, so its reach never stretches the disc
+        .background { if lift { cast.opacity(PCRelief.k) } }   // behind, so its reach never stretches the disc
         .accessibilityHidden(true)
     }
 
