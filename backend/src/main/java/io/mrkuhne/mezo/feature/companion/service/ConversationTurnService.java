@@ -3,6 +3,8 @@ package io.mrkuhne.mezo.feature.companion.service;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
+import io.mrkuhne.mezo.feature.companion.context.ContextBudget;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.port.ChatActionPort;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
@@ -121,7 +123,12 @@ public class ConversationTurnService {
     /** The voice with the action cards on: only the „what can you do” paragraph differs. */
     public static final String VOICE_WITH_CARDS = VOICE.replace(READ_ONLY, WITH_CARDS);
 
-    public record Prepared(String context, boolean degraded) {}
+    /**
+     * @param toolChars characters of the tool results in {@code context}
+     * @param toolResults how many results
+     * @param repeats Atlas 4.1: recalled lines left out because a result carries the same memory
+     */
+    public record Prepared(String context, boolean degraded, int toolChars, int toolResults, int repeats) {}
     private record ReadKey(String tool, Map<String, Object> args) {}
     private final TurnPlanner planner;
     private final PlanExecutor executor;
@@ -129,6 +136,7 @@ public class ConversationTurnService {
     private final ConversationProperties conversationProperties;
     private final CompanionProperties properties;
     private final LlmCallContextHolder callContext;
+    private final AtlasMemoryProperties atlas;
 
     public Prepared prepare(UUID user, UUID conversation, String stable, String context, List<CompanionLlm.Turn> history,
             String message, ToolCallAudit audit, Consumer<TurnPhase> phase) {
@@ -194,9 +202,13 @@ public class ConversationTurnService {
         }
         audit.sealProposals(); // a draft finishing after its deadline must not become a card the answer knows nothing of
         phase.accept(TurnPhase.ANSWERING);
-        String prepared = context + "\n\n" + digest(outcomes)
+        String results = digest(outcomes);
+        // Atlas 4.1 (context-budget): the same memory is not in the answer's prompt twice (the planner still saw it)
+        ContextBudget.Deduplicated kept = atlas.contextBudget() ? ContextBudget.withoutRepeats(context, results)
+                : new ContextBudget.Deduplicated(context, 0);
+        String prepared = kept.context() + "\n\n" + results
                 + (notice.isBlank() ? "" : "\n[Adatelérés állapota] " + notice);
-        return new Prepared(prepared, !notice.isBlank());
+        return new Prepared(prepared, !notice.isBlank(), results.length(), outcomes.size(), kept.dropped());
     }
 
     private String digest(List<ToolCallAudit.ToolOutcome> outcomes) {

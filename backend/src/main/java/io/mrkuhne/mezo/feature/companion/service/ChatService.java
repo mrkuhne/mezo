@@ -23,6 +23,13 @@ import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.ToolOutcomesEnvelope;
 import io.mrkuhne.mezo.feature.companion.mapper.CompanionMapper;
+import io.mrkuhne.mezo.feature.companion.context.ContextBudget;
+import io.mrkuhne.mezo.feature.companion.context.ContextDepth;
+import io.mrkuhne.mezo.feature.companion.context.ContextManifest;
+import io.mrkuhne.mezo.feature.companion.context.ContextPlan;
+import io.mrkuhne.mezo.feature.companion.entity.ContextManifestEnvelope;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter.ChatMemoryPayload;
 import io.mrkuhne.mezo.feature.companion.reflection.service.ReflectionPromptBlock;
@@ -277,6 +284,8 @@ public class ChatService {
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
     /** Atlas 1.4 (tool-parity): the newest-forget cut of the stored tool evidence in the history replay. */
     private final ToolEvidenceCutoff toolEvidenceCutoff;
+    /** Atlas 4.1 (context-budget): one character budget over the request; off = byte-identical prompt. */
+    private final AtlasMemoryProperties atlas;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -291,12 +300,12 @@ public class ChatService {
                                String turnContext, List<Turn> history, String userContent,
                                List<RefsEnvelope.Ref> recalledRefs, RecalledMemoriesEnvelope recalled,
                                TurnGear gear, LocalDate today, AnswerMode mode, TurnImages photos,
-                               String stableContext) {
+                               String stableContext, ContextManifestEnvelope manifest) {
         public PreparedTurn(UUID conversationId, UUID userMessageId, String systemPrompt, String turnContext,
                             List<Turn> history, String userContent, List<RefsEnvelope.Ref> recalledRefs,
                             RecalledMemoriesEnvelope recalled, TurnGear gear, LocalDate today) {
             this(conversationId, userMessageId, systemPrompt, turnContext, history, userContent, recalledRefs,
-                    recalled, gear, today, AnswerMode.ADAPTIVE, TurnImages.NONE, "");
+                    recalled, gear, today, AnswerMode.ADAPTIVE, TurnImages.NONE, "", null);
         }
     }
 
@@ -324,10 +333,10 @@ public class ChatService {
         LocalDate today = today(conversation);
         // Atlas 1.3: forget first, so with forget-v2 the turn being forgotten is already out of the window it answers in
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
-        List<Turn> history = historyFor(userId, conversation);
+        List<Turn> window = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
-                () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
+                () -> routeAndAssemble(userId, conversation, request.getContent(), window, today, forgotten, mode));
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
         attachPhotos(userId, conversationId, userRow, photoIds, request.getContent());
@@ -335,12 +344,12 @@ public class ChatService {
         recordSeedReply(userId, conversation, request.getContent());
         touchConversation(conversation, request.getContent());
         return new PreparedTurn(conversationId, userRow.getId(), routed.systemPrompt(),
-                routed.turnContext(), history, request.getContent(),
+                routed.turnContext(), routed.history(), request.getContent(),
                 routed.memory().refs(),
                 RecalledMemoriesEnvelope.withExtra(routed.memory().recalled(), routed.extra()),
                 routed.gear(), today, mode,
                 turnBinding(userId, conversationId, request.getContent(), photoIds, fileId),
-                routed.stableContext());
+                routed.stableContext(), routed.manifest());
     }
 
     /**
@@ -382,7 +391,7 @@ public class ChatService {
             String answer, ToolCallAudit audit, ToolCallsEnvelope toolCalls, ToolOutcomesEnvelope toolOutcomes,
             boolean degraded, RecalledMemoriesEnvelope recalled) {
         return completeTurn(userId, conversationId, userMessageId, userContent, answer, audit, toolCalls,
-                toolOutcomes, degraded, recalled, AnswerMode.ADAPTIVE);
+                toolOutcomes, degraded, recalled, AnswerMode.ADAPTIVE, null);
     }
 
     /** mezo-r36n9.18: the streamed turn's second half, carrying the turn's answer mode. */
@@ -390,7 +399,7 @@ public class ChatService {
     public MessageResponse completeTurn(
             UUID userId, UUID conversationId, UUID userMessageId, String userContent,
             String answer, ToolCallAudit audit, ToolCallsEnvelope toolCalls, ToolOutcomesEnvelope toolOutcomes,
-            boolean degraded, RecalledMemoriesEnvelope recalled, AnswerMode mode) {
+            boolean degraded, RecalledMemoriesEnvelope recalled, AnswerMode mode, ContextManifestEnvelope manifest) {
         AiConversationEntity conversation = conversationService.getOwned(userId, conversationId);
         // mezo-rj214.7 S9.7 Task 5: the two envelopes now arrive pre-built by the caller (via
         // TurnProvenance.build) — ChatStreamService's trailing done-Mono, mirroring sendMessage's
@@ -409,7 +418,7 @@ public class ChatService {
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userMessageId, userContent,
                 assistant.getId(), answer, blocked,
                 turnPaused(userId, askedRow == null ? null : askedRow.getCreatedAt())));
-        finishAnswer(userId, conversationId, assistant, mode, userContent, answer);
+        finishAnswer(userId, conversationId, assistant, mode, userContent, answer, manifest);
         return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userMessageId));
     }
 
@@ -496,14 +505,16 @@ public class ChatService {
         // Window BEFORE persisting the new message — the current content travels as the user param.
         // Atlas 1.3: forget first, so with forget-v2 the turn being forgotten is already out of the window it answers in
         List<ChatMemoryItem> forgotten = forgetIfAsked(userId, conversationId, request.getContent());
-        List<Turn> history = historyFor(userId, conversation);
+        List<Turn> window = historyFor(userId, conversation);
         // mezo-r36n9.313: routing and memory query rewriting never see the turn's photos
         RoutedContext routed = TurnImages.NONE.bind(
-                () -> routeAndAssemble(userId, conversation, request.getContent(), history, today, forgotten));
+                () -> routeAndAssemble(userId, conversation, request.getContent(), window, today, forgotten, mode));
         TurnGear gear = routed.gear();
         ChatMemoryPayload memory = routed.memory();
         String systemPrompt = routed.systemPrompt();
         String turnCtx = routed.turnContext();
+        List<Turn> history = routed.history();
+        ContextManifestEnvelope manifest = routed.manifest();
 
         AiMessageEntity userRow = markForgetRow(persistMessage(conversation, userId, AiMessageEntity.ROLE_USER,
                 request.getContent(), null, null, null, false, null), forgotten);
@@ -535,6 +546,8 @@ public class ChatService {
                             prepared.context(), history, request.getContent(), initial, null, null));
             answer = advised.answer();
             degraded = prepared.degraded() || advised.degraded();
+            manifest = ContextManifestEnvelope.withTools(manifest, prepared.toolChars(), prepared.toolResults(),
+                    prepared.repeats());
         } else if (gear == TurnGear.CHAT && chain != null) {
             // Tool-free and smart-tier (the ONLY shape in which a conversational turn can carry
             // reasoning on OpenAI Chat Completions — OpenAiCompanionLlm.optionsFor), but still
@@ -612,7 +625,7 @@ public class ChatService {
         eventPublisher.publishEvent(new ChatTurnCompleted(userId, userRow.getId(), request.getContent(),
                 assistant.getId(), answer, userRow.isExtractionBlocked(),
                 turnPaused(userId, userRow.getCreatedAt())));
-        finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer);
+        finishAnswer(userId, conversationId, assistant, mode, request.getContent(), answer, manifest);
         return withActions(userId, conversationId, audit, mapper.toMessageResponse(assistant, userRow.getId()));
     }
 
@@ -717,7 +730,8 @@ public class ChatService {
      * @param turnContext the VOLATILE half: lightened on CHAT, the full snapshot otherwise
      */
     private record RoutedContext(TurnGear gear, ChatMemoryPayload memory, String systemPrompt,
-                                 String turnContext, PeopleRecall.Result people, String stableContext) {
+                                 String turnContext, PeopleRecall.Result people, String stableContext,
+                                 List<Turn> history, ContextManifestEnvelope manifest) {
 
         /** The disclosure items a tool recall must not drop: people (S8). mezo-r36n9.371: facts no longer ride
          *  here — the used ones arrive after the answer from AnswerAttribution. */
@@ -739,7 +753,8 @@ public class ChatService {
      * embedding call and a graph traversal that a tool-free, data-free turn has no use for.
      */
     private RoutedContext routeAndAssemble(UUID userId, AiConversationEntity conversation,
-            String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten) {
+            String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten,
+            AnswerMode mode) {
         PeopleRecall.Result people = recallPeople(userId, userContent, today);
         // Atlas 1.3 (forget-v2): "felejtsd el mindent" forgets nothing and asks which scope — answered without memories
         boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
@@ -754,9 +769,13 @@ public class ChatService {
             // Atlas 3.1 (mezo-r36n9.485.27): the picture is composed ONCE per turn, here on the turn's thread — the
             // stable block, the question's detail and the recall's allowed facts all come from it; null while off
             var picture = knowledgeFactService.turnPicture(userId, userContent);
+            if (atlas.contextBudget()) {
+                return budgetedContext(userId, conversation, userContent, history, today, mode, askScope, picture,
+                        people, blocks);
+            }
             ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
                     : conversationRecall(userId, conversation, userContent, history, today,
-                            picture == null ? null : picture.recallableFactIds());
+                            picture == null ? null : picture.recallableFactIds(), null);
             // mezo-r36n9.391: facts + the experts' dossier change rarely, so they ride the STABLE system prompt
             // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
             String stable = stableContext(userId, picture);
@@ -765,7 +784,7 @@ public class ChatService {
                             fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
                                     // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
                                     + (askScope || picture == null ? "" : fenced("Kép rólad", picture.detailBlock()))
-                                    + blocks), people, stable);
+                                    + blocks), people, stable, history, null);
         }
         TurnGear gear = turnGearRouter.route(userContent);
         ChatMemoryPayload memory = gear == TurnGear.CHAT || askScope
@@ -776,13 +795,104 @@ public class ChatService {
                 ? chatGearContext(userId, conversation, today, blocks)
                 : turnContext(userId, conversation, today, memory.factsBlock(),
                         memory.memoriesBlock(), memory.graphBlock(), blocks);
-        return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "");
+        return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
+                history, null);
+    }
+
+    /**
+     * Atlas 4.1 (mezo-r36n9.485.12, switch {@code context-budget}): the conversation branch above with one character
+     * budget — same blocks, same order, same wording. Every fixed block is rendered first; the picture's detail and
+     * the recall share what is left of the personal budget (the recall by the question's depth), and the stored
+     * history gives way when the whole request is over the total. The stable half never depends on the question.
+     */
+    private RoutedContext budgetedContext(UUID userId, AiConversationEntity conversation, String userContent,
+            List<Turn> history, LocalDate today, AnswerMode mode, boolean askScope,
+            io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture,
+            PeopleRecall.Result people, String blocks) {
+        var limits = atlas.contextLimits();
+        ContextDepth depth = ContextPlan.depth(userContent, mode);
+        String stable = stableContext(userId, picture);
+        String system = stableSystemPrompt(userId, conversation) + stable;
+        String base = conversationContext(userId, conversation, today, "");
+        int fixed = stable.length() + base.length() + blocks.length();
+
+        String compact = picture == null ? "" : picture.compactBlock();
+        String wholeDetail = askScope || picture == null ? "" : picture.detailBlock();
+        String detail = ContextBudget.detail(depth, limits, fixed, wholeDetail);
+        List<String> said = java.util.stream.Stream.of(compact, detail, people.block())
+                .flatMap(block -> ContextBudget.saidLines(block).stream()).toList();
+        RecallPlan plan = ContextBudget.recallPlan(depth, limits, fixed + detail.length(), said);
+        ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
+                : conversationRecall(userId, conversation, userContent, history, today,
+                        picture == null ? null : picture.recallableFactIds(), plan);
+        // the planned recall fits already; only the legacy fallback (its own block and the graph lines) is cut here
+        String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
+        String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
+
+        String context = base + fenced("Emlékek", memories) + fenced("Összefüggések", graph)
+                + fenced("Kép rólad", detail) + blocks;
+        ContextBudget.History kept = ContextBudget.trimHistory(history,
+                ContextBudget.historyRoom(limits, system.length() + context.length() + userContent.length()),
+                limits.keepMessages());
+        if (kept.over()) {
+            log.warn("Context budget: conversation {} is over the total with only its never-trimmed parts "
+                    + "({} prompt, {} context, {} history chars)", conversation.getId(), system.length(),
+                    context.length(), ContextBudget.chars(kept.turns()));
+        }
+        var manifest = manifestOf(conversation, () -> {
+            ContextManifest building = new ContextManifest(depth)
+                    .block("voice", system.length() - stable.length(), 0, 0)
+                    .block("picture", compact.length(), ContextBudget.saidLines(compact).size(), 0)
+                    .block("dossier", stable.length() - compact.length(), 0, 0)
+                    .block("context", base.length(), 0, 0)
+                    .block("recall", memories.length(), ContextBudget.saidLines(memories).size(),
+                            lines(memory.memoriesBlock()) - lines(memories))
+                    .block("graph", graph.length(), lines(graph), lines(memory.graphBlock()) - lines(graph))
+                    .block("detail", detail.length(), lines(detail), lines(wholeDetail) - lines(detail))
+                    .block("people_notes", blocks.length(), people.items().size(), 0)
+                    .block("history", ContextBudget.chars(kept.turns()), kept.turns().size(), kept.droppedTurns())
+                    .block("question", userContent.length(), 1, 0);
+            if (picture != null) {
+                picture.promptFacts().forEach((id, text) -> {
+                    if (compact.contains(text) || detail.contains(text)) {
+                        building.item(RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT, id, null, text, false);
+                    }
+                });
+            }
+            List<RecalledMemoriesEnvelope.Item> recalled =
+                    memory.recalled() == null ? List.of() : memory.recalled().items();
+            for (int i = 0; i < recalled.size(); i++) {
+                var item = recalled.get(i);
+                building.item(item.kind(), item.refId(), item.memoryItemId(), item.gist(),
+                        memory.shortened().contains(i));
+            }
+            // a person's row stays when one thing about them is forgotten, so no hash of what was known
+            people.items().forEach(item -> building.item(item.kind(), item.refId(), null, null, false));
+            return building.build();
+        });
+        return new RoutedContext(TurnGear.CHAT, memory, system, context, people, stable, kept.turns(), manifest);
+    }
+
+    private static int lines(String block) {
+        return ContextBudget.saidLines(block).size();
+    }
+
+    /** The manifest is a record of the turn, never a reason for the turn to fail. */
+    private static ContextManifestEnvelope manifestOf(AiConversationEntity conversation,
+            java.util.function.Supplier<ContextManifestEnvelope> build) {
+        try {
+            return build.get();
+        } catch (RuntimeException e) {
+            log.warn("No context manifest for a turn of conversation {}", conversation.getId(), e);
+            return null;
+        }
     }
 
     /** mezo-r36n9.18: stamps the answer mode on the answer row; the follow-ups arrive later (mezo-r36n9.318). */
     private void finishAnswer(UUID userId, UUID conversationId, AiMessageEntity assistant, AnswerMode mode,
-            String question, String answer) {
+            String question, String answer, ContextManifestEnvelope manifest) {
         assistant.setAnswerMode(mode.wire());
+        assistant.setContextManifest(manifest); // Atlas 4.1: null while context-budget is off
         // mezo-r36n9.458 (D7): the smart model made it unless the turn was fast or the budget degraded it
         assistant.setServedSmart(mode != AnswerMode.FAST
                 && !llmCallContextHolder.levelFor("companion_chat").atLeast(LlmBudgetLevel.DEGRADED));
@@ -804,13 +914,13 @@ public class ChatService {
 
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
     private ChatMemoryPayload conversationRecall(UUID userId, AiConversationEntity conversation, String userContent,
-            List<Turn> history, LocalDate today, java.util.Set<UUID> recallableFactIds) {
+            List<Turn> history, LocalDate today, java.util.Set<UUID> recallableFactIds, RecallPlan plan) {
         if (!conversationRecall.enabled()) {
             return ChatMemoryPayload.empty();
         }
         try {
             return chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today,
-                    recallableFactIds);
+                    recallableFactIds, plan);
         } catch (RuntimeException e) {
             log.warn("Ambient recall failed for conversation {}; answering without memories", conversation.getId(), e);
             return ChatMemoryPayload.empty();

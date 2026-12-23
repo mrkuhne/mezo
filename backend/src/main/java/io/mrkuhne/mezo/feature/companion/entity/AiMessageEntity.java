@@ -67,6 +67,11 @@ public class AiMessageEntity extends OwnedEntity {
     @Column(name = "recalled_memories", columnDefinition = "jsonb")
     private RecalledMemoriesEnvelope recalledMemories;
 
+    /** Atlas 4.1 (context-budget): what this answer was given, in numbers and ids — null while the switch is off. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "context_manifest", columnDefinition = "jsonb")
+    private ContextManifestEnvelope contextManifest;
+
     /** S8: what a forget request on THIS user message forgot — null when nothing. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "forgotten_memories", columnDefinition = "jsonb")

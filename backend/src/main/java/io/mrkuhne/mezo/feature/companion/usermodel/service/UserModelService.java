@@ -151,7 +151,9 @@ public class UserModelService {
      *                          the sibling blocks, so a fact the prompt carries is never recallable
      */
     public record TurnPicture(String compactBlock, String detailBlock, Set<UUID> promptFactIds,
-                              Set<UUID> recallableFactIds) {
+                              Set<UUID> recallableFactIds,
+                              /** Atlas 4.1: the prompt facts with the text the blocks carry, for the manifest. */
+                              java.util.Map<UUID, String> promptFacts) {
     }
 
     public TurnPicture forTurn(UUID userId, String question) {
@@ -162,11 +164,15 @@ public class UserModelService {
         Set<UUID> prompt = new LinkedHashSet<>();
         model.compactFacts().forEach(line -> prompt.add(line.factId()));
         detail.forEach(line -> prompt.add(line.factId()));
+        java.util.Map<UUID, String> texts = new java.util.LinkedHashMap<>();
+        model.compactFacts().forEach(line -> texts.put(line.factId(), line.text()));
+        detail.forEach(line -> texts.putIfAbsent(line.factId(), line.text()));
         Set<UUID> recallable = new LinkedHashSet<>();
         model.reserve().forEach(line -> recallable.add(line.factId()));
         recallable.removeAll(prompt);
         return new TurnPicture(compactBlock(userId, ranked, model), detailBlock(detail),
-                java.util.Collections.unmodifiableSet(prompt), java.util.Collections.unmodifiableSet(recallable));
+                java.util.Collections.unmodifiableSet(prompt), java.util.Collections.unmodifiableSet(recallable),
+                java.util.Collections.unmodifiableMap(texts));
     }
 
     private String compactBlock(UUID userId, List<KnowledgeFactEntity> ranked, UserModel model) {

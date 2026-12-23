@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContext;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
+import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
 import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
@@ -57,9 +58,21 @@ public class ChatMemoryContextAdapter {
             List<CompanionLlm.Turn> history,
             LocalDate today,
             java.util.Set<UUID> recallableFactIds) {
+        return resolve(userId, conversationId, query, history, today, recallableFactIds, null);
+    }
+
+    /** Atlas 4.1 (context-budget): {@code plan} is the recall's share of the prompt — {@code null} = as before. */
+    public ChatMemoryPayload resolve(
+            UUID userId,
+            UUID conversationId,
+            String query,
+            List<CompanionLlm.Turn> history,
+            LocalDate today,
+            java.util.Set<UUID> recallableFactIds,
+            RecallPlan plan) {
         MemoryRequest request = new MemoryRequest(
                 userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
-                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds);
+                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds, plan);
         return switch (properties.servingMode()) {
             case OLD -> legacy(userId, conversationId, query, today);
             case SHADOW -> {
@@ -79,7 +92,7 @@ public class ChatMemoryContextAdapter {
                     .map(item -> disclosed(context.retrievalRunId(), item))
                     .toList();
             return new ChatMemoryPayload("", context.promptBlock(), "", context.refs(),
-                    RecalledMemoriesEnvelope.ofOrNull(items));
+                    RecalledMemoriesEnvelope.ofOrNull(items), context.shortened());
         } catch (RuntimeException exception) {
             log.warn("Unified memory retrieval failed for conversation {}; falling back to legacy context",
                     conversationId, exception);
@@ -123,7 +136,14 @@ public class ChatMemoryContextAdapter {
             String memoriesBlock,
             String graphBlock,
             List<RefsEnvelope.Ref> refs,
-            RecalledMemoriesEnvelope recalled) {
+            RecalledMemoriesEnvelope recalled,
+            /** Atlas 4.1: indexes of the recalled items the block carries shortened. */
+            java.util.Set<Integer> shortened) {
+
+        public ChatMemoryPayload(String factsBlock, String memoriesBlock, String graphBlock,
+                List<RefsEnvelope.Ref> refs, RecalledMemoriesEnvelope recalled) {
+            this(factsBlock, memoriesBlock, graphBlock, refs, recalled, java.util.Set.of());
+        }
 
         /** Nothing was resolved — the turn deliberately skipped retrieval (spec 2026-09-16 §6.5). */
         public static ChatMemoryPayload empty() {

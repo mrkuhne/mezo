@@ -54,6 +54,7 @@ public class ForgetService {
     private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.MentionDetectionService> mentionDetectionService;
     /** Atlas 3.3: a forgotten fact takes its earlier wordings with it; a forgotten text is nobody's earlier wording. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
+    private final io.mrkuhne.mezo.feature.companion.repository.ContextManifestRepository contextManifests;
     private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
 
     @Transactional
@@ -336,6 +337,7 @@ public class ForgetService {
         veto(userId, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(fact.getFactText()));
         factRepository.delete(fact); // @SQLDelete → soft delete
         factRevisions.forgetOfFact(userId, fact.getId()); // Atlas 3.3: hard delete, whatever the switches say
+        contextManifests.forgetFact(userId, fact.getId()); // Atlas 4.1: its id leaves the answers' manifests too
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, fact.getId()));
         releaseSuperseded(userId, fact.getId());
         withdrawMergeProposals(userId, fact.getId());
