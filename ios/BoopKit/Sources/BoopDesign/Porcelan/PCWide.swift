@@ -120,9 +120,16 @@ struct PCWideLayout: Layout {
     }
 
     func fit(width: CGFloat?, height: CGFloat?, content: LayoutSubview) -> Fit {
+        Self.fit(width: width, screen: screen, inset: inset) {
+            content.sizeThatFits(ProposedViewSize(width: $0, height: height))
+        }
+    }
+
+    /// The decision itself, apart from SwiftUI: `measure` answers the size the content takes when offered a width.
+    static func fit(width: CGFloat?, screen: CGFloat, inset: CGFloat, measure: (CGFloat?) -> CGSize) -> Fit {
         // already offered the whole screen (something around it widened, `pcWide()`): only the content steps in
         if inset > 0, screen > 0, let width, abs(width - screen) < 1 {
-            let size = content.sizeThatFits(ProposedViewSize(width: width - 2 * inset, height: height))
+            let size = measure(width - 2 * inset)
             if size.width >= width - 2 * inset - 0.5 {
                 return Fit(bleed: 0, inset: inset, size: CGSize(width: size.width + 2 * inset, height: size.height))
             }
@@ -131,13 +138,13 @@ struct PCWideLayout: Layout {
         if bleed > 0, let width {
             let inset = Swift.min(inset, bleed)
             let grow = 2 * (bleed - inset)
-            let size = content.sizeThatFits(ProposedViewSize(width: width + grow, height: height))
+            let size = measure(width + grow)
             // only a card that takes the whole column widens: one that hugs its content stays where it is
             if size.width >= width + grow - 0.5 {
                 return Fit(bleed: bleed, inset: inset, size: CGSize(width: size.width - grow, height: size.height))
             }
         }
-        return Fit(size: content.sizeThatFits(ProposedViewSize(width: width, height: height)))
+        return Fit(size: measure(width))
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
