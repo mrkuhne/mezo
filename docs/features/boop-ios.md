@@ -2682,13 +2682,12 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Dropped on the owner's word (#296):** the „A terv erre a szettre" card and the verdict's eyebrow and second line; VoiceOver
   still reads the set, the „terv / előző" source and a record's old best. Tests: `PEdzesKozbenTests`.
 
-### Porcelán Rutin varázsló — the Rutin builder, chapters Rólad · Cél · Edzés · Jóváhagyás (row 28, `mezo-r36n9.421.44`, 2026-12-22)
+### Porcelán Rutin varázsló — the Rutin builder, all chapters (rows 28 and 28b, `mezo-r36n9.421.44`, `mezo-r36n9.421.47`, 2026-12-23)
 
-- **Door:** `RutinWizardCover` (`ios/Boop/Rutin/RutinHub.swift`) opens `PRVWizard` when `PorcelanLook.on && PRVReady.on`,
+- **Door:** `RutinWizardCover` (`ios/Boop/Rutin/RutinHub.swift`) opens `PRVWizard` when `PorcelanLook.on`,
   else `RTWizard`. Every caller goes through it (Ma card both looks, Rutin page both looks for new and modify, end of
   the Porcelán Indulás, chat plan card, Edzés room, Mezociklus home, Testadatok both looks, Test nudge, Diet settings);
-  only the old onboarding builds `RTWizard` directly (old look). `PRVReady` is a DEBUG launch switch (`-prvReady YES`)
-  and **false in release until row 28b** (Étel · Alvás · Láncaid) ships, so a half-new wizard never reaches the phone.
+  only the old onboarding builds `RTWizard` directly (old look).
 - **No fork:** `RTWizardFlow` (`ios/Boop/Rutin/RutinWizardFlow.swift`) holds every move both looks draw: index and
   saved step, the life-style save on leaving step 3, the stale-programme bounce to Hangsúly, the new-block intake sync,
   the programme template, the one approve (`RTModel.approve()` → `POST /api/seasons/rutin`) with the loader and the
@@ -2702,10 +2701,23 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   Hangsúly (`PRVBudget` heti keret, `PRVTierRow`/`PRVTierSwitch`, „Mit jelentenek?" sheet) and Program
   (`PRVCandidate` with `PRVDayBars`, failure with „Újra") on the shared `NewBlockModel`; Jóváhagyás (`PRVRutinLead`
   with the week marks, one row per part that opens its step, the approve); building and finale. Steps 9–11 embed
-  today's `BlockBuilderPage` (row 21); steps 12–21 show a placeholder never reached while `PRVReady` is off (row 28b).
+  today's `BlockBuilderPage` (row 21).
+- **Étel, Alvás, Láncaid (steps 12–21, row 28b):** `PRVEtel.swift` (Arány: the day's four values live over six styles
+  with their split drawn, own ratio with `PCScale`; Hatás: the week as columns; the Étel show page `pc-ind-konyha`;
+  Étkezés: the verdict on his day, 3–6 keys), `PRVCelok.swift` (goals, the „Napi célok és korlátok" sheet,
+  sensitivities, supplements with their dose split and evidence sheet, own supplement form), `PRVReceptek.swift` (the
+  picked recipes, the fill and workshop sheets, Kamra), `PRVMenu.swift` (day keys, the day against its target, swap =
+  preview only, as before), `PRVAlvas.swift` (the show page `hajnal`, the night plate, fixed end, „Egy napod" built from
+  `RTModel.meals(on:)`, Láncaid as beads). Pure parts and what a tap writes (`stepProtein`, `typeFat`, `stepSleep`,
+  `stepWake`, `switchSupplement`, `stepDose`) live in `PRVFoodLines.swift`.
+- **States of the kitchen reads:** `recipesLoading` · `recipesUnreached` (a failed read is not „0 recept") · empty; a
+  weekly menu is made after the approve only when recipes are picked, and the texts say so. DEBUG launches for the
+  states: `-previewFail op1,op2`, `-previewPantry empty` (`PreviewTransport`).
 - **Tests:** `BoopTests/PRVWizardTests.swift` (chapters, bar marks, Láncaid, range, start line, approve titles, energy
   line, pace, loader and finale lines; the shared moves: Láncaid skip both ways, review without a programme, review
-  rows, stale-programme bounce, back keeps answers).
+  rows, stale-programme bounce, back keeps answers; the food, sleep and chain lines); `BoopTests/PRVApproveTests.swift`
+  (the approve request equals today's for a new and a changed Rutin, a failed or offline approve keeps the answers, a
+  half-done Rutin resumes on its food step).
 
 ### Porcelán Étkezés és recept oldala — one meal's page and the recipe page (row 14, `mezo-r36n9.421.45`, 2026-12-22)
 

@@ -289,7 +289,8 @@ struct PRVEtelKoz: View {
                    text: "Az edzés adja az ingert, a fehérje és az energia az építőanyagot. Most beosztjuk a napjaidat.",
                    mark: PRVLines.mark(.etelKoz, lancaidOn: flow.lancaidOn()), onBack: move.back) {
             PRVFacts(facts: [PRVFact(symbol: "bolt.fill", value: "\(rtNum(d.protein)) g", name: "Fehérje naponta"),
-                             PRVFact(symbol: "dumbbell.fill", value: "\(prvK(d.trainDay)) kcal", name: "Edzésnapon")], hue: .food)
+                             PRVFact(symbol: "dumbbell.fill", value: "\(prvK(d.trainDay)) kcal", name: "Edzésnapon"),
+                             PRVFact(symbol: "fork.knife", value: "\(d.meals)×", name: "Étkezés naponta")], hue: .food)
         } foot: {
             PCStepFoot("Tovább", action: move.next)
         }

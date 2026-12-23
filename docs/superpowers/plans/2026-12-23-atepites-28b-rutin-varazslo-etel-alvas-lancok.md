@@ -69,22 +69,22 @@ sport or rest day).
 
 ## Kész, ha…
 
-- [ ] **Parity:** every row above is elöl or ajtó mögött with a still or a test, or dropped by the owner at the OK;
+- [x] **Parity:** every row above is elöl or ajtó mögött with a still or a test, or dropped by the owner at the OK;
       every control, input, route and state of steps 12–21 exists.
-- [ ] **Same result:** a test compares the approve request of the new and the old wizard; Láncaid habits kept (421.52).
-- [ ] **Switch off:** today's wizard unchanged (tests green, one still).
-- [ ] **Entries:** with the switch on every entry opens the new wizard: Ma card, Rutin page new and Módosítás, end of
+- [x] **Same result:** a test compares the approve request of the new and the old wizard; Láncaid habits kept (421.52).
+- [x] **Switch off:** today's wizard unchanged (tests green, one still).
+- [x] **Entries:** with the switch on every entry opens the new wizard: Ma card, Rutin page new and Módosítás, end of
       Indulás, chat plan card, and a half-done draft resumes on its step.
-- [ ] **Behaviour:** validation per step, back keeps answers, closing mid-way asks and keeps the draft, no recipes,
+- [x] **Behaviour:** validation per step, back keeps answers, closing mid-way asks and keeps the draft, no recipes,
       empty pantry, failed loads, menu generated and swapped, workshop failing, own supplement added and deleted, sleep
       past midnight, approve failing / offline, keyboard on the number and name fields.
-- [ ] **Looks:** light, dark, the largest accessibility text, iPhone SE, Reduce Motion.
-- [ ] **VoiceOver:** every control labelled, moved texts carried by labels.
-- [ ] **Canon and first cut:** `kanon.md`, `docs/IZLES.md`, the ten checks of `elso-valtozat.md` §3 on every screen.
-- [ ] **Gates:** BoopKit and Boop suites; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] **Books (last commit, after rebase):** `terkep.md`, `kanon.md` §10, `kepek.md` if a picture, `docs/IZLES.md` if he
+- [x] **Looks:** light, dark, the largest accessibility text, iPhone SE, Reduce Motion.
+- [x] **VoiceOver:** every control labelled, moved texts carried by labels.
+- [x] **Canon and first cut:** `kanon.md`, `docs/IZLES.md`, the ten checks of `elso-valtozat.md` §3 on every screen.
+- [x] **Gates:** BoopKit and Boop suites; `gen-codemap`; `lint-docs` 0 errors.
+- [x] **Books (last commit, after rebase):** `terkep.md`, `kanon.md` §10, `kepek.md` if a picture, `docs/IZLES.md` if he
       rejects something for good, `boop-ios.md`, roadmap row and milestone, `14-decisions.md`, `CODEMAP.md`.
-- [ ] **Shipped:** fresh review, merged `--no-ff` to main and pushed, issue closed, tracker backup; phone install by the
+- [ ] **Shipped** (all but the phone install, which waits for the owner's word): fresh review, merged `--no-ff` to main and pushed, issue closed, tracker backup; phone install by the
       coordinating session on the owner's word.
 
 ## Amire most adsz engedélyt
@@ -94,3 +94,21 @@ sport or rest day).
 - Képkeret: legfeljebb 0,30 dollár (egy konyhai jelenet, férfi és nő); eddig 11,64 ment el, ezzel legfeljebb 11,94 a
   13 dolláros plafonból.
 - A 9–11. lépés (blokképítő): ha az új még nincs a helyén, a mai nyílik meg a varázslón belül, amíg elkészül.
+
+## Result (2026-12-23)
+
+- Owner's OK: „Mehet, képpel". Built as planned; `PRVReady` is gone, the shared door opens the new wizard with the switch.
+- Checks: BoopKit suite 2233 tests (the two known timing tests of `mezo-r36n9.217` red in the full run, green alone);
+  the app suite and `PRVApproveTests` green; all pages in dark, light, the largest text and on the small iPhone; failed,
+  loading and empty kitchen states; a live run through close, resume, change and approve on the sample data.
+- Fresh-context review: 0 must fix, 7 should fix, 5 minor. Eleven fixed; one kept (below).
+- Not checked: the approve against the real server (a test holds the request equal to today's), the phone.
+
+### Eltérések a tervtől
+
+- An unpicked eating style shows its split as a bar only (VoiceOver says the grams); its grams stand in the tiles on a tap.
+- Waking can be stepped past midnight; it wraps instead of leaving the clock.
+- „Miből áll a heted" no longer promises a week after the approve when no recipe is picked: none is made then, in either look.
+- Unreachable recipes and pantry are said to be unreachable, not empty.
+- DEBUG launches for the failed and empty kitchen reads (`-previewFail`, `-previewPantry empty`).
+- Row 14b's recipe review and row 21's builder were not on main: the fill sheet's „Átnézem" and steps 9–11 open today's.
