@@ -335,7 +335,8 @@ struct KajaRoot: View {
                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
-                          onToday: { pickDay(today) })
+                          onToday: { pickDay(today) },
+                          onRecipes: { recipesMenuOnly = false; sub = .recipes })
                     .refreshable { await reload() }
             } else {
                 KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,

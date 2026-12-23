@@ -25,6 +25,9 @@ struct PEtelPage: View {
     var menu: EvadMenuStore?
     var onWeek: (KajaRoot.Week) -> Void = { _ in }
     var onToday: () -> Void = {}
+    /// The doors of what he keeps, under the search (owner, 2026-12-23): his recipes and his pantry; nil = no tile.
+    var onRecipes: (() -> Void)? = nil
+    var onPantry: (() -> Void)? = nil
 
     @Environment(\.openAccount) private var openAccount
     @Environment(\.pcTabRoot) private var tabRoot
@@ -52,7 +55,7 @@ struct PEtelPage: View {
             // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
             VStack(spacing: PC.gap) {
                 searchDoor
-                PRecipeDoors(onRecipes: { onOpen(.recipes) })   // row 14b; row 15 adds the pantry beside it
+                shelfDoor
             }
             Group {
                 goals
@@ -116,6 +119,16 @@ struct PEtelPage: View {
     }
 
     // MARK: - Search door
+
+    private var shelfDoors: [PMealDoor] {
+        [onRecipes.map { PMealDoor(symbol: PMealDoorRow.recipe, title: "Receptek", action: $0) },
+         onPantry.map { PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", action: $0) }].compactMap { $0 }
+    }
+
+    /// Two doors stand side by side; one alone is a full row like the search above it.
+    @ViewBuilder private var shelfDoor: some View {
+        if shelfDoors.count > 1 { PMealDoorRow(doors: shelfDoors) } else if let one = shelfDoors.first { PRecipeDoor(door: one) }
+    }
 
     private var searchDoor: some View {
         Button { onOpen(.search) } label: {

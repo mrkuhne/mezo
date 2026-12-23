@@ -2,33 +2,24 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The doors of what he keeps** on the Étel page: his recipes and his pantry, one small raised tile each, the name
-/// only. The pantry's tile draws only when its page exists (row 15 hands `onPantry` in).
-struct PRecipeDoors: View {
-    let onRecipes: () -> Void
-    var onPantry: (() -> Void)?
+/// **One door of what he keeps** (his recipes) as a full row under the search on the Étel page; with the pantry beside
+/// it the two are a `PMealDoorRow` instead (`PEtelPage.shelfDoor`).
+struct PRecipeDoor: View {
+    let door: PMealDoor
 
     var body: some View {
-        if let onPantry {
-            PMealDoorRow(doors: [
-                PMealDoor(symbol: PMealDoorRow.recipe, title: "Receptek", action: onRecipes),
-                PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", action: onPantry),
-            ])
-        } else {
-            Button(action: onRecipes) {
-                PCTile(padding: 14) {
-                    HStack(spacing: 12) {
-                        PCGlyphSeat(PMealDoorRow.recipe, hue: .food, size: 40)
-                        Text("Receptek").font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
-                    }
+        Button(action: door.action) {
+            PCTile(padding: 14) {
+                HStack(spacing: 12) {
+                    PCGlyphSeat(door.symbol, hue: .food, size: 40)
+                    Text(door.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                 }
             }
-            .buttonStyle(PCPress())
-            .accessibilityElement(children: .ignore).accessibilityLabel("Receptek").accessibilityHint("Megnyitja a receptjeidet")
-            .accessibilityAddTraits(.isButton)
         }
+        .buttonStyle(PCPress())
+        .accessibilityElement(children: .ignore).accessibilityLabel(door.label ?? door.title).accessibilityAddTraits(.isButton)
     }
 }
 
