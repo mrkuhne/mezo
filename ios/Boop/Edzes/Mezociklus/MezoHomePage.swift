@@ -42,6 +42,8 @@ struct MezoHomePage: View {
     /// The new look's home shows the week's proposal and opens its review.
     @State var weekReview: WeekReviewModel?
     @State var reviewOpen = false
+    @State var reviewPlace: PMcReviewPlace = .waiting
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     struct Confirm: Identifiable {
         let id = UUID()
@@ -161,6 +163,7 @@ struct MezoHomePage: View {
         }
         .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load(); onChanged() } }
+                .pcOwnFoot()
                 .vkPage()
         }
         .navigationDestination(item: Binding(get: { reportId.map(MezoReportRoute.init) }, set: { reportId = $0?.id })) { r in

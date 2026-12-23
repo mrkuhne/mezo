@@ -113,3 +113,16 @@ Ticked on home, library, details, report and weekly review: 1, 2, 3, 4, 5, 6, 7,
 - Picture budget 0 USD.
 - Files: `ios/Boop/Porcelan/Mezociklusok/**`; the body pick in the six old files of this area; the shared books.
 - The seven drops and the three defaults above.
+
+## The owner's OK
+
+„Mehet", typed by the owner in this row's session (2026-12-23): look, plan, the seven drops and the three defaults.
+
+## Eltérések a tervtől
+
+- **The tab bar steps aside.** Inside the Edzés tab the floating bar lay over the two buttons at the foot of the weekly review
+  and of a block's details. New small part `pcOwnFoot()` (`BoopDesign/Porcelan/PCOwnFoot.swift`), one set in `PCChromeState`
+  and one condition in `PorcelanShell`: a page with its own foot hides the bar while it is on screen.
+- The details' menu is a short sheet (it was half empty), full height again at the accessibility sizes.
+- An error over the foot's buttons stands on its own card, because the page scrolls under it.
+- The details' lead button says „Pillanat…" while it works; „Indul…" was wrong while deleting.

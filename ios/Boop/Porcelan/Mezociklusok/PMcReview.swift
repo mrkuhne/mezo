@@ -115,8 +115,12 @@ private struct PMcReviewMuscle: View {
                 }
             } foot: {
                 if !review.isOpen || open == 0 {
-                    PKozbenButton(title: "Tovább", action: next)
-                        .accessibilityHint(review.isOpen ? "\(yes) elfogadva, \(lines.count - yes) marad" : "")
+                    VStack(spacing: 8) {
+                        if review.isOpen, lines.count > 1 {
+                            Text("\(yes) elfogadva, \(lines.count - yes) marad").font(PCFont.footnote).foregroundStyle(PC.ink2)
+                        }
+                        PKozbenButton(title: "Tovább", action: next)
+                    }
                 } else {
                     PMcBesideOrBelow(spacing: 10) {
                         PKozbenButton(title: open == lines.count ? (lines.count == 1 ? "Marad" : "Marad mind") : "A többi marad", primary: false) {
@@ -183,7 +187,7 @@ private struct PMcReviewLine: View {
 
     private var why: String? {
         let reasons = line.reasons.isEmpty ? nil : line.reasons.joined(separator: ", ").capitalizedFirst + "."
-        return [line.note, reasons].compactMap { $0 }.joined(separator: " ").nilIfEmpty
+        return [line.note, reasons].compactMap { $0 }.map(PEdzesText.atlas).joined(separator: " ").nilIfEmpty
     }
 
     @ViewBuilder private var answers: some View {
@@ -221,7 +225,7 @@ struct PMcChange {
         case .reps(let a, let b): (from, to) = ("\(a) ismétlés", "\(b) ismétlés")
         case .technique(let a, let b, let challenge): (from, to) = (a.name.lowercased(), challenge ? "Kihívás" : b.name)
         case .repRange(let a, let b): (from, to) = ("\(a) ismétlés", "\(b) ismétlés")
-        case .other(let a, let b): (from, to) = (n(a), n(b))
+        case .other(let a, let b): (from, to) = (n(a), "\(n(b)) (változás)")
         }
     }
 }

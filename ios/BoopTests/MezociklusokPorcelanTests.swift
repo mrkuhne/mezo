@@ -59,10 +59,43 @@ struct MezociklusokPorcelanTests {
         #expect(PMcChange(.sets(from: 2, to: 3)).to == "3 sorozat")
         #expect(PMcChange(.weight(from: 62.5, to: 65)).from == "62,5 kg")
         #expect(PMcChange(.reps(from: 11, to: 12)).to == "12 ismétlés")
+        // a kind this build does not know still says that it is a change
+        #expect(PMcChange(.other(from: 2, to: 3)).to == "3 (változás)")
     }
 
     @Test func everyMuscleHasAScene() {
+        let known: Set = ["hat", "vall", "mell", "kar", "lab", "far"]
+        for muscle in WeekReview.bodyOrder { #expect(known.contains(PMc.scene(muscle)), "\(muscle)") }
         #expect(PMc.scene("back") == "hat")
         #expect(PMc.scene("something-new") == "torzs")
+    }
+
+    /// A paused block and the same block running again share an id: the resume must still ask for the week's proposal.
+    @Test func aResumeReadsTheWeeksProposalAgain() {
+        #expect(PMcWords.reviewKey(.running(card(.running))) == "c")
+        #expect(PMcWords.reviewKey(.paused(card(.paused), days: 3)) == nil)
+        #expect(PMcWords.reviewKey(.plannedOnly(card(.planned))) == nil)
+        #expect(PMcWords.reviewKey(.empty) == nil)
+    }
+
+    private func report(_ adherence: String) throws -> WireReport {
+        try JSONDecoder().decode(WireReport.self, from: Data(#"{"mesocycleId":"c","adherence":\#(adherence)}"#.utf8))
+    }
+
+    /// A six week block closed in its second week did not finish all six; without a report the bars claim nothing.
+    @Test func aClosedRunCountsOnlyTheWeeksItFinished() throws {
+        #expect(PMcWords.now(card(.closed), report: try report(#"{"completedWeeks":2,"plannedWeeks":5}"#)) == 3)
+        #expect(PMcWords.now(card(.closed), report: try report(#"{"completedWeeks":9}"#)) == 6)
+        #expect(PMcWords.now(card(.closed), report: nil) == 0)
+        #expect(PMcWords.now(card(.paused, pausedWeek: 3), report: nil) == 3)
+    }
+
+    @Test func theResultSaysOnlyWhatIsKnown() throws {
+        let whole = try #require(try report(#"{"plannedSessions":17,"completedSessions":15,"plannedWeeks":6,"completedWeeks":6}"#).adherence)
+        #expect(PMcWords.result(whole) == ["15 edzés kész a 17-ből", "6 hét a 6-ból"])
+        let half = try #require(try report(#"{"completedSessions":15}"#).adherence)
+        #expect(PMcWords.result(half).isEmpty)
+        #expect(PMcWords.runs(0) == "még nem futott")
+        #expect(PMcWords.runs(3) == "3 alkalommal futott")
     }
 }

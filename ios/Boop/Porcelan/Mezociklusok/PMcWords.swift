@@ -22,6 +22,32 @@ enum PMcWords {
         }
     }
 
+    /// The block whose weekly proposal the home reads; nil while none runs. A paused block keeps its id, so a resume has to
+    /// change this value for the proposal to be read again.
+    static func reviewKey(_ state: MezoHomeState) -> String? {
+        if case .running(let c) = state { c.id } else { nil }
+    }
+
+    /// The week the bars count from: the ones before it are done. A closed run counts the weeks it really finished; when
+    /// nobody knows, the bars claim nothing.
+    static func now(_ c: MezoCard, report: WireReport?) -> Int {
+        switch c.kind {
+        case .running: c.currentWeek
+        case .paused: c.pausedWeek ?? c.currentWeek
+        case .closed: report?.adherence?.completedWeeks.map { min($0, c.weeks) + 1 } ?? 0
+        default: 0
+        }
+    }
+
+    /// How often a template has run.
+    static func runs(_ n: Int) -> String { n == 0 ? "még nem futott" : "\(n) alkalommal futott" }
+
+    /// „15 edzés kész a 17-ből", „6 hét a 6-ból".
+    static func result(_ a: WireReport.Adherence) -> [String] {
+        [a.completedSessions.flatMap { d in a.plannedSessions.map { "\(d) edzés kész \(mezoOf($0))" } },
+         a.completedWeeks.flatMap { d in a.plannedWeeks.map { "\(d) hét \(mezoOf($0))" } }].compactMap { $0 }
+    }
+
     static func weekTitle(_ c: MezoCard, _ w: Int, now: Int) -> String {
         let light = PMc.isLight(c, w)
         if c.kind != .planned, w == now {

@@ -6,6 +6,9 @@ import BoopDesign
 // next step, the weeks with the picked one in words, the week's proposal when there is one, and the few things he can do.
 // Starting, restarting and closing belong to the Rutin; they show here only while the Rutin is off, as in the old look.
 
+/// Where the week's proposal stands on the home: the rows wait for it a moment, a late one goes under them.
+enum PMcReviewPlace { case waiting, above, below }
+
 extension MezoHomePage {
     var porcelainFace: some View {
         PMcPage(onBack: onBack) {
@@ -21,11 +24,16 @@ extension MezoHomePage {
                 if let c = current {
                     pLead(c)
                     pWeeks(c)
-                    if case .running = state, let weekReview {
-                        WeekReviewEntrance(model: weekReview, hue: hue) { reviewOpen = true }
-                            .transition(.opacity)
+                    switch pPlace {
+                    case .waiting:
+                        PCTile { PCBone(height: 120, radius: 14) }.accessibilityHidden(true)
+                    case .above:
+                        pReview
+                        pActions(c)
+                    case .below:
+                        pActions(c)
+                        pReview
                     }
-                    pActions(c)
                 } else {
                     pEmpty
                 }
@@ -33,8 +41,13 @@ extension MezoHomePage {
         } foot: {
             EmptyView()
         }
-        .animation(PCMotion.component, value: weekReview?.phase)
-        .task(id: model.groups.running?.id) { await loadWeekReview() }
+        .animation(reduceMotion ? nil : PCMotion.component, value: weekReview?.phase)
+        .task(id: PMcWords.reviewKey(state)) { await loadWeekReview() }
+        // a slow answer must not push the rows away under his finger: they stop waiting, and the card comes under them
+        .task(id: PMcWords.reviewKey(state)) {
+            try? await Task.sleep(for: .seconds(1.5))
+            if !Task.isCancelled, reviewPlace == .waiting { reviewPlace = .below }
+        }
         // answered here or on its page: the plan itself changed, so the home and the Edzés tab read it again
         .onChange(of: weekReview?.review?.isOpen) { old, new in
             if old == true, new == false { Task { await model.load(); onChanged() } }
@@ -49,12 +62,29 @@ extension MezoHomePage {
 
     /// Runs at every arrival on the page. The one on show stays until the fresh one is here, so the card never blinks out.
     private func loadWeekReview() async {
-        guard case .running = state else { weekReview = nil; return }
+        guard PMcWords.reviewKey(state) != nil else { weekReview = nil; reviewPlace = .waiting; return }
+        let shown = weekReview, before = shown?.review
+        reviewPlace = shown == nil ? .waiting : .above
         let fresh = WeekReviewModel(client: plan)
         await fresh.load()
         guard !Task.isCancelled else { return }
-        if case .failed = fresh.phase, weekReview != nil { return }
+        if reviewPlace == .waiting { reviewPlace = .above }
+        if let shown {
+            // answered, being sent or open in front of him since: that is newer than this answer
+            if reviewOpen || shown.sending || shown.review != before { return }
+            if case .failed = fresh.phase { return }
+        }
         weekReview = fresh
+    }
+
+    /// Only a running block has a weekly proposal to wait for.
+    private var pPlace: PMcReviewPlace { PMcWords.reviewKey(state) == nil ? .above : reviewPlace }
+
+    @ViewBuilder private var pReview: some View {
+        if case .running = state, let weekReview {
+            WeekReviewEntrance(model: weekReview, hue: hue) { reviewOpen = true }
+                .transition(.opacity)
+        }
     }
 
     @ViewBuilder private var pNotes: some View {

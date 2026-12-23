@@ -80,6 +80,7 @@ struct MezoDetailPage: View {
         }
         .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load() } }
+                .pcOwnFoot()
                 .vkPage()
         }
     }

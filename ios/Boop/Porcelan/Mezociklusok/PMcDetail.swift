@@ -44,14 +44,7 @@ extension MezoDetailPage {
         }
     }
 
-    private var pNow: Int {
-        switch card.kind {
-        case .running: card.currentWeek
-        case .paused: card.pausedWeek ?? card.currentWeek
-        case .closed: card.weeks + 1
-        default: 0
-        }
-    }
+    private var pNow: Int { PMcWords.now(card, report: report) }
 
     // MARK: lead
 
@@ -63,7 +56,7 @@ extension MezoDetailPage {
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                 Text(pSentence).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                if closed || card.kind == .template, !card.dateText.isEmpty {
+                if card.kind != .planned || model.groups.running?.kind == .paused, !card.dateText.isEmpty {
                     Text(card.dateText).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
             }

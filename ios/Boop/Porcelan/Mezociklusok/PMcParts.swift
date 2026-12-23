@@ -181,8 +181,11 @@ struct PMcWeekBars: View {
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
 
+    /// The week he is in; a closed run has none.
+    private var at: Int? { card.kind == .closed ? nil : now }
+
     private func spoken(_ n: Int) -> String {
-        let state = now == 0 ? "" : n < now ? ", kész" : n == now ? (card.kind == .paused ? ", itt állt meg" : ", most") : ""
+        let state = now == 0 ? "" : n < now ? ", kész" : n == at ? (card.kind == .paused ? ", itt állt meg" : ", most") : ""
         return "\(n). hét\(PMc.isLight(card, n) ? ", könnyítő" : "")\(state)"
     }
 
@@ -191,8 +194,8 @@ struct PMcWeekBars: View {
         return VStack(spacing: 6) {
             bar(n).frame(height: max(16, height * load))
             Text("\(n)")
-                .font(.system(.footnote, design: .rounded).weight(n == picked || n == now ? .bold : .medium))
-                .foregroundStyle(n == picked ? PC.onAction : n == now ? PC.warmDeep : PC.ink2)
+                .font(.system(.footnote, design: .rounded).weight(n == picked || n == at ? .bold : .medium))
+                .foregroundStyle(n == picked ? PC.onAction : n == at ? PC.warmDeep : PC.ink2)
                 .frame(minWidth: 26, minHeight: 26)
                 .background { if n == picked { Circle().fill(PC.action) } }
         }
@@ -201,9 +204,9 @@ struct PMcWeekBars: View {
 
     @ViewBuilder private func bar(_ n: Int) -> some View {
         let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        if n == now, card.kind == .paused {
+        if n == at, card.kind == .paused {
             shape.fill(PC.load.opacity(0.38)).overlay(shape.strokeBorder(PC.load, lineWidth: 2))
-        } else if n == now {
+        } else if n == at {
             shape.fill(LinearGradient(colors: [PC.warm, PC.load], startPoint: .top, endPoint: .bottom))
                 .overlay(shape.strokeBorder(LinearGradient(colors: [PC.rim, PC.rim.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1))
                 .shadow(color: PC.load.opacity(0.4), radius: 8, y: 4)
@@ -232,8 +235,23 @@ struct PMcRow: View {
     @Environment(\.isEnabled) private var enabled
     var body: some View {
         Button(action: action) {
-            PCShelfRow(symbol: symbol, hue: PMc.hue, title: title, line: line, opens: opens) { EmptyView() }
+            if destructive {
+                HStack(spacing: 12) {
+                    PCGlyphSeat(symbol, hue: PMc.hue, size: 38)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+                        if let line {
+                            Text(line).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10).frame(minHeight: 56)
                 .contentShape(Rectangle())
+            } else {
+                PCShelfRow(symbol: symbol, hue: PMc.hue, title: title, line: line, opens: opens) { EmptyView() }
+                    .contentShape(Rectangle())
+            }
         }
         .buttonStyle(PCPress())
         .opacity(enabled ? 1 : 0.5)
@@ -275,7 +293,12 @@ struct PMcLibraryCard: View {
     }
 
     private var line: String {
-        let result = mezoReportLine(report)
+        let brought = mezoReportLine(report)
+        let result = switch card.kind {
+        case .template: PMcWords.runs(card.runCount)
+        case .closed where brought.isEmpty: card.hasReport ? "zárójelentés" : "nincs jelentés"
+        default: brought
+        }
         return [mezoLine(card), card.dateText, result].filter { !$0.isEmpty }.joined(separator: " · ")
     }
 

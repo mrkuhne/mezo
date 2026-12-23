@@ -44,8 +44,8 @@ extension MezoReportPage {
                         Text("\(pct) %").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                     }
-                    if let a = r.adherence, let done = a.completedSessions, let planned = a.plannedSessions {
-                        Text("\(done) edzés kész \(mezoOf(planned))").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    if let done = r.adherence.map(PMcWords.result), !done.isEmpty {
+                        Text(done.joined(separator: ", ")).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -69,7 +69,7 @@ extension MezoReportPage {
     private var pAtlas: (String, Bool) {
         switch model.aiState {
         case .pending: ("Atlas még írja, pár perc és itt lesz.", true)
-        case .ready(let text): (text, false)
+        case .ready(let text): (PEdzesText.atlas(text), false)
         case .off: ("Atlas értékelése ki van kapcsolva, ezért ehhez nem írt.", true)
         case .failed: ("Atlas most nem tudta megírni az értékelést.", true)
         }
