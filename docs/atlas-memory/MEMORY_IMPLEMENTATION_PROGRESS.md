@@ -744,7 +744,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     after an idle gap (1 693 ms against 186 ms). No LLM reranker on the chat path.
   - `.485.22` (thresholds on real vectors) joins the phase as 4.5.
 
-### 2026-12-23 · 4.1 Egységes keret · merge MERGE_SHA (mezo-r36n9.485.12)
+### 2026-12-23 · 4.1 Egységes keret · merge b6f7c1795 (mezo-r36n9.485.12)
 
 - **What changed (switch `context-budget` / `MEZO_ATLAS_CONTEXT_BUDGET`, off everywhere):** new package
   `companion/context` (`ContextPlan`, `ContextBudget`, `ContextManifest`); `RecallPlan` on the recall request; short
@@ -771,4 +771,5 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Evidence:** full suite 11 542 tests, one error: the `trust` eval row lost its database socket. After the review fixes
   every touched area, `ArchitectureTest` and all 12 eval rows ran again: 1 842 tests, 0 failures (`trust` included), no
   committed metric changed.
-- **Shipped:** SHIPPED
+- **Shipped:** merge `b6f7c1795`, v3.147.0 live 2026-12-23: the switch is off (not set in the deployment), the new column is
+  there and empty, no error in the log.
