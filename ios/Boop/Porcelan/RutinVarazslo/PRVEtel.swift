@@ -140,7 +140,7 @@ struct PRVArany: View {
 
     private var custom: some View {
         VStack(spacing: 14) {
-            PCStepper(label: "Fehérje", value: "\(rtDec(d.customProtein)) g/kg",
+            PRVStepper(label: "Fehérje", value: "\(rtDec(d.customProtein)) g/kg",
                       onDown: { d.customProtein = max(1.6, d.customProtein - 0.1) }, onUp: { d.customProtein = min(2.6, d.customProtein + 0.1) })
             VStack(alignment: .leading, spacing: 10) {
                 PRVGroupHead(title: "Zsír aránya")
@@ -152,6 +152,37 @@ struct PRVArany: View {
             }
         }
         .padding(.top, 2)
+    }
+}
+
+/// `PCStepper`, with its name above the amount at the accessibility sizes, where the two do not fit side by side.
+struct PRVStepper: View {
+    let label: String
+    let value: String
+    let onDown: () -> Void
+    let onUp: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
+                HStack(spacing: 8) {
+                    PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
+                    Text(value).font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                        .lineLimit(1).minimumScaleFactor(0.5).frame(maxWidth: .infinity)
+                    PCRoundButton("plus", label: "Több", size: 40, action: onUp)
+                }
+            }
+            .padding(16)
+            .background { PCRaised(radius: 24) }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(label).accessibilityValue(value)
+            .accessibilityAdjustableAction { a in
+                switch a { case .increment: onUp(); case .decrement: onDown(); default: break }
+            }
+        } else {
+            PCStepper(label: label, value: value, onDown: onDown, onUp: onUp)
+        }
     }
 }
 
@@ -255,6 +286,7 @@ struct PRVEtelKoz: View {
 /// 14 · „Hányszor eszel egy nap?" How good the split is, drawn on his day; then the number, and the meals it gives.
 struct PRVEtkezes: View {
     @Environment(RTModel.self) private var d
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let v = d.verdict
@@ -262,10 +294,14 @@ struct PRVEtkezes: View {
             PRVKeys(options: [3, 4, 5, 6], selected: d.meals, name: { "\($0)" }, under: { $0 == 4 ? "ajánlott" : nil },
                     spoken: { "\($0) étkezés\($0 == 4 ? ", ajánlott" : "")" }) { d.meals = $0 }
             VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .top, spacing: 10) {
-                    Text(v.reason).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    PCStatusPill(v.label, hue: v.level == .optimal ? .recovery : v.level == .acceptable ? .food : .load)
+                let pill = PCStatusPill(v.label, hue: v.level == .optimal ? .recovery : v.level == .acceptable ? .food : .load)
+                let reason = Text(v.reason).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if typeSize.isAccessibilitySize {
+                    pill
+                    reason
+                } else {
+                    HStack(alignment: .top, spacing: 10) { reason; pill }
                 }
                 PRVMealRail()
             }
@@ -273,7 +309,7 @@ struct PRVEtkezes: View {
             .background { PCPressed(radius: PC.wellRadius) }
             .accessibilityElement(children: .combine)
             VStack(alignment: .leading, spacing: 10) {
-                PRVGroupHead(title: "Egy edzésnapod, étkezésenként \(rtNum(d.protein / Double(max(d.meals, 1)))) g fehérjével")
+                PRVGroupHead(title: "Egy edzésnapod, étkezésenként \(rtNum(d.protein / Double(max(d.meals, 1))))\u{00A0}g fehérjével")
                 VStack(spacing: 0) {
                     ForEach(Array(d.mealPlan.enumerated()), id: \.element.id) { i, m in
                         if i > 0 { PCRule(inset: 66) }
@@ -290,7 +326,7 @@ struct PRVEtkezes: View {
         HStack(spacing: 12) {
             PCGlyphSeat(m.training ? "dumbbell.fill" : "fork.knife", hue: m.training ? .load : .food, size: 38)
             VStack(alignment: .leading, spacing: 1) {
-                Text(m.name).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                Text(PRVLines.shown(m.name)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 if m.training, m.line != m.name.lowercased(), !m.name.hasPrefix("Edzés előtti") {
                     Text(m.line).font(PCFont.footnote).foregroundStyle(PC.ink2)
                 }
@@ -300,7 +336,7 @@ struct PRVEtkezes: View {
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(m.time), \(m.name), \(m.line)")
+        .accessibilityLabel("\(m.time), \(PRVLines.shown(m.name)), \(m.line)")
     }
 }
 

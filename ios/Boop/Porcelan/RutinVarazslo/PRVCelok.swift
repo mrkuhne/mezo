@@ -9,10 +9,19 @@ struct PRVNameChips: View {
     let items: [(key: String, name: String)]
     let on: (String) -> Bool
     let toggle: (String) -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
-        RTFlow(items: items.map(\.key)) { i in
-            PCChip(items[i].name, selected: on(items[i].key)) { toggle(items[i].key) }
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) { ForEach(items.indices, id: \.self) { chip($0) } }
+        } else {
+            RTFlow(items: items.map(\.key)) { chip($0) }
         }
+    }
+    /// A long product name is cut, so its chip never runs off the page; VoiceOver reads it whole.
+    private func chip(_ i: Int) -> some View {
+        let n = items[i].name
+        return PCChip(n.count > 32 ? n.prefix(31).trimmingCharacters(in: .whitespaces) + "…" : n, selected: on(items[i].key)) { toggle(items[i].key) }
+            .accessibilityLabel(n)
     }
 }
 
@@ -125,6 +134,8 @@ struct PRVGoalsSheet: View {
         }
     }
 
+    /// The group's head already says „legalább ennyi".
+    private func why(_ g: RTGoalLine) -> String { g.why.replacingOccurrences(of: "legalább ennyi: ", with: "") }
     private func fmt(_ v: Double, _ g: RTGoalLine) -> String { (g.step < 1 ? rtDec(v) : rtNum(v)) + "\u{00A0}" + g.unit }
 
     private func row(_ g: RTGoalLine) -> some View {
@@ -144,12 +155,12 @@ struct PRVGoalsSheet: View {
                 }
             }
             .frame(height: 8)
-            Text(same ? g.why : "ajánlott: \(fmt(rec, g))").font(PCFont.footnote).foregroundStyle(same ? PC.ink2 : PCHue.food.text)
+            Text(same ? why(g) : "ajánlott: \(fmt(rec, g))").font(PCFont.footnote).foregroundStyle(same ? PC.ink2 : PCHue.food.text)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(g.name), \(g.limit ? "legfeljebb" : "legalább") \(fmt(v, g)). \(same ? g.why : "Ajánlott: \(fmt(rec, g))"). Forrás: \(g.source)")
+        .accessibilityLabel("\(g.name), \(g.limit ? "legfeljebb" : "legalább") \(fmt(v, g)). \(same ? why(g) : "Ajánlott: \(fmt(rec, g))"). Forrás: \(g.source)")
         .accessibilityAdjustableAction { a in
             switch a { case .increment: up(); case .decrement: down(); default: break }
         }
@@ -170,14 +181,17 @@ struct PRVGoalsSheet: View {
 /// 16 · „Mit szedsz mellé?" Four that have evidence behind them, each its own card, and his own ones.
 struct PRVKiegeszitok: View {
     @Environment(RTModel.self) private var d
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var why = false
     @State private var adding = false
 
     var body: some View {
         PRVStep(step: .kiegeszitok, title: "Mit szedsz mellé?") {
-            ForEach(RutinSupplementKind.all, id: \.key) { card($0) }
-            ForEach(d.ownSupplements, id: \.key) { own($0) }
-            PRVDoor(symbol: "pills.fill", title: "Saját kiegészítő", line: "Amit ezeken felül szedsz") { adding = true }
+            VStack(spacing: 10) {
+                ForEach(RutinSupplementKind.all, id: \.key) { card($0) }
+                ForEach(d.ownSupplements, id: \.key) { own($0) }
+                PRVDoor(symbol: "pills.fill", title: "Saját kiegészítő", line: "Amit ezeken felül szedsz") { adding = true }
+            }
             PCSecondaryButton("Miért pont ezek?") { why = true }
         }
         .sheet(isPresented: $why) { PRVSuppWhySheet().pcSheetStyle([.large]) }
@@ -211,13 +225,16 @@ struct PRVKiegeszitok: View {
         let up = { var n = s; n.gramsPerDay = min(kind.max, amount + kind.step); d.setSupplement(n) }
         let l = PRVLines.doses(kind, amount: amount, meals: d.mealPlan.map(\.name))
         let when = l.count == 1 ? "Naponta, \(l[0].at)" : "Naponta"
-        return HStack(spacing: 8) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+        return layout {
             Text(when).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 6)
-            PCRoundButton("minus", label: "Kevesebb", size: 40, action: down)
-            Text("\(rtNum(amount)) \(kind.unit)").font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-                .frame(minWidth: 84).lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
-            PCRoundButton("plus", label: "Több", size: 40, action: up)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+                PCRoundButton("minus", label: "Kevesebb", size: 40, action: down)
+                Text("\(rtNum(amount)) \(kind.unit)").font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                    .frame(minWidth: 84).lineLimit(1).minimumScaleFactor(0.7).contentTransition(.numericText())
+                PCRoundButton("plus", label: "Több", size: 40, action: up)
+            }
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(when): \(rtNum(amount)) \(kind.unit)")

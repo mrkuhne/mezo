@@ -91,8 +91,17 @@ extension PRVLines {
 
     /// „reggelihez": what a dose goes with, in a whole word.
     static func withMeal(_ name: String) -> String {
-        ["Reggeli": "reggelihez", "Tízórai": "tízóraihoz", "Ebéd": "ebédhez", "Uzsonna": "uzsonnához", "Vacsora": "vacsorához",
-         "Edzés előtti": "edzés előtt", "Késő esti": "késő este"][name] ?? name.lowercased()
+        let words = ["Reggeli": "reggelihez", "Tízórai": "tízóraihoz", "Ebéd": "ebédhez", "Uzsonna": "uzsonnához",
+                     "Vacsora": "vacsorához", "Edzés előtti": "edzés előtt", "Késő esti": "késő este"]
+        if let w = words[name] { return w }
+        // „Reggeli 2": the second of the same name
+        if let n = name.last, n.isNumber, let w = words[String(name.dropLast(2))] { return "\(n). \(w)" }
+        return name.lowercased()
+    }
+    /// „Reggeli 2" of the shared meal plan as he would say it: „2. reggeli".
+    static func shown(_ name: String) -> String {
+        guard let n = name.last, n.isNumber, name.dropLast().hasSuffix(" ") else { return name }
+        return "\(n). \(name.dropLast(2).lowercased())"
     }
     /// The doses of a supplement and the meal each goes with.
     static func doses(_ kind: RutinSupplementKind, amount: Double, meals: [String]) -> [(amount: String, at: String)] {
@@ -106,7 +115,11 @@ extension PRVLines {
     /// A day of his by its real times: waking, his meals, the session of that day type, going to bed.
     static func moments(_ type: PRVDayType, wake: Int, bed: Int, meals: [Int], session: (Int, Int)?, sport: (start: Int, minutes: Int, name: String)) -> [PRVMoment] {
         var l = [PRVMoment(kind: .wake, at: clock(wake, moved: 0), name: "Ébredés")]
-        l += meals.sorted().map { PRVMoment(kind: .meal, at: $0, minutes: 30, name: mealName($0)) }
+        var seen: [String: Int] = [:]
+        l += meals.sorted().map { t in
+            let n = mealName(t); seen[n, default: 0] += 1
+            return PRVMoment(kind: .meal, at: t, minutes: 30, name: shown(seen[n]! > 1 ? "\(n) \(seen[n]!)" : n))
+        }
         if type == .gym, let s = session { l.append(PRVMoment(kind: .training, at: s.0, minutes: s.1 - s.0, name: "Edzés")) }
         if type == .sport { l.append(PRVMoment(kind: .sport, at: sport.start, minutes: sport.minutes, name: sport.name)) }
         l.append(PRVMoment(kind: .bed, at: clock(bed, moved: 0), name: "Lefekvés"))

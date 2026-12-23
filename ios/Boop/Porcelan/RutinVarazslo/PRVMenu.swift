@@ -9,6 +9,7 @@ import BoopDesign
 struct PRVMenu: View {
     @Environment(RTModel.self) private var d
     @Environment(PRVMemo.self) private var memo
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var day = 0
 
     private var meals: Int { max(d.meals, 1) }
@@ -17,7 +18,8 @@ struct PRVMenu: View {
     var body: some View {
         PRVStep(step: .menu, title: "Így nézne ki egy heted", why: d.pickedRecipes.isEmpty ? nil : "Ez még előnézet: a hetet és a bevásárlólistát jóváhagyás után állítom össze.") {
             if d.pickedRecipes.isEmpty {
-                Text("Nem választottál receptet. Lépj vissza párért, vagy menj tovább: a hetet a meglévő receptjeidből rakom össze.")
+                Text(d.recipes.isEmpty ? "Még nincs recepted, ezért nincs mit megmutatnom. A receptek lépésénél írok neked párat, ha kéred."
+                     : "Nem választottál receptet. Lépj vissza párért, vagy menj tovább: a hetet a meglévő receptjeidből rakom össze.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 days
@@ -72,7 +74,8 @@ struct PRVMenu: View {
     }
     private func energy(_ kcal: Double, _ target: Double) -> some View {
         (Text(prvK(kcal)).font(PCFont.number(26, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-         + Text(" / \(prvK(target)) kcal").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)).lineLimit(1)
+         + Text(" / \(prvK(target)) kcal").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)).lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .fixedSize(horizontal: false, vertical: true)
     }
     private func bar(_ name: String, _ v: Double, _ target: Double, _ hue: PCHue) -> some View {
         VStack(spacing: 5) {
@@ -86,7 +89,7 @@ struct PRVMenu: View {
     }
 
     @ViewBuilder private func slot(_ meal: Int) -> some View {
-        let names = d.mealPlan.map(\.name), name = meal < names.count ? names[meal] : "Étkezés"
+        let names = d.mealPlan.map { PRVLines.shown($0.name) }, name = meal < names.count ? names[meal] : "Étkezés"
         if let r = recipe(day, meal) {
             let s = r.perServing
             VStack(alignment: .leading, spacing: 12) {

@@ -194,6 +194,9 @@ struct PRVWizardTests {
         let d = PRVLines.doses(creatine, amount: 10, meals: ["Reggeli", "Ebéd", "Vacsora"])
         #expect(d.map(\.amount) == ["5 g", "5 g"] && d.map(\.at) == ["reggelihez", "ebédhez"])
         #expect(PRVLines.doses(caffeine, amount: 200, meals: ["Reggeli"]).map(\.at) == ["edzés előtt"])
+        #expect(PRVLines.withMeal("Reggeli 2") == "2. reggelihez")
+        #expect(PRVLines.shown("Reggeli 2") == "2. reggeli")
+        #expect(PRVLines.shown("Ebéd") == "Ebéd")
     }
 
     @Test func aDayShowsOnlyHisOwnTimes() {

@@ -31,7 +31,7 @@ struct PRVAlvas: View {
         PRVStep(step: .alvas, title: "Mennyit aludj?") {
             PRVNight()
             VStack(alignment: .leading, spacing: 10) {
-                PCStepper(label: "Alvás", value: PRVLines.hours(d.sleep),
+                PRVStepper(label: "Alvás", value: PRVLines.hours(d.sleep),
                           onDown: { d.sleepSet = max(360, d.sleep - 15) }, onUp: { d.sleepSet = min(570, d.sleep + 15) })
                 Text(PRVLines.sleepWhy(diff: diff, sessions: d.gym + d.volley)).font(PCFont.footnote)
                     .foregroundStyle(diff < 0 ? PCHue.load.text : PC.ink2).fixedSize(horizontal: false, vertical: true)
@@ -41,7 +41,7 @@ struct PRVAlvas: View {
                 PRVGroupHead(title: "Melyik legyen fix?")
                 PRVKeys(options: [0, 1], selected: d.anchor, name: { $0 == 0 ? "Az ébredés" : "A lefekvés" },
                         spoken: { $0 == 0 ? "Az ébredés legyen fix" : "A lefekvés legyen fix" }) { d.anchor = $0 }
-                PCStepper(label: d.anchor == 0 ? "Ébredés" : "Lefekvés", value: d.anchor == 0 ? rtTime(d.wake) : d.bedtime,
+                PRVStepper(label: d.anchor == 0 ? "Ébredés" : "Lefekvés", value: d.anchor == 0 ? rtTime(d.wake) : d.bedtime,
                           onDown: { d.wake = PRVLines.clock(d.wake, moved: -15) }, onUp: { d.wake = PRVLines.clock(d.wake, moved: 15) })
             }
             PRVDoor(symbol: "calendar", title: "Egy napod", line: "Az étkezéseiddel és az edzéseddel") { showDay = true }
