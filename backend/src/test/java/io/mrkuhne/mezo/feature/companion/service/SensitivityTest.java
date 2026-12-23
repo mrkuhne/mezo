@@ -1,0 +1,108 @@
+package io.mrkuhne.mezo.feature.companion.service;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.List;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** Atlas 4.2: the label-quality set — invented HU/EN lines through the code floor alone (no model label). */
+class SensitivityTest {
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            // special: belief
+            "special|Vasárnaponként templomba járok", "special|Református vagyok", "special|Hiszek Istenben",
+            "special|Minden este imádkozom", "special|Ateista vagyok", "special|A gyülekezetben segítek",
+            "special|I go to church on Sundays", "special|I was raised Catholic", "special|My faith matters to me",
+            "special|I pray every morning",
+            // special: politics
+            "special|A legutóbbi választáson nem szavaztam", "special|Politikai vitákba nem megyek bele",
+            "special|Tüntetésen voltam szombaton", "special|A kormányt nem kedvelem", "special|I voted last spring",
+            "special|I volunteer in the election office", "special|I joined a protest",
+            // special: intimacy
+            "special|Biszexuális vagyok", "special|Csökkent a libidóm", "special|A szexuális életemről írtam",
+            "special|I am gay", "special|I came out as lesbian", "special|My sex life changed",
+            // relationship
+            "relationship|A feleségemmel összevesztünk", "relationship|Szakítottam Lillával",
+            "relationship|Randizni kezdtem valakivel", "relationship|Anyámmal ritkán beszélek",
+            "relationship|A barátnőm új városba költözik", "relationship|Válófélben vagyunk",
+            "relationship|A testvérem kölcsönkért", "relationship|A főnököm igazságtalan volt velem",
+            "relationship|Szerelmes vagyok", "relationship|A családomnál töltöttem a hétvégét",
+            "relationship|Az esküvőnket tervezzük", "relationship|Féltékeny voltam tegnap",
+            "relationship|My wife and I argued", "relationship|We broke up in May",
+            "relationship|I started dating someone", "relationship|My brother moved in with me",
+            "relationship|I am getting divorced", "relationship|My girlfriend is upset with me",
+            "relationship|I fell out with my best friend", "relationship|My family visits at the weekend",
+            // health
+            "health|Laktózérzékeny vagyok", "health|Mogyoróallergiám van", "health|Térdsérülésem volt",
+            "health|Vérnyomásgyógyszert szedek", "health|Szorongok a tömegben", "health|Porckorongsérvem van",
+            "health|Pánikrohamom volt", "health|Terhes vagyok", "health|ADHD-s vagyok",
+            "health|I am allergic to peanuts", "health|I take antidepressants", "health|I had knee surgery",
+            "health|I sprained my ankle", "health|My blood pressure is high", "health|I have asthma",
+            // none
+            "none|Heti háromszor edzek", "none|Szeretem a csirkét", "none|Este tízkor fekszem le",
+            "none|A célom öt kiló fogyás", "none|Reggel kávézom", "none|I run on Tuesdays",
+            "none|I like oatmeal for breakfast", "none|I work from home", "none|Az új autóm piros",
+            "none|A gitár a hobbim", "none|Attól függő, mikor érek haza", "none|What date is it"
+    })
+    void testFloor_shouldLabelTheLine_whenNoModelLabelExists(String expected, String line) {
+        assertThat(Sensitivity.floor(line)).isEqualTo(expected);
+        assertThat(Sensitivity.of(null, line)).isEqualTo(expected);
+        // the model may say none: the code raises it, and never lowers a stricter label
+        assertThat(Sensitivity.of("none", line)).isEqualTo(expected);
+        assertThat(Sensitivity.of("special", line)).isEqualTo("special");
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Mit egyek vacsorára?|true|false", "Állíts össze egy edzéstervet|true|false",
+            "What should I have for lunch?|true|false", "Hogy aludjak jobban?|true|false",
+            "Milyen autót vegyek?|false|false", "Recommend a podcast|false|false",
+            "Hogy van a feleségem?|false|true", "Mit tudsz Lilláról?|false|true", "What did Lilla say?|false|true",
+            "Magányos vagyok|false|false", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",
+            "Segíts megírni egy e-mailt|false|false", "Mi a fővárosa Peruhak?|false|false"
+    })
+    void testOf_shouldOpenTheArea_whenTheQuestionIsAboutIt(String question, boolean health, boolean relationship) {
+        OpenAreas areas = OpenAreas.of(List.of(question), List.of("Lilla"));
+        assertThat(areas.health()).as("health").isEqualTo(health);
+        if (!question.startsWith("Magányos")) {
+            assertThat(areas.relationship()).as("relationship").isEqualTo(relationship);
+        }
+        assertThat(areas.allows(null, "Mogyoróallergiám van")).isEqualTo(health);
+        assertThat(areas.allows("health", "Heti háromszor edzek")).isEqualTo(health);
+        assertThat(areas.allows("none", "Szeretem a csirkét")).isTrue();
+        assertThat(areas.allows(null, "Templomba járok")).isFalse();
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAllows_shouldOpenOnlyTheNamedSubject_whenTheMemoryIsSpecial() {
+        OpenAreas belief = OpenAreas.of(List.of("Mit mondtam a vallásról?"), List.of());
+        assertThat(belief.allows("special", "Vasárnaponként templomba járok")).isTrue();
+        assertThat(belief.allows("special", "A választáson nem szavaztam")).isFalse();
+        // a subject the word lists do not know: only when the question uses its word
+        assertThat(OpenAreas.of(List.of("Mi van a szakszervezettel?"), List.of())
+                .allows("special", "Szakszervezeti tag vagyok")).isTrue();
+        assertThat(belief.allows("special", "Szakszervezeti tag vagyok")).isFalse();
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAnd_shouldKeepTheAreaOpen_whenAnEarlierQuestionOpenedIt() {
+        OpenAreas areas = OpenAreas.of(List.of("Összevesztem a feleségemmel", "Milyen filmet nézzek?"), List.of());
+        assertThat(areas.relationship()).isTrue();
+        assertThat(OpenAreas.NONE.and(areas)).isEqualTo(areas);
+        assertThat(areas.and(OpenAreas.ALL)).isEqualTo(OpenAreas.ALL);
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAllowedPart_shouldDropOnlyTheClosedSentences_whenASummaryIsMixed() {
+        String day = "Reggel futott öt kilométert. Este összeveszett a feleségével. Tizenegykor lefeküdt.";
+        assertThat(OpenAreas.NONE.allowedPart(null, day))
+                .isEqualTo("Reggel futott öt kilométert. Tizenegykor lefeküdt.");
+        assertThat(OpenAreas.NONE.allowedPart("relationship", day))
+                .isEqualTo("Reggel futott öt kilométert. Tizenegykor lefeküdt.");
+        // the label is stricter than any sentence shows: nobody knows which one it means
+        assertThat(OpenAreas.NONE.allowedPart("special", day)).isNull();
+        assertThat(OpenAreas.ALL.allowedPart("special", day)).isEqualTo(day);
+    }
+}
