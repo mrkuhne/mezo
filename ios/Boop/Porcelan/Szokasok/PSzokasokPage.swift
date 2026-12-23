@@ -180,10 +180,10 @@ struct PSzokasokPage: View {
                 Spacer(minLength: 8)
                 // a visible way in (owner 2026-12-11: the small arrow was not found): a round pencil beside the name
                 PCRoundButton("pencil", label: "\(c.title) szerkesztése", size: 40) { editChain = c.key }
-                    .accessibilityHint("Átnevezés, szünet, sorrend, szokások törlése")
+                    .accessibilityHint("Átnevezés, szünet, sorrend, szokások pihentetése és törlése")
             }
             if c.habits.isEmpty {
-                PCWell { Text("Még nincs benne szokás.").font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
+                PCWell { Text(c.emptyLine).font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
             } else {
                 PCTray {
                     ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, hv in

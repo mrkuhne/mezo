@@ -214,13 +214,22 @@ extension HabitStoreTests {
     }
 
     @Test func restingOneIsSentAndAFailureIsSaid() async throws {
-        let stub = StubTransport(), store = Self.withResting(stub, active: 3, reads: 1)
+        let stub = StubTransport(), store = Self.withResting(stub, active: 3, reads: 2)
         await store.refresh()
         stub.on("updateHabitDef", .fail(URLError(.notConnectedToInternet)))
-        let h = try #require(store.chains.first?.habits.last)
-        #expect(await store.rest(h) == false)
+        let c = try #require(store.chains.first), h = try #require(c.habits.last)
+        #expect(await store.rest(h, in: c) == false)
         #expect(stub.sent.first { $0.op == "updateHabitDef" }?.body?.contains(#""isActive":false"#) == true)
         #expect(store.errorLine == "Most nincs net, később próbáld újra.")
+    }
+
+    /// The order is in, the links are not: the page reads what the server has, so his next move starts from the truth.
+    @Test func aMoveThatFailsHalfwayReadsAgain() async throws {
+        let stub = StubTransport(), store = Self.withResting(stub, active: 3, reads: 2)
+        await store.refresh()
+        stub.on("reorderHabitChain", .fail(URLError(.networkConnectionLost)))
+        #expect(await store.move(try #require(store.chains.first), from: 0, to: 1) == false)
+        #expect(stub.ops.filter { $0 == "getHabitCatalog" }.count == 2 && store.errorLine != nil)
     }
 
     @Test func aFailedCreateRestsNothing() async {
@@ -415,6 +424,7 @@ extension HabitStoreTests {
         #expect(!stub.ops.contains("createHabitChain"))
         #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""chainKey":"EVENING""#) == true)
+        #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""position":1"#) == true)   // behind the resting one
     }
 
     @Test func lancaidRunsOnceAtATime() async {

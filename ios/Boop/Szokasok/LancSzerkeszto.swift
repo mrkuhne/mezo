@@ -8,9 +8,11 @@ struct LancSzerkeszto: View {
     let store: HabitStore
     let chainKey: String
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var size
     @State private var title = ""
     @State private var armedDelete: String?
     @State private var busy = false
+    @State private var opened = false
     @State private var tapped: String?                 // the habit whose change went out last: a failure is said there
     @State private var wizard: SzWizardLaunch?
 
@@ -25,7 +27,7 @@ struct LancSzerkeszto: View {
                         nameCard(c)
                         habitsCard(c)
                         if !c.resting.isEmpty { restingCard(c) }
-                        VKButton("Új szokás ebbe a láncba") { wizard = SzWizardLaunch.new(store, chainKey: c.key) }
+                        VKButton("Új szokás ebbe a láncba") { tapped = nil; wizard = SzWizardLaunch.new(store, chainKey: c.key) }
                         if tapped == nil { failure }
                     }
                     .padding(.horizontal, 20)
@@ -37,7 +39,10 @@ struct LancSzerkeszto: View {
         .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .disabled(busy)
-        .onAppear { title = chain?.title ?? ""; store.clearError() }
+        .onAppear {
+            title = chain?.title ?? ""
+            if !opened { opened = true; store.clearError() }
+        }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
         .vkScheme()
     }
@@ -90,7 +95,7 @@ struct LancSzerkeszto: View {
         RTCard(tint: c.hue.color) {
             Text("Sorrend").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             if c.habits.isEmpty {
-                Text(c.resting.isEmpty ? "Még nincs benne szokás." : "Most minden szokása pihen.").font(.subheadline).foregroundStyle(VK.ink2)
+                Text(c.emptyLine).font(.subheadline).foregroundStyle(VK.ink2)
             }
             ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
                 if i > 0 { RTLine() }
@@ -116,13 +121,13 @@ struct LancSzerkeszto: View {
                 arrow("chevron.down", "Lejjebb: \(h.title)", enabled: i < c.habits.count - 1) { move(c, i, i + 1) }
             }
             RTWrap(spacing: 10) {
-                pill("Szerkesztem") { wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c)) }
+                pill("Szerkesztem") { tapped = nil; wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c)) }
                     .accessibilityLabel("Szerkesztem: \(h.title)")
-                pill("Pihenjen") { send(h) { await store.rest(h) } }
+                pill("Pihenjen") { send(h) { await store.rest(h, in: c) } }
                     .accessibilityLabel("Pihenjen: \(h.title)")
                     .accessibilityHint("kimarad a napból, bármikor visszakapcsolhatod")
                 Button {
-                    if armed { armedDelete = nil; run(at: h) { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) } }
+                    if armed { run(at: h) { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) } }
                     else { withAnimation { armedDelete = h.key } }
                 } label: {
                     Text(armed ? "Biztosan törlöm" : "Törlöm").font(.subheadline.weight(.semibold))
@@ -154,7 +159,9 @@ struct LancSzerkeszto: View {
                     }
                     if !c.isFull {
                         pill("Visszakapcsolom") { send(h) { await store.wake(h, in: c) } }
-                            .accessibilityLabel("Visszakapcsolom: \(h.title)").padding(.leading, 38)
+                            .accessibilityLabel("Visszakapcsolom: \(h.title)")
+                            .dynamicTypeSize(...DynamicTypeSize.accessibility1)      // one word: it cannot break
+                            .padding(.leading, size.isAccessibilitySize ? 0 : 38)
                     }
                     if tapped == h.key { failure.padding(.leading, 38) }
                 }
@@ -196,13 +203,7 @@ struct LancSzerkeszto: View {
     }
 
     private func move(_ c: SzChainView, _ from: Int, _ to: Int) {
-        let r = ChainEdit.move(c, from: from, to: to)
-        run(at: c.habits[from]) { client throws(PlanFetchError) in
-            try await client.reorder(chainId: c.chainId, defIds: r.order)
-            for (id, anchor) in r.anchorUpdates {
-                _ = try await client.updateDef(id: id, SzDefPatch(anchorHabitKey: anchor ?? ""))
-            }
-        }
+        send(c.habits[from]) { await store.move(c, from: from, to: to) }
     }
 
     private func run(at habit: SzHabitView? = nil, _ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
@@ -210,9 +211,9 @@ struct LancSzerkeszto: View {
     }
 
     private func send(_ habit: SzHabitView?, _ change: @escaping () async -> Bool) {
-        busy = true; tapped = habit?.key
+        busy = true; tapped = habit?.key; armedDelete = nil
         Task {
-            _ = await change()
+            if await change() { tapped = nil }
             busy = false
         }
     }

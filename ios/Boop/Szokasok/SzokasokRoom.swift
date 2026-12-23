@@ -117,7 +117,7 @@ struct SzokasokRoom: View {
                 SzStreakView(streak: c.streak, hue: c.hue.color)
             }
             if c.habits.isEmpty {
-                Text("Még nincs benne szokás.").font(.subheadline).foregroundStyle(VK.ink2)
+                Text(c.emptyLine).font(.subheadline).foregroundStyle(VK.ink2)
             }
             VStack(spacing: 0) {
                 ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
@@ -142,7 +142,7 @@ struct SzokasokRoom: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(c.title) szerkesztése")
-            .accessibilityHint("Átnevezés, szünet, sorrend, szokások törlése")
+            .accessibilityHint("Átnevezés, szünet, sorrend, szokások pihentetése és törlése")
         }
         .padding(16).background { VKGlass() }.vkTint(c.hue.color, strength: 0.10)
         .opacity(c.isActive ? 1 : 0.7)
