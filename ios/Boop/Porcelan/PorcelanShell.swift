@@ -92,6 +92,8 @@ struct PorcelanShell: View {
     private var tab: PCTab { PCTab(rawValue: tabRaw) ?? .ma }
     private var chrome: PCChromeState { chromes[tab] ?? chromes[.ma]! }
     private var pushed: Bool { !(paths[tab] ?? []).isEmpty }
+    /// The bar is out of the way: a pushed page, or a page of the tab with its own foot of buttons (`pcOwnFoot`).
+    private var barAway: Bool { pushed || !chrome.footed.isEmpty }
 
     private func path(_ t: PCTab) -> Binding<[ShellPage]> {
         Binding(get: { paths[t] ?? [] }, set: { paths[t] = $0 })
@@ -123,7 +125,7 @@ struct PorcelanShell: View {
                     .zIndex(t == tab ? 1 : 0)
                 }
             }
-            if !pushed {
+            if !barAway {
                 PCBarFloor(skin: tab.skin, tall: !chrome.folded)
                     .animation(reduceMotion ? PCMotion.fade : PCMotion.fold, value: chrome.folded)
                     .overlay(alignment: .bottom) {
@@ -157,7 +159,7 @@ struct PorcelanShell: View {
         .task(id: chrome.day) { await followDay() }
         .task(id: tabRaw) { await mount() }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: tabRaw)
-        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: pushed)
+        .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: barAway)
         .background { if let morning { MorningTriggers(store: morning) } }
         .onAppear { if let d = router?.takeDestination() { route(d) } }
         .onChange(of: router?.destination) { _, d in if d != nil, let d = router?.takeDestination() { route(d) } }

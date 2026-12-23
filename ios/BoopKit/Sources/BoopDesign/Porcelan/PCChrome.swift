@@ -43,6 +43,8 @@ public enum PCTab: String, CaseIterable, Sendable, Identifiable {
 public final class PCChromeState {
     /// The bottom bar is folded into the active tab's icon and the „Kérdezz Atlastól" field.
     public var folded = false
+    /// The pages on screen with their own foot of buttons (`pcOwnFoot`): the bar steps aside while there is one.
+    public var footed: Set<UUID> = []
     /// The selected day, shared by all five pages; nil = today (so midnight never strands a page on yesterday).
     public var day: Date?
     public init() {}

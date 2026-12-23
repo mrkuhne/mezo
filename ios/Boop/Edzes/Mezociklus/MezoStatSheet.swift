@@ -18,7 +18,13 @@ struct MezoStatSheet: View {
     let waiting: MezoCard?
     private let hue = VKHue.terheles
 
+    @Environment(\.dismiss) var dismiss
+
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    @ViewBuilder private var classicFace: some View {
         switch kind {
         case .rekord: records
         case .eddig: sofar
@@ -29,7 +35,7 @@ struct MezoStatSheet: View {
         }
     }
 
-    private var week: Int { max(1, card.kind == .paused ? (card.pausedWeek ?? card.currentWeek) : card.currentWeek) }
+    var week: Int { max(1, card.kind == .paused ? (card.pausedWeek ?? card.currentWeek) : card.currentWeek) }
 
     private var records: some View {
         VKSheetFrame(tone: .terheles, eyebrow: card.title, title: "Rekordok", scene: "rekord") {

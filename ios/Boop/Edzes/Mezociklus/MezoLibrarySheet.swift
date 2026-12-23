@@ -12,15 +12,21 @@ struct MezoLibrarySheet: View {
     let onSuggest: () -> Void
     let onOpen: (MezoCard) -> Void
     let onYear: () -> Void
-    @State private var tab: Tab = .templates
+    @State var tab: Tab = .templates
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 186
     private let vh = VKHue.terheles
+
+    @Environment(\.dismiss) var dismiss
 
     enum Tab: String, CaseIterable { case templates = "Sablonok", closed = "Lezártak" }
 
     private var current: MezoCard? { groups.running }
 
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    private var classicFace: some View {
         VKSheetFrame(tone: .terheles, title: "Új és korábbi mezociklusok", scene: "tervez") {
             VStack(alignment: .leading, spacing: VK.gap) {
                 if canCreate {
@@ -48,7 +54,7 @@ struct MezoLibrarySheet: View {
         }
     }
 
-    private func plannedLine(_ p: MezoCard) -> String {
+    func plannedLine(_ p: MezoCard) -> String {
         if current?.kind == .paused { return "Vár — a szünetelő mezociklus miatt" }
         return [p.dateText.isEmpty ? nil : "Indul \(p.dateText.replacingOccurrences(of: "-tól", with: "").replacingOccurrences(of: "-től", with: "")).",
                 p.weeks > 0 ? "\(p.weeks) hét" : nil].compactMap { $0 }.joined(separator: " · ")
@@ -91,7 +97,13 @@ struct MezoPickSheet: View {
     let onOpen: (MezoCard) -> Void
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 170
 
+    @Environment(\.dismiss) var dismiss
+
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    @ViewBuilder private var classicFace: some View {
         let items = kind == .templates ? groups.templates : groups.closed
         VKSheetFrame(tone: .terheles, eyebrow: "Új mezociklus", title: kind == .templates ? "Sablonból" : "Korábbiból újra", scene: "tervez") {
             Text(kind == .templates ? "Koppints egyre: előbb megnézed, aztán indíthatod."

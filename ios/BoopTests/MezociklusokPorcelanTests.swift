@@ -1,0 +1,101 @@
+import Foundation
+import Testing
+@testable import BoopCore
+@testable import Boop
+
+/// The words and doors of the rebuilt block pages (mezo-r36n9.421.60).
+@MainActor
+struct MezociklusokPorcelanTests {
+    private let phases = ["Alap", "Építés", "Építés", "Csúcs", "Pihenőhét"]
+
+    private func card(_ kind: MezoCard.Kind, week: Int = 2, weeks: Int = 5, days: [MezoDayPeek] = [], start: String? = nil,
+                      pausedWeek: Int? = nil, phases: [String]? = nil) -> MezoCard {
+        MezoCard(id: "c", kind: kind, title: "Minta", dateText: "", split: nil, weeks: weeks, currentWeek: week,
+                 loads: [0.5, 0.7, 0.7, 1, 0.3], phases: phases ?? self.phases, heat: [:], runCount: 0, hasReport: false,
+                 adherence: nil, templateId: nil, blockId: nil, days: days, startDate: start, pausedWeek: pausedWeek)
+    }
+
+    private let day = { (n: String, c: Int) in MezoDayPeek(name: n, focus: "", exerciseCount: c) }
+
+    private func date(_ iso: String) throws -> Date { try Date(iso + "T12:00:00Z", strategy: .iso8601) }
+
+    @Test func standingSaysWhereTheBlockIs() throws {
+        let today = try date("2026-12-23")
+        #expect(PMcWords.standing(.running(card(.running)), today: today) == "A 2. hétben jársz az 5-ből.")
+        #expect(PMcWords.standing(.running(card(.running, week: 1)), today: today) == "Az 1. hétben jársz az 5-ből.")
+        #expect(PMcWords.standing(.paused(card(.paused, pausedWeek: 3), days: 0), today: today)
+                == "Ma állítottad meg, a 3. hétnél. Ott folytatod, ahol abbahagytad.")
+        #expect(PMcWords.standing(.paused(card(.paused, pausedWeek: 3), days: 16), today: today).contains("a 3. hétnél"))
+        #expect(PMcWords.standing(.plannedOnly(card(.planned, start: "2026-12-23")), today: today) == "Ma indul.")
+        #expect(PMcWords.standing(.plannedOnly(card(.planned, start: "2027-01-05")), today: today).hasPrefix("13 nap múlva indul: "))
+    }
+
+    @Test func weekTitleKnowsPastNowAndLight() {
+        let run = card(.running)
+        #expect(PMcWords.weekTitle(run, 1, now: 2) == "1. hét, kész")
+        #expect(PMcWords.weekTitle(run, 2, now: 2) == "2. hét, most")
+        #expect(PMcWords.weekTitle(run, 3, now: 2) == "3. hét")
+        #expect(PMcWords.weekTitle(run, 5, now: 2) == "5. hét, könnyítő")
+        #expect(PMcWords.weekTitle(run, 5, now: 5) == "5. hét, most, könnyítő")
+        #expect(PMcWords.weekTitle(card(.paused), 3, now: 3) == "3. hét, itt állt meg")
+        #expect(PMcWords.weekTitle(card(.planned), 1, now: 0) == "1. hét")
+    }
+
+    @Test func weekLineCountsOnlyTrainingDays() {
+        let c = card(.running, days: [day("Hét", 6), day("Kedd", 4), day("Sze", 0), day("Csü", 2)])
+        #expect(PMcWords.weekLine(c, 1) == "Alapozó hét. 3 edzés, 12 gyakorlat: hétfő, kedd és csütörtök.")
+        #expect(PMcWords.weekLine(c, 5).hasPrefix("Harminc százalékkal kevesebb terhelés"))
+        // no phase curve and no days: nothing is made up
+        #expect(PMcWords.weekLine(card(.running, phases: []), 1) == "")
+    }
+
+    @Test func newBlockDoorsAreGoneWhileTheRutinIsOn() {
+        #expect(PMcWords.newBlockDoors(canCreate: true, rutin: true) == false)
+        #expect(PMcWords.newBlockDoors(canCreate: true, rutin: false))
+        #expect(PMcWords.newBlockDoors(canCreate: false, rutin: false) == false)
+    }
+
+    @Test func changesReadAsWholeValues() {
+        #expect(PMcChange(.sets(from: 2, to: 3)).to == "3 sorozat")
+        #expect(PMcChange(.weight(from: 62.5, to: 65)).from == "62,5 kg")
+        #expect(PMcChange(.reps(from: 11, to: 12)).to == "12 ismétlés")
+        // a kind this build does not know still says that it is a change
+        #expect(PMcChange(.other(from: 2, to: 3)).to == "3 (változás)")
+    }
+
+    @Test func everyMuscleHasAScene() {
+        let known: Set = ["hat", "vall", "mell", "kar", "lab", "far"]
+        for muscle in WeekReview.bodyOrder { #expect(known.contains(PMc.scene(muscle)), "\(muscle)") }
+        #expect(PMc.scene("back") == "hat")
+        #expect(PMc.scene("something-new") == "torzs")
+    }
+
+    /// A paused block and the same block running again share an id: the resume must still ask for the week's proposal.
+    @Test func aResumeReadsTheWeeksProposalAgain() {
+        #expect(PMcWords.reviewKey(.running(card(.running))) == "c")
+        #expect(PMcWords.reviewKey(.paused(card(.paused), days: 3)) == nil)
+        #expect(PMcWords.reviewKey(.plannedOnly(card(.planned))) == nil)
+        #expect(PMcWords.reviewKey(.empty) == nil)
+    }
+
+    private func report(_ adherence: String) throws -> WireReport {
+        try JSONDecoder().decode(WireReport.self, from: Data(#"{"mesocycleId":"c","adherence":\#(adherence)}"#.utf8))
+    }
+
+    /// A six week block closed in its second week did not finish all six; without a report the bars claim nothing.
+    @Test func aClosedRunCountsOnlyTheWeeksItFinished() throws {
+        #expect(PMcWords.now(card(.closed), report: try report(#"{"completedWeeks":2,"plannedWeeks":5}"#)) == 3)
+        #expect(PMcWords.now(card(.closed), report: try report(#"{"completedWeeks":9}"#)) == 6)
+        #expect(PMcWords.now(card(.closed), report: nil) == 0)
+        #expect(PMcWords.now(card(.paused, pausedWeek: 3), report: nil) == 3)
+    }
+
+    @Test func theResultSaysOnlyWhatIsKnown() throws {
+        let whole = try #require(try report(#"{"plannedSessions":17,"completedSessions":15,"plannedWeeks":6,"completedWeeks":6}"#).adherence)
+        #expect(PMcWords.result(whole) == ["15 edzés kész a 17-ből", "6 hét a 6-ból"])
+        let half = try #require(try report(#"{"completedSessions":15}"#).adherence)
+        #expect(PMcWords.result(half).isEmpty)
+        #expect(PMcWords.runs(0) == "még nem futott")
+        #expect(PMcWords.runs(3) == "3 alkalommal futott")
+    }
+}

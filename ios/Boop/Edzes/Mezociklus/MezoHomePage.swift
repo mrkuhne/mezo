@@ -17,28 +17,33 @@ struct MezoHomePage: View {
     let onStarted: (String) -> Void
     /// Something changed on the server (pause, resume, delete, edit …): the room re-reads.
     let onChanged: () -> Void
-    @Environment(RutinHub.self) private var rutin: RutinHub?
-    @State private var rutinLaunch: RutinLaunch?
+    @Environment(RutinHub.self) var rutin: RutinHub?
+    @State var rutinLaunch: RutinLaunch?
     let onNewBlock: () -> Void
     let onYear: () -> Void
 
     private let vh = VKHue.terheles
 
-    @State private var pickedWeek: Int?
-    @State private var stat: MezoStat?
-    @State private var library = false
-    @State private var picker: MezoPickSheet.Kind?
-    @State private var open: MezoCard?
+    @State var pickedWeek: Int?
+    @State var stat: MezoStat?
+    @State var library = false
+    @State var picker: MezoPickSheet.Kind?
+    @State var open: MezoCard?
     @State private var editor: MezoEditorCover?
-    @State private var openingEditor = false
-    @State private var sheet: MezoSheet?
+    @State var openingEditor = false
+    @State var sheet: MezoSheet?
     @State private var reportId: String?
-    @State private var saveRunning: MezoCard?
+    @State var saveRunning: MezoCard?
     @State private var confirm: Confirm?
-    @State private var deleting: MezoDeleteRequest?
+    @State var deleting: MezoDeleteRequest?
     @State private var toast: String?
     @State private var toastAction: String?
     @State private var undo: (() -> Void)?
+    /// The new look's home shows the week's proposal and opens its review.
+    @State var weekReview: WeekReviewModel?
+    @State var reviewRoute: PMcReviewRoute?
+    @State var reviewPlace: PMcReviewPlace = .waiting
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     struct Confirm: Identifiable {
         let id = UUID()
@@ -48,11 +53,11 @@ struct MezoHomePage: View {
         let run: () -> Void
     }
 
-    private var today: Date { Date() }
-    private var state: MezoHomeState { mezoHomeState(model.groups, today: today) }
-    private var locked: Bool { model.busy || model.offline }
+    var today: Date { Date() }
+    var state: MezoHomeState { mezoHomeState(model.groups, today: today) }
+    var locked: Bool { model.busy || model.offline }
 
-    private var current: MezoCard? {
+    var current: MezoCard? {
         switch state {
         case .running(let c), .paused(let c, _), .plannedOnly(let c): c
         case .empty: nil
@@ -61,7 +66,11 @@ struct MezoHomePage: View {
 
     // MARK: body
 
-    var body: some View {
+    @ViewBuilder private var face: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    private var classicFace: some View {
         ZStack {
             VK.ground.ignoresSafeArea()
             ScrollView {
@@ -76,6 +85,10 @@ struct MezoHomePage: View {
             .scrollIndicators(.hidden)
         }
         .vkPageBar(onBack: onBack) { MezoMoreButton(label: "Könyvtár és új mezociklus") { library = true } }
+    }
+
+    var body: some View {
+        face
         .vkScheme()
         .vkToast($toast, action: toastAction) { undo?() }
         .task { await model.load() }
@@ -83,7 +96,7 @@ struct MezoHomePage: View {
         .sheet(item: $stat) { k in
             if let c = current {
                 MezoStatSheet(kind: k, card: c, today: today, waiting: model.groups.upcoming.first)
-                    .vkSheetStyle()
+                    .edzesSheetStyle()
             }
         }
         .sheet(isPresented: $library) {
@@ -91,13 +104,13 @@ struct MezoHomePage: View {
                              onSuggest: { library = false; after { onNewBlock() } },
                              onOpen: { m in library = false; after { open = m } },
                              onYear: { library = false; after { onYear() } })
-                .vkSheetStyle([.large])
+                .edzesSheetStyle([.large])
         }
         .sheet(item: $picker) { kind in
             MezoPickSheet(kind: kind, groups: model.groups, reports: model.reports, hue: hue) { m in
                 picker = nil; after { open = m }
             }
-            .vkSheetStyle([.large])
+            .edzesSheetStyle([.large])
         }
         .sheet(item: $sheet) { s in
             Group {
@@ -150,6 +163,7 @@ struct MezoHomePage: View {
         }
         .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load(); onChanged() } }
+                .pcOwnFoot()
                 .vkPage()
         }
         .navigationDestination(item: Binding(get: { reportId.map(MezoReportRoute.init) }, set: { reportId = $0?.id })) { r in
@@ -200,7 +214,7 @@ struct MezoHomePage: View {
             .frame(width: 168, height: 120).padding(.top, 8).accessibilityHidden(true)
     }
 
-    private func currentWeek(_ c: MezoCard) -> Int {
+    func currentWeek(_ c: MezoCard) -> Int {
         switch c.kind {
         case .running: c.currentWeek
         case .paused: c.pausedWeek ?? c.currentWeek
@@ -530,7 +544,7 @@ struct MezoHomePage: View {
     // MARK: actions
 
     /// Pause is instant; the toast offers the undo (a resume on the same day changes no date).
-    private func pause(_ c: MezoCard) {
+    func pause(_ c: MezoCard) {
         Task {
             guard await model.pause(running: c) != nil else { show(model.lastError ?? MezociklusokModel.message(.server)); return }
             onChanged()
@@ -544,7 +558,7 @@ struct MezoHomePage: View {
         }
     }
 
-    private func askResume(_ c: MezoCard) {
+    func askResume(_ c: MezoCard) {
         let week = c.pausedWeek ?? c.currentWeek
         var message = "A hetek a mai naptól folytatódnak, a \(week). héttől."
         if let end = MezociklusokModel.resumeEnd(paused: c, today: today) {
@@ -563,7 +577,7 @@ struct MezoHomePage: View {
     }
 
     /// Indítás ma of the planned run; the running or paused one closes first, so he is told.
-    private func askStart(_ c: MezoCard) {
+    func askStart(_ c: MezoCard) {
         let message: String
         if let r = model.groups.running {
             message = "A most \(r.kind == .paused ? "szünetelő" : "futó") „\(r.title)” lezárul, és megmarad a lezártak között."
@@ -578,7 +592,7 @@ struct MezoHomePage: View {
         }
     }
 
-    private func openEditor(_ c: MezoCard) {
+    func openEditor(_ c: MezoCard) {
         openingEditor = true
         Task {
             if let m = await mezoEditor(for: c, plan: plan) { editor = MezoEditorCover(model: m) }
@@ -611,7 +625,7 @@ private func mezoSuffix(_ iso: String) -> String {
     return back ? "ra" : "re"
 }
 
-private struct MezoReportRoute: Identifiable, Hashable {
+struct MezoReportRoute: Identifiable, Hashable {
     let id: String
 }
 

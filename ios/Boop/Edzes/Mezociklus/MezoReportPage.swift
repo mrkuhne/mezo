@@ -9,7 +9,7 @@ struct MezoReportPage: View {
     let blockId: String
     let hue: Hue
     let onBack: () -> Void
-    @State private var model: MezoReportModel
+    @State var model: MezoReportModel
 
     init(blockId: String, plan: PlanClient, hue: Hue, onBack: @escaping () -> Void) {
         self.blockId = blockId
@@ -18,7 +18,11 @@ struct MezoReportPage: View {
         _model = State(initialValue: MezoReportModel(client: plan))
     }
 
-    var body: some View {
+    @ViewBuilder private var face: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    @ViewBuilder private var classicFace: some View {
         let r = model.report
         VKFlowFrame(tone: .terheles, crumb: "Mezociklusaim", eyebrow: eyebrow(r), title: r?.title ?? "Zárójelentés",
                     sub: r.map(mezoReportSentence) ?? "", onBack: onBack, page: true) {
@@ -32,6 +36,10 @@ struct MezoReportPage: View {
                 if let r { content(r) }
             }
         }
+    }
+
+    var body: some View {
+        face
         .task { await model.load(blockId: blockId) }
         .onDisappear { model.stop() }
     }
