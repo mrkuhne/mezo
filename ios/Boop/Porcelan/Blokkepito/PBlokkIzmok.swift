@@ -46,15 +46,11 @@ struct PBlokkIzmok: View {
             }
             .animation(reduceMotion ? nil : .smooth, value: model.outside.count)
         } foot: {
-            if let budget { PBlokkBudget(data: budget, counts: counts) } else {
+            if let budget { PBlokkBudget(data: budget) } else {
                 Text("Állítsd be a Mezociklus résznél, meddig tarthat egy edzés, és megmutatom, mennyi fér bele egy hétbe.")
                     .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
         }
-    }
-
-    private var counts: [MuscleTier: Int] {
-        Dictionary(grouping: model.bandedMuscles, by: { model.draft?.tier($0.muscle) ?? .grow }).mapValues(\.count)
     }
 
     // MARK: what Atlas would change
@@ -81,22 +77,20 @@ struct PBlokkIzmok: View {
     }
 }
 
-/// The week's sets against what fits in the training days, split by level, with how many Hangsúly muscles he has.
+/// The week's sets against what fits in the training days: one bar, one colour, its end says what fits. The levels are
+/// on the tiles, the Hangsúly limit in the muscle's sheet.
 struct PBlokkBudget: View {
     let data: PlanBudget
-    let counts: [MuscleTier: Int]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 11) {
-            (Text("\(data.used) / \(data.capacity)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(data.over ? PC.worseText : PC.ink)
-             + Text("  sorozat \(data.week)").font(PCFont.footnote).foregroundStyle(PC.ink2))
+        VStack(alignment: .leading, spacing: 10) {
+            (Text("\(data.used)").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(data.over ? PC.worseText : PC.ink)
+             + Text("  sorozat \(data.week)").font(PCFont.body).foregroundStyle(PC.ink))
                 .contentTransition(.numericText()).fixedSize(horizontal: false, vertical: true)
             bar
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 14) { legend }
-                VStack(alignment: .leading, spacing: 6) { legend }
-            }
+            Text("\(data.capacity) fér bele").font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             if data.over || data.full {
                 Text(data.over ? "Ennyi nem fér bele \(data.days) nap \(data.minutes) percébe: vegyél le egy izmot Tartásra, vagy adj hozzá időt."
                                : "A keret tele: feljebb csak úgy tehetsz egy izmot, ha egy másikat lejjebb veszel.")
@@ -105,29 +99,13 @@ struct PBlokkBudget: View {
         }
         .animation(reduceMotion ? nil : .snappy, value: data.used)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Heti keret: \(data.used) a \(data.capacity) sorozatból \(data.week). Hangsúly \(data.emphasizeCount), legfeljebb \(data.emphasizeMax). Építés \(counts[.grow] ?? 0), Tartás \(counts[.maintain] ?? 0).\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
-    }
-
-    @ViewBuilder private var legend: some View {
-        ForEach([MuscleTier.emphasize, .grow, .maintain], id: \.self) { t in
-            HStack(spacing: 6) {
-                Circle().fill(prvTierHue(t).strong).frame(width: 9, height: 9)
-                Text(t == .emphasize ? "\(t.hungarian) \(data.emphasizeCount) / \(data.emphasizeMax)" : "\(t.hungarian) \(counts[t] ?? 0)")
-                    .font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink2).lineLimit(1)
-            }
-        }
+        .accessibilityLabel("Heti keret: \(data.used) sorozat \(data.week), \(data.capacity) fér bele.\(data.over ? " Túlléped a keretet." : data.full ? " A keret tele." : "")")
     }
 
     private var bar: some View {
         GeometryReader { g in
-            let total = CGFloat(max(1, data.capacity, data.used, data.emphasize + data.grow + data.maintain))
-            HStack(spacing: 2) {
-                ForEach([(data.emphasize, MuscleTier.emphasize), (data.grow, .grow), (data.maintain, .maintain)], id: \.1) { v, t in
-                    if v > 0 { Capsule().fill(prvTierHue(t).strong).frame(width: max(4, (g.size.width - 6) * CGFloat(v) / total)) }
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.vertical, 2).padding(.horizontal, 2)
+            let share = min(1, CGFloat(data.used) / CGFloat(max(1, data.capacity)))
+            Capsule().fill(data.over ? PC.worse : PBlokk.hue.strong).frame(width: max(8, (g.size.width - 4) * share)).padding(2)
         }
         .frame(height: 12)
         .background { PCPressed(radius: 6) }
@@ -149,10 +127,8 @@ struct PBlokkMuscleTile: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(SubMuscles.groupName(m.muscle)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                             .lineLimit(2).minimumScaleFactor(0.8).fixedSize(horizontal: false, vertical: true)
-                        HStack(spacing: 5) {
-                            Circle().fill(prvTierHue(tier).strong).frame(width: 7, height: 7)
-                            Text(tier.hungarian).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1)
-                        }
+                        Text(tier.hungarian).font(PCFont.footnote.weight(tier == .emphasize ? .semibold : .regular))
+                            .foregroundStyle(tier == .emphasize ? PBlokk.hue.text : PC.ink2).lineLimit(1)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     PBlokkBody(muscle: m.muscle, size: 50)
@@ -307,7 +283,10 @@ struct PBlokkMuscleSheet: View {
                                   disabled: { RaiseCheck.rank($0.rawValue) > RaiseCheck.rank(tier.rawValue) && model.canRaise(muscle) != .ok }) {
                         blocked = planRaiseText(model.setTier(muscle, $0), emphasizeMax: model.evaluation?.budget?.emphasizeMax ?? 2)
                     }
-                    if let blocked { PBlokkWarning(blocked) }
+                    if let blocked { PBlokkWarning(blocked) } else if let b = model.evaluation?.budget {
+                        Text("Hangsúlyon most \(b.emphasizeCount) izom van, legfeljebb \(b.emphasizeMax) lehet.")
+                            .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 week(m, draft)
                 proposal(m)
