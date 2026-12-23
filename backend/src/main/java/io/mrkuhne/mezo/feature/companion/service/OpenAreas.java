@@ -51,19 +51,18 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
     }
 
     /**
-     * What {@code questions} (his own messages of this conversation, or a tool's query) open together; {@code people}
-     * are the names of the people Atlas knows of.
+     * What {@code questions} (his own messages of this conversation, or a tool's query) open together; {@code person}:
+     * one of the people Atlas knows of is named in them.
      */
-    public static OpenAreas of(Collection<String> questions, Collection<String> people) {
+    public static OpenAreas of(Collection<String> questions, boolean person) {
         boolean health = false;
-        boolean relationship = false;
+        boolean relationship = person;
         Set<String> subjects = new LinkedHashSet<>();
         Set<String> stems = new LinkedHashSet<>();
         for (String question : questions) {
             List<String> words = Sensitivity.words(question);
             health |= Sensitivity.startsAny(words, BODY_STARTS) || Sensitivity.namesHealth(question);
-            relationship |= Sensitivity.startsAny(words, FEELING_STARTS) || Sensitivity.namesRelationship(question)
-                    || people.stream().anyMatch(name -> names(words, name));
+            relationship |= Sensitivity.startsAny(words, FEELING_STARTS) || Sensitivity.namesRelationship(question);
             subjects.addAll(Sensitivity.subjects(question));
             words.stream().filter(word -> word.length() >= STEM).map(word -> word.substring(0, STEM))
                     .forEach(stems::add);
@@ -95,6 +94,14 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
         };
     }
 
+    /**
+     * The same for one of Atlas's own observations: what it measured about his sleep, heart rate or load is no secret,
+     * a sentence about a relation or a belief is one whoever wrote it.
+     */
+    public boolean allowsObservation(String label, String text) {
+        return Sensitivity.HEALTH.equals(Sensitivity.of(label, text)) || allows(label, text);
+    }
+
     private boolean opensSpecial(String text) {
         Set<String> about = Sensitivity.subjects(text);
         if (!about.isEmpty()) {
@@ -120,15 +127,5 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
         String kept = String.join(" ", List.of(text.split("(?<=[.!?…])\\s+|\\n+")).stream()
                 .filter(sentence -> allows(null, sentence)).toList()).strip();
         return kept.isEmpty() ? null : kept;
-    }
-
-    /** The name with or without a Hungarian ending; a name's every word counts by itself if it is long enough. */
-    private static boolean names(List<String> words, String name) {
-        return Sensitivity.words(name).stream().filter(part -> part.length() >= 3)
-                .anyMatch(part -> words.stream().anyMatch(word -> word.equals(part)
-                        || word.startsWith(part) && word.length() <= part.length() + 4
-                        // „Kata” → „Katával”, folded „kataval”; „Anna” → „Annanal”
-                        || part.length() >= 4 && word.startsWith(part.substring(0, part.length() - 1))
-                                && word.length() > part.length() && word.length() <= part.length() + 4));
     }
 }

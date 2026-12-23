@@ -64,7 +64,7 @@ class SensitivityTest {
             "Segíts megírni egy e-mailt|false|false", "Mi a fővárosa Peruhak?|false|false"
     })
     void testOf_shouldOpenTheArea_whenTheQuestionIsAboutIt(String question, boolean health, boolean relationship) {
-        OpenAreas areas = OpenAreas.of(List.of(question), List.of("Lilla"));
+        OpenAreas areas = OpenAreas.of(List.of(question), question.contains("Lill"));
         assertThat(areas.health()).as("health").isEqualTo(health);
         if (!question.startsWith("Magányos")) {
             assertThat(areas.relationship()).as("relationship").isEqualTo(relationship);
@@ -77,18 +77,18 @@ class SensitivityTest {
 
     @org.junit.jupiter.api.Test
     void testAllows_shouldOpenOnlyTheNamedSubject_whenTheMemoryIsSpecial() {
-        OpenAreas belief = OpenAreas.of(List.of("Mit mondtam a vallásról?"), List.of());
+        OpenAreas belief = OpenAreas.of(List.of("Mit mondtam a vallásról?"), false);
         assertThat(belief.allows("special", "Vasárnaponként templomba járok")).isTrue();
         assertThat(belief.allows("special", "A választáson nem szavaztam")).isFalse();
         // a subject the word lists do not know: only when the question uses its word
-        assertThat(OpenAreas.of(List.of("Mi van a szakszervezettel?"), List.of())
+        assertThat(OpenAreas.of(List.of("Mi van a szakszervezettel?"), false)
                 .allows("special", "Szakszervezeti tag vagyok")).isTrue();
         assertThat(belief.allows("special", "Szakszervezeti tag vagyok")).isFalse();
     }
 
     @org.junit.jupiter.api.Test
     void testAnd_shouldKeepTheAreaOpen_whenAnEarlierQuestionOpenedIt() {
-        OpenAreas areas = OpenAreas.of(List.of("Összevesztem a feleségemmel", "Milyen filmet nézzek?"), List.of());
+        OpenAreas areas = OpenAreas.of(List.of("Összevesztem a feleségemmel", "Milyen filmet nézzek?"), false);
         assertThat(areas.relationship()).isTrue();
         assertThat(OpenAreas.NONE.and(areas)).isEqualTo(areas);
         assertThat(areas.and(OpenAreas.ALL)).isEqualTo(OpenAreas.ALL);

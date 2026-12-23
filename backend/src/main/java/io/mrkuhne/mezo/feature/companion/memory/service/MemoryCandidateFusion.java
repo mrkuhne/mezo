@@ -12,6 +12,7 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Predicate;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -23,12 +24,24 @@ import org.springframework.stereotype.Service;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class MemoryCandidateFusion {
 
+    /** About six ranks of one retriever: enough to order near-equals, never to beat a clearly better match. */
+    static final double TOPIC_BOOST = 0.0015;
+
     private final MemoryPlatformProperties properties;
 
     public List<FusedCandidate> fuse(
             Map<String, List<MemoryCandidate>> rankedByRetriever,
             PreparedMemoryQuery query,
             LocalDate asOf) {
+        return fuse(rankedByRetriever, query, asOf, candidate -> false);
+    }
+
+    /** Atlas 4.2 (query-intent): {@code sameTopic} — the memory is about what the question is about. Ranks, never filters. */
+    public List<FusedCandidate> fuse(
+            Map<String, List<MemoryCandidate>> rankedByRetriever,
+            PreparedMemoryQuery query,
+            LocalDate asOf,
+            Predicate<MemoryCandidate> sameTopic) {
         Map<CandidateKey, MutableFused> fused = new LinkedHashMap<>();
         MemoryPlatformProperties.Fusion config = properties.fusion();
 
@@ -55,9 +68,10 @@ public class MemoryCandidateFusion {
                     * config.sourceReliabilityMaxBoost();
             double pinned = candidate.pinned() ? config.pinnedBoost() : 0.0;
             double recency = recency(candidate.occurredOn(), asOf, config.recencyMaxBoost());
-            double finalScore = value.rrf + temporal + salience + sourceReliability + pinned + recency;
+            double topic = sameTopic.test(candidate) ? TOPIC_BOOST : 0.0;
+            double finalScore = value.rrf + temporal + salience + sourceReliability + pinned + recency + topic;
             ScoreBreakdown score = new ScoreBreakdown(
-                    value.rrf, temporal, salience, sourceReliability, pinned, recency, finalScore);
+                    value.rrf, temporal, salience, sourceReliability, pinned, recency, finalScore, topic);
             result.add(new FusedCandidate(candidate, score, Map.copyOf(value.retrieverRanks)));
         }
 

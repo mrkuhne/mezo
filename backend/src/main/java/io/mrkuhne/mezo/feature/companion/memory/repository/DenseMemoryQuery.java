@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
+import io.mrkuhne.mezo.feature.companion.context.DateWindow;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.sql.Savepoint;
@@ -55,6 +56,9 @@ public class DenseMemoryQuery {
     private static final String SOURCE_KIND = """
           and i.source_kind = :sourceKind
         """;
+    private static final String WINDOW = """
+          and i.occurred_on between :windowFrom and :windowTo
+        """;
     private static final String SQL_TAIL = """
         order by v.embedding <=> cast(:queryVector as vector), i.occurred_on desc, i.id
         limit :candidateLimit
@@ -76,6 +80,13 @@ public class DenseMemoryQuery {
     public List<Hit> nearest(UUID userId, String queryVector, String embeddingVersion,
                              LocalDate asOf, UUID conversationId, int candidateLimit,
                              String sourceKind) {
+        return nearest(userId, queryVector, embeddingVersion, asOf, conversationId, candidateLimit, sourceKind, null);
+    }
+
+    /** Atlas 4.2 (query-intent): {@code window} bounds the search to the memories of those days; {@code null} = none. */
+    public List<Hit> nearest(UUID userId, String queryVector, String embeddingVersion,
+                             LocalDate asOf, UUID conversationId, int candidateLimit,
+                             String sourceKind, DateWindow window) {
         MapSqlParameterSource params = new MapSqlParameterSource()
                 .addValue("userId", userId)
                 .addValue("queryVector", queryVector)
@@ -90,6 +101,10 @@ public class DenseMemoryQuery {
         if (sourceKind != null) {
             params.addValue("sourceKind", sourceKind);
             sql.append(SOURCE_KIND);
+        }
+        if (window != null) {
+            params.addValue("windowFrom", window.from()).addValue("windowTo", window.to());
+            sql.append(WINDOW);
         }
         sql.append(SQL_TAIL);
         return underSavepoint(template -> template.query(sql.toString(), params, ROW_MAPPER));

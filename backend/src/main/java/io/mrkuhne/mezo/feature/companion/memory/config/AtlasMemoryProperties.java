@@ -46,6 +46,11 @@ public record AtlasMemoryProperties(
         /** 4.1 — how much of the past one question gets (its depth), one character budget over the whole request, no
          *  line said twice across blocks, and a text-free manifest of what the answer was given. */
         boolean contextBudget,
+        /** 4.2 — a named period bounds the episodic search, a replaced value of an old turn is ranked last, and the
+         *  question's topic is a small ranking term. */
+        boolean queryIntent,
+        /** 4.2 — a health, relationship or special memory reaches the model only when the owner's words open its area. */
+        boolean sensitivityGate,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */

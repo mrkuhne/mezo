@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
+import io.mrkuhne.mezo.feature.companion.context.DateWindow;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.sql.Savepoint;
@@ -53,6 +54,9 @@ public class LexicalMemoryQuery {
     private static final String SOURCE_KIND = """
               and i.source_kind = :sourceKind
         """;
+    private static final String WINDOW = """
+              and i.occurred_on between :windowFrom and :windowTo
+        """;
     private static final String SQL_TAIL = """
         )
         select item_id, source_id, source_kind, label, content, occurred_on, salience, score,
@@ -78,6 +82,12 @@ public class LexicalMemoryQuery {
 
     public List<Hit> search(UUID userId, String rawQuery, LocalDate asOf,
                             UUID conversationId, int candidateLimit, String sourceKind) {
+        return search(userId, rawQuery, asOf, conversationId, candidateLimit, sourceKind, null);
+    }
+
+    /** Atlas 4.2 (query-intent): {@code window} bounds the search to the memories of those days; {@code null} = none. */
+    public List<Hit> search(UUID userId, String rawQuery, LocalDate asOf,
+                            UUID conversationId, int candidateLimit, String sourceKind, DateWindow window) {
         // mezo-lb2yb: a context-dump query is shaped into a few keywords (see MemoryKeywordQuery).
         MemoryKeywordQuery shaped = MemoryKeywordQuery.of(rawQuery);
         if (shaped.text().isEmpty()) {
@@ -104,6 +114,10 @@ public class LexicalMemoryQuery {
         if (sourceKind != null) {
             params.addValue("sourceKind", sourceKind);
             sql.append(SOURCE_KIND);
+        }
+        if (window != null) {
+            params.addValue("windowFrom", window.from()).addValue("windowTo", window.to());
+            sql.append(WINDOW);
         }
         sql.append(SQL_TAIL);
         return underSavepoint(template -> template.query(sql.toString(), params, ROW_MAPPER));

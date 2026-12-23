@@ -1430,6 +1430,15 @@ mezo:
         personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:48000}
         total-chars: ${MEZO_ATLAS_CONTEXT_TOTAL_CHARS:120000}
         keep-messages: ${MEZO_ATLAS_CONTEXT_KEEP_MESSAGES:10}
+      # 4.2 (mezo-r36n9.485.13): the question's own words, read in code (HU + EN). An explicit period („múlt héten”)
+      # bounds the dated memories to it, one day wider on both sides (fewer than 3 hits: the unbounded search follows); a
+      # vague one only ranks. A question about now ranks an old turn with a replaced value last, one about the past gets
+      # the earlier versions too (those need change-history). Off = today's search, byte-identical.
+      query-intent: ${MEZO_ATLAS_QUERY_INTENT:false}
+      # 4.2: health / relationship / special memories reach the prompt only when this conversation opened their area
+      # (injury, allergy and medication: with every training, food, sleep and health question); messages Atlas starts
+      # never carry relationship or special. Off = everything may come up, as before.
+      sensitivity-gate: ${MEZO_ATLAS_SENSITIVITY_GATE:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.dto;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
@@ -24,7 +25,17 @@ public record MemoryRequest(
          */
         Set<UUID> recallableFactIds,
         /** Atlas 4.1 (context-budget): how the recall fills its share of the prompt; {@code null} = as before. */
-        RecallPlan plan) {
+        RecallPlan plan,
+        /** Atlas 4.2 (sensitivity-gate): the areas the caller knows to be open; {@code null} = decided by the consumer
+         *  policy and the question. Read only while the gate is on. */
+        OpenAreas areas) {
+
+    public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
+            List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
+            UUID conversationId, boolean deep, Set<UUID> recallableFactIds, RecallPlan plan) {
+        this(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf, maxTokenBudget, conversationId,
+                deep, recallableFactIds, plan, null);
+    }
 
     public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
             List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
@@ -42,6 +53,11 @@ public record MemoryRequest(
 
     public MemoryRequest withRecallableFactIds(Set<UUID> ids) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, ids, plan);
+                maxTokenBudget, conversationId, deep, ids, plan, areas);
+    }
+
+    public MemoryRequest withAreas(OpenAreas open) {
+        return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, open);
     }
 }

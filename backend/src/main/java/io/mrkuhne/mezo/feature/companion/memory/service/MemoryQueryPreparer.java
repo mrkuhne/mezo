@@ -36,8 +36,17 @@ public class MemoryQueryPreparer {
      * is RAW, so a replay with the toggle off is not comparable to a REWRITE-mode stored run.
      */
     public PreparedMemoryQuery prepare(MemoryRequest request, boolean allowRewrite) {
-        PreparedMemoryQuery analyzed = analyzer.analyze(
-                request.currentQuery(), request.shortConversationHistory());
+        return finish(request, allowRewrite,
+                analyzer.analyze(request.currentQuery(), request.shortConversationHistory()));
+    }
+
+    /** Atlas 4.2 (query-intent): rewritten only when a word really points back to the conversation. */
+    public PreparedMemoryQuery prepareWithIntent(MemoryRequest request, boolean allowRewrite) {
+        return finish(request, allowRewrite,
+                analyzer.analyze(request.currentQuery(), request.shortConversationHistory(), true));
+    }
+
+    private PreparedMemoryQuery finish(MemoryRequest request, boolean allowRewrite, PreparedMemoryQuery analyzed) {
         if (analyzed.mode() != QueryMode.CONTEXT_DEPENDENT || !allowRewrite) {
             return analyzed;
         }

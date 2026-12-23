@@ -38,11 +38,21 @@ public class HistoricalTurnQuery {
             + " and exists (select 1 " + PROMOTED_FROM_TURN + " and not " + CurrentFactRule.sql("t") + ")"
             + " and not exists (select 1 " + PROMOTED_FROM_TURN + " and " + CurrentFactRule.sql("t") + ")";
 
+    /** Atlas 4.2: ... or the fact stands, but with other words since the turn (corrected in place). */
+    private static final String SQL_OR_CORRECTED = SQL + " union select a.id from ai_message a where a.created_by = :user"
+            + " and a.id in (:ids) and exists (select 1 " + PROMOTED_FROM_TURN + " and exists (select 1"
+            + " from knowledge_fact_revision r where r.fact_id = t.id and r.created_by = :user"
+            + " and r.change_kind = 'corrected' and r.changed_at > a.created_at))";
     private static final String SAVEPOINT_NAME = "atlas_historical_turn";
 
     private final NamedParameterJdbcTemplate jdbc;
 
     public Set<UUID> historical(UUID user, Collection<UUID> assistantMessageIds, LocalDate asOf) {
+        return historical(user, assistantMessageIds, asOf, false);
+    }
+
+    /** {@code orCorrected}: a turn whose fact was corrected in place after it counts too (Atlas 4.2, query-intent). */
+    public Set<UUID> historical(UUID user, Collection<UUID> assistantMessageIds, LocalDate asOf, boolean orCorrected) {
         if (assistantMessageIds.isEmpty()) {
             return Set.of();
         }
@@ -54,7 +64,7 @@ public class HistoricalTurnQuery {
                     new NamedParameterJdbcTemplate(new SingleConnectionDataSource(connection, true));
             Savepoint savepoint = connection.getAutoCommit() ? null : connection.setSavepoint(SAVEPOINT_NAME);
             try {
-                Set<UUID> result = new HashSet<>(current.queryForList(SQL, parameters, UUID.class));
+                Set<UUID> result = new HashSet<>(current.queryForList(orCorrected ? SQL_OR_CORRECTED : SQL, parameters, UUID.class));
                 if (savepoint != null) {
                     connection.releaseSavepoint(savepoint);
                 }

@@ -26,4 +26,10 @@ public record MemoryCandidate(
         UUID diversityGroupId,
         /** Exact unresolved fact counterpart; absent for standalone graph conflict edges. */
         UUID conflictingWithId) {
+
+    /** The same candidate saying less (Atlas 4.2: a summary without the sentences of a closed area). */
+    public MemoryCandidate withContent(String text) {
+        return new MemoryCandidate(retriever, candidateKind, stableId, memoryItemId, sourceId, sourceKind, label, text,
+                occurredOn, localScore, pinned, conflicting, salience, diversityGroupId, conflictingWithId);
+    }
 }
