@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.MeWeekDay;
 import io.mrkuhne.mezo.api.dto.MeWeekResponse;
@@ -126,6 +127,8 @@ public class WeeklyReviewGenerator {
             + "\"wentWell\": \"egy rövid mondat\", \"watchOut\": \"egy rövid mondat\"}";
 
     private final WeeklyReviewRepository weeklyReviewRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final MeWeekService meWeekService;
     private final PatternEventRepository patternEventRepository;
     private final PatternRepository patternRepository;
@@ -222,8 +225,8 @@ public class WeeklyReviewGenerator {
         // see its javadoc.
         String answer = llmCallContextHolder.runWith(CONTEXT,
                 () -> shortVariant
-                        ? companionLlm.complete(promptPersona.render(userId, PROMPT + SHORT_SUFFIX), gather.payload())
-                        : companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
+                        ? companionLlm.complete(promptPersona.render(userId, PROMPT + SHORT_SUFFIX), gate.startedByAtlas(gather.payload()))
+                        : companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(gather.payload())));
         ParsedReview parsed = parse(answer);
         if (parsed == null || parsed.summary() == null || parsed.summary().isBlank()) {
             log.warn("Unusable weekly review answer for {} week {} — no row", userId, weekStart);
@@ -249,7 +252,7 @@ public class WeeklyReviewGenerator {
         }
         appNotificationEmitter.emit(userId, AppNotificationKind.WEEKLY_REVIEW_READY,
                 "Elkészült a heti elemzés",
-                firstSentence(saved.getSummary()),
+                gate.notice(firstSentence(saved.getSummary()), SensitivityGate.OPEN_APP),
                 AppNotificationKind.WEEKLY_REVIEW_READY.deeplink() + "?start=" + weekStart,
                 saved.getId(),
                 "weekly_review_ready:" + weekStart);
@@ -375,7 +378,7 @@ public class WeeklyReviewGenerator {
      *  switch off) or the dossier has nothing worth injecting. */
     private String characterBlock(UUID userId) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId);
+        return source == null ? "" : source.render(userId, gate.proactive());
     }
 
     /**
@@ -390,7 +393,7 @@ public class WeeklyReviewGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId);
+                CONTEXT.feature(), operation, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' three-component {@link

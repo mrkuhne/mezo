@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
@@ -245,6 +246,8 @@ public class CompanionMessageGenerator {
     }
 
     private final CompanionMessageRepository companionMessageRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final DailySummaryRepository dailySummaryRepository;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
     private final KnowledgeFactService knowledgeFactService;
@@ -299,7 +302,7 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
-                    .map(p -> p.getSummaryDate() + ": " + p.getNarrative()).collect(Collectors.joining("\n"));
+                    .map(p -> p.getSummaryDate() + ": " + gate.startedByAtlas(userId, p)).collect(Collectors.joining("\n"));
             var digest = reflectionDigest(userId, date);
             CompanionMessageEntity generated = generateContextual(userId, date, "morning",
                     facts + missedWorkoutsBlock(userId, date) + apropo.map(ProactiveMemoryBlock.Apropo::block).orElse("")
@@ -326,8 +329,12 @@ public class CompanionMessageGenerator {
         apropo.ifPresent(a -> payload.append(a.block()));
         payload.append("\n\nKORÁBBI NAPOK (legfrissebb elöl):\n");
         for (DailySummaryEntity summary : past) {
+            String narrative = gate.startedByAtlas(userId, summary);
+            if (narrative.isBlank()) {
+                continue; // Atlas 4.2: nothing of that day belongs in a message Atlas starts
+            }
             payload.append("- ").append(summary.getSummaryDate()).append(": ")
-                    .append(summary.getNarrative()).append('\n');
+                    .append(narrative).append('\n');
             candidates.add(new CompanionMessageEnvelope.Ref(
                     "Memory", summary.getSummaryDate().toString()));
         }
@@ -352,7 +359,8 @@ public class CompanionMessageGenerator {
 
         String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("proactive_feed", "morning", null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, MORNING_PROMPT), payload.toString()));
+                () -> companionLlm.complete(promptPersona.render(userId, MORNING_PROMPT),
+                        gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_MORNING);
         if (parsed == null || parsed.eyebrow() == null || parsed.eyebrow().isBlank()
                 || parsed.body() == null || parsed.body().isEmpty()) {
@@ -477,7 +485,8 @@ public class CompanionMessageGenerator {
 
         String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("proactive_feed", "sleep", null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, SLEEP_PROMPT), payload.toString()));
+                () -> companionLlm.complete(promptPersona.render(userId, SLEEP_PROMPT),
+                        gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_SLEEP);
         if (parsed == null || parsed.eyebrow() == null || parsed.eyebrow().isBlank()
                 || parsed.body() == null || parsed.body().isEmpty()) {
@@ -547,7 +556,8 @@ public class CompanionMessageGenerator {
 
         String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("proactive_feed", "weight", null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, WEIGHT_PROMPT), payload.toString()));
+                () -> companionLlm.complete(promptPersona.render(userId, WEIGHT_PROMPT),
+                        gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_WEIGHT);
         if (parsed == null || parsed.eyebrow() == null || parsed.eyebrow().isBlank()
                 || parsed.body() == null || parsed.body().isEmpty()) {
@@ -587,7 +597,7 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
-                    .map(p -> p.getSummaryDate() + ": " + p.getNarrative()).collect(Collectors.joining("\n"));
+                    .map(p -> p.getSummaryDate() + ": " + gate.startedByAtlas(userId, p)).collect(Collectors.joining("\n"));
             CompanionMessageEntity generated = generateContextual(userId, date, kind,
                     facts + hydrationBlock(userId, date, LocalTime.now()) + batchLoggerBlock(userId, date)
                             + apropo.map(ProactiveMemoryBlock.Apropo::block).orElse(""));
@@ -609,7 +619,7 @@ public class CompanionMessageGenerator {
                 userId, date, firstChars(latest.getNarrative(), 300), kind, null);
         String payload = contextSnapshotAssembler.render(userId, date)
                 + knowledgeFactService.renderPromptBlock(userId)
-                + "\n\nUTOLSÓ NAPI ÖSSZEFOGLALÓ:\n- " + latest.getSummaryDate() + ": " + latest.getNarrative()
+                + "\n\nUTOLSÓ NAPI ÖSSZEFOGLALÓ:\n- " + latest.getSummaryDate() + ": " + gate.startedByAtlas(userId, latest)
                 + earlierMessagesBlock(userId, date)
                 + hydrationBlock(userId, date, LocalTime.now())
                 + batchLoggerBlock(userId, date)
@@ -620,8 +630,8 @@ public class CompanionMessageGenerator {
         ToolCallAudit audit = toolRegistry.newTurnAudit();
         String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("proactive_feed", kind, null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, WINDOW_PROMPT), payload,
-                        toolRegistry.callbacks(audit), toolRegistry.toolContext(userId, audit)));
+                () -> companionLlm.complete(promptPersona.render(userId, WINDOW_PROMPT), gate.startedByAtlas(payload),
+                        toolRegistry.callbacks(audit), startedByAtlas(toolRegistry.toolContext(userId, audit))));
         if (answer == null || answer.isBlank()) {
             log.warn("Unusable {} answer for {} on {} — no row persisted", kind, userId, date);
             return null;
@@ -958,6 +968,13 @@ public class CompanionMessageGenerator {
             payload.append(i).append(": [").append(ref.kind()).append("] ")
                     .append(ref.label()).append('\n');
         }
+    }
+
+    /** Atlas 4.2 (sensitivity-gate): the tools of a message Atlas starts read under its rule. */
+    private static java.util.Map<String, Object> startedByAtlas(java.util.Map<String, Object> context) {
+        var marked = new java.util.HashMap<>(context);
+        marked.put(io.mrkuhne.mezo.feature.companion.tools.ToolContexts.STARTED_BY_ATLAS, true);
+        return marked;
     }
 
     /** Today's already-persisted feed messages as a "ne ismételd" block; "" when none. */

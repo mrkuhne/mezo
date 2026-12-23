@@ -28,7 +28,12 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
+import io.mrkuhne.mezo.feature.companion.context.DateWindow;
+import io.mrkuhne.mezo.feature.companion.context.QueryIntent;
+import io.mrkuhne.mezo.feature.companion.repository.SensitivityQuery;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.UUID;
@@ -113,6 +118,8 @@ public class MemoryContextService {
     /** Atlas 1.2 — null only in hand-built test instances (the pre-1.2 constructor below), which means "off". */
     private final CurrentFactRule currentFactRule;
     private final HistoricalTurnQuery historicalTurnQuery;
+    /** Atlas 4.2 — null in the same hand-built instances: no intent is read and every area is open. */
+    private final RecallScope scope;
 
     /** The pre-Atlas-1.2 shape, kept for tests that assemble the service by hand: the current rule reads as off. */
     public MemoryContextService(MemoryQueryPreparer queryPreparer, MemoryQueryEmbedder queryEmbedder,
@@ -121,7 +128,7 @@ public class MemoryContextService {
             MemoryPlatformProperties properties, CompanionProperties companionProperties,
             LlmCallContextHolder llmCallContextHolder, AsyncTaskExecutor applicationTaskExecutor) {
         this(queryPreparer, queryEmbedder, retrievers, fusion, selector, renderer, reranker, auditWriter, properties,
-                companionProperties, llmCallContextHolder, applicationTaskExecutor, null, null);
+                companionProperties, llmCallContextHolder, applicationTaskExecutor, null, null, null);
     }
 
     public MemoryContext retrieve(MemoryRequest request) {
@@ -168,7 +175,11 @@ public class MemoryContextService {
             MemoryRequest request, RetrieveOptions options, boolean fallbackOnTotalFailure) {
         RetrievalServingMode servingMode = options.servingMode();
         long started = System.nanoTime();
-        PreparedMemoryQuery query = boundedQuery(request, queryPreparer.prepare(request, options.rewrite()));
+        boolean readsIntent = scope != null && scope.readsIntent(request);
+        QueryIntent intent = readsIntent ? scope.intent(request) : QueryIntent.NONE;
+        PreparedMemoryQuery query = inPeriod(boundedQuery(request, readsIntent
+                ? queryPreparer.prepareWithIntent(request, options.rewrite())
+                : queryPreparer.prepare(request, options.rewrite())), intent);
         if (query.mode() == QueryMode.NO_MEMORY_NEEDED) {
             AuditResult audit = writeAudit(options, new AuditCommand(
                     request, query, properties.servingEmbeddingVersion(), null, servingMode,
@@ -179,10 +190,27 @@ public class MemoryContextService {
                     elapsedMillis(started), false, audit.runId());
         }
 
-        RetrievalBatch batch = retrieveCandidates(request, query);
+        RetrievalBatch batch = retrieveCandidates(request, query, intent.hardWindow().orElse(null));
         Map<String, List<MemoryCandidate>> candidates =
-                aboveRelevanceFloor(withinPolicyWindow(batch.candidates(), request, query), request.consumerPolicy());
-        List<FusedCandidate> ranked = fusion.fuse(candidates, query, request.asOf());
+                withinPolicyWindow(batch.candidates(), request, query);
+        Map<UUID, SensitivityQuery.Label> labels = Map.of();
+        if (scope != null) {
+            // Atlas 4.2: the gate stands before the ranking — a closed memory is in no rank, audit row or prompt
+            List<MemoryCandidate> earlier = scope.earlierVersions(request, intent);
+            if (!earlier.isEmpty()) {
+                candidates = new LinkedHashMap<>(candidates);
+                candidates.put(RecallScope.HISTORY, earlier);
+            }
+            OpenAreas areas = scope.areas(request);
+            labels = scope.labels(request, intent, areas, candidates);
+            candidates = scope.open(candidates, areas, labels);
+        }
+        List<FusedCandidate> ranked = rank(candidates, query, request, intent, labels);
+        // Atlas 4.2: a question about now gets an old turn with a replaced value last, and labelled
+        Set<UUID> outdated = readsIntent ? historicalTurns(request, ranked, true) : Set.of();
+        if (!intent.historical()) {
+            ranked = outdatedLast(ranked, outdated);
+        }
         // mezo-eq85.10 fix round 2, FIX A: the ratio is over the retrievers that were ASKED, not
         // over every registered bean. A retriever the run skipped a priori (see
         // MemoryRetriever#appliesTo) is neither a success nor a failure.
@@ -200,6 +228,9 @@ public class MemoryContextService {
                 && reranker.shouldRerank(request, candidates, selected);
         if (reranked) {
             ranked = reranker.rerank(ranked);
+            if (!intent.historical()) {
+                ranked = outdatedLast(ranked, outdated);
+            }
             selection = selector.select(ranked, tokenBudget, request.asOf(),
                     shape.kindQuotas(), shape.maxItemsPerChatSource(), plan);
             selected = selection.selected();
@@ -226,9 +257,9 @@ public class MemoryContextService {
                             .build(),
                     HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        Set<UUID> historicalTurns = historicalTurns(request, selected);
+        Set<UUID> historicalTurns = readsIntent ? outdated : historicalTurns(request, selected, false);
         List<MemoryContextItem> items = selected.stream()
-                .map(item -> contextItem(item, audit, request, historicalTurns))
+                .map(item -> contextItem(item, audit, request, historicalTurns, readsIntent ? TRUE_THEN : HISTORICAL_TURN))
                 .toList();
         String promptBlock = request.plan() == null ? renderer.render(items, tokenBudget)
                 : renderer.renderPlanned(items, selection.shortened(), request.plan().shortChars(),
@@ -245,6 +276,32 @@ public class MemoryContextService {
                         selection.shortened());
         return new RetrievalOutcome(context, query, ranked, Set.copyOf(selectedIds), batch.trace(),
                 errorCode, durationMs, reranked, audit.runId());
+    }
+
+    /** Atlas 4.2: the period the question names. It ranks; only an explicit one also bounds the search. */
+    private static PreparedMemoryQuery inPeriod(PreparedMemoryQuery query, QueryIntent intent) {
+        if (intent.window().isEmpty()) {
+            return query;
+        }
+        return new PreparedMemoryQuery(query.mode(), query.rawQuery(), query.denseQuery(),
+                intent.window().map(DateWindow::from), intent.window().map(DateWindow::to));
+    }
+
+    private List<FusedCandidate> rank(Map<String, List<MemoryCandidate>> candidates, PreparedMemoryQuery query,
+            MemoryRequest request, QueryIntent intent, Map<UUID, SensitivityQuery.Label> labels) {
+        return intent.topics().isEmpty() ? fusion.fuse(candidates, query, request.asOf())
+                : fusion.fuse(candidates, query, request.asOf(),
+                        candidate -> RecallScope.sharesTopic(candidate, labels, intent.topics()));
+    }
+
+    private static List<FusedCandidate> outdatedLast(List<FusedCandidate> ranked, Set<UUID> outdated) {
+        if (outdated.isEmpty()) {
+            return ranked;
+        }
+        // a stable sort: false before true, the order inside both halves kept
+        return ranked.stream().sorted(Comparator.comparing((FusedCandidate item) ->
+                "chat_turn".equals(item.candidate().sourceKind()) && item.candidate().sourceId() != null
+                        && outdated.contains(item.candidate().sourceId()))).toList();
     }
 
     /** Apply the reflection window before dense/lexical SQL limits and token selection. */
@@ -313,7 +370,7 @@ public class MemoryContextService {
                 : new AuditResult(null, UUID.randomUUID(), Map.of());
     }
 
-    private RetrievalBatch retrieveCandidates(MemoryRequest request, PreparedMemoryQuery query) {
+    private RetrievalBatch retrieveCandidates(MemoryRequest request, PreparedMemoryQuery query, DateWindow days) {
         // mezo-eq85.7: every consumer's candidate pool comes from its own policy limits now —
         // REFLECTION and CHAT_AMBIENT are adapted from their pre-existing config shapes so their
         // numbers stay byte-identical to before this shared seam existed.
@@ -339,7 +396,42 @@ public class MemoryContextService {
                 log.warn("Preparing the {} retriever failed — it runs unprepared", retriever.name(), e);
             }
         }
-        RetrievalInput input = prepared;
+        if (days == null) {
+            RetrievalBatch batch = fanOut(prepared);
+            return batch.with(aboveRelevanceFloor(batch.candidates(), request.consumerPolicy()));
+        }
+        // Atlas 4.2: an explicit period is evidence by itself, so its memories need no similarity floor. Too few of them
+        // means he misremembers the day or wrote little then: the unbounded search follows, those days still first.
+        RetrievalBatch within = fanOut(prepared.withWindow(days));
+        if (datedItems(within) >= MIN_WINDOW_HITS) {
+            return within;
+        }
+        RetrievalBatch anywhere = fanOut(prepared);
+        return anywhere.successCount() == 0 ? within : anywhere.with(windowFirst(within.candidates(),
+                aboveRelevanceFloor(anywhere.candidates(), request.consumerPolicy())));
+    }
+
+    /** Fewer memories than this in the named period and the search looks outside it as well. */
+    static final int MIN_WINDOW_HITS = 3;
+
+    private static long datedItems(RetrievalBatch batch) {
+        return batch.candidates().values().stream().flatMap(List::stream).map(MemoryCandidate::memoryItemId)
+                .filter(Objects::nonNull).distinct().count();
+    }
+
+    private static Map<String, List<MemoryCandidate>> windowFirst(
+            Map<String, List<MemoryCandidate>> within, Map<String, List<MemoryCandidate>> anywhere) {
+        Map<String, List<MemoryCandidate>> merged = new LinkedHashMap<>();
+        anywhere.forEach((retriever, found) -> {
+            Map<UUID, MemoryCandidate> byId = new LinkedHashMap<>();
+            within.getOrDefault(retriever, List.of()).forEach(c -> byId.putIfAbsent(c.stableId(), c));
+            found.forEach(c -> byId.putIfAbsent(c.stableId(), c));
+            merged.put(retriever, List.copyOf(byId.values()));
+        });
+        return Map.copyOf(merged);
+    }
+
+    private RetrievalBatch fanOut(RetrievalInput input) {
         Map<String, RetrieverTask> tasks = new LinkedHashMap<>();
         long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverTimeoutMs());
         long queueWaitNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverQueueWaitMs());
@@ -462,12 +554,13 @@ public class MemoryContextService {
     }
 
     private MemoryContextItem contextItem(FusedCandidate fused, AuditResult audit, MemoryRequest request,
-            Set<UUID> historicalTurns) {
+            Set<UUID> historicalTurns, String historicalLabel) {
         MemoryCandidate candidate = fused.candidate();
         String indicator = renderer.indicator(candidate, request.asOf());
         if ("chat_turn".equals(candidate.sourceKind()) && candidate.sourceId() != null
-                && historicalTurns.contains(candidate.sourceId())) {
-            indicator = indicator.isEmpty() ? HISTORICAL_TURN : indicator + "+" + HISTORICAL_TURN;
+                && historicalTurns.contains(candidate.sourceId())
+                || RecallScope.HISTORY.equals(candidate.retriever())) {
+            indicator = indicator.isEmpty() ? historicalLabel : indicator + "+" + historicalLabel;
         }
         return new MemoryContextItem(
                 audit.resultIds().get(MemoryRetrievalAuditWriter.identity(candidate)),
@@ -478,13 +571,15 @@ public class MemoryContextService {
 
     /** Atlas 1.2: the indicator of a recalled past turn whose learned facts were all replaced since. */
     static final String HISTORICAL_TURN = "már nem aktuális";
+    /** Atlas 4.2 (query-intent): the same, and of a fact's earlier version: it was true at its date, not now. */
+    static final String TRUE_THEN = "akkor igaz volt";
 
     /**
      * Atlas 1.2 (mezo-r36n9.485.2, switch {@code current-rule}): the selected past chat turns whose promoted facts are
      * all historical now — so „Fenwicknél dolgozom” from last year is recalled as no longer current. Off, or on any
      * failure: none (the old rendering).
      */
-    private Set<UUID> historicalTurns(MemoryRequest request, List<FusedCandidate> selected) {
+    private Set<UUID> historicalTurns(MemoryRequest request, List<FusedCandidate> selected, boolean orCorrected) {
         Optional<LocalDate> asOf = currentFactRule == null ? Optional.empty() : currentFactRule.asOfIfOn();
         if (asOf.isEmpty()) {
             return Set.of();
@@ -493,7 +588,8 @@ public class MemoryContextService {
                 .filter(c -> "chat_turn".equals(c.sourceKind()) && c.sourceId() != null)
                 .map(MemoryCandidate::sourceId).toList();
         try {
-            return historicalTurnQuery.historical(request.userId(), turns, asOf.get());
+            return orCorrected ? historicalTurnQuery.historical(request.userId(), turns, asOf.get(), true)
+                    : historicalTurnQuery.historical(request.userId(), turns, asOf.get());
         } catch (RuntimeException e) {
             log.warn("Atlas historical-turn lookup failed — rendering without it", e);
             return Set.of();
@@ -537,6 +633,10 @@ public class MemoryContextService {
             Map<String, Object> trace,
             int successCount,
             int attemptedCount) {
+
+        RetrievalBatch with(Map<String, List<MemoryCandidate>> others) {
+            return new RetrievalBatch(others, trace, successCount, attemptedCount);
+        }
     }
 
 }

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
@@ -32,6 +34,7 @@ import org.springframework.stereotype.Service;
 public class ChatMemoryContextAdapter {
 
     private final KnowledgeFactService knowledgeFactService;
+    private final SensitivityGate gate;
     private final PromptMemoryAssembler promptMemoryAssembler;
     private final ObjectProvider<GraphPromptAssembler> graphPromptAssembler;
     private final MemoryContextService memoryContextService;
@@ -70,22 +73,32 @@ public class ChatMemoryContextAdapter {
             LocalDate today,
             java.util.Set<UUID> recallableFactIds,
             RecallPlan plan) {
-        MemoryRequest request = new MemoryRequest(
+        return resolve(new MemoryRequest(
                 userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
-                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds, plan);
+                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds, plan));
+    }
+
+    /** The search tool's recall (Atlas 4.2): {@code areas} = what the conversation and the tool's own query open. */
+    public ChatMemoryPayload search(UUID userId, UUID conversationId, String query, List<CompanionLlm.Turn> history,
+            LocalDate today, OpenAreas areas) {
+        return resolve(new MemoryRequest(
+                userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
+                properties.serving().chatMaxTokens(), conversationId, false, null, null, areas));
+    }
+
+    private ChatMemoryPayload resolve(MemoryRequest request) {
         return switch (properties.servingMode()) {
-            case OLD -> legacy(userId, conversationId, query, today);
+            case OLD -> legacy(request);
             case SHADOW -> {
-                ChatMemoryPayload served = legacy(userId, conversationId, query, today);
+                ChatMemoryPayload served = legacy(request);
                 shadowRunner.submit(request);
                 yield served;
             }
-            case NEW -> unifiedOrLegacy(request, userId, conversationId, query, today);
+            case NEW -> unifiedOrLegacy(request);
         };
     }
 
-    private ChatMemoryPayload unifiedOrLegacy(
-            MemoryRequest request, UUID userId, UUID conversationId, String query, LocalDate today) {
+    private ChatMemoryPayload unifiedOrLegacy(MemoryRequest request) {
         try {
             MemoryContext context = memoryContextService.retrieveForServing(request);
             List<RecalledMemoriesEnvelope.Item> items = context.items().stream()
@@ -95,14 +108,23 @@ public class ChatMemoryContextAdapter {
                     RecalledMemoriesEnvelope.ofOrNull(items), context.shortened());
         } catch (RuntimeException exception) {
             log.warn("Unified memory retrieval failed for conversation {}; falling back to legacy context",
-                    conversationId, exception);
-            return legacy(userId, conversationId, query, today);
+                    request.conversationId(), exception);
+            return legacy(request);
         }
     }
 
-    private ChatMemoryPayload legacy(UUID userId, UUID conversationId, String query, LocalDate today) {
+    private ChatMemoryPayload legacy(MemoryRequest request) {
+        UUID userId = request.userId();
+        String query = request.currentQuery();
+        if (gate.on()) {
+            // Atlas 4.2 (sensitivity-gate): the old recall and the graph know no labels, so they stay out — the facts
+            // the question's areas allow are what is left without the unified recall
+            OpenAreas areas = request.areas() != null ? request.areas()
+                    : gate.forQuestion(userId, request.conversationId(), query);
+            return new ChatMemoryPayload(knowledgeFactService.renderPromptBlock(userId, areas), "", "", List.of(), null);
+        }
         PromptMemoryAssembler.AmbientRecall recalled =
-                promptMemoryAssembler.recall(userId, conversationId, query, today);
+                promptMemoryAssembler.recall(userId, request.conversationId(), query, request.asOf());
         GraphPromptAssembler.GraphContext graph = graphContext(userId, query);
         return new ChatMemoryPayload(
                 knowledgeFactService.renderPromptBlock(userId), recalled.block(), graph.block(),

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContext;
@@ -60,14 +61,14 @@ public class SimilarDaysRecall {
 
     /** @throws io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException on a total outage of
      *          the retrievers this run asked — deliberately, see the class javadoc. */
-    public Recall recall(UUID userId, String query, int limit) {
+    public Recall recall(UUID userId, String query, int limit, OpenAreas areas) {
         MemoryPlatformProperties.PolicyLimits limits =
                 memoryPlatformProperties.limitsFor(ConsumerPolicy.SIMILAR_DAYS);
         if (!limits.enabled()) {
             return Recall.DISABLED;
         }
         MemoryRequest request = new MemoryRequest(userId, ConsumerPolicy.SIMILAR_DAYS, query,
-                List.of(), LocalDate.now(), limits.maxTokens(), null, false);
+                List.of(), LocalDate.now(), limits.maxTokens(), null, false).withAreas(areas);
         MemoryContext context = memoryContextService.retrieveOrFail(request);
         List<MemoryContextItem> days = context.items().stream()
                 .filter(item -> ConsumerPolicy.SOURCE_KIND_DAILY_SUMMARY.equals(item.sourceKind()))

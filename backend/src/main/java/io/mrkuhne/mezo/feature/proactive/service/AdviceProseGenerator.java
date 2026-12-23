@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -78,6 +79,8 @@ public class AdviceProseGenerator {
             + "(?![\\p{L}\\p{M}-])");
 
     private final CompanionLlm companionLlm;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
     private final org.springframework.beans.factory.ObjectProvider<FeedGenerationService> contextualFeed;
@@ -105,7 +108,7 @@ public class AdviceProseGenerator {
         try {
             answer = llmCallContextHolder.runWith(
                 new LlmCallContext("proactive_advice", candidate.adviceKey(), null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, ADVICE_PROMPT), grounding));
+                () -> companionLlm.complete(promptPersona.render(userId, ADVICE_PROMPT), gate.startedByAtlas(grounding)));
         } catch (Exception e) {
             log.warn("Advice prose call failed for user {} ({}) — template fallback",
                 userId, candidate.adviceKey(), e);

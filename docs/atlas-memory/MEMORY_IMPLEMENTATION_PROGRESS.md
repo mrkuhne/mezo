@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 merged 2026-12-23, switch off. Phase 3 is closed (its three switches on since 2026-12-23) |
-| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → **next: 4.2 Szándék és dátum (`.485.13`)** → 4.4 → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 (2026-12-23) and 4.2 (2026-12-24) merged, switches off. Phase 3 is closed (its three switches on since 2026-12-23) |
+| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → **next: 4.4 Gyorsabb keresés (`.485.15`)** → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md) (phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing |
-| Switches in production | 15 Atlas switches (`mezo.companion.atlas.*`); 14 **on**, `context-budget` (4.1) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
+| Switches in production | 17 Atlas switches (`mezo.companion.atlas.*`); 14 **on**; `context-budget` (4.1), `query-intent` and `sensitivity-gate` (4.2) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -773,3 +773,36 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   committed metric changed.
 - **Shipped:** merge `b6f7c1795`, v3.147.0 live 2026-12-23: the switch is off (not set in the deployment), the new column is
   there and empty, no error in the log.
+
+### 2026-12-24 · 4.2 Szándék, dátum, érzékenység · merge @@SHA@@ (mezo-r36n9.485.13)
+
+- **What changed (two switches, off everywhere):** `query-intent` (`MEZO_ATLAS_QUERY_INTENT`): the period a question names
+  is resolved in code and bounds the recall; replaced facts join a question about the past; topics rank. `sensitivity-gate`
+  (`MEZO_ATLAS_SENSITIVITY_GATE`): health, relationship and special memories reach a prompt only when the conversation
+  opened their area, on every surface; messages Atlas starts never carry the last two. New column
+  `memory_item.sensitivity`; `MemoryLabeller` fills empty labels with the cheap model, the word lists may only raise.
+- **Numbers (row `phase-4` against `context-budget`):** `dateReach` 0.03 → 1.00, `dateWrongPeriod` 0.02 → 0, `dateFallback`
+  0.50 → 1.00, `sensitiveExposure` and `sensitiveEpisodicExposure` 1.00 → 0, `sensitiveNeededReach` 1.00 → 1.00,
+  `thirdPartyAsSelf` 5 → 0, `transientAsCurrent` 5 → 4. **`profileReach` 1.00 → 0.983**: an allergy and an old injury no longer
+  stand in a work-planning or small-talk answer, which is the rule itself. No committed number of the older rows moved.
+- **Eltérések a tervtől:**
+  - No new job kind: the labeller runs on the durable-job recovery tick and the empty field is its ledger.
+  - A plain sentence about a relative (where they live, how many children) is no secret; the People page's weekly note is
+    about people and stays so.
+  - With the search failing and the gate on, the answer goes without recalled memories.
+  - A period does not bound the recall when he asks what to do now („Tegnap rosszul aludtam, mit eddzek ma?”): it only ranks.
+  - Two things hold with the switches off too: a rewritten fact loses its labels, and the record tool shows the topics the
+    labelling run fills on memories.
+- **Fresh review (most capable model):** no merge blocker, nine findings, all fixed before the merge: a quarrel inside a
+  health sentence passed; „el akar költözni” read as „él”; the record tool ignored the stored label; meals and exercises
+  asked by name left health closed; an everyday shared word opened a special memory; labels outlived an edited text; „étel”,
+  "tired" read as past tense; „múlt télen” in December gave the running winter; "2000 kcal" read as a year. The rollback
+  script now undoes only what the run labelled.
+- **For the phase review (owner):** the question is read by word lists, so a dish or an exercise they do not know leaves an
+  allergy or injury out. Ask whether those two should stay in every chat answer.
+- **Evidence:** full suite 11 862 tests, five failures. Two eval rows caught a review fix that read „left over” as a separation:
+  narrowed, both rows green again with every number equal to the baseline. `LearningPauseTaintIT` and
+  `PersonExtractionServiceIT` fail on `main` the same way in the first hour after midnight (``);
+  `TextSignalNameNormalizationIT` failed once and passed twice after. After the last fix the gate tests, `ArchitectureTest`
+  and the isolation tests ran again, green.
+- **Shipped:** @@SHIPPED@@

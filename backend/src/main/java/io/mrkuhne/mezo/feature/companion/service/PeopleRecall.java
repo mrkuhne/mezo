@@ -51,28 +51,30 @@ public class PeopleRecall {
         public static final Result EMPTY = new Result("", List.of());
     }
 
-    public Result recall(UUID userId, String userContent, LocalDate today) {
+    public Result recall(UUID userId, String userContent, LocalDate today, OpenAreas areas) {
         try {
             List<MatchedPerson> matched = mentionDetection.matchActivePersons(userId, userContent, MAX_PERSONS);
             if (matched.isEmpty()) {
                 return Result.EMPTY;
             }
             String block = peopleSnapshotBlock.renderMentioned(userId, today,
-                    matched.stream().map(MatchedPerson::id).toList());
-            return new Result(block.isEmpty() ? "" : "\n\n" + block, disclosed(userId, matched));
+                    matched.stream().map(MatchedPerson::id).toList(), areas);
+            return new Result(block.isEmpty() ? "" : "\n\n" + block, disclosed(userId, matched, areas));
         } catch (RuntimeException e) {
             log.warn("People recall failed for user {} — the turn proceeds without it", userId, e);
             return Result.EMPTY;
         }
     }
 
-    private List<RecalledMemoriesEnvelope.Item> disclosed(UUID userId, List<MatchedPerson> matched) {
+    private List<RecalledMemoriesEnvelope.Item> disclosed(UUID userId, List<MatchedPerson> matched,
+            OpenAreas areas) {
         PersonFactService facts = personFactService.getIfAvailable();
         if (facts == null) {
             return List.of();
         }
         Map<UUID, List<String>> byPerson = facts.promptFacts(userId, matched.stream().map(MatchedPerson::id).toList())
                 .stream()
+                .filter(fact -> areas.allows(null, fact.getFactText())) // Atlas 4.2
                 .collect(Collectors.groupingBy(PersonFactEntity::getPersonId, LinkedHashMap::new,
                         Collectors.mapping(PersonFactEntity::getFactText, Collectors.toList())));
         return matched.stream()

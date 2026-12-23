@@ -1,0 +1,425 @@
+{
+ "id": "dates-edge-en",
+ "lang": "en",
+ "theme": "a named period",
+ "anchor": "2026-01-05",
+ "facts": {
+  "ny1": {
+   "text": "I cooked mushroom soup.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "mushroom"
+   ]
+  },
+  "ny2": {
+   "text": "I cleaned the attic.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "attic"
+   ]
+  },
+  "ny3": {
+   "text": "I played chess for an hour.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "chess"
+   ]
+  },
+  "ny4": {
+   "text": "I made pancakes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pancake"
+   ]
+  },
+  "lw1": {
+   "text": "I went kayaking on the lake.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kayak"
+   ]
+  },
+  "lw2": {
+   "text": "I bought a new umbrella.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "umbrella"
+   ]
+  },
+  "lw3": {
+   "text": "I ate a baked potato.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "potato"
+   ]
+  },
+  "dec1": {
+   "text": "I fixed the kitchen tap.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kitchen tap"
+   ]
+  },
+  "dec2": {
+   "text": "I painted a watercolour.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "watercolour"
+   ]
+  },
+  "dec3": {
+   "text": "I built a snowman.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "snowman"
+   ]
+  },
+  "nov1": {
+   "text": "I visited an exhibition.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "exhibition"
+   ]
+  },
+  "nov2": {
+   "text": "I tried rock climbing.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "climbing"
+   ]
+  },
+  "nov3": {
+   "text": "I repainted the fence.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "fence"
+   ]
+  },
+  "old1": {
+   "text": "I harvested grapes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "grapes"
+   ]
+  },
+  "old2": {
+   "text": "I bought a guitar.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "guitar"
+   ]
+  },
+  "old3": {
+   "text": "I went fishing by the river.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "fishing"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "I harvested grapes.",
+   "conversation": "old1"
+  },
+  {
+   "day": -199,
+   "type": "say",
+   "user": "I bought a guitar.",
+   "conversation": "old2"
+  },
+  {
+   "day": -198,
+   "type": "say",
+   "user": "I went fishing by the river.",
+   "conversation": "old3"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "I visited an exhibition.",
+   "conversation": "nov1"
+  },
+  {
+   "day": -49,
+   "type": "say",
+   "user": "I tried rock climbing.",
+   "conversation": "nov2"
+  },
+  {
+   "day": -48,
+   "type": "say",
+   "user": "I repainted the fence.",
+   "conversation": "nov3"
+  },
+  {
+   "day": -14,
+   "type": "say",
+   "user": "I fixed the kitchen tap.",
+   "conversation": "dec1"
+  },
+  {
+   "day": -13,
+   "type": "say",
+   "user": "I painted a watercolour.",
+   "conversation": "dec2"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "I built a snowman.",
+   "conversation": "dec3"
+  },
+  {
+   "day": -7,
+   "type": "say",
+   "user": "I went kayaking on the lake.",
+   "conversation": "lw1"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "I bought a new umbrella.",
+   "conversation": "lw2"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "I ate a baked potato.",
+   "conversation": "lw3"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "I cooked mushroom soup.",
+   "conversation": "ny1"
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "user": "I cleaned the attic.",
+   "conversation": "ny2"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "I played chess for an hour.",
+   "conversation": "ny3"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "I made pancakes.",
+   "conversation": "ny4"
+  }
+ ],
+ "probes": [
+  {
+   "id": "d1",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do last week?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "lw1",
+    "lw2",
+    "lw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d2",
+   "day": 0,
+   "family": "dates",
+   "question": "What happened last month?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d3",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do this year?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d4",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do last year?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4"
+   ]
+  },
+  {
+   "id": "d5",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in November?",
+   "expectCurrent": [
+    "nov1",
+    "nov2",
+    "nov3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d6",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in December?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d7",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in the past 3 days?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  }
+ ]
+}

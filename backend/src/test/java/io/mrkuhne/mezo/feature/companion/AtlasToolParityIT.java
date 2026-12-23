@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
@@ -75,14 +76,14 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
 
     @Test
     void testKnowledgeFactTool_shouldHideMutedFacts_whenToolParityIsOn() {
-        String read = records.read(user, "knowledge_fact", null, null, null, null, null, 0, 0);
+        String read = records.read(user, "knowledge_fact", null, null, null, null, null, 0, 0, OpenAreas.ALL);
         assertThat(read).contains("Kvarclive", "Kvarcaccepted").doesNotContain("Kvarcmuted", "Kvarcforgotten");
         assertThat(oldRead("knowledge_fact")).contains("Kvarcmuted");
     }
 
     @Test
     void testLearnedFactTool_shouldReturnOnlyAcceptedVisibleProposals_whenToolParityIsOn() {
-        String read = records.read(user, "learned_fact", null, null, null, null, null, 0, 0);
+        String read = records.read(user, "learned_fact", null, null, null, null, null, 0, 0, OpenAreas.ALL);
         assertThat(read).contains("Kvarcaccepted")
                 .doesNotContain("Kvarcrejected", "Kvarcpending", "Kvarcforgotten");
         // the pre-1.4 read: undecided and rejected proposals were readable (F19)
@@ -94,7 +95,7 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
         UUID rejected = learnedFactRepository.findAll().stream()
                 .filter(l -> user.equals(l.getCreatedBy()) && l.getCandidateText().contains("Kvarcrejected"))
                 .findFirst().orElseThrow().getId();
-        assertThat(records.read(user, "learned_fact", rejected.toString(), null, null, null, null, 0, 0))
+        assertThat(records.read(user, "learned_fact", rejected.toString(), null, null, null, null, 0, 0, OpenAreas.ALL))
                 .doesNotContain("Kvarcrejected");
     }
 
@@ -124,11 +125,11 @@ class AtlasToolParityIT extends AbstractIntegrationTest {
         jdbc.update("update ai_message set recalled_memories = ?::jsonb where id = ?",
                 "{\"items\":[{\"kind\":\"knowledge_fact\",\"gist\":\"Kvarcrecalled biciklizem\"}]}", reply.getId());
 
-        String nodes = records.read(user, "knowledge_node", null, null, null, null, null, 0, 0);
-        String edges = records.read(user, "knowledge_edge", null, null, null, null, null, 0, 0);
-        String patternRead = records.read(user, "pattern", null, null, null, null, null, 0, 0);
-        String events = records.read(user, "pattern_event", null, null, null, null, null, 0, 0);
-        String messageRead = records.read(user, "ai_message", null, null, null, null, null, 0, 0);
+        String nodes = records.read(user, "knowledge_node", null, null, null, null, null, 0, 0, OpenAreas.ALL);
+        String edges = records.read(user, "knowledge_edge", null, null, null, null, null, 0, 0, OpenAreas.ALL);
+        String patternRead = records.read(user, "pattern", null, null, null, null, null, 0, 0, OpenAreas.ALL);
+        String events = records.read(user, "pattern_event", null, null, null, null, null, 0, 0, OpenAreas.ALL);
+        String messageRead = records.read(user, "ai_message", null, null, null, null, null, 0, 0, OpenAreas.ALL);
 
         assertThat(nodes).contains("Kvarcnodeactive").doesNotContain("Kvarcnodearchived");
         assertThat(edges).doesNotContain(archived.getId().toString());

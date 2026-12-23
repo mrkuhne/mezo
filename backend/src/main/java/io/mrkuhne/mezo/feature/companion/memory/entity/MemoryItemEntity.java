@@ -93,6 +93,10 @@ public class MemoryItemEntity extends OwnedEntity {
     @Column(nullable = false, columnDefinition = "text[]")
     private List<String> topics = new ArrayList<>();
 
+    /** Atlas 4.2: {@code none · relationship · health · special}; null = not labelled yet, the words alone decide. */
+    @Column(name = "sensitivity", length = 16)
+    private String sensitivity;
+
     @NotNull
     @JdbcTypeCode(SqlTypes.ARRAY)
     @Column(nullable = false, columnDefinition = "text[]")

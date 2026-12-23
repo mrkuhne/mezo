@@ -204,6 +204,15 @@ final class StructuredFactGate {
             "erzekeny", "intoleran", "gyogyszer", "csillapito", "fertoz", "diagnoz", "depresszi", "szorong", "terapi",
             "lactose", "insulin");
 
+    /** Atlas 4.2: what the word lists alone say about {@code text} — {@link #NONE} when they know nothing sensitive. */
+    static String floor(String text) {
+        List<String> words = words(text);
+        return words.stream().anyMatch(w -> SPECIAL_STEMS.stream().anyMatch(w::startsWith)) ? SPECIAL
+                : mentionsHealth(words) ? HEALTH
+                : mentionsRelative(words) || words.stream().anyMatch(StructuredFactGate::separation) ? RELATIONSHIP
+                : NONE;
+    }
+
     private static boolean mentionsHealth(List<String> words) {
         if (words.stream().anyMatch(w -> HEALTH_STEMS.stream().anyMatch(w::startsWith)
                 || HEALTH_INFIXES.stream().anyMatch(w::contains))) {

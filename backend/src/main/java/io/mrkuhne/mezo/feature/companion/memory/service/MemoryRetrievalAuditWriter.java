@@ -72,7 +72,8 @@ public class MemoryRetrievalAuditWriter {
             row.setScoreBreakdown(new ScoreBreakdownEnvelope(
                     fused.retrieverRanks(), fused.score().rrf(), fused.score().pinned(),
                     fused.score().sourceReliability(), fused.score().temporal(), fused.score().salience(),
-                    fused.score().recency(), rerankerScore, fused.score().finalScore()));
+                    fused.score().recency(), rerankerScore, fused.score().finalScore(),
+                    fused.score().topic() == 0.0 ? null : fused.score().topic()));
             rows.add(row);
         }
         List<MemoryRetrievalResultEntity> persisted = resultRepository.saveAllAndFlush(rows);

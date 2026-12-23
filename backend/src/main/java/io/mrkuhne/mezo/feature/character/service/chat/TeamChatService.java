@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
@@ -106,6 +107,7 @@ public class TeamChatService {
     private final AdviceApplyService adviceApplyService;
     private final TeamChatVoiceWriter voiceWriter;
     private final AppNotificationEmitter appNotifications;
+    private final SensitivityGate gate;
     private final CompanionFlagLogRepository flagLogs;
     private final CompanionFlagTraceRepository flagTraces;
     private final UserFanOut userFanOut;
@@ -554,7 +556,7 @@ public class TeamChatService {
     public void decidePush(UUID threadId, String ownerBody, boolean pushAllowed, boolean quietHoursExempt) {
         self.getObject().reservePush(threadId, ownerBody, pushAllowed, quietHoursExempt).ifPresent(p -> {
             boolean emitted = appNotifications.tryEmit(p.userId(), AppNotificationKind.TEAM_CHAT, p.title(),
-                    p.body(), AppNotificationKind.TEAM_CHAT.deeplink(), p.threadId(), p.dedupKey());
+                    gate.notice(p.body(), SensitivityGate.OPEN_APP), AppNotificationKind.TEAM_CHAT.deeplink(), p.threadId(), p.dedupKey());
             if (!emitted) {
                 self.getObject().releasePush(p.threadId());
             }

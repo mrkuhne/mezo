@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -41,6 +42,7 @@ class TeamChatPushDecisionTest {
 
     private final TeamChatThreadRepository threads = mock(TeamChatThreadRepository.class);
     private final AppNotificationEmitter emitter = mock(AppNotificationEmitter.class);
+    private final SensitivityGate gate = mock(SensitivityGate.class);
     private TeamChatService service;
 
     @BeforeEach
@@ -52,9 +54,10 @@ class TeamChatPushDecisionTest {
         // without Spring the "proxy" is the service itself.
         @SuppressWarnings("unchecked")
         ObjectProvider<TeamChatService> self = mock(ObjectProvider.class);
-        service = new TeamChatService(threads, null, properties, null, null, null, null, emitter, null, null,
+        service = new TeamChatService(threads, null, properties, null, null, null, null, emitter, gate, null, null,
                 null, new TeamChatQuietHours(properties), self, null, null);
         when(self.getObject()).thenReturn(service);
+        when(gate.notice(any(), any())).thenAnswer(call -> call.getArgument(0));
         when(threads.findByCreatedByAndPushedTrueAndOpenedAtBetweenAndDeletedFalse(any(), any(), any()))
                 .thenReturn(List.of());
         when(emitter.tryEmit(any(), any(), any(), any(), any(), any(), any())).thenReturn(true);

@@ -52,6 +52,7 @@ public class PatternDetectionService {
     private final PatternEventAppender patternEventAppender;
     private final CompanionProperties properties;
     private final AppNotificationEmitter appNotificationEmitter;
+    private final SensitivityGate gate;
     private final NotificationFeedProperties feedProperties;
     private final LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
@@ -278,7 +279,8 @@ public class PatternDetectionService {
         log.info("Confirmed pattern {} recurred — fact {} reinforced to {}", pattern.getPairKey(), factId, count);
         appNotificationEmitter.emit(pattern.getCreatedBy(), AppNotificationKind.FACT_REINFORCED,
                 "Egy tudás megerősödött ×" + count,
-                "„" + factText + "” — újra előjött ugyanabban az irányban.",
+                gate.notice("„" + factText + "” — újra előjött ugyanabban az irányban.",
+                        SensitivityGate.OPEN_APP),
                 AppNotificationKind.FACT_REINFORCED.deeplink(), factId,
                 "fact_reinforced:" + factId + ":" + count);
     }

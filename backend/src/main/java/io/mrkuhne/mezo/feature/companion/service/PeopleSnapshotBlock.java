@@ -59,7 +59,7 @@ public class PeopleSnapshotBlock {
     private final CompanionProperties properties;
 
     /** "" when the block is configured off; otherwise the full block WITHOUT a trailing newline. */
-    public String render(UUID userId, LocalDate today) {
+    public String render(UUID userId, LocalDate today, OpenAreas areas) {
         int max = properties.snapshot().peopleMaxPersons();
         if (max == 0) {
             return "";
@@ -75,7 +75,7 @@ public class PeopleSnapshotBlock {
             }
             StringBuilder b = new StringBuilder(HEADER_PREFIX)
                 .append(" (aktív kör, utolsó említés szerint, max ").append(max).append(')');
-            circle.stream().limit(max).forEach(p -> b.append('\n').append(line(p)));
+            circle.stream().limit(max).forEach(p -> b.append('\n').append(line(p, areas)));
             return b.toString();
         } catch (RuntimeException e) {
             log.warn("[Emberek] block render failed for user {} — degrades to 'nincs adat'; note that a "
@@ -88,7 +88,7 @@ public class PeopleSnapshotBlock {
     static final String MENTIONED_HEADER = HEADER_PREFIX + " (az üzenetben említettek)";
 
     /** S8 (mezo-d6ivw.12): the SAME rows for just the people this message names — "" when none. */
-    public String renderMentioned(UUID userId, LocalDate today, List<UUID> personIds) {
+    public String renderMentioned(UUID userId, LocalDate today, List<UUID> personIds, OpenAreas areas) {
         if (personIds.isEmpty()) {
             return "";
         }
@@ -101,7 +101,7 @@ public class PeopleSnapshotBlock {
             return "";
         }
         StringBuilder b = new StringBuilder(MENTIONED_HEADER);
-        rows.forEach(p -> b.append('\n').append(line(p)));
+        rows.forEach(p -> b.append('\n').append(line(p, areas)));
         return b.toString();
     }
 
@@ -111,6 +111,18 @@ public class PeopleSnapshotBlock {
     private static final Pattern SPACE_RUN = Pattern.compile(" {2,}");
 
     static String line(PersonChatContext p) {
+        return line(p, OpenAreas.ALL);
+    }
+
+    /** Atlas 4.2 (sensitivity-gate): what is known of a person, and why things go up or down, only in an open area. */
+    static String line(PersonChatContext p, OpenAreas areas) {
+        if (!areas.all()) {
+            p = new PersonChatContext(p.name(), p.relationshipHu(), p.mentionsThisWeek(), p.lastMentionAt(),
+                    areas.relationship() ? p.direction() : PersonAffectTrend.DIRECTION_FLAT,
+                    areas.relationship() ? p.directionReason() : null,
+                    areas.relationship() && p.facts() != null
+                            ? p.facts().stream().filter(fact -> areas.allows(null, fact)).toList() : List.of());
+        }
         String week = p.mentionsThisWeek() > 0
             ? p.mentionsThisWeek() + "× e héten"
             : "e héten nem került szóba";

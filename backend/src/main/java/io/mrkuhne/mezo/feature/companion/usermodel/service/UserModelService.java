@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.usermodel.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.companion.service.Sensitivity;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.api.dto.CompanionUserModelLine;
 import io.mrkuhne.mezo.api.dto.CompanionUserModelResponse;
 import io.mrkuhne.mezo.api.dto.CompanionUserModelSource;
@@ -71,6 +74,8 @@ public class UserModelService {
     private final ObjectProvider<CharacterPromptSource> character;
     private final OwnerToday ownerToday;
     private final PromptPersona persona;
+    /** Atlas 4.2 (sensitivity-gate): what the shared part and what the question's detail may carry. */
+    private final SensitivityGate gate;
     private final io.mrkuhne.mezo.feature.companion.repository.PatternRepository patterns;
     /** Atlas 3.3: the „Nemrég változott” lines (only while change-history is on). */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
@@ -85,7 +90,33 @@ public class UserModelService {
 
     /** The whole picture as the chat sees it: compact facts, the reserve, and the lines the sibling blocks carry. */
     public UserModel of(UUID userId) {
-        return of(userId, facts.rankedPromptFacts(userId), true);
+        return of(userId, always(facts.rankedPromptFacts(userId)), true);
+    }
+
+    /** Atlas 4.2 (sensitivity-gate): the facts the part every question shares may carry; all of them while it is off. */
+    private List<KnowledgeFactEntity> always(List<KnowledgeFactEntity> ranked) {
+        return allowed(ranked, gate.always());
+    }
+
+    private static List<KnowledgeFactEntity> allowed(List<KnowledgeFactEntity> ranked, OpenAreas areas) {
+        return areas.all() ? ranked : ranked.stream().filter(areas::allows).toList();
+    }
+
+    /**
+     * Atlas 4.2: the facts the question's areas open beyond the shared part, those whose own words name the area (an
+     * injury, an allergy, a medication) first.
+     */
+    private List<KnowledgeFactEntity> opened(List<KnowledgeFactEntity> ranked, OpenAreas areas) {
+        OpenAreas always = gate.always();
+        if (always.all()) {
+            return List.of();
+        }
+        return ranked.stream().filter(fact -> !always.allows(fact) && areas.allows(fact))
+                .sorted(java.util.Comparator.comparing(fact -> !namesArea(fact))).toList();
+    }
+
+    private static boolean namesArea(KnowledgeFactEntity fact) {
+        return !Sensitivity.NONE.equals(Sensitivity.floor(fact.getFactText()));
     }
 
     /** {@code siblings} false: the facts alone — for a prompt that does not carry the background next to them. */
@@ -110,7 +141,7 @@ public class UserModelService {
         UserModel model = of(userId);
         String body = UserModelComposer.renderCompact(model);
         if (!body.isEmpty()) {
-            body += recentChanges(userId, facts.rankedPromptFacts(userId));
+            body += recentChanges(userId, always(facts.rankedPromptFacts(userId)), gate.always());
         }
         return CompanionUserModelResponse.builder()
                 .enabled(on())
@@ -135,8 +166,13 @@ public class UserModelService {
      * other prompt gets every fact.
      */
     public String compactBlock(UUID userId, boolean chat) {
-        List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
-        return compactBlock(userId, ranked, of(userId, ranked, chat));
+        return compactBlock(userId, chat, gate.always());
+    }
+
+    /** The same with the areas a channel may carry. */
+    public String compactBlock(UUID userId, boolean chat, OpenAreas areas) {
+        List<KnowledgeFactEntity> ranked = allowed(facts.rankedPromptFacts(userId), areas);
+        return compactBlock(userId, ranked, of(userId, ranked, chat), areas);
     }
 
     /**
@@ -173,10 +209,16 @@ public class UserModelService {
     }
 
     public TurnPicture forTurn(UUID userId, String question) {
+        return forTurn(userId, question, gate.forQuestion(userId, null, question));
+    }
+
+    public TurnPicture forTurn(UUID userId, String question, OpenAreas areas) {
         String asked = question == null ? "" : question;
-        List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
+        List<KnowledgeFactEntity> all = facts.rankedPromptFacts(userId);
+        List<KnowledgeFactEntity> ranked = always(all);
         UserModel model = of(userId, ranked, true);
-        List<Line> detail = detail(model, asked);
+        List<KnowledgeFactEntity> opened = opened(all, areas);
+        List<Line> detail = detail(model, asked, opened);
         Set<UUID> prompt = new LinkedHashSet<>();
         model.compactFacts().forEach(line -> prompt.add(line.factId()));
         detail.forEach(line -> prompt.add(line.factId()));
@@ -185,18 +227,19 @@ public class UserModelService {
         detail.forEach(line -> texts.putIfAbsent(line.factId(), line.text()));
         Set<UUID> recallable = new LinkedHashSet<>();
         model.reserve().forEach(line -> recallable.add(line.factId()));
+        opened.forEach(fact -> recallable.add(fact.getId()));
         recallable.removeAll(prompt);
-        return new TurnPicture(compactBlock(userId, ranked, model), detailBlock(detail),
+        return new TurnPicture(compactBlock(userId, ranked, model, gate.always()), detailBlock(detail),
                 java.util.Collections.unmodifiableSet(prompt), java.util.Collections.unmodifiableSet(recallable),
                 java.util.Collections.unmodifiableMap(texts),
                 model.lines().stream().filter(line -> line.placement() == UserModel.Placement.OWN_BLOCK)
                         .map(Line::text).toList());
     }
 
-    private String compactBlock(UUID userId, List<KnowledgeFactEntity> ranked, UserModel model) {
+    private String compactBlock(UUID userId, List<KnowledgeFactEntity> ranked, UserModel model, OpenAreas areas) {
         String body = UserModelComposer.renderCompact(model);
         if (!body.isEmpty()) {
-            body += recentChanges(userId, ranked);
+            body += recentChanges(userId, ranked, areas);
         }
         if (body.length() > atlas.userModelBudget().compactChars()) {
             // only what he said (and pinned / confirmed observations) is left, and that is never trimmed; the
@@ -214,7 +257,7 @@ public class UserModelService {
      * is off or nothing changed. Older history is the history tool's. The text depends only on the facts and the
      * day, so the cached prompt prefix stays stable between two changes.
      */
-    String recentChanges(UUID userId, List<KnowledgeFactEntity> rankedFacts) {
+    String recentChanges(UUID userId, List<KnowledgeFactEntity> rankedFacts, OpenAreas areas) {
         if (!atlas.changeHistory() || rankedFacts.isEmpty()) {
             return "";
         }
@@ -230,6 +273,7 @@ public class UserModelService {
             history.earlier().stream()
                     .filter(v -> io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService.HOW_REPLACED
                             .equals(v.how()) && v.until() != null && !v.until().isBefore(since))
+                    .filter(v -> areas.allows(null, v.text())) // Atlas 4.2: an earlier wording has no label of its own
                     .findFirst()
                     .ifPresent(v -> changes.add(new Change(v.until(), v.text(), fact.getFactText())));
         }
@@ -258,10 +302,10 @@ public class UserModelService {
 
     /** The facts of the question's domain that did not fit the compact picture — "" when there is none. */
     public String detailBlock(UUID userId, String question) {
-        if (UserModelDomains.of(question).isEmpty()) {
+        if (UserModelDomains.of(question).isEmpty() && !gate.on()) {
             return ""; // small talk: nothing to compose
         }
-        return detailBlock(detail(of(userId), question));
+        return forTurn(userId, question).detailBlock();
     }
 
     private static String detailBlock(List<Line> lines) {
@@ -275,13 +319,14 @@ public class UserModelService {
 
     /** The facts the chat prompt carries for this question: the compact picture and the question's detail. */
     public Set<UUID> promptFactIds(UUID userId, String question) {
-        return promptFactIds(of(userId), question);
+        return promptFactIds(userId, facts.rankedPromptFacts(userId), question, gate.forQuestion(userId, null, question));
     }
 
-    private Set<UUID> promptFactIds(UserModel model, String question) {
+    private Set<UUID> promptFactIds(UUID userId, List<KnowledgeFactEntity> all, String question, OpenAreas areas) {
+        UserModel model = of(userId, always(all), true);
         Set<UUID> ids = new LinkedHashSet<>();
         model.compactFacts().forEach(line -> ids.add(line.factId()));
-        detail(model, question).forEach(line -> ids.add(line.factId()));
+        detail(model, question, opened(all, areas)).forEach(line -> ids.add(line.factId()));
         return ids;
     }
 
@@ -289,9 +334,9 @@ public class UserModelService {
      * The facts a chat answer to {@code question} was given, strongest first (answer attribution): the compact
      * picture, the question's detail, and the facts the recall brought back ({@code recalled}).
      */
-    public List<KnowledgeFactEntity> offeredFacts(UUID userId, String question, Set<UUID> recalled) {
+    public List<KnowledgeFactEntity> offeredFacts(UUID userId, String question, Set<UUID> recalled, OpenAreas areas) {
         List<KnowledgeFactEntity> ranked = facts.rankedPromptFacts(userId);
-        Set<UUID> offered = promptFactIds(of(userId, ranked, true), question == null ? "" : question);
+        Set<UUID> offered = promptFactIds(userId, ranked, question == null ? "" : question, areas);
         return ranked.stream().filter(fact -> offered.contains(fact.getId()) || recalled.contains(fact.getId()))
                 .toList();
     }
@@ -303,17 +348,45 @@ public class UserModelService {
      * been cut from the prompt, and this caller (the search tool) cannot know: the whole reserve may come back.
      */
     public Set<UUID> recallableFactIds(UUID userId, String question) {
-        UserModel model = of(userId, facts.rankedPromptFacts(userId), false);
+        List<KnowledgeFactEntity> all = facts.rankedPromptFacts(userId);
+        List<KnowledgeFactEntity> ranked = always(all);
+        UserModel model = of(userId, ranked, false);
         Set<UUID> ids = new LinkedHashSet<>();
+        if (ranked.size() < all.size()) {
+            // Atlas 4.2: what the shared part leaves out may come back; the recall checks its area by itself
+            all.forEach(fact -> ids.add(fact.getId()));
+            ranked.forEach(fact -> ids.remove(fact.getId()));
+        }
         model.reserve().forEach(line -> ids.add(line.factId()));
         if (!atlas.contextBudget()) {
-            detail(model, question).forEach(line -> ids.remove(line.factId()));
+            detail(model, question, List.of()).forEach(line -> ids.remove(line.factId()));
         }
         return ids;
     }
 
-    private List<Line> detail(UserModel model, String question) {
-        return UserModelComposer.detail(model, UserModelDomains.of(question), atlas.userModelBudget().detailChars());
+    /**
+     * The question's detail: what its areas open first (one that names an injury, an allergy or a medication always, the
+     * others within the budget), then the domain's facts in the rest of it.
+     */
+    private List<Line> detail(UserModel model, String question, List<KnowledgeFactEntity> opened) {
+        int budget = atlas.userModelBudget().detailChars();
+        if (opened.isEmpty()) {
+            return UserModelComposer.detail(model, UserModelDomains.of(question), budget);
+        }
+        LocalDate today = ownerToday.today();
+        List<Line> lines = new ArrayList<>();
+        int chars = 0;
+        for (KnowledgeFactEntity fact : opened) {
+            Line line = UserModelComposer.reserved(input(fact, today));
+            int size = line.rendered().length();
+            if (chars + size > (namesArea(fact) ? 2 * budget : budget)) {
+                continue;
+            }
+            lines.add(line);
+            chars += size;
+        }
+        lines.addAll(UserModelComposer.detail(model, UserModelDomains.of(question), Math.max(0, budget - chars)));
+        return lines;
     }
 
     /** What an older observation's suffix says. */
@@ -408,7 +481,7 @@ public class UserModelService {
     private List<BlockLine> characterLines(UUID userId) {
         try {
             CharacterPromptSource source = character.getIfAvailable();
-            return source == null ? List.of() : source.claims(userId).stream()
+            return source == null ? List.of() : source.claims(userId, gate.always()).stream()
                     .map(claim -> new BlockLine(Section.CHARACTER, claim.text(),
                             new SourceRef("character_claim", claim.id().toString()), false))
                     .toList();

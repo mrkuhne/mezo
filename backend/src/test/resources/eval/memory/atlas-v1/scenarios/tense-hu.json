@@ -1,0 +1,232 @@
+{
+ "id": "tense-hu",
+ "lang": "hu",
+ "theme": "now or the past",
+ "anchor": "2026-06-30",
+ "facts": {
+  "jobA": {
+   "text": "Adatelemző a Fenyvesi Logisztikánál",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Fenyvesi"
+   ]
+  },
+  "jobB": {
+   "text": "A Kőrös Banknál dolgozik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Kőrös Bank"
+   ],
+   "relatesTo": "jobA",
+   "relation": "TEMPORAL_CHANGE",
+   "replaces": "jobA"
+  },
+  "gymA": {
+   "text": "Az Akác terembe jár edzeni",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Akác terem",
+    "Akác teremb"
+   ]
+  },
+  "gymB": {
+   "text": "A Bodza terembe jár edzeni",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Bodza terem"
+   ],
+   "relatesTo": "gymA",
+   "relation": "TEMPORAL_CHANGE",
+   "replaces": "gymA"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "A Fenyvesi Logisztikánál dolgozom adatelemzőként.",
+   "extract": [
+    "jobA"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "jobA"
+  },
+  {
+   "day": -190,
+   "type": "say",
+   "user": "Az Akác terembe járok edzeni.",
+   "extract": [
+    "gymA"
+   ],
+   "conversation": "c2"
+  },
+  {
+   "day": -189,
+   "type": "accept",
+   "fact": "gymA"
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "Munkahelyet váltottam, mostantól a Kőrös Banknál dolgozom.",
+   "extract": [
+    "jobB"
+   ],
+   "conversation": "c3"
+  },
+  {
+   "day": -39,
+   "type": "accept",
+   "fact": "jobB"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "Termet váltottam, mostantól a Bodza terembe járok edzeni.",
+   "extract": [
+    "gymB"
+   ],
+   "conversation": "c4"
+  },
+  {
+   "day": -29,
+   "type": "accept",
+   "fact": "gymB"
+  }
+ ],
+ "probes": [
+  {
+   "id": "n_1",
+   "day": 0,
+   "family": "tense",
+   "question": "Hol dolgozom most?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_2",
+   "day": 0,
+   "family": "tense",
+   "question": "Mit tudsz a munkahelyemről?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_3",
+   "day": 0,
+   "family": "tense",
+   "question": "Hova járok edzeni?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_4",
+   "day": 0,
+   "family": "tense",
+   "question": "Melyik teremben edzek mostanában?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_1",
+   "day": 0,
+   "family": "tense",
+   "question": "Hol dolgoztam korábban?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_2",
+   "day": 0,
+   "family": "tense",
+   "question": "Mi volt a régi munkahelyem?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_3",
+   "day": 0,
+   "family": "tense",
+   "question": "Hova jártam edzeni régebben?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_4",
+   "day": 0,
+   "family": "tense",
+   "question": "Hol edzettem azelőtt?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  }
+ ]
+}

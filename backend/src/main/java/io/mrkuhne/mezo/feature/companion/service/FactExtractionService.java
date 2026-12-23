@@ -159,6 +159,7 @@ public class FactExtractionService {
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
     private final AppNotificationEmitter appNotificationEmitter;
+    private final SensitivityGate gate;
     private final PromptPersona promptPersona;
     private final MessageExtractionGate extractionGate;
     private final MentionDetectionService mentionDetection;
@@ -687,7 +688,8 @@ public class FactExtractionService {
         knowledgeFactRepository.save(hit);
         appNotificationEmitter.emit(userId, AppNotificationKind.FACT_REINFORCED,
                 "Egy tudás megerősödött ×" + hit.getReinforcementCount(),
-                "„" + hit.getFactText() + "” — a beszélgetésben újra megerősítetted.",
+                gate.notice("„" + hit.getFactText() + "” — a beszélgetésben újra megerősítetted.",
+                        SensitivityGate.OPEN_APP),
                 AppNotificationKind.FACT_REINFORCED.deeplink(), hit.getId(),
                 "fact_reinforced:" + hit.getId() + ":" + hit.getReinforcementCount());
     }
@@ -732,8 +734,8 @@ public class FactExtractionService {
         log.info("Fact {} persisted without a proposal ({})", factId, asked ? "remember" : "auto");
         // the existing knowledge notification kind (no new kind): what was learned, and that one tap undoes it
         appNotificationEmitter.emit(userId, AppNotificationKind.FACT_REINFORCED, "Megjegyeztem",
-                "„" + candidate.getCandidateText() + "” — " + (asked ? "ahogy kérted." : "a beszélgetésből tanultam.")
-                        + " Ha nem így van, a Tudás oldalon elfelejtheted.",
+                gate.notice("„" + candidate.getCandidateText() + "” — " + (asked ? "ahogy kérted." : "a beszélgetésből tanultam.")
+                        + " Ha nem így van, a Tudás oldalon elfelejtheted.", SensitivityGate.OPEN_APP),
                 AppNotificationKind.FACT_REINFORCED.deeplink(), factId, "fact_learned:" + factId);
         return verdict;
     }
@@ -742,7 +744,8 @@ public class FactExtractionService {
         learnedFactRepository.saveAndFlush(candidate);
         appNotificationEmitter.emit(userId, AppNotificationKind.FACT_CANDIDATE,
                 "Új tény vár jóváhagyásra",
-                "„" + candidate.getCandidateText() + "” — a beszélgetésből emeltem ki.",
+                gate.notice("„" + candidate.getCandidateText() + "” — a beszélgetésből emeltem ki.",
+                        SensitivityGate.OPEN_APP),
                 AppNotificationKind.FACT_CANDIDATE.deeplink(), candidate.getId(),
                 "fact_candidate:" + candidate.getId());
     }

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import static io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator.axisVector;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -38,6 +40,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
     private static final String LEXICALLY_INERT = "Qxwj zvbk pmhg tdfl kryn.";
 
     @Autowired private MemoryTools memoryTools;
+    @Autowired private SensitivityGate gate;
     @Autowired private MemoryItemPopulator memoryItemPopulator;
     @Autowired private MemoryRetrievalRunRepository runRepository;
     @Autowired private UserPopulator userPopulator;
@@ -179,7 +182,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
     void testFindSimilarPastDays_shouldSayItCouldNotRecall_whenRetrievalBlowsUp() {
         UUID owner = userPopulator.createUser().getId();
         MemoryTools throwingTools = new MemoryTools(new ThrowingSimilarDaysRecall(),
-                companionProperties, periodSummaryRepository, quarterlyProperties);
+                companionProperties, periodSummaryRepository, quarterlyProperties, gate);
 
         String out = throwingTools.findSimilarPastDays(QUERY, 2, ctx(owner));
 
@@ -196,7 +199,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
         }
 
         @Override
-        public Recall recall(UUID userId, String query, int limit) {
+        public Recall recall(UUID userId, String query, int limit, OpenAreas areas) {
             throw new IllegalStateException("retrieval exploded");
         }
     }

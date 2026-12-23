@@ -150,6 +150,7 @@ public class HypothesisPipelineService {
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
     private final AppNotificationEmitter appNotificationEmitter;
+    private final SensitivityGate gate;
     private final PromptPersona promptPersona;
     private final LearningPauseService learningPause;
     /** S3 (mezo-eq85.3): the reflection collaborators are REFLECTION_SWITCH-gated while this
@@ -540,7 +541,7 @@ public class HypothesisPipelineService {
         String narratives = summaries.stream()
                 .map(s -> s.getSummaryDate() + ": " + s.getNarrative())
                 .collect(Collectors.joining("\n"));
-        String facts = knowledgeFactService.renderPromptBlock(userId);
+        String facts = knowledgeFactService.renderPromptBlock(userId, OpenAreas.ALL); // read, not shown
         String statistical = patternRepository
                 .findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(userId).stream()
                 .filter(p -> PatternEntity.KIND_STATISTICAL.equals(p.getKind()))
@@ -838,7 +839,8 @@ public class HypothesisPipelineService {
         if (plan.isEmpty()) {
             appNotificationEmitter.emit(userId, AppNotificationKind.HYPOTHESIS_NEW,
                     "Új AI-hipotézis készült",
-                    "„" + title + "” — a hipotézis-körből. Nézd meg a Minták között.",
+                    gate.notice("„" + title + "” — a hipotézis-körből. Nézd meg a Minták között.",
+                            "Nézd meg a Minták között."),
                     AppNotificationKind.HYPOTHESIS_NEW.deeplink(), pattern.getId(),
                     "hypothesis_new:" + pairKey);
         }

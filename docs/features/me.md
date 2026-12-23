@@ -2,7 +2,7 @@
 title: Me Area
 type: feature-domain
 status: mixed
-updated: 2026-12-19
+updated: 2026-12-23
 tags: [me, biometrics, progression, frontend, backend, data-layer, notification]
 key_files:
   - api/feature/goal/goal.yml
@@ -13,6 +13,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/people
 related: [dayclose, _platform-data-layer, _platform-design-system, _platform-notifications, today, insights, journal, companion, proactive, lifegoal, goal-engine]
 ---
+
+> **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no Me change).** `application.yml` gained the two memory switches and the labeller's limits.
 
 > **2026-12-12 — A weigh-in from the chat can be corrected (`mezo-r36n9.417`).** `WeightLogService.correct` changes it in place, `restore` brings a deleted one back; the caller recomputes the goal. See [`companion.md`](companion.md) §Everyday cards.
 

@@ -14,6 +14,8 @@ related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data
 
 # Journal — Free-Prose Notes + Narrative Memory Embedding
 
+> **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no journal change).** Entries projected into `memory_item` can get a sensitivity and a topic label there; the entry itself is not touched.
+
 > **2026-12-12 — An entry from the chat (`mezo-r36n9.417`).** `JournalService.restore` brings a deleted entry back for the card undo; `findEntry` lets it see a changed text or day. See [`companion.md`](companion.md) §Everyday cards.
 
 > **2026-11-24 — The phone reads a day's lines (Boop, `mezo-r36n9.159`).** `listJournalEntries(from, to)` joined the iPhone generator filter: the Napló day sheet's **A NAP SORAI** lists the day's entries (merged with the phone's pending ones), so a quick line written for a past day (`occurredOn` = the chosen day) is visible where it was put. No server change.

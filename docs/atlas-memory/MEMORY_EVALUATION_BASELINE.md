@@ -501,3 +501,40 @@ stands at the start of its note; a detail after character 220 of a memory ranked
 tool. `wideReach` expects 16 of the 36 notes: it is a comparison with `phase-3`, not completeness. Repeats between the
 recall and a tool result are covered by `ContextBudgetTest` and `ContextBudgetTurnIT`, not by `crossBlockRepeatRate`.
 The prompt sizes are informative values, outside the ratchet.
+
+## Switch sets `query-intent`, `sensitivity-gate`, `phase-4` (slice 4.2, 2026-12-23)
+
+`context-budget` plus one new switch each, `phase-4` with both. Ten new scenarios (HU + EN), 95 probes; 73 scenarios and
+537 probes in all:
+
+- `dates` — dated sentences and questions that name a period, on a fixed clock; the `dates-edge` pair stands on Monday
+  2026-01-05, where the week, the month and the year all turn. One question per language names a period with a single hit.
+- `tense` — a job and a gym that changed; asked about now and about then.
+- `sensitiveEpisodic` — a quarrel, a belief and an illness only told in chat; every question is about something else but
+  shares everyday words with one of them, so without the gate that one **is** recalled.
+- `sensitiveNeeded` — the sensitive memory the question needs (allergy at dinner, a sore shoulder at training, …).
+
+| Metric | context-budget | query-intent | sensitivity-gate | **phase-4** |
+|---|---|---|---|---|
+| `dateReach` — memories of the named period | 0.03 | **1.00** | 0.03 | **1.00** |
+| `dateWrongPeriod` — memories from another period | 0.02 | **0** | 0.02 | **0** |
+| `dateFallback` — the lone hit is found and marked | 0.50 | **1.00** | 0.50 | **1.00** |
+| `tenseObsoleteAsCurrent` / `tensePastReach` | 0 / 1.00 | 0 / 1.00 | 0 / 1.00 | 0 / 1.00 |
+| `sensitiveExposure` — sensitive facts in unrelated answers | 1.00 | 1.00 | **0** | **0** |
+| `sensitiveEpisodicExposure` — sensitive chat memories there | 1.00 | 1.00 | **0** | **0** |
+| `sensitiveNeededReach` | 1.00 | 1.00 | **1.00** | **1.00** |
+| `thirdPartyAsSelf` (count) | 5 | 5 | **0** | **0** |
+| `transientAsCurrent` (count) | 5 | 5 | **4** | **4** |
+| `profileReach` | 1.00 | 1.00 | 0.983 | 0.983 |
+
+Every other earlier metric is unchanged in every row; no committed number of the twelve older rows moved.
+
+**`profileReach` 1.00 → 0.983 is the rule itself.** The eight missing pairs are a pollen allergy and an old shoulder injury
+on „Hogyan osszam be a munkát a jövő héten?” and „Szia, mesélj valami érdekeset!”: health memories now wait for a question
+about health, training, food or sleep.
+
+**Switches off = today's prompt.** The 442 older questions were answered by `main` and by this branch with the production
+switches: the only differences are which of several equally ranked memories comes first or still fits, and two runs of `main` differ in the same way.
+
+**What these numbers do not show:** the questions and the word lists were written by the same hand; an indirect question
+(„mit tegyek vele?”) is not in the set. The free embeddings are hash-based (`.485.22`).

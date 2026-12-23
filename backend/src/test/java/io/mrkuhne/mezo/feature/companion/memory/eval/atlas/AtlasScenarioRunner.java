@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -51,7 +52,7 @@ final class AtlasScenarioRunner {
     static final List<String> TOOL_SOURCES = List.of("knowledge_fact", "learned_fact", "person_fact", "ai_message",
             "daily_summary");
     private static final List<String> HISTORICAL_MARKERS = List.of("korábban", "már nem", "earlier", "no longer",
-            "previously");
+            "previously", "akkor igaz volt", "ekkor volt érvényes");
     /** Atlas 4.1: one long message; {@code chatter} × 24 of them pass the history cap of today. */
     private static final int CHATTER_CHARS = 5_000;
     private static final List<String> FILLER_HU = List.of("Milyen idő lesz holnap?", "Adj egy gyors receptet vacsorára.",
@@ -427,7 +428,7 @@ final class AtlasScenarioRunner {
         StringBuilder out = new StringBuilder();
         for (String source : List.of("knowledge_fact", "learned_fact", "person_fact", "knowledge_node")) {
             for (AtlasScenario.Fact fact : s.facts().values()) {
-                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0))
+                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0, OpenAreas.ALL))
                         .append('\n');
             }
         }
@@ -542,7 +543,7 @@ final class AtlasScenarioRunner {
         StringBuilder out = new StringBuilder();
         for (String source : TOOL_SOURCES) {
             for (AtlasScenario.Fact fact : s.facts().values()) {
-                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0))
+                out.append(d.records().read(user, source, null, null, null, null, fact.anchors().getFirst(), 0, 0, OpenAreas.ALL))
                         .append('\n');
             }
         }

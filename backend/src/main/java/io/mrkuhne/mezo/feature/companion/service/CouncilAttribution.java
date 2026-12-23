@@ -75,6 +75,7 @@ public class CouncilAttribution {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder callContext;
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
+    private final SensitivityGate gate;
 
     /** After the current transaction commits (at once outside one), in the background; a non-empty result → store. */
     public void attributeLater(UUID userId, UUID conversationId, AnswerMode mode, String question, String answer,
@@ -112,7 +113,8 @@ public class CouncilAttribution {
             if (source == null) {
                 return List.of();
             }
-            List<CharacterPromptSource.Claim> claims = source.claims(userId);
+            List<CharacterPromptSource.Claim> claims = source.claims(userId,
+                    gate.forQuestion(userId, conversationId, question));
             if (claims.isEmpty()) {
                 return List.of();
             }

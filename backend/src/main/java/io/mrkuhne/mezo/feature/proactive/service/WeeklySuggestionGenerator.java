@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
@@ -55,6 +56,8 @@ public class WeeklySuggestionGenerator {
             + "válaszolj, markdown és felsorolás nélkül.";
 
     private final WeeklySuggestionRepository weeklySuggestionRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final DailySummaryRepository dailySummaryRepository;
     private final PatternRepository patternRepository;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
@@ -94,7 +97,7 @@ public class WeeklySuggestionGenerator {
         // mezo-eq85.8 fix round 2: CONTEXT is also the memory-retrieval feature in memoryBlock —
         // see its javadoc.
         String prose = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), payload));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(payload)));
         if (prose == null || prose.isBlank()) {
             log.warn("Blank weekly-suggestion answer for {} week {} — no row", userId, weekStart);
             return null;
@@ -118,7 +121,7 @@ public class WeeklySuggestionGenerator {
             return null;
         }
         String narratives = priorWeek.stream()
-                .map(s -> "- " + s.getSummaryDate() + ": " + s.getNarrative())
+                .map(s -> "- " + s.getSummaryDate() + ": " + gate.startedByAtlas(userId, s))
                 .collect(Collectors.joining("\n"));
         String facts = knowledgeFactService.renderPromptBlock(userId);
         // Memória mindenhol S8 (mezo-eq85.8): the same prior-week narratives that just built
@@ -160,7 +163,7 @@ public class WeeklySuggestionGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId);
+                CONTEXT.feature(), operation, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
     }
 
     /** First {@code maxChars} characters of {@code text}, or the whole (possibly blank) string

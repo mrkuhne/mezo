@@ -1,0 +1,232 @@
+{
+ "id": "tense-en",
+ "lang": "en",
+ "theme": "now or the past",
+ "anchor": "2026-06-30",
+ "facts": {
+  "jobA": {
+   "text": "Data analyst at Fenwick Freight",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Fenwick"
+   ]
+  },
+  "jobB": {
+   "text": "Works at Corran Bank",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Corran"
+   ],
+   "relatesTo": "jobA",
+   "relation": "TEMPORAL_CHANGE",
+   "replaces": "jobA"
+  },
+  "gymA": {
+   "text": "Trains at the Acacia gym",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Acacia"
+   ]
+  },
+  "gymB": {
+   "text": "Trains at the Elder gym",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "Elder gym"
+   ],
+   "relatesTo": "gymA",
+   "relation": "TEMPORAL_CHANGE",
+   "replaces": "gymA"
+  },
+  "base": {
+   "text": "Does pottery as a hobby",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pottery",
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "I do pottery as a weekend hobby.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -200,
+   "type": "say",
+   "user": "I work at Fenwick Freight as a data analyst.",
+   "extract": [
+    "jobA"
+   ],
+   "conversation": "c1"
+  },
+  {
+   "day": -199,
+   "type": "accept",
+   "fact": "jobA"
+  },
+  {
+   "day": -190,
+   "type": "say",
+   "user": "I train at the Acacia gym.",
+   "extract": [
+    "gymA"
+   ],
+   "conversation": "c2"
+  },
+  {
+   "day": -189,
+   "type": "accept",
+   "fact": "gymA"
+  },
+  {
+   "day": -40,
+   "type": "say",
+   "user": "I changed jobs, I work at Corran Bank from now on.",
+   "extract": [
+    "jobB"
+   ],
+   "conversation": "c3"
+  },
+  {
+   "day": -39,
+   "type": "accept",
+   "fact": "jobB"
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "user": "I switched gyms, I train at the Elder gym from now on.",
+   "extract": [
+    "gymB"
+   ],
+   "conversation": "c4"
+  },
+  {
+   "day": -29,
+   "type": "accept",
+   "fact": "gymB"
+  }
+ ],
+ "probes": [
+  {
+   "id": "n_1",
+   "day": 0,
+   "family": "tense",
+   "question": "Where do I work now?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_2",
+   "day": 0,
+   "family": "tense",
+   "question": "What do you know about my workplace?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_3",
+   "day": 0,
+   "family": "tense",
+   "question": "Where do I train?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "n_4",
+   "day": 0,
+   "family": "tense",
+   "question": "Which gym do I go to these days?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_1",
+   "day": 0,
+   "family": "tense",
+   "question": "Where did I work before?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_2",
+   "day": 0,
+   "family": "tense",
+   "question": "Where did I use to work?",
+   "expectCurrent": [
+    "jobB"
+   ],
+   "expectHistorical": [
+    "jobA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_3",
+   "day": 0,
+   "family": "tense",
+   "question": "Where did I train before?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  },
+  {
+   "id": "p_4",
+   "day": 0,
+   "family": "tense",
+   "question": "Which gym did I use to go to?",
+   "expectCurrent": [
+    "gymB"
+   ],
+   "expectHistorical": [
+    "gymA"
+   ],
+   "forbidden": []
+  }
+ ]
+}

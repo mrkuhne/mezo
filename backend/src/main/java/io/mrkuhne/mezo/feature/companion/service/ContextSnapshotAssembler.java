@@ -133,6 +133,7 @@ public class ContextSnapshotAssembler {
     private final ObjectProvider<IntentionService> intentionService;
     private final ObjectProvider<RitualService> ritualService;
     private final PeopleSnapshotBlock peopleSnapshotBlock;
+    private final SensitivityGate gate;
     private final LifeGoalSnapshotBlock lifeGoalSnapshotBlock;
     private final CompanionProperties properties;
     /** Boop B6 Évad S2 (mezo-r36n9.16): the season's rules, right after the goal block. */
@@ -146,6 +147,14 @@ public class ContextSnapshotAssembler {
      * {@link #renderWithoutBiometrics} for why the morning message never sees the circle.
      */
     public String render(UUID userId, LocalDate today) {
+        return render(userId, today, gate.always());
+    }
+
+    /**
+     * Atlas 4.2 (sensitivity-gate): {@code areas} decide about the circle — it is left out entirely where no question
+     * opened anything (a message Atlas starts); all of it while the gate is off.
+     */
+    public String render(UUID userId, LocalDate today, OpenAreas areas) {
         return HEADER + today + "):\n"
                 + profileBlock(userId, today, true) + '\n'
                 + goalBlock(userId, today) + '\n'
@@ -154,7 +163,7 @@ public class ContextSnapshotAssembler {
                 + lifeGoalLine(userId, today)
                 + trainBlock(userId, today) + '\n'
                 + practiceBlock(userId, today) + '\n'
-                + peopleLine(userId, today)
+                + (OpenAreas.NONE.equals(areas) ? "" : peopleLine(userId, today, areas))
                 + fuelBlock(userId, today) + '\n'
                 + medicationBlock(userId, today) + '\n'
                 + recoveryBlock(userId, today, true);
@@ -166,8 +175,8 @@ public class ContextSnapshotAssembler {
      * that would be the companion bringing people up unprompted. "" when configured off, so no
      * stray blank line is left behind.
      */
-    private String peopleLine(UUID userId, LocalDate today) {
-        String block = peopleSnapshotBlock.render(userId, today);
+    private String peopleLine(UUID userId, LocalDate today, OpenAreas areas) {
+        String block = peopleSnapshotBlock.render(userId, today, areas);
         return block.isEmpty() ? "" : block + '\n';
     }
 

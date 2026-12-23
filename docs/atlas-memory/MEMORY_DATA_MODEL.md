@@ -150,3 +150,14 @@ transaction; the forget propagation and its sweep remove the ids of suppressed m
 people (`ContextManifestRepository.removeGone`), and the nightly source repair does the same: an answer that was being
 written during a forget can store the id after it. The block sizes stay. Reader: `AnswerAttribution` offers only the
 facts the manifest lists.
+
+## Sensitivity label (4.2, `mezo-r36n9.485.13`)
+
+Migration `202612232300_mezo-r36n9.485.13_memory_item_sensitivity.sql`: `memory_item.sensitivity varchar(16)`, nullable,
+checked: `none` · `relationship` · `health` · `special`. Facts have had the same column since 2.1. `NULL` means „not
+labelled yet” and is judged by the words alone.
+
+Writer: `MemoryLabeller`, on the tick of the durable-job recovery, while `sensitivity-gate` or
+`mezo.companion.memory-labels.backfill` is on. The empty field is the ledger: a new or rewritten memory has none, so a
+restart loses nothing. It also fills an empty `topics` / `topic`. Limits: 20 lines a call, 600 lines a day, 3 tries a
+line. Rollback of a one-off run: `scripts/atlas-memory/label_backfill_rollback.sql`, by the ids the run labelled.

@@ -79,6 +79,7 @@ public class AnswerAttribution {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder callContext;
     private final KnowledgeFactService knowledgeFactService;
+    private final SensitivityGate gate;
     private final AiMessageRepository messageRepository;
     private final FollowUpStore store;
 
@@ -139,7 +140,7 @@ public class AnswerAttribution {
         }
         List<RecalledMemoriesEnvelope.Item> memories = offeredMemories(row.getRecalledMemories());
         List<KnowledgeFactEntity> facts = offeredFacts(given(row, knowledgeFactService.promptFacts(userId, question,
-                recalledFacts(row.getRecalledMemories()))));
+                recalledFacts(row.getRecalledMemories()), gate.forQuestion(userId, conversationId, question))));
         if (memories.isEmpty() && facts.isEmpty()) {
             settle(settled, messageId, RecalledMemoriesEnvelope.ATTRIBUTION_DONE, Set.of(), List.of());
             return;

@@ -12,7 +12,7 @@ import java.util.List;
  * (haystack = egy LLM-től kapott név). A szabálynak egyeznie KELL a két úton, különben ugyanaz a
  * szöveg említést szülne az Emberek oldalon, de más kulcsot a Reflexió sorozataiban.
  */
-final class PersonNeedles {
+public final class PersonNeedles {
 
     /** 1–2 betűs needle szinte mindenre illik — sosem az, amire a user gondolt. */
     static final int MIN_NEEDLE_LENGTH = 3;
@@ -21,7 +21,7 @@ final class PersonNeedles {
     }
 
     /** A személy neve + aliasai, hajtogatva; a túl rövid alakok kiesnek. */
-    static List<String> of(PersonEntity person) {
+    public static List<String> of(PersonEntity person) {
         List<String> needles = new ArrayList<>();
         add(needles, person.getName());
         if (person.getAliases() != null) {
@@ -34,12 +34,12 @@ final class PersonNeedles {
      * A needle SZÓHATÁRON kezdődik, de a szó vége szabad: a magyar ragozás miatt („adammal",
      * „rekanak") a szóvégi határ-őrzés a valódi találatok zömét dobná el.
      */
-    static boolean containsAtWordStart(String foldedHaystack, String foldedNeedle) {
+    public static boolean containsAtWordStart(String foldedHaystack, String foldedNeedle) {
         return indexAtWordStart(foldedHaystack, foldedNeedle) >= 0;
     }
 
     /** The first word-start index of the needle, or -1 (S8: recall orders by first mention). */
-    static int indexAtWordStart(String foldedHaystack, String foldedNeedle) {
+    public static int indexAtWordStart(String foldedHaystack, String foldedNeedle) {
         int i = -1;
         while ((i = foldedHaystack.indexOf(foldedNeedle, i + 1)) >= 0) {
             if (i == 0 || !Character.isLetterOrDigit(foldedHaystack.charAt(i - 1))) {

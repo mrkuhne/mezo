@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -80,6 +81,8 @@ public class ChallengeGenerator {
             + "\"patternIndex\":a MINTA-JELÖLT sorszáma vagy null}]}";
 
     private final ChallengeRepository challengeRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final ExerciseRepository exerciseRepository;
     private final ExerciseSetRepository exerciseSetRepository;
     private final PatternRepository patternRepository;
@@ -136,7 +139,7 @@ public class ChallengeGenerator {
             return List.of();   // grounding gate
         }
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(gather.payload())));
         ParsedChallenges parsed = parse(answer);
         if (parsed == null || parsed.challenges() == null) {
             log.warn("Unusable challenge answer for {} / {} — no rows", userId, templateSessionId);

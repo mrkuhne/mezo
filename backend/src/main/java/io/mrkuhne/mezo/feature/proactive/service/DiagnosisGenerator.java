@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
@@ -92,6 +93,8 @@ public class DiagnosisGenerator {
             + "irányváltást kimondani tilos.";
 
     private final DiagnosisRepository diagnosisRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final FatigueEvidenceCollector collector;
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -153,7 +156,7 @@ public class DiagnosisGenerator {
             return null;
         }
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, prompt(recipe)), gather.payload()));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, prompt(recipe)), gate.startedByAtlas(gather.payload())));
         ParsedDiagnosis parsed = parse(answer);
         if (parsed == null || parsed.verdict() == null || parsed.verdict().isBlank()
                 || !STRENGTHS.contains(parsed.confidence())) {

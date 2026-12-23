@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService;
@@ -56,6 +58,7 @@ public class FactHistoryTools {
 
     private final FactHistoryService history;
     private final MemoryFence memoryFence;
+    private final SensitivityGate gate;
     private final io.mrkuhne.mezo.feature.companion.service.OwnerToday ownerToday;
 
     @Tool(name = TOOL_NAME, description = "A felhasználóról tudott tények KORÁBBI változatai: mi volt előtte, "
@@ -71,8 +74,11 @@ public class FactHistoryTools {
             String factId,
             ToolContext context) {
         UUID user = ToolContexts.userId(context);
+        OpenAreas areas = gate.forTool(context, query); // Atlas 4.2
         List<FactPast> pasts = history.pasts(user).stream()
                 .filter(p -> p.fact().isIncludeInPrompt())
+                .filter(p -> areas.allows(p.fact()))
+                .map(p -> areas.all() ? p : allowed(p, areas))
                 .toList();
         if (factId != null && !factId.isBlank()) {
             pasts = pasts.stream().filter(p -> p.fact().getId().toString().equalsIgnoreCase(factId.trim())).toList();
@@ -97,6 +103,12 @@ public class FactHistoryTools {
         LocalDate today = ownerToday.today();
         shown.forEach(p -> render(out, p, today));
         return memoryFence.wrap("Tények története", out.toString());
+    }
+
+    /** The fact with the earlier versions an open area holds: a version has no label, its own words decide. */
+    private static FactPast allowed(FactPast past, OpenAreas areas) {
+        var kept = past.history().earlier().stream().filter(v -> areas.allows(null, v.text())).toList();
+        return new FactPast(past.fact(), past.history().withEarlier(kept));
     }
 
     static void render(StringBuilder out, FactPast past, LocalDate today) {

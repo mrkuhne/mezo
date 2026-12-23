@@ -127,7 +127,7 @@ class ForgetV2IT extends AbstractIntegrationTest {
                 .stream().map(AiMessageEntity::getContent).toList();
         assertThat(window).containsExactly("Teniszezni szeretek.");
         assertThat(window).doesNotContain(reply.getContent());
-        assertThat(personalRecords.read(user, "ai_message", null, null, null, null, null, 0, 0))
+        assertThat(personalRecords.read(user, "ai_message", null, null, null, null, null, 0, 0, OpenAreas.ALL))
                 .doesNotContain("Kvarcforras").contains("Teniszezni");
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
                 assertThat(deleted("daily_summary", oldDaily)).as("the source turn's day is re-derived").isTrue());

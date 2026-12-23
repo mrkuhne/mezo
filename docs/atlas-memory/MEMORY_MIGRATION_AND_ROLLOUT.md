@@ -16,6 +16,9 @@
 | `mezo.companion.atlas.background-synthesis` (`MEZO_ATLAS_SYNTHESIS`; budgets `MEZO_ATLAS_SYNTHESIS_*`) | 3.2 | **on** since 2026-12-23 | summaries are write-once, the weekly merge rescans every unmuted fact, no stamp checks, the ledger stays empty, observations rank by strength alone | set the env back to false; ledger rows and stored digests are inert (a later switch-on takes stock again only for rows without a digest) |
 | `mezo.companion.atlas.change-history` (`MEZO_ATLAS_HISTORY`; budgets `MEZO_ATLAS_HISTORY_*`) | 3.3 | **on** since 2026-12-23 | no history in the fact API, no `read_fact_history` tool, no „recent changes” lines in the picture; revisions are recorded either way | set the env back to false; recorded revisions stay, unread |
 | `mezo.companion.atlas.context-budget` (`MEZO_ATLAS_CONTEXT_BUDGET`; limits `MEZO_ATLAS_CONTEXT_*`) | 4.1 | **off** — asked at the end of phase 4 with measurements | the prompt is byte-identical to the one before 4.1, no manifest is written | set the env back to false; manifests already written stay, unread |
+| `mezo.companion.atlas.query-intent` (`MEZO_ATLAS_QUERY_INTENT`) | 4.2 | **off** — asked at the end of phase 4 | today's search, byte-identical | set the env back to false; nothing is stored |
+| `mezo.companion.atlas.sensitivity-gate` (`MEZO_ATLAS_SENSITIVITY_GATE`) | 4.2 | **off** — asked at the end of phase 4 | everything may come up as before, no label is written | set the env back to false; labels already written stay, unread by the search |
+| `mezo.companion.memory-labels.backfill` (`MEZO_ATLAS_LABEL_BACKFILL`; `MEZO_ATLAS_LABEL_LINES_PER_DAY`) | 4.2 | one-off, removed after the run | no label is written while the gate is off | `scripts/atlas-memory/label_backfill_rollback.sql` with the ids the run labelled (compared with those noted before it) |
 
 ## Migrations
 
@@ -25,6 +28,7 @@
 | `202612181800_mezo-r36n9.485.8_memory_job` | 2.4 | new table `memory_job` (post-turn work ledger; no user text), empty until `durable-jobs` is on | `drop table memory_job` (in the changeset) |
 | `202612191500_mezo-r36n9.485.10_synthesis_state` | 3.2 | new table `memory_synthesis_state` (digest ledger; no user text) and `daily_summary.input_digest varchar(64)` nullable; both empty until `background-synthesis` is on | `drop table memory_synthesis_state`, `alter table daily_summary drop column input_digest` (in the changeset) |
 | `202612232000_mezo-r36n9.485.12_context_manifest` | 4.1 | `ai_message.context_manifest jsonb` nullable, no text in it; empty until `context-budget` is on | `alter table ai_message drop column context_manifest` (in the changeset) |
+| `202612232300_mezo-r36n9.485.13_memory_item_sensitivity` | 4.2 | `memory_item.sensitivity varchar(16)` nullable, checked; empty until the labeller runs | `alter table memory_item drop column sensitivity` (in the changeset) |
 
 ## Unswitched data changes (invisible until a reader uses them)
 

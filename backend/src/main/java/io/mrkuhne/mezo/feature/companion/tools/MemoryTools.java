@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
@@ -59,6 +61,7 @@ public class MemoryTools {
     private final CompanionProperties properties;
     private final PeriodSummaryRepository periodSummaryRepository;
     private final QuarterlyProperties quarterlyProperties;
+    private final SensitivityGate gate;
 
     @Tool(name = "find_similar_past_days", description = "Tematikusan hasonló KORÁBBI napok"
             + " felidézése a napi összefoglalók emlék-tárából. A description a keresett élmény/állapot"
@@ -80,7 +83,8 @@ public class MemoryTools {
             // kill switch, the SIMILAR_DAYS request, retrieveOrFail and the daily-summary filter,
             // so "the tool and the surface see the same memory" is structural rather than two
             // hand-synchronised copies (mezo-eq85.10 fix round 2, FIX C).
-            days = similarDaysRecall.recall(userId, description, limit).days();
+            days = similarDaysRecall.recall(userId, description, limit,
+                    gate.forTool(toolContext, description)).days();
         } catch (RuntimeException failure) {
             // Deliberately NOT ToolText.NO_DATA: "nincs adat" means "nincs ilyen napod", which would
             // be a lie about the user's own history when the truth is that WE could not look
@@ -155,11 +159,15 @@ public class MemoryTools {
             return;
         }
         int cap = quarterlyProperties.renderMaxChars();
+        OpenAreas areas = gate.forTool(toolContext, null);
         for (PeriodSummaryEntity rung : rungs) {
             ToolContexts.audit(toolContext).addRef(REF_KIND_PERIOD, monthLabel(rung.getPeriodStart()));
-            String text = rung.getSummaryText().length() > cap
-                    ? rung.getSummaryText().substring(0, cap) + "…"
-                    : rung.getSummaryText();
+            // Atlas 4.2: a month's summary loses the sentences of a closed area
+            String summary = areas.allowedPart(null, rung.getSummaryText());
+            if (summary == null) {
+                continue;
+            }
+            String text = summary.length() > cap ? summary.substring(0, cap) + "…" : summary;
             b.append("\n").append(rung.getPeriodStart()).append(": ").append(text);
         }
     }

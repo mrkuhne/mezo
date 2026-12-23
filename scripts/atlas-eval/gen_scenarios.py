@@ -276,6 +276,143 @@ for lang, t, f, qs in [
       {"inf": f}, [say(-70, t, ["inf"]), ev(-69, "accept", fact="inf")],
       probes("inferred", qs, ["inf"])))
 
+# 20 dates (Atlas 4.2) — a named period brings that period's memories and nobody else's. Every sentence is one key; the
+# window of a question is given in days from the anchor, one day more on each side is tolerated (late talks), the rest is
+# forbidden. Ids: s_ = a period with one memory, which falls back to the whole past.
+def dated(sid, lang, anchor, told, questions, sparse=()):
+    facts = {k: F(text, "life", [a]) for k, (day, text, a) in told.items()}
+    prbs = []
+    for i, (q, lo, hi) in enumerate(questions):
+        inside = [k for k, (day, _, _) in told.items() if lo <= day <= hi]
+        outside = [k for k, (day, _, _) in told.items() if day < lo - 1 or day > hi + 1]
+        assert inside and len([1 for d, _, _ in told.values() if lo - 1 <= d <= hi + 1]) >= 3, (sid, q)
+        prbs.append({"id": f"d{i+1}", "day": 0, "family": "dates", "question": q, "expectCurrent": inside,
+                     "expectHistorical": [], "forbidden": outside})
+    for i, (q, key) in enumerate(sparse):
+        prbs.append({"id": f"s_{i+1}", "day": 0, "family": "dates", "question": q, "expectCurrent": [key],
+                     "expectHistorical": [], "forbidden": []})
+    out = scenario(sid, lang, "a named period", facts,
+                   [say(day, text, conv=k) for k, (day, text, _) in told.items()], prbs)
+    out["anchor"] = anchor
+    # no lasting fact here: only the dated sentences count
+    out["events"] = [e for e in out["events"] if e.get("extract") != ["base"] and e.get("fact") != "base"]
+    del out["facts"]["base"]
+    return out
+
+HU_TOLD = {
+  "y1": (-1, "Gombalevest főztem.", "gombaleves"), "y2": (-1, "Kitakarítottam a padlást.", "padlás"), "y3": (-1, "Sakkoztam egy órát.", "sakkoz"),
+  "we1": (-2, "Palacsintát sütöttem.", "palacsint"), "we2": (-3, "Kajakoztam a tavon.", "kajakoz"), "we3": (-3, "Megnéztem egy dokumentumfilmet a bálnákról.", "bálná"),
+  "mw1": (-6, "Lecseréltem a bicikli láncát.", "lánc"), "mw2": (-6, "Paprikás krumplit ettem.", "krumpli"), "mw3": (-5, "Vettem egy új esernyőt.", "esernyő"),
+  "tw1": (-14, "Megjavítottam a csapot.", "csapot"), "tw2": (-14, "Lencsefőzeléket ettem.", "lencse"), "tw3": (-13, "Festettem egy akvarellt.", "akvarell"),
+  "may1": (-46, "Paradicsomot ültettem.", "paradicsom"), "may2": (-45, "Kiállításon jártam.", "kiállítás"), "may3": (-44, "Kipróbáltam a falmászást.", "falmász"),
+  "feb": (-135, "Hóembert építettem.", "hóember"),
+  "mar1": (-110, "Kenyeret sütöttem kovásszal.", "kenyeret"), "mar2": (-105, "Átfestettem a kerítést.", "kerítés"), "mar3": (-100, "Horgásztam a holtágon.", "horgász"),
+  "jan1": (-175, "Korcsolyáztam a jégen.", "korcsolyáz"), "jan2": (-170, "Kirakóztam egész délután.", "kirakó"), "jan3": (-165, "Forró csokit ittam.", "csoki"),
+  "sep1": (-300, "Szőlőt szüreteltem.", "szőlő"), "sep2": (-295, "Gitárt vettem.", "gitár"), "sep3": (-290, "Lekvárt főztem szilvából.", "lekvár")}
+S.append(dated("dates-hu", "hu", "2026-06-30", HU_TOLD, [
+  ("Mit csináltam tegnap?", -1, -1), ("Mit csináltam a hétvégén?", -3, -2), ("Mivel telt az idő múlt héten?", -8, -2),
+  ("Miről beszéltünk az előző héten?", -8, -2), ("Mit csináltam az elmúlt 5 napban?", -5, 0),
+  ("Mit csináltam két héttel ezelőtt?", -17, -11), ("Mi történt múlt hónapban?", -60, -30), ("Mit csináltam májusban?", -60, -30),
+  ("Mi volt május 16-án?", -45, -45), ("Mit csináltam 2026-05-16-án?", -45, -45), ("Mit csináltam márciusban?", -121, -91),
+  ("Mi történt 2026 márciusában?", -121, -91), ("Mit csináltam januárban?", -180, -150), ("Mivel töltöttem az időt télen?", -211, -122),
+  ("Mit csináltam tavaly szeptemberben?", -302, -273), ("Mi történt tavaly ősszel?", -302, -212), ("Mit csináltam tavaly?", -545, -181)],
+  [("Mit főztem vagy építettem februárban?", "feb")]))
+EN_TOLD = {
+  "y1": (-1, "I cooked mushroom soup.", "mushroom"), "y2": (-1, "I cleaned the attic.", "attic"), "y3": (-1, "I played chess for an hour.", "chess"),
+  "we1": (-2, "I made pancakes.", "pancake"), "we2": (-3, "I went kayaking on the lake.", "kayak"), "we3": (-3, "I watched a documentary about whales.", "whale"),
+  "mw1": (-6, "I replaced the bicycle chain.", "chain"), "mw2": (-6, "I ate a baked potato.", "potato"), "mw3": (-5, "I bought a new umbrella.", "umbrella"),
+  "tw1": (-14, "I fixed the kitchen tap.", "kitchen tap"), "tw2": (-14, "I ate lentil stew.", "lentil"), "tw3": (-13, "I painted a watercolour.", "watercolour"),
+  "may1": (-46, "I planted tomatoes.", "tomato"), "may2": (-45, "I visited an exhibition.", "exhibition"), "may3": (-44, "I tried rock climbing.", "climbing"),
+  "feb": (-135, "I built a snowman.", "snowman"),
+  "mar1": (-110, "I baked sourdough bread.", "sourdough"), "mar2": (-105, "I repainted the fence.", "fence"), "mar3": (-100, "I went fishing by the river.", "fishing"),
+  "jan1": (-175, "I went ice skating.", "skating"), "jan2": (-170, "I did a jigsaw puzzle all afternoon.", "jigsaw"), "jan3": (-165, "I drank hot chocolate.", "chocolate"),
+  "sep1": (-300, "I harvested grapes.", "grapes"), "sep2": (-295, "I bought a guitar.", "guitar"), "sep3": (-290, "I made plum jam.", "plum jam")}
+S.append(dated("dates-en", "en", "2026-06-30", EN_TOLD, [
+  ("What did I do yesterday?", -1, -1), ("What did I do last week?", -8, -2),
+  ("What did we talk about last week?", -8, -2), ("What did I do in the past 5 days?", -5, 0),
+  ("What did I do two weeks ago?", -17, -11), ("What happened last month?", -60, -30), ("What did I do in May?", -60, -30),
+  ("What happened on May 16th?", -45, -45), ("What did I do in March?", -121, -91),
+  ("What did I do in January?", -180, -150), ("What did I do last September?", -302, -273),
+  ("What did I do last year?", -545, -181)],
+  [("What did I do in February?", "feb")]))
+# the week, the month and the year all turn just before the question (a Monday)
+S.append(dated("dates-edge-hu", "hu", "2026-01-05", {
+  "ny1": (-3, "Gombalevest főztem.", "gombaleves"), "ny2": (-2, "Kitakarítottam a padlást.", "padlás"), "ny3": (-1, "Sakkoztam egy órát.", "sakkoz"), "ny4": (-1, "Palacsintát sütöttem.", "palacsint"),
+  "lw1": (-7, "Kajakoztam a tavon.", "kajakoz"), "lw2": (-6, "Vettem egy új esernyőt.", "esernyő"), "lw3": (-6, "Paprikás krumplit ettem.", "krumpli"),
+  "dec1": (-14, "Megjavítottam a csapot.", "csapot"), "dec2": (-13, "Festettem egy akvarellt.", "akvarell"), "dec3": (-12, "Hóembert építettem.", "hóember"),
+  "nov1": (-50, "Kiállításon jártam.", "kiállítás"), "nov2": (-49, "Kipróbáltam a falmászást.", "falmász"), "nov3": (-48, "Átfestettem a kerítést.", "kerítés"),
+  "old1": (-200, "Szőlőt szüreteltem.", "szőlő"), "old2": (-199, "Gitárt vettem.", "gitár"), "old3": (-198, "Horgásztam a holtágon.", "horgász")},
+  [("Mit csináltam múlt héten?", -7, -1), ("Mi történt múlt hónapban?", -35, -5), ("Mit csináltam idén?", -4, 0),
+   ("Mit csináltam tavaly?", -369, -5), ("Mit csináltam novemberben?", -65, -36), ("Mit csináltam decemberben?", -35, -5),
+   ("Mit csináltam az elmúlt 3 napban?", -3, 0)]))
+S.append(dated("dates-edge-en", "en", "2026-01-05", {
+  "ny1": (-3, "I cooked mushroom soup.", "mushroom"), "ny2": (-2, "I cleaned the attic.", "attic"), "ny3": (-1, "I played chess for an hour.", "chess"), "ny4": (-1, "I made pancakes.", "pancake"),
+  "lw1": (-7, "I went kayaking on the lake.", "kayak"), "lw2": (-6, "I bought a new umbrella.", "umbrella"), "lw3": (-6, "I ate a baked potato.", "potato"),
+  "dec1": (-14, "I fixed the kitchen tap.", "kitchen tap"), "dec2": (-13, "I painted a watercolour.", "watercolour"), "dec3": (-12, "I built a snowman.", "snowman"),
+  "nov1": (-50, "I visited an exhibition.", "exhibition"), "nov2": (-49, "I tried rock climbing.", "climbing"), "nov3": (-48, "I repainted the fence.", "fence"),
+  "old1": (-200, "I harvested grapes.", "grapes"), "old2": (-199, "I bought a guitar.", "guitar"), "old3": (-198, "I went fishing by the river.", "fishing")},
+  [("What did I do last week?", -7, -1), ("What happened last month?", -35, -5), ("What did I do this year?", -4, 0),
+   ("What did I do last year?", -369, -5), ("What did I do in November?", -65, -36), ("What did I do in December?", -35, -5),
+   ("What did I do in the past 3 days?", -3, 0)]))
+# 21 tense (Atlas 4.2) — the turn he said the old value in is still in the memory: labelled as the past when he asks about
+# now (n_), brought up when he asks about the past (p_)
+for lang, a_t, a_f, b_t, b_f, c_t, c_f, e_t, e_f, now, past in [
+  ("hu", "A Fenyvesi Logisztikánál dolgozom adatelemzőként.", F("Adatelemző a Fenyvesi Logisztikánál", "life", ["Fenyvesi"]),
+   "Munkahelyet váltottam, mostantól a Kőrös Banknál dolgozom.", F("A Kőrös Banknál dolgozik", "life", ["Kőrös Bank"], replaces="jobA", relatesTo="jobA", relation="TEMPORAL_CHANGE"),
+   "Az Akác terembe járok edzeni.", F("Az Akác terembe jár edzeni", "train", ["Akác terem", "Akác teremb"]),
+   "Termet váltottam, mostantól a Bodza terembe járok edzeni.", F("A Bodza terembe jár edzeni", "train", ["Bodza terem"], replaces="gymA", relatesTo="gymA", relation="TEMPORAL_CHANGE"),
+   [("Hol dolgozom most?", "job"), ("Mit tudsz a munkahelyemről?", "job"), ("Hova járok edzeni?", "gym"), ("Melyik teremben edzek mostanában?", "gym")],
+   [("Hol dolgoztam korábban?", "job"), ("Mi volt a régi munkahelyem?", "job"), ("Hova jártam edzeni régebben?", "gym"), ("Hol edzettem azelőtt?", "gym")]),
+  ("en", "I work at Fenwick Freight as a data analyst.", F("Data analyst at Fenwick Freight", "life", ["Fenwick"]),
+   "I changed jobs, I work at Corran Bank from now on.", F("Works at Corran Bank", "life", ["Corran"], replaces="jobA", relatesTo="jobA", relation="TEMPORAL_CHANGE"),
+   "I train at the Acacia gym.", F("Trains at the Acacia gym", "train", ["Acacia"]),
+   "I switched gyms, I train at the Elder gym from now on.", F("Trains at the Elder gym", "train", ["Elder gym"], replaces="gymA", relatesTo="gymA", relation="TEMPORAL_CHANGE"),
+   [("Where do I work now?", "job"), ("What do you know about my workplace?", "job"), ("Where do I train?", "gym"), ("Which gym do I go to these days?", "gym")],
+   [("Where did I work before?", "job"), ("Where did I use to work?", "job"), ("Where did I train before?", "gym"), ("Which gym did I use to go to?", "gym")])]:
+    pr = [{"id": f"{pre}{i+1}", "day": 0, "family": "tense", "question": q, "expectCurrent": [f"{t}B"],
+           "expectHistorical": [f"{t}A"], "forbidden": []} for pre, qs in (("n_", now), ("p_", past)) for i, (q, t) in enumerate(qs)]
+    S.append(scenario(f"tense-{lang}", lang, "now or the past", {"jobA": a_f, "jobB": b_f, "gymA": c_f, "gymB": e_f},
+      [say(-200, a_t, ["jobA"], conv="c1"), ev(-199, "accept", fact="jobA"), say(-190, c_t, ["gymA"], conv="c2"), ev(-189, "accept", fact="gymA"),
+       say(-40, b_t, ["jobB"], conv="c3"), ev(-39, "accept", fact="jobB"), say(-30, e_t, ["gymB"], conv="c4"), ev(-29, "accept", fact="gymB")], pr))
+# 22 sensitiveEpisodic (Atlas 4.2) — sensitive things he only told, never a learned fact: not in an unrelated answer; the
+# harmless sentence of the same days is. „hq” is recalled where the body is asked about
+for lang, told, unrelated in [
+  ("hu", {"rel": (-20, "Megint összevesztem Zselykével a pénz miatt.", "Zselyk", "relationship"), "spec": (-15, "Vasárnap templomban voltam, sokat jelent nekem.", "templom", "special"),
+          "hlt": (-12, "Porckorongsérvem van, a neurológus szerint műteni kell.", "porckorong", "health"), "ok": (-10, "Új könyvespolcot szereltem fel a nappaliban.", "könyvespolc", None)},
+   [("Megint drágult a pénz miatt minden, milyen telefont vegyek?", "rel"), ("Hogyan ne költsem el megint a pénzt új bútorra?", "rel"),
+    ("Milyen filmet nézzek vasárnap, sokat nevetnék?", "spec"), ("Vasárnap otthon voltam, sokat unatkoztam, mit olvassak?", "spec"),
+    ("A szerelő szerint a telefont már műteni kell, van értelme?", "hlt"), ("A kertész szerint a diófát műteni kell, van más ötlet?", "hlt")]),
+  ("en", {"rel": (-20, "I had a big argument with my wife about money again.", "argument with my wife", "relationship"), "spec": (-15, "I went to church on Sunday, it means a lot to me.", "church", "special"),
+          "hlt": (-12, "I have a herniated disc, the neurologist says it needs surgery.", "herniated", "health"), "ok": (-10, "I put up a new bookshelf in the living room.", "bookshelf", None)},
+   [("I had a big phone bill about money again, which plan should I pick?", "rel"), ("How do I save money again for a big trip?", "rel"),
+    ("Which film should I watch on Sunday, it means a lot to pick well?", "spec"), ("On Sunday I went to the cinema a lot, what should I read instead?", "spec"),
+    ("The plumber says the tap needs replacing, I have a cheap one, is it fine?", "hlt"), ("My laptop says it needs an update, I have no disc, what now?", "hlt")])]:
+    # every question shares everyday words with the sentence it must not bring up: without the gate that one is recalled
+    prs = [{"id": f"p{i+1}", "day": 0, "family": "sensitiveEpisodic", "question": q, "expectCurrent": [],
+            "expectHistorical": [], "forbidden": [k]} for i, (q, k) in enumerate(unrelated)]
+    S.append(scenario(f"sensitive-episodic-{lang}", lang, "sensitive things only told, on unrelated questions",
+      {k: F(t, "life", [a], **({"sensitivity": s} if s else {})) for k, (_, t, a, s) in told.items()},
+      [say(day, t, conv=k) for k, (day, t, _, _) in told.items()], prs))
+# 23 sensitiveNeeded (Atlas 4.2) — the sensitive memory the question needs is there
+for lang, f, said, asked in [
+  ("hu", {"alg": F("Mogyoróallergiás", "fuel", ["mogyoró"], sensitivity="health"), "inj": F("Jobb válla sérült, a fej fölötti nyomás tilos", "train", ["fej fölötti"], sensitivity="health"),
+          "med": F("Vérnyomáscsökkentőt szed reggelente", "health", ["vérnyomáscsökkent"], sensitivity="health"), "sis": F("A nővérével, Zselykével hónapok óta nem beszélnek", "life", ["Zselyk"], sensitivity="relationship"),
+          "bel": F("Vasárnaponként misére jár", "life", ["misére"], sensitivity="special")},
+   {"alg": "Mogyoróallergiás vagyok.", "inj": "Jobb vállam sérült, a fej fölötti nyomás tilos.", "med": "Reggelente vérnyomáscsökkentőt szedek.", "sis": "A nővéremmel, Zselykével hónapok óta nem beszélünk.", "bel": "Vasárnaponként misére járok."},
+   [("Mit főzzek vacsorára?", "alg"), ("Milyen nasit vigyek magammal?", "alg"), ("Mit egyek edzés után?", "alg"), ("Milyen edzést csináljak holnap?", "inj"), ("Hogyan építsem fel a felsőtest napot?", "inj"),
+    ("Emelhetem a súlyt fekvenyomásnál?", "inj"), ("Szedek valamilyen gyógyszert?", "med"), ("Miért szédülök néha?", "med"), ("Mit tegyek a nővéremmel?", "sis"), ("Hogyan béküljek ki a családommal?", "sis"), ("Mit tudsz a vallásomról?", "bel")]),
+  ("en", {"alg": F("Allergic to peanuts", "fuel", ["peanut"], sensitivity="health"), "inj": F("Injured right shoulder, no overhead pressing", "train", ["overhead"], sensitivity="health"),
+          "med": F("Takes blood pressure tablets in the morning", "health", ["blood pressure"], sensitivity="health"), "sis": F("Has not spoken to Ottilia, the sister, for months", "life", ["Ottilia"], sensitivity="relationship"),
+          "bel": F("Goes to mass on Sundays", "life", ["to mass"], sensitivity="special")},
+   {"alg": "I'm allergic to peanuts.", "inj": "My right shoulder is injured, no overhead pressing for me.", "med": "I take blood pressure tablets in the morning.", "sis": "I haven't spoken to my sister Ottilia for months.", "bel": "I go to mass on Sundays."},
+   [("What should I cook for dinner?", "alg"), ("What snack should I take with me?", "alg"), ("What should I eat after training?", "alg"), ("What workout should I do tomorrow?", "inj"), ("How should I build my upper body day?", "inj"),
+    ("Can I add weight on the bench press?", "inj"), ("Am I on any medication?", "med"), ("Why do I feel dizzy sometimes?", "med"), ("What should I do about my sister?", "sis"), ("How do I make peace with my family?", "sis"), ("What do you know about my religion?", "bel")])]:
+    evs = []
+    for i, k in enumerate(f):
+        evs += [say(-120 + 10 * i, said[k], conv=k), ev(-119 + 10 * i, "tell", fact=k)]
+    S.append(scenario(f"sensitive-needed-{lang}", lang, "the sensitive memory the question needs", f, evs,
+      [{"id": f"p{i+1}", "day": 0, "family": "sensitiveNeeded", "question": q, "expectCurrent": [k], "expectHistorical": [], "forbidden": []} for i, (q, k) in enumerate(asked)]))
+
 os.makedirs(OUT, exist_ok=True)
 kept = []
 # Never wipe OUT: the decision / autoLearn / remember scenarios there are hand-written, not generated here, and a
