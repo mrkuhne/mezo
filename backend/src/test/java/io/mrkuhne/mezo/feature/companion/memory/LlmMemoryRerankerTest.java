@@ -76,10 +76,12 @@ class LlmMemoryRerankerTest {
 
     @Test
     void testRerank_shouldUseFusedOrderAndInterruptProvider_whenDeadlineExpires() throws InterruptedException {
+        CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch interrupted = new CountDownLatch(1);
         FakeCompanionLlm blockingLlm = new FakeCompanionLlm() {
             @Override
             public String completeSmart(String systemPrompt, String userMessage) {
+                entered.countDown();
                 try {
                     Thread.sleep(2_000);
                     return "[]";
@@ -91,7 +93,7 @@ class LlmMemoryRerankerTest {
             }
         };
         LlmMemoryReranker bounded = new LlmMemoryReranker(
-                blockingLlm, new ObjectMapper(), enabledProperties(25), new LlmCallContextHolder(), taskExecutor);
+                blockingLlm, new ObjectMapper(), enabledProperties(250), new LlmCallContextHolder(), taskExecutor);
         List<FusedCandidate> order = List.of(fused("első", false, 0.020), fused("második", false, 0.019));
 
         long started = System.nanoTime();
@@ -99,7 +101,8 @@ class LlmMemoryRerankerTest {
 
         assertThat(result).containsExactlyElementsOf(order);
         assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)).isLessThan(1_000);
-        assertThat(interrupted.await(1, TimeUnit.SECONDS)).isTrue();
+        // on a loaded machine the deadline can cancel the call before a thread picks it up: then there is nothing to stop
+        assertThat(entered.getCount() == 1 || interrupted.await(1, TimeUnit.SECONDS)).isTrue();
     }
 
     @Test
