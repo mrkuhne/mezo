@@ -94,7 +94,6 @@ struct RTWizard: View {
         case .edzes: RTEdzesHero()
         case .sport: RTSportHero()
         case .het: RTHetHero()
-        case .arany: RTAranyHero()
         case .hatas: RTHatasHero()
         case .etkezes: RTEtkezesHero()
         case .alvas: RTAlvasHero()
@@ -155,7 +154,7 @@ struct RTStepFrame<H: View, C: View>: View {
         case .het: ("Edzés", "Mikor edzel?", "Te mondod meg a napokat — én szólok, ha valami túl sűrű.", .terheles, "Tovább")
         case .hangsuly: ("Mezociklus", "Mire figyeljünk?", "Izmonként mondd meg: hangsúly, építés vagy tartás.", .terheles, "Tovább")
         case .program: ("Mezociklus", "Melyik program legyen?", "Ami belefér a napjaidba és az idődbe. Válassz egyet.", .terheles, "Tovább")
-        case .arany: ("Étel", "Milyen arányban eszel?", "Boop ajánl egyet a sportjaid és a célod alapján.", .kaja, "Tovább")
+        case .arany: ("", "Milyen arányokat szeretnél megcélozni?", "", .kaja, "Tovább")
         case .hatas: ("Étel", "Így oszlik el a heted", "Egy döntés: mennyire kövesse az étel a napjaidat.", .kaja, "Tovább")
         case .etkezes: ("Étel", "Hányszor eszel?", "Az ébredésedhez, a lefekvésedhez és az edzéseidhez igazítva.", .kaja, "Tovább")
         case .celok: ("Étel", "Célok és korlátok", "Csak amit az orvosi ajánlások alátámasztanak. Bármit átírhatsz.", .kaja, "Tovább")
@@ -185,9 +184,9 @@ struct RTStepFrame<H: View, C: View>: View {
                     .padding(.horizontal, 16).padding(.top, 8)
                     RTProgress(step: step).padding(.horizontal, 24).padding(.top, 10)
                     VStack(spacing: 8) {
-                        Text(m.0).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).rtIn(0)
+                        if !m.0.isEmpty { Text(m.0).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).rtIn(0) }
                         Text(m.1).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center).rtIn(1)
-                        Text(m.2).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).rtIn(2)
+                        if !m.2.isEmpty { Text(m.2).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center).rtIn(2) }
                     }
                     .padding(.horizontal, 24).padding(.top, 22)
                     hero.padding(.top, 18).rtIn(3)
@@ -213,10 +212,14 @@ struct RTStepFrame<H: View, C: View>: View {
                     }
                     .padding(.horizontal, 20)
                 }
+                if page == .arany { RTAranyRing().padding(.bottom, 6) }
                 VKButton(m.4, action: next).disabled(blocked != nil).opacity(blocked != nil ? 0.5 : 1)
             }
             .padding(.horizontal, 16).padding(.top, 34).padding(.bottom, 8)
-            .background { LinearGradient(colors: [VK.ground.opacity(0), VK.ground, VK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea() }
+            .background {
+                LinearGradient(stops: [.init(color: VK.ground.opacity(0), location: 0), .init(color: VK.ground, location: page == .arany ? 0.16 : 0.5),
+                                       .init(color: VK.ground, location: 1)], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+            }
         }
     }
 }

@@ -54,6 +54,17 @@ struct PreviewTransport: ClientTransport {
         if let f = UserDefaults.standard.string(forKey: "previewFail"), f.split(separator: ",").map(String.init).contains(operationID) {
             throw URLError(.notConnectedToInternet)
         }
+        // `-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin` (mezo-r36n9.421.62): the food-setting sheets cannot
+        // be read / saved / previewed, there is no goal to count from, or the Rutin holds the protein too.
+        switch (UserDefaults.standard.string(forKey: "previewFoodSettings"), operationID) {
+        case ("loadfail", "getDietSettings"), ("loadfail", "getFuelSettings"), ("savefail", "setDietSettings"),
+             ("savefail", "setFuelSettings"), ("previewfail", "previewDietSettings"): throw URLError(.notConnectedToInternet)
+        case ("nogoal", "previewDietSettings"):
+            return Self.json(#"{"kcal":2200,"proteinG":150,"carbsG":250,"fatG":67,"source":"config"}"#)
+        case ("rutin", "getDietSettings"):
+            return Self.json(#"{"splitPreset":"high_carb","proteinTier":"moderate","proteinGkgX10":18,"waterMl":2500,"fiberG":30,"dayTypeShiftKcal":0,"learningEnabled":true}"#)
+        default: break
+        }
         // `-etelDay error|deletefail` (mezo-r36n9.184): the Étel day and plan fail / the meal delete is refused.
         let etelDay = UserDefaults.standard.string(forKey: "etelDay")
         if etelDay == "error", ["getFuelDay", "getFuelPlan"].contains(operationID) { return (HTTPResponse(status: .internalServerError), nil) }
@@ -654,6 +665,7 @@ struct PreviewTransport: ClientTransport {
         case "setDietSettings": foodDiet = sent; return json(sent)
         case "previewDietSettings":
             // a projection that follows the draft: a higher protein tier and a lower-carb split move the grams
+            let sent = sent.filter { !$0.isWhitespace }      // the client sends it pretty-printed
             let high = sent.contains(#""proteinTier":"high""#), low = sent.contains(#""proteinTier":"low""#)
             let carbs = sent.contains("low_carb") ? 190 : (sent.contains("high_carb") ? 340 : 280)
             let fat = sent.contains("low_fat") ? 55 : 75

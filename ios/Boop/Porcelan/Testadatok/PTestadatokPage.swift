@@ -159,13 +159,14 @@ struct PTestadatokPage: View {
         }
         .task { await loadFood() }
         #if DEBUG
-        // Simulator review: `-tdSheet goal|sex|birth|height|bodyFat|activity|anchor|diet`.
+        // Simulator review: `-tdSheet goal|sex|birth|height|bodyFat|activity|anchor|diet|rhythm`.
         .task {
             guard let s = UserDefaults.standard.string(forKey: "tdSheet") else { return }
             try? await Task.sleep(for: .milliseconds(900))
             switch s {
             case "goal": sheet = .goal
             case "diet": sheet = .diet
+            case "rhythm": sheet = .rhythm
             default: if let e = TDEditor(rawValue: s) { sheet = .edit(e) }
             }
         }
@@ -198,11 +199,13 @@ struct PTestadatokPage: View {
             TDGoalSheet(store: store, weight: weight) { toast = $0 }
                 .vkSheetStyle([.large])
         case .diet:
-            DietSettingsSheet(food: food) { text in toast = text; Task { await loadFood(); await store.load() } }
-                .etelSheetStyle()
+            // the two food-setting sheets in Porcelán (row 16, `mezo-r36n9.421.62`): this page is their only door
+            PDietSheet(food: food) { text in toast = text; Task { await loadFood(); await store.load() } }
+                .pcSheetStyle([.large]).environment(\.pcSkin, .etel)
         case .rhythm:
-            RhythmSheet(food: food) { text in toast = text; Task { await loadFood() } }
-                .etelSheetStyle()
+            PRhythmSheet(food: food) { text in toast = text; Task { await loadFood() } }
+                // the time alone needs less than a full page
+                .pcSheetStyle(RutinFeature.enabled ? [.height(600), .large] : [.large]).environment(\.pcSkin, .etel)
         }
     }
 
