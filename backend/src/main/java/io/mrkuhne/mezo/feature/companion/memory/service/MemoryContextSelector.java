@@ -1,7 +1,10 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.companion.usermodel.UserModelComposer;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,6 +26,8 @@ public class MemoryContextSelector {
 
     private static final int CHARS_PER_TOKEN = 3;
     private static final int MAX_ITEMS_PER_CHAT_SOURCE = 2;
+    /** Atlas 4.1: up to this long, the assistant half of a chat turn says nothing of its own ("Rendben, értem."). */
+    private static final int ACKNOWLEDGEMENT_CHARS = 40;
 
     private final MemoryContextRenderer renderer;
 
@@ -43,20 +48,46 @@ public class MemoryContextSelector {
      */
     public List<FusedCandidate> select(List<FusedCandidate> ranked, int maxTokenBudget, LocalDate asOf,
             Map<String, Double> kindQuotas, int maxItemsPerChatSource) {
+        return select(ranked, maxTokenBudget, asOf, kindQuotas, maxItemsPerChatSource, null).selected();
+    }
+
+    /**
+     * What a recall takes into the prompt.
+     *
+     * @param shortened Atlas 4.1: indexes of {@code selected} whose text is cut in the prompt
+     * @param leftOut Atlas 4.1: the plan's count or character bound kept a memory out
+     */
+    public record Selected(List<FusedCandidate> selected, Set<Integer> shortened, boolean leftOut) {
+    }
+
+    /** {@link #select(List, int, LocalDate, Map, int)}, shaped by an Atlas 4.1 {@code plan} ({@code null} = none). */
+    public Selected select(List<FusedCandidate> ranked, int maxTokenBudget, LocalDate asOf,
+            Map<String, Double> kindQuotas, int maxItemsPerChatSource, RecallPlan plan) {
         int maxChars = Math.max(0, maxTokenBudget) * CHARS_PER_TOKEN;
-        Selection selection = new Selection(maxChars, maxItemsPerChatSource, asOf);
+        if (plan != null) {
+            maxChars = Math.min(maxChars, Math.max(0, plan.maxChars()));
+        }
+        Selection selection = new Selection(maxChars, maxItemsPerChatSource, asOf, plan);
+        fill(selection, ranked, maxChars, kindQuotas);
+        List<FusedCandidate> selected = kindQuotas.isEmpty() ? List.copyOf(selection.selected)
+                : selection.selected.stream().sorted(java.util.Comparator.comparingInt(ranked::indexOf)).toList();
+        Set<Integer> shortened = new HashSet<>();
+        for (int i = 0; i < selected.size(); i++) {
+            if (selection.shortened.contains(selected.get(i))) {
+                shortened.add(i);
+            }
+        }
+        return new Selected(selected, Set.copyOf(shortened), selection.leftOut);
+    }
+
+    private static void fill(Selection selection, List<FusedCandidate> ranked, int maxChars,
+            Map<String, Double> kindQuotas) {
         if (!kindQuotas.isEmpty()) {
             Map<String, Integer> groupBudget = new HashMap<>();
             kindQuotas.forEach((group, share) -> groupBudget.put(group, (int) Math.floor(maxChars * share)));
             selection.pass(ranked, groupBudget);
         }
         selection.pass(ranked, null);
-        if (kindQuotas.isEmpty()) {
-            return List.copyOf(selection.selected);
-        }
-        return selection.selected.stream()
-                .sorted(java.util.Comparator.comparingInt(ranked::indexOf))
-                .toList();
     }
 
     /** The quota group of a memory kind; unknown future kinds count as the user's own writing. */
@@ -80,9 +111,16 @@ public class MemoryContextSelector {
         private final List<FusedCandidate> selected = new ArrayList<>();
         private final Map<Object, Integer> chatSourceCounts = new HashMap<>();
         private final Map<String, Integer> groupUsed = new HashMap<>();
-        private int usedChars = MemoryContextRenderer.headerLength();
+        private final RecallPlan plan;
+        private final Set<FusedCandidate> shortened = new HashSet<>();
+        private int fullItems;
+        private boolean leftOut;
+        private int usedChars;
 
-        private Selection(int maxChars, int maxItemsPerChatSource, LocalDate asOf) {
+        private Selection(int maxChars, int maxItemsPerChatSource, LocalDate asOf, RecallPlan plan) {
+            this.plan = plan;
+            this.usedChars = plan == null
+                    ? MemoryContextRenderer.headerLength() : MemoryContextRenderer.notedHeaderLength();
             this.maxChars = maxChars;
             this.maxItemsPerChatSource = maxItemsPerChatSource;
             this.asOf = asOf;
@@ -97,26 +135,74 @@ public class MemoryContextSelector {
                 }
                 if (candidate.candidate().conflictingWithId() != null) {
                     List<FusedCandidate> pair = conflictPair(ranked, index, selected);
-                    int pairChars = pair.stream().mapToInt(item -> renderer.candidateLineLength(item, asOf)).sum();
-                    if (!pair.isEmpty() && usedChars + pairChars <= maxChars && fitsGroup(pair, pairChars, groupBudget)) {
+                    // Atlas 4.1: the two sides of a conflict share one form — whole when either would be
+                    boolean cut = pair.stream().allMatch(this::cut);
+                    int pairChars = pair.stream().mapToInt(item -> chars(item, cut)).sum();
+                    if (!pair.isEmpty() && fitsCount(pair.size()) && usedChars + pairChars <= maxChars
+                            && fitsGroup(pair, pairChars, groupBudget)) {
                         for (FusedCandidate member : pair) {
                             if (!selected.contains(member)) {
-                                take(member, renderer.candidateLineLength(member, asOf));
+                                take(member, chars(member, cut), cut);
                             }
                         }
+                    } else {
+                        leftOut |= !pair.isEmpty() && groupBudget == null;
                     }
                     continue;
                 }
                 if ((!candidate.candidate().conflicting() && isNearDuplicate(candidate, selected))
-                        || exceedsChatSourceCap(candidate, chatSourceCounts, maxItemsPerChatSource)) {
+                        || exceedsChatSourceCap(candidate, chatSourceCounts, maxItemsPerChatSource)
+                        || saidElsewhere(candidate)) {
                     continue;
                 }
-                int lineChars = renderer.candidateLineLength(candidate, asOf);
-                if (usedChars + lineChars > maxChars || !fitsGroup(List.of(candidate), lineChars, groupBudget)) {
+                boolean cut = cut(candidate);
+                int lineChars = chars(candidate, cut);
+                if (!fitsCount(1) || usedChars + lineChars > maxChars
+                        || !fitsGroup(List.of(candidate), lineChars, groupBudget)) {
+                    leftOut |= groupBudget == null;
                     continue;
                 }
-                take(candidate, lineChars);
+                take(candidate, lineChars, cut);
             }
+        }
+
+        /** Atlas 4.1: past the plan's whole memories, and not pinned. */
+        private boolean cut(FusedCandidate candidate) {
+            return plan != null && fullItems >= plan.fullItems() && !candidate.candidate().pinned();
+        }
+
+        private int chars(FusedCandidate candidate, boolean cut) {
+            return cut ? renderer.shortLineLength(candidate, asOf, plan.shortChars())
+                    : renderer.candidateLineLength(candidate, asOf);
+        }
+
+        private boolean fitsCount(int more) {
+            return plan == null || selected.size() + more <= plan.maxItems();
+        }
+
+        /** Atlas 4.1: another block of the prompt already says exactly this (an unresolved conflict always shows). */
+        private boolean saidElsewhere(FusedCandidate candidate) {
+            if (plan == null || candidate.candidate().conflicting()) {
+                return false;
+            }
+            String told = told(candidate);
+            return UserModelComposer.alreadySaid(told, plan.alreadySaid())
+                    || plan.saidOfPeople().entrySet().stream().anyMatch(person ->
+                            UserModelComposer.alreadySaidOf(person.getKey(), told, person.getValue()));
+        }
+
+        /** What a memory tells; for a chat turn answered with a bare acknowledgement, only the user's half. */
+        private static String told(FusedCandidate candidate) {
+            String content = candidate.candidate().content();
+            if (content == null || !"chat_turn".equals(candidate.candidate().sourceKind())
+                    || !content.startsWith(PromptPersona.USER_TURN_LABEL)) {
+                return content == null ? "" : content;
+            }
+            int answer = content.indexOf(MemoryFence.STORED_ASSISTANT_LABEL);
+            boolean acknowledged = answer < 0
+                    || content.length() - answer - MemoryFence.STORED_ASSISTANT_LABEL.length() <= ACKNOWLEDGEMENT_CHARS;
+            return acknowledged ? content.substring(PromptPersona.USER_TURN_LABEL.length(),
+                    answer < 0 ? content.length() : answer) : content;
         }
 
         private boolean fitsGroup(List<FusedCandidate> items, int chars, Map<String, Integer> groupBudget) {
@@ -127,8 +213,13 @@ public class MemoryContextSelector {
             return groupUsed.getOrDefault(group, 0) + chars <= groupBudget.getOrDefault(group, 0);
         }
 
-        private void take(FusedCandidate candidate, int chars) {
+        private void take(FusedCandidate candidate, int chars, boolean cut) {
             selected.add(candidate);
+            if (!cut) {
+                fullItems++;
+            } else if (chars < renderer.candidateLineLength(candidate, asOf)) {
+                shortened.add(candidate);
+            }
             usedChars += chars;
             groupUsed.merge(quotaGroup(candidate.candidate().sourceKind()), chars, Integer::sum);
             incrementChatSource(candidate, chatSourceCounts);

@@ -31,6 +31,12 @@ public class MemoryQueryAnalyzer {
     private static final Pattern TRAILING_PUNCTUATION = Pattern.compile("[\\p{Punct}\\s]+$");
     private static final Pattern WORD_SEPARATOR = Pattern.compile("[^\\p{L}\\p{N}]+", Pattern.UNICODE_CHARACTER_CLASS);
 
+    /** A greeting, a thank-you or a question about Boop itself: no memory is needed for it. */
+    public static boolean isSmallTalk(String question) {
+        return NO_MEMORY_PHRASES.contains(
+                TRAILING_PUNCTUATION.matcher(ToolText.fold(question).trim()).replaceAll(""));
+    }
+
     public PreparedMemoryQuery analyze(String currentQuery, List<CompanionLlm.Turn> history) {
         String rawQuery = currentQuery == null ? "" : currentQuery;
         String folded = ToolText.fold(rawQuery).trim();

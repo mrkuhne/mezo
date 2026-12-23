@@ -138,8 +138,8 @@ public class AnswerAttribution {
             return;
         }
         List<RecalledMemoriesEnvelope.Item> memories = offeredMemories(row.getRecalledMemories());
-        List<KnowledgeFactEntity> facts = offeredFacts(knowledgeFactService.promptFacts(userId, question,
-                recalledFacts(row.getRecalledMemories())));
+        List<KnowledgeFactEntity> facts = offeredFacts(given(row, knowledgeFactService.promptFacts(userId, question,
+                recalledFacts(row.getRecalledMemories()))));
         if (memories.isEmpty() && facts.isEmpty()) {
             settle(settled, messageId, RecalledMemoriesEnvelope.ATTRIBUTION_DONE, Set.of(), List.of());
             return;
@@ -193,6 +193,18 @@ public class AnswerAttribution {
         return envelope.items().stream()
                 .filter(item -> RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT.equals(item.kind()) && item.refId() != null)
                 .map(RecalledMemoriesEnvelope.Item::refId).collect(java.util.stream.Collectors.toSet());
+    }
+
+    /** Atlas 4.1: the manifest of a turn with the picture knows which facts the prompt carried; the budget may have
+     *  cut some. */
+    private static List<KnowledgeFactEntity> given(AiMessageEntity row, List<KnowledgeFactEntity> facts) {
+        var manifest = row.getContextManifest();
+        if (manifest == null || manifest.blocks().stream()
+                .noneMatch(block -> block.name().equals("picture") && block.chars() > 0)) {
+            return facts;
+        }
+        Set<UUID> ids = manifest.items().stream().map(item -> item.id()).collect(java.util.stream.Collectors.toSet());
+        return facts.stream().filter(fact -> ids.contains(fact.getId())).toList();
     }
 
     /** The facts Boop was given, at most {@link #MAX_OFFERED_FACTS} (the facts-always order: strongest first). */

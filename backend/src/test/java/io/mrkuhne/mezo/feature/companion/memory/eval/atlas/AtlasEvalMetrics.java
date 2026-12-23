@@ -43,6 +43,13 @@ public final class AtlasEvalMetrics {
      *  metrics. */
     static final Set<String> HISTORY_FAMILIES = Set.of("history");
 
+    /** Atlas 4.1 families (how much of the past a question gets; the same thing in several blocks): measured only by
+     *  their own metrics. */
+    static final Set<String> BUDGET_FAMILIES = Set.of("depth", "crossBlock");
+
+    /** Atlas 4.1: the owner-approved total of one request, in characters. */
+    static final int REQUEST_CHARS = 120_000;
+
     /** Atlas 2.2: the actions that write a new proposal — a duplicate when the fact was already live or pending. */
     static final Set<String> PROPOSING = Set.of("CREATE", "SUPERSEDE", "CORRECT", "REFINE", "ARCHIVE",
             "REQUEST_CONFIRMATION");
@@ -50,7 +57,8 @@ public final class AtlasEvalMetrics {
     public static AtlasReport compute(List<AtlasScenario> scenarios, List<ProbeObservation> everything) {
         // every earlier metric keeps its committed meaning: the 3.1 families are measured only by their own
         List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())
-                && !SYNTHESIS_FAMILIES.contains(o.family()) && !HISTORY_FAMILIES.contains(o.family())).toList();
+                && !SYNTHESIS_FAMILIES.contains(o.family()) && !HISTORY_FAMILIES.contains(o.family())
+                && !BUDGET_FAMILIES.contains(o.family())).toList();
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
@@ -147,7 +155,74 @@ public final class AtlasEvalMetrics {
             surfaces.put("changeHistory", o.historyAnyKeys());
             return surfaces;
         }));
+        // Atlas 4.1 (mezo-r36n9.485.12): an ordinary question carries less, and still what it needs. Probe ids: n_ an
+        // ordinary question, w_ a broad one, l_ one in a very long conversation; keys must_ are what he said about himself
+        metrics.put("narrowReach", budgetReach(probes, everything, "n_", false));
+        metrics.put("wideReach", budgetReach(probes, everything, "w_", false));
+        metrics.put("mustKeepReach", budgetReach(probes, everything, "", true));
+        metrics.put("crossBlockRepeatRate", crossBlockRepeatRate(probes, everything));
+        metrics.put("crossBlockKept", familyAccuracy("crossBlock", probes, everything));
+        metrics.put("budgetOverruns", budgetOverruns(everything));
+        metrics.put("narrowPromptCharsP50", percentile(everything.stream().filter(o -> "depth".equals(o.family())
+                && o.probeId().startsWith("n_")).toList(), 50, ProbeObservation::promptChars));
+        metrics.put("widePromptCharsP50", percentile(everything.stream().filter(o -> "depth".equals(o.family())
+                && o.probeId().startsWith("w_")).toList(), 50, ProbeObservation::promptChars));
         return new AtlasReport(metrics);
+    }
+
+    /** Atlas 4.1: of the keys the depth probes named {@code prefix…} expect, the share the prompt presents as current —
+     *  only the never-trimmed ones ({@code must_…}) or only the others. */
+    static Metric budgetReach(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations,
+                              String prefix, boolean mustKeep) {
+        int n = 0;
+        int reached = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"depth".equals(o.family()) || !o.probeId().startsWith(prefix)) {
+                continue;
+            }
+            for (String key : refs(probes.get(key(o)).expectCurrent())) {
+                if (key.startsWith("must_") != mustKeep) {
+                    continue;
+                }
+                n++;
+                if (o.memoryKeys().contains(key)) {
+                    reached++;
+                } else {
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(reached, n), n, Direction.HIGHER, failures);
+    }
+
+    /** Atlas 4.1: of the things a cross-block probe expects, the share one request says twice. */
+    static Metric crossBlockRepeatRate(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        int n = 0;
+        int repeated = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!"crossBlock".equals(o.family())) {
+                continue;
+            }
+            Set<String> asked = new HashSet<>(refs(probes.get(key(o)).expectCurrent()));
+            asked.addAll(o.historyKeys());
+            for (String key : asked) {
+                n++;
+                if (o.repeatedKeys().contains(key)) {
+                    repeated++;
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(repeated, n), n, Direction.LOWER, failures);
+    }
+
+    /** Atlas 4.1: how many probes of the whole suite sent more than the total. */
+    static Metric budgetOverruns(List<ProbeObservation> observations) {
+        List<String> failures = observations.stream().filter(o -> o.requestChars() > REQUEST_CHARS)
+                .map(o -> key(o) + " " + o.requestChars()).toList();
+        return new Metric(failures.size(), observations.size(), Direction.LOWER, failures);
     }
 
     /** Atlas 3.3: of the earlier values a history question is about, the share a labelled-as-past surface carries —

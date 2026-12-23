@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
  * and Boop retold its own old summary. A question about earlier talks or memories therefore always runs
  * {@code search_personal_memory}, whatever the planner said.
  */
-final class PastRecall {
+public final class PastRecall {
 
     static final String TOOL = "search_personal_memory";
     static final String WHY = "A kérdés korábbi beszélgetésre vagy emlékre vonatkozik, ezért mindig utánanézek.";
@@ -21,7 +21,7 @@ final class PastRecall {
 
     private PastRecall() {}
 
-    static boolean asksAboutPast(String message) {
+    public static boolean asksAboutPast(String message) {
         return message != null && PAST.matcher(message.toLowerCase(Locale.ROOT)).find();
     }
 

@@ -226,17 +226,47 @@ public final class UserModelComposer {
             if (line.section() != Section.PROFILE || !(line.own() || observed)) {
                 continue;
             }
-            List<String> clauses = blockClauses.get(i);
-            for (int from = 0; from < clauses.size(); from++) {
-                for (int to = from + 1; to <= Math.min(clauses.size(), from + MAX_CLAUSES); to++) {
-                    String run = String.join(", ", clauses.subList(from, to));
-                    if (sameThing(words, words(run)) && !FactNeighbourLookup.conflictCue(fact.text(), run)) {
-                        return i;
-                    }
-                }
+            if (says(blockClauses.get(i), fact.text(), words)) {
+                return i;
             }
         }
         return -1;
+    }
+
+    /** Whether up to {@link #MAX_CLAUSES} neighbouring clauses of one line say the same thing as {@code text}. */
+    private static boolean says(List<String> clauses, String text, List<String> words) {
+        for (int from = 0; from < clauses.size(); from++) {
+            for (int to = from + 1; to <= Math.min(clauses.size(), from + MAX_CLAUSES); to++) {
+                String run = String.join(", ", clauses.subList(from, to));
+                if (sameThing(words, words(run)) && !FactNeighbourLookup.conflictCue(text, run)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Atlas 4.1: whether one of {@code lines} already says what {@code text} says — the same strict clause and
+     * word-order rule a fact of the picture is dropped by. A text of fewer than {@link #MIN_WORDS} content words is
+     * never judged: too little to compare.
+     */
+    public static boolean alreadySaid(String text, List<String> lines) {
+        List<String> words = words(text);
+        return words.stream().filter(word -> word.length() >= CONTENT).count() >= MIN_WORDS
+                && lines.stream().anyMatch(line -> says(clauses(line), text, words));
+    }
+
+    /**
+     * {@link #alreadySaid} for what is known about a person ({@code lines}, often without a subject: „Szereti a
+     * tengert”): only a text that names them as its subject counts — „Zalánnal úszni járok” is about the user.
+     */
+    public static boolean alreadySaidOf(String person, String text, List<String> lines) {
+        List<String> told = words(text);
+        return words(person).stream().filter(told::contains).findFirst()
+                .map(name -> alreadySaid(text, lines.stream()
+                        .map(line -> words(line).contains(name) ? line : name + " " + line).toList()))
+                .orElse(false);
     }
 
     /** Every word of the fact, in order, in {@code run} — and the fact says back most of the run's content words. */

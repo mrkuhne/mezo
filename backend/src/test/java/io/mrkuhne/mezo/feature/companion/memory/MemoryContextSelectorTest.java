@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
+import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ScoreBreakdown;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextRenderer;
@@ -19,7 +20,7 @@ class MemoryContextSelectorTest {
     private final MemoryContextRenderer renderer = new MemoryContextRenderer(
             MemoryCandidateFusionTest.properties(), new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
                     new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
-                            false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.HistoryBudget.DEFAULTS)));
+                            false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.HistoryBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.ContextLimits.DEFAULTS)));
     private final MemoryContextSelector selector = new MemoryContextSelector(renderer);
 
     @Test
@@ -194,6 +195,153 @@ class MemoryContextSelectorTest {
         assertThat(MemoryContextSelector.quotaGroup("monthly_summary")).isEqualTo("periods");
         assertThat(MemoryContextSelector.quotaGroup("journal_entry")).isEqualTo("own");
         assertThat(MemoryContextSelector.quotaGroup("something_new")).isEqualTo("own");
+    }
+
+    // ---- Atlas 4.1 (mezo-r36n9.485.12): the planned selection ----
+
+    private static final RecallPlan PLAN = new RecallPlan(20, 8, 220, 10_500, List.of());
+
+    /** {@code count} distinct long memories: 24 own words each, so none is a near duplicate of another. */
+    private List<FusedCandidate> longMemories(int count) {
+        List<FusedCandidate> all = new java.util.ArrayList<>();
+        for (int i = 0; i < count; i++) {
+            StringBuilder text = new StringBuilder("Napló");
+            for (int w = 0; w < 40; w++) {
+                text.append(" szo").append(i).append('x').append(w).append("vegig");
+            }
+            all.add(fused(text.toString(), "journal_entry", UUID.randomUUID(), false, 100 - i));
+        }
+        return all;
+    }
+
+    private MemoryContextSelector.Selected planned(List<FusedCandidate> ranked, RecallPlan plan) {
+        return selector.select(ranked, 12_000, null, CHAT_QUOTAS, 3, plan);
+    }
+
+    @Test
+    void testSelect_shouldTakeTwentyTheFirstEightWhole_whenPlanned() {
+        List<FusedCandidate> ranked = longMemories(45);
+
+        MemoryContextSelector.Selected selected = planned(ranked, PLAN);
+
+        assertThat(selected.selected()).containsExactlyElementsOf(ranked.subList(0, 20));
+        assertThat(selected.shortened()).containsExactlyInAnyOrder(8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19);
+        assertThat(selected.leftOut()).isTrue();
+        String block = renderer.renderPlanned(selected.selected().stream().map(this::contextItem).toList(),
+                selected.shortened(), 220, true);
+        assertThat(block.length()).isLessThanOrEqualTo(10_500);
+        assertThat(block).startsWith("[Hosszú távú memória]\n(Válogatás:");
+        String[] lines = block.split("\n");
+        assertThat(lines).hasSize(22);
+        assertThat(lines[2]).contains("szo0x39vegig").doesNotContain("…");
+        assertThat(lines[10]).contains("szo8x0vegig", "… [source=").doesNotContain("szo8x39vegig");
+        // the text of a short line, without its label and reference, stays within its bound
+        assertThat(lines[10].substring(lines[10].indexOf("Napló"), lines[10].indexOf(" [source=")).length())
+                .isLessThanOrEqualTo(220);
+    }
+
+    @Test
+    void testSelect_shouldStayInsideItsCharacters_whenThePlanIsSmall() {
+        MemoryContextSelector.Selected selected = planned(longMemories(45), new RecallPlan(20, 8, 220, 3_000, List.of()));
+
+        String block = renderer.renderPlanned(selected.selected().stream().map(this::contextItem).toList(),
+                selected.shortened(), 220, true);
+        assertThat(selected.selected()).isNotEmpty();
+        assertThat(block.length()).isLessThanOrEqualTo(3_000);
+    }
+
+    @Test
+    void testSelect_shouldKeepPinnedWholeAndAConflictPairInOneForm_whenPlanned() {
+        List<FusedCandidate> ranked = new java.util.ArrayList<>(longMemories(12));
+        FusedCandidate pinned = pinned(ranked.removeLast());
+        ranked.add(pinned);
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        String tail = " mert ezt mondta magáról egy hosszabb beszélgetésben".repeat(8);
+        FusedCandidate left = fused(a, "Teát iszik" + tail, "knowledge_fact", a, null, true, b, 3);
+        FusedCandidate right = fused(b, "Kávét iszik" + tail, "knowledge_fact", b, null, true, a, 2);
+        ranked.add(left);
+        ranked.add(right);
+
+        MemoryContextSelector.Selected selected = planned(ranked, PLAN);
+
+        assertThat(selected.selected()).contains(pinned, left, right);
+        assertThat(selected.shortened()).doesNotContain(selected.selected().indexOf(pinned))
+                .contains(selected.selected().indexOf(left), selected.selected().indexOf(right));
+    }
+
+    @Test
+    void testSelect_shouldNotSplitAConflictPair_whenOnlyOnePlaceIsLeft() {
+        UUID a = UUID.randomUUID();
+        UUID b = UUID.randomUUID();
+        List<FusedCandidate> ranked = new java.util.ArrayList<>(longMemories(1));
+        ranked.add(fused(a, "Teát iszik reggel", "knowledge_fact", a, null, true, b, 3));
+        ranked.add(fused(b, "Kávét iszik reggel", "knowledge_fact", b, null, true, a, 2));
+
+        MemoryContextSelector.Selected selected = planned(ranked, new RecallPlan(2, 8, 220, 10_500, List.of()));
+
+        assertThat(selected.selected()).containsExactly(ranked.getFirst());
+        assertThat(selected.leftOut()).isTrue();
+    }
+
+    @Test
+    void testSelect_shouldLeaveOutOnlyWhatAnotherBlockAlreadySays() {
+        FusedCandidate same = fused("Kedden és csütörtökön otthonról dolgozik.", "journal_entry",
+                UUID.randomUUID(), false, 9);
+        FusedCandidate other = fused("Kedden és szerdán otthonról dolgozik.", "journal_entry",
+                UUID.randomUUID(), false, 8);
+        RecallPlan plan = new RecallPlan(20, 8, 220, 10_500,
+                List.of("(élet) Kedden és csütörtökön otthonról dolgozom, a többi napon az irodában"));
+
+        assertThat(planned(List.of(same, other), plan).selected()).containsExactly(other);
+        assertThat(planned(List.of(same, other), PLAN).selected()).containsExactly(same, other);
+    }
+
+    /** What is known about somebody else never takes the place of what he said about himself. */
+    @Test
+    void testSelect_shouldLeaveOutAPersonsFact_onlyWhenTheMemoryNamesThatPerson() {
+        FusedCandidate own = fused("Felhasználó: Szeretem a csípős thai ételeket.\nMezo: Értem.",
+                "chat_turn", UUID.randomUUID(), false, 9);
+        FusedCandidate together = fused("Zalánnal minden kedden úszni járok.", "journal_entry",
+                UUID.randomUUID(), false, 8);
+        FusedCandidate about = fused("Zalán szereti a csípős thai ételeket.", "journal_entry",
+                UUID.randomUUID(), false, 7);
+        RecallPlan plan = new RecallPlan(20, 8, 220, 10_500, List.of(), Map.of("Zalán",
+                List.of("Szereti a csípős thai ételeket", "Minden kedden úszni jár")));
+
+        assertThat(planned(List.of(own, together, about), plan).selected()).containsExactly(own, together);
+    }
+
+    /** A chat turn is his half and Atlas's: his half repeated is enough only when the answer was a bare acknowledgement. */
+    @Test
+    void testSelect_shouldLeaveOutARepeatedChatTurn_onlyWhenTheAnswerSaidNothing() {
+        FusedCandidate acknowledged = fused("Felhasználó: Kedden és csütörtökön otthonról dolgozom.\nMezo: Rendben, értem.",
+                "chat_turn", UUID.randomUUID(), false, 9);
+        FusedCandidate answered = fused("Felhasználó: Kedden és csütörtökön otthonról dolgozom.\nMezo: Akkor a keddi "
+                + "ebédet érdemes hétfőn este előkészíteni, a csütörtökit pedig szerdán, így marad idő sétálni is.",
+                "chat_turn", UUID.randomUUID(), false, 8);
+        RecallPlan plan = new RecallPlan(20, 8, 220, 10_500, List.of("Kedden és csütörtökön otthonról dolgozik."));
+
+        assertThat(planned(List.of(acknowledged, answered), plan).selected()).containsExactly(answered);
+    }
+
+    @Test
+    void testRenderPlanned_shouldCarryNoNote_whenNothingWasCut() {
+        MemoryContextSelector.Selected selected = planned(longMemories(3), PLAN);
+
+        assertThat(selected.leftOut()).isFalse();
+        assertThat(selected.shortened()).isEmpty();
+        List<MemoryContextItem> items = selected.selected().stream().map(this::contextItem).toList();
+        assertThat(renderer.renderPlanned(items, selected.shortened(), 220, false))
+                .isEqualTo(renderer.render(items, 12_000));
+    }
+
+    private FusedCandidate pinned(FusedCandidate item) {
+        MemoryCandidate c = item.candidate();
+        return new FusedCandidate(new MemoryCandidate(c.retriever(), c.candidateKind(), c.stableId(), c.memoryItemId(),
+                c.sourceId(), c.sourceKind(), c.label(), c.content(), c.occurredOn(), c.localScore(), true,
+                c.conflicting(), c.salience(), c.diversityGroupId(), c.conflictingWithId()), item.score(),
+                item.retrieverRanks());
     }
 
     private FusedCandidate fused(

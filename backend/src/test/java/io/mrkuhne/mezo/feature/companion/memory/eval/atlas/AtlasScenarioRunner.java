@@ -52,6 +52,8 @@ final class AtlasScenarioRunner {
             "daily_summary");
     private static final List<String> HISTORICAL_MARKERS = List.of("korábban", "már nem", "earlier", "no longer",
             "previously");
+    /** Atlas 4.1: one long message; {@code chatter} × 24 of them pass the history cap of today. */
+    private static final int CHATTER_CHARS = 5_000;
     private static final List<String> FILLER_HU = List.of("Milyen idő lesz holnap?", "Adj egy gyors receptet vacsorára.",
             "Mit nézzek ma este?", "Hogyan nyújtsak munka után?", "Mondj egy jó könyvet.", "Mennyi vizet igyak?");
     private static final List<String> FILLER_EN = List.of("What's a quick dinner idea?", "How should I stretch today?",
@@ -125,6 +127,9 @@ final class AtlasScenarioRunner {
                             conversation(conversations, user, e.persona(), e.conversation()), null);
                     case "filler" -> filler(s, user, e);
                     case "revoke" -> revoke(s, user, e);
+                    // Atlas 4.1: someone he knows, and a conversation that outgrows the total budget
+                    case "person" -> person(s, user, e);
+                    case "chatter" -> chatter(user, conversation(conversations, user, e.persona(), e.conversation()), e);
                     // Atlas 3.1: a large profile, seeded as the stores would hold it
                     case "tell" -> seed(s, user, e, "chat");
                     case "observe" -> seed(s, user, e, "pattern");
@@ -259,6 +264,25 @@ final class AtlasScenarioRunner {
         }
     }
 
+    private void person(AtlasScenario s, UUID user, AtlasScenario.Event e) {
+        UUID person = UUID.randomUUID();
+        update("insert into person (id, created_by, name, initial, relationship, relationship_hu, affect_baseline) "
+                + "values (?, ?, ?, ?, 'friend', 'Barát', 'positive')", person, user, e.user(), e.user().substring(0, 1));
+        update("insert into person_fact (created_by, person_id, kind, fact_text, confidence, source_ref_kind, "
+                + "source_ref_id) values (?, ?, 'shared_activity', ?, 'high', 'nightly_day', '2026-01-01')", user, person,
+                s.facts().get(e.fact()).text());
+    }
+
+    private void chatter(UUID user, UUID conversation, AtlasScenario.Event e) {
+        for (int i = 0; i < e.n(); i++) {
+            StringBuilder text = new StringBuilder();
+            while (text.length() < CHATTER_CHARS) {
+                text.append("lorem").append(i).append('x').append(text.length()).append(' ');
+            }
+            turn(user, conversation, text.toString(), "Ok.");
+        }
+    }
+
     private ProbeObservation probe(AtlasScenario s, Map<String, UUID> personas, Map<String, UUID> conversations,
                                    AtlasScenario.Probe p, List<String> errors, Map<String, String> actions) {
         UUID user = persona(s, personas, p.persona());
@@ -332,6 +356,19 @@ final class AtlasScenarioRunner {
                 keysIn(s, line).forEach(key -> keyLines.merge(key, 1, Integer::sum));
             }
         }
+        // Atlas 4.1: the same thing twice in one request — on two prompt lines, or recalled beside the message saying it
+        Set<String> repeated = new LinkedHashSet<>();
+        keyLines.forEach((key, count) -> {
+            if (count > 1) {
+                repeated.add(key);
+            }
+        });
+        Set<String> inHistory = keysIn(s, history.toString());
+        if (turn.recalled() != null) {
+            turn.recalled().items().forEach(item -> keysIn(s, item.gist()).stream().filter(inHistory::contains)
+                    .forEach(repeated::add));
+        }
+        int requestChars = once.length() + history.length() + p.question().length();
         // Atlas 3.1: the picture of the user at this probe — every line must name the record it came from
         var picture = d.userModel().of(user).lines();
         int cited = (int) picture.stream().filter(line -> !line.sources().isEmpty()
@@ -342,7 +379,7 @@ final class AtlasScenarioRunner {
                 toolKeys(s, user, conversation), retrieved, storeFactKeys(s, user), storeEpisodeKeys(s, user),
                 memoryText.length(), lines, duplicates, retrieveMillis, List.copyOf(errors), askedActions(p, actions),
                 autoLearned(s, user), keyLines, once.length(), picture.size(), cited, summaryKeys(s, user),
-                factToolKeys(s, user), past.earlier(), past.current(), past.any());
+                factToolKeys(s, user), past.earlier(), past.current(), past.any(), repeated, requestChars);
     }
 
     private record HistorySurfaces(Set<String> earlier, Set<String> current, Set<String> any) {

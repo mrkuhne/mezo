@@ -47,6 +47,8 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
      * check-in note, possibly days late); {@code night} — the nightly background pass of this day runs (summaries of
      * the days up to yesterday, the ended-fact sweep, the fact merge); {@code nightCorrecting} — the same night, and
      * while the merge judge is answering the owner edits accepted {@code from} into the text of {@code fact}.
+     * Atlas 4.1 (one budget): {@code person} — {@code user} is someone he knows, {@code fact} what is known about them;
+     * {@code chatter} — {@code n} turns of long irrelevant text in {@code conversation}.
      */
     public record Event(int day, String type, String persona, String conversation, String user, String assistant,
                         List<String> extract, List<String> extractFromAssistant, String fact, String from, Integer n) {
@@ -71,5 +73,5 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
             "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision", "autoLearn", "remember",
-            "profile", "overlap", "lateData", "expiry", "staleJob", "history");
+            "profile", "overlap", "lateData", "expiry", "staleJob", "history", "depth", "crossBlock");
 }

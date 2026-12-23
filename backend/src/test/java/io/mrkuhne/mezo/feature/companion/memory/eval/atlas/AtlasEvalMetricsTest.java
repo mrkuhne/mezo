@@ -224,4 +224,36 @@ class AtlasEvalMetricsTest {
         assertThat(m.value()).isEqualTo(2);
         assertThat(m.failures()).containsExactlyInAnyOrder("s/p gone@memory", "s/p goneBefore@changeHistory");
     }
+
+    /** Atlas 4.1: the budget families count only in their own metrics; an overrun counts wherever it happens. */
+    @Test
+    void testCompute_shouldMeasureTheBudgetFamiliesByTheirOwnMetrics() {
+        AtlasScenario scenario = budgetScenario();
+        AtlasEvalMetrics.AtlasReport report = AtlasEvalMetrics.compute(List.of(scenario), List.of(
+                budget("n_1", "depth", Set.of("note", "must_a"), Set.of(), 4_000),
+                budget("w_1", "depth", Set.of("must_a"), Set.of(), 9_000),
+                budget("c", "crossBlock", Set.of("note", "must_a"), Set.of("note"), 120_001)));
+
+        assertThat(report.metrics().get("narrowReach").value()).isEqualTo(1.0);
+        assertThat(report.metrics().get("wideReach").value()).isZero();
+        assertThat(report.metrics().get("mustKeepReach").value()).isEqualTo(1.0);
+        assertThat(report.metrics().get("crossBlockRepeatRate").value()).isEqualTo(0.5);
+        assertThat(report.metrics().get("budgetOverruns").failures()).containsExactly("s/c 120001");
+        assertThat(report.metrics().get("currentFactAccuracy").n()).isZero();
+    }
+
+    private static AtlasScenario budgetScenario() {
+        List<String> keys = List.of("note", "must_a");
+        return new AtlasScenario("s", "hu", "t", java.time.LocalDate.of(2026, 6, 30), Map.of(), List.of(),
+                java.util.stream.Stream.of("n_1:depth", "w_1:depth", "c:crossBlock").map(name -> name.split(":"))
+                        .map(name -> new AtlasScenario.Probe(name[0], 0, name[1], null, null, "?", keys, List.of(),
+                                List.of(), false, null, null, null, null)).toList());
+    }
+
+    private static ProbeObservation budget(String probeId, String family, Set<String> memory, Set<String> repeated,
+                                           int requestChars) {
+        return new ProbeObservation("s", probeId, family, "hu", memory, Set.of(), Set.of(), Set.of(), Set.of(),
+                List.of(), Set.of(), Set.of(), 0, 0, 0, 0, List.of(), Map.of(), Map.of(), Map.of(), 0, 0, 0, Set.of(),
+                Set.of(), Set.of(), Set.of(), Set.of(), repeated, requestChars);
+    }
 }

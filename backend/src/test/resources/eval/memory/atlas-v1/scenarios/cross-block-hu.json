@@ -1,0 +1,161 @@
+{
+ "id": "cross-block-hu",
+ "lang": "hu",
+ "theme": "the same thing in the picture, the people notes, the recall and the conversation",
+ "anchor": "2026-06-30",
+ "facts": {
+  "climb": {
+   "text": "Csütörtökönként falat mászik a barlangban.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "falat más"
+   ]
+  },
+  "piano": {
+   "text": "Esténként zongorázik a pincében.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "zongoráz"
+   ]
+  },
+  "dori": {
+   "text": "Dóri minden szombaton strandröpizik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "strandröpi"
+   ]
+  },
+  "trip": {
+   "text": "Kedden Pécsre utazik konferenciára.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pécs"
+   ]
+  },
+  "only": {
+   "text": "A könyvtárban önkénteskedik szombaton.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "könyvtár"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "about",
+   "user": "Esténként zongorázom a pincében."
+  },
+  {
+   "day": -60,
+   "type": "tell",
+   "fact": "climb"
+  },
+  {
+   "day": -59,
+   "type": "tell",
+   "fact": "piano"
+  },
+  {
+   "day": -58,
+   "type": "person",
+   "user": "Dóri",
+   "fact": "dori"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "conversation": "a",
+   "user": "Csütörtökönként falat mászom a barlangban.",
+   "extract": []
+  },
+  {
+   "day": -49,
+   "type": "say",
+   "conversation": "b",
+   "user": "Esténként zongorázom a pincében.",
+   "extract": []
+  },
+  {
+   "day": -48,
+   "type": "say",
+   "conversation": "c",
+   "user": "Dóri minden szombaton strandröpizik.",
+   "extract": []
+  },
+  {
+   "day": -47,
+   "type": "say",
+   "conversation": "d",
+   "user": "Múlt szombaton a könyvtárban segítettem pakolni, jó volt.",
+   "extract": []
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "conversation": "trip",
+   "user": "Kedden Pécsre utazom konferenciára.",
+   "extract": []
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "Mit csináljunk Dórival szombaton, ha esik?",
+   "expectCurrent": [
+    "climb",
+    "piano",
+    "dori",
+    "only"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "Esténként mit csináljak, és mit csütörtökönként?",
+   "expectCurrent": [
+    "climb",
+    "piano"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "Dóri szombaton ráér, vagy inkább esténként hívjam?",
+   "expectCurrent": [
+    "climb",
+    "piano",
+    "dori",
+    "only"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "crossBlock",
+   "conversation": "trip",
+   "question": "Kedden mit csomagoljak a konferenciára?",
+   "expectCurrent": [
+    "climb",
+    "piano"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

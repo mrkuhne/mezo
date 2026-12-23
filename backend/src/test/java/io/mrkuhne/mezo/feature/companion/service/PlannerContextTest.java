@@ -41,7 +41,7 @@ class PlannerContextTest {
         // Atlas 1.4: fenced, the next block opens with the marker, not "\n\n[" — the last memory must not swallow it
         var fence = new io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence(
                 new io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties(
-                        false, false, false, true, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.HistoryBudget.DEFAULTS));
+                        false, false, false, true, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.UserModelBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.SynthesisBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.HistoryBudget.DEFAULTS, io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.ContextLimits.DEFAULTS));
         String memories = fence.wrap("Emlékek", "\n\n[Hosszú távú memória]\n"
             + "- beszélgetés|2026-12-01|" + LONG + " [source=ai_message;id=a1;memory_item=b1]\n");
         String people = fence.wrap("Emberek", "\n\n[Emberek]\n- Bence: például szakács");
@@ -52,5 +52,19 @@ class PlannerContextTest {
         assertThat(trimmed).contains("… [source=ai_message;id=a1;memory_item=b1]\n"
                 + io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence.CLOSE);
         assertThat(trimmed).endsWith(people).doesNotContain("x".repeat(200));
+    }
+
+    /** Atlas 4.1: the „there is more” note under the header and the shortened lines survive the planner's trim. */
+    @Test
+    void trimMemories_shouldKeepTheSelectionNoteAndTheReferences_whenLinesAreShortened() {
+        String block = "[Hosszú távú memória]\n(Válogatás: a „…” végű sorok rövidítettek.)\n"
+                + "- Napló|2026-06-01|" + "hosszú ".repeat(80) + "[source=journal_entry;id=1]\n"
+                + "- Napló|2026-06-02|rövid sor… [source=journal_entry;id=2]\n\n[Kép rólad]\n- másik blokk";
+
+        String trimmed = PlannerContext.trimMemories("Ma: 2026-06-30\n" + block, 100);
+
+        assertThat(trimmed).contains("(Válogatás: a „…” végű sorok rövidítettek.)\n- Napló|2026-06-01|",
+                "… [source=journal_entry;id=1]\n", "|rövid sor… [source=journal_entry;id=2]", "- másik blokk");
+        assertThat(trimmed.length()).isLessThan(block.length());
     }
 }

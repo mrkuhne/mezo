@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-21
+updated: 2026-12-23
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -30,6 +30,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > personas; the measured report is under `docs/superpowers/research/claude-compare/` (the council's final ruling,
 > Sonnet against Opus on 16 real councils: [council-chair](../superpowers/research/claude-compare/council-chair.md)).
 
+
+> **2026-12-23 — Atlas 4.1: one context budget for the chat request (`mezo-r36n9.485.12`, switch `mezo.companion.atlas.context-budget` / `MEZO_ATLAS_CONTEXT_BUDGET`, off in production).** With it on, `ChatService.budgetedContext` builds the volatile half: `context/ContextPlan` picks the depth in code (`NONE` small talk · `NORMAL` at most 20 memories, 8 whole and the rest as short lines · `WIDE` for a summary, the past or the deep mode, ≈ 45 as before), `context/ContextBudget` trims to one total (picture detail → recall tail → oldest messages; never what he said about himself, the day block, the question or the last 10 messages), and a memory another block or a tool result already carries is not sent twice. The cached prompt prefix never depends on the question. Each answer row stores a text-free `ai_message.context_manifest` (depth, sizes, ids, hashes), cleaned by every forget; no API shows it. Off: byte-identical prompt, no manifest. Rules and limits: [`MEMORY_CONTEXT_ENGINEERING.md`](../atlas-memory/MEMORY_CONTEXT_ENGINEERING.md) §Budget. Tests: `context/ContextPlanTest`, `ContextBudgetTest`, `context/service/ContextBudgetTurnIT`, `ContextBudgetOffIT`, eval row `context-budget`.
 
 > **2026-12-23 — One earlier wording can be forgotten on its own (`mezo-r36n9.485.32`).** `POST /api/companion/fact/{factId}/history/forget` (`forgetFactVersion`, body `text`, 204; 404 when the wording is not on the fact's history or `change-history` is off) → `ForgetService.forgetEarlierWording`: the matching revisions, replaced / merged rows, proposals and `previous_text` go, their chat turns are blocked (`forget-v2`), and what a deleted replaced row had replaced passes to its successor (`FactRevisions.passTo`). The veto is by exact text only, without a vector, so the nearly identical living fact is never treated as forgotten. The turn that replaced such a row is blocked too, and the observation the living fact came from is retired when it still says the wording (`KnowledgeFactService.list` drops a forgotten observation's `patternTitle`). A forgotten wording the owner writes back into a living fact is that fact again: `FactExtractionService` reinforces it instead of ignoring it. `read_fact_history` labels a fact that has not started yet „Még nem érvényes”, not „Most”. Tests: `ForgetEarlierWordingIT`, `FactHistoryApiIT`, `FactHistoryModelIT`. Rules: `docs/atlas-memory/MEMORY_LIFECYCLE_SPEC.md` §Change history.
 

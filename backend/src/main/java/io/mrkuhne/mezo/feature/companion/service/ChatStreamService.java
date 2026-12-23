@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.StreamDelta;
 import io.mrkuhne.mezo.api.dto.StreamError;
 import io.mrkuhne.mezo.api.dto.StreamPhase;
 import io.mrkuhne.mezo.api.dto.StreamToolCall;
+import io.mrkuhne.mezo.feature.companion.entity.ContextManifestEnvelope;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.advisor.AdvisedAnswer;
 import io.mrkuhne.mezo.feature.companion.advisor.CompanionAdvisorChain;
@@ -306,7 +307,11 @@ public class ChatStreamService {
                         return ServerSentEvent.<Object>builder(chatService.withOffer(
                                         chatService.completeTurn(userId, conversationId, turn.userMessageId(),
                                                 turn.userContent(), finalAnswer, audit, provenance.ask(),
-                                                provenance.result(), degraded, turn.recalled(), turn.mode()), gated))
+                                                provenance.result(), degraded, turn.recalled(), turn.mode(),
+                                                conversational == null ? turn.manifest()
+                                                        : ContextManifestEnvelope.withTools(turn.manifest(),
+                                                                conversational.toolChars(), conversational.toolResults(),
+                                                                conversational.repeats())), gated))
                                 .event(EVENT_DONE).build();
                     }))));
 

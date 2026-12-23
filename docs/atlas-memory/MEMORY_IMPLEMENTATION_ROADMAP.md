@@ -39,7 +39,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 | 3.1 Egy kép rólad | .485.9 | R21 | C12 4→4 (simpler) | fewer prompt tokens (measured: a 74-fact profile prompt −21 %, its cached fact block −60 %) — **merged 2026-12-19** (switch off; `.485.27` before switch-on) |
 | 3.2 Háttérszintézis | .485.10 | R22 | C10 3→4, C11 3→4 | nightly batch, bounded: at most 5 summary rewrites a night outside the catch-up window, no model call on unchanged input — **merged 2026-12-19** (switch off) |
 | 3.3 Változások története | .485.11 | R23 | C08 →4, C15 | none |
-| 4.1 Egységes keret | .485.12 | R24 | C14 3→4 | lower prompt cost |
+| 4.1 Egységes keret | .485.12 | R24 | C14 3→4 | lower prompt cost (eval: an ordinary question −56 %; production estimate: its recall −22 %) — **merged 2026-12-23** (switch off) |
 | 4.2 Szándék és dátum | .485.13 | R25, R26 | C06 3→4, C17 →4 | none |
 | 4.3 Tömörítés | .485.14 | R28 | C14, S12 | occasional summary call |
 | 4.4 Gyorsítás + reranker | .485.15 | R29 | C19 2→3, C05 | reranker only if eval proves gain |
@@ -59,4 +59,5 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 | 1 Megbízható alap | `docs/superpowers/plans/2026-12-14-atlas-phase-1.md` | **done 2026-12-17**, all six switches on in production |
 | 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **done 2026-12-18**, all five switches on in production since 2026-12-19; order was 2.1 → 2.2 → 2.4 → 2.3 |
 | 3 Élő felhasználómodell | `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` | **approved 2026-12-19**; 3.1 and 3.2 merged 2026-12-19; order 3.1 → 3.2 → 3.3; the picture is code-built (no LLM, no stored copy); 3.2 is digest-driven (ledger), 3.3 adds a revision table + the history look from the spike |
-| 4–5 | written at the start of each phase from what the previous one taught | — |
+| 4 Kontextus-intelligencia | `docs/superpowers/plans/2026-12-23-atlas-phase-4.md` | **approved 2026-12-23**; order 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`); 4.3 deferred until a conversation passes 60 messages / 70 000 characters |
+| 5 | written at the start of each phase from what the previous one taught | — |

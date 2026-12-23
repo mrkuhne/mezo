@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.context.ContextBudget;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -13,9 +14,6 @@ final class PlannerContext {
 
     static final int MEMORY_CHARS = 400;
     private static final String HEADER = "[Hosszú távú memória]\n";
-    /** One rendered memory starts a line with "- label|yyyy-mm-dd" (MemoryContextRenderer); a bullet inside a
-     *  past answer does not. */
-    private static final Pattern ITEM = Pattern.compile("(?m)^- [^|\\n]{1,60}\\|(?:\\d{4}-\\d{2}-\\d{2}|n/a)\\|");
     private static final Pattern REFERENCE = Pattern.compile("\\s*(\\[source=[^\\]]*\\])\\s*$");
 
     private PlannerContext() {}
@@ -40,7 +38,7 @@ final class PlannerContext {
             end = context.length();
         }
         String body = context.substring(bodyStart, end);
-        Matcher m = ITEM.matcher(body);
+        Matcher m = ContextBudget.MEMORY_START.matcher(body);
         StringBuilder out = new StringBuilder();
         int from = -1;
         while (m.find()) {

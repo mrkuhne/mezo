@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
  * Atlas memória switch catalogue (mezo-r36n9.485, plans docs/superpowers/plans/2026-12-14-atlas-phase-1.md and
- * 2026-12-17-atlas-phase-2.md, 2026-12-19-atlas-phase-3.md).
+ * 2026-12-17-atlas-phase-2.md, 2026-12-19-atlas-phase-3.md, 2026-12-23-atlas-phase-4.md).
  *
  * <p>Every Atlas behaviour change ships dark: each switch defaults to {@code false} in application.yml and production
  * flips one only with the owner's named OK. A slice adds readers of its switch; it never changes the default.
@@ -43,6 +43,9 @@ public record AtlasMemoryProperties(
         /** 3.3 — a fact's earlier versions in the fact API, the history tool and the „Nemrég változott” lines of the
          *  picture (the lines need user-model; recording the versions is not behind this switch). */
         boolean changeHistory,
+        /** 4.1 — how much of the past one question gets (its depth), one character budget over the whole request, no
+         *  line said twice across blocks, and a text-free manifest of what the answer was given. */
+        boolean contextBudget,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */
@@ -54,7 +57,29 @@ public record AtlasMemoryProperties(
         /** 3.2 — the synthesis bounds (read only with background-synthesis). */
         @DefaultValue SynthesisBudget synthesisBudget,
         /** 3.3 — the bounds of the „Nemrég változott” lines (read only with change-history). */
-        @DefaultValue HistoryBudget historyBudget) {
+        @DefaultValue HistoryBudget historyBudget,
+        /** 4.1 — the request's budgets (read only with context-budget). */
+        @DefaultValue ContextLimits contextLimits) {
+
+    /**
+     * 4.1 budgets, in characters (about 3 per token). An ordinary question gets at most {@code recallItems} memories,
+     * the first {@code recallFullItems} whole and the rest cut to {@code recallShortChars}, within {@code recallChars};
+     * a broad one keeps the recall's own cap. {@code personalChars} / {@code personalCharsWide} bound everything
+     * personal in the prompt; {@code totalChars} bounds the whole request without the tool schemas, and the last
+     * {@code keepMessages} messages are never trimmed for it.
+     */
+    public record ContextLimits(
+            @DefaultValue("20") int recallItems,
+            @DefaultValue("8") int recallFullItems,
+            @DefaultValue("220") int recallShortChars,
+            @DefaultValue("10500") int recallChars,
+            @DefaultValue("28000") int personalChars,
+            @DefaultValue("48000") int personalCharsWide,
+            @DefaultValue("120000") int totalChars,
+            @DefaultValue("10") int keepMessages) {
+        public static final ContextLimits DEFAULTS =
+                new ContextLimits(20, 8, 220, 10_500, 28_000, 48_000, 120_000, 10);
+    }
 
     /** 3.3 bounds: how many days back a change counts as recent for the picture, and how many such lines it may carry. */
     public record HistoryBudget(

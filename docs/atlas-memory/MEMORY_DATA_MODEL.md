@@ -131,3 +131,22 @@ history.
 Forget: `ForgetService.deleteAndVeto` deletes the fact's revisions with the fact; a forgotten text deletes every
 revision carrying it; the forget propagation and the nightly job heal the rest (orphans, vetoed texts, paraphrases of a
 vetoed text). Details: `MEMORY_LIFECYCLE_SPEC.md` §Change history.
+
+## Context manifest (4.1, `mezo-r36n9.485.12`, switch `context-budget`)
+
+Migration `202612232000_mezo-r36n9.485.12_context_manifest.sql`: `ai_message.context_manifest jsonb`, nullable, no
+backfill. Written on the assistant row of a chat turn (sync and streamed) while the switch is on; null otherwise, and
+null when building it failed (that never fails the turn). Not in any API.
+
+| Field | Meaning |
+|---|---|
+| `depth` | `NONE` · `NORMAL` · `WIDE` |
+| `totalChars` | the request's characters without tool schemas |
+| `blocks[]` | `name`, `chars`, `items`, `dropped`. Names: voice, picture, dossier, context, recall, graph, detail, people_notes, history, question, tools. The recall's `dropped` counts only what the total cut, not what the depth left out |
+| `items[]` | `kind`, `id`, `memoryItemId`, `hash` (first 16 hex digits of the text's SHA-256), `form` `full` / `short`. A person carries no hash |
+
+**No text, ever.** Forget: `ForgetService.deleteAndVeto` removes the fact's id from every manifest in the same
+transaction; the forget propagation and its sweep remove the ids of suppressed memories, deleted facts and deleted
+people (`ContextManifestRepository.removeGone`), and the nightly source repair does the same: an answer that was being
+written during a forget can store the id after it. The block sizes stay. Reader: `AnswerAttribution` offers only the
+facts the manifest lists.

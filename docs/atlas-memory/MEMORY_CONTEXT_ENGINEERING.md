@@ -2,7 +2,7 @@
 
 > First version by slice 1.4 (`mezo-r36n9.485.4`, 2026-12-17): the data fence. Slice 4.1 adds the one total context
 > budget and cross-block dedupe; 4.2 intent / date-aware selection and the sensitivity gate; 4.3 compaction beyond the
-> history window. Audit ids: F08–F10 (`docs/memory-audit/`).
+> history window (deferred until a conversation reaches 60 messages). Audit ids: F08–F10 (`docs/memory-audit/`).
 
 ## What a chat turn's prompt is made of (conversation path, production)
 
@@ -14,7 +14,7 @@
 | volatile | `[Beszélgetés]` header, „Ma” day block, week anchor, action cards | records / instruction | — |
 | volatile | `[Fiók]`, `[Személyes alapadatok]` … (`PersonalContextAssembler`) | profile data | „Személyes háttér” |
 | volatile | `[Hosszú távú memória]` — recalled memories (`MemoryContextRenderer`) | memory | „Emlékek” |
-| volatile | `[Összefüggések]` — the graph slice | memory | „Összefüggések” |
+| volatile | `[Összefüggések]` — the graph slice; **only on the legacy fallback** (every platform retriever failed). Normally graph memories are items of `[Hosszú távú memória]` | memory | „Összefüggések” |
 | volatile | `[Kép róla — további megfigyelések…]` — the observations of the question's domain that are not in the compact picture (only with `user-model` on; empty for small talk) | memory | „Kép rólad” |
 | volatile | people recall | memory | „Emberek” |
 | volatile | `[Ebben a beszélgetésben]` — what this conversation remembered | app instruction + memory lines | only the lines („Ebben a beszélgetésben”) |
@@ -77,8 +77,47 @@ in the background after the answer.
 Budgets (`mezo.companion.atlas.user-model-budget.*`): `compact-chars` 6 000, `observations` 12, `detail-chars`
 2 500, `recall-facts` 4.
 
-## Budget (today, before 4.1)
+## Budget (4.1, `mezo-r36n9.485.12`, switch `mezo.companion.atlas.context-budget`)
 
-Each block keeps its own cap (memories: `memory-platform` token budget; facts: the prompt cap; history: 80 messages
-/ 100 000 chars). The fence adds ≈ 110 characters per non-empty block plus the ≈ 300-character rule line (eval p50 +≈ 770). 4.1 replaces
-the per-block caps with one total budget and removes duplicate lines across blocks (eval `duplicateMemoryLineRate`).
+**Off (default):** each block keeps its own cap (memories: the `memory-platform` token budget, ≈ 45 items; facts: the
+prompt cap; history: 80 messages / 100 000 characters) and nothing bounds their sum. The prompt is byte-identical to
+the one before 4.1.
+
+**On:** one budget over the whole request, decided in code before the prompt is written (`ChatService.budgetedContext`,
+package `context/`). The planner and the answerer get the same context.
+
+| Depth (`ContextPlan`) | When | Recalled memories |
+|---|---|---|
+| `NONE` | small talk (the `MemoryQueryAnalyzer` list plus greetings and thanks in both languages) | none; no search runs |
+| `NORMAL` | everything else | at most 20; the first 8 whole (600 characters), the rest as a line of at most 220 ending in „…”; 10 500 characters in all |
+| `WIDE` | a summary or „what do you know” question, the past (`PastRecall`), a period word, or the deep mode | as before 4.1 (≈ 45, whole) |
+
+When something was shortened or left out, one line under the block's header says so and names
+`search_personal_memory`. A pinned memory and both halves of an open conflict are kept as before.
+
+Limits (`mezo.companion.atlas.context-limits.*`, env `MEZO_ATLAS_CONTEXT_*`): `recall-items` 20, `recall-full-items` 8,
+`recall-short-chars` 220, `recall-chars` 10 500, `personal-chars` 28 000 / `personal-chars-wide` 48 000 (picture,
+dossier, background, day block, recall, detail, people), `total-chars` 120 000 (the request without tool schemas),
+`keep-messages` 10.
+
+**Order of trimming** (`ContextBudget`): the picture's detail → the tail of the recall (never under 3 000 characters)
+→ the oldest history messages. An observation cut
+from the detail may be recalled in the same turn, and the search tool sees the whole reserve. 40 000 characters of the total are reserved for this turn's tool results. **Never
+trimmed:** the voice and the rules, what he said about himself, the background, the day block, the forget / remember /
+pause notes, the question, the last 10 messages. If those alone pass the total, the turn goes out whole and a WARN
+is logged.
+
+**The stable half never depends on the question**, so the provider's prompt cache holds: the plan touches only the
+volatile half and the history.
+
+**The same thing once.** A recalled memory is left out when the picture, the „Rólam” text, the learned profile, the
+dossier, the detail or the people notes already say it — by the picture's strict clause and word-order rule
+(`UserModelComposer.alreadySaid`), never by similarity. A chat turn is judged by his half alone only when the
+assistant's half was a bare acknowledgement (≤ 40 characters); otherwise the answer would be lost with it. What is
+known about a person stands only for a memory that names that person: „Szereti a csípőset” about somebody else must
+not replace what he said about himself. A recalled
+memory that a tool result of the same turn carries is dropped from the final request by its source reference. A daily
+summary is **not** dropped because its day is in the conversation: it also holds what was logged that day.
+
+**The manifest** (`ai_message.context_manifest`, `MEMORY_DATA_MODEL.md`): depth, sizes and ids of what the answer was
+given, without any text.

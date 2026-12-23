@@ -59,6 +59,7 @@ public class ForgetPropagationListener {
     private final MemoryPlatformProperties platform;
     /** Atlas 3.3: earlier wordings that restate the forgotten text go with it. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
+    private final io.mrkuhne.mezo.feature.companion.repository.ContextManifestRepository contextManifests;
 
     @Async
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
@@ -119,6 +120,7 @@ public class ForgetPropagationListener {
         List<ForgetPropagationQuery.Period> periods = attempt(user, "stale period summaries",
                 () -> query.stalePeriodSummaries(user, forgottenDays));
         step(user, "suppress memory items", () -> sourceRepair.suppressOrphans(user, SUPPRESS_BUDGET));
+        step(user, "context manifests", () -> contextManifests.removeGone(user)); // Atlas 4.1: after the suppression
         for (LocalDate day : days) {
             step(user, "regenerate daily summary " + day, () -> {
                 DailySummaryEntity summary = dailySummaries.generate(user, day);

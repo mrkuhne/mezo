@@ -22,17 +22,26 @@ public record MemoryRequest(
          * turn itself changed, e.g. a fact forgotten in it); {@code null} = the caller did not compose it, and
          * the fact retriever does so before the fan-out. Read only while the recall is narrowed.
          */
-        Set<UUID> recallableFactIds) {
+        Set<UUID> recallableFactIds,
+        /** Atlas 4.1 (context-budget): how the recall fills its share of the prompt; {@code null} = as before. */
+        RecallPlan plan) {
+
+    public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
+            List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
+            UUID conversationId, boolean deep, Set<UUID> recallableFactIds) {
+        this(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf, maxTokenBudget, conversationId,
+                deep, recallableFactIds, null);
+    }
 
     public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
             List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
             UUID conversationId, boolean deep) {
         this(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf, maxTokenBudget, conversationId,
-                deep, null);
+                deep, null, null);
     }
 
     public MemoryRequest withRecallableFactIds(Set<UUID> ids) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, ids);
+                maxTokenBudget, conversationId, deep, ids, plan);
     }
 }

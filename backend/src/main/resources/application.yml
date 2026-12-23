@@ -1416,6 +1416,20 @@ mezo:
       history-budget:
         recent-days: ${MEZO_ATLAS_HISTORY_RECENT_DAYS:60}
         recent-lines: ${MEZO_ATLAS_HISTORY_RECENT_LINES:3}
+      # 4.1 (mezo-r36n9.485.12): a question's depth decides how many memories it gets (ordinary: recall-items, the first
+      # recall-full-items whole, the rest one short line; broad / past / deep mode: the recall's own cap), one character
+      # budget over the whole request, no line said twice across blocks, and a text-free manifest on the answer row
+      # (ai_message.context_manifest). Off = today's prompt, byte-identical, and no manifest.
+      context-budget: ${MEZO_ATLAS_CONTEXT_BUDGET:false}
+      context-limits:
+        recall-items: ${MEZO_ATLAS_CONTEXT_RECALL_ITEMS:20}
+        recall-full-items: ${MEZO_ATLAS_CONTEXT_RECALL_FULL_ITEMS:8}
+        recall-short-chars: ${MEZO_ATLAS_CONTEXT_RECALL_SHORT_CHARS:220}
+        recall-chars: ${MEZO_ATLAS_CONTEXT_RECALL_CHARS:10500}
+        personal-chars: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS:28000}
+        personal-chars-wide: ${MEZO_ATLAS_CONTEXT_PERSONAL_CHARS_WIDE:48000}
+        total-chars: ${MEZO_ATLAS_CONTEXT_TOTAL_CHARS:120000}
+        keep-messages: ${MEZO_ATLAS_CONTEXT_KEEP_MESSAGES:10}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}
