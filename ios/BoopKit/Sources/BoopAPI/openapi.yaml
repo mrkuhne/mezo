@@ -9420,6 +9420,54 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  '/api/companion/fact/{factId}/history/forget':
+    post:
+      tags:
+        - Companion
+      operationId: forgetFactVersion
+      summary: >-
+        Atlas 3.3 (mezo-r36n9.485.32) — forgets ONE earlier wording of a fact
+        („Felejtsd el" on a „Korábban" row). The fact, its present wording and
+        its other earlier versions stay. Permanent, no restore: the app sends it
+        when its undo window is over. The wording travels in the body, never in
+        the address.
+      parameters:
+        - name: factId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ForgetFactVersionRequest'
+      responses:
+        '204':
+          description: Forgotten
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
+        '404':
+          description: >-
+            Fact not found (or owned by someone else), the wording is not among
+            its earlier versions (already forgotten), or the change-history
+            switch is off
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/companion/portrait:
     get:
       tags:
@@ -34236,6 +34284,18 @@ components:
             $ref: '#/components/schemas/FactHistoryEntry'
         provenance:
           $ref: '#/components/schemas/KnowledgeFactProvenance'
+    ForgetFactVersionRequest:
+      type: object
+      description: >-
+        Atlas 3.3 — which earlier wording to forget, as FactHistoryEntry.text
+        gave it.
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          minLength: 1
+          maxLength: 4000
     FactHistoryEntry:
       type: object
       description: Atlas 3.3 (mezo-r36n9.485.11) — one earlier version of a fact.

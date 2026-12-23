@@ -65,6 +65,14 @@ public class FactRevisionQuery {
                 new MapSqlParameterSource("owner", owner).addValue("fact", factId));
     }
 
+    /** Hands every revision of {@code from} to {@code to}; one whose proposal already left a row there stays behind. */
+    public int moveToFact(UUID owner, UUID from, UUID to) {
+        return jdbc.update("update knowledge_fact_revision r set fact_id = :to where r.created_by = :owner"
+                        + " and r.fact_id = :from and not exists (select 1 from knowledge_fact_revision t"
+                        + " where t.fact_id = :to and t.source_candidate_id = r.source_candidate_id)",
+                new MapSqlParameterSource("owner", owner).addValue("from", from).addValue("to", to));
+    }
+
     public int delete(UUID owner, Collection<UUID> ids) {
         if (ids.isEmpty()) {
             return 0;

@@ -56,6 +56,7 @@ public class FactHistoryTools {
 
     private final FactHistoryService history;
     private final MemoryFence memoryFence;
+    private final io.mrkuhne.mezo.feature.companion.service.OwnerToday ownerToday;
 
     @Tool(name = TOOL_NAME, description = "A felhasználóról tudott tények KORÁBBI változatai: mi volt előtte, "
             + "meddig állt, és hogyan változott (újabb váltotta, javítás, pontosítás, átírás, lezárta, lejárt). "
@@ -93,16 +94,21 @@ public class FactHistoryTools {
         if (!stems.isEmpty() && !exact) {
             out.append("(A keresett szóra nincs pontos találat — a legutóbbi változások:)\n");
         }
-        shown.forEach(p -> render(out, p));
+        LocalDate today = ownerToday.today();
+        shown.forEach(p -> render(out, p, today));
         return memoryFence.wrap("Tények története", out.toString());
     }
 
-    static void render(StringBuilder out, FactPast past) {
+    static void render(StringBuilder out, FactPast past, LocalDate today) {
         KnowledgeFactEntity fact = past.fact();
         if (past.history().ended()) {
             out.append("- Már nem érvényes (").append(span(fact.getValidFrom(), fact.getValidTo())).append(", ")
                     .append(HOW_HU.get(past.history().endedHow())).append("): ").append(oneLine(fact.getFactText()))
                     .append('\n');
+        } else if (fact.getValidFrom() != null && fact.getValidFrom().isAfter(today)) {
+            // not true yet (CurrentFactRule): „Most" would state it as the present
+            out.append("- Még nem érvényes (").append(fact.getValidFrom()).append(" naptól): ")
+                    .append(oneLine(fact.getFactText())).append('\n');
         } else {
             out.append("- Most: ").append(oneLine(fact.getFactText()));
             if (fact.getValidFrom() != null) {

@@ -10,7 +10,7 @@ struct TudasDeck: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     let target: TudasDeckTarget
     let onClose: () -> Void
-    let onForget: (String) -> Void
+    let onForget: (TudasForgotten) -> Void
     @State private var page: String?
 
     private var group: TudasGroup? { store?.page?.group(target.groupID) }
@@ -24,7 +24,8 @@ struct TudasDeck: View {
                     LazyHStack(spacing: 0) {
                         ForEach(Array(group.facts.enumerated()), id: \.element.id) { i, f in
                             TudasFactPage(fact: f, groupName: group.name, art: group.art, hue: hue, index: i,
-                                          count: group.facts.count, onForget: { forget(f) })
+                                          count: group.facts.count, onForget: { forget(f) },
+                                          onForgetEarlier: { forgetEarlier(f, $0) })
                                 .containerRelativeFrame(.horizontal)
                                 .id(f.id)
                         }
@@ -73,7 +74,13 @@ struct TudasDeck: View {
             page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
         }
         store.forget(factID: f.id, personID: f.personID)
-        onForget(f.id)
+        onForget(.fact(f.id))
+    }
+
+    private func forgetEarlier(_ f: TudasFact, _ e: TudasEarlier) {
+        guard let store, store.canWrite else { return }
+        store.forgetWording(factID: f.id, text: e.text)
+        onForget(.wording(factID: f.id, text: e.text))
     }
 }
 
@@ -86,6 +93,7 @@ struct TudasFactPage: View {
     let index: Int
     let count: Int
     let onForget: () -> Void
+    let onForgetEarlier: (TudasEarlier) -> Void
     @State private var editing = false
     @State private var busy = false
     @State private var note: String?
@@ -206,10 +214,16 @@ struct TudasFactPage: View {
                                 .fixedSize(horizontal: false, vertical: true)
                             Text(e.text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
                         }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(e.spoken)
                         Spacer(minLength: 0)
+                        Button { onForgetEarlier(e) } label: {
+                            PCSymbol("trash").font(.subheadline.weight(.semibold)).foregroundStyle(VK.worse)
+                                .frame(width: 44, height: 44).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).disabled(!canWrite).opacity(canWrite ? 1 : 0.5)
+                        .accessibilityLabel("Felejtsd el ezt a korábbi mondatot: \(e.text)")
                     }
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(e.spoken)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

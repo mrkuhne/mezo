@@ -174,8 +174,10 @@ public class FactHistoryService {
             for (int i = own.size() - 1; i >= 0; i--) {
                 FactRevisionQuery.Revision revision = own.get(i);
                 LocalDate until = day(revision.changedAt());
-                LocalDate from = i > 0 ? day(own.get(i - 1).changedAt())
-                        : revision.validFromBefore() != null ? revision.validFromBefore() : startOf(fact);
+                LocalDate from = later(i > 0 ? day(own.get(i - 1).changedAt()) : null, revision.validFromBefore());
+                if (from == null) {
+                    from = startOf(fact);
+                }
                 out.add(new Version(fact.getId(), revision.textBefore(), ordered(from, until), until, revision.kind()));
             }
             for (KnowledgeFactEntity old : predecessors.getOrDefault(fact.getId(), List.of())) {
@@ -188,6 +190,11 @@ public class FactHistoryService {
                 out.add(new Version(old.getId(), old.getFactText(), ordered(startOf(old), until), until, how));
                 collect(old, depth + 1, visited, out);
             }
+        }
+
+        /** The later start: a revision taken over from a forgotten predecessor must not stretch the next one back. */
+        private static LocalDate later(LocalDate a, LocalDate b) {
+            return a == null ? b : b == null || a.isAfter(b) ? a : b;
         }
 
         private LocalDate startOf(KnowledgeFactEntity fact) {

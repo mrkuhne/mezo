@@ -138,7 +138,8 @@ public enum TudasShelves {
                 let (x, y) = (a.element.validTo ?? "", b.element.validTo ?? "")
                 return x != y ? x > y : a.offset < b.offset
             }.map(\.element)
-        let made: [String: TudasFact] = Dictionary(visible.map { ($0.id, fact($0, use: useByID[$0.id])) }, uniquingKeysWith: { a, _ in a })
+        let year = Calendar.current.component(.year, from: now)
+        let made: [String: TudasFact] = Dictionary(visible.map { ($0.id, fact($0, use: useByID[$0.id], thisYear: year)) }, uniquingKeysWith: { a, _ in a })
         let strength: (KnowledgeFact, KnowledgeFact) -> Bool = { a, b in
             if a.reinforcementCount != b.reinforcementCount { return a.reinforcementCount > b.reinforcementCount }
             return (a.createdAt ?? .distantPast) > (b.createdAt ?? .distantPast)
@@ -195,7 +196,7 @@ public enum TudasShelves {
                              mostUsed: mostUsed, unused: unused, reviewQueue: review, people: persons)
         if !gone.isEmpty {
             page.ended = TudasGroup(id: endedGroupID, name: endedName, art: "ikon-facts", topic: "life",
-                                    facts: gone.map { fact($0, use: nil) })
+                                    facts: gone.map { fact($0, use: nil, thisYear: year) })
         }
         return page
     }
@@ -211,23 +212,25 @@ public enum TudasShelves {
         return TudasGroup(id: id, name: name, art: art, topic: topic, facts: fs.filter { !$0.muted } + fs.filter(\.muted))
     }
 
-    static func fact(_ f: KnowledgeFact, use: FactUsage?) -> TudasFact {
+    static func fact(_ f: KnowledgeFact, use: FactUsage?, thisYear: Int? = nil) -> TudasFact {
         TudasFact(id: f.id, text: f.text, topic: normalizedTopic(f.category),
                   sourceWord: f.autoLearned.flatMap(autoWord) ?? sourceWord(f.source),
                   sourceArt: sourceArt(f.source), createdAt: f.createdAt, muted: !f.includeInPrompt,
                   certainty: certainty(f), confirmations: f.reinforcementCount, ownerConfirmed: f.ownerConfirmedAt != nil,
                   patternTitle: f.patternTitle, use: use.map(factUse), personID: nil,
                   earlier: f.history.enumerated().map { i, h in
-                      TudasEarlier(id: i, whenText: whenLine(until: h.until, how: h.how), text: h.text)
+                      TudasEarlier(id: i, whenText: whenLine(until: h.until, how: h.how, thisYear: thisYear), text: h.text)
                   },
                   ended: f.ended == true,
-                  endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow) : nil)
+                  endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow, thisYear: thisYear) : nil)
     }
 
-    /// „nov. 28-ig” from `yyyy-MM-dd`: the short date without the day's full stop, then „-ig”.
-    public static func untilWord(_ day: String) -> String {
+    /// „nov. 28-ig” from `yyyy-MM-dd`: the short date without the day's full stop, then „-ig”. A day of another year
+    /// than `thisYear` says its year too („2025. nov. 28-ig”).
+    public static func untilWord(_ day: String, thisYear: Int? = nil) -> String {
         var d = shortDate(day)
         if d.hasSuffix(".") { d.removeLast() }
+        if let thisYear, let year = Int(day.prefix(4)), year != thisYear { d = "\(year). \(d)" }
         return d + "-ig"
     }
 
@@ -246,9 +249,9 @@ public enum TudasShelves {
     }
 
     /// The dated caption: „nov. 28-ig · újabb váltotta”; without a day just the how-word.
-    public static func whenLine(until: String?, how: String?) -> String {
+    public static func whenLine(until: String?, how: String?, thisYear: Int? = nil) -> String {
         guard let until, !until.isEmpty else { return howWord(how) }
-        return "\(untilWord(until)) · \(howWord(how))"
+        return "\(untilWord(until, thisYear: thisYear)) · \(howWord(how))"
     }
 
     static func personFact(_ f: PersonFact) -> TudasFact {

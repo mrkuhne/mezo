@@ -17,6 +17,7 @@ import io.mrkuhne.mezo.api.dto.CreateConversationRequest;
 import io.mrkuhne.mezo.api.dto.CreateFactRequest;
 import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
+import io.mrkuhne.mezo.api.dto.ForgetFactVersionRequest;
 import io.mrkuhne.mezo.api.dto.ForgetLearnedRequest;
 import io.mrkuhne.mezo.api.dto.ForgetLearnedResponse;
 import io.mrkuhne.mezo.api.dto.FactUsageResponse;
@@ -214,6 +215,11 @@ public class CompanionController implements CompanionApi {
     @Override
     public void forgetFact(UUID factId) {
         forgetService.forgetFact(currentUserId.get(), factId);
+    }
+
+    @Override
+    public void forgetFactVersion(UUID factId, ForgetFactVersionRequest request) {
+        forgetService.forgetEarlierWording(currentUserId.get(), factId, request.getText());
     }
 
     @Override

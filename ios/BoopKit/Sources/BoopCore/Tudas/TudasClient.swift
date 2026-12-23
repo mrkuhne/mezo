@@ -24,6 +24,14 @@ public struct TudasClient: Sendable {
         _ = try await raw.sendRaw(.delete, "/api/companion/fact/\(id)", operationID: "forgetFact")
     }
 
+    private struct VersionForget: Encodable { let text: String }
+
+    /// Forgets one earlier wording of a fact (mezo-r36n9.485.32); the fact stays. The wording goes in the body.
+    public func forgetFactVersion(id: String, text: String) async throws(PlanFetchError) {
+        let body = try? JSONEncoder().encode(VersionForget(text: text))
+        _ = try await raw.sendRaw(.post, "/api/companion/fact/\(id)/history/forget", operationID: "forgetFactVersion", body: body)
+    }
+
     public func confirmFact(id: String) async throws(PlanFetchError) -> KnowledgeFact {
         try decodeFact(try await raw.sendRaw(.post, "/api/companion/fact/\(id)/confirm", operationID: "confirmFact"))
     }

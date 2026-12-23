@@ -15,7 +15,7 @@ struct PTudasScreen: View {
     @State private var deck: TudasDeckTarget?
     @State private var reviewing = false
     @State private var toast: String?
-    @State private var lastForgotten: String?
+    @State private var lastForgotten: TudasForgotten?
     @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
@@ -31,7 +31,7 @@ struct PTudasScreen: View {
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: deck)
         .vkToast($toast, action: lastForgotten == nil ? nil : "Visszavonom") {
-            if let id = lastForgotten { store?.undoForget(factID: id) }
+            if let last = lastForgotten { store?.undo(last) }
             lastForgotten = nil
         }
         .onChange(of: toast) { _, new in
@@ -45,8 +45,8 @@ struct PTudasScreen: View {
         .vkScheme()
     }
 
-    private func forgot(_ factID: String) {
-        lastForgotten = factID
+    private func forgot(_ what: TudasForgotten) {
+        lastForgotten = what
         forgetCount += 1
         // a different text each time restarts the toast's timer, so a second forget gets its full undo window
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")

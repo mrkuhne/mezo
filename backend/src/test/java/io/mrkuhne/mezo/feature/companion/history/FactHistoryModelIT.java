@@ -59,6 +59,20 @@ class FactHistoryModelIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testTool_shouldNotCallAFutureFactPresent() {
+        UUID user = users.populateUser("atlas-33-future@test.local");
+        LocalDate today = ownerToday.today();
+        KnowledgeFactEntity next = replaced(user, "Az irodában dolgozik.", "Otthonról dolgozik.", today);
+        next.setValidFrom(today.plusDays(10));
+        facts.saveAndFlush(next);
+
+        String all = call(user, null, null);
+
+        assertThat(all).contains("- Még nem érvényes (" + today.plusDays(10) + " naptól): Otthonról dolgozik.")
+                .doesNotContain("- Most:");
+    }
+
+    @Test
     void testTool_shouldReturnDatedLabelledFencedVersions() {
         UUID user = users.populateUser("atlas-33-tool@test.local");
         LocalDate today = ownerToday.today();

@@ -8,7 +8,7 @@ struct PTudasDeck: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     let target: TudasDeckTarget
     let onClose: () -> Void
-    let onForget: (String) -> Void
+    let onForget: (TudasForgotten) -> Void
     @State private var page: String?
 
     private var group: TudasGroup? { store?.page?.group(target.groupID) }
@@ -22,7 +22,8 @@ struct PTudasDeck: View {
                     LazyHStack(spacing: 0) {
                         ForEach(Array(group.facts.enumerated()), id: \.element.id) { i, f in
                             PTudasFactPage(fact: f, groupName: group.name, symbol: PTudasLook.groupSymbol(group), hue: hue,
-                                           index: i, count: group.facts.count, onForget: { forget(f) })
+                                           index: i, count: group.facts.count, onForget: { forget(f) },
+                                           onForgetEarlier: { forgetEarlier(f, $0) })
                                 .containerRelativeFrame(.horizontal)
                                 .id(f.id)
                         }
@@ -67,7 +68,13 @@ struct PTudasDeck: View {
             page = facts[i + 1 < facts.count ? i + 1 : i - 1].id
         }
         store.forget(factID: f.id, personID: f.personID)
-        onForget(f.id)
+        onForget(.fact(f.id))
+    }
+
+    private func forgetEarlier(_ f: TudasFact, _ e: TudasEarlier) {
+        guard let store, store.canWrite else { return }
+        store.forgetWording(factID: f.id, text: e.text)
+        onForget(.wording(factID: f.id, text: e.text))
     }
 }
 
@@ -84,6 +91,7 @@ struct PTudasFactPage: View {
     let index: Int
     let count: Int
     let onForget: () -> Void
+    let onForgetEarlier: (TudasEarlier) -> Void
     @State private var editing = false
     @State private var busy = false
     @State private var note: String?
@@ -190,7 +198,8 @@ struct PTudasFactPage: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The earlier versions, read only: the dated caption and the old wording under it, rows split by hairlines.
+    /// The earlier versions: the dated caption and the old wording under it, rows split by hairlines; a row's bin
+    /// forgets that wording alone (mezo-r36n9.485.32), the fact stays.
     private var earlier: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Korábban").font(PCFont.tile).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
@@ -198,17 +207,32 @@ struct PTudasFactPage: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(Array(fact.earlier.enumerated()), id: \.element.id) { i, e in
                         if i > 0 { PCRule(inset: 0) }
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(e.whenText).font(PCFont.label).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
-                            Text(e.text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        HStack(spacing: 8) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(e.whenText).font(PCFont.label).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                                Text(e.text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(e.spoken)
+                            forgetEarlierButton(e)
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .accessibilityElement(children: .ignore)
-                        .accessibilityLabel(e.spoken)
                     }
                 }
             }
         }
+    }
+
+    private func forgetEarlierButton(_ e: TudasEarlier) -> some View {
+        Button { onForgetEarlier(e) } label: {
+            PCSymbol("trash").font(.system(size: 15, weight: .semibold, design: .rounded)).foregroundStyle(PC.worseText)
+                .frame(width: 36, height: 36)
+                .background { PCRaised(radius: 18) }
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(PCPress())
+        .disabled(!canWrite).opacity(canWrite ? 1 : 0.5)
+        .accessibilityLabel("Felejtsd el ezt a korábbi mondatot: \(e.text)")
     }
 
     // MARK: Certainty

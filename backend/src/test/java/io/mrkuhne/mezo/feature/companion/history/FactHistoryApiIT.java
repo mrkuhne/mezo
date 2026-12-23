@@ -43,6 +43,30 @@ class FactHistoryApiIT extends ApiIntegrationTest {
         assertThat(earlier.has("until")).isTrue();
     }
 
+    /** mezo-r36n9.485.32: one earlier wording goes, the fact stays; the second time (or a wording it never had) is 404. */
+    @Test
+    void testForgetFactVersion_shouldRemoveTheRow_andAnswer404ForAWordingItDoesNotHave() throws Exception {
+        KnowledgeFactResponse created = postForBody(FACTS,
+                CreateFactRequest.builder().factText("Kedden csellózik.").category("life").build(),
+                ownerAuthHeaders(), HttpStatus.CREATED, KnowledgeFactResponse.class);
+        patchForBody(FACTS + "/" + created.getId(), UpdateFactRequest.builder().factText("Szerdán csellózik.").build(),
+                ownerAuthHeaders(), HttpStatus.OK, KnowledgeFactResponse.class);
+        String uri = FACTS + "/" + created.getId() + "/history/forget";
+        var body = io.mrkuhne.mezo.api.dto.ForgetFactVersionRequest.builder().text("Kedden csellózik.").build();
+
+        postForBody(uri, body, ownerAuthHeaders(), HttpStatus.NO_CONTENT, String.class);
+
+        JsonNode fact = find(objectMapper.readTree(getForBody(FACTS, ownerAuthHeaders(), HttpStatus.OK, String.class)),
+                created.getId().toString());
+        assertThat(fact.get("factText").asString()).isEqualTo("Szerdán csellózik.");
+        assertThat(fact.get("history")).isEmpty();
+        postForBody(uri, body, ownerAuthHeaders(), HttpStatus.NOT_FOUND, String.class);
+        postForBody(uri, io.mrkuhne.mezo.api.dto.ForgetFactVersionRequest.builder().text("Szerdán csellózik.").build(),
+                ownerAuthHeaders(), HttpStatus.NOT_FOUND, String.class); // the present wording is not an earlier one
+        postForBody(uri, io.mrkuhne.mezo.api.dto.ForgetFactVersionRequest.builder().text("").build(),
+                ownerAuthHeaders(), HttpStatus.BAD_REQUEST, String.class);
+    }
+
     static JsonNode find(JsonNode list, String id) {
         for (JsonNode node : list) {
             if (id.equals(node.get("id").asString())) {

@@ -10,7 +10,7 @@ import BoopDesign
 
 enum TudasPreview {
     static let ops: Set<String> = ["getLearningPause", "startLearningPause", "endLearningPause", "listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage", "getFactEvidence",
-                                   "updateFact", "confirmFact", "forgetFact", "updatePersonFact", "undoPersonFact"]
+                                   "updateFact", "confirmFact", "forgetFact", "forgetFactVersion", "updatePersonFact", "undoPersonFact"]
 
     private static let lock = NSLock()
     nonisolated(unsafe) private static var facts: [[String: Any]] = seedFacts()
@@ -61,7 +61,7 @@ enum TudasPreview {
                 if let t = body["factText"] as? String { facts[i]["factText"] = t }
                 if let u = body["includeInPrompt"] as? Bool { facts[i]["includeInPrompt"] = u; facts[i]["mutedReason"] = u ? NSNull() : "user" }
                 return json(facts[i])
-            case "forgetFact":
+            case "forgetFact", "forgetFactVersion":
                 facts.removeAll { $0["id"] as? String == parts.last }
                 return (HTTPResponse(status: .noContent), nil)
             case "updatePersonFact", "undoPersonFact":
