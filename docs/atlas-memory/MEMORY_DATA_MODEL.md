@@ -160,4 +160,4 @@ labelled yet” and is judged by the words alone.
 Writer: `MemoryLabeller`, on the tick of the durable-job recovery, while `sensitivity-gate` or
 `mezo.companion.memory-labels.backfill` is on. The empty field is the ledger: a new or rewritten memory has none, so a
 restart loses nothing. It also fills an empty `topics` / `topic`. Limits: 20 lines a call, 600 lines a day, 3 tries a
-line. Rollback of a one-off run: `scripts/atlas-memory/label_backfill_rollback.sql`.
+line. Rollback of a one-off run: `scripts/atlas-memory/label_backfill_rollback.sql`, by the ids the run labelled.

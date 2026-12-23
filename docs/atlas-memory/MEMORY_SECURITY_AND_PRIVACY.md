@@ -121,10 +121,12 @@ its area. Decided in code from the user's own messages (`SensitivityGate`, `Open
 | Label | Reaches the prompt |
 |---|---|
 | `none` | always |
-| `health` (illness, injury, allergy, medication, pregnancy) | with a question about health, training, food or sleep, or one that names it; so an allergy or injury is always there for food and training advice |
+| `health` (illness, injury, allergy, medication, pregnancy) | with a question about health, training, food or sleep, or one that names it; the word lists hold meals, exercises and medicines by name, so an allergy or injury is there for food and training advice |
 | `relationship` (partner, family, friends, a conflict) | when the question names the person, a relation, feelings or family life |
 | `special` (belief, politics, sexuality) | when the question names that very subject; one subject does not open another |
 
+- **Health and relationship in one sentence** („a veszekedések miatt altatót szed”), by its words or its label, needs both
+  areas; „a lánya mogyoróallergiás” is health alone.
 - An opened area stays open for the rest of that conversation, not for the next one.
 - **The same on every surface:** recall (closed memories are left out before the ranking, so the audit never sees them
   either), the picture and its detail, the facts block, the character dossier, the people block, the background,
@@ -143,7 +145,10 @@ its area. Decided in code from the user's own messages (`SensitivityGate`, `Open
   and profile builders, hypotheses — reads everything; the People page's own weekly note is about people; pattern
   notifications carry measured titles.
 - **Residual risk:** the question is read by word lists. An indirect question („mit tegyek vele?”) may not open its area,
-  and the memory stays out until he names the subject; an everyday word can open one needlessly.
+  and the memory stays out until he names the subject; an everyday word can open one needlessly. For an allergy or an
+  injury that miss could matter (a dish or an exercise the lists do not know): at the phase review the owner decides
+  whether those stay in every chat answer instead.
+- **A label never outlives its text:** a rewritten fact or memory loses its labels, with the switch off too.
 - With the search failing and the gate on, the answer goes without recalled memories (allowed facts only).
 
 ## Not yet (later slices)
