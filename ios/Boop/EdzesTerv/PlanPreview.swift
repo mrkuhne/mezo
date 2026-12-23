@@ -12,7 +12,7 @@ import BoopDesign
 //   -previewBlokk YES                      the entrance (Edzés · Blokk card)
 //   -previewBlokkOpen epito|het            straight into the builder / the review deck
 //   -previewBlokkTab napok|blokk           the builder's tab
-//   -previewBlokkState empty|loading|error|offline|applied
+//   -previewBlokkState empty|loading|error|offline|applied|saveFail
 //   -previewBlokkSuggest fail              the add/swap suggestions read answers 503
 //   -previewBlokkEdit default|menu|settings|add|addEmpty|swap|undo|empty|locked|confirm   the Napok day editor's states
 //                                          (add: two sub-muscles picked, addEmpty: none)
@@ -251,6 +251,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         if operationID == "startMesoTemplate", UserDefaults.standard.string(forKey: "previewUjBlokkStart") == "fail" {
             return (HTTPResponse(status: .serviceUnavailable), nil)
         }
+        // -previewBlokkState saveFail: everything loads, only the save itself fails.
+        if state == "saveFail", request.method == .put { return (HTTPResponse(status: .serviceUnavailable), nil) }
         if operationID == "getBlockExerciseSuggestions", UserDefaults.standard.string(forKey: "previewBlokkSuggest") == "fail" {
             return (HTTPResponse(status: .serviceUnavailable), nil)
         }

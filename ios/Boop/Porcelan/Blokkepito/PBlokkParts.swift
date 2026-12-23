@@ -49,7 +49,7 @@ struct PBlokkWordButton: View {
         Button(action: action) {
             Text(title).font(.system(.subheadline, design: .rounded).weight(.semibold))
                 .foregroundStyle(filled ? PC.onAction : PC.ink)
-                .padding(.horizontal, 18).frame(minHeight: 44)
+                .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 44)
                 .background { if filled { Capsule().fill(PC.action) } else { PCRaised(radius: 22) } }
                 .contentShape(Capsule())
         }

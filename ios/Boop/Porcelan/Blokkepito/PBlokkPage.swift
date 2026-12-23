@@ -54,6 +54,8 @@ struct PBlokkPage: View {
         }
         .environment(\.pcSkin, .edzes)
         .vkScheme()
+        // Its own save button is down there: the shell's floating bar steps aside.
+        .pcOwnFoot()
     }
 
     // MARK: the page
@@ -279,7 +281,8 @@ struct PBlokkPage: View {
         VStack(spacing: 2) {
             Button { confirmDiscard = true } label: {
                 Text(discarding ? "Eldobom…" : "Mégsem, eldobom").font(.system(.subheadline, design: .rounded).weight(.semibold))
-                    .foregroundStyle(PC.worseText).frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
+                    .foregroundStyle(PC.worseText).padding(.horizontal, 22).frame(minHeight: 48)
+                    .background { PCRaised(radius: 24, floating: true) }.contentShape(Capsule())
             }
             .buttonStyle(PCPress())
             .disabled(discarding)

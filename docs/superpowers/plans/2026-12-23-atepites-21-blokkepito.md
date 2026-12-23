@@ -88,7 +88,7 @@ E = in front, A = behind a door (sheet, menu, one tap, VoiceOver label), X = pro
 | 29 | Empty day texts (rest day, custom) | E |
 | 30 | Drag to reorder; VoiceOver Feljebb / Lejjebb | E |
 | 31 | Exercise name, sub-muscle, jump note | E |
-| 32 | Sets − / + | E |
+| 32 | Sets − / + | A (the drawer opened by the numbers) |
 | 33 | Reps, reserve; own-value dot | E |
 | 34 | Exercise warnings, cap warning | E |
 | 35 | Technique chip, picked-by mark | E |
