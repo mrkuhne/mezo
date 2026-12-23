@@ -255,6 +255,10 @@ struct EtelMenuPage: View {
     @State private var swapMeal: EvadMenuMeal?
 
     var body: some View {
+        if PorcelanLook.on { PHetiMenuPage(close: close, openRecipes: openRecipes, picture: picture) } else { old }   // mezo-r36n9.421.64
+    }
+
+    private var old: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Heti menü", title: "A jövő heti menü",
                       sentence: "A Rutin receptjeiből, a Rutin kereteire. Koppints egy ételre, ha másikat kérsz.", scene: "fozes", onBack: close) {
             if let store, let o = store.overview {

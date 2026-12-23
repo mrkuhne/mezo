@@ -161,6 +161,13 @@ struct PantryAddSheet: View {
     @Environment(\.foodClient) private var foodClient
 
     var body: some View {
+        if PorcelanLook.on {   // mezo-r36n9.421.64
+            PKMAddDoor(route: route, profile: profile, prefillName: prefillName, replacing: replacing, onSaved: onSaved)
+                .environment(\.pcSkin, .etel).presentationBackground(PC.ground)
+        } else { old }
+    }
+
+    @ViewBuilder private var old: some View {
         if let foodClient {
             PantryAddHost(route: route, food: foodClient, mode: replacing.map { .replacing($0) } ?? .adding, prefillName: prefillName,
                           profile: profile, onSaved: onSaved)

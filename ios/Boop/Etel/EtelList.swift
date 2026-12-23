@@ -280,6 +280,10 @@ struct EtelListPage: View {
     enum EtelListSub: String, Identifiable { case past, staples; var id: String { rawValue } }
 
     var body: some View {
+        if PorcelanLook.on { PBevasarlasPage(close: close, openMenu: openMenu) } else { old }   // mezo-r36n9.421.64
+    }
+
+    private var old: some View {
         NKAreaSubPage(hue: etelMenuHue, crumb: crumb, eyebrow: "Bevásárlás", title: "Bevásárlólista",
                       sentence: "A jóváhagyott menü hozzávalói, polcok szerint. Pipáld ki, ami a kosárban van.", scene: "bevasarlas", onBack: close) {
             if let store {
