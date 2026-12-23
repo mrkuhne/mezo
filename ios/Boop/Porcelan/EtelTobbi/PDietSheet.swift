@@ -171,7 +171,7 @@ struct PDietSheet: View {
 
     private func percent(_ name: String, _ macro: DayMacro, _ x10: Int?, _ set: @escaping (Int) -> Void) -> some View {
         PFoodScaleGroup(name) { PEtelMacroIcon(macro: macro, size: 30) } scale: {
-            PCScale(label: name, value: Double(x10 ?? 0) / 10, step: 0.5, range: 0...100, hue: .food,
+            PFoodScale(label: name, value: Double(x10 ?? 0) / 10, step: 0.5, range: 0...100, hue: .food,
                     format: { huPct(Int(($0 * 10).rounded())) }, onChange: { set(Int(($0 * 10).rounded())) })
         }
     }
@@ -187,7 +187,7 @@ struct PDietSheet: View {
                 }
                 .frame(maxWidth: .infinity)     // the kit's tick sits in the tile's corner, not on the drumstick
             }
-            PCSheetNote("A fehérjecélod a testsúlyod és a zsírmentes tömeged szerinti számítás közül a nagyobb, egy felső korláttal.")
+            PCSheetNote("A testsúlyod és a zsírmentes tömeged szerinti számítást is állítja; a cél a kettő közül a nagyobb, egy felső korláttal.")
         }
     }
 
@@ -197,12 +197,12 @@ struct PDietSheet: View {
         VStack(alignment: .leading, spacing: 18) {
             PFoodScaleGroup("Víz naponta") { PCGlyphSeat("drop.fill", hue: .sky, size: 38) } scale: {
                 // in litres: the neighbours of a four-digit value run into each other on the ruler; the step stays 100 ml
-                PCScale(label: "Víz-cél", value: Double(m.draft?.waterMl ?? 2500) / 1000, step: 0.1, range: 0.5...8, hue: .sky,
+                PFoodScale(label: "Víz-cél", value: Double(m.draft?.waterMl ?? 2500) / 1000, step: 0.1, range: 0.5...8, hue: .sky,
                         format: { pWaterLiters(ml: Int(($0 * 1000).rounded())) },
                         onChange: { m.draft?.waterMl = Int(($0 * 1000).rounded()) })
             }
             PFoodScaleGroup("Rost naponta") { PCGlyphSeat("leaf.fill", hue: .recovery, size: 38) } scale: {
-                PCScale(label: "Rost-cél", value: Double(m.draft?.fiberG ?? 30), step: 1, range: 10...80, hue: .recovery,
+                PFoodScale(label: "Rost-cél", value: Double(m.draft?.fiberG ?? 30), step: 1, range: 10...80, hue: .recovery,
                         format: { "\(Int($0.rounded())) g" }, onChange: { m.draft?.fiberG = Int($0.rounded()) })
             }
         }

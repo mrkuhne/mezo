@@ -102,3 +102,28 @@ struct PFoodSettingsLoading: View {
         .accessibilityElement(children: .ignore).accessibilityLabel(label)
     }
 }
+
+/// `PCScale` as ONE adjustable element for VoiceOver, with its name and its value; a swipe up or down steps it, as the
+/// `Stepper` it replaces does.
+struct PFoodScale: View {
+    let label: String
+    let value: Double
+    let step: Double
+    let range: ClosedRange<Double>
+    let hue: PCHue
+    let format: (Double) -> String
+    let onChange: @MainActor @Sendable (Double) -> Void
+
+    var body: some View {
+        PCScale(label: label, value: value, step: step, range: range, hue: hue, format: format, onChange: onChange)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(label): \(format(value))")     // spoken as the kit's other rulers
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: onChange(VKScale.snap(value + step, step: step, range: range))
+                case .decrement: onChange(VKScale.snap(value - step, step: step, range: range))
+                default: break
+                }
+            }
+    }
+}

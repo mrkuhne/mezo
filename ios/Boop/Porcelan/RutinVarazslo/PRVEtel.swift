@@ -202,6 +202,7 @@ struct PRVArany: View {
         VStack(spacing: 14) {
             PRVStepper(label: "Fehérje", value: "\(rtDec(d.customProtein)) g/kg",
                       onDown: { d.stepProtein(-0.1) }, onUp: { d.stepProtein(0.1) })
+                .lineLimit(1).minimumScaleFactor(0.7)     // the smallest iPhone: the amount stays in one line
             VStack(alignment: .leading, spacing: 10) {
                 PRVGroupHead(title: "Zsír aránya")
                 PCScale(label: "Zsír aránya, százalék", value: (d.customFat * 100).rounded(), step: 1,

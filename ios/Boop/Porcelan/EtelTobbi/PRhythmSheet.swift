@@ -51,6 +51,7 @@ struct PRhythmSheet: View {
                 PCStepper(label: rhythmSummary(m.meals), value: "\(m.meals)",
                           onDown: { m.meals = max(3, m.meals - 1) }, onUp: { m.meals = min(6, m.meals + 1) })
                 PCSheetNote("Ennyi ablakra osztom a napot. A ritmus vezet, nem korlátoz: bármelyik ablak utólag is logolható.")
+                PCGroupHead("Koffein-stop")     // with the Rutin on this is the sheet's title
             }
             PCWell(padding: 10) {
                 DatePicker("Utolsó koffein", selection: Binding(get: { date(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes($0)) }),
