@@ -9,7 +9,8 @@
 //
 // The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507). The model name picks the provider: claude-* goes
 // to the Anthropic API (ANTHROPIC_API_KEY), gpt-* to OpenAI (OPENAI_API_KEY). --via subscription sends a Claude model
-// through the local `claude` CLI on the owner's subscription instead (no API cost; the CLI must be logged in).
+// through the local `claude` CLI on the owner's subscription instead (no API cost; the CLI must be logged in with
+// `env -u ANTHROPIC_API_KEY claude auth login` and new enough to know the model: 2.1.258 reaches claude-opus-5 only).
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';

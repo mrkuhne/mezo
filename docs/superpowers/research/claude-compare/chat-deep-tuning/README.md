@@ -103,9 +103,29 @@ were re-judged with the same blind order (same seed); verdict files are in [`raw
 - Scores of different judges, or of the same judge before and after the cap instruction, are not comparable.
 
 Default judge: `claude-opus-5-5` over the Anthropic API (`ANTHROPIC_API_KEY`); `--model gpt-6.2-sol` still works.
-`--via subscription` sends the same call through the local `claude` CLI on the owner's subscription at no API cost; the
-CLI must be logged in (on 2026-12-18 it answered "OAuth session expired", so this route is built and unit-tested but
-has not judged anything yet).
+`--via subscription` sends the same call through the local `claude` CLI on the owner's subscription at no API cost.
+
+**The subscription route, exercised 2026-12-23 (`mezo-r36n9.524`).** It needs two things from the machine:
+
+- The CLI logged in to the subscription: `env -u ANTHROPIC_API_KEY claude auth login` (with the API key in the shell
+  the CLI starts on the key and the subscription login is never refreshed; `claude auth status` with the key unset
+  must say `authMethod: claude.ai`). Until the owner did that, every call answered "OAuth session expired".
+- A CLI that knows the judge model. The installed CLI 2.1.258 refuses `claude-opus-5-5` ("version 2.1.280 or newer is
+  required"), so the run below used `--model claude-opus-5`, the newest Opus it reaches.
+
+Round 3 through the subscription, same blind order, literal-cap instruction, 21 calls, $0
+([`raw/r3/judge-sub-opus5.jsonl`](raw/r3/judge-sub-opus5.jsonl)):
+
+| Judge | Terra facts | Tuned Sonnet facts (a / b) | Tuned Haiku facts | facts = 1 given | Hungarian: Terra / Sonnet | Cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Claude Opus 5.5, API (`judge-opus-strict.jsonl`) | 4.10 | 4.40 / 4.90 | 4.70 | 6 | 4.60 / 4.53 | $1.85 |
+| Claude Opus 5, subscription (`judge-sub-opus5.jsonl`) | 4.80 | 4.70 / 4.95 | 4.70 | 2 | 4.80 / 4.70 | $0 |
+
+The route works end to end (structured verdicts, re-pass, resume). The two judges give the identical facts score on 66
+of 80 answers and are within one point on 74, but Opus 5 is the milder one: it applies the facts cap twice where
+Opus 5.5 applies it six times (both of its two are among the six), and it lifts Terra by 0.7. So this is a free judge,
+not the same judge: its scores do not mix with the API Opus 5.5 ones. To run Opus 5.5 on the subscription the CLI has
+to be updated first (`claude update`, the owner's call).
 
 ## Caveats
 
