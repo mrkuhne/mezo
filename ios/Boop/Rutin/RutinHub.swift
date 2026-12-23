@@ -86,8 +86,8 @@ struct RutinWizardCover: View {
                     finished()
                     dismiss()
                 }
-                // the one door every caller goes through (Átépítés 28): the new look once all its pages exist
-                if PorcelanLook.on && PRVReady.on {
+                // the one door every caller goes through (Átépítés 28, 28b)
+                if PorcelanLook.on {
                     PRVWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt, close: close, done: done)
                 } else {
                     RTWizard(model: hub.model(launch.draft), plan: plan, startAt: launch.startAt, close: close, done: done)

@@ -10,19 +10,6 @@ import BoopDesign
 // one server call: only the drawing is new. Steps deliberately carry no character; the informative pages between
 // chapters, the loader and the finale do.
 
-/// Whether the switch may open the new wizard. It stays false until every page exists in the new look (row 28b
-/// brings the food and sleep chapters): a wizard half old and half new never reaches him. DEBUG `-prvReady YES`
-/// opens it for review.
-enum PRVReady {
-    static var on: Bool {
-        #if DEBUG
-        UserDefaults.standard.bool(forKey: "prvReady")
-        #else
-        false
-        #endif
-    }
-}
-
 struct PRVWizard: View {
     @State private var flow: RTWizardFlow
     @Environment(HabitStore.self) private var szokasok: HabitStore?
