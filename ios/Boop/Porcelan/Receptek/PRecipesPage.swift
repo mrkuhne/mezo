@@ -32,7 +32,7 @@ struct PRecipesPage: View {
         PEtelBackPage(title: "Receptek", scene: typing || !query.isEmpty ? nil : "recept", onClose: onClose) {
             LazyVStack(alignment: .leading, spacing: PC.gap, pinnedViews: [.sectionHeaders]) {
                 if !typing && query.isEmpty {
-                    PMealDoorRow(doors: doors).padding(.bottom, 6)
+                    PRecipeWays(doors: doors).padding(.bottom, 6)
                 }
                 if !store.recipesLoaded || ReviewSwitch.holdLoading {
                     bones
@@ -137,6 +137,35 @@ struct PRecipesPage: View {
         .padding(.top, 4).padding(.bottom, 8)
         .background { PCSkin.etel.ground.padding(.horizontal, -PC.margin).padding(.top, -80).opacity(pinned ? 1 : 0) }
         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < 2 } action: { pinned = $0 }
+    }
+}
+
+/// The four ways a recipe comes in, in **one row** (icon over name), so the recipes themselves start on the first
+/// screen on the smallest iPhone too. Two a row from the larger text sizes, one a row at the accessibility sizes.
+struct PRecipeWays: View {
+    let doors: [PMealDoor]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        if typeSize > .xLarge { PMealDoorRow(doors: doors) } else {
+            HStack(spacing: 10) {
+                ForEach(doors) { door in
+                    Button(action: door.action) {
+                        VStack(spacing: 8) {
+                            PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
+                                .frame(width: 46, height: 46).background(Circle().fill(PCHue.food.soft))
+                            Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
+                                .lineLimit(1).minimumScaleFactor(0.8)
+                        }
+                        .padding(.vertical, 12).padding(.horizontal, 4).frame(maxWidth: .infinity)
+                        .background { PCRaised(radius: 22) }
+                        .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                    }
+                    .buttonStyle(PCPress())
+                    .accessibilityLabel(door.label ?? door.title)
+                }
+            }
+        }
     }
 }
 

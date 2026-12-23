@@ -146,7 +146,12 @@ struct KajaRoot: View {
                 switch w {
                 case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: {
                                              week = nil
-                                             if PorcelanLook.on { recipesMenuOnly = true; sub = .recipes } else { sub = .search }
+                                             if PorcelanLook.on {
+                                                 // choosing the first ones needs the whole list, not the empty filter
+                                                 let w = evad?.menu.week
+                                                 recipesMenuOnly = w?.status != "seeding" && (w?.allowedCount ?? 0) > 0
+                                                 sub = .recipes
+                                             } else { sub = .search }
                                          },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
                 case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
