@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **on since 2026-12-23** — phase 3 is closed |
-| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
-| Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 merged 2026-12-23, switch off. Phase 3 is closed (its three switches on since 2026-12-23) |
+| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → **next: 4.2 Szándék és dátum (`.485.13`)** → 4.4 → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Phase plan | [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md) (phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing |
-| Switches in production | 14 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
+| Switches in production | 15 Atlas switches (`mezo.companion.atlas.*`); 14 **on**, `context-budget` (4.1) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -743,3 +743,32 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   - 4.4 changes target: lexical timeouts are 6 of 101 since 2026-12-11 (33 of 33 before); the wait is the embedding call
     after an idle gap (1 693 ms against 186 ms). No LLM reranker on the chat path.
   - `.485.22` (thresholds on real vectors) joins the phase as 4.5.
+
+### 2026-12-23 · 4.1 Egységes keret · merge MERGE_SHA (mezo-r36n9.485.12)
+
+- **What changed (switch `context-budget` / `MEZO_ATLAS_CONTEXT_BUDGET`, off everywhere):** new package
+  `companion/context` (`ContextPlan`, `ContextBudget`, `ContextManifest`); `RecallPlan` on the recall request; short
+  memory lines; `ai_message.context_manifest` without text, cleaned by every forget and the nightly repair. Rules and
+  limits: `MEMORY_CONTEXT_ENGINEERING.md` §Budget.
+- **Numbers (eval row `context-budget` against `phase-3`):** an ordinary question's prompt 28 078 → 12 334 characters
+  (−56 %), said-twice rate 0.46 → 0, requests over the total 1 → 0, everything needed still reached, every earlier metric
+  unchanged. Production replay (ids and ranks only): 58 of 64 used memories ranked in the first 20 (91 %). The real saving
+  is smaller than in the eval: recall ≈ 10 300 → ≈ 8 000 characters for an ordinary question.
+- **Eltérések a tervtől:**
+  - A daily summary is **not** dropped because its day is in the conversation: it also holds what was logged that day.
+  - The recall keeps at least 3 000 characters; 40 000 of the total are reserved for the turn's tool results.
+  - The repeat rule is the picture's strict wording rule: the same thing in quite different words may stay twice. A chat
+    turn counts as a repeat only when Atlas's answer was a bare acknowledgement (≤ 40 characters).
+  - The manifest lists facts only with `user-model` on; people carry no hash; the recall's `dropped` counts only what the
+    total cut, not what the depth left out.
+- **Fresh review (most capable model):** safe with the switch off. Fixed before the merge: an observation cut by the budget
+  was unreachable; somebody else's fact could replace what he said about himself; a chat turn the search tool returned
+  stayed in the prompt twice; the partial-search notice could cut the last memory; „last 3 months” and English greetings got
+  the wrong depth; a forgotten id could outlive the forget in a manifest written meanwhile. Eval limits it named are in
+  `MEMORY_EVALUATION_BASELINE.md`.
+- **Known limits:** what a shortened memory says after character 220 is reachable only by the search tool. Watch at
+  switch-on: how often the search tool runs, and the ranks of used memories.
+- **Evidence:** full suite 11 542 tests, one error: the `trust` eval row lost its database socket. After the review fixes
+  every touched area, `ArchitectureTest` and all 12 eval rows ran again: 1 842 tests, 0 failures (`trust` included), no
+  committed metric changed.
+- **Shipped:** SHIPPED
