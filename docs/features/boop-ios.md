@@ -2164,7 +2164,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   unchanged. Two tiles side by side, a card in a carousel and a card inside a card are offered less and keep their frame.
   `pcWideWidth` is the screen's width under `.pcWidePage()` (each tab's stack in `PorcelanShell`, and the roots of the covers
   that are pages: the briefing, the workout's closing, Tudás) and 0 everywhere else: inside every card, in `PCCarousel`, and
-  under `.pcNarrow()` (`pcSheetStyle`, `PCSheetPage`, `PCStepPage`, `PCShowPage`, the chat, the workout player, the weekly review
+  under `.pcNarrow()` (`pcSheetStyle`, `PCSheetPage`, `PCStepPage`, `PCShowPage`, the chat, the workout player, the block builder, the weekly review
   deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
   (`.pcWide()`), because a zoom source clips to its own frame. The old look never sets the width, so nothing changes there.
   Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) shows the new look with the rule off.

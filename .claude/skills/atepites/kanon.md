@@ -77,7 +77,7 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
   less than the column, so they stay by themselves); controls: buttons, pills, chips, a search or text field, a
   segmented tray, a week stepper (`.pcNarrow()` on a field drawn as a well); everything in a sheet (`pcSheetStyle`,
   `PCSheetPage`); question and step pages (`PCStepPage`, `PCShowPage`, check-in, esti zárás, the wizards, meal
-  logging); the conversation; the workout player; pickers; the header and the floating bottom bar. A cover that is a
+  logging); the conversation; the workout player; the block builder (an editor: rows he drags); pickers; the header and the floating bottom bar. A cover that is a
   page of its own (the briefing, the workout's closing, Tudás) asks for the width at its root with `.pcWidePage()`;
   anything presented from a page inherits the width, so a flow that must stay narrow says `.pcNarrow()` at its root.
 
