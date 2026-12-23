@@ -15,7 +15,8 @@ struct PTudasScreen: View {
     @State private var deck: TudasDeckTarget?
     @State private var reviewing = false
     @State private var toast: String?
-    @State private var lastForgotten: String?
+    /// Everything forgotten in the open undo window: „Visszavonom” takes all of it back (a double tap may hit two rows).
+    @State private var lastForgotten: [TudasForgotten] = []
     @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
@@ -30,9 +31,9 @@ struct PTudasScreen: View {
             }
         }
         .animation(reduceMotion ? PCMotion.fade : PCMotion.navigate, value: deck)
-        .vkToast($toast, action: lastForgotten == nil ? nil : "Visszavonom") {
-            if let id = lastForgotten { store?.undoForget(factID: id) }
-            lastForgotten = nil
+        .vkToast($toast, action: lastForgotten.isEmpty ? nil : "Visszavonom") {
+            for last in lastForgotten { store?.undo(last) }
+            lastForgotten = []
         }
         .onChange(of: toast) { _, new in
             if new == nil { commit() }
@@ -45,15 +46,15 @@ struct PTudasScreen: View {
         .vkScheme()
     }
 
-    private func forgot(_ factID: String) {
-        lastForgotten = factID
+    private func forgot(_ what: TudasForgotten) {
+        lastForgotten.append(what)
         forgetCount += 1
         // a different text each time restarts the toast's timer, so a second forget gets its full undo window
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
     private func commit() {
-        lastForgotten = nil
+        lastForgotten = []
         guard let store, store.hasPendingForgets else { return }
         Task { await store.commitPendingForgets() }
     }

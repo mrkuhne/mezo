@@ -54,6 +54,7 @@ public class ForgetService {
     private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.MentionDetectionService> mentionDetectionService;
     /** Atlas 3.3: a forgotten fact takes its earlier wordings with it; a forgotten text is nobody's earlier wording. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
+    private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
 
     @Transactional
     public void forgetFact(UUID userId, UUID factId) {
@@ -99,8 +100,16 @@ public class ForgetService {
         if (!atlas.forgetV2()) {
             return java.util.Set.of();
         }
-        List<UUID> messageIds = learnedFactRepository.findByCreatedByAndPromotedFactIdInAndDeletedFalse(userId, List.of(factId))
-                .stream().map(LearnedFactEntity::getDerivedFromMessageId).filter(java.util.Objects::nonNull).distinct().toList();
+        return blockTurns(userId, learnedFactRepository.findByCreatedByAndPromotedFactIdInAndDeletedFalse(userId, List.of(factId))
+                .stream().map(LearnedFactEntity::getDerivedFromMessageId).toList());
+    }
+
+    /** Blocks the owner's own chat messages among {@code candidateIds} (nulls allowed); see {@link #blockSourceTurns}. */
+    private java.util.Set<java.time.LocalDate> blockTurns(UUID userId, List<UUID> candidateIds) {
+        if (!atlas.forgetV2()) {
+            return java.util.Set.of();
+        }
+        List<UUID> messageIds = candidateIds.stream().filter(java.util.Objects::nonNull).distinct().toList();
         java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>();
         List<UUID> owned = new java.util.ArrayList<>();
         for (var message : messageRepository.findAllById(messageIds)) {
@@ -205,6 +214,110 @@ public class ForgetService {
     @Transactional
     public void vetoFactText(UUID userId, String text) {
         veto(userId, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, MemoryForgetVetoEntity.factTextVetoKey(text));
+    }
+
+    /**
+     * Atlas 3.3 residual (mezo-r36n9.485.32): forgets ONE earlier wording of a living fact — the fact itself, its present
+     * wording and its other earlier versions stay. {@code text} must be on the fact's history (switch
+     * {@code change-history}); otherwise 404.
+     *
+     * <p>What goes: every stored revision with that wording, every replaced or merged fact row that says it (its own
+     * successor takes over its place in the chain and its other earlier wordings), the proposals that taught it or kept
+     * it as {@code previous_text}, and the chat turns those came from ({@code forget-v2}: blocked from recall).
+     *
+     * <p>The wording is vetoed by its EXACT text only: no veto vector is made. An earlier wording is nearly the same
+     * sentence as the present one („napi 3 kávé" / „napi 2 kávé"), so the paraphrase guard would take the living fact
+     * for a forgotten one — its restatements would stop reinforcing it and block their own turns.
+     */
+    @Transactional
+    public void forgetEarlierWording(UUID userId, UUID factId, String text) {
+        KnowledgeFactEntity fact = factRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId)
+                .orElseThrow(ForgetService::notFound);
+        String key = MemoryForgetVetoEntity.factTextVetoKey(text);
+        if (factHistory.historyOf(userId, fact).earlier().stream()
+                .noneMatch(v -> key.equals(MemoryForgetVetoEntity.factTextVetoKey(v.text())))) {
+            throw notFound();
+        }
+        java.util.Set<java.time.LocalDate> days = forgetWordingProposals(userId, key);
+        for (KnowledgeFactEntity old : factRepository
+                .findByCreatedByAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(userId)) {
+            if (old.getSupersededBy() != null && isReplaced(old)
+                    && key.equals(MemoryForgetVetoEntity.factTextVetoKey(old.getFactText()))) {
+                days.addAll(forgetReplacedRow(userId, old));
+            }
+        }
+        // the observation the living fact came from, when it still says the forgotten wording: only the observation goes
+        // (left confirmed it would keep speaking through the graph and the record reads); the fact stays
+        sourcePattern(userId, fact)
+                .filter(p -> !p.isForgotten())
+                .filter(p -> says(key, p.getTitle())
+                        || says(key, FactTextComposer.compose(p.getKind(), p.getTitle(), p.getMechanism())))
+                .ifPresent(p -> forgetPatternRow(userId, p));
+        veto(userId, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, key); // also deletes the revisions with this wording
+        announce(userId, days, List.of()); // no text: see the exact-text rule above
+    }
+
+    private static SystemRuntimeErrorException notFound() {
+        return new SystemRuntimeErrorException(SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND);
+    }
+
+    private static boolean isReplaced(KnowledgeFactEntity fact) {
+        return KnowledgeFactEntity.MUTED_SUPERSEDED.equals(fact.getMutedReason())
+                || KnowledgeFactEntity.MUTED_MERGED.equals(fact.getMutedReason());
+    }
+
+    /**
+     * A replaced row whose wording is forgotten. Unlike {@link #deleteAndVeto} nothing it had replaced is released (those
+     * are still earlier versions of the living fact): its predecessors and its other earlier wordings pass to its
+     * successor. Its observation goes with it unless that has since promoted another fact.
+     */
+    private java.util.Set<java.time.LocalDate> forgetReplacedRow(UUID userId, KnowledgeFactEntity old) {
+        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>(blockSourceTurns(userId, old.getId()));
+        // the turn that replaced it („már nem X, hanem Y") quoted the wording too
+        days.addAll(blockTurns(userId, learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
+                .filter(c -> c.getPromotedFactId() != null && old.getId().equals(c.getReplacesFactId()))
+                .map(LearnedFactEntity::getDerivedFromMessageId).toList()));
+        for (KnowledgeFactEntity before : factRepository.findByCreatedByAndSupersededByAndDeletedFalse(userId, old.getId())) {
+            before.setSupersededBy(old.getSupersededBy());
+            factRepository.save(before);
+        }
+        factRevisions.passTo(userId, old.getId(), old.getSupersededBy());
+        sourcePattern(userId, old)
+                .filter(p -> p.getPromotedFactId() == null || old.getId().equals(p.getPromotedFactId()))
+                .ifPresent(p -> forgetPatternRow(userId, p));
+        withdrawMergeProposals(userId, old.getId());
+        purgeProposals(userId, old.getId(), old.getFactText());
+        factRepository.delete(old); // @SQLDelete → soft delete
+        eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, old.getId()));
+        return days;
+    }
+
+    /**
+     * The proposals of a forgotten wording: one that said it is deleted, one that only kept it as the wording it changed
+     * loses that field. The turns of both quoted the wording, so both are blocked; returns their days.
+     */
+    private java.util.Set<java.time.LocalDate> forgetWordingProposals(UUID userId, String key) {
+        List<UUID> messageIds = new java.util.ArrayList<>();
+        for (LearnedFactEntity c : learnedFactRepository.findByCreatedByAndDeletedFalse(userId)) {
+            boolean says = says(key, c.getCandidateText()) || says(key, c.getRefinedText());
+            boolean changedIt = says(key, c.getPreviousText());
+            if (!says && !changedIt) {
+                continue;
+            }
+            messageIds.add(c.getDerivedFromMessageId());
+            if (changedIt) {
+                c.setPreviousText(null);
+                learnedFactRepository.save(c);
+            }
+            if (says) {
+                learnedFactRepository.delete(c); // @SQLDelete → soft delete
+            }
+        }
+        return new java.util.HashSet<>(blockTurns(userId, messageIds));
+    }
+
+    private static boolean says(String key, String text) {
+        return text != null && key.equals(MemoryForgetVetoEntity.factTextVetoKey(text));
     }
 
     private Optional<PatternEntity> sourcePattern(UUID userId, KnowledgeFactEntity fact) {

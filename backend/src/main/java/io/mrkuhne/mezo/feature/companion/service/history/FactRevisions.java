@@ -61,6 +61,11 @@ public class FactRevisions {
         query.deleteOfFact(userId, factId);
     }
 
+    /** A replaced fact's row goes while its successor stays: its earlier wordings become the successor's. */
+    public void passTo(UUID userId, UUID factId, UUID successorId) {
+        query.moveToFact(userId, factId, successorId);
+    }
+
     /** A text was forgotten (a veto row was written for it): no fact keeps it as an earlier wording. */
     public void forgetText(UUID userId, String vetoKey) {
         List<UUID> same = query.of(userId).stream()

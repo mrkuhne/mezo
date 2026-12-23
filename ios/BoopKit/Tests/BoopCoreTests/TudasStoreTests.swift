@@ -82,6 +82,69 @@ struct TudasStoreTests {
         #expect(!stub.ops.contains("forgetFact"))
     }
 
+    static let withHistory = """
+    [{"id":"f1","factText":"Napi két tea.","category":"fuel","source":"chat","createdAt":"2026-11-01T06:00:00Z","ended":false,
+      "history":[{"text":"Napi három tea.","until":"2026-11-28","how":"edited"},{"text":"Napi négy tea.","until":"2026-10-02","how":"corrected"}]}]
+    """
+
+    static func earlier(_ s: TudasStore) -> [String]? { s.page?.topics.first?.groups.first?.facts.first?.earlier.map(\.text) }
+
+    /// mezo-r36n9.485.32: one earlier wording is hidden at once, sent after the undo window, and the fact stays.
+    @Test func forgetWordingHidesOnlyThatRowThenCommits() async throws {
+        let stub = StubTransport(); Self.stubbed(stub, facts: Self.withHistory)
+        let s = Self.store(stub)
+        await s.load()
+        s.forgetWording(factID: "f1", text: "Napi három tea.")
+        #expect(Self.earlier(s) == ["Napi négy tea."])
+        #expect(s.page?.factCount == 1 && s.hasPendingForgets)
+        #expect(!stub.ops.contains("forgetFactVersion"))
+        stub.on("forgetFactVersion", .status(204))
+        await s.commitPendingForgets()
+        #expect(stub.ops.filter { $0 == "forgetFactVersion" }.count == 1)
+        #expect(!stub.ops.contains("forgetFact"))
+        #expect(!s.hasPendingForgets)
+        Self.stubbed(stub, facts: Self.withHistory)   // a read the server answered earlier must not bring it back
+        await s.load(force: true)
+        #expect(Self.earlier(s) == ["Napi négy tea."])
+    }
+
+    /// A read answered before the forget must not put the sentence back on the disk either.
+    @Test func aStaleReadNeverCachesAForgottenWording() async {
+        let cache = Self.tempCache()
+        let stub = StubTransport(); Self.stubbed(stub, facts: Self.withHistory)
+        let s = Self.store(stub, cache: cache)
+        await s.load()
+        stub.on("forgetFactVersion", .status(204))
+        s.forgetWording(factID: "f1", text: "Napi három tea.")
+        await s.commitPendingForgets()
+        Self.stubbed(stub, facts: Self.withHistory)
+        await s.load(force: true)
+        let offline = StubTransport()
+        for op in ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage"] { offline.on(op, .fail(URLError(.notConnectedToInternet))) }
+        let next = Self.store(offline, cache: cache)
+        await next.load()
+        #expect(Self.earlier(next) == ["Napi négy tea."])
+    }
+
+    @Test func undoWordingRestoresWithoutRequest_andAFailedOneComesBack() async {
+        let stub = StubTransport(); Self.stubbed(stub, facts: Self.withHistory)
+        let s = Self.store(stub)
+        await s.load()
+        s.forgetWording(factID: "f1", text: "Napi három tea.")
+        s.undo(.wording(factID: "f1", text: "Napi három tea."))
+        await s.commitPendingForgets()
+        #expect(Self.earlier(s)?.count == 2)
+        #expect(!stub.ops.contains("forgetFactVersion"))
+        stub.on("forgetFactVersion", .status(500))
+        s.forgetWording(factID: "f1", text: "Napi négy tea.")
+        await s.commitPendingForgets()
+        #expect(Self.earlier(s)?.count == 2 && !s.hasPendingForgets)
+        stub.on("forgetFactVersion", .status(404))   // already gone on the server
+        s.forgetWording(factID: "f1", text: "Napi négy tea.")
+        await s.commitPendingForgets()
+        #expect(Self.earlier(s) == ["Napi három tea."])
+    }
+
     @Test func confirmIsOptimisticAndRollsBack() async {
         let stub = StubTransport(); Self.stubbed(stub)
         let s = Self.store(stub)

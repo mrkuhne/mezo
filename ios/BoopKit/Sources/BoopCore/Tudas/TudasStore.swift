@@ -13,6 +13,12 @@ public struct TudasSnapshot: Codable, Equatable, Sendable {
     }
 }
 
+/// What the owner has just forgotten, for the toast's „Visszavonom”: a whole fact, or one earlier wording of one.
+public enum TudasForgotten: Equatable, Hashable, Sendable {
+    case fact(String)
+    case wording(factID: String, text: String)
+}
+
 /// The „Mit tud rólam Boop” page state (mezo-r36n9.319): cache first, fresh behind; owner acts write online only.
 /// Forgetting waits for the undo window: the fact is hidden at once, the DELETE goes out on `commitPendingForgets()`
 /// (the toast ending, the page closing or the app leaving the foreground).
@@ -29,6 +35,9 @@ public final class TudasStore {
     @ObservationIgnored private var pending: [String: PendingForget] = [:]
     /// Facts whose DELETE went out: a read the server answered earlier must not bring them back.
     @ObservationIgnored private var forgotten: Set<String> = []
+    /// Earlier wordings waiting for the undo window, and those whose request went out (hidden from a stale read too).
+    @ObservationIgnored private var pendingWordings: Set<TudasForgotten> = []
+    @ObservationIgnored private var forgottenWordings: Set<TudasForgotten> = []
     /// Bumped by `clear()`: work started for the previous account never writes the cache.
     @ObservationIgnored private var generation = 0
     @ObservationIgnored private let client: TudasClient?
@@ -66,7 +75,7 @@ public final class TudasStore {
         guard started == generation else { return }
         switch f {
         case .success(let facts):
-            snapshot.facts = facts.filter { !forgotten.contains($0.id) }
+            snapshot.facts = Self.without(forgottenWordings, in: facts.filter { !forgotten.contains($0.id) })
             if case .success(var people) = p {
                 for i in people.indices { people[i].facts.removeAll { forgotten.contains($0.id) } }
                 snapshot.people = people
@@ -144,7 +153,21 @@ public final class TudasStore {
         rebuild()
     }
 
-    public var hasPendingForgets: Bool { !pending.isEmpty }
+    /// „Felejtsd el” on a „Korábban” row (mezo-r36n9.485.32): only that wording goes, after the same undo window.
+    public func forgetWording(factID: String, text: String) {
+        guard canWrite else { return }
+        pendingWordings.insert(.wording(factID: factID, text: text))
+        rebuild()
+    }
+
+    public func undo(_ forgotten: TudasForgotten) {
+        switch forgotten {
+        case .fact(let id): undoForget(factID: id)
+        case .wording: pendingWordings.remove(forgotten); rebuild()
+        }
+    }
+
+    public var hasPendingForgets: Bool { !pending.isEmpty || !pendingWordings.isEmpty }
 
     /// Sends every waiting forget. A failed one comes back into view.
     public func commitPendingForgets() async {
@@ -162,6 +185,17 @@ public final class TudasStore {
                 pending[id] = nil   // comes back into view
             }
         }
+        for item in pendingWordings {
+            guard case .wording(let id, let text) = item else { continue }
+            do {
+                try await client.forgetFactVersion(id: id, text: text)
+                dropWording(item, factID: id, text: text)
+            } catch PlanFetchError.notFound {
+                dropWording(item, factID: id, text: text)   // already gone on the server
+            } catch {
+                pendingWordings.remove(item)   // comes back into view
+            }
+        }
         guard started == generation else { return }
         rebuild()
         try? await cache?.put(snapshot, endpoint: Self.endpoint, date: Self.cacheKey)
@@ -176,6 +210,22 @@ public final class TudasStore {
     public func clear() {
         generation += 1
         page = nil; state = .idle; evidence = [:]; evidenceFailed = []; snapshot = TudasSnapshot(); pending = [:]; forgotten = []
+        pendingWordings = []; forgottenWordings = []
+    }
+
+    private static func without(_ wordings: Set<TudasForgotten>, in facts: [KnowledgeFact]) -> [KnowledgeFact] {
+        guard !wordings.isEmpty else { return facts }
+        return facts.map { f in
+            var f = f
+            f.history.removeAll { wordings.contains(.wording(factID: f.id, text: $0.text)) }
+            return f
+        }
+    }
+
+    private func dropWording(_ item: TudasForgotten, factID: String, text: String) {
+        pendingWordings.remove(item)
+        forgottenWordings.insert(item)
+        for i in snapshot.facts.indices where snapshot.facts[i].id == factID { snapshot.facts[i].history.removeAll { $0.text == text } }
     }
 
     private func drop(_ id: String) {
@@ -196,7 +246,8 @@ public final class TudasStore {
         let hidden = Set(pending.keys).union(forgotten)
         var people = snapshot.people
         for i in people.indices { people[i].facts.removeAll { hidden.contains($0.id) } }
-        page = TudasShelves.build(facts: snapshot.facts.filter { !hidden.contains($0.id) }, people: people,
+        let facts = Self.without(pendingWordings.union(forgottenWordings), in: snapshot.facts.filter { !hidden.contains($0.id) })
+        page = TudasShelves.build(facts: facts, people: people,
                                   portrait: snapshot.portrait, usage: snapshot.usage, now: clock())
     }
 

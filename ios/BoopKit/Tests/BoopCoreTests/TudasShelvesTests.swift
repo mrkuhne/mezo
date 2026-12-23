@@ -168,6 +168,8 @@ struct TudasChangeHistoryTests {
     @Test func untilWordDropsTheFullStopBeforeIg() {
         #expect(TudasShelves.untilWord("2026-11-28") == "nov. 28-ig")
         #expect(TudasShelves.untilWord("2026-03-02") == "márc. 2-ig")
+        #expect(TudasShelves.untilWord("2026-03-02", thisYear: 2026) == "márc. 2-ig")
+        #expect(TudasShelves.untilWord("2025-11-28", thisYear: 2026) == "2025. nov. 28-ig")
         #expect(TudasShelves.untilWord("2026-11-28T10:00:00Z") == "nov. 28-ig")
     }
 

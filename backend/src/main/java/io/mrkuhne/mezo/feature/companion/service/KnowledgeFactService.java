@@ -97,6 +97,7 @@ public class KnowledgeFactService {
         // V3.3 evidence link: pattern-sourced facts carry their promoting pattern's title
         Map<UUID, String> patternTitleByFactId = patternRepository
                 .findByCreatedByAndPromotedFactIdIsNotNullAndDeletedFalse(userId).stream()
+                .filter(p -> !p.isForgotten()) // its sentence is forgotten, the fact it once promoted may live on
                 .collect(Collectors.toMap(PatternEntity::getPromotedFactId, PatternEntity::getTitle,
                         (first, second) -> first));
         // S6 (mezo-d6ivw.6): the chat turn behind each accepted candidate — one read, not one per fact

@@ -494,7 +494,13 @@ public class FactExtractionService {
                 continue; // the same sentence twice in one answer
             }
             String tombstone = null;
-            if (vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
+            boolean exactVeto = vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()));
+            KnowledgeFactEntity sameText = confirmed.get(normalized);
+            if (exactVeto && sameText != null && CurrentFactRule.isCurrent(sameText, today)) {
+                // mezo-r36n9.485.32: the owner wrote a forgotten wording back into a living fact — the fact wins, its
+                // restatement reinforces it like any other
+                log.debug("Forgotten wording is a living fact again: {}", sameText.getId());
+            } else if (exactVeto) {
                 tombstone = "exact";
                 relearned |= relearnGuard != null && relearnGuard.relearns(userId, fact.fact());
             } else if (learning.restates(relearnGuard, userId, fact.fact())) {

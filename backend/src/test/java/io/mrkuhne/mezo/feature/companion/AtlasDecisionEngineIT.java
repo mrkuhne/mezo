@@ -214,6 +214,18 @@ class AtlasDecisionEngineIT extends AbstractIntegrationTest {
         });
     }
 
+    /** mezo-r36n9.485.32: a forgotten wording the owner wrote back into a living fact is that fact, not a tombstone. */
+    @Test
+    void testExtract_shouldReinforceALivingFact_thatSaysAForgottenWordingAgain() {
+        UUID user = users.populateUser("atlas-22-back@test.local");
+        forget.vetoFactText(user, "Reggel úszom.");
+        KnowledgeFactEntity live = knowledgeFacts.fact(user, "Reggel úszom.", "train", 1);
+
+        assertThat(say(user, "Reggel úszom.", "Reggel úszom.")).isEmpty();
+
+        assertThat(factRepository.findById(live.getId()).orElseThrow().getReinforcementCount()).isEqualTo(2);
+    }
+
     @Test
     void testExtract_shouldReinforceAStrongParaphraseOfALiveFact_withoutAskingTheModel() {
         UUID user = users.populateUser("atlas-22-reinforce@test.local");

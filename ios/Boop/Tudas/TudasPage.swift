@@ -76,7 +76,8 @@ struct TudasScreen: View {
     @State private var deck: TudasDeckTarget?
     @State private var reviewing = false
     @State private var toast: String?
-    @State private var lastForgotten: String?
+    /// Everything forgotten in the open undo window: „Visszavonom” takes all of it back (a double tap may hit two rows).
+    @State private var lastForgotten: [TudasForgotten] = []
     @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
@@ -96,9 +97,9 @@ struct TudasScreen: View {
             }
         }
         .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(duration: 0.35), value: deck)
-        .vkToast($toast, action: lastForgotten == nil ? nil : "Visszavonom") {
-            if let id = lastForgotten { store?.undoForget(factID: id) }
-            lastForgotten = nil
+        .vkToast($toast, action: lastForgotten.isEmpty ? nil : "Visszavonom") {
+            for last in lastForgotten { store?.undo(last) }
+            lastForgotten = []
         }
         .onChange(of: toast) { _, new in
             if new == nil { commit() }
@@ -111,15 +112,15 @@ struct TudasScreen: View {
         .vkScheme()
     }
 
-    private func forgot(_ factID: String) {
-        lastForgotten = factID
+    private func forgot(_ what: TudasForgotten) {
+        lastForgotten.append(what)
         forgetCount += 1
         // a different text each time restarts the toast's timer, so a second forget gets its full undo window
         toast = "Elfelejtettem." + (forgetCount.isMultiple(of: 2) ? "\u{200B}" : "")
     }
 
     private func commit() {
-        lastForgotten = nil
+        lastForgotten = []
         guard let store, store.hasPendingForgets else { return }
         Task { await store.commitPendingForgets() }
     }
@@ -384,6 +385,7 @@ private struct TudasRefCard: View {
     let foot: String
     /// What VoiceOver says instead of „text. foot” (the ended shelf: the eyebrow carries the meaning).
     var spoken: String? = nil
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -397,7 +399,7 @@ private struct TudasRefCard: View {
                 Text(ref.fact.text).font(.headline).foregroundStyle(.white).lineLimit(3)
                     .frame(maxWidth: 210, alignment: .leading)
                 Spacer(minLength: 0)
-                Text(foot).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                Text(foot).font(.caption.weight(.semibold)).foregroundStyle(.white.opacity(0.85)).lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
             }
             .padding(16)
         }
