@@ -107,13 +107,18 @@ struct PScoreDetailPage: View {
     // MARK: - Values: read-only wells
 
     @ViewBuilder private func values(_ c: ScoreDetailContent) -> some View {
-        let all = c.values + (c.week.map { [$0] } ?? [])
+        // SPIKE: with `-pVarakozo` the week well is always there and waits
+        let week = spikeWait ? ScoreDetailContent.Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: nil,
+                                                         unit: "", delta: nil, deltaColor: PC.ink2, note: "") : c.week
+        let all = c.values + (week.map { [$0] } ?? [])
         let columns = typeSize.isAccessibilitySize ? [GridItem(.flexible())]
             : [GridItem(.flexible(), spacing: PC.gap), GridItem(.flexible(), spacing: PC.gap)]
         LazyVGrid(columns: columns, alignment: .leading, spacing: PC.gap) {
             ForEach(all.indices, id: \.self) { i in valueWell(all[i]) }
         }
     }
+
+    private var spikeWait: Bool { UserDefaults.standard.string(forKey: "pVarakozo") != nil && kind == .terheles }
 
     private func valueWell(_ v: ScoreDetailContent.Value) -> some View {
         PCWell(padding: 14) {
@@ -122,6 +127,11 @@ struct PScoreDetailPage: View {
                     PCGlyphSeat(v.icon, hue: hue, size: 30)
                     Text(v.title).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(2).minimumScaleFactor(0.8)
                 }
+                if spikeWait, v.title == "Az elmúlt 7 nap" {
+                    // SPIKE (mezo-r36n9.526): the inline size, in a well that stays
+                    PCWaitLine([PCWaitCount(have: 4, need: 6, unit: "edzésnap")],
+                               sentence: "Hat edzésnap után a szokásos hetedhez mérlek.", hue: hue, stacked: true)
+                } else {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(v.value ?? "–").font(PCFont.number(28, .semibold, relativeTo: .title))
                         .foregroundStyle(v.value == nil ? PC.ink3 : PC.ink).lineLimit(1).minimumScaleFactor(0.6)
@@ -133,6 +143,7 @@ struct PScoreDetailPage: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(v.note).font(.caption).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

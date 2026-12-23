@@ -89,6 +89,26 @@ struct PRutinPartPage: View {
                 ForEach(o.insights.filter { PRutinPart.of(insight: $0.key) == part }, id: \.key) {
                     PCAtlasNote(title: $0.title, text: $0.body)
                 }
+                #if DEBUG
+                // SPIKE (mezo-r36n9.526): the waiting tile in the short-night observation's slot, `-pVarakozo collecting|nofinding|ready`
+                if part == .alvas, let w = UserDefaults.standard.string(forKey: "pVarakozo") {
+                    switch w {
+                    case "ready":
+                        ZStack(alignment: .topTrailing) {
+                            PCAtlasNote(title: "Rövid éjszaka után többet eszel",
+                                        text: "A hat óránál rövidebb éjszakáid utáni napokon átlagosan egy kisebb étkezésnyivel több kerül a tányérodra.")
+                            PCNewMark().padding(14)
+                        }
+                    case "nofinding":
+                        PCWaitTile(symbol: "moon.zzz.fill", hue: part.hue, title: "Rövid éjszaka után", state: .noFinding, sentence: "")
+                    default:
+                        PCWaitTile(symbol: "moon.zzz.fill", hue: part.hue, title: "Rövid éjszaka után",
+                                   state: .collecting([PCWaitCount(have: 3, need: 5, unit: "rövid éjszaka"),
+                                                       PCWaitCount(have: 10, need: 10, unit: "többi éjszaka")]),
+                                   sentence: "Figyelem, másképp eszel-e egy rövid éjszaka után.")
+                    }
+                }
+                #endif
             }
         }
         .task {

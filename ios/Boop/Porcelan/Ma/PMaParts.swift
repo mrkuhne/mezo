@@ -155,7 +155,8 @@ struct PMaEgeszsegDoor: View {
 
     var body: some View {
         let today = vitals?.today.isEmpty == false ? vitals!.today : testDay(Date())
-        let summary = maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today),
+        let spike = UserDefaults.standard.string(forKey: "pVarakozo") != nil   // SPIKE (mezo-r36n9.526)
+        let summary = spike ? nil : maHealthSummary(bodyInputs(vitals: vitals, suly: suly?.snapshot, brief: brief, today: today),
                                       load: testLoad(vitals))
         let headline = summary.map { bodySummaryText($0).headline } ?? gapHeadline
         let sub = summary.map(maHealthSub) ?? gapSub
@@ -169,6 +170,9 @@ struct PMaEgeszsegDoor: View {
                         PCDial(value: Double(summary.normal), max: Double(max(summary.checked, 1)), hue: allIn ? .recovery : .load,
                                size: 84, valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
                             .frame(maxWidth: .infinity)
+                    } else if spike {
+                        Text("Még tanulom a szokásodat").font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        PCWaitLine([PCWaitCount(have: 3, need: 7, unit: "nap")], hue: .lavender, stacked: true)
                     } else if loading {
                         VStack(alignment: .leading, spacing: 8) { PCBone(height: 14); PCBone(width: 90, height: 10) }
                     } else {
