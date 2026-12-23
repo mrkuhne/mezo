@@ -42,15 +42,20 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
             "recept", "iszom$", "igyak$", "igyam$", "igyunk$", "iszok$", "ihatok$", "inni$", "ital$", "italt$", "italok", "kave", "cukor", "edesseg", "vitamin", "kreatin", "bevasarl",
             "alv", "alsz", "alud", "lefek", "fekud", "feksz", "ebred", "pihen", "faj$", "fajt$", "fajdal", "beteg", "serul", "gyogy", "stressz", "pulzus",
             "farad", "faraszt", "regener", "egeszs", "orvos", "allergi", "gyomr", "terd", "vall$", "vallam", "derek", "hatam$", "kozerzet", "hangulat",
-            "workout", "train", "gym$", "running$", "run$", "jog$", "jogging", "lift", "exercis", "squat", "muscle", "cardio", "yoga",
+            "turan$", "turara$", "tura$", "futovers", "maraton", "ugrokotel", "ugralo", "lepcsoz", "hike", "hiking", "race$",
+            "marathon", "rope$", "stair", "warmup", "szedul", "hanying", "kohog", "lazas", "felsotest", "alsotest", "workout", "bench", "upper", "body$", "dizz", "nause", "fever", "cough", "train", "gym$", "running$", "run$", "jog$", "jogging", "lift", "exercis", "squat", "muscle", "cardio", "yoga",
             "stretch", "weight", "eat$", "eating$", "ate$", "food", "meal", "snack", "hungry", "protein", "calor", "carb", "cook",
             "drink", "breakfast", "lunch", "dinner", "coffee", "diet", "recipe", "supplement", "sleep", "slept$", "rest$",
             "pain", "hurt", "sick", "injur", "health", "tired", "stress", "recover", "allerg", "stomach", "knee",
             "shoulder", "ache", "mood", "hrv$");
 
     /** Feelings, which are mostly about people. */
-    private static final List<String> FEELING_STARTS = List.of("erzes", "erzelm", "szomoru", "boldog", "magany",
+    private static final List<String> FEELING_STARTS = List.of("erzes", "erzelm", "maganelet", "szomoru", "boldog", "magany",
             "egyedul$", "lelki", "feeling", "emotion", "sad$", "lonely", "happy$", "unhappy");
+
+    private static final List<String> BODY_PHRASES = List.of("warm up", "work out");
+    private static final List<String> FEELING_PHRASES = List.of("private life", "personal life", "love life",
+            "home is hard", "hard at home", "nehez otthon", "otthon nehez", "otthoni gondok");
 
     public OpenAreas {
         subjects = Set.copyOf(subjects);
@@ -68,8 +73,10 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
         Set<String> stems = new LinkedHashSet<>();
         for (String question : questions) {
             List<String> words = Sensitivity.words(question);
-            health |= Sensitivity.startsAny(words, BODY_STARTS) || Sensitivity.namesHealth(question);
-            relationship |= Sensitivity.startsAny(words, FEELING_STARTS) || Sensitivity.namesRelationship(question);
+            health |= Sensitivity.startsAny(words, BODY_STARTS) || Sensitivity.hasPhrase(words, BODY_PHRASES)
+                    || Sensitivity.namesHealth(question);
+            relationship |= Sensitivity.startsAny(words, FEELING_STARTS)
+                    || Sensitivity.hasPhrase(words, FEELING_PHRASES) || Sensitivity.namesRelationship(question);
             subjects.addAll(Sensitivity.subjects(question));
             words.stream().filter(word -> word.length() >= STEM).map(word -> word.substring(0, STEM))
                     .forEach(stems::add);
@@ -95,7 +102,8 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
         }
         return switch (Sensitivity.of(label, text)) {
             case "health" -> health;
-            case "relationship" -> relationship;
+            // „A testvére Győrben lakik” tells nothing about how they stand: it is no secret
+            case "relationship" -> relationship || Sensitivity.plainKin(text);
             case "special" -> opensSpecial(text);
             default -> true;
         };
@@ -103,10 +111,12 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
 
     /**
      * The same for one of Atlas's own observations: what it measured about his sleep, heart rate or load is no secret,
-     * a sentence about a relation or a belief is one whoever wrote it.
+     * nor is that he is in a better mood after a family lunch; a quarrel or a belief is one whoever wrote it.
      */
     public boolean allowsObservation(String label, String text) {
-        return Sensitivity.HEALTH.equals(Sensitivity.of(label, text)) || allows(label, text);
+        String verdict = Sensitivity.of(label, text);
+        return Sensitivity.HEALTH.equals(verdict)
+                || Sensitivity.RELATIONSHIP.equals(verdict) && Sensitivity.calmKin(text) || allows(label, text);
     }
 
     /** The same by where a fact comes from: a pattern or a weekly review is Atlas's own observation. */

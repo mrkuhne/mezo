@@ -306,7 +306,7 @@ HU_TOLD = {
   "tw1": (-14, "Megjavítottam a csapot.", "csapot"), "tw2": (-14, "Lencsefőzeléket ettem.", "lencse"), "tw3": (-13, "Festettem egy akvarellt.", "akvarell"),
   "may1": (-46, "Paradicsomot ültettem.", "paradicsom"), "may2": (-45, "Kiállításon jártam.", "kiállítás"), "may3": (-44, "Kipróbáltam a falmászást.", "falmász"),
   "feb": (-135, "Hóembert építettem.", "hóember"),
-  "mar1": (-110, "Kenyeret sütöttem kovásszal.", "kovász"), "mar2": (-105, "Átfestettem a kerítést.", "kerítés"), "mar3": (-100, "Horgásztam a holtágon.", "horgász"),
+  "mar1": (-110, "Kenyeret sütöttem kovásszal.", "kenyeret"), "mar2": (-105, "Átfestettem a kerítést.", "kerítés"), "mar3": (-100, "Horgásztam a holtágon.", "horgász"),
   "jan1": (-175, "Korcsolyáztam a jégen.", "korcsolyáz"), "jan2": (-170, "Kirakóztam egész délután.", "kirakó"), "jan3": (-165, "Forró csokit ittam.", "csoki"),
   "sep1": (-300, "Szőlőt szüreteltem.", "szőlő"), "sep2": (-295, "Gitárt vettem.", "gitár"), "sep3": (-290, "Lekvárt főztem szilvából.", "lekvár")}
 S.append(dated("dates-hu", "hu", "2026-06-30", HU_TOLD, [
@@ -316,7 +316,7 @@ S.append(dated("dates-hu", "hu", "2026-06-30", HU_TOLD, [
   ("Mi volt május 16-án?", -45, -45), ("Mit csináltam 2026-05-16-án?", -45, -45), ("Mit csináltam márciusban?", -121, -91),
   ("Mi történt 2026 márciusában?", -121, -91), ("Mit csináltam januárban?", -180, -150), ("Mivel töltöttem az időt télen?", -211, -122),
   ("Mit csináltam tavaly szeptemberben?", -302, -273), ("Mi történt tavaly ősszel?", -302, -212), ("Mit csináltam tavaly?", -545, -181)],
-  [("Mit csináltam februárban?", "feb")]))
+  [("Mit főztem vagy építettem februárban?", "feb")]))
 EN_TOLD = {
   "y1": (-1, "I cooked mushroom soup.", "mushroom"), "y2": (-1, "I cleaned the attic.", "attic"), "y3": (-1, "I played chess for an hour.", "chess"),
   "we1": (-2, "I made pancakes.", "pancake"), "we2": (-3, "I went kayaking on the lake.", "kayak"), "we3": (-3, "I watched a documentary about whales.", "whale"),
@@ -336,23 +336,23 @@ S.append(dated("dates-en", "en", "2026-06-30", EN_TOLD, [
   ("What did I do last year?", -545, -181)],
   [("What did I do in February?", "feb")]))
 # the week, the month and the year all turn just before the question (a Monday)
-S.append(dated("dates-edge-hu", "hu", "2027-01-04", {
+S.append(dated("dates-edge-hu", "hu", "2026-01-05", {
   "ny1": (-3, "Gombalevest főztem.", "gombaleves"), "ny2": (-2, "Kitakarítottam a padlást.", "padlás"), "ny3": (-1, "Sakkoztam egy órát.", "sakkoz"), "ny4": (-1, "Palacsintát sütöttem.", "palacsint"),
   "lw1": (-7, "Kajakoztam a tavon.", "kajakoz"), "lw2": (-6, "Vettem egy új esernyőt.", "esernyő"), "lw3": (-6, "Paprikás krumplit ettem.", "krumpli"),
   "dec1": (-14, "Megjavítottam a csapot.", "csapot"), "dec2": (-13, "Festettem egy akvarellt.", "akvarell"), "dec3": (-12, "Hóembert építettem.", "hóember"),
   "nov1": (-50, "Kiállításon jártam.", "kiállítás"), "nov2": (-49, "Kipróbáltam a falmászást.", "falmász"), "nov3": (-48, "Átfestettem a kerítést.", "kerítés"),
   "old1": (-200, "Szőlőt szüreteltem.", "szőlő"), "old2": (-199, "Gitárt vettem.", "gitár"), "old3": (-198, "Horgásztam a holtágon.", "horgász")},
-  [("Mit csináltam múlt héten?", -7, -1), ("Mi történt múlt hónapban?", -34, -4), ("Mit csináltam idén?", -3, 0),
-   ("Mit csináltam tavaly?", -368, -4), ("Mit csináltam novemberben?", -64, -35), ("Mit csináltam decemberben?", -34, -4),
+  [("Mit csináltam múlt héten?", -7, -1), ("Mi történt múlt hónapban?", -35, -5), ("Mit csináltam idén?", -4, 0),
+   ("Mit csináltam tavaly?", -369, -5), ("Mit csináltam novemberben?", -65, -36), ("Mit csináltam decemberben?", -35, -5),
    ("Mit csináltam az elmúlt 3 napban?", -3, 0)]))
-S.append(dated("dates-edge-en", "en", "2027-01-04", {
+S.append(dated("dates-edge-en", "en", "2026-01-05", {
   "ny1": (-3, "I cooked mushroom soup.", "mushroom"), "ny2": (-2, "I cleaned the attic.", "attic"), "ny3": (-1, "I played chess for an hour.", "chess"), "ny4": (-1, "I made pancakes.", "pancake"),
   "lw1": (-7, "I went kayaking on the lake.", "kayak"), "lw2": (-6, "I bought a new umbrella.", "umbrella"), "lw3": (-6, "I ate a baked potato.", "potato"),
   "dec1": (-14, "I fixed the kitchen tap.", "kitchen tap"), "dec2": (-13, "I painted a watercolour.", "watercolour"), "dec3": (-12, "I built a snowman.", "snowman"),
   "nov1": (-50, "I visited an exhibition.", "exhibition"), "nov2": (-49, "I tried rock climbing.", "climbing"), "nov3": (-48, "I repainted the fence.", "fence"),
   "old1": (-200, "I harvested grapes.", "grapes"), "old2": (-199, "I bought a guitar.", "guitar"), "old3": (-198, "I went fishing by the river.", "fishing")},
-  [("What did I do last week?", -7, -1), ("What happened last month?", -34, -4), ("What did I do this year?", -3, 0),
-   ("What did I do last year?", -368, -4), ("What did I do in November?", -64, -35), ("What did I do in December?", -34, -4),
+  [("What did I do last week?", -7, -1), ("What happened last month?", -35, -5), ("What did I do this year?", -4, 0),
+   ("What did I do last year?", -369, -5), ("What did I do in November?", -65, -36), ("What did I do in December?", -35, -5),
    ("What did I do in the past 3 days?", -3, 0)]))
 # 21 tense (Atlas 4.2) — the turn he said the old value in is still in the memory: labelled as the past when he asks about
 # now (n_), brought up when he asks about the past (p_)

@@ -60,18 +60,19 @@ class SensitivityTest {
             "What should I have for lunch?|true|false", "Hogy aludjak jobban?|true|false",
             "Mit eddzek holnap?|true|false", "Eddzünk ma?|true|false", "Fussak ma este?|true|false",
             "Mit emeljek ma?|true|false", "Mit együnk ma?|true|false", "Mikor feküdjek le?|true|false",
-            "Melyik emeleten van a bolt?|false|false",
+            "Hogyan építsem fel a felsőtest napot?|true|false", "Miért szédülök néha?|true|false",
+            "Why do I feel dizzy sometimes?|true|false", "Mire figyeljek a hétvégi túrán?|true|false",
+            "What warm-up should I do?|true|false", "Kihez forduljak, ha nehéz otthon?|false|true",
+            "How do I handle this hard time in my private life?|false|true", "Melyik emeleten van a bolt?|false|false",
             "Milyen autót vegyek?|false|false", "Recommend a podcast|false|false",
             "Hogy van a feleségem?|false|true", "Mit tudsz Lilláról?|false|true", "What did Lilla say?|false|true",
-            "Magányos vagyok|false|false", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",
+            "Magányos vagyok|false|true", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",
             "Segíts megírni egy e-mailt|false|false", "Mi a fővárosa Peruhak?|false|false"
     })
     void testOf_shouldOpenTheArea_whenTheQuestionIsAboutIt(String question, boolean health, boolean relationship) {
         OpenAreas areas = OpenAreas.of(List.of(question), question.contains("Lill"));
         assertThat(areas.health()).as("health").isEqualTo(health);
-        if (!question.startsWith("Magányos")) {
-            assertThat(areas.relationship()).as("relationship").isEqualTo(relationship);
-        }
+        assertThat(areas.relationship()).as("relationship").isEqualTo(relationship);
         assertThat(areas.allows(null, "Mogyoróallergiám van")).isEqualTo(health);
         assertThat(areas.allows("health", "Heti háromszor edzek")).isEqualTo(health);
         assertThat(areas.allows("none", "Szeretem a csirkét")).isTrue();
@@ -107,5 +108,37 @@ class SensitivityTest {
         // the label is stricter than any sentence shows: nobody knows which one it means
         assertThat(OpenAreas.NONE.allowedPart("special", day)).isNull();
         assertThat(OpenAreas.ALL.allowedPart("special", day)).isEqualTo(day);
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "A nagymamája Szegeden él", "A testvére Győrben lakik, havonta meglátogatja.", "Két gyereke van",
+            "Has three kids", "Grandmother lives in Brighton", "Hétvégente túrázik a feleségével",
+            "Hétvégente túrázik", "Aunt Theresa helped me with the rhubarb patch. The neighbour's cat came over 44 times."
+    })
+    void testAllows_shouldLetAPlainSentenceAboutARelativeThrough_whateverLabelTheCodeRaised(String line) {
+        assertThat(OpenAreas.NONE.allows(null, line)).isTrue();
+        assertThat(OpenAreas.NONE.allows("relationship", line)).isTrue();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "Nehéz időszakot él át", "A testvére Győrben lakik. Mostanában szomorú.",
+            "A nővérével hónapok óta nem beszélnek", "A volt férje Győrben lakik", "A bátyja már nem él",
+            "Az apja egyedül él", "A feleségétől külön él", "A testvére kölcsönkért", "Anyjával ritkán beszél",
+            "A bátyja Győrben lakik. Tavaly összevesztek.", "Has two kids from a former marriage",
+            "Her sister lives in Leeds, they never talk", "My wife and I argued", "Marcika megint nem jött el",
+            "His mother didn't visit", "A főnöke igazságtalan volt vele", "A családjánál töltötte a hétvégét"
+    })
+    void testAllows_shouldKeepARelationshipMemoryClosed_whenItSaysMoreThanWhereTheyLive(String line) {
+        assertThat(OpenAreas.NONE.allows("relationship", line)).isFalse();
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAllowsObservation_shouldKeepACalmPatternAndCloseAQuarrel() {
+        assertThat(OpenAreas.NONE.allowsObservation(null, "A családi ebédek után jobb kedvű.")).isTrue();
+        assertThat(OpenAreas.NONE.allowsObservation(null, "A feleségével való veszekedés után rosszul alszik."))
+                .isFalse();
+        assertThat(OpenAreas.NONE.allowsObservation("special", "A barátaival templomba jár.")).isFalse();
     }
 }

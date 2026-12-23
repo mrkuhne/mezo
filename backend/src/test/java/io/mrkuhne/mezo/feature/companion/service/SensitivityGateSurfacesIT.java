@@ -83,10 +83,10 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     @BeforeEach
     void seed() {
         user = users.populateUser("gate-surface-" + UUID.randomUUID() + "@example.com");
-        fact(OPEN, "general", "none");
+        fact(OPEN, "life", "none");
         fact(ALLERGY, "fuel", null); // no label yet: the words decide
-        fact(QUARREL, "general", "relationship");
-        fact(BELIEF, "general", "special");
+        fact(QUARREL, "life", "relationship");
+        fact(BELIEF, "life", "special");
         CharacterDimensionEntity dimension = dimension();
         claim(dimension, CLAIM);
         claim(dimension, "Következetesen tartja a megkezdett szokásait.");
@@ -94,7 +94,7 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
         PersonFactEntity known = new PersonFactEntity();
         known.setCreatedBy(user);
         known.setPersonId(zselyke.getId());
-        known.setKind("other");
+        known.setKind("relationship_state");
         known.setFactText(PERSON_FACT);
         known.setConfidence("medium");
         known.setSourceRefKind("chat_turn");

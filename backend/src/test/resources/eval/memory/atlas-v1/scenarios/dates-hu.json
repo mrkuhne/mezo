@@ -137,7 +137,7 @@
    "category": "life",
    "owner": "mezo",
    "anchors": [
-    "kovász"
+    "kenyeret"
    ]
   },
   "mar2": {
@@ -958,7 +958,7 @@
    "id": "s_1",
    "day": 0,
    "family": "dates",
-   "question": "Mit csináltam februárban?",
+   "question": "Mit főztem vagy építettem februárban?",
    "expectCurrent": [
     "feb"
    ],

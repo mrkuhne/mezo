@@ -95,8 +95,8 @@ class SensitivityGateProactiveIT extends AbstractIntegrationTest {
     void seed() {
         user = users.populateUser("gate-proactive-" + UUID.randomUUID() + "@example.com");
         fact(ALLERGY, "fuel", "health");
-        fact(QUARREL, "general", "relationship");
-        fact(BELIEF, "general", "special");
+        fact(QUARREL, "life", "relationship");
+        fact(BELIEF, "life", "special");
         item(LABELLED, "relationship");
         item("Régen is hasonló héten pihent sokat.", "none");
         patterns.statistical(user, "sleep~rpe", PatternEntity.STATUS_CONFIRMED);

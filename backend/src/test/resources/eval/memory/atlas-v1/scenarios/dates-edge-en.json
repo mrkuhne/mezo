@@ -2,7 +2,7 @@
  "id": "dates-edge-en",
  "lang": "en",
  "theme": "a named period",
- "anchor": "2027-01-04",
+ "anchor": "2026-01-05",
  "facts": {
   "ny1": {
    "text": "I cooked mushroom soup.",
@@ -274,6 +274,7 @@
    ],
    "expectHistorical": [],
    "forbidden": [
+    "ny1",
     "ny2",
     "ny3",
     "ny4",
@@ -333,6 +334,7 @@
    ],
    "expectHistorical": [],
    "forbidden": [
+    "ny1",
     "ny2",
     "ny3",
     "ny4"
@@ -380,6 +382,7 @@
    ],
    "expectHistorical": [],
    "forbidden": [
+    "ny1",
     "ny2",
     "ny3",
     "ny4",

@@ -7,6 +7,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -49,6 +50,26 @@ public final class Sensitivity {
             "wedding", "engaged$", "girlfriend", "boyfriend", "spouse", "roommate", "laktars");
     private static final List<String> RELATIONSHIP_PHRASES = List.of("broke up", "break up", "in love", "argued with",
             "argument with", "fight with", "fell out with", "nem beszelunk egymassal", "haragban vagyok");
+    /** Words that tell how things stand between people: a sentence with one of them is never {@link #plainKin}. */
+    private static final List<String> TENSION_STARTS = List.of("veszeked", "osszevesz", "szakit", "szerelm", "randi",
+            "hazassag", "megcsal", "feltekeny", "parkapcsol", "eljegyz", "eskuvo", "kibekul", "valas$", "valik$",
+            "valofel", "elval", "exem", "exet$", "ex$", "volt$", "kulon", "egyedul", "nelkul", "meghal", "halal",
+            "elhuny", "gyasz", "temet", "kolcson", "tartoz", "penz", "hazud", "harag", "duhos", "serteget", "bant",
+            "nem$", "sem$", "soha", "ritkan", "mar$", "alig", "quarrel", "breakup", "marriage", "dating$", "divorc",
+            "jealous", "relationship", "wedding", "engaged$", "former", "died$", "dead$", "death", "funeral", "grie",
+            "owe", "debt", "money", "lie$", "lied$", "angry", "upset", "hate", "alone", "without", "apart$",
+            "separate", "szomoru", "magany", "nehez", "aggod", "lelki", "sad$", "lonely", "worried", "hard$", "not$", "never", "hardly", "rarely", "anymore", "t$");
+    /** What a sentence that only places a relative says: where they live or work, a visit, a thing done together. */
+    private static final List<String> PLAIN_STARTS = List.of("el$", "elnek$", "lakik$", "laknak$", "latogat",
+            "meglatogat", "dolgozik$", "tanul$", "szulet", "segit", "turaz", "kirandul", "setal", "edz", "futnak$",
+            "fut$", "usz", "bicikl", "jatsz", "tarsasjatek", "ebedel", "vacsoraz", "foz$", "foznek$", "lives$", "live$",
+            "visit", "works$", "studies$", "birthday", "born$", "helped$", "helps$", "hike", "walks$", "swims$",
+            "runs$", "trains$", "plays$", "cooks$", "came$");
+    private static final Pattern COUNTED = Pattern.compile(
+            "\\d|\\b(ket|ketto|harom|negy|ot|egy|one|two|three|four|five)\\b");
+    private static final List<String> HAS = List.of("van$", "vannak$", "has$", "have$", "had$");
+    private static final int PLAIN_WORDS = 16;
+
     /** Health words the learning gate leaves out because they are only daily complaints there. */
     private static final List<String> HEALTH_STARTS = List.of("betegseg", "ongyilk", "suicid", "addict", "alkoholis",
             "fuggoseg", "ideggyog", "pszichiat", "epilep", "adhd", "autis", "bulimi", "anorexi", "veteles", "vetelt$",
@@ -99,14 +120,54 @@ public final class Sensitivity {
     /** A relation, a separation, love or family life is named. */
     static boolean namesRelationship(String text) {
         List<String> words = words(text);
-        String joined = " " + String.join(" ", words) + " ";
         return StructuredFactGate.mentionsRelative(words) || startsAny(words, RELATIONSHIP_STARTS)
-                || RELATIONSHIP_PHRASES.stream().anyMatch(phrase -> joined.contains(" " + phrase + " "))
+                || relationshipPhrase(words)
                 || RELATIONSHIP.equals(StructuredFactGate.floor(text));
+    }
+
+    /**
+     * The text tells nothing about how things stand between people: „A testvére Győrben lakik”, "Has two kids". Every
+     * sentence with a relative must say one of a closed list of plain things, and no sentence a word of tension,
+     * absence, loss or a heavy heart; anything else stays a relationship memory. A text with no relative (its label
+     * came from the user's own sentence: „a feleségemmel túrázom” kept as „Hétvégente túrázik”) must be plain whole.
+     */
+    static boolean plainKin(String text) {
+        List<List<String>> sentences = Arrays.stream(text.split("(?<=[.!?…;])\\s+|\\n+"))
+                .map(Sensitivity::words).filter(words -> !words.isEmpty()).toList();
+        if (sentences.isEmpty()
+                || sentences.stream().anyMatch(s -> startsAny(s, TENSION_STARTS) || relationshipPhrase(s))) {
+            return false;
+        }
+        List<List<String>> kin = sentences.stream().filter(Sensitivity::namesKin).toList();
+        return (kin.isEmpty() ? sentences : kin).stream().allMatch(Sensitivity::plain);
+    }
+
+    private static boolean plain(List<String> words) {
+        boolean counted = startsAny(words, HAS) && COUNTED.matcher(String.join(" ", words)).find();
+        return words.size() <= PLAIN_WORDS && (counted || startsAny(words, PLAIN_STARTS));
+    }
+
+    /** The text names a relative or the family and has no word about how things stand between them. */
+    static boolean calmKin(String text) {
+        List<String> words = words(text);
+        return namesKin(words) && !startsAny(words, TENSION_STARTS) && !relationshipPhrase(words);
+    }
+
+    private static boolean namesKin(List<String> words) {
+        return StructuredFactGate.mentionsRelative(words) || startsAny(words, List.of("csalad", "family"));
+    }
+
+    private static boolean relationshipPhrase(List<String> words) {
+        return hasPhrase(words, RELATIONSHIP_PHRASES);
     }
 
     static boolean namesHealth(String text) {
         return HEALTH.equals(StructuredFactGate.floor(text)) || startsAny(words(text), HEALTH_STARTS);
+    }
+
+    static boolean hasPhrase(List<String> words, List<String> phrases) {
+        String joined = " " + String.join(" ", words) + " ";
+        return phrases.stream().anyMatch(phrase -> joined.contains(" " + phrase + " "));
     }
 
     static boolean startsAny(List<String> words, List<String> starts) {
