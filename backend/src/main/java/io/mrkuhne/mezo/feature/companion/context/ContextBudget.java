@@ -5,7 +5,9 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties.ContextLimits;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -29,20 +31,24 @@ public final class ContextBudget {
     private static final String EVIDENCE = "\n[Korábbi eszközadat — ";
     /** How {@code PeopleSnapshotBlock} starts the line of what is known about a person. */
     private static final String PERSON_FACTS = "  tudás: ";
-    /** A recalled line of the memory block, with its source reference at the end. */
-    private static final Pattern RECALLED = Pattern.compile("(?m)^- [^\\n]*(\\[source=[^\\]\\n]+])$\\n?");
+    /** One rendered memory starts a line with "- label|yyyy-mm-dd|" (MemoryContextRenderer) and may have several
+     *  lines; a bullet inside its text does not look like this. */
+    public static final Pattern MEMORY_START = Pattern.compile("(?m)^- [^|\\n]{1,60}\\|(?:\\d{4}-\\d{2}-\\d{2}|n/a)\\|");
+    /** What ends a memory: its source reference, at the end of a line. */
+    private static final Pattern MEMORY_END = Pattern.compile("(?m)(\\[source=[^\\]\\n]+])$\\n?");
 
     private ContextBudget() {
     }
 
     /** {@code otherChars}: everything personal in the request except the detail and the recall itself. */
     public static RecallPlan recallPlan(ContextDepth depth, ContextLimits limits, int otherChars,
-            List<String> alreadySaid) {
+            List<String> alreadySaid, Map<String, List<String>> saidOfPeople) {
         int room = Math.max(RECALL_FLOOR, personal(depth, limits) - otherChars);
         return depth == ContextDepth.WIDE
-                ? new RecallPlan(Integer.MAX_VALUE, Integer.MAX_VALUE, limits.recallShortChars(), room, alreadySaid)
+                ? new RecallPlan(Integer.MAX_VALUE, Integer.MAX_VALUE, limits.recallShortChars(), room, alreadySaid,
+                        saidOfPeople)
                 : new RecallPlan(limits.recallItems(), limits.recallFullItems(), limits.recallShortChars(),
-                        Math.min(limits.recallChars(), room), alreadySaid);
+                        Math.min(limits.recallChars(), room), alreadySaid, saidOfPeople);
     }
 
     /** The picture's detail, cut so that an ordinary recall still has its room. */
@@ -105,14 +111,23 @@ public final class ContextBudget {
         return turns.stream().mapToInt(turn -> turn.content().length()).sum();
     }
 
-    /** What a block says, line by line: its "- " items, and each piece of a person's "tudás:" line. */
+    /** What a block says: its "- " items. */
     public static List<String> saidLines(String block) {
-        List<String> said = new ArrayList<>();
+        return block == null ? List.of()
+                : block.lines().filter(line -> line.startsWith("- ")).map(line -> line.substring(2)).toList();
+    }
+
+    /** What the people block says of each person: the pieces of the "tudás:" line under „Név — kapcsolat · …”. */
+    public static Map<String, List<String>> saidOfPeople(String block) {
+        Map<String, List<String>> said = new LinkedHashMap<>();
+        String person = "";
         for (String line : block == null ? List.<String>of() : block.lines().toList()) {
-            if (line.startsWith("- ")) {
-                said.add(line.substring(2));
-            } else if (line.startsWith(PERSON_FACTS)) {
-                said.addAll(List.of(line.substring(PERSON_FACTS.length()).split(" · ")));
+            if (line.startsWith(PERSON_FACTS) && !person.isBlank()) {
+                said.computeIfAbsent(person, name -> new ArrayList<>())
+                        .addAll(List.of(line.substring(PERSON_FACTS.length()).split(" · ")));
+            } else {
+                int name = line.indexOf(" — ");
+                person = name < 0 ? "" : line.substring(0, name);
             }
         }
         return said;
@@ -122,29 +137,37 @@ public final class ContextBudget {
     }
 
     /**
-     * {@code context} without the recalled lines this turn's tool results carry too (matched by the whole source
-     * reference, so only the same memory counts). The result has the memory whole; the recalled line may be shortened.
+     * {@code context} without the recalled memories this turn's tool results carry too (matched by the whole source
+     * reference, so only the same memory counts). The result has the memory whole; the recalled one may be shortened.
      */
     public static Deduplicated withoutRepeats(String context, String toolResults) {
         if (toolResults.isBlank()) {
             return new Deduplicated(context, 0);
         }
-        Matcher line = RECALLED.matcher(context);
+        Matcher start = MEMORY_START.matcher(context);
+        Matcher end = MEMORY_END.matcher(context);
         StringBuilder kept = new StringBuilder();
         int from = 0;
         int dropped = 0;
         int left = 0;
         int firstDropped = -1;
-        while (line.find()) {
-            if (!toolResults.contains(line.group(1))) {
+        boolean found = start.find();
+        while (found) {
+            int begin = start.start();
+            int first = start.end();
+            found = start.find();
+            if (!end.find(first) || (found && end.start() > start.start())) {
+                continue; // a memory without a reference: nothing to match it by
+            }
+            if (!toolResults.contains(end.group(1))) {
                 left++;
                 continue;
             }
-            kept.append(context, from, line.start());
+            kept.append(context, from, begin);
             if (firstDropped < 0) {
                 firstDropped = kept.length();
             }
-            from = line.end();
+            from = end.end();
             dropped++;
         }
         if (dropped == 0) {

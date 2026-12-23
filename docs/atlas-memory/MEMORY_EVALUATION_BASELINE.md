@@ -495,3 +495,9 @@ used 64 memories; 58 (91 %) ranked in the first 20, 52 in the first 15, none aft
 
 The free embeddings are hash-based, so `narrowReach` proves the budget keeps what the ranking puts first, not that the
 ranking is right on real vectors (`.485.22`).
+
+**What these numbers do not show** (review 2026-12-23): `narrowReach` cannot fail through shortening, because the answer
+stands at the start of its note; a detail after character 220 of a memory ranked 9–20 is reachable only by the search
+tool. `wideReach` expects 16 of the 36 notes: it is a comparison with `phase-3`, not completeness. Repeats between the
+recall and a tool result are covered by `ContextBudgetTest` and `ContextBudgetTurnIT`, not by `crossBlockRepeatRate`.
+The prompt sizes are informative values, outside the ratchet.

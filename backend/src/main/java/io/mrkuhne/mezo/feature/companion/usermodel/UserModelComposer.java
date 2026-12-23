@@ -257,6 +257,18 @@ public final class UserModelComposer {
                 && lines.stream().anyMatch(line -> says(clauses(line), text, words));
     }
 
+    /**
+     * {@link #alreadySaid} for what is known about a person ({@code lines}, often without a subject: „Szereti a
+     * tengert”): only a text that names them as its subject counts — „Zalánnal úszni járok” is about the user.
+     */
+    public static boolean alreadySaidOf(String person, String text, List<String> lines) {
+        List<String> told = words(text);
+        return words(person).stream().filter(told::contains).findFirst()
+                .map(name -> alreadySaid(text, lines.stream()
+                        .map(line -> words(line).contains(name) ? line : name + " " + line).toList()))
+                .orElse(false);
+    }
+
     /** Every word of the fact, in order, in {@code run} — and the fact says back most of the run's content words. */
     static boolean sameThing(List<String> fact, List<String> run) {
         int at = 0;

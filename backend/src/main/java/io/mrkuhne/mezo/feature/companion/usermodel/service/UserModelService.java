@@ -156,6 +156,20 @@ public class UserModelService {
                               java.util.Map<UUID, String> promptFacts,
                               /** Atlas 4.1: what the sibling blocks (background, dossier) say, sentence by sentence. */
                               List<String> siblingTexts) {
+
+        /** Atlas 4.1: with only {@code keptDetail} of the detail in the prompt, the facts cut from it may come back too. */
+        public Set<UUID> recallableFactIds(String keptDetail) {
+            if (keptDetail.equals(detailBlock)) {
+                return recallableFactIds;
+            }
+            Set<UUID> ids = new LinkedHashSet<>(recallableFactIds);
+            promptFacts.forEach((id, text) -> {
+                if (!compactBlock.contains(text) && !keptDetail.contains(text)) {
+                    ids.add(id);
+                }
+            });
+            return ids;
+        }
     }
 
     public TurnPicture forTurn(UUID userId, String question) {
@@ -285,13 +299,16 @@ public class UserModelService {
     /**
      * The facts the chat recall may bring back for this question: those outside the compact picture and outside the
      * question's detail. Composed from the facts alone (two queries) — the recall runs under a deadline; a fact a
-     * sibling block already carries is at worst recalled once more.
+     * sibling block already carries is at worst recalled once more. With {@code context-budget} on the detail may have
+     * been cut from the prompt, and this caller (the search tool) cannot know: the whole reserve may come back.
      */
     public Set<UUID> recallableFactIds(UUID userId, String question) {
         UserModel model = of(userId, facts.rankedPromptFacts(userId), false);
         Set<UUID> ids = new LinkedHashSet<>();
         model.reserve().forEach(line -> ids.add(line.factId()));
-        detail(model, question).forEach(line -> ids.remove(line.factId()));
+        if (!atlas.contextBudget()) {
+            detail(model, question).forEach(line -> ids.remove(line.factId()));
+        }
         return ids;
     }
 

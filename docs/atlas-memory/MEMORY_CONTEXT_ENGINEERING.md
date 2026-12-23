@@ -88,7 +88,7 @@ package `context/`). The planner and the answerer get the same context.
 
 | Depth (`ContextPlan`) | When | Recalled memories |
 |---|---|---|
-| `NONE` | small talk (the `MemoryQueryAnalyzer` list) | none |
+| `NONE` | small talk (the `MemoryQueryAnalyzer` list plus greetings and thanks in both languages) | none; no search runs |
 | `NORMAL` | everything else | at most 20; the first 8 whole (600 characters), the rest as a line of at most 220 ending in „…”; 10 500 characters in all |
 | `WIDE` | a summary or „what do you know” question, the past (`PastRecall`), a period word, or the deep mode | as before 4.1 (≈ 45, whole) |
 
@@ -101,7 +101,8 @@ dossier, background, day block, recall, detail, people), `total-chars` 120 000 (
 `keep-messages` 10.
 
 **Order of trimming** (`ContextBudget`): the picture's detail → the tail of the recall (never under 3 000 characters)
-→ the oldest history messages. 40 000 characters of the total are reserved for this turn's tool results. **Never
+→ the oldest history messages. An observation cut
+from the detail may be recalled in the same turn, and the search tool sees the whole reserve. 40 000 characters of the total are reserved for this turn's tool results. **Never
 trimmed:** the voice and the rules, what he said about himself, the background, the day block, the forget / remember /
 pause notes, the question, the last 10 messages. If those alone pass the total, the turn goes out whole and a WARN
 is logged.
@@ -112,7 +113,9 @@ volatile half and the history.
 **The same thing once.** A recalled memory is left out when the picture, the „Rólam” text, the learned profile, the
 dossier, the detail or the people notes already say it — by the picture's strict clause and word-order rule
 (`UserModelComposer.alreadySaid`), never by similarity. A chat turn is judged by his half alone only when the
-assistant's half was a bare acknowledgement (≤ 40 characters); otherwise the answer would be lost with it. A recalled
+assistant's half was a bare acknowledgement (≤ 40 characters); otherwise the answer would be lost with it. What is
+known about a person stands only for a memory that names that person: „Szereti a csípőset” about somebody else must
+not replace what he said about himself. A recalled
 memory that a tool result of the same turn carries is dropped from the final request by its source reference. A daily
 summary is **not** dropped because its day is in the conversation: it also holds what was logged that day.
 

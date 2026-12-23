@@ -182,8 +182,13 @@ public class MemoryContextSelector {
 
         /** Atlas 4.1: another block of the prompt already says exactly this (an unresolved conflict always shows). */
         private boolean saidElsewhere(FusedCandidate candidate) {
-            return plan != null && !candidate.candidate().conflicting() && !plan.alreadySaid().isEmpty()
-                    && UserModelComposer.alreadySaid(told(candidate), plan.alreadySaid());
+            if (plan == null || candidate.candidate().conflicting()) {
+                return false;
+            }
+            String told = told(candidate);
+            return UserModelComposer.alreadySaid(told, plan.alreadySaid())
+                    || plan.saidOfPeople().entrySet().stream().anyMatch(person ->
+                            UserModelComposer.alreadySaidOf(person.getKey(), told, person.getValue()));
         }
 
         /** What a memory tells; for a chat turn answered with a bare acknowledgement, only the user's half. */

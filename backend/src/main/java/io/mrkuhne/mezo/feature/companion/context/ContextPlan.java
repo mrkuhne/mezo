@@ -22,10 +22,16 @@ public final class ContextPlan {
             "\\bknow about me\\b|\\beverything about me\\b",
             // a longer period behind him
             "(?<!jovo )(?<!kovetkezo )\\bhonap|\\biden\\b|\\btavaly|\\belmult\\b|\\butobbi\\b",
-            "\\b(last|past|previous|this) (few |couple of )?(weeks|months?|years?)\\b",
+            "\\b(last|past|previous|this) ((few|couple of|several|many|\\d{1,3}|two|three|four|five|six|seven|eight|nine|ten|twelve) )?"
+                    + "(weeks|months?|years?)\\b",
             // an earlier talk, in English (Hungarian: PastRecall)
             "\\b(we|did we) (talk|talked|discuss|discussed)\\b|\\bdo you (still )?(remember|recall)\\b",
             "\\b(did|have) i (say|tell|told|mention|mentioned)\\b|\\bi (told|mentioned to) you\\b|\\blast time\\b"));
+
+    /** Greetings and thanks the memory search does not know (its own list also serves the turns without a budget). */
+    private static final Pattern GREETING = Pattern.compile("(hi|hey|hello|hi there|hey there|hello there|thanks"
+            + "|thanks a lot|thank you|thank you so much|good (morning|afternoon|evening|night)|jo napot|jo ejszakat"
+            + "|szep napot|sziasztok|koszonom szepen|nagyon koszonom|koszi szepen)[\\p{Punct}\\s]*");
 
     private ContextPlan() {
     }
@@ -34,7 +40,8 @@ public final class ContextPlan {
         if (question == null || question.isBlank()) {
             return ContextDepth.NORMAL;
         }
-        if (MemoryQueryAnalyzer.isSmallTalk(question)) {
+        if (MemoryQueryAnalyzer.isSmallTalk(question)
+                || GREETING.matcher(ToolText.fold(question).trim()).matches()) {
             return ContextDepth.NONE;
         }
         return mode == AnswerMode.THINKING || PastRecall.asksAboutPast(question)

@@ -820,13 +820,14 @@ public class ChatService {
         String wholeDetail = askScope || picture == null ? "" : picture.detailBlock();
         String detail = ContextBudget.detail(depth, limits, fixed, wholeDetail);
         List<String> said = java.util.stream.Stream.concat(
-                java.util.stream.Stream.of(compact, detail, people.block())
+                java.util.stream.Stream.of(compact, detail)
                         .flatMap(block -> ContextBudget.saidLines(block).stream()),
                 picture == null ? java.util.stream.Stream.<String>empty() : picture.siblingTexts().stream()).toList();
-        RecallPlan plan = ContextBudget.recallPlan(depth, limits, fixed + detail.length(), said);
-        ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
+        RecallPlan plan = ContextBudget.recallPlan(depth, limits, fixed + detail.length(), said,
+                ContextBudget.saidOfPeople(people.block()));
+        ChatMemoryPayload memory = askScope || depth == ContextDepth.NONE ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,
-                        picture == null ? null : picture.recallableFactIds(), plan);
+                        picture == null ? null : picture.recallableFactIds(detail), plan);
         // the planned recall fits already; only the legacy fallback (its own block and the graph lines) is cut here
         String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
         String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());

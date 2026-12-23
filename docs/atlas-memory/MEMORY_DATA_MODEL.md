@@ -147,4 +147,6 @@ null when building it failed (that never fails the turn). Not in any API.
 
 **No text, ever.** Forget: `ForgetService.deleteAndVeto` removes the fact's id from every manifest in the same
 transaction; the forget propagation and its sweep remove the ids of suppressed memories, deleted facts and deleted
-people (`ContextManifestRepository.removeGone`). The block sizes stay.
+people (`ContextManifestRepository.removeGone`), and the nightly source repair does the same: an answer that was being
+written during a forget can store the id after it. The block sizes stay. Reader: `AnswerAttribution` offers only the
+facts the manifest lists.

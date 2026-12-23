@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceRepairQuery;
+import io.mrkuhne.mezo.feature.companion.repository.ContextManifestRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -18,9 +19,16 @@ public class MemorySourceRepairService {
     private final MemorySourceRepairQuery query;
     private final MemoryProjectionWriter writer;
     private final MemoryPlatformProperties properties;
+    private final ContextManifestRepository contextManifests;
 
     public int repair(UUID owner, LocalDate through, int budget) {
         suppressOrphans(owner, budget);
+        try {
+            // Atlas 4.1: an answer that was being written during a forget can store the forgotten id after it
+            contextManifests.removeGone(owner);
+        } catch (RuntimeException failure) {
+            log.warn("Context manifest repair failed for user {}", owner, failure);
+        }
         int repaired = 0;
         for (var source : query.changed(owner, through, properties.servingEmbeddingVersion(), budget)) {
             try {

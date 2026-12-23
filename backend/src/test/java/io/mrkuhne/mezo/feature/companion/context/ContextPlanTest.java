@@ -11,7 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class ContextPlanTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"Szia!", "Köszönöm.", "ok", "Jó reggelt!", "Hello"})
+    @ValueSource(strings = {"Szia!", "Köszönöm.", "ok", "Jó reggelt!", "Hello",
+        "Hi!", "Hey there", "Thanks!", "Thank you.", "Good morning!", "Köszönöm szépen!", "Jó éjszakát!"})
     void testDepth_shouldBeNone_whenSmallTalk(String question) {
         assertThat(ContextPlan.depth(question, AnswerMode.ADAPTIVE)).isEqualTo(ContextDepth.NONE);
         assertThat(ContextPlan.depth(question, AnswerMode.THINKING)).isEqualTo(ContextDepth.NONE);
@@ -24,7 +25,8 @@ class ContextPlanTest {
         "Adj egy áttekintést a formámról", "Mi változott az utóbbi hetekben?", "Tekints vissza az évemre!",
         "What do you know about me?", "Summarise my last month", "How has my sleep been this year?",
         "What did we talk about yesterday?", "Do you remember my trip?", "Give me an overview of my training",
-        "Tell me everything about me", "What changed over the past few weeks?"})
+        "Tell me everything about me", "What changed over the past few weeks?",
+        "How did I sleep over the last 3 months?", "What did I do in the last three months?", "My past two years"})
     void testDepth_shouldBeWide_whenBroadOrAboutThePast(String question) {
         assertThat(ContextPlan.depth(question, AnswerMode.ADAPTIVE)).isEqualTo(ContextDepth.WIDE);
         assertThat(ContextPlan.depth(question, AnswerMode.FAST)).isEqualTo(ContextDepth.WIDE);
@@ -36,7 +38,8 @@ class ContextPlanTest {
         "Mit egyek vacsorára?", "Mit csináljak holnap?", "Emlékeztess holnap a gyógyszerre!",
         "Mit tervezzek jövő hónapra?", "Fontos az identitás?", "Mit tudsz a kreatinról?", "Mire figyeljek a héten?",
         "What should I eat tonight?", "Remember that I like tea", "How do I wake up earlier?",
-        "What should I plan for next month?", "Is identity important?", "What do you know about creatine?"})
+        "What should I plan for next month?", "Is identity important?", "What do you know about creatine?",
+        "Hi, what should I eat?", "What did I lift in the last three sets?"})
     void testDepth_shouldBeNormal_whenOneThingIsAsked(String question) {
         assertThat(ContextPlan.depth(question, AnswerMode.ADAPTIVE)).isEqualTo(ContextDepth.NORMAL);
     }

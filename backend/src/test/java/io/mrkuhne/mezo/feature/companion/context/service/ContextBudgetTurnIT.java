@@ -105,6 +105,8 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
         assertThat(narrow.systemPrompt()).isEqualTo(wide.systemPrompt()).isEqualTo(hello.systemPrompt()).contains(FACT);
         assertThat(hello.manifest().depth()).isEqualTo("NONE");
         assertThat(hello.recalled()).isNull();
+        // a greeting the memory search itself does not know as small talk
+        assertThat(chat.prepareTurn(user, conversation, request("Thanks!")).recalled()).isNull();
     }
 
     /** The fact is in the picture; a note saying the same is not recalled beside it. */

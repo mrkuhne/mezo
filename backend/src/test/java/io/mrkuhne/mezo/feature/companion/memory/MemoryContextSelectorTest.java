@@ -297,6 +297,21 @@ class MemoryContextSelectorTest {
         assertThat(planned(List.of(same, other), PLAN).selected()).containsExactly(same, other);
     }
 
+    /** What is known about somebody else never takes the place of what he said about himself. */
+    @Test
+    void testSelect_shouldLeaveOutAPersonsFact_onlyWhenTheMemoryNamesThatPerson() {
+        FusedCandidate own = fused("Felhasználó: Szeretem a csípős thai ételeket.\nMezo: Értem.",
+                "chat_turn", UUID.randomUUID(), false, 9);
+        FusedCandidate together = fused("Zalánnal minden kedden úszni járok.", "journal_entry",
+                UUID.randomUUID(), false, 8);
+        FusedCandidate about = fused("Zalán szereti a csípős thai ételeket.", "journal_entry",
+                UUID.randomUUID(), false, 7);
+        RecallPlan plan = new RecallPlan(20, 8, 220, 10_500, List.of(), Map.of("Zalán",
+                List.of("Szereti a csípős thai ételeket", "Minden kedden úszni jár")));
+
+        assertThat(planned(List.of(own, together, about), plan).selected()).containsExactly(own, together);
+    }
+
     /** A chat turn is his half and Atlas's: his half repeated is enough only when the answer was a bare acknowledgement. */
     @Test
     void testSelect_shouldLeaveOutARepeatedChatTurn_onlyWhenTheAnswerSaidNothing() {
