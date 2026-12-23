@@ -11,6 +11,7 @@ struct PRecipeWorkshop: View {
     let starters: [String]
     let makeReview: (WorkshopDraft) -> RecipeImportModel
     let onSaved: (Recipe) -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
     @State private var leaving = false
     @FocusState private var typing: Bool
@@ -59,8 +60,8 @@ struct PRecipeWorkshop: View {
             } foot: {
                 ask
             }
-            .onChange(of: model.messages.count) { _, _ in withAnimation(PCMotion.component) { scroll.scrollTo("end", anchor: .bottom) } }
-            .onChange(of: model.busy) { _, busy in if !busy { withAnimation(PCMotion.component) { scroll.scrollTo("end", anchor: .bottom) } } }
+            .onChange(of: model.messages.count) { _, _ in withAnimation(reduceMotion ? nil : PCMotion.component) { scroll.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: model.busy) { _, busy in if !busy { withAnimation(reduceMotion ? nil : PCMotion.component) { scroll.scrollTo("end", anchor: .bottom) } } }
         }
     }
 
