@@ -718,3 +718,14 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   observation behind a rewritten fact kept saying the forgotten sentence to the model (must-fix); the turn that replaced a
   fact stayed recallable; the exact veto blocked a wording the owner wrote back; a double tap could forget two rows with
   one undoable; a stale read could put the sentence back on the phone's disk.
+- **Shipped:** merge `99f4ba1f1`, v3.146.0 live 2026-12-23, on the owner's phone the same evening (look OK: „Jó, mehet élesbe”).
+
+### 2026-12-23 · Phase 3 on in production (mezo-r36n9.485, decision #310)
+
+- **What changed:** `MEZO_ATLAS_USER_MODEL`, `MEZO_ATLAS_SYNTHESIS`, `MEZO_ATLAS_HISTORY` = `true` in
+  `k8s/backend/deployment.yaml` (merge `b93cecb12`), live 18:45. No data change by the switch-on itself.
+- **Checked live:** the pod is ready with the three values, no error or warning in its log, the public address answers in
+  0.14–0.30 s (one 504 during the hand-over between the two pods).
+- **Not seen yet:** a real chat turn with the new picture, and the first night (02:20). Baseline for the comparison: 93 facts
+  (none ended), 0 revisions, 0 ledger rows, 98 day summaries without a digest, 12 finished memory jobs.
+- **Rollback:** set the three values to `"false"`; no data to undo.
