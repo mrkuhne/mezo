@@ -67,6 +67,11 @@ public extension View {
     /// Cards under this view keep their frame: a swipe row of cards, a conversation, a sheet's inside.
     func pcNarrow() -> some View { environment(\.pcWideWidth, 0) }
 
+    /// Something wrapped around a card that must follow it out to the edges (a zoom source that clips to its own
+    /// frame, a button's label): this view takes the full width when it fills the page's column, and the card inside,
+    /// offered the whole screen, only moves its content onto the margin.
+    func pcWide() -> some View { PCWideSpan { self } }
+
     /// **A hand-made card**: use it in place of `.background { … }` for the card's surface. `padding` is the side
     /// padding the content already has; the content then starts on the page's margin when the card runs full width.
     func pcCard<Surface: View>(padding: CGFloat = PC.tilePadding, @ViewBuilder surface: () -> Surface) -> some View {
@@ -93,6 +98,15 @@ public struct PCWideCard<Surface: View, Content: View>: View {
     }
 }
 
+/// `pcWide()`: the view itself runs full width; cards inside still know the screen's width.
+struct PCWideSpan<Content: View>: View {
+    @Environment(\.pcWideWidth) private var screen
+    @ViewBuilder var content: Content
+    var body: some View {
+        PCWideLayout(screen: screen, inset: 0) { ZStack { content } }
+    }
+}
+
 /// The layout of `PCWideCard`: the first subview is the surface, the second the content. The card answers with the
 /// width it was offered, and places both further out when the offer was the page's whole column.
 struct PCWideLayout: Layout {
@@ -106,6 +120,13 @@ struct PCWideLayout: Layout {
     }
 
     func fit(width: CGFloat?, height: CGFloat?, content: LayoutSubview) -> Fit {
+        // already offered the whole screen (something around it widened, `pcWide()`): only the content steps in
+        if inset > 0, screen > 0, let width, abs(width - screen) < 1 {
+            let size = content.sizeThatFits(ProposedViewSize(width: width - 2 * inset, height: height))
+            if size.width >= width - 2 * inset - 0.5 {
+                return Fit(bleed: 0, inset: inset, size: CGSize(width: size.width + 2 * inset, height: size.height))
+            }
+        }
         let bleed = PCWide.bleed(width: width, screen: screen)
         if bleed > 0, let width {
             let inset = Swift.min(inset, bleed)
