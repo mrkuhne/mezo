@@ -227,6 +227,15 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_AUTO_LEARN
               value: "true"
+            # mezo-r36n9.485 Atlas memória phase 3 (owner OK 2026-12-23: „Gomb, majd bekapcsolás”, „Jó, mehet élesbe”,
+            # decision #310). One picture of the user, background synthesis at night, change history. Rollback: "false" —
+            # no data to undo (ledger rows, stored digests and recorded revisions are inert).
+            - name: MEZO_ATLAS_USER_MODEL
+              value: "true"
+            - name: MEZO_ATLAS_SYNTHESIS
+              value: "true"
+            - name: MEZO_ATLAS_HISTORY
+              value: "true"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT
               value: ecs

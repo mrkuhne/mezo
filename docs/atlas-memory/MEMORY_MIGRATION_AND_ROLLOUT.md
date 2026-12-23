@@ -8,12 +8,13 @@
 
 | Switch (env) | Slice | Production | Off = | Rollback |
 |---|---|---|---|---|
-| `mezo.companion.atlas.current-rule` (`MEZO_ATLAS_CURRENT_RULE`) | 1.2 | **off** | every reader runs its old query | set the env back to false; no data to undo |
-| `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **off** | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |
-| `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | off | not read yet | — |
-| `mezo.companion.atlas.durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`) | 2.4 | **off** | no `memory_job` read or write; the after-commit listeners extract as before; the recovery sweep is a no-op | set false; rows already in `memory_job` are ignored (purged by hand if wanted: `delete from memory_job`) |
-| `mezo.companion.atlas.user-model` (`MEZO_ATLAS_USER_MODEL`; budgets `MEZO_ATLAS_USER_MODEL_*`) | 3.1 | **off** | `renderPromptBlock` returns the facts-always dump byte-identical, no detail block, `FactMemoryRetriever` skips chat as before, `promptFacts` = every ranked fact | set the env back to false; nothing is stored, no data to undo |
-| `mezo.companion.atlas.background-synthesis` (`MEZO_ATLAS_SYNTHESIS`; budgets `MEZO_ATLAS_SYNTHESIS_*`) | 3.2 | **off** | summaries are write-once, the weekly merge rescans every unmuted fact, no stamp checks, the ledger stays empty, observations rank by strength alone | set the env back to false; ledger rows and stored digests are inert (a later switch-on takes stock again only for rows without a digest) |
+| `mezo.companion.atlas.current-rule` (`MEZO_ATLAS_CURRENT_RULE`) | 1.2 | **on** since 2026-12-17 | every reader runs its old query | set the env back to false; no data to undo |
+| `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **on** since 2026-12-17 | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |
+| `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | **on** since 2026-12-17 | the behaviour before slices 1.3–1.4 | set the env back to false |
+| `mezo.companion.atlas.durable-jobs` (`MEZO_ATLAS_DURABLE_JOBS`) | 2.4 | **on** since 2026-12-19 | no `memory_job` read or write; the after-commit listeners extract as before; the recovery sweep is a no-op | set false; rows already in `memory_job` are ignored (purged by hand if wanted: `delete from memory_job`) |
+| `mezo.companion.atlas.user-model` (`MEZO_ATLAS_USER_MODEL`; budgets `MEZO_ATLAS_USER_MODEL_*`) | 3.1 | **on** since 2026-12-23 | `renderPromptBlock` returns the facts-always dump byte-identical, no detail block, `FactMemoryRetriever` skips chat as before, `promptFacts` = every ranked fact | set the env back to false; nothing is stored, no data to undo |
+| `mezo.companion.atlas.background-synthesis` (`MEZO_ATLAS_SYNTHESIS`; budgets `MEZO_ATLAS_SYNTHESIS_*`) | 3.2 | **on** since 2026-12-23 | summaries are write-once, the weekly merge rescans every unmuted fact, no stamp checks, the ledger stays empty, observations rank by strength alone | set the env back to false; ledger rows and stored digests are inert (a later switch-on takes stock again only for rows without a digest) |
+| `mezo.companion.atlas.change-history` (`MEZO_ATLAS_HISTORY`; budgets `MEZO_ATLAS_HISTORY_*`) | 3.3 | **on** since 2026-12-23 | no history in the fact API, no `read_fact_history` tool, no „recent changes” lines in the picture; revisions are recorded either way | set the env back to false; recorded revisions stay, unread |
 
 ## Migrations
 

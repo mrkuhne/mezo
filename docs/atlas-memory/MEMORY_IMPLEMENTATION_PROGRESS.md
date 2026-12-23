@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **off** — **phase-3 review is with the owner** |
-| Next slice | `mezo-r36n9.485.27` and `mezo-r36n9.485.31` are **done** (2026-12-22). Before the phase-3 switch-on: `mezo-r36n9.485.32` point 1 (owner decision). Then phase 4 (plan to write: 4.1 / 4.2). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Current phase | **3 — Élő felhasználómodell**: all three slices merged (3.1, 3.2 on 2026-12-19, **3.3 on 2026-12-21**); the three switches (`user-model`, `background-synthesis`, `change-history`) are **on since 2026-12-23** — phase 3 is closed |
+| Next slice | Phase 4 (plan to write: 4.1 / 4.2). Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md) (phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | **Phase-3 review (2026-12-21):** OK to switch on `user-model`, `background-synthesis`, `change-history` in production (`.485.27` and `.485.31`, which he asked for first, are done), and the decision of `.485.32` point 1 (forgetting one earlier wording on its own) |
-| Switches in production | 11 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase-3 switches (`user-model`, `background-synthesis`, `change-history`) ship off |
+| Waits on the owner | Nothing |
+| Switches in production | 14 Atlas switches (`mezo.companion.atlas.*`), all **on**: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
