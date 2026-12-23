@@ -84,7 +84,7 @@ carbohydrate · protein · fat**, spoken too; the other rebuilt areas are a foll
 
 ## Patterns
 
-Composed from the canon; one new arrangement for the owner to see: **a sheet with steps** (`PMealPage`) — the canon's
+Composed from the canon; one new arrangement for the owner to see: **a sheet with steps** (`PMealStepPage`) — the canon's
 sheet with a round back on the top left and the close beside it, for a step inside a sheet (lists, barcode, serving).
 The confirmation card reuses the meal row's grammar (`PEtelMealShelf`): score first on the moment, four equal
 value tiles with the clay macro icons everywhere.

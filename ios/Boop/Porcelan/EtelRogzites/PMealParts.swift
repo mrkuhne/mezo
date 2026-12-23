@@ -8,7 +8,7 @@ import BoopDesign
 
 /// **A step of the capture sheet**: the Porcelán sheet (`PCSheetPage`) with a round back on the left when the step has
 /// one, the title, the step's one scene, the round close; the foot rides above the keyboard.
-struct PMealPage<Content: View, Foot: View>: View {
+struct PMealStepPage<Content: View, Foot: View>: View {
     let title: String
     var scene: String?
     var back: (() -> Void)?
@@ -83,7 +83,7 @@ struct PMealPage<Content: View, Foot: View>: View {
     }
 }
 
-extension PMealPage where Foot == EmptyView {
+extension PMealStepPage where Foot == EmptyView {
     init(title: String, scene: String? = nil, back: (() -> Void)? = nil, closable: Bool = true, figureShown: Bool = true,
          @ViewBuilder content: () -> Content) {
         self.init(title: title, scene: scene, back: back, closable: closable, figureShown: figureShown,

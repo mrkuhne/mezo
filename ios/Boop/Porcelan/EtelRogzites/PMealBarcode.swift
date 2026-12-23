@@ -18,7 +18,7 @@ struct PMealBarcodePage: View {
     @FocusState private var typing: Bool
 
     var body: some View {
-        PMealPage(title: "Vonalkód", scene: "bevasarlas", back: onBack, figureShown: !typing) {
+        PMealStepPage(title: "Vonalkód", scene: "bevasarlas", back: onBack, figureShown: !typing) {
             switch model.state {
             case .scanning: scanning
             case .looking(let code): looking(code)
@@ -176,7 +176,7 @@ struct PMealServingPage: View {
     }
 
     var body: some View {
-        PMealPage(title: "Mennyit ettél belőle?", back: onBack) {
+        PMealStepPage(title: "Mennyit ettél belőle?", back: onBack) {
             HStack(spacing: 12) {
                 PCGlyphSeat("basket.fill", hue: .food, size: 44)
                 VStack(alignment: .leading, spacing: 2) {

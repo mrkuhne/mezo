@@ -24,7 +24,7 @@ struct PMealDraftPage: View {
     private var photo: UIImage? { model.photo.flatMap(UIImage.init(data:)) ?? cardPhoto }
 
     var body: some View {
-        PMealPage(title: title, hero: model.draft.map { AnyView(PMealPlateHero(step: title, draft: $0, photo: photo, figureShown: !typing.wrappedValue)) }) {
+        PMealStepPage(title: title, hero: model.draft.map { AnyView(PMealPlateHero(step: title, draft: $0, photo: photo, figureShown: !typing.wrappedValue)) }) {
             if let draft = model.draft {
                 PMealWhenRow(model: model)
                 if model.redated {

@@ -28,7 +28,7 @@ struct PMealListPage: View {
     }
 
     var body: some View {
-        PMealPage(title: title, scene: scene, back: { model.adding ? model.cancelAdding() : model.show(.pick) },
+        PMealStepPage(title: title, scene: scene, back: { model.adding ? model.cancelAdding() : model.show(.pick) },
                   figureShown: !searching) {
             if let problem = model.listProblem {
                 PCWell {

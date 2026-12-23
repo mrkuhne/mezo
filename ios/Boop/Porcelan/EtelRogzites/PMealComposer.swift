@@ -131,7 +131,7 @@ struct PMealComposer: View {
     }
 
     private var pick: some View {
-        PMealPage(title: model.kind == .drink ? "Mit ittál?" : "Mit ettél?", scene: model.kind == .drink ? "kave" : "foto",
+        PMealStepPage(title: model.kind == .drink ? "Mit ittál?" : "Mit ettél?", scene: model.kind == .drink ? "kave" : "foto",
                   figureShown: !typing) {
             if !model.isOnline { PMealWellLine(symbol: "wifi.slash", text: "Nincs net · a telefonon tartom, és elküldöm, amint lesz") }
             if model.redated {
@@ -268,7 +268,7 @@ struct PMealComposer: View {
     // MARK: - Queued: kept on the phone
 
     private var queued: some View {
-        PMealPage(title: "Eltettem", scene: "nincsnet") {
+        PMealStepPage(title: "Eltettem", scene: "nincsnet") {
             if let data = model.photo, let image = UIImage(data: data) {
                 Color.clear.frame(maxWidth: .infinity).frame(height: 150)
                     .overlay { Image(uiImage: image).resizable().scaledToFill() }
@@ -307,7 +307,7 @@ struct PMealComposer: View {
 struct PMealComposerOffline: View {
     let onClose: () -> Void
     var body: some View {
-        PMealPage(title: "Most nem érem el", scene: "nincsnet") {
+        PMealStepPage(title: "Most nem érem el", scene: "nincsnet") {
             PCTile {
                 Text("Jelentkezz be újra, és utána rögzíthetsz.").font(PCFont.body).foregroundStyle(PC.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -333,7 +333,7 @@ struct PMealWorking: View {
     private var steps: [String] { MealScanView.steps(photo: image != nil) }
 
     var body: some View {
-        PMealPage(title: title, closable: false) {
+        PMealStepPage(title: title, closable: false) {
             VStack(spacing: 18) {
                 if let image {
                     GeometryReader { g in
