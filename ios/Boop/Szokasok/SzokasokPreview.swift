@@ -2,7 +2,8 @@ import Foundation
 import BoopCore
 
 #if DEBUG
-/// The Szokások fixtures for a `-preview` launch: `-szokasokPreview empty|complete` (default: a running morning).
+/// The Szokások fixtures for a `-preview` launch: `-szokasokPreview empty|complete|resting` (default: a running morning;
+/// `resting`: one habit rests in each chain, and the morning one is full).
 enum SzokasokPreview {
     static func primeCache(_ directory: URL) async {
         let day = HabitStore.dayString(Date())
@@ -12,9 +13,9 @@ enum SzokasokPreview {
 
     static func snapshot(day: String, mode: String) -> SzSnapshot {
         func def(_ key: String, _ chain: String, _ pos: Int, _ title: String, metric: String = "manual",
-                 derived: Bool = false, anchor: String? = nil, cheer: String? = nil) -> SzDef {
+                 derived: Bool = false, anchor: String? = nil, cheer: String? = nil, active: Bool = true) -> SzDef {
             SzDef(id: "pv-\(key)", habitKey: key, chainKey: chain, position: pos, title: title, mode: derived ? "DERIVED" : "MANUAL",
-                  metric: metric, anchorHabitKey: anchor, celebration: cheer)
+                  metric: metric, anchorHabitKey: anchor, celebration: cheer, isActive: active)
         }
         let morning = [
             def("wake", "reggeli", 0, "Ébredés időben", metric: "sleep_wake_window", derived: true),
@@ -28,10 +29,12 @@ enum SzokasokPreview {
             def("screen", "esti", 1, "Képernyő le"),
             def("bed", "esti", 2, "Lefekvés időben", metric: "bedtime_next_day", derived: true, anchor: "screen"),
         ]
-        let empty = mode == "empty"
+        let empty = mode == "empty", rests = mode == "resting"
+        let morningRest = rests ? [def("stretch", "reggeli", 5, "Nyújtás 5 percig", active: false)] : []
+        let eveningRest = rests ? [def("read", "esti", 3, "Tíz oldal könyv", active: false)] : []
         let catalog = SzCatalog(chains: [
-            SzChainDef(id: "pv-c1", chainKey: "reggeli", title: "Reggeli lánc", daypart: "MORNING", position: 0, defs: empty ? [] : morning),
-            SzChainDef(id: "pv-c2", chainKey: "esti", title: "Esti lánc", daypart: "EVENING", position: 1, defs: empty ? [] : evening),
+            SzChainDef(id: "pv-c1", chainKey: "reggeli", title: "Reggeli lánc", daypart: "MORNING", position: 0, defs: empty ? [] : morning + morningRest),
+            SzChainDef(id: "pv-c2", chainKey: "esti", title: "Esti lánc", daypart: "EVENING", position: 1, defs: empty ? [] : evening + eveningRest),
         ])
         let doneKeys: Set<String> = mode == "complete" ? Set(morning.map(\.habitKey)) : ["wake", "water", "weigh"]
         let rows = SzDay(date: day, habits: (morning + evening).map { d in

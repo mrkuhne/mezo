@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 /// One chain's editor (spec §4.6): rename, pause, reorder (the „Miután …" anchors follow), edit or delete a habit,
-/// „Új szokás ebbe a láncba". Every change goes to the server at once and the room refreshes.
+/// rest one for a while and bring it back („Most pihen"), „Új szokás ebbe a láncba". Every change goes to the server at once and the room refreshes.
 struct LancSzerkeszto: View {
     let store: HabitStore
     let chainKey: String
@@ -11,6 +11,7 @@ struct LancSzerkeszto: View {
     @State private var title = ""
     @State private var armedDelete: String?
     @State private var busy = false
+    @State private var tapped: String?                 // the habit whose change went out last: a failure is said there
     @State private var wizard: SzWizardLaunch?
 
     private var chain: SzChainView? { store.chains.first { $0.key == chainKey } }
@@ -23,10 +24,9 @@ struct LancSzerkeszto: View {
                     VStack(spacing: VK.gap) {
                         nameCard(c)
                         habitsCard(c)
+                        if !c.resting.isEmpty { restingCard(c) }
                         VKButton("Új szokás ebbe a láncba") { wizard = SzWizardLaunch.new(store, chainKey: c.key) }
-                        if let line = store.errorLine {
-                            Text(line).font(.footnote).foregroundStyle(VK.worse).frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                        if tapped == nil { failure }
                     }
                     .padding(.horizontal, 20)
                 }
@@ -37,9 +37,16 @@ struct LancSzerkeszto: View {
         .vkPageBar(onBack: { dismiss() })
         .navigationBarBackButtonHidden()
         .disabled(busy)
-        .onAppear { title = chain?.title ?? "" }
+        .onAppear { title = chain?.title ?? ""; store.clearError() }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
         .vkScheme()
+    }
+
+    @ViewBuilder private var failure: some View {
+        if let line = store.errorLine {
+            Text(line).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 
     private func head(_ c: SzChainView) -> some View {
@@ -83,7 +90,7 @@ struct LancSzerkeszto: View {
         RTCard(tint: c.hue.color) {
             Text("Sorrend").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
             if c.habits.isEmpty {
-                Text("Még nincs benne szokás.").font(.subheadline).foregroundStyle(VK.ink2)
+                Text(c.resting.isEmpty ? "Még nincs benne szokás." : "Most minden szokása pihen.").font(.subheadline).foregroundStyle(VK.ink2)
             }
             ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
                 if i > 0 { RTLine() }
@@ -108,14 +115,14 @@ struct LancSzerkeszto: View {
                 arrow("chevron.up", "Feljebb: \(h.title)", enabled: i > 0) { move(c, i, i - 1) }
                 arrow("chevron.down", "Lejjebb: \(h.title)", enabled: i < c.habits.count - 1) { move(c, i, i + 1) }
             }
-            HStack(spacing: 10) {
-                Button { wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c)) } label: {
-                    Text("Szerkesztem").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        .padding(.horizontal, 14).padding(.vertical, 8).background(Capsule().fill(VK.track))
-                }
-                .buttonStyle(.plain)
+            RTWrap(spacing: 10) {
+                pill("Szerkesztem") { wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c)) }
+                    .accessibilityLabel("Szerkesztem: \(h.title)")
+                pill("Pihenjen") { send(h) { await store.rest(h) } }
+                    .accessibilityLabel("Pihenjen: \(h.title)")
+                    .accessibilityHint("kimarad a napból, bármikor visszakapcsolhatod")
                 Button {
-                    if armed { armedDelete = nil; run { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) } }
+                    if armed { armedDelete = nil; run(at: h) { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) } }
                     else { withAnimation { armedDelete = h.key } }
                 } label: {
                     Text(armed ? "Biztosan törlöm" : "Törlöm").font(.subheadline.weight(.semibold))
@@ -124,11 +131,47 @@ struct LancSzerkeszto: View {
                         .background(Capsule().fill(armed ? VK.worse : VK.worse.opacity(0.15)))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(armed ? "Biztosan törlöm: \(h.title)" : "Törlöm: \(h.title)")
                 .accessibilityHint(armed ? "a szokás és a múltja törlődik" : "még egy koppintás kell a törléshez")
             }
             .padding(.leading, 38)
+            if tapped == h.key { failure.padding(.leading, 38) }
         }
         .padding(.vertical, 6)
+    }
+
+    private func restingCard(_ c: SzChainView) -> some View {
+        RTCard(tint: c.hue.color) {
+            Text("Most pihen").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
+            ForEach(Array(c.resting.enumerated()), id: \.element.key) { i, h in
+                if i > 0 { RTLine() }
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        VKGlossIcon(symbol: "circle", hue: c.hue.color, size: 11, art: h.art(c.hue)).frame(width: 28, height: 28)
+                            .opacity(0.6).accessibilityHidden(true)
+                        Text(h.title).font(.headline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    }
+                    if !c.isFull {
+                        pill("Visszakapcsolom") { send(h) { await store.wake(h, in: c) } }
+                            .accessibilityLabel("Visszakapcsolom: \(h.title)").padding(.leading, 38)
+                    }
+                    if tapped == h.key { failure.padding(.leading, 38) }
+                }
+                .padding(.vertical, 6)
+            }
+            Text(c.isFull ? "A lánc tele van. Ha egyet visszahoznál, előbb pihentess egy másikat."
+                          : "Nem számít bele a napba, a múltja megmarad.")
+                .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func pill(_ text: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
+                .padding(.horizontal, 14).padding(.vertical, 8).background(Capsule().fill(VK.track))
+        }
+        .buttonStyle(.plain)
     }
 
     private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -153,8 +196,8 @@ struct LancSzerkeszto: View {
     }
 
     private func move(_ c: SzChainView, _ from: Int, _ to: Int) {
-        let r = ChainEdit.move(c.habits, from: from, to: to)
-        run { client throws(PlanFetchError) in
+        let r = ChainEdit.move(c, from: from, to: to)
+        run(at: c.habits[from]) { client throws(PlanFetchError) in
             try await client.reorder(chainId: c.chainId, defIds: r.order)
             for (id, anchor) in r.anchorUpdates {
                 _ = try await client.updateDef(id: id, SzDefPatch(anchorHabitKey: anchor ?? ""))
@@ -162,10 +205,14 @@ struct LancSzerkeszto: View {
         }
     }
 
-    private func run(_ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
-        busy = true
+    private func run(at habit: SzHabitView? = nil, _ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
+        send(habit) { await store.apply(change) }
+    }
+
+    private func send(_ habit: SzHabitView?, _ change: @escaping () async -> Bool) {
+        busy = true; tapped = habit?.key
         Task {
-            _ = await store.apply(change)
+            _ = await change()
             busy = false
         }
     }

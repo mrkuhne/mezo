@@ -330,6 +330,17 @@ public final class HabitStore {
         return true
     }
 
+    /// Rests a habit for a while: out of the day, its past kept.
+    public func rest(_ habit: SzHabitView) async -> Bool {
+        await apply { client throws(PlanFetchError) in _ = try await client.updateDef(id: habit.defId, SzDefPatch(isActive: false)) }
+    }
+
+    /// Brings a resting habit back to its old place. A full chain wakes nothing: another has to rest first.
+    public func wake(_ habit: SzHabitView, in chain: SzChainView) async -> Bool {
+        guard !chain.isFull else { return false }
+        return await apply { client throws(PlanFetchError) in _ = try await client.updateDef(id: habit.defId, SzDefPatch(isActive: true)) }
+    }
+
     // MARK: Yesterday
 
     public var yesterdayKey: String { Self.dayString(clock().addingTimeInterval(-86_400)) }

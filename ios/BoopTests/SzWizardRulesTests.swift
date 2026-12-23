@@ -14,7 +14,7 @@ struct SzWizardRulesTests {
         let habits = (0..<n).map {
             #"{"key":"h\#($0)","defId":"d\#($0)","title":"Szokás \#($0)","position":\#($0),"derived":false,"metric":"manual","status":"pending","timing":"now","strengthPct":\#($0 == n - 1 ? 72 : 20)}"#
         }.joined(separator: ",")
-        let json = #"{"key":"\#(key)","chainId":"c-\#(key)","daypart":"\#(evening ? "EVENING" : "MORNING")","title":"T","hue":"\#(evening ? "evening" : "morning")","isActive":true,"habits":[\#(habits)]}"#
+        let json = #"{"key":"\#(key)","chainId":"c-\#(key)","daypart":"\#(evening ? "EVENING" : "MORNING")","title":"T","hue":"\#(evening ? "evening" : "morning")","isActive":true,"habits":[\#(habits)],"resting":[]}"#
         return try! JSONDecoder().decode(SzChainView.self, from: Data(json.utf8))
     }
     private func rules(_ step: Int, habits: Int = 2, _ change: (inout HabitDraft) -> Void = { _ in }) -> SzWizardRules {

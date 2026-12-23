@@ -5,7 +5,8 @@ import BoopDesign
 /// **One chain's editor in Porcelán** (row 29, `mezo-r36n9.421.25`): the same changes as `LancSzerkeszto` — rename,
 /// pause, reorder (the „Miután …" anchors follow), edit or delete a habit, „Új szokás ebbe a láncba" — each sent to the
 /// server at once. The name is typed in a well; the pause is a switch row; the habits are one tray, each row with its
-/// round up, down, pencil and bin; a bin asks once more before it deletes.
+/// round up, down, pencil, moon and bin; a bin asks once more before it deletes. The moon rests a habit at once (it loses
+/// nothing); the resting ones wait in their own tray, „Most pihen", each with „Visszakapcsolom".
 struct PLancSzerkesztoPage: View {
     let store: HabitStore
     let chainKey: String
@@ -14,6 +15,7 @@ struct PLancSzerkesztoPage: View {
     @State private var title = ""
     @State private var armedDelete: String?
     @State private var busy = false
+    @State private var tapped: String?                 // the habit whose change went out last: a failure is said there
     @State private var wizard: SzWizardLaunch?
     @FocusState private var naming: Bool
 
@@ -25,15 +27,20 @@ struct PLancSzerkesztoPage: View {
                 name(c)
                 pause(c)
                 order(c)
+                if !c.resting.isEmpty { resting(c) }
                 PCPrimaryButton("Új szokás ebbe a láncba", symbol: "plus") { wizard = SzWizardLaunch.new(store, chainKey: c.key) }
-                if let line = store.errorLine {
-                    Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
-                }
+                if tapped == nil { failure }
             }
         }
         .disabled(busy)
-        .onAppear { title = chain?.title ?? "" }
+        .onAppear { title = chain?.title ?? ""; store.clearError() }
         .fullScreenCover(item: $wizard) { l in SzokasVarazslo(store: store, draft: l.draft) { wizard = nil } }
+    }
+
+    @ViewBuilder private var failure: some View {
+        if let line = store.errorLine {
+            Text(line).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
+        }
     }
 
     // MARK: Name and pause
@@ -72,7 +79,7 @@ struct PLancSzerkesztoPage: View {
         VStack(alignment: .leading, spacing: 14) {
             PCGroupHead("Sorrend")
             if c.habits.isEmpty {
-                PCWell { Text("Még nincs benne szokás.").font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
+                PCWell { Text(c.resting.isEmpty ? "Még nincs benne szokás." : "Most minden szokása pihen.").font(PCFont.body).foregroundStyle(PC.ink2).frame(maxWidth: .infinity, alignment: .leading) }
             } else {
                 PCTray {
                     ForEach(Array(c.habits.enumerated()), id: \.element.key) { i, h in
@@ -104,11 +111,13 @@ struct PLancSzerkesztoPage: View {
                 PCRoundButton("pencil", label: "Szerkesztem: \(h.title)", size: 36) {
                     wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c))
                 }
+                PCRoundButton("moon.zzz", label: "Pihenjen: \(h.title)", size: 36) { send(h) { await store.rest(h) } }
+                    .accessibilityHint("kimarad a napból, bármikor visszakapcsolhatod")
                 Spacer(minLength: 0)
                 if armed {
                     PCSecondaryButton("Biztosan törlöm", symbol: "trash", destructive: true) {
                         armedDelete = nil
-                        run { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) }
+                        run(at: h) { cl throws(PlanFetchError) in try await cl.deleteDef(id: h.defId) }
                     }
                     .accessibilityHint("a szokás és a múltja törlődik")
                     PCRoundButton("xmark", label: "Mégsem törlöm", size: 36) { armedDelete = nil }
@@ -118,8 +127,38 @@ struct PLancSzerkesztoPage: View {
                 }
             }
             .padding(.leading, 44)
+            if tapped == h.key { failure.padding(.leading, 50) }
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
+    }
+
+    // MARK: The resting ones
+
+    private func resting(_ c: SzChainView) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            PCGroupHead("Most pihen")
+            PCTray {
+                ForEach(Array(c.resting.enumerated()), id: \.element.key) { i, h in
+                    if i > 0 { PCRule(inset: 66) }
+                    VStack(alignment: .leading, spacing: 8) {
+                        HStack(spacing: 12) {
+                            PCGlyphSeat(h.pcSymbol(c.hue), hue: PSz.hue(c.hue), size: 38).opacity(0.6)
+                            Text(h.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                            Spacer(minLength: 0)
+                        }
+                        if !c.isFull {
+                            PCSecondaryButton("Visszakapcsolom") { send(h) { await store.wake(h, in: c) } }
+                                .accessibilityLabel("Visszakapcsolom: \(h.title)")
+                                .padding(.leading, 50)
+                        }
+                        if tapped == h.key { failure.padding(.leading, 50) }
+                    }
+                    .padding(.horizontal, 16).padding(.vertical, 10)
+                }
+            }
+            PCSheetNote(c.isFull ? "A lánc tele van. Ha egyet visszahoznál, előbb pihentess egy másikat."
+                                 : "Nem számít bele a napba, a múltja megmarad.")
+        }
     }
 
     private func arrow(_ symbol: String, _ label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
@@ -137,8 +176,8 @@ struct PLancSzerkesztoPage: View {
     }
 
     private func move(_ c: SzChainView, _ from: Int, _ to: Int) {
-        let r = ChainEdit.move(c.habits, from: from, to: to)
-        run { client throws(PlanFetchError) in
+        let r = ChainEdit.move(c, from: from, to: to)
+        run(at: c.habits[from]) { client throws(PlanFetchError) in
             try await client.reorder(chainId: c.chainId, defIds: r.order)
             for (id, anchor) in r.anchorUpdates {
                 _ = try await client.updateDef(id: id, SzDefPatch(anchorHabitKey: anchor ?? ""))
@@ -146,10 +185,14 @@ struct PLancSzerkesztoPage: View {
         }
     }
 
-    private func run(_ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
-        busy = true
+    private func run(at habit: SzHabitView? = nil, _ change: @escaping (HabitClient) async throws(PlanFetchError) -> Void) {
+        send(habit) { await store.apply(change) }
+    }
+
+    private func send(_ habit: SzHabitView?, _ change: @escaping () async -> Bool) {
+        busy = true; tapped = habit?.key
         Task {
-            _ = await store.apply(change)
+            _ = await change()
             busy = false
         }
     }

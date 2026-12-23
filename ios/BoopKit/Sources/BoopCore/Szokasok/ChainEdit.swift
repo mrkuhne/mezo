@@ -25,4 +25,14 @@ public enum ChainEdit {
         }
         return (moved.map(\.defId), updates)
     }
+
+    /// The move in a chain where some habits rest. The server wants every living habit in the new order, so a resting one
+    /// goes along and keeps its own place; the links follow the running habits only.
+    public static func move(_ chain: SzChainView, from: Int, to: Int) -> (order: [String], anchorUpdates: [String: String?]) {
+        let r = move(chain.habits, from: from, to: to)
+        let resting = Set(chain.resting.map(\.defId))
+        var running = r.order.makeIterator()
+        let places = (chain.habits + chain.resting).sorted { $0.position < $1.position }
+        return (places.compactMap { resting.contains($0.defId) ? $0.defId : running.next() }, r.anchorUpdates)
+    }
 }

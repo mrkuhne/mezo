@@ -54,7 +54,7 @@ struct PSzokasokPage: View {
         .navigationDestination(item: $editChain) { k in PLancSzerkesztoPage(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in PSzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         #if DEBUG
-        // stills: `-pSzOpen habit|lanc|javasol|wizard|edit` opens that screen over the page
+        // stills: `-pSzOpen habit|lanc|lancEste|javasol|wizard|edit` opens that screen over the page
         .task {
             guard !debugOpened, let what = UserDefaults.standard.string(forKey: "pSzOpen") else { return }
             debugOpened = true
@@ -62,6 +62,7 @@ struct PSzokasokPage: View {
             switch what {
             case "javasol": javasol = true
             case "lanc": editChain = store.chains.first?.key
+            case "lancEste": editChain = store.chains.last?.key
             case "wizard": wizard = SzWizardLaunch.new(store)          // row 29b's stills
             case "edit":
                 if let c = store.chains.first, let h = c.habits.last { wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c)) }
