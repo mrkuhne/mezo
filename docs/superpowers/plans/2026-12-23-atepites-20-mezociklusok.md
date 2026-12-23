@@ -126,3 +126,7 @@ Ticked on home, library, details, report and weekly review: 1, 2, 3, 4, 5, 6, 7,
 - The details' menu is a short sheet (it was half empty), full height again at the accessibility sizes.
 - An error over the foot's buttons stands on its own card, because the page scrolls under it.
 - The details' lead button says „Pillanat…" while it works; „Indul…" was wrong while deleting.
+- The independent review found four shown fields missing that were not among the seven drops; all are back: the start date of a
+  running or paused block, how often a template has run, „nincs jelentés” on a closed run, the finished weeks in the report.
+- The home's rows wait up to 1.5 seconds for the weekly card, and a late card comes under them.
+- The weekly proposal is read again after a resume, and a closed run tints only the weeks it really finished.

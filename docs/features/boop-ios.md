@@ -2742,6 +2742,27 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
   `-receptState`, `-peoDoor`, `-peoLog`.
 
+### Porcelán Mezociklusok — home, details, report, library, weekly review (row 20, `mezo-r36n9.421.60`, 2026-12-23)
+
+- **Door:** `MezoHomePage`, `MezoDetailPage`, `MezoReportPage`, `MezoLibrarySheet` + `MezoPickSheet`, `MezoStatSheet`, `WeekReviewDeck` and
+  `WeekReviewEntrance` pick the face in their own `body` (`porcelainFace` in `ios/Boop/Porcelan/Mezociklusok/`, prefix `PMc`), so
+  the Edzés tab's card, the library, the old area page and the details' report row all land on it.
+- **No fork:** the faces read the old views' state, `MezociklusokModel`, `MezoReportModel` and `WeekReviewModel`; every write is the
+  old one. Pure words and rules are in `PMcWords` (standing, week title and line, result, `reviewKey`, `now`).
+- **Weekly proposal on the home:** `loadWeekReview` runs at every arrival and whenever `PMcWords.reviewKey` changes (nil while
+  paused, because a paused and a running block share an id). A fresh answer never replaces a model that is sending, was answered
+  or is open meanwhile. `PMcReviewPlace` keeps the rows from moving: a bone for 1.5 s, then a late card goes under them.
+- **The bar:** `pcOwnFoot()` (`PCOwnFoot.swift`) adds the page to `PCChromeState.footed`; `PorcelanShell` hides the bar while it is
+  not empty. Needed on pages pushed **inside** a tab, which are not `ShellPage`s; the home and the details put it on
+  `BlockBuilderPage` too.
+- **Rutin on:** starting, restarting, closing and deleting on the home, and the library's „Atlas javasol egy újat” and „Éves terv”
+  doors, show only while the Rutin is off (`PMcWords.newBlockDoors`).
+- **Not rebuilt:** `BlockLoadPage` („Izmok ezen a héten”), reachable only from the old area page (`mezo-r36n9.421.69`).
+- **Dropped on the owner's word (#306):** the list of 7 is in
+  [`2026-12-23-atepites-20-mezociklusok`](../superpowers/plans/2026-12-23-atepites-20-mezociklusok.md).
+- **Tests:** `BoopTests/MezociklusokPorcelanTests.swift`. **Stills:** `-porcelan YES -previewMezo
+  list|detail|detailClosed|report|paused|pausedLong|plannedOnly|empty|offline`, `-previewBlokk YES -previewBlokkOpen het`.
+
 ### Porcelán Receptek — the recipe list and the ways a recipe comes in (row 14b, `mezo-r36n9.421.61`, 2026-12-23)
 
 - **Doors:** `KajaRoot.Sub.recipes` (`ios/Boop/Kaja/KajaPage.swift`) shows `PRecipesPage`. It opens from „Receptek" under
