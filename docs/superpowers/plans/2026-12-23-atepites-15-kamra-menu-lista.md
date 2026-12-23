@@ -10,7 +10,8 @@
 - **The doors are the old views' bodies**, shared by every caller; each picks its new face on `PorcelanLook.on`, the
   old body stays as it was: `PantryAddSheet` (`Etel/PantryAdd.swift`), `PantryItemDetailSheet`
   (`Etel/PantryItemDetail.swift`), `EtelMenuPage` (`Etel/EtelMenu.swift`), `EtelListPage` (`Etel/EtelList.swift`).
-  The pantry page itself is a destination of `KajaPage`, opened by a „Kamra" door on `PEtelPage`.
+  The pantry page itself is a destination of `KajaPage`, opened by a „Kamra" door on `PEtelPage`,
+  beside row 14b's „Receptek", right under the search (the owner's answer in row 14b's session, 2026-12-23).
 - **New, in `ios/Boop/Porcelan/KamraMenu/`:** `PKamraPage` (shelf, search, catalog, overview), `PKMItemPage` (a food,
   its label and allergen sheets), `PKMAdd` (four ways, barcode, link, label photo, reading, confirm), `PHetiMenuPage`
   (week, day strip, meal cards, swap), `PBevasarlasPage` (list, earlier lists, staples), `PKMParts` (pure builders).
