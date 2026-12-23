@@ -54,6 +54,17 @@ struct PreviewTransport: ClientTransport {
         if let f = UserDefaults.standard.string(forKey: "previewFail"), f.split(separator: ",").map(String.init).contains(operationID) {
             throw URLError(.notConnectedToInternet)
         }
+        // `-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin` (mezo-r36n9.421.62): the food-setting sheets cannot
+        // be read / saved / previewed, there is no goal to count from, or the Rutin holds the protein too.
+        switch (UserDefaults.standard.string(forKey: "previewFoodSettings"), operationID) {
+        case ("loadfail", "getDietSettings"), ("loadfail", "getFuelSettings"), ("savefail", "setDietSettings"),
+             ("savefail", "setFuelSettings"), ("previewfail", "previewDietSettings"): throw URLError(.notConnectedToInternet)
+        case ("nogoal", "previewDietSettings"):
+            return Self.json(#"{"kcal":2200,"proteinG":150,"carbsG":250,"fatG":67,"source":"default"}"#)
+        case ("rutin", "getDietSettings"):
+            return Self.json(#"{"splitPreset":"high_carb","proteinTier":"moderate","proteinGkgX10":18,"waterMl":2500,"fiberG":30,"dayTypeShiftKcal":0,"learningEnabled":true}"#)
+        default: break
+        }
         // `-etelDay error|deletefail` (mezo-r36n9.184): the Étel day and plan fail / the meal delete is refused.
         let etelDay = UserDefaults.standard.string(forKey: "etelDay")
         if etelDay == "error", ["getFuelDay", "getFuelPlan"].contains(operationID) { return (HTTPResponse(status: .internalServerError), nil) }
