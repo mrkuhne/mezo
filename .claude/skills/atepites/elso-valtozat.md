@@ -106,6 +106,10 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
 - **Edzés eleje és vége** (#300): the closing on one page of equal titled parts instead of two steps; a card shows the
   name, the kind and a taken check, its numbers and the reason one tap away, in whole Hungarian sentences.
 
+- **Blokképítő** (#309): numbers of different kinds side by side in their own coloured pills („nagyon összefolynak"); no line
+  under an icon's sentence („megint csak nem kell subtitle": checks 4 and 5 again); a list he must fix is editable where it
+  is shown; every count on a page speaks of the same week.
+
 ## 5. When you are unsure
 
 Do not guess and ship. He likes to think along: bring two or three options with your pick, and how leading apps

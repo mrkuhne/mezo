@@ -2701,7 +2701,7 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   Hangsúly (`PRVBudget` heti keret, `PRVTierRow`/`PRVTierSwitch`, „Mit jelentenek?" sheet) and Program
   (`PRVCandidate` with `PRVDayBars`, failure with „Újra") on the shared `NewBlockModel`; Jóváhagyás (`PRVRutinLead`
   with the week marks, one row per part that opens its step, the approve); building and finale. Steps 9–11 embed
-  today's `BlockBuilderPage` (row 21).
+  the block builder (`PBlokkPage` since row 21).
 - **Étel, Alvás, Láncaid (steps 12–21, row 28b):** `PRVEtel.swift` (Arány: the day's four values live over six styles
   with their split drawn, own ratio with `PCScale`; Hatás: the week as columns; the Étel show page `pc-ind-konyha`;
   Étkezés: the verdict on his day, 3–6 keys), `PRVCelok.swift` (goals, the „Napi célok és korlátok" sheet,
@@ -2760,6 +2760,24 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `BoopTests/PEtelTobbiTests.swift`. **Stills:** `-porcelan YES -previewTestadatok page -tdSheet diet|rhythm
   [-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin] [-rutinEnabled NO]`, `-previewRutin pwizard -rutinStep 13`.
 - **Dropped on the owner's word (#308):** listed in [`2026-12-23-atepites-16-etel-tobbi`](../superpowers/plans/2026-12-23-atepites-16-etel-tobbi.md).
+
+### Porcelán Blokképítő — Izmok, Napok, Mezociklus, Egyedi edzés (row 21, `mezo-r36n9.421.63`, 2026-12-23)
+
+- **Door:** `BlockBuilderPage.body` (`PorcelanLook.on` → `PBlokkPage`, else `classicFace`), so every caller lands there:
+  `EdzesRoom`, `MezoHomePage`, `MezoDetailPage`, `EdzesFulLayers` (Egyedi edzés), `BoopTabView`, the old and the new Rutin
+  wizard (steps 9–11). Folder `ios/Boop/Porcelan/Blokkepito/`.
+- **No fork:** `BlockBuilderModel`, `BlockDraft`, `EditorRules`, `PlanBudget`, `DayEditUI` are shared; both faces save the same body.
+- **Izmok:** the lead card (how many muscles are out, the first week's sets against what fits), what „Igazítsd a sávba" would
+  change, one tile per muscle. A muscle's sheet holds the level, the band, its exercises by day (edit, swap, delete, add),
+  the missing movement and the weeks.
+- **Napok:** the week strip, the day's card, exercise cards with three read-only numbers (sets, reps, reserve). A tap opens
+  the drawer: steppers, live effects and advice from `BoopCore/Train/PlanAdvisor.swift` (rules on the phone, no AI, no
+  request; sets follow the server's own proposal), start weight, video, reset to the style.
+- **Mezociklus:** weeks as columns (tap one to make it the light week), style, minutes, techniques, weekly review.
+- **Tests:** `BoopTests/BlokkepitoPorcelanTests.swift`, `BoopCoreTests/PlanAdvisorTests.swift`. **Stills:** `-porcelan YES
+  -previewBlokk YES -previewBlokkOpen epito [-previewBlokkTab napok|mezociklus] [-previewBlokkMinutes 60]
+  [-previewBlokkEdit …] [-previewBlokkState offline|error|saveFail|…]`, `-previewEgyedi YES|uj`.
+- **Dropped on the owner's word (#309):** listed in [`2026-12-23-atepites-21-blokkepito`](../superpowers/plans/2026-12-23-atepites-21-blokkepito.md).
 
 ### Porcelán Mezociklusok — home, details, report, library, weekly review (row 20, `mezo-r36n9.421.60`, 2026-12-23)
 

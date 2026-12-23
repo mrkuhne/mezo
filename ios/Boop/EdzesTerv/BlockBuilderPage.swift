@@ -67,6 +67,16 @@ struct BlockBuilderPage: View {
 
     var body: some View {
         Group {
+            if PorcelanLook.on {
+                PBlokkPage(model: model, mode: mode, wizard: wizard, custom: custom, onNewBlock: onNewBlock, onClose: onClose)
+            } else { classicFace }
+        }
+        .task { if model.phase == .loading, model.draft == nil { await model.load() } }
+        .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }
+    }
+
+    private var classicFace: some View {
+        Group {
             switch model.phase {
             case .loading:
                 PlanStateView(title: custom == nil ? "Betöltöm a mezociklust" : "Betöltöm az edzést",
@@ -88,8 +98,6 @@ struct BlockBuilderPage: View {
                 ready
             }
         }
-        .task { if model.phase == .loading, model.draft == nil { await model.load() } }
-        .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }
         .vkScheme()
     }
 

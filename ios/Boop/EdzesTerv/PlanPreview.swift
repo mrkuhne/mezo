@@ -12,7 +12,7 @@ import BoopDesign
 //   -previewBlokk YES                      the entrance (Edzés · Blokk card)
 //   -previewBlokkOpen epito|het            straight into the builder / the review deck
 //   -previewBlokkTab napok|blokk           the builder's tab
-//   -previewBlokkState empty|loading|error|offline|applied
+//   -previewBlokkState empty|loading|error|offline|applied|saveFail
 //   -previewBlokkSuggest fail              the add/swap suggestions read answers 503
 //   -previewBlokkEdit default|menu|settings|add|addEmpty|swap|undo|empty|locked|confirm   the Napok day editor's states
 //                                          (add: two sub-muscles picked, addEmpty: none)
@@ -239,6 +239,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         let first = (block["days"] as? [[String: Any]])?.first?["exercises"] ?? []
         return ["id": Self.customId, "name": "Gyors felsőtest", "exercises": first]
     }
+    private var template: [String: Any]?
     private var proposalStatus = UserDefaults.standard.string(forKey: "previewBlokkState") == "applied" ? "auto_applied" : "pending"
     private var decisions: [String: String] = [:]
 
@@ -250,6 +251,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         if operationID == "startMesoTemplate", UserDefaults.standard.string(forKey: "previewUjBlokkStart") == "fail" {
             return (HTTPResponse(status: .serviceUnavailable), nil)
         }
+        // -previewBlokkState saveFail: everything loads, only the save itself fails.
+        if state == "saveFail", request.method == .put { return (HTTPResponse(status: .serviceUnavailable), nil) }
         if operationID == "getBlockExerciseSuggestions", UserDefaults.standard.string(forKey: "previewBlokkSuggest") == "fail" {
             return (HTTPResponse(status: .serviceUnavailable), nil)
         }
@@ -277,6 +280,10 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 return w
             case "deleteCustomWorkout": return [String: Any]()
             case "getExerciseCatalog": return Self.catalog
+            case "getExerciseRecords":
+                return [("Chest Supported Row", 62.5, 8), ("Cable Lateral Raise", 10, 12), ("Lat Pulldown · Neutral", 65, 9), ("Leg Press", 150, 10)].map { n, kg, reps in
+                    ["name": n, "sessionCount": 6, "recentTopSets": [["weightKg": kg, "reps": reps, "date": "2026-08-10"]]] as [String: Any]
+                }
             // The technique video save (mezo-r36n9.234): the row as saved, editable.
             case "setExerciseVideo":
                 guard let id = request.path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }
@@ -288,7 +295,16 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 let split = sent?["split"] as? String ?? "ul"
                 let c = Self.candidates(sent ?? [:])["candidates"] as? [[String: Any]] ?? []
                 return ["template": c.first { $0["splitKey"] as? String == split }?["template"] ?? [:], "llmUsed": false]
-            case "createMesoTemplate": return ["id": "7e000000-0000-4000-8000-0000000000aa"]
+            // Kept, so the wizard's builder steps find a saved program under the new id (mezo-r36n9.421.63).
+            case "createMesoTemplate":
+                var t = templates("").first ?? [:]
+                t["id"] = "7e000000-0000-4000-8000-0000000000aa"
+                template = t
+                return t
+            case "updateMesoTemplate":
+                if let sent { template = sent.merging(["id": "7e000000-0000-4000-8000-0000000000aa"]) { $1 } }
+                return template ?? [:]
+            case "listMesoTemplates": return template.map { [$0] } ?? []
             case "startMesoTemplate":
                 EvesTervPreviewServer.started(yearBlockId: sent?["yearBlockId"] as? String)
                 var b = block; b["status"] = (sent?["status"] as? String) ?? "planned"; b["currentWeek"] = 1
@@ -640,6 +656,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             ["id": String(format: "c0000000-0000-4000-8000-%012d", 100 + n), "name": e.0, "muscle": e.1, "type": e.2,
              "stability": e.3 ? "stable" : "free", "lengthenedFriendly": false,
              "gear": e.3 ? ["machine"] : [e.2 == "compound" ? "barbell" : "dumbbell"],
+             "secondaryMuscles": e.0 == "Chest Supported Row" ? ["biceps", "shoulder"] : [],
              "challengeAllowed": e.2 != "plyo" && !(e.2 == "compound" && !e.3),
              "allowedTechniques": e.0 == "Hammer Curl" ? ["myo", "rest_drop", "drop"]
                 : e.0 == "Hip Thrust" ? ["top_pause"]
@@ -674,7 +691,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         ("Single-Arm Pushdown", "triceps-medial", "isolation", true), ("Hack Squat", "quad", "compound", true),
         ("Leg Extension", "quad", "isolation", true), ("Leg Curl", "ham", "isolation", true),
         ("Machine Hip Abduction", "glute", "isolation", true), ("Cable Kickback", "glute", "isolation", true),
-        ("Seated Calf Raise", "calf", "isolation", true), ("Cable Crunch", "core", "isolation", true)]
+        ("Seated Calf Raise", "calf", "isolation", true), ("Cable Crunch", "core", "isolation", true),
+        ("Chest Supported Row", "back-mid", "compound", true), ("Cable Lateral Raise", "shoulder-side", "isolation", true)]
 
     /// FIXTURE for the add/swap read: real catalogue names, reasons only from the server's fixed phrase table
     /// (`SubstituteReason`). Swap: five for the back (the approved spike's picks), else three of the muscle. Add: the
