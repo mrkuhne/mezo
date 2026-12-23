@@ -237,7 +237,7 @@ enum BedtimeTime {
 /// The words around the reminder.
 enum BedtimeText {
     static let off = "Lefekvés-emlékeztető kikapcsolva"
-    static let denied = "Rendben, nem zavarlak. Ha mégis kéred, a Beállításokban engedélyezd a Boop értesítéseit."
+    static let denied = "Rendben, nem zavarlak. Ha mégis kéred, a Beállításokban engedélyezd az Atlas értesítéseit."
     static let noTarget = "Még nincs lefekvési célod, így nem tudok időben szólni."
     static let settings = "Beállítások"
     static let failed = "Most nem sikerült beállítani, próbáld újra egy kicsit később."

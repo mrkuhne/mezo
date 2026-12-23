@@ -24,10 +24,10 @@ struct BackfillStep: View {
                     }
                     .accessibilityElement(children: .combine)
                 } else {
-                    failure("Nem látok adatot az Egészségből.", "Nézd meg: Egészség app › Megosztás › Appok › Boop, és kapcsold be.")
+                    failure("Nem látok adatot az Egészségből.", "Nézd meg: Egészség app › Megosztás › Appok › Atlas, és kapcsold be.")
                 }
                 if link.sync.calendarFailed { note("A naptáradat most nem tudtam elküldeni — a következő megnyitáskor újra próbálom.") }
-                if link.calendarAccess == .denied { note("A naptárhoz nincs engedélyem — itt kapcsolhatod be: Beállítások › Boop › Naptárak.") }
+                if link.calendarAccess == .denied { note("A naptárhoz nincs engedélyem — itt kapcsolhatod be: Beállítások › Atlas › Naptárak.") }
                 VKButton("Tovább", action: onDone).padding(.top, 6)
             case .failed(let error):
                 failure("Megakadtam.", syncErrorText(error))

@@ -207,7 +207,7 @@ struct BarcodeScanView: View {
                 } else {
                     VStack(spacing: 8) {
                         NKGlyph("search-ink", VK.fg.opacity(0.7), size: 26).accessibilityHidden(true)
-                        Text("A kamera most nem érhető el, ezért a kódot beírhatod alul. Ha engedélyezni akarod, a Beállítások › Boop alatt kapcsolhatod be.")
+                        Text("A kamera most nem érhető el, ezért a kódot beírhatod alul. Ha engedélyezni akarod, a Beállítások › Atlas alatt kapcsolhatod be.")
                             .nkFont(13).foregroundStyle(VK.fg.opacity(0.75)).multilineTextAlignment(.center)
                             .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 20)
                     }
