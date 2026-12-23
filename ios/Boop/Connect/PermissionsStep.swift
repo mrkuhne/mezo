@@ -15,7 +15,7 @@ struct PermissionsStep: View {
             VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Apple Egészség", tags: [VKTag("alvás, mozgás, pulzus")])
             VKTagRow(icon: "calendar", hue: VK.alvas2, title: "Naptár", tags: calendarTags(link.calendarAccess))
             if link.calendarAccess == .denied {
-                Text("A naptárat itt kapcsolhatod be: Beállítások › Boop › Naptárak.")
+                Text("A naptárat itt kapcsolhatod be: Beállítások › Atlas › Naptárak.")
                     .font(.footnote.weight(.medium)).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
             }

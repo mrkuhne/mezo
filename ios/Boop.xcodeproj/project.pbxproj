@@ -224,15 +224,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "$(BOOP_APP_ENTITLEMENTS:default=Boop.entitlements)";
 				INFOPLIST_FILE = "Boop-Info.plist";
-				INFOPLIST_KEY_NSCameraUsageDescription = "A Boop a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet a Boop elemzi, és a naplódban marad.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A Boop a naptáradból látja, mennyi időd marad edzésre és evésre.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "A Boop az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Boop a hangodat csak arra használja, hogy leírja, amit mondasz.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Boop a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Az Atlas a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet az Atlas elemzi, és a naplódban marad.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Az Atlas a naptáradból látja, mennyi időd marad edzésre és evésre.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Az Atlas az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Az Atlas a hangodat csak arra használja, hogy leírja, amit mondasz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Az Atlas a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Boop;
+				INFOPLIST_KEY_CFBundleDisplayName = Atlas;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -251,15 +251,15 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = "$(BOOP_APP_ENTITLEMENTS:default=Boop.entitlements)";
 				INFOPLIST_FILE = "Boop-Info.plist";
-				INFOPLIST_KEY_NSCameraUsageDescription = "A Boop a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet a Boop elemzi, és a naplódban marad.";
-				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "A Boop a naptáradból látja, mennyi időd marad edzésre és evésre.";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "A Boop az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "A Boop a hangodat csak arra használja, hogy leírja, amit mondasz.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "A Boop a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Az Atlas a kamerával lefotózza az étkezésedet, a termék címkéjét vagy a vonalkódját, hogy ki tudja számolni, mit ettél. A képet az Atlas elemzi, és a naplódban marad.";
+				INFOPLIST_KEY_NSCalendarsFullAccessUsageDescription = "Az Atlas a naptáradból látja, mennyi időd marad edzésre és evésre.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Az Atlas az alvásodból, a mozgásodból, a pulzusodból, a testsúlyodból és a hangulatodból mondja meg, milyen napod lesz.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Az Atlas a hangodat csak arra használja, hogy leírja, amit mondasz.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Az Atlas a telefonon írja le, amit mondasz, hogy a napod mellé kerüljön.";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Boop;
+				INFOPLIST_KEY_CFBundleDisplayName = Atlas;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
@@ -336,7 +336,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				CODE_SIGN_ENTITLEMENTS = BoopWidgets.entitlements;
 				INFOPLIST_FILE = "BoopWidgets-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Boop;
+				INFOPLIST_KEY_CFBundleDisplayName = Atlas;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -362,7 +362,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				CODE_SIGN_ENTITLEMENTS = BoopWidgets.entitlements;
 				INFOPLIST_FILE = "BoopWidgets-Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = Boop;
+				INFOPLIST_KEY_CFBundleDisplayName = Atlas;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

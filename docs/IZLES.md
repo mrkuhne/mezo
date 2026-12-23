@@ -5,7 +5,7 @@
 > Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-21.
 
 ## Így néz ki most az app (a fő ágon)
-- **Név:** Atlas (2026-12-17). A régi feliratokban és a kezdőképernyőn még Boop áll, a csere jegye `mezo-r36n9.421`.
+- **Név:** Atlas (2026-12-17). A telefonon is ez a neve 2026-12-23 óta (ikon, widgetek, engedélykérések; #315). Csak a régi kinézet feliratai mondanak még Boopot, a csere jegye `mezo-r36n9.421`.
 - **Alsó sáv:** Ma · Napló · Edzés · Test, külön „+”, felette a kérdező sáv; görgetéskor egy sorba csukódik (`VilagosShell.swift`).
 - **Kinézet:** a „Világos” készlet (`BoopKit/Sources/BoopDesign/Vilagos/`, `VK…`): alapból sötét (#202), kapcsolható világosra (#205), párnás kártyák, körgyűrűk saját színnel: Terhelés narancs, Regeneráció zöld, Alvás lila.
 - **Oldalritmus:** teljes szélességű jelenetek és lapozható sorok; kártya csak ott, ahol sok az adat (#219). A jelenetek széle beleolvad az oldalba (#220).
