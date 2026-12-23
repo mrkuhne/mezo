@@ -23,14 +23,18 @@ struct PHetiMenuPage: View {
             PCPageLead("Heti menü", scene: "fozes")
             if let store, let o = store.overview {
                 week(store.menu, o)
-                    .task { await store.menu.loadMenu() }
             } else if store?.empty == true {
                 PKMNote(text: "A heti menü a Rutinodhoz tartozik. Ha felépíted a Rutinod a Ma oldalon, itt lesz a menüd.")
             } else if let problem = store?.problem {
-                PKMNote(text: evadErrorText(problem), action: "Újra", symbol: "arrow.clockwise") { Task { await store?.load(force: true) } }
+                PKMNote(text: evadErrorText(problem), action: "Újra", symbol: "arrow.clockwise") { Task { await store?.load(force: true); await loadMenu() } }
             } else {
-                PKMBones(count: 3, tiles: false).task { await store?.load() }
+                PKMBones(count: 3, tiles: false)
             }
+        }
+        // On the page, not on its content: a changing state would start (and cut off) a second load.
+        .task(id: store == nil) {
+            if store?.overview == nil { await store?.load() }
+            await loadMenu()
         }
         .refreshable { await store?.menu.loadMenu(force: true) }
         .sheet(item: $swapMeal) { meal in
@@ -44,6 +48,11 @@ struct PHetiMenuPage: View {
             swapMeal = store?.menu.week?.days.last?.meals.first { $0.recipeId != nil }
         }
         #endif
+    }
+
+    private func loadMenu() async {
+        guard let store, !store.empty else { return }
+        await store.menu.loadMenu()
     }
 
     // MARK: The week

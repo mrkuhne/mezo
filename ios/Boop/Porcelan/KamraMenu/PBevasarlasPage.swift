@@ -29,8 +29,10 @@ struct PBevasarlasPage: View {
             PCRoundButton("clock.arrow.circlepath", label: "Korábbi listák", size: 40) { sub = .past }
         } content: {
             PCPageLead("Bevásárlólista", scene: "bevasarlas")
-            if let menu = store?.menu { content(menu).task { await menu.loadList() } }
+            if let menu = store?.menu { content(menu) }
         }
+        // On the page, not on its content: a changing state would start (and cut off) a second load.
+        .task(id: store == nil) { await store?.menu.loadList() }
         .refreshable { await store?.menu.loadList(force: true) }
         .navigationDestination(item: $sub) { s in
             Group {
