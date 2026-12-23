@@ -93,6 +93,12 @@ final class MealComposerModel {
     private(set) var listProblem: String?
     /// When the owner says he ate, if not now (a meal logged afterwards). nil = now.
     private(set) var chosenAt: Date?
+    /// The draft is a card's: it carries the moment of its capture until he picks another one.
+    private(set) var keepsCardMoment = false
+    /// A capture that failed earlier is being redone: without a pick it keeps its own old moment.
+    var redoesOldCapture: Bool { capturedOverride != nil }
+    /// The stamp is this moment: nothing picked, and no earlier capture's time rides along.
+    var isNow: Bool { chosenAt == nil && !keepsCardMoment && !redoesOldCapture }
     /// A draft is open and the owner is adding one more thing to it (a recipe, a shelf food, a scanned product, more
     /// words or a photo): what he picks joins the draft instead of replacing it.
     private(set) var adding = false
@@ -166,6 +172,7 @@ final class MealComposerModel {
         chosenAt = date.map { min(now, max(earliestTime, $0)) }
         capturedAt = stamp()
         redated = false
+        keepsCardMoment = false
         if draft != nil {
             draft?.date = dayString(capturedAt)
             draft?.slot = slot(at: capturedAt)
@@ -368,6 +375,7 @@ final class MealComposerModel {
         capturedAt = card.capturedAt
         // The server refuses a day more than a week back: the meal is dated today, and the sheet says so.
         if card.isTooOld(now: clock(), calendar: calendar) { capturedAt = clock(); d.date = dayString(capturedAt); redated = true }
+        keepsCardMoment = !redated
         draft = d; self.photo = photo
         clientRef = card.id; cardId = card.id; adopted = true; parkedPhotoRef = card.photoRef
         stage = .draft
@@ -611,6 +619,8 @@ extension MealComposerModel {
         let day = try? await food.day(BoopClock.now())
         if let id = day?.meals.first(where: \.hasPhoto)?.id, let bytes = try? await food.photo(mealId: id) { await setPhoto(bytes) }
         text = "csirke rizzsel, kb. másfél adag, kevés olajjal"
+        // `failed`: the picture could not be read; his photo and words are still there
+        if which == "failed" { problem = "Most nem sikerült kiszámolnom. Próbáld újra, vagy írd le másképp."; return }
         if which == "scan" || which == "draft" {
             if which == "scan" { minWorking = .seconds(20) }
             await submit()

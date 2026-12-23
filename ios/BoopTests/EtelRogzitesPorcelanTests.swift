@@ -45,6 +45,42 @@ import BoopDesign
         #expect(PMealWhenRow.label(slot: "Reggeli", at: earlier, now: false) == "Reggeli · ma 00:05")
     }
 
+    /// „Most" only for a stamp that is now: a card opened later keeps its capture's moment until he picks another.
+    @Test func anEarlierCaptureNeverSaysNow() {
+        let earlier = Date().addingTimeInterval(-5 * 3600)
+        let draft = MealDraft(date: "2026-12-21", slot: "breakfast", title: nil, items: [])
+        let day = DateFormatter(); day.locale = Locale(identifier: "en_US_POSIX"); day.dateFormat = "yyyy-MM-dd"
+        func card(_ at: Date, _ state: PendingDraft.State) -> PendingDraft {
+            PendingDraft(id: UUID(), capturedAt: at, date: day.string(from: at), text: nil, barcode: nil, photoRef: nil, state: state)
+        }
+        let fresh = model(); #expect(fresh.isNow)
+        fresh.setTime(earlier); #expect(!fresh.isNow)
+        fresh.setTime(nil); #expect(fresh.isNow)
+        let adopted = model(); adopted.adopt(card(earlier, .ready(draft)), photo: nil)
+        #expect(!adopted.isNow && adopted.capturedAt == earlier)
+        adopted.setTime(nil); #expect(adopted.isNow)
+        let tooOld = model(); tooOld.adopt(card(Date().addingTimeInterval(-9 * 86400), .ready(draft)), photo: nil)
+        #expect(tooOld.isNow && tooOld.redated, "dated today, and the sheet says so")
+        let failed = model(); failed.adoptFailed(card(earlier, .failed("x")), photo: nil)
+        #expect(!failed.isNow && failed.redoesOldCapture)
+    }
+
+    /// The amount is typed over a field that also holds the unit and grouping spaces.
+    @Test func aTypedAmountKeepsItsNumber() {
+        #expect(PMealServingPage.amount("250 g") == 250)
+        #expect(PMealServingPage.amount("1\u{00A0}250 ml") == 1250)
+        #expect(PMealServingPage.amount("12,5") == 12.5)
+        #expect(PMealServingPage.amount(" g") == nil)
+    }
+
+    /// Return in a line's name never becomes part of the saved name.
+    @Test func returnNeverBreaksALinesName() {
+        #expect(PMealDraftLine.typedName("csirke\n", was: "csirke") == "csirke")
+        #expect(PMealDraftLine.typedName("csir\nke", was: "csirke") == "csirke")
+        #expect(PMealDraftLine.typedName("barna\nrizs", was: "") == "barna rizs")
+        #expect(PMealDraftLine.typedName("csirkemell", was: "csirke") == "csirkemell")
+    }
+
     /// Four equal values; a value the label lacks reads „–", never a made-up zero, and VoiceOver hears it in words.
     @Test func macroTilesNeverMakesUpAZero() {
         #expect(PMealMacroTiles.text(.kcal, 612.4) == "612 kcal")

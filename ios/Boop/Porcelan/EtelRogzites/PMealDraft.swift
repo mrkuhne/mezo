@@ -24,7 +24,7 @@ struct PMealDraftPage: View {
     private var photo: UIImage? { model.photo.flatMap(UIImage.init(data:)) ?? cardPhoto }
 
     var body: some View {
-        PMealStepPage(title: title, hero: model.draft.map { AnyView(PMealPlateHero(step: title, draft: $0, photo: photo, figureShown: !typing.wrappedValue)) }) {
+        PMealStepPage(title: title, closable: !model.saving, hero: model.draft.map { AnyView(PMealPlateHero(step: title, draft: $0, photo: photo, figureShown: !typing.wrappedValue)) }) {
             if let draft = model.draft {
                 PMealWhenRow(model: model)
                 if model.redated {
@@ -40,12 +40,15 @@ struct PMealDraftPage: View {
                 more
             }
         } foot: {
+            VStack(spacing: 8) {
+            if let savingProblem { PMealProblem(text: savingProblem) }
             HStack(alignment: .bottom, spacing: 12) {
                 if !model.isEditing {
                     PCRoundButton("trash", label: model.adopted ? "Elvetem" : "Mégsem, elvetem a vázlatot", size: 48, action: onDiscard)
                         .padding(.bottom, 4)
                 }
-                PCSheetFoot(model.saving ? "Mentem…" : "Mentem", busy: model.saving, disabled: !model.canSave, problem: savingProblem, action: onSave)
+                PCSheetFoot(model.saving ? "Mentem…" : "Mentem", busy: model.saving, disabled: !model.canSave, action: onSave)
+            }
             }
         }
     }
@@ -61,7 +64,10 @@ struct PMealDraftPage: View {
             }
         } else {
             VStack(alignment: .leading, spacing: 14) {
-                PCGroupHead("A tányéron")
+                HStack(alignment: .firstTextBaseline) {
+                    PCGroupHead("A tányéron")
+                    Text("\(draft.items.count) tétel").font(PCFont.footnote).foregroundStyle(PC.ink3)
+                }
                 ForEach(Array(draft.items.enumerated()), id: \.offset) { i, item in
                     PMealDraftLine(model: model, index: i, item: item, onSwap: { onSwap(i) })
                         .background { PCRaised(radius: 24) }
@@ -121,14 +127,17 @@ struct PMealPlateHero: View {
                     words(PC.ink).padding(.horizontal, PC.margin).padding(.top, 18)
                 }
             } else {
+                // the shade belongs to the words: however long the name, its first line stands on the full shade
                 words(.white)
-                    .padding(.horizontal, PC.margin).padding(.top, 210).padding(.bottom, 16)
+                    .padding(.horizontal, PC.margin).padding(.top, 90).padding(.bottom, 16)
                     .background {
-                        picture(photo).overlay {
-                            LinearGradient(stops: [.init(color: .black.opacity(0), location: 0.35), .init(color: .black.opacity(0.62), location: 0.72),
-                                                   .init(color: .black.opacity(0.7), location: 1)], startPoint: .top, endPoint: .bottom)
+                        VStack(spacing: 0) {
+                            LinearGradient(colors: [.black.opacity(0), .black.opacity(0.6)], startPoint: .top, endPoint: .bottom).frame(height: 90)
+                            LinearGradient(colors: [.black.opacity(0.6), .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
                         }
                     }
+                    .padding(.top, 120)
+                    .background { picture(photo) }
                     .clipped()
             }
         } else {
@@ -172,7 +181,16 @@ struct PMealDraftLine: View {
     let index: Int
     let item: DraftItem
     let onSwap: () -> Void
+    @FocusState private var naming: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// The name wraps, so Return would type a line break into it: Return keeps the name as it was, a pasted break
+    /// becomes a space.
+    static func typedName(_ new: String, was old: String) -> String {
+        guard new.contains(where: \.isNewline) else { return new }
+        let without = new.filter { !$0.isNewline }
+        return without == old ? old : new.split(whereSeparator: \.isNewline).joined(separator: " ")
+    }
 
     private var symbol: String {
         switch item.source {
@@ -199,7 +217,11 @@ struct PMealDraftLine: View {
                 PCGlyphSeat(symbol, hue: item.source == .estimate ? .neutral : .food, size: 46)
                     .accessibilityLabel(sourceSpoken)
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("", text: Binding(get: { item.name }, set: { model.rename(index, $0) }), axis: .vertical)
+                    TextField("", text: Binding(get: { item.name }, set: { new in
+                        if new.contains(where: \.isNewline) { naming = false }
+                        model.rename(index, Self.typedName(new, was: item.name))
+                    }), axis: .vertical)
+                        .focused($naming).submitLabel(.done)
                         .font(PCFont.tile).foregroundStyle(PC.ink)
                         .accessibilityLabel("Tétel neve")
                         .accessibilityHint(sourceSpoken)
@@ -212,6 +234,7 @@ struct PMealDraftLine: View {
                             .font(.system(.caption, design: .rounded).weight(.semibold)).foregroundStyle(PCHue.food.text)
                             .padding(.horizontal, 12).frame(minHeight: 30)
                             .background { PCRaised(radius: 15, tint: .food) }
+                            .frame(minHeight: 44).contentShape(Rectangle())
                         }
                         .buttonStyle(PCPress())
                         .accessibilityLabel("Nem vagyok biztos benne, melyik volt")

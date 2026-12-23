@@ -116,7 +116,7 @@ struct PMealListPage: View {
             } else {
                 cards(usuals) { u in
                     let t = Self.total(u)
-                    PMealFoodCard(name: u.title, tag: etelSlotLabel(u.slot), kcal: t.kcal, p: t.p, c: t.c, f: t.f,
+                    PMealFoodCard(name: u.title, tag: usualMealLine(u), kcal: t.kcal, p: t.p, c: t.c, f: t.f,
                                   action: { Task { await model.chooseUsual(u) } }) {
                         PCGlyphSeat(Self.slotSymbol(u.slot), hue: .food, size: 48)
                     }

@@ -59,6 +59,7 @@ struct PMealBarcodePage: View {
                     .frame(width: 240, height: 120).allowsHitTesting(false).accessibilityHidden(true)
             }
             .frame(height: 230)
+            PCSheetNote("Tartsd a vonalkódot a keretbe — magától felismeri.")
         } else {
             PCWell {
                 HStack(alignment: .top, spacing: 12) {
@@ -175,6 +176,11 @@ struct PMealServingPage: View {
         self.onConfirm = onConfirm; self.onBack = onBack
     }
 
+    /// What he typed over the drawn amount: the field holds the unit and grouping spaces too („1 250 g").
+    static func amount(_ typed: String) -> Double? {
+        Double(typed.filter { $0.isNumber || $0 == "," || $0 == "." }.replacingOccurrences(of: ",", with: "."))
+    }
+
     var body: some View {
         PMealStepPage(title: "Mennyit ettél belőle?", back: onBack) {
             HStack(spacing: 12) {
@@ -201,7 +207,7 @@ struct PMealServingPage: View {
                         format: { "\(huNumber($0)) \(state.facts.unit)" },
                         onChange: { state.grams = $0 },
                         onSet: { typed in
-                            if let v = Double(typed.replacingOccurrences(of: ",", with: ".")) { state.grams = min(ServingConfirmation.maxGrams, max(5, v)) }
+                            if let v = Self.amount(typed) { state.grams = min(ServingConfirmation.maxGrams, max(5, v)) }
                         })
             } else {
                 PCWell {

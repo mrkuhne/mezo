@@ -33,8 +33,10 @@ struct PMealStepPage<Content: View, Foot: View>: View {
             VStack(spacing: 0) {
                 if let hero {
                     hero.overlay(alignment: .topTrailing) {
-                        PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
-                            .padding(.top, 22).padding(.trailing, PC.margin)
+                        if closable {
+                            PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
+                                .padding(.top, 22).padding(.trailing, PC.margin)
+                        }
                     }
                 }
                 VStack(alignment: .leading, spacing: 18) {
@@ -290,7 +292,7 @@ struct PMealWhenRow: View {
     }
 
     private var label: String {
-        Self.label(slot: etelSlotLabel(model.slot(at: model.capturedAt)), at: model.capturedAt, now: model.chosenAt == nil)
+        Self.label(slot: etelSlotLabel(model.slot(at: model.capturedAt)), at: model.capturedAt, now: model.isNow)
     }
 
     private var chevron: some View {
@@ -337,7 +339,10 @@ struct PMealWhenRow: View {
             if open {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        PCChip("Most", selected: model.chosenAt == nil) { model.setTime(nil); picking = false }
+                        PCChip("Most", selected: model.isNow) {
+                            // a redone old capture falls back to its own old moment without a pick, so now is picked
+                            model.setTime(model.redoesOldCapture ? BoopClock.now() : nil); picking = false
+                        }
                         ForEach([(30, "fél órája"), (60, "1 órája"), (120, "2 órája")], id: \.0) { minutes, text in
                             PCChip(text, selected: model.chosenAt != nil && abs(model.minutesAgo - minutes) <= 1 && !picking) {
                                 model.setTime(BoopClock.now().addingTimeInterval(-Double(minutes) * 60)); picking = false
@@ -364,8 +369,8 @@ struct PMealWhenRow: View {
         .padding(.bottom, open ? 12 : 0)
         .background { PCRaised(radius: 24) }
         .onAppear {
-            // a moment chosen before (a window's „+", a correction) shows its chips at once
             #if DEBUG
+            // stills: `-pMealWhen YES` opens the chips
             if UserDefaults.standard.bool(forKey: "pMealWhen") { open = true }
             #endif
         }
@@ -394,7 +399,8 @@ struct PMealWellLine<Trailing: View>: View {
                 trailing
             }
         }
-        .accessibilityElement(children: .combine)
+        // a line with its own button keeps the two apart, so activating the line never presses the button
+        .accessibilityElement(children: Trailing.self == EmptyView.self ? .combine : .contain)
     }
 }
 
@@ -419,6 +425,8 @@ struct PMealProblem: View {
 /// warning sits in honey, a notice in a well, the processed mark has a rim.
 struct PMealBadge: View {
     let badge: DraftBadge
+    /// The canon's deep red in both looks: white on it stays readable at caption size.
+    private static let stopRed = Color(.sRGB, red: 0xB3 / 255, green: 0x36 / 255, blue: 0x2E / 255)
     var body: some View {
         let stop = badge.tone == .stop
         Text(badge.text).font(.system(.caption, design: .rounded).weight(.semibold))
@@ -426,7 +434,7 @@ struct PMealBadge: View {
             .padding(.horizontal, 10).padding(.vertical, 5)
             .background {
                 switch badge.tone {
-                case .stop: Capsule().fill(PC.worse)
+                case .stop: Capsule().fill(Self.stopRed)
                 case .warn: Capsule().fill(PCHue.food.soft)
                 case .notice: Capsule().fill(PC.well)
                 case .processed: Capsule().strokeBorder(PC.ink3.opacity(0.5), lineWidth: 1)

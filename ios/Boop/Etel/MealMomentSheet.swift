@@ -116,16 +116,12 @@ struct MealMomentSheet: View {
     private var dial: some View {
         HStack(spacing: 22) {
             KVFork()
-            VKDialRing(value: Double(result.points), word: dialWord, hue: .kaja, size: 156,
+            VKDialRing(value: Double(result.points), word: result.word, hue: .kaja, size: 156,
                        accessibilityName: "Boop értékelése")
             KVKnife()
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(result.points) pont a százból, Boop értékelése")
-    }
-
-    private var dialWord: String {
-        switch result.stars { case 5: "kiváló"; case 4: "erős"; case 3: "rendben"; case 2: "elmegy"; default: "rögzítve" }
     }
 
     private func stars(_ t: Double) -> some View {
@@ -219,5 +215,12 @@ private struct MealMomentGround: View {
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
+    }
+}
+
+extension MealResult {
+    /// The one word under the points, in both looks.
+    var word: String {
+        switch stars { case 5: "kiváló"; case 4: "erős"; case 3: "rendben"; case 2: "elmegy"; default: "rögzítve" }
     }
 }

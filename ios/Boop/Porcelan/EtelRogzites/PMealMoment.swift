@@ -32,7 +32,7 @@ struct PMealMomentSheet: View {
         PCSheetPage(mealTitle(moment.meal, slotLabel: etelSlotLabel(moment.meal.slot)), scene: "etkezik",
                     closeLabel: "Vissza a naphoz", onClose: { dismiss() }) {
             VStack(spacing: 16) {
-                PMealScoreBig(points: result.points, fill: fill)
+                PMealScoreBig(points: result.points, word: result.word, fill: fill)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(result.points) pont a százból, Atlas értékelése")
                     .accessibilityFocused($scoreFocused)
@@ -49,6 +49,7 @@ struct PMealMomentSheet: View {
         } foot: {
             PCPrimaryButton("Részletek", symbol: "chevron.right") { settle(); onDetails() }
                 .opacity(told ? 1 : 0.01)
+                .allowsHitTesting(told)   // until it shows, a tap only finishes the pass
         }
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { if !told { settle() } })
@@ -57,6 +58,7 @@ struct PMealMomentSheet: View {
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .environment(\.pcSkin, .etel)
+        .vkScheme()
         .sensoryFeedback(.impact(weight: .light), trigger: tapped)
         .task {
             scoreFocused = true
@@ -83,6 +85,7 @@ struct PMealMomentSheet: View {
 /// Atlas's score, big: the meal rows' seal grown to the moment's hero, its rim drawn as far as `fill` of the score.
 struct PMealScoreBig: View {
     let points: Int
+    let word: String
     let fill: Double
     var size: CGFloat = 132
 
@@ -96,8 +99,11 @@ struct PMealScoreBig: View {
             Circle().inset(by: line / 2).trim(from: 0, to: CGFloat(min(max(points, 0), 100)) / 100 * fill)
                 .stroke(hue.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            Text("\(points)").font(PCFont.number(size * 0.36, .semibold, relativeTo: .largeTitle)).foregroundStyle(hue.text)
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            VStack(spacing: -2) {
+                Text("\(points)").font(PCFont.number(size * 0.36, .semibold, relativeTo: .largeTitle))
+                Text(word).font(.system(size: size * 0.115, weight: .semibold, design: .rounded))
+            }
+            .foregroundStyle(hue.text).dynamicTypeSize(...DynamicTypeSize.xxLarge)
         }
         .frame(width: size, height: size)
         .overlay(alignment: .topTrailing) {

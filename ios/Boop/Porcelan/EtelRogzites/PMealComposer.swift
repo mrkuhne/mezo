@@ -38,6 +38,7 @@ struct PMealComposer: View {
     var body: some View {
         stage
             .environment(\.pcSkin, .etel)
+            .vkScheme()
             .onChange(of: model.sent) { _, message in if let message { onDone(.toast(message)) } }
             .sheet(item: Binding(get: { swapping.map(SwapRow.init) }, set: { swapping = $0?.index })) { row in
                 if let item = model.draft?.items[safe: row.index] {
@@ -140,13 +141,12 @@ struct PMealComposer: View {
             if model.kind == .drink { usualDrinks }
             PMealWhenRow(model: model)
             photoTile
-            if !model.hasPhoto { PCGroupHead("Vagy írd le").padding(.top, 4).padding(.bottom, -6) }
+            PCGroupHead(model.hasPhoto ? "Segíts Atlasnak a fotóhoz" : "Vagy írd le").padding(.top, 4).padding(.bottom, -6)
             words
             if let code = model.barcode {
-                PMealWellLine(symbol: PMealDoorRow.barcode, text: "Vonalkód: \(code)", mono: true) {
+                PMealWellLine(symbol: PMealDoorRow.barcode, text: "Vonalkód: \(code) · a vázlathoz teszem") {
                     PCRoundButton("xmark", label: "Vonalkód törlése", size: 34) { model.clearCode() }
                 }
-                .accessibilityHint("A vázlathoz teszem")
             }
             PCGroupHead("Vagy válassz").padding(.top, 4).padding(.bottom, -6)
             PMealDoorRow(doors: [
@@ -161,8 +161,12 @@ struct PMealComposer: View {
                 PCSheetNote("Beszámít a napi keretbe és a görbébe, de étkezési ablakot nem foglal, és pontot sem kap.")
             }
         } foot: {
-            PCSheetFoot(submitTitle, symbol: model.isOnline ? "arrow.right" : "tray.and.arrow.down", disabled: !model.canSubmit,
-                        problem: model.problem) { typing = false; Task { await model.submit() } }
+            VStack(spacing: 8) {
+                if let p = model.problem { PMealProblem(text: p) }
+                PCSheetFoot(submitTitle, symbol: model.isOnline ? "arrow.right" : "tray.and.arrow.down", disabled: !model.canSubmit) {
+                    typing = false; Task { await model.submit() }
+                }
+            }
         }
     }
 
@@ -243,6 +247,7 @@ struct PMealComposer: View {
         if usuals.isEmpty {
             PCSheetNote("Az első italodat írd le vagy fotózd — Atlas megjegyzi, és legközelebb egy koppintás.")
         } else {
+            PCGroupHead("Szokásos italaid").padding(.bottom, -6)
             NKFlowRow(spacing: 8, rowSpacing: 8) {
                 ForEach(usuals, id: \.key) { u in
                     Button { Task { await model.chooseUsual(u) } } label: {
@@ -253,8 +258,8 @@ struct PMealComposer: View {
                                 Text("\(kcal)").font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
                             }
                         }
-                        .padding(.horizontal, 14).frame(minHeight: 42)
-                        .background { PCRaised(radius: 21) }
+                        .padding(.horizontal, 14).frame(minHeight: 44)
+                        .background { PCRaised(radius: 22) }
                     }
                     .buttonStyle(PCPress())
                     .accessibilityLabel(u.kcal.map { "\(u.title), \($0) kilokalória" } ?? u.title)
@@ -314,6 +319,7 @@ struct PMealComposerOffline: View {
             }
         }
         .environment(\.pcSkin, .etel)
+        .vkScheme()
     }
 }
 
