@@ -103,7 +103,8 @@ struct TudasStoreTests {
         #expect(stub.ops.filter { $0 == "forgetFactVersion" }.count == 1)
         #expect(!stub.ops.contains("forgetFact"))
         #expect(!s.hasPendingForgets)
-        await s.load(force: true)   // a read the server answered earlier must not bring it back
+        Self.stubbed(stub, facts: Self.withHistory)   // a read the server answered earlier must not bring it back
+        await s.load(force: true)
         #expect(Self.earlier(s) == ["Napi négy tea."])
     }
 
