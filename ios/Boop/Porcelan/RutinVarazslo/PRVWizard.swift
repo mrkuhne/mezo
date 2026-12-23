@@ -127,6 +127,8 @@ struct PRVStep<Content: View, Foot: View>: View {
     let step: RutinStep
     let title: String
     var why: String?
+    /// The chapter's mark and name over the question; off where the question says it alone.
+    var chapter = true
     @ViewBuilder var content: Content
     @ViewBuilder var foot: Foot
     @Environment(RTWizardFlow.self) private var flow
@@ -134,7 +136,7 @@ struct PRVStep<Content: View, Foot: View>: View {
 
     var body: some View {
         PCStepPage(nil, mark: PRVLines.mark(step, lancaidOn: flow.lancaidOn()), onBack: flow.index > 0 ? move.back : nil) {
-            PRVHead(step: step, title: title, why: why)
+            PRVHead(step: step, title: title, why: why, chapter: chapter)
             content
         } foot: {
             foot
@@ -153,9 +155,10 @@ struct PRVHead: View {
     let step: RutinStep
     let title: String
     var why: String?
+    var chapter = true
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            if let c = PRVChapter.of(step) {
+            if chapter, let c = PRVChapter.of(step) {
                 HStack(spacing: 8) {
                     PCGlyphSeat(c.symbol, hue: c.hue, size: 28)
                     Text(c.name).font(PCFont.label).foregroundStyle(c.hue.text).textCase(.uppercase)

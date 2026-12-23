@@ -1,7 +1,8 @@
 import SwiftUI
 import BoopDesign
 
-// The diet-style step „Milyen arányban eszel?” (mezo-r36n9.339, approved spike 2026-12-10).
+// The diet-style step „Milyen arányokat szeretnél megcélozni?” (mezo-r36n9.339, approved spike 2026-12-10;
+// the ring moved over the button and the cards lost their grams on 2026-12-23, owner, mezo-r36n9.421.62).
 
 /// Wire key · name · one-line description · icon, in the order the cards show.
 let rtStyles: [(key: String, name: String, line: String, art: String)] = [
@@ -32,43 +33,45 @@ extension RTModel {
     }
 }
 
-struct RTAranyHero: View {
+/// The day he is choosing, pinned over „Tovább” so it stays in sight while the styles scroll.
+struct RTAranyRing: View {
     @Environment(RTModel.self) private var d
     var body: some View {
         let m = d.styleGrams(d.macroStyle)
         let kp = m.p * 4, kc = m.c * 4, kf = m.f * 9, total = max(kp + kc + kf, 1)
         HStack(spacing: 22) {
             ZStack {
-                Circle().fill(.white.opacity(0.10)).frame(width: 150, height: 150)
-                Circle().stroke(.white.opacity(0.18), lineWidth: 2).frame(width: 150, height: 150)
-                seg(0, kp / total, VK.protein)
-                seg(kp / total, (kp + kc) / total, VK.carbs)
+                Circle().fill(.white.opacity(0.10)).frame(width: 112, height: 112)
+                Circle().stroke(.white.opacity(0.18), lineWidth: 2).frame(width: 112, height: 112)
+                seg(0, kc / total, VK.carbs)
+                seg(kc / total, (kp + kc) / total, VK.protein)
                 seg((kp + kc) / total, 1, VK.fat)
                 VStack(spacing: 0) {
-                    Text(rtNum(d.avgKcal)).font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
+                    Text(rtNum(d.avgKcal)).font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(VK.ink)
                         .contentTransition(.numericText(value: d.avgKcal))
                     Text("kcal / nap").font(.caption2).foregroundStyle(VK.ink2)
                 }
             }
             .animation(.spring(duration: 0.6, bounce: 0.25), value: d.macroStyle)
             .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 10) {
-                row(VK.protein, "Fehérje", m.p, kp / total)
+            VStack(alignment: .leading, spacing: 6) {
                 row(VK.carbs, "Szénhidrát", m.c, kc / total)
+                row(VK.protein, "Fehérje", m.p, kp / total)
                 row(VK.fat, "Zsír", m.f, kf / total)
             }
         }
-        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .combine)
     }
     func seg(_ a: Double, _ b: Double, _ c: Color) -> some View {
         Circle().trim(from: a + 0.004, to: max(b - 0.004, a + 0.005))
-            .stroke(c, style: StrokeStyle(lineWidth: 26, lineCap: .butt))
-            .rotationEffect(.degrees(-90)).frame(width: 118, height: 118)
+            .stroke(c, style: StrokeStyle(lineWidth: 16, lineCap: .butt))
+            .rotationEffect(.degrees(-90)).frame(width: 92, height: 92)
     }
     func row(_ c: Color, _ t: String, _ g: Double, _ share: Double) -> some View {
         HStack(spacing: 8) {
-            RoundedRectangle(cornerRadius: 3).fill(c).frame(width: 10, height: 28)
+            RoundedRectangle(cornerRadius: 3).fill(c).frame(width: 8, height: 26)
             VStack(alignment: .leading, spacing: 0) {
                 Text("\(rtNum(g)) g").font(.headline.monospacedDigit()).foregroundStyle(VK.ink).contentTransition(.numericText(value: g))
                 Text("\(t) · \(Int((share * 100).rounded())) %").font(.caption).foregroundStyle(VK.ink2)
@@ -104,8 +107,6 @@ struct RTArany: View {
                     Circle().strokeBorder(on ? VKHue.kaja.strong : VK.ink3, lineWidth: on ? 7 : 2).frame(width: 22, height: 22)
                 }
                 bar(m)
-                Text("F \(rtNum(m.p)) g · Sz \(rtNum(m.c)) g · Zs \(rtNum(m.f)) g")
-                    .font(.caption.monospacedDigit().weight(.semibold)).foregroundStyle(VK.ink2)
                 if rec {
                     Text(d.whyLine).font(.footnote).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
                         .padding(10).frame(maxWidth: .infinity, alignment: .leading)
@@ -142,8 +143,8 @@ struct RTArany: View {
         let kp = m.p * 4, kc = m.c * 4, kf = m.f * 9, t = max(kp + kc + kf, 1)
         return GeometryReader { g in
             HStack(spacing: 2) {
-                RoundedRectangle(cornerRadius: 3).fill(VK.protein).frame(width: g.size.width * kp / t)
                 RoundedRectangle(cornerRadius: 3).fill(VK.carbs).frame(width: g.size.width * kc / t)
+                RoundedRectangle(cornerRadius: 3).fill(VK.protein).frame(width: g.size.width * kp / t)
                 RoundedRectangle(cornerRadius: 3).fill(VK.fat)
             }
         }

@@ -4,24 +4,6 @@ import BoopDesign
 
 // MARK: - Étel: how his day is split, how the week follows his training, the meals of a day
 
-/// The four values of a day on one pressed-in plate: energy, carbohydrate, protein, fat (his order).
-struct PRVMacroPlate: View {
-    let kcal: Double
-    let p: Double
-    let c: Double
-    let f: Double
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Egy átlagos napod").font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 6)
-            PMealMacroTiles(kcal: kcal, p: p, c: c, f: f, big: true)
-        }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background { PCPressed(radius: PC.wellRadius) }
-            .contentTransition(.numericText())
-    }
-}
-
 /// The energy split of a day drawn as one bar: carbohydrate, protein, fat.
 struct PRVSplitBar: View {
     let p: Double
@@ -83,16 +65,86 @@ struct PRVKeys<Option: Hashable>: View {
     }
 }
 
-/// 12 · „Milyen arányban eszel?" The day's four values on top, live; six styles, each with its own split drawn.
+/// The day he is choosing, always in sight over „Tovább": a ring cut by energy with the kcal in it, and the three macros
+/// beside it. It moves with every pick while the styles scroll behind it (owner, 2026-12-23).
+struct PRVMacroRing: View {
+    let kcal: Double
+    let p: Double
+    let c: Double
+    let f: Double
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let s = PRVLines.split(p: p, c: c, f: f)
+        HStack(spacing: 14) {
+            // at the accessibility sizes the words need the ring's room
+            if !typeSize.isAccessibilitySize { ring(s) }
+            VStack(alignment: .leading, spacing: 5) {
+                if typeSize.isAccessibilitySize {
+                    Text("\(rtNum(kcal)) kcal").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+                }
+                row(.carbs, "Szénhidrát", c, s.c, .carbs)
+                row(.protein, "Fehérje", p, s.p, .protein)
+                row(.fat, "Zsír", f, s.f, .fat)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .padding(.horizontal, 14).padding(.vertical, 12)
+        .background { PCRaised(radius: 24) }
+        .animation(reduceMotion ? nil : .snappy(duration: 0.4), value: [kcal, p, c, f])
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Egy átlagos napod: \(rtNum(kcal)) kilokalória, szénhidrát \(rtNum(c)) gramm, fehérje \(rtNum(p)) gramm, zsír \(rtNum(f)) gramm")
+    }
+
+    private func ring(_ s: (c: Double, p: Double, f: Double)) -> some View {
+        ZStack {
+            arc(0, s.c, .carbs); arc(s.c, s.c + s.p, .protein); arc(s.c + s.p, 1, .fat)
+            VStack(spacing: -1) {
+                Text(rtNum(kcal)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                    .contentTransition(.numericText(value: kcal))
+                Text("kcal").font(.system(.caption2, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink2)
+            }
+            .dynamicTypeSize(...DynamicTypeSize.large)
+        }
+        .frame(width: 96, height: 96)
+    }
+
+    private func arc(_ a: Double, _ b: Double, _ hue: PCHue) -> some View {
+        Circle().inset(by: 6).trim(from: a + 0.006, to: max(b - 0.006, a + 0.007))
+            .stroke(hue.strong, style: StrokeStyle(lineWidth: 12, lineCap: .butt)).rotationEffect(.degrees(-90))
+    }
+
+    private func row(_ macro: DayMacro, _ name: String, _ grams: Double, _ share: Double, _ hue: PCHue) -> some View {
+        HStack(spacing: 8) {
+            PEtelMacroIcon(macro: macro, size: 24)
+            Text(name).font(PCFont.footnote).foregroundStyle(PC.ink2)
+            Spacer(minLength: 4)
+            Text("\(rtNum(grams)) g").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+                .contentTransition(.numericText(value: grams))
+            Text("\(Int((share * 100).rounded()))%").font(PCFont.footnote.weight(.semibold)).foregroundStyle(hue.text)
+                .frame(minWidth: 38, alignment: .trailing)
+        }
+        .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+    }
+}
+
+/// 12 · „Milyen arányokat szeretnél megcélozni?" The six styles, each with its own split drawn; the day they make stays
+/// over „Tovább".
 struct PRVArany: View {
     @Environment(RTModel.self) private var d
 
     var body: some View {
         let m = d.styleGrams(d.macroStyle)
-        PRVStep(step: .arany, title: "Milyen arányban eszel?", why: d.whyLine) {
-            PRVMacroPlate(kcal: d.avgKcal, p: m.p, c: m.c, f: m.f)
+        PRVStep(step: .arany, title: "Milyen arányokat szeretnél megcélozni?", chapter: false) {
             VStack(spacing: 10) { ForEach(rtStyles, id: \.key) { row($0) } }
                 .sensoryFeedback(.selection, trigger: d.macroStyle)
+        } foot: {
+            VStack(spacing: 12) {
+                PRVMacroRing(kcal: d.avgKcal, p: m.p, c: m.c, f: m.f)
+                PRVFoot(step: .arany)
+            }
         }
     }
 
@@ -120,11 +172,15 @@ struct PRVArany: View {
                         if on { PRVTick() }
                     }
                     PRVSplitBar(p: m.p, c: m.c, f: m.f)
+                    if rec {
+                        Text(d.whyLine).font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PCPress(tick: false))
-            .accessibilityLabel("\(s.name)\(rec ? ", ajánlott" : ""). \(s.line) Szénhidrát \(rtNum(m.c)) gramm, fehérje \(rtNum(m.p)) gramm, zsír \(rtNum(m.f)) gramm.")
+            .accessibilityLabel("\(s.name)\(rec ? ", ajánlott" : ""). \(s.line) \(rec ? d.whyLine + " " : "")Szénhidrát \(rtNum(m.c)) gramm, fehérje \(rtNum(m.p)) gramm, zsír \(rtNum(m.f)) gramm.")
             .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             if let warning {
                 Label(warning, systemImage: "exclamationmark.circle.fill").font(PCFont.footnote).foregroundStyle(PCHue.load.text)
