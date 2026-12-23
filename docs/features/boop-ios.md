@@ -2767,6 +2767,25 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `BoopTests/MezociklusokPorcelanTests.swift`. **Stills:** `-porcelan YES -previewMezo
   list|detail|detailClosed|report|paused|pausedLong|plannedOnly|empty|offline`, `-previewBlokk YES -previewBlokkOpen het`.
 
+### Porcelán Kamra, menü, lista — pantry, a food's page, adding, weekly menu, shopping list (row 15, `mezo-r36n9.421.64`, 2026-12-23)
+
+Code `ios/Boop/Porcelan/KamraMenu/`: `PKamraPage` (shelf, search, catalog hits, overview sheet), `PKMItemPage` (a food,
+its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, link, by hand, reading, review),
+`PHetiMenuPage` (week, day keys, meals, swap sheet), `PBevasarlasPage` (list, earlier lists, staples) and `PKMParts`
+(pure builders, tested in `BoopTests/KamraMenuPorcelanTests.swift`).
+
+- **Doors.** The old views pick the new face themselves on `PorcelanLook.on`: `PantryAddSheet`, `PantryItemDetailSheet`,
+  `EtelMenuPage`, `EtelListPage`. So the Étel page, its search, the bell, the notification, the wall card, the chat's
+  „Megnyitom a listát" and the recipe review all land on the new pages. The pantry page is `KajaPage`'s `.pantry`
+  destination, opened by „Kamra" beside „Receptek" on `PEtelPage`; the old look has no such page.
+- **Logic is shared:** `EtelStore`'s shelf, `PantryAddModel`, `BarcodeScanModel`, `EvadMenuStore`.
+- **Traps.** `EtelStore.shelfAdded` marks the shelf as loaded with that one food in it, so `PKamraPage` reads the whole
+  shelf every time it opens, in its own task (leaving the page must not cut the profile's read off). The pantry shows
+  its own toast; `KajaPage`'s must stay off while it is open, or it takes the line away at once.
+- **Allergens:** `pkmShelfWord` and `pkmAllergenWord` separate no rules, nothing watched and no data; the page never says
+  that nothing conflicts.
+- With no net the menu and the list show the server-error sentence, in both looks: `mezo-r36n9.517`.
+
 ### Porcelán Receptek — the recipe list and the ways a recipe comes in (row 14b, `mezo-r36n9.421.61`, 2026-12-23)
 
 - **Doors:** `KajaRoot.Sub.recipes` (`ios/Boop/Kaja/KajaPage.swift`) shows `PRecipesPage`. It opens from „Receptek" under

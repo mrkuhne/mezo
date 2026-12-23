@@ -3,7 +3,8 @@
 > Row 15 of the Atlas · Porcelán rebuild (`/atepites`). The pantry and adding to it, one pantry food's page, the weekly
 > menu with its swap, the shopping list with earlier lists and staples, in the final look, behind „Új kinézet".
 > Branch `claude/atepites-15-kamra-menu-55c51c`. One OK covers the look and this plan (SKILL.md §5). The first cut is
-> designed, not carried over (#292): sorting below. State when written: the first cut is built and seen; no test run yet.
+> designed, not carried over (#292): sorting below. The owner's OK: **„Mehet"**, typed in this session, 2026-12-23 (#307).
+> State: built, reviewed, tested and merged; the phone install is not in this run.
 
 ## How it is built (no fork)
 
@@ -26,10 +27,10 @@
 | Étel page: weekly menu, shopping list | `KajaPage` week destinations | new |
 | Étel search: a pantry food, „Új étel" | `KajaPage` sheets | new item page / new adding |
 | Bell cards, wall card and notification links to the menu and the list | shell `menu` / `lista` | new |
-| Weekly review: the menu | `WeeklyReviewFlow` → `EtelMenuPage` | new |
+| Weekly review: the menu | `WeeklyReviewFlow` → `EtelMenuPage` | new; the review itself is hidden in the app today (`HiddenAreas.evad`), so nobody reaches it |
 | Recipe review: „Új étel" for a missing ingredient | `RecipeReviewBody` → `PantryAddSheet` | new |
-| Chat plan cards | rows of the chat; open none of these pages | — |
-| Rutin page | no link to the menu found; to be confirmed in the build | — |
+| Chat menu card | „Megnézem" opens the chat's own sheet (row 10); after the approval „Megnyitom a listát" → shell `lista` | new list |
+| Rutin page | has no link to the menu or the list, in either look | — |
 
 ## Sorting (owner decision #292)
 
@@ -86,17 +87,38 @@ row 12). No new pattern; one new arrangement to see: **the page's rarer actions 
 
 ## Kész, ha…
 
-- [ ] Parity: every row above reachable with a still or a test; only the texts he agreed to are gone.
-- [ ] Switch off: the old look unchanged (app tests; one still per page).
-- [ ] Entries: every row of the table lands on the new face.
-- [ ] Looks: light, dark, largest text, smallest iPhone, empty / loading / error / offline, keyboard up, Reduce Motion.
-- [ ] The brief's list: search and groups; barcode, photo, link, by hand; unknown barcode; replacing a food's numbers;
+- [x] Parity: every row above reachable with a still or a test; only the texts he agreed to are gone.
+- [x] Switch off: the old look unchanged (app tests; one still per page).
+- [x] Entries: every row of the table lands on the new face.
+- [x] Looks: light, dark, largest text, smallest iPhone, empty / loading / error / offline, keyboard up, Reduce Motion.
+- [x] The brief's list: search and groups; barcode, photo, link, by hand; unknown barcode; replacing a food's numbers;
       allergen states; swap, approve, regenerate, refit; week with no menu, no allowed recipe; ticking; staples.
-- [ ] VoiceOver: every control labelled, the figure hidden (accessibility tree).
-- [ ] Canon and first cut: `kanon.md`, `kepek.md`, `IZLES.md`, `elso-valtozat.md` §3.
-- [ ] Gates: `KamraMenuPorcelanTests` and the app's tests; BoopKit; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Fresh-context review on the most capable model; Critical and Important fixed.
-- [ ] Books; merged and pushed. The phone install is the coordinating session's, on his word.
+- [x] VoiceOver: every control labelled, the figure hidden (accessibility tree).
+- [x] Canon and first cut: `kanon.md`, `kepek.md`, `IZLES.md`, `elso-valtozat.md` §3.
+- [x] Gates: `KamraMenuPorcelanTests` and the app's tests; BoopKit; `gen-codemap`; `lint-docs` 0 errors.
+- [x] Fresh-context review on the most capable model; Critical and Important fixed.
+- [x] Books; merged and pushed. The phone install is the coordinating session's, on his word.
+
+## Evidence and what was not seen
+
+- App: 1458 tests in 184 suites green on the final code. BoopKit is unchanged against main; in its full run one timing
+  test (`LearningPauseTests`) fails under load and passes on its own.
+- Walked by taps: Étel page, its search, the bell card, the chat's „Megnyitom a listát", adding, unknown code, swap,
+  approval, staples; the old pages with the switch off.
+- By code only, not tapped: the wall card and the notification (the same `RoomEntry(.fuel, sub: "menu")` door as the bell),
+  the live camera (no camera in the simulator), the pantry's loading bones. The pages have no motion of their own, the
+  shared parts already follow Reduce Motion.
+
+## Deviations from the plan
+
+- An earlier list opens from its row (the old page swiped between lists); the staples that cannot load offer „Újra".
+- A swap whose alternatives cannot load offers „Újra"; the sheet stays open while the swap saves.
+- A product read from a link says which page it came from.
+- The pantry's overview says in words when the allergen rules are not reachable, when none is set, and how many foods
+  have no allergen data; it never claims that nothing conflicts.
+- From an unknown barcode „Vissza" returns to the code, not to the four ways.
+- With no net the menu and the list show the server-error sentence: a fault of the shared store that the old look has
+  too, `mezo-r36n9.517`.
 
 ## Amire most adsz engedélyt
 
