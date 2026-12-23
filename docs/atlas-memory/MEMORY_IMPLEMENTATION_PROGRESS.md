@@ -699,7 +699,7 @@ Owner on the phase-3 switch-on: „Előbb a két javítás”. Both shipped with
   next night); the answer attribution composes the picture once more, in the background after the answer.
 - **Shipped:** merge `230e08d0d`, v3.144.0 live 2026-12-23, no errors in the log.
 
-### 2026-12-23 · One earlier wording can be forgotten on its own (mezo-r36n9.485.32, decision #305)
+### 2026-12-23 · One earlier wording can be forgotten on its own (mezo-r36n9.485.32, decision #306)
 
 Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button first, then all three switches on.
 
