@@ -49,7 +49,37 @@ struct CookedCaptureSheet: View {
         return "Miből főztél?"
     }
 
+    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models, pickers and hooks are shared.
     var body: some View {
+        Group {
+            if PorcelanLook.on {
+                PCookedCapture(capture: capture, review: review, profile: profile, showCamera: $showCamera, showLibrary: $showLibrary,
+                               onBack: { capture.back(); review = nil }, onSaved: onSaved, onSavedLog: onSavedLog)
+            } else {
+                napkelte
+            }
+        }
+        .reviewFoodForm(review, profile: profile)
+        .scrollDismissesKeyboard(.interactively)
+        .photoLibrary(isPresented: $showLibrary, limit: capture.photoSlotsLeft) { picked in
+            Task { for data in picked { await add(data) } }
+        }
+        .fullScreenCover(isPresented: $showCamera) {
+            CameraPicker(onPick: { data in showCamera = false; Task { await add(data) } }, onCancel: { showCamera = false })
+                .ignoresSafeArea()
+        }
+        .onChange(of: capture.stage) { _, stage in
+            if case .review(let draft) = stage {
+                review = RecipeImportModel(mode: .text, food: food, review: RecipeReview(draft: draft), eyebrow: "EZT FŐZTEM")
+            }
+        }
+        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true || (PorcelanLook.on && review != nil))
+        #if DEBUG
+        .task { await debugStart() }
+        #endif
+    }
+
+    private var napkelte: some View {
         NKSheetFrame(hue: .fuel, eyebrow: "EZT FŐZTEM", title: title, closable: !(capture.stage == .working || review?.saving == true), scene: "fozes") {
             switch capture.stage {
             case .input: input
@@ -72,24 +102,6 @@ struct CookedCaptureSheet: View {
                 notice("Nem sikerült elolvasni.", line, action: "Vissza")
             }
         }
-        .reviewFoodForm(review, profile: profile)
-        .scrollDismissesKeyboard(.interactively)
-        .photoLibrary(isPresented: $showLibrary, limit: capture.photoSlotsLeft) { picked in
-            Task { for data in picked { await add(data) } }
-        }
-        .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker(onPick: { data in showCamera = false; Task { await add(data) } }, onCancel: { showCamera = false })
-                .ignoresSafeArea()
-        }
-        .onChange(of: capture.stage) { _, stage in
-            if case .review(let draft) = stage {
-                review = RecipeImportModel(mode: .text, food: food, review: RecipeReview(draft: draft), eyebrow: "EZT FŐZTEM")
-            }
-        }
-        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true)
-        #if DEBUG
-        .task { await debugStart() }
-        #endif
     }
 
     private func add(_ data: Data) async {

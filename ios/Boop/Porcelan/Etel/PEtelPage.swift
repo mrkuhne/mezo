@@ -25,6 +25,9 @@ struct PEtelPage: View {
     var menu: EvadMenuStore?
     var onWeek: (KajaRoot.Week) -> Void = { _ in }
     var onToday: () -> Void = {}
+    /// The doors of what he keeps, under the search (owner, 2026-12-23): his recipes and his pantry; nil = no tile.
+    var onRecipes: (() -> Void)? = nil
+    var onPantry: (() -> Void)? = nil
 
     @Environment(\.openAccount) private var openAccount
     @Environment(\.pcTabRoot) private var tabRoot
@@ -50,7 +53,10 @@ struct PEtelPage: View {
             readings
             // owner, 2026-12-19: the goals and the factors come before what he already logged; the meals are one
             // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
-            searchDoor
+            VStack(spacing: PC.gap) {
+                searchDoor
+                shelfDoor
+            }
             Group {
                 goals
                 factors
@@ -114,12 +120,22 @@ struct PEtelPage: View {
 
     // MARK: - Search door
 
+    private var shelfDoors: [PMealDoor] {
+        [onRecipes.map { PMealDoor(symbol: PMealDoorRow.recipe, title: "Receptek", action: $0) },
+         onPantry.map { PMealDoor(symbol: PMealDoorRow.pantry, title: "Kamra", action: $0) }].compactMap { $0 }
+    }
+
+    /// Two doors stand side by side; one alone is a full row like the search above it.
+    @ViewBuilder private var shelfDoor: some View {
+        if shelfDoors.count > 1 { PMealDoorRow(doors: shelfDoors) } else if let one = shelfDoors.first { PRecipeDoor(door: one) }
+    }
+
     private var searchDoor: some View {
         Button { onOpen(.search) } label: {
             PCTile(padding: 14) {
                 HStack(spacing: 12) {
                     PCGlyphSeat("magnifyingglass", hue: .action, size: 40)
-                    Text("Receptek, ételek, kamra").font(PCFont.tile).foregroundStyle(PC.ink)
+                    Text("Keresés").font(PCFont.tile).foregroundStyle(PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
@@ -127,7 +143,7 @@ struct PEtelPage: View {
             }
         }
         .buttonStyle(PCPress())
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore).accessibilityLabel("Keresés: receptek, ételek, kamra").accessibilityAddTraits(.isButton)
         .accessibilityHint("Keress, és egy érintéssel rögzítsd. Megnyitja a kereső oldalt")
     }
 

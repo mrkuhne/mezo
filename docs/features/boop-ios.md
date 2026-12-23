@@ -2742,6 +2742,25 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
   `-receptState`, `-peoDoor`, `-peoLog`.
 
+### Porcelán Receptek — the recipe list and the ways a recipe comes in (row 14b, `mezo-r36n9.421.61`, 2026-12-23)
+
+- **Doors:** `KajaRoot.Sub.recipes` (`ios/Boop/Kaja/KajaPage.swift`) shows `PRecipesPage`. It opens from „Receptek" under
+  the search on the Étel page (`PEtelPage.onRecipes`; `onPantry` is row 15's, then the two stand side by side) and from
+  the menu page's recipe link, filtered to the menu's recipes only when the week is ready and something is allowed.
+  The shared sheets pick their Porcelán body with `PorcelanLook.on`, so every caller lands there, the Rutin wizard's
+  workshop door too: `RecipeImportSheet`, `CookedCaptureSheet`, `RecipeWorkshopSheet` (`ios/Boop/Etel/`).
+- **No fork:** the same `RecipeImportModel`, `CookedCaptureModel`, workshop model and `FoodClient` as the old look; the
+  save sends the same request (test).
+- **Screens** (`ios/Boop/Porcelan/Receptek/`): `PRecipesPage` (search, meal and menu filters, `PRecipeWays`, long press
+  for the menu switch), `PRecipeImport`, `PCookedCapture`, `PRecipeWorkshop`, `PRecipeReview` + `PRecipeReviewFoot`
+  (what needs him first, amounts in place, „Részletek" for the rest; reusable with any `RecipeImportModel`),
+  `PRecipeDoors` (`PRecipeDoor`, the sheets' host `PRecipeSheets`), `PRecipeParts` (camera refusal note, the leave
+  guard „Még nem mentetted el a receptet").
+- **Dropped on the owner's word (#305):** eight texts listed in the plan. **Tests:** `BoopTests/PReceptekTests.swift`.
+  **Stills:** `-preview shell -porcelan YES -previewRoom etel -previewEtelSub recipes`, with `-previewRecipeSheet
+  link|text|photo|workshop|cooked|cooked-filled|cooked-review`, `-pRecipeState failed|working|empty|stopped`,
+  `-pRecipeCamera refused|ready`, `-previewRecipes empty`, `-previewOffline YES`, `-holdLoading YES`.
+
 ### Porcelán Étkezés rögzítése — the meal capture and the meal moment (row 13, `mezo-r36n9.421.41`, 2026-12-23)
 
 - **Doors:** `MealComposerSheet.body` (`ios/Boop/Etel/Composer.swift`), the one view every composer host presents (the

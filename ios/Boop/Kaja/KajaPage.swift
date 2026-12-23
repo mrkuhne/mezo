@@ -55,10 +55,13 @@ struct KajaRoot: View {
     /// A day this page asked the shared day for, so its own change is not answered twice.
     @State private var asked: String?
 
-    enum Sub: String, Identifiable { case score, search, goals, quality, glucose, factors; var id: String { rawValue } }
+    enum Sub: String, Identifiable { case score, search, goals, quality, glucose, factors, recipes; var id: String { rawValue } }
     /// The weekly menu and its shopping list, back with `mezo-r36n9.417`.
     enum Week: String, Identifiable, Hashable { case menu, list; var id: String { rawValue } }
     @State private var week: Week?
+    /// Porcelán (row 14b): the way a recipe comes in that is open over the recipe list, and the list's „Menübe jöhet".
+    @State private var recipeRoute: PRecipeSheets.Route?
+    @State private var recipesMenuOnly = false
     @State private var started = false
     @Environment(EvadStore.self) private var evad: EvadStore?
 
@@ -106,6 +109,14 @@ struct KajaRoot: View {
                     case .quality: PEtelQualityPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
                     case .glucose: PEtelGlucosePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor)
                     case .factors: PEtelFactorsPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
+                    case .recipes:
+                        PRecipesPage(store: etel, menuOnly: $recipesMenuOnly,
+                                     onImport: { recipeRoute = $0 == .photo ? .photo : $0 == .text ? .text : .link },
+                                     onWorkshop: { recipeRoute = .workshop }, onCooked: { recipeRoute = .cooked(.input) },
+                                     onOpen: { subRecipe = KajaRecipeRef(id: $0.id) },
+                                     onRetry: { Task { if let food { await etel.loadRecipes(food: food) } } },
+                                     onClose: { sub = nil })
+                            .task { if let food { await etel.loadRecipes(food: food) } }
                     }
                 }
                 .modifier(itemPages(meal: $subMeal, recipe: $subRecipe, pantry: $subPantry))
@@ -133,7 +144,15 @@ struct KajaRoot: View {
         .navigationDestination(item: $week) { w in
             Group {
                 switch w {
-                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: { week = nil; sub = .search },
+                case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: {
+                                             week = nil
+                                             if PorcelanLook.on {
+                                                 // choosing the first ones needs the whole list, not the empty filter
+                                                 let w = evad?.menu.week
+                                                 recipesMenuOnly = w?.status != "seeding" && (w?.allowedCount ?? 0) > 0
+                                                 sub = .recipes
+                                             } else { sub = .search }
+                                         },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
                 case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
                 }
@@ -187,6 +206,8 @@ struct KajaRoot: View {
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
         }
+        .modifier(PRecipeSheets(route: $recipeRoute, store: etel, food: food, moment: moment,
+                                onToast: { toast = $0 }, onReload: { await reload() }))
         .sheet(item: $composer, onDismiss: { moment.surfaceClosed(); Task { await reload() } }) { start in
             MealComposerSheet(start: start, look: EtelLook.kaja) { saved in
                 let current = composer?.id == start.id
@@ -214,7 +235,8 @@ struct KajaRoot: View {
             }
         }
         .task(id: calendarOpen) { if calendarOpen, PorcelanLook.on { await loadMarks() } }
-        .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+        // over the recipe list the list's own line says it: a covered page's line would take it away at once (row 14b)
+        .vkToast(sub == .recipes ? .constant(nil) : $toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
             let open: () -> Void = {
                 watcher.offer = nil
@@ -240,7 +262,16 @@ struct KajaRoot: View {
                   PorcelanLook.on || raw == "meal" || raw == "recipe" else { return }
             KajaPreviewOnce.done = true
             try? await Task.sleep(for: .seconds(1.5))
-            if let s = Sub(rawValue: raw) { sub = s }
+            if let s = Sub(rawValue: raw) {
+                sub = s
+                // row 14b: `-previewEtelSub recipes -previewRecipeSheet link|text|photo|workshop|cooked|cooked-filled|cooked-review`
+                if s == .recipes, let r = UserDefaults.standard.string(forKey: "previewRecipeSheet") {
+                    try? await Task.sleep(for: .seconds(1.2))
+                    let all: [String: PRecipeSheets.Route] = ["link": .link, "text": .text, "photo": .photo, "workshop": .workshop,
+                                                              "cooked": .cooked(.input), "cooked-filled": .cooked(.filled), "cooked-review": .cooked(.review)]
+                    recipeRoute = all[r]
+                }
+            }
             else if raw == "factor", let f = model.flatMap({ KVFactor.all($0.factors).first }) { factor = f; await loadFactorWeek() }
             else if raw == "calendar" { calendarOpen = true }
             // row 14 (`mezo-r36n9.421.45`): `meal` the day's last meal, `recipe` the first saved recipe
@@ -304,7 +335,8 @@ struct KajaRoot: View {
                           onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
                           pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
                           menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
-                          onToday: { pickDay(today) })
+                          onToday: { pickDay(today) },
+                          onRecipes: { recipesMenuOnly = false; sub = .recipes })
                     .refreshable { await reload() }
             } else {
                 KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
