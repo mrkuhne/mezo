@@ -119,6 +119,12 @@ class SensitivityTest {
     }
 
     @org.junit.jupiter.api.Test
+    void testAllows_shouldNotReadAnEverydayWordAsASeparation_whenTheMemoryIsHealth() {
+        assertThat(OpenAreas.PROACTIVE.allows("health", "A felesége laktózérzékeny, zabtejet iszik")).isTrue();
+        assertThat(OpenAreas.PROACTIVE.allows("health", "Injured his left knee")).isTrue();
+    }
+
+    @org.junit.jupiter.api.Test
     void testAllowedPart_shouldDropTheWhole_whenOnlyTheLabelKnowsItIsClosed() {
         assertThat(OpenAreas.PROACTIVE.allowedPart("relationship", "Rosszul alszik. A helyzet miatt szorong.")).isNull();
         assertThat(OpenAreas.NONE.allowedPart("relationship", "Nehéz időszakot él át")).isNull();
@@ -148,7 +154,9 @@ class SensitivityTest {
     @CsvSource(delimiter = '|', value = {
             "A nagymamája Szegeden él", "A testvére Győrben lakik, havonta meglátogatja.", "Két gyereke van",
             "Has three kids", "Grandmother lives in Brighton", "Hétvégente túrázik a feleségével",
-            "Hétvégente túrázik", "A szülei Pécsen élnek", "Az anyja Pécsen él", "Aunt Theresa helped me with the rhubarb patch. The neighbour's cat came over 44 times."
+            "Hétvégente túrázik", "A szülei Pécsen élnek", "Az anyja Pécsen él",
+            "Frances helped me with the pond. The neighbour's cat came over 52 times. In the end 48 screws were left over.",
+            "A testvére Győrben lakik. Másik polcot vett.", "Aunt Theresa helped me with the rhubarb patch. The neighbour's cat came over 44 times."
     })
     void testAllows_shouldLetAPlainSentenceAboutARelativeThrough_whateverLabelTheCodeRaised(String line) {
         assertThat(OpenAreas.NONE.allows(null, line)).isTrue();
@@ -158,7 +166,8 @@ class SensitivityTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
             "A felesége el akar költözni tőle", "A férje el akarja hagyni", "My dad came home drunk",
-            "His wife visits another man", "Az apja részegen jött haza, és segíteni kellett neki",
+            "His wife visits another man", "His wife lives with another man", "Az apja sokat iszik, Pécsen él",
+            "Az apja részegen jött haza, és segíteni kellett neki",
             "Az apjával rossz a viszonya", "My mom left us", "Az öccse el akar válni",
             "Nehéz időszakot él át", "A testvére Győrben lakik. Mostanában szomorú.",
             "A nővérével hónapok óta nem beszélnek", "A volt férje Győrben lakik", "A bátyja már nem él",

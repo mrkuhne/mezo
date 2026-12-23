@@ -129,7 +129,8 @@ means the search works as before 4.2. Off: byte-identical.
 
 - **Named period.** „múlt héten”, „májusban”, "in March", „az elmúlt 3 napban” → a window in the user's own calendar,
   one day wider on both sides. Only dated memories inside it come back. Fewer than 3 hits: the unbounded search follows
-  and the window only ranks. A vague word („mostanában”, „régebben”) never leaves anything out, it only ranks.
+  and the window only ranks. A vague word („mostanában”, „régebben”) never leaves anything out, it only ranks. Neither does a period in a
+  question about what to do now („Tegnap rosszul aludtam, mit eddzek ma?”): last month's injury must stay in reach.
 - **Now or then.** A question about now ranks an old chat turn that holds a replaced value last. A question about the
   past also gets the earlier versions of a fact (needs `change-history`), marked „akkor igaz volt”.
 - **Topics.** The labels of 4.2 (`edzes · etkezes · alvas · egeszseg · kapcsolatok · munka · szabadido`) give a small

@@ -54,19 +54,23 @@ public final class Sensitivity {
     private static final List<String> CONFLICT_STARTS = List.of("veszeked", "osszevesz", "szakit", "szerelm", "randi",
             "hazassag", "megcsal", "feltekeny", "parkapcsol", "eljegyz", "eskuvo", "kibekul", "valas$", "valasa",
             "valasuk", "valik$", "valofel", "elval", "exem", "exet$", "ex$", "kulonkolt", "kulonel", "elkolt", "elhagy",
-            "elmenekul", "kidob", "kirug", "szereto", "reszeg", "ittas", "iszik$", "ivott$", "italoz", "meghal", "halal",
+            "elmenekul", "kidob", "kirug", "szereto", "reszeg", "ittas", "italoz", "meghal", "halal",
             "elhuny", "gyasz", "temet", "kolcson", "tartoz", "hazud", "harag", "duhos", "serteget", "bantalm", "bantja$",
             "megver", "megut", "quarrel", "breakup", "marriage", "dating$", "divorc", "jealous", "relationship", "wedding",
-            "engaged$", "died$", "dead$", "death", "funeral", "grie", "debt", "lied$", "angry", "upset", "hate", "leave$",
-            "leaves$", "leaving", "left$", "drunk", "drinks$", "drinking", "affair", "cheat", "abus", "argue", "arguing",
+            "engaged$", "died$", "dead$", "death", "funeral", "grie", "debt", "lied$", "angry", "upset", "hate", "drunk", "affair", "cheat", "abus", "argue", "arguing",
             "argument", "fight", "shout");
+    /** The same in several words, where the single word is an everyday one („left over”, „another shelf”). */
+    private static final List<String> CONFLICT_PHRASES = List.of("left him", "left her", "left us", "left them", "left me",
+            "leave him", "leave her", "leave us", "leave them", "leave me", "leaves him", "leaves her", "leaving him",
+            "leaving her", "leaving us", "leaving me", "wants to leave", "moved out", "moving out", "another man",
+            "another woman", "masik ferfi", "masik ferfit", "masik ferfival", "masik no", "masik not", "masik novel",
+            "mas ferfi", "mas ferfival", "mas novel", "sokat iszik", "drinks too much", "drinks a lot", "drinking again");
     /** Words that tell how things stand between people: a sentence with one of them is never {@link #plainKin}. */
     private static final List<String> TENSION_STARTS = java.util.stream.Stream.concat(CONFLICT_STARTS.stream(),
             java.util.stream.Stream.of("volt$", "kulon", "egyedul", "nelkul", "penz", "bant", "nem$", "sem$", "soha",
                     "ritkan", "mar$", "alig", "former", "owe", "money", "lie$", "alone", "without", "apart$", "separate",
                     "szomoru", "magany", "nehez", "aggod", "lelki", "sad$", "lonely", "worried", "hard$", "not$", "never",
-                    "hardly", "rarely", "anymore", "t$", "masik$", "another$", "idegen", "stranger", "ferfi",
-                    "man$", "men$", "novel$", "woman", "women")).toList();
+                    "hardly", "rarely", "anymore", "t$")).toList();
     /** What a sentence that only places a relative says: where they live or work, a thing done together. */
     private static final List<String> PLAIN_STARTS = List.of("lakik$", "laknak$",
             "dolgozik$", "tanul$", "szulet", "turaz", "kirandul", "setal", "edz", "futnak$",
@@ -148,7 +152,7 @@ public final class Sensitivity {
         List<String> sentences = Arrays.stream(text.split("(?<=[.!?…;])\\s+|\\n+"))
                 .filter(sentence -> !words(sentence).isEmpty()).toList();
         if (sentences.isEmpty() || sentences.stream().map(Sensitivity::words)
-                .anyMatch(s -> startsAny(s, TENSION_STARTS) || relationshipPhrase(s))) {
+                .anyMatch(s -> startsAny(s, TENSION_STARTS) || hasPhrase(s, CONFLICT_PHRASES) || relationshipPhrase(s))) {
             return false;
         }
         List<String> kin = sentences.stream().filter(sentence -> namesKin(words(sentence))).toList();
@@ -169,14 +173,16 @@ public final class Sensitivity {
      */
     static boolean alsoRelationship(String label, String text) {
         List<String> words = words(text);
-        boolean conflict = startsAny(words, CONFLICT_STARTS) || relationshipPhrase(words);
+        boolean conflict = startsAny(words, CONFLICT_STARTS) || hasPhrase(words, CONFLICT_PHRASES)
+                || relationshipPhrase(words);
         return conflict && namesRelationship(text) || RELATIONSHIP.equals(label) && (conflict || !namesKin(words));
     }
 
     /** The text names a relative or the family and has no word about how things stand between them. */
     static boolean calmKin(String text) {
         List<String> words = words(text);
-        return namesKin(words) && !startsAny(words, TENSION_STARTS) && !relationshipPhrase(words);
+        return namesKin(words) && !startsAny(words, TENSION_STARTS) && !hasPhrase(words, CONFLICT_PHRASES)
+                && !relationshipPhrase(words);
     }
 
     private static boolean namesKin(List<String> words) {
