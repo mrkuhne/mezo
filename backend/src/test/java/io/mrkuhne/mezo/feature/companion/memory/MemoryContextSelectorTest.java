@@ -297,6 +297,19 @@ class MemoryContextSelectorTest {
         assertThat(planned(List.of(same, other), PLAN).selected()).containsExactly(same, other);
     }
 
+    /** A chat turn is his half and Atlas's: his half repeated is enough only when the answer was a bare acknowledgement. */
+    @Test
+    void testSelect_shouldLeaveOutARepeatedChatTurn_onlyWhenTheAnswerSaidNothing() {
+        FusedCandidate acknowledged = fused("Felhasználó: Kedden és csütörtökön otthonról dolgozom.\nMezo: Rendben, értem.",
+                "chat_turn", UUID.randomUUID(), false, 9);
+        FusedCandidate answered = fused("Felhasználó: Kedden és csütörtökön otthonról dolgozom.\nMezo: Akkor a keddi "
+                + "ebédet érdemes hétfőn este előkészíteni, a csütörtökit pedig szerdán, így marad idő sétálni is.",
+                "chat_turn", UUID.randomUUID(), false, 8);
+        RecallPlan plan = new RecallPlan(20, 8, 220, 10_500, List.of("Kedden és csütörtökön otthonról dolgozik."));
+
+        assertThat(planned(List.of(acknowledged, answered), plan).selected()).containsExactly(answered);
+    }
+
     @Test
     void testRenderPlanned_shouldCarryNoNote_whenNothingWasCut() {
         MemoryContextSelector.Selected selected = planned(longMemories(3), PLAN);

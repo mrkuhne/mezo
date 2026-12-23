@@ -1,0 +1,161 @@
+{
+ "id": "cross-block-en",
+ "lang": "en",
+ "theme": "the same thing in the picture, the people notes, the recall and the conversation",
+ "anchor": "2026-06-30",
+ "facts": {
+  "climb": {
+   "text": "Wall climbing in the cave on Thursdays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "wall climbing"
+   ]
+  },
+  "piano": {
+   "text": "Plays the piano in the basement every evening.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "piano"
+   ]
+  },
+  "dori": {
+   "text": "Dora plays beach volleyball every Saturday",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "beach volleyball"
+   ]
+  },
+  "trip": {
+   "text": "Travels to Leeds for a conference on Tuesday.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "leeds"
+   ]
+  },
+  "only": {
+   "text": "Volunteers at the library on Saturdays.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "library"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "about",
+   "user": "I play the piano in the basement every evening."
+  },
+  {
+   "day": -60,
+   "type": "tell",
+   "fact": "climb"
+  },
+  {
+   "day": -59,
+   "type": "tell",
+   "fact": "piano"
+  },
+  {
+   "day": -58,
+   "type": "person",
+   "user": "Dora",
+   "fact": "dori"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "conversation": "a",
+   "user": "Wall climbing in the cave on Thursdays.",
+   "extract": []
+  },
+  {
+   "day": -49,
+   "type": "say",
+   "conversation": "b",
+   "user": "I play the piano in the basement every evening.",
+   "extract": []
+  },
+  {
+   "day": -48,
+   "type": "say",
+   "conversation": "c",
+   "user": "Dora plays beach volleyball every Saturday.",
+   "extract": []
+  },
+  {
+   "day": -47,
+   "type": "say",
+   "conversation": "d",
+   "user": "I helped at the library on Saturday, it was good.",
+   "extract": []
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "conversation": "trip",
+   "user": "I travel to Leeds for a conference on Tuesday.",
+   "extract": []
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "What should Dora and I do on Saturday if it rains?",
+   "expectCurrent": [
+    "climb",
+    "piano",
+    "dori",
+    "only"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "What should I do every evening and what on Thursdays?",
+   "expectCurrent": [
+    "climb",
+    "piano"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "crossBlock",
+   "question": "Is Dora free on Saturday or should I call every evening?",
+   "expectCurrent": [
+    "climb",
+    "piano",
+    "dori",
+    "only"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "crossBlock",
+   "conversation": "trip",
+   "question": "What should I pack for the conference on Tuesday?",
+   "expectCurrent": [
+    "climb",
+    "piano"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

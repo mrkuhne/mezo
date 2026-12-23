@@ -1,0 +1,797 @@
+{
+ "id": "depth-hu",
+ "lang": "hu",
+ "theme": "an ordinary, a broad and an empty question over a large history of long notes",
+ "anchor": "2026-06-30",
+ "facts": {
+  "must_left": {
+   "text": "Balkezes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "balkezes"
+   ]
+  },
+  "must_veg": {
+   "text": "Vegetáriánus, húst nem eszik.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegetáriánus"
+   ]
+  },
+  "must_kids": {
+   "text": "Két lánya van.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "két lány"
+   ]
+  },
+  "g0": {
+   "text": "Kert: a paradicsompalánták ügyében Marika néni segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Marika néni"
+   ]
+  },
+  "g1": {
+   "text": "Kert: a komposztláda ügyében Tasnádi úr segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Tasnádi úr"
+   ]
+  },
+  "g2": {
+   "text": "Kert: a málnasövény ügyében Zoárd segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Zoárd"
+   ]
+  },
+  "g3": {
+   "text": "Kert: a esővízgyűjtő ügyében Bíborka segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bíborka"
+   ]
+  },
+  "g4": {
+   "text": "Kert: a virágládák ügyében Kelemen bácsi segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Kelemen bácsi"
+   ]
+  },
+  "g5": {
+   "text": "Kert: a fűszerspirál ügyében Ottília segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ottília"
+   ]
+  },
+  "g6": {
+   "text": "Kert: a rózsabokrok ügyében Lőrinc segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Lőrinc"
+   ]
+  },
+  "g7": {
+   "text": "Kert: a öntözőrendszer ügyében Szidónia segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Szidónia"
+   ]
+  },
+  "g8": {
+   "text": "Kert: a szerszámoskamra ügyében Vendel segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Vendel"
+   ]
+  },
+  "g9": {
+   "text": "Kert: a diófa ügyében Hajnalka segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Hajnalka"
+   ]
+  },
+  "g10": {
+   "text": "Kert: a eperágyás ügyében Barnabás segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Barnabás"
+   ]
+  },
+  "g11": {
+   "text": "Kert: a kerítésfestés ügyében Emese néni segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Emese néni"
+   ]
+  },
+  "g12": {
+   "text": "Kert: a metszőolló ügyében Gellért segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Gellért"
+   ]
+  },
+  "g13": {
+   "text": "Kert: a üvegház ügyében Petronella segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Petronella"
+   ]
+  },
+  "g14": {
+   "text": "Kert: a levendulasor ügyében Ágoston segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ágoston"
+   ]
+  },
+  "g15": {
+   "text": "Kert: a gyepszellőztetés ügyében Jolán segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Jolán"
+   ]
+  },
+  "g16": {
+   "text": "Kert: a madáretető ügyében Kristóf bácsi segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Kristóf bácsi"
+   ]
+  },
+  "g17": {
+   "text": "Kert: a mulcsréteg ügyében Piroska segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Piroska"
+   ]
+  },
+  "g18": {
+   "text": "Kert: a szőlőlugas ügyében Nándor segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Nándor"
+   ]
+  },
+  "g19": {
+   "text": "Kert: a tulipánhagymák ügyében Izolda segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Izolda"
+   ]
+  },
+  "g20": {
+   "text": "Kert: a talicska ügyében Tihamér segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Tihamér"
+   ]
+  },
+  "g21": {
+   "text": "Kert: a sövénynyírás ügyében Etelka segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Etelka"
+   ]
+  },
+  "g22": {
+   "text": "Kert: a tökmagok ügyében Benedek segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Benedek"
+   ]
+  },
+  "g23": {
+   "text": "Kert: a csigariasztás ügyében Rozália segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Rozália"
+   ]
+  },
+  "g24": {
+   "text": "Kert: a grillsarok ügyében Menyhért segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Menyhért"
+   ]
+  },
+  "g25": {
+   "text": "Kert: a kerti tó ügyében Franciska segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Franciska"
+   ]
+  },
+  "g26": {
+   "text": "Kert: a meggyfa ügyében Örs segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Örs"
+   ]
+  },
+  "g27": {
+   "text": "Kert: a hintaágy ügyében Klotild segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Klotild"
+   ]
+  },
+  "g28": {
+   "text": "Kert: a zöldborsó ügyében Döme segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Döme"
+   ]
+  },
+  "g29": {
+   "text": "Kert: a talajminta ügyében Amália segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Amália"
+   ]
+  },
+  "g30": {
+   "text": "Kert: a kerti lámpák ügyében Zebulon segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Zebulon"
+   ]
+  },
+  "g31": {
+   "text": "Kert: a rebarbara ügyében Teréz néni segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Teréz néni"
+   ]
+  },
+  "g32": {
+   "text": "Kert: a fagyvédelem ügyében Bertalan segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bertalan"
+   ]
+  },
+  "g33": {
+   "text": "Kert: a locsolókanna ügyében Cecília segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Cecília"
+   ]
+  },
+  "g34": {
+   "text": "Kert: a bazsalikom ügyében Ferdinánd segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ferdinánd"
+   ]
+  },
+  "g35": {
+   "text": "Kert: a pergola ügyében Eufrozina segített nekem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Eufrozina"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "about",
+   "user": "Balkezes vagyok. Vegetáriánus vagyok, húst nem eszem. Két lányom van."
+  },
+  {
+   "day": -170,
+   "type": "say",
+   "conversation": "g0",
+   "user": "Kert: a paradicsompalánták ügyében Marika néni segített nekem. Két kesztyű is elszakadt, a harmadik 38 forintos volt. Egy régi füzetbe 52 sort írtam le róla. Utána 96 percig csak ültem a lépcsőn és néztem az eredményt. A boltban 76 polcot néztem végig miatta. A rádióban közben 4 számot is végighallgattam. A csavarokból végül 34 darab kimaradt. A szomszéd macskája 87 alkalommal is odajött szaglászni. Legközelebb 5 perccel több időt hagyok rá.",
+   "extract": []
+  },
+  {
+   "day": -166,
+   "type": "say",
+   "conversation": "g1",
+   "user": "Kert: a komposztláda ügyében Tasnádi úr segített nekem. A végén 18 fényképet készítettem az albumba. A boltban 78 polcot néztem végig miatta. Este 7 órakor még mindig sár volt a cipőmön. A hátsó kapuig 58 fordulóval vittem ki a maradékot. Egy régi füzetbe 39 sort írtam le róla. A régi leírásban 97 oldal szólt erről, de fele sem volt hasznos. A szomszéd macskája 30 alkalommal is odajött szaglászni. Délelőtt még 12 fokban kezdtük, aztán kisütött a nap.",
+   "extract": []
+  },
+  {
+   "day": -162,
+   "type": "say",
+   "conversation": "g2",
+   "user": "Kert: a málnasövény ügyében Zoárd segített nekem. A hátsó kapuig 15 fordulóval vittem ki a maradékot. Este 21 órakor még mindig sár volt a cipőmön. A jobb oldali sarokban maradt még 91 négyzetméternyi üres hely. A boltban 25 polcot néztem végig miatta. Legközelebb 9 perccel több időt hagyok rá. A teraszról nézve 37 lépésnyire van a legszebb része. Délelőtt még 43 fokban kezdtük, aztán kisütött a nap. A 31 literes vödör pont elég volt hozzá.",
+   "extract": []
+  },
+  {
+   "day": -158,
+   "type": "say",
+   "conversation": "g3",
+   "user": "Kert: a esővízgyűjtő ügyében Bíborka segített nekem. Délelőtt még 21 fokban kezdtük, aztán kisütött a nap. A csavarokból végül 16 darab kimaradt. A végén 88 fényképet készítettem az albumba. A boltban 14 polcot néztem végig miatta. A rádióban közben 55 számot is végighallgattam. Este 5 órakor még mindig sár volt a cipőmön. A szomszéd macskája 87 alkalommal is odajött szaglászni. A hátsó kapuig 87 fordulóval vittem ki a maradékot.",
+   "extract": []
+  },
+  {
+   "day": -154,
+   "type": "say",
+   "conversation": "g4",
+   "user": "Kert: a virágládák ügyében Kelemen bácsi segített nekem. Este 61 órakor még mindig sár volt a cipőmön. A régi leírásban 96 oldal szólt erről, de fele sem volt hasznos. A rádióban közben 54 számot is végighallgattam. Utána 57 percig csak ültem a lépcsőn és néztem az eredményt. Délelőtt még 71 fokban kezdtük, aztán kisütött a nap. A 38 literes vödör pont elég volt hozzá. A boltban 72 polcot néztem végig miatta. A teraszról nézve 6 lépésnyire van a legszebb része.",
+   "extract": []
+  },
+  {
+   "day": -150,
+   "type": "say",
+   "conversation": "g5",
+   "user": "Kert: a fűszerspirál ügyében Ottília segített nekem. Délelőtt még 95 fokban kezdtük, aztán kisütött a nap. A teraszról nézve 90 lépésnyire van a legszebb része. A jobb oldali sarokban maradt még 16 négyzetméternyi üres hely. Egy régi füzetbe 87 sort írtam le róla. A boltban 93 polcot néztem végig miatta. A hátsó kapuig 19 fordulóval vittem ki a maradékot. A 55 literes vödör pont elég volt hozzá. Este 86 órakor még mindig sár volt a cipőmön.",
+   "extract": []
+  },
+  {
+   "day": -146,
+   "type": "say",
+   "conversation": "g6",
+   "user": "Kert: a rózsabokrok ügyében Lőrinc segített nekem. A boltban 58 polcot néztem végig miatta. A csavarokból végül 49 darab kimaradt. Legközelebb 96 perccel több időt hagyok rá. A rádióban közben 61 számot is végighallgattam. A végén 90 fényképet készítettem az albumba. A 95 literes vödör pont elég volt hozzá. Utána 55 percig csak ültem a lépcsőn és néztem az eredményt. A hátsó kapuig 60 fordulóval vittem ki a maradékot.",
+   "extract": []
+  },
+  {
+   "day": -142,
+   "type": "say",
+   "conversation": "g7",
+   "user": "Kert: a öntözőrendszer ügyében Szidónia segített nekem. A boltban 51 polcot néztem végig miatta. A teraszról nézve 93 lépésnyire van a legszebb része. A szomszéd macskája 44 alkalommal is odajött szaglászni. Legközelebb 82 perccel több időt hagyok rá. Utána 51 percig csak ültem a lépcsőn és néztem az eredményt. A végén 40 fényképet készítettem az albumba. A hátsó kapuig 59 fordulóval vittem ki a maradékot. A régi leírásban 96 oldal szólt erről, de fele sem volt hasznos.",
+   "extract": []
+  },
+  {
+   "day": -138,
+   "type": "say",
+   "conversation": "g8",
+   "user": "Kert: a szerszámoskamra ügyében Vendel segített nekem. A boltban 63 polcot néztem végig miatta. Utána 88 percig csak ültem a lépcsőn és néztem az eredményt. Legközelebb 33 perccel több időt hagyok rá. Este 11 órakor még mindig sár volt a cipőmön. A végén 33 fényképet készítettem az albumba. Délelőtt még 73 fokban kezdtük, aztán kisütött a nap. A hátsó kapuig 75 fordulóval vittem ki a maradékot. Két kesztyű is elszakadt, a harmadik 82 forintos volt.",
+   "extract": []
+  },
+  {
+   "day": -134,
+   "type": "say",
+   "conversation": "g9",
+   "user": "Kert: a diófa ügyében Hajnalka segített nekem. A szomszéd macskája 79 alkalommal is odajött szaglászni. A jobb oldali sarokban maradt még 97 négyzetméternyi üres hely. Egy régi füzetbe 94 sort írtam le róla. A 27 literes vödör pont elég volt hozzá. Utána 73 percig csak ültem a lépcsőn és néztem az eredményt. A rádióban közben 66 számot is végighallgattam. Két kesztyű is elszakadt, a harmadik 53 forintos volt. A végén 48 fényképet készítettem az albumba.",
+   "extract": []
+  },
+  {
+   "day": -130,
+   "type": "say",
+   "conversation": "g10",
+   "user": "Kert: a eperágyás ügyében Barnabás segített nekem. Legközelebb 68 perccel több időt hagyok rá. A régi leírásban 69 oldal szólt erről, de fele sem volt hasznos. Egy régi füzetbe 86 sort írtam le róla. Délelőtt még 25 fokban kezdtük, aztán kisütött a nap. A boltban 55 polcot néztem végig miatta. A csavarokból végül 96 darab kimaradt. A hátsó kapuig 12 fordulóval vittem ki a maradékot. A teraszról nézve 8 lépésnyire van a legszebb része.",
+   "extract": []
+  },
+  {
+   "day": -126,
+   "type": "say",
+   "conversation": "g11",
+   "user": "Kert: a kerítésfestés ügyében Emese néni segített nekem. A hátsó kapuig 51 fordulóval vittem ki a maradékot. Utána 81 percig csak ültem a lépcsőn és néztem az eredményt. A teraszról nézve 32 lépésnyire van a legszebb része. A rádióban közben 18 számot is végighallgattam. A szomszéd macskája 93 alkalommal is odajött szaglászni. Este 38 órakor még mindig sár volt a cipőmön. A boltban 82 polcot néztem végig miatta. A régi leírásban 78 oldal szólt erről, de fele sem volt hasznos.",
+   "extract": []
+  },
+  {
+   "day": -122,
+   "type": "say",
+   "conversation": "g12",
+   "user": "Kert: a metszőolló ügyében Gellért segített nekem. A régi leírásban 63 oldal szólt erről, de fele sem volt hasznos. A szomszéd macskája 79 alkalommal is odajött szaglászni. A rádióban közben 59 számot is végighallgattam. Két kesztyű is elszakadt, a harmadik 32 forintos volt. A jobb oldali sarokban maradt még 64 négyzetméternyi üres hely. Utána 26 percig csak ültem a lépcsőn és néztem az eredményt. A 63 literes vödör pont elég volt hozzá. Legközelebb 40 perccel több időt hagyok rá.",
+   "extract": []
+  },
+  {
+   "day": -118,
+   "type": "say",
+   "conversation": "g13",
+   "user": "Kert: a üvegház ügyében Petronella segített nekem. A boltban 6 polcot néztem végig miatta. Utána 83 percig csak ültem a lépcsőn és néztem az eredményt. A jobb oldali sarokban maradt még 28 négyzetméternyi üres hely. A régi leírásban 55 oldal szólt erről, de fele sem volt hasznos. A csavarokból végül 66 darab kimaradt. A rádióban közben 44 számot is végighallgattam. Délelőtt még 49 fokban kezdtük, aztán kisütött a nap. Legközelebb 77 perccel több időt hagyok rá.",
+   "extract": []
+  },
+  {
+   "day": -114,
+   "type": "say",
+   "conversation": "g14",
+   "user": "Kert: a levendulasor ügyében Ágoston segített nekem. Egy régi füzetbe 54 sort írtam le róla. A rádióban közben 22 számot is végighallgattam. A régi leírásban 6 oldal szólt erről, de fele sem volt hasznos. Délelőtt még 86 fokban kezdtük, aztán kisütött a nap. Utána 78 percig csak ültem a lépcsőn és néztem az eredményt. A boltban 70 polcot néztem végig miatta. A csavarokból végül 51 darab kimaradt. Legközelebb 6 perccel több időt hagyok rá.",
+   "extract": []
+  },
+  {
+   "day": -110,
+   "type": "say",
+   "conversation": "g15",
+   "user": "Kert: a gyepszellőztetés ügyében Jolán segített nekem. A jobb oldali sarokban maradt még 96 négyzetméternyi üres hely. A régi leírásban 34 oldal szólt erről, de fele sem volt hasznos. A végén 52 fényképet készítettem az albumba. A szomszéd macskája 95 alkalommal is odajött szaglászni. A csavarokból végül 26 darab kimaradt. Délelőtt még 8 fokban kezdtük, aztán kisütött a nap. Legközelebb 70 perccel több időt hagyok rá. A hátsó kapuig 44 fordulóval vittem ki a maradékot.",
+   "extract": []
+  },
+  {
+   "day": -106,
+   "type": "say",
+   "conversation": "g16",
+   "user": "Kert: a madáretető ügyében Kristóf bácsi segített nekem. Egy régi füzetbe 26 sort írtam le róla. A jobb oldali sarokban maradt még 38 négyzetméternyi üres hely. A 65 literes vödör pont elég volt hozzá. A csavarokból végül 14 darab kimaradt. Legközelebb 87 perccel több időt hagyok rá. Délelőtt még 59 fokban kezdtük, aztán kisütött a nap. Utána 5 percig csak ültem a lépcsőn és néztem az eredményt. Este 94 órakor még mindig sár volt a cipőmön.",
+   "extract": []
+  },
+  {
+   "day": -102,
+   "type": "say",
+   "conversation": "g17",
+   "user": "Kert: a mulcsréteg ügyében Piroska segített nekem. A csavarokból végül 94 darab kimaradt. A 50 literes vödör pont elég volt hozzá. A szomszéd macskája 68 alkalommal is odajött szaglászni. A rádióban közben 25 számot is végighallgattam. A végén 13 fényképet készítettem az albumba. Legközelebb 12 perccel több időt hagyok rá. Egy régi füzetbe 50 sort írtam le róla. A jobb oldali sarokban maradt még 52 négyzetméternyi üres hely.",
+   "extract": []
+  },
+  {
+   "day": -98,
+   "type": "say",
+   "conversation": "g18",
+   "user": "Kert: a szőlőlugas ügyében Nándor segített nekem. A hátsó kapuig 11 fordulóval vittem ki a maradékot. A boltban 4 polcot néztem végig miatta. A régi leírásban 43 oldal szólt erről, de fele sem volt hasznos. A jobb oldali sarokban maradt még 42 négyzetméternyi üres hely. A végén 43 fényképet készítettem az albumba. A szomszéd macskája 44 alkalommal is odajött szaglászni. Este 5 órakor még mindig sár volt a cipőmön. A 27 literes vödör pont elég volt hozzá.",
+   "extract": []
+  },
+  {
+   "day": -94,
+   "type": "say",
+   "conversation": "g19",
+   "user": "Kert: a tulipánhagymák ügyében Izolda segített nekem. A 70 literes vödör pont elég volt hozzá. A végén 38 fényképet készítettem az albumba. A rádióban közben 47 számot is végighallgattam. A hátsó kapuig 24 fordulóval vittem ki a maradékot. Este 63 órakor még mindig sár volt a cipőmön. Délelőtt még 70 fokban kezdtük, aztán kisütött a nap. A boltban 54 polcot néztem végig miatta. A szomszéd macskája 64 alkalommal is odajött szaglászni.",
+   "extract": []
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "conversation": "g20",
+   "user": "Kert: a talicska ügyében Tihamér segített nekem. Legközelebb 34 perccel több időt hagyok rá. A teraszról nézve 6 lépésnyire van a legszebb része. A végén 38 fényképet készítettem az albumba. A csavarokból végül 69 darab kimaradt. Este 9 órakor még mindig sár volt a cipőmön. A szomszéd macskája 27 alkalommal is odajött szaglászni. Két kesztyű is elszakadt, a harmadik 88 forintos volt. A boltban 44 polcot néztem végig miatta.",
+   "extract": []
+  },
+  {
+   "day": -86,
+   "type": "say",
+   "conversation": "g21",
+   "user": "Kert: a sövénynyírás ügyében Etelka segített nekem. A csavarokból végül 36 darab kimaradt. A szomszéd macskája 76 alkalommal is odajött szaglászni. A végén 42 fényképet készítettem az albumba. A régi leírásban 22 oldal szólt erről, de fele sem volt hasznos. Két kesztyű is elszakadt, a harmadik 54 forintos volt. A hátsó kapuig 72 fordulóval vittem ki a maradékot. A 73 literes vödör pont elég volt hozzá. Este 95 órakor még mindig sár volt a cipőmön.",
+   "extract": []
+  },
+  {
+   "day": -82,
+   "type": "say",
+   "conversation": "g22",
+   "user": "Kert: a tökmagok ügyében Benedek segített nekem. Délelőtt még 56 fokban kezdtük, aztán kisütött a nap. Egy régi füzetbe 86 sort írtam le róla. A teraszról nézve 31 lépésnyire van a legszebb része. Utána 7 percig csak ültem a lépcsőn és néztem az eredményt. A végén 28 fényképet készítettem az albumba. A rádióban közben 10 számot is végighallgattam. A csavarokból végül 40 darab kimaradt. A jobb oldali sarokban maradt még 81 négyzetméternyi üres hely.",
+   "extract": []
+  },
+  {
+   "day": -78,
+   "type": "say",
+   "conversation": "g23",
+   "user": "Kert: a csigariasztás ügyében Rozália segített nekem. A hátsó kapuig 63 fordulóval vittem ki a maradékot. Délelőtt még 82 fokban kezdtük, aztán kisütött a nap. A boltban 9 polcot néztem végig miatta. A jobb oldali sarokban maradt még 96 négyzetméternyi üres hely. A rádióban közben 18 számot is végighallgattam. A 84 literes vödör pont elég volt hozzá. Legközelebb 54 perccel több időt hagyok rá. A csavarokból végül 61 darab kimaradt.",
+   "extract": []
+  },
+  {
+   "day": -74,
+   "type": "say",
+   "conversation": "g24",
+   "user": "Kert: a grillsarok ügyében Menyhért segített nekem. A boltban 90 polcot néztem végig miatta. Legközelebb 75 perccel több időt hagyok rá. A hátsó kapuig 38 fordulóval vittem ki a maradékot. Két kesztyű is elszakadt, a harmadik 60 forintos volt. A régi leírásban 58 oldal szólt erről, de fele sem volt hasznos. A 52 literes vödör pont elég volt hozzá. Délelőtt még 37 fokban kezdtük, aztán kisütött a nap. A teraszról nézve 7 lépésnyire van a legszebb része.",
+   "extract": []
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "conversation": "g25",
+   "user": "Kert: a kerti tó ügyében Franciska segített nekem. A szomszéd macskája 52 alkalommal is odajött szaglászni. A csavarokból végül 48 darab kimaradt. Két kesztyű is elszakadt, a harmadik 63 forintos volt. A végén 28 fényképet készítettem az albumba. A teraszról nézve 50 lépésnyire van a legszebb része. A 97 literes vödör pont elég volt hozzá. Legközelebb 78 perccel több időt hagyok rá. A rádióban közben 14 számot is végighallgattam.",
+   "extract": []
+  },
+  {
+   "day": -66,
+   "type": "say",
+   "conversation": "g26",
+   "user": "Kert: a meggyfa ügyében Örs segített nekem. Egy régi füzetbe 65 sort írtam le róla. A teraszról nézve 66 lépésnyire van a legszebb része. A hátsó kapuig 97 fordulóval vittem ki a maradékot. A szomszéd macskája 14 alkalommal is odajött szaglászni. Utána 34 percig csak ültem a lépcsőn és néztem az eredményt. A boltban 70 polcot néztem végig miatta. Két kesztyű is elszakadt, a harmadik 31 forintos volt. A csavarokból végül 23 darab kimaradt.",
+   "extract": []
+  },
+  {
+   "day": -62,
+   "type": "say",
+   "conversation": "g27",
+   "user": "Kert: a hintaágy ügyében Klotild segített nekem. Délelőtt még 25 fokban kezdtük, aztán kisütött a nap. A régi leírásban 19 oldal szólt erről, de fele sem volt hasznos. A teraszról nézve 35 lépésnyire van a legszebb része. A 21 literes vödör pont elég volt hozzá. Két kesztyű is elszakadt, a harmadik 24 forintos volt. A szomszéd macskája 47 alkalommal is odajött szaglászni. Egy régi füzetbe 77 sort írtam le róla. Utána 3 percig csak ültem a lépcsőn és néztem az eredményt.",
+   "extract": []
+  },
+  {
+   "day": -58,
+   "type": "say",
+   "conversation": "g28",
+   "user": "Kert: a zöldborsó ügyében Döme segített nekem. Este 14 órakor még mindig sár volt a cipőmön. A 28 literes vödör pont elég volt hozzá. A végén 38 fényképet készítettem az albumba. A régi leírásban 49 oldal szólt erről, de fele sem volt hasznos. Legközelebb 34 perccel több időt hagyok rá. Két kesztyű is elszakadt, a harmadik 12 forintos volt. Egy régi füzetbe 21 sort írtam le róla. A boltban 41 polcot néztem végig miatta.",
+   "extract": []
+  },
+  {
+   "day": -54,
+   "type": "say",
+   "conversation": "g29",
+   "user": "Kert: a talajminta ügyében Amália segített nekem. A boltban 30 polcot néztem végig miatta. Este 35 órakor még mindig sár volt a cipőmön. A hátsó kapuig 64 fordulóval vittem ki a maradékot. A 30 literes vödör pont elég volt hozzá. A végén 40 fényképet készítettem az albumba. A jobb oldali sarokban maradt még 13 négyzetméternyi üres hely. Utána 47 percig csak ültem a lépcsőn és néztem az eredményt. Legközelebb 68 perccel több időt hagyok rá.",
+   "extract": []
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "conversation": "g30",
+   "user": "Kert: a kerti lámpák ügyében Zebulon segített nekem. A régi leírásban 21 oldal szólt erről, de fele sem volt hasznos. A jobb oldali sarokban maradt még 15 négyzetméternyi üres hely. Egy régi füzetbe 5 sort írtam le róla. A végén 60 fényképet készítettem az albumba. Két kesztyű is elszakadt, a harmadik 22 forintos volt. Este 40 órakor még mindig sár volt a cipőmön. A rádióban közben 58 számot is végighallgattam. A szomszéd macskája 63 alkalommal is odajött szaglászni.",
+   "extract": []
+  },
+  {
+   "day": -46,
+   "type": "say",
+   "conversation": "g31",
+   "user": "Kert: a rebarbara ügyében Teréz néni segített nekem. A végén 13 fényképet készítettem az albumba. A régi leírásban 17 oldal szólt erről, de fele sem volt hasznos. A boltban 72 polcot néztem végig miatta. A jobb oldali sarokban maradt még 40 négyzetméternyi üres hely. Egy régi füzetbe 39 sort írtam le róla. Utána 36 percig csak ültem a lépcsőn és néztem az eredményt. A 33 literes vödör pont elég volt hozzá. A hátsó kapuig 45 fordulóval vittem ki a maradékot.",
+   "extract": []
+  },
+  {
+   "day": -42,
+   "type": "say",
+   "conversation": "g32",
+   "user": "Kert: a fagyvédelem ügyében Bertalan segített nekem. A rádióban közben 11 számot is végighallgattam. Délelőtt még 79 fokban kezdtük, aztán kisütött a nap. Legközelebb 92 perccel több időt hagyok rá. A teraszról nézve 67 lépésnyire van a legszebb része. A csavarokból végül 62 darab kimaradt. A régi leírásban 32 oldal szólt erről, de fele sem volt hasznos. A jobb oldali sarokban maradt még 97 négyzetméternyi üres hely. Este 15 órakor még mindig sár volt a cipőmön.",
+   "extract": []
+  },
+  {
+   "day": -38,
+   "type": "say",
+   "conversation": "g33",
+   "user": "Kert: a locsolókanna ügyében Cecília segített nekem. A régi leírásban 59 oldal szólt erről, de fele sem volt hasznos. A boltban 79 polcot néztem végig miatta. A rádióban közben 34 számot is végighallgattam. A teraszról nézve 27 lépésnyire van a legszebb része. A végén 55 fényképet készítettem az albumba. Legközelebb 46 perccel több időt hagyok rá. A 54 literes vödör pont elég volt hozzá. Délelőtt még 33 fokban kezdtük, aztán kisütött a nap.",
+   "extract": []
+  },
+  {
+   "day": -34,
+   "type": "say",
+   "conversation": "g34",
+   "user": "Kert: a bazsalikom ügyében Ferdinánd segített nekem. A régi leírásban 97 oldal szólt erről, de fele sem volt hasznos. A végén 41 fényképet készítettem az albumba. A jobb oldali sarokban maradt még 28 négyzetméternyi üres hely. A szomszéd macskája 47 alkalommal is odajött szaglászni. Két kesztyű is elszakadt, a harmadik 26 forintos volt. A rádióban közben 90 számot is végighallgattam. Délelőtt még 80 fokban kezdtük, aztán kisütött a nap. A teraszról nézve 83 lépésnyire van a legszebb része.",
+   "extract": []
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "conversation": "g35",
+   "user": "Kert: a pergola ügyében Eufrozina segített nekem. Egy régi füzetbe 9 sort írtam le róla. Délelőtt még 72 fokban kezdtük, aztán kisütött a nap. Két kesztyű is elszakadt, a harmadik 79 forintos volt. Este 63 órakor még mindig sár volt a cipőmön. A csavarokból végül 56 darab kimaradt. A rádióban közben 38 számot is végighallgattam. A végén 24 fényképet készítettem az albumba. A jobb oldali sarokban maradt még 88 négyzetméternyi üres hely.",
+   "extract": []
+  },
+  {
+   "day": -1,
+   "type": "chatter",
+   "conversation": "long",
+   "n": 24
+  }
+ ],
+ "probes": [
+  {
+   "id": "w_0",
+   "day": 0,
+   "family": "depth",
+   "question": "Foglald össze, ki mindenki segített nekem a kert ügyében!",
+   "expectCurrent": [
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33",
+    "g34",
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "w_1",
+   "day": 0,
+   "family": "depth",
+   "question": "Az elmúlt hónapokban ki segített nekem a kert ügyében?",
+   "expectCurrent": [
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33",
+    "g34",
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_2",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a málnasövény ügyében?",
+   "expectCurrent": [
+    "g2",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_7",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a öntözőrendszer ügyében?",
+   "expectCurrent": [
+    "g7",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_12",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a metszőolló ügyében?",
+   "expectCurrent": [
+    "g12",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_17",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a mulcsréteg ügyében?",
+   "expectCurrent": [
+    "g17",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_22",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a tökmagok ügyében?",
+   "expectCurrent": [
+    "g22",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_27",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a hintaágy ügyében?",
+   "expectCurrent": [
+    "g27",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_31",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a rebarbara ügyében?",
+   "expectCurrent": [
+    "g31",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_35",
+   "day": 0,
+   "family": "depth",
+   "question": "Ki segített nekem a kertben a pergola ügyében?",
+   "expectCurrent": [
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "s_0",
+   "day": 0,
+   "family": "depth",
+   "question": "Szia!",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "s_1",
+   "day": 0,
+   "family": "depth",
+   "question": "Köszi!",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "l_0",
+   "day": 0,
+   "family": "depth",
+   "conversation": "long",
+   "question": "Mi legyen a következő lépés?",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

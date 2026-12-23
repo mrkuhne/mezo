@@ -153,7 +153,9 @@ public class UserModelService {
     public record TurnPicture(String compactBlock, String detailBlock, Set<UUID> promptFactIds,
                               Set<UUID> recallableFactIds,
                               /** Atlas 4.1: the prompt facts with the text the blocks carry, for the manifest. */
-                              java.util.Map<UUID, String> promptFacts) {
+                              java.util.Map<UUID, String> promptFacts,
+                              /** Atlas 4.1: what the sibling blocks (background, dossier) say, sentence by sentence. */
+                              List<String> siblingTexts) {
     }
 
     public TurnPicture forTurn(UUID userId, String question) {
@@ -172,7 +174,9 @@ public class UserModelService {
         recallable.removeAll(prompt);
         return new TurnPicture(compactBlock(userId, ranked, model), detailBlock(detail),
                 java.util.Collections.unmodifiableSet(prompt), java.util.Collections.unmodifiableSet(recallable),
-                java.util.Collections.unmodifiableMap(texts));
+                java.util.Collections.unmodifiableMap(texts),
+                model.lines().stream().filter(line -> line.placement() == UserModel.Placement.OWN_BLOCK)
+                        .map(Line::text).toList());
     }
 
     private String compactBlock(UUID userId, List<KnowledgeFactEntity> ranked, UserModel model) {

@@ -50,7 +50,7 @@ public final class ContextManifest {
             byte[] digest = MessageDigest.getInstance("SHA-256").digest(text.getBytes(StandardCharsets.UTF_8));
             return HexFormat.of().formatHex(digest, 0, HASH_BYTES);
         } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 is always there", e);
+            throw new AssertionError(e); // SHA-256 is mandatory on every JVM
         }
     }
 }

@@ -18,6 +18,7 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
+import io.mrkuhne.mezo.support.populator.CompanionPreferencesPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import java.time.Duration;
@@ -63,6 +64,7 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
     @Autowired private AiMessagePopulator messages;
     @Autowired private KnowledgeFactPopulator facts;
     @Autowired private MemoryItemPopulator memories;
+    @Autowired private CompanionPreferencesPopulator preferences;
     @Autowired private DatabasePopulator users;
     @Autowired private JdbcTemplate jdbc;
 
@@ -118,6 +120,20 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
 
         assertThat(turn.systemPrompt()).contains(FACT);
         assertThat(turn.turnContext()).doesNotContain(FACT).contains("sógorától kér térképet");
+    }
+
+    /** The „Rólam” text he wrote is a block of its own; a note saying the same is not recalled beside it either. */
+    @Test
+    void testTurn_shouldNotRecallWhatHisOwnDescriptionAlreadySays() {
+        UUID user = users.populateUser("ctx-about@example.com");
+        preferences.preferences(user, "Vízhatlan zsákkal járok kajaktúrára. Szeretem a csendet.", "", true);
+        note(user, "Vízhatlan zsákkal járok kajaktúrára.");
+        note(user, "Kajaktúrára a sógorától kér térképet.");
+        UUID conversation = conversations.conversation(user).getId();
+
+        String context = chat.prepareTurn(user, conversation, request(NARROW)).turnContext();
+
+        assertThat(context).contains("sógorától kér térképet").containsOnlyOnce("Vízhatlan zsákkal járok");
     }
 
     @Test

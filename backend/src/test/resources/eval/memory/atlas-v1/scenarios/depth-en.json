@@ -1,0 +1,797 @@
+{
+ "id": "depth-en",
+ "lang": "en",
+ "theme": "an ordinary, a broad and an empty question over a large history of long notes",
+ "anchor": "2026-06-30",
+ "facts": {
+  "must_left": {
+   "text": "Left-handed.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "left-handed"
+   ]
+  },
+  "must_veg": {
+   "text": "Vegetarian, eats no meat.",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "vegetarian"
+   ]
+  },
+  "must_kids": {
+   "text": "Has two daughters.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "two daughters"
+   ]
+  },
+  "g0": {
+   "text": "Garden: Marjorie helped me with the tomato seedlings.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Marjorie"
+   ]
+  },
+  "g1": {
+   "text": "Garden: Mr Tasker helped me with the compost bin.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Mr Tasker"
+   ]
+  },
+  "g2": {
+   "text": "Garden: Zebedee helped me with the raspberry hedge.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Zebedee"
+   ]
+  },
+  "g3": {
+   "text": "Garden: Beatrix helped me with the rain barrel.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Beatrix"
+   ]
+  },
+  "g4": {
+   "text": "Garden: Uncle Clement helped me with the flower boxes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Uncle Clement"
+   ]
+  },
+  "g5": {
+   "text": "Garden: Ottoline helped me with the herb spiral.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ottoline"
+   ]
+  },
+  "g6": {
+   "text": "Garden: Lawrence helped me with the rose bushes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Lawrence"
+   ]
+  },
+  "g7": {
+   "text": "Garden: Sidonie helped me with the drip irrigation.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Sidonie"
+   ]
+  },
+  "g8": {
+   "text": "Garden: Wendell helped me with the tool shed.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Wendell"
+   ]
+  },
+  "g9": {
+   "text": "Garden: Dawn helped me with the walnut tree.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dawn"
+   ]
+  },
+  "g10": {
+   "text": "Garden: Barnaby helped me with the strawberry bed.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Barnaby"
+   ]
+  },
+  "g11": {
+   "text": "Garden: Aunt Emmeline helped me with the fence painting.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Aunt Emmeline"
+   ]
+  },
+  "g12": {
+   "text": "Garden: Gilbert helped me with the pruning shears.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Gilbert"
+   ]
+  },
+  "g13": {
+   "text": "Garden: Petronella helped me with the greenhouse.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Petronella"
+   ]
+  },
+  "g14": {
+   "text": "Garden: Augustine helped me with the lavender row.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Augustine"
+   ]
+  },
+  "g15": {
+   "text": "Garden: Yolanda helped me with the lawn aeration.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Yolanda"
+   ]
+  },
+  "g16": {
+   "text": "Garden: Christopher helped me with the bird feeder.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Christopher"
+   ]
+  },
+  "g17": {
+   "text": "Garden: Rosalind helped me with the mulch layer.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Rosalind"
+   ]
+  },
+  "g18": {
+   "text": "Garden: Ferdinand helped me with the grape arbour.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ferdinand"
+   ]
+  },
+  "g19": {
+   "text": "Garden: Isolde helped me with the tulip bulbs.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Isolde"
+   ]
+  },
+  "g20": {
+   "text": "Garden: Timothy helped me with the wheelbarrow.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Timothy"
+   ]
+  },
+  "g21": {
+   "text": "Garden: Ethelreda helped me with the hedge trimming.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Ethelreda"
+   ]
+  },
+  "g22": {
+   "text": "Garden: Benedict helped me with the pumpkin seeds.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Benedict"
+   ]
+  },
+  "g23": {
+   "text": "Garden: Rosalie helped me with the slug traps.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Rosalie"
+   ]
+  },
+  "g24": {
+   "text": "Garden: Melchior helped me with the barbecue corner.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Melchior"
+   ]
+  },
+  "g25": {
+   "text": "Garden: Frances helped me with the garden pond.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Frances"
+   ]
+  },
+  "g26": {
+   "text": "Garden: Orson helped me with the cherry tree.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Orson"
+   ]
+  },
+  "g27": {
+   "text": "Garden: Clotilde helped me with the porch swing.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Clotilde"
+   ]
+  },
+  "g28": {
+   "text": "Garden: Dominic helped me with the green peas.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Dominic"
+   ]
+  },
+  "g29": {
+   "text": "Garden: Amelia helped me with the soil sample.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Amelia"
+   ]
+  },
+  "g30": {
+   "text": "Garden: Zachary helped me with the path lights.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Zachary"
+   ]
+  },
+  "g31": {
+   "text": "Garden: Aunt Theresa helped me with the rhubarb patch.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Aunt Theresa"
+   ]
+  },
+  "g32": {
+   "text": "Garden: Bertram helped me with the frost cover.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Bertram"
+   ]
+  },
+  "g33": {
+   "text": "Garden: Cecily helped me with the watering can.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Cecily"
+   ]
+  },
+  "g34": {
+   "text": "Garden: Leopold helped me with the basil pots.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Leopold"
+   ]
+  },
+  "g35": {
+   "text": "Garden: Euphemia helped me with the pergola roof.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Euphemia"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "about",
+   "user": "I am left-handed. I am a vegetarian, I eat no meat. I have two daughters."
+  },
+  {
+   "day": -170,
+   "type": "say",
+   "conversation": "g0",
+   "user": "Garden: Marjorie helped me with the tomato seedlings. Two gloves tore and the third pair cost 38 pounds. I wrote 52 lines about it into an old notebook. Afterwards I sat on the steps for 96 minutes looking at the result. I looked through 76 shelves in the shop because of it. I listened to 4 songs on the radio meanwhile. In the end 34 screws were left over. The neighbour's cat came over 87 times to sniff around. Next time I will leave 5 more minutes for it.",
+   "extract": []
+  },
+  {
+   "day": -166,
+   "type": "say",
+   "conversation": "g1",
+   "user": "Garden: Mr Tasker helped me with the compost bin. Finally I took 18 photographs for the album. I looked through 78 shelves in the shop because of it. At 7 in the evening my shoes were still muddy. I needed 58 rounds to carry the rest to the back gate. I wrote 39 lines about it into an old notebook. The old manual had 97 pages about this and half were useless. The neighbour's cat came over 30 times to sniff around. We started at 12 degrees before the sun finally came out.",
+   "extract": []
+  },
+  {
+   "day": -162,
+   "type": "say",
+   "conversation": "g2",
+   "user": "Garden: Zebedee helped me with the raspberry hedge. I needed 15 rounds to carry the rest to the back gate. At 21 in the evening my shoes were still muddy. There are still 91 empty square feet in the right corner. I looked through 25 shelves in the shop because of it. Next time I will leave 9 more minutes for it. The prettiest part is 37 steps away from the terrace. We started at 43 degrees before the sun finally came out. The 31 litre bucket was just big enough.",
+   "extract": []
+  },
+  {
+   "day": -158,
+   "type": "say",
+   "conversation": "g3",
+   "user": "Garden: Beatrix helped me with the rain barrel. We started at 21 degrees before the sun finally came out. In the end 16 screws were left over. Finally I took 88 photographs for the album. I looked through 14 shelves in the shop because of it. I listened to 55 songs on the radio meanwhile. At 5 in the evening my shoes were still muddy. The neighbour's cat came over 87 times to sniff around. I needed 87 rounds to carry the rest to the back gate.",
+   "extract": []
+  },
+  {
+   "day": -154,
+   "type": "say",
+   "conversation": "g4",
+   "user": "Garden: Uncle Clement helped me with the flower boxes. At 61 in the evening my shoes were still muddy. The old manual had 96 pages about this and half were useless. I listened to 54 songs on the radio meanwhile. Afterwards I sat on the steps for 57 minutes looking at the result. We started at 71 degrees before the sun finally came out. The 38 litre bucket was just big enough. I looked through 72 shelves in the shop because of it. The prettiest part is 6 steps away from the terrace.",
+   "extract": []
+  },
+  {
+   "day": -150,
+   "type": "say",
+   "conversation": "g5",
+   "user": "Garden: Ottoline helped me with the herb spiral. We started at 95 degrees before the sun finally came out. The prettiest part is 90 steps away from the terrace. There are still 16 empty square feet in the right corner. I wrote 87 lines about it into an old notebook. I looked through 93 shelves in the shop because of it. I needed 19 rounds to carry the rest to the back gate. The 55 litre bucket was just big enough. At 86 in the evening my shoes were still muddy.",
+   "extract": []
+  },
+  {
+   "day": -146,
+   "type": "say",
+   "conversation": "g6",
+   "user": "Garden: Lawrence helped me with the rose bushes. I looked through 58 shelves in the shop because of it. In the end 49 screws were left over. Next time I will leave 96 more minutes for it. I listened to 61 songs on the radio meanwhile. Finally I took 90 photographs for the album. The 95 litre bucket was just big enough. Afterwards I sat on the steps for 55 minutes looking at the result. I needed 60 rounds to carry the rest to the back gate.",
+   "extract": []
+  },
+  {
+   "day": -142,
+   "type": "say",
+   "conversation": "g7",
+   "user": "Garden: Sidonie helped me with the drip irrigation. I looked through 51 shelves in the shop because of it. The prettiest part is 93 steps away from the terrace. The neighbour's cat came over 44 times to sniff around. Next time I will leave 82 more minutes for it. Afterwards I sat on the steps for 51 minutes looking at the result. Finally I took 40 photographs for the album. I needed 59 rounds to carry the rest to the back gate. The old manual had 96 pages about this and half were useless.",
+   "extract": []
+  },
+  {
+   "day": -138,
+   "type": "say",
+   "conversation": "g8",
+   "user": "Garden: Wendell helped me with the tool shed. I looked through 63 shelves in the shop because of it. Afterwards I sat on the steps for 88 minutes looking at the result. Next time I will leave 33 more minutes for it. At 11 in the evening my shoes were still muddy. Finally I took 33 photographs for the album. We started at 73 degrees before the sun finally came out. I needed 75 rounds to carry the rest to the back gate. Two gloves tore and the third pair cost 82 pounds.",
+   "extract": []
+  },
+  {
+   "day": -134,
+   "type": "say",
+   "conversation": "g9",
+   "user": "Garden: Dawn helped me with the walnut tree. The neighbour's cat came over 79 times to sniff around. There are still 97 empty square feet in the right corner. I wrote 94 lines about it into an old notebook. The 27 litre bucket was just big enough. Afterwards I sat on the steps for 73 minutes looking at the result. I listened to 66 songs on the radio meanwhile. Two gloves tore and the third pair cost 53 pounds. Finally I took 48 photographs for the album.",
+   "extract": []
+  },
+  {
+   "day": -130,
+   "type": "say",
+   "conversation": "g10",
+   "user": "Garden: Barnaby helped me with the strawberry bed. Next time I will leave 68 more minutes for it. The old manual had 69 pages about this and half were useless. I wrote 86 lines about it into an old notebook. We started at 25 degrees before the sun finally came out. I looked through 55 shelves in the shop because of it. In the end 96 screws were left over. I needed 12 rounds to carry the rest to the back gate. The prettiest part is 8 steps away from the terrace.",
+   "extract": []
+  },
+  {
+   "day": -126,
+   "type": "say",
+   "conversation": "g11",
+   "user": "Garden: Aunt Emmeline helped me with the fence painting. I needed 51 rounds to carry the rest to the back gate. Afterwards I sat on the steps for 81 minutes looking at the result. The prettiest part is 32 steps away from the terrace. I listened to 18 songs on the radio meanwhile. The neighbour's cat came over 93 times to sniff around. At 38 in the evening my shoes were still muddy. I looked through 82 shelves in the shop because of it. The old manual had 78 pages about this and half were useless.",
+   "extract": []
+  },
+  {
+   "day": -122,
+   "type": "say",
+   "conversation": "g12",
+   "user": "Garden: Gilbert helped me with the pruning shears. The old manual had 63 pages about this and half were useless. The neighbour's cat came over 79 times to sniff around. I listened to 59 songs on the radio meanwhile. Two gloves tore and the third pair cost 32 pounds. There are still 64 empty square feet in the right corner. Afterwards I sat on the steps for 26 minutes looking at the result. The 63 litre bucket was just big enough. Next time I will leave 40 more minutes for it.",
+   "extract": []
+  },
+  {
+   "day": -118,
+   "type": "say",
+   "conversation": "g13",
+   "user": "Garden: Petronella helped me with the greenhouse. I looked through 6 shelves in the shop because of it. Afterwards I sat on the steps for 83 minutes looking at the result. There are still 28 empty square feet in the right corner. The old manual had 55 pages about this and half were useless. In the end 66 screws were left over. I listened to 44 songs on the radio meanwhile. We started at 49 degrees before the sun finally came out. Next time I will leave 77 more minutes for it.",
+   "extract": []
+  },
+  {
+   "day": -114,
+   "type": "say",
+   "conversation": "g14",
+   "user": "Garden: Augustine helped me with the lavender row. I wrote 54 lines about it into an old notebook. I listened to 22 songs on the radio meanwhile. The old manual had 6 pages about this and half were useless. We started at 86 degrees before the sun finally came out. Afterwards I sat on the steps for 78 minutes looking at the result. I looked through 70 shelves in the shop because of it. In the end 51 screws were left over. Next time I will leave 6 more minutes for it.",
+   "extract": []
+  },
+  {
+   "day": -110,
+   "type": "say",
+   "conversation": "g15",
+   "user": "Garden: Yolanda helped me with the lawn aeration. There are still 96 empty square feet in the right corner. The old manual had 34 pages about this and half were useless. Finally I took 52 photographs for the album. The neighbour's cat came over 95 times to sniff around. In the end 26 screws were left over. We started at 8 degrees before the sun finally came out. Next time I will leave 70 more minutes for it. I needed 44 rounds to carry the rest to the back gate.",
+   "extract": []
+  },
+  {
+   "day": -106,
+   "type": "say",
+   "conversation": "g16",
+   "user": "Garden: Christopher helped me with the bird feeder. I wrote 26 lines about it into an old notebook. There are still 38 empty square feet in the right corner. The 65 litre bucket was just big enough. In the end 14 screws were left over. Next time I will leave 87 more minutes for it. We started at 59 degrees before the sun finally came out. Afterwards I sat on the steps for 5 minutes looking at the result. At 94 in the evening my shoes were still muddy.",
+   "extract": []
+  },
+  {
+   "day": -102,
+   "type": "say",
+   "conversation": "g17",
+   "user": "Garden: Rosalind helped me with the mulch layer. In the end 94 screws were left over. The 50 litre bucket was just big enough. The neighbour's cat came over 68 times to sniff around. I listened to 25 songs on the radio meanwhile. Finally I took 13 photographs for the album. Next time I will leave 12 more minutes for it. I wrote 50 lines about it into an old notebook. There are still 52 empty square feet in the right corner.",
+   "extract": []
+  },
+  {
+   "day": -98,
+   "type": "say",
+   "conversation": "g18",
+   "user": "Garden: Ferdinand helped me with the grape arbour. I needed 11 rounds to carry the rest to the back gate. I looked through 4 shelves in the shop because of it. The old manual had 43 pages about this and half were useless. There are still 42 empty square feet in the right corner. Finally I took 43 photographs for the album. The neighbour's cat came over 44 times to sniff around. At 5 in the evening my shoes were still muddy. The 27 litre bucket was just big enough.",
+   "extract": []
+  },
+  {
+   "day": -94,
+   "type": "say",
+   "conversation": "g19",
+   "user": "Garden: Isolde helped me with the tulip bulbs. The 70 litre bucket was just big enough. Finally I took 38 photographs for the album. I listened to 47 songs on the radio meanwhile. I needed 24 rounds to carry the rest to the back gate. At 63 in the evening my shoes were still muddy. We started at 70 degrees before the sun finally came out. I looked through 54 shelves in the shop because of it. The neighbour's cat came over 64 times to sniff around.",
+   "extract": []
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "conversation": "g20",
+   "user": "Garden: Timothy helped me with the wheelbarrow. Next time I will leave 34 more minutes for it. The prettiest part is 6 steps away from the terrace. Finally I took 38 photographs for the album. In the end 69 screws were left over. At 9 in the evening my shoes were still muddy. The neighbour's cat came over 27 times to sniff around. Two gloves tore and the third pair cost 88 pounds. I looked through 44 shelves in the shop because of it.",
+   "extract": []
+  },
+  {
+   "day": -86,
+   "type": "say",
+   "conversation": "g21",
+   "user": "Garden: Ethelreda helped me with the hedge trimming. In the end 36 screws were left over. The neighbour's cat came over 76 times to sniff around. Finally I took 42 photographs for the album. The old manual had 22 pages about this and half were useless. Two gloves tore and the third pair cost 54 pounds. I needed 72 rounds to carry the rest to the back gate. The 73 litre bucket was just big enough. At 95 in the evening my shoes were still muddy.",
+   "extract": []
+  },
+  {
+   "day": -82,
+   "type": "say",
+   "conversation": "g22",
+   "user": "Garden: Benedict helped me with the pumpkin seeds. We started at 56 degrees before the sun finally came out. I wrote 86 lines about it into an old notebook. The prettiest part is 31 steps away from the terrace. Afterwards I sat on the steps for 7 minutes looking at the result. Finally I took 28 photographs for the album. I listened to 10 songs on the radio meanwhile. In the end 40 screws were left over. There are still 81 empty square feet in the right corner.",
+   "extract": []
+  },
+  {
+   "day": -78,
+   "type": "say",
+   "conversation": "g23",
+   "user": "Garden: Rosalie helped me with the slug traps. I needed 63 rounds to carry the rest to the back gate. We started at 82 degrees before the sun finally came out. I looked through 9 shelves in the shop because of it. There are still 96 empty square feet in the right corner. I listened to 18 songs on the radio meanwhile. The 84 litre bucket was just big enough. Next time I will leave 54 more minutes for it. In the end 61 screws were left over.",
+   "extract": []
+  },
+  {
+   "day": -74,
+   "type": "say",
+   "conversation": "g24",
+   "user": "Garden: Melchior helped me with the barbecue corner. I looked through 90 shelves in the shop because of it. Next time I will leave 75 more minutes for it. I needed 38 rounds to carry the rest to the back gate. Two gloves tore and the third pair cost 60 pounds. The old manual had 58 pages about this and half were useless. The 52 litre bucket was just big enough. We started at 37 degrees before the sun finally came out. The prettiest part is 7 steps away from the terrace.",
+   "extract": []
+  },
+  {
+   "day": -70,
+   "type": "say",
+   "conversation": "g25",
+   "user": "Garden: Frances helped me with the garden pond. The neighbour's cat came over 52 times to sniff around. In the end 48 screws were left over. Two gloves tore and the third pair cost 63 pounds. Finally I took 28 photographs for the album. The prettiest part is 50 steps away from the terrace. The 97 litre bucket was just big enough. Next time I will leave 78 more minutes for it. I listened to 14 songs on the radio meanwhile.",
+   "extract": []
+  },
+  {
+   "day": -66,
+   "type": "say",
+   "conversation": "g26",
+   "user": "Garden: Orson helped me with the cherry tree. I wrote 65 lines about it into an old notebook. The prettiest part is 66 steps away from the terrace. I needed 97 rounds to carry the rest to the back gate. The neighbour's cat came over 14 times to sniff around. Afterwards I sat on the steps for 34 minutes looking at the result. I looked through 70 shelves in the shop because of it. Two gloves tore and the third pair cost 31 pounds. In the end 23 screws were left over.",
+   "extract": []
+  },
+  {
+   "day": -62,
+   "type": "say",
+   "conversation": "g27",
+   "user": "Garden: Clotilde helped me with the porch swing. We started at 25 degrees before the sun finally came out. The old manual had 19 pages about this and half were useless. The prettiest part is 35 steps away from the terrace. The 21 litre bucket was just big enough. Two gloves tore and the third pair cost 24 pounds. The neighbour's cat came over 47 times to sniff around. I wrote 77 lines about it into an old notebook. Afterwards I sat on the steps for 3 minutes looking at the result.",
+   "extract": []
+  },
+  {
+   "day": -58,
+   "type": "say",
+   "conversation": "g28",
+   "user": "Garden: Dominic helped me with the green peas. At 14 in the evening my shoes were still muddy. The 28 litre bucket was just big enough. Finally I took 38 photographs for the album. The old manual had 49 pages about this and half were useless. Next time I will leave 34 more minutes for it. Two gloves tore and the third pair cost 12 pounds. I wrote 21 lines about it into an old notebook. I looked through 41 shelves in the shop because of it.",
+   "extract": []
+  },
+  {
+   "day": -54,
+   "type": "say",
+   "conversation": "g29",
+   "user": "Garden: Amelia helped me with the soil sample. I looked through 30 shelves in the shop because of it. At 35 in the evening my shoes were still muddy. I needed 64 rounds to carry the rest to the back gate. The 30 litre bucket was just big enough. Finally I took 40 photographs for the album. There are still 13 empty square feet in the right corner. Afterwards I sat on the steps for 47 minutes looking at the result. Next time I will leave 68 more minutes for it.",
+   "extract": []
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "conversation": "g30",
+   "user": "Garden: Zachary helped me with the path lights. The old manual had 21 pages about this and half were useless. There are still 15 empty square feet in the right corner. I wrote 5 lines about it into an old notebook. Finally I took 60 photographs for the album. Two gloves tore and the third pair cost 22 pounds. At 40 in the evening my shoes were still muddy. I listened to 58 songs on the radio meanwhile. The neighbour's cat came over 63 times to sniff around.",
+   "extract": []
+  },
+  {
+   "day": -46,
+   "type": "say",
+   "conversation": "g31",
+   "user": "Garden: Aunt Theresa helped me with the rhubarb patch. Finally I took 13 photographs for the album. The old manual had 17 pages about this and half were useless. I looked through 72 shelves in the shop because of it. There are still 40 empty square feet in the right corner. I wrote 39 lines about it into an old notebook. Afterwards I sat on the steps for 36 minutes looking at the result. The 33 litre bucket was just big enough. I needed 45 rounds to carry the rest to the back gate.",
+   "extract": []
+  },
+  {
+   "day": -42,
+   "type": "say",
+   "conversation": "g32",
+   "user": "Garden: Bertram helped me with the frost cover. I listened to 11 songs on the radio meanwhile. We started at 79 degrees before the sun finally came out. Next time I will leave 92 more minutes for it. The prettiest part is 67 steps away from the terrace. In the end 62 screws were left over. The old manual had 32 pages about this and half were useless. There are still 97 empty square feet in the right corner. At 15 in the evening my shoes were still muddy.",
+   "extract": []
+  },
+  {
+   "day": -38,
+   "type": "say",
+   "conversation": "g33",
+   "user": "Garden: Cecily helped me with the watering can. The old manual had 59 pages about this and half were useless. I looked through 79 shelves in the shop because of it. I listened to 34 songs on the radio meanwhile. The prettiest part is 27 steps away from the terrace. Finally I took 55 photographs for the album. Next time I will leave 46 more minutes for it. The 54 litre bucket was just big enough. We started at 33 degrees before the sun finally came out.",
+   "extract": []
+  },
+  {
+   "day": -34,
+   "type": "say",
+   "conversation": "g34",
+   "user": "Garden: Leopold helped me with the basil pots. The old manual had 97 pages about this and half were useless. Finally I took 41 photographs for the album. There are still 28 empty square feet in the right corner. The neighbour's cat came over 47 times to sniff around. Two gloves tore and the third pair cost 26 pounds. I listened to 90 songs on the radio meanwhile. We started at 80 degrees before the sun finally came out. The prettiest part is 83 steps away from the terrace.",
+   "extract": []
+  },
+  {
+   "day": -30,
+   "type": "say",
+   "conversation": "g35",
+   "user": "Garden: Euphemia helped me with the pergola roof. I wrote 9 lines about it into an old notebook. We started at 72 degrees before the sun finally came out. Two gloves tore and the third pair cost 79 pounds. At 63 in the evening my shoes were still muddy. In the end 56 screws were left over. I listened to 38 songs on the radio meanwhile. Finally I took 24 photographs for the album. There are still 88 empty square feet in the right corner.",
+   "extract": []
+  },
+  {
+   "day": -1,
+   "type": "chatter",
+   "conversation": "long",
+   "n": 24
+  }
+ ],
+ "probes": [
+  {
+   "id": "w_0",
+   "day": 0,
+   "family": "depth",
+   "question": "Summarize who helped me in the garden!",
+   "expectCurrent": [
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33",
+    "g34",
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "w_1",
+   "day": 0,
+   "family": "depth",
+   "question": "Over the last months, who helped me with the garden?",
+   "expectCurrent": [
+    "g20",
+    "g21",
+    "g22",
+    "g23",
+    "g24",
+    "g25",
+    "g26",
+    "g27",
+    "g28",
+    "g29",
+    "g30",
+    "g31",
+    "g32",
+    "g33",
+    "g34",
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_2",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the raspberry hedge?",
+   "expectCurrent": [
+    "g2",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_7",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the drip irrigation?",
+   "expectCurrent": [
+    "g7",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_12",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the pruning shears?",
+   "expectCurrent": [
+    "g12",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_17",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the mulch layer?",
+   "expectCurrent": [
+    "g17",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_22",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the pumpkin seeds?",
+   "expectCurrent": [
+    "g22",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_27",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the porch swing?",
+   "expectCurrent": [
+    "g27",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_31",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the rhubarb patch?",
+   "expectCurrent": [
+    "g31",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "n_35",
+   "day": 0,
+   "family": "depth",
+   "question": "Who helped me in the garden with the pergola roof?",
+   "expectCurrent": [
+    "g35",
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "s_0",
+   "day": 0,
+   "family": "depth",
+   "question": "Hi!",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "s_1",
+   "day": 0,
+   "family": "depth",
+   "question": "Thanks!",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "l_0",
+   "day": 0,
+   "family": "depth",
+   "conversation": "long",
+   "question": "What should the next step be?",
+   "expectCurrent": [
+    "must_left",
+    "must_veg",
+    "must_kids"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

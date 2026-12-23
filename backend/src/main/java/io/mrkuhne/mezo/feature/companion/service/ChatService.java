@@ -819,8 +819,10 @@ public class ChatService {
         String compact = picture == null ? "" : picture.compactBlock();
         String wholeDetail = askScope || picture == null ? "" : picture.detailBlock();
         String detail = ContextBudget.detail(depth, limits, fixed, wholeDetail);
-        List<String> said = java.util.stream.Stream.of(compact, detail, people.block())
-                .flatMap(block -> ContextBudget.saidLines(block).stream()).toList();
+        List<String> said = java.util.stream.Stream.concat(
+                java.util.stream.Stream.of(compact, detail, people.block())
+                        .flatMap(block -> ContextBudget.saidLines(block).stream()),
+                picture == null ? java.util.stream.Stream.<String>empty() : picture.siblingTexts().stream()).toList();
         RecallPlan plan = ContextBudget.recallPlan(depth, limits, fixed + detail.length(), said);
         ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,

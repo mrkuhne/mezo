@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
@@ -25,6 +26,8 @@ public class MemoryContextSelector {
 
     private static final int CHARS_PER_TOKEN = 3;
     private static final int MAX_ITEMS_PER_CHAT_SOURCE = 2;
+    /** Atlas 4.1: up to this long, the assistant half of a chat turn says nothing of its own ("Rendben, értem."). */
+    private static final int ACKNOWLEDGEMENT_CHARS = 40;
 
     private final MemoryContextRenderer renderer;
 
@@ -180,7 +183,21 @@ public class MemoryContextSelector {
         /** Atlas 4.1: another block of the prompt already says exactly this (an unresolved conflict always shows). */
         private boolean saidElsewhere(FusedCandidate candidate) {
             return plan != null && !candidate.candidate().conflicting() && !plan.alreadySaid().isEmpty()
-                    && UserModelComposer.alreadySaid(candidate.candidate().content(), plan.alreadySaid());
+                    && UserModelComposer.alreadySaid(told(candidate), plan.alreadySaid());
+        }
+
+        /** What a memory tells; for a chat turn answered with a bare acknowledgement, only the user's half. */
+        private static String told(FusedCandidate candidate) {
+            String content = candidate.candidate().content();
+            if (content == null || !"chat_turn".equals(candidate.candidate().sourceKind())
+                    || !content.startsWith(PromptPersona.USER_TURN_LABEL)) {
+                return content == null ? "" : content;
+            }
+            int answer = content.indexOf(MemoryFence.STORED_ASSISTANT_LABEL);
+            boolean acknowledged = answer < 0
+                    || content.length() - answer - MemoryFence.STORED_ASSISTANT_LABEL.length() <= ACKNOWLEDGEMENT_CHARS;
+            return acknowledged ? content.substring(PromptPersona.USER_TURN_LABEL.length(),
+                    answer < 0 ? content.length() : answer) : content;
         }
 
         private boolean fitsGroup(List<FusedCandidate> items, int chars, Map<String, Integer> groupBudget) {
