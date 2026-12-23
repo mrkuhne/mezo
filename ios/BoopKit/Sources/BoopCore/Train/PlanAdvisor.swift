@@ -177,72 +177,64 @@ public enum PlanAdvisor {
 
     // MARK: the effects
 
-    public enum Topic: String, Equatable, Sendable { case week, time, effort, weight, neighbour, helpers }
+    public enum Topic: String, Equatable, Sendable { case week, day, time, effort, weight, neighbour, helpers }
 
+    /// One sentence each, no line under it (owner 2026-12-23).
     public struct Effect: Equatable, Sendable, Identifiable {
         public let topic: Topic
         public let title: String
-        public let line: String?
         /// Something he should look at.
         public let attention: Bool
         public var id: String { topic.rawValue }
     }
 
-    /// What the row does to the plan now, in the order he needs it. `opening` = the row's plan when he opened it.
-    public static func effects(_ c: AdvisorContext, opening: AdvisorContext? = nil) -> [Effect] {
+    /// What the row does to the plan now, in the order he needs it.
+    public static func effects(_ c: AdvisorContext) -> [Effect] {
         let e = c.exercise
+        let muscle = SubMuscles.groupName(e.muscle)
         var out: [Effect] = []
         if let band = c.band {
-            let week = c.weekSets, was = opening?.weekSets
-            let over = c.daySets > EditorRules.maxSetsPerMuscleSession
+            let week = c.weekSets
             let place = week < band.lowerBound ? "\(band.lowerBound - week) hiányzik" : week > band.upperBound ? "\(week - band.upperBound) túl sok" : "a sávban"
-            out.append(Effect(topic: .week, title: "\(SubMuscles.groupName(e.muscle)): heti \(week) sorozat, \(place)",
-                              line: over ? "Ebből \(c.dayOn) \(c.daySets), pedig egy edzésen 8 fölött már nem segít."
-                                  : was.map { $0 != week ? "Eddig \($0) volt. Ebből \(c.dayOn) \(c.daySets)." : nil } ?? "Ebből \(c.dayOn) \(c.daySets).",
-                              attention: !band.contains(week) || over))
+            out.append(Effect(topic: .week, title: "\(muscle): heti \(week) sorozat, \(place)", attention: !band.contains(week)))
+            if c.daySets > EditorRules.maxSetsPerMuscleSession {
+                out.append(Effect(topic: .day, title: "\(muscle) \(c.dayOn): \(c.daySets) sorozat, \(EditorRules.maxSetsPerMuscleSession) fölött már nem segít", attention: true))
+            }
         }
         if let m = c.minutes, m > 0 {
             let over = c.minutesTarget.map { m > $0 } ?? false
-            let was = opening?.minutes.flatMap { $0 != m ? "Eddig \($0) perc volt." : nil }
             out.append(Effect(topic: .time, title: "Az edzés \(m) perc" + (c.minutesTarget.map { over ? ", \(m - $0) perccel több az idődnél" : ", belefér a \($0) percedbe" } ?? ""),
-                              line: was, attention: over))
+                              attention: over))
         }
         if e.type != "plyo" {
-            let sets = EditorRules.setsWarning(e.sets), reps = EditorRules.repsWarning(min: e.repMin, max: e.repMax)
-            out.append(Effect(topic: .effort, title: purpose(e), line: [sets, reps].compactMap { $0 }.first ?? strain(e.targetRIR),
-                              attention: sets != nil || reps != nil))
+            let warning = EditorRules.setsWarning(e.sets) ?? EditorRules.repsWarning(min: e.repMin, max: e.repMax)
+            out.append(Effect(topic: .effort, title: warning ?? "\(purpose(e)), \(strain(e.targetRIR)) fáradással", attention: warning != nil))
         }
-        if let kg = weight(c), let last = c.last {
-            out.append(Effect(topic: .weight, title: "Nagyjából \(kgText(kg)) kell hozzá", line: "A legutóbbi \(finderSetText(last)) alapján.", attention: false))
-        }
+        if let kg = weight(c) { out.append(Effect(topic: .weight, title: "Nagyjából \(kgText(kg)) kell hozzá", attention: false)) }
         if c.sportLoads {
-            out.append(Effect(topic: .neighbour, title: "Aznap a sport is megdolgoztatja", line: "A sávot ezért már lejjebb vettem.", attention: false))
+            out.append(Effect(topic: .neighbour, title: "Aznap a sport is megdolgoztatja", attention: false))
         } else if let n = c.heavyNeighbour {
-            out.append(Effect(topic: .neighbour, title: "\(sentence(AdvisorContext.on(n))) is sokat kap", line: "Két nehéz nap egymás után: kevesebb idő marad pihenni.", attention: true))
+            out.append(Effect(topic: .neighbour, title: "\(sentence(AdvisorContext.on(n))) is sokat kap, kevés a pihenő", attention: true))
         }
-        if !c.helpers.isEmpty {
-            out.append(Effect(topic: .helpers, title: "Közben dolgozik: \(c.helpers.joined(separator: ", "))", line: nil, attention: false))
-        }
+        if !c.helpers.isEmpty { out.append(Effect(topic: .helpers, title: "Közben dolgozik: \(c.helpers.joined(separator: ", "))", attention: false)) }
         return out
     }
 
     static func purpose(_ e: DraftExercise) -> String {
         switch (e.repMin + e.repMax) / 2 {
-        case ...5: "Főleg erőt épít, nagyon nehéz súllyal"
+        case ...5: "Főleg erőt épít"
         case 6...7: "Erőt és izmot is épít"
-        case 8...11: "Izmot épít, nehezebb súllyal"
-        case 12...16: "Izmot épít, kíméli az ízületeket"
-        case 17...22: "Izmot épít, könnyebb súllyal"
-        default: "Inkább az állóképességet fejleszti"
+        case 8...22: "Izmot épít"
+        default: "Inkább állóképességet ad"
         }
     }
 
     static func strain(_ reserve: Int) -> String {
         switch reserve {
-        case 0: "Bukásig mész: erős hatás, de ez fáraszt a legjobban."
-        case 1: "Majdnem bukásig mész: erős hatás, elviselhető fáradás."
-        case 2: "Két ismétlés marad benned: jó hatás, mérsékelt fáradás."
-        default: "\(reserve) ismétlés marad benned: kíméletes, de gyengébb a hatása."
+        case 0: "nagy"
+        case 1: "közepes"
+        case 2: "mérsékelt"
+        default: "kevés"
         }
     }
 

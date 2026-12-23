@@ -110,6 +110,7 @@ enum PBlokkText {
     static func symbol(_ t: PlanAdvisor.Topic) -> String {
         switch t {
         case .week: "target"
+        case .day: "square.stack.fill"
         case .time: "timer"
         case .effort: "flame.fill"
         case .weight: "dumbbell.fill"

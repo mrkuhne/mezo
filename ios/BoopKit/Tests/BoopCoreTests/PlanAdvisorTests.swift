@@ -97,14 +97,18 @@ struct PlanAdvisorTests {
         #expect(PlanAdvisor.advice(context()).reserve == 2)
     }
 
-    @Test func effectsCompareWithTheOpening() throws {
-        let before = context { _ in } _: { $0.band = 6...12; $0.minutes = 50; $0.minutesTarget = 60 }
-        var after = context { $0.step(day: 0, exercise: 0, by: 1) } _: { $0.band = 6...12; $0.minutes = 64; $0.minutesTarget = 60 }
-        let e = PlanAdvisor.effects(after, opening: before)
-        #expect(e[0].title == "Hát: heti 8 sorozat, a sávban" && e[0].line == "Eddig 7 volt. Ebből hétfőn 5." && !e[0].attention)
-        #expect(e[1].title == "Az edzés 64 perc, 4 perccel több az idődnél" && e[1].attention)
-        after.band = nil; after.minutes = nil
-        #expect(PlanAdvisor.effects(after).map(\.topic) == [.effort], "a custom workout has no week")
+    @Test func effectsAreOneSentenceEach() {
+        var c = context { $0.step(day: 0, exercise: 0, by: 1) } _: { $0.band = 6...12; $0.minutes = 64; $0.minutesTarget = 60 }
+        let e = PlanAdvisor.effects(c)
+        #expect(e.map(\.title) == ["Hát: heti 8 sorozat, a sávban", "Az edzés 64 perc, 4 perccel több az idődnél", "Izmot épít, mérsékelt fáradással"])
+        #expect(e.map(\.attention) == [false, true, false])
+        c.band = nil; c.minutes = nil
+        #expect(PlanAdvisor.effects(c).map(\.topic) == [.effort], "a custom workout has no week")
+    }
+
+    @Test func tooMuchForTheMuscleInOneDayIsItsOwnLine() {
+        let c = context { $0.step(day: 0, exercise: 0, by: 4); $0.insert(day: 0, $0.days[0].exercises[0], at: 1) } _: { $0.band = 10...30 }
+        #expect(PlanAdvisor.effects(c).contains { $0.topic == .day && $0.attention && $0.title.hasPrefix("Hát hétfőn: 16 sorozat") })
     }
 
     @Test func theWeightComesFromTheLastSet() {

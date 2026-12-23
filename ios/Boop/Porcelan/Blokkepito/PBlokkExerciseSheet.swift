@@ -13,8 +13,6 @@ struct PBlokkExerciseSheet: View {
     /// The Edzés room's one technique video model; absent outside the room, and then no video row.
     @Environment(TechniqueVideoModel.self) private var videos: TechniqueVideoModel?
     @State private var showsVideo = false
-    /// The plan as it was when the drawer opened („Eddig 11 volt").
-    @State private var opening: AdvisorContext?
     /// The advice and the row it was made for, from the last answered evaluation: while a newer answer is on its way
     /// the card stays still and its button waits.
     @State private var advice: (says: ExerciseAdvice, on: DraftExercise)?
@@ -36,18 +34,18 @@ struct PBlokkExerciseSheet: View {
         return PCSheetPage(row.name, closeLabel: "Kész", onClose: { dismiss() }) {
             PCTile(padding: 14) {
                 VStack(spacing: 10) {
-                    PBlokkStepRow(label: "Sorozat", value: "\(row.sets)",
+                    PBlokkStepRow(label: "Sorozat", hue: PBlokk.setsHue, value: "\(row.sets)",
                                   down: { edit { $0.step(day: at.day, exercise: at.index, by: -1) } },
                                   up: { edit { $0.step(day: at.day, exercise: at.index, by: 1) } })
-                    PBlokkStepRow(label: "Ismétlés", value: row.repMin == row.repMax ? "\(row.repMin)" : "\(row.repMin)–\(row.repMax)",
+                    PBlokkStepRow(label: "Ismétlés", hue: PBlokk.repsHue, value: row.repMin == row.repMax ? "\(row.repMin)" : "\(row.repMin)–\(row.repMax)",
                                   down: { range(row, at, up: false) }, up: { range(row, at, up: true) })
-                    PBlokkStepRow(label: "Tartalék", value: row.targetRIR == 0 ? "bukásig" : "\(row.targetRIR)",
+                    PBlokkStepRow(label: "Tartalék", hue: PBlokk.reserveHue, value: row.targetRIR == 0 ? "bukásig" : "\(row.targetRIR)",
                                   down: { reserve(row.targetRIR - 1, at) }, up: { reserve(row.targetRIR + 1, at) })
                 }
             }
             .sensoryFeedback(.selection, trigger: [row.sets, row.repMin, row.repMax, row.targetRIR])
             if let context {
-                PBlokkEffects(effects: PlanAdvisor.effects(context, opening: opening), context: context, stale: model.evaluationError != nil)
+                PBlokkEffects(effects: PlanAdvisor.effects(context), context: context, stale: model.evaluationError != nil)
                 if let advice, model.evaluationError == nil {
                     PBlokkAdviceCard(advice: advice.says, exercise: advice.on, waits: model.evaluationStale) { apply(advice.says, row, at) }
                 }
@@ -67,7 +65,6 @@ struct PBlokkExerciseSheet: View {
             PCSheetNote("A tartalék az, ahány ismétlés még menne a sorozat végén. A változás a következő edzéstől él.")
         }
         .task {
-            if opening == nil { opening = context }
             refresh()
             await model.loadFinderHistory()
         }
@@ -119,10 +116,7 @@ struct PBlokkExerciseSheet: View {
         }
     }
     private var weightText: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Kezdősúly").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-            Text("Nem kötelező").font(PCFont.footnote).foregroundStyle(PC.ink2)
-        }
+        Text("Kezdősúly").font(PCFont.bodyStrong).foregroundStyle(PC.ink).accessibilityHint("Nem kötelező")
     }
     private func weightAdd(_ at: (day: Int, index: Int)) -> some View {
         PBlokkWordButton("Megadom") { edit { $0.setAnchor(day: at.day, at: at.index, 20) } }
@@ -131,7 +125,7 @@ struct PBlokkExerciseSheet: View {
     @ViewBuilder private func video(_ row: DraftExercise) -> some View {
         if let videos {
             Button { withAnimation(reduceMotion ? nil : .snappy) { showsVideo = true } } label: {
-                PCTray { PCShelfRow(symbol: "play.rectangle.fill", hue: PBlokk.hue, title: "Technikavideó", line: videoLine(row, videos) ?? "Rögtön mentődik, a tervtől függetlenül.", opens: true) }
+                PCTray { PCShelfRow(symbol: "play.rectangle.fill", hue: PBlokk.hue, title: "Technikavideó", line: videoLine(row, videos), opens: true) }
             }
             .buttonStyle(PCPress())
             .accessibilityHint("A videó rögtön mentődik, a terv mentésétől függetlenül.")

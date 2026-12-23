@@ -57,14 +57,13 @@ struct PBlokkEffects: View {
     }
 
     private func row(_ e: PlanAdvisor.Effect) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        HStack(spacing: 12) {
             PCGlyphSeat(PBlokkText.symbol(e.topic), hue: PBlokk.hue, size: 34)
             VStack(alignment: .leading, spacing: 4) {
                 Text(e.title).font(PCFont.bodyStrong).foregroundStyle(e.attention ? PC.worseText : PC.ink).contentTransition(.numericText())
                 if e.topic == .week, let b = context.band {
                     PBlokkBand(value: context.weekSets, low: b.lowerBound, high: b.upperBound, inside: b.contains(context.weekSets)).padding(.vertical, 2)
                 }
-                if let line = e.line { Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2) }
             }
             .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, minHeight: 34, alignment: .leading)
         }
@@ -97,7 +96,7 @@ struct PBlokkAdviceCard: View {
     }
 }
 
-/// „4 sorozat   6–8 ismétlés   2 tartalék": three numbers of the same size on one line, under each other when large.
+/// „4 sorozat · 6–8 ismétlés · 2 tartalék": three pressed-in pills, each in its own colour, under each other when large.
 struct PBlokkNumbers: View {
     let sets: Int
     let repMin: Int
@@ -109,30 +108,37 @@ struct PBlokkNumbers: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: 0) { sets_; Spacer(minLength: 8); reps; Spacer(minLength: 8); left }
-            VStack(alignment: .leading, spacing: 4) { sets_; reps; left }
+            HStack(spacing: 6) { pills }
+            VStack(alignment: .leading, spacing: 6) { pills }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var sets_: some View { value("\(sets)", "sorozat", "workingSets") }
-    private var reps: some View { value(repMin == repMax ? "\(repMin)" : "\(repMin)–\(repMax)", "ismétlés", "repRange") }
-    private var left: some View { value("\(reserve)", "tartalék", "targetRir") }
+    @ViewBuilder private var pills: some View {
+        pill("\(sets)", "sorozat", "workingSets", PBlokk.setsHue)
+        pill(repMin == repMax ? "\(repMin)" : "\(repMin)–\(repMax)", "ismétlés", "repRange", PBlokk.repsHue)
+        pill("\(reserve)", "tartalék", "targetRir", PBlokk.reserveHue)
+    }
 
-    private func value(_ v: String, _ w: String, _ key: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            Text(v).font(PCFont.number(20, .semibold, relativeTo: .title3)).contentTransition(.numericText())
+    private func pill(_ v: String, _ w: String, _ key: String, _ hue: PCHue) -> some View {
+        let tone = warn.contains(key) ? PC.worseText : hue.text
+        return HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(v).font(PCFont.number(18, .semibold, relativeTo: .title3)).contentTransition(.numericText())
             Text(w).font(PCFont.footnote)
-            if own.contains(key) { Circle().fill(PC.action).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 } }
+            if own.contains(key) { Circle().fill(tone).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 } }
         }
-        .foregroundStyle(warn.contains(key) ? PC.worseText : PC.ink)
+        .foregroundStyle(tone)
         .lineLimit(1).fixedSize()
+        .padding(.horizontal, 9).padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .background { PCPressed(radius: 16, tint: hue) }
     }
 }
 
 /// The drawer's three numbers in one card, each with its own minus and plus: big targets, the effects right under them.
 struct PBlokkStepRow: View {
     let label: String
+    let hue: PCHue
     let value: String
     let down: () -> Void
     let up: () -> Void
@@ -152,8 +158,10 @@ struct PBlokkStepRow: View {
     private var steps: some View {
         HStack(spacing: 6) {
             PCRoundButton("minus", label: "Kevesebb", size: 44, action: down)
-            Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                .lineLimit(1).minimumScaleFactor(0.6).frame(minWidth: 86).contentTransition(.numericText())
+            Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(hue.text)
+                .lineLimit(1).minimumScaleFactor(0.6).contentTransition(.numericText())
+                .padding(.horizontal, 8).frame(minWidth: 92, minHeight: 44)
+                .background { PCPressed(radius: 16, tint: hue) }
             PCRoundButton("plus", label: "Több", size: 44, action: up)
         }
     }

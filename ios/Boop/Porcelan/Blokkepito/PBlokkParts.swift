@@ -6,6 +6,8 @@ import BoopDesign
 
 enum PBlokk {
     static let hue = PCHue.load
+    /// The three numbers of an exercise keep their own colour on the card, in the drawer and in the advice.
+    static let setsHue = PCHue.load, repsHue = PCHue.sky, reserveHue = PCHue.lavender
 }
 
 /// The builder's three parts on one raised tray, the open one pressed in (the sport page's tab tray).
