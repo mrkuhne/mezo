@@ -1587,6 +1587,13 @@ edit mode (opens at the last step, back walks every field, „Mentem"; the habit
 **chain editor** (`LancSzerkeszto`, the „Lánc szerkesztése" button at the bottom of each chain in the room): rename, pause (a paused chain is out of the day
 and does not break the streak), reorder with up/down buttons — `ChainEdit.move` re-hangs every habit that followed its
 old predecessor (and the old head) on its new one, so the „Miután …" lines stay true — and delete with two taps.
+**Resting one habit** (both looks, `mezo-r36n9.421.51`, 2026-12-23): „Pihenjen" takes a habit out of the day at once, its past
+kept; the chain's `SzChainView.resting` are listed under „Most pihen" with „Visszakapcsolom", which brings it back to its old
+place. A full chain (five) wakes nothing and says to rest another first. The server wants every living id in a reorder, so
+the resting ones go along; it cuts the links to a resting habit, so `ChainEdit.linksResting` / `linksWaking` hang the next one
+on the right one. Links (`SzLink`) go only to habits with the „FOGG" recipe: the server refuses them on built-in ones
+(`mezo-r36n9.421.57`). A failure is said at the habit he tapped, and the page then reads what the server has.
+Review: `-szokasokPreview resting`, `-pSzOpen lanc|lancEste`.
 **Reminders** (`SzokasReminders`, `HabitReminders`): „Indul a reggeli láncod" at the Rutin wake + 10 min and „Jön az
 esti láncod" at bed − 60 min (06:30 / 22:30 without a Rutin), each switchable and with his own time in the room's
 Emlékeztetők group (`szokas-emlekezteto.json`). They are their own one-time notification family (`boop.szokas.*`,
@@ -2379,7 +2386,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   per chain, streak and week beads; each chain a tray of rows with the round tick — raised for manual, pressed in for
   derived or paused — and the rope between them; reminders with their time pickers; „Atlas javasol" in Atlas's pearl;
   „Új szokás"), `PSzokasHabitPage` (automaticity dial, stage, estimate, recipe, the 8-week days grid, signals),
-  `PLancSzerkesztoPage` (name, pause switch, order with up / down, edit and two-step delete), `PAtlasJavasolSheet`.
+  `PLancSzerkesztoPage` (name, pause switch, order with up / down, edit, rest and two-step delete, „Most pihen"), `PAtlasJavasolSheet`.
   Hue: Ma's teal (`PSz.lead`, owner #282); chains morning `.load` rose, evening `.lavender` violet, as on Ma's card.
 - **Shared hand-over:** `SzWizardLaunch.suggestion(_:pickedChain:chains:)` (`Szokasok/SzokasokFeature.swift`) builds
   the wizard draft from an idea for both javasol sheets; tests `BoopTests/SzWizardLaunchSuggestionTests`.
