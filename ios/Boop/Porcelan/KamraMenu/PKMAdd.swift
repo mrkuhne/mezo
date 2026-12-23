@@ -285,7 +285,7 @@ struct PKMConfirm: View {
 
     var body: some View {
         @Bindable var m = model
-        PMealStepPage(title: m.isReplacing ? "Pontosítom" : m.route == .manual ? "Új étel" : "Nézd át", back: m.saving ? nil : onBack, closable: !m.saving) {
+        PMealStepPage(title: m.isReplacing ? "Pontosítom" : m.route == .manual || m.food.origin == .manual ? "Új étel" : "Nézd át", back: m.saving ? nil : onBack, closable: !m.saving) {
             if m.needsLook { doubt(m) }
             PCFieldTray {
                 PCField("Név", text: $m.food.name)
