@@ -15891,5 +15891,212 @@
     "reference_fields": {},
     "status": "candidate",
     "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-konyha-f-f28b",
+    "round": "f28b",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Rutin"
+    ],
+    "purpose": "Rutin wizard full-screen scene konyha (Az izom a konyhában épül)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a jug of water, and soft rolling pastel hills lie far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a jug of water, and soft rolling pastel hills lie far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2a318-80bf-7292-947c-405175b1edff",
+    "generated_at": "2026-12-23T13:30:33.877Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f28b/pc-ind-konyha-f-f28b.png",
+    "bytes": 4084702,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-konyha-m-f28b",
+    "round": "f28b",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Rutin"
+    ],
+    "purpose": "Rutin wizard full-screen scene konyha (Az izom a konyhában épül)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a jug of water, and soft rolling pastel hills lie far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a jug of water, and soft rolling pastel hills lie far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: the scene fills the whole frame edge to edge; the person is small to medium, in the middle band of the picture; the top tenth is open calm sky, and the lower third is calm, simple, softly lit ground with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2a318-805f-7d72-be95-de7a07df3389",
+    "generated_at": "2026-12-23T13:30:34.110Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f28b/pc-ind-konyha-m-f28b.png",
+    "bytes": 4107595,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-konyha-f-f28b-2",
+    "round": "f28b",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Rutin"
+    ],
+    "purpose": "Rutin wizard full-screen scene konyha (Az izom a konyhában épül)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the woman from image 1: exactly the same face, shoulder-length sandy light-brown hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The woman stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2a319-cb23-7b03-8a7b-394bd0fffc1b",
+    "generated_at": "2026-12-23T13:32:14.212Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f28b/pc-ind-konyha-f-f28b-2.png",
+    "bytes": 3906995,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-f.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-f.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-konyha-m-f28b-2",
+    "round": "f28b",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Rutin"
+    ],
+    "purpose": "Rutin wizard full-screen scene konyha (Az izom a konyhában épül)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2a319-cb60-7061-94cd-33e9d55fabe8",
+    "generated_at": "2026-12-23T13:32:17.171Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f28b/pc-ind-konyha-m-f28b-2.png",
+    "bytes": 4126101,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
+  },
+  {
+    "id": "pc-ind-konyha-m-f28b-3",
+    "round": "f28b",
+    "family": "PORCELAN",
+    "concepts": [
+      "porcelan"
+    ],
+    "screens": [
+      "Rutin"
+    ],
+    "purpose": "Rutin wizard full-screen scene konyha (Az izom a konyhában épül)",
+    "kind": "image",
+    "endpoint": "blackforestlabs/flux-3.1/edit-image",
+    "prompt": "Repaint the scene of image 2 with the same camera, the same framing and the same scale: the same low porcelain counter, plate, bowl of berries, avocado and jug at the same places and size, the same meadow, hills and sky, the same large empty counter front below. Replace the woman of image 2 with the man from image 1, standing at the same place, equally small in the frame, his head no higher than hers. A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+    "input": {
+      "prompt": "Repaint the scene of image 2 with the same camera, the same framing and the same scale: the same low porcelain counter, plate, bowl of berries, avocado and jug at the same places and size, the same meadow, hills and sky, the same large empty counter front below. Replace the woman of image 2 with the man from image 1, standing at the same place, equally small in the frame, his head no higher than hers. A full-bleed soft matte 3D illustration in sculpted matte clay-and-porcelain style. The person is the man from image 1: exactly the same face, sandy golden-brown wavy short hair, warm skin tone, age and build, in a slate-blue long-sleeved top and off-white trousers; grown-up, not a cartoon, not a photo. Do not keep the bowl, the pose or the plain background of image 1. The man stands behind a low rounded milky-white porcelain kitchen counter that sits out in the open on a mint meadow, happily placing the last leaf on a plate of grilled salmon, rice and colourful vegetables; beside the plate stand a small bowl of berries, a halved avocado and a small sculpted jug, all in the same matte clay-and-porcelain style, and soft rounded milky-white and mint porcelain hills roll far behind. Calm fresh morning light. The face is alive and the eyes are focused, with bright catchlights. Correct human anatomy, natural adult proportions, every visible hand with five natural fingers. Composition for a phone screen: wide shot from a few steps back, the scene fills the whole frame edge to edge; the person is small in the frame, the head at about one quarter of the picture height from the top; the counter top with the plate and all the food lies exactly at the middle of the picture height, well above the lower half; the top tenth is open calm sky; the whole lower 45 percent of the picture is only the plain smooth front of the low counter and calm empty mint meadow in front of it, with no objects, so text can sit on it. Calm pastel palette of milky white, mint green, soft teal and warm peach, glazed surfaces with a faint satin sheen and soft subsurface glow, gentle atmospheric depth, soft light from the upper left. No text, no letters, no numbers, no logo, no frame, no border, one person only.",
+      "aspect_ratio": "9:16",
+      "resolution": "2k",
+      "enable_prompt_expansion": false,
+      "output_format": "png"
+    },
+    "seed": null,
+    "request_id": "01a2a31b-6915-7013-ba1e-b62eff0902e8",
+    "generated_at": "2026-12-23T13:33:58.129Z",
+    "cost_usd": 0.06,
+    "billable_units": "2",
+    "width": 1536,
+    "height": 2736,
+    "file": "raw/f28b/pc-ind-konyha-m-f28b-3.png",
+    "bytes": 3909199,
+    "references": [
+      "raw/s6/pc-fig-jelolt-b-m.png",
+      "raw/f28b/pc-ind-konyha-f-f28b-2.png"
+    ],
+    "reference_fields": {
+      "image_urls": [
+        "raw/s6/pc-fig-jelolt-b-m.png",
+        "raw/f28b/pc-ind-konyha-f-f28b-2.png"
+      ]
+    },
+    "status": "candidate",
+    "licence": "fal.ai endpoint marked \"commercial\" in the model registry on the generation date"
   }
 ]

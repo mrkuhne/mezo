@@ -272,7 +272,7 @@ struct PRVEtelKoz: View {
     @Environment(\.prvMove) private var move
     @Environment(RTWizardFlow.self) private var flow
     var body: some View {
-        PCShowPage(picture: "pc-ind-rutin", title: "Az izom a konyhában épül",
+        PCShowPage(picture: "pc-ind-konyha", title: "Az izom a konyhában épül",
                    text: "Az edzés adja az ingert, a fehérje és az energia az építőanyagot. Most beosztjuk a napjaidat.",
                    mark: PRVLines.mark(.etelKoz, lancaidOn: flow.lancaidOn()), onBack: move.back) {
             PRVFacts(facts: [PRVFact(symbol: "bolt.fill", value: "\(rtNum(d.protein)) g", name: "Fehérje naponta"),
