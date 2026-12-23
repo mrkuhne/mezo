@@ -5744,6 +5744,81 @@
       "completed_at": "2026-12-22T10:26:38.788Z",
       "billable_units": "1.0",
       "billed_usd": 0.009
+    },
+    {
+      "id": "pc-ind-konyha-m-f28b",
+      "round": "f28b",
+      "endpoint": "blackforestlabs/flux-3.1/edit-image",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "measured 2026-12-19: 2 billable units of $0.03 per image at 2K (account deduction 0.06 each)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-23T13:30:19.809Z",
+      "request_id": "01a2a318-805f-7d72-be95-de7a07df3389",
+      "completed_at": "2026-12-23T13:30:34.104Z",
+      "billable_units": "2",
+      "billed_usd": 0.06
+    },
+    {
+      "id": "pc-ind-konyha-f-f28b",
+      "round": "f28b",
+      "endpoint": "blackforestlabs/flux-3.1/edit-image",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "measured 2026-12-19: 2 billable units of $0.03 per image at 2K (account deduction 0.06 each)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-23T13:30:19.811Z",
+      "request_id": "01a2a318-80bf-7292-947c-405175b1edff",
+      "completed_at": "2026-12-23T13:30:33.872Z",
+      "billable_units": "2",
+      "billed_usd": 0.06
+    },
+    {
+      "id": "pc-ind-konyha-m-f28b-2",
+      "round": "f28b",
+      "endpoint": "blackforestlabs/flux-3.1/edit-image",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "measured 2026-12-19: 2 billable units of $0.03 per image at 2K (account deduction 0.06 each)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-23T13:31:44.812Z",
+      "request_id": "01a2a319-cb60-7061-94cd-33e9d55fabe8",
+      "completed_at": "2026-12-23T13:32:17.168Z",
+      "billable_units": "2",
+      "billed_usd": 0.06
+    },
+    {
+      "id": "pc-ind-konyha-f-f28b-2",
+      "round": "f28b",
+      "endpoint": "blackforestlabs/flux-3.1/edit-image",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "measured 2026-12-19: 2 billable units of $0.03 per image at 2K (account deduction 0.06 each)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-23T13:31:44.812Z",
+      "request_id": "01a2a319-cb23-7b03-8a7b-394bd0fffc1b",
+      "completed_at": "2026-12-23T13:32:14.206Z",
+      "billable_units": "2",
+      "billed_usd": 0.06
+    },
+    {
+      "id": "pc-ind-konyha-m-f28b-3",
+      "round": "f28b",
+      "endpoint": "blackforestlabs/flux-3.1/edit-image",
+      "kind": "image",
+      "cost_usd": 0.06,
+      "price_source": "measured 2026-12-19: 2 billable units of $0.03 per image at 2K (account deduction 0.06 each)",
+      "estimate_usd": null,
+      "status": "completed",
+      "submitted_at": "2026-12-23T13:33:29.400Z",
+      "request_id": "01a2a31b-6915-7013-ba1e-b62eff0902e8",
+      "completed_at": "2026-12-23T13:33:58.125Z",
+      "billable_units": "2",
+      "billed_usd": 0.06
     }
   ],
   "balance_checks": [
@@ -6596,6 +6671,44 @@
       "balance_after": 2.169858099,
       "deducted_usd": 0.09,
       "booked_usd": 0.09
+    },
+    {
+      "at": "2026-12-23T13:30:55.274Z",
+      "batch": "f28b.batch.json",
+      "round": "f28b",
+      "jobs": [
+        "pc-ind-konyha-m-f28b",
+        "pc-ind-konyha-f-f28b"
+      ],
+      "balance_before": 2.169858099,
+      "balance_after": 2.169858099,
+      "deducted_usd": 0,
+      "booked_usd": 0.12
+    },
+    {
+      "at": "2026-12-23T13:32:38.469Z",
+      "batch": "f28b.batch.json",
+      "round": "f28b",
+      "jobs": [
+        "pc-ind-konyha-m-f28b-2",
+        "pc-ind-konyha-f-f28b-2"
+      ],
+      "balance_before": 2.079858099,
+      "balance_after": 1.989858099,
+      "deducted_usd": 0.09,
+      "booked_usd": 0.12
+    },
+    {
+      "at": "2026-12-23T13:34:19.479Z",
+      "batch": "f28b.batch.json",
+      "round": "f28b",
+      "jobs": [
+        "pc-ind-konyha-m-f28b-3"
+      ],
+      "balance_before": 1.989858099,
+      "balance_after": 1.944858099,
+      "deducted_usd": 0.045,
+      "booked_usd": 0.06
     }
   ]
 }

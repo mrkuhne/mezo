@@ -50,6 +50,10 @@ struct PreviewTransport: ClientTransport {
         if UserDefaults.standard.bool(forKey: "previewFoodOffline"), ["draftMealFromAi", "createMeal", "lookupPantryItem"].contains(operationID) {
             throw URLError(.notConnectedToInternet)
         }
+        // `-previewFail listRecipes,getPantry` (Átépítés 28b): the named operations find no net
+        if let f = UserDefaults.standard.string(forKey: "previewFail"), f.split(separator: ",").map(String.init).contains(operationID) {
+            throw URLError(.notConnectedToInternet)
+        }
         // `-etelDay error|deletefail` (mezo-r36n9.184): the Étel day and plan fail / the meal delete is refused.
         let etelDay = UserDefaults.standard.string(forKey: "etelDay")
         if etelDay == "error", ["getFuelDay", "getFuelPlan"].contains(operationID) { return (HTTPResponse(status: .internalServerError), nil) }
@@ -593,6 +597,7 @@ struct PreviewTransport: ClientTransport {
         case "importRecipeFromUrl", "importRecipeFromText", "importRecipeFromPhoto":
             return json(#"{"result":{"name":"Tejszínes gombás tészta","category":"dinner","servings":2,"steps":["Főzd meg a tésztát.","Pirítsd meg a gombát.","Keverd össze a kettőt."],"sourceUrl":null,"structured":true,"needsReview":true,"lines":[{"source":"estimate","name":"tészta","amount":200,"unit":"g","match":{"state":"matched","onShelf":false,"amountDoubt":false,"alternatives":[],"catalogId":"33359b8f-e90a-45d5-8b8f-a4c13d1d0f2f","confidence":0.9,"needsReview":false},"sourceText":"20 dkg tészta"},{"source":"estimate","name":"Tejszín","amount":2,"unit":"dl","match":{"state":"confirm","onShelf":false,"amountDoubt":false,"alternatives":[],"catalogId":"33359b8f-e90a-45d5-8b8f-a4c13d1d0f2f","confidence":0.5,"needsReview":true},"sourceText":"2 dl főzőtejszín","allergens":{"milk":"contains"}},{"source":"estimate","name":"gomba","amount":250,"unit":"g","match":{"state":"missing","onShelf":false,"amountDoubt":false,"alternatives":[],"confidence":0.2,"needsReview":true},"sourceText":"25 dkg gomba"}]}}"#)
         case "getPantry":
+            if UserDefaults.standard.string(forKey: "previewPantry") == "empty" { return json(#"{"ingredients":[],"stash":[],"imports":[],"suggestions":[]}"#) }
             return json(#"{"ingredients":[\#(pantryShelf.joined(separator: ","))],"stash":[\#(stashRow("22b49e70-d8f9-44c4-9a7e-93b1c0cdc12d", "D3-vitamin", "4000 NE")),\#(stashRow("ff027e5c-b6d7-42a2-be5c-719e1abeaf0b", "Magnézium-glicinát", "400 mg")),\#(stashRow("11a38d6f-c7e8-43b3-8f6d-82a0bfbcb01c", "Omega-3", "2 g"))\#(foodStashExtra.map { "," + stashRow($0.id, $0.name, $0.dose) }.joined())],"imports":[],"suggestions":[]}"#)
         case "searchPantryCatalog":
             return json(#"[{"id":"33359b8f-e90a-45d5-8b8f-a4c13d1d0f2f","kind":"food","name":"Zabpehely","source":"manual","category":"grains","per":100,"unit":"g","kcal":370,"proteinG":13,"carbsG":60,"fatG":7,"fiberG":10,"nova":1,"score":0.86,"estimated":false,"allergens":{"gluten":"contains"}},{"id":"44460c9f-fa56-46e6-9c9f-b5d24e2e1a30","kind":"food","name":"Zabkása, instant","brand":"Pelda","source":"openfoodfacts","category":"grains","per":100,"unit":"g","kcal":385,"proteinG":11,"carbsG":64,"fatG":7.5,"nova":3,"authorName":"Anna","barcode":"5997001230000","score":0.52,"estimated":false,"allergens":{"gluten":"contains","milk":"traces"}}]"#)

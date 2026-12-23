@@ -31,7 +31,7 @@ write a second chooser.
 | Experts (row 4, 2026-12-21) | `kiserlet` (studies a small flask, a notebook at the chest) `joslat` (looks into a crystal ball) `velemeny` (listens, hand at the chin) — the Kísérletek, Jóslatok and Vélemények rólad pages |
 | Planning, chat, celebration | `tervez` `naptar` `szokas` `beszelget` `profil` `osszekotes` `kihagy` `nincsnet` `siker` `udvozles-p` (the pair, one picture, no `-m`/`-f`) |
 | Check-in | `ci-<question>-1/2/3`: low, middle and high third for 15 questions (32 scenes; where a third has no picture the nearest one stands in) |
-| Full-screen show pages (`PCShowPage`, `pc-ind-<key>-m/-f`, 1320 × 2351) | `hajnal` `osszerak` `emlek` `beszel` (Indulás, row 30) · `rutin` the Rutin wizard's opening page, setting stepping stones toward a flag · `ismer` „Már ismerlek egy kicsit", sitting on a pebble beside the pearl orb with a tape, a scale and a flame (row 28, round f28, 2026-12-22) |
+| Full-screen show pages (`PCShowPage`, `pc-ind-<key>-m/-f`, 1320 × 2351) | `hajnal` `osszerak` `emlek` `beszel` (Indulás, row 30) · `rutin` the Rutin wizard's opening page, setting stepping stones toward a flag · `ismer` „Már ismerlek egy kicsit", sitting on a pebble beside the pearl orb with a tape, a scale and a flame (row 28, round f28, 2026-12-22) · `konyha` the Rutin wizard's Étel show page, at a porcelain kitchen counter on a meadow, finishing a plate (row 28b, round f28b, 2026-12-23) |
 
 Already placed by the picture round (see `07-karakterkepek.md` §2): sign-in and first run, Ma and its sheets, the
 three score pages, Alvás, the quick loggers, check-in and the evening close, Étel and its subpages, Napló and A heted,

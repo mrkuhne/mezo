@@ -120,7 +120,7 @@ ground, `scripts/key-union.py` adds them back. Copies in `cut/ico/`, 300 px, cat
 101 pictures, 62 kept, 0.909 USD (i1–i9: 75 / 48 / 0.675; ch1: 2 / 2 / 0.018; e12: 6 / 3 / 0.054; e13: 8 / 4 / 0.072; s24i: 10 / 5 / 0.090). `flame` and `heart` replace the two glossy icons of round s4 under the same catalog names.
 The symbol table in `ios/BoopKit/Sources/BoopDesign/Porcelan/PCIcons.swift` mirrors the `symbols` lists of `prompts/icons.json`.
 
-### Rounds f1–f3, f28 — full-screen show pages (`PCShowPage`)
+### Rounds f1–f3, f28, f28b — full-screen show pages (`PCShowPage`)
 Whole porcelain worlds edge to edge, portrait 9:16 at 2K on `blackforestlabs/flux-3.1/edit-image`, the candidate-2 man or woman
 (`raw/s6/pc-fig-jelolt-b-*`) as the only reference; `scripts/fullscreen.py <round> <cap> 2k <scene>-<m|f>[#v]` writes the batch,
 the kept picture is resized to 1320 × 2351 JPEG (`cut/ind/`, catalog `pc-ind-<scene>-<m|f>`). The top tenth and the lower third
@@ -130,6 +130,7 @@ stay calm: the bar sits over the top, the title and text over the bottom.
 |---|---|---|
 | f1–f3 | `hajnal` `osszerak` `emlek` `beszel`: the Indulás „Mit tud Atlas" pages (row 30, `mezo-r36n9.421.18`; owner 2026-12-19 „Rajzolt, 3 dollár") | eight kept |
 | f28 | `rutin` (the Rutin wizard's opening page) and `ismer` („Már ismerlek egy kicsit") (row 28, `mezo-r36n9.421.44`; owner 2026-12-22 „Mehet, képekkel", cap 0.50 USD) | six made, four kept: the first `ismer` pair was a close-up portrait on a plain field, the second (full length on a pebble among porcelain hills) kept; 0.36 USD booked |
+| f28b | `konyha` (the Rutin wizard's Étel show page) (row 28b, `mezo-r36n9.421.47`; owner 2026-12-23 „Mehet, képpel", cap 0.30 USD) | five made, two kept: man and woman behind a low porcelain counter on a mint meadow, placing the last leaf on a plate; 0.30 USD booked |
 
 Trap: a style sentence that starts with a noun phrase („A small icon object …”) is drawn as one more object. Say what the subject
 is first, then „It is rendered as …”.

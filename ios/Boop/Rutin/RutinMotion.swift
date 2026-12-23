@@ -17,12 +17,24 @@ struct RutinPreviewRoot: View {
         Task { await store.load() }
         return store
     }()
+    /// `-rutinFull YES` (28b): a half-answered wizard with training and sport days set, the fixture kitchen behind the
+    /// food steps, and eight recipes picked, so the later steps show a real-looking week.
+    static let previewFull: RTModel = {
+        var draft = RutinDraft()
+        draft.gymDays = [0: 1, 1: 1, 3: 1, 4: 1]; draft.sportOn = true; draft.sportDays = [2, 5]
+        let food = FoodClient(client: makeClient(tokens: MemoryTokenStore("preview"), transport: PreviewTransport()))
+        let model = RTModel(draft: draft, client: nil, body: previewBody, weights: SulyClient(raw: SulyPreview.raw), store: nil, food: food)
+        if UserDefaults.standard.object(forKey: "rutinPicked") as? String != "0" {
+            Task { @MainActor in await model.loadFood(); for r in model.recipes.prefix(8) where !model.isPicked(r) { model.togglePick(r) } }
+        }
+        return model
+    }()
     var body: some View {
         switch mode {
         case "ma": RTMaPreview()
         case "pwizard":
             // the Porcelán wizard on the same fixtures (Átépítés 28): `-previewRutin pwizard [-rutinStep N]`
-            PRVWizard(model: RTModel(client: nil, body: Self.previewBody, weights: SulyClient(raw: SulyPreview.raw), store: nil),
+            PRVWizard(model: UserDefaults.standard.bool(forKey: "rutinFull") ? Self.previewFull : RTModel(client: nil, body: Self.previewBody, weights: SulyClient(raw: SulyPreview.raw), store: nil),
                       plan: PlanPreview.client,
                       videos: PlanPreview.videos, startAt: UserDefaults.standard.integer(forKey: "rutinStep"))
         default:

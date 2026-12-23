@@ -146,4 +146,107 @@ struct PRVWizardTests {
         f.loaderDone()
         #expect(f.page == .kesz && f.problem == nil)
     }
+
+    // MARK: Étel, Alvás, Láncok (Átépítés 28b, mezo-r36n9.421.47)
+
+    @Test func everyPageOfTheFlowIsRebuilt() {
+        #expect(PRVChapter.etel.pages.count == 9 && PRVChapter.alvas.pages == [.alvasKoz, .alvas, .lancaid])
+    }
+
+    @Test func theSplitIsCarbsProteinFatAndAddsUpToOne() {
+        let s = PRVLines.split(p: 160, c: 250, f: 70)
+        #expect(abs(s.c + s.p + s.f - 1) < 0.0001 && s.c > s.p && abs(s.f - 630.0 / 2270) < 0.0001)
+    }
+
+    @Test func aStyleWarnsOnlyWhenItMatters() {
+        #expect(PRVLines.styleWarning("balanced", picked: true, tight: false, intenseSport: true) == nil)
+        #expect(PRVLines.styleWarning("balanced", picked: false, tight: true, intenseSport: false) == nil)
+        #expect(PRVLines.styleWarning("keto", picked: false, tight: false, intenseSport: true)?.contains("üzemanyag") == true)
+        #expect(PRVLines.styleWarning("keto", picked: true, tight: true, intenseSport: true)?.contains("szűkös a keto") == true)
+    }
+
+    @Test func theMenuDaySaysHowItStands() {
+        #expect(PRVLines.menuWord(kcal: 0, target: 2400, open: 2).text == "2 hely még üres")
+        #expect(PRVLines.menuWord(kcal: 2300, target: 2400, open: 0) == ("kijön a nap", true))
+        #expect(PRVLines.menuWord(kcal: 1500, target: 2400, open: 0).text == "kevesebb a célnál")
+        #expect(PRVLines.menuWord(kcal: 3000, target: 2400, open: 0).text == "több a célnál")
+    }
+
+    @Test func theFillNeverPromisesMoreThanItAsksFor() {
+        #expect(PRVLines.fillCount([(1, 0), (2, 1), (3, 0), (4, 0)]) == 6)
+        #expect(PRVLines.fillCount([(1, 1)]) == 1)
+        #expect(PRVLines.fillCount([]) == 0)
+    }
+
+    @Test func theSleepLineSaysRegeneracio() {
+        #expect(PRVLines.sleepWhy(diff: -30, sessions: 5).contains("Regeneráció") && !PRVLines.sleepWhy(diff: -30, sessions: 5).contains("Forma"))
+        #expect(PRVLines.sleepWhy(diff: 0, sessions: 5).contains("heti 5 alkalom"))
+        #expect(!PRVLines.sleepWhy(diff: 0, sessions: 0).contains("heti"))
+        #expect(PRVLines.hours(468) == "7\u{00A0}ó 48\u{00A0}p" && PRVLines.hours(480) == "8\u{00A0}ó")
+    }
+
+    @Test func aStepOfTheClockGoesRoundMidnight() {
+        #expect(PRVLines.clock(0, moved: -15) == 1425 && PRVLines.clock(1430, moved: 15) == 5 && PRVLines.clock(-90, moved: 0) == 1350)
+    }
+
+    @Test func aBigDoseIsSplitOverTheMeals() {
+        let creatine = RutinSupplementKind.all.first { $0.key == "creatine" }!, caffeine = RutinSupplementKind.all.first { $0.key == "caffeine" }!
+        let d = PRVLines.doses(creatine, amount: 10, meals: ["Reggeli", "Ebéd", "Vacsora"])
+        #expect(d.map(\.amount) == ["5 g", "5 g"] && d.map(\.at) == ["reggelihez", "ebédhez"])
+        #expect(PRVLines.doses(caffeine, amount: 200, meals: ["Reggeli"]).map(\.at) == ["edzés előtt"])
+        #expect(PRVLines.doses(caffeine, amount: 400, meals: ["Reggeli", "Ebéd"]).map(\.at) == ["edzés előtt", "2. adag"])
+        #expect(PRVLines.withMeal("Reggeli 2") == "2. reggelihez")
+        #expect(PRVLines.shown("Reggeli 2") == "2. reggeli")
+        #expect(PRVLines.shown("Ebéd") == "Ebéd")
+    }
+
+    @Test func aDayShowsOnlyHisOwnTimes() {
+        let sport = (start: 1140, minutes: 90, name: "Röplabda")
+        let gym = PRVLines.moments(.gym, wake: 390, bed: 15, meals: [420, 780, 1230], session: (1050, 1110), sport: sport)
+        #expect(gym.map(\.name) == ["Ébredés", "Reggeli", "Ebéd", "Edzés", "Vacsora", "Lefekvés"])
+        let rest = PRVLines.moments(.rest, wake: 390, bed: 1350, meals: [420, 780, 1230], session: (1050, 1110), sport: sport)
+        #expect(!rest.contains { $0.kind == .training || $0.kind == .sport })
+        #expect(PRVLines.moments(.sport, wake: 390, bed: 1350, meals: [420], session: nil, sport: sport).contains { $0.name == "Röplabda" && $0.at == 1140 })
+    }
+
+    @Test func hisDayFollowsTheWakingAndWhatTheDayHolds() {
+        var draft = RutinDraft(); draft.gymDays = [0: 1]; draft.sportOn = true; draft.sportDays = [2]
+        let m = RTModel(draft: draft, client: nil, body: nil, weights: nil, store: nil)
+        m.meals = 4
+        for _ in 0..<10 { m.stepWake(15) }
+        for type in PRVDayType.allCases {
+            let l = PRVLines.moments(type, wake: m.wake, bed: m.bed, meals: m.meals(on: type), session: m.session.first,
+                                     sport: (m.draft.sportStart, m.draft.sportMinutes, "Röplabda"))
+            #expect(l.first?.kind == .wake && l.last?.kind == .bed, "no meal before waking or after bed")
+            #expect(l.filter { $0.kind == .meal }.count == 4)
+        }
+        let busy = m.draft.sportStart..<(m.draft.sportStart + m.draft.sportMinutes)
+        #expect(!m.meals(on: .sport).contains { busy.contains($0) })
+    }
+
+    @Test func theLibraryIsLoadingUnreachedOrEmptyNeverMixedUp() async {
+        let m = RTModel(draft: RutinDraft(), client: nil, body: nil, weights: nil, store: nil)
+        #expect(m.recipesLoading && !m.recipesUnreached)
+        await m.loadFood()
+        #expect(!m.recipesLoading && !m.recipesUnreached)
+    }
+
+    @Test func aRecipeWithoutCaloriesIsNotSpokenAsZero() {
+        #expect(PRVRecipeValues.spoken(Macros(kcal: 0, p: 0, c: 0, f: 0)) == "még nincs kalóriája")
+    }
+
+    @Test func aNewHabitLeftOutReallyStaysOutOfThePlan() {
+        let p = LancaidProposal.make(goal: .cut, existing: [])
+        let first = p.morning[0]
+        let edited = RTModel.lancaidToggled(first, choice: nil, proposal: p)
+        let plan = LancaidProposal.plan(choice: edited, goal: .cut, existing: [])
+        #expect(plan?.morning.contains(first) == false && plan?.evening == p.evening)
+        #expect(RTModel.lancaidToggled(first, choice: edited, proposal: p) == .accept)
+        #expect(LancaidProposal.plan(choice: .accept, goal: .cut, existing: [])?.morning == p.morning)
+    }
+
+    @Test func thePantryOfAReviewLaunchIsNotEmpty() async throws {
+        let model = RTModel(draft: RutinDraft(), client: nil, body: nil, weights: nil, store: nil)
+        #expect(try await model.pantryNames().count == 8)
+    }
 }

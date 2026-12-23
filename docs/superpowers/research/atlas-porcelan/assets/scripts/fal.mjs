@@ -28,7 +28,7 @@ const API = 'https://api.fal.ai/v1';
 const BALANCE = 'https://rest.alpha.fal.ai/billing/user_balance';
 const TOTAL_CAP = 13.0; // owner 2026-12-19: „Rajzolt, 3 dollár" (+3 for the onboarding's full-screen scenes); 10.0 before (owner 2026-12-17: „a keret összesen most már 10 dollár"), 2.0 before that
 // row 12 (mezo-r36n9.421.17) ran to 9.82 (owner 2026-12-19 „Mehet így"); row 30 (mezo-r36n9.421.18) to 12.8 within the +3
-const TOTAL_TARGET = 11.69; // row 28 Rutin varázsló: 11.19 committed + 0.50 (owner 2026-12-22: „Mehet, képekkel”); before: row 4 Szakértők 10.94 + 0.50 (owner 2026-12-21: „Mehet, így”)
+const TOTAL_TARGET = 11.9433; // row 28b Rutin varázsló étel: 11.6433 committed + 0.30 (owner 2026-12-23: „Mehet, képpel”); before: row 28 Rutin varázsló: 11.19 committed + 0.50 (owner 2026-12-22: „Mehet, képekkel”); before: row 4 Szakértők 10.94 + 0.50 (owner 2026-12-21: „Mehet, így”)
 const COMMITTED = new Set(['submitted', 'completed', 'failed', 'unknown']);
 
 const usd = (n) => `$${n.toFixed(3)}`;

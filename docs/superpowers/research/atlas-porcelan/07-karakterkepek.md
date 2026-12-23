@@ -40,7 +40,7 @@ az appban, mindenhova le kéne generálni a szükséges képeket. al oldalakra i
 | Sport | az oldal feje és a rögzítő, kihagyó, heti lapok |
 | Test | főkártya, Testadatok, Súly, Heti tanulás, a szerkesztő lapok |
 | Szakértők (4. sor, 2026-12-21) | Kísérletek `kiserlet`, Jóslatok `joslat`, Vélemények rólad `velemeny`; a Szakértők oldala maga kép nélkül (a mai teendő a fő) |
-| Rutin, szokások, tudás | nyitó, közbenső, felépítő és záró lap, Rutin oldala, Szokások, „Így ismerlek”, beszélgetés üres lapja |
+| Rutin, szokások, tudás | nyitó, közbenső (`ismer`, `konyha`, `hajnal`), felépítő és záró lap, Rutin oldala, Szokások, „Így ismerlek”, beszélgetés üres lapja |
 | Keret (új kinézet) | gyors rögzítők: víz `viz`, súly `merleg`, alvás `ebredes`, kiegészítő `kiegeszito`; fiók `profil`; csengő üresen `piheno` (teendővel kép nélkül); a „+” panelen nincs kép |
 
 ## 3. Szándékosan karakter nélkül
