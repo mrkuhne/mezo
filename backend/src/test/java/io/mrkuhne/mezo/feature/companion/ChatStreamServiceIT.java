@@ -333,7 +333,10 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
             assertThat(item.getLabel()).isEqualTo("napló");
             assertThat(item.getGist()).isEqualTo("futás után jobban aludtam");
         });
+        // The recalled memories only: AnswerAttribution (mezo-r36n9.371) runs after the commit in the background and
+        // may already have appended the facts it credits.
         assertThat(assistant.getRecalledMemories().items())
+                .filteredOn(item -> !RecalledMemoriesEnvelope.KIND_KNOWLEDGE_FACT.equals(item.kind()))
                 .extracting(RecalledMemoriesEnvelope.Item::label, RecalledMemoriesEnvelope.Item::gist)
                 .containsExactly(Tuple.tuple("napló", "futás után jobban aludtam"));
     }
