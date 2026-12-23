@@ -189,6 +189,10 @@ public class KnowledgeFactService {
             // switch-gated; an unchanged text writes nothing)
             factRevisions.record(userId, fact, request.getFactText(),
                     io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery.KIND_EDITED, null);
+            if (atlas.sensitivityGate() && !request.getFactText().equals(fact.getFactText())) {
+                fact.setSensitivity(null); // Atlas 4.2: the labels belonged to the earlier wording — labelled again
+                fact.setTopic(null);
+            }
             fact.setFactText(request.getFactText());
         }
         if (request.getCategory() != null) {

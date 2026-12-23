@@ -202,6 +202,29 @@ public class FakeCompanionLlm implements CompanionLlm {
         return relationCallCount.get();
     }
 
+    /** Atlas 4.2: {@code [label:special/munka]} in a line is its label ({@code [label:-]}: left out); else none/egyeb. */
+    private static final Pattern LABEL_SENTINEL = Pattern.compile("\\[label:([^\\]/]*)(?:/([^\\]]*))?]");
+    private final java.util.concurrent.atomic.AtomicInteger labelCallCount = new java.util.concurrent.atomic.AtomicInteger();
+
+    public int labelCallCount() {
+        return labelCallCount.get();
+    }
+
+    private static String labelAnswer(String userMessage) {
+        java.util.List<String> labels = new java.util.ArrayList<>();
+        Matcher line = Pattern.compile("(?m)^(\\d+)\\. (.*)$").matcher(userMessage);
+        while (line.find()) {
+            Matcher label = LABEL_SENTINEL.matcher(line.group(2));
+            boolean scripted = label.find();
+            if (scripted && "-".equals(label.group(1))) {
+                continue;
+            }
+            labels.add("{\"n\":" + line.group(1) + ",\"sensitivity\":\"" + (scripted ? label.group(1) : "none")
+                    + "\",\"topic\":\"" + (scripted && label.group(2) != null ? label.group(2) : "egyeb") + "\"}");
+        }
+        return "[" + String.join(",", labels) + "]";
+    }
+
     private static String relationAnswer(String userMessage) {
         StringBuilder out = new StringBuilder("[");
         Matcher pair = Pattern.compile("(?m)^(P\\d+)\\n(?:ÚJ|UJ): (.*)$").matcher(userMessage);
@@ -1339,6 +1362,10 @@ public class FakeCompanionLlm implements CompanionLlm {
                 return "nem json";
             }
             return relationAnswer(userMessage);
+        }
+        if (systemPrompt.startsWith(io.mrkuhne.mezo.feature.companion.service.MemoryLabeller.LABEL_MARKER)) {
+            labelCallCount.incrementAndGet();
+            return labelAnswer(userMessage);
         }
         if (systemPrompt.startsWith(PersonFactExtractionService.PERSON_FACT_MARKER)) {
             Matcher pf = PERSON_FACTS_SENTINEL.matcher(userMessage);

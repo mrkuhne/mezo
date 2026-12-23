@@ -21,6 +21,7 @@ import org.springframework.stereotype.Component;
 public class MemoryJobRecoveryJob {
 
     private final MemoryJobRecovery recovery;
+    private final MemoryLabeller labeller;
 
     @Scheduled(fixedDelayString = "${mezo.companion.memory-jobs.recovery-delay-ms}",
             initialDelayString = "${mezo.companion.memory-jobs.recovery-delay-ms}")
@@ -29,6 +30,11 @@ public class MemoryJobRecoveryJob {
             recovery.sweep(Instant.now());
         } catch (RuntimeException e) {
             log.warn("Memory job recovery sweep failed — the next tick tries again", e);
+        }
+        try {
+            labeller.sweep(Instant.now()); // Atlas 4.2: the memories still without a sensitivity label
+        } catch (RuntimeException e) {
+            log.warn("Memory label sweep failed — the next tick tries again", e);
         }
     }
 }

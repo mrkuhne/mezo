@@ -102,6 +102,9 @@ public class MemoryProjectionWriter {
             return item;
         }
 
+        if (!contentHash.equals(item.getContentHash())) {
+            item.setSensitivity(null); // Atlas 4.2: the label belonged to the earlier text
+        }
         item.setCreatedBy(command.userId());
         item.setSourceKind(command.sourceKind());
         item.setSourceId(command.sourceId());
@@ -112,7 +115,9 @@ public class MemoryProjectionWriter {
         item.setOccurredOn(command.occurredOn());
         item.setContentHash(contentHash);
         item.setSchemaVersion(properties.schemaVersion());
-        item.setTopics(command.topics() == null ? List.of() : command.topics());
+        if (item.getSensitivity() == null || command.topics() != null && !command.topics().isEmpty()) {
+            item.setTopics(command.topics() == null ? List.of() : command.topics());
+        }
         item.setPeople(command.people() == null ? List.of() : command.people());
         item.setSalience(BigDecimal.valueOf(command.salience()));
         item.setProvenance(command.provenance() == null

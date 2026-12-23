@@ -1446,6 +1446,12 @@ mezo:
     # Atlas 2.4 — the memory-job recovery sweep (fixed delay between runs).
     memory-jobs:
       recovery-delay-ms: 60000
+    # Atlas 4.2 (mezo-r36n9.485.13) — sensitivity + topic labels, written on the same tick while sensitivity-gate is on.
+    # backfill: also with the gate off (the one-off run over existing memories). lines-per-day is the hard cost limit.
+    memory-labels:
+      backfill: ${MEZO_ATLAS_LABEL_BACKFILL:false}
+      batch: 20
+      lines-per-day: ${MEZO_ATLAS_LABEL_LINES_PER_DAY:600}
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same
