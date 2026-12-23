@@ -1,7 +1,7 @@
 # Atlas: the Oura ring's data put to use + one honest waiting state — design
 
 Date: 2026-12-23 · Issue: `mezo-r36n9.526` (epic `mezo-r36n9`) · Size: large (two owner OKs: this document; then the
-look together with the plan) · Research: [`../research/oura/2026-12-23-oura-adatok-es-varakozo-allapotok.md`](../research/oura/2026-12-23-oura-adatok-es-varakozo-allapotok.md)
+look together with the plan) · **Approved by the owner 2026-12-24 („Mehet így”, decision #318)** · Research: [`../research/oura/2026-12-23-oura-adatok-es-varakozo-allapotok.md`](../research/oura/2026-12-23-oura-adatok-es-varakozo-allapotok.md)
 
 ## 1. Intent
 
