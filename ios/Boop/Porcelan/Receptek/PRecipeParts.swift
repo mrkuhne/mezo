@@ -10,6 +10,9 @@ import BoopDesign
 /// The lines the old and the new screens share still say the assistant's old name; here he reads Atlas.
 func pRecipeText(_ s: String) -> String { s.replacingOccurrences(of: "Boop", with: "Atlas") }
 
+/// An ingredient as a name: a page writes „gomba", his list shows „Gomba".
+func pRecipeName(_ s: String) -> String { s.prefix(1).uppercased() + s.dropFirst() }
+
 /// Whether the camera can be opened now. A camera he refused is not missing: he gets told how to allow it.
 enum PRecipeCamera: Equatable {
     case ready, refused, missing

@@ -16,8 +16,9 @@ struct PRecipeReview: View {
     var profile: SensitivityProfile? = nil
     @State private var opened: Opened?
     @State private var details = false
-    /// A pantry form asked for on the ingredient's sheet: it opens once that sheet is gone (two never swap in one tick).
-    @State private var form: ReviewFoodForm?
+    /// What the ingredient's sheet asked for and may open the pantry form: it runs once that sheet is gone, so two sheets
+    /// never swap in one tick.
+    @State private var after: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     struct Opened: Identifiable, Equatable { let id: UUID; var picking = false }
@@ -63,10 +64,12 @@ struct PRecipeReview: View {
                 PEODoor(symbol: "list.clipboard.fill", title: "Részletek", spoken: nil, hint: "A súly, a forrás és az elkészítés") { details = true }
             }
             .animation(reduceMotion ? nil : PCMotion.component, value: review.lines.map(Self.asking))
-            .sheet(item: $opened, onDismiss: { if let f = form { form = nil; model.foodForm = f } }) { o in
+            .sheet(item: $opened, onDismiss: { let next = after; after = nil; next?() }) { o in
                 PRecipeLineSheet(id: o.id, model: model, profile: profile, picking: o.picking,
-                                 onForm: { form = $0; opened = nil }, onClose: { opened = nil })
-                    .environment(\.pcSkin, .etel).pcSheetStyle([.large])
+                                 then: { after = $0; opened = nil }, onClose: { opened = nil })
+                    .environment(\.pcSkin, .etel)
+                    // a short page unless it searches or carries the food's facts
+                    .pcSheetStyle(o.picking || model.added[o.id] != nil ? [.large] : [.medium, .large])
             }
             .sheet(isPresented: $details) {
                 PRecipeDetails(review: review) { details = false }.environment(\.pcSkin, .etel).pcSheetStyle([.medium, .large])
@@ -189,9 +192,8 @@ struct PRecipeReviewFoot: View {
     var body: some View {
         if let review = model.review {
             VStack(spacing: 8) {
-                // the left-out share asks on its own card; here only what else holds the save
-                if let blocker = review.saveBlocker, !(review.pendingConfirmation.isEmpty && review.needsLeftOutAcknowledgement && !review.savedLines.isEmpty) {
-                    Text(pRecipeText(blocker)).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                if let why = Self.waits(review) {
+                    Text(why).font(PCFont.footnote).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 PCStepFoot("Mentem a receptjeim közé", busy: model.saving, disabled: !review.canSave,
@@ -200,7 +202,21 @@ struct PRecipeReviewFoot: View {
                            onQuiet: onSavedLog.map { log in { save(log) } }) { save(onSaved) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+            .background { PCSkin.etel.ground.padding(.horizontal, -PC.margin).padding(.top, -10).padding(.bottom, -60) }
         }
+    }
+
+    /// Why the save waits, in one short line: the rows that wait have their own cards above, and so has the left-out
+    /// share; anything else says the model's own reason.
+    static func waits(_ review: RecipeReview) -> String? {
+        guard let blocker = review.saveBlocker else { return nil }
+        let waiting = review.pendingConfirmation
+        if !waiting.isEmpty {
+            let more = waiting.count > 3 ? " és még \(waiting.count - 3)" : ""
+            return "Átnézésre vár: " + waiting.prefix(3).map { pRecipeName($0.line.name) }.joined(separator: ", ") + more
+        }
+        if review.needsLeftOutAcknowledgement, !review.leftOutAcknowledged, !review.savedLines.isEmpty { return nil }
+        return pRecipeText(blocker)
     }
 
     private func save(_ then: @escaping (Recipe) -> Void) {
@@ -222,7 +238,9 @@ private struct PRecipeAskCard: View {
         let face = reviewRowFace(line)
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onOpen) {
-                PRecipeLineHead(line: line, face: face, badges: badges)
+                // the buttons ask „ez az?"; that saving also puts it on his shelf is on the ingredient's sheet
+                PRecipeLineHead(line: line, face: face, pills: face.pills.filter { $0.text != "ez az?" && $0.text != "felveszem a kamrádba" },
+                                badges: badges)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PCPress(tick: false))
@@ -253,11 +271,9 @@ private struct PRecipeAskCard: View {
 private struct PRecipeAddButton: View {
     let line: ReviewLine
     @Bindable var model: RecipeImportModel
-    var before: () -> Void = {}
     var body: some View {
         let busy = model.adding.contains(line.id)
         PCPrimaryButton(busy ? "Felveszem…" : model.addProblems[line.id] != nil ? "Újra" : "Kamrába", symbol: busy ? nil : "plus", compact: true) {
-            before()
             Task { await model.quickAdd(line.id) }
         }
         .disabled(busy).opacity(busy ? 0.6 : 1)
@@ -268,6 +284,7 @@ private struct PRecipeAddButton: View {
 private struct PRecipeLineHead: View {
     let line: ReviewLine
     let face: ReviewRowFace
+    let pills: [ReviewRowFace.Pill]
     let badges: [DraftBadge]
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -276,7 +293,7 @@ private struct PRecipeLineHead: View {
             let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
             layout {
-                Text(line.line.name).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
+                Text(pRecipeName(line.line.name)).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                 if line.line.amount > 0 {
                     Text("\(huNumber(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
@@ -286,9 +303,9 @@ private struct PRecipeLineHead: View {
                 Text("„\(said)”").font(PCFont.footnote).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).accessibilityLabel("Amit olvastam: \(said)")
             }
-            if !face.pills.isEmpty || !badges.isEmpty {
+            if !pills.isEmpty || !badges.isEmpty {
                 NKFlowRow(spacing: 6, rowSpacing: 6) {
-                    ForEach(face.pills) { PRecipePill(text: $0.text, tone: $0.tone) }
+                    ForEach(pills) { PRecipePill(text: $0.text, tone: $0.tone) }
                     ForEach(badges) { PMealBadge(badge: $0) }
                 }
             }
@@ -315,7 +332,7 @@ private struct PRecipeFineRow: View {
                 let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
                                                           : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
                 layout {
-                    Text(line.line.name).font(PCFont.bodyStrong).foregroundStyle(line.removed ? PC.ink3 : PC.ink).strikethrough(line.removed)
+                    Text(pRecipeName(line.line.name)).font(PCFont.bodyStrong).foregroundStyle(line.removed ? PC.ink3 : PC.ink).strikethrough(line.removed)
                         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text("\(huNumber(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
@@ -345,7 +362,7 @@ private struct PRecipeLineSheet: View {
     @Bindable var model: RecipeImportModel
     let profile: SensitivityProfile?
     @State var picking: Bool
-    let onForm: (ReviewFoodForm) -> Void
+    let then: (@escaping () -> Void) -> Void
     let onClose: () -> Void
     @State private var facts: FoodFacts?
 
@@ -363,7 +380,7 @@ private struct PRecipeLineSheet: View {
 
     private func page(_ l: ReviewLine) -> some View {
         let face = reviewRowFace(l), badges = reviewLineBadges(l, profile: profile)
-        return PCSheetPage(l.line.name, onClose: onClose) {
+        return PCSheetPage(pRecipeName(l.line.name), onClose: onClose) {
             if let said = face.said {
                 Text("„\(said)”").font(PCFont.display(19, .medium, relativeTo: .title3)).foregroundStyle(PC.ink2)
                     .fixedSize(horizontal: false, vertical: true).accessibilityLabel("Amit olvastam: \(said)")
@@ -393,7 +410,7 @@ private struct PRecipeLineSheet: View {
             if l.removed {
                 PCStepFoot("Visszateszem") { model.restore(l.id); onClose() }
             } else if !l.isMatched {
-                PCStepFoot("Kamrába") { onClose(); Task { await model.quickAdd(l.id) } }
+                PCStepFoot("Kamrába") { then { Task { await model.quickAdd(l.id) } } }
             } else if face.actions.contains(.confirm) {
                 PCStepFoot("Ez az") { model.confirm(l.id); onClose() }
             } else {
@@ -425,7 +442,7 @@ private struct PRecipeLineSheet: View {
                 Text(pRecipeText(problem)).font(PCFont.footnote).foregroundStyle(PC.worseText).fixedSize(horizontal: false, vertical: true)
             }
             if let row {
-                PCSecondaryButton("Minden adat a kamrában", symbol: "cabinet.fill") { onForm(.replace(line: l.id, row: row)) }
+                PCSecondaryButton("Minden adat a kamrában", symbol: "cabinet.fill") { then { model.foodForm = .replace(line: l.id, row: row) } }
                     .accessibilityLabel("\(l.line.name) minden adata a kamrában")
             }
         }
@@ -571,7 +588,7 @@ private struct PRecipeDetails: View {
             }
             if !review.steps.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Elkészítés, \(review.steps.count) lépés")
+                    PCGroupHead("Elkészítés")
                     PCWell {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(review.steps.enumerated()), id: \.offset) { i, s in
