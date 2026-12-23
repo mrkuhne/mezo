@@ -649,7 +649,12 @@ struct RecipeImportSheet: View {
     @State private var showCamera = false
     @FocusState private var typing: Bool
 
+    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks at this door, so every way in lands on the new screen.
     var body: some View {
+        if PorcelanLook.on { PRecipeImport(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog) } else { napkelte }
+    }
+
+    private var napkelte: some View {
         NKSheetFrame(hue: .fuel, eyebrow: model.eyebrow, title: title, scene: "recept") {
             switch model.stage {
             case .input: input

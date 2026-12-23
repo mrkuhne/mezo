@@ -98,7 +98,19 @@ struct RecipeWorkshopSheet: View {
         #endif
     }
 
+    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models and the first message are shared.
     private var sheet: some View {
+        Group {
+            if PorcelanLook.on {
+                PRecipeWorkshop(model: model, reviewing: $reviewing, profile: profile, starters: starters, makeReview: makeReview, onSaved: onSaved)
+            } else {
+                napkelte
+            }
+        }
+        .reviewFoodForm(reviewing, profile: profile)
+    }
+
+    private var napkelte: some View {
         NKSheetFrame(hue: .fuel, eyebrow: "RECEPTMŰHELY", title: reviewing == nil ? "Mit főzzünk?" : (reviewing?.review?.name ?? "Recept"), scene: "fozes") {
             if let reviewing {
                 Button { self.reviewing = nil } label: {
@@ -111,7 +123,6 @@ struct RecipeWorkshopSheet: View {
                 conversation
             }
         }
-        .reviewFoodForm(reviewing, profile: profile)
     }
 
     @ViewBuilder private var conversation: some View {

@@ -51,6 +51,7 @@ struct PEtelPage: View {
             // owner, 2026-12-19: the goals and the factors come before what he already logged; the meals are one
             // shelf, not an hour grid; the glucose day lives on its own page (the third reading opens it)
             searchDoor
+            PRecipeDoors(onRecipes: { onOpen(.recipes) })   // row 14b; row 15 adds the pantry beside it
             Group {
                 goals
                 factors
