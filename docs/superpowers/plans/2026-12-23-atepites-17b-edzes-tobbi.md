@@ -114,20 +114,32 @@ States: loading (bones), problem + „Újra", empty („Még nincs saját edzés
 | `ios/Boop/EdzesFul/EdzesFulLayers.swift` | `EdzesFulCustomLayer`: `body` picks the face, its state and `load()` are no longer private; the old view is `classicFace` |
 | `ios/Boop/RootView.swift` | one DEBUG branch for `-previewTobbi` |
 
-## 6. *Kész, ha…*
+## 6. *Kész, ha…* (ticked 2026-12-23, after the owner's „Jóváhagyom, mehet")
 
-- [ ] **Parity:** every row of §3 reachable with a still or a test, or dropped by the owner at the look OK.
-- [ ] **Switch off:** old pages unchanged (app tests pass; stills).
-- [ ] **Entries:** every entry of §2 lands on the new face.
-- [ ] **Looks:** light, dark, the largest text size, the smallest iPhone, empty / loading / error / offline, a past
-      day, gym + sport day, Reduce Motion.
-- [ ] **VoiceOver:** every control labelled; moved texts carried by labels; the figure hidden.
-- [ ] **Canon + first cut:** one coloured card, the area's hue, one scene; `elso-valtozat.md` §3 ticked.
-- [ ] **Gates:** `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] **Review:** fresh-context review on the most capable model, with this list and the diff.
-- [ ] **Books:** `terkep.md` row 17b `kész` (41 / 43), `kanon.md` §10, `kepek.md`, `docs/features/boop-ios.md`,
-      roadmap + milestone, decision in `14-decisions.md`.
-- [ ] **Shipped:** merged to main and pushed. Phone install: by the coordinating session, on the owner's word.
+- [x] **Parity:** every row of §3 reachable: stills of every screen and state on two simulators, `PTobbiTextTests`;
+      the fresh-context review went through the rows against the old views and found them all. The four dropped rows
+      are the owner's (#317).
+- [x] **Switch off:** old pages unchanged: stills of both old pages, app tests 1492 passed; the review confirmed the
+      classic faces are the old bodies with every modifier once.
+- [x] **Entries:** walked in the full app on sample data: Edzés → „Egyedi edzés" → editor / start → Eligazítás;
+      calendar → a day with movement → „Aznapi mozgás" → a workout's page. The chat's `sajat_edzes` button by code
+      (the same door).
+- [x] **Looks:** light, dark, the largest text size, the small iPhone (17e), empty / loading / error / offline /
+      saved-data, a past day, gym + sport and sport-only days. Reduce Motion: the pages have no motion of their own
+      (kit parts follow the setting); not photographed apart.
+- [x] **VoiceOver:** accessibility tree read on both pages: every control a labelled button, the lead and the cards
+      say their values in full words, the figure hidden.
+- [x] **Canon + first cut:** one coloured card, rose, one scene per screen; §3 of `elso-valtozat.md` ticked, one
+      named exception (the closing page's number tiles, #300).
+- [x] **Gates:** app `xcodebuild test` 1492 passed. Kit: 2254 tests, the only failures are timing tests that pass
+      alone (`mezo-r36n9.217`; no kit file changed). `gen-codemap` current; `lint-docs` 0 errors.
+- [x] **Review:** fresh-context review on the most capable model: no blocker; fixed: no second read on the way back
+      from a workout's page, the list's explaining line in every state, two lines for a lead fact at the largest
+      sizes, three more tests.
+- [x] **Books:** `terkep.md` row 17b `kész` (41 / 43), `kanon.md` §10 (two patterns), `docs/features/boop-ios.md`,
+      roadmap milestone, decision #317. `kepek.md`: nothing to add (no new picture, no new symbol mapping).
+- [ ] **Shipped:** merged to main and pushed by this run. Phone install: by the coordinating session, on the
+      owner's word (not part of this run).
 
 ## 7. Amire most adsz engedélyt
 
