@@ -184,6 +184,11 @@ public final class UserModelComposer {
         lines.forEach(line -> block.append(line.rendered()));
     }
 
+    /** A fact line outside the compact picture. */
+    public static Line reserved(FactInput fact) {
+        return line(fact, List.of(new SourceRef(SourceRef.FACT, fact.id().toString())), Placement.RESERVE);
+    }
+
     static Section section(FactInput fact) {
         if (fact.temporary()) {
             return Section.NOW;

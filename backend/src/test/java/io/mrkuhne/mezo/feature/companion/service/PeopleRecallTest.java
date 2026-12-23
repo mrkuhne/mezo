@@ -24,7 +24,7 @@ class PeopleRecallTest {
         PeopleRecall recall = new PeopleRecall(broken, null,
                 new StaticListableBeanFactory().getBeanProvider(io.mrkuhne.mezo.feature.people.service.PersonFactService.class));
 
-        assertThat(recall.recall(UUID.randomUUID(), "Dórival", LocalDate.of(2026, 9, 27)))
+        assertThat(recall.recall(UUID.randomUUID(), "Dórival", LocalDate.of(2026, 9, 27), OpenAreas.ALL))
                 .isEqualTo(PeopleRecall.Result.EMPTY);
     }
 }

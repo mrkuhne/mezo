@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -81,6 +82,8 @@ public class PredictionGenerator {
             + "\"targetOp\": \"lt|gt\", \"targetValue\": szám}]}";
 
     private final PredictionRepository predictionRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final PatternRepository patternRepository;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
     private final KnowledgeFactService knowledgeFactService;
@@ -128,7 +131,7 @@ public class PredictionGenerator {
             return List.of();
         }
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(gather.payload())));
         ParsedPredictions parsed = parse(answer);
         if (parsed == null || parsed.predictions() == null) {
             log.warn("Unusable prediction answer for {} week {} — no rows", userId, weekStart);
@@ -173,7 +176,7 @@ public class PredictionGenerator {
             PredictionEntity savedRow = saved.get(saved.size() - 1);
             appNotificationEmitter.emit(userId, AppNotificationKind.PREDICTION_NEW,
                     "Új előrejelzés készült",
-                    savedRow.getTitle(),
+                    gate.notice(savedRow.getTitle(), SensitivityGate.OPEN_APP),
                     AppNotificationKind.PREDICTION_NEW.deeplink(), savedRow.getId(),
                     "prediction_new:" + savedRow.getId());
         }
@@ -329,7 +332,7 @@ public class PredictionGenerator {
      *  switch off) or the dossier has nothing worth injecting. */
     private String characterBlock(UUID userId) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId);
+        return source == null ? "" : source.render(userId, gate.proactive());
     }
 
     private ParsedPredictions parse(String answer) {

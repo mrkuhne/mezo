@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties.PolicyLimits;
@@ -66,13 +67,19 @@ public class MemoryContextBlock {
      */
     public Rendered render(UUID userId, ConsumerPolicy policy, String query, LocalDate asOf, boolean deep,
                            String feature, String operation, UUID entityId) {
+        return render(userId, policy, query, asOf, deep, feature, operation, entityId, null);
+    }
+
+    /** Atlas 4.2 (sensitivity-gate): {@code areas} instead of what the policy allows; {@code null} = the policy's. */
+    public Rendered render(UUID userId, ConsumerPolicy policy, String query, LocalDate asOf, boolean deep,
+                           String feature, String operation, UUID entityId, OpenAreas areas) {
         PolicyLimits limits = properties.limitsFor(policy);
         if (query == null || query.isBlank() || !limits.enabled()) {
             return Rendered.EMPTY;
         }
         try {
             MemoryRequest request = new MemoryRequest(
-                    userId, policy, query, List.of(), asOf, limits.maxTokens(), null, deep);
+                    userId, policy, query, List.of(), asOf, limits.maxTokens(), null, deep).withAreas(areas);
             MemoryContext context = llmCallContextHolder.runWith(
                     new LlmCallContext(feature, operation + "_memory", "policy", entityId),
                     () -> memoryContextService.retrieve(request));

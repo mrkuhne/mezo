@@ -21,9 +21,10 @@ public class PersonalMemorySearchService {
     private final LlmCallContextHolder callContext;
 
     public ChatMemoryPayload search(UUID userId, UUID conversationId, String query,
-            List<CompanionLlm.Turn> history, LocalDate asOf, String feature, String operation) {
+            List<CompanionLlm.Turn> history, LocalDate asOf, String feature, String operation,
+            OpenAreas areas) {
         return callContext.runWith(new LlmCallContext(feature, operation,
                 conversationId == null ? null : "conversation", conversationId),
-                () -> memory.resolve(userId, conversationId, query, history, asOf));
+                () -> memory.search(userId, conversationId, query, history, asOf, areas));
     }
 }

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -76,6 +77,8 @@ public class ExperimentProposalGenerator {
             + "\"totalDays\": a kísérlet hossza napokban}]}";
 
     private final ExperimentRepository experimentRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final PatternRepository patternRepository;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
     private final KnowledgeFactService knowledgeFactService;
@@ -119,7 +122,7 @@ public class ExperimentProposalGenerator {
             return List.of();
         }
         String answer = llmCallContextHolder.runWith(CONTEXT,
-                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gather.payload()));
+                () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), gate.startedByAtlas(gather.payload())));
         ParsedExperiments parsed = parse(answer);
         if (parsed == null || parsed.experiments() == null) {
             log.warn("Unusable experiment proposal answer for {} — no rows", userId);

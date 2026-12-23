@@ -82,6 +82,8 @@ public class KnowledgeFactService {
     /** mezo-d20.7.7 — absent when the proactive switch is off; then the signal is null, not 0. */
     private final ObjectProvider<HighlightCitationSource> citationSource;
     private final PromptPersona promptPersona;
+    /** Atlas 4.2 (sensitivity-gate): which facts a channel may carry. */
+    private final SensitivityGate gate;
     private final LearnedFactRepository learnedFactRepository;
     private final FactMergeLedgerRepository mergeLedgerRepository;
     private final OwnerToday ownerToday;
@@ -279,12 +281,20 @@ public class KnowledgeFactService {
      * so it may only sort what the real signal has already made indistinguishable.
      */
     public String renderPromptBlock(UUID userId) {
+        return renderPromptBlock(userId, gate.proactive());
+    }
+
+    /**
+     * The block with the areas a channel may carry. Without them it is written for a message Atlas starts by itself
+     * (Atlas 4.2, sensitivity-gate): no relationship and no special fact; every fact while the gate is off.
+     */
+    public String renderPromptBlock(UUID userId, OpenAreas areas) {
         // Atlas 3.1 (user-model): the compact picture replaces the dump on every channel that asks for this block
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
         if (picture != null) {
-            return picture.compactBlock(userId, false);
+            return picture.compactBlock(userId, false, areas);
         }
-        List<KnowledgeFactEntity> facts = topFactsForPrompt(userId);
+        List<KnowledgeFactEntity> facts = topFactsForPrompt(userId).stream().filter(areas::allows).toList();
         if (facts.isEmpty()) {
             return "";
         }
@@ -301,6 +311,8 @@ public class KnowledgeFactService {
         }
         return block.toString();
     }
+
+    private static final String OPENED_HEADER = "\n\n[Tények a kérdés területéhez]\n";
 
     /** Who the fact came from, as Boop should weigh it. */
     private static final Map<String, String> SOURCE_WORDS = Map.of(
@@ -344,10 +356,16 @@ public class KnowledgeFactService {
     /** mezo-r36n9.371: the facts-always list exactly as the chat prompt carries it (same order, same cap) — what the
      *  post-hoc answer attribution offers as the facts Boop saw. */
     public List<KnowledgeFactEntity> promptFacts(UUID userId, String question, java.util.Set<UUID> recalled) {
+        return promptFacts(userId, question, recalled, gate.forQuestion(userId, null, question));
+    }
+
+    public List<KnowledgeFactEntity> promptFacts(UUID userId, String question, java.util.Set<UUID> recalled,
+            OpenAreas areas) {
         // Atlas 3.1 (user-model): the chat was given the compact picture, this question's detail and the recalled
         // facts — not every fact
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
-        return picture == null ? topFactsForPrompt(userId) : picture.offeredFacts(userId, question, recalled);
+        return picture == null ? topFactsForPrompt(userId).stream().filter(areas::allows).toList()
+                : picture.offeredFacts(userId, question, recalled, areas);
     }
 
     /**
@@ -357,7 +375,22 @@ public class KnowledgeFactService {
      */
     public String renderChatPromptBlock(UUID userId) {
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
-        return picture == null ? renderPromptBlock(userId) : picture.compactBlock(userId, true);
+        return picture == null ? renderPromptBlock(userId, gate.always()) : picture.compactBlock(userId, true);
+    }
+
+    /**
+     * Atlas 4.2 (sensitivity-gate): the facts the question's areas open beyond the chat's shared block, for a chat
+     * without the picture (the picture's detail carries them itself). „” while the gate is off.
+     */
+    public String renderOpenedFacts(UUID userId, OpenAreas areas) {
+        OpenAreas always = gate.always();
+        if (always.all()) {
+            return "";
+        }
+        String lines = topFactsForPrompt(userId).stream().filter(fact -> !always.allows(fact) && areas.allows(fact))
+                .map(fact -> "- (" + categoryLabel(fact.getCategory()) + ") " + fact.getFactText() + "\n")
+                .collect(java.util.stream.Collectors.joining());
+        return lines.isEmpty() ? "" : OPENED_HEADER + lines;
     }
 
     /**
@@ -365,9 +398,14 @@ public class KnowledgeFactService {
      * while user-model is off (the caller then asks {@link #renderChatPromptBlock} for the dump).
      */
     public io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture turnPicture(
-            UUID userId, String question) {
+            UUID userId, String question, OpenAreas areas) {
         var picture = atlas.userModel() ? userModel.getIfAvailable() : null;
-        return picture == null ? null : picture.forTurn(userId, question);
+        return picture == null ? null : picture.forTurn(userId, question, areas);
+    }
+
+    public io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture turnPicture(
+            UUID userId, String question) {
+        return turnPicture(userId, question, gate.forQuestion(userId, null, question));
     }
 
     /** Atlas 3.1: every current, prompt-enabled fact, strongest first — the picture's fact input (never the picture). */
@@ -420,6 +458,7 @@ public class KnowledgeFactService {
                         userId, KnowledgeFactEntity.SOURCE_PATTERN,
                         Instant.now().minus(ackDays, ChronoUnit.DAYS));
         fresh = currentFactRule.keepCurrent(fresh); // Atlas 1.2
+        fresh = fresh.stream().filter(gate.proactive()::allows).toList(); // Atlas 4.2: Atlas brings these up itself
         if (fresh.isEmpty()) {
             return "";
         }

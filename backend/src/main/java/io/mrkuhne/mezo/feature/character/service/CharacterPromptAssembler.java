@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.companion.service.Sensitivity;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.CharacterProperties;
 import io.mrkuhne.mezo.feature.character.config.CharacterCouncilProperties;
@@ -55,6 +57,7 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
             + " nem tények; az ÉRZÉKENY jelöléssel ellátott állításokat tükörként vagy kérdésként"
             + " hozd fel, sosem ítélkezve; az önvizsgálat sorai a saját találati arányomról szólnak —"
             + " ezekhez tartsd magad, ne ígérj magabiztosabban, mint amit igazolnak):\n";
+    private static final String OPENED_HEADER = "\n\n[Karakter — a kérdés területéhez; értelmezések, nem tények]\n";
     private static final String CORE_KIND = "CORE";
     private static final String ACTIVE_STATUS = "ACTIVE";
     private static final int PORTRAIT_DIGEST_MAX_CHARS = 160;
@@ -80,13 +83,18 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
 
     @Override
     public String render(UUID userId) {
+        return render(userId, OpenAreas.ALL);
+    }
+
+    @Override
+    public String render(UUID userId, OpenAreas areas) {
         List<CharacterDimensionEntity> dimensions = orderedDimensions(userId);
 
         CharacterProperties.Prompt config = properties.prompt();
         Instant now = Instant.now();
         List<String> blocks = new ArrayList<>();
         for (CharacterDimensionEntity dimension : dimensions) {
-            String block = renderDimensionBlock(userId, dimension, config, now);
+            String block = renderDimensionBlock(userId, dimension, config, now, areas);
             if (block != null) {
                 blocks.add(block);
             }
@@ -103,8 +111,10 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
             result.append(block);
         }
         for (var reply : replies.findTop5ByCreatedByOrderByCreatedAtDesc(userId)) {
-            String line = "- Felhasználói önbeszámoló (" + oneLine(reply.getSourceText(), 160) + "): "
-                    + oneLine(reply.getText(), 500) + "\n";
+            if (!areas.allows(null, reply.getSourceText() + "\n" + reply.getText())) {
+                continue;
+            }
+            String line = replyLine(reply);
             if (result.length() + line.length() <= config.maxTotalChars()) result.append(line);
         }
         return result.length() == header.length() ? "" : result.toString();
@@ -112,6 +122,11 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
 
     @Override
     public List<Claim> claims(UUID userId) {
+        return claims(userId, OpenAreas.ALL);
+    }
+
+    @Override
+    public List<Claim> claims(UUID userId, OpenAreas areas) {
         CharacterProperties.Prompt config = properties.prompt();
         Instant now = Instant.now();
         LocalDate today = now.atZone(ZoneId.of(councilProperties.zone())).toLocalDate();
@@ -119,7 +134,7 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
         // the same budget walk as render(): a dimension block render() skips is not offered either
         int length = promptPersona.render(userId, HEADER).length();
         for (CharacterDimensionEntity dimension : orderedDimensions(userId)) {
-            String block = renderDimensionBlock(userId, dimension, config, now);
+            String block = renderDimensionBlock(userId, dimension, config, now, areas);
             if (block == null || length + block.length() > config.maxTotalChars()) {
                 continue;
             }
@@ -129,7 +144,7 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
                 continue;
             }
             var active = claimRepository.findByCreatedByAndDimensionIdAndStatusOrderByConfidenceDesc(
-                    userId, dimension.getId(), ACTIVE_STATUS);
+                    userId, dimension.getId(), ACTIVE_STATUS).stream().filter(claim -> allows(areas, claim)).toList();
             String expert = expertName(dimension);
             for (CharacterClaimEntity claim : qualifyingClaims(active, config, now, today)) {
                 if (!Boolean.TRUE.equals(claim.getSensitive())) {
@@ -138,6 +153,52 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
             }
         }
         return out;
+    }
+
+    @Override
+    public String renderOpened(UUID userId, OpenAreas always, OpenAreas areas) {
+        if (always.all()) {
+            return "";
+        }
+        CharacterProperties.Prompt config = properties.prompt();
+        Instant now = Instant.now();
+        LocalDate today = now.atZone(ZoneId.of(councilProperties.zone())).toLocalDate();
+        StringBuilder result = new StringBuilder(OPENED_HEADER);
+        for (CharacterDimensionEntity dimension : orderedDimensions(userId)) {
+            var opened = claimRepository.findByCreatedByAndDimensionIdAndStatusOrderByConfidenceDesc(
+                            userId, dimension.getId(), ACTIVE_STATUS).stream()
+                    .filter(claim -> !allows(always, claim) && allows(areas, claim)).toList();
+            for (CharacterClaimEntity claim : qualifyingClaims(opened, config, now, today)) {
+                String line = claimLine(claim);
+                if (result.length() + line.length() <= config.maxTotalChars() / 2) {
+                    result.append(line);
+                }
+            }
+        }
+        for (var reply : replies.findTop5ByCreatedByOrderByCreatedAtDesc(userId)) {
+            String said = reply.getSourceText() + "\n" + reply.getText();
+            String line = replyLine(reply);
+            if (!always.allows(null, said) && areas.allows(null, said)
+                    && result.length() + line.length() <= config.maxTotalChars() / 2) {
+                result.append(line);
+            }
+        }
+        return result.length() == OPENED_HEADER.length() ? "" : result.toString();
+    }
+
+    /**
+     * Atlas 4.2: an expert's claim is an observation, so what it says of his sleep or load is no secret. One the council
+     * itself marked sensitive counts as special unless its words name another area.
+     */
+    private static boolean allows(OpenAreas areas, CharacterClaimEntity claim) {
+        if (areas.all()) {
+            return true;
+        }
+        if (!Boolean.TRUE.equals(claim.getSensitive())) {
+            return areas.allowsObservation(null, claim.getText());
+        }
+        String named = Sensitivity.floor(claim.getText());
+        return areas.allows(Sensitivity.NONE.equals(named) ? Sensitivity.SPECIAL : named, claim.getText());
     }
 
     /** The expert's display name; the dimension title when the key is missing or unknown. */
@@ -170,27 +231,39 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
         return CharacterCoreCatalog.KIND_META.equals(kind) ? 1 : 2;
     }
 
+    private static String claimLine(CharacterClaimEntity claim) {
+        return "- (" + CharacterConfidenceWords.word(claim.getConfidence())
+                + (Boolean.TRUE.equals(claim.getSensitive()) ? ", ÉRZÉKENY" : "") + ") "
+                + oneLine(claim.getText(), CLAIM_TEXT_MAX_CHARS) + '\n';
+    }
+
+    private static String replyLine(io.mrkuhne.mezo.feature.character.entity.CharacterReplyEntity reply) {
+        return "- Felhasználói önbeszámoló (" + oneLine(reply.getSourceText(), 160) + "): "
+                    + oneLine(reply.getText(), 500) + "\n";
+    }
+
     /** Null when this dimension has nothing worth rendering (no digest AND no qualifying claim). */
     private String renderDimensionBlock(UUID userId, CharacterDimensionEntity dimension,
-                                         CharacterProperties.Prompt config, Instant now) {
+                                         CharacterProperties.Prompt config, Instant now, OpenAreas areas) {
         LocalDate today = now.atZone(ZoneId.of(councilProperties.zone())).toLocalDate();
         var active = claimRepository.findByCreatedByAndDimensionIdAndStatusOrderByConfidenceDesc(
                 userId, dimension.getId(), ACTIVE_STATUS);
         // A stored portrait may summarize a now-expired or not-yet-applicable claim. Omit the
         // digest conservatively until a rebuild; current qualifying claims remain usable.
-        String digest = active.stream().allMatch(claim -> claim.appliesOn(today))
+        // Atlas 4.2: the same when one of its claims, or the digest itself, belongs to a closed area.
+        List<CharacterClaimEntity> visible = active.stream().filter(claim -> allows(areas, claim)).toList();
+        String digest = active.stream().allMatch(claim -> claim.appliesOn(today)) && visible.size() == active.size()
                 ? portraitDigest(dimension, config.portraitMinMaturity()) : null;
-        List<CharacterClaimEntity> claims = qualifyingClaims(active, config, now, today);
+        if (digest != null && !areas.allowsObservation(null, digest)) {
+            digest = null;
+        }
+        List<CharacterClaimEntity> claims = qualifyingClaims(visible, config, now, today);
         if (digest == null && claims.isEmpty()) {
             return null;
         }
         StringBuilder block = new StringBuilder(dimensionHeaderLine(dimension, digest)).append('\n');
         for (CharacterClaimEntity claim : claims) {
-            block.append("- (").append(CharacterConfidenceWords.word(claim.getConfidence()));
-            if (Boolean.TRUE.equals(claim.getSensitive())) {
-                block.append(", ÉRZÉKENY");
-            }
-            block.append(") ").append(oneLine(claim.getText(), CLAIM_TEXT_MAX_CHARS)).append('\n');
+            block.append(claimLine(claim));
         }
         return block.toString();
     }

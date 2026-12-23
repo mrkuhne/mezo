@@ -14,11 +14,23 @@ public final class ToolContexts {
     public static final String USER_ID = "userId";
     public static final String AUDIT = "audit";
 
+    /** Atlas 4.2: set where Atlas writes a message by itself — no question opens an area for its tools. */
+    public static final String STARTED_BY_ATLAS = "startedByAtlas";
+
     private ToolContexts() {
     }
 
     public static UUID userId(ToolContext ctx) {
         return (UUID) ctx.getContext().get(USER_ID);
+    }
+
+    /** The conversation the call belongs to; {@code null} outside one. */
+    public static UUID conversationId(ToolContext ctx) {
+        return ctx.getContext().get(ConversationContextTools.CONVERSATION_ID) instanceof UUID id ? id : null;
+    }
+
+    public static boolean startedByAtlas(ToolContext ctx) {
+        return Boolean.TRUE.equals(ctx.getContext().get(STARTED_BY_ATLAS));
     }
 
     public static ToolCallAudit audit(ToolContext ctx) {

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.service.PersonalMemorySearchService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
@@ -18,6 +19,7 @@ public class FeedContextTools {
     public static final String AS_OF_DATE = "feedAsOfDate";
     public static final String OPERATION = "feedOperation";
     private final PersonalMemorySearchService memory;
+    private final SensitivityGate gate;
     /** Atlas 1.4 (trust-fence): recalled memory returned by the tool is fenced; off = unchanged text. */
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
 
@@ -30,7 +32,7 @@ public class FeedContextTools {
         var date = (LocalDate) ctx.getContext().getOrDefault(AS_OF_DATE, LocalDate.now());
         var operation = (String) ctx.getContext().getOrDefault(OPERATION, "feed");
         var result = memory.search(ToolContexts.userId(ctx), null, query, List.of(), date,
-                "proactive_feed", operation + "_memory_read");
+                "proactive_feed", operation + "_memory_read", gate.proactive());
         var audit = ToolContexts.audit(ctx);
         result.refs().forEach(r -> audit.addRef(r.kind(), r.id(), r.label()));
         audit.addRecalled(result.recalled());

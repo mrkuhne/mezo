@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.FactDecisionRequest;
@@ -127,10 +128,10 @@ class AtlasMemoryIsolationIT extends AbstractIntegrationTest {
     void testPersonalRecordTool_shouldNeverReadTheOtherUsersRows() {
         for (String source : AtlasScenarioRunner.TOOL_SOURCES) {
             for (String marker : B_MARKERS) {
-                assertNoMarkerOfB(records.read(userA, source, null, null, null, null, marker, 0, 0),
+                assertNoMarkerOfB(records.read(userA, source, null, null, null, null, marker, 0, 0, OpenAreas.ALL),
                         "personal-record " + source + " query " + marker);
             }
-            assertNoMarkerOfB(records.read(userA, source, null, null, null, null, null, 0, 0),
+            assertNoMarkerOfB(records.read(userA, source, null, null, null, null, null, 0, 0, OpenAreas.ALL),
                     "personal-record " + source);
         }
     }

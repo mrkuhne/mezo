@@ -25,6 +25,7 @@ public class PersonalContextAssembler {
     private final CompanionPreferencesService preferences;
     private final PersonalBaselineContext baseline;
     private final PromptPersona persona;
+    private final SensitivityGate gate;
     private final ObjectProvider<ProfilePromptAssembler> learnedProfile;
     private final ObjectMapper objectMapper;
 
@@ -55,7 +56,16 @@ public class PersonalContextAssembler {
     }
 
     public String render(UUID userId, LocalDate today) {
-        return assemble(userId, today).getRenderedText();
+        var context = assemble(userId, today);
+        if (!gate.on()) {
+            return context.getRenderedText();
+        }
+        // Atlas 4.2 (sensitivity-gate): this block rides in every prompt. What he wrote of himself and his own
+        // instructions stay as he put them; the profile Atlas learned carries nothing of a closed area.
+        return context.getSections().stream().filter(CompanionPersonalContextSection::getIncluded)
+                .map(section -> "learned".equals(section.getId())
+                        ? gate.always().allowedLines(section.getText()) : section.getText())
+                .collect(Collectors.joining());
     }
 
     /** mezo-r36n9.18: the tone line of a personality — "" for the default one (and an absent value). */

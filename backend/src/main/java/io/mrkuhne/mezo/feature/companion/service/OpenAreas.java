@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -25,6 +26,12 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
     public static final OpenAreas NONE = new OpenAreas(false, false, false, Set.of(), Set.of());
 
     private static final int STEM = 5;
+
+    private static final Set<String> OWN_OBSERVATION =
+            Set.of(KnowledgeFactEntity.SOURCE_PATTERN, KnowledgeFactEntity.SOURCE_WEEKLY_REVIEW);
+    /** What a prompt line starts with before its text: indent, bullet or number, tag, date. */
+    private static final java.util.regex.Pattern LINE_HEAD = java.util.regex.Pattern.compile(
+            "\\s*(?:- |\\d+: )?(?:\\[[^\\]\\n]*] )?(?:\\d{4}-\\d{2}-\\d{2}: )?");
 
     /** Training, food, sleep, weight and health, by folded word starts ({@code $} = the whole word). */
     private static final List<String> BODY_STARTS = List.of("edz", "eddz", "gyakorlat", "sulyz", "sulyom", "sulyt$", "testsuly", "fogy", "hiz",
@@ -100,6 +107,39 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
      */
     public boolean allowsObservation(String label, String text) {
         return Sensitivity.HEALTH.equals(Sensitivity.of(label, text)) || allows(label, text);
+    }
+
+    /** The same by where a fact comes from: a pattern or a weekly review is Atlas's own observation. */
+    public boolean allows(String label, String source, String text) {
+        return source != null && OWN_OBSERVATION.contains(source) ? allowsObservation(label, text) : allows(label, text);
+    }
+
+    public boolean allows(KnowledgeFactEntity fact) {
+        return all || allows(fact.getSensitivity(), fact.getSource(), fact.getFactText());
+    }
+
+    /**
+     * A whole block without what a closed area holds, line by line: of a line only the sentences about it are left out,
+     * its bullet, number and date stay. The words alone decide — a block carries no labels.
+     */
+    public String allowedLines(String block) {
+        if (all || block == null || block.isEmpty()) {
+            return block;
+        }
+        StringBuilder kept = new StringBuilder();
+        for (String line : block.split("(?<=\n)")) {
+            if (allows(null, line)) {
+                kept.append(line);
+                continue;
+            }
+            java.util.regex.Matcher head = LINE_HEAD.matcher(line);
+            String prefix = head.lookingAt() ? head.group() : "";
+            String rest = allowedPart(null, line.substring(prefix.length()).strip());
+            if (rest != null && allows(null, prefix)) {
+                kept.append(prefix).append(rest).append(line.endsWith("\n") ? "\n" : "");
+            }
+        }
+        return kept.toString();
     }
 
     private boolean opensSpecial(String text) {

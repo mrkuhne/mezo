@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
@@ -60,6 +61,7 @@ public class CharacterConferenceService {
     private final CharacterCouncilBudget budget;
     private final CharacterMutationLock mutationLock;
     private final AppNotificationEmitter notificationEmitter;
+    private final SensitivityGate gate;
     private final CharacterConferenceRepository conferenceRepository;
     private final CharacterObservationRepository observationRepository;
     private final CharacterDimensionRepository dimensionRepository;
@@ -346,6 +348,8 @@ public class CharacterConferenceService {
             .filter(c -> CHAPTER_OPENED.equals(c.kind()))
             .map(ConferenceOutcomeEnvelope.Change::summary)
             .filter(t -> t != null && !t.isBlank())
+            .map(t -> gate.notice(t, null)) // Atlas 4.2
+            .filter(java.util.Objects::nonNull)
             .findFirst().orElse(null);
         String title = chapter != null
             ? "\u00DAj fejezet ny\u00EDlt r\u00F3lad"

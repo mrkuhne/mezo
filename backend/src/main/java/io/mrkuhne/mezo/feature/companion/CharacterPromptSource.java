@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import java.util.UUID;
 
 /**
@@ -24,6 +25,24 @@ public interface CharacterPromptSource {
      */
     default java.util.List<Claim> claims(UUID userId) {
         return java.util.List.of();
+    }
+
+    /**
+     * Atlas 4.2 (sensitivity-gate): the block with only what {@code areas} allow. A source that does not know the areas
+     * gives nothing once one is closed.
+     */
+    default String render(UUID userId, OpenAreas areas) {
+        return areas.all() ? render(userId) : "";
+    }
+
+    /** The claims {@link #render(UUID, OpenAreas)} injects. */
+    default java.util.List<Claim> claims(UUID userId, OpenAreas areas) {
+        return areas.all() ? claims(userId) : java.util.List.of();
+    }
+
+    /** What {@code areas} open beyond {@code always} — the question's part of the dossier; „” when nothing. */
+    default String renderOpened(UUID userId, OpenAreas always, OpenAreas areas) {
+        return "";
     }
 
     /** One expert's claim: {@code expert} = the expert's display name (or the dimension title as a fallback). */

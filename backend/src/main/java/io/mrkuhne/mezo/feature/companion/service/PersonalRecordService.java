@@ -19,6 +19,11 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 @RequiredArgsConstructor
 public class PersonalRecordService {
+    /** Where the stored texts are his own words or what Atlas made of them; the other domains hold measurements. */
+    private static final java.util.Set<String> MEMORY_DOMAINS = java.util.Set.of("companion", "people", "journal",
+            "character", "proactive", "intention", "ritual", "lifegoal");
+    static final String CLOSED_PART = "[érzékeny rész kihagyva — csak akkor kérd le, ha a kérdés erről szól]";
+
     private final PersonalRecordQuery records;
     private final PersonalRecordProperties properties;
     private final CompanionProperties companion;
@@ -61,7 +66,7 @@ public class PersonalRecordService {
     }
 
     public String read(UUID user, String sourceName, String idText, String parentText, String fromText,
-            String toText, String query, Integer offsetValue, Integer contentOffsetValue) {
+            String toText, String query, Integer offsetValue, Integer contentOffsetValue, OpenAreas areas) {
         var source = PersonalRecordSource.named(sourceName);
         if (source == null) return error("Ismeretlen forrás. list_personal_sources adja az engedélyezett neveket.");
         int offset = offsetValue == null ? 0 : offsetValue;
@@ -89,6 +94,9 @@ public class PersonalRecordService {
         boolean parity = atlas.toolParity();
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
                 currentFactRule.asOfIfOn().orElse(null), parity); // Atlas 1.2 + 1.4 (parity follows current-rule)
+        if (!areas.all() && MEMORY_DOMAINS.contains(source.domain())) {
+            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(), allowed(row.content(), areas))).toList();
+        }
         int count = Math.min(pageSize, rows.size());
         if (count > 0 && contentOffset > rows.getFirst().content().length()) return error("A contentOffset a rekord vége után van.");
         int sliceSize = Math.max(1, (budget - 250 - count * 100) / Math.max(1, count * 2));
@@ -126,6 +134,34 @@ public class PersonalRecordService {
         page.put("records", parts);
         page.put("continuation", "nextOffset: lista; nextContentOffset: id + contentOffset, offset=0; content: JSON-részlet.");
         return page;
+    }
+
+    /**
+     * Atlas 4.2 (sensitivity-gate): the record with the sentences of a closed area taken out of its texts, saying so —
+     * the row itself stays, so it is never reported as missing. The stored label of a fact or a memory counts too.
+     */
+    private String allowed(String content, OpenAreas areas) {
+        Object record = json.readValue(content, Object.class);
+        String label = record instanceof Map<?, ?> fields && fields.get("sensitivity") instanceof String stored
+                ? stored : null;
+        Object rest = allowed(record, label, areas);
+        return record.equals(rest) ? content : json.writeValueAsString(rest);
+    }
+
+    private static Object allowed(Object value, String label, OpenAreas areas) {
+        return switch (value) {
+            case Map<?, ?> fields -> {
+                var kept = new LinkedHashMap<Object, Object>();
+                fields.forEach((name, field) -> kept.put(name, allowed(field, label, areas)));
+                yield kept;
+            }
+            case List<?> parts -> parts.stream().map(part -> allowed(part, label, areas)).toList();
+            case String text when text.strip().contains(" ") -> {
+                String part = areas.allowedPart(label, text);
+                yield text.equals(part) ? text : (part == null ? "" : part + " ") + CLOSED_PART;
+            }
+            case null, default -> value;
+        };
     }
 
     private int budget() {

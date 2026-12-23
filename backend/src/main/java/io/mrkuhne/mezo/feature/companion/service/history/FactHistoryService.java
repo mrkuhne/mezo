@@ -67,6 +67,10 @@ public class FactHistoryService {
      */
     public record History(boolean ended, String endedHow, List<Version> earlier) {
         public static final History NONE = new History(false, null, List.of());
+
+        public History withEarlier(List<Version> kept) {
+            return new History(ended, endedHow, kept);
+        }
     }
 
     public boolean on() {

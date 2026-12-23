@@ -39,6 +39,10 @@ public class SensitivityQuery {
     private static final String FACTS = "select id, sensitivity, array_remove(array[topic], null) as topics, source"
             + " from knowledge_fact where created_by = :user and id in (:ids)";
 
+    private static final String SOURCE_LABEL = "select sensitivity from memory_item where created_by = :user"
+            + " and source_kind = :kind and source_id = :id and sensitivity is not null"
+            + " order by array_position(array['special','relationship','health','none'], sensitivity::text) limit 1";
+
     private final NamedParameterJdbcTemplate jdbc;
 
     /** The owner's own messages of the conversation, newest first. */
@@ -53,6 +57,13 @@ public class SensitivityQuery {
 
     public Map<UUID, Label> factLabels(UUID user, Collection<UUID> ids) {
         return labels(FACTS, user, ids);
+    }
+
+    /** The strictest label among the memory items of one source row; {@code null} while none is labelled. */
+    public String sourceLabel(UUID user, String sourceKind, UUID sourceId) {
+        return underSavepoint(template -> template.queryForList(SOURCE_LABEL,
+                new MapSqlParameterSource("user", user).addValue("kind", sourceKind).addValue("id", sourceId),
+                String.class).stream().findFirst().orElse(null));
     }
 
     private Map<UUID, Label> labels(String sql, UUID user, Collection<UUID> ids) {

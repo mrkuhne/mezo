@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
@@ -104,6 +105,7 @@ public class KnowledgeRecheckService {
     private final ObservationContextService observationContextService;
     private final ObservationBudget observationBudget;
     private final AppNotificationEmitter appNotificationEmitter;
+    private final SensitivityGate gate;
     private final ReflectionProperties reflectionProperties;
     private final CompanionLlm companionLlm;
     private final ObjectMapper objectMapper;
@@ -240,7 +242,7 @@ public class KnowledgeRecheckService {
                 PatternEventPayloadEnvelope.observation(answer.text(), evidenceRefs, true));
         if (reflectionProperties.notice().pushEnabled()) {
             appNotificationEmitter.emit(userId, AppNotificationKind.OBSERVATION_NEW,
-                    "Mezo észrevett valamit", answer.text(),
+                    "Mezo észrevett valamit", gate.notice(answer.text(), SensitivityGate.OPEN_APP),
                     AppNotificationKind.OBSERVATION_NEW.deeplink(), drift.getId(),
                     "observation_new:" + event.getId());
         }

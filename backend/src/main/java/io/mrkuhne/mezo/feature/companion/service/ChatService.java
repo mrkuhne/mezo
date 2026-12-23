@@ -286,6 +286,8 @@ public class ChatService {
     private final ToolEvidenceCutoff toolEvidenceCutoff;
     /** Atlas 4.1 (context-budget): one character budget over the request; off = byte-identical prompt. */
     private final AtlasMemoryProperties atlas;
+    /** Atlas 4.2 (sensitivity-gate): which areas a question opens. */
+    private final SensitivityGate gate;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -646,7 +648,7 @@ public class ChatService {
             String turnCtx = conversationProperties.enabled()
                     ? conversationContext(userId, conversation, today(conversation), "")
                     : turnContext(userId, conversation, today(conversation),
-                    knowledgeFactService.renderPromptBlock(userId), "", "", "");
+                    knowledgeFactService.renderPromptBlock(userId), "", "", "", gate.proactive());
             // mezo-ozri.8: tagged like every other LLM entry point. Without this the turn books as
             // feature='unknown' in the cost reports AND — since mezo-ozri.6 — it is the one chat
             // call that never passes the per-user budget gate, which lives inside runWith. A
@@ -755,7 +757,9 @@ public class ChatService {
     private RoutedContext routeAndAssemble(UUID userId, AiConversationEntity conversation,
             String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten,
             AnswerMode mode) {
-        PeopleRecall.Result people = recallPeople(userId, userContent, today);
+        // Atlas 4.2 (sensitivity-gate): which areas this question opens, decided once for every block of the turn
+        OpenAreas areas = gate.forQuestion(userId, conversation.getId(), userContent);
+        PeopleRecall.Result people = recallPeople(userId, userContent, today, areas);
         // Atlas 1.3 (forget-v2): "felejtsd el mindent" forgets nothing and asks which scope — answered without memories
         boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
         String blocks = askScope
@@ -768,10 +772,10 @@ public class ChatService {
             // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
             // Atlas 3.1 (mezo-r36n9.485.27): the picture is composed ONCE per turn, here on the turn's thread — the
             // stable block, the question's detail and the recall's allowed facts all come from it; null while off
-            var picture = knowledgeFactService.turnPicture(userId, userContent);
+            var picture = knowledgeFactService.turnPicture(userId, userContent, areas);
             if (atlas.contextBudget()) {
                 return budgetedContext(userId, conversation, userContent, history, today, mode, askScope, picture,
-                        people, blocks);
+                        people, blocks, areas);
             }
             ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
                     : conversationRecall(userId, conversation, userContent, history, today,
@@ -783,7 +787,8 @@ public class ChatService {
                     conversationContext(userId, conversation, today,
                             fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
                                     // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
-                                    + (askScope || picture == null ? "" : fenced("Kép rólad", picture.detailBlock()))
+                                    + (askScope ? "" : fenced("Kép rólad", detailBlock(userId, picture, areas))
+                                            + fenced("Karakter", openedCharacter(userId, areas)))
                                     + blocks), people, stable, history, null);
         }
         TurnGear gear = turnGearRouter.route(userContent);
@@ -794,7 +799,7 @@ public class ChatService {
         String turnContext = gear == TurnGear.CHAT
                 ? chatGearContext(userId, conversation, today, blocks)
                 : turnContext(userId, conversation, today, memory.factsBlock(),
-                        memory.memoriesBlock(), memory.graphBlock(), blocks);
+                        memory.memoriesBlock(), memory.graphBlock(), blocks, areas);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
                 history, null);
     }
@@ -808,16 +813,18 @@ public class ChatService {
     private RoutedContext budgetedContext(UUID userId, AiConversationEntity conversation, String userContent,
             List<Turn> history, LocalDate today, AnswerMode mode, boolean askScope,
             io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture,
-            PeopleRecall.Result people, String blocks) {
+            PeopleRecall.Result people, String blocks, OpenAreas areas) {
         var limits = atlas.contextLimits();
         ContextDepth depth = ContextPlan.depth(userContent, mode);
         String stable = stableContext(userId, picture);
         String system = stableSystemPrompt(userId, conversation) + stable;
         String base = conversationContext(userId, conversation, today, "");
-        int fixed = stable.length() + base.length() + blocks.length();
+        // Atlas 4.2: what the question opens of the dossier; its place is counted like every fixed block's
+        String openedDossier = askScope ? "" : openedCharacter(userId, areas);
+        int fixed = stable.length() + base.length() + blocks.length() + openedDossier.length();
 
         String compact = picture == null ? "" : picture.compactBlock();
-        String wholeDetail = askScope || picture == null ? "" : picture.detailBlock();
+        String wholeDetail = askScope ? "" : detailBlock(userId, picture, areas);
         String detail = ContextBudget.detail(depth, limits, fixed, wholeDetail);
         List<String> said = java.util.stream.Stream.concat(
                 java.util.stream.Stream.of(compact, detail)
@@ -833,7 +840,7 @@ public class ChatService {
         String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
 
         String context = base + fenced("Emlékek", memories) + fenced("Összefüggések", graph)
-                + fenced("Kép rólad", detail) + blocks;
+                + fenced("Kép rólad", detail) + fenced("Karakter", openedDossier) + blocks;
         ContextBudget.History kept = ContextBudget.trimHistory(history,
                 ContextBudget.historyRoom(limits, system.length() + context.length() + userContent.length()),
                 limits.keepMessages());
@@ -855,6 +862,9 @@ public class ChatService {
                     .block("people_notes", blocks.length(), people.items().size(), 0)
                     .block("history", ContextBudget.chars(kept.turns()), kept.turns().size(), kept.droppedTurns())
                     .block("question", userContent.length(), 1, 0);
+            if (!openedDossier.isEmpty()) {
+                building.block("opened_dossier", openedDossier.length(), lines(openedDossier), 0);
+            }
             if (picture != null) {
                 picture.promptFacts().forEach((id, text) -> {
                     if (compact.contains(text) || detail.contains(text)) {
@@ -970,7 +980,13 @@ public class ChatService {
         // Atlas 3.1 (user-model): the turn's compact picture instead of the dump
         return fenced(picture != null ? "Kép rólad" : "Megerősített tények",
                         picture != null ? picture.compactBlock() : knowledgeFactService.renderChatPromptBlock(userId))
-                + fenced("Karakter", characterBlock(userId));
+                + fenced("Karakter", characterBlock(userId, gate.always()));
+    }
+
+    /** The question's detail of the picture; without the picture, the facts its areas open (Atlas 4.2). */
+    private String detailBlock(UUID userId,
+            io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture, OpenAreas areas) {
+        return picture == null ? knowledgeFactService.renderOpenedFacts(userId, areas) : picture.detailBlock();
     }
 
     /** Atlas 1.4: one memory-derived block inside the data fence (unchanged while trust-fence is off). */
@@ -1004,9 +1020,9 @@ public class ChatService {
     }
 
     /** S8: deterministic people recall — EMPTY when the switch is off (bean absent). */
-    private PeopleRecall.Result recallPeople(UUID userId, String content, LocalDate today) {
+    private PeopleRecall.Result recallPeople(UUID userId, String content, LocalDate today, OpenAreas areas) {
         PeopleRecall recall = peopleRecall.getIfAvailable();
-        return recall == null ? PeopleRecall.Result.EMPTY : recall.recall(userId, content, today);
+        return recall == null ? PeopleRecall.Result.EMPTY : recall.recall(userId, content, today, areas);
     }
 
     /** S8: the forget request's own row — never extracted, and it remembers what it forgot. */
@@ -1277,14 +1293,15 @@ public class ChatService {
             String factsBlock,
             String memoriesBlock,
             String graphBlock,
-            String memoryBlocks) {
-        return promptPersona.render(userId, contextSnapshotAssembler.render(userId, today)
+            String memoryBlocks,
+            OpenAreas areas) {
+        return promptPersona.render(userId, contextSnapshotAssembler.render(userId, today, areas)
                 + dayBlock(userId, conversation, today)
                 + anchoredBlock(userId, conversation.getContextKind(), conversation.getContextDate())
                 + fenced("Megerősített tények", factsBlock)
                 + fenced("Új minták", knowledgeFactService.renderNewPatternFactsBlock(userId))
-                + fenced("Megfigyelések", reflectionBlock(userId))
-                + fenced("Karakter", characterBlock(userId)))
+                + fenced("Megfigyelések", reflectionBlock(userId, areas))
+                + fenced("Karakter", characterBlock(userId, areas)))
                 + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
                 + promptPersona.render(userId, fenced("Emlékek", memoriesBlock)
                 + fenced("Összefüggések", graphBlock)
@@ -1336,16 +1353,22 @@ public class ChatService {
     }
 
     /** mezo-eq85.3: what Mezo is currently watching — "" when Reflexió is off or nothing is open. */
-    private String reflectionBlock(UUID userId) {
+    private String reflectionBlock(UUID userId, OpenAreas areas) {
         ReflectionPromptBlock block = reflectionPromptBlock.getIfAvailable();
-        return block == null ? "" : block.render(userId);
+        return block == null ? "" : block.render(userId, areas);
     }
 
     /** mezo-1gim.8: the [Karakter] dossier's contribution — "" when the bean is absent (either
      *  switch off) or the dossier has nothing worth injecting. */
-    private String characterBlock(UUID userId) {
+    private String characterBlock(UUID userId, OpenAreas areas) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId);
+        return source == null ? "" : source.render(userId, areas);
+    }
+
+    /** Atlas 4.2: the part of the dossier the question's areas open beyond the stable one. */
+    private String openedCharacter(UUID userId, OpenAreas areas) {
+        CharacterPromptSource source = characterPromptSource.getIfAvailable();
+        return source == null ? "" : source.renderOpened(userId, gate.always(), areas);
     }
 
     private List<AiMessageEntity> loadWindow(UUID userId, UUID conversationId) {

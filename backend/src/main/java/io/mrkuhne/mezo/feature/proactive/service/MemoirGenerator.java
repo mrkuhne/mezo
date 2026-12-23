@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -137,6 +139,8 @@ public class MemoirGenerator {
     private static final LlmCallContext CONTEXT = new LlmCallContext("proactive_memoir", "generate", null, null);
 
     private final MemoirRepository memoirRepository;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final DailySummaryRepository dailySummaryRepository;
     private final PatternRepository patternRepository;
     private final PatternEventRepository patternEventRepository;
@@ -209,7 +213,7 @@ public class MemoirGenerator {
         MemoirEntity saved = memoirRepository.saveAndFlush(memoir);
         appNotificationEmitter.emit(userId, AppNotificationKind.MEMOIR_READY,
                 "Elkészült a heti memoár",
-                saved.getTitle(),
+                gate.notice(saved.getTitle(), SensitivityGate.OPEN_APP),
                 AppNotificationKind.MEMOIR_READY.deeplink(), saved.getId(),
                 "memoir_ready:" + weekStart);
         return saved;
@@ -286,7 +290,7 @@ public class MemoirGenerator {
         // narrative) — the weekly review's renderer verbatim; contributes NO anchor candidates.
         payload.append(contextSources.render(userId, weekStart, weekEnd, since, until));
 
-        payload.append(knowledgeFactService.renderPromptBlock(userId));
+        payload.append(knowledgeFactService.renderPromptBlock(userId, OpenAreas.ALL));
         payload.append(characterBlock(userId));
         // Memória mindenhol S8 (mezo-eq85.8): the week's own narratives ARE the query — the
         // memoir is a consolidation of exactly this week, so what it retrieves should be memories

@@ -1,5 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import org.springframework.ai.chat.model.ToolContext;
+import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
+import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.SensitivityQuery;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
@@ -21,6 +24,9 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class SensitivityGate {
+
+    /** A notification that would show something of a closed area says only this. */
+    public static final String OPEN_APP = "Nyisd meg az appot a részletekért.";
 
     private final AtlasMemoryProperties atlas;
     private final SensitivityQuery query;
@@ -48,6 +54,39 @@ public class SensitivityGate {
             }
         }
         return OpenAreas.of(said, namesSomebody(userId, said));
+    }
+
+    /** A read-only tool's call: the conversation and the tool's own query; inside a message Atlas starts, never more. */
+    public OpenAreas forTool(ToolContext context, String query) {
+        if (ToolContexts.startedByAtlas(context)) {
+            return proactive();
+        }
+        return forQuestion(ToolContexts.userId(context), ToolContexts.conversationId(context), query);
+    }
+
+    /** The whole prompt of a message Atlas starts, without what such a message never brings up. */
+    public String startedByAtlas(String prompt) {
+        return proactive().allowedLines(prompt);
+    }
+
+    /** A notification's text: {@code neutral} instead when it would show something of a closed area on the lock screen. */
+    public String notice(String text, String neutral) {
+        return text == null || proactive().allows(null, text) ? text : neutral;
+    }
+
+    /** A day's summary in a message Atlas starts, by its stored label too; „” when nothing of it may stand there. */
+    public String startedByAtlas(UUID userId, DailySummaryEntity day) {
+        if (!on()) {
+            return day.getNarrative();
+        }
+        String label = Sensitivity.NONE;
+        try {
+            label = query.sourceLabel(userId, "daily_summary", day.getId());
+        } catch (RuntimeException e) {
+            log.warn("Atlas sensitivity gate: a day's label could not be read — its words alone decide", e);
+        }
+        String rest = OpenAreas.PROACTIVE.allowedPart(label, day.getNarrative());
+        return rest == null ? "" : rest;
     }
 
     /** A message Atlas starts by itself. */

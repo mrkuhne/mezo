@@ -26,6 +26,6 @@ public class DecisionContextAssemblerAdapter implements DecisionContextPort {
 
     @Override
     public String render(UUID userId, LocalDate today) {
-        return contextSnapshotAssembler.render(userId, today);
+        return contextSnapshotAssembler.render(userId, today, OpenAreas.ALL); // stored with his decision, not shown
     }
 }

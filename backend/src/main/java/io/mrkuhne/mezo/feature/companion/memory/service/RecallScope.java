@@ -46,8 +46,6 @@ public class RecallScope {
     private static final int MAX_VERSIONS = 5;
     private static final int STEM = 5;
     private static final Set<String> SUMMARIES = Set.of("daily_summary", "weekly_summary", "monthly_summary");
-    private static final Set<String> OWN_OBSERVATION =
-            Set.of(KnowledgeFactEntity.SOURCE_PATTERN, KnowledgeFactEntity.SOURCE_WEEKLY_REVIEW);
 
     private final AtlasMemoryProperties atlas;
     private final SensitivityGate gate;
@@ -117,8 +115,7 @@ public class RecallScope {
     private static MemoryCandidate open(MemoryCandidate candidate, OpenAreas areas, Label label) {
         // the title is the owner's words too (a journal page's headline)
         String said = candidate.label() == null ? candidate.content() : candidate.label() + "\n" + candidate.content();
-        if (label.source() != null && OWN_OBSERVATION.contains(label.source())
-                ? areas.allowsObservation(label.sensitivity(), said) : areas.allows(label.sensitivity(), said)) {
+        if (areas.allows(label.sensitivity(), label.source(), said)) {
             return candidate;
         }
         if (!SUMMARIES.contains(candidate.sourceKind()) || !areas.allows(null, candidate.label())) {

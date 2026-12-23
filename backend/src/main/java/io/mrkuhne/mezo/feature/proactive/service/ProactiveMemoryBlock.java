@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectLinkEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService;
 import io.mrkuhne.mezo.feature.people.entity.PersonFactEntity;
@@ -58,6 +59,8 @@ public class ProactiveMemoryBlock {
     private enum Trigger { SAME_DAY, PLANNED_WORKOUT, YESTERDAY }
 
     private final ObjectProvider<EffectLinkService> effectLinkService;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final ObjectProvider<PersonFactService> personFactService;
     private final MentionRepository mentionRepository;
     private final WorkoutService workoutService;
@@ -98,7 +101,7 @@ public class ProactiveMemoryBlock {
             List<Match> matches = new ArrayList<>();
             for (EffectLinkService.GatedEffect ge : svc.gatedEffects(userId)) {
                 Trigger trigger = candidates.get(subjectKey(ge.subjectKind(), ge.subjectKey()));
-                if (trigger != null && !cooldownTopics.contains(ge.topicKey())) {
+                if (trigger != null && !cooldownTopics.contains(ge.topicKey()) && !(gate.on() && aboutARelationship(ge))) {
                     matches.add(new Match(trigger, ge));
                 }
             }
@@ -183,6 +186,12 @@ public class ProactiveMemoryBlock {
             case "konfliktus" -> "konfliktus";
             default -> null;
         };
+    }
+
+    /** Atlas 4.2 (sensitivity-gate): a person, a quarrel or the family is never something Atlas brings up itself. */
+    private static boolean aboutARelationship(EffectLinkService.GatedEffect effect) {
+        return EffectLinkEntity.SUBJECT_PERSON.equals(effect.subjectKind())
+                || "konfliktus".equals(effect.subjectKey()) || "csalad".equals(effect.subjectKey());
     }
 
     private static String subjectKey(String subjectKind, String subjectKey) {

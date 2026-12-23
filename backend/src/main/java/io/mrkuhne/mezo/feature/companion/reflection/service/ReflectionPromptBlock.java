@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.reflection.service;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -44,10 +45,11 @@ public class ReflectionPromptBlock {
 
     /** The block, or {@code ""} when nothing is open — an empty header would be noise, not honesty. */
     @Transactional(readOnly = true)
-    public String render(UUID userId) {
+    public String render(UUID userId, OpenAreas areas) {
         List<PatternEntity> rows = patternRepository
                 .findByCreatedByAndStatusInAndDeletedFalse(userId, OPEN_STATUSES).stream()
                 .filter(row -> RENDERED_KINDS.contains(row.getKind()))
+                .filter(row -> areas.allowsObservation(null, row.getTitle())) // Atlas 4.2
                 .sorted(Comparator.comparing(PatternEntity::getLastDetectedAt,
                         Comparator.nullsLast(Comparator.reverseOrder())))
                 .limit(MAX_ROWS)

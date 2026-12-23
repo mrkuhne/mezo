@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.CharacterPromptSource;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
@@ -48,6 +50,7 @@ public class ConversationContextTools {
     /** Boop B3 (mezo-r36n9.13): scope=today is the owner's day, not the server's. */
     private final OwnerToday ownerToday;
     private final AtlasMemoryProperties atlas;
+    private final SensitivityGate gate;
     private final io.mrkuhne.mezo.feature.companion.service.ToolEvidenceCutoff toolEvidenceCutoff;
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
 
@@ -60,12 +63,13 @@ public class ConversationContextTools {
     public String personalContext(@ToolParam(required = false, description =
             "facts (alapértelmezés), people, character, reflections vagy today") String scope, ToolContext ctx) {
         UUID user = ToolContexts.userId(ctx);
+        OpenAreas areas = gate.forTool(ctx, null); // Atlas 4.2
         String result = switch (scope == null ? "facts" : scope) {
-            case "facts" -> facts.renderPromptBlock(user);
-            case "people" -> people.render(user, LocalDate.now());
-            case "character" -> character.getIfAvailable() == null ? "" : character.getObject().render(user);
-            case "reflections" -> reflection.getIfAvailable() == null ? "" : reflection.getObject().render(user);
-            case "today" -> snapshot.render(user, ownerToday.today());
+            case "facts" -> facts.renderPromptBlock(user, areas);
+            case "people" -> people.render(user, LocalDate.now(), areas);
+            case "character" -> character.getIfAvailable() == null ? "" : character.getObject().render(user, areas);
+            case "reflections" -> reflection.getIfAvailable() == null ? "" : reflection.getObject().render(user, areas);
+            case "today" -> snapshot.render(user, ownerToday.today(), areas);
             default -> "Ismeretlen scope. Használható: facts, people, character, reflections, today.";
         };
         // Atlas 1.4 (trust-fence): stored memory returned by a tool is fenced like the prompt's blocks
@@ -85,7 +89,7 @@ public class ConversationContextTools {
         UUID conversation = (UUID)ctx.getContext().get(CONVERSATION_ID);
         List<CompanionLlm.Turn> history = (List<CompanionLlm.Turn>)ctx.getContext().getOrDefault(HISTORY, List.of());
         var payload = memory.search(ToolContexts.userId(ctx), conversation, query, history,
-                LocalDate.now(), "companion_chat", "memory_read");
+                LocalDate.now(), "companion_chat", "memory_read", gate.forTool(ctx, query));
         var audit = ToolContexts.audit(ctx);
         payload.refs().forEach(ref -> audit.addRef(ref.kind(), ref.id(), ref.label()));
         audit.addRecalled(payload.recalled());

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.FactCandidateResponse;
@@ -120,10 +121,10 @@ class AtlasSupersedeOnCorrectionIT extends AbstractIntegrationTest {
                 .contains("A térdem teljesen rendbe jött")
                 .doesNotContain("Fáj a jobb térdem");
         // the record tool: the old fact only on a history read (date window), marked historical
-        assertThat(records.read(user, "knowledge_fact", null, null, null, null, null, 0, 0))
+        assertThat(records.read(user, "knowledge_fact", null, null, null, null, null, 0, 0, OpenAreas.ALL))
                 .contains("rendbe jött").doesNotContain("Fáj a jobb térdem");
         assertThat(records.read(user, "knowledge_fact", null, null, ownerToday.today().minusYears(1).toString(),
-                ownerToday.today().toString(), null, 0, 0))
+                ownerToday.today().toString(), null, 0, 0, OpenAreas.ALL))
                 .contains("Fáj a jobb térdem").contains("historical");
     }
 

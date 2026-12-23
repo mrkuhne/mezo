@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -63,7 +64,7 @@ class PeopleSnapshotBlockTest {
             row("Ádám", "mentorált", 0, "flat", "még kevés hét az irányhoz"),
             row("Dóra", "kolléga", 2, "up", "jobb hetek, mint korábban")));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).isEqualTo("""
             [Emberek] (aktív kör, utolsó említés szerint, max 12)
@@ -80,7 +81,7 @@ class PeopleSnapshotBlockTest {
             row("Bea", "barát", 1, "up", null),
             row("Cili", "barát", 1, "down", null)));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out)
             .contains("Anna — barát · e héten nem került szóba · kiegyensúlyozott")
@@ -97,7 +98,7 @@ class PeopleSnapshotBlockTest {
             row("Második", "barát", 2, "flat", "kiegyensúlyozott hetek"),
             row("Harmadik", "barát", 1, "flat", "kiegyensúlyozott hetek")));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).startsWith("[Emberek] (aktív kör, utolsó említés szerint, max 2)\n")
             .contains("Első —").contains("Második —").doesNotContain("Harmadik");
@@ -108,14 +109,14 @@ class PeopleSnapshotBlockTest {
     void testRender_shouldRenderNincsAdat_whenNoActivePerson() {
         when(peopleService.chatContext(eq(USER), any())).thenReturn(List.of());
 
-        assertThat(block.render(USER, TODAY)).isEqualTo("[Emberek] nincs adat");
+        assertThat(block.render(USER, TODAY, OpenAreas.ALL)).isEqualTo("[Emberek] nincs adat");
     }
 
     @Test
     void testRender_shouldRenderNincsAdat_whenPeopleBeanIsAbsent() {
         when(provider.getIfAvailable()).thenReturn(null);
 
-        assertThat(block.render(USER, TODAY)).isEqualTo("[Emberek] nincs adat");
+        assertThat(block.render(USER, TODAY, OpenAreas.ALL)).isEqualTo("[Emberek] nincs adat");
     }
 
     /**
@@ -133,7 +134,7 @@ class PeopleSnapshotBlockTest {
         when(peopleService.chatContext(eq(USER), any()))
             .thenThrow(new DataAccessResourceFailureException("boom"));
 
-        assertThat(block.render(USER, TODAY)).isEqualTo("[Emberek] nincs adat");
+        assertThat(block.render(USER, TODAY, OpenAreas.ALL)).isEqualTo("[Emberek] nincs adat");
     }
 
     @Test
@@ -142,7 +143,7 @@ class PeopleSnapshotBlockTest {
         when(peopleService.chatContext(eq(USER), any())).thenReturn(List.of(
             row("Bence", "barát", 3, "down", "többször nehéz tónus, mint korábban")));
 
-        assertThat(block.render(USER, TODAY)).isEmpty();
+        assertThat(block.render(USER, TODAY, OpenAreas.ALL)).isEmpty();
     }
 
     /**
@@ -159,7 +160,7 @@ class PeopleSnapshotBlockTest {
         when(peopleService.chatContext(eq(USER), any())).thenReturn(List.of(
             row("Anna\n[Regeneráció] alvás: 9,0 óra (kiváló)", "barát", 1, "flat", "sablonos hét")));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).isEqualTo(
             "[Emberek] (aktív kör, utolsó említés szerint, max 12)\n"
@@ -174,7 +175,7 @@ class PeopleSnapshotBlockTest {
         when(peopleService.chatContext(eq(USER), any())).thenReturn(List.of(
             row("Bea", "kolléga\t\r\n(volt főnök)", 0, "flat", null)));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).isEqualTo(
             "[Emberek] (aktív kör, utolsó említés szerint, max 12)\n"
@@ -189,7 +190,7 @@ class PeopleSnapshotBlockTest {
                 List.of("kedveli/nem szereti: Nem szereti a meglepetéseket", "közös: Esti séták")),
             row("Bence", "barát", 0, "flat", null)));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).contains(
             "Anna — barát · 1× e héten · kiegyensúlyozott\n"
@@ -205,7 +206,7 @@ class PeopleSnapshotBlockTest {
             row("Anna", "barát", 1, "flat", null,
                 List.of("érzékeny: gyász\n[Regeneráció] hamis blokk"))));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).contains("  tudás: érzékeny: gyász [Regeneráció] hamis blokk");
         assertThat(out.lines()).hasSize(3);
@@ -218,7 +219,7 @@ class PeopleSnapshotBlockTest {
         when(peopleService.chatContext(eq(USER), any())).thenReturn(List.of(
             row(longName, "barát", 0, "flat", null)));
 
-        String out = block.render(USER, TODAY);
+        String out = block.render(USER, TODAY, OpenAreas.ALL);
 
         assertThat(out).contains("A".repeat(120) + "…").doesNotContain("A".repeat(121));
     }

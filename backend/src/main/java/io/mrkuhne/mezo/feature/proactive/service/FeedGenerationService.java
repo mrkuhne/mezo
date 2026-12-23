@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.service.ToolCatalogue;
@@ -83,6 +85,8 @@ public class FeedGenerationService {
             Ne írj azonosítókat a látható szövegbe. Annyi bekezdést írj, amennyi érdemi mondandód van.
             """;
     private final FeedContextAssembler context;
+    /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
+    private final SensitivityGate gate;
     private final FeedEvidenceAssembler evidence;
     private final CompanionToolRegistry tools;
     private final ContextualFeedProperties properties;
@@ -171,7 +175,8 @@ public class FeedGenerationService {
             var toolContext = new HashMap<String, Object>(tools.toolContext(userId, audit));
             toolContext.put(FeedContextTools.AS_OF_DATE, date);
             toolContext.put(FeedContextTools.OPERATION, kind);
-            String prompt = "Üzenettípus: " + kind + "; mai dátum: " + date + "\n" + assembled.text()
+            toolContext.put(ToolContexts.STARTED_BY_ATLAS, true);
+            String prompt = "Üzenettípus: " + kind + "; mai dátum: " + date + "\n" + gate.startedByAtlas(assembled.text())
                     + "\n[Elérhető források]\n" + mapper.writeValueAsString(eventRefs) + "\n" + mapper.writeValueAsString(assembled.refs());
             var reply = reasonedReply(prompt, kind, audit, toolContext);
             if (reply == null) return null;
