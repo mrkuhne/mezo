@@ -93,6 +93,8 @@ struct PRecipeAmount: View {
     @State private var text = ""
     @FocusState private var typing: Bool
 
+    static func step(_ unit: String) -> Double { ["g", "ml"].contains(unit.lowercased()) ? 10 : 0.5 }
+
     static func parse(_ s: String) -> Double? {
         let t = s.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")
             .replacingOccurrences(of: "\u{a0}", with: "").replacingOccurrences(of: " ", with: "")

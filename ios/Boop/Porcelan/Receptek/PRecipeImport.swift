@@ -17,9 +17,22 @@ struct PRecipeImport: View {
     @State private var leaving = false
     @FocusState private var typing: Bool
 
+    /// The model's stage; `-pRecipeState working|empty|stopped` holds one for a look.
+    private var stage: RecipeImportModel.Stage {
+        #if DEBUG
+        switch UserDefaults.standard.string(forKey: "pRecipeState") {
+        case "working": return .working
+        case "empty": return .empty
+        case "stopped": return .failed("Nincs internet. A recept beolvasásához kell.")
+        default: break
+        }
+        #endif
+        return model.stage
+    }
+
     var body: some View {
         Group {
-            switch model.stage {
+            switch stage {
             case .input: input
             case .working:
                 PRecipeWorking(title: "Olvasom a receptet", image: model.mode == .photo ? shot : nil,

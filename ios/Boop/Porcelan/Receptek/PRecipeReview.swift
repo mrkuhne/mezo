@@ -153,33 +153,12 @@ struct PRecipeReview: View {
         }
     }
 
+    /// What contains something he watches is said on the ingredient itself (`reviewLineBadges`, the same rules); here
+    /// only the ingredients nobody knows about, said out loud and never read as „free of".
     @ViewBuilder private func allergens(_ review: RecipeReview) -> some View {
-        let warnings = reviewAllergenWarnings(review, profile: profile)
         let silent = reviewNoDataLines(review, profile: profile)
-        if !warnings.isEmpty || !silent.isEmpty {
-            VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Allergének")
-                PCWell {
-                    VStack(alignment: .leading, spacing: 12) {
-                        ForEach(warnings) { w in
-                            VStack(alignment: .leading, spacing: 5) {
-                                PRecipePill(text: w.text, tone: w.severity == .block ? .stop : (w.severity == .warn ? .warn : .plain))
-                                Text(w.lineNames.joined(separator: ", ")).font(PCFont.body).foregroundStyle(PC.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                        if !silent.isEmpty {
-                            VStack(alignment: .leading, spacing: 5) {
-                                PRecipePill(text: "nem tudom, mi van benne")
-                                Text(silent.joined(separator: ", ")).font(PCFont.body).foregroundStyle(PC.ink)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
-            }
+        if !silent.isEmpty {
+            PCSheetNote("Nem tudom, van-e allergén ezekben: \(silent.map(pRecipeName).joined(separator: ", ")).")
         }
     }
 }
@@ -235,13 +214,15 @@ private struct PRecipeAskCard: View {
     let onOpen: () -> Void
     let onOther: () -> Void
 
+    private var asksAmount: Bool { line.line.amountDoubt && !line.needsAmount && reviewRowFace(line).actions.contains(.confirm) }
+
     var body: some View {
         let face = reviewRowFace(line)
         VStack(alignment: .leading, spacing: 12) {
             Button(action: onOpen) {
                 // the buttons ask „ez az?"; that saving also puts it on his shelf is on the ingredient's sheet
-                PRecipeLineHead(line: line, face: face, pills: face.pills.filter { $0.text != "ez az?" && $0.text != "felveszem a kamrádba" },
-                                badges: badges)
+                PRecipeLineHead(line: line, face: face, pills: face.pills.filter { !["ez az?", "felveszem a kamrádba", "mennyiség?"].contains($0.text) },
+                                badges: badges, showsAmount: !asksAmount)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PCPress(tick: false))
@@ -249,10 +230,14 @@ private struct PRecipeAskCard: View {
             if let problem = model.addProblems[line.id] {
                 Text(pRecipeText(problem)).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
+            if asksAmount {   // the amount is the question, so it is answered right here
+                PRecipeAmount(value: line.line.amount, unit: face.unit, step: PRecipeAmount.step(face.unit),
+                              label: "\(line.line.name) mennyisége") { model.setAmount(line.id, $0) }
+            }
             NKFlowRow(spacing: 8, rowSpacing: 8) {
                 if face.actions.contains(.confirm) {
-                    PCPrimaryButton("Ez az", symbol: "checkmark", compact: true) { model.confirm(line.id) }
-                        .accessibilityLabel("\(line.line.name): ez az")
+                    PCPrimaryButton(asksAmount ? "Ennyi" : "Ez az", symbol: "checkmark", compact: true) { model.confirm(line.id) }
+                        .accessibilityLabel("\(line.line.name): \(asksAmount ? "ennyi" : "ez az")")
                 } else if line.needsAmount {
                     PCPrimaryButton("Mennyiség", symbol: "pencil", compact: true, action: onOpen)
                         .accessibilityLabel("\(line.line.name): beírom a mennyiséget")
@@ -287,6 +272,7 @@ private struct PRecipeLineHead: View {
     let face: ReviewRowFace
     let pills: [ReviewRowFace.Pill]
     let badges: [DraftBadge]
+    var showsAmount = true
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -296,7 +282,7 @@ private struct PRecipeLineHead: View {
             layout {
                 Text(pRecipeName(line.line.name)).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
-                if line.line.amount > 0 {
+                if showsAmount, line.line.amount > 0 {
                     Text("\(huNumber(line.line.amount)) \(face.unit)").font(PCFont.number(16, .medium, relativeTo: .body)).foregroundStyle(PC.ink2)
                 }
             }
@@ -395,7 +381,7 @@ private struct PRecipeLineSheet: View {
             if !l.removed {
                 HStack {
                     Spacer(minLength: 0)
-                    PRecipeAmount(value: l.line.amount, unit: face.unit, step: ["g", "ml"].contains(face.unit.lowercased()) ? 10 : 0.5,
+                    PRecipeAmount(value: l.line.amount, unit: face.unit, step: PRecipeAmount.step(face.unit),
                                   label: "\(l.line.name) mennyisége") { model.setAmount(l.id, $0) }
                     Spacer(minLength: 0)
                 }

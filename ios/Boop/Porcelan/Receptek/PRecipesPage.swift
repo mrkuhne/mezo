@@ -34,9 +34,9 @@ struct PRecipesPage: View {
                 if !typing && query.isEmpty {
                     PMealDoorRow(doors: doors).padding(.bottom, 6)
                 }
-                if !store.recipesLoaded {
+                if !store.recipesLoaded || ReviewSwitch.holdLoading {
                     bones
-                } else if let problem = store.recipesProblem, store.recipes.isEmpty {
+                } else if let problem = shownProblem {
                     stopped(etelProblemLine(problem))
                 } else if store.recipes.isEmpty {
                     PCAtlasNote(text: "Még nincs mentett recepted. Hozz be egyet egy linkkel vagy fotóval, vagy találjuk ki együtt.")
@@ -50,6 +50,14 @@ struct PRecipesPage: View {
             // a direct open may come before the ring read the season; then the id changes and this runs again
             if seasonId == nil { await evad?.load() } else { await evad?.menu.loadRecipeOptions() }
         }
+    }
+
+    /// Why there is nothing to show (`-pRecipeState failed` shows it for a look).
+    private var shownProblem: FoodFetchError? {
+        #if DEBUG
+        if UserDefaults.standard.string(forKey: "pRecipeState") == "failed" { return .offline }
+        #endif
+        return store.recipes.isEmpty ? store.recipesProblem : nil
     }
 
     private var doors: [PMealDoor] {

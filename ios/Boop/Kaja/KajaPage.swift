@@ -230,7 +230,8 @@ struct KajaRoot: View {
             }
         }
         .task(id: calendarOpen) { if calendarOpen, PorcelanLook.on { await loadMarks() } }
-        .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
+        // over the recipe list the list's own line says it: a covered page's line would take it away at once (row 14b)
+        .vkToast(sub == .recipes ? .constant(nil) : $toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
             let open: () -> Void = {
                 watcher.offer = nil
