@@ -93,6 +93,12 @@ final class MealComposerModel {
     private(set) var listProblem: String?
     /// When the owner says he ate, if not now (a meal logged afterwards). nil = now.
     private(set) var chosenAt: Date?
+    /// The draft is a card's: it carries the moment of its capture until he picks another one.
+    private(set) var keepsCardMoment = false
+    /// A capture that failed earlier is being redone: without a pick it keeps its own old moment.
+    var redoesOldCapture: Bool { capturedOverride != nil }
+    /// The stamp is this moment: nothing picked, and no earlier capture's time rides along.
+    var isNow: Bool { chosenAt == nil && !keepsCardMoment && !redoesOldCapture }
     /// A draft is open and the owner is adding one more thing to it (a recipe, a shelf food, a scanned product, more
     /// words or a photo): what he picks joins the draft instead of replacing it.
     private(set) var adding = false
@@ -166,6 +172,7 @@ final class MealComposerModel {
         chosenAt = date.map { min(now, max(earliestTime, $0)) }
         capturedAt = stamp()
         redated = false
+        keepsCardMoment = false
         if draft != nil {
             draft?.date = dayString(capturedAt)
             draft?.slot = slot(at: capturedAt)
@@ -368,6 +375,7 @@ final class MealComposerModel {
         capturedAt = card.capturedAt
         // The server refuses a day more than a week back: the meal is dated today, and the sheet says so.
         if card.isTooOld(now: clock(), calendar: calendar) { capturedAt = clock(); d.date = dayString(capturedAt); redated = true }
+        keepsCardMoment = !redated
         draft = d; self.photo = photo
         clientRef = card.id; cardId = card.id; adopted = true; parkedPhotoRef = card.photoRef
         stage = .draft
@@ -559,6 +567,75 @@ final class MealComposerModel {
     func discardCard() async { if let cardId { await outbox?.discard(cardId); changed() } }
 }
 
+// MARK: - Opening the composer (shared by both looks)
+
+/// What the sheet does first once its composer is set up: nothing, the camera (or the library), or the keyboard.
+enum MealOpening: Equatable { case none, photo, type }
+
+extension MealComposerModel {
+    /// The app sheet's composer, set up from its start: the same for the old look and Porcelán (`mezo-r36n9.421.41`).
+    /// A ready card's photo comes back as an image for the draft's head.
+    static func sheet(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?) -> (model: MealComposerModel, cardPhoto: UIImage?) {
+        let m = MealComposerModel(food: food, outbox: ritmus?.food, online: { [weak ritmus] in ritmus?.online ?? true },
+                                  kind: start.kind)
+        m.text = start.text
+        m.minWorking = .milliseconds(2600)
+        m.backgroundJobs = true
+        m.changed = { [weak ritmus] in ritmus?.mealDraftsChanged() }
+        if let meal = start.editing { m.beginEdit(meal) } else if let at = start.at { m.setTime(at) }
+        var cardPhoto: UIImage?
+        if let card = start.card {
+            let bytes = card.photoRef.flatMap { ritmus?.food.photoData($0) }
+            if case .ready = card.state {
+                m.adopt(card, photo: bytes)
+                cardPhoto = bytes.flatMap(UIImage.init(data:))
+            } else if case .failed = card.state {
+                m.adoptFailed(card, photo: bytes)
+            }
+        }
+        return (m, cardPhoto)
+    }
+
+    /// The entrance's first move: a chosen recipe or usual meal goes straight to its draft, a list entrance opens its
+    /// list, a serving its confirmation, a drink loads its chips; photo and text tell the sheet what to open.
+    func begin(_ start: MealStart) async -> MealOpening {
+        if let recipe = start.recipe { show(.recipes); await useRecipe(recipe); return .none }
+        if let usual = start.usual { await chooseUsual(usual); return .none }
+        if let stage = start.entrance.openingStage { show(stage); return .none }
+        switch start.entrance {
+        case .photo: return .photo
+        case .text: return .type
+        case .recipe, .pantry, .barcode, .usual: return .none
+        case .drink: await loadUsualDrinks(); return .none
+        case .serving: if let facts = start.serving { showServing(facts, source: .catalog, code: "") }; return .none
+        case .pick, .edit: return .none
+        }
+    }
+
+    #if DEBUG
+    /// Simulator review (`-etelCompose photo|scan|draft`): the composer with a sample photo and words, without a camera.
+    func previewCompose(food: FoodClient) async {
+        guard let which = UserDefaults.standard.string(forKey: "etelCompose") else { return }
+        let day = try? await food.day(BoopClock.now())
+        if let id = day?.meals.first(where: \.hasPhoto)?.id, let bytes = try? await food.photo(mealId: id) { await setPhoto(bytes) }
+        text = "csirke rizzsel, kb. másfél adag, kevés olajjal"
+        // `failed`: the picture could not be read; his photo and words are still there
+        if which == "failed" { problem = "Most nem sikerült kiszámolnom. Próbáld újra, vagy írd le másképp."; return }
+        if which == "scan" || which == "draft" {
+            if which == "scan" { minWorking = .seconds(20) }
+            await submit()
+        }
+        // `card`: the confirmation card itself, read in the foreground instead of handed to the background queue;
+        // `working`: the reading step held on screen.
+        if which == "card" || which == "working" {
+            backgroundJobs = false
+            if which == "working" { minWorking = .seconds(30) }
+            await submit()
+        }
+    }
+    #endif
+}
+
 // MARK: - The sheet
 
 /// Reads the signed-in user's food client and outbox from the environment and hosts the composer.
@@ -573,7 +650,14 @@ struct MealComposerSheet: View {
     var body: some View {
         Group {
             if let food {
-                MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
+                // The Porcelán face behind the switch (`mezo-r36n9.421.41`): every entry comes through this sheet.
+                if PorcelanLook.on {
+                    PMealComposer(start: start, food: food, ritmus: ritmus, onDone: onDone)
+                } else {
+                    MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
+                }
+            } else if PorcelanLook.on {
+                PMealComposerOffline(onClose: { onDone(nil) })
             } else {
                 NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el", scene: "nincsnet") {
                     Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
@@ -609,23 +693,9 @@ private struct MealComposerHost: View {
 
     init(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?, onDone: @escaping (MealSaved?) -> Void) {
         self.start = start; self.food = food; self.onDone = onDone
-        let m = MealComposerModel(food: food, outbox: ritmus?.food, online: { [weak ritmus] in ritmus?.online ?? true },
-                                  kind: start.kind)
-        m.text = start.text
-        m.minWorking = .milliseconds(2600)
-        m.backgroundJobs = true
-        m.changed = { [weak ritmus] in ritmus?.mealDraftsChanged() }
-        if let meal = start.editing { m.beginEdit(meal) } else if let at = start.at { m.setTime(at) }
-        if let card = start.card {
-            let bytes = card.photoRef.flatMap { ritmus?.food.photoData($0) }
-            if case .ready = card.state {
-                m.adopt(card, photo: bytes)
-                _cardPhoto = State(initialValue: bytes.flatMap(UIImage.init(data:)))
-            } else if case .failed = card.state {
-                m.adoptFailed(card, photo: bytes)
-            }
-        }
-        _model = State(initialValue: m)
+        let made = MealComposerModel.sheet(start: start, food: food, ritmus: ritmus)
+        _cardPhoto = State(initialValue: made.cardPhoto)
+        _model = State(initialValue: made.model)
         _scan = State(initialValue: BarcodeScanModel(lookup: { code in try await food.lookup(barcode: code) }))
     }
 
@@ -690,28 +760,13 @@ private struct MealComposerHost: View {
         }
         #if DEBUG
         // Simulator review (`-etelCompose photo|scan|draft`): the composer with a sample photo and words, without a camera.
-        .task {
-            guard let which = UserDefaults.standard.string(forKey: "etelCompose") else { return }
-            let day = try? await food.day(BoopClock.now())
-            if let id = day?.meals.first(where: \.hasPhoto)?.id, let bytes = try? await food.photo(mealId: id) { await model.setPhoto(bytes) }
-            model.text = "csirke rizzsel, kb. másfél adag, kevés olajjal"
-            if which == "scan" || which == "draft" {
-                if which == "scan" { model.minWorking = .seconds(20) }
-                await model.submit()
-            }
-        }
+        .task { await model.previewCompose(food: food) }
         #endif
         .task {
-            if let recipe = start.recipe { model.show(.recipes); await model.useRecipe(recipe); return }
-            if let usual = start.usual { await model.chooseUsual(usual); return }
-            if let stage = start.entrance.openingStage { model.show(stage); return }
-            switch start.entrance {
+            switch await model.begin(start) {
             case .photo: choosePhoto()
-            case .text: typing = true
-            case .recipe, .pantry, .barcode, .usual: break
-            case .drink: await model.loadUsualDrinks()
-            case .serving: if let facts = start.serving { model.showServing(facts, source: .catalog, code: "") }
-            case .pick, .edit: break
+            case .type: typing = true
+            case .none: break
             }
         }
         .task { model.profile = try? await food.sensitivity() }
@@ -1350,8 +1405,13 @@ struct MealScanView: View {
 
     private var steps: [String] {
         if let phrases, !phrases.isEmpty { return phrases }
-        return image == nil ? ["Olvasom, amit írtál…", "Megkeresem a kamrádban…", "Kiszámolom…"]
-            : ["Megnézem a képet…", "Felismerem, mi van rajta…", "Megbecsülöm az adagot…", "Kiszámolom…"]
+        return Self.steps(photo: image != nil)
+    }
+
+    /// What the pill says while a meal is read, in turn (the Porcelán face uses the same steps).
+    static func steps(photo: Bool) -> [String] {
+        photo ? ["Megnézem a képet…", "Felismerem, mi van rajta…", "Megbecsülöm az adagot…", "Kiszámolom…"]
+            : ["Olvasom, amit írtál…", "Megkeresem a kamrádban…", "Kiszámolom…"]
     }
 
     var body: some View {

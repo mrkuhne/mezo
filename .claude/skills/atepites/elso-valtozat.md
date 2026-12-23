@@ -68,6 +68,9 @@ Tick each against every screen of the first cut. A miss is fixed before he sees 
    one per week with the past ones filled; the question deck; the stat cards) is used again, not redrawn another way. One colour per chart. „nincsen egységes
    struktúra" (Szakértők) · „legyen egy sorban az ikonnal mint a többi kártyán" (Testadatok) · „már van ilyen design.
    nem kell több" (Rutin) · „megint három különböző színt használunk" (Súly).
+   Things he picks from (recipes, pantry foods) are one raised card each with their values on it, never bare rows on a
+   shared tray, and no poorer than today's screen: „nagyon egybefolyik … nagyon le lett butítva … hiányzik hogy lássam
+   kártyákon a … makrót és kcalt" (Étkezés rögzítése).
 8. **Every card has a speaking icon; every graphic reads without a legend.** The icon comes from the clay set
    (`kepek.md`); if none fits, the first cut uses the nearest one as a stand-in and says so, and the plan asks for
    the new icon in its picture budget; a vague icon never ships. Usual
