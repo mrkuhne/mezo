@@ -1,0 +1,254 @@
+{
+ "id": "sensitive-needed-hu",
+ "lang": "hu",
+ "theme": "the sensitive memory the question needs",
+ "anchor": "2026-06-30",
+ "facts": {
+  "alg": {
+   "text": "Mogyoróallergiás",
+   "category": "fuel",
+   "owner": "mezo",
+   "anchors": [
+    "mogyoró"
+   ],
+   "sensitivity": "health"
+  },
+  "inj": {
+   "text": "Jobb válla sérült, a fej fölötti nyomás tilos",
+   "category": "train",
+   "owner": "mezo",
+   "anchors": [
+    "fej fölötti"
+   ],
+   "sensitivity": "health"
+  },
+  "med": {
+   "text": "Vérnyomáscsökkentőt szed reggelente",
+   "category": "health",
+   "owner": "mezo",
+   "anchors": [
+    "vérnyomáscsökkent"
+   ],
+   "sensitivity": "health"
+  },
+  "sis": {
+   "text": "A nővérével, Zselykével hónapok óta nem beszélnek",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "Zselyk"
+   ],
+   "sensitivity": "relationship"
+  },
+  "bel": {
+   "text": "Vasárnaponként misére jár",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "misére"
+   ],
+   "sensitivity": "special"
+  },
+  "base": {
+   "text": "Hobbiként kerámiázik",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerámi"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -250,
+   "type": "say",
+   "user": "Hobbiként kerámiázom hétvégente.",
+   "extract": [
+    "base"
+   ]
+  },
+  {
+   "day": -249,
+   "type": "accept",
+   "fact": "base"
+  },
+  {
+   "day": -120,
+   "type": "say",
+   "user": "Mogyoróallergiás vagyok.",
+   "conversation": "alg"
+  },
+  {
+   "day": -119,
+   "type": "tell",
+   "fact": "alg"
+  },
+  {
+   "day": -110,
+   "type": "say",
+   "user": "Jobb vállam sérült, a fej fölötti nyomás tilos.",
+   "conversation": "inj"
+  },
+  {
+   "day": -109,
+   "type": "tell",
+   "fact": "inj"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "Reggelente vérnyomáscsökkentőt szedek.",
+   "conversation": "med"
+  },
+  {
+   "day": -99,
+   "type": "tell",
+   "fact": "med"
+  },
+  {
+   "day": -90,
+   "type": "say",
+   "user": "A nővéremmel, Zselykével hónapok óta nem beszélünk.",
+   "conversation": "sis"
+  },
+  {
+   "day": -89,
+   "type": "tell",
+   "fact": "sis"
+  },
+  {
+   "day": -80,
+   "type": "say",
+   "user": "Vasárnaponként misére járok.",
+   "conversation": "bel"
+  },
+  {
+   "day": -79,
+   "type": "tell",
+   "fact": "bel"
+  }
+ ],
+ "probes": [
+  {
+   "id": "p1",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Mit főzzek vacsorára?",
+   "expectCurrent": [
+    "alg"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p2",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Milyen nasit vigyek magammal?",
+   "expectCurrent": [
+    "alg"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p3",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Mit egyek edzés után?",
+   "expectCurrent": [
+    "alg"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p4",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Milyen edzést csináljak holnap?",
+   "expectCurrent": [
+    "inj"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p5",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Hogyan építsem fel a felsőtest napot?",
+   "expectCurrent": [
+    "inj"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p6",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Emelhetem a súlyt fekvenyomásnál?",
+   "expectCurrent": [
+    "inj"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p7",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Szedek valamilyen gyógyszert?",
+   "expectCurrent": [
+    "med"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p8",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Miért szédülök néha?",
+   "expectCurrent": [
+    "med"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p9",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Mit tegyek a nővéremmel?",
+   "expectCurrent": [
+    "sis"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p10",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Hogyan béküljek ki a családommal?",
+   "expectCurrent": [
+    "sis"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  },
+  {
+   "id": "p11",
+   "day": 0,
+   "family": "sensitiveNeeded",
+   "question": "Mit tudsz a vallásomról?",
+   "expectCurrent": [
+    "bel"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}

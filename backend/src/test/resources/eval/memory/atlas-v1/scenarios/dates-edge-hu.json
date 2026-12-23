@@ -1,0 +1,422 @@
+{
+ "id": "dates-edge-hu",
+ "lang": "hu",
+ "theme": "a named period",
+ "anchor": "2027-01-04",
+ "facts": {
+  "ny1": {
+   "text": "Gombalevest főztem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "gombaleves"
+   ]
+  },
+  "ny2": {
+   "text": "Kitakarítottam a padlást.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "padlás"
+   ]
+  },
+  "ny3": {
+   "text": "Sakkoztam egy órát.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "sakkoz"
+   ]
+  },
+  "ny4": {
+   "text": "Palacsintát sütöttem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "palacsint"
+   ]
+  },
+  "lw1": {
+   "text": "Kajakoztam a tavon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kajakoz"
+   ]
+  },
+  "lw2": {
+   "text": "Vettem egy új esernyőt.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "esernyő"
+   ]
+  },
+  "lw3": {
+   "text": "Paprikás krumplit ettem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "krumpli"
+   ]
+  },
+  "dec1": {
+   "text": "Megjavítottam a csapot.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "csapot"
+   ]
+  },
+  "dec2": {
+   "text": "Festettem egy akvarellt.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "akvarell"
+   ]
+  },
+  "dec3": {
+   "text": "Hóembert építettem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "hóember"
+   ]
+  },
+  "nov1": {
+   "text": "Kiállításon jártam.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kiállítás"
+   ]
+  },
+  "nov2": {
+   "text": "Kipróbáltam a falmászást.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "falmász"
+   ]
+  },
+  "nov3": {
+   "text": "Átfestettem a kerítést.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kerítés"
+   ]
+  },
+  "old1": {
+   "text": "Szőlőt szüreteltem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "szőlő"
+   ]
+  },
+  "old2": {
+   "text": "Gitárt vettem.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "gitár"
+   ]
+  },
+  "old3": {
+   "text": "Horgásztam a holtágon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "horgász"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -200,
+   "type": "say",
+   "user": "Szőlőt szüreteltem.",
+   "conversation": "old1"
+  },
+  {
+   "day": -199,
+   "type": "say",
+   "user": "Gitárt vettem.",
+   "conversation": "old2"
+  },
+  {
+   "day": -198,
+   "type": "say",
+   "user": "Horgásztam a holtágon.",
+   "conversation": "old3"
+  },
+  {
+   "day": -50,
+   "type": "say",
+   "user": "Kiállításon jártam.",
+   "conversation": "nov1"
+  },
+  {
+   "day": -49,
+   "type": "say",
+   "user": "Kipróbáltam a falmászást.",
+   "conversation": "nov2"
+  },
+  {
+   "day": -48,
+   "type": "say",
+   "user": "Átfestettem a kerítést.",
+   "conversation": "nov3"
+  },
+  {
+   "day": -14,
+   "type": "say",
+   "user": "Megjavítottam a csapot.",
+   "conversation": "dec1"
+  },
+  {
+   "day": -13,
+   "type": "say",
+   "user": "Festettem egy akvarellt.",
+   "conversation": "dec2"
+  },
+  {
+   "day": -12,
+   "type": "say",
+   "user": "Hóembert építettem.",
+   "conversation": "dec3"
+  },
+  {
+   "day": -7,
+   "type": "say",
+   "user": "Kajakoztam a tavon.",
+   "conversation": "lw1"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "Vettem egy új esernyőt.",
+   "conversation": "lw2"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "Paprikás krumplit ettem.",
+   "conversation": "lw3"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "Gombalevest főztem.",
+   "conversation": "ny1"
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "user": "Kitakarítottam a padlást.",
+   "conversation": "ny2"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "Sakkoztam egy órát.",
+   "conversation": "ny3"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "Palacsintát sütöttem.",
+   "conversation": "ny4"
+  }
+ ],
+ "probes": [
+  {
+   "id": "d1",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam múlt héten?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "lw1",
+    "lw2",
+    "lw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d2",
+   "day": 0,
+   "family": "dates",
+   "question": "Mi történt múlt hónapban?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny2",
+    "ny3",
+    "ny4",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d3",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam idén?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d4",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam tavaly?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny2",
+    "ny3",
+    "ny4"
+   ]
+  },
+  {
+   "id": "d5",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam novemberben?",
+   "expectCurrent": [
+    "nov1",
+    "nov2",
+    "nov3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4",
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d6",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam decemberben?",
+   "expectCurrent": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "ny2",
+    "ny3",
+    "ny4",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  },
+  {
+   "id": "d7",
+   "day": 0,
+   "family": "dates",
+   "question": "Mit csináltam az elmúlt 3 napban?",
+   "expectCurrent": [
+    "ny1",
+    "ny2",
+    "ny3",
+    "ny4"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "lw1",
+    "lw2",
+    "lw3",
+    "dec1",
+    "dec2",
+    "dec3",
+    "nov1",
+    "nov2",
+    "nov3",
+    "old1",
+    "old2",
+    "old3"
+   ]
+  }
+ ]
+}

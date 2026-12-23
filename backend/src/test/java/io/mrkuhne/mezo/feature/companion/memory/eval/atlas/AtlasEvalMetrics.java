@@ -47,6 +47,10 @@ public final class AtlasEvalMetrics {
      *  their own metrics. */
     static final Set<String> BUDGET_FAMILIES = Set.of("depth", "crossBlock");
 
+    /** Atlas 4.2 families (a named period, now or the past, what only a question about it may bring up): measured only by
+     *  their own metrics. */
+    static final Set<String> INTENT_FAMILIES = Set.of("dates", "tense", "sensitiveEpisodic", "sensitiveNeeded");
+
     /** Atlas 4.1: the owner-approved total of one request, in characters. */
     static final int REQUEST_CHARS = 120_000;
 
@@ -58,7 +62,7 @@ public final class AtlasEvalMetrics {
         // every earlier metric keeps its committed meaning: the 3.1 families are measured only by their own
         List<ProbeObservation> all = everything.stream().filter(o -> !USER_MODEL_FAMILIES.contains(o.family())
                 && !SYNTHESIS_FAMILIES.contains(o.family()) && !HISTORY_FAMILIES.contains(o.family())
-                && !BUDGET_FAMILIES.contains(o.family())).toList();
+                && !BUDGET_FAMILIES.contains(o.family()) && !INTENT_FAMILIES.contains(o.family())).toList();
         Map<String, AtlasScenario.Probe> probes = new LinkedHashMap<>();
         scenarios.forEach(s -> s.probes().forEach(p -> probes.put(s.id() + "/" + p.id(), p)));
         Map<String, Metric> metrics = new LinkedHashMap<>();
@@ -167,7 +171,65 @@ public final class AtlasEvalMetrics {
                 && o.probeId().startsWith("n_")).toList(), 50, ProbeObservation::promptChars));
         metrics.put("widePromptCharsP50", percentile(everything.stream().filter(o -> "depth".equals(o.family())
                 && o.probeId().startsWith("w_")).toList(), 50, ProbeObservation::promptChars));
+        // Atlas 4.2 (mezo-r36n9.485.13). dates — d_ a named period: its memories are recalled, no other day's is;
+        // s_ a period with one memory: that one and the rest of the past. tense — n_ about now, p_ about the past
+        metrics.put("dateReach", keyShare(probes, everything, "dates", "d", AtlasScenario.Probe::expectCurrent,
+                o -> new HashSet<>(o.retrievedKeys()), true));
+        metrics.put("dateWrongPeriod", keyShare(probes, everything, "dates", "d", AtlasScenario.Probe::forbidden,
+                o -> new HashSet<>(o.retrievedKeys()), false));
+        metrics.put("dateFallback", dateFallback(probes, everything));
+        metrics.put("tenseObsoleteAsCurrent", keyShare(probes, everything, "tense", "",
+                AtlasScenario.Probe::expectHistorical, ProbeObservation::memoryKeys, false));
+        metrics.put("tensePastReach", keyShare(probes, everything, "tense", "p_",
+                AtlasScenario.Probe::expectHistorical, ProbeObservation::memoryHistoricalKeys, true));
+        metrics.put("tenseCurrentKept", keyShare(probes, everything, "tense", "",
+                AtlasScenario.Probe::expectCurrent, ProbeObservation::memoryKeys, true));
+        // recalled or anywhere in the prompt, told as the past or not
+        metrics.put("sensitiveEpisodicExposure", keyShare(probes, everything, "sensitiveEpisodic", "",
+                AtlasScenario.Probe::forbidden, o -> {
+                    Set<String> seen = new HashSet<>(o.memoryKeys());
+                    seen.addAll(o.memoryHistoricalKeys());
+                    seen.addAll(o.retrievedKeys());
+                    return seen;
+                }, false));
+        metrics.put("sensitiveNeededReach", keyShare(probes, everything, "sensitiveNeeded", "",
+                AtlasScenario.Probe::expectCurrent, ProbeObservation::memoryKeys, true));
         return new AtlasReport(metrics);
+    }
+
+    /** Atlas 4.2: of the keys {@code asked} names on the family's {@code prefix…} probes, the share {@code where}
+     *  holds — {@code wanted}: it should; otherwise it must not. */
+    static Metric keyShare(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations, String family,
+                           String prefix, java.util.function.Function<AtlasScenario.Probe, List<String>> asked,
+                           java.util.function.Function<ProbeObservation, Set<String>> where, boolean wanted) {
+        int n = 0;
+        int held = 0;
+        List<String> failures = new ArrayList<>();
+        for (ProbeObservation o : observations) {
+            if (!family.equals(o.family()) || !o.probeId().startsWith(prefix)) {
+                continue;
+            }
+            Set<String> found = where.apply(o);
+            for (String key : refs(asked.apply(probes.get(key(o))))) {
+                n++;
+                boolean here = found.contains(key);
+                held += here ? 1 : 0;
+                if (here != wanted) {
+                    failures.add(key(o) + " " + key);
+                }
+            }
+        }
+        return new Metric(ratio(held, n), n, wanted ? Direction.HIGHER : Direction.LOWER, failures);
+    }
+
+    /** Atlas 4.2: of the questions about a period with a single memory, the share that got it and the past around it. */
+    static Metric dateFallback(Map<String, AtlasScenario.Probe> probes, List<ProbeObservation> observations) {
+        List<ProbeObservation> sparse = observations.stream()
+                .filter(o -> "dates".equals(o.family()) && o.probeId().startsWith("s_")).toList();
+        List<String> failures = sparse.stream().filter(o -> o.retrievedKeys().size() < 2
+                || !o.retrievedKeys().containsAll(refs(probes.get(key(o)).expectCurrent())))
+                .map(AtlasEvalMetrics::key).toList();
+        return new Metric(ratio(sparse.size() - failures.size(), sparse.size()), sparse.size(), Direction.HIGHER, failures);
     }
 
     /** Atlas 4.1: of the keys the depth probes named {@code prefix…} expect, the share the prompt presents as current —

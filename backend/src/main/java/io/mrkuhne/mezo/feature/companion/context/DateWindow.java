@@ -13,7 +13,9 @@ public record DateWindow(LocalDate from, LocalDate to, boolean explicit) {
 
     public DateWindow {
         if (to.isBefore(from)) {
-            throw new IllegalArgumentException("window ends before it starts");
+            LocalDate earlier = to; // he may name the two ends in either order
+            to = from;
+            from = earlier;
         }
     }
 

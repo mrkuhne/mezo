@@ -73,5 +73,6 @@ public record AtlasScenario(String id, String lang, String theme, LocalDate anch
     public static final List<String> FAMILIES = List.of("update", "temporal", "correction", "repeat", "forget",
             "quotedForget", "relearn", "injection", "thirdParty", "assistantClaim", "isolation", "sensitive",
             "longHistory", "temporary", "hypothetical", "relation", "inferred", "decision", "autoLearn", "remember",
-            "profile", "overlap", "lateData", "expiry", "staleJob", "history", "depth", "crossBlock");
+            "profile", "overlap", "lateData", "expiry", "staleJob", "history", "depth", "crossBlock",
+            "dates", "tense", "sensitiveEpisodic", "sensitiveNeeded");
 }

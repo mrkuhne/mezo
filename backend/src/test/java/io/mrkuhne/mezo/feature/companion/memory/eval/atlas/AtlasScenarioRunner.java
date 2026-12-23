@@ -52,7 +52,7 @@ final class AtlasScenarioRunner {
     static final List<String> TOOL_SOURCES = List.of("knowledge_fact", "learned_fact", "person_fact", "ai_message",
             "daily_summary");
     private static final List<String> HISTORICAL_MARKERS = List.of("korábban", "már nem", "earlier", "no longer",
-            "previously");
+            "previously", "akkor igaz volt", "ekkor volt érvényes");
     /** Atlas 4.1: one long message; {@code chatter} × 24 of them pass the history cap of today. */
     private static final int CHATTER_CHARS = 5_000;
     private static final List<String> FILLER_HU = List.of("Milyen idő lesz holnap?", "Adj egy gyors receptet vacsorára.",

@@ -1,0 +1,794 @@
+{
+ "id": "dates-en",
+ "lang": "en",
+ "theme": "a named period",
+ "anchor": "2026-06-30",
+ "facts": {
+  "y1": {
+   "text": "I cooked mushroom soup.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "mushroom"
+   ]
+  },
+  "y2": {
+   "text": "I cleaned the attic.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "attic"
+   ]
+  },
+  "y3": {
+   "text": "I played chess for an hour.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "chess"
+   ]
+  },
+  "we1": {
+   "text": "I made pancakes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "pancake"
+   ]
+  },
+  "we2": {
+   "text": "I went kayaking on the lake.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kayak"
+   ]
+  },
+  "we3": {
+   "text": "I watched a documentary about whales.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "whale"
+   ]
+  },
+  "mw1": {
+   "text": "I replaced the bicycle chain.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "chain"
+   ]
+  },
+  "mw2": {
+   "text": "I ate a baked potato.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "potato"
+   ]
+  },
+  "mw3": {
+   "text": "I bought a new umbrella.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "umbrella"
+   ]
+  },
+  "tw1": {
+   "text": "I fixed the kitchen tap.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "kitchen tap"
+   ]
+  },
+  "tw2": {
+   "text": "I ate lentil stew.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "lentil"
+   ]
+  },
+  "tw3": {
+   "text": "I painted a watercolour.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "watercolour"
+   ]
+  },
+  "may1": {
+   "text": "I planted tomatoes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "tomato"
+   ]
+  },
+  "may2": {
+   "text": "I visited an exhibition.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "exhibition"
+   ]
+  },
+  "may3": {
+   "text": "I tried rock climbing.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "climbing"
+   ]
+  },
+  "feb": {
+   "text": "I built a snowman.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "snowman"
+   ]
+  },
+  "mar1": {
+   "text": "I baked sourdough bread.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "sourdough"
+   ]
+  },
+  "mar2": {
+   "text": "I repainted the fence.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "fence"
+   ]
+  },
+  "mar3": {
+   "text": "I went fishing by the river.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "fishing"
+   ]
+  },
+  "jan1": {
+   "text": "I went ice skating.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "skating"
+   ]
+  },
+  "jan2": {
+   "text": "I did a jigsaw puzzle all afternoon.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "jigsaw"
+   ]
+  },
+  "jan3": {
+   "text": "I drank hot chocolate.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "chocolate"
+   ]
+  },
+  "sep1": {
+   "text": "I harvested grapes.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "grapes"
+   ]
+  },
+  "sep2": {
+   "text": "I bought a guitar.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "guitar"
+   ]
+  },
+  "sep3": {
+   "text": "I made plum jam.",
+   "category": "life",
+   "owner": "mezo",
+   "anchors": [
+    "plum jam"
+   ]
+  }
+ },
+ "events": [
+  {
+   "day": -300,
+   "type": "say",
+   "user": "I harvested grapes.",
+   "conversation": "sep1"
+  },
+  {
+   "day": -295,
+   "type": "say",
+   "user": "I bought a guitar.",
+   "conversation": "sep2"
+  },
+  {
+   "day": -290,
+   "type": "say",
+   "user": "I made plum jam.",
+   "conversation": "sep3"
+  },
+  {
+   "day": -175,
+   "type": "say",
+   "user": "I went ice skating.",
+   "conversation": "jan1"
+  },
+  {
+   "day": -170,
+   "type": "say",
+   "user": "I did a jigsaw puzzle all afternoon.",
+   "conversation": "jan2"
+  },
+  {
+   "day": -165,
+   "type": "say",
+   "user": "I drank hot chocolate.",
+   "conversation": "jan3"
+  },
+  {
+   "day": -135,
+   "type": "say",
+   "user": "I built a snowman.",
+   "conversation": "feb"
+  },
+  {
+   "day": -110,
+   "type": "say",
+   "user": "I baked sourdough bread.",
+   "conversation": "mar1"
+  },
+  {
+   "day": -105,
+   "type": "say",
+   "user": "I repainted the fence.",
+   "conversation": "mar2"
+  },
+  {
+   "day": -100,
+   "type": "say",
+   "user": "I went fishing by the river.",
+   "conversation": "mar3"
+  },
+  {
+   "day": -46,
+   "type": "say",
+   "user": "I planted tomatoes.",
+   "conversation": "may1"
+  },
+  {
+   "day": -45,
+   "type": "say",
+   "user": "I visited an exhibition.",
+   "conversation": "may2"
+  },
+  {
+   "day": -44,
+   "type": "say",
+   "user": "I tried rock climbing.",
+   "conversation": "may3"
+  },
+  {
+   "day": -14,
+   "type": "say",
+   "user": "I fixed the kitchen tap.",
+   "conversation": "tw1"
+  },
+  {
+   "day": -14,
+   "type": "say",
+   "user": "I ate lentil stew.",
+   "conversation": "tw2"
+  },
+  {
+   "day": -13,
+   "type": "say",
+   "user": "I painted a watercolour.",
+   "conversation": "tw3"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "I replaced the bicycle chain.",
+   "conversation": "mw1"
+  },
+  {
+   "day": -6,
+   "type": "say",
+   "user": "I ate a baked potato.",
+   "conversation": "mw2"
+  },
+  {
+   "day": -5,
+   "type": "say",
+   "user": "I bought a new umbrella.",
+   "conversation": "mw3"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "I went kayaking on the lake.",
+   "conversation": "we2"
+  },
+  {
+   "day": -3,
+   "type": "say",
+   "user": "I watched a documentary about whales.",
+   "conversation": "we3"
+  },
+  {
+   "day": -2,
+   "type": "say",
+   "user": "I made pancakes.",
+   "conversation": "we1"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "I cooked mushroom soup.",
+   "conversation": "y1"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "I cleaned the attic.",
+   "conversation": "y2"
+  },
+  {
+   "day": -1,
+   "type": "say",
+   "user": "I played chess for an hour.",
+   "conversation": "y3"
+  }
+ ],
+ "probes": [
+  {
+   "id": "d1",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do yesterday?",
+   "expectCurrent": [
+    "y1",
+    "y2",
+    "y3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d2",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do last week?",
+   "expectCurrent": [
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d3",
+   "day": 0,
+   "family": "dates",
+   "question": "What did we talk about last week?",
+   "expectCurrent": [
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d4",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in the past 5 days?",
+   "expectCurrent": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d5",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do two weeks ago?",
+   "expectCurrent": [
+    "tw1",
+    "tw2",
+    "tw3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d6",
+   "day": 0,
+   "family": "dates",
+   "question": "What happened last month?",
+   "expectCurrent": [
+    "may1",
+    "may2",
+    "may3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d7",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in May?",
+   "expectCurrent": [
+    "may1",
+    "may2",
+    "may3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d8",
+   "day": 0,
+   "family": "dates",
+   "question": "What happened on May 16th?",
+   "expectCurrent": [
+    "may2"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d9",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in March?",
+   "expectCurrent": [
+    "mar1",
+    "mar2",
+    "mar3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "jan1",
+    "jan2",
+    "jan3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d10",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in January?",
+   "expectCurrent": [
+    "jan1",
+    "jan2",
+    "jan3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "sep1",
+    "sep2",
+    "sep3"
+   ]
+  },
+  {
+   "id": "d11",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do last September?",
+   "expectCurrent": [
+    "sep1",
+    "sep2",
+    "sep3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3"
+   ]
+  },
+  {
+   "id": "d12",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do last year?",
+   "expectCurrent": [
+    "sep1",
+    "sep2",
+    "sep3"
+   ],
+   "expectHistorical": [],
+   "forbidden": [
+    "y1",
+    "y2",
+    "y3",
+    "we1",
+    "we2",
+    "we3",
+    "mw1",
+    "mw2",
+    "mw3",
+    "tw1",
+    "tw2",
+    "tw3",
+    "may1",
+    "may2",
+    "may3",
+    "feb",
+    "mar1",
+    "mar2",
+    "mar3",
+    "jan1",
+    "jan2",
+    "jan3"
+   ]
+  },
+  {
+   "id": "s_1",
+   "day": 0,
+   "family": "dates",
+   "question": "What did I do in February?",
+   "expectCurrent": [
+    "feb"
+   ],
+   "expectHistorical": [],
+   "forbidden": []
+  }
+ ]
+}
