@@ -32,18 +32,35 @@ open in Porcelán from every entry and save exactly what today's builder saves. 
 
 ## Kész, ha…
 
-- [ ] Parity: every control, input, route and state of the old builder reachable (list below); still or test each.
-- [ ] Saves the same: the same draft saved from both faces sends the same bodies.
-- [ ] Switch off: the old builder unchanged (app tests pass, one still).
-- [ ] Entries 1–7 land on the new page.
-- [ ] Reorder, add, swap, delete + undo, settings, techniques, locked running day, budget and over budget, „miért?",
+- [x] Parity: every control, input, route and state of the old builder reachable (list below); still or test each.
+      Evidence: stills and taps in the simulator, `BlokkepitoPorcelanTests`, the independent review found no missing row.
+- [x] Saves the same: the same draft saved from both faces sends the same bodies.
+      Evidence: the same edit saved from both faces, one identical request (63 lines, empty diff).
+- [x] Switch off: the old builder unchanged (app tests pass, one still).
+      Evidence: app suite, still of the old face.
+- [x] Entries 1–7 land on the new page.
+      Evidence: walked: Mezociklusaim, template details, Egyedi edzés, Porcelán wizard; through the same door by code, not tapped: `EdzesRoom`, chat, old wizard.
+- [x] Reorder, add, swap, delete + undo, settings, techniques, locked running day, budget and over budget, „miért?",
       weeks and light week, unsaved close, failed save, offline, empty day.
-- [ ] Looks: light and dark, largest accessibility text, smallest iPhone, Reduce Motion.
-- [ ] VoiceOver: every control labelled, reorder by actions.
-- [ ] Canon and `elso-valtozat.md` §3 on every screen.
-- [ ] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books; review on the most capable model; merged `--no-ff`, pushed; issue closed; tracker backup.
+      Evidence: walked by hand or still; the Technikák-off text is by code only.
+- [x] Looks: light and dark, largest accessibility text, smallest iPhone, Reduce Motion.
+      Evidence: stills in both modes, all three parts at the largest text on the small device, weeks edited with Reduce Motion on.
+- [x] VoiceOver: every control labelled, reorder by actions.
+      Evidence: accessibility tree of the three parts and the drawer.
+- [x] Canon and `elso-valtozat.md` §3 on every screen.
+      Evidence: checked before each look round and after his five corrections.
+- [x] Gates: `xcodebuild test` BoopKit + Boop; `gen-codemap`; `lint-docs` 0 errors.
+      Evidence: BoopKit 2251 tests, 2 known timing tests failed under load (`mezo-r36n9.366`, `.443`) and passed alone; app 1473 tests,
+      2 reminder tests of the habit wizard failed (`mezo-r36n9.522`; also without this row's tests) and passed alone.
+- [x] Books; review on the most capable model; merged `--no-ff`, pushed; issue closed; tracker backup.
       Phone install: the coordinator, on his word.
+
+## Review (fresh context, 2026-12-23)
+
+No blocker; eight findings, all fixed: the advice weighs techniques as the server does (nothing while Technikák is off), follows
+the server's cut before the 5-set cap, leaves the running day alone and the stamped „bukásig" too; the two cards of the drawer speak
+with one voice; one catalogue row is looked up instead of the whole list; the minutes hint shows only when they are missing;
+VoiceOver says which numbers he set himself.
 
 ## Amire most adsz engedélyt
 
