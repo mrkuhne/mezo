@@ -155,4 +155,36 @@ struct PTobbiTextTests {
     @Test func anEmptyWorkoutHasNoNumbers() {
         #expect(PTobbiText.workoutFacts(WireCustomWorkout(id: "a", name: "Üres", exercises: [])).isEmpty)
     }
+
+    /// The card counts the exercises and adds up their working sets.
+    @Test func aWorkoutSaysItsExercisesAndSets() throws {
+        let json = """
+        {"id":"a","name":"Húzó nap","exercises":[
+          {"name":"Evezés","muscle":"BACK","warmupSets":0,"workingSets":4,"repMin":8,"repMax":12,"targetRIR":2,"type":"COMPOUND"},
+          {"name":"Bicepsz","muscle":"BICEPS","warmupSets":0,"workingSets":3,"repMin":8,"repMax":12,"targetRIR":2,"type":"ISOLATION"}]}
+        """
+        let w = try JSONDecoder().decode(WireCustomWorkout.self, from: Data(json.utf8))
+        try #require(w.exercises.count == 2)
+        #expect(PTobbiText.workoutFacts(w).map(\.text) == ["2 gyakorlat", "7 sorozat"])
+        #expect(PTobbiText.workoutFacts(w).map(\.symbol) == ["checklist", "square.stack.fill"])
+    }
+
+    /// Yesterday stays yesterday across the new year; a day that cannot be read is shown as it came.
+    @Test func theTitleAcrossTheNewYearAndOnBadInput() {
+        #expect(PTobbiText.dayTitle("2026-12-31", today: "2027-01-01") == "Tegnap, dec.\u{00A0}31.")
+        #expect(PTobbiText.dayTitle("2027-01-01", today: "2027-01-01") == "Ma, jan.\u{00A0}1.")
+        #expect(PTobbiText.dayTitle("nem nap", today: "2026-12-23") == "nem nap")
+    }
+
+    /// An estimated energy says so on the card, in writing and aloud; under a tonne the weight is in kilos.
+    @Test func aCardSaysAboutAndKilos() throws {
+        var gym = try #require(try gymAndRun.blocks.first { $0.kind == .gym })
+        gym.energy = .init(kcal: 300, source: .estimate)
+        gym.volumeKg = 640
+        let f = PTobbiText.cardFacts(gym)
+        #expect(f[1].text == "kb. 300 kcal")
+        #expect(f[1].spoken == "körülbelül 300 kilokalória")
+        #expect(f[2].text == NapiMozgasPage.weight(640))
+        #expect(f[2].spoken.hasSuffix("kiló megmozgatva"))
+    }
 }

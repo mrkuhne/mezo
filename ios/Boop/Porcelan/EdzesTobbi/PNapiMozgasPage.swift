@@ -22,7 +22,12 @@ struct PNapiMozgasPage: View {
     var body: some View {
         PNapiMozgasView(date: store.date, state: store.state, marks: marks, onBack: onBack, onPick: onPick,
                         onRetry: { Task { await store.load() } })
-            .task(id: store.date) { await store.load() }
+            .task(id: store.date) {
+                // Coming back from a workout's page starts this again: a day that is already fresh is not read twice
+                // (the read would first show it as „a legutóbb látott adat").
+                if case .loaded(_, stale: false) = store.state { return }
+                await store.load()
+            }
     }
 }
 
@@ -162,11 +167,13 @@ struct PNapiMozgasView: View {
 struct PNapiMozgasFactLine: View {
     let fact: PTobbiFact
     var size: CGFloat = 17
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         HStack(spacing: 8) {
             PCSymbol(fact.symbol, size: PTobbiText.markSize(fact.symbol, size)).frame(width: size + 8).accessibilityHidden(true)
             Text(fact.text).font(PCFont.number(size, .semibold, relativeTo: .headline)).monospacedDigit().foregroundStyle(PC.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
+                .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.7)
+                .multilineTextAlignment(.leading)
         }
     }
 }

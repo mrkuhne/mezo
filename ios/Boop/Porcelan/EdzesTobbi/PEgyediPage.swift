@@ -30,13 +30,16 @@ struct PEgyediPage: View {
     var onNew: () -> Void = {}
     var onRetry: () -> Void = {}
 
+    /// What a custom workout is: said in every state, as the old page's line under the title was.
+    static let about = "A blokkon kívül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem."
+
     var body: some View {
         PMcPage(title: "Egyedi edzés", onBack: onBack) {
             EmptyView()
         } content: {
             switch state {
             case .loading:
-                lead(title: "Saját edzéseid", line: nil)
+                lead(title: "Saját edzéseid", line: Self.about)
                 VStack(spacing: PC.gap) {
                     PCBone(height: 96, radius: PC.tileRadius).pcWide()
                     PCBone(height: 96, radius: PC.tileRadius).pcWide()
@@ -44,14 +47,15 @@ struct PEgyediPage: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Töltöm az edzéseidet")
             case .problem(let text):
-                lead(title: "Saját edzéseid", line: nil)
+                lead(title: "Saját edzéseid", line: Self.about)
                 PAloldalRetry(text: text, action: onRetry)
             case .loaded(let workouts) where workouts.isEmpty:
                 lead(title: "Még nincs saját edzésed",
-                     line: "Adj neki nevet, válaszd ki a gyakorlatokat, és már indíthatod is.")
+                     line: "Adj neki nevet, válaszd ki a gyakorlatokat, és már indíthatod is: a blokkon kívül, bármikor. "
+                        + "A súlyokat és a rekordokat ugyanúgy megjegyzem.")
             case .loaded(let workouts):
                 lead(title: "Saját edzéseid",
-                     line: "A blokkon kívül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.")
+                     line: Self.about)
                 LazyVStack(spacing: PC.gap) {
                     ForEach(workouts) { w in
                         PEgyediCard(workout: w, facts: wire.first { $0.id == w.id }.map(PTobbiText.workoutFacts) ?? [],

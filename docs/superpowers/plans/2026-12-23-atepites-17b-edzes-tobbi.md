@@ -25,7 +25,7 @@ The switch sits **inside the old view's body**, so every caller lands on the new
 |---|---|---|
 | Edzés page, round button „Aznapi mozgás" (today after a workout, or a past day with movement) | `actions.movement` → `fulLayer = .movement` → `NapiMozgasPage.body` | simulator walk, full app on sample data |
 | Old Edzés page's „Aznapi mozgás" (a rebuilt page never shows it, but the door is the same) | same view | same body switch |
-| Debug root `-previewNapiMozgas` | `NapiMozgasPage` | still, switch on and off |
+| Debug root `-previewNapiMozgas` | `NapiMozgasPage` | still, switch on and off (that root has no navigation stack, so a workout's own page opens only from the app or from `-previewTobbi`) |
 | Edzés page door „Egyedi edzés" | `fulLayer = .custom` → `EdzesFulCustomLayer.body` | simulator walk |
 | Chat button `sajat_edzes` (both shells) | `router.ownWorkoutAsked` → Edzés tab → `.custom` → same view | by code: one door, the same view |
 
@@ -81,7 +81,7 @@ with the note „A legutóbb látott adat…"); a day without a workout; a past 
 |---|---|---|---|
 | 1 | Back | elöl | head |
 | 2 | Page title „Egyedi edzés" | elöl | head |
-| 3 | The explaining line under the title | elöl | lead card („A blokkon kívül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem.") |
+| 3 | The explaining line under the title | elöl | lead card, in every state („A blokkon kívül, bármikor. A súlyokat és a rekordokat ugyanúgy megjegyzem."; in the empty state it closes the sentence about how to make the first one) |
 | 4 | „Új saját edzés" + „Összeállítom" button | elöl | one button pinned at the bottom: „Új saját edzés" |
 | 5 | Its explaining text („Adj neki nevet, …") | **elhagynám** when he already has workouts | shown in the empty state, where it is the way forward |
 | 6 | Section title „Saját edzéseim" | **elhagynám** | the lead card says „Saját edzéseid" |
