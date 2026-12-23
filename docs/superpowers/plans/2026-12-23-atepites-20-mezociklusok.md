@@ -96,15 +96,15 @@ Ticked on home, library, details, report and weekly review: 1, 2, 3, 4, 5, 6, 7,
 
 ## Kész, ha…
 
-- [ ] Parity: all 115 rows reachable or dropped by him, with a still or a test.
-- [ ] Running, planned, finished, discarded, paused and no block; first week with little data; light week.
-- [ ] Weekly review: every card and answer, accept all, keep all, take an answer back, finish, already applied, empty, error.
-- [ ] Report with missing data; evaluation pending, off, failed. Loading, error, offline on every page.
-- [ ] Entries with the switch on: Edzés tile, library, old area page and its weekly card, home's weekly card, report from details.
-- [ ] Switch off: old look unchanged (tests, one still).
-- [ ] Light and dark, largest text, smallest iPhone, Reduce Motion, VoiceOver labels; charts said in words.
-- [ ] No page scrolls past its content (found and fixed in the first cut: an empty foot took a whole screen).
-- [ ] BoopKit and app tests, codemap, lint-docs 0 errors; fresh-context review done.
+- [x] Parity: all 115 rows reachable or dropped by him, with a still or a test.
+- [x] Running, planned, finished, discarded, paused and no block; first week with little data; light week.
+- [x] Weekly review: every card and answer, accept all, keep all, take an answer back, finish, already applied, empty, error.
+- [x] Report with missing data; evaluation pending, off, failed. Loading, error, offline on every page.
+- [x] Entries with the switch on: Edzés tile, library, old area page and its weekly card, home's weekly card, report from details.
+- [x] Switch off: old look unchanged (tests, one still).
+- [x] Light and dark, largest text, smallest iPhone, Reduce Motion, VoiceOver labels; charts said in words.
+- [x] No page scrolls past its content (found and fixed in the first cut: an empty foot took a whole screen).
+- [x] BoopKit and app tests, codemap, lint-docs 0 errors; fresh-context review done.
 - [ ] Books, merge, push, issue closed, backup, simulator deleted. Phone install: the coordinator, on his word.
 
 ## Amire most adsz engedélyt
@@ -130,3 +130,6 @@ Ticked on home, library, details, report and weekly review: 1, 2, 3, 4, 5, 6, 7,
   running or paused block, how often a template has run, „nincs jelentés” on a closed run, the finished weeks in the report.
 - The home's rows wait up to 1.5 seconds for the weekly card, and a late card comes under them.
 - The weekly proposal is read again after a resume, and a closed run tints only the weeks it really finished.
+- The weekly review froze for seconds at its first opening when the computer was very busy. Cause: a page opened with
+  `navigationDestination(isPresented:)` from a page that was itself pushed. The review and the report now open by item
+  (1 of 20 openings under the same extreme load, about 18 of 22 before); the rest is `mezo-r36n9.521`.

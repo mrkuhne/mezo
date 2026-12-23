@@ -2752,6 +2752,9 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Weekly proposal on the home:** `loadWeekReview` runs at every arrival and whenever `PMcWords.reviewKey` changes (nil while
   paused, because a paused and a running block share an id). A fresh answer never replaces a model that is sending, was answered
   or is open meanwhile. `PMcReviewPlace` keeps the rows from moving: a bone for 1.5 s, then a late card goes under them.
+- **Pages over a pushed page open by item:** `reviewRoute` and `MezoReportRoute` with `navigationDestination(item:)`, never
+  `isPresented:`: on a page that was itself pushed, that form froze the first opening for seconds on a busy machine (about 18 of 22
+  openings under load, 1 of 20 by item). Other uses in the app: `mezo-r36n9.521`.
 - **The bar:** `pcOwnFoot()` (`PCOwnFoot.swift`) adds the page to `PCChromeState.footed`; `PorcelanShell` hides the bar while it is
   not empty. Needed on pages pushed **inside** a tab, which are not `ShellPage`s; the home and the details put it on
   `BlockBuilderPage` too.
