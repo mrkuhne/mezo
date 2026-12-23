@@ -38,6 +38,13 @@ meals per day (Rutin off); loading and load error.
 Order carbohydrate, protein, fat (#303) · water in litres, same 100 ml step · the shares as one bar · the caffeine time
 on a wheel in a shorter sheet · a split that does not add up says so instead of „Számolom…" over old numbers.
 
+## Added at the look round (owner, 2026-12-23): the wizard's ratio step
+
+He opened it from „Kaja beállítások" and asked for: the list first; the ring with the macros over „Tovább", in sight
+while scrolling; no grams on the cards, the coloured bars stay; title „Milyen arányokat szeretnél megcélozni?"; no
+„Étel" label and no line under the title. Both looks (`PRVMacroRing`, `RTAranyRing`). The reason for the recommended
+style, which stood under the title in the new look, moved into the recommended card, where the old look has it.
+
 ## New patterns
 
 `PDietMacroBar` (one bar cut by share, the percent in the piece) and `PFoodScaleGroup` (picture + name over a ruler).
@@ -55,4 +62,4 @@ on a wheel in a shorter sheet · a split that does not add up says so instead of
 ## Amire most adsz engedélyt
 
 Merge to main and push; the small edit in Testadatok's file (two sheets and a review hook) and the sample-data hook in
-`PreviewTransport.swift`; the four dropped rows. No picture spend (0 USD), no server or data change, no phone install.
+`PreviewTransport.swift`; the ratio step of the Rutin wizard in both looks; the four dropped rows. No picture spend (0 USD), no server or data change, no phone install.
