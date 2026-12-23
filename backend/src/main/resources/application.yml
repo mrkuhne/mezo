@@ -1452,6 +1452,9 @@ mezo:
       backfill: ${MEZO_ATLAS_LABEL_BACKFILL:false}
       batch: 20
       lines-per-day: ${MEZO_ATLAS_LABEL_LINES_PER_DAY:600}
+      # asked at most this often about one line, then the words alone decide; the wait after a failed call
+      max-tries: 3
+      retry-delay: 15m
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same

@@ -141,4 +141,15 @@ class SensitivityTest {
                 .isFalse();
         assertThat(OpenAreas.NONE.allowsObservation("special", "A barátaival templomba jár.")).isFalse();
     }
+
+    @org.junit.jupiter.api.Test
+    void testAllowedLines_shouldLeaveOutOnlyTheClosedSentences_whenABlockIsMixed() {
+        String block = "# Hét\n- 2026-03-01: Reggel futott. Este összeveszett a feleségével.\n"
+                + "- Vasárnap templomban volt.\n\n- Új polcot szerelt fel.";
+        assertThat(OpenAreas.NONE.allowedLines(block))
+                .isEqualTo("# Hét\n- 2026-03-01: Reggel futott.\n\n- Új polcot szerelt fel.");
+        assertThat(OpenAreas.ALL.allowedLines(block)).isSameAs(block);
+        assertThat(OpenAreas.NONE.allowedLines("")).isEmpty();
+        assertThat(OpenAreas.NONE.allowedLines(null)).isNull();
+    }
 }

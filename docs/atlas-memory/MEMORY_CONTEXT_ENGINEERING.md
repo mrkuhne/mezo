@@ -121,3 +121,19 @@ summary is **not** dropped because its day is in the conversation: it also holds
 
 **The manifest** (`ai_message.context_manifest`, `MEMORY_DATA_MODEL.md`): depth, sizes and ids of what the answer was
 given, without any text.
+
+## What the question asks for (4.2, `mezo-r36n9.485.13`, switch `mezo.companion.atlas.query-intent`)
+
+Decided in code (`context/QueryIntent`, `context/RelativeDates`), Hungarian and English, no model call. A miss only
+means the search works as before 4.2. Off: byte-identical.
+
+- **Named period.** „múlt héten”, „májusban”, "in March", „az elmúlt 3 napban” → a window in the user's own calendar,
+  one day wider on both sides. Only dated memories inside it come back. Fewer than 3 hits: the unbounded search follows
+  and the window only ranks. A vague word („mostanában”, „régebben”) never leaves anything out, it only ranks.
+- **Now or then.** A question about now ranks an old chat turn that holds a replaced value last. A question about the
+  past also gets the earlier versions of a fact (needs `change-history`), marked „akkor igaz volt”.
+- **Topics.** The labels of 4.2 (`edzes · etkezes · alvas · egeszseg · kapcsolatok · munka · szabadido`) give a small
+  boost to memories of the question's subject. They never filter.
+
+`RecallScope` applies all of it before the ranking, together with the sensitivity rule
+(`MEMORY_SECURITY_AND_PRIVACY.md` §Sensitive memories).

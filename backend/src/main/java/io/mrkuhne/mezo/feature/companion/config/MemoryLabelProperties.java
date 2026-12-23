@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.config;
 
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
@@ -9,10 +10,14 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param batch       lines one model call reads
  * @param linesPerDay the hard cost limit: lines sent to the model in one day, whatever is waiting
+ * @param maxTries    calls about one line before it is left to the words (until the next start of the server)
+ * @param retryDelay  after a failed call the next try waits this long
  */
 @ConfigurationProperties("mezo.companion.memory-labels")
 public record MemoryLabelProperties(
         @DefaultValue("false") boolean backfill,
         @DefaultValue("20") int batch,
-        @DefaultValue("600") int linesPerDay) {
+        @DefaultValue("600") int linesPerDay,
+        @DefaultValue("3") int maxTries,
+        @DefaultValue("15m") Duration retryDelay) {
 }

@@ -11,7 +11,6 @@ import io.mrkuhne.mezo.feature.companion.repository.MemoryLabelQuery.Line;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
-import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
@@ -59,11 +58,6 @@ public class MemoryLabeller {
         Válaszolj KIZÁRÓLAG JSON tömbbel, minden sorhoz egy elem:
         [{"n":1,"sensitivity":"none","topic":"edzes"}]""";
 
-    /** Calls about one line before it is left to the words (until the next start of the server). */
-    private static final int MAX_TRIES = 3;
-    /** After a failed call the next tries wait this long. */
-    private static final Duration BACKOFF = Duration.ofMinutes(15);
-
     private final AtlasMemoryProperties atlas;
     private final MemoryLabelProperties properties;
     private final MemoryLabelQuery query;
@@ -93,8 +87,8 @@ public class MemoryLabeller {
             try {
                 labelled[0] += label(user.getId(), now);
             } catch (RuntimeException e) {
-                waitUntil = now.plus(BACKOFF);
-                log.warn("Memory labels: a batch failed, the next try waits {}: {}", BACKOFF, MemoryJobs.describe(e));
+                waitUntil = now.plus(properties.retryDelay());
+                log.warn("Memory labels: a batch failed, the next try waits {}: {}", properties.retryDelay(), MemoryJobs.describe(e));
             }
         });
         if (labelled[0] > 0) {
@@ -138,7 +132,7 @@ public class MemoryLabeller {
         int asked = room + tries.size();
         List<Line> lines = new ArrayList<>(query.unlabelledFacts(user, asked));
         lines.addAll(query.unlabelledItems(user, asked));
-        return lines.stream().filter(line -> tries.getOrDefault(line.id(), 0) < MAX_TRIES)
+        return lines.stream().filter(line -> tries.getOrDefault(line.id(), 0) < properties.maxTries())
                 .filter(line -> !learningPause.isPausedAt(user, line.createdAt())).limit(room).toList();
     }
 
