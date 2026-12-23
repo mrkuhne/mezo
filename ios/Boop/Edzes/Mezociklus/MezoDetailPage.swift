@@ -15,20 +15,24 @@ struct MezoDetailPage: View {
     let onStarted: (String) -> Void
     /// It is gone: the caller closes the page and says this line.
     var onDeleted: (String) -> Void = { _ in }
-    @State private var confirmStart = false
-    @State private var showReport = false
+    @State var confirmStart = false
+    @State var showReport = false
     @State private var editor: MezoEditorCover?
-    @State private var openingEditor = false
-    @State private var menu = false
-    @State private var deleting: MezoDeleteRequest?
+    @State var openingEditor = false
+    @State var menu = false
+    @State var deleting: MezoDeleteRequest?
     /// The day cards grow with the text size, so a large Dynamic Type never cuts the day's name.
     @ScaledMetric(relativeTo: .body) private var dayCardHeight: CGFloat = 150
     private let vh = VKHue.terheles
 
-    private var closed: Bool { card.kind == .closed }
-    private var report: WireReport? { card.blockId.flatMap { model.reports[$0] } }
+    var closed: Bool { card.kind == .closed }
+    var report: WireReport? { card.blockId.flatMap { model.reports[$0] } }
 
-    var body: some View {
+    @ViewBuilder private var face: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace.vkPageBar(onBack: onBack) }
+    }
+
+    private var classicFace: some View {
         ZStack(alignment: .bottom) {
             VK.ground.ignoresSafeArea()
             ScrollView {
@@ -51,9 +55,12 @@ struct MezoDetailPage: View {
             .scrollIndicators(.hidden)
             actionBar
         }
+    }
+
+    var body: some View {
+        face
         .vkScheme()
-        .vkPageBar(onBack: onBack)
-        .sheet(isPresented: $menu) { menuSheet }
+        .sheet(isPresented: $menu) { if PorcelanLook.on { porcelainMenu } else { menuSheet } }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
             Button(card.kind == .planned ? "Indítás ma" : "Indítás") { start() }
@@ -230,7 +237,7 @@ struct MezoDetailPage: View {
 
     // MARK: bottom bar
 
-    private var primaryTitle: String {
+    var primaryTitle: String {
         switch card.kind {
         case .closed: "Újrafuttatás"
         case .planned: "Indítás ma"
@@ -267,7 +274,7 @@ struct MezoDetailPage: View {
             .ignoresSafeArea(edges: .bottom))
     }
 
-    private var deleteSub: String {
+    var deleteSub: String {
         switch card.kind {
         case .template: "A belőle futott mezociklusok megmaradnak"
         case .planned: "Még nem indult el, semmi nem vész el"
@@ -326,7 +333,7 @@ struct MezoDetailPage: View {
         }
     }
 
-    private func openEditor() {
+    func openEditor() {
         openingEditor = true
         Task {
             if let m = await mezoEditor(for: card, plan: plan) { editor = MezoEditorCover(model: m) }

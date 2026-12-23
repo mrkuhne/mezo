@@ -10,10 +10,14 @@ struct WeekReviewDeck: View {
     @State var model: WeekReviewModel
     let onClose: () -> Void
     /// DEBUG review: `-previewBlokkCard N` opens the deck on card N.
-    @State private var index = UserDefaults.standard.integer(forKey: "previewBlokkCard")
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State var index = UserDefaults.standard.integer(forKey: "previewBlokkCard")
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
-    var body: some View {
+    @ViewBuilder private var face: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    private var classicFace: some View {
         Group {
             switch model.phase {
             case .loading:
@@ -27,6 +31,10 @@ struct WeekReviewDeck: View {
                 if let review = model.review { deck(review) }
             }
         }
+    }
+
+    var body: some View {
+        face
         .task { if model.phase == .loading, model.review == nil { await model.load() } }
         .vkScheme()
     }
@@ -533,9 +541,13 @@ struct WeekReviewEntrance: View {
     let model: WeekReviewModel
     let hue: Hue
     let openReview: @MainActor @Sendable () -> Void
-    @State private var accepting = false
+    @State var accepting = false
 
     var body: some View {
+        if PorcelanLook.on { porcelainFace } else { classicFace }
+    }
+
+    private var classicFace: some View {
         VStack(alignment: .leading, spacing: 14) {
             if model.phase == .ready, let review = model.review {
                 if review.isOpen {
@@ -563,7 +575,7 @@ struct WeekReviewEntrance: View {
     }
 
     /// „Egy-egy sorozattal több a hátra, két gyakorlatnál nő a súly."
-    private func summary(_ review: WeekReview) -> String {
+    func summary(_ review: WeekReview) -> String {
         let sets = review.lines.filter { if case .sets = $0.kind { true } else { false } }.count
         let weight = review.lines.filter { if case .weight = $0.kind { true } else { false } }.count
         let reps = review.lines.filter { if case .reps = $0.kind { true } else { false } }.count
