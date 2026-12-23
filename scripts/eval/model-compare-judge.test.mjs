@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA, claudeVerdictSchema, claudeCostOf, judgeRoute,
-  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL } from './model-compare-judge.mjs';
+  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry, defaultVia } from './model-compare-judge.mjs';
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
@@ -143,4 +143,27 @@ test('theJudgeIsToldToApplyTheFactsCapLiterally', () => {
   const { system } = blindItem(byArm, { feature: 'proactive_feed', rubric, personaSummary: 'p', random: rng(1) });
   assert.match(system, /facts score is 1/);
   assert.match(system, /Write each note in Hungarian/);
+});
+
+test('anIncompleteVerdictIsAskedAgainAndEveryAttemptIsPaidFor', async () => {
+  const score = (label) => ({ label, facts: 5, rules: 5, useful: 5, hungarian: 5, note: 'n' });
+  const answers = [{ text: JSON.stringify({ scores: [score('A')] }), costUsd: 0.5 },
+    { text: JSON.stringify({ scores: [score('A'), score('B')] }), costUsd: 0.25 }];
+  let calls = 0;
+  const verdict = await judgeWithRetry(async () => answers[calls++], ['A', 'B']);
+  assert.equal(calls, 2);
+  assert.equal(verdict.costUsd, 0.75);
+  assert.deepEqual(Object.keys(verdict.byLabel), ['A', 'B']);
+});
+
+test('aVerdictThatStaysIncompleteFailsWithItsReasonAfterThreeAttempts', async () => {
+  let calls = 0;
+  await assert.rejects(judgeWithRetry(async () => { calls++; return { text: '{"scores":[]}', costUsd: 0.1 }; }, ['A']),
+    /missing label\(s\) A \(3 attempts\)/);
+  assert.equal(calls, 3);
+});
+
+test('aClaudeJudgeRunsOnTheSubscriptionUnlessToldOtherwise', () => {
+  assert.equal(judgeRoute(DEFAULT_JUDGE_MODEL, defaultVia(DEFAULT_JUDGE_MODEL)), 'subscription');
+  assert.equal(judgeRoute('gpt-6.2-sol', defaultVia('gpt-6.2-sol')), 'openai');
 });

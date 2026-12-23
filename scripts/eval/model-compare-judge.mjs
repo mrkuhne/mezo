@@ -7,10 +7,11 @@
 //        [--model claude-opus-5-5] [--via api|subscription] [--effort medium] [--repass 0.2] [--seed 466]
 //        [--out judge.jsonl]
 //
-// The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507). The model name picks the provider: claude-* goes
-// to the Anthropic API (ANTHROPIC_API_KEY), gpt-* to OpenAI (OPENAI_API_KEY). --via subscription sends a Claude model
-// through the local `claude` CLI on the owner's subscription instead (no API cost; the CLI must be logged in with
-// `env -u ANTHROPIC_API_KEY claude auth login` and new enough to know the model: 2.1.258 reaches claude-opus-5 only).
+// The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507), and since 2026-12-23 (mezo-r36n9.524) a Claude
+// judge goes through the local `claude` CLI on the owner's subscription: no API cost, the same verdicts as the API. The
+// CLI must be logged in (`env -u ANTHROPIC_API_KEY claude auth login`) and new enough to know the model (2.1.280 for
+// claude-opus-5-5). --via api sends it to the Anthropic API instead (ANTHROPIC_API_KEY); gpt-* always goes to OpenAI
+// (OPENAI_API_KEY).
 import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
@@ -25,6 +26,11 @@ export const JUDGE_PRICES = { 'gpt-6.3-astra': { input: 8, cached: 0.4, output: 
   'gpt-6.2-sol': { input: 2, cached: 0.1, output: 10 },
   'claude-opus-5-5': { input: 4, cached: 0.2, cacheWrite: 5, output: 20 },
   'claude-sonnet-5-5': { input: 2, cached: 0.1, cacheWrite: 2.5, output: 10 } };
+
+/** Where a judge runs when --via is not given: Claude on the owner's subscription, everything else on its API. */
+export function defaultVia(model) {
+  return model.startsWith('claude-') ? 'subscription' : 'api';
+}
 
 /** Which way a judge call goes: the model name picks the API, `--via subscription` the local CLI (Claude only). */
 export function judgeRoute(model, via = 'api') {
@@ -311,6 +317,24 @@ function callSubscription(request) {
 
 const CALLERS = { openai: callOpenAi, anthropic: callAnthropic, subscription: callSubscription };
 
+/**
+ * One verdict, asked again when it does not hold up: the schema cannot demand one score per answer, and a judge
+ * sometimes returns fewer (seen on the subscription route, mezo-r36n9.524). Every attempt's cost is counted.
+ */
+export async function judgeWithRetry(call, labels, attempts = 3) {
+  let costUsd = 0;
+  for (let attempt = 1; ; attempt++) {
+    const response = await call();
+    costUsd += response.costUsd;
+    try {
+      return { byLabel: parseVerdict(response.text, labels), costUsd };
+    } catch (e) {
+      if (attempt >= attempts) throw new Error(`${e.message} (${attempts} attempts)`);
+      console.error(`judge verdict rejected (${e.message}); asking again`);
+    }
+  }
+}
+
 function args(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -354,7 +378,7 @@ async function main() {
   const root = path.resolve(a.root ?? 'backend/target/eval/model-compare');
   const cap = Number(a.cap ?? 15);
   const model = a.model ?? DEFAULT_JUDGE_MODEL;
-  const route = judgeRoute(model, a.via);
+  const route = judgeRoute(model, a.via ?? defaultVia(model));
   if (route !== 'subscription' && !JUDGE_PRICES[model]) throw new Error(`no price for judge model ${model}`);
   // Claude checks the arithmetic on `medium`; the OpenAI judges ran on `low` (kept, so old runs repeat as they were).
   const effort = a.effort ?? (route === 'openai' ? 'low' : 'medium');
@@ -398,11 +422,10 @@ async function main() {
           process.exitCode = 3;
           return;
         }
-        const response = await CALLERS[route]({ model, effort, ...blind });
-        const judgeCostUsd = response.costUsd;
+        const { byLabel, costUsd: judgeCostUsd } = await judgeWithRetry(
+          () => CALLERS[route]({ model, effort, ...blind }), blind.labels);
         spent += judgeCostUsd;
         estimate = Math.max(estimate, judgeCostUsd * 1.5);
-        const byLabel = parseVerdict(response.text, blind.labels);
         const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
         fs.appendFileSync(out, `${JSON.stringify({ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]),
           scores, judgeModel: model, judgeVia: route, judgeEffort: effort, judgeCostUsd })}\n`);

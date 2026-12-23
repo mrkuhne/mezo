@@ -17,9 +17,10 @@ CAP_SET=false
 OPENAI_CAP=10
 OPENAI_BUFFER=0.5
 OPENAI_JUDGE_RESERVE=3
-# The judge is Claude (owner, 2026-12-18, mezo-r36n9.507): --judge-via subscription uses the local claude CLI instead of API credit.
+# The judge is Claude (owner, 2026-12-18, mezo-r36n9.507), on the owner's subscription through the local claude CLI
+# (mezo-r36n9.524); --judge-via api uses API credit instead. Empty = the judge script's default for the model.
 JUDGE_MODEL=claude-opus-5-5
-JUDGE_VIA=api
+JUDGE_VIA=
 JUDGE_RESERVE=7.5
 MODE=full
 ROOT_OVERRIDE=
@@ -113,7 +114,7 @@ if [[ "$MODE" == dry || "$MODE" == claude-dry ]]; then
   else
     run_arm L6 2 0.5
   fi
-  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 1 --repass 0 --model "$JUDGE_MODEL" --via "$JUDGE_VIA" || echo "!! judge stopped"
+  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap 0.5 --limit 1 --repass 0 --model "$JUDGE_MODEL" ${JUDGE_VIA:+--via "$JUDGE_VIA"} || echo "!! judge stopped"
   node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$PUBLISH/volumes.json"
   echo "dry run spend: $(spent) USD"
   rm -rf "$ROOT-dry" && mv "$ROOT" "$ROOT-dry"
@@ -150,7 +151,7 @@ if [[ "$MODE" == full || "$MODE" == claude || "$MODE" == claude-retest ]]; then
   if [[ "$MODE" == claude* && "$JUDGE_MODEL" == gpt-* ]]; then
     judge_cap="$(node -e "console.log(Math.min($CAP, $(spent) + Math.max(0, $OPENAI_CAP - $OPENAI_BUFFER - $(openai_spent))).toFixed(4))")"
   fi
-  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap "$judge_cap" --model "$JUDGE_MODEL" --via "$JUDGE_VIA" || echo "!! judge stopped (exit $?)"
+  node "$REPO/scripts/eval/model-compare-judge.mjs" --root "$ROOT" --cap "$judge_cap" --model "$JUDGE_MODEL" ${JUDGE_VIA:+--via "$JUDGE_VIA"} || echo "!! judge stopped (exit $?)"
 fi
 
 node "$REPO/scripts/eval/model-compare-report.mjs" --root "$ROOT" --volumes "$REPO/docs/superpowers/research/ai-modell-osszevetes/volumes.json" --publish "$PUBLISH"
