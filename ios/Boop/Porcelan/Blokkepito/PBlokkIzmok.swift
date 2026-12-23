@@ -366,7 +366,10 @@ struct PBlokkMuscleSheet: View {
                         Text(model.proposalOnlyOnLockedDay(muscle) ? PBlokkText.proposalLocked : PBlokkText.proposalNeedsNew)
                             .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     } else {
-                        Text("Így kerülne a helyére").font(PCFont.tile).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                        HStack(spacing: 10) {
+                            PCGlyphSeat("target", hue: PBlokk.hue, size: 36)
+                            Text("Így kerülne a helyére").font(PCFont.tile).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
+                        }
                         PBlokkChanges(changes: changes)
                         Text(PBlokkText.proposalRule).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                         PBlokkWordButton("Elfogadom", filled: true) { withAnimation(reduceMotion ? nil : .snappy) { model.applyProposal(muscle) } }

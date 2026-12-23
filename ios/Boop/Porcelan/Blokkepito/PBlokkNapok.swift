@@ -367,12 +367,9 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
         let warn = capped || warnings.contains { $0.kind == .sets }
         return HStack(spacing: 0) {
             PCRoundButton("minus", label: "Kevesebb sorozat") { step(-1) }
-            VStack(spacing: 0) {
-                Text("\(exercise.sets)").font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(warn ? PC.worseText : PC.ink)
-                    .contentTransition(.numericText())
-                word("sorozat", own: exercise.overrides.contains("workingSets"))
-            }
-            .frame(maxWidth: .infinity)
+            value("\(exercise.sets)", "sorozat", own: exercise.overrides.contains("workingSets"), warn: warn)
+                .contentTransition(.numericText())
+                .frame(maxWidth: .infinity)
             PCRoundButton("plus", label: "Több sorozat") { step(1) }
         }
         .padding(4)
@@ -388,33 +385,29 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
     private var values: some View {
         let r = PBlokkText.reserve(exercise.targetRIR)
         return Button(action: settings) {
-            HStack(spacing: 4) {
+            VStack(alignment: .leading, spacing: 2) {
                 value("\(exercise.repMin)–\(exercise.repMax)", "ismétlés", own: exercise.overrides.contains("repRange"),
                       warn: warnings.contains { $0.kind == .reps })
-                value(r.value, r.word, own: exercise.overrides.contains("targetRir"), warn: exercise.targetRIR == 0)
+                value(exercise.targetRIR == 0 ? "" : r.value, r.word, own: exercise.overrides.contains("targetRir"), warn: exercise.targetRIR == 0)
             }
-            .frame(maxWidth: .infinity, minHeight: 52).contentShape(Rectangle())
+            .padding(.leading, 14)
+            .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
         .accessibilityLabel("\(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")")
         .accessibilityHint("Koppints az átállításhoz")
     }
 
+    /// The number and its unit on one line; the dot marks a value he set himself. No number = the word alone.
     private func value(_ v: String, _ w: String, own: Bool, warn: Bool) -> some View {
-        VStack(spacing: 0) {
-            Text(v).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(warn ? PC.worseText : PC.ink)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            word(w, own: own)
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            if !v.isEmpty {
+                Text(v).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(warn ? PC.worseText : PC.ink)
+            }
+            Text(w).font(.system(.subheadline, design: .rounded)).foregroundStyle(warn && v.isEmpty ? PC.worseText : PC.ink)
+            if own { Circle().fill(PC.action).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 } }
         }
-        .frame(maxWidth: .infinity)
-    }
-
-    /// The unit under a number; the dot marks a value he set himself.
-    private func word(_ t: String, own: Bool) -> some View {
-        HStack(spacing: 4) {
-            if own { Circle().fill(PC.action).frame(width: 5, height: 5) }
-            Text(t).font(.system(.caption, design: .rounded)).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.7)
-        }
+        .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private var chip: some View {
