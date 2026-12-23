@@ -188,8 +188,8 @@ struct PRVFill: View {
             ForEach(d.fillDrafts) { card($0) }
         }
         .sheet(item: $reviewing) { f in
-            RTFillReview(food: d.food, profile: d.sensitivity, draft: f.draft) { saved in d.keepFilled(f.id, saved: saved); reviewing = nil }
-                .vkSheetStyle([.large])
+            PRVFillReview(food: d.food, profile: d.sensitivity, draft: f.draft) { saved in d.keepFilled(f.id, saved: saved); reviewing = nil }
+                .pcSheetStyle([.large])
         }
     }
 
@@ -215,6 +215,32 @@ struct PRVFill: View {
     @ViewBuilder private func buttons(_ f: RTFillDraft) -> some View {
         PCSecondaryButton("Átnézem") { reviewing = f }
         PCSecondaryButton("Elvetem", destructive: true) { d.dropFilled(f.id) }
+    }
+}
+
+/// „Átnézem": the recipe Atlas wrote, on the Receptek area's own review. Closing keeps the draft on the page, so it asks
+/// nothing; a save on its way finishes first.
+struct PRVFillReview: View {
+    @State private var model: RecipeImportModel
+    let profile: SensitivityProfile?
+    let onSaved: (Recipe) -> Void
+    @Environment(\.dismiss) private var dismiss
+
+    init(food: FoodClient?, profile: SensitivityProfile?, draft: WorkshopDraft, onSaved: @escaping (Recipe) -> Void) {
+        _model = State(initialValue: RecipeImportModel(mode: .text, food: food, review: RecipeReview(workshop: draft), eyebrow: "ATLAS RECEPTJE"))
+        self.profile = profile; self.onSaved = onSaved
+    }
+
+    var body: some View {
+        PCSheetPage("Új recept", onClose: { if !model.saving { dismiss() } }) {
+            PRecipeReview(model: model, profile: profile)
+        } foot: {
+            PRecipeReviewFoot(model: model, onSaved: onSaved)
+        }
+        .environment(\.pcSkin, .etel)
+        .pRecipeTypingRoom()
+        .interactiveDismissDisabled(model.saving)
+        .reviewFoodForm(model, profile: profile)
     }
 }
 

@@ -2706,7 +2706,8 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   with their split drawn, own ratio with `PCScale`; Hatás: the week as columns; the Étel show page `pc-ind-konyha`;
   Étkezés: the verdict on his day, 3–6 keys), `PRVCelok.swift` (goals, the „Napi célok és korlátok" sheet,
   sensitivities, supplements with their dose split and evidence sheet, own supplement form), `PRVReceptek.swift` (the
-  picked recipes, the fill and workshop sheets, Kamra), `PRVMenu.swift` (day keys, the day against its target, swap =
+  picked recipes, the fill card whose „Átnézem" is `PRVFillReview` = row 14b's `PRecipeReview` + `PRecipeReviewFoot`
+  without the log-today way, the workshop sheet, Kamra), `PRVMenu.swift` (day keys, the day against its target, swap =
   preview only, as before), `PRVAlvas.swift` (the show page `hajnal`, the night plate, fixed end, „Egy napod" built from
   `RTModel.meals(on:)`, Láncaid as beads). Pure parts and what a tap writes (`stepProtein`, `typeFat`, `stepSleep`,
   `stepWake`, `switchSupplement`, `stepDose`) live in `PRVFoodLines.swift`.
