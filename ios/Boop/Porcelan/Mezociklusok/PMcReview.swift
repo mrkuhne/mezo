@@ -31,9 +31,10 @@ extension WeekReviewDeck {
         let count = muscles.count + 2
         return VStack(spacing: 0) {
             VStack(spacing: 10) {
-                PMcHead(title: pWeek(review), onBack: onClose) {
+                PMcHead(title: pWeek(review), short: "\(review.week). hét", onBack: onClose) {
                     if review.isOpen, index < count - 1 {
                         PAloldalPill(title: "Mind elfogadom") { model.review?.acceptAllOpen(); pGo(count - 1) }
+                            .fixedSize()
                     }
                 }
                 .dynamicTypeSize(...DynamicTypeSize.xLarge)
@@ -116,7 +117,7 @@ private struct PMcReviewMuscle: View {
                     PKozbenButton(title: "Tovább", action: next)
                         .accessibilityHint(review.isOpen ? "\(yes) elfogadva, \(lines.count - yes) marad" : "")
                 } else {
-                    HStack(spacing: 10) {
+                    PMcBesideOrBelow(spacing: 10) {
                         PKozbenButton(title: open == lines.count ? (lines.count == 1 ? "Marad" : "Marad mind") : "A többi marad", primary: false) {
                             withAnimation(.snappy) { model.review?.decideAll(muscle, .kept) }
                         }
@@ -393,7 +394,7 @@ extension WeekReviewEntrance {
                 let n = review.lines.filter { review.decision($0.id) != .kept }.count
                 PCTray {
                     PMcRow(symbol: "checklist", title: "A hét javaslata életbe lépett",
-                           line: "\(n) változás él a \(review.week). héten" + (review.status == "auto_applied" ? ", magától." : "."), opens: true) { openReview() }
+                           line: "\(n) változás él \(PMcWords.theWeek(review.week)) héten" + (review.status == "auto_applied" ? ", magától." : "."), opens: true) { openReview() }
                 }
             }
         }

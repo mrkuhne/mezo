@@ -6,9 +6,11 @@ import BoopDesign
 // explaining sheet that replaces the six small stat sheets (`MezoStatSheet`).
 
 extension MezoLibrarySheet {
+    private var pDoors: Bool { PMcWords.newBlockDoors(canCreate: canCreate, rutin: RutinFeature.enabled) }
+
     var porcelainFace: some View {
-        PCSheetPage("Új és korábbi mezociklusok", onClose: { dismiss() }) {
-            if canCreate {
+        PCSheetPage(pDoors ? "Új és korábbi mezociklusok" : "Sablonok és korábbiak", onClose: { dismiss() }) {
+            if pDoors {
                 VStack(alignment: .leading, spacing: 10) {
                     PCTray { PMcRow(symbol: "sparkles", title: "Atlas javasol egy újat", line: "Két-három kész terv a heteidre és az idődre.", opens: true, action: onSuggest) }
                     if groups.running != nil { PMcNote(text: "Ha most indítasz újat, a futó lezárul.") }
@@ -40,7 +42,7 @@ extension MezoLibrarySheet {
                     PMcLibraryCard(card: m, report: m.blockId.flatMap { reports[$0] }) { onOpen(m) }
                 }
             }
-            if canCreate {
+            if pDoors {
                 PCTray { PMcRow(symbol: "calendar", title: "Éves terv", line: "A mezociklusok sorrendje az évben.", opens: true, action: onYear) }
             }
         } foot: { EmptyView() }
@@ -93,7 +95,7 @@ extension MezoStatSheet {
         switch kind {
         case .szunet, .hatra:
             let left = max(0, card.weeks - week + 1)
-            var parts = [("A heted megvár", "A \(week). hétnél állt meg, és ott folytatod. Tizennégy nap után Atlas szól, hogy folytatod vagy újrakezded."),
+            var parts = [("A heted megvár", "\(PMcWords.theWeek(week).capitalizedFirst) hétnél állt meg, és ott folytatod. Tizennégy nap után Atlas szól, hogy folytatod vagy újrakezded."),
                          ("\(left) hét van hátra", "A hátralévő hetek a folytatás napjától számítanak.")]
             if let waiting { parts.append(("Ami utána jön", "„\(waiting.title)” a szünet miatt vár, és ugyanennyivel később indul.")) }
             return parts

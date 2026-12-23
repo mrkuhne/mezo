@@ -76,8 +76,8 @@ extension MezoDetailPage {
         let per = days == 0 ? 0 : Int((Double(training.reduce(0) { $0 + $1.exerciseCount }) / Double(days)).rounded())
         let size = days == 0 ? "\(card.weeks) hét." : "\(card.weeks) hét, hetente \(days) edzés" + (per > 0 ? ", alkalmanként \(per) gyakorlat." : ".")
         switch card.kind {
-        case .running: return "A \(card.currentWeek). hétben jársz. \(size)"
-        case .paused: return "Szünetel a \(card.pausedWeek ?? card.currentWeek). hétnél. \(size)"
+        case .running: return "\(PMcWords.theWeek(card.currentWeek).capitalizedFirst) hétben jársz. \(size)"
+        case .paused: return "Szünetel \(PMcWords.theWeek(card.pausedWeek ?? card.currentWeek)) hétnél. \(size)"
         case .planned:
             if model.groups.running?.kind == .paused { return "A szünetelő mezociklusra vár. \(size)" }
             return card.startDate == nil ? size : "\(PMc.date(card.startDate).capitalizedFirst) indul. \(size)"
@@ -87,7 +87,7 @@ extension MezoDetailPage {
 
     private var pWeeksLine: String? {
         guard let i = card.phases.lastIndex(of: "Pihenőhét") else { return "Hétről hétre nő a terhelés." }
-        return "Hétről hétre nő a terhelés, a \(i + 1). hét könnyítő."
+        return "Hétről hétre nő a terhelés, \(PMcWords.theWeek(i + 1)) hét könnyítő."
     }
 
     // MARK: the closed run's result

@@ -9,7 +9,7 @@ import BoopDesign
 extension MezoHomePage {
     var porcelainFace: some View {
         PMcPage(onBack: onBack) {
-            PCRoundButton("square.stack.fill", label: "Könyvtár és új mezociklus", size: 44) { library = true }
+            PCRoundButton("square.stack.fill", label: PMcWords.newBlockDoors(canCreate: canCreate, rutin: RutinFeature.enabled) ? "Könyvtár és új mezociklus" : "Sablonok és korábbiak", size: 44) { library = true }
         } content: {
             pNotes
             switch model.phase {
@@ -23,6 +23,7 @@ extension MezoHomePage {
                     pWeeks(c)
                     if case .running = state, let weekReview {
                         WeekReviewEntrance(model: weekReview, hue: hue) { reviewOpen = true }
+                            .transition(.opacity)
                     }
                     pActions(c)
                 } else {
@@ -32,19 +33,28 @@ extension MezoHomePage {
         } foot: {
             EmptyView()
         }
+        .animation(PCMotion.component, value: weekReview?.phase)
         .task(id: model.groups.running?.id) { await loadWeekReview() }
+        // answered here or on its page: the plan itself changed, so the home and the Edzés tab read it again
+        .onChange(of: weekReview?.review?.isOpen) { old, new in
+            if old == true, new == false { Task { await model.load(); onChanged() } }
+        }
         .navigationDestination(isPresented: $reviewOpen) {
             if let weekReview {
-                WeekReviewDeck(model: weekReview) { reviewOpen = false; Task { await weekReview.load(); await model.load(); onChanged() } }
+                WeekReviewDeck(model: weekReview) { reviewOpen = false }
                     .vkPage()
             }
         }
     }
 
+    /// Runs at every arrival on the page. The one on show stays until the fresh one is here, so the card never blinks out.
     private func loadWeekReview() async {
-        guard case .running = state else { return }
-        if weekReview == nil { weekReview = WeekReviewModel(client: plan) }
-        await weekReview?.load()
+        guard case .running = state else { weekReview = nil; return }
+        let fresh = WeekReviewModel(client: plan)
+        await fresh.load()
+        guard !Task.isCancelled else { return }
+        if case .failed = fresh.phase, weekReview != nil { return }
+        weekReview = fresh
     }
 
     @ViewBuilder private var pNotes: some View {
@@ -62,7 +72,7 @@ extension MezoHomePage {
                 Text(PMc.title(c.title)).font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)
                     .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                Text(pStanding(c)).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                Text(PMcWords.standing(state, today: today)).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         } foot: {
@@ -79,25 +89,11 @@ extension MezoHomePage {
         }
     }
 
-    private func pStanding(_ c: MezoCard) -> String {
-        let now = max(1, currentWeek(c))
-        switch state {
-        case .running: return "A \(now). hétben jársz \(mezoOf(max(1, c.weeks)))."
-        case .paused(_, let days):
-            let since = days == 0 ? "Ma állítottad meg" : "\(mezoPausedAgo(days)) szünetel".capitalizedFirst
-            return "\(since), a \(now). hétnél. Ott folytatod, ahol abbahagytad."
-        case .plannedOnly:
-            let n = mezoDaysUntil(c.startDate, today: today)
-            return n == 0 ? "Ma indul." : "\(n) nap múlva indul: \(PMc.date(c.startDate))."
-        case .empty: return ""
-        }
-    }
-
     @ViewBuilder private func pMainAction(_ c: MezoCard) -> some View {
         Group {
             switch state {
             case .running:
-                // the open weekly proposal is the page's main step; then editing steps back
+                // the open weekly proposal is the page's main step, then editing steps back
                 PKozbenButton(title: openingEditor ? "Nyitom…" : "Szerkesztés", symbol: "slider.horizontal.3",
                               primary: weekReview?.review?.isOpen != true) { openEditor(c) }
                     .disabled(locked || openingEditor)
@@ -110,7 +106,7 @@ extension MezoHomePage {
             }
         }
         .opacity(locked && c.kind != .planned ? 0.5 : 1)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
     // MARK: weeks
@@ -129,8 +125,8 @@ extension MezoHomePage {
                     PMcWeekBars(card: c, now: now, picked: picked) { w in withAnimation(.snappy) { pickedWeek = w } }
                     PCRule(inset: 0)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(pWeekTitle(c, picked, now: now)).font(PCFont.tile).foregroundStyle(PC.ink)
-                        Text(pWeekLine(c, picked, now: now)).font(PCFont.body).foregroundStyle(PC.ink2)
+                        Text(PMcWords.weekTitle(c, picked, now: now)).font(PCFont.tile).foregroundStyle(PC.ink)
+                        Text(PMcWords.weekLine(c, picked)).font(PCFont.body).foregroundStyle(PC.ink2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -146,29 +142,6 @@ extension MezoHomePage {
         case .plannedOnly: .indul
         default: .eddig
         }
-    }
-
-    private func pWeekTitle(_ c: MezoCard, _ w: Int, now: Int) -> String {
-        let light = PMc.isLight(c, w)
-        if c.kind != .planned, w == now { return c.kind == .paused ? "\(w). hét, itt állt meg" : light ? "\(w). hét, most, könnyítő" : "\(w). hét, most" }
-        if c.kind != .planned, w < now { return "\(w). hét, kész" }
-        return light ? "\(w). hét, könnyítő" : "\(w). hét"
-    }
-
-    /// The picked week in words: how it loads, then its days and exercises.
-    private func pWeekLine(_ c: MezoCard, _ w: Int, now: Int) -> String {
-        let phase = c.phases.indices.contains(w - 1) ? c.phases[w - 1] : ""
-        let load: String = if PMc.isLight(c, w) { "Harminc százalékkal kevesebb terhelés, ugyanazok a gyakorlatok: pihennek az izmaid." }
-            else { switch phase {
-                case "Alap": "Alapozó hét."
-                case "Építés": "Építő hét, nő a terhelés."
-                case "Csúcs": "Csúcshét, ez a legnagyobb terhelés."
-                default: ""
-            } }
-        let training = PMc.training(c)
-        let exercises = training.reduce(0) { $0 + $1.exerciseCount }
-        let days = training.isEmpty ? "" : "\(training.count) edzés, \(exercises) gyakorlat: \(PMc.list(training.map { PMc.day($0.name).lowercased() }))."
-        return [load, days].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
     // MARK: actions

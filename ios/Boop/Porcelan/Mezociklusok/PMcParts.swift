@@ -91,13 +91,23 @@ struct PMcPage<Trailing: View, Content: View, Foot: View>: View {
 
 struct PMcHead<Trailing: View>: View {
     let title: String
+    /// What stands there when the whole title has no room.
+    var short: String?
     let onBack: () -> Void
     @ViewBuilder var trailing: Trailing
     var body: some View {
         HStack(spacing: 10) {
             PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onBack)
-            Text(title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
+            ViewThatFits(in: .horizontal) {
+                if let short {
+                    Text(title).lineLimit(1)
+                    Text(title).font(PCFont.bodyStrong).lineLimit(1)
+                    Text(short).lineLimit(1)
+                }
+                Text(title).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .font(PCFont.group).foregroundStyle(PC.ink)
+            .accessibilityElement(children: .ignore).accessibilityLabel(title).accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)
             trailing
         }
@@ -290,13 +300,14 @@ private struct PMcMiniBars: View {
 
 /// Side by side; at the accessibility sizes one under the other, so the words keep the whole width.
 struct PMcBesideOrBelow<Content: View>: View {
+    var spacing: CGFloat = 18
     @ViewBuilder var content: Content
     @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         if type.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 14) { content }.frame(maxWidth: .infinity, alignment: .leading)
+            VStack(alignment: .leading, spacing: min(spacing, 14)) { content }.frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            HStack(spacing: 18) { content }
+            HStack(spacing: spacing) { content }
         }
     }
 }
