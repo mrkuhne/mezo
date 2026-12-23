@@ -154,8 +154,8 @@ extension MezoDetailPage {
 
     private var pFoot: some View {
         PMcFoot {
-            if let error = model.lastError { PMcNote(text: error, problem: true) }
-            else if model.offline { PMcNote(text: "Net kell hozzá, most csak nézni tudod.") }
+            if let error = model.lastError { PMcFootNote(text: error, problem: true) }
+            else if model.offline { PMcFootNote(text: "Net kell hozzá, most csak nézni tudod.") }
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: 10) { pButtons }
                 VStack(spacing: 10) { pButtons }
@@ -166,7 +166,7 @@ extension MezoDetailPage {
     @ViewBuilder private var pButtons: some View {
         let still = model.busy || model.offline
         if card.kind != .running && card.kind != .paused {
-            PKozbenButton(title: model.busy ? "Indul…" : primaryTitle) { confirmStart = true }
+            PKozbenButton(title: model.busy ? "Pillanat…" : primaryTitle) { confirmStart = true }
                 .disabled(still).opacity(still ? 0.5 : 1)
         }
         // a closed run's report opens from its result card
@@ -196,6 +196,6 @@ extension MezoDetailPage {
             .disabled(model.busy || model.offline)
         } foot: { EmptyView() }
         .environment(\.pcSkin, .edzes)
-        .edzesSheetStyle([.medium, .large])
+        .pmcShortSheet(closed ? 290 : 210)
     }
 }

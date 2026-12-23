@@ -80,6 +80,7 @@ private struct PMcReviewPage<Content: View, Foot: View>: View {
         }
         .scrollIndicators(.hidden)
         .safeAreaInset(edge: .bottom, spacing: 0) { PMcFoot { foot } }
+        .pcOwnFoot()
     }
 }
 
@@ -314,7 +315,7 @@ private struct PMcReviewSummary: View {
                     }
                 }
             } foot: {
-                if let error = model.sendError { PMcNote(text: planErrorText(error), problem: true) }
+                if let error = model.sendError { PMcFootNote(text: planErrorText(error), problem: true) }
                 PKozbenButton(title: button(review, open)) {
                     if review.isOpen { Task { if await model.submitFinal() { onDone() } } } else { onDone() }
                 }

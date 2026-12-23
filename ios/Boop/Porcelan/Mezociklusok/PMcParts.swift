@@ -73,7 +73,7 @@ struct PMcPage<Trailing: View, Content: View, Foot: View>: View {
     var body: some View {
         Group {
             // an empty inset takes a whole screen of scroll room, so a page without a foot gets none
-            if Foot.self == EmptyView.self { page } else { page.safeAreaInset(edge: .bottom, spacing: 0) { foot } }
+            if Foot.self == EmptyView.self { page } else { page.safeAreaInset(edge: .bottom, spacing: 0) { foot }.pcOwnFoot() }
         }
         .navigationBarBackButtonHidden()
         .onAppear { chrome?.folded = false }
@@ -137,6 +137,17 @@ struct PMcNote: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 4)
+    }
+}
+
+/// The same sentence over the foot's buttons: on its own card, because the page scrolls under it.
+struct PMcFootNote: View {
+    let text: String
+    var problem = false
+    var body: some View {
+        PMcNote(text: text, problem: problem)
+            .padding(.horizontal, 14).padding(.vertical, 12)
+            .background { PCRaised() }
     }
 }
 
@@ -322,4 +333,17 @@ struct PMcLoading: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Betöltés")
     }
+}
+
+/// A sheet with one or two rows is only as tall as they are; at the accessibility text sizes it opens half way.
+private struct PMcShortSheet: ViewModifier {
+    let height: CGFloat
+    @Environment(\.dynamicTypeSize) private var type
+    func body(content: Content) -> some View {
+        content.edzesSheetStyle(type.isAccessibilitySize ? [.medium, .large] : [.height(height), .medium])
+    }
+}
+
+extension View {
+    func pmcShortSheet(_ height: CGFloat) -> some View { modifier(PMcShortSheet(height: height)) }
 }
