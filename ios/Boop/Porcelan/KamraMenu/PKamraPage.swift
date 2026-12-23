@@ -87,8 +87,8 @@ struct PKamraPage: View {
         if groups.count > 1 {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    PCChip("Mind · \(rows.count)", selected: category == nil) { category = nil }
-                    ForEach(groups) { g in PCChip("\(g.label) · \(g.count)", selected: category == g.key) { category = g.key } }
+                    PCChip("Mind", selected: category == nil) { category = nil }.accessibilityLabel("Mind, \(rows.count) étel")
+                    ForEach(groups) { g in PCChip(g.label, selected: category == g.key) { category = g.key }.accessibilityLabel("\(g.label), \(g.count) étel") }
                 }
             }
             .scrollClipDisabled()
@@ -202,7 +202,7 @@ struct PKMFoodCard: View {
                 PCStatusPill(hasFacts ? shelfBasis(row) : "nincs tápérték-adat", hue: .neutral)
                 if let brand = row.brand, !brand.isEmpty { PCStatusPill(brand, hue: .neutral) }
                 if kamraShowsEstimate(row) { PCStatusPill("becsült", hue: .food) }
-                ForEach(flags) { PMealBadge(badge: $0) }
+                ForEach(flags) { PMealBadge(badge: pkmPlainMark($0)) }
             }
         }
     }
@@ -251,6 +251,27 @@ struct PKMShelfOverview: View {
                         }
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel("\(part.label): \(part.count) étel")
+                    }
+                }
+            }
+            let groups = shelfCategories(rows)
+            if groups.count > 1 {
+                VStack(alignment: .leading, spacing: 12) {
+                    PCGroupHead("Mi van benne")
+                    PCWell(padding: 0) {
+                        VStack(spacing: 0) {
+                            ForEach(Array(groups.enumerated()), id: \.element.id) { k, g in
+                                if k > 0 { PCRule(inset: 16) }
+                                HStack(spacing: 10) {
+                                    Text(g.label).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                                    Spacer(minLength: 8)
+                                    Text("\(g.count)").font(PCFont.number(17, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
+                                }
+                                .padding(.horizontal, 16).padding(.vertical, 12)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("\(g.label): \(g.count) étel")
+                            }
+                        }
                     }
                 }
             }

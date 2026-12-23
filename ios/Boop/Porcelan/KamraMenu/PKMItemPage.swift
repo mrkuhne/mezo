@@ -152,14 +152,29 @@ struct PKMItemPage: View {
     private var refine: some View {
         VStack(alignment: .leading, spacing: 12) {
             PCGroupHead("Pontosítom")
-            Text("Ezeket a számokat én becsültem. Olvasd be a csomagolást, és a pontos adatok ugyanehhez az ételhez kerülnek, a receptjeid is azokkal számolnak tovább.")
+            Text("Ezeket a számokat én becsültem. Ha beolvasod a csomagolást, itt és a receptjeidben is a pontosakkal számolok.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            PMealDoorRow(doors: [
-                PMealDoor(symbol: PMealDoorRow.barcode, title: "Vonalkód", label: "Pontosítom vonalkóddal") { onRefine(.barcode) },
-                PMealDoor(symbol: PMealDoorRow.photo, title: "Címkefotó", label: "Pontosítom címkefotóval") { onRefine(.label) },
-                PMealDoor(symbol: "pencil", title: "Kézzel", label: "Pontosítom kézzel") { onRefine(.manual) },
-            ])
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            layout {
+                reader(PMealDoorRow.barcode, "Vonalkód", "Pontosítom vonalkóddal", .barcode)
+                reader(PMealDoorRow.photo, "Címkefotó", "Pontosítom címkefotóval", .label)
+                reader("pencil", "Kézzel", "Pontosítom kézzel", .manual)
+            }
         }
+    }
+
+    private func reader(_ symbol: String, _ title: String, _ label: String, _ route: PantryAddRoute) -> some View {
+        Button { onRefine(route) } label: {
+            VStack(spacing: 8) {
+                PCGlyphSeat(symbol, hue: .food, size: 44)
+                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .padding(.vertical, 14).padding(.horizontal, 6).frame(maxWidth: .infinity)
+            .background { PCRaised(radius: 24) }
+            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        }
+        .buttonStyle(PCPress())
+        .accessibilityLabel(label)
     }
 
     private func addToShelf() async {

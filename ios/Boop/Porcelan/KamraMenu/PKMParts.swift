@@ -126,13 +126,13 @@ func pkmBasis(_ row: PantryRow) -> String { factsHeading(row).lowercased() }
 
 // MARK: - The weekly menu, as pure decisions
 
-/// The day the menu opens on: today when it is in the shown week, else its first day.
-func pkmFirstDay(_ days: [EvadMenuDay], today: String) -> String? {
-    days.first { $0.date == today }?.date ?? days.first?.date
+/// The day the menu opens on: the first one that is not over (today in this week, Monday in the next one).
+func pkmFirstDay(_ days: [EvadMenuDay], past: (String) -> Bool = { evadIsPast($0) }) -> EvadMenuDay? {
+    days.first { !past($0.date) } ?? days.last
 }
 
 /// A meal can be swapped when its day is not over and there is something to swap (the old row's rule).
-func pkmCanSwap(_ meal: EvadMenuMeal, day: String, allowed: Int, past: Bool) -> Bool {
+func pkmCanSwap(_ meal: EvadMenuMeal, allowed: Int, past: Bool) -> Bool {
     !past && (meal.recipeId != nil || allowed > 0)
 }
 
@@ -190,4 +190,13 @@ func pkmStaple(_ draft: String, in names: [String]) -> String? {
     let n = draft.trimmingCharacters(in: .whitespacesAndNewlines)
     guard !n.isEmpty, n.count <= 80, !names.contains(where: { $0.lowercased() == n.lowercased() }) else { return nil }
     return n
+}
+
+/// An allergen mark in plain words for the card: „Tej van benne", „Tej nyomokban lehet benne". The level (allergy,
+/// intolerance, avoided) is the mark's colour here and stays in VoiceOver's sentence (`pantrySensitivity`'s own text).
+func pkmPlainMark(_ b: DraftBadge) -> DraftBadge {
+    guard let name = b.text.components(separatedBy: " · ").first, name != b.text else { return b }
+    if b.text.hasSuffix(": tartalmazza") { return DraftBadge(text: "\(name) van benne", tone: b.tone) }
+    if b.text.hasSuffix(": nyomokban") { return DraftBadge(text: "\(name) nyomokban lehet benne", tone: b.tone) }
+    return b
 }

@@ -315,10 +315,17 @@ struct PKMConfirm: View {
             notes
         } foot: {
             PCSheetFoot(m.isReplacing ? "Átírom a kamrában" : "Felveszem a kamrába", busy: m.saving, disabled: !m.canSave,
-                        problem: m.problem ?? (m.canSave || m.saving ? nil : Self.why(m))) {
+                        problem: m.problem ?? Self.hint(m)) {
                 Task { if let row = await m.save() { onSaved(row) } }
             }
         }
+    }
+
+    /// The untouched form says nothing in red; once he has begun, what still holds the button.
+    static func hint(_ m: PantryAddModel) -> String? {
+        if m.canSave || m.saving { return nil }
+        let untouched = m.food.origin == .manual && m.food.kcal == nil && m.food.name.trimmingCharacters(in: .whitespaces).isEmpty
+        return untouched ? nil : why(m)
     }
 
     /// Why the button rests, in one line.

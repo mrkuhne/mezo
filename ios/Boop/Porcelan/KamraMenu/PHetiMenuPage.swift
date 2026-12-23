@@ -12,6 +12,7 @@ struct PHetiMenuPage: View {
     var openRecipes: (@MainActor @Sendable () -> Void)?
     var picture: (EvadMenuMeal) -> UIImage? = { _ in nil }
     @Environment(EvadStore.self) private var store: EvadStore?
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var swapMeal: EvadMenuMeal?
     @State private var picked: String?
 
@@ -25,6 +26,8 @@ struct PHetiMenuPage: View {
                     .task { await store.menu.loadMenu() }
             } else if store?.empty == true {
                 PKMNote(text: "A heti menü a Rutinodhoz tartozik. Ha felépíted a Rutinod a Ma oldalon, itt lesz a menüd.")
+            } else if let problem = store?.problem {
+                PKMNote(text: evadErrorText(problem), action: "Újra", symbol: "arrow.clockwise") { Task { await store?.load(force: true) } }
             } else {
                 PKMBones(count: 3, tiles: false).task { await store?.load() }
             }
@@ -63,11 +66,8 @@ struct PHetiMenuPage: View {
         return PCTile(tint: .food, lead: true) {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    NKFlowRow(spacing: 10, rowSpacing: 6) {
-                        Text(h.title).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        if w.status == "approved" { PCStatusPill("jóváhagyva", hue: .recovery) }
-                    }
+                    Text(h.title).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        .accessibilityAddTraits(.isHeader)
                     Text(h.text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     if w.hasMeals, w.repeated {
                         Text("Kevés receptet választottál ki, ezért néhány étel ismétlődik.")
@@ -75,7 +75,7 @@ struct PHetiMenuPage: View {
                     }
                 }
                 if let problem = menu.actionProblem { PMealProblem(text: problem) }
-                if let act = h.main { PCPrimaryButton(Self.title(act), symbol: Self.symbol(act)) { run(act, menu) }.disabled(menu.busy) }
+                if let act = h.main, act != .choose || openRecipes != nil { PCPrimaryButton(Self.title(act), symbol: Self.symbol(act)) { run(act, menu) }.disabled(menu.busy) }
                 if let act = h.second { PCSecondaryButton(Self.title(act), symbol: Self.symbol(act)) { run(act, menu) }.disabled(menu.busy) }
             }
             .opacity(menu.busy ? 0.6 : 1)
@@ -95,7 +95,7 @@ struct PHetiMenuPage: View {
 
     private static func symbol(_ a: PKMMenuHead.Act) -> String {
         switch a {
-        case .choose: "text.book.closed.fill"
+        case .choose: "arrow.right"
         case .build, .next: "calendar"
         case .approve: "checkmark"
         case .again: "arrow.clockwise"
@@ -113,15 +113,14 @@ struct PHetiMenuPage: View {
     // MARK: The days
 
     @ViewBuilder private func days(_ w: EvadMenuWeek, _ menu: EvadMenuStore) -> some View {
-        let today = evadAddDays(menu.thisMonday, w.days.firstIndex { !evadIsPast($0.date) } ?? 0)
-        let day = w.days.first { $0.date == picked } ?? w.days.first { $0.date == pkmFirstDay(w.days, today: today) }
+        let day = w.days.first { $0.date == picked } ?? pkmFirstDay(w.days)
         VStack(alignment: .leading, spacing: 16) {
             PKMDayStrip(days: w.days, selected: day?.date) { picked = $0 }
             if let day {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
+                let head = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+                head {
                     Text("\(evadDayName(day.date)), \(evadDayKindText(day))").font(PCFont.group).foregroundStyle(PC.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
+                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
                     PEtelMacroValue(macro: .kcal, amount: day.kcal)
                 }
                 .padding(.horizontal, 4)
@@ -132,7 +131,7 @@ struct PHetiMenuPage: View {
                     ForEach(day.meals) { meal in
                         let past = evadIsPast(day.date)
                         PKMMealCard(meal: meal, picture: picture(meal), past: past,
-                                    action: pkmCanSwap(meal, day: day.date, allowed: w.allowedCount, past: past) ? { swapMeal = meal } : nil)
+                                    action: pkmCanSwap(meal, allowed: w.allowedCount, past: past) ? { swapMeal = meal } : nil)
                     }
                 }
             }
@@ -275,11 +274,16 @@ struct PMenuSwapSheet: View {
     let close: @MainActor @Sendable () -> Void
     @State private var options: [EvadMenuAlternative]?
     @State private var problem: String?
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var row: AnyLayout {
+        typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 14))
+    }
 
     var body: some View {
         PCSheetPage("Mi legyen helyette?", onClose: { close() }) {
             PCWell {
-                HStack(spacing: 14) {
+                row {
                     PKMDish(image: picture(meal), name: meal.name, slot: meal.slot, size: 52)
                     VStack(alignment: .leading, spacing: 6) {
                         PCStatusPill("most, \(meal.label.lowercased())", hue: .food)
@@ -308,7 +312,7 @@ struct PMenuSwapSheet: View {
 
     private func option(_ a: EvadMenuAlternative) -> some View {
         Button { choose(a) } label: {
-            HStack(spacing: 14) {
+            row {
                 PKMDish(image: nil, name: a.name, slot: meal.slot, size: 52)
                 VStack(alignment: .leading, spacing: 6) {
                     Text(a.name).font(PCFont.tile).foregroundStyle(PC.ink).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
