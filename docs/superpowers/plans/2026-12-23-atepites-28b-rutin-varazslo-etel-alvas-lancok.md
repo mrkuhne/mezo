@@ -111,4 +111,5 @@ sport or rest day).
 - „Miből áll a heted" no longer promises a week after the approve when no recipe is picked: none is made then, in either look.
 - Unreachable recipes and pantry are said to be unreachable, not empty.
 - DEBUG launches for the failed and empty kitchen reads (`-previewFail`, `-previewPantry empty`).
-- Row 14b's recipe review and row 21's builder were not on main: the fill sheet's „Átnézem" and steps 9–11 open today's.
+- Row 14b's recipe review and row 21's builder were not on main at the merge. The review came later the same day (`mezo-r36n9.421.67`);
+  steps 9–11 open today's builder until row 21.
