@@ -697,3 +697,24 @@ Owner on the phase-3 switch-on: „Előbb a két javítás”. Both shipped with
   three new rung tests fail on the old code.
 - **Known limits:** a rewritten day is still hide-then-generate (a model failure leaves it without a summary until the
   next night); the answer attribution composes the picture once more, in the background after the answer.
+- **Shipped:** merge `230e08d0d`, v3.144.0 live 2026-12-23, no errors in the log.
+
+### 2026-12-23 · One earlier wording can be forgotten on its own (mezo-r36n9.485.32, decision #305)
+
+Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button first, then all three switches on.
+
+- **What changed:** `POST /api/companion/fact/{id}/history/forget` → `ForgetService.forgetEarlierWording`; a bin on every
+  „Korábban” row (both looks) with the same undo window as a whole fact; `read_fact_history` says „Még nem érvényes” for a
+  fact that has not started; the iPhone names the year of a day in another year.
+- **Eltérések a tervtől:** no veto vector on purpose. The living fact is nearly the same sentence as its earlier wording, so
+  the 0.88 paraphrase guard would take it for forgotten. Exact text only.
+- **Closed with a reason:** point 3 (paraphrase heal sees the newest 40 revisions: exact texts are always filtered on
+  reading), point 5 (only a CREATE can be accepted automatically, so an ARCHIVE never is), point 6
+  (`QuestionAnswerService` keeps „one opinion, not a history”, its class contract). Point 7 fixed: the old look's
+  shelf card gives its last line two lines at the accessibility text sizes.
+- **Known limits:** the same thing said later in other words can be proposed again; the same words never are, so a wording
+  that becomes true again is written in by hand; a past bell message keeps its text.
+- **Fresh review:** no loss of a living fact, another version or another owner's row. Fixed before the merge: the
+  observation behind a rewritten fact kept saying the forgotten sentence to the model (must-fix); the turn that replaced a
+  fact stayed recallable; the exact veto blocked a wording the owner wrote back; a double tap could forget two rows with
+  one undoable; a stale read could put the sentence back on the phone's disk.

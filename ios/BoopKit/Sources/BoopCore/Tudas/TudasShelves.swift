@@ -52,7 +52,8 @@ public struct TudasFact: Identifiable, Equatable, Sendable {
 
 /// One earlier version of a fact: the dated caption („nov. 28-ig · újabb váltotta”) and the old wording.
 public struct TudasEarlier: Identifiable, Equatable, Sendable {
-    public let id: Int
+    /// The sentence itself (the server lists each wording once), so a row keeps its identity when another one goes.
+    public var id: String { text }
     public let whenText: String, text: String
     /// One VoiceOver label for the row.
     public var spoken: String { "Korábban, \(whenText): \(text)" }
@@ -218,8 +219,8 @@ public enum TudasShelves {
                   sourceArt: sourceArt(f.source), createdAt: f.createdAt, muted: !f.includeInPrompt,
                   certainty: certainty(f), confirmations: f.reinforcementCount, ownerConfirmed: f.ownerConfirmedAt != nil,
                   patternTitle: f.patternTitle, use: use.map(factUse), personID: nil,
-                  earlier: f.history.enumerated().map { i, h in
-                      TudasEarlier(id: i, whenText: whenLine(until: h.until, how: h.how, thisYear: thisYear), text: h.text)
+                  earlier: f.history.map { h in
+                      TudasEarlier(whenText: whenLine(until: h.until, how: h.how, thisYear: thisYear), text: h.text)
                   },
                   ended: f.ended == true,
                   endedLine: f.ended == true ? whenLine(until: f.validTo, how: f.endedHow, thisYear: thisYear) : nil)

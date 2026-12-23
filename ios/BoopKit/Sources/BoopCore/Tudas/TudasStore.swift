@@ -75,7 +75,7 @@ public final class TudasStore {
         guard started == generation else { return }
         switch f {
         case .success(let facts):
-            snapshot.facts = facts.filter { !forgotten.contains($0.id) }
+            snapshot.facts = Self.without(forgottenWordings, in: facts.filter { !forgotten.contains($0.id) })
             if case .success(var people) = p {
                 for i in people.indices { people[i].facts.removeAll { forgotten.contains($0.id) } }
                 snapshot.people = people
@@ -213,6 +213,15 @@ public final class TudasStore {
         pendingWordings = []; forgottenWordings = []
     }
 
+    private static func without(_ wordings: Set<TudasForgotten>, in facts: [KnowledgeFact]) -> [KnowledgeFact] {
+        guard !wordings.isEmpty else { return facts }
+        return facts.map { f in
+            var f = f
+            f.history.removeAll { wordings.contains(.wording(factID: f.id, text: $0.text)) }
+            return f
+        }
+    }
+
     private func dropWording(_ item: TudasForgotten, factID: String, text: String) {
         pendingWordings.remove(item)
         forgottenWordings.insert(item)
@@ -237,14 +246,7 @@ public final class TudasStore {
         let hidden = Set(pending.keys).union(forgotten)
         var people = snapshot.people
         for i in people.indices { people[i].facts.removeAll { hidden.contains($0.id) } }
-        var facts = snapshot.facts.filter { !hidden.contains($0.id) }
-        let wordings = pendingWordings.union(forgottenWordings)
-        if !wordings.isEmpty {
-            for i in facts.indices {
-                let id = facts[i].id
-                facts[i].history.removeAll { wordings.contains(.wording(factID: id, text: $0.text)) }
-            }
-        }
+        let facts = Self.without(pendingWordings.union(forgottenWordings), in: snapshot.facts.filter { !hidden.contains($0.id) })
         page = TudasShelves.build(facts: facts, people: people,
                                   portrait: snapshot.portrait, usage: snapshot.usage, now: clock())
     }

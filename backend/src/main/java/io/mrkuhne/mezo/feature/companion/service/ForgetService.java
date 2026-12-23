@@ -246,6 +246,13 @@ public class ForgetService {
                 days.addAll(forgetReplacedRow(userId, old));
             }
         }
+        // the observation the living fact came from, when it still says the forgotten wording: only the observation goes
+        // (left confirmed it would keep speaking through the graph and the record reads); the fact stays
+        sourcePattern(userId, fact)
+                .filter(p -> !p.isForgotten())
+                .filter(p -> says(key, p.getTitle())
+                        || says(key, FactTextComposer.compose(p.getKind(), p.getTitle(), p.getMechanism())))
+                .ifPresent(p -> forgetPatternRow(userId, p));
         veto(userId, MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, key); // also deletes the revisions with this wording
         announce(userId, days, List.of()); // no text: see the exact-text rule above
     }
@@ -265,7 +272,11 @@ public class ForgetService {
      * successor. Its observation goes with it unless that has since promoted another fact.
      */
     private java.util.Set<java.time.LocalDate> forgetReplacedRow(UUID userId, KnowledgeFactEntity old) {
-        java.util.Set<java.time.LocalDate> days = blockSourceTurns(userId, old.getId());
+        java.util.Set<java.time.LocalDate> days = new java.util.HashSet<>(blockSourceTurns(userId, old.getId()));
+        // the turn that replaced it („már nem X, hanem Y") quoted the wording too
+        days.addAll(blockTurns(userId, learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
+                .filter(c -> c.getPromotedFactId() != null && old.getId().equals(c.getReplacesFactId()))
+                .map(LearnedFactEntity::getDerivedFromMessageId).toList()));
         for (KnowledgeFactEntity before : factRepository.findByCreatedByAndSupersededByAndDeletedFalse(userId, old.getId())) {
             before.setSupersededBy(old.getSupersededBy());
             factRepository.save(before);

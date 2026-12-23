@@ -108,6 +108,24 @@ struct TudasStoreTests {
         #expect(Self.earlier(s) == ["Napi négy tea."])
     }
 
+    /// A read answered before the forget must not put the sentence back on the disk either.
+    @Test func aStaleReadNeverCachesAForgottenWording() async {
+        let cache = Self.tempCache()
+        let stub = StubTransport(); Self.stubbed(stub, facts: Self.withHistory)
+        let s = Self.store(stub, cache: cache)
+        await s.load()
+        stub.on("forgetFactVersion", .status(204))
+        s.forgetWording(factID: "f1", text: "Napi három tea.")
+        await s.commitPendingForgets()
+        Self.stubbed(stub, facts: Self.withHistory)
+        await s.load(force: true)
+        let offline = StubTransport()
+        for op in ["listFacts", "getPeopleBootstrap", "getKnowledgePortrait", "getFactUsage"] { offline.on(op, .fail(URLError(.notConnectedToInternet))) }
+        let next = Self.store(offline, cache: cache)
+        await next.load()
+        #expect(Self.earlier(next) == ["Napi négy tea."])
+    }
+
     @Test func undoWordingRestoresWithoutRequest_andAFailedOneComesBack() async {
         let stub = StubTransport(); Self.stubbed(stub, facts: Self.withHistory)
         let s = Self.store(stub)

@@ -9,9 +9,11 @@ import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.LearnedFactRepository;
+import io.mrkuhne.mezo.feature.companion.repository.PatternRepository;
 import io.mrkuhne.mezo.feature.companion.service.FactSupersession;
 import io.mrkuhne.mezo.feature.companion.service.ForgetService;
 import io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors;
@@ -24,6 +26,7 @@ import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.LearnedFactPopulator;
+import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -59,6 +62,8 @@ class ForgetEarlierWordingIT extends AbstractIntegrationTest {
     @Autowired private AiMessageRepository messageRepository;
     @Autowired private KnowledgeFactPopulator knowledgeFacts;
     @Autowired private LearnedFactPopulator candidates;
+    @Autowired private PatternPopulator patterns;
+    @Autowired private PatternRepository patternRepository;
     @Autowired private AiConversationPopulator conversations;
     @Autowired private AiMessagePopulator messages;
     @Autowired private DatabasePopulator users;
@@ -155,6 +160,83 @@ class ForgetEarlierWordingIT extends AbstractIntegrationTest {
         assertThat(messageRepository.findById(bystander).orElseThrow().isExtractionBlocked()).isFalse();
     }
 
+    /** The observation behind a rewritten fact still says the old sentence: it goes quiet, the living fact stays. */
+    @Test
+    void testForget_shouldRetireTheObservationThatStillSaysIt_andKeepItsLivingFact() {
+        UUID user = users.populateUser("atlas-3332-pattern@test.local");
+        KnowledgeFactEntity fact = knowledgeFacts.fact(user, "Kávé után rosszabbul alszik.", "health", 2);
+        PatternEntity pattern = patterns.reflectionNoPlan(user, PatternEntity.STATUS_CONFIRMED);
+        pattern.setTitle("Kávé után rosszabbul alszik.");
+        pattern.setPromotedFactId(fact.getId());
+        patterns.save(pattern);
+        edit(user, fact, "Délutáni kávé után rosszabbul alszik.");
+
+        forget.forgetEarlierWording(user, fact.getId(), "Kávé után rosszabbul alszik.");
+
+        assertThat(patternRepository.findById(pattern.getId()).orElseThrow().isForgotten()).isTrue();
+        assertThat(factService.list(user)).singleElement().satisfies(f -> {
+            assertThat(f.getFactText()).isEqualTo("Délutáni kávé után rosszabbul alszik.");
+            assertThat(f.getPatternTitle()).isNull();
+        });
+    }
+
+    /** An observation that says something else than the forgotten wording is none of this forget's business. */
+    @Test
+    void testForget_shouldLeaveAnObservationThatSaysSomethingElse() {
+        UUID user = users.populateUser("atlas-3332-pattern-other@test.local");
+        KnowledgeFactEntity fact = knowledgeFacts.fact(user, "Este kocog.", "train", 2);
+        PatternEntity pattern = patterns.reflectionNoPlan(user, PatternEntity.STATUS_CONFIRMED);
+        pattern.setPromotedFactId(fact.getId());
+        patterns.save(pattern);
+        edit(user, fact, "Reggel kocog.");
+
+        forget.forgetEarlierWording(user, fact.getId(), "Este kocog.");
+
+        assertThat(patternRepository.findById(pattern.getId()).orElseThrow().isForgotten()).isFalse();
+    }
+
+    /** „Már nem X, hanem Y": the turn that replaced the fact quoted the old sentence. */
+    @Test
+    void testForget_shouldBlockTheTurnThatReplacedTheFact() {
+        UUID user = users.populateUser("atlas-3332-supersede@test.local");
+        UUID turn = messages.message(conversations.conversation(user), AiMessageEntity.ROLE_USER,
+                "Már nem a félmaraton a cél, hanem a maraton.").getId();
+        LocalDate today = ownerToday.today();
+        KnowledgeFactEntity old = fact(user, "A cél a félmaraton.", today.minusDays(90));
+        KnowledgeFactEntity living = fact(user, "A cél a maraton.", today.minusDays(20));
+        replace(user, old, living, today.minusDays(20));
+        LearnedFactEntity proposal = candidates.candidate(user, "A cél a maraton.", "train", turn);
+        proposal.setDecision("SUPERSEDE");
+        proposal.setReplacesFactId(old.getId());
+        decided(proposal, living, null);
+
+        forget.forgetEarlierWording(user, living.getId(), "A cél a félmaraton.");
+
+        assertThat(messageRepository.findById(turn).orElseThrow().isExtractionBlocked()).isTrue();
+        assertThat(deleted("learned_fact", proposal.getId())).as("it taught the living fact").isFalse();
+        assertThat(facts.findById(living.getId()).orElseThrow().isIncludeInPrompt()).isTrue();
+    }
+
+    /** Two merged-away rows with the same wording go together; a third one stays; another owner's twin is untouched. */
+    @Test
+    void testForget_shouldTakeEveryRowWithThatWording_ofThisOwnerOnly() {
+        UUID user = users.populateUser("atlas-3332-merged@test.local");
+        UUID other = users.populateUser("atlas-3332-merged-other@test.local");
+        KnowledgeFactEntity living = knowledgeFacts.fact(user, "Hetente háromszor edz.", "train", 3);
+        KnowledgeFactEntity one = merged(user, "Hetente kétszer edz.", living);
+        KnowledgeFactEntity two = merged(user, "Hetente kétszer edz.", living);
+        KnowledgeFactEntity kept = merged(user, "Hetente egyszer edz.", living);
+        KnowledgeFactEntity theirs = knowledgeFacts.fact(other, "Hetente kétszer edz.", "train", 1);
+
+        forget.forgetEarlierWording(user, living.getId(), "Hetente kétszer edz.");
+
+        assertThat(deleted("knowledge_fact", one.getId())).isTrue();
+        assertThat(deleted("knowledge_fact", two.getId())).isTrue();
+        assertThat(deleted("knowledge_fact", kept.getId())).isFalse();
+        assertThat(deleted("knowledge_fact", theirs.getId())).isFalse();
+        assertThat(earlier(user, living.getId())).containsExactly("Hetente egyszer edz.");
+    }
+
     @Test
     void testForget_shouldRefuseAnotherOwnersFact_andAWordingItNeverHad() {
         UUID mine = users.populateUser("atlas-3332-mine@test.local");
@@ -176,6 +258,13 @@ class ForgetEarlierWordingIT extends AbstractIntegrationTest {
     private List<String> earlier(UUID user, UUID factId) {
         return history.historyOf(user, facts.findById(factId).orElseThrow()).earlier().stream()
                 .map(FactHistoryService.Version::text).toList();
+    }
+
+    private KnowledgeFactEntity merged(UUID user, String text, KnowledgeFactEntity survivor) {
+        KnowledgeFactEntity row = knowledgeFacts.fact(user, text, "train", 1);
+        row.mute(KnowledgeFactEntity.MUTED_MERGED, java.time.Instant.now());
+        row.setSupersededBy(survivor.getId());
+        return facts.saveAndFlush(row);
     }
 
     private void edit(UUID user, KnowledgeFactEntity fact, String text) {

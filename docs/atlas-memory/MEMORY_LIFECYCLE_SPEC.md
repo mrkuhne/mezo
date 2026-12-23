@@ -326,7 +326,8 @@ store to be clean.
   other earlier versions stay. What goes: every revision with that wording; every replaced or merged row that says it
   (what it had replaced, and its other earlier wordings, pass to its successor, so nothing comes back as a fact of its
   own); the proposals that taught it; `previous_text` on the proposal that changed it; and the chat turns of those
-  proposals are blocked from recall. 404 when the wording is not on the fact's history, or the switch is off.
+  proposals, and the turn that replaced such a row, are blocked from recall. The observation the living fact came from
+  is retired when it still says that wording; the fact stays. 404 when the wording is not on the fact's history, or the switch is off.
   **Exact text only, on purpose:** no veto vector is made. The present wording is nearly the same sentence as the
   earlier one, so the paraphrase guard (0.88) would take the living fact for a forgotten one and block the turns that
   restate it. The price: the same thing said later in other words can be proposed again.
@@ -339,8 +340,9 @@ See [`docs/features/boop-ios.md`](../features/boop-ios.md).
 
 ### Known limits (before switch-on)
 
-- An observation (pattern) whose title is a rewritten fact's earlier wording keeps its title: it is forgotten from its
-  own card, not from „Korábban”.
+- A forgotten earlier wording is never learned again from the chat, also when it becomes true again: the owner writes it
+  into the fact by hand, and from then on it is an ordinary fact (its restatements reinforce it).
+- The bell keeps the text of a past „Megjegyeztem …” message, for a whole fact and for one wording alike.
 - The paraphrase heal looks at the newest 40 revisions per forget; the read side filters exact texts only.
 - The iPhone names the year only for a day of another year („2025. nov. 28-ig”).
 
