@@ -152,7 +152,7 @@ struct PTestadatokPage: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .animation(reduceMotion ? PCMotion.fade : PCMotion.component, value: firstLoad)
-        .sheet(item: $sheet) { s in sheetView(s) }
+        .sheet(item: $sheet) { s in sheetView(s).pcNarrow() }
         .vkToast($toast)
         .task(id: store.history?.weeks.isEmpty ?? true) {
             if store.history?.weeks.isEmpty ?? true { usable28 = await store.usableLast28() }

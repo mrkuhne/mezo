@@ -56,7 +56,7 @@ extension WorkoutBriefing {
         }
         .environment(\.pcSkin, .edzes)
         .vkScheme()
-        .sheet(item: $why) { mission in pWhySheet(mission) }
+        .sheet(item: $why) { mission in pWhySheet(mission).pcNarrow() }
     }
 
     // MARK: Head

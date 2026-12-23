@@ -63,15 +63,18 @@ struct PNaploPage: View {
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
         // no `.animation(value: selected)` here: it would morph every text and icon of the page while the week's seat slides
         .fullScreenCover(item: $catchUpCover) { c in
-            if let env {
-                if let moment = CheckInMoment.allCases.first(where: { $0.slotId == c.slot }) {
-                    CheckinView(env: env, catchUp: .init(date: c.date, moment: moment)) { catchUpCover = nil }
-                } else {
-                    EsteView(env: env, brief: c.date == env.today ? morning?.brief : pastBrief, date: c.date == env.today ? nil : c.date) {
-                        catchUpCover = nil
+            Group {
+                if let env {
+                    if let moment = CheckInMoment.allCases.first(where: { $0.slotId == c.slot }) {
+                        CheckinView(env: env, catchUp: .init(date: c.date, moment: moment)) { catchUpCover = nil }
+                    } else {
+                        EsteView(env: env, brief: c.date == env.today ? morning?.brief : pastBrief, date: c.date == env.today ? nil : c.date) {
+                            catchUpCover = nil
+                        }
                     }
                 }
             }
+            .pcNarrow()   // questions, not a page: the cards keep the margin (`PCWide`)
         }
         .sheet(isPresented: $calendarOpen) {
             if let env {
@@ -89,6 +92,7 @@ struct PNaploPage: View {
                 journalOpen = false
                 if let text { toast = text }
             }
+            .pcNarrow()
         }
         .vkToast($toast)
         #if DEBUG

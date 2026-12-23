@@ -40,7 +40,7 @@ struct PTudasScreen: View {
         }
         .onChange(of: phase) { _, p in if p != .active { commit() } }
         .onDisappear { commit() }
-        .fullScreenCover(isPresented: $reviewing) { PTudasReview(queue: store?.page?.reviewQueue ?? []) }
+        .fullScreenCover(isPresented: $reviewing) { PTudasReview(queue: store?.page?.reviewQueue ?? []).pcNarrow() }
         .task { await store?.load() }
         .onAppear { if deck == nil, let initialDeck { deck = initialDeck } }
         .vkScheme()
