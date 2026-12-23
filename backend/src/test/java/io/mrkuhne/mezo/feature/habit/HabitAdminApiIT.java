@@ -96,6 +96,25 @@ class HabitAdminApiIT extends ApiIntegrationTest {
         assertHasRequestError(err, "HABIT_MODE_METRIC_MISMATCH");
     }
 
+    /** The exact shape the app's „Láncaid" step sends (iOS HabitStore.applyLancaid, mezo-r36n9.421.52). */
+    @Test
+    void testCreateDef_shouldAcceptLancaidHabits_onEmptyAndFilledChain() {
+        catalog();
+        HabitChainAdmin chain = postForBody("/api/habit/chain",
+            HabitChainCreateRequest.builder().title("Esti lánc").daypart(HabitChainCreateRequest.DaypartEnum.EVENING).build(),
+            ownerAuthHeaders(), HttpStatus.OK, HabitChainAdmin.class);
+        List<String> metrics = List.of("no_stim_after", "last_meal_before");
+        for (int i = 0; i < metrics.size(); i++) {
+            HabitDefAdmin created = postForBody("/api/habit/def",
+                HabitDefCreateRequest.builder().chainKey(chain.getChainKey()).title("Esti " + (i + 1))
+                    .mode(HabitDefCreateRequest.ModeEnum.DERIVED).metric(metrics.get(i))
+                    .skillKey(i == 0 ? "recovery" : "cooking").xp(10).position(i + 1).build(),
+                ownerAuthHeaders(), HttpStatus.OK, HabitDefAdmin.class);
+            assertThat(created.getPosition()).isEqualTo(i + 1);
+            assertThat(created.getFramework()).isNull();
+        }
+    }
+
     @Test
     void testUpdateDef_shouldMoveToEmptyCustomChain_atPositionOne() {
         HabitCatalogResponse cat = catalog();

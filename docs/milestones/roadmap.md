@@ -64,6 +64,9 @@ day-to-day slices. Authoritative status is always `bd show <id>`; this table is 
 ## Milestone log
 
 - **2026-12-23 — Átépítés 13: Étkezés rögzítése in Atlas · Porcelán (`mezo-r36n9.421.41`, decision #303, plan [`2026-12-21-atepites-13-etel-rogzites`](../superpowers/plans/2026-12-21-atepites-13-etel-rogzites.md)).** Logging a meal in the new look behind the switch, from every entry: the first page („Mit ettél?", when, photo, words, recipe, pantry, barcode, usual meals), the drink page, the lists with every food on its own card, the barcode and the amount, the confirmation card under the plate's full-width photo, the kept-for-later page and the meal moment. Energy, carbohydrate, protein and fat stand on every food as four tiles, in this order. A capture opened later shows its own time instead of „Most". What is saved is what the old screen saves. No new picture, no server change.
+- **2026-12-23 — The Rutin's „Láncaid" habits are created (`mezo-r36n9.421.52`).** The Rutin wizard's step and Ma's „Fejezd be a
+  láncaid" sent every new habit as a half-filled recipe, which the server refuses. They now go in like the built-in, self-ticking
+  habits; a plan that was left pending goes through on the next „Befejezem". The accepted shape is pinned on both sides by a test.
 - **2026-12-23 — A resting habit can come back (`mezo-r36n9.421.51`, `mezo-r36n9.421.57`).** The chain editor rests a habit with
   „Pihenjen" and brings it back with „Visszakapcsolom" from „Most pihen", in both looks; a full chain asks to rest another first.
   Reordering works while a habit rests, the „Miután …" links follow, and moving a built-in habit to or from the first place no
