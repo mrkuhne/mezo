@@ -802,7 +802,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   allergy or injury out. Ask whether those two should stay in every chat answer.
 - **Evidence:** full suite 11 862 tests, five failures. Two eval rows caught a review fix that read „left over” as a separation:
   narrowed, both rows green again with every number equal to the baseline. `LearningPauseTaintIT` and
-  `PersonExtractionServiceIT` fail on `main` the same way in the first hour after midnight (``);
+  `PersonExtractionServiceIT` fail on `main` the same way in the first hour after midnight (`mezo-r36n9.485.36`);
   `TextSignalNameNormalizationIT` failed once and passed twice after. After the last fix the gate tests, `ArchitectureTest`
   and the isolation tests ran again, green.
 - **Shipped:** @@SHIPPED@@

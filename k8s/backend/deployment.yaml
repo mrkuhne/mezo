@@ -236,6 +236,10 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_HISTORY
               value: "true"
+            # mezo-r36n9.485.13 Atlas 4.2: ONE-OFF labelling of the existing memories (owner OK 2026-12-23, phase-4 plan,
+            # „Igen, mehet”). Removed after the run; the gate itself stays off.
+            - name: MEZO_ATLAS_LABEL_BACKFILL
+              value: "true"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT
               value: ecs
