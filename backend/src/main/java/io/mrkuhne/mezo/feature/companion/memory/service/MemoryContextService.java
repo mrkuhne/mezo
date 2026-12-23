@@ -190,14 +190,16 @@ public class MemoryContextService {
                 batch.successCount() > 0 && batch.successCount() < batch.attemptedCount();
         int tokenBudget = Math.max(0, boundedTokenBudget(request) - (partialFailure ? (PARTIAL_NOTICE.length() + 2) / 3 : 0));
         MemoryPlatformProperties.RecallShape shape = properties.recallShapeFor(request.consumerPolicy());
-        List<FusedCandidate> selected = selector.select(ranked, tokenBudget, request.asOf(),
-                shape.kindQuotas(), shape.maxItemsPerChatSource());
+        MemoryContextSelector.Selected selection = selector.select(ranked, tokenBudget, request.asOf(),
+                shape.kindQuotas(), shape.maxItemsPerChatSource(), request.plan());
+        List<FusedCandidate> selected = selection.selected();
         boolean reranked = options.reranker()
                 && reranker.shouldRerank(request, candidates, selected);
         if (reranked) {
             ranked = reranker.rerank(ranked);
-            selected = selector.select(ranked, tokenBudget, request.asOf(),
-                    shape.kindQuotas(), shape.maxItemsPerChatSource());
+            selection = selector.select(ranked, tokenBudget, request.asOf(),
+                    shape.kindQuotas(), shape.maxItemsPerChatSource(), request.plan());
+            selected = selection.selected();
         }
 
         boolean totalFailure = batch.successCount() == 0 && batch.attemptedCount() > 0;
@@ -225,7 +227,9 @@ public class MemoryContextService {
         List<MemoryContextItem> items = selected.stream()
                 .map(item -> contextItem(item, audit, request, historicalTurns))
                 .toList();
-        String promptBlock = renderer.render(items, tokenBudget);
+        String promptBlock = request.plan() == null ? renderer.render(items, tokenBudget)
+                : renderer.renderPlanned(items, selection.shortened(), request.plan().shortChars(),
+                        selection.leftOut() || !selection.shortened().isEmpty());
         if (partialFailure && boundedTokenBudget(request) * 3 >= PARTIAL_NOTICE.length()) {
             promptBlock = PARTIAL_NOTICE + promptBlock;
         }
@@ -234,7 +238,8 @@ public class MemoryContextService {
                         item.sourceKind(), item.sourceId().toString(), item.label()))
                 .toList();
         MemoryContext context =
-                new MemoryContext(items, promptBlock, refs, audit.runId(), audit.traceId());
+                new MemoryContext(items, promptBlock, refs, audit.runId(), audit.traceId(),
+                        selection.shortened());
         return new RetrievalOutcome(context, query, ranked, Set.copyOf(selectedIds), batch.trace(),
                 errorCode, durationMs, reranked, audit.runId());
     }
