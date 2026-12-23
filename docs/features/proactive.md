@@ -2,7 +2,7 @@
 title: Proactive layer (companion feed, weekly prose, predictions, experiments, workout challenges)
 type: feature-domain
 status: complete
-updated: 2026-12-17
+updated: 2026-12-23
 tags: [proactive, companion-feed, ai, llm, backend, phase-4]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/proactive
@@ -13,6 +13,8 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
 
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** reflection = NIGHT_SEARCH, fact merge = FACT_MERGE cadence, predictions = PREDICTION, the weekly review runs a short cheap variant without WEEKLY_REVIEW, day-review prose needs BASE_AI. See [credit](credit.md).
+
+> **2026-12-23 — Atlas 4.2 sensitivity gate (`mezo-r36n9.485.13`, switch `sensitivity-gate`, off).** With it on, everything Atlas starts itself (morning and window messages, feed, weekly suggestion and review, predictions, challenges, experiments, diagnoses, advice) is written without relationship and special memories; the weekly memoir keeps them. A notification that would show one says „Nyisd meg az appot a részletekért.” Off: unchanged. One test per writer: `SensitivityGateProactiveIT`.
 
 > **2026-12-15 — Atlas 1.2 current-fact rule (`mezo-r36n9.485.2`).** `FatigueEvidenceCollector` drops non-current facts while `mezo.companion.atlas.current-rule` is on; `QuestionAnswerService` stamps `valid_from` = today on a fresh answer or a flip. See [companion.md](companion.md).
 

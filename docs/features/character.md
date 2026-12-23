@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-18
+updated: 2026-12-23
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -14,6 +14,8 @@ key_files:
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-23 — Atlas 4.2 sensitivity gate (`mezo-r36n9.485.13`, switch `sensitivity-gate`, off).** With it on, `CharacterPromptAssembler` renders only the claims whose area the conversation opened: the always-allowed part stays in the cached half, the opened part joins the turn's half; the councils' and team chat's own messages never carry relationship or special claims. The claims themselves, their evidence and the dossier page are untouched. Rule: [`MEMORY_SECURITY_AND_PRIVACY.md`](../atlas-memory/MEMORY_SECURITY_AND_PRIVACY.md) §Sensitive memories.
 
 > **2026-12-17 — log hygiene (`mezo-r36n9.491`).** `CharacterObservationService` and the Konzílium rounds
 > (`KonziliumCrossTalkRound`, `KonziliumProposalRound`, `KonziliumVerdictRound`), `EditionVoiceWriter` and
