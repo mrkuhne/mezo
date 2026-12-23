@@ -1,0 +1,62 @@
+import Foundation
+import Testing
+import BoopCore
+@testable import Boop
+
+/// Átépítés 21 · Blokképítő (`mezo-r36n9.421.63`): the Porcelán builder shares the old one's model; these pin its words
+/// and derived rows on the preview fixtures.
+@MainActor struct BlokkepitoPorcelanTests {
+    private func loaded() async -> BlockBuilderModel {
+        let m = BlockBuilderModel(client: PlanPreview.client, debounce: .seconds(30), coverageHints: false)
+        await m.load()
+        return m
+    }
+
+    @Test func verdictsReadWithoutSigns() {
+        #expect(PBlokkText.verdict(fit: "below", diff: -3) == "3 hiányzik")
+        #expect(PBlokkText.verdict(fit: "above", diff: 2) == "2 túl sok")
+        #expect(PBlokkText.verdict(fit: "inside", diff: 0) == "a sávban")
+        #expect(PBlokkText.headline(outside: 0) == "Minden izom a sávjában")
+        #expect(PBlokkText.headline(outside: 4) == "4 izom kilóg a sávjából")
+        #expect(PBlokkText.reserve(0).word == "bukásig")
+        #expect(PBlokkText.reserve(2).value == "2")
+    }
+
+    /// What the page lists before „Igazítsd a sávba" is exactly what the button then does.
+    @Test func listedChangesAreTheOnesApplied() async throws {
+        let m = await loaded()
+        let before = try #require(m.draft)
+        let changes = m.outside.flatMap { PBlokkText.changes(m, muscle: $0.muscle) }
+        try #require(!changes.isEmpty, "the fixture has a muscle outside its band")
+        m.applyAllProposals()
+        let after = try #require(m.draft)
+        let moved = zip(before.days.flatMap(\.exercises), after.days.flatMap(\.exercises)).filter { $0.sets != $1.sets }
+        #expect(changes.reduce(0) { $0 + $1.delta } == moved.reduce(0) { $0 + $1.1.sets - $1.0.sets })
+        #expect(Set(changes.map(\.exercise)) == Set(moved.map(\.0.name)))
+    }
+
+    @Test func aDaysSplitCountsOnlyTheCountedSets() async throws {
+        let m = await loaded()
+        let day = try #require(m.draft?.days.first { !$0.exercises.isEmpty })
+        let split = PBlokkText.split(day)
+        #expect(split.reduce(0) { $0 + $1.sets } == day.exercises.filter(\.counts).reduce(0) { $0 + $1.sets })
+        #expect(split.map(\.sets) == split.map(\.sets).sorted(by: >))
+    }
+
+    /// The seven-day row of a muscle adds up to its weekly sets, keyed by weekday.
+    @Test func theWeekRowAddsUp() async throws {
+        let m = await loaded()
+        let draft = try #require(m.draft)
+        for muscle in m.bandedMuscles {
+            let row = PBlokkText.byWeekday(muscle, days: draft.days)
+            #expect(row.values.reduce(0, +) == muscle.spread.reduce(0) { $0 + $1.sets })
+            #expect(row.keys.allSatisfy { (0..<7).contains($0) })
+        }
+    }
+
+    @Test func visibleWordsNeverSayTheOldNames() {
+        let words = [PBlokkText.proposalRule, PBlokkText.proposalLocked, PBlokkText.proposalNeedsNew]
+            + [MuscleTier.emphasize, .grow, .maintain].map { PBlokkText.bandReason(tier: $0, low: 8, high: 14, sport: true) }
+        for w in words { #expect(!w.contains("Boop") && !w.contains("Mezo") && !w.contains("—")) }
+    }
+}
