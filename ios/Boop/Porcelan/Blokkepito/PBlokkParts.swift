@@ -139,15 +139,23 @@ struct PBlokkWeekRow: View {
 /// The set changes a proposal makes, a line each: what, when, by how much. Shown before he accepts them.
 struct PBlokkChanges: View {
     let changes: [PBlokkChange]
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(changes) { c in
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(c.amount).font(PCFont.number(18, .semibold, relativeTo: .body)).foregroundStyle(PBlokk.hue.text)
                         .frame(minWidth: 28, alignment: .leading)
-                    Text(c.exercise).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 6)
-                    Text(c.day).font(PCFont.footnote).foregroundStyle(PC.ink2).lineLimit(1).fixedSize()
+                    let name = Text(c.exercise).font(PCFont.body).foregroundStyle(PC.ink)
+                    let day = Text(c.day).font(PCFont.footnote).foregroundStyle(PC.ink2)
+                    if typeSize.isAccessibilitySize {
+                        VStack(alignment: .leading, spacing: 0) { name; day }.fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                    } else {
+                        name.fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 6)
+                        day.lineLimit(1).fixedSize()
+                    }
                 }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(c.spoken)

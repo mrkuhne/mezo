@@ -74,7 +74,7 @@ E = in front, A = behind a door (sheet, menu, one tap, VoiceOver label), X = pro
 | 15 | Level switch, refusal reason | A muscle sheet |
 | 16 | Band numbers, days of the week, sport note | A muscle sheet |
 | 17 | One muscle's proposal, „Elfogadom", rule, locked-day and „új gyakorlat kell" texts | A muscle sheet |
-| 18 | Missing movement: verdict, exercise, day, sets × reps, reason, why, „Hozzáadom", „Mást választok", undo | E |
+| 18 | Missing movement: verdict, exercise, day, sets × reps, reason, why, „Hozzáadom", „Mást választok", undo | A muscle sheet; the tile says „Hiányzik egy mozgás" |
 | 19 | „Miért?" sheet: dial, day pills, three boxes, source, consecutive heavy days | A muscle sheet (one place) |
 | 20 | Muscle's sets week by week | A muscle sheet (was on Mezociklus) |
 | 21 | Seven days with minutes, today, running, warning | E |

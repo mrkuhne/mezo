@@ -206,6 +206,10 @@ struct PBlokkPage: View {
     // MARK: feet
 
     private var saving: Bool { model.saveState == .saving }
+    private var footEmpty: Bool {
+        custom == nil && model.saveState == .idle && !model.hasChanges && !(mode == .napok && ui.deleted != nil)
+            && !(model.justCreated && !model.isTemplate)
+    }
 
     private var foot: some View {
         VStack(spacing: 10) {
@@ -228,9 +232,10 @@ struct PBlokkPage: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.horizontal, PC.margin).padding(.top, 14).padding(.bottom, 8)
+        // At rest there is nothing to press: the page then runs to the bottom edge.
+        .padding(.horizontal, PC.margin).padding(.top, footEmpty ? 0 : 14).padding(.bottom, footEmpty ? 0 : 8)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-        .background { PBlokkFootFade() }
+        .background { if !footEmpty { PBlokkFootFade() } }
         .animation(reduceMotion ? nil : .snappy, value: model.hasChanges)
     }
 

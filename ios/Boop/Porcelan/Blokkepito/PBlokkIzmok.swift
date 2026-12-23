@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Izmok (rebuild row 21): what the week looks like in one card, what Atlas would change, a movement that is missing,
-// then every muscle as a tile. The tile opens the muscle's own sheet: level, band, days, weeks and the why.
+// Izmok (rebuild row 21): what the week looks like in one card, what Atlas would change, then every
+// muscle as a tile. The tile opens the muscle's own sheet: level, band, days, a missing movement, weeks and the why.
 
 struct PBlokkIzmok: View {
     let model: BlockBuilderModel
@@ -23,7 +23,6 @@ struct PBlokkIzmok: View {
         VStack(alignment: .leading, spacing: 18) {
             lead
             proposals
-            hints
             let columns = Array(repeating: GridItem(.flexible(), spacing: PC.gap), count: typeSize.isAccessibilitySize ? 1 : 2)
             LazyVGrid(columns: columns, spacing: PC.gap) {
                 ForEach(muscles, id: \.muscle) { m in
@@ -76,18 +75,6 @@ struct PBlokkIzmok: View {
                 }
             }
             .transition(.opacity)
-        }
-    }
-
-    // MARK: missing movements
-
-    @ViewBuilder private var hints: some View {
-        let groups = model.bandedMuscles.map(\.muscle).filter { model.coverageFinding($0) != nil || model.coverageAddedDay($0) != nil }
-        if !groups.isEmpty {
-            VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Hiányzó mozgás")
-                ForEach(groups, id: \.self) { PBlokkCoverage(model: model, ui: ui, muscle: $0) }
-            }
         }
     }
 }
@@ -345,10 +332,9 @@ struct PBlokkMuscleSheet: View {
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     PBlokkBand(value: m.weeklySets, low: m.band.low, high: m.band.high, inside: inside, height: 14)
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Sáv \(m.band.low)–\(m.band.high)").foregroundStyle(PC.ink2)
-                        Spacer(minLength: 8)
-                        Text(vkSentence(PBlokkText.verdict(fit: m.fit, diff: m.diff))).foregroundStyle(inside ? PCHue.recovery.text : PC.worseText)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline) { band(m); Spacer(minLength: 8); verdict(m) }
+                        VStack(alignment: .leading, spacing: 2) { band(m); verdict(m) }
                     }
                     .font(.system(.subheadline, design: .rounded).weight(.semibold))
                     if m.band.sportAdjusted {
@@ -359,6 +345,14 @@ struct PBlokkMuscleSheet: View {
                 PBlokkWeekRow(sets: PBlokkText.byWeekday(m, days: draft.days))
             }
         }
+    }
+
+    private func band(_ m: WireMuscleEvaluation) -> some View {
+        Text("Sáv \(m.band.low)–\(m.band.high)").foregroundStyle(PC.ink2).lineLimit(1)
+    }
+    private func verdict(_ m: WireMuscleEvaluation) -> some View {
+        Text(vkSentence(PBlokkText.verdict(fit: m.fit, diff: m.diff))).lineLimit(1)
+            .foregroundStyle(m.fit == "inside" ? PCHue.recovery.text : PC.worseText)
     }
 
     @ViewBuilder private func proposal(_ m: WireMuscleEvaluation) -> some View {

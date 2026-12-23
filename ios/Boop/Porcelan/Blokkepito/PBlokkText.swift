@@ -84,7 +84,8 @@ enum PBlokkText {
         case .none: "equal"
         case .restDrop, .topPause: "timer"
         case .drop: "drop.fill"
-        case .myo, .restPause: "bolt.fill"
+        case .myo: "bolt.fill"
+        case .restPause: "hourglass"
         case .partials: "arrow.up.and.down"
         }
     }

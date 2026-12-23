@@ -172,7 +172,12 @@ struct PBlokkTechniqueSheet: View {
         PCSheetPage("Mi legyen az utolsó sorozaton?", onClose: onClose) {
             PAloldalOwner(text: exercise.name)
             advice
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                Button { withAnimation(reduceMotion ? nil : .snappy) { showInfo.toggle() } } label: {
+                    Text(showInfo ? "Leírások elrejtése" : "Mit jelentenek?").font(.system(.subheadline, design: .rounded).weight(.semibold))
+                        .foregroundStyle(PC.actionText).frame(minHeight: 44).contentShape(Rectangle())
+                }
+                .buttonStyle(PCPress())
                 ForEach(SetTechnique.allCases, id: \.self) { t in
                     row(symbol: PBlokkText.symbol(t), title: t.name, about: t.about, reason: exercise.unavailableReason(t),
                         on: exercise.technique == t && !(exercise.challenge && t == .none)) { choose(t); onClose() }
@@ -186,11 +191,6 @@ struct PBlokkTechniqueSheet: View {
             }
             if exercise.pickedByBoop {
                 PCSheetNote("A mostani választást Atlas tette ide a heti javaslatban. Ha átállítod, a te döntésed lesz.")
-            }
-        } foot: {
-            HStack {
-                PBlokkWordButton(showInfo ? "Leírások elrejtése" : "Mit jelentenek?") { withAnimation(reduceMotion ? nil : .snappy) { showInfo.toggle() } }
-                Spacer(minLength: 0)
             }
         }
     }
