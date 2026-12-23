@@ -268,7 +268,7 @@ struct PKMMealCard: View {
             }
             .padding(14)
             .opacity(past ? 0.65 : 1)
-            .background { if action != nil { PCRaised(radius: 24) } else { PCPressed(radius: 24) } }
+            .pcCard(padding: 14) { if action != nil { PCRaised(radius: 24) } else { PCPressed(radius: 24) } }
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PCPress(tick: false))
@@ -346,7 +346,7 @@ struct PMenuSwapSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
-            .pcCard(padding: 14) { PCRaised(radius: 24) }
+            .background { PCRaised(radius: 24) }
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PCPress())
