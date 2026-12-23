@@ -278,6 +278,10 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 return w
             case "deleteCustomWorkout": return [String: Any]()
             case "getExerciseCatalog": return Self.catalog
+            case "getExerciseRecords":
+                return [("Chest Supported Row", 62.5, 8), ("Cable Lateral Raise", 10, 12), ("Lat Pulldown · Neutral", 65, 9), ("Leg Press", 150, 10)].map { n, kg, reps in
+                    ["name": n, "sessionCount": 6, "recentTopSets": [["weightKg": kg, "reps": reps, "date": "2026-08-10"]]] as [String: Any]
+                }
             // The technique video save (mezo-r36n9.234): the row as saved, editable.
             case "setExerciseVideo":
                 guard let id = request.path?.split(separator: "/").dropLast().last.map(String.init) else { return nil }
@@ -650,6 +654,7 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
             ["id": String(format: "c0000000-0000-4000-8000-%012d", 100 + n), "name": e.0, "muscle": e.1, "type": e.2,
              "stability": e.3 ? "stable" : "free", "lengthenedFriendly": false,
              "gear": e.3 ? ["machine"] : [e.2 == "compound" ? "barbell" : "dumbbell"],
+             "secondaryMuscles": e.0 == "Chest Supported Row" ? ["biceps", "shoulder"] : [],
              "challengeAllowed": e.2 != "plyo" && !(e.2 == "compound" && !e.3),
              "allowedTechniques": e.0 == "Hammer Curl" ? ["myo", "rest_drop", "drop"]
                 : e.0 == "Hip Thrust" ? ["top_pause"]
@@ -684,7 +689,8 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         ("Single-Arm Pushdown", "triceps-medial", "isolation", true), ("Hack Squat", "quad", "compound", true),
         ("Leg Extension", "quad", "isolation", true), ("Leg Curl", "ham", "isolation", true),
         ("Machine Hip Abduction", "glute", "isolation", true), ("Cable Kickback", "glute", "isolation", true),
-        ("Seated Calf Raise", "calf", "isolation", true), ("Cable Crunch", "core", "isolation", true)]
+        ("Seated Calf Raise", "calf", "isolation", true), ("Cable Crunch", "core", "isolation", true),
+        ("Chest Supported Row", "back-mid", "compound", true), ("Cable Lateral Raise", "shoulder-side", "isolation", true)]
 
     /// FIXTURE for the add/swap read: real catalogue names, reasons only from the server's fixed phrase table
     /// (`SubstituteReason`). Swap: five for the back (the approved spike's picks), else three of the muscle. Add: the

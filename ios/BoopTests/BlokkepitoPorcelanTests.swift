@@ -82,4 +82,26 @@ import BoopCore
             + [MuscleTier.emphasize, .grow, .maintain].map { PBlokkText.bandReason(tier: $0, low: 8, high: 14, sport: true) }
         for w in words { #expect(!w.contains("Boop") && !w.contains("Mezo") && !w.contains("—")) }
     }
+
+    /// The drawer's advice is „Igazítsd a sávba" for this one row: the same row, the same number.
+    @Test func theAdviceAgreesWithTheProposal() async throws {
+        let m = await loaded()
+        let draft = try #require(m.draft)
+        var asked = 0
+        for change in m.outside.flatMap({ $0.proposal ?? [] }) {
+            let row = draft.days[change.dayIndex].exercises[change.exerciseIndex]
+            let c = try #require(m.advisorContext(row.id))
+            #expect(PlanAdvisor.advice(c).sets == row.sets + c.proposed)
+            asked += 1
+        }
+        #expect(asked > 0)
+        #expect(m.advisorContext("nincs") == nil)
+    }
+
+    @Test func theRepRangeStepsToItsNeighbours() {
+        #expect(PBlokkText.neighbour(min: 6, max: 8, up: true).map { [$0.min, $0.max] } == [6, 10])
+        #expect(PBlokkText.neighbour(min: 6, max: 8, up: false).map { [$0.min, $0.max] } == [5, 8])
+        #expect(PBlokkText.neighbour(min: 3, max: 5, up: false) == nil)
+        #expect(PBlokkText.neighbour(min: 20, max: 30, up: true) == nil)
+    }
 }

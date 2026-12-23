@@ -486,7 +486,6 @@ struct PBlokkMuscleRows: View {
                 PBlokkExerciseCard(exercise: r.row, techniques: draft.techniquesEnabled, capped: capped.contains(r.index),
                                    warnings: warned.filter { $0.exerciseId == r.row.id }, locked: model.lockedDayIndex == index,
                                    lifted: false, reorder: false,
-                                   step: { model.draft?.step(day: index, exercise: r.index, by: $0) },
                                    settings: { sheet = .settings(r.row.id) },
                                    swap: { sheet = .swap(r.row.id) },
                                    remove: { withAnimation(reduceMotion ? nil : .snappy) { ui.remove(r.row.id, from: model) } },

@@ -10,10 +10,14 @@ struct PBlokkExerciseSheet: View {
     let rowId: String
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     /// The Edzés room's one technique video model; absent outside the room, and then no video row.
     @Environment(TechniqueVideoModel.self) private var videos: TechniqueVideoModel?
     @State private var showsVideo = false
+    /// The plan as it was when the drawer opened („Eddig 11 volt").
+    @State private var opening: AdvisorContext?
+    /// The advice and the row it was made for, from the last answered evaluation: while a newer answer is on its way
+    /// the card stays still and its button waits.
+    @State private var advice: (says: ExerciseAdvice, on: DraftExercise)?
 
     var body: some View {
         if let draft = model.draft, let at = draft.locate(rowId) {
@@ -28,30 +32,25 @@ struct PBlokkExerciseSheet: View {
     }
 
     private func settings(_ row: DraftExercise, at: (day: Int, index: Int), style: BlockStyle?) -> some View {
-        let recommended = RepRange.recommended(style: style, main: row.type == "compound")
-        let current = RepRange.of(min: row.repMin, max: row.repMax)
-        return PCSheetPage(row.name, scene: TrainScene.workout([.init(muscle: row.muscleKey, sets: 1)], name: nil), closeLabel: "Kész", onClose: { dismiss() }) {
-            PCWell(padding: 16, radius: PC.tileRadius, tint: PBlokk.hue, lead: true) {
-                VStack(alignment: .leading, spacing: 16) {
-                    PCStepper(label: "Sorozat", value: "\(row.sets)",
-                              onDown: { edit { $0.step(day: at.day, exercise: at.index, by: -1) } },
-                              onUp: { edit { $0.step(day: at.day, exercise: at.index, by: 1) } })
-                    if let w = EditorRules.setsWarning(row.sets) { PBlokkWarning(w) }
-                    PCStepper(label: "Tartalék", value: row.targetRIR == 0 ? "bukásig" : "\(row.targetRIR)",
-                              onDown: { reserve(row.targetRIR - 1, at) }, onUp: { reserve(row.targetRIR + 1, at) })
-                    Text("Ennyi ismétlés maradna még benned a sorozat végén.").font(PCFont.footnote).foregroundStyle(PC.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
+        let context = model.advisorContext(rowId)
+        return PCSheetPage(row.name, closeLabel: "Kész", onClose: { dismiss() }) {
+            PCTile(padding: 14) {
+                VStack(spacing: 10) {
+                    PBlokkStepRow(label: "Sorozat", value: "\(row.sets)",
+                                  down: { edit { $0.step(day: at.day, exercise: at.index, by: -1) } },
+                                  up: { edit { $0.step(day: at.day, exercise: at.index, by: 1) } })
+                    PBlokkStepRow(label: "Ismétlés", value: row.repMin == row.repMax ? "\(row.repMin)" : "\(row.repMin)–\(row.repMax)",
+                                  down: { range(row, at, up: false) }, up: { range(row, at, up: true) })
+                    PBlokkStepRow(label: "Tartalék", value: row.targetRIR == 0 ? "bukásig" : "\(row.targetRIR)",
+                                  down: { reserve(row.targetRIR - 1, at) }, up: { reserve(row.targetRIR + 1, at) })
                 }
             }
-            VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Ismétlés", line: current == nil ? "Most \(row.repMin)–\(row.repMax), válassz egyet a listából." : nil)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 10) {
-                    ForEach(RepRange.all) { r in
-                        tile(r, on: current == r, recommended: r == recommended) { edit { $0.setRepRange(day: at.day, at: at.index, min: r.min, max: r.max) } }
-                    }
+            .sensoryFeedback(.selection, trigger: [row.sets, row.repMin, row.repMax, row.targetRIR])
+            if let context {
+                PBlokkEffects(effects: PlanAdvisor.effects(context, opening: opening), context: context, stale: model.evaluationError != nil)
+                if let advice, model.evaluationError == nil {
+                    PBlokkAdviceCard(advice: advice.says, exercise: advice.on, waits: model.evaluationStale) { apply(advice.says, row, at) }
                 }
-                if let w = EditorRules.repsWarning(min: row.repMin, max: row.repMax) { PBlokkWarning(w) }
-                PCSheetNote("Az ajánlott az edzésmódból jön\(style.map { " (\($0.name))" } ?? ""). Kutatások szerint 5 és 30 ismétlés között hasonló az izomnövekedés, ha közel mész a bukáshoz.")
             }
             weight(row, at)
             if !row.overrides.isEmpty {
@@ -65,39 +64,41 @@ struct PBlokkExerciseSheet: View {
                 }
             }
             video(row)
-            PCSheetNote("A változás a következő edzéstől él; ami már kész, nem változik.")
-        } foot: {
-            PCSheetFoot("Kész") { dismiss() }
+            PCSheetNote("A tartalék az, ahány ismétlés még menne a sorozat végén. A változás a következő edzéstől él.")
         }
+        .task {
+            if opening == nil { opening = context }
+            refresh()
+            await model.loadFinderHistory()
+        }
+        .onChange(of: context) { refresh() }
+        .onChange(of: model.evaluationStale) { refresh() }
+    }
+
+    /// The sets' half of the advice needs the answer to the plan on screen.
+    private func refresh() {
+        guard !model.evaluationStale, let c = model.advisorContext(rowId) else { return }
+        withAnimation(reduceMotion ? nil : .snappy) { advice = (PlanAdvisor.advice(c), c.exercise) }
+    }
+
+    /// Only what differs is written, so a value the edzésmód set stays the edzésmód's.
+    private func apply(_ a: ExerciseAdvice, _ row: DraftExercise, _ at: (day: Int, index: Int)) {
+        edit { d in
+            if a.sets != row.sets { d.step(day: at.day, exercise: at.index, by: a.sets - row.sets) }
+            if a.repMin != row.repMin || a.repMax != row.repMax { d.setRepRange(day: at.day, at: at.index, min: a.repMin, max: a.repMax) }
+            if a.reserve != row.targetRIR { d.setReserve(day: at.day, at: at.index, a.reserve) }
+        }
+    }
+
+    /// The next or previous of the eight ranges; an own range (6–8) goes to its neighbour on that side.
+    private func range(_ row: DraftExercise, _ at: (day: Int, index: Int), up: Bool) {
+        guard let r = PBlokkText.neighbour(min: row.repMin, max: row.repMax, up: up) else { return }
+        edit { $0.setRepRange(day: at.day, at: at.index, min: r.min, max: r.max) }
     }
 
     private func reserve(_ v: Int, _ at: (day: Int, index: Int)) {
         guard RepRange.rirRange.contains(v) else { return }
         edit { $0.setReserve(day: at.day, at: at.index, v) }
-    }
-
-    private func tile(_ r: RepRange, on: Bool, recommended: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 6) {
-                    Text(r.label).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink).lineLimit(1)
-                    Spacer(minLength: 2)
-                    if on { PAloldalRadio(on: true) } else if recommended {
-                        Text("ajánlott").font(.system(.caption, design: .rounded).weight(.semibold)).foregroundStyle(PBlokk.hue.text).lineLimit(1)
-                    }
-                }
-                .frame(minHeight: 26)
-                Text(on && recommended ? "\(r.meaning) · ajánlott" : r.meaning).font(PCFont.footnote).foregroundStyle(PC.ink2)
-                    .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(13).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background { PCRaised(radius: 20, tint: on ? PBlokk.hue : nil) }
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(r.label) ismétlés, \(r.meaning)\(recommended ? ", ajánlott" : "")")
-        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
     private func weight(_ row: DraftExercise, _ at: (day: Int, index: Int)) -> some View {

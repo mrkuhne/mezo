@@ -219,7 +219,6 @@ struct PBlokkRows: View {
                     let lifted = ui.dragging == exercise.id
                     PBlokkExerciseCard(exercise: exercise, techniques: draft.techniquesEnabled, capped: capped.contains(e),
                                        warnings: (warned[exercise.id] ?? []).map(\.1), locked: locked, lifted: lifted,
-                                       step: { model.draft?.step(day: index, exercise: e, by: $0) },
                                        settings: { ui.sheet = .settings(exercise.id) },
                                        swap: { ui.sheet = .swap(exercise.id) },
                                        remove: { withAnimation(reduceMotion ? nil : .snappy) { ui.remove(exercise.id, from: model) } },
@@ -294,14 +293,12 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
     let lifted: Bool
     /// False on a muscle's sheet: the order belongs to the whole day.
     var reorder = true
-    let step: (Int) -> Void
     let settings: () -> Void
     let swap: () -> Void
     let remove: () -> Void
     let technique: () -> Void
     let move: (Int) -> Void
     let drag: Drag
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var jump: Bool { !(exercise.counts && exercise.type != "plyo") }
 
@@ -322,8 +319,7 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
                 .accessibilityHint("Beállítások")
                 menu
             }
-            let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
-            row { sets; values }
+            numbers
             ForEach(Array(warnings.enumerated()), id: \.offset) { _, w in PBlokkWarning(w.text) }
             if capped, !warnings.contains(where: { $0.kind == .sets }) {
                 PBlokkWarning("Egy gyakorlatra legfeljebb \(EditorRules.maxSetsPerExercise) sorozat hasznos.")
@@ -358,51 +354,18 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
         .accessibilityLabel("További lehetőségek: \(exercise.name)")
     }
 
-    private var sets: some View {
-        let warn = capped || warnings.contains { $0.kind == .sets }
-        return HStack(spacing: 0) {
-            PCRoundButton("minus", label: "Kevesebb sorozat") { step(-1) }
-            value("\(exercise.sets)", "sorozat", own: exercise.overrides.contains("workingSets"), warn: warn)
-                .contentTransition(.numericText())
-                .frame(maxWidth: .infinity)
-            PCRoundButton("plus", label: "Több sorozat") { step(1) }
-        }
-        .padding(4)
-        .background { PCPressed(radius: 27) }
-        .frame(maxWidth: .infinity)
-        .sensoryFeedback(.impact(weight: .light), trigger: exercise.sets)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(exercise.name), sorozat\(exercise.overrides.contains("workingSets") ? ", te állítottad" : "")")
-        .accessibilityValue("\(exercise.sets)")
-        .accessibilityAdjustableAction { d in if d == .increment { step(1) } else if d == .decrement { step(-1) } }
-    }
-
-    private var values: some View {
-        let r = PBlokkText.reserve(exercise.targetRIR)
+    /// Read here, changed in the drawer: a tap anywhere on the card's text opens it.
+    private var numbers: some View {
+        let over = capped || warnings.contains { $0.kind == .sets }
         return Button(action: settings) {
-            VStack(alignment: .leading, spacing: 2) {
-                value("\(exercise.repMin)–\(exercise.repMax)", "ismétlés", own: exercise.overrides.contains("repRange"),
-                      warn: warnings.contains { $0.kind == .reps })
-                value(exercise.targetRIR == 0 ? "" : r.value, r.word, own: exercise.overrides.contains("targetRir"), warn: exercise.targetRIR == 0)
-            }
-            .padding(.leading, 8)
-            .frame(minWidth: 118, maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, minHeight: 52, alignment: .leading).contentShape(Rectangle())
+            PBlokkNumbers(sets: exercise.sets, repMin: exercise.repMin, repMax: exercise.repMax, reserve: exercise.targetRIR,
+                          own: exercise.overrides, warn: Set((over ? ["workingSets"] : []) + (warnings.contains { $0.kind == .reps } ? ["repRange"] : [])))
+                .padding(.leading, reorder ? 12 : 0)
+                .frame(minHeight: 44).contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
-        .accessibilityLabel("\(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")")
+        .accessibilityLabel("\(exercise.sets) sorozat, \(exercise.repMin)–\(exercise.repMax) ismétlés, \(exercise.targetRIR == 0 ? "bukásig" : "\(exercise.targetRIR) tartalék")")
         .accessibilityHint("Koppints az átállításhoz")
-    }
-
-    /// The number and its unit on one line; the dot marks a value he set himself. No number = the word alone.
-    private func value(_ v: String, _ w: String, own: Bool, warn: Bool) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 5) {
-            if !v.isEmpty {
-                Text(v).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(warn ? PC.worseText : PC.ink)
-            }
-            Text(w).font(PCFont.footnote).foregroundStyle(warn && v.isEmpty ? PC.worseText : PC.ink)
-            if own { Circle().fill(PC.action).frame(width: 5, height: 5).alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 } }
-        }
-        .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private var chip: some View {

@@ -64,6 +64,12 @@ enum PBlokkText {
         return counts.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }.map { ($0.key, $0.value) }
     }
 
+    /// The range one step lighter (more reps) or heavier in the editor's list; nil at its ends.
+    static func neighbour(min lo: Int, max hi: Int, up: Bool) -> RepRange? {
+        let here = lo + hi
+        return up ? RepRange.all.first { $0.min + $0.max > here } : RepRange.all.last { $0.min + $0.max < here }
+    }
+
     /// The week the cards' sets stand for: the block's first, or the one running now (the server projects from there).
     static func baseWeek(_ path: [WirePathWeek]?) -> String { (path?.first?.week ?? 1) > 1 ? "ezen a héten" : "az első héten" }
 
@@ -98,6 +104,17 @@ enum PBlokkText {
         case .myo: "bolt.fill"
         case .restPause: "hourglass"
         case .partials: "arrow.up.and.down"
+        }
+    }
+
+    static func symbol(_ t: PlanAdvisor.Topic) -> String {
+        switch t {
+        case .week: "target"
+        case .time: "timer"
+        case .effort: "flame.fill"
+        case .weight: "dumbbell.fill"
+        case .neighbour: "calendar"
+        case .helpers: "figure.strengthtraining.traditional"
         }
     }
 
