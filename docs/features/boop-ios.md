@@ -1610,7 +1610,11 @@ past five; „Így jó” · „Átírom” (tap a new bead to leave it out) · 
 (`LancaidChoice`; draft **version 3**: a v2 draft past the old „Alvás” page moves one step on, a v1 draft takes both
 shifts). With the feature off, `next`/`back` step over it. The approve page gets a „Szokásláncok: N új szokás” row; after
 a successful approve `HabitStore.applyLancaid(LancaidPlan)` creates a missing Reggeli/Esti chain and each new habit
-anchored on the one before (idempotent: a habit whose title or reading is already in the chain is skipped). A failure
+behind the ones already there (idempotent: a habit whose reading is already in the chain is skipped). They go in like the
+built-in habits, with **no recipe** (no `framework`, link or celebration): the server refuses a FOGG recipe without an
+anchor and a celebration, and he wrote neither; the „miután: …” line comes from the place in the chain
+(`mezo-r36n9.421.52`; until 2026-12-23 every one was refused). A chain he filled to five meanwhile takes
+no more (the rest of the plan is let go), and nothing is sent when the read before the run failed. A failure
 leaves the plan in `szokas-lancaid.json` and Ma's Szokások card shows „Fejezd be a láncaid” with „Befejezem”. The
 **Rutin page** gets a Szokások tile (two small rings + streaks) that pushes the room. The **Szakértők „Megtartom”**
 opens the wizard pre-filled (`HabitDraft.kept(title:hints:chains:)`: evening chain when the experiment's title, metric

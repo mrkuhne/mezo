@@ -427,6 +427,88 @@ extension HabitStoreTests {
         #expect(stub.sent.first { $0.op == "createHabitDef" }?.body?.contains(#""position":1"#) == true)   // behind the resting one
     }
 
+    /// What `HabitAdminService.createDef` and `HabitFrameworkValidator` refuse (400), read from the server's code: a
+    /// stub accepts anything, so a request is checked here. The server's own side: `HabitAdminApiIT`.
+    static func refusal(_ body: String?) -> String? {
+        guard let data = body?.data(using: .utf8),
+              let o = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return "NO_BODY" }
+        func has(_ k: String) -> Bool { !((o[k] as? String) ?? "").trimmingCharacters(in: .whitespaces).isEmpty }
+        if let p = o["position"] as? Int, p < 1 { return "POSITION" }
+        if let xp = o["xp"] as? Int, !(5...15).contains(xp) { return "XP" }
+        if !SzDraftTick.lifeSkills.contains(o["skillKey"] as? String ?? "") { return "HABIT_SKILL_UNKNOWN" }
+        if o["mode"] as? String == "DERIVED",
+           !SzDraftTick.derivedNames.contains(where: { $0.metric == o["metric"] as? String }) { return "HABIT_METRIC_UNKNOWN" }
+        switch o["framework"] as? String {
+        case nil:
+            return ["anchorHabitKey", "cue", "craving", "reward", "celebration", "identity"].contains(where: has)
+                ? "HABIT_FRAMEWORK_FIELDS_ORPHAN" : nil
+        case "FOGG"?:
+            return (has("anchorHabitKey") || has("anchorCopy")) && has("celebration") ? nil : "HABIT_FRAMEWORK_FOGG_INCOMPLETE"
+        default:
+            return has("cue") && has("craving") && has("reward") ? nil : "HABIT_FRAMEWORK_CLEAR_INCOMPLETE"
+        }
+    }
+
+    /// Láncaid on an empty morning chain and on an evening one that already has a habit: the server takes every new habit,
+    /// and the plan is done (mezo-r36n9.421.52).
+    @Test func lancaidSendsHabitsTheServerAccepts_intoAnEmptyAndAFilledChain() async {
+        let catalog = #"{"chains":[{"id":"cm","chainKey":"MORNING","title":"Reggeli rutin","daypart":"MORNING","position":1,"isActive":true,"defs":[]},{"id":"ce","chainKey":"EVENING","title":"Esti rutin","daypart":"EVENING","position":2,"isActive":true,"defs":[{"id":"d7","habitKey":"bed","chainKey":"EVENING","position":1,"title":"Lefekvés","mode":"DERIVED","metric":"bedtime_next_day","isActive":true}]}]}"#
+        let stub = StubTransport()
+        for _ in 0..<2 {
+            stub.on("getHabitCatalog", .json(200, catalog))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        for i in 1...4 {
+            stub.on("createHabitDef", .json(201, #"{"id":"n\#(i)","habitKey":"k\#(i)","chainKey":"MORNING","position":1,"title":"Új","mode":"DERIVED","metric":"weight_logged_today","isActive":true}"#))
+        }
+        let drafts = HabitDraftStore(directory: Self.tempDir("lancaid-ok"))
+        let store = HabitStore(client: Self.client(stub), cache: nil, drafts: drafts, clock: { Self.local(2026, 12, 11, 9) })
+        let chains = HabitChains.build(catalog: try! JSONDecoder().decode(SzCatalog.self, from: Data(catalog.utf8)), day: nil, streaks: [])
+        let plan = LancaidProposal.plan(choice: .accept, goal: .cut, existing: chains)!
+
+        #expect(await store.applyLancaid(plan))
+
+        let bodies = stub.sent.filter { $0.op == "createHabitDef" }.map(\.body)
+        #expect(bodies.count == 4)
+        #expect(bodies.compactMap(Self.refusal) == [])
+        #expect(bodies.map { b in (1...9).first { b?.contains(#""position":\#($0)"#) == true } } == [1, 2, 2, 3])
+        #expect(store.lancaidPending == nil && drafts.loadLancaid() == nil)
+    }
+
+    /// A pending plan never pushes a chain past five: he filled it himself meanwhile.
+    @Test func lancaidStopsAtAFullChain() async {
+        let defs = (1...4).map { #"{"id":"d\#($0)","habitKey":"h\#($0)","chainKey":"EVENING","position":\#($0),"title":"Szokás \#($0)","mode":"MANUAL","metric":"manual","isActive":true}"# }.joined(separator: ",")
+        let catalog = #"{"chains":[{"id":"ce","chainKey":"EVENING","title":"Esti rutin","daypart":"EVENING","position":2,"isActive":true,"defs":[\#(defs)]}]}"#
+        let stub = StubTransport()
+        for _ in 0..<2 {
+            stub.on("getHabitCatalog", .json(200, catalog))
+            stub.on("getHabitDay", .json(200, #"{"date":"2026-12-11","habits":[]}"#))
+            stub.on("getHabitStreaks", .json(200, #"{"chains":[]}"#))
+        }
+        for _ in 0..<2 { stub.on("createHabitDef", .json(201, #"{"id":"n","habitKey":"k","chainKey":"EVENING","position":5,"title":"Új","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#)) }
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { Self.local(2026, 12, 11, 9) })
+        let plan = LancaidPlan(morning: [], evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true),
+                                                     SzProposedHabit(metric: "last_meal_before", title: "Konyha zárva", isNew: true)])
+        #expect(await store.applyLancaid(plan))
+        #expect(stub.ops.filter { $0 == "createHabitDef" }.count == 1)
+        #expect(store.lancaidPending == nil)
+    }
+
+    /// The read before a run failed: what is in memory may miss a habit an earlier run made, so nothing is sent.
+    @Test func lancaidSendsNothingWhenTheReadBeforeItFails() async {
+        let stub = StubTransport()
+        let store = Self.seededStore(stub, refreshes: 1)
+        await store.refresh()
+        #expect(store.phase == .fresh)
+        for op in ["getHabitCatalog", "getHabitDay", "getHabitStreaks"] { stub.on(op, .status(503)) }
+        stub.on("createHabitDef", .json(201, #"{"id":"d1","habitKey":"k1","chainKey":"EVENING","position":1,"title":"Koffein-határ","mode":"DERIVED","metric":"no_stim_after","isActive":true}"#))
+        let plan = LancaidPlan(morning: [], evening: [SzProposedHabit(metric: "no_stim_after", title: "Koffein-határ", isNew: true)])
+        #expect(await store.applyLancaid(plan) == false)
+        #expect(!stub.ops.contains("createHabitDef"))
+        #expect(store.lancaidPending != nil)
+    }
+
     @Test func lancaidRunsOnceAtATime() async {
         let stub = StubTransport()
         let store = Self.seededStore(stub, refreshes: 2)
@@ -472,7 +554,7 @@ extension HabitStoreTests {
         #expect(await store.applyLancaid(plan) == false)
         #expect(stub.ops.contains("createHabitChain"))
         let second = stub.sent.filter { $0.op == "createHabitDef" }.last?.body ?? ""
-        #expect(second.contains(#""anchorHabitKey":"k10""#) && second.contains(#""mode":"DERIVED""#))
+        #expect(second.contains(#""mode":"DERIVED""#) && second.contains(#""position":2"#))
         #expect(store.lancaidPending != nil)                       // „Fejezd be a láncaid"
         #expect(drafts.loadLancaid() != nil)
     }

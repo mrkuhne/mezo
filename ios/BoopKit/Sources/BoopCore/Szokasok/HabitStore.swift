@@ -83,14 +83,16 @@ public final class HabitStore {
     public private(set) var lancaidPending: LancaidPlan?
     /// A Láncaid run is in flight.
     public private(set) var lancaidRunning = false
+    /// The last read did not come through: what is shown stays, but nothing is built on it.
+    private var lastReadFailed = false
 
     /// Readings of habits he paused, in any chain — the Láncaid proposal never offers them again.
     public var restingMetrics: Set<String> {
         Set((snapshot?.catalog.chains ?? []).flatMap(\.defs).filter { !$0.isActive && $0.metric != "manual" }.map(\.metric))
     }
 
-    /// Creates what the Rutin's „Láncaid" step accepted: a missing Reggeli/Esti chain first, then each new habit after the
-    /// one before it. Safe to repeat — a habit whose reading is already in the chain is skipped. A failure keeps the plan
+    /// Creates what the Rutin's „Láncaid" step accepted: a missing Reggeli/Esti chain first, then each new habit behind the
+    /// ones already there. Safe to repeat — a habit whose reading is already in the chain is skipped. A failure keeps the plan
     /// pending; true when everything is in place.
     public func applyLancaid(_ plan: LancaidPlan) async -> Bool {
         guard !lancaidRunning else { return false }               // one run at a time (approve + „Befejezem")
@@ -99,7 +101,7 @@ public final class HabitStore {
         lancaidPending = plan; drafts?.saveLancaid(plan)
         guard let client else { return false }
         await refresh()                                          // never build on chains that were not loaded
-        guard phase == .fresh else { return false }
+        guard phase == .fresh, !lastReadFailed else { return false }
         do throws(PlanFetchError) {
             for (daypart, habits) in [("MORNING", plan.morning), ("EVENING", plan.evening)] where habits.contains(where: \.isNew) {
                 let evening = daypart == "EVENING"
@@ -108,18 +110,17 @@ public final class HabitStore {
                 if let have { chainKey = have.key }
                 else { chainKey = try await client.createChain(title: evening ? "Esti lánc" : "Reggeli lánc", daypart: daypart).chainKey }
                 let existing = have?.habits ?? []
-                var last: String?
                 var position = have?.nextPosition ?? 1
+                var room = HabitChains.cap - existing.count          // he may have filled the chain since the plan was made
                 for h in habits {
-                    if let found = existing.first(where: { h.isNew ? ($0.derived && $0.metric == h.metric) : $0.title == h.title }) {
-                        last = found.key; continue
-                    }
-                    guard h.isNew, !restingMetrics.contains(h.metric) else { continue }
+                    guard room > 0, h.isNew, !restingMetrics.contains(h.metric),
+                          !existing.contains(where: { $0.derived && $0.metric == h.metric }) else { continue }
                     let tick = SzDraftTick.derived(h.metric)
-                    let def = try await client.createDef(SzDefCreate(chainKey: chainKey, title: h.title, mode: "DERIVED", metric: h.metric,
-                                                                     skillKey: tick.skill(evening: evening), xp: 10, framework: "FOGG",
-                                                                     anchorHabitKey: last, position: position))
-                    last = def.habitKey; position += 1
+                    // no recipe, like the built-in habits: he wrote no „Miután …" and no celebration, and the server refuses
+                    // a recipe or a link without them; the place in the chain says what comes after what
+                    _ = try await client.createDef(SzDefCreate(chainKey: chainKey, title: h.title, mode: "DERIVED", metric: h.metric,
+                                                               skillKey: tick.skill(evening: evening), xp: 10, position: position))
+                    position += 1; room -= 1
                 }
             }
         } catch {
@@ -151,6 +152,7 @@ public final class HabitStore {
         }
         guard let client else { if snapshot == nil { phase = .failed }; return }
         let started = generation
+        lastReadFailed = false
         do {
             async let catalog = client.catalog()
             async let rows = client.day(day)
@@ -161,9 +163,11 @@ public final class HabitStore {
             phase = .fresh
             try? await cache?.put(fresh, endpoint: Self.endpoint, date: day)
         } catch let error as PlanFetchError {
+            lastReadFailed = true
             guard started == generation else { return }
             phase = snapshot == nil ? (error == .offline ? .offline : .failed) : (error == .offline ? .offline : phase)
         } catch {
+            lastReadFailed = true
             guard started == generation else { return }
             if snapshot == nil { phase = .failed }
         }
