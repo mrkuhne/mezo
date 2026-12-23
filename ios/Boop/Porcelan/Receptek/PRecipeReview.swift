@@ -154,11 +154,11 @@ struct PRecipeReview: View {
     }
 
     /// What contains something he watches is said on the ingredient itself (`reviewLineBadges`, the same rules); here
-    /// only the ingredients nobody knows about, said out loud and never read as „free of".
+    /// only the ingredients with an unknown among his watched allergens, said out loud and never read as „free of".
     @ViewBuilder private func allergens(_ review: RecipeReview) -> some View {
         let silent = reviewNoDataLines(review, profile: profile)
         if !silent.isEmpty {
-            PCSheetNote("Nem tudom, van-e allergén ezekben: \(silent.map(pRecipeName).joined(separator: ", ")).")
+            PCSheetNote("Nincs teljes allergénadatom ezekről: \(silent.map(pRecipeName).joined(separator: ", ")).")
         }
     }
 }

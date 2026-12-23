@@ -23,8 +23,8 @@ Rutin wizard (row 28b). `PRecipeReview` + `PRecipeReviewFoot` take any `RecipeIm
 | Entry | With the switch on |
 |---|---|
 | Étel page | **new door** „Receptek" (nothing led here before) → the list |
-| Étel search | a recipe still opens its page; the search is unchanged |
-| Menu page, „receptek" link | the list with „Menübe jöhet" on (was: the search) |
+| Étel search | a recipe still opens its page; the search is unchanged. Its door on the Étel page now reads „Keresés" (was „Receptek, ételek, kamra", which would repeat the door under it) |
+| Menu page, „receptek" link | the list, with „Menübe jöhet" on once a recipe is chosen; the whole list while none is (was: the search) |
 | Menu opened from the bell or the chat (`RoomEntry(.fuel, sub: "menu")`) | same page, same link |
 | Weekly review's menu page | has no recipes link today; unchanged |
 | The recipe workshop inside a wizard (`Rutin/RutinSteps`) | the switch sits in `RecipeWorkshopSheet`, so it is the new workshop there too |
@@ -50,8 +50,9 @@ Rutin wizard (row 28b). `PRecipeReview` + `PRecipeReviewFoot` take any `RecipeIm
 - *Elhagynám (2):* the eyebrows („EZT FŐZTEM", „A TERV") · the grey line under each source.
 
 **Review (26)**
-- *Elöl (7):* name · servings · meal · each ingredient that asks something, with its answer · the ones that are fine ·
-  allergens (and „nem tudom, mi van benne") · the save with its reason for waiting, „és rögzítem mára", the
+- *Elöl (7):* name · servings · meal · each ingredient that asks something, with its answer (a doubtful amount is
+  changed right there) · the ones that are fine · allergens on the ingredient itself, and one line naming the
+  ingredients without full allergen data (today's separate box repeated the same marks) · the save with its reason for waiting, „és rögzítem mára", the
   left-out acknowledgement.
 - *Ajtó mögött (19):* an ingredient's sheet: amount, what was read, „Másik", „Kamrába", the food facts, „Minden adat a
   kamrában", „Kiveszem" / „Visszateszem" · „Részletek": weight and whether it is an estimate, the steps, the source.
@@ -61,10 +62,11 @@ No control, input, route or state is dropped.
 ## Az én döntéseim
 
 1. The review is sorted by what needs him: a card per open question on top, the rest one quiet list.
-2. An amount is edited on the ingredient's own sheet, so a card never jumps away while he types.
+2. An amount is edited on the ingredient's own sheet; only where the amount itself is the question is it on the card.
 3. **New guard:** a reviewed draft is never thrown away silently; closing asks first, and swiping down is off there.
 4. **New help:** when the camera is refused, the page says so and leads to Beállítások (today: a black camera).
-5. Honey hue; scenes `recept` and `fozes`; „Linkből" wears the document icon (there is no clay link icon).
+5. The four ways in sit in one row, so recipes start on the first screen on the smallest iPhone too.
+6. Honey hue; scenes `recept` and `fozes`; „Linkből" wears the document icon (there is no clay link icon).
 
 ## Kész, ha…
 

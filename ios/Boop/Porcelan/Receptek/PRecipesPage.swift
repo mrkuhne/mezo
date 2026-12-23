@@ -267,6 +267,7 @@ private struct PRecipeMenuPress: ViewModifier {
             let title = t == .on ? "Kiveszem a menüből" : "Menübe jöhet"
             let flip = { _ = Task { await evad?.menu.setAllowed(etelMenuKey(recipe), on: t == .off, seasonId: seasonId) } }
             content
+                .contentShape(.contextMenuPreview, RoundedRectangle(cornerRadius: 24, style: .continuous))
                 .contextMenu { Button(title, systemImage: "calendar", action: flip) }
                 .accessibilityAction(named: title, flip)
         } else {
