@@ -1,4 +1,4 @@
-// Generates the Atlas app icon: the woven ring (owner decision 2026-12-23, 14-decisions.md #312, mezo-r36n9.523).
+// Generates the Atlas app icon: the woven ring (owner decision 2026-12-23, 14-decisions.md #313, mezo-r36n9.523).
 //
 //   swift ios/tools/genatlasicon.swift <out-dir>      # writes icon.png, icon-dark.png, icon-tinted.png
 //

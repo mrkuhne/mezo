@@ -103,7 +103,7 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 
 - A soft, matte 3D adult, not cartoonish: **candidate 2**, one man and one woman
   (`assets/raw/s6/pc-fig-jelolt-b-m.png`, `-b-f.png` are the identity references for every new picture).
-- He is **the user's mirror**; Atlas's own mark is the woven ring (`PCAtlasMark`, five area colours, the same drawing as the app icon; #312: it
+- He is **the user's mirror**; Atlas's own mark is the woven ring (`PCAtlasMark`, five area colours, the same drawing as the app icon; #313: it
   replaced the pearl). Sex comes from the profile's `sex` field only, never
   from a name or photo. Empty → the object picture (or the pair's shared picture on sign-in).
 - **One scene per screen**, in the head or on the lead card. Words left, figure right (40–45 % of the card), numbers

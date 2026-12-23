@@ -129,7 +129,7 @@ swift ios/tools/genatlasicon.swift ios/Boop/Assets.xcassets/AppIcon.appiconset
 
 It writes `icon.png`, `icon-dark.png` and `icon-tinted.png` (1024 px, no alpha). The same drawing is Atlas's mark inside
 the app (`PCAtlasMark` in `BoopDesign/Porcelan/PCSurfaces.swift`); BoopDesign is iOS-only, so the script carries a copy:
-change the two together. Owner decision: `14-decisions.md` #312; the turned-down directions are in
+change the two together. Owner decision: `14-decisions.md` #313; the turned-down directions are in
 `docs/superpowers/research/atlas-ikon/`. The Napkelte icon and its script are in git history (#8).
 watchOS has no icon yet (B5).
 
