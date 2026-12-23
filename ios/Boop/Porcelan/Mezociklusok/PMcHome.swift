@@ -52,9 +52,11 @@ extension MezoHomePage {
         .onChange(of: weekReview?.review?.isOpen) { old, new in
             if old == true, new == false { Task { await model.load(); onChanged() } }
         }
-        .navigationDestination(isPresented: $reviewOpen) {
+        // by item, never `isPresented:`: on a page that was itself pushed by item, that form can start an endless layout
+        // loop at the first opening when the phone is busy (measured, mezo-r36n9.421.60)
+        .navigationDestination(item: $reviewRoute) { _ in
             if let weekReview {
-                WeekReviewDeck(model: weekReview) { reviewOpen = false }
+                WeekReviewDeck(model: weekReview) { reviewRoute = nil }
                     .vkPage()
             }
         }
@@ -71,7 +73,7 @@ extension MezoHomePage {
         if reviewPlace == .waiting { reviewPlace = .above }
         if let shown {
             // answered, being sent or open in front of him since: that is newer than this answer
-            if reviewOpen || shown.sending || shown.review != before { return }
+            if reviewRoute != nil || shown.sending || shown.review != before { return }
             if case .failed = fresh.phase { return }
         }
         weekReview = fresh
@@ -82,7 +84,7 @@ extension MezoHomePage {
 
     @ViewBuilder private var pReview: some View {
         if case .running = state, let weekReview {
-            WeekReviewEntrance(model: weekReview, hue: hue) { reviewOpen = true }
+            WeekReviewEntrance(model: weekReview, hue: hue) { reviewRoute = PMcReviewRoute() }
                 .transition(.opacity)
         }
     }
@@ -249,4 +251,9 @@ extension MezoHomePage {
             }
         }
     }
+}
+
+/// The weekly review's page over the block's home.
+struct PMcReviewRoute: Hashable, Identifiable {
+    let id = "week-review"
 }

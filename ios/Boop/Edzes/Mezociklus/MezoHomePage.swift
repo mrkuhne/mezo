@@ -41,7 +41,7 @@ struct MezoHomePage: View {
     @State private var undo: (() -> Void)?
     /// The new look's home shows the week's proposal and opens its review.
     @State var weekReview: WeekReviewModel?
-    @State var reviewOpen = false
+    @State var reviewRoute: PMcReviewRoute?
     @State var reviewPlace: PMcReviewPlace = .waiting
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
@@ -625,7 +625,7 @@ private func mezoSuffix(_ iso: String) -> String {
     return back ? "ra" : "re"
 }
 
-private struct MezoReportRoute: Identifiable, Hashable {
+struct MezoReportRoute: Identifiable, Hashable {
     let id: String
 }
 

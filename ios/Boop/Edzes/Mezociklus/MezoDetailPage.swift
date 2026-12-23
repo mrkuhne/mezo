@@ -75,8 +75,9 @@ struct MezoDetailPage: View {
         .mezoDeleteConfirm($deleting, model: model) { ok, text in
             if ok { onDeleted(text) }
         }
-        .navigationDestination(isPresented: $showReport) {
-            if let id = card.blockId { MezoReportPage(blockId: id, plan: plan, hue: hue) { showReport = false }.vkPage() }
+        // by item, not `isPresented:` (an endless layout loop on a busy phone, mezo-r36n9.421.60)
+        .navigationDestination(item: Binding(get: { showReport ? card.blockId.map(MezoReportRoute.init) : nil }, set: { showReport = $0 != nil })) { r in
+            MezoReportPage(blockId: r.id, plan: plan, hue: hue) { showReport = false }.vkPage()
         }
         .navigationDestination(item: $editor) { cover in
             BlockBuilderPage(model: cover.model) { editor = nil; Task { await model.load() } }
