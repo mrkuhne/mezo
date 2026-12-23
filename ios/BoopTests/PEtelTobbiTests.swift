@@ -27,13 +27,20 @@ struct PEtelTobbiTests {
 
     @Test func voiceOverHearsEveryNumber() {
         #expect(pDietSpoken(day, current: true, dirty: true) ==
-            "Napi célod 2650 kilokalória: szénhidrát 280 gramm, 45 százalék, fehérje 175 gramm, 28 százalék, zsír 75 gramm, 27 százalék. Előnézet: mentésre válik élessé.")
+            "Mai célod 2650 kilokalória: szénhidrát 280 gramm, 45 százalék, fehérje 175 gramm, 28 százalék, zsír 75 gramm, 27 százalék. Előnézet: mentésre válik élessé.")
     }
 
     @Test func theRutinCardNamesTheProteinOnlyWhenTheRutinHoldsIt() {
-        #expect(pDietRutinTitle(preset: "high_carb", proteinGkgX10: 18) == "Sportolói, 1,8 g fehérje testsúlykilónként")
+        #expect(pDietRutinTitle(preset: "high_carb", proteinGkgX10: 18) == "Sportolói, 1,8 g fehérje testsúly\u{00AD}kilónként")
         #expect(pDietRutinTitle(preset: nil, proteinGkgX10: nil) == "Kiegyensúlyozott")
         #expect(pDietRutinLine(proteinGkgX10: 18) == "Az arányt és a fehérjét a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél.")
         #expect(pDietRutinLine(proteinGkgX10: nil) == "Az arányt a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél.")
+    }
+
+    @Test func waterReadsInLitresWithoutRoundingAway() {
+        #expect(pWaterLiters(ml: 2500) == "2,5 liter")
+        #expect(pWaterLiters(ml: 3000) == "3 liter")
+        #expect(pWaterLiters(ml: 2550) == "2,55 liter")
+        #expect(pWaterLiters(ml: 500) == "0,5 liter")
     }
 }

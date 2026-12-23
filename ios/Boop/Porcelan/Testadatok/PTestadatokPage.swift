@@ -205,7 +205,7 @@ struct PTestadatokPage: View {
         case .rhythm:
             PRhythmSheet(food: food) { text in toast = text; Task { await loadFood() } }
                 // the time alone needs less than a full page
-                .pcSheetStyle(RutinFeature.enabled ? [.height(640), .large] : [.large]).environment(\.pcSkin, .etel)
+                .pcSheetStyle(RutinFeature.enabled ? [.height(600), .large] : [.large]).environment(\.pcSkin, .etel)
         }
     }
 

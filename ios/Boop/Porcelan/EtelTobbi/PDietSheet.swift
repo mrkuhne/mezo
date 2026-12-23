@@ -10,6 +10,7 @@ struct PDietSheet: View {
     let food: FoodClient?
     let onSaved: (String) -> Void
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(RutinHub.self) private var rutin: RutinHub?
     @Environment(EvadStore.self) private var evad: EvadStore?
     @State private var model: DietSettingsModel?
@@ -28,7 +29,8 @@ struct PDietSheet: View {
     private func reload() async { await model?.load(); await model?.refreshPreview() }
 
     var body: some View {
-        PCSheetPage("Kaja beállítások", scene: "alma", onClose: { dismiss() }) {
+        // a soft hyphen: at the largest text on the smallest iPhone the word breaks at a syllable
+        PCSheetPage("Kaja beállí\u{00AD}tások", scene: "alma", onClose: { dismiss() }) {
             if let m = model { content(m) } else { PFoodSettingsProblem(text: "A beállításaidat most nem érem el.", detail: .unauthorized) }
         } foot: {
             if let m = model, m.draft != nil {
@@ -84,12 +86,15 @@ struct PDietSheet: View {
     // MARK: the day these settings give
 
     @ViewBuilder private func preview(_ m: DietSettingsModel) -> some View {
-        if let p = m.preview {
+        // a split that does not add up is asked of nobody: say so instead of „Számolom…" over the last numbers
+        if let p = m.preview, m.splitProblem == nil {
             PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .food, lead: true) {
                 VStack(alignment: .leading, spacing: 14) {
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
+                        : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 6))
+                    line {
                         Text(huInt(p.kcal)).font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).contentTransition(.numericText())
-                        Text("kcal egy napra").font(PCFont.bodyStrong)
+                        Text("kcal a mai célod").font(PCFont.bodyStrong)
                     }
                     .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                     PDietMacroBar(macros: pDietMacros(p))
@@ -124,16 +129,17 @@ struct PDietSheet: View {
     private func rutinSplit(_ m: DietSettingsModel, _ hub: RutinHub) -> some View {
         let title = pDietRutinTitle(preset: m.saved?.splitPreset, proteinGkgX10: m.saved?.proteinGkgX10)
         let line = pDietRutinLine(proteinGkgX10: m.saved?.proteinGkgX10)
+        let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
         return Button { rutinLaunch = aranyLaunch(hub) } label: {
             PCTile {
-                HStack(spacing: 14) {
+                row {
                     PCGlyphSeat("chart.bar.fill", hue: .food, size: 44)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                         Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2)
                     }
                     .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 0)
+                    if !typeSize.isAccessibilitySize { Spacer(minLength: 0) }
                     Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
                 }
             }
@@ -190,8 +196,10 @@ struct PDietSheet: View {
     private func targets(_ m: DietSettingsModel) -> some View {
         VStack(alignment: .leading, spacing: 18) {
             PFoodScaleGroup("Víz naponta") { PCGlyphSeat("drop.fill", hue: .sky, size: 38) } scale: {
-                PCScale(label: "Víz-cél", value: Double(m.draft?.waterMl ?? 2500), step: 100, range: 500...8000, hue: .sky,
-                        format: { "\(huInt(Int($0.rounded()))) ml" }, onChange: { m.draft?.waterMl = Int($0.rounded()) })
+                // in litres: the neighbours of a four-digit value run into each other on the ruler; the step stays 100 ml
+                PCScale(label: "Víz-cél", value: Double(m.draft?.waterMl ?? 2500) / 1000, step: 0.1, range: 0.5...8, hue: .sky,
+                        format: { pWaterLiters(ml: Int(($0 * 1000).rounded())) },
+                        onChange: { m.draft?.waterMl = Int(($0 * 1000).rounded()) })
             }
             PFoodScaleGroup("Rost naponta") { PCGlyphSeat("leaf.fill", hue: .recovery, size: 38) } scale: {
                 PCScale(label: "Rost-cél", value: Double(m.draft?.fiberG ?? 30), step: 1, range: 10...80, hue: .recovery,

@@ -18,7 +18,7 @@ struct PDietMacroBar: View {
                 ForEach(macros, id: \.name) { m in
                     HStack(spacing: 10) {
                         PEtelMacroIcon(macro: m.macro, size: 34)
-                        Text("\(m.grams) g, \(m.percent)%").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                        Text("\(m.grams)\u{00A0}g, \(m.percent)%").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     }
                 }
             }
@@ -28,7 +28,7 @@ struct PDietMacroBar: View {
                     ForEach(macros, id: \.name) { m in
                         HStack(spacing: 6) {
                             PEtelMacroIcon(macro: m.macro, size: 26)
-                            Text("\(m.grams) g").font(PCFont.number(19, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                            Text("\(m.grams)\u{00A0}g").font(PCFont.number(19, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                                 .contentTransition(.numericText()).lineLimit(1).minimumScaleFactor(0.7)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)

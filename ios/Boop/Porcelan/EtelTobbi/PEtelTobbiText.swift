@@ -33,7 +33,7 @@ func pDietStatus(current: Bool, dirty: Bool) -> String {
 
 /// The whole preview for VoiceOver.
 func pDietSpoken(_ p: DietPreview, current: Bool, dirty: Bool) -> String {
-    "Napi célod \(p.kcal) kilokalória: "
+    "Mai célod \(p.kcal) kilokalória: "
         + pDietMacros(p).map { "\($0.name) \($0.grams) gramm, \($0.percent) százalék" }.joined(separator: ", ")
         + ". " + pDietStatus(current: current, dirty: dirty)
 }
@@ -42,11 +42,19 @@ func pDietSpoken(_ p: DietPreview, current: Bool, dirty: Bool) -> String {
 func pDietRutinTitle(preset: String?, proteinGkgX10: Int?) -> String {
     let style = rtStyleName(preset ?? "balanced")
     guard let g = proteinGkgX10 else { return style }
-    return style + ", " + String(format: "%.1f", Double(g) / 10).replacingOccurrences(of: ".", with: ",") + " g fehérje testsúlykilónként"
+    return style + ", " + String(format: "%.1f", Double(g) / 10).replacingOccurrences(of: ".", with: ",") + " g fehérje testsúly\u{00AD}kilónként"
 }
 
 /// Why it is not changed here: the protein is named only when the Rutin really holds it.
 func pDietRutinLine(proteinGkgX10: Int?) -> String {
     (proteinGkgX10 == nil ? "Az arányt" : "Az arányt és a fehérjét")
         + " a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél."
+}
+
+/// 2500 → „2,5 liter", 3000 → „3 liter", 2550 → „2,55 liter": the exact stored value, never rounded away.
+func pWaterLiters(ml: Int) -> String {
+    var text = String(format: "%.3f", Double(ml) / 1000)
+    while text.hasSuffix("0") { text.removeLast() }
+    if text.hasSuffix(".") { text.removeLast() }
+    return text.replacingOccurrences(of: ".", with: ",") + " liter"
 }
