@@ -58,10 +58,11 @@ struct PNapiMozgasBlockPage: View {
 
     /// The workout's one coloured card: what it was and when, its name, and for a gym workout the stars and the verdict.
     private var lead: some View {
-        PCSceneCard(hue: PTobbiText.hue(block), scene: PTobbiText.scene(block),
+        // the page's own rose for a sport too: another kind's blue lives on its mark only (`kanon.md` §2.4)
+        PCSceneCard(hue: .load, scene: PTobbiText.scene(block),
                     object: PTobbiText.isGym(block) ? "pc-obj-edzes" : "pc-obj-sport", fallback: PTobbiText.symbol(block), height: 178) {
             VStack(alignment: .leading, spacing: 10) {
-                Text(PTobbiText.overline(block)).font(PCFont.label).foregroundStyle(PTobbiText.hue(block).text)
+                Text(PTobbiText.overline(block)).font(PCFont.label).foregroundStyle(PCHue.load.text)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(PTobbiText.name(block)).font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                     .dynamicTypeSize(...DynamicTypeSize.accessibility2)

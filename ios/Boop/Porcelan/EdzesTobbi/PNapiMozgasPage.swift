@@ -203,10 +203,8 @@ struct PNapiMozgasCard: View {
             }
         }
         .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
         .accessibilityLabel(PTobbiText.cardSpoken(block))
         .accessibilityHint("Megnyitja az edzés részleteit")
-        .accessibilityAddTraits(.isButton)
         .frameProbe("pnm.card.\(block.kind.rawValue)")
     }
 
@@ -266,13 +264,16 @@ struct PNapiMozgasLoading: View {
 struct PNapiMozgasInfo: View {
     let paragraphs: [String]
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(alignment: .center, spacing: 12) {
-                    PCGlyphSeat("chart.bar.fill", hue: .load, size: 44)
+                    // At the accessibility sizes the mark gives its room to the title, so no word breaks in two.
+                    if !typeSize.isAccessibilitySize { PCGlyphSeat("chart.bar.fill", hue: .load, size: 44) }
                     Text("Hogyan számolunk?").font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                        .minimumScaleFactor(0.7)
                         .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 8)
                     PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }

@@ -204,7 +204,8 @@ enum PTobbiText {
 
     /// A clay picture that is wide where the others are tall is drawn smaller, so the marks of a line weigh the same.
     static func markSize(_ symbol: String, _ size: CGFloat) -> CGFloat {
-        ["dumbbell.fill", "ruler.fill", "square.stack.fill"].contains(symbol) ? size * 0.74 : size
+        // never under 16: a smaller mark falls back to the drawn symbol (`PCSymbol`)
+        ["dumbbell.fill", "ruler.fill", "square.stack.fill"].contains(symbol) ? max(16, size * 0.8) : size
     }
 
     /// The numbers of one workout's page, the cells of the closing page: everything the old card's grid held.

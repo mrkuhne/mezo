@@ -108,7 +108,7 @@ struct PEgyediCard: View {
                             } else if typeSize.isAccessibilitySize {
                                 VStack(alignment: .leading, spacing: 6) { values }
                             } else {
-                                HStack(spacing: 14) { values }
+                                HStack(spacing: 16) { values }
                             }
                             if !workout.muscles.isEmpty {
                                 Text(workout.muscles).font(PCFont.body).foregroundStyle(PC.ink2)
@@ -120,7 +120,6 @@ struct PEgyediCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
-                .accessibilityElement(children: .ignore)
                 .accessibilityLabel(([workout.name] + (facts.isEmpty ? [workout.detail] : facts.map(\.spoken))
                                      + (workout.muscles.isEmpty ? [] : [workout.muscles])).joined(separator: ", "))
                 .accessibilityHint("Megnyitja megnézésre és szerkesztésre")
@@ -133,7 +132,7 @@ struct PEgyediCard: View {
     @ViewBuilder private var values: some View {
         ForEach(facts) { f in
             HStack(spacing: 6) {
-                PCSymbol(f.symbol, size: PTobbiText.markSize(f.symbol, 15)).frame(width: 20).accessibilityHidden(true)
+                PCSymbol(f.symbol, size: PTobbiText.markSize(f.symbol, 16)).frame(width: 26).accessibilityHidden(true)
                 Text(f.text).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).monospacedDigit().foregroundStyle(PC.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
