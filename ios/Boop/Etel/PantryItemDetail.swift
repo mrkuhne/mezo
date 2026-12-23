@@ -23,9 +23,13 @@ struct PantryItemDetailSheet: View {
     /// The dimension whose explanation is open (a drawer over the blurred page).
     @State private var openDim: DimensionEntry?
 
+    var body: some View {
+        if PorcelanLook.on { PKMItemPage(row: row, store: store, onEat: onEat, onToast: onToast, onRefine: onRefine) } else { old }   // mezo-r36n9.421.64
+    }
+
     // The logged meal's page, in the same order (mezo-r36n9.298): what it is and its numbers → Boop's evaluation → the
     // eight dimensions → the rest of the label; the actions sit at the bottom.
-    var body: some View {
+    private var old: some View {
         NKAreaSubPage(hue: .fuel, crumb: "Kamra", eyebrow: row.onShelf ? "A kamrádból" : "A katalógusból", title: row.name,
                       onBack: { dismiss() }) {
             VStack(spacing: 12) {
