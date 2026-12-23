@@ -473,7 +473,8 @@ public struct PCAtlasMark: View {
     }
 }
 
-/// A loading bone on the porcelain.
+/// A loading bone on the porcelain. One that stands for a card (no fixed width, a card's corners) runs the full width
+/// as the card will (`PCWide`).
 public struct PCBone: View {
     var width: CGFloat?
     var height: CGFloat
@@ -484,6 +485,10 @@ public struct PCBone: View {
         self.width = width; self.height = height; self.radius = radius
     }
     public var body: some View {
+        if width == nil, radius >= PC.wellRadius { bone.pcWide() } else { bone }
+    }
+
+    private var bone: some View {
         RoundedRectangle(cornerRadius: radius, style: .continuous)
             .fill(PC.well)
             .frame(width: width, height: height)

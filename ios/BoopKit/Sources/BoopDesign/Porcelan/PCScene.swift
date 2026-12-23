@@ -90,31 +90,31 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
                 .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                 .allowsHitTesting(false)
         } content: {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                    .padding(.leading, PC.tilePadding).padding(.vertical, PC.tilePadding)
-                    .padding(.trailing, besides ? 0 : PC.tilePadding)
-                if besides {
-                    Color.clear.containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .padding(.leading, PC.tilePadding).padding(.vertical, PC.tilePadding)
+                        .padding(.trailing, besides ? 0 : PC.tilePadding)
+                    if besides {
+                        Color.clear.containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
+                    }
+                }
+                .frame(minHeight: typeSize.isAccessibilitySize ? nil : height)
+                .overlay(alignment: .bottomTrailing) {
+                    if let picture { figure(picture).transition(.opacity) } else if besides {
+                        PCObject(object, fallback: fallback, hue: hue, size: objectSize, plinth: false).padding(18)
+                    }
+                }
+                if hasFoot {
+                    foot
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(PC.tilePadding - 2)
+                        .background { PCRaised(radius: PC.tileRadius - 6) }
+                        .padding(6)
                 }
             }
-            .frame(minHeight: typeSize.isAccessibilitySize ? nil : height)
-            .overlay(alignment: .bottomTrailing) {
-                if let picture { figure(picture).transition(.opacity) } else if besides {
-                    PCObject(object, fallback: fallback, hue: hue, size: objectSize, plinth: false).padding(18)
-                }
-            }
-            if hasFoot {
-                foot
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(PC.tilePadding - 2)
-                    .background { PCRaised(radius: PC.tileRadius - 6) }
-                    .padding(6)
-            }
-        }
-        .environment(\.pcGroove, PC.shade(0.11))
+            .environment(\.pcGroove, PC.shade(0.11))
         }
         .padding(.top, named == nil || typeSize.isAccessibilitySize ? 0 : rise * 0.6)
     }

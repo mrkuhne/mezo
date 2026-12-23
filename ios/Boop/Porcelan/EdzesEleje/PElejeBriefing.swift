@@ -134,7 +134,7 @@ extension WorkoutBriefing {
                 }
             }
             .padding(.vertical, 4)
-            .pcCard(padding: 16) { PCPressed(radius: PC.tileRadius) }
+            .pcCard(padding: 14) { PCPressed(radius: PC.tileRadius) }
         }
     }
 

@@ -268,8 +268,10 @@ struct PKMMealCard: View {
             }
             .padding(14)
             .opacity(past ? 0.65 : 1)
-            .pcCard(padding: 14) { if action != nil { PCRaised(radius: 24) } else { PCPressed(radius: 24) } }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .pcCard(padding: 14) {
+                Group { if action != nil { PCRaised(radius: 24) } else { PCPressed(radius: 24) } }
+                    .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
         }
         .buttonStyle(PCPress(tick: false))
         .allowsHitTesting(action != nil)

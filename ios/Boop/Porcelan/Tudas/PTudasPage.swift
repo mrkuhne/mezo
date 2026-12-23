@@ -259,8 +259,7 @@ private struct PTudasShelfPage: View {
             }
             .padding(PC.tilePadding)
             .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-            .pcCard { PCRaised() }
-            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+            .pcCard { PCRaised().contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)) }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)

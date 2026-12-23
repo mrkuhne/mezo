@@ -89,4 +89,39 @@ struct PCWideTests {
         #expect(fit.inset == 1)
         #expect(fit.size.width == screen - 2)
     }
+
+    /// Content that never grows past 300 (a `frame(maxWidth:)` inside the card).
+    private func capped(_ w: CGFloat?) -> CGSize { CGSize(width: Swift.min(w ?? 300, 300), height: 80) }
+
+    @Test func placingAgreesWithMeasuring() {
+        // the card is measured with the offer and placed in the size it answered: both must decide the same
+        let inset: CGFloat = 2
+        let kinds: [(CGFloat?) -> CGSize] = [filling, hugging, capped]
+        for measure in kinds {
+            for offer in [362, 370, screen, 175] as [CGFloat] {
+                let sized = PCWideLayout.fit(width: offer, screen: screen, inset: inset, measure: measure)
+                let placed = PCWideLayout.fit(width: sized.size.width, screen: screen, inset: inset, measure: measure)
+                #expect(placed.size == sized.size)
+                if sized.size.width == offer { #expect(placed == sized) }
+                // a card that did not take the offer is placed as it is, never widened afterwards
+                if sized.bleed == 0, sized.inset == 0 { #expect(placed.bleed == 0) }
+            }
+        }
+    }
+
+    @Test func aHuggingCardOfferedTheWholeScreenKeepsItsOwnWidth() {
+        let fit = PCWideLayout.fit(width: screen, screen: screen, inset: 2, measure: hugging)
+        #expect(fit == PCWideLayout.Fit(bleed: 0, inset: 0, size: CGSize(width: 120, height: 44)))
+    }
+
+    @Test func contentThatAnswersWiderThanOfferedStillReportsTheColumn() {
+        let fit = PCWideLayout.fit(width: 362, screen: screen, inset: 2) { CGSize(width: ($0 ?? 0) + 10, height: 60) }
+        #expect(fit.bleed == 20)
+        #expect(fit.size.width == 372)   // 10 wider than its slot, as it was before the rule
+    }
+
+    @Test func theSmallestMarginThatCountsIsOnePoint() {
+        #expect(PCWide.bleed(width: screen - 2, screen: screen) == 1)
+        #expect(PCWide.bleed(width: screen - 1.9, screen: screen) == 0)
+    }
 }

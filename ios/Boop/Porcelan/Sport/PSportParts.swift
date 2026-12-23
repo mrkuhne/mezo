@@ -202,7 +202,7 @@ struct PSportWeekRow: View {
 
     var body: some View {
         if typeSize.isAccessibilitySize {
-            VStack(spacing: PC.gap) { ForEach(cards) { day($0) } }
+            VStack(spacing: PC.gap) { ForEach(cards) { day($0) } }.pcNarrow()   // the row of small wells, stacked
         } else {
             VStack(spacing: 12) {
                 ScrollView(.horizontal) {

@@ -125,6 +125,7 @@ struct PMaPage: View {
             if let brief {
                 PMaAtlasSheet(headline: maiCopy(brief, .forma).headline, texts: brief.brief.map(\.text),
                               onChat: { messageOpen = false; onChat() })
+                    .pcNarrow()
                     .vkSheetStyle([.medium, .large])
             }
         }
@@ -460,7 +461,7 @@ struct PMaSkeleton: View {
             .padding(PC.tilePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .pcCard { PCRaised() }
-            PCBone(height: 150, radius: PC.tileRadius).pcWide()
+            PCBone(height: 150, radius: PC.tileRadius)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("A nap betöltése folyamatban")
