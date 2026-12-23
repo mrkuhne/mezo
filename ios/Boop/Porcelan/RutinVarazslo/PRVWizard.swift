@@ -31,6 +31,7 @@ struct PRVWizard: View {
     var close: () -> Void
     /// The Rutin is approved and the finale has played.
     var done: () -> Void
+    @State private var memo = PRVMemo()
     @State private var leaving = false
     @State private var forward = true
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -64,6 +65,7 @@ struct PRVWizard: View {
         .sensoryFeedback(.error, trigger: flow.problem) { _, now in now != nil }
         .environment(flow.model)
         .environment(flow)
+        .environment(memo)
         .environment(\.prvMove, PRVMove(next: { forward = true; flow.next(szokasok: szokasok) },
                                          back: { forward = false; flow.back() },
                                          go: { step in forward = false; flow.go(step) }))
@@ -88,7 +90,18 @@ struct PRVWizard: View {
         case .jovahagy: PRVJovahagy()
         case .epitem: PRVBuilding()
         case .kesz: PRVKesz(done: done)
-        default: PRVLater()
+        case .arany: PRVArany()
+        case .hatas: PRVHatas()
+        case .etelKoz: PRVEtelKoz()
+        case .etkezes: PRVEtkezes()
+        case .celok: PRVCelok()
+        case .kiegeszitok: PRVKiegeszitok()
+        case .receptek: PRVReceptek()
+        case .kamra: PRVKamra()
+        case .menu: PRVMenu()
+        case .alvasKoz: PRVAlvasKoz()
+        case .alvas: PRVAlvas()
+        case .lancaid: PRVLancaid()
         }
     }
 
@@ -180,6 +193,9 @@ struct PRVFoot: View {
     var busy = false
     /// Why this step cannot go on yet, when the step itself knows it (no programme picked); the model's own reason wins.
     var hold: String?
+    /// A second, quiet choice under the action („Most kihagyom").
+    var quiet: String?
+    var onQuiet: (() -> Void)?
     @Environment(RTModel.self) private var d
     @Environment(RTWizardFlow.self) private var flow
     @Environment(\.prvMove) private var move
@@ -199,17 +215,7 @@ struct PRVFoot: View {
                     }
                 }
             }
-            PCStepFoot(title, busy: busy, disabled: blocked != nil, problem: problem ?? blocked, action: move.next)
-        }
-    }
-}
-
-/// A page of a chapter that the next rebuild run (28b) brings; never reached by him (`PRVReady` keeps the wizard closed).
-struct PRVLater: View {
-    @Environment(RTWizardFlow.self) private var flow
-    var body: some View {
-        PRVStep(step: flow.page, title: "Ez a lépés a következő körben jön", why: "Az étel és az alvás fejezete még a régi kinézetben van.") {
-            EmptyView()
+            PCStepFoot(title, busy: busy, disabled: blocked != nil, problem: problem ?? blocked, quiet: quiet, onQuiet: onQuiet, action: move.next)
         }
     }
 }
