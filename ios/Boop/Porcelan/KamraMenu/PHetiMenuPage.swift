@@ -346,7 +346,7 @@ struct PMenuSwapSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
+            .pcCard(padding: 14) { PCRaised(radius: 24) }
             .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         }
         .buttonStyle(PCPress())

@@ -27,6 +27,7 @@ struct PKMSearch: View {
             }
             .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
         }
+        .pcNarrow()   // a field is a control: it keeps the margin (`PCWide`)
     }
 }
 
@@ -64,7 +65,7 @@ struct PKMBones: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .background { PCRaised(radius: 24) }
+                .pcCard(padding: 14) { PCRaised(radius: 24) }
             }
         }
         .accessibilityElement(children: .ignore)

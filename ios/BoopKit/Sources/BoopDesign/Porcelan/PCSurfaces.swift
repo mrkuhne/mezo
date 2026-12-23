@@ -99,7 +99,7 @@ public struct PCTile<Content: View>: View {
         self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
-        PCWideCard(inset: PCWide.inset(padding: padding)) {
+        PCWideCard(inset: PCWide.inset(padding: padding > 0 ? padding : 16)) {   // no padding = rows that bring their own 16
             PCRaised(radius: radius, tint: tint)
                 .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
         } content: {
@@ -122,7 +122,7 @@ public struct PCWell<Content: View>: View {
         self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
-        PCWideCard(inset: PCWide.inset(padding: padding)) {
+        PCWideCard(inset: PCWide.inset(padding: padding > 0 ? padding : 16)) {   // no padding = rows that bring their own 16
             PCPressed(radius: radius, tint: tint)
         } content: {
             content

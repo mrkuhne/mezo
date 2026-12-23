@@ -89,6 +89,7 @@ struct PEtelSearchPage: View {
                 }
                 .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
             }
+            .pcNarrow()   // a field is a control: it keeps the margin (`PCWide`)
             modes
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
