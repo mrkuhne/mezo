@@ -138,8 +138,8 @@ States: loading (bones), problem + „Újra", empty („Még nincs saját edzés
       sizes, three more tests.
 - [x] **Books:** `terkep.md` row 17b `kész` (41 / 43), `kanon.md` §10 (two patterns), `docs/features/boop-ios.md`,
       roadmap milestone, decision #317. `kepek.md`: nothing to add (no new picture, no new symbol mapping).
-- [ ] **Shipped:** merged to main and pushed by this run. Phone install: by the coordinating session, on the
-      owner's word (not part of this run).
+- [x] **Shipped:** merged to main with `--no-ff` and pushed (merge `687b22ed95`). Phone install: by the
+      coordinating session, on the owner's word (not part of this run).
 
 ## 7. Amire most adsz engedélyt
 
