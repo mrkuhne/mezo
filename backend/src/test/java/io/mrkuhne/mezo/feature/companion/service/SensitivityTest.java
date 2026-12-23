@@ -58,6 +58,9 @@ class SensitivityTest {
     @CsvSource(delimiter = '|', value = {
             "Mit egyek vacsorára?|true|false", "Állíts össze egy edzéstervet|true|false",
             "What should I have for lunch?|true|false", "Hogy aludjak jobban?|true|false",
+            "Mit eddzek holnap?|true|false", "Eddzünk ma?|true|false", "Fussak ma este?|true|false",
+            "Mit emeljek ma?|true|false", "Mit együnk ma?|true|false", "Mikor feküdjek le?|true|false",
+            "Melyik emeleten van a bolt?|false|false",
             "Milyen autót vegyek?|false|false", "Recommend a podcast|false|false",
             "Hogy van a feleségem?|false|true", "Mit tudsz Lilláról?|false|true", "What did Lilla say?|false|true",
             "Magányos vagyok|false|false", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",

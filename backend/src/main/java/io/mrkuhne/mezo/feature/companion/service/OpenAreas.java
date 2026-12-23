@@ -27,13 +27,13 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
     private static final int STEM = 5;
 
     /** Training, food, sleep, weight and health, by folded word starts ({@code $} = the whole word). */
-    private static final List<String> BODY_STARTS = List.of("edz", "gyakorlat", "sulyz", "sulyom", "sulyt$", "testsuly", "fogy", "hiz",
-            "futas", "futok$", "futni$", "futhat", "futni", "fussak$", "guggol", "fekvenyom", "felhuz", "izom", "izmok", "konditer", "kondi", "sport",
+    private static final List<String> BODY_STARTS = List.of("edz", "eddz", "gyakorlat", "sulyz", "sulyom", "sulyt$", "testsuly", "fogy", "hiz",
+            "futas", "futok$", "futni$", "futhat", "futni", "futott", "fuss", "setal", "turaz", "emeljek$", "emelni$", "emelek$", "bicepsz", "tricepsz", "mellez", "guggol", "fekvenyom", "felhuz", "izom", "izmok", "konditer", "kondi", "sport",
             "usz", "bicikl", "nyujt", "joga", "mozog", "mozgas", "kardio", "terhel", "bemeleg",
-            "eszem$", "eszek$", "eszel$", "eszik$", "egyek$", "egyel$", "ehetek$", "ehetem$", "enni$", "ettem$", "etkez", "etel", "etrend", "kaja", "ebed",
+            "eszem$", "eszek$", "eszel$", "eszik$", "eszunk$", "egyek$", "egyem$", "egyel$", "egyunk$", "ehetek$", "ehetem$", "enni$", "ettem$", "etkez", "etel", "etrend", "kaja", "ebed",
             "vacsor", "reggeliz", "reggelire", "reggelit$", "uzsonn", "nasi", "ehes", "menu", "feherj", "kalori", "szenhidr", "diet", "foz",
-            "recept", "iszom$", "igyak$", "ihatok$", "inni$", "ital$", "italt$", "italok", "kave", "cukor", "edesseg", "vitamin", "kreatin", "bevasarl",
-            "alv", "alsz", "alud", "ebred", "pihen", "faj$", "fajt$", "fajdal", "beteg", "serul", "gyogy", "stressz", "pulzus",
+            "recept", "iszom$", "igyak$", "igyam$", "igyunk$", "iszok$", "ihatok$", "inni$", "ital$", "italt$", "italok", "kave", "cukor", "edesseg", "vitamin", "kreatin", "bevasarl",
+            "alv", "alsz", "alud", "lefek", "fekud", "feksz", "ebred", "pihen", "faj$", "fajt$", "fajdal", "beteg", "serul", "gyogy", "stressz", "pulzus",
             "farad", "faraszt", "regener", "egeszs", "orvos", "allergi", "gyomr", "terd", "vall$", "vallam", "derek", "hatam$", "kozerzet", "hangulat",
             "workout", "train", "gym$", "running$", "run$", "jog$", "jogging", "lift", "exercis", "squat", "muscle", "cardio", "yoga",
             "stretch", "weight", "eat$", "eating$", "ate$", "food", "meal", "snack", "hungry", "protein", "calor", "carb", "cook",

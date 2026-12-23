@@ -64,12 +64,12 @@ public record QueryIntent(Optional<DateWindow> window, boolean historical, Set<S
 
     private static Map<String, List<String>> topicStarts() {
         Map<String, List<String>> starts = new LinkedHashMap<>();
-        starts.put("edzes", List.of("edz", "gyakorlat", "sulyz", "futas", "futok$", "futni$", "futott", "guggol",
+        starts.put("edzes", List.of("edz", "eddz", "gyakorlat", "sulyz", "futas", "futok$", "futni$", "futott", "fuss", "guggol",
                 "fekvenyom", "izom", "konditer", "sport", "uszas", "uszni", "usztam", "bicikl", "workout", "train",
                 "gym$", "running$", "run$", "lift", "exercis", "squat", "muscle", "cardio"));
-        starts.put("etkezes", List.of("eszem$", "eszek$", "eszel$", "egyek$", "enni$", "ettem$", "etkez", "etel",
+        starts.put("etkezes", List.of("eszem$", "eszek$", "eszel$", "eszunk$", "egyek$", "egyem$", "egyunk$", "enni$", "ettem$", "etkez", "etel",
                 "kaja", "ebed", "vacsor", "reggeliz", "reggelire", "feherj", "kalori", "szenhidr", "diet", "foz",
-                "recept", "iszom$", "inni$", "ittam$", "kave", "eat$", "eating$", "ate$", "food", "meal", "protein",
+                "recept", "iszom$", "igyak$", "inni$", "ittam$", "kave", "eat$", "eating$", "ate$", "food", "meal", "protein",
                 "calor", "carb", "cook", "drink", "breakfast", "lunch", "dinner", "coffee"));
         starts.put("alvas", List.of("alv", "alsz", "alud", "ebred", "sleep", "slept$", "insomni"));
         starts.put("egeszseg", List.of("faj$", "fajt$", "fajdal", "beteg", "serul", "gyogy", "stressz", "pulzus",
