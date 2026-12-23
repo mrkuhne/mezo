@@ -430,7 +430,7 @@ struct PNaploWellList<Content: View>: View {
             .padding(.vertical, 6)
             .frame(maxWidth: .infinity)
             .environment(\.pcSeatLift, false)   // only read here: the seats keep the edge, without a cast shadow
-            .background { PCPressed(radius: PC.tileRadius) }
+            .pcCard(padding: 16) { PCPressed(radius: PC.tileRadius) }
     }
 }
 

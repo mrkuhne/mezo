@@ -61,6 +61,7 @@ struct PExerciseFinder<Top: View>: View {
             .toolbar(.hidden, for: .navigationBar)
         }
         .environment(\.pcSkin, .edzes)
+        .pcNarrow()   // a picker: its rows and cards keep the margin (`PCWide`)
     }
 
     // MARK: Head

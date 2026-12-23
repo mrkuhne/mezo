@@ -83,6 +83,7 @@ public struct PCStepPage<Content: View, Foot: View>: View {
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
+        .pcNarrow()   // a question page: its answers are controls, they keep the margin (`PCWide`)
         .background { PCGround(lean: .pale) }
         .safeAreaInset(edge: .top, spacing: 0) {
             if mark != nil || onBack != nil || close != nil {
@@ -185,7 +186,7 @@ public struct PCFieldTray<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
     public var body: some View {
         VStack(spacing: 0) { content }
-            .background { PCRaised(radius: PC.tileRadius) }
+            .pcCard(padding: 18) { PCRaised(radius: PC.tileRadius) }
     }
 }
 
@@ -385,6 +386,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollIndicators(.hidden)
+                .pcNarrow()
                 .scrollBounceBehavior(.basedOnSize)
             }
         }

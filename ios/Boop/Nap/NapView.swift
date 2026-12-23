@@ -75,7 +75,7 @@ struct NapView: View {
                             LevelRoom()
                         } else if hue == .evad {
                             // Évad's room (decision #132): Most · Hét · Terv · Kísérlet.
-                            EvadRoom()
+                            EvadRoom().pcNarrow()
                         } else if hue == .suly {
                             // Súly's room (mezo-r36n9.158): the season's weight course, the trend and the weigh-ins.
                             SulyRoom()

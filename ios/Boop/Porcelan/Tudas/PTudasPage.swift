@@ -40,7 +40,7 @@ struct PTudasScreen: View {
         }
         .onChange(of: phase) { _, p in if p != .active { commit() } }
         .onDisappear { commit() }
-        .fullScreenCover(isPresented: $reviewing) { PTudasReview(queue: store?.page?.reviewQueue ?? []) }
+        .fullScreenCover(isPresented: $reviewing) { PTudasReview(queue: store?.page?.reviewQueue ?? []).pcNarrow() }
         .task { await store?.load() }
         .onAppear { if deck == nil, let initialDeck { deck = initialDeck } }
         .vkScheme()
@@ -90,6 +90,7 @@ private struct PTudasShelfPage: View {
             .padding(.bottom, 40)
         }
         .scrollIndicators(.hidden)
+        .pcWidePage()
         #if DEBUG
         .defaultScrollAnchor(UserDefaults.standard.object(forKey: "pcScrollY") == nil ? nil
                              : UnitPoint(x: 0.5, y: UserDefaults.standard.double(forKey: "pcScrollY")))
@@ -258,8 +259,7 @@ private struct PTudasShelfPage: View {
             }
             .padding(PC.tilePadding)
             .frame(maxWidth: .infinity, minHeight: 140, alignment: .topLeading)
-            .background { PCRaised() }
-            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+            .pcCard { PCRaised().contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)) }
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
@@ -273,7 +273,7 @@ private struct PTudasShelfPage: View {
             PCShelfRow(symbol: "checklist", hue: .action, title: "Igaz még?",
                        line: "\(n) dolgot még csak egyszer hallottam. Nézzük át? 1 perc", opens: true)
                 .padding(.vertical, 6)
-                .background { PCRaised() }
+                .pcCard(padding: 16) { PCRaised() }
         }
         .buttonStyle(PCPress())
     }

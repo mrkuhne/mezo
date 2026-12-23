@@ -125,6 +125,7 @@ struct PMaPage: View {
             if let brief {
                 PMaAtlasSheet(headline: maiCopy(brief, .forma).headline, texts: brief.brief.map(\.text),
                               onChat: { messageOpen = false; onChat() })
+                    .pcNarrow()
                     .vkSheetStyle([.medium, .large])
             }
         }
@@ -420,7 +421,7 @@ struct PMaPage: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PC.tilePadding)
-        .background { PCPressed(radius: PC.tileRadius) }
+        .pcCard { PCPressed(radius: PC.tileRadius) }
     }
 }
 
@@ -459,7 +460,7 @@ struct PMaSkeleton: View {
             }
             .padding(PC.tilePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { PCRaised() }
+            .pcCard { PCRaised() }
             PCBone(height: 150, radius: PC.tileRadius)
         }
         .accessibilityElement(children: .ignore)

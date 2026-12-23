@@ -147,7 +147,7 @@ struct PMcFootNote: View {
     var body: some View {
         PMcNote(text: text, problem: problem)
             .padding(.horizontal, 14).padding(.vertical, 12)
-            .background { PCRaised() }
+            .pcCard(padding: 14) { PCRaised() }
     }
 }
 

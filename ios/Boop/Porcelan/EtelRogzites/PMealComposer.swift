@@ -38,6 +38,7 @@ struct PMealComposer: View {
     var body: some View {
         stage
             .environment(\.pcSkin, .etel)
+            .pcNarrow()   // a flow of steps: its cards keep the margin (`PCWide`)
             .vkScheme()
             .onChange(of: model.sent) { _, message in if let message { onDone(.toast(message)) } }
             .sheet(item: Binding(get: { swapping.map(SwapRow.init) }, set: { swapping = $0?.index })) { row in

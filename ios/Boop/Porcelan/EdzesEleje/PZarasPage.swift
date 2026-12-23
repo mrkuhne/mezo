@@ -31,6 +31,7 @@ extension WorkoutCeremonyDetails {
             .frame(maxWidth: .infinity)
         }
         .scrollIndicators(.hidden)
+        .pcWidePage()
         .scrollDisabled(!(pass?.settled ?? true))
         .safeAreaInset(edge: .bottom, spacing: 0) {
             PKozbenButton(title: review ? "Vissza" : "Vissza a mai napra", action: onDone)

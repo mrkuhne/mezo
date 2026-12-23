@@ -25,7 +25,7 @@ struct PMaAtlasCard: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .background {
+        .pcCard(padding: 0) {
             PCRaised(tint: .recovery)
             // the morning's light on one side, the evening's on the other, both in the page's own hue
             LinearGradient(colors: [PCHue.recovery.strong.opacity(0.04), PCHue.recovery.strong.opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)

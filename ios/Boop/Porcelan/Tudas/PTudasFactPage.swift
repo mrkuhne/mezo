@@ -118,6 +118,7 @@ struct PTudasFactPage: View {
             .padding(.horizontal, PC.margin).padding(.top, 8).padding(.bottom, 40)
         }
         .scrollIndicators(.hidden)
+        .pcWidePage()
         .sheet(isPresented: $editing) { PTudasEditSheet(fact: fact).pcSheetStyle() }
         #if DEBUG
         .task { if index == 0, UserDefaults.standard.string(forKey: "pTudasSheet") == "edit" { editing = true } }

@@ -256,6 +256,7 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                 .scrollClipDisabled()   // the relief's shadow is longer than the strip: never cut it into an edge
                 .padding(.horizontal, -PC.margin)
                 .padding(.vertical, -14)
+                .pcNarrow()   // a card in a swipe row keeps its width: the next one has to show
                 if items.count > 1 {
                     PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
                 }

@@ -52,18 +52,29 @@ private struct VKZoomSource: ViewModifier {
     let id: AnyHashable
     let radius: CGFloat
     @Environment(\.vkZoom) private var ns
+    @Environment(\.pcWideWidth) private var wide
     @State private var size: CGSize = .zero
     func body(content: Content) -> some View {
-        if let ns {
-            // matchedTransitionSource accepts only a RoundedRectangle, so the radius is clamped from the measured size.
-            content
-                .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-                .matchedTransitionSource(id: id, in: ns) {
-                    $0.clipShape(RoundedRectangle(cornerRadius: VKZoomClip.radius(radius, for: size)))
-                }
+        if let ns, wide > 0 {
+            // A Porcelán page whose cards run full width (`PCWide`): the source clips to its own frame, so the source
+            // itself has to run out to the edges, or it would cut the card it carries.
+            source(content, ns).pcWide()
+        } else if let ns {
+            source(content, ns)
         } else {
             content
         }
+    }
+}
+
+private extension VKZoomSource {
+    func source(_ content: Content, _ ns: Namespace.ID) -> some View {
+        // matchedTransitionSource accepts only a RoundedRectangle, so the radius is clamped from the measured size.
+        content
+            .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+            .matchedTransitionSource(id: id, in: ns) {
+                $0.clipShape(RoundedRectangle(cornerRadius: VKZoomClip.radius(radius, for: size)))
+            }
     }
 }
 

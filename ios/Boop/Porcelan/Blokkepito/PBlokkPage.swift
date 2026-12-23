@@ -118,6 +118,8 @@ struct PBlokkPage: View {
         }
         .background { PCGround().ignoresSafeArea() }
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+        // an editor: rows he drags and numbers he sets, so its cards keep the margin, like the workout player (`PCWide`)
+        .pcNarrow()
     }
 
     @ViewBuilder private var content: some View {

@@ -117,6 +117,7 @@ struct PorcelanShell: View {
                     }
                     .environment(chromes[t])
                     .environment(\.pcSkin, t.skin)   // sub-pages and sheets keep the page's hue
+                    .pcWidePage()                    // cards run the full width on a page and on what it pushes (`PCWide`)
                     .vkZoomScope(zoom)
                     .opacity(t == tab ? 1 : 0)
                     .offset(x: t == tab || reduceMotion ? 0 : (t.index < tab.index ? -32 : 32))
@@ -254,6 +255,7 @@ struct PorcelanShell: View {
             PScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
             BoopTabView(onBack: pop, onScreen: openScreen)
+                .pcNarrow()   // a conversation: its cards stay in the column of the words
         }
     }
 

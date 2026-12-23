@@ -189,8 +189,7 @@ struct PKMFoodCard: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .pcCard(padding: 14) { PCRaised(radius: 24).contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
         }
         .buttonStyle(PCPress(tick: false))
         .accessibilityElement(children: .ignore)

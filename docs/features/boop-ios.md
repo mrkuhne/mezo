@@ -2155,6 +2155,19 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
   the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
   `-porcelan YES` does the same.
+- **Cards run the full width of the screen** (owner, 2026-12-23, #311; `BoopDesign/Porcelan/PCWide.swift`, `kanon.md` §4). A
+  page keeps its 20 pt side margin (`PCPage`, or its own stack); a card that is offered the whole column runs out to both screen
+  edges and its content stays on the margin. `PCWideCard` is a two-child `Layout` (surface, content) under every kit card
+  (`PCTile`, `PCWell`, `PCTray`, `PCSceneCard`, `PCAtlasNote`, `PCFieldTray`) and under `.pcCard(padding:) { surface }` for a
+  hand-made one: when the width it is offered leaves a side margin of 1–26 pt against the environment's `pcWideWidth`, and the
+  content takes that width, it places both further out and still answers with the offered width, so the stack around it is
+  unchanged. Two tiles side by side, a card in a carousel and a card inside a card are offered less and keep their frame.
+  `pcWideWidth` is the screen's width under `.pcWidePage()` (each tab's stack in `PorcelanShell`, and the roots of the covers
+  that are pages: the briefing, the workout's closing, Tudás) and 0 everywhere else: inside every card, in `PCCarousel`, and
+  under `.pcNarrow()` (`pcSheetStyle`, `PCSheetPage`, `PCStepPage`, `PCShowPage`, the chat, the workout player, the block builder, the weekly review
+  deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
+  (`.pcWide()`), because a zoom source clips to its own frame. The old look never sets the width, so nothing changes there.
+  Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) shows the new look with the rule off.
 - **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
   under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
   `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as

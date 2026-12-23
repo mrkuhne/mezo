@@ -349,7 +349,7 @@ struct PEtelStateFace: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(PC.tilePadding)
         .environment(\.pcSeatLift, false)
-        .background { PCPressed(radius: PC.tileRadius) }
+        .pcCard { PCPressed(radius: PC.tileRadius) }
         .accessibilityElement(children: .contain)
     }
 }
@@ -365,7 +365,7 @@ struct PEtelSkeleton: View {
             }
             .frame(maxWidth: .infinity)
             .padding(PC.tilePadding)
-            .background { PCRaised(tint: .food) }
+            .pcCard { PCRaised(tint: .food) }
             HStack(spacing: PC.gap) {
                 PCBone(height: 96, radius: PC.tileRadius)
                 PCBone(height: 96, radius: PC.tileRadius)

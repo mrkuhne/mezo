@@ -27,6 +27,7 @@ extension GymSheet {
         .sheet(isPresented: $showRestEnd) {
             if let key = ReminderHub.userKey {
                 RestEndSheet(hue: hue, userKey: key, onChanged: { Task { await ReminderHub.restEnd?.modeChanged() } })
+                    .pcNarrow()
             }
         }
     }

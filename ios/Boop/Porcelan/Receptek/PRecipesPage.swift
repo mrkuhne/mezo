@@ -100,6 +100,7 @@ struct PRecipesPage: View {
         }
         ForEach(shown) { r in
             PRecipeCard(recipe: r, image: store.recipeImages[r.id], badges: recipeBadges(r, profile: store.profile)) { onOpen(r) }
+                .pcWide()   // the long-press preview cuts to this frame: it runs out with the card
                 .modifier(PRecipeMenuPress(recipe: r))
         }
     }
@@ -204,6 +205,7 @@ struct PRecipeSearchField: View {
             }
             .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)
         }
+        .pcNarrow()   // a field is a control: it keeps the margin (`PCWide`)
     }
 }
 
@@ -229,8 +231,7 @@ struct PRecipeCard: View {
                 if !badges.isEmpty { NKFlowRow(spacing: 6, rowSpacing: 6) { ForEach(badges) { PMealBadge(badge: $0) } } }
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .pcCard(padding: 14) { PCRaised(radius: 24).contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous)) }
         }
         .buttonStyle(PCPress(tick: false))
         .accessibilityElement(children: .ignore)

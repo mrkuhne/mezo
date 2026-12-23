@@ -63,6 +63,23 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
   icon or scrolling up opens it. One number drives the whole move (`PCNavBarBody.p`, `PCMotion.fold`, 0.55 s), so it
   can turn back mid-way; Reduce Motion cross-fades. Main pages keep 184 pt free at the bottom.
 - **Pushed pages** hide the bar, keep swipe-back, and open with the existing zoom from their card.
+- **Cards run the full width of the screen** (owner, 2026-12-23, #311: „baromira tetszik hogy náluk full screen width
+  minden kártya … ezt meg kéne csinálni mindenhol"; on the first cut: „tetszik"). A card that fills its page's column
+  touches both screen edges, keeps its rounded corners and its relief, and its content starts on the page's margin
+  (`PC.margin`, 20 pt), on one line with a bare title above it. Only the width is taken from that app: colours, type,
+  character and icons stay Porcelán's. **The page keeps its side margin**; the card widens by itself (`PCWide.swift`):
+  every kit card (`PCTile`, `PCWell`, `PCTray`, `PCSceneCard`, `PCAtlasNote`, `PCFieldTray`) does it with no edit, a
+  hand-made card takes `.pcCard(padding:) { surface }` in place of `.background { … }` (`padding` = the side padding
+  its content already has), a skeleton bone that stands for a card takes `.pcWide()`. Never drop a page's margin and
+  never push a card out with a negative padding.
+  **What keeps the margin:** titles and bare text; a carousel and any row he swipes sideways (`PCCarousel`, or
+  `.pcNarrow()` on a hand-made one); two or three tiles side by side and a card beside the figure (they are offered
+  less than the column, so they stay by themselves); controls: buttons, pills, chips, a search or text field, a
+  segmented tray, a week stepper (`.pcNarrow()` on a field drawn as a well); everything in a sheet (`pcSheetStyle`,
+  `PCSheetPage`); question and step pages (`PCStepPage`, `PCShowPage`, check-in, esti zárás, the wizards, meal
+  logging); the conversation; the workout player; the block builder (an editor: rows he drags); pickers; the header and the floating bottom bar. A cover that is a
+  page of its own (the briefing, the workout's closing, Tudás) asks for the width at its root with `.pcWidePage()`;
+  anything presented from a page inherits the width, so a flow that must stay narrow says `.pcNarrow()` at its root.
 
 ## 5. Text (the „szövegdiéta")
 
@@ -217,3 +234,4 @@ The rejected alternative was „the page it was opened from lends its hue".
 | Drawer with live effects | `PBlokkExerciseSheet`, `PBlokkEffects`, `PlanAdvisor.effects` | A card only shows its numbers; a tap opens a drawer from below where they are set with minus and plus, and under them each effect on the plan is an icon and one sentence that changes as he steps; the ones to watch come first | 21 (#309) |
 | Advice by rules | `PBlokkAdviceCard`, `PlanAdvisor.advice` | Atlas's own values with whole-sentence reasons and one button „Beállítom"; computed on the phone from the plan, never against the server's own proposal; while the plan is being evaluated the last advice stays and its button waits | 21 (#309) |
 | Edit where he asked | `PBlokkMuscleRows` (`PBlokkIzmok.swift`) | A sheet that says „too little" also holds what changes it: the muscle's exercises by day, with the same cards as on the day page | 21 (#309) |
+| Full-width cards | `PCWideCard`, `.pcCard(padding:)`, `.pcWide()`, `.pcNarrow()`, `.pcWidePage()` (`BoopDesign/Porcelan/PCWide.swift`) | §4: a card offered the page's whole column (a side margin of 1–26 pt) runs to the screen's edges in the same layout pass and still reports the column's width, so the page around it does not change; its content steps in to the 20 pt margin (rows in a padding-free kit card bring their own 16). Inside a card, a carousel, a sheet and a step page the width is off. A zoom source follows its card (`VKZoomSource`). `-pcWide NO` shows a page as it was | full-width cards (#311) |

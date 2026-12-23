@@ -20,7 +20,7 @@ struct PZarasSection<Content: View>: View {
             VStack(alignment: .leading, spacing: 0) { content }
                 .padding(.horizontal, PC.tilePadding)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background { PCRaised(radius: PC.tileRadius) }
+                .pcCard { PCRaised(radius: PC.tileRadius) }
         }
     }
 }

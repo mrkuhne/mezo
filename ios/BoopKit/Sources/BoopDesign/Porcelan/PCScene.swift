@@ -81,39 +81,41 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     public var body: some View {
         let named = PCFigure.name(scene, sex: sex)
         let picture = besides ? named : nil
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                    .padding(.leading, PC.tilePadding).padding(.vertical, PC.tilePadding)
-                    .padding(.trailing, besides ? 0 : PC.tilePadding)
-                if besides {
-                    Color.clear.containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
-                }
-            }
-            .frame(minHeight: typeSize.isAccessibilitySize ? nil : height)
-            .overlay(alignment: .bottomTrailing) {
-                if let picture { figure(picture).transition(.opacity) } else if besides {
-                    PCObject(object, fallback: fallback, hue: hue, size: objectSize, plinth: false).padding(18)
-                }
-            }
-            if hasFoot {
-                foot
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(PC.tilePadding - 2)
-                    .background { PCRaised(radius: PC.tileRadius - 6) }
-                    .padding(6)
-            }
-        }
-        .environment(\.pcGroove, PC.shade(0.11))
-        .background {
+        PCWideCard {
             PCRaised(tint: hue)
+                .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             // the light the figure stands in: the area's hue gathering behind it
             RadialGradient(colors: [hue.strong.opacity(0.34), hue.strong.opacity(0)], center: .init(x: 0.80, y: 0.30),
                            startRadius: 0, endRadius: 210)
                 .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                .allowsHitTesting(false)
+        } content: {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                        .padding(.leading, PC.tilePadding).padding(.vertical, PC.tilePadding)
+                        .padding(.trailing, besides ? 0 : PC.tilePadding)
+                    if besides {
+                        Color.clear.containerRelativeFrame(.horizontal) { w, _ in (w - 2 * PC.margin) * share }
+                    }
+                }
+                .frame(minHeight: typeSize.isAccessibilitySize ? nil : height)
+                .overlay(alignment: .bottomTrailing) {
+                    if let picture { figure(picture).transition(.opacity) } else if besides {
+                        PCObject(object, fallback: fallback, hue: hue, size: objectSize, plinth: false).padding(18)
+                    }
+                }
+                if hasFoot {
+                    foot
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(PC.tilePadding - 2)
+                        .background { PCRaised(radius: PC.tileRadius - 6) }
+                        .padding(6)
+                }
+            }
+            .environment(\.pcGroove, PC.shade(0.11))
         }
-        .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         .padding(.top, named == nil || typeSize.isAccessibilitySize ? 0 : rise * 0.6)
     }
 

@@ -55,6 +55,7 @@ extension WeekReviewDeck {
                 PMcReviewSummary(model: model, onOpen: pGo, onDone: onClose).tag(count - 1)
             }
             .tabViewStyle(.page(indexDisplayMode: .never))
+            .pcNarrow()   // a deck he swipes: its cards keep their width
             .ignoresSafeArea(edges: .bottom)
         }
         .background { PCGround(lean: PCTab.edzes.lean) }

@@ -155,6 +155,7 @@ public extension View {
             .presentationBackground(PC.ground)
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
+            .pcNarrow()   // cards of a sheet keep the margin, whatever page presented it (`PCWide`)
             .vkScheme()
     }
 }

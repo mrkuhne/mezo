@@ -35,6 +35,7 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .pcNarrow()   // a sheet floats inside the screen's edge itself: its cards keep the margin (`PCWide`)
         .background { PCGround(lean: .pale) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if Foot.self != EmptyView.self {

@@ -54,6 +54,7 @@ struct PMealStepPage<Content: View, Foot: View>: View {
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
+        .pcNarrow()   // a step of a flow, on a sheet: its cards keep the margin, whoever presents it (`PCWide`)
         .background { PCGround(lean: .pale) }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if Foot.self != EmptyView.self {
