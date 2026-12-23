@@ -5,7 +5,7 @@ import BoopDesign
 /// **One chain's editor in Porcelán** (row 29, `mezo-r36n9.421.25`): the same changes as `LancSzerkeszto` — rename,
 /// pause, reorder (the „Miután …" anchors follow), edit or delete a habit, „Új szokás ebbe a láncba" — each sent to the
 /// server at once. The name is typed in a well; the pause is a switch row; the habits are one tray, each row with its
-/// round up, down, pencil, moon and bin; a bin asks once more before it deletes. The moon rests a habit at once (its past
+/// round up, down, pencil, pause and bin; a bin asks once more before it deletes. The pause rests a habit at once (its past
 /// stays); the resting ones wait in their own tray, „Most pihen", each with „Visszakapcsolom".
 struct PLancSzerkesztoPage: View {
     let store: HabitStore
@@ -93,7 +93,7 @@ struct PLancSzerkesztoPage: View {
                     }
                 }
             }
-            PCSheetNote("Ha átrendezed, a „Miután …” mondatok is követik: mindegyik az előtte lévőhöz kötődik.")
+            PCSheetNote("Ha átrendezed, a „Miután …” mondatok is követik. A szünet jellel egy szokás pihenhet egy ideig.")
         }
     }
 
@@ -138,7 +138,7 @@ struct PLancSzerkesztoPage: View {
             PCRoundButton("pencil", label: "Szerkesztem: \(h.title)", size: 36) {
                 tapped = nil; wizard = SzWizardLaunch(draft: .editing(h, chainKey: c.key, chain: c))
             }
-            PCRoundButton("moon.zzz", label: "Pihenjen: \(h.title)", size: 36) { send(h) { await store.rest(h, in: c) } }
+            PCRoundButton("pause", label: "Pihenjen: \(h.title)", size: 36) { send(h) { await store.rest(h, in: c) } }
                 .accessibilityHint("kimarad a napból, bármikor visszakapcsolhatod")
             Spacer(minLength: 0)
             PCRoundButton("trash", label: "Törlöm: \(h.title)", size: 36) {
