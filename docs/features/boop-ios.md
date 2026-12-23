@@ -2168,6 +2168,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
   (`.pcWide()`), because a zoom source clips to its own frame. The old look never sets the width, so nothing changes there.
   Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) shows the new look with the rule off.
+- **The relief is at half strength** (owner, 2026-12-23, #312; `BoopDesign/Porcelan/PCRelief.swift`, `kanon.md` §2): `PCRelief.k` (0.5) scales the light and shade of `PCRaised`, `PCPressed` and `PCSeatDisc`; `PCRelief.reach` brings them a little closer to the surface. A debug build compares strengths with `-pcRelief 1` (the first relief). The old look does not read it.
 - **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
   under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
   `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as

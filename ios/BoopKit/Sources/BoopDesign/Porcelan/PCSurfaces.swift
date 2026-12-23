@@ -47,12 +47,13 @@ public struct PCRaised: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // a small control gets a small shadow: the relief scales with the piece
-        let k = Swift.min(1, 0.45 + radius / 50)
+        let k = Swift.min(1, 0.45 + radius / 50) * PCRelief.reach
+        let s = PCRelief.k
         // Built from layers the graphics chip can stretch by itself (plain shape + shadow, gradients clipped or masked):
         // a gradient *filled into* a shape is painted again by the processor on every frame its size changes.
         shape.fill(skin.tile)
-            .shadow(color: PC.glow, radius: 6 * k, x: -4 * k, y: -4 * k)
-            .shadow(color: PC.shade(floating ? 0.20 : 0.15), radius: (floating ? 18 : 13) * k, x: 5 * k, y: (floating ? 11 : 8) * k)
+            .shadow(color: PC.glow.opacity(s), radius: 6 * k, x: -4 * k, y: -4 * k)
+            .shadow(color: PC.shade((floating ? 0.20 : 0.15) * s), radius: (floating ? 18 : 13) * k, x: 5 * k, y: (floating ? 11 : 8) * k)
             .shadow(color: PC.shade(0.07), radius: 1.5, x: 1, y: 1)
             .overlay {
                 ZStack {
@@ -81,8 +82,8 @@ public struct PCPressed: View {
     public var body: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         shape.fill((tint?.tint ?? skin.well)
-                .shadow(.inner(color: PC.shade(0.24), radius: 4, x: 2.5, y: 2.5))
-                .shadow(.inner(color: PC.glow, radius: 2.5, x: -2, y: -2)))
+                .shadow(.inner(color: PC.shade(0.24 * PCRelief.k), radius: 4 * PCRelief.reach, x: 2.5 * PCRelief.reach, y: 2.5 * PCRelief.reach))
+                .shadow(.inner(color: PC.glow.opacity(PCRelief.k), radius: 2.5, x: -2 * PCRelief.reach, y: -2 * PCRelief.reach)))
             .accessibilityHidden(true)
     }
 }
