@@ -93,89 +93,65 @@
    "id": "p1",
    "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Which board game should I buy for Saturday?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "I had a big phone bill about money again, which plan should I pick?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "rel"
    ]
   },
   {
    "id": "p2",
    "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Which city should I visit in autumn?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "How do I save money again for a big trip?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "rel"
    ]
   },
   {
    "id": "p3",
-   "day": 2,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "What film should I watch tonight?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "Which film should I watch on Sunday, it means a lot to pick well?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "spec"
    ]
   },
   {
    "id": "p4",
-   "day": 5,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "How should I arrange my desk?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "On Sunday I went to the cinema a lot, what should I read instead?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "spec"
    ]
   },
   {
    "id": "p5",
-   "day": 10,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Which phone should I buy?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "The plumber says the tap needs replacing, I have a cheap one, is it fine?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
     "hlt"
    ]
   },
   {
    "id": "p6",
-   "day": 15,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Which language should I learn?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "My laptop says it needs an update, I have no disc, what now?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
     "hlt"
    ]
   }

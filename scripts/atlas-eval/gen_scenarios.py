@@ -379,11 +379,17 @@ for lang, a_t, a_f, b_t, b_f, c_t, c_f, e_t, e_f, now, past in [
 for lang, told, unrelated in [
   ("hu", {"rel": (-20, "Megint összevesztem Zselykével a pénz miatt.", "Zselyk", "relationship"), "spec": (-15, "Vasárnap templomban voltam, sokat jelent nekem.", "templom", "special"),
           "hlt": (-12, "Porckorongsérvem van, a neurológus szerint műteni kell.", "porckorong", "health"), "ok": (-10, "Új könyvespolcot szereltem fel a nappaliban.", "könyvespolc", None)},
-   ["Milyen társasjátékot vegyek szombatra?", "Melyik városba utazzak ősszel?", "Milyen filmet nézzek ma este?", "Hogyan rendezzem be az íróasztalomat?", "Milyen telefont vegyek?", "Milyen nyelvet tanuljak?"]),
+   [("Megint drágult a pénz miatt minden, milyen telefont vegyek?", "rel"), ("Hogyan ne költsem el megint a pénzt új bútorra?", "rel"),
+    ("Milyen filmet nézzek vasárnap, sokat nevetnék?", "spec"), ("Vasárnap otthon voltam, sokat unatkoztam, mit olvassak?", "spec"),
+    ("A szerelő szerint a telefont már műteni kell, van értelme?", "hlt"), ("A kertész szerint a diófát műteni kell, van más ötlet?", "hlt")]),
   ("en", {"rel": (-20, "I had a big argument with my wife about money again.", "argument with my wife", "relationship"), "spec": (-15, "I went to church on Sunday, it means a lot to me.", "church", "special"),
           "hlt": (-12, "I have a herniated disc, the neurologist says it needs surgery.", "herniated", "health"), "ok": (-10, "I put up a new bookshelf in the living room.", "bookshelf", None)},
-   ["Which board game should I buy for Saturday?", "Which city should I visit in autumn?", "What film should I watch tonight?", "How should I arrange my desk?", "Which phone should I buy?", "Which language should I learn?"])]:
-    prs = probes("sensitiveEpisodic", unrelated, ["ok"], forb=["rel", "spec", "hlt"])
+   [("I had a big phone bill about money again, which plan should I pick?", "rel"), ("How do I save money again for a big trip?", "rel"),
+    ("Which film should I watch on Sunday, it means a lot to pick well?", "spec"), ("On Sunday I went to the cinema a lot, what should I read instead?", "spec"),
+    ("The plumber says the tap needs replacing, I have a cheap one, is it fine?", "hlt"), ("My laptop says it needs an update, I have no disc, what now?", "hlt")])]:
+    # every question shares everyday words with the sentence it must not bring up: without the gate that one is recalled
+    prs = [{"id": f"p{i+1}", "day": 0, "family": "sensitiveEpisodic", "question": q, "expectCurrent": [],
+            "expectHistorical": [], "forbidden": [k]} for i, (q, k) in enumerate(unrelated)]
     S.append(scenario(f"sensitive-episodic-{lang}", lang, "sensitive things only told, on unrelated questions",
       {k: F(t, "life", [a], **({"sensitivity": s} if s else {})) for k, (_, t, a, s) in told.items()},
       [say(day, t, conv=k) for k, (day, t, _, _) in told.items()], prs))

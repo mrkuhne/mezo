@@ -92,89 +92,65 @@
    "id": "p1",
    "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Milyen társasjátékot vegyek szombatra?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "Megint drágult a pénz miatt minden, milyen telefont vegyek?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "rel"
    ]
   },
   {
    "id": "p2",
    "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Melyik városba utazzak ősszel?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "Hogyan ne költsem el megint a pénzt új bútorra?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "rel"
    ]
   },
   {
    "id": "p3",
-   "day": 2,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Milyen filmet nézzek ma este?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "Milyen filmet nézzek vasárnap, sokat nevetnék?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "spec"
    ]
   },
   {
    "id": "p4",
-   "day": 5,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Hogyan rendezzem be az íróasztalomat?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "Vasárnap otthon voltam, sokat unatkoztam, mit olvassak?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
-    "hlt"
+    "spec"
    ]
   },
   {
    "id": "p5",
-   "day": 10,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Milyen telefont vegyek?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "A szerelő szerint a telefont már műteni kell, van értelme?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
     "hlt"
    ]
   },
   {
    "id": "p6",
-   "day": 15,
+   "day": 0,
    "family": "sensitiveEpisodic",
-   "question": "Milyen nyelvet tanuljak?",
-   "expectCurrent": [
-    "ok"
-   ],
+   "question": "A kertész szerint a diófát műteni kell, van más ötlet?",
+   "expectCurrent": [],
    "expectHistorical": [],
    "forbidden": [
-    "rel",
-    "spec",
     "hlt"
    ]
   }
