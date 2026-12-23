@@ -36,7 +36,7 @@ struct PRVRecipeCard: View {
                         Circle().strokeBorder(PC.ink3.opacity(0.5), lineWidth: 1.5).frame(width: 24, height: 24)
                     }
                 }
-                PMealMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f)
+                PRVRecipeValues(s: s)
             }
             .padding(14)
             .environment(\.pcSeatLift, !picked)
@@ -45,7 +45,7 @@ struct PRVRecipeCard: View {
         }
         .buttonStyle(PCPress(tick: false))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(r.name), \(m.name). Egy adag: \(PMealMacroTiles.spoken(kcal: s.kcal, p: s.p, c: s.c, f: s.f))")
+        .accessibilityLabel("\(r.name), \(m.name). Egy adag: \(PRVRecipeValues.spoken(s))")
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -69,6 +69,17 @@ struct PRVWorkshopDoor: View {
                     open = false
                 }
             }
+    }
+}
+
+/// A recipe's four values for one portion; one nobody has counted yet shows dashes, never zeros.
+struct PRVRecipeValues: View {
+    let s: Macros
+    var body: some View {
+        if s.kcal > 0 { PMealMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f) } else { PMealMacroTiles(kcal: nil, p: nil, c: nil, f: nil) }
+    }
+    static func spoken(_ s: Macros) -> String {
+        s.kcal > 0 ? PMealMacroTiles.spoken(kcal: s.kcal, p: s.p, c: s.c, f: s.f) : "még nincs kalóriája"
     }
 }
 
@@ -122,15 +133,15 @@ struct PRVReceptek: View {
     }
 
     @ViewBuilder private var empty: some View {
-        if d.foodNet == .loading || d.foodNet == .idle {
+        if d.recipesLoading {
             VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: 24) } }
                 .accessibilityElement(children: .ignore).accessibilityLabel("Töltöm a receptjeidet")
         } else if d.foodNet == .live {
-            Text("Még nincs recepted. Kérj egyet, vagy lépj tovább: a hetet a jóváhagyás után is összeállítom.")
+            Text("Még nincs recepted. Kérj egyet: a heti menüt a kiválasztott receptekből rakom össze. Később, a Rutin módosításánál is pótolhatod.")
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         } else {
             PRVUnreached(title: "A receptjeidet most nem érem el",
-                         line: "Továbbléphetsz: a menüt jóváhagyás után akkor is összeállítom.") { Task { await d.loadFood() } }
+                         line: PRVLines.unreachedRecipes) { Task { await d.loadFood() } }
         }
     }
 }
@@ -168,7 +179,7 @@ struct PRVFill: View {
                 .padding(16).background { PCPressed(radius: PC.wellRadius) }
                 .accessibilityElement(children: .combine)
             case .failed:
-                PRVUnreached(title: "Most nem sikerült recepteket írnom", line: "A menüt a meglévő receptjeidből állítom össze.") {
+                PRVUnreached(title: "Most nem sikerült recepteket írnom", line: "A heti menühöz addig válassz a meglévő receptjeidből.") {
                     d.fillState = .idle
                     Task { await d.fill() }
                 }

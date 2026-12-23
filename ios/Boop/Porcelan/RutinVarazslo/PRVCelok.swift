@@ -182,6 +182,7 @@ struct PRVGoalsSheet: View {
 struct PRVKiegeszitok: View {
     @Environment(RTModel.self) private var d
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var why = false
     @State private var adding = false
 
@@ -205,10 +206,10 @@ struct PRVKiegeszitok: View {
         let amount = s.gramsPerDay ?? kind.standard
         VStack(spacing: 0) {
             PCSwitchRow(text?.name ?? kind.key, line: text?.what, symbol: Self.symbols[kind.key], isOn: Binding(
-                get: { s.on }, set: { on in var n = s; n.on = on; n.gramsPerDay = amount; d.setSupplement(n) }))
+                get: { s.on }, set: { d.switchSupplement(kind, on: $0) }))
             if s.on {
                 VStack(alignment: .leading, spacing: 12) {
-                    amountRow(kind, s, amount)
+                    amountRow(kind, amount)
                     if PRVLines.doses(kind, amount: amount, meals: d.mealPlan.map(\.name)).count > 1 { doses(kind, amount) }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 16).padding(.top, 2)
@@ -217,12 +218,12 @@ struct PRVKiegeszitok: View {
         }
         .padding(.vertical, 4)
         .background { PCRaised(radius: 24) }
-        .animation(PCMotion.component, value: s.on)
+        .animation(reduceMotion ? nil : PCMotion.component, value: s.on)
     }
 
-    private func amountRow(_ kind: RutinSupplementKind, _ s: RutinSupplement, _ amount: Double) -> some View {
-        let down = { var n = s; n.gramsPerDay = max(kind.min, amount - kind.step); d.setSupplement(n) }
-        let up = { var n = s; n.gramsPerDay = min(kind.max, amount + kind.step); d.setSupplement(n) }
+    private func amountRow(_ kind: RutinSupplementKind, _ amount: Double) -> some View {
+        let down = { d.stepDose(kind, up: false) }
+        let up = { d.stepDose(kind, up: true) }
         let l = PRVLines.doses(kind, amount: amount, meals: d.mealPlan.map(\.name))
         let when = l.count == 1 ? "Naponta, \(l[0].at)" : "Naponta"
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))

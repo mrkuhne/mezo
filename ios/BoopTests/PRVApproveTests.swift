@@ -26,11 +26,11 @@ struct PRVApproveTests {
         return m
     }
 
-    /// One full set of answers for steps 12–21, each written with the statement the look's own step has.
+    /// One full set of answers for steps 12–21: today's look with the statements its steps have, the new look through the
+    /// functions its controls call. What it cannot see is a control wired to the wrong one of them.
     private func answer(_ m: RTModel, as look: Look) {
         m.macroStyle = "custom"
-        m.customProtein = min(2.6, m.customProtein + 0.1)
-        m.customFat = look == .today ? 0.31 : min(45, max(0, Double("31")!)) / 100
+        if look == .today { m.customProtein = min(2.6, m.customProtein + 0.1); m.customFat = 0.31 } else { m.stepProtein(0.1); m.typeFat("31 %") }
         m.commitStyle()
         m.cycle = 2
         if look == .today { m.meals = max(3, m.meals - 1); m.meals = min(6, m.meals + 1); m.meals = min(6, m.meals + 1) } else { m.meals = 5 }
@@ -38,17 +38,18 @@ struct PRVApproveTests {
         let g = m.goalLines[0], v = m.goalValue(g.key)
         m.setGoal(g.key, v + g.step)
         for kind in RutinSupplementKind.all where kind.key == "caffeine" {
+            if look == .porcelan { m.switchSupplement(kind, on: true); m.stepDose(kind, up: true); continue }
             var s = m.supplement(kind.key)
-            if look == .today { s.on.toggle() } else { s.on = true }
+            s.on.toggle()
             s.gramsPerDay = min(kind.max, (s.gramsPerDay ?? kind.standard) + kind.step)
             m.setSupplement(s)
         }
         m.setSupplement(RutinSupplement(key: "own:Cink", on: true, dose: "15 mg"))
         for r in m.recipes.prefix(3) { m.togglePick(r) }
         m.togglePick(m.recipes[1])
-        m.sleepSet = min(570, m.sleep + 15)
+        if look == .today { m.sleepSet = min(570, m.sleep + 15) } else { m.stepSleep(15) }
         m.anchor = 1
-        for _ in 0..<3 { if look == .today { m.wake += 15 } else { m.wake = PRVLines.clock(m.wake, moved: 15) } }
+        for _ in 0..<3 { if look == .today { m.wake += 15 } else { m.stepWake(15) } }
     }
 
     private func flow(_ m: RTModel) -> RTWizardFlow {

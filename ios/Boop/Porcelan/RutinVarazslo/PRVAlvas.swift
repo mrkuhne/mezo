@@ -32,7 +32,7 @@ struct PRVAlvas: View {
             PRVNight()
             VStack(alignment: .leading, spacing: 10) {
                 PRVStepper(label: "Alvás", value: PRVLines.hours(d.sleep),
-                          onDown: { d.sleepSet = max(360, d.sleep - 15) }, onUp: { d.sleepSet = min(570, d.sleep + 15) })
+                          onDown: { d.stepSleep(-15) }, onUp: { d.stepSleep(15) })
                 Text(PRVLines.sleepWhy(diff: diff, sessions: d.gym + d.volley)).font(PCFont.footnote)
                     .foregroundStyle(diff < 0 ? PCHue.load.text : PC.ink2).fixedSize(horizontal: false, vertical: true)
                 if diff != 0 { PCSecondaryButton("Vissza az ajánlottra: \(PRVLines.hours(d.sleepMin))") { d.sleepSet = nil } }
@@ -42,7 +42,7 @@ struct PRVAlvas: View {
                 PRVKeys(options: [0, 1], selected: d.anchor, name: { $0 == 0 ? "Az ébredés" : "A lefekvés" },
                         spoken: { $0 == 0 ? "Az ébredés legyen fix" : "A lefekvés legyen fix" }) { d.anchor = $0 }
                 PRVStepper(label: d.anchor == 0 ? "Ébredés" : "Lefekvés", value: d.anchor == 0 ? rtTime(d.wake) : d.bedtime,
-                          onDown: { d.wake = PRVLines.clock(d.wake, moved: -15) }, onUp: { d.wake = PRVLines.clock(d.wake, moved: 15) })
+                          onDown: { d.stepWake(-15) }, onUp: { d.stepWake(15) })
             }
             PRVDoor(symbol: "calendar", title: "Egy napod", line: "Az étkezéseiddel és az edzéseddel") { showDay = true }
         }
@@ -90,7 +90,7 @@ struct PRVDaySheet: View {
     }
     var body: some View {
         let type = picked ?? types[0]
-        let l = PRVLines.moments(type, wake: d.wake, bed: d.bed, meals: d.mealTimes, session: d.session.first,
+        let l = PRVLines.moments(type, wake: d.wake, bed: d.bed, meals: d.meals(on: type), session: d.session.first,
                                  sport: (d.draft.sportStart, d.draft.sportMinutes, d.sportName))
         PCSheetPage("Egy napod", onClose: { dismiss() }) {
             if types.count > 1 {

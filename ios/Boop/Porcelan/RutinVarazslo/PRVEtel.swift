@@ -11,7 +11,11 @@ struct PRVMacroPlate: View {
     let c: Double
     let f: Double
     var body: some View {
-        PMealMacroTiles(kcal: kcal, p: p, c: c, f: f, big: true)
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Egy átlagos napod").font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 6)
+            PMealMacroTiles(kcal: kcal, p: p, c: c, f: f, big: true)
+        }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(10)
             .background { PCPressed(radius: PC.wellRadius) }
             .contentTransition(.numericText())
@@ -141,13 +145,13 @@ struct PRVArany: View {
     private var custom: some View {
         VStack(spacing: 14) {
             PRVStepper(label: "Fehérje", value: "\(rtDec(d.customProtein)) g/kg",
-                      onDown: { d.customProtein = max(1.6, d.customProtein - 0.1) }, onUp: { d.customProtein = min(2.6, d.customProtein + 0.1) })
+                      onDown: { d.stepProtein(-0.1) }, onUp: { d.stepProtein(0.1) })
             VStack(alignment: .leading, spacing: 10) {
                 PRVGroupHead(title: "Zsír aránya")
                 PCScale(label: "Zsír aránya, százalék", value: (d.customFat * 100).rounded(), step: 1,
                         range: (d.customFatFloor * 100).rounded(.up)...45, hue: .food, format: { "\(Int($0)) %" },
                         onChange: { d.customFat = $0 / 100 },
-                        onSet: { t in if let v = Double(t.filter(\.isNumber)) { d.customFat = min(45, max(0, v)) / 100 } })
+                        onSet: { d.typeFat($0) })
                 Text("Ami a fehérje és a zsír mellett marad, az szénhidrát.").font(PCFont.footnote).foregroundStyle(PC.ink3)
             }
         }
@@ -223,8 +227,13 @@ struct PRVWeekColumns: View {
     @Environment(RTModel.self) private var d
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private func symbol(_ i: Int) -> String {
-        switch d.dayKind(i) { case "Edzés", "Dupla": "dumbbell.fill"; case "Sport": "figure.volleyball"; default: "bed.double.fill" }
+    private func symbols(_ i: Int) -> [String] {
+        switch d.dayKind(i) {
+        case "Edzés": ["dumbbell.fill"]
+        case "Dupla": ["dumbbell.fill", "figure.volleyball"]
+        case "Sport": ["figure.volleyball"]
+        default: ["bed.double.fill"]
+        }
     }
     var body: some View {
         let kcals = (0..<7).map { d.dayKcal($0) }, top = max(kcals.max() ?? 1, 1)
@@ -241,7 +250,11 @@ struct PRVWeekColumns: View {
                         VStack(spacing: 2) {
                             block(.carbs, h * s.c); block(.protein, h * s.p); block(.fat, h * s.f)
                         }
-                        PCSymbol(symbol(i), size: 15).foregroundStyle(PC.ink3).frame(height: 18)
+                        HStack(spacing: 1) {
+                            let l = symbols(i)
+                            ForEach(l, id: \.self) { PCSymbol($0, size: l.count > 1 ? 13 : 15) }
+                        }
+                        .foregroundStyle(PC.ink3).frame(height: 18)
                         Text(rtDays[i]).font(PCFont.label).foregroundStyle(PC.ink)
                     }
                     .frame(maxWidth: .infinity)
@@ -293,6 +306,10 @@ struct PRVEtkezes: View {
         PRVStep(step: .etkezes, title: "Hányszor eszel egy nap?") {
             PRVKeys(options: [3, 4, 5, 6], selected: d.meals, name: { "\($0)" }, under: { $0 == 4 ? "ajánlott" : nil },
                     spoken: { "\($0) étkezés\($0 == 4 ? ", ajánlott" : "")" }) { d.meals = $0 }
+            // the keys are too narrow for the word at these sizes
+            if typeSize.isAccessibilitySize {
+                Text("Ajánlott: 4").font(PCFont.footnote).foregroundStyle(PC.actionText).accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 14) {
                 let pill = PCStatusPill(v.label, hue: v.level == .optimal ? .recovery : v.level == .acceptable ? .food : .load)
                 let reason = Text(v.reason).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)

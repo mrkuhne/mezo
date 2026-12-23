@@ -19,10 +19,13 @@ struct PRVMenu: View {
         PRVStep(step: .menu, title: "Így nézne ki egy heted", why: d.pickedRecipes.isEmpty ? nil : "Ez még előnézet: a hetet és a bevásárlólistát jóváhagyás után állítom össze.") {
             if d.recipesUnreached {
                 PRVUnreached(title: "A receptjeidet most nem érem el",
-                             line: "Továbbléphetsz: a menüt jóváhagyás után akkor is összeállítom.") { Task { await d.loadFood() } }
+                             line: PRVLines.unreachedRecipes) { Task { await d.loadFood() } }
+            } else if d.recipesLoading {
+                VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: 24) } }
+                    .accessibilityElement(children: .ignore).accessibilityLabel("Töltöm a receptjeidet")
             } else if d.pickedRecipes.isEmpty {
                 Text(d.recipes.isEmpty ? "Még nincs recepted, ezért nincs mit megmutatnom. A receptek lépésénél írok neked párat, ha kéred."
-                     : "Nem választottál receptet. Lépj vissza párért, vagy menj tovább: a hetet a meglévő receptjeidből rakom össze.")
+                     : "Nem választottál receptet, így heti menü sem készül. Lépj vissza párért, vagy pótold később a Rutin módosításánál.")
                     .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             } else {
                 days
@@ -105,7 +108,7 @@ struct PRVMenu: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     PCRoundButton("arrow.triangle.2.circlepath", label: "Csere: \(name), \(r.name)", size: 40) { memo.swaps[day * 10 + meal, default: 0] += 1 }
                 }
-                PMealMacroTiles(kcal: s.kcal, p: s.p, c: s.c, f: s.f)
+                PRVRecipeValues(s: s)
             }
             .padding(14)
             .background { PCRaised(radius: 24) }

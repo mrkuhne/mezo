@@ -82,6 +82,7 @@ extension PRVLines {
     }
 
     /// Why that much sleep: the recommendation, or what his own number means against it.
+    static let unreachedRecipes = "Továbbléphetsz: később, a Rutin módosításánál is választhatsz a heti menühöz."
     static func sleepWhy(diff: Int, sessions: Int) -> String {
         if diff < 0 { return "\(-diff) perccel kevesebb az ajánlottnál: lassabban regenerálódsz, és ezt a Regeneráció pontszámod is mutatja majd." }
         if diff > 0 { return "\(diff) perccel több az ajánlottnál. Ha belefér, csak jobb." }
@@ -108,7 +109,7 @@ extension PRVLines {
         let parts = SupplementDosing.doses(gramsPerDay: amount, cap: kind.cap)
         return parts.enumerated().map { i, p in
             (RutinSupplementKind.doseText(p, unit: kind.unit),
-             kind.key == "caffeine" ? "edzés előtt" : i < meals.count ? withMeal(meals[i]) : "\(i + 1). adag")
+             kind.key == "caffeine" && i == 0 ? "edzés előtt" : kind.key != "caffeine" && i < meals.count ? withMeal(meals[i]) : "\(i + 1). adag")
         }
     }
 
@@ -133,6 +134,28 @@ extension PRVLines {
 }
 
 extension RTModel {
+    // What a tap on the new pages writes, in one place so the approve test sends what the pages send.
+    func stepProtein(_ by: Double) { customProtein = min(2.6, max(1.6, customProtein + by)) }
+    func typeFat(_ text: String) { if let v = Double(text.filter(\.isNumber)) { customFat = min(45, max(0, v)) / 100 } }
+    func stepSleep(_ by: Int) { sleepSet = min(570, max(360, sleep + by)) }
+    func stepWake(_ by: Int) { wake = PRVLines.clock(wake, moved: by) }
+    func switchSupplement(_ kind: RutinSupplementKind, on: Bool) {
+        var s = supplement(kind.key); s.on = on; s.gramsPerDay = s.gramsPerDay ?? kind.standard; setSupplement(s)
+    }
+    func stepDose(_ kind: RutinSupplementKind, up: Bool) {
+        var s = supplement(kind.key)
+        s.gramsPerDay = min(kind.max, max(kind.min, (s.gramsPerDay ?? kind.standard) + (up ? kind.step : -kind.step))); setSupplement(s)
+    }
+
+    /// His meals on a day of that type, around what that day really holds and the waking and bedtime as they are now
+    /// (the stored times are a training day's, from when he chose the number).
+    func meals(on type: PRVDayType) -> [Int] {
+        let busy = type == .gym ? session : type == .sport ? [(draft.sportStart, draft.sportStart + draft.sportMinutes)] : []
+        return MealVerdict.best(count: meals, wake: wake, bed: PRVLines.clock(bed, moved: 0), sessions: busy)
+    }
+
+    /// His recipes are not read yet: neither empty nor unreachable.
+    var recipesLoading: Bool { recipes.isEmpty && (foodNet == .idle || foodNet == .loading) }
     /// The library could not be read (no net or an error), which is not the same as having no recipe.
     var recipesUnreached: Bool { recipes.isEmpty && (foodNet == .offline || foodNet == .failed) }
 

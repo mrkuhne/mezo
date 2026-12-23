@@ -194,6 +194,7 @@ struct PRVWizardTests {
         let d = PRVLines.doses(creatine, amount: 10, meals: ["Reggeli", "Ebéd", "Vacsora"])
         #expect(d.map(\.amount) == ["5 g", "5 g"] && d.map(\.at) == ["reggelihez", "ebédhez"])
         #expect(PRVLines.doses(caffeine, amount: 200, meals: ["Reggeli"]).map(\.at) == ["edzés előtt"])
+        #expect(PRVLines.doses(caffeine, amount: 400, meals: ["Reggeli", "Ebéd"]).map(\.at) == ["edzés előtt", "2. adag"])
         #expect(PRVLines.withMeal("Reggeli 2") == "2. reggelihez")
         #expect(PRVLines.shown("Reggeli 2") == "2. reggeli")
         #expect(PRVLines.shown("Ebéd") == "Ebéd")
@@ -206,6 +207,32 @@ struct PRVWizardTests {
         let rest = PRVLines.moments(.rest, wake: 390, bed: 1350, meals: [420, 780, 1230], session: (1050, 1110), sport: sport)
         #expect(!rest.contains { $0.kind == .training || $0.kind == .sport })
         #expect(PRVLines.moments(.sport, wake: 390, bed: 1350, meals: [420], session: nil, sport: sport).contains { $0.name == "Röplabda" && $0.at == 1140 })
+    }
+
+    @Test func hisDayFollowsTheWakingAndWhatTheDayHolds() {
+        var draft = RutinDraft(); draft.gymDays = [0: 1]; draft.sportOn = true; draft.sportDays = [2]
+        let m = RTModel(draft: draft, client: nil, body: nil, weights: nil, store: nil)
+        m.meals = 4
+        for _ in 0..<10 { m.stepWake(15) }
+        for type in PRVDayType.allCases {
+            let l = PRVLines.moments(type, wake: m.wake, bed: m.bed, meals: m.meals(on: type), session: m.session.first,
+                                     sport: (m.draft.sportStart, m.draft.sportMinutes, "Röplabda"))
+            #expect(l.first?.kind == .wake && l.last?.kind == .bed, "no meal before waking or after bed")
+            #expect(l.filter { $0.kind == .meal }.count == 4)
+        }
+        let busy = m.draft.sportStart..<(m.draft.sportStart + m.draft.sportMinutes)
+        #expect(!m.meals(on: .sport).contains { busy.contains($0) })
+    }
+
+    @Test func theLibraryIsLoadingUnreachedOrEmptyNeverMixedUp() async {
+        let m = RTModel(draft: RutinDraft(), client: nil, body: nil, weights: nil, store: nil)
+        #expect(m.recipesLoading && !m.recipesUnreached)
+        await m.loadFood()
+        #expect(!m.recipesLoading && !m.recipesUnreached)
+    }
+
+    @Test func aRecipeWithoutCaloriesIsNotSpokenAsZero() {
+        #expect(PRVRecipeValues.spoken(Macros(kcal: 0, p: 0, c: 0, f: 0)) == "még nincs kalóriája")
     }
 
     @Test func aNewHabitLeftOutReallyStaysOutOfThePlan() {
