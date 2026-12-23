@@ -39,7 +39,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 | 3.1 Egy kép rólad | .485.9 | R21 | C12 4→4 (simpler) | fewer prompt tokens (measured: a 74-fact profile prompt −21 %, its cached fact block −60 %) — **merged 2026-12-19** (switch off; `.485.27` before switch-on) |
 | 3.2 Háttérszintézis | .485.10 | R22 | C10 3→4, C11 3→4 | nightly batch, bounded: at most 5 summary rewrites a night outside the catch-up window, no model call on unchanged input — **merged 2026-12-19** (switch off) |
 | 3.3 Változások története | .485.11 | R23 | C08 →4, C15 | none |
-| 4.1 Egységes keret | .485.12 | R24 | C14 3→4 | lower prompt cost |
+| 4.1 Egységes keret | .485.12 | R24 | C14 3→4 | lower prompt cost (eval: an ordinary question −56 %; production estimate: its recall −22 %) — **merged 2026-12-23** (switch off) |
 | 4.2 Szándék és dátum | .485.13 | R25, R26 | C06 3→4, C17 →4 | none |
 | 4.3 Tömörítés | .485.14 | R28 | C14, S12 | occasional summary call |
 | 4.4 Gyorsítás + reranker | .485.15 | R29 | C19 2→3, C05 | reranker only if eval proves gain |

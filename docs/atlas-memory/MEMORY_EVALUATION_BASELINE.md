@@ -466,3 +466,32 @@ Two measuring decisions:
 
 The three new families are excluded from the earlier metrics (`SYNTHESIS_FAMILIES`), so no committed number moved in
 any of the ten older rows.
+
+## Switch set `context-budget` (slice 4.1, 2026-12-23)
+
+`phase-3` plus `context-budget`. Four new scenarios (HU + EN), 34 probes; 63 scenarios and 442 probes in all:
+
+- `depth` — 36 long notes about one subject, one long conversation (24 messages of 5 000 characters), what he wrote
+  about himself. Asked: an ordinary question whose answer is in one note, a broad question, a greeting, a question in
+  the long conversation.
+- `crossBlock` — the same thing said in chat, in the „Rólam” text, as a fact and in a person's notes.
+
+| Metric | phase-3 | **context-budget** |
+|---|---|---|
+| `narrowPromptCharsP50` — the prompt of an ordinary question (16 probes) | 28 078 | **12 334** (−56 %) |
+| `narrowReach` — the note it needs is in the prompt | 1.00 | **1.00** |
+| `wideReach` — the notes a broad question needs (64) | 1.00 | **1.00** |
+| `mustKeepReach` — what he said about himself (78) | 1.00 | **1.00** |
+| `crossBlockRepeatRate` — said twice in one request (26) | 0.46 | **0** |
+| `crossBlockKept` | 1.00 | **1.00** |
+| `budgetOverruns` — requests over 120 000 characters (442) | 1 | **0** |
+| every earlier metric | — | **unchanged from `phase-3`** |
+
+**What the −56 % is not:** the scenario's notes are long and all about one subject. On the production sizes counted for
+the plan the recall block of an ordinary question goes from ≈ 10 300 to ≈ 8 000 characters.
+
+**Does 20 hold on real questions?** Counted read-only on production (ids and ranks, no content): 25 attributed answers
+used 64 memories; 58 (91 %) ranked in the first 20, 52 in the first 15, none after 30.
+
+The free embeddings are hash-based, so `narrowReach` proves the budget keeps what the ranking puts first, not that the
+ranking is right on real vectors (`.485.22`).
