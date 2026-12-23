@@ -30,6 +30,7 @@ struct PRecipeWorkshop: View {
             }
         }
         .environment(\.pcSkin, .etel)
+        .pRecipeTypingRoom()
         .interactiveDismissDisabled(reviewing != nil || model.draft != nil)
         .modifier(PRecipeLeaveGuard(asking: $leaving) { dismiss() })
     }

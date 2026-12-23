@@ -45,6 +45,7 @@ struct PCookedCapture: View {
             }
         }
         .environment(\.pcSkin, .etel)
+        .pRecipeTypingRoom()
         .interactiveDismissDisabled(reviewing)
         .modifier(PRecipeLeaveGuard(asking: $leaving) { dismiss() })
         .onChange(of: showCamera) { _, open in if !open { camera = .now } }

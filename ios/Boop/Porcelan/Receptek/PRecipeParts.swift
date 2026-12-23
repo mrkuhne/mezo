@@ -256,3 +256,8 @@ struct PRecipeThumb: View {
             .task(id: data) { image = UIImage(data: data) }
     }
 }
+
+extension View {
+    /// Room above the foot: with the keyboard up the field he types in stands whole over it, not cut in half.
+    func pRecipeTypingRoom() -> some View { contentMargins(.bottom, 20, for: .scrollContent) }
+}

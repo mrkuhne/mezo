@@ -53,6 +53,7 @@ struct PRecipeImport: View {
             }
         }
         .environment(\.pcSkin, .etel)
+        .pRecipeTypingRoom()
         .interactiveDismissDisabled(model.stage == .review || model.saving)
         .modifier(PRecipeLeaveGuard(asking: $leaving) { dismiss() })
         .reviewFoodForm(model, profile: profile)
