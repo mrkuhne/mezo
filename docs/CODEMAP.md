@@ -101,7 +101,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### biometrics
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-19, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics`
   - **sub-features:** `checkin`, `profile`, `sleep`, `weight`
@@ -218,7 +218,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### character
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped)
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-23, shipped)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/character`
   - **sub-features:** `detector`
@@ -392,14 +392,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### companion
 
-*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-18, shipped) ·
+*BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-23, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-23, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-12-23, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-19, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed) ·
   [docs/features/penz.md](features/penz.md) (updated 2026-11-21, done) ·
   [docs/features/today.md](features/today.md) (updated 2026-11-19, mixed) ·
   [docs/features/_platform-language.md](features/_platform-language.md) (updated 2026-12-18, mixed)
@@ -804,7 +804,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### goal
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/me.md](features/me.md) (updated 2026-12-19, mixed) ·
+  [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed) ·
   [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
@@ -1292,7 +1292,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### people
 
-*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-19, mixed)
+*BE + API* · read next: [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/people`
   - **entities→tables:** `MentionEntity`→`mention`, `PersonEntity`→`person`, `PersonFactEntity`→`person_fact`
@@ -1320,7 +1320,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### proactive
 
 *BE + API* · read next: [docs/features/contextual-feed-evaluation.md](features/contextual-feed-evaluation.md) (updated 2026-09-24, complete) ·
-  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-17, complete)
+  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-23, complete)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/proactive`
   - **entities→tables:** `ChallengeEntity`→`challenge`, `CompanionMessageEntity`→`companion_message`,

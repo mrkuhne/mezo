@@ -534,7 +534,7 @@ on „Hogyan osszam be a munkát a jövő héten?” and „Szia, mesélj valami
 about health, training, food or sleep.
 
 **Switches off = today's prompt.** The 442 older questions were answered by `main` and by this branch with the production
-switches: all differences are the order of equally ranked memories, which differs between two runs of `main` too.
+switches: the only differences are which of several equally ranked memories comes first or still fits, and two runs of `main` differ in the same way.
 
 **What these numbers do not show:** the questions and the word lists were written by the same hand; an indirect question
 („mit tegyek vele?”) is not in the set. The free embeddings are hash-based (`.485.22`).

@@ -53,11 +53,22 @@ public final class RelativeDates {
     private static final String EN_DAY = "(monday|tuesday|wednesday|thursday|friday|saturday|sunday)";
 
     /** The sentence is about something that already happened. */
-    private static final Pattern PAST = Pattern.compile("\\b(volt\\w*|tortent\\w*|ment|jott|lett|evett|ivott"
+    private static final Pattern PAST = Pattern.compile("\\b(volt|volta\\w*|voltunk|tortent\\w*|ment|jott|lett|evett|ivott"
             + "|(?!(?:szeretem|ertem|szeretnek|tetem|hitem|esetek|veletek|hozzatok|mellettem|mellettunk|elottem|kozottunk"
             + "|miattam|alattam|felettem|helyettem|mutatunk|tartunk|futunk|latunk|jutunk|alkotunk|szeretunk|ismertetem"
-            + "|szoktam|szoktal|szoktunk|szoktatok|nektek|hetek|testek|receptek|tetek)\\b)\\w{1,}(?:tam|tem|tal|tel|tunk|tuk|tek|tak|ttuk)"
-            + "|did|was|were|had|ate|slept|said|told|went|ran|drank|felt|wrote|trained|\\w{3,}ed)\\b");
+            + "|szoktam|szoktal|szoktunk|szoktatok|testek|receptek|tesztek|szintek|projektek|koncertek|kertek|altal|asztal"
+            + "|system|mental|dental|portal|postal)\\b)"
+            // the mark is „-tt-” after a vowel, so „étel”, „ital”, „hotel”, „hivatal” are no verbs
+            + "\\w*[b-df-hj-np-tv-z]t(?:am|em|al|el|unk|uk|ek|ak|atok|etek)"
+            + "|did|was|were|had|ate|slept|said|told|went|ran|drank|felt|wrote"
+            + "|(?!(?:tired|stressed|speed|bored|scared|worried|relaxed|injured|exhausted|interested|supposed|hundred"
+            + "|indeed|exceed|proceed|advanced|recommended|needed|based|balanced|limited|combined|mixed|fried|baked"
+            + "|smoked|grilled|married|need|breed)\\b)\\w{3,}ed)\\b");
+    /** He asks what to do now: the period he names tells about his state, it does not bound what matters. */
+    private static final Pattern ADVICE = Pattern.compile("\\b(?:should|shall|can|could|may|must) (?:i|we)\\b"
+            + "|\\bwhat to\\b|\\b(?:johet|mehet|erdemes|kell|kellene|kene)\\b|\\b\\w{1,}hetek\\b"
+            + "|\\b(?:mit|mennyit|hogyan|hogy|mikor|melyik\\w*|milyen|mire|mibol|hova)\\b.*"
+            + "\\b\\w*(?:j|zz|ddz|gy|ssz|ss|nny)(?:ak|ek|am|em|unk)\\b");
 
     private static final String FUTURE_BEFORE = "(?<!jovo )(?<!kovetkezo )(?<!next )(?<!minden )(?<!every )(?<!each )";
 
@@ -81,6 +92,7 @@ public final class RelativeDates {
         }
         StringBuilder text = new StringBuilder(ToolText.fold(question));
         boolean past = PAST.matcher(text).find();
+        boolean advice = ADVICE.matcher(text).find();
         DateWindow found = null;
         for (Rule rule : RULES) {
             Matcher matcher = rule.pattern().matcher(text);
@@ -97,7 +109,7 @@ public final class RelativeDates {
                         || after.matches("(?s)-?(tol|tol kezdve)\\b.*");
                 DateWindow bounded = new DateWindow(window.from(),
                         since || window.to().isAfter(today) ? today : window.to(),
-                        window.explicit() && !since && (past || !rule.needsPast()));
+                        window.explicit() && !since && !advice && (past || !rule.needsPast()));
                 found = found == null ? bounded : found.and(bounded);
             }
         }
@@ -146,7 +158,7 @@ public final class RelativeDates {
                 (m, t) -> month(YearMonth.of(t.getYear() - 1, huMonth(m.group(1)))));
         always(rules, "\\btavaly (tavasszal|nyaron|osszel|telen)\\b", (m, t) -> season(m.group(1), t.getYear() - 1));
         always(rules, "\\b(?:mult|elozo) (tavasszal|nyaron|osszel|telen)\\b|\\blast (spring|summer|fall|autumn|winter)\\b",
-                (m, t) -> lastSeason(first(m), t));
+                (m, t) -> seasonBefore(first(m), t));
         // days
         always(rules, "\\btegnapelott(?:i|rol)?\\b|\\bthe day before yesterday\\b", (m, t) -> day(t.minusDays(2)));
         always(rules, "\\btegnap (?:ejjel|ejszaka)\\b|\\blast night\\b", (m, t) -> new DateWindow(t.minusDays(1), t, true));
@@ -182,14 +194,19 @@ public final class RelativeDates {
         });
         past(rules, FUTURE_BEFORE + "\\b" + HU_DAY + "(?:n|en|on|i)\\b|" + FUTURE_BEFORE + "\\bvasarnap\\b|\\bon "
                 + EN_DAY + "\\b", (m, t) -> day(lastWeekday(first(m) == null ? "vasarnap" : first(m), t)));
-        // months
+        // months; „múlt decemberben” said in December is last year's
+        always(rules, "\\b(?:mult|elozo) " + HU_MONTH + "(?:ban|ben|i)?\\b|\\blast " + EN_MONTH + "\\b", (m, t) -> {
+            Month named = m.group(1) != null ? huMonth(m.group(1)) : enMonth(m.group(2));
+            YearMonth latest = lastMonth(named, t);
+            return month(latest.equals(YearMonth.from(t)) ? latest.minusYears(1) : latest);
+        });
         always(rules, "\\b(?:mult|elozo) honap\\w*|\\blast month\\b", (m, t) -> month(YearMonth.from(t).minusMonths(1)));
         always(rules, "\\b(?:elmult|utobbi) (?:egy )?honap\\w*|\\b(?:the )?past month\\b",
                 (m, t) -> new DateWindow(t.minusMonths(1), t, true));
         past(rules, "\\b(?:ebben a|e) honap(?:ban)?\\b|\\bthis month\\b", (m, t) -> month(YearMonth.from(t)));
         past(rules, FUTURE_BEFORE + "\\b" + HU_MONTH + "(?:ban|ben|i|rol)?\\b",
                 (m, t) -> month(lastMonth(huMonth(m.group(1)), t)));
-        past(rules, "\\b(?:in|last|during|since|of) " + EN_MONTH + "\\b",
+        past(rules, "\\b(?:in|during|since|of) " + EN_MONTH + "\\b",
                 (m, t) -> month(lastMonth(enMonth(m.group(1)), t)));
         // seasons and years
         past(rules, "(?<!jovo )(?<!kovetkezo )(?<!minden )\\b(tavasszal|nyaron|osszel|telen)\\b"
@@ -200,7 +217,11 @@ public final class RelativeDates {
         always(rules, "\\b(?:elmult|utobbi) (?:egy )?ev\\w*|\\b(?:the )?past year\\b",
                 (m, t) -> new DateWindow(t.minusYears(1), t, true));
         past(rules, "\\biden\\b|\\bebben az evben\\b|\\bthis year\\b", (m, t) -> year(t.getYear()));
-        always(rules, "\\b(20\\d{2})-?(?:ben|ban)\\b|\\bin (20\\d{2})\\b", (m, t) -> year(number(first(m))));
+        // "in 2000 kcal" is no year: the sentence ends after it, or speaks about the past
+        always(rules, "\\b(20\\d{2})-?(?:ben|ban)\\b|\\bin (20\\d{2})(?=\\s*(?:[?.!,;:)]|$))",
+                (m, t) -> year(number(first(m))));
+        past(rules, "\\bin (20\\d{2})\\b(?! ?(?:k?cal|kilo|gram|g\\b|mg|ml|step|meter|metre|m\\b|km|word|second|minute))",
+                (m, t) -> year(number(m.group(1))));
         // today: "what should I eat today" is only a hint
         past(rules, "\\bma\\b|\\bmai\\b|\\btoday\\b", (m, t) -> day(t));
         // hints
@@ -315,6 +336,12 @@ public final class RelativeDates {
     private static DateWindow lastSeason(String name, LocalDate today) {
         DateWindow thisYear = season(name, today.getYear());
         return thisYear.from().isAfter(today) ? season(name, today.getYear() - 1) : thisYear;
+    }
+
+    /** „múlt télen”, "last winter": a season that is still running is not the last one. */
+    private static DateWindow seasonBefore(String name, LocalDate today) {
+        DateWindow latest = lastSeason(name, today);
+        return latest.to().isBefore(today) ? latest : season(name, latest.from().getYear() - 1);
     }
 
     private static LocalDate back(LocalDate today, int count, String unit) {

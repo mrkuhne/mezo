@@ -129,7 +129,7 @@ public class MemoryLabeller {
 
     /** Facts first (they stand in every prompt), then the newest memories; what was tried in vain does not block. */
     private List<Line> waiting(UUID user, int room) {
-        int asked = room + tries.size();
+        int asked = properties.linesPerDay() + tries.size(); // more than fits: lines of a learning pause drop out below
         List<Line> lines = new ArrayList<>(query.unlabelledFacts(user, asked));
         lines.addAll(query.unlabelledItems(user, asked));
         return lines.stream().filter(line -> tries.getOrDefault(line.id(), 0) < properties.maxTries())

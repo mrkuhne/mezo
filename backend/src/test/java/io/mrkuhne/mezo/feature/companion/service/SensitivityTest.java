@@ -67,6 +67,10 @@ class SensitivityTest {
             "Milyen autót vegyek?|false|false", "Recommend a podcast|false|false",
             "Hogy van a feleségem?|false|true", "Mit tudsz Lilláról?|false|true", "What did Lilla say?|false|true",
             "Magányos vagyok|false|true", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",
+            "Pizza vagy hamburger?|true|false", "Mit tegyek a szendvicsbe?|true|false",
+            "What should I order tonight?|true|false", "Plan my leg day|true|false", "Jöhet a deadlift?|true|false",
+            "Can I do overhead press?|true|false", "Vegyek be ibuprofent?|true|false",
+            "Hogyan osszam be a munkát?|false|false", "Szia, mesélj valami érdekeset!|false|false",
             "Segíts megírni egy e-mailt|false|false", "Mi a fővárosa Peruhak?|false|false"
     })
     void testOf_shouldOpenTheArea_whenTheQuestionIsAboutIt(String question, boolean health, boolean relationship) {
@@ -88,6 +92,36 @@ class SensitivityTest {
         assertThat(OpenAreas.of(List.of("Mi van a szakszervezettel?"), false)
                 .allows("special", "Szakszervezeti tag vagyok")).isTrue();
         assertThat(belief.allows("special", "Szakszervezeti tag vagyok")).isFalse();
+        // an everyday word they share names no subject
+        assertThat(OpenAreas.of(List.of("Mit szoktam reggelizni hétköznap?"), false)
+                .allows("special", "Szoktam gyertyát gyújtani sábeszkor hétköznap, reggeli után")).isFalse();
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "relationship|A feleségével való veszekedések miatt szorong és altatót szed",
+            "health|A feleségével való veszekedések miatt szorong és altatót szed", "|My divorce gives me panic attacks",
+            "relationship|Szorong a kialakult helyzet miatt", "|Az apja halála óta depressziós"
+    })
+    void testAllows_shouldNeedBothAreas_whenAHealthMemoryIsAlsoAboutHisRelations(String label, String line) {
+        assertThat(OpenAreas.PROACTIVE.allows(label, line)).isFalse();
+        assertThat(OpenAreas.PROACTIVE.allowsObservation(label, line)).isFalse();
+        assertThat(OpenAreas.PROACTIVE.allowedPart(label, line)).isNull();
+        assertThat(OpenAreas.of(List.of("Mit főzzek vacsorára?"), false).allows(label, line)).isFalse();
+        assertThat(OpenAreas.of(List.of("Mit főzzek vacsorára?"), true).allows(label, line)).isTrue();
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAllows_shouldKeepAnAllergyAtHand_whenItIsARelatives() {
+        assertThat(OpenAreas.PROACTIVE.allows("health", "A lánya mogyoróallergiás, nem ehet mogyorót")).isTrue();
+        assertThat(OpenAreas.of(List.of("Mit főzzek vacsorára?"), false)
+                .allows("relationship", "A lánya mogyoróallergiás")).isTrue();
+    }
+
+    @org.junit.jupiter.api.Test
+    void testAllowedPart_shouldDropTheWhole_whenOnlyTheLabelKnowsItIsClosed() {
+        assertThat(OpenAreas.PROACTIVE.allowedPart("relationship", "Rosszul alszik. A helyzet miatt szorong.")).isNull();
+        assertThat(OpenAreas.NONE.allowedPart("relationship", "Nehéz időszakot él át")).isNull();
     }
 
     @org.junit.jupiter.api.Test
@@ -114,7 +148,7 @@ class SensitivityTest {
     @CsvSource(delimiter = '|', value = {
             "A nagymamája Szegeden él", "A testvére Győrben lakik, havonta meglátogatja.", "Két gyereke van",
             "Has three kids", "Grandmother lives in Brighton", "Hétvégente túrázik a feleségével",
-            "Hétvégente túrázik", "Aunt Theresa helped me with the rhubarb patch. The neighbour's cat came over 44 times."
+            "Hétvégente túrázik", "A szülei Pécsen élnek", "Az anyja Pécsen él", "Aunt Theresa helped me with the rhubarb patch. The neighbour's cat came over 44 times."
     })
     void testAllows_shouldLetAPlainSentenceAboutARelativeThrough_whateverLabelTheCodeRaised(String line) {
         assertThat(OpenAreas.NONE.allows(null, line)).isTrue();
@@ -123,6 +157,9 @@ class SensitivityTest {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
+            "A felesége el akar költözni tőle", "A férje el akarja hagyni", "My dad came home drunk",
+            "His wife visits another man", "Az apja részegen jött haza, és segíteni kellett neki",
+            "Az apjával rossz a viszonya", "My mom left us", "Az öccse el akar válni",
             "Nehéz időszakot él át", "A testvére Győrben lakik. Mostanában szomorú.",
             "A nővérével hónapok óta nem beszélnek", "A volt férje Győrben lakik", "A bátyja már nem él",
             "Az apja egyedül él", "A feleségétől külön él", "A testvére kölcsönkért", "Anyjával ritkán beszél",

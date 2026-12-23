@@ -118,6 +118,23 @@ class MemoryLabellerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testSweep_shouldReachTheOlderLines_whenTheNewestAreFromAPause() {
+        UUID older = item("Új polcot szereltem [label:none/szabadido]", new String[0]);
+        jdbc.update("update memory_item set created_at = now() - interval '2 days' where id = ?", older);
+        for (int i = 0; i < 6; i++) {
+            jdbc.update("update memory_item set created_at = now() - interval '12 hours' where id = ?",
+                    item("Szünetben " + i, new String[0]));
+        }
+        pauseNow();
+        jdbc.update("update learning_pause set started_at = now() - interval '1 day',"
+                + " ended_at = now() - interval '6 hours', end_reason = 'user' where created_by = ?", owner);
+
+        labeller.sweep(now);
+
+        assertThat(itemLabel(older)).isEqualTo("none|szabadido");
+    }
+
+    @Test
     void testSweep_shouldDoNothing_whileLearningIsPaused() {
         item("Sor", new String[0]);
         pauseNow();
@@ -136,13 +153,24 @@ class MemoryLabellerIT extends AbstractIntegrationTest {
         KnowledgeFactEntity before = facts.fact(owner, "Szeret futni", "life", 1);
         jdbc.update("update knowledge_fact set sensitivity = 'none', topic = 'edzes' where id = ?", before.getId());
         KnowledgeFactEntity fact = facts.fact(owner, "Reggel hatkor kel [label:none/alvas]", "life", 1);
+        KnowledgeFactEntity half = facts.fact(owner, "Kettlebellel edz [label:none/edzes]", "life", 1);
+        jdbc.update("update knowledge_fact set topic = 'szabadido' where id = ?", half.getId());
         String script = Files.readString(Path.of("../scripts/atlas-memory/label_backfill_rollback.sql"))
+                .replace(":'run_items'", "'" + plain + "," + tagged + "," + closedTag + "'")
+                .replace(":'run_facts'", "'" + fact.getId() + "," + half.getId() + "'")
                 .replace(":'items_with_topics'", "'" + tagged + "," + closedTag + "'")
-                .replace(":'facts_with_labels'", "'" + before.getId() + "'");
+                .replace(":'facts_with_sensitivity'", "''").replace(":'facts_with_topic'", "'" + half.getId() + "'");
         labeller.sweep(now);
         assertThat(itemLabel(plain)).isEqualTo("none|szabadido");
 
+        assertThat(factLabel(half.getId())).isEqualTo("none|szabadido");
+        UUID later = item("Később tanulta", new String[0]);
+        jdbc.update("update memory_item set sensitivity = 'none' where id = ?", later);
+
         jdbc.execute(script);
+
+        assertThat(itemLabel(later)).isEqualTo("none|");
+        assertThat(factLabel(half.getId())).isEqualTo("null|szabadido");
 
         assertThat(itemLabel(plain)).isEqualTo("null|");
         assertThat(itemLabel(tagged)).isEqualTo("null|hála");

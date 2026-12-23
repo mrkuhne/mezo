@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.api.dto.UpdateFactRequest;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
@@ -92,6 +93,21 @@ class SensitivityGateOffIT extends AbstractIntegrationTest {
                 "Milyen kajaktúra volt az elmúlt két hétben?", List.of(), LocalDate.now(), null).memoriesBlock();
 
         assertThat(block).contains("3 napja", "5 napja", "8 napja", "200 napja");
+    }
+
+    /** Not switch-gated: a label that outlived its text would mislead the gate the day it is switched on. */
+    @Test
+    void testEdit_shouldDropTheLabelsOfTheEarlierWording_whenOnlyTheTextChanges() {
+        KnowledgeFactEntity fact = facts.fact(user, "Szeret futni", "life", 1);
+        jdbc.update("update knowledge_fact set sensitivity = 'none', topic = 'edzes' where id = ?", fact.getId());
+
+        knowledge.update(user, fact.getId(), new UpdateFactRequest().includeInPrompt(true).factText("Szeret futni"));
+        assertThat(factRepository.findById(fact.getId()).orElseThrow().getTopic()).isEqualTo("edzes");
+
+        knowledge.update(user, fact.getId(), new UpdateFactRequest().factText("A futás után szorong"));
+        KnowledgeFactEntity edited = factRepository.findById(fact.getId()).orElseThrow();
+        assertThat(edited.getSensitivity()).isNull();
+        assertThat(edited.getTopic()).isNull();
     }
 
     @Test

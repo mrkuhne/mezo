@@ -77,6 +77,7 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     @Autowired private PersonFactRepository personFacts;
     @Autowired private AiConversationPopulator conversations;
     @Autowired private DatabasePopulator users;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private UUID user;
 
@@ -194,6 +195,22 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
         // the tool's own query can open an area
         assertThat(recordTools.read("knowledge_fact", null, null, null, null, "veszekednek", 0, 0,
                 context(closed))).contains(QUARREL);
+    }
+
+    /** The label alone protects these: their words show nothing. */
+    @Test
+    void testRecordTool_shouldFollowTheStoredLabel_whenTheWordsShowNothing() {
+        String silent = "Nehéz időszakot él át";
+        UUID fact = facts.fact(user, silent, "life", 1).getId();
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+        assertThat(recordTools.read("knowledge_fact", fact.toString(), null, null, null, null, 0, 0, context(closed)))
+                .contains(silent);
+
+        jdbc.update("update knowledge_fact set sensitivity = 'relationship' where id = ?", fact);
+
+        assertThat(recordTools.read("knowledge_fact", fact.toString(), null, null, null, null, 0, 0, context(closed)))
+                .contains(PersonalRecordService.CLOSED_PART).doesNotContain(silent);
     }
 
     @Test

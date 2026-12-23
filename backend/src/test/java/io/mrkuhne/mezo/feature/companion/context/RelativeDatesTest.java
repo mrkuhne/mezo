@@ -47,7 +47,14 @@ class RelativeDatesTest {
             "Mi volt 12. 14.?|2026-12-14|2026-12-14",
             "Mi volt december 28-án?|2025-12-28|2025-12-28",
             "Mi történt 2025 novemberében?|2025-11-01|2025-11-30",
-            "What happened on December 14th?|2026-12-14|2026-12-14"
+            "What happened on December 14th?|2026-12-14|2026-12-14",
+            "Mennyit futottam múlt télen?|2025-12-01|2026-02-28",
+            "How much did I run last winter?|2025-12-01|2026-02-28",
+            "Mi volt múlt decemberben?|2025-12-01|2025-12-31", "What did I say last December?|2025-12-01|2025-12-31",
+            "Mi volt múlt novemberben?|2026-11-01|2026-11-30", "Mennyit futottam múlt nyáron?|2026-06-01|2026-08-31",
+            "Mennyit futottam 2025-ben?|2025-01-01|2025-12-31", "What did I weigh in 2025?|2025-01-01|2025-12-31",
+            "In 2025 what was my goal?|2025-01-01|2025-12-31", "Mit ettetek tegnap?|2026-12-22|2026-12-22",
+            "Mit olvastam tegnap?|2026-12-22|2026-12-22", "What have I skipped today?|2026-12-23|2026-12-23"
     })
     void testFind_shouldNameThePeriod_whenThePhraseIsExplicit(String question, LocalDate from, LocalDate to) {
         assertThat(RelativeDates.find(question, TODAY)).contains(new DateWindow(from, to, true));
@@ -60,7 +67,11 @@ class RelativeDatesTest {
             "How have I been lately?|2026-11-23|2026-12-23",
             "Két hete fáj a vállam, mit tegyek?|2026-12-06|2026-12-12",
             "Tegnap óta fáj a fejem|2026-12-22|2026-12-23",
-            "Mit egyek ma?|2026-12-23|2026-12-23",
+            "Mit egyek ma?|2026-12-23|2026-12-23", "I'm tired today, what should I train?|2026-12-23|2026-12-23",
+            "Milyen étel lenne jó ma edzés előtt?|2026-12-23|2026-12-23", "Milyen ital jó ma?|2026-12-23|2026-12-23",
+            "What speed is good today?|2026-12-23|2026-12-23", "I'm stressed today|2026-12-23|2026-12-23",
+            "Tegnap rosszul aludtam, mit eddzek ma?|2026-12-22|2026-12-23",
+            "I slept badly last night, can I lift?|2026-12-22|2026-12-23",
             "Kedden mit eddzek?|2026-12-22|2026-12-22",
             "Hogy szoktam aludni márciusban?|2026-03-01|2026-03-31"
     })
@@ -72,7 +83,7 @@ class RelativeDatesTest {
     @CsvSource(delimiter = '|', value = {
             "Mit eddzek jövő héten?", "Mit eddzek jövő kedden?", "What should I train next week?", "Mit egyek holnap?",
             "Szeretem a kávét", "Mi az a kreatin?", "May I eat pizza?", "Mi volt 2026-02-31-én?", "Minden kedden futok",
-            "Mi a hét legjobb edzése?", "3.5 kg-ot fogytam", "Futottam 12.5 km-t"
+            "Mi a hét legjobb edzése?", "How much protein in 2000 kcal?", "How far is it in 2000 steps?", "3.5 kg-ot fogytam", "Futottam 12.5 km-t"
     })
     void testFind_shouldFindNothing_whenNoPastPeriodIsNamed(String question) {
         assertThat(RelativeDates.find(question, TODAY)).isEmpty();

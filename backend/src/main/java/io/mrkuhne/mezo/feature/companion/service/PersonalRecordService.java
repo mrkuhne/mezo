@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
 import io.mrkuhne.mezo.feature.companion.config.PersonalRecordProperties;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordQuery;
 import io.mrkuhne.mezo.feature.companion.repository.PersonalRecordSource;
+import io.mrkuhne.mezo.feature.companion.repository.SensitivityQuery;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -29,6 +30,7 @@ public class PersonalRecordService {
     private final CompanionProperties companion;
     private final ConversationProperties conversation;
     private final ObjectMapper json;
+    private final SensitivityQuery sensitivity;
     private final CurrentFactRule currentFactRule;
     /** Atlas 1.4 (tool-parity): the tool applies the prompt's visibility (the current rule only with current-rule on). */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
@@ -95,7 +97,9 @@ public class PersonalRecordService {
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
                 currentFactRule.asOfIfOn().orElse(null), parity); // Atlas 1.2 + 1.4 (parity follows current-rule)
         if (!areas.all() && MEMORY_DOMAINS.contains(source.domain())) {
-            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(), allowed(row.content(), areas))).toList();
+            Map<UUID, SensitivityQuery.Label> labels = labels(user, source.name(), rows);
+            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(),
+                    allowed(row.content(), labels.getOrDefault(row.id(), SensitivityQuery.Label.NONE), areas))).toList();
         }
         int count = Math.min(pageSize, rows.size());
         if (count > 0 && contentOffset > rows.getFirst().content().length()) return error("A contentOffset a rekord vége után van.");
@@ -138,14 +142,25 @@ public class PersonalRecordService {
 
     /**
      * Atlas 4.2 (sensitivity-gate): the record with the sentences of a closed area taken out of its texts, saying so —
-     * the row itself stays, so it is never reported as missing. The stored label of a fact or a memory counts too.
+     * the row itself stays, so it is never reported as missing. The stored label of a fact or a memory counts too; it
+     * is no field of the record, so it is looked up.
      */
-    private String allowed(String content, OpenAreas areas) {
+    private String allowed(String content, SensitivityQuery.Label stored, OpenAreas areas) {
         Object record = json.readValue(content, Object.class);
-        String label = record instanceof Map<?, ?> fields && fields.get("sensitivity") instanceof String stored
-                ? stored : null;
+        // a health label on what Atlas itself measured is no illness (as in OpenAreas#allowsObservation)
+        String label = OpenAreas.ownObservation(stored.source()) && Sensitivity.HEALTH.equals(stored.sensitivity())
+                ? null : stored.sensitivity();
         Object rest = allowed(record, label, areas);
         return record.equals(rest) ? content : json.writeValueAsString(rest);
+    }
+
+    private Map<UUID, SensitivityQuery.Label> labels(UUID user, String source, List<PersonalRecordQuery.Row> rows) {
+        List<UUID> ids = rows.stream().map(PersonalRecordQuery.Row::id).toList();
+        return switch (source) {
+            case "knowledge_fact" -> sensitivity.factLabels(user, ids);
+            case "memory_item" -> sensitivity.itemLabels(user, ids);
+            default -> Map.of();
+        };
     }
 
     private static Object allowed(Object value, String label, OpenAreas areas) {

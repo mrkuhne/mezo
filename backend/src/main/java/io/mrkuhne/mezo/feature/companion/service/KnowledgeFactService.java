@@ -191,8 +191,10 @@ public class KnowledgeFactService {
             // switch-gated; an unchanged text writes nothing)
             factRevisions.record(userId, fact, request.getFactText(),
                     io.mrkuhne.mezo.feature.companion.repository.FactRevisionQuery.KIND_EDITED, null);
-            if (atlas.sensitivityGate() && !request.getFactText().equals(fact.getFactText())) {
-                fact.setSensitivity(null); // Atlas 4.2: the labels belonged to the earlier wording — labelled again
+            if (!request.getFactText().equals(fact.getFactText())) {
+                // Atlas 4.2: the labels belonged to the earlier wording — labelled again. Not switch-gated: a label
+                // that outlived its text would mislead the gate the day it is switched on
+                fact.setSensitivity(null);
                 fact.setTopic(null);
             }
             fact.setFactText(request.getFactText());
