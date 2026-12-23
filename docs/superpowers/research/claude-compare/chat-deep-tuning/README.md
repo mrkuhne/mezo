@@ -102,30 +102,35 @@ were re-judged with the same blind order (same seed); verdict files are in [`raw
   "Claude's Hungarian is behind" finding above is therefore not established (`mezo-r36n9.506`).
 - Scores of different judges, or of the same judge before and after the cap instruction, are not comparable.
 
-Default judge: `claude-opus-5-5` over the Anthropic API (`ANTHROPIC_API_KEY`); `--model gpt-6.2-sol` still works.
-`--via subscription` sends the same call through the local `claude` CLI on the owner's subscription at no API cost.
+Default judge: `claude-opus-5-5`, since 2026-12-23 through the local `claude` CLI on the owner's subscription at no
+API cost (`mezo-r36n9.524`); `--via api` sends it to the Anthropic API (`ANTHROPIC_API_KEY`), `--model gpt-6.2-sol`
+still works.
 
 **The subscription route, exercised 2026-12-23 (`mezo-r36n9.524`).** It needs two things from the machine:
 
 - The CLI logged in to the subscription: `env -u ANTHROPIC_API_KEY claude auth login` (with the API key in the shell
   the CLI starts on the key and the subscription login is never refreshed; `claude auth status` with the key unset
   must say `authMethod: claude.ai`). Until the owner did that, every call answered "OAuth session expired".
-- A CLI that knows the judge model. The installed CLI 2.1.258 refuses `claude-opus-5-5` ("version 2.1.280 or newer is
-  required"), so the run below used `--model claude-opus-5`, the newest Opus it reaches.
+- A CLI that knows the judge model: 2.1.258 refused `claude-opus-5-5` ("version 2.1.280 or newer is required") and
+  reached `claude-opus-5` only. The owner had it updated to 2.1.357 („Igen, frissítsd”).
 
-Round 3 through the subscription, same blind order, literal-cap instruction, 21 calls, $0
-([`raw/r3/judge-sub-opus5.jsonl`](raw/r3/judge-sub-opus5.jsonl)):
+Round 3 through the subscription, same blind order, literal-cap instruction, 21 calls each, $0:
 
 | Judge | Terra facts | Tuned Sonnet facts (a / b) | Tuned Haiku facts | facts = 1 given | Hungarian: Terra / Sonnet | Cost |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Claude Opus 5.5, API (`judge-opus-strict.jsonl`) | 4.10 | 4.40 / 4.90 | 4.70 | 6 | 4.60 / 4.53 | $1.85 |
-| Claude Opus 5, subscription (`judge-sub-opus5.jsonl`) | 4.80 | 4.70 / 4.95 | 4.70 | 2 | 4.80 / 4.70 | $0 |
+| **Claude Opus 5.5, subscription** ([`judge-sub-opus55.jsonl`](raw/r3/judge-sub-opus55.jsonl)) | 4.20 | 4.30 / 4.90 | 4.70 | 6 | 4.75 / 4.48 | $0 |
+| Claude Opus 5, subscription, old CLI ([`judge-sub-opus5.jsonl`](raw/r3/judge-sub-opus5.jsonl)) | 4.80 | 4.70 / 4.95 | 4.70 | 2 | 4.80 / 4.70 | $0 |
 
-The route works end to end (structured verdicts, re-pass, resume). The two judges give the identical facts score on 66
-of 80 answers and are within one point on 74, but Opus 5 is the milder one: it applies the facts cap twice where
-Opus 5.5 applies it six times (both of its two are among the six), and it lifts Terra by 0.7. So this is a free judge,
-not the same judge: its scores do not mix with the API Opus 5.5 ones. To run Opus 5.5 on the subscription the CLI has
-to be updated first (`claude update`, the owner's call).
+- **Opus 5.5 is the same judge on both routes**: the identical facts score on 72 of 80 answers, within one point on
+  77, six answers at facts = 1 each, five of them the same. No per-arm mean moves by more than 0.2, which is inside the
+  judge's own run-to-run noise. Subscription verdicts can stand in for API ones.
+- Opus 5 is a milder judge (two caps instead of six, Terra 0.7 higher): its scores do not mix with Opus 5.5's.
+- One subscription call returned a verdict for one answer out of four and stopped the run at 13 of 21. The judge now
+  asks again, up to three times, when a verdict is incomplete (`judgeWithRetry`, every route); the resumed run needed
+  no retry.
+- The subscription route uses the owner's plan allowance, not money. A run that hits the plan's limit fails with the
+  CLI's own message and resumes later from where it stopped.
 
 ## Caveats
 

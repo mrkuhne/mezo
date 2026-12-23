@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA, claudeVerdictSchema, claudeCostOf, judgeRoute,
-  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry } from './model-compare-judge.mjs';
+  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry, defaultVia } from './model-compare-judge.mjs';
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
@@ -161,4 +161,9 @@ test('aVerdictThatStaysIncompleteFailsWithItsReasonAfterThreeAttempts', async ()
   await assert.rejects(judgeWithRetry(async () => { calls++; return { text: '{"scores":[]}', costUsd: 0.1 }; }, ['A']),
     /missing label\(s\) A \(3 attempts\)/);
   assert.equal(calls, 3);
+});
+
+test('aClaudeJudgeRunsOnTheSubscriptionUnlessToldOtherwise', () => {
+  assert.equal(judgeRoute(DEFAULT_JUDGE_MODEL, defaultVia(DEFAULT_JUDGE_MODEL)), 'subscription');
+  assert.equal(judgeRoute('gpt-6.2-sol', defaultVia('gpt-6.2-sol')), 'openai');
 });
