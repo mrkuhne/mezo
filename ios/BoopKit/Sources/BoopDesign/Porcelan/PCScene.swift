@@ -4,7 +4,7 @@ import UIKit
 #endif
 
 // ATLAS · Porcelán — the character and the card built round it (round 7, owner 2026-12-17). One person, the user's
-// mirror, goes through all five pages; Atlas's own voice stays the pearl (`PCAtlasMark`). Every page has ONE scene
+// mirror, goes through all five pages; Atlas's own voice stays the Atlas mark (`PCAtlasMark`). Every page has ONE scene
 // card, and it is the page's only coloured card.
 
 /// The character's pictures. Two people with the same clothes: the profile's sex picks one, nothing is ever guessed.

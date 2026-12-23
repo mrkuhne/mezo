@@ -5,7 +5,7 @@ import BoopDesign
 /// **The Szokások page in Porcelán** (row 29, `mezo-r36n9.421.25`): the same store, ticks, routes and states as
 /// `SzokasokRoom`. The two chains' dials, streaks and weeks lead in one pressed-in card (the figure on it); each chain is
 /// a rope of its habits on one tray — the round tick on the left, the rope between them, a row opens the habit; the
-/// reminders, „Atlas javasol" in Atlas's pearl and the one primary action „Új szokás" follow.
+/// reminders, „Atlas javasol" with Atlas's mark and the one primary action „Új szokás" follow.
 struct PSzokasokPage: View {
     let store: HabitStore
     var onOpenLog: (SzLogTarget) -> Void = { _ in }

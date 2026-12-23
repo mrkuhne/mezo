@@ -16,7 +16,7 @@ public extension EnvironmentValues {
 /// turns to blue-grey shade at the lower right, the face is graded the same way. The cast shadow is a radial gradient,
 /// not a blur, so a scrolling list pays for a few plain fills only. With the new look off it is the flat disc.
 ///
-/// For icons only: rings, charts, status dots, number badges and faces (an initial, Atlas's pearl) stay as they are,
+/// For icons only: rings, charts, status dots, number badges and faces (an initial, the Atlas mark) stay as they are,
 /// and a round button already has its own raised surface (`PCRoundButton`).
 public struct PCSeatDisc: View {
     let fill: Color

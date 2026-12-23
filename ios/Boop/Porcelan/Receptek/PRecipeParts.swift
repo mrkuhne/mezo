@@ -149,7 +149,7 @@ struct PRecipeAmount: View {
     }
 }
 
-/// Atlas reading a recipe: the picture he gave or Atlas's pearl, and what is happening now. Still when motion is reduced.
+/// Atlas reading a recipe: the picture he gave or Atlas's mark, and what is happening now. Still when motion is reduced.
 struct PRecipeWorking: View {
     let title: String
     let image: UIImage?

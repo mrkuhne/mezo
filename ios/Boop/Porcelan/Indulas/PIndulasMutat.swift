@@ -85,7 +85,7 @@ struct PIExample<Content: View>: View {
     }
 }
 
-/// The person's own line in an example talk: a raised white bubble on the right (Atlas answers in the pearl).
+/// The person's own line in an example talk: a raised white bubble on the right (Atlas answers with the Atlas mark).
 struct PIAsk: View {
     let text: String
     init(_ text: String) { self.text = text }

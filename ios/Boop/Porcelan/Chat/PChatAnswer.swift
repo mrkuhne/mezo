@@ -258,7 +258,7 @@ struct PChatRichText: View {
 // MARK: - What one question taught Atlas
 
 /// „Megjegyezném" (*Igen* / *Ne*), „Megjegyeztem" (*Visszavonom*), „Elfelejtettem": Atlas's own small notes, each in
-/// a well with the pearl (read, with its one or two actions raised). Mirrors `TurnMemoryChips`.
+/// a well with the Atlas mark (read, with its one or two actions raised). Mirrors `TurnMemoryChips`.
 struct PChatTurnMemory: View {
     let memory: TurnMemory
     let onDecide: (TurnMemory.Item, Bool) -> Void

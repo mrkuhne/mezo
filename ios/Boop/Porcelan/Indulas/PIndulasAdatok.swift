@@ -118,7 +118,7 @@ struct PILatomPage: View {
     }
 }
 
-/// Atlas's surface (the pearl), as a card that carries a chart.
+/// Atlas's surface (with the Atlas mark), as a card that carries a chart.
 struct PIInsightSurface<Content: View>: View {
     @ViewBuilder var content: Content
     var body: some View {

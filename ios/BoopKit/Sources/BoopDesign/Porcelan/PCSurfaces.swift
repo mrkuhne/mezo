@@ -397,7 +397,7 @@ public extension PCShelfRow where Trailing == EmptyView {
     }
 }
 
-/// Atlas speaking outside the chat: a pearl ribbon with the Atlas mark. One per group at most.
+/// Atlas speaking outside the chat: a cool-to-warm ribbon with the Atlas mark. One per group at most.
 public struct PCAtlasNote: View {
     let title: String?
     let text: String
@@ -457,20 +457,35 @@ public struct PCAtlasNote: View {
     }
 }
 
-/// The Atlas mark: a pearl with a cool and a warm side — the two temperatures in one drop.
+/// The Atlas mark: five bands in the areas' colours, each one's round head lying on the next one's tail, with an open
+/// centre. The app icon is the same drawing (`ios/tools/genatlasicon.swift`): change the two together.
 public struct PCAtlasMark: View {
     var size: CGFloat
+    static let bands = [PC.teal, PC.honey, PC.blue, PC.rose, PC.violet]
     public init(size: CGFloat = 32) { self.size = size }
     public var body: some View {
-        Circle()
-            .fill(AngularGradient(colors: [PC.actionGlow, PC.cool, PC.warm, PC.coral, PC.actionGlow], center: .center,
-                                  angle: .degrees(210)))
-            .overlay(Circle().fill(RadialGradient(colors: [.white.opacity(0.95), .white.opacity(0)],
-                                                  center: .init(x: 0.32, y: 0.28), startRadius: 0, endRadius: size * 0.5)))
-            .overlay(Circle().strokeBorder(.white.opacity(0.7), lineWidth: 1))
-            .frame(width: size, height: size)
-            .shadow(color: PC.action.opacity(0.28), radius: size * 0.2, x: 0, y: size * 0.1)
-            .accessibilityHidden(true)
+        Canvas { ctx, canvas in
+            let s = canvas.width, c = CGPoint(x: s / 2, y: s / 2), w = s * 0.24, r = (s - w) / 2
+            var ring = Path(ellipseIn: CGRect(x: 0, y: 0, width: s, height: s))
+            ring.addEllipse(in: CGRect(x: w, y: w, width: s - 2 * w, height: s - 2 * w))
+            ctx.clip(to: ring, style: FillStyle(eoFill: true))
+            // from the last to the first; then the front half of the last again, so the overlap runs all the way round
+            for (i, from) in [(4, 0.0), (3, 0.0), (2, 0.0), (1, 0.0), (0, 0.0), (4, 0.5)] {
+                let start = Double(i) * 72 - 90, end = (start + 72) * .pi / 180
+                let head = Path(ellipseIn: CGRect(x: c.x + cos(end) * r - w / 2, y: c.y + sin(end) * r - w / 2, width: w, height: w))
+                var arc = Path()
+                arc.addArc(center: c, radius: r, startAngle: .degrees(start + 72 * from), endAngle: .degrees(start + 72), clockwise: false)
+                ctx.drawLayer { layer in
+                    layer.addFilter(.shadow(color: PC.shade(0.24), radius: s * 0.03))
+                    layer.fill(head, with: .color(Self.bands[i]))
+                }
+                ctx.stroke(arc, with: .color(Self.bands[i]), style: StrokeStyle(lineWidth: w, lineCap: .butt))
+                ctx.fill(head, with: .color(Self.bands[i]))
+            }
+        }
+        .frame(width: size, height: size)
+        .shadow(color: PC.shade(0.12), radius: size * 0.06, x: 0, y: size * 0.04)
+        .accessibilityHidden(true)
     }
 }
 

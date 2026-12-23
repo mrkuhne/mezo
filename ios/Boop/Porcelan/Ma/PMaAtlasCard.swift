@@ -31,9 +31,12 @@ struct PMaAtlasCard: View {
             LinearGradient(colors: [PCHue.recovery.strong.opacity(0.04), PCHue.recovery.strong.opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        // one pearl between the two words: both halves are Atlas speaking
+        // one Atlas mark between the two words: both halves are Atlas speaking
         .overlay(alignment: yesterdaySpoken == nil ? .bottomTrailing : .bottom) {
-            PCAtlasMark(size: 30).padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
+            PCAtlasMark(size: 30)
+                // a seat, so the gap between the two words does not show through the ring's open centre
+                .background(Circle().fill(PC.tile).padding(-3))
+                .padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
         }
         .padding(.top, 18)
     }

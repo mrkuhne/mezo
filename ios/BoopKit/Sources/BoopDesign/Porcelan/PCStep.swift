@@ -322,7 +322,7 @@ public struct PCColumns: View {
 
 /// **A showcase page** between two chapters of a guided flow („Mit tud Atlas", owner 2026-12-19): one full-screen
 /// picture of the person's own world, edge to edge from the top, melting into the ground below; over its melting edge a
-/// live element (Atlas answering in the pearl, a big number), then the title and one sentence. No question, one way on.
+/// live element (Atlas answering with its mark, a big number), then the title and one sentence. No question, one way on.
 /// `picture` is the catalog name without its sex: `pc-ind-hajnal` → `pc-ind-hajnal-m` / `-f` by `pcFigureSex`.
 /// The picture is decoration (hidden from VoiceOver); in dark mode it is dimmed so it does not glare.
 public struct PCShowPage<Live: View, Foot: View>: View {

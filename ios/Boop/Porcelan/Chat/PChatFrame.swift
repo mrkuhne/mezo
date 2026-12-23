@@ -20,7 +20,7 @@ enum PChatDoor {
     static func isOpen(look: Bool, opened: Bool = opened, preview: Bool = preview) -> Bool { look && (opened || preview) }
 }
 
-/// The chat's head: back, the thread list, the conversation's name with the pearl, a new conversation.
+/// The chat's head: back, the thread list, the conversation's name with the Atlas mark, a new conversation.
 struct PChatTopBar: View {
     let title: String
     let thinking: Bool
@@ -35,7 +35,7 @@ struct PChatTopBar: View {
             PCRoundButton("line.3.horizontal", label: "Beszélgetések", action: onThreads)
             Spacer(minLength: 4)
             HStack(spacing: 9) {
-                PChatPearl(size: 28, thinking: thinking)
+                PChatMark(size: 28, thinking: thinking)
                 // the thinking line hangs under the name, so the name never jumps when an answer starts
                 Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1)
                     .overlay(alignment: .bottomLeading) {
@@ -66,8 +66,8 @@ struct PChatTopBar: View {
     }
 }
 
-/// Atlas's pearl; while Atlas thinks it breathes (still under Reduce Motion).
-struct PChatPearl: View {
+/// Atlas's mark; while Atlas thinks it breathes (still under Reduce Motion).
+struct PChatMark: View {
     let size: CGFloat
     var thinking = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -177,13 +177,13 @@ struct PChatFailed: View {
     }
 }
 
-/// Atlas looking things up before the first word: the pearl and what it reads.
+/// Atlas looking things up before the first word: the mark and what it reads.
 struct PChatLookingUp: View {
     let names: [String]
 
     var body: some View {
         HStack(spacing: 10) {
-            PChatPearl(size: 22, thinking: true)
+            PChatMark(size: 22, thinking: true)
             Text(names.isEmpty ? "Atlas gondolkodik…" : "Utánanéz: " + names.map { $0.lowercased() }.joined(separator: ", ") + "…")
                 .font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
         }
