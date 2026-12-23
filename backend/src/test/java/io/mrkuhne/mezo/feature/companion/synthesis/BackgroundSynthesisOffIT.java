@@ -45,7 +45,10 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.current-rule=true",
     "mezo.companion.atlas.user-model=true",
     "mezo.companion.atlas.structured-extraction=true",
-    "mezo.companion.atlas.trust-fence=true"
+    "mezo.companion.atlas.trust-fence=true",
+    // no quiet hours: the recheck would write nothing when the suite reaches this test after 22:00
+    "mezo.companion.reflection.notice.quiet-from=00:00",
+    "mezo.companion.reflection.notice.quiet-to=00:00"
 })
 class BackgroundSynthesisOffIT extends AbstractIntegrationTest {
 
