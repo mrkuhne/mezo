@@ -31,7 +31,7 @@ struct PEtelTobbiTests {
     }
 
     @Test func theRutinCardNamesTheProteinOnlyWhenTheRutinHoldsIt() {
-        #expect(pDietRutinTitle(preset: "high_carb", proteinGkgX10: 18) == "Sportolói, 1,8 g fehérje testsúly\u{00AD}kilónként")
+        #expect(pDietRutinTitle(preset: "high_carb", proteinGkgX10: 18) == "Sportolói, 1,8 g fehérje a testsúlyod minden kilójára")
         #expect(pDietRutinTitle(preset: nil, proteinGkgX10: nil) == "Kiegyensúlyozott")
         #expect(pDietRutinLine(proteinGkgX10: 18) == "Az arányt és a fehérjét a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél.")
         #expect(pDietRutinLine(proteinGkgX10: nil) == "Az arányt a Rutinban választod: ahhoz igazodik a heti menü és minden napi cél.")

@@ -42,7 +42,7 @@ func pDietSpoken(_ p: DietPreview, current: Bool, dirty: Bool) -> String {
 func pDietRutinTitle(preset: String?, proteinGkgX10: Int?) -> String {
     let style = rtStyleName(preset ?? "balanced")
     guard let g = proteinGkgX10 else { return style }
-    return style + ", " + String(format: "%.1f", Double(g) / 10).replacingOccurrences(of: ".", with: ",") + " g fehérje testsúly\u{00AD}kilónként"
+    return style + ", " + String(format: "%.1f", Double(g) / 10).replacingOccurrences(of: ".", with: ",") + " g fehérje a testsúlyod minden kilójára"
 }
 
 /// Why it is not changed here: the protein is named only when the Rutin really holds it.
