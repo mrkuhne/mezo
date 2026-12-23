@@ -185,7 +185,7 @@ public struct PCFieldTray<Content: View>: View {
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
     public var body: some View {
         VStack(spacing: 0) { content }
-            .background { PCRaised(radius: PC.tileRadius) }
+            .pcCard(padding: 18) { PCRaised(radius: PC.tileRadius) }
     }
 }
 

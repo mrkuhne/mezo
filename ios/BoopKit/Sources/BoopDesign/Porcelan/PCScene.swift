@@ -81,6 +81,15 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
     public var body: some View {
         let named = PCFigure.name(scene, sex: sex)
         let picture = besides ? named : nil
+        PCWideCard {
+            PCRaised(tint: hue)
+                .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+            // the light the figure stands in: the area's hue gathering behind it
+            RadialGradient(colors: [hue.strong.opacity(0.34), hue.strong.opacity(0)], center: .init(x: 0.80, y: 0.30),
+                           startRadius: 0, endRadius: 210)
+                .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                .allowsHitTesting(false)
+        } content: {
         VStack(spacing: 0) {
             HStack(spacing: 0) {
                 content
@@ -106,14 +115,7 @@ public struct PCSceneCard<Content: View, Foot: View>: View {
             }
         }
         .environment(\.pcGroove, PC.shade(0.11))
-        .background {
-            PCRaised(tint: hue)
-            // the light the figure stands in: the area's hue gathering behind it
-            RadialGradient(colors: [hue.strong.opacity(0.34), hue.strong.opacity(0)], center: .init(x: 0.80, y: 0.30),
-                           startRadius: 0, endRadius: 210)
-                .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         .padding(.top, named == nil || typeSize.isAccessibilitySize ? 0 : rise * 0.6)
     }
 

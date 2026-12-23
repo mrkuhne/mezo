@@ -99,13 +99,16 @@ public struct PCTile<Content: View>: View {
         self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .environment(\.pcGroove, tint == nil ? nil : PC.shade(0.11))
-            .environment(\.pcSeatLift, true)
-            .background { PCRaised(radius: radius, tint: tint) }
-            .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        PCWideCard(inset: PCWide.inset(padding: padding)) {
+            PCRaised(radius: radius, tint: tint)
+                .contentShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+        } content: {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(padding)
+                .environment(\.pcGroove, tint == nil ? nil : PC.shade(0.11))
+                .environment(\.pcSeatLift, true)
+        }
     }
 }
 
@@ -119,11 +122,14 @@ public struct PCWell<Content: View>: View {
         self.padding = padding; self.radius = radius; self.tint = lead ? tint : nil; self.content = content()
     }
     public var body: some View {
-        content
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(padding)
-            .environment(\.pcSeatLift, false)
-            .background { PCPressed(radius: radius, tint: tint) }
+        PCWideCard(inset: PCWide.inset(padding: padding)) {
+            PCPressed(radius: radius, tint: tint)
+        } content: {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(padding)
+                .environment(\.pcSeatLift, false)
+        }
     }
 }
 
@@ -132,11 +138,15 @@ public struct PCTray<Content: View>: View {
     @ViewBuilder var content: Content
     public init(@ViewBuilder content: () -> Content) { self.content = content() }
     public var body: some View {
-        VStack(spacing: 0) { content }
-            .padding(.vertical, 6)
-            .frame(maxWidth: .infinity)
-            .environment(\.pcSeatLift, true)
-            .background { PCRaised() }
+        // rows bring their own side padding (`PCShelfRow`: 16): full width they start on the page's margin
+        PCWideCard(inset: PCWide.inset(padding: 16)) {
+            PCRaised()
+        } content: {
+            VStack(spacing: 0) { content }
+                .padding(.vertical, 6)
+                .frame(maxWidth: .infinity)
+                .environment(\.pcSeatLift, true)
+        }
     }
 }
 
@@ -430,7 +440,7 @@ public struct PCAtlasNote: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
+        .pcCard(padding: 16) {
             let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
             shape.fill(LinearGradient(colors: [PC.coolSoft, PC.tile.opacity(0.7), PC.warmSoft],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
