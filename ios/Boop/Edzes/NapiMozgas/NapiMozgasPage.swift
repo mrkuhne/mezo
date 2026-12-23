@@ -18,6 +18,11 @@ struct NapiMozgasPage: View {
     }
 
     var body: some View {
+        // Átépítés 17b (mezo-r36n9.421.75): the new look's face on the same store; every caller lands here.
+        if PorcelanLook.on { PNapiMozgasPage(store: store, marks: marks, onBack: onBack, onPick: onPick) } else { classicFace }
+    }
+
+    private var classicFace: some View {
         ScrollView {
             VStack(spacing: 14) {
                 hero

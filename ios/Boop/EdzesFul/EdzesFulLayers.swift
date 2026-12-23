@@ -41,14 +41,32 @@ struct EdzesFulCustomLayer: View {
     var onStart: (String) -> Void
 
     @Environment(\.planClient) private var plan
-    @State private var workouts: [WireCustomWorkout]?
-    @State private var problem: String?
-    @State private var editing: Editing?
-    @State private var toast: String?
+    // Not private: the new look's face (`PEgyediPage.swift`, Átépítés 17b) is an extension that reads the same state.
+    @State var workouts: [WireCustomWorkout]?
+    @State var problem: String?
+    @State var editing: Editing?
+    @State var toast: String?
 
-    private struct Editing: Identifiable { var id: String { workout?.id ?? "new" }; var workout: WireCustomWorkout? }
+    struct Editing: Identifiable { var id: String { workout?.id ?? "new" }; var workout: WireCustomWorkout? }
 
     var body: some View {
+        Group { if PorcelanLook.on { porcelainFace } else { classicFace } }
+        .task { await load() }
+        .fullScreenCover(item: $editing) { e in
+            if let plan {
+                BlockBuilderPage(model: BlockBuilderModel(client: plan, source: .custom(id: e.workout?.id)), initialMode: .napok,
+                                 custom: .init(back: { editing = nil },
+                                               onSaved: { editing = nil; toast = "Elmentve"; Task { await load() } },
+                                               onDeleted: { editing = nil; toast = "Törölve"; Task { await load() } }),
+                                 onClose: { editing = nil })
+            } else {
+                Color.clear.onAppear { editing = nil; problem = "A saját edzéseidet most nem érem el." }
+            }
+        }
+        .overlay(alignment: .bottom) { if !PorcelanLook.on { EdzesFulToast(text: $toast) } }
+    }
+
+    private var classicFace: some View {
         ZStack(alignment: .bottom) {
             EdzesFulCustomPage(workouts: (workouts ?? []).map(EdzesFulBuild.customWorkout), onBack: onBack,
                                onStart: { onStart($0.id) },
@@ -72,22 +90,9 @@ struct EdzesFulCustomLayer: View {
                 .padding(.bottom, 240)
             }
         }
-        .task { await load() }
-        .fullScreenCover(item: $editing) { e in
-            if let plan {
-                BlockBuilderPage(model: BlockBuilderModel(client: plan, source: .custom(id: e.workout?.id)), initialMode: .napok,
-                                 custom: .init(back: { editing = nil },
-                                               onSaved: { editing = nil; toast = "Elmentve"; Task { await load() } },
-                                               onDeleted: { editing = nil; toast = "Törölve"; Task { await load() } }),
-                                 onClose: { editing = nil })
-            } else {
-                Color.clear.onAppear { editing = nil; problem = "A saját edzéseidet most nem érem el." }
-            }
-        }
-        .overlay(alignment: .bottom) { EdzesFulToast(text: $toast) }
     }
 
-    private func load() async {
+    func load() async {
         guard let plan else { problem = "A saját edzéseidet most nem érem el."; return }
         do { workouts = try await plan.customWorkouts(); problem = nil }
         catch .offline { problem = workouts == nil ? "Nincs net — a saját edzéseid akkor jönnek, ha újra elérem a szervert." : nil }

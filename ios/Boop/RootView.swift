@@ -64,6 +64,9 @@ struct RootView: View {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
+            } else if let what = UserDefaults.standard.string(forKey: "previewTobbi") {
+                // The new look's Aznapi mozgás page and Egyedi edzés list in every state (mezo-r36n9.421.75).
+                PTobbiPreviewRoot(what: what)
             } else if let date = UserDefaults.standard.string(forKey: "previewNapiMozgas") {
                 // The Aznapi mozgás page on fixtures (mezo-r36n9.326): `-previewNapiMozgas 2026-12-08`.
                 NapiMozgasPreviewRoot(date: date)
