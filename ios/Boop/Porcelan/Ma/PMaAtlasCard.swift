@@ -33,7 +33,10 @@ struct PMaAtlasCard: View {
         }
         // one Atlas mark between the two words: both halves are Atlas speaking
         .overlay(alignment: yesterdaySpoken == nil ? .bottomTrailing : .bottom) {
-            PCAtlasMark(size: 30).padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
+            PCAtlasMark(size: 30)
+                // a seat, so the gap between the two words does not show through the ring's open centre
+                .background(Circle().fill(PC.tile).padding(-3))
+                .padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
         }
         .padding(.top, 18)
     }
