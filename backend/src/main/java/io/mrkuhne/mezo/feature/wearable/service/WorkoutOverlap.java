@@ -12,8 +12,9 @@ import java.util.Set;
 /**
  * One session that several devices recorded counts once (mezo-r36n9.526). A ring, a watch and the phone can each
  * write the same workout to Apple Health; summed, they inflate the day's burned energy and its load. Two rows belong
- * together when their overlap is at least half of the shorter one. From a group one row is kept: a row not written
- * by a ring app first (the watch measures a workout better), then one that knows its energy, then the longer one.
+ * together when their overlap is at least half of the shorter one. From a group the best row is kept: a row not
+ * written by a ring app first (the watch measures a workout better), then one that knows its energy, then the longer
+ * one; a further row of the group stays only if no kept row covers it (two sessions under one long ring row).
  * Nothing is deleted or changed: every reader of a day's workouts passes its rows through here.
  */
 public final class WorkoutOverlap {
@@ -31,7 +32,7 @@ public final class WorkoutOverlap {
     private WorkoutOverlap() {
     }
 
-    /** The rows with one survivor per overlapping group, in the input's order. */
+    /** The rows without the copies a better row covers, in the input's order. */
     public static List<WearableWorkoutEntity> distinct(List<WearableWorkoutEntity> rows) {
         List<List<WearableWorkoutEntity>> groups = new ArrayList<>();
         for (WearableWorkoutEntity row : rows) {
@@ -55,7 +56,19 @@ public final class WorkoutOverlap {
             home.add(row);
         }
         Set<WearableWorkoutEntity> kept = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
-        groups.forEach(group -> kept.add(group.stream().max(BEST).orElseThrow()));
+        for (List<WearableWorkoutEntity> group : groups) {
+            // best first; a row stays unless a better kept row already covers it. A long row that spans two separate
+            // sessions links them into one group, and must not take the second session with it.
+            List<WearableWorkoutEntity> ranked = new ArrayList<>(group);
+            ranked.sort(BEST.reversed());
+            List<WearableWorkoutEntity> survivors = new ArrayList<>();
+            for (WearableWorkoutEntity row : ranked) {
+                if (survivors.stream().noneMatch(better -> together(better, row))) {
+                    survivors.add(row);
+                }
+            }
+            kept.addAll(survivors);
+        }
         return rows.stream().filter(kept::contains).toList();
     }
 

@@ -54,7 +54,7 @@ class BoopRuleVerdictsTest {
         BoopVerdictWriter.Verdicts words = rules.write(ring, s, LocalTime.of(8, 0));
 
         assertThat(words.pulzus().headline() + " " + words.pulzus().sentence())
-            .doesNotContainIgnoringCase("nyugalmi").doesNotContain("nyugalomban").containsIgnoringCase("éjszakai");
+            .doesNotContainIgnoringCase("nyugalmi").doesNotContain("nyugalomban").containsIgnoringCase("éjszaka");
         assertThat(words.brief()).filteredOn(l -> "heart".equals(l.link())).hasSize(1)
             .allSatisfy(l -> assertThat(l.text()).doesNotContainIgnoringCase("nyugalmi").containsIgnoringCase("éjszakai"));
     }

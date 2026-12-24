@@ -144,11 +144,13 @@ public class RuleVerdicts {
         if (d.restingHr() == null) {
             return new Verdict("Nincs nyugalmi pulzus", "Ma még nem kaptam nyugalmi pulzust az órádtól.");
         }
+        // a ring-only day is judged by the night's pulse: never call that one resting (mezo-r36n9.526)
+        boolean night = d.regen().nightPulse();
         if (s.pulzus() == null || d.baselineRestingHr() == null) {
-            return new Verdict(d.restingHr() + " bpm nyugalomban",
+            return new Verdict(d.restingHr() + (night ? " bpm éjszaka" : " bpm nyugalomban"),
                 "Még nincs elég korábbi adatom, hogy összevessem a szokásossal.");
         }
-        String today = "A nyugalmi pulzusod " + d.restingHr();
+        String today = (night ? "Az éjszakai pulzusod " : "A nyugalmi pulzusod ") + d.restingHr();
         long usual = Math.round(d.baselineRestingHr());
         String than = today + (usual == d.restingHr() ? ". " : " a szokásos " + usual + " helyett. ");
         // the bands of the Regeneráció row (70 + 18 z): a quarter z around the usual, then one z up
@@ -160,7 +162,8 @@ public class RuleVerdicts {
         }
         return s.pulzus() > PULSE_HIGH
             ? new Verdict("Kicsit magasabb a pulzusod", than + "Ma figyelj jobban a pihenésre.")
-            : new Verdict("Magasabb a nyugalmi pulzusod", than + "Ma ne hajtsd túl magad.");
+            : new Verdict(night ? "Magasabb az éjszakai pulzusod" : "Magasabb a nyugalmi pulzusod",
+                than + "Ma ne hajtsd túl magad.");
     }
 
     // --- the spoken brief and the tips -------------------------------------------------------
@@ -178,10 +181,13 @@ public class RuleVerdicts {
             lines.add(new BriefLine(duration(d.sleep().totalMin()) + " aludtál" + tail, "sleep"));
         }
         if (d.restingHr() != null) {
-            String text = s.pulzus() == null ? "A nyugalmi pulzusod " + d.restingHr() + "."
-                : s.pulzus() >= PULSE_CALM ? "A szíved nyugodt, " + d.restingHr() + " a nyugalmi pulzusod."
-                : s.pulzus() >= PULSE_USUAL ? "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosod körül."
-                : "A nyugalmi pulzusod " + d.restingHr() + ", a szokásosnál magasabb.";
+            boolean night = d.regen().nightPulse();
+            String yours = night ? "Az éjszakai pulzusod " : "A nyugalmi pulzusod ";
+            String text = s.pulzus() == null ? yours + d.restingHr() + "."
+                : s.pulzus() >= PULSE_CALM ? "A szíved nyugodt, " + d.restingHr()
+                    + (night ? " az éjszakai pulzusod." : " a nyugalmi pulzusod.")
+                : s.pulzus() >= PULSE_USUAL ? yours + d.restingHr() + ", a szokásosod körül."
+                : yours + d.restingHr() + ", a szokásosnál magasabb.";
             lines.add(new BriefLine(text, "heart"));
         }
         lines.add(new BriefLine(dayLine(d, conflict), "day"));
