@@ -12,8 +12,11 @@ public struct PCWaitCount: Equatable, Sendable {
     public let unit: String
     public init(have: Int, need: Int, unit: String) { self.have = max(0, min(have, need)); self.need = max(1, need); self.unit = unit }
 
-    var text: String { "\(have) / \(need) \(unit)" }
-    var spoken: String { "\(have) megvan a \(need) \(unit) közül" }
+    /// „4 / 6 edzésnap"; a unit this app does not know is left out.
+    var text: String { unit.isEmpty ? "\(have) / \(need)" : "\(have) / \(need) \(unit)" }
+    var spoken: String {
+        "\(have) megvan \(PCWaitWords.article(need)) \(need) \(unit.isEmpty ? "" : unit + " ")közül"
+    }
 }
 
 /// A count drawn: one short capsule per unit while the rule needs at most fourteen, a bar above that.
@@ -122,6 +125,13 @@ public struct PCNewMark: View {
 /// The waiting state's words (pure, tested).
 public enum PCWaitWords {
     public static let noFinding = "Megnéztem, egyelőre nem látok összefüggést."
+
+    /// „a" or „az" before a number as it is said: az 1 (egy), az 5 (öt), az 50–59 (ötven…), az 500-as and 1000-es runs.
+    static func article(_ n: Int) -> String {
+        var lead = abs(n)
+        while lead >= 1000 { lead /= 1000 }
+        return lead == 1 || lead == 5 || (50...59).contains(lead) || (500...599).contains(lead) ? "az" : "a"
+    }
 
     public static func spoken(title: String?, state: PCWaitTile.State, sentence: String?) -> String {
         var parts: [String] = []
