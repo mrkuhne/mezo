@@ -359,7 +359,7 @@ public class FactExtractionService {
                 blind = true;
                 return false;
             }
-            ForgetVetoVectors.Check check = guard.check(userId, text);
+            ForgetVetoVectors.Check check = guard.checkSaid(userId, text);
             if (check == ForgetVetoVectors.Check.UNKNOWN || check == ForgetVetoVectors.Check.NEAR) {
                 blind = true; // could not look, or close to something forgotten: this turn learns nothing by itself
             }

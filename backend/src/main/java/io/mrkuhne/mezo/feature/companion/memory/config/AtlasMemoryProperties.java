@@ -61,6 +61,12 @@ public record AtlasMemoryProperties(
         @DefaultValue("0.93") double decisionSameSimilarity,
         /** 2.2 — cosine from which (up to the same-threshold) a neighbour is ambiguous and the relation call labels it. */
         @DefaultValue("0.80") double decisionAmbiguousSimilarity,
+        /** 4.5 — cosine from which (up to the forget veto) a new memory is close to a forgotten one: kept, but the turn
+         *  learns nothing without a yes (read only with forget-v2). */
+        @DefaultValue("0.65") double vetoNearSimilarity,
+        /** 4.5 — something he just said is never dropped as a paraphrase of a forgotten fact when their numbers or
+         *  negation differ („actually X, not Y”): it counts as close to it instead (read only with forget-v2). */
+        @DefaultValue("false") boolean vetoConflictGuard,
         /** 3.1 — the picture's budgets (read only with user-model). */
         @DefaultValue UserModelBudget userModelBudget,
         /** 3.2 — the synthesis bounds (read only with background-synthesis). */

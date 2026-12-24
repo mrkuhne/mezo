@@ -1376,6 +1376,11 @@ mezo:
       forget-v2: ${MEZO_ATLAS_FORGET_V2:false}
       # 1.3 — cosine from which a new memory is a paraphrase of a forgotten one (tuned on paid eval run 2).
       forget-veto-similarity: ${MEZO_ATLAS_FORGET_VETO_SIMILARITY:0.88}
+      # 4.5 — below the veto, from this cosine a new memory is close to a forgotten one: the turn learns nothing without a yes.
+      veto-near-similarity: ${MEZO_ATLAS_VETO_NEAR_SIMILARITY:0.65}
+      # 4.5 — a sentence of his whose numbers or negation differ from the forgotten one is never dropped, only asked about.
+      # Tuned on real vectors (MEMORY_EVALUATION_BASELINE, slice 4.5): 0.86 / 0.55 / true, decision-ambiguous 0.55.
+      veto-conflict-guard: ${MEZO_ATLAS_VETO_CONFLICT_GUARD:false}
       # 1.4 — memory blocks fenced as data, with provenance labels.
       trust-fence: ${MEZO_ATLAS_TRUST_FENCE:false}
       # 1.4 — extraction sees only the user's own words.

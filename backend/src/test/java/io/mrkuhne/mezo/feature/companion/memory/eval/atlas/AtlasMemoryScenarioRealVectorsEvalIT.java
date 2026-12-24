@@ -55,11 +55,11 @@ class AtlasMemoryScenarioRealVectorsEvalIT extends AtlasMemoryScenarioEvalIT {
 
     @Override
     protected AtlasMemoryProperties expectedSwitches() {
-        return switches(0.88, 0.80);
+        return switches(0.88, 0.80, 0.65, false);
     }
 
-    static AtlasMemoryProperties switches(double forgetVeto, double ambiguous) {
-        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, forgetVeto, 0.93, ambiguous, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
+    static AtlasMemoryProperties switches(double forgetVeto, double ambiguous, double vetoNear, boolean guard) {
+        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, forgetVeto, 0.93, ambiguous, vetoNear, guard, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
                 AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
     }
 

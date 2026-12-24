@@ -181,4 +181,13 @@ public class ForgetPropagationQuery {
                         .addValue("version", version), Double.class);
         return best == null ? 0 : best;
     }
+
+    /** Atlas 4.5: the owner's forgotten texts (veto keys) whose vector is at least this close to {@code vector}. */
+    public List<String> vetoTextsAtLeast(UUID owner, float[] vector, String version, double similarity) {
+        return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and embedding is not null and embedding_version = :version"
+                        + " and 1 - (embedding <=> cast(:v as vector)) >= :similarity",
+                new MapSqlParameterSource("owner", owner).addValue("v", MemoryEmbeddingRepository.toVectorLiteral(vector))
+                        .addValue("version", version).addValue("similarity", similarity), String.class);
+    }
 }
