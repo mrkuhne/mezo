@@ -4,6 +4,8 @@
 > `mezo-r36n9.526` (project rule: one piece of work = one session; no execution-method question). Steps use checkbox
 > (`- [ ]`) syntax for tracking.
 
+> **Executed 2026-12-24** (`mezo-r36n9.526`): Tasks 1–8 are on main; the deviations and the follow-ups (`.527`–`.530`) are in the issue's notes. The checkboxes below were not ticked one by one.
+
 **Goal:** What the ring already writes to Apple Health is counted correctly (night pulse, one workout once), and every
 place that waits for data shows one shared waiting tile with the real rule's count.
 
