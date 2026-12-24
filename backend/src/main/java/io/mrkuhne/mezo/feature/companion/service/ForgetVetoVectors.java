@@ -25,6 +25,12 @@ import org.springframework.stereotype.Service;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class ForgetVetoVectors {
 
+    /**
+     * People facts are stored without a yes, so a hit there has no „ask him” outcome: a lower veto would silently drop
+     * his correction, a guard would let a forgotten detail back. They keep at least the value they were tuned to (4.5).
+     */
+    private static final double PERSON_VETO_FLOOR = 0.88;
+
     private final EmbeddingPort embeddingPort;
     private final ForgetPropagationQuery query;
     private final MemoryPlatformProperties platform;
@@ -55,9 +61,14 @@ public class ForgetVetoVectors {
         return check(userId, text) == Check.RESTATES;
     }
 
+    /** {@link #relearns} for a detail about a person ({@link #PERSON_VETO_FLOOR}). */
+    public boolean relearnsAboutPerson(UUID userId, String text) {
+        return check(userId, text, Math.max(atlas.forgetVetoSimilarity(), PERSON_VETO_FLOOR), false) == Check.RESTATES;
+    }
+
     /**
      * What {@link #check} found: a restatement (at or above {@code forget-veto-similarity}), close to a forgotten fact
-     * ({@link AutoLearnPolicy#VETO_NEAR_SIMILARITY}: kept, but never learned without a yes), none, or could not tell
+     * ({@code veto-near-similarity}: kept, but never learned without a yes), none, or could not tell
      * (the embedding call failed).
      */
     public enum Check { RESTATES, NEAR, CLEAR, UNKNOWN }
@@ -67,6 +78,21 @@ public class ForgetVetoVectors {
      * (a paraphrase of a forgotten fact would come back without a yes). Never throws.
      */
     public Check check(UUID userId, String text) {
+        return check(userId, text, atlas.forgetVetoSimilarity(), false);
+    }
+
+    /**
+     * Atlas 4.5: {@link #check} for something the owner just said. A false hit there loses his new statement, and a
+     * correction („actually X, not Y”) sits as close to the old fact as a rewording does — so with
+     * {@code veto-conflict-guard} a hit whose numbers or negation differ from every matching forgotten text is only
+     * NEAR: a proposal waits for his yes, and like any other near message this one stays recallable. Texts Atlas
+     * derives itself keep the plain {@link #check}: there a miss would bring the forgotten thing back.
+     */
+    public Check checkSaid(UUID userId, String text) {
+        return check(userId, text, atlas.forgetVetoSimilarity(), atlas.vetoConflictGuard());
+    }
+
+    private Check check(UUID userId, String text, double veto, boolean conflictGuard) {
         if (!atlas.forgetV2() || text == null || text.isBlank()) {
             return Check.CLEAR;
         }
@@ -77,8 +103,12 @@ public class ForgetVetoVectors {
             }
             float[] vector = embeddingPort.embedDocuments(List.of(MemoryForgetVetoEntity.factTextVetoKey(text))).getFirst();
             double similarity = query.maxVetoSimilarity(userId, vector, version);
-            return similarity >= atlas.forgetVetoSimilarity() ? Check.RESTATES
-                    : similarity >= AutoLearnPolicy.VETO_NEAR_SIMILARITY ? Check.NEAR : Check.CLEAR;
+            if (similarity >= veto) {
+                return conflictGuard && query.vetoTextsAtLeast(userId, vector, version, veto)
+                        .stream().allMatch(forgotten -> FactNeighbourLookup.saidDiffers(text, forgotten))
+                        ? Check.NEAR : Check.RESTATES;
+            }
+            return similarity >= atlas.vetoNearSimilarity() ? Check.NEAR : Check.CLEAR;
         } catch (RuntimeException e) {
             log.warn("Forget relearn check failed for user {} — allowed (exact-text veto still applies)", userId, e);
             return Check.UNKNOWN;

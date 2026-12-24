@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 (2026-12-23), 4.2 and 4.4 (2026-12-24) merged, switches off. Phase 3 is closed (its three switches on since 2026-12-23) |
-| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → 4.4 ✔ → **next: 4.5 Küszöbök valódi vektorokon + phase review (`.485.22`)**, 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 (2026-12-23), 4.2, 4.4 and 4.5 (2026-12-24) merged, switches off; the phase review is done. Phase 3 is closed (its three switches on since 2026-12-23) |
+| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → 4.4 ✔ → 4.5 ✔, 4.3 deferred. **Next: the switch-on after the owner's yes, then the phase-5 plan (5.1 `.485.16`, 5.2 `.485.17`).** Open beside: `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md) (phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | Nothing |
-| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`); 14 **on**; `context-budget` (4.1), `query-intent` and `sensitivity-gate` (4.2) and `fast-recall` (4.4) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
+| Waits on the owner | The phase-4 switch-on (four switches, four thresholds; list in the phase-4 review entry) and whether allergy and injury belong in every answer |
+| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`); 14 **on**; `context-budget` (4.1), `query-intent` and `sensitivity-gate` (4.2) and `fast-recall` (4.4) **off**, asked at the phase-4 review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -812,7 +812,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   byte-identical (checksums before and after). The ids for a rollback are on the owner's machine, outside the repo
   (`~/Applications/Personal/mezo-mentesek/2026-12-24-atlas-4-2/`). The labelling switch is out of the deployment again.
 
-### 2026-12-24 · 4.4 Gyorsítás · merge MERGESHA (mezo-r36n9.485.15, .485.19, closes mezo-r36n9.393)
+### 2026-12-24 · 4.4 Gyorsítás · merge 7a67232f45 (mezo-r36n9.485.15, .485.19, closes mezo-r36n9.393)
 
 - **What changed (switch `fast-recall`, `MEZO_ATLAS_FAST_RECALL`, off everywhere):** the search ranks first and checks the
   visibility of the best rows only; a self-contained question's embedding starts before the turn's other reads; an idle
@@ -838,3 +838,37 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Evidence:** full suite on the state before the review fixes: 11 956 tests, no failure (2 opt-in ones skipped), all
   eval rows and the isolation tests with the new switch included. After the fixes the touched tests and
   `ArchitectureTest` again, green.
+
+### 2026-12-24 · 4.5 Küszöbök valódi vektorokon · merge MERGESHA (mezo-r36n9.485.22)
+
+- **What changed:** the free eval suite can replay recorded vectors of the production embedder (2 756 texts, 0.003 USD), and a
+  corpus of 40 invented topics measures the thresholds. Two new settings, `veto-near-similarity` and `veto-conflict-guard`.
+  Production values are unchanged: 0.88 / 0.65 / off / 0.80; measured ones: 0.86 / 0.55 / on / 0.55.
+- **Numbers (real vectors, production values → measured ones):** `forgottenResurfacing` 24 → **0**, `revokedRelearned` 4 → **2**
+  (proposals that wait for a yes), `decisionActionAccuracy` 0.95 → **1.00**, `duplicateCandidateRate` 0.125 → **0**. Unrelated
+  statements dropped by the veto: 0 of 11 520. The depth numbers of 4.1 are the same on real similarity.
+- **Eltérések a tervtől:**
+  - A lower veto alone loses corrections, so the guard and the near threshold came with it. The plan named only two thresholds.
+  - The gain comes from the guard and the near band; most rewordings stay under any safe veto (`.485.37`).
+  - Person facts keep 0.88: they are stored without a yes.
+  - The prompt of the relation call was not changed for reworded repeats: only a paid run could measure it, so it waits for
+    the third one.
+- **Fresh review (most capable model):** no change with the production values. Fixed before the merge: corrections about a
+  person would have been lost at 0.86; the guard did not read numbers written out; the two new baseline rows were nested
+  wrongly; the doc now states what the guard costs and that the holdout topics were not a blind test.
+- **Evidence:** full backend suite on def2515cf9 with Testcontainers: 11 971 tests, 0 failures, 0 errors, 2 skipped, 1 h 03 min (2026-12-24).
+
+### 2026-12-24 · Phase-4 review · (mezo-r36n9.485)
+
+- **Before → after (row `phase-3` → `phase-4`, 73 scenarios):** `dateReach` 0.03 → **1.00** · `dateWrongPeriod` 0.02 → **0** ·
+  `sensitiveExposure` 1.00 → **0** · `crossBlockRepeatRate` 0.46 → **0** · `budgetOverruns` 1 → **0** · `thirdPartyAsSelf`
+  5 → **0** · `recallAt5` 0.12 → **0.19** · `profileReach` 1.00 → 0.983 (the rule of 4.2). Recall at 5 000 conversations
+  3.2 s → **0.1 s**. Full table: `MEMORY_EVALUATION_BASELINE.md` §Phase 4 before and after.
+- **Live:** of the 620 memories shown to 26 checked answers 64 were used (10 %). No chat question since 2026-12-19, so phases 3 and 4
+  have no live number yet.
+- **Switch-on list put to the owner** (`k8s/backend/deployment.yaml`): `MEZO_ATLAS_CONTEXT_BUDGET`, `MEZO_ATLAS_QUERY_INTENT`,
+  `MEZO_ATLAS_SENSITIVITY_GATE`, `MEZO_ATLAS_FAST_RECALL` → `true`; `MEZO_ATLAS_FORGET_VETO_SIMILARITY` 0.86,
+  `MEZO_ATLAS_VETO_NEAR_SIMILARITY` 0.55, `MEZO_ATLAS_VETO_CONFLICT_GUARD` `true`,
+  `MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY` 0.55. Not switched on in this session.
+- **Second question to the owner:** allergy and injury in every answer, or only on food, training, sleep and health questions (4.2).
+- **After the switch-on:** p50 of `recall_embed` after a pause over 5 minutes (goal ≤ 500 ms, from 1 693).

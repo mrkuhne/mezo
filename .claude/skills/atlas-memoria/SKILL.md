@@ -207,4 +207,11 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 - Run `bash .github/scripts/cheap-gates.sh` before the merge: `lint-docs` alone is not the lint job. A backfill
   script needs `-- lint-liquibase: allow-insert` **when it is written** — once it has run in production the file
   cannot change (checksum), only the exemption list in `scripts/lint-liquibase.mjs` can (3.3: main was red for it).
+- A new or changed scenario text has no recorded vector: rows `real-vectors*` fail and name it. Record again
+  (`AtlasVectorRecorderIT`, paid, under a cent) and never add a fallback (4.5).
+- `report.json`'s `baselineShape` already carries the row name: copy its inner object into `baseline.json`. A nested row
+  breaks the parse of the whole file, so every eval row fails (4.5).
+- `FactNeighbourLookup.conflictCue` is live in the decision engine: a wider cue changes production without a switch.
+  `saidDiffers` is the guard's own (4.5).
+- `PersonFactExtractionService` stores without a yes: a „near, ask him” outcome does not exist there (4.5).
 - Add new traps here (short, one line each) when a slice pays for one.

@@ -177,7 +177,7 @@ public class PersonFactExtractionService {
                 .map(f -> resolve(known, f, listed))
                 .filter(Objects::nonNull)
                 .filter(c -> c.text() == null || !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
-                .filter(c -> c.text() == null || relearnGuard == null || !relearnGuard.relearns(userId, c.text()))
+                .filter(c -> c.text() == null || relearnGuard == null || !relearnGuard.relearnsAboutPerson(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {
             recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), 0, 0, 0, parsed.size()));

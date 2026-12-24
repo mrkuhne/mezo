@@ -8,6 +8,7 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.regex.Matcher;
@@ -45,6 +46,20 @@ public class FactNeighbourLookup {
     private static final Set<String> NEGATIONS = Set.of("nem", "sem", "soha", "semmi", "sosem", "többé",
             "abbahagytam", "abbahagyta", "leszoktam", "felhagytam", "not", "never", "no", "nothing", "anymore",
             "stopped", "quit", "without");
+
+    /** Numbers written out: only for {@link #saidDiffers}. Bare „hét” is left out (it also means week), „egy” / "one" too. */
+    private static final Pattern NUMBER_WORD = Pattern.compile("(?:(kettő|két|három|négy|öt|hat|nyolc|kilenc|tíz"
+            + "|tizenegy|tizenkettő|tizenkét|húsz|harminc)(?:kor|szor|szer|ször|ig|től|tól|re|ra)?|(hét)(?:kor|szer)"
+            + "|(twice|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|twenty|thirty))");
+    private static final Map<String, String> NUMBER_WORDS = Map.ofEntries(Map.entry("két", "2"),
+            Map.entry("kettő", "2"), Map.entry("három", "3"), Map.entry("négy", "4"), Map.entry("öt", "5"),
+            Map.entry("hat", "6"), Map.entry("hét", "7"), Map.entry("nyolc", "8"), Map.entry("kilenc", "9"),
+            Map.entry("tíz", "10"), Map.entry("tizenegy", "11"), Map.entry("tizenkettő", "12"),
+            Map.entry("tizenkét", "12"), Map.entry("húsz", "20"), Map.entry("harminc", "30"), Map.entry("twice", "2"),
+            Map.entry("two", "2"), Map.entry("three", "3"), Map.entry("four", "4"), Map.entry("five", "5"),
+            Map.entry("six", "6"), Map.entry("seven", "7"), Map.entry("eight", "8"), Map.entry("nine", "9"),
+            Map.entry("ten", "10"), Map.entry("eleven", "11"), Map.entry("twelve", "12"), Map.entry("twenty", "20"),
+            Map.entry("thirty", "30"));
 
     private final EmbeddingPort embeddingPort;
 
@@ -144,6 +159,25 @@ public class FactNeighbourLookup {
      */
     public static boolean conflictCue(String a, String b) {
         return !numbers(a).equals(numbers(b)) || negated(a) != negated(b);
+    }
+
+    /**
+     * Atlas 4.5: {@link #conflictCue} that also reads numbers written out („hatkor” = 6, "twice" = 2), for the forget
+     * veto's guard. The decision engine keeps the plain cue: a wider one would change it without a switch.
+     */
+    public static boolean saidDiffers(String a, String b) {
+        return !allNumbers(a).equals(allNumbers(b)) || negated(a) != negated(b);
+    }
+
+    private static Set<String> allNumbers(String text) {
+        Set<String> found = numbers(text);
+        for (String word : text.toLowerCase(Locale.ROOT).split("[^\\p{L}]+")) {
+            Matcher m = NUMBER_WORD.matcher(word);
+            if (m.matches()) {
+                found.add(NUMBER_WORDS.get(m.group(1) != null ? m.group(1) : m.group(2) != null ? m.group(2) : m.group(3)));
+            }
+        }
+        return found;
     }
 
     private static Set<String> numbers(String text) {

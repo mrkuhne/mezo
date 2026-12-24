@@ -66,12 +66,16 @@ owner's propagations run one at a time under a Postgres advisory lock, so two qu
    (0.88) to a veto vector is dropped silently; when a fact candidate trips it, its message is forgotten as a turn
    (hidden, mentions removed) while the candidates judged new stay proposed. A word-for-word restatement of a
    *forgotten* text does the same (its veto has a vector); a restated *rejected proposal* only stays unproposed.
+   From `veto-near-similarity` (0.65) up to the veto the turn learns nothing without a yes. With `veto-conflict-guard`
+   (4.5, off) something the owner just said whose numbers or negation differ from the forgotten text is only near it,
+   never dropped: a proposal waits for his yes, and the message stays recallable like any other near one. Texts Atlas
+   derives itself keep the plain rule. A person detail is stored without a yes, so it keeps a veto of at least 0.88.
 8. **Audit retention (F07)** — retrieval runs expire by cutoff over every owner, not only active ones.
 
 Not covered (by design or later): the forget request's own envelope keeps the list of what was forgotten (the user's
 receipt on the iPhone); tool results stored with a later, unforgotten reply are still replayed in history (→ 1.4);
 a raw message the user restates in a later conversation stays in that conversation's own
-transcript; the threshold is tuned on paid eval run 2 (end of phase 2) — the deterministic suite simulates paraphrase.
+transcript; the thresholds are measured on recorded production vectors (4.5, `MEMORY_EVALUATION_BASELINE.md` §Real vectors and the thresholds).
 
 ## What never becomes a candidate (2.1, `mezo-r36n9.485.5`, switch `structured-extraction`)
 
@@ -155,7 +159,7 @@ revoke them**; „jegyezd meg” always works. `AutoLearnPolicy` (pure) decides 
 A remembered **change** stays a proposal: undoing it could not bring the replaced fact back.
 
 **AUTO fails closed** (paid run 2 + review): an AUTO verdict becomes PROPOSE when the fact sits at cosine ≥ 0.65 to a
-forgotten fact's vector (`VETO_NEAR_SIMILARITY` — real paraphrases measure 0.65–0.90, mostly under the 0.88 drop
+forgotten fact's vector (`veto-near-similarity` — real paraphrases measure 0.65–0.90, mostly under the 0.88 drop
 threshold), when any live or pending neighbour reaches 0.55 (cosine or stem overlap) or carries a conflict cue
 (`NOVELTY_CEILING` — the real relation judge was right 6 times in 20, a reworded repeat can look new), and for the whole
 turn when either the paraphrase guard or the neighbour embedding could not run (outage). `auto-learn` also needs

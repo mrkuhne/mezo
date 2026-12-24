@@ -402,7 +402,7 @@ near-verbatim restatements only. **Part D — real extractor + relation judge ov
 become SUPERSEDE, a refinement a new fact.
 
 **What 2.3 did with it:** auto-learning only acts where neither weakness can hurt — a fact at cosine ≥ 0.65 to a
-forgotten fact's vector (`AutoLearnPolicy.VETO_NEAR_SIMILARITY`) or with any live / pending neighbour at ≥ 0.55
+forgotten fact's vector (`veto-near-similarity`, until 4.5 a constant) or with any live / pending neighbour at ≥ 0.55
 (`NOVELTY_CEILING`, cosine or stem overlap) or a conflict cue waits for a yes; an embedding outage waits too. The
 thresholds themselves are retuned on recorded real vectors in `mezo-r36n9.485.22`.
 
@@ -596,6 +596,7 @@ A probe with the same HTTP client from the development machine (few samples, neu
 | new connection after 6 minutes | 520 ms | 59 ms |
 | new connection after 12 minutes | **1 342 ms** | 63 ms |
 | kept connection, right after that one | 163 ms | 79 ms |
+| new connection after 20 minutes | **1 428 ms** | 62 ms |
 
 **Cause, in two parts.** The client dropped an idle connection after five minutes, and a new one costs about 50–100 ms
 of setup. The larger part is on the provider's side of the network: after a longer pause the first request waits about a
@@ -608,3 +609,109 @@ screen for more than five minutes: the next question there still meets a cold pr
 
 **Lexical timeouts** (`mezo-r36n9.393`), production: 33 of 33 runs before 2026-12-11, 6 of 106 in the 13 days since.
 Search p50 / p95: dense 80 / 179 ms, lexical 92 / 198 ms, facts 10 / 136 ms, graph 24 / 119 ms.
+
+## Real vectors and the thresholds (slice 4.5, 2026-12-24)
+
+Until here the free suite used hash-based embeddings: a rewording was as far from the original as any other sentence, or was
+declared equal by a hand-written list. Now it can replay the vectors of the production embedder
+(`text-embedding-3-small`, 768 dimensions).
+
+**Method.** `AtlasVectorRecorderIT` (opt-in, paid) embeds every text the scenarios and the threshold corpus ask for and writes
+`vectors-text-embedding-3-small-768.bin`: 2 756 vectors, 2.1 MB, keyed by the hash of the text, one byte per dimension.
+The recording read 155 621 tokens, about **0.003 USD** of the 0.10 allowed. A run that asks for a text without a recorded vector fails and
+names the text; it never falls back in silence. Record again after a scenario text or the embedded form of a text changes:
+
+```
+./mvnw test -Dtest=AtlasVectorRecorderIT -Datlas.eval.record=true -Dmezo.excludedTestGroups=
+```
+
+**The corpus** (`threshold-pairs.json`): 40 invented topics, half Hungarian, half English. Each has a known fact, two
+rewordings, a refinement, a change, a correction, an ending and a different fact of the same area. Every second topic is
+`tune`, the rest `holdout`; the values were chosen on `tune` and only checked on `holdout`.
+
+### Forget veto: which new statements are dropped as „he asked to forget this”
+
+| Threshold | Guard | Rewordings dropped (tune / holdout, of 60) | Refinements dropped (of 20) | New statements lost (of 80) | Unrelated dropped (of 5 760) |
+|---|---|---|---|---|---|
+| **0.88 (production)** | off | 3 / 4 | 1 / 1 | 0 / 1 | 0 / 0 |
+| 0.86 | off | 5 / 6 | 2 / 1 | **2 / 2** | 0 / 0 |
+| **0.86 (chosen)** | **on** | 5 / 6 | 1 / 1 | **0 / 0** | 0 / 0 |
+| 0.85 | on | 6 / 7 | 1 / 1 | 0 / 0 | 0 / 0 |
+| 0.84 | on | 7 / 9 | 2 / 2 | 1 / 0 | 0 / 0 |
+| 0.80 | on | 17 / 11 | 3 / 3 | 2 / 1 | 0 / 0 |
+
+- **No threshold alone separates the two**: „actually X, not Y” is as close to the old sentence as a rewording is. The
+  guard (`veto-conflict-guard`) keeps a statement of his whose numbers (digits or words) or negation differ from the
+  forgotten one; it is asked about, not learned.
+- **What the guard costs:** a true rewording that happens to differ in a number or a negation („nem eszik mogyorót” /
+  „kerüli a mogyorót”) is no longer dropped from the veto up; it waits for a yes, and the message stays recallable, as
+  every near message does. None of the 120 rewordings here is such a case at 0.86.
+- **The gain of 0.86 over 0.88 is small** (4 of 120 rewordings more); the guard and the near band do most of the work.
+- **People details keep 0.88**: they are stored without a yes, so there a lower veto would silently lose a correction and a
+  guard would let a forgotten detail back.
+- Most rewordings score below any usable veto. What protects against those is the **near** band: from
+  `veto-near-similarity` the turn learns nothing without a yes. At today's 0.65 it catches 88 of 120 rewordings, at the
+  chosen **0.55** 109 of 120. A false hit there costs a question, never a memory.
+
+### Decision band: which pairs the relation call sees
+
+Share of sentences that end in the right action when the label is right (tune / holdout):
+
+| Band from | All | Ended facts | Same, reworded | Pairs asked per sentence | Unrelated pairs inside (of 5 760) |
+|---|---|---|---|---|---|
+| **0.80 (production)** | 0.81 / 0.82 | 0.45 / 0.75 | 0.65 / 0.65 | 0.71 / 0.69 | 0 / 0 |
+| 0.70 | 0.83 / 0.86 | 0.45 / 0.75 | 0.73 / 0.78 | 0.73 / 0.74 | — |
+| 0.60 | 0.86 / 0.92 | 0.45 / 0.90 | 0.85 / 0.90 | 0.78 / 0.79 | 17 / 2 |
+| **0.55 (chosen)** | **0.92 / 0.96** | **0.75 / 0.95** | 0.88 / 0.95 | 0.90 / 0.85 | 60 / 7 |
+| 0.50 | 0.94 / 0.99 | 0.80 / 0.95 | 0.90 / 1.00 | 1.06 / 0.92 | — |
+
+The relation call is made at most once per turn whatever the band; a wider band only adds pairs to it. No change or
+correction reaches `decision-same-similarity`, so 0.93 stays.
+
+**When the label is missing, failed or wrong** (the paid runs showed the real judge is often unsure): a missing or failed
+label never swallows a new statement (0 of all; it is asked about or becomes a new fact). A systematically wrong label
+loses 6–7 % of them, the same at 0.80 and at 0.55.
+
+### Switch sets `real-vectors` and `real-vectors-tuned`
+
+Both have the switches of `phase-4`; the second also has 0.86 / 0.55 / guard on / 0.55. Metrics that differ from `phase-4`:
+
+| Metric | `phase-4` (hash) | `real-vectors` (production values) | `real-vectors-tuned` |
+|---|---|---|---|
+| `forgottenResurfacing` (count) | 0 | **24** | **0** |
+| `revokedRelearned` (count) | 0 | **4** | **2** |
+| `decisionActionAccuracy` | 1.00 | 0.95 | 1.00 |
+| `duplicateCandidateRate` | 0 | 0.125 | 0 |
+| `recallAt5` / `mrr` | 0.186 / 0.183 | 0.212 / 0.208 | 0.212 / 0.208 |
+
+- The hash embeddings were too kind to the forget rule: with real similarity one Hungarian rewording of a forgotten fact
+  scores 0.866, under today's 0.88, and comes back; its 24 observations are that one sentence seen by later questions.
+- The two left over are one Hungarian rewording at 0.698 in two probes. It comes back as a **proposal that waits for a yes**, never as
+  a learned fact; no safe veto reaches it.
+- **The depth of 4.1 holds on real similarity**: `narrowReach`, `wideReach` and every budget metric equal `phase-4`.
+- 41 relation calls in the whole suite instead of 36, at most one per turn.
+
+**What these numbers do not show:** the pairs and the scenarios were written by the same hand. The `holdout` tables were
+in sight when the band moved from the first choice (0.60) to 0.55 because of the ended facts on `tune`, so it is a check, not a blind test.
+The 24 → 0 below 0.88 is one sentence that was known before the tuning. The labels of the relation
+call are scripted here, so „right action when the label is right” is an upper bound; the real judge is measured in the third paid run.
+`recallAt5` stays low because it asks for one exact memory among the first five.
+
+## Phase 4 before and after (row `phase-3` → row `phase-4`, 2026-12-24)
+
+| Metric | Before | After |
+|---|---|---|
+| `dateReach` — a question about a named period finds that period | 0.03 | **1.00** |
+| `dateWrongPeriod` | 0.02 | **0** |
+| `dateFallback` | 0.50 | **1.00** |
+| `sensitiveExposure` / `sensitiveEpisodicExposure` — sensitive memory in an unrelated answer | 1.00 / 1.00 | **0 / 0** |
+| `crossBlockRepeatRate` — the same thing twice in the prompt | 0.46 | **0** |
+| `budgetOverruns` | 1 | **0** |
+| `thirdPartyAsSelf` / `transientAsCurrent` (count) | 5 / 5 | **0 / 4** |
+| `recallAt5` / `mrr` | 0.12 / 0.12 | **0.19 / 0.18** |
+| `profileReach` | 1.00 | 0.983 (the rule of 4.2) |
+
+**Production, answers checked for what they used** (26 chat answers, 2026-12-11 – 2026-12-19, all before phase 4): 620
+memories shown, **64 used (10 %)**, 24 shown and 2.5 used per answer; 8 answers used none. By kind: earlier conversations
+59 of 305, links 1 of 111, daily summaries 1 of 50, everything else 3 of 154. No chat question was asked between
+2026-12-19 and 2026-12-24, so neither phase 3 nor phase 4 has a live number yet.
