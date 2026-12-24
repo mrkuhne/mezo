@@ -51,6 +51,10 @@ public record AtlasMemoryProperties(
         boolean queryIntent,
         /** 4.2 — a health, relationship or special memory reaches the model only when the owner's words open its area. */
         boolean sensitivityGate,
+        /** 4.4 — the memory search ranks first and checks visibility only on the best hits, the question's embedding
+         *  starts with the turn, the embedding connection stays warm, and the chat recall runs without the graph and
+         *  the reranker. */
+        boolean fastRecall,
         /** 1.3 — cosine from which a new memory counts as a paraphrase of a forgotten one (read only with forget-v2). */
         @DefaultValue("0.88") double forgetVetoSimilarity,
         /** 2.2 — cosine from which a candidate is the SAME as a neighbour without asking the model. */

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
 import io.mrkuhne.mezo.feature.companion.context.DateWindow;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.sql.Savepoint;
@@ -67,6 +68,45 @@ public class LexicalMemoryQuery {
         limit :candidateLimit
         """;
 
+    /** Atlas 4.4 (fast-recall): scored and ranked first, visibility only on the best rows until the limit is full — the
+     *  same rows in the same order (the dense query's twin, see {@link DenseMemoryQuery}). */
+    private static final String FAST_HEAD = """
+        select i.id as item_id, i.source_id, i.source_kind, i.label, i.content, i.occurred_on, i.salience, i.score,
+               source_message.conversation_id as diversity_group_id
+        from (
+          select * from (
+            select i.id, i.source_id, i.source_kind, coalesce(i.title, i.source_kind) as label, i.content,
+                   i.occurred_on, i.salience,
+                   ts_rank_cd(i.search_vector, %TSQUERY%)
+                     + greatest(similarity(i.search_text, :query),
+                                word_similarity(:query, i.search_text)) * 0.25 as score
+            from memory_item i
+            where i.created_by = :userId and i.is_deleted = false and i.state = 'active'
+              and (i.valid_from is null or i.valid_from <= :asOf)
+              and (i.valid_to is null or i.valid_to >= :asOf)
+              and i.occurred_on <= :asOf
+              and (%PRUNE% :query <% i.search_text)
+        """;
+    private static final String FAST_VISIBLE = """
+            offset 0
+          ) scored
+          where score > 0
+          order by score desc, occurred_on desc, id
+          offset 0
+        ) i
+        left join lateral (
+          select m.conversation_id from ai_message m
+          where i.source_kind = 'chat_turn' and m.id = i.source_id
+            and m.created_by = :userId and m.is_deleted = false
+          offset 0
+        ) source_message on true
+        where true
+        """ + " and " + MemorySourceVisibilitySql.predicate("i", "userId") + "\n";
+    private static final String FAST_TAIL = """
+        order by i.score desc, i.occurred_on desc, i.id
+        limit :candidateLimit
+        """;
+
     private static final RowMapper<Hit> ROW_MAPPER = (rs, rowNum) -> new Hit(
             rs.getObject("item_id", UUID.class),
             rs.getObject("source_id", UUID.class),
@@ -79,6 +119,7 @@ public class LexicalMemoryQuery {
             rs.getObject("diversity_group_id", UUID.class));
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final AtlasMemoryProperties atlas;
 
     public List<Hit> search(UUID userId, String rawQuery, LocalDate asOf,
                             UUID conversationId, int candidateLimit, String sourceKind) {
@@ -106,21 +147,25 @@ public class LexicalMemoryQuery {
             params.addValue("pruneTsQuery", shaped.pruneTsQuery());
             prune = "i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or";
         }
-        StringBuilder sql = new StringBuilder(SQL_HEAD.replace("%TSQUERY%", shaped.tsQuerySql()).replace("%PRUNE%", prune));
+        String notThisConversation = "";
         if (conversationId != null) {
             params.addValue("conversationId", conversationId);
-            sql.append(EXCLUDE_CONVERSATION);
+            notThisConversation = EXCLUDE_CONVERSATION;
         }
+        StringBuilder scope = new StringBuilder();
         if (sourceKind != null) {
             params.addValue("sourceKind", sourceKind);
-            sql.append(SOURCE_KIND);
+            scope.append(SOURCE_KIND);
         }
         if (window != null) {
             params.addValue("windowFrom", window.from()).addValue("windowTo", window.to());
-            sql.append(WINDOW);
+            scope.append(WINDOW);
         }
-        sql.append(SQL_TAIL);
-        return underSavepoint(template -> template.query(sql.toString(), params, ROW_MAPPER));
+        String sql = (atlas.fastRecall()
+                ? FAST_HEAD + scope + FAST_VISIBLE + notThisConversation + FAST_TAIL
+                : SQL_HEAD + notThisConversation + scope + SQL_TAIL)
+                .replace("%TSQUERY%", shaped.tsQuerySql()).replace("%PRUNE%", prune);
+        return underSavepoint(template -> template.query(sql, params, ROW_MAPPER));
     }
 
     private <T> T underSavepoint(Function<NamedParameterJdbcTemplate, T> work) {
