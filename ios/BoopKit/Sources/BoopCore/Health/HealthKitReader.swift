@@ -123,7 +123,7 @@ public final class HealthKitReader: HealthReader, @unchecked Sendable {
                 minHr: h?.minimumQuantity()?.doubleValue(for: pm).asInt,
                 maxHr: h?.maximumQuantity()?.doubleValue(for: pm).asInt,
                 distanceM: distance[key]?.asInt, basalKcal: basal[key]?.asInt, exerciseMin: exercise[key]?.asInt,
-                walkingHr: walking[key]?.asInt, mindfulMin: mindful[key]?.asInt, daylightMin: daylight[key]?.asInt,
+                walkingHr: walking[key]?.asInt, mindfulMin: mindful[key], daylightMin: daylight[key]?.asInt,
                 hrvMs: hrv[key]?.oneDecimal, respRate: resp[key]?.oneDecimal,
                 spo2Pct: spo2[key].map(percentFromFraction), wristTempC: wrist[key]?.twoDecimals,
                 vo2max: vo2[key]?.oneDecimal))
@@ -132,17 +132,17 @@ public final class HealthKitReader: HealthReader, @unchecked Sendable {
         return days
     }
 
-    /// Mindful minutes per start day (category samples have no statistics).
-    private func mindfulMinutes(_ start: Date, _ end: Date, _ calendar: Calendar) async throws -> [String: Double] {
+    /// Mindful minutes per start day (category samples have no statistics), overlaps counted once.
+    private func mindfulMinutes(_ start: Date, _ end: Date, _ calendar: Calendar) async throws -> [String: Int] {
         let query = HKSampleQueryDescriptor(
             predicates: [.categorySample(type: HKCategoryType(.mindfulSession),
                                          predicate: HKQuery.predicateForSamples(withStart: start, end: end))],
             sortDescriptors: [])
-        var out: [String: Double] = [:]
+        var byDay: [String: [DateInterval]] = [:]
         for s in try await query.result(for: store) {
-            out[dayString(s.startDate, calendar), default: 0] += s.endDate.timeIntervalSince(s.startDate) / 60
+            byDay[dayString(s.startDate, calendar), default: []].append(DateInterval(start: s.startDate, end: s.endDate))
         }
-        return out
+        return byDay.mapValues(MindfulMinutes.unionMinutes)
     }
 
     private func collectStats(_ id: HKQuantityTypeIdentifier, _ options: HKStatisticsOptions, _ start: Date, _ end: Date,
