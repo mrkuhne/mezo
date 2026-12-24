@@ -4,7 +4,7 @@ import BoopAPI
 /// What a result still waits for (mezo-r36n9.526): the server sends it only while the result is not ready, and a
 /// place that waits shows it as „have / need unit” on the shared waiting tile. `collecting` = not enough data yet;
 /// `noFinding` = enough was looked at and nothing was found (no counts).
-public struct WaitProgress: Equatable, Sendable, Decodable {
+public struct WaitProgress: Equatable, Sendable, Codable {
     public enum State: String, Sendable { case collecting, noFinding }
 
     /// `unknown` = a unit from a newer server: the tile shows the bare `have / need`.
@@ -13,7 +13,7 @@ public struct WaitProgress: Equatable, Sendable, Decodable {
         case unknown
     }
 
-    public struct Count: Equatable, Sendable, Decodable {
+    public struct Count: Equatable, Sendable, Codable {
         public let have: Int
         public let need: Int
         public let unit: Unit
@@ -32,6 +32,11 @@ public struct WaitProgress: Equatable, Sendable, Decodable {
             let c = try decoder.container(keyedBy: Keys.self)
             self.init(have: try c.decode(Int.self, forKey: .have), need: try c.decode(Int.self, forKey: .need),
                       unit: Unit(rawValue: (try? c.decode(String.self, forKey: .unit)) ?? "") ?? .unknown)
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var c = encoder.container(keyedBy: Keys.self)
+            try c.encode(have, forKey: .have); try c.encode(need, forKey: .need); try c.encode(unit.rawValue, forKey: .unit)
         }
     }
 
@@ -66,12 +71,22 @@ public struct WaitProgress: Equatable, Sendable, Decodable {
         self.init(state: known, counts: (try? c.decode([Count].self, forKey: .counts)) ?? [])
     }
 
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: Keys.self)
+        try c.encode(state.rawValue, forKey: .state); try c.encode(counts, forKey: .counts)
+    }
+
     /// From the generated client's type (the brief, read through the generated client).
     public init?(_ wire: Components.Schemas.WaitProgress?) {
         guard let wire else { return nil }
         self.init(state: wire.state, counts: wire.counts.map {
             Count(have: $0.have, need: $0.need, unit: Unit(rawValue: $0.unit) ?? .unknown)
         })
+    }
+
+    /// A field of a hand-written reader: nil when absent, and nil (never a failed page) when it cannot be read.
+    public static func read<K: CodingKey>(_ c: KeyedDecodingContainer<K>, _ key: K) -> WaitProgress? {
+        (try? c.decodeIfPresent(WaitProgress.self, forKey: key)) ?? nil
     }
 
     /// True while a count is still short; a met `collecting` (every count full) should not be drawn as waiting.
@@ -93,4 +108,9 @@ public func waitUnitWord(_ unit: WaitProgress.Unit) -> String {
     case .otherNight: "többi éjszaka"
     case .unknown: ""
     }
+}
+
+extension Components.Schemas.BoopCapacity {
+    /// What the day capacity's own base still waits for (full days, closed days); nil once it is learned.
+    public var learningProgress: WaitProgress? { WaitProgress(learningWait?.value1) }
 }

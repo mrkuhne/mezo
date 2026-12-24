@@ -294,15 +294,19 @@ public struct KapacitasWeek: Codable, Equatable, Sendable {
     public let allEffects: [KapacitasCompareLine]?
     /// K4: decided proposals of the eight weeks before, newest first; [] from an older server.
     public let history: [KapacitasHistoryItem]
+    /// What „Ebből tanulok" still waits for, or that nothing was found (mezo-r36n9.526); nil when a pattern is
+    /// shown, and from an older server.
+    public let patternsWait: WaitProgress?
 
     public init(monday: String, days: [KapacitasWeekDay], proposals: [KapacitasProposal],
                 adjustments: [KapacitasAdjustment] = [], patterns: [KapacitasPattern] = [],
-                allEffects: [KapacitasCompareLine]? = nil, history: [KapacitasHistoryItem] = []) {
+                allEffects: [KapacitasCompareLine]? = nil, history: [KapacitasHistoryItem] = [],
+                patternsWait: WaitProgress? = nil) {
         self.monday = monday; self.days = days; self.proposals = proposals; self.adjustments = adjustments
-        self.patterns = patterns; self.allEffects = allEffects; self.history = history
+        self.patterns = patterns; self.allEffects = allEffects; self.history = history; self.patternsWait = patternsWait
     }
 
-    enum CodingKeys: String, CodingKey { case monday, days, proposals, adjustments, patterns, allEffects, history }
+    enum CodingKeys: String, CodingKey { case monday, days, proposals, adjustments, patterns, allEffects, history, patternsWait }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -313,6 +317,7 @@ public struct KapacitasWeek: Codable, Equatable, Sendable {
         patterns = ((try? c.decodeIfPresent([KapacitasPattern].self, forKey: .patterns)) ?? nil) ?? []
         allEffects = try c.decodeIfPresent([KapacitasCompareLine].self, forKey: .allEffects)
         history = ((try? c.decodeIfPresent([KapacitasHistoryItem].self, forKey: .history)) ?? nil) ?? []
+        patternsWait = WaitProgress.read(c, .patternsWait)
     }
 }
 

@@ -107,3 +107,52 @@ import Testing
         #expect(!NewMarkStore(defaults: d, userKey: "u2").isNew("terheles.week"))
     }
 }
+
+/// The six places the server sends a wait on, as the phone's models read them (mezo-r36n9.526). Invented figures.
+@Suite struct WaitOnTheWireTests {
+    private func brief(_ block: String) throws -> Brief { try Brief(json: Data(briefJSON(conflict: block).utf8)) }
+
+    @Test func theBriefCarriesTheWeekAndThePulseWait() throws {
+        let b = try brief(#""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in","weekWait":{"state":"collecting","counts":[{"have":4,"need":6,"unit":"trainingDay"}]}},"regeneracio":{"state":"estimate","usedSignals":1,"possibleSignals":4,"contributors":[],"pulseWait":{"state":"collecting","counts":[{"have":3,"need":7,"unit":"night"}]}},"#)
+        #expect(b.terheles?.weekWait == WaitProgress.collecting(have: 4, need: 6, .trainingDay))
+        #expect(b.regeneracio?.pulseWait == WaitProgress.collecting(have: 3, need: 7, .night))
+    }
+
+    @Test func anOlderServerSendsNoWait() throws {
+        let b = try brief(#""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in"},"regeneracio":{"state":"ok","usedSignals":1,"possibleSignals":4,"contributors":[]},"#)
+        #expect(b.terheles?.weekWait == nil)
+        #expect(b.regeneracio?.pulseWait == nil)
+    }
+
+    @Test func aStateOrUnitThisAppDoesNotKnowNeverFailsTheBrief() throws {
+        let b = try brief(#""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in","weekWait":{"state":"paused","counts":[]}},"regeneracio":{"state":"ok","usedSignals":1,"possibleSignals":4,"contributors":[],"pulseWait":{"state":"collecting","counts":[{"have":1,"need":7,"unit":"heartbeat"}]}},"#)
+        #expect(b.terheles != nil)
+        #expect(b.terheles?.weekWait == nil)
+        #expect(b.regeneracio?.pulseWait?.counts.first?.unit == .unknown)
+    }
+
+    @Test func theSeasonOverviewCarriesThePaceAndTheShortNightWait() throws {
+        let json = EvadFixtures.overviewJSON()
+            .replacingOccurrences(of: #""paceVerdict":"feasible"}"#,
+                                  with: #""paceVerdict":"feasible","paceWait":{"state":"collecting","counts":[{"have":3,"need":4,"unit":"weighIn"}]}}"#)
+            .replacingOccurrences(of: #""adherence":null,"#, with: #""adherence":null,"shortNightWait":{"state":"noFinding","counts":[]},"#)
+        let o = try JSONDecoder().decode(EvadOverview.self, from: Data(json.utf8))
+        #expect(o.weight.paceWait == WaitProgress.collecting(have: 3, need: 4, .weighIn))
+        #expect(o.shortNightWait == WaitProgress(state: .noFinding, counts: []))
+        // the page cache keeps them
+        let again = try JSONDecoder().decode(EvadOverview.self, from: JSONEncoder().encode(o))
+        #expect(again.weight.paceWait == o.weight.paceWait)
+        #expect(again.shortNightWait == o.shortNightWait)
+        let old = try JSONDecoder().decode(EvadOverview.self, from: Data(EvadFixtures.overviewJSON().utf8))
+        #expect(old.weight.paceWait == nil)
+        #expect(old.shortNightWait == nil)
+    }
+
+    @Test func theCapacityWeekCarriesThePatternsWait() throws {
+        let json = #"{"monday":"2026-11-23","days":[],"proposals":[],"adjustments":[],"patterns":[],"patternsWait":{"state":"collecting","counts":[{"have":9,"need":14,"unit":"day"},{"have":2,"need":5,"unit":"closedDay"}]}}"#
+        let w = try PlanJSON.decoder.decode(KapacitasWeek.self, from: Data(json.utf8))
+        #expect(w.patternsWait?.counts == [.init(have: 9, need: 14, unit: .day), .init(have: 2, need: 5, unit: .closedDay)])
+        let odd = #"{"monday":"2026-11-23","days":[],"proposals":[],"patternsWait":"soon"}"#
+        #expect(try PlanJSON.decoder.decode(KapacitasWeek.self, from: Data(odd.utf8)).patternsWait == nil)
+    }
+}
