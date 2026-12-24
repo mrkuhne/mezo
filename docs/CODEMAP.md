@@ -206,7 +206,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/capacity/adjustments · DELETE /api/capacity/adjustments/{id} · GET /api/capacity/week ·
     POST /api/capacity/proposals/regenerate · POST /api/capacity/proposals/{id}/accept ·
     POST /api/capacity/proposals/{id}/decline
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 16 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 17 unit
   - **ITs:** `CalendarTodoWatcherIT`, `CapacityAdjustmentApiIT`, `CapacityApiIT`, `CapacityContextAdapterIT`,
     `CapacityDayServiceIT`, `CapacityFeedbackIT`, `CapacityLearningIT`, `CapacityRepositoryIT`, `CapacitySeasonIT`,
     `CrossEffectCalculatorIT`, `DayAdjustmentServiceIT`, `DoneMoveAcrossBlocksIT`, `EventScoringBackgroundIT`,
@@ -1713,7 +1713,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/wearable/wearable.yml` — 6 operations
   - **endpoints:** POST /api/wearable/sleep-nights · POST /api/wearable/daily-metrics · POST /api/wearable/workouts ·
     PUT /api/wearable/calendar-days · POST /api/wearable/samples · POST /api/wearable/deletions
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/wearable` — 7 IT + 4 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/wearable` — 7 IT + 5 unit
   - **ITs:** `DayMovementHealthAdapterIT`, `HealthSampleServiceIT`, `HealthSchemaIT`,
     `WearableCheckInBiomarkerSourceIT`, `WearableContractIT`, `WearableServiceIT`, `WearableSleepServiceIT`
   - **populators:** `ApnsDevicePopulator`, `DailyMetricPopulator`, `DatabasePopulator`, `HealthSamplePopulator`,

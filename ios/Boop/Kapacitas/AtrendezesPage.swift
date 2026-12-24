@@ -105,6 +105,9 @@ struct AtrendezesPage: View {
             NKBare("Ebből tanulok", hue: kapacitasHue, glyph: "spark-deep") {
                 NKList(kapacitasPatternRows(week.patterns), hue: kapacitasHue)
             }
+        } else if let line = kapacitasPatternsWaitLine(week) {
+            // the block keeps its place while there is nothing to show: what it has of what it needs (mezo-r36n9.526)
+            NKBare("Ebből tanulok", hue: kapacitasHue, glyph: "spark-deep") { NKNote(line, hue: kapacitasHue) }
         }
         NKActions([NKAction(glyph: "repeat-deep", title: "Kérek más javaslatot", primary: true,
                             action: { Task { await store.regenerate(monday: monday) } })]

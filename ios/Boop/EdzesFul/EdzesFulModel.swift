@@ -93,6 +93,9 @@ struct EdzesFulLoad: Equatable, Identifiable {
     var high: Int
     var top: Int
     var accessibility: String
+    /// While `calibrating`: the earlier weeks with a load, of the `weeksNeeded` the usual band needs (mezo-r36n9.526).
+    var learnedWeeks: Int? = nil
+    static let weeksNeeded = 3
 }
 
 /// One muscle group's load this week, gym and sport together (the server's body read, `SportBodyWeek`).

@@ -165,9 +165,8 @@ public interface BoopBriefMapper {
     io.mrkuhne.mezo.api.dto.BoopDay toDay(BoopDay day, int stepsGoal);
 
     /** Which pulse the week series and the pulse signal hold (mezo-r36n9.526). */
-    default io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum pulseKind(BoopDay d) {
-        return d.regen().nightPulse() ? io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.NIGHT
-            : io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.RESTING;
+    default String pulseKind(BoopDay d) {
+        return d.regen().nightPulse() ? "night" : "resting";
     }
 
     default List<BoopMetric> metrics(BoopDay d, Scores s, Verdicts v, int stepsGoal) {

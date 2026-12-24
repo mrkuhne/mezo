@@ -206,10 +206,12 @@ enum EdzesFulBuild {
 
     static func dial(_ title: String, value: Int, history: [Int]) -> EdzesFulLoad {
         let past = Array(history.filter { $0 > 0 }.suffix(4))
-        guard past.count >= 3 else {
+        guard past.count >= EdzesFulLoad.weeksNeeded else {
             return EdzesFulLoad(title: title, status: .calibrating, value: value, low: 0, high: 0,
                                 top: max(10, roundUp(Double(value) * 1.35)),
-                                accessibility: "\(title) terhelés \(value), még tanulom a szokásod")
+                                accessibility: "\(title) terhelés \(value), még tanulom a szokásod: "
+                                    + "\(past.count) megvan a \(EdzesFulLoad.weeksNeeded) hét közül",
+                                learnedWeeks: past.count)
         }
         let mean = Double(past.reduce(0, +)) / Double(past.count)
         let low = Int((mean * 0.8).rounded()), high = Int((mean * 1.3).rounded())

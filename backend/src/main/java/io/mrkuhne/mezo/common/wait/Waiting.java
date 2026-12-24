@@ -17,9 +17,22 @@ import java.util.List;
  */
 public record Waiting(State state, List<Count> counts) {
 
-    public enum State { COLLECTING, NO_FINDING }
+    /** {@code wire} is the contract's value (an open string there, so an older phone survives a new one). */
+    public enum State {
+        COLLECTING("collecting"), NO_FINDING("noFinding");
 
-    /** The thing counted; {@code wire} is the contract's enum value. */
+        private final String wire;
+
+        State(String wire) {
+            this.wire = wire;
+        }
+
+        public String wire() {
+            return wire;
+        }
+    }
+
+    /** The thing counted; {@code wire} is the contract's value. */
     public enum Unit {
         NIGHT("night"), DAY("day"), CLOSED_DAY("closedDay"), TRAINING_DAY("trainingDay"), WEIGH_IN("weighIn"),
         MEASUREMENT("measurement"), REPETITION("repetition"), PREDICTION("prediction"), WEEK("week"),
@@ -77,10 +90,9 @@ public record Waiting(State state, List<Count> counts) {
     public WaitProgress toDto() {
         List<WaitCount> out = new ArrayList<>(counts.size());
         for (Count c : counts) {
-            out.add(new WaitCount(c.have(), c.need(), WaitCount.UnitEnum.fromValue(c.unit().wire())));
+            out.add(new WaitCount(c.have(), c.need(), c.unit().wire()));
         }
-        return new WaitProgress(state == State.COLLECTING ? WaitProgress.StateEnum.COLLECTING
-            : WaitProgress.StateEnum.NO_FINDING, out);
+        return new WaitProgress(state.wire(), out);
     }
 
     /** Null-safe {@link #toDto()} for a mapper. */

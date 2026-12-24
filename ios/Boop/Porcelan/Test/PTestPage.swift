@@ -110,6 +110,10 @@ struct PTestPage: View {
                         } else {
                             Text(h.headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if let wait = h.wait {
+                                // the ring's place while the usual ranges are learned: what there is of what it needs
+                                PCWaitLine(wait, sentence: TestState.Hero.waitSentence, hue: .recovery)
+                            }
                         }
                         if !h.off.isEmpty {
                             ViewThatFits(in: .horizontal) {
@@ -128,7 +132,9 @@ struct PTestPage: View {
             }
             .accessibilityElement(children: .ignore)
             // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
-            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés" : "Egészségfigyelő: \(h.headline). \(h.sentence)"
+            .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés"
+                                : h.wait.map { "Egészségfigyelő: \(h.headline). " + PCWaitWords.spoken(title: nil, state: .init($0), sentence: TestState.Hero.waitSentence) }
+                                ?? "Egészségfigyelő: \(h.headline). \(h.sentence)"
                                 + (h.dial.map { " \($0.normal) a \($0.checked) értékből normál." } ?? "")
                                 + (h.off.isEmpty ? "" : " Eltér: \(h.off.joined(separator: ", "))."))
             if h.connect {

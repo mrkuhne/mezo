@@ -43,4 +43,30 @@ class BoopRuleVerdictsTest {
         assertThat(tip).startsWith("Következik: Tízórai, 10:30.");
         assertThat(tip).doesNotContain("Ebéd");
     }
+
+    /** A ring-only day is judged by the night's pulse: the fallback words must not call it resting (mezo-r36n9.526). */
+    @Test
+    void theNightPulseIsNeverCalledResting() {
+        BoopDay watch = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:00"), 4000, List.of());
+        BoopDay ring = watch.withRegen(new BoopDay.RegenInputs(List.of(), List.of(), null, null, true));
+        Scores s = scores.compute(ring, LocalTime.of(8, 0));
+
+        BoopVerdictWriter.Verdicts words = rules.write(ring, s, LocalTime.of(8, 0));
+
+        assertThat(words.pulzus().headline() + " " + words.pulzus().sentence())
+            .doesNotContainIgnoringCase("nyugalmi").doesNotContain("nyugalomban").containsIgnoringCase("éjszaka");
+        assertThat(words.brief()).filteredOn(l -> "heart".equals(l.link())).hasSize(1)
+            .allSatisfy(l -> assertThat(l.text()).doesNotContainIgnoringCase("nyugalmi").containsIgnoringCase("éjszakai"));
+    }
+
+    @Test
+    void theRestingPulseKeepsItsName() {
+        BoopDay watch = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:00"), 4000, List.of());
+        Scores s = scores.compute(watch, LocalTime.of(8, 0));
+
+        BoopVerdictWriter.Verdicts words = rules.write(watch, s, LocalTime.of(8, 0));
+
+        assertThat(words.brief()).filteredOn(l -> "heart".equals(l.link())).hasSize(1)
+            .allSatisfy(l -> assertThat(l.text()).containsIgnoringCase("nyugalmi").doesNotContainIgnoringCase("éjszakai"));
+    }
 }

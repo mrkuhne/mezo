@@ -53,11 +53,21 @@ struct PSzokasHabitPage: View {
         return 0
     }
 
+    private var estimateSentence: String {
+        "\(waitNumberWord(formation?.minReps ?? 5)) ismétlés után megbecsülöm, mikor válik szokássá."
+    }
+
+    /// While the estimate has too few repetitions: what there is of what it needs (mezo-r36n9.526).
+    private var estimateWait: WaitProgress? {
+        guard loaded, let f = formation, f.automaticityPct == nil || f.reps < f.minReps, f.minReps > 0 else { return nil }
+        return .collecting(have: f.reps, need: f.minReps, .repetition)
+    }
+
     private var estimateLine: String {
         guard loaded else { return "Számolom…" }
         guard let f = formation else { return "Most nem értem el a becslést." }
         if f.automaticityPct == nil || f.reps < f.minReps {
-            return "Még gyűlik az adat: \(max(1, f.minReps - f.reps)) ismétlés a becslésig."
+            return "\(min(f.reps, f.minReps)) megvan \(PCWaitWords.article(f.minReps)) \(f.minReps) ismétlés közül. \(estimateSentence)"
         }
         if stage == 3 { return "Beérett: magától megy. Láncolj rá újat." }
         if let lo = f.weeksLo, let hi = f.weeksHi {
@@ -82,8 +92,12 @@ struct PSzokasHabitPage: View {
                         .font(PCFont.display(22, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                         .fixedSize(horizontal: false, vertical: true)
                     stages
-                    Text(estimateLine).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+                    if let wait = estimateWait {
+                        PCWaitLine(wait, sentence: estimateSentence, hue: h)
+                    } else {
+                        Text(estimateLine).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

@@ -20733,9 +20733,10 @@ components:
       properties:
         state:
           type: string
-          enum:
-            - collecting
-            - noFinding
+          description: >-
+            collecting | noFinding. Deliberately an open string, not an enum: a
+            client that meets a value it does not know shows nothing instead of
+            failing to read the whole response.
         counts:
           type: array
           items:
@@ -20756,18 +20757,11 @@ components:
           minimum: 1
         unit:
           type: string
-          enum:
-            - night
-            - day
-            - closedDay
-            - trainingDay
-            - weighIn
-            - measurement
-            - repetition
-            - prediction
-            - week
-            - shortNight
-            - otherNight
+          description: >-
+            night | day | closedDay | trainingDay | weighIn | measurement |
+            repetition | prediction | week | shortNight | otherNight. An open
+            string for the same reason as state: an unknown unit shows the bare
+            have / need.
     SystemMessage:
       type: object
       description: >
@@ -43143,13 +43137,13 @@ components:
             nullable: true
         pulseKind:
           type: string
-          enum:
-            - resting
-            - night
           description: >-
-            Which pulse restingHrWeek and the pulse signal hold: the resting
-            pulse, or the night's own pulse when the device writes no resting
-            pulse (a ring). Absent = resting.
+            Which pulse restingHrWeek and the pulse signal hold: `resting` (the
+            resting pulse) or `night` (the night's own pulse, when the device
+            writes no resting pulse: a ring). Absent = resting. An open string
+            on purpose (like WaitProgress.state): a reader treats a value it
+            does not know as resting, so a later kind never fails an installed
+            app's brief.
         hrToday:
           $ref: '#/components/schemas/BoopHrToday'
         steps:

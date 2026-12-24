@@ -77,6 +77,9 @@ struct PRutinPartPage: View {
     @State private var summary: EvadAdherence?
     private var dates: [String] { PRutinLines.lastSeven(today: evadYMD(BoopClock.now())) }
 
+    /// The sleep-and-food note just arrived after he saw its place waiting: it wears the small „új" mark once.
+    @State private var shortNightIsNew = false
+
     var body: some View {
         PRutinBackPage(title: part.title, onClose: { dismiss() }) {
             if let o = store?.overview {
@@ -86,11 +89,21 @@ struct PRutinPartPage: View {
                 case .alvas: alvas(o)
                 case .suly: suly(o)
                 }
-                ForEach(o.insights.filter { PRutinPart.of(insight: $0.key) == part }, id: \.key) {
-                    PCAtlasNote(title: $0.title, text: $0.body)
+                if part == .alvas, let wait = PRutinLines.shortNightWait(o) {
+                    // the place of the sleep-and-food note while it is not there yet (mezo-r36n9.526)
+                    PCWaitTile(symbol: "moon.zzz.fill", hue: part.hue, title: "Alvás és étel", wait: wait,
+                               sentence: "Figyelem, másképp eszel-e egy rövid éjszaka után.")
+                }
+                ForEach(o.insights.filter { PRutinPart.of(insight: $0.key) == part }, id: \.key) { insight in
+                    if shortNightIsNew, insight.key == "short_night_intake" {
+                        PCNewMark().frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    PCAtlasNote(title: insight.title, text: insight.body)
                 }
             }
         }
+        .pNewMark("rutin.shortNight", waiting: part == .alvas ? store?.overview.flatMap(PRutinLines.shortNightState) : nil,
+                  isNew: $shortNightIsNew)
         .task {
             guard part != .suly, let d = dates.first, let e = dates.last else { return }
             if let r = try? await store?.client?.adherence(from: d, to: e) { days = r.days; summary = r.summary }
@@ -294,6 +307,10 @@ struct PRutinPartPage: View {
                 VStack(alignment: .leading, spacing: 12) {
                     // the pace is always said (the old hero's pill), also when the points are too few to draw
                     PCStatusPill(PRutinLines.pace(o.head.status), hue: part.hue)
+                    if let wait = w.paceWait, wait.state == .collecting, wait.isShort {
+                        // what the verdict still needs: the weigh-ins there are of the four (mezo-r36n9.526)
+                        PCWaitLine(wait, sentence: PRutinLines.paceWaitSentence(wait), hue: part.hue)
+                    }
                     if w.series.count + w.projection.count > 1 {
                         PRutinWeightChart(series: w.series, projection: w.projection, target: target, band: band,
                                           start: o.season.startDate, end: o.season.endDate, weeks: o.head.weeks, hue: part.hue)

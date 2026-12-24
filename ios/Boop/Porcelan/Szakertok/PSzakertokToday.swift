@@ -237,7 +237,7 @@ struct PSzkCard: View {
         } else {
             headline("Még gyűjtöm hozzá az adatot")
             if let s = card.dataStatus {
-                PSzkProgress(text: "\(s.best) nap \(PSzk.aBol(s.needed))", done: s.best, total: s.needed, hue: .recovery)
+                PCWaitLine(WaitProgress.collecting(have: s.best, need: s.needed, .day), hue: .recovery)
             }
             Spacer(minLength: 0)
             if let onCheckin {

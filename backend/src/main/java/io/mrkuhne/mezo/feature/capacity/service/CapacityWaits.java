@@ -24,7 +24,8 @@ public final class CapacityWaits {
 
     /**
      * The week page's „Ebből tanulok": null when a pattern is shown; while the base is still learned the same two
-     * counts as the day's; once it is learned and nothing was found, {@code noFinding}. The learning state is the one
+     * counts as the day's; once it is learned and nothing was found, {@code noFinding}; null too while the
+     * day still learns with both counts complete. The learning state is the one
      * of the week's latest day up to {@code today} (the first day for a week that lies ahead).
      */
     public static Waiting patterns(List<CapacityDay> week, boolean anyPattern, CapacityProperties p, LocalDate today) {
@@ -37,6 +38,10 @@ public final class CapacityWaits {
             return Waiting.noFinding();
         }
         Waiting learning = learning(ref.fullDays(), ref.labelledDays(), p);
-        return learning != null ? learning : Waiting.noFinding();
+        if (learning != null) {
+            return learning;
+        }
+        // counts complete but the day still learns (no usable base yet): nothing honest to count or to conclude
+        return ref.tanulo() ? null : Waiting.noFinding();
     }
 }

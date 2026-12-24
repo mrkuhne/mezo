@@ -186,6 +186,10 @@ struct PHetiTanulasPage: View {
                     Text("Még nem tanultam").font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                     Text("Addig a képletből számolom az alapodat. Ha összegyűlik elég jól felírt nap, hétfőnként megmutatom, mit tanultam.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                    if let usable28 {
+                        PCWaitLine(WaitProgress.collecting(have: usable28, need: 10, .day),
+                                   sentence: PTestadatokPage.learnedBaseSentence, hue: hue).padding(.top, 4)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }

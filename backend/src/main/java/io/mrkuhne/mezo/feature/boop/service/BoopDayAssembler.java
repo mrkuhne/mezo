@@ -331,8 +331,9 @@ public class BoopDayAssembler {
 
     private Training training(UUID user, LocalDate date, ZoneId zone) {
         List<LoggedSession> logged = loggedSessions.loggedSessions(user, date, date, zone);
-        List<WearableWorkoutEntity> workouts = wearableWorkouts
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date);
+        // one session a ring also recorded is one workout: its copy must not tick a second slot
+        List<WearableWorkoutEntity> workouts = WorkoutOverlap.distinct(wearableWorkouts
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date));
         BoopDay.Session planned = session(user, date);
         // One Health workout ticks one occurrence at most, across both layers (gym first, then sport in clock order).
         java.util.Set<WearableWorkoutEntity> used = new java.util.HashSet<>();

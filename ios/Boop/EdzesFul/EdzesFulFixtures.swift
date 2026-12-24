@@ -69,7 +69,8 @@ enum EdzesFulFixture {
                              accessibility: "Kardió terhelés 342, optimális 280 és 410 között"),
                 EdzesFulLoad(title: "Izom", status: hasMezo ? .high : .calibrating, value: hasMezo ? 518 : 0,
                              low: 300, high: 460, top: 640,
-                             accessibility: "Izom terhelés 518, magas, optimális 300 és 460 között"),
+                             accessibility: "Izom terhelés 518, magas, optimális 300 és 460 között",
+                             learnedWeeks: hasMezo ? nil : 1),
             ],
             muscles: muscles.map { m in
                 EdzesFulMuscle(name: m.0, tokens: m.4, level: m.1, gymShare: m.2, sportShare: m.3,

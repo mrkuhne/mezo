@@ -64,6 +64,9 @@ struct RootView: View {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
+            } else if UserDefaults.standard.bool(forKey: "previewWait") {
+                // The shared waiting tile in every state (mezo-r36n9.526).
+                PWaitGallery()
             } else if let what = UserDefaults.standard.string(forKey: "previewTobbi") {
                 // The new look's Aznapi mozgás page and Egyedi edzés list in every state (mezo-r36n9.421.75).
                 PTobbiPreviewRoot(what: what)

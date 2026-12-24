@@ -180,7 +180,8 @@ public class BoopRegeneracio {
         if (today == null) {
             detail = night ? "Az éjszakáról még nem jött pulzus" : "Ma még nem jött pulzus az órádról";
         } else if (z == null) {
-            detail = "Még tanulom a szokásosat (" + history.size() + "/" + MIN_PULSE_READINGS + " nap)";
+            detail = "Még tanulom a szokásosat (" + history.size() + "/" + MIN_PULSE_READINGS
+                + (night ? " éjszaka)" : " nap)");
         } else if (Math.abs(z) < 0.25) {
             detail = "A szokásos körül";
         } else {

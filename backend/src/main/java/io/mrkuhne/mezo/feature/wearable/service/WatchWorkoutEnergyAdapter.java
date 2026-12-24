@@ -27,11 +27,21 @@ public class WatchWorkoutEnergyAdapter implements WatchWorkoutEnergyPort {
     @Override
     public Optional<Integer> watchKcal(UUID userId, LocalDate date, LoggedSession session) {
         List<LoggedSession> candidates = List.of(session);
-        return WorkoutOverlap.distinct(workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date)).stream()
+        return best(workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date),
+            w -> reconciler.match(new WorkoutReconciler.HealthWorkout(w.getActivityType(), w.getStartAt(),
+                w.getEndAt(), w.getKcal(), w.getAvgHr()), candidates).isPresent());
+    }
+
+    /**
+     * The figure of the rows that are this session. They are picked first and only then reduced to one per
+     * overlapping group: another activity recorded over the same window (a run beside a strength session) must not
+     * win the group and leave the session without a figure.
+     */
+    static Optional<Integer> best(List<WearableWorkoutEntity> rows, java.util.function.Predicate<WearableWorkoutEntity> isThisSession) {
+        List<WearableWorkoutEntity> mine = rows.stream()
             .filter(w -> w.getKcal() != null && w.getKcal() > 0)
-            .filter(w -> reconciler.match(new WorkoutReconciler.HealthWorkout(w.getActivityType(), w.getStartAt(),
-                w.getEndAt(), w.getKcal(), w.getAvgHr()), candidates).isPresent())
-            .map(WearableWorkoutEntity::getKcal)
-            .max(Integer::compare);
+            .filter(isThisSession)
+            .toList();
+        return WorkoutOverlap.distinct(mine).stream().map(WearableWorkoutEntity::getKcal).max(Integer::compare);
     }
 }

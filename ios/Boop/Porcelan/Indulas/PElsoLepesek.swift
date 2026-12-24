@@ -158,25 +158,26 @@ struct PMaElsoLepesek: View {
     }
 }
 
-/// The learning indicator of the empty Ma card: the nights seen, drawn against the 14 the first connection needs.
+/// The learning line of the empty Ma card: the nights seen so far and what is being watched. No target number: nothing
+/// happens at a fixed night, so none is promised (mezo-r36n9.526). A count shows only when a real rule is counting
+/// (`wait`, the check-in's own hypothesis).
 struct PMaTanulas: View {
     let nights: Int
-    var needed = 14
+    var wait: WaitProgress? = nil
+    static let sentence = "Figyelem, hogyan függ össze az alvásod a napjaiddal."
+
     var body: some View {
+        let seen = "\(nights) éjszakát láttam eddig."
         VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text("\(min(nights, needed))").font(PCFont.number(30, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
-                Text("/ \(needed) éjszaka").font(PCFont.body).foregroundStyle(PC.ink2)
+            Text(seen).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            if let wait {
+                PCWaitLine(wait, sentence: Self.sentence, hue: .recovery)
+            } else {
+                Text(Self.sentence).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             }
-            HStack(spacing: 4) {
-                ForEach(0..<needed, id: \.self) { i in
-                    Capsule().fill(i < nights ? PC.action : PC.ink3.opacity(0.18)).frame(height: 8)
-                }
-            }
-            Text("A 14. éjszaka után mutatom az első összefüggést az alvásod és a napjaid között.")
-                .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
         }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(nights) éjszakát láttam a 14-ből. A 14. éjszaka után mutatom az első összefüggést.")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(wait.map { seen + " " + PCWaitWords.spoken(title: nil, state: .init($0), sentence: Self.sentence) }
+                            ?? "\(seen) \(Self.sentence)")
     }
 }

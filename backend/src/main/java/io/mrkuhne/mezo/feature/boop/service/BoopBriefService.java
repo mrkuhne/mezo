@@ -339,6 +339,8 @@ public class BoopBriefService {
             + (r == null ? "" : "|regen:" + (r.score() == null ? "none" : live.state()) + ","
                 + r.state().name().toLowerCase(java.util.Locale.ROOT) + "," + (r.warning() == null ? "n" : "y")
                 + "," + (r.pulzus() != null ? "pulse" : d.restingHr() != null ? "learning" : "nopulse")
+                // the words name the pulse's kind; appended only for the night's, so a watch day's hash is unchanged
+                + (d.regen().nightPulse() ? "@night" : "")
                 + "," + checkinDirection(r)));
     }
 

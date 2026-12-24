@@ -63,4 +63,12 @@ class CapacityWaitsTest {
         assertThat(w.counts()).isEmpty();
         assertThat(CapacityWaits.patterns(List.of(), false, P, MONDAY).state()).isEqualTo(Waiting.State.NO_FINDING);
     }
+
+    /** Counts complete but the base is still the default one (no usable demand yet): not "nothing found". */
+    @Test
+    void patternsSayNothing_whileTheDayIsStillLearningForAnotherReason() {
+        CapacityDay stillLearning = new CapacityDay(MONDAY, "rendben", 0.8, true, DAYS, LABELS, true, null, null, "");
+
+        assertThat(CapacityWaits.patterns(List.of(stillLearning), false, P, MONDAY)).isNull();
+    }
 }

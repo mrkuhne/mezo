@@ -308,9 +308,12 @@ public struct EvadWeight: Codable, Equatable, Sendable {
     public let band: EvadBand?
     public let kgPerWeek: Double?
     public let paceVerdict: String?
+    /// Weigh-ins of the four the pace needs, only while they are short (mezo-r36n9.526); nil from an older server.
+    public let paceWait: WaitProgress?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        paceWait = WaitProgress.read(c, .paceWait)
         series = try c.decodeIfPresent([EvadWeightPoint].self, forKey: .series) ?? []
         projection = try c.decodeIfPresent([EvadWeightPoint].self, forKey: .projection) ?? []
         trendKg = try c.decodeIfPresent(Double.self, forKey: .trendKg)
@@ -495,9 +498,13 @@ public struct EvadOverview: Codable, Equatable, Sendable {
     public let upcoming: [EvadUpcoming]
     /// S3 — next week's menu state; nil without a weekly menu (or from an older server).
     public let menu: EvadMenuStatus?
+    /// What the sleep-and-food link still waits for, or that nothing was found (mezo-r36n9.526); nil once the
+    /// link exists, and from an older server.
+    public let shortNightWait: WaitProgress?
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
+        shortNightWait = WaitProgress.read(c, .shortNightWait)
         season = try c.decode(EvadSeason.self, forKey: .season)
         head = try c.decode(EvadHead.self, forKey: .head)
         map = try c.decode(EvadMap.self, forKey: .map)

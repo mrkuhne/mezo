@@ -2,7 +2,6 @@ package io.mrkuhne.mezo.common.wait;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.api.dto.WaitCount;
 import io.mrkuhne.mezo.api.dto.WaitProgress;
 import io.mrkuhne.mezo.common.wait.Waiting.Unit;
 import org.junit.jupiter.api.Test;
@@ -24,23 +23,23 @@ class WaitingTest {
     }
 
     @Test
-    void everyUnitHasAWireValueTheContractKnows() {
-        for (Unit u : Unit.values()) {
-            assertThat(WaitCount.UnitEnum.fromValue(u.wire())).isNotNull();
-        }
-        assertThat(WaitCount.UnitEnum.values()).hasSameSizeAs(Unit.values());
+    void theWireValuesAreTheOnesThePhoneKnows() {
+        assertThat(java.util.Arrays.stream(Unit.values()).map(Unit::wire)).containsExactly("night", "day", "closedDay",
+            "trainingDay", "weighIn", "measurement", "repetition", "prediction", "week", "shortNight", "otherNight");
+        assertThat(Waiting.State.COLLECTING.wire()).isEqualTo("collecting");
+        assertThat(Waiting.State.NO_FINDING.wire()).isEqualTo("noFinding");
     }
 
     @Test
     void theWireShapeCarriesStateAndCounts() {
         WaitProgress dto = Waiting.collecting(Waiting.count(3, 7, Unit.NIGHT)).toDto();
 
-        assertThat(dto.getState()).isEqualTo(WaitProgress.StateEnum.COLLECTING);
+        assertThat(dto.getState()).isEqualTo("collecting");
         assertThat(dto.getCounts()).hasSize(1);
         assertThat(dto.getCounts().getFirst().getHave()).isEqualTo(3);
         assertThat(dto.getCounts().getFirst().getNeed()).isEqualTo(7);
-        assertThat(dto.getCounts().getFirst().getUnit()).isEqualTo(WaitCount.UnitEnum.NIGHT);
-        assertThat(Waiting.noFinding().toDto().getState()).isEqualTo(WaitProgress.StateEnum.NO_FINDING);
+        assertThat(dto.getCounts().getFirst().getUnit()).isEqualTo("night");
+        assertThat(Waiting.noFinding().toDto().getState()).isEqualTo("noFinding");
         assertThat(Waiting.noFinding().toDto().getCounts()).isEmpty();
         assertThat(Waiting.dto(null)).isNull();
     }

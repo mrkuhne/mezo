@@ -44,8 +44,30 @@ public func verdictLine(_ c: Components.Schemas.BoopCapacity) -> (word: String, 
     }
     let given = c.reason.trimmingCharacters(in: .whitespacesAndNewlines)
     let reason = c.calendarKnown ? c.reason : (given.isEmpty ? "naptár nélkül" : c.reason + " · naptár nélkül")
-    let learning = c.tanulo ? "Még tanulom, mennyit bírsz: \(c.labelledDays) napnyi adatom van." : nil
+    let learning = c.tanulo ? capacityLearningLine(c) : nil
     return (word, reason, learning)
+}
+
+/// The learning line: what there is of what the base needs when the server says so (mezo-r36n9.526), the older
+/// „N napnyi adatom van" otherwise. Never a countdown.
+public func capacityLearningLine(_ c: Components.Schemas.BoopCapacity) -> String {
+    guard let wait = c.learningProgress, wait.state == .collecting, !wait.counts.isEmpty else {
+        return "Még tanulom, mennyit bírsz: \(c.labelledDays) napnyi adatom van."
+    }
+    let counts = wait.counts.map { "\($0.have) / \($0.need) \(waitUnitWord($0.unit))".trimmingCharacters(in: .whitespaces) }
+    return "Még tanulom, mennyit bírsz: \(counts.joined(separator: ", ")). Addig az alvásodból és a naptáradból becsülök."
+}
+
+/// „Ebből tanulok" while no pattern is shown (mezo-r36n9.526): what the learning still needs, or that enough was
+/// looked at and nothing stood out. Nil when a pattern is shown, from an older server, and when every count is full.
+public func kapacitasPatternsWaitLine(_ week: KapacitasWeek) -> String? {
+    guard week.patterns.isEmpty, let wait = week.patternsWait, wait.isShort else { return nil }
+    switch wait.state {
+    case .noFinding: return "Megnéztem, egyelőre nem látok összefüggést."
+    case .collecting:
+        let counts = wait.counts.map { "\($0.have) / \($0.need) \(waitUnitWord($0.unit))".trimmingCharacters(in: .whitespaces) }
+        return (counts.isEmpty ? "" : counts.joined(separator: ", ") + ". ") + "Figyelem, mi szokott sok lenni neked."
+    }
 }
 
 private func kindWord(_ kind: String) -> String {

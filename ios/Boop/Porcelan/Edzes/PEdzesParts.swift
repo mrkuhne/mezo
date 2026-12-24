@@ -170,7 +170,14 @@ struct PEdzesHeted: View {
             VStack(alignment: .leading, spacing: 14) {
                 PCGroupHead("A heted")
                 PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: PEdzes.gym) {
-                    layout { ForEach(loads) { dial($0) } }
+                    VStack(alignment: .leading, spacing: 14) {
+                        layout { ForEach(loads) { dial($0) } }
+                        if loads.contains(where: { $0.status == .calibrating }) {
+                            // once for both dials: what the weeks are counted for (mezo-r36n9.526)
+                            Text("Három hét után a saját szokásos terhelésedhez mérlek.")
+                                .font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
                 }
             }
         }
@@ -193,7 +200,13 @@ struct PEdzesHeted: View {
                    band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high), size: 140, valueText: "\(l.value)",
                    accessibilityName: l.title)
             Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
-            if l.status != .optimal { PCStatusPill(st.text, hue: st.hue) }
+            if l.status == .calibrating, let weeks = l.learnedWeeks {
+                // the count in the place of the „Tanulom" pill: the weeks there are of the three the band needs
+                PCWaitLine(WaitProgress.collecting(have: weeks, need: EdzesFulLoad.weeksNeeded, .week),
+                           hue: cardio ? .protein : PEdzes.gym, stacked: true)
+            } else if l.status != .optimal {
+                PCStatusPill(st.text, hue: st.hue)
+            }
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)

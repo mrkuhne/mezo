@@ -84,6 +84,7 @@ struct PTestadatokPage: View {
     @State private var sheet: PTDSheet?
     @State private var toast: String?
     @State private var usable28: Int?
+    static let learnedBaseSentence = "Tíz jól felírt nap után a saját égetésedből számolok."
     @State private var diet: DietSettings?
     @State private var fuel: FuelSettings?
     @Environment(\.openPick) private var openPick
@@ -354,20 +355,19 @@ struct PTestadatokPage: View {
                 }
                 if latest != nil {
                     if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
-                } else {
-                    // the dots are the count (#292: the „7 / 10" text said it twice)
-                    HStack(spacing: 5) {
-                        ForEach(0..<10, id: \.self) { i in
-                            Circle().fill(i < (usable28 ?? 0) ? PC.better : PC.ink3.opacity(0.25)).frame(width: 12, height: 12)
-                        }
-                        Spacer(minLength: 0)
-                    }
+                } else if let usable28 {
+                    // the shared waiting line: the well-logged days there are of the ten the first learning needs;
+                    // not drawn while the count is unknown (still loading, or the read failed): never a false zero
+                    PCWaitLine(WaitProgress.collecting(have: usable28, need: 10, .day), sentence: Self.learnedBaseSentence,
+                               hue: .lavender)
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(latest == nil
-            ? "Tanult alap: még gyűjtöm a napokat\(usable28.map { ": \(min($0, 10)) / 10" } ?? ""). Az első tanuláshoz 4 hét alatt 10 jól felírt nap kell. Addig a képlet szerinti alapot használom."
+            ? (usable28.map { PCWaitWords.spoken(title: "Tanult alap", state: .collecting([PCWaitCount(have: $0, need: 10, unit: "nap")]),
+                                                  sentence: Self.learnedBaseSentence) } ?? "Tanult alap: még nincs.")
+                + " Addig a képlet szerinti alapot használom."
             : spoken)
     }
 

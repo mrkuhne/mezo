@@ -45,6 +45,25 @@ enum PRutin {
 
     /// The pace word, as the old page says it.
     static func pace(_ status: String) -> String { RutinPage.pace(status) }
+
+    /// The sleep-and-food place while its note is missing: what it still waits for, or that nothing was found.
+    /// Nil once the note exists, from an older server, and for a wait whose counts are all full.
+    static func shortNightWait(_ o: EvadOverview) -> WaitProgress? {
+        guard !o.insights.contains(where: { $0.key == "short_night_intake" }), let w = o.shortNightWait, w.isShort else { return nil }
+        return w
+    }
+
+    /// Under the weight pace while it waits: the rule's own number, and words that fit a cut, a bulk and a hold.
+    static func paceWaitSentence(_ wait: WaitProgress) -> String {
+        "\(waitNumberWord(wait.counts.first?.need ?? 4)) mérés után megmondom, a terv szerint haladsz-e."
+    }
+
+    /// For the „új" mark: true = the place shows its tile (a count, or „nem látok összefüggést"), false = its note is
+    /// there, nil = neither (nothing to remember).
+    static func shortNightState(_ o: EvadOverview) -> Bool? {
+        if o.insights.contains(where: { $0.key == "short_night_intake" }) { return false }
+        return shortNightWait(o) != nil ? true : nil
+    }
 }
 
 /// The Rutin's four parts: each a tile on the page and a page of its own (owner, 2026-12-21: „tudjak nézni infot ha

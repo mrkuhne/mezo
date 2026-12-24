@@ -127,6 +127,17 @@ class BoopBriefHashTest {
             new BoopRegeneracio.Result(forma, state, 2, List.of(), warning, null));
     }
 
+    /** The words name the pulse's kind, so a day that turns from the night's pulse to the resting one gets new words. */
+    @Test
+    void thePulseKindMovesTodaysHash() {
+        BoopDay watch = BoopBriefFixtures.day(null, null, List.of());
+        BoopDay ring = watch.withRegen(new BoopDay.RegenInputs(List.of(), List.of(), null, null, true));
+        BoopScores.Scores s = live(new BoopTerheles.Terheles(50, 45, 75, "in"), 80, BoopRegeneracio.State.OK, null);
+
+        org.assertj.core.api.Assertions.assertThat(BoopBriefService.inputHash(ring, LocalTime.of(9, 0), null, s))
+            .isNotEqualTo(BoopBriefService.inputHash(watch, LocalTime.of(9, 0), null, s));
+    }
+
     @Test
     void regeneracioRefreshesTheWordsOnlyWhenItsMeaningChanges() {
         BoopDay d = BoopBriefFixtures.day(null, 4000, List.of());

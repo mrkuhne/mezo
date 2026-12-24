@@ -163,6 +163,12 @@ struct PTMetricGroup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PC.gap) {
             PCGroupHead(group.title)
+            if let wait = group.wait {
+                // its own well above the cards: a carousel is never inside a card
+                PCWell(padding: 14) {
+                    PCWaitLine(wait, sentence: group.waitSentence, hue: .recovery).frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
             if group.metrics.contains(where: \.measured) {
                 PCCarousel(items: group.metrics, pageWidthFraction: 0.78) { PTMetricTile(metric: $0) }
             } else {

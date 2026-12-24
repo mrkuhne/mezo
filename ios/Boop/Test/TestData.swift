@@ -131,10 +131,14 @@ private func testHero(_ s: BodySummary?, load: TestLoad, inputs: BodyInputs) -> 
                      sentence: "Kapcsold össze az Egészség appal, és az órád méréseit itt látod a saját szokásodhoz mérve.",
                      dial: nil, off: [], tone: .nodata, connect: true)
     case .ready:
-        let learning = inputs.vitals.values.contains { $0.calibrating != nil && !$0.series.compactMap { $0 }.isEmpty }
-        return learning
-            ? .init(headline: "Még tanulom a szokásodat", sentence: "Egy hét mérés után látom, mi a szokásos neked.",
-                    dial: nil, off: [], tone: .nodata, connect: false)
+        // the vital that is furthest along says how far the learning is
+        let learning = inputs.vitals.values.filter { !$0.series.compactMap { $0 }.isEmpty }.compactMap(\.calibrating)
+            .max { $0.have < $1.have }
+        return learning != nil
+            ? .init(headline: "Még tanulom a szokásodat",
+                    sentence: learning.map { "\(min($0.have, $0.need)) / \($0.need) nap. " + TestState.Hero.waitSentence } ?? "",
+                    dial: nil, off: [], tone: .nodata, connect: false,
+                    wait: learning.map { .collecting(have: $0.have, need: $0.need, .day) })
             : .init(headline: "Ma még nincs friss mérés", sentence: "Ha az óra szinkronizált, itt látod, a szokásos sávodban vagy-e.",
                     dial: nil, off: [], tone: .nodata, connect: false)
     }
@@ -190,12 +194,21 @@ private func testWeight(_ w: WeightReading, problem: Bool, age: String?) -> Test
                  latestWhen: when, latestDelta: delta, toGoal: toGoal, note: note)
 }
 
+/// The body composition's measurements of those its usual range needs, while a measured value is still learned.
+func compositionWait(_ i: BodyInputs) -> WaitProgress? {
+    [SparseKind.bodyFat, .leanMass].compactMap { i.sparse[$0] }
+        .filter { $0.latest != nil && $0.status == .calibrating }.compactMap(\.calibrating)
+        .max { $0.have < $1.have }
+        .map { .collecting(have: $0.have, need: $0.need, .measurement) }
+}
+
 private func testGroups(_ i: BodyInputs, load: TestLoad) -> [TestState.Group] {
     [
         .init(id: "comp", title: "Testösszetétel", empty: "A mérleged testzsír- és izomtömeg-mérései itt jelennek meg.",
               metrics: [sparseMetric(.bodyFat, i.sparse[.bodyFat], icon: "drop.fill", title: "Testzsír", unit: "%", hue: VK.regen),
                         sparseMetric(.leanMass, i.sparse[.leanMass], icon: "figure.strengthtraining.traditional",
-                                     title: "Izomtömeg", unit: "kg", hue: VK.regen)]),
+                                     title: "Izomtömeg", unit: "kg", hue: VK.regen)],
+              wait: compositionWait(i), waitSentence: "Öt mérés után mutatom, merre tart a tested összetétele."),
         .init(id: "heart", title: "Szív és légzés", empty: "Az órád éjszakai mérései itt jelennek meg.",
               metrics: [vitalMetric(.restingHr, i.vitals[.restingHr], icon: "heart.fill", hue: VK.terheles, load: load),
                         vitalMetric(.hrv, i.vitals[.hrv], icon: "waveform.path.ecg", hue: VK.regen, load: load),
@@ -251,7 +264,7 @@ private func sparseMetric(_ k: SparseKind, _ r: SparseReading?, icon: String, ti
         guard let r, r.latest != nil else { return .none }
         if !r.fresh, let age = r.ageDays { return .stale("\(age) napja mérve") }
         switch r.status {
-        case .calibrating: return r.calibrating.map { .learning($0.have, $0.need) } ?? .none
+        case .calibrating: return r.calibrating.map { .learning($0.have, $0.need, unit: "mérés") } ?? .none
         case let s: return verdict(s, above: above)
         }
     }()

@@ -50,7 +50,8 @@ final class CapacityReasonFacts {
         boolean lowers = f.effect() < 0;
         return switch (f.key()) {
             case "sleep" -> "rövid éjszaka";
-            case "rhr" -> "magas nyugalmi pulzus";
+            // the factor's own name: „Nyugalmi pulzus", or „Éjszakai pulzus" on a ring-only day
+            case "rhr" -> "magas " + f.label().toLowerCase(java.util.Locale.ROOT);
             case "hrv" -> "alacsony HRV";
             case "yesterday" -> "terhes tegnap";
             case "fuel" -> "kevés evés tegnap";

@@ -165,10 +165,14 @@ public struct Brief: Sendable, Equatable {
         public let sleepTargetMin: Int?
         public let contributors: [Contributor]
 
+        /// Earlier pulse readings of the seven the usual value needs, only while they are short (mezo-r36n9.526).
+        public let pulseWait: WaitProgress?
+
         public init(state: State, usedSignals: Int, possibleSignals: Int, warning: String? = nil, sleepWeekAvgMin: Int? = nil,
-                    sleepTargetMin: Int? = nil, contributors: [Contributor]) {
+                    sleepTargetMin: Int? = nil, contributors: [Contributor], pulseWait: WaitProgress? = nil) {
             self.state = state; self.usedSignals = usedSignals; self.possibleSignals = possibleSignals; self.warning = warning
             self.sleepWeekAvgMin = sleepWeekAvgMin; self.sleepTargetMin = sleepTargetMin; self.contributors = contributors
+            self.pulseWait = pulseWait
         }
     }
 
@@ -194,9 +198,13 @@ public struct Brief: Sendable, Equatable {
             public init(percent: Int, state: State) { self.percent = percent; self.state = state }
         }
 
-        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State, personal: Bool? = nil, week: Week? = nil) {
+        /// Training days of the six the week comparison needs, only while `week` is nil (mezo-r36n9.526).
+        public let weekWait: WaitProgress?
+
+        public init(score: Int?, targetMin: Int?, targetMax: Int?, state: State, personal: Bool? = nil, week: Week? = nil,
+                    weekWait: WaitProgress? = nil) {
             self.score = score; self.targetMin = targetMin; self.targetMax = targetMax; self.state = state
-            self.personal = personal; self.week = week
+            self.personal = personal; self.week = week; self.weekWait = weekWait
         }
     }
 
@@ -231,7 +239,7 @@ extension Brief {
                           sleepingHr: s.sleepingHr)
                 },
                 bedtimeTarget: d.bedtimeTarget, deepSleepWeek: d.deepSleepWeek, restingHrWeek: d.restingHrWeek,
-                nightPulse: d.pulseKind == .night,
+                nightPulse: d.pulseKind == "night",
                 hrToday: d.hrToday.map { HrToday(min: $0.min, avg: $0.avg, max: $0.max) },
                 steps: d.steps, stepsGoal: d.stepsGoal, activeKcal: d.activeKcal,
                 session: d.session.map { s in
@@ -262,7 +270,8 @@ extension Brief {
                          personal: $0.personal,
                          week: $0.week.map(\.value1).flatMap { w in
                              Terheles.Week.State(rawValue: w.state.rawValue).map { Terheles.Week(percent: w.percent, state: $0) }
-                         })
+                         },
+                         weekWait: WaitProgress($0.weekWait?.value1))
             },
             regeneracio: b.regeneracio.map(\.value1).map { r in
                 Regeneracio(state: Regeneracio.State(rawValue: r.state.rawValue) ?? .nodata, usedSignals: r.usedSignals,
@@ -270,7 +279,8 @@ extension Brief {
                             sleepTargetMin: r.sleepTargetMin,
                             contributors: r.contributors.map {
                                 .init(key: $0.key, label: $0.label, points: $0.points, detail: $0.detail)
-                            })
+                            },
+                            pulseWait: WaitProgress(r.pulseWait?.value1))
             }
         )
     }
