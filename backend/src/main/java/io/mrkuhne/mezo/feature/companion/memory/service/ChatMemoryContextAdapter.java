@@ -1,20 +1,23 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
-import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
-import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.RefsEnvelope;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphPromptAssembler;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContext;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
+import io.mrkuhne.mezo.feature.companion.memory.dto.QueryEmbedding;
+import io.mrkuhne.mezo.feature.companion.memory.dto.QueryMode;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RecallPlan;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -40,6 +43,22 @@ public class ChatMemoryContextAdapter {
     private final MemoryContextService memoryContextService;
     private final MemoryShadowRunner shadowRunner;
     private final MemoryPlatformProperties properties;
+    private final MemoryQueryAnalyzer queryAnalyzer;
+    private final MemoryQueryEmbedder queryEmbedder;
+    private final AtlasMemoryProperties atlas;
+
+    /**
+     * Atlas 4.4 (fast-recall): sends the question's embedding off while the turn reads everything else. {@code null}
+     * when there is nothing to gain: switched off, the old recall serves, the question needs no memory, or it leans on
+     * the conversation and is rewritten before it is searched.
+     */
+    public QueryEmbedding startEmbedding(String question, List<CompanionLlm.Turn> history) {
+        if (!atlas.fastRecall() || properties.servingMode() != RetrievalServingMode.NEW
+                || queryAnalyzer.analyze(question, history, atlas.queryIntent()).mode() != QueryMode.SELF_CONTAINED) {
+            return null;
+        }
+        return queryEmbedder.start(question).orElse(null);
+    }
 
     public ChatMemoryPayload resolve(
             UUID userId,
@@ -73,9 +92,23 @@ public class ChatMemoryContextAdapter {
             LocalDate today,
             java.util.Set<UUID> recallableFactIds,
             RecallPlan plan) {
+        return resolve(userId, conversationId, query, history, today, recallableFactIds, plan, null);
+    }
+
+    /** Atlas 4.4 (fast-recall): {@code embedding} is what {@link #startEmbedding} started — {@code null} = nothing. */
+    public ChatMemoryPayload resolve(
+            UUID userId,
+            UUID conversationId,
+            String query,
+            List<CompanionLlm.Turn> history,
+            LocalDate today,
+            java.util.Set<UUID> recallableFactIds,
+            RecallPlan plan,
+            QueryEmbedding embedding) {
         return resolve(new MemoryRequest(
                 userId, ConsumerPolicy.CHAT_AMBIENT, query, List.copyOf(history), today,
-                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds, plan));
+                properties.serving().chatMaxTokens(), conversationId, false, recallableFactIds, plan)
+                .withEmbedding(embedding));
     }
 
     /** The search tool's recall (Atlas 4.2): {@code areas} = what the conversation and the tool's own query open. */
@@ -132,6 +165,9 @@ public class ChatMemoryContextAdapter {
     }
 
     private GraphPromptAssembler.GraphContext graphContext(UUID userId, String query) {
+        if (atlas.fastRecall()) {
+            return GraphPromptAssembler.GraphContext.EMPTY; // Atlas 4.4: the chat recall runs without the graph
+        }
         GraphPromptAssembler assembler = graphPromptAssembler.getIfAvailable();
         return assembler == null ? GraphPromptAssembler.GraphContext.EMPTY : assembler.assemble(userId, query);
     }

@@ -63,7 +63,7 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
     }
 
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
+        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
                 AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
     }
     static final ZoneId ZONE = ZoneId.of("Europe/Budapest");
@@ -115,6 +115,9 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         // Atlas 2.2: the relation call's cost — at most one per extracted turn (Kész, ha… 2.2)
         counts.put("relationCalls", (long) llm.relationCalls());
         counts.put("relationCallsMaxPerTurn", (long) llm.maxRelationCallsPerTurn());
+        // Atlas 4.4: how much graph the suite holds at all — a graph on/off comparison says nothing without links
+        counts.put("graphNodes", jdbc.queryForObject("select count(*) from knowledge_node", Long.class));
+        counts.put("graphEdges", jdbc.queryForObject("select count(*) from knowledge_edge", Long.class));
         AtlasBaseline.write(report, switchSet, counts, Path.of("target", "atlas-eval", switchSet));
         AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", switchSet));
 

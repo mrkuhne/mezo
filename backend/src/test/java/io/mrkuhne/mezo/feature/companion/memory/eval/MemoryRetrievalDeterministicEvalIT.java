@@ -338,6 +338,12 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
                     """, Long.class, owner);
             System.out.printf("ATLAS n=%d samples=20 p50us=%d p95us=%d meanChars=%d bytes=%d%n",
                     i, timings.get(9), timings.get(18), chars / 20, bytes);
+            jdbcTemplate.queryForList("""
+                    select e.key as k, percentile_cont(0.5) within group (order by (e.value->>'durationMs')::numeric) as p50,
+                           max((e.value->>'durationMs')::numeric) as max
+                    from (select retriever_trace from memory_retrieval_run where created_by=? order by created_at desc limit 20) r,
+                         jsonb_each(r.retriever_trace) e group by 1 order by 1
+                    """, owner).forEach(row -> System.out.println("ATLAS   " + row));
         }
     }
 }

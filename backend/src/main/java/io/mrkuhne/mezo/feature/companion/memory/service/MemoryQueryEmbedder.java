@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
+import io.mrkuhne.mezo.feature.companion.memory.dto.QueryEmbedding;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -60,6 +61,14 @@ public class MemoryQueryEmbedder {
     @Qualifier("applicationTaskExecutor")
     private final AsyncTaskExecutor applicationTaskExecutor;
 
+    /** Atlas 4.4: when an embedding last left, so {@link RecallWarmUp} does not warm what a question just used. */
+    private volatile Long lastStartedAt;
+
+    boolean startedWithin(long nanos) {
+        Long last = lastStartedAt;
+        return last != null && System.nanoTime() - last < nanos;
+    }
+
     /**
      * The dense-search vector for {@code denseQuery}, or empty when it could not be produced within
      * {@code execution.query-embedding-timeout-ms}.
@@ -69,10 +78,16 @@ public class MemoryQueryEmbedder {
      * unbounded hop here would stall a chat turn or a nightly job indefinitely.
      */
     public Optional<float[]> embed(String denseQuery) {
+        return start(denseQuery).flatMap(this::await);
+    }
+
+    /** Sends {@code denseQuery} off without waiting; empty when there is nothing to send or it could not be sent. */
+    public Optional<QueryEmbedding> start(String denseQuery) {
         if (denseQuery == null || denseQuery.isBlank()) {
             return Optional.empty();
         }
-        long budgetMs = properties.execution().queryEmbeddingTimeoutMs();
+        long deadline = System.nanoTime()
+                + TimeUnit.MILLISECONDS.toNanos(properties.execution().queryEmbeddingTimeoutMs());
         // Both LLM breadcrumb ThreadLocals are plain, so the pool thread would see neither the
         // actor nor the feature. Capture them HERE and re-bind them inside the task, exactly as
         // MemoryContextService does for the retrievers (mezo-4qyt / mezo-ozri.7). The ACTOR widens
@@ -82,18 +97,26 @@ public class MemoryQueryEmbedder {
         LlmCallContext label = callContext();
         Supplier<float[]> work = () -> embeddingPort.embedQuery(denseQuery);
         Supplier<float[]> labelled = () -> llmCallContextHolder.runWith(label, work);
-        Future<float[]> future;
+        lastStartedAt = System.nanoTime();
         try {
-            future = applicationTaskExecutor.submit(() -> LlmActorContext.runAsCaptured(actor, labelled));
+            return Optional.of(new QueryEmbedding(denseQuery,
+                    applicationTaskExecutor.submit(() -> LlmActorContext.runAsCaptured(actor, labelled)), deadline));
         } catch (RuntimeException exception) {
             log.warn("Query embedding could not be submitted; dense recall is skipped", exception);
             return Optional.empty();
         }
+    }
+
+    /** The vector of an embedding under way, or empty when it failed or its budget (from its start) ran out. */
+    public Optional<float[]> await(QueryEmbedding started) {
+        Future<float[]> future = started.vector();
         try {
-            return Optional.ofNullable(future.get(budgetMs, TimeUnit.MILLISECONDS));
+            return Optional.ofNullable(
+                    future.get(Math.max(0L, started.deadlineNanos() - System.nanoTime()), TimeUnit.NANOSECONDS));
         } catch (TimeoutException exception) {
             future.cancel(true);
-            log.warn("Query embedding exceeded its {} ms budget; dense recall is skipped", budgetMs);
+            log.warn("Query embedding exceeded its {} ms budget; dense recall is skipped",
+                    properties.execution().queryEmbeddingTimeoutMs());
         } catch (InterruptedException exception) {
             future.cancel(true);
             Thread.currentThread().interrupt();

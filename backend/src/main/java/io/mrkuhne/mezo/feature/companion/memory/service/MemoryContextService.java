@@ -379,7 +379,7 @@ public class MemoryContextService {
         // fan-out — never inside a retriever, where the 200 ms database deadline would kill it.
         // Reached only past the NO_MEMORY_NEEDED early return, so a turn that needs no memory still
         // costs no embedding call.
-        float[] queryEmbedding = queryEmbedder.embed(query.denseQuery()).orElse(null);
+        float[] queryEmbedding = embedding(request, query.denseQuery()).orElse(null);
         // mezo-eq85.10 FIX 1: kind scoping is POLICY-derived and applied inside each retriever's
         // query, because the fused rank is truncated to the token budget below — a caller-side
         // filter only ever sees what survived that truncation.
@@ -409,6 +409,12 @@ public class MemoryContextService {
         RetrievalBatch anywhere = fanOut(prepared);
         return anywhere.successCount() == 0 ? within : anywhere.with(windowFirst(within.candidates(),
                 aboveRelevanceFloor(anywhere.candidates(), request.consumerPolicy())));
+    }
+
+    /** Atlas 4.4: the embedding the turn already started, when it is of exactly this text; else its own, as before. */
+    private Optional<float[]> embedding(MemoryRequest request, String denseQuery) {
+        return request.embedding() != null && request.embedding().text().equals(denseQuery)
+                ? queryEmbedder.await(request.embedding()) : queryEmbedder.embed(denseQuery);
     }
 
     /** Fewer memories than this in the named period and the search looks outside it as well. */

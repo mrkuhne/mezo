@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
@@ -42,6 +43,9 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "mezo.companion.embedding.provider", havingValue = "openai")
 public class OpenAiEmbeddingAdapter implements EmbeddingPort {
 
+    private static final int IDLE_CONNECTIONS = 5;
+    private static final java.time.Duration KEEP_ALIVE = java.time.Duration.ofHours(24);
+
     private final CompanionProperties companionProperties;
     private final LlmCallRecorder llmCallRecorder;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -50,13 +54,15 @@ public class OpenAiEmbeddingAdapter implements EmbeddingPort {
     @org.springframework.beans.factory.annotation.Autowired
     public OpenAiEmbeddingAdapter(CompanionProperties companionProperties, LlmCallRecorder llmCallRecorder,
                                   LlmCallContextHolder llmCallContextHolder,
-                                  @Value("${spring.ai.openai.api-key}") String apiKey) {
-        this(companionProperties, llmCallRecorder, llmCallContextHolder, apiKey, null);
+                                  @Value("${spring.ai.openai.api-key}") String apiKey,
+                                  AtlasMemoryProperties atlas) {
+        this(companionProperties, llmCallRecorder, llmCallContextHolder, apiKey, null, atlas.fastRecall());
     }
 
     /** {@code baseUrl} null = the provider's default endpoint; a test points it at a local server. */
     OpenAiEmbeddingAdapter(CompanionProperties companionProperties, LlmCallRecorder llmCallRecorder,
-                           LlmCallContextHolder llmCallContextHolder, String apiKey, String baseUrl) {
+                           LlmCallContextHolder llmCallContextHolder, String apiKey, String baseUrl,
+                           boolean keepWarm) {
         this.companionProperties = companionProperties;
         this.llmCallRecorder = llmCallRecorder;
         this.llmCallContextHolder = llmCallContextHolder;
@@ -69,7 +75,15 @@ public class OpenAiEmbeddingAdapter implements EmbeddingPort {
         if (baseUrl != null) {
             options.baseUrl(baseUrl);
         }
-        this.model = OpenAiEmbeddingModel.builder().options(options.build()).build();
+        OpenAiEmbeddingModel.Builder builder = OpenAiEmbeddingModel.builder().options(options.build());
+        if (keepWarm) {
+            // Atlas 4.4 (fast-recall): the client's default drops an idle connection after five minutes, and he asks a
+            // few questions a day — so almost every one of them paid for a new connection. The client pings the kept
+            // one every minute and replaces it when it died.
+            builder.httpClientBuilderCustomizer(client -> client
+                    .maxIdleConnections(IDLE_CONNECTIONS).keepAliveDuration(KEEP_ALIVE));
+        }
+        this.model = builder.build();
     }
 
     @Override

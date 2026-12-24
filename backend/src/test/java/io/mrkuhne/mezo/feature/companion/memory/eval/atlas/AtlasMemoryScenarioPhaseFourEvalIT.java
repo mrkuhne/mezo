@@ -23,7 +23,8 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.change-history=true",
     "mezo.companion.atlas.context-budget=true",
     "mezo.companion.atlas.query-intent=true",
-    "mezo.companion.atlas.sensitivity-gate=true"
+    "mezo.companion.atlas.sensitivity-gate=true",
+    "mezo.companion.atlas.fast-recall=true"
 })
 class AtlasMemoryScenarioPhaseFourEvalIT extends AtlasMemoryScenarioEvalIT {
 
@@ -34,7 +35,7 @@ class AtlasMemoryScenarioPhaseFourEvalIT extends AtlasMemoryScenarioEvalIT {
 
     @Override
     protected AtlasMemoryProperties expectedSwitches() {
-        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
+        return new AtlasMemoryProperties(true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
                 AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
     }
 }

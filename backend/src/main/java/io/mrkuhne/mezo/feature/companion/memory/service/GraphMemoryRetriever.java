@@ -3,6 +3,8 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphTraversalService;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -22,6 +24,7 @@ public class GraphMemoryRetriever implements MemoryRetriever {
 
     private final GraphTraversalService traversalService;
     private final CompanionProperties properties;
+    private final AtlasMemoryProperties atlas;
 
     @Override
     public String name() {
@@ -34,11 +37,21 @@ public class GraphMemoryRetriever implements MemoryRetriever {
      *  see {@link MemoryRetriever#appliesTo}). */
     @Override
     public boolean appliesTo(RetrievalInput input) {
-        return input.sourceKind() == null;
+        return input.sourceKind() == null && !leftOut(input);
+    }
+
+    /** Atlas 4.4 (fast-recall): the chat recall runs without the graph — its links took room in the prompt and the
+     *  answers did not use them (MEMORY_EVALUATION_BASELINE.md, graph ablation). That is every recall of the chat policy,
+     *  the search tools included; the other policies keep it. */
+    private boolean leftOut(RetrievalInput input) {
+        return atlas.fastRecall() && input.request().consumerPolicy() == ConsumerPolicy.CHAT_AMBIENT;
     }
 
     @Override
     public List<MemoryCandidate> retrieve(RetrievalInput input) {
+        if (leftOut(input)) {
+            return List.of();
+        }
         UUID userId = input.request().userId();
         List<UUID> seeds = traversalService.seedsFor(
                 userId, input.query().rawQuery(), input.request().asOf());

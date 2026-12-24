@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.dto.QueryEmbedding;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.llm.TurnImages;
 
@@ -757,11 +758,13 @@ public class ChatService {
     private RoutedContext routeAndAssemble(UUID userId, AiConversationEntity conversation,
             String userContent, List<Turn> history, LocalDate today, List<ChatMemoryItem> forgotten,
             AnswerMode mode) {
+        // Atlas 1.3 (forget-v2): "felejtsd el mindent" forgets nothing and asks which scope — answered without memories
+        boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
+        // Atlas 4.4 (fast-recall): the one network hop of the recall starts now, under the reads that follow
+        QueryEmbedding embedding = askScope ? null : startRecallEmbedding(userContent, history, mode);
         // Atlas 4.2 (sensitivity-gate): which areas this question opens, decided once for every block of the turn
         OpenAreas areas = gate.forQuestion(userId, conversation.getId(), userContent);
         PeopleRecall.Result people = recallPeople(userId, userContent, today, areas);
-        // Atlas 1.3 (forget-v2): "felejtsd el mindent" forgets nothing and asks which scope — answered without memories
-        boolean askScope = chatForgetService.intent(userContent) == ForgetIntent.Verdict.ASK_SCOPE;
         String blocks = askScope
                 ? chatMemoryBlocks.forgetScopeBlock(userId) + chatMemoryBlocks.pauseBlock(userId)
                 : memoryBlocks(userId, conversation, forgotten, people.block(), userContent);
@@ -775,11 +778,11 @@ public class ChatService {
             var picture = knowledgeFactService.turnPicture(userId, userContent, areas);
             if (atlas.contextBudget()) {
                 return budgetedContext(userId, conversation, userContent, history, today, mode, askScope, picture,
-                        people, blocks, areas);
+                        people, blocks, areas, embedding);
             }
             ChatMemoryPayload memory = askScope ? ChatMemoryPayload.empty()
                     : conversationRecall(userId, conversation, userContent, history, today,
-                            picture == null ? null : picture.recallableFactIds(), null);
+                            picture == null ? null : picture.recallableFactIds(), null, embedding);
             // mezo-r36n9.391: facts + the experts' dossier change rarely, so they ride the STABLE system prompt
             // (the provider's cached prefix) instead of the volatile context after „Ma” and the memories
             String stable = stableContext(userId, picture);
@@ -813,7 +816,7 @@ public class ChatService {
     private RoutedContext budgetedContext(UUID userId, AiConversationEntity conversation, String userContent,
             List<Turn> history, LocalDate today, AnswerMode mode, boolean askScope,
             io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService.TurnPicture picture,
-            PeopleRecall.Result people, String blocks, OpenAreas areas) {
+            PeopleRecall.Result people, String blocks, OpenAreas areas, QueryEmbedding embedding) {
         var limits = atlas.contextLimits();
         ContextDepth depth = ContextPlan.depth(userContent, mode);
         String stable = stableContext(userId, picture);
@@ -834,7 +837,7 @@ public class ChatService {
                 ContextBudget.saidOfPeople(people.block()));
         ChatMemoryPayload memory = askScope || depth == ContextDepth.NONE ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,
-                        picture == null ? null : picture.recallableFactIds(detail), plan);
+                        picture == null ? null : picture.recallableFactIds(detail), plan, embedding);
         // the planned recall fits already; only the legacy fallback (its own block and the graph lines) is cut here
         String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
         String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
@@ -925,15 +928,25 @@ public class ChatService {
         answerAttribution.attributeLater(userId, conversationId, messageId, mode, question, answer);
     }
 
+    /** Atlas 4.4: null when this turn will not recall, or when an early start gains nothing — then it is as before. */
+    private QueryEmbedding startRecallEmbedding(String question, List<Turn> history, AnswerMode mode) {
+        if (!conversationProperties.enabled() || !conversationRecall.enabled()
+                || atlas.contextBudget() && ContextPlan.depth(question, mode) == ContextDepth.NONE) {
+            return null;
+        }
+        return chatMemoryContextAdapter.startEmbedding(question, history);
+    }
+
     /** mezo-r36n9.18: a recall failure never fails a turn — the answer simply comes without memories. */
     private ChatMemoryPayload conversationRecall(UUID userId, AiConversationEntity conversation, String userContent,
-            List<Turn> history, LocalDate today, java.util.Set<UUID> recallableFactIds, RecallPlan plan) {
+            List<Turn> history, LocalDate today, java.util.Set<UUID> recallableFactIds, RecallPlan plan,
+            QueryEmbedding embedding) {
         if (!conversationRecall.enabled()) {
             return ChatMemoryPayload.empty();
         }
         try {
             return chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today,
-                    recallableFactIds, plan);
+                    recallableFactIds, plan, embedding);
         } catch (RuntimeException e) {
             log.warn("Ambient recall failed for conversation {}; answering without memories", conversation.getId(), e);
             return ChatMemoryPayload.empty();

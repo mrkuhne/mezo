@@ -1439,6 +1439,9 @@ mezo:
       # (injury, allergy and medication: with every training, food, sleep and health question); messages Atlas starts
       # never carry relationship or special. Off = everything may come up, as before.
       sensitivity-gate: ${MEZO_ATLAS_SENSITIVITY_GATE:false}
+      # 4.4: rank-first memory search, the question's embedding in parallel with the turn's other reads, a warm
+      # embedding connection, no graph and no reranker in the chat recall.
+      fast-recall: ${MEZO_ATLAS_FAST_RECALL:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}

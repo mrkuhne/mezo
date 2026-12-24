@@ -14,7 +14,7 @@
 | volatile | `[Beszélgetés]` header, „Ma” day block, week anchor, action cards | records / instruction | — |
 | volatile | `[Fiók]`, `[Személyes alapadatok]` … (`PersonalContextAssembler`) | profile data | „Személyes háttér” |
 | volatile | `[Hosszú távú memória]` — recalled memories (`MemoryContextRenderer`) | memory | „Emlékek” |
-| volatile | `[Összefüggések]` — the graph slice; **only on the legacy fallback** (every platform retriever failed). Normally graph memories are items of `[Hosszú távú memória]` | memory | „Összefüggések” |
+| volatile | `[Összefüggések]` — the graph slice; **only on the legacy fallback** (every platform retriever failed). Normally graph memories are items of `[Hosszú távú memória]`. With `fast-recall` (4.4) the chat gets no graph links at all, neither here nor there | memory | „Összefüggések” |
 | volatile | `[Kép róla — további megfigyelések…]` — the observations of the question's domain that are not in the compact picture (only with `user-model` on; empty for small talk) | memory | „Kép rólad” |
 | volatile | people recall | memory | „Emberek” |
 | volatile | `[Ebben a beszélgetésben]` — what this conversation remembered | app instruction + memory lines | only the lines („Ebben a beszélgetésben”) |

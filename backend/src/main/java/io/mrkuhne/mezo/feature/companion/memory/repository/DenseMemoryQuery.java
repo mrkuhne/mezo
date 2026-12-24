@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
 import io.mrkuhne.mezo.feature.companion.context.DateWindow;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.sql.Savepoint;
@@ -64,6 +65,47 @@ public class DenseMemoryQuery {
         limit :candidateLimit
         """;
 
+    /**
+     * Atlas 4.4 (fast-recall): the same rows in the same order, but the visibility check — a subquery per source kind —
+     * runs only on the best-ranked rows until the limit is full, not on every memory before the ranking. Each
+     * {@code offset 0} keeps the planner from pulling the ranked list apart again: the table statistics of a fast
+     * growing account are often stale, and without the fence it then picks a quadratic join.
+     */
+    private static final String FAST_HEAD = """
+        select i.id as item_id, i.source_id, i.source_kind,
+               coalesce(i.title, i.source_kind) as label, i.content, i.occurred_on, i.salience, i.distance,
+               source_message.conversation_id as diversity_group_id
+        from (
+          select i.id, i.source_id, i.source_kind, i.title, i.content, i.occurred_on, i.salience,
+                 (v.embedding <=> cast(:queryVector as vector)) as distance
+          from memory_vector v
+          cross join lateral (select * from memory_item x where x.id = v.memory_item_id offset 0) i
+          where v.created_by = :userId
+            and v.is_deleted = false and v.status = 'ready' and v.embedding is not null
+            and v.embedding_version = :embeddingVersion
+            and v.embedded_content_hash = i.content_hash
+            and i.created_by = :userId and i.is_deleted = false and i.state = 'active'
+            and (i.valid_from is null or i.valid_from <= :asOf)
+            and (i.valid_to is null or i.valid_to >= :asOf)
+            and i.occurred_on <= :asOf
+        """;
+    private static final String FAST_VISIBLE = """
+          order by distance, i.occurred_on desc, i.id
+          offset 0
+        ) i
+        left join lateral (
+          select m.conversation_id from ai_message m
+          where i.source_kind = 'chat_turn' and m.id = i.source_id
+            and m.created_by = :userId and m.is_deleted = false
+          offset 0
+        ) source_message on true
+        where true
+        """ + " and " + MemorySourceVisibilitySql.predicate("i", "userId") + "\n";
+    private static final String FAST_TAIL = """
+        order by i.distance, i.occurred_on desc, i.id
+        limit :candidateLimit
+        """;
+
     private static final RowMapper<Hit> ROW_MAPPER = (rs, rowNum) -> new Hit(
             rs.getObject("item_id", UUID.class),
             rs.getObject("source_id", UUID.class),
@@ -76,6 +118,7 @@ public class DenseMemoryQuery {
             rs.getObject("diversity_group_id", UUID.class));
 
     private final NamedParameterJdbcTemplate jdbc;
+    private final AtlasMemoryProperties atlas;
 
     public List<Hit> nearest(UUID userId, String queryVector, String embeddingVersion,
                              LocalDate asOf, UUID conversationId, int candidateLimit,
@@ -93,21 +136,24 @@ public class DenseMemoryQuery {
                 .addValue("embeddingVersion", embeddingVersion)
                 .addValue("asOf", asOf)
                 .addValue("candidateLimit", candidateLimit);
-        StringBuilder sql = new StringBuilder(SQL_HEAD);
+        String notThisConversation = "";
         if (conversationId != null) {
             params.addValue("conversationId", conversationId);
-            sql.append(EXCLUDE_CONVERSATION);
+            notThisConversation = EXCLUDE_CONVERSATION;
         }
+        StringBuilder scope = new StringBuilder();
         if (sourceKind != null) {
             params.addValue("sourceKind", sourceKind);
-            sql.append(SOURCE_KIND);
+            scope.append(SOURCE_KIND);
         }
         if (window != null) {
             params.addValue("windowFrom", window.from()).addValue("windowTo", window.to());
-            sql.append(WINDOW);
+            scope.append(WINDOW);
         }
-        sql.append(SQL_TAIL);
-        return underSavepoint(template -> template.query(sql.toString(), params, ROW_MAPPER));
+        String sql = atlas.fastRecall()
+                ? FAST_HEAD + scope + FAST_VISIBLE + notThisConversation + FAST_TAIL
+                : SQL_HEAD + notThisConversation + scope + SQL_TAIL;
+        return underSavepoint(template -> template.query(sql, params, ROW_MAPPER));
     }
 
     private <T> T underSavepoint(Function<NamedParameterJdbcTemplate, T> work) {

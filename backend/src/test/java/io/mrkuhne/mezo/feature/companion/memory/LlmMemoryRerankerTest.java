@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.memory;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasSwitches;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
@@ -27,7 +28,8 @@ class LlmMemoryRerankerTest {
     private final FakeCompanionLlm llm = new FakeCompanionLlm();
     private final ThreadPoolTaskExecutor taskExecutor = taskExecutor();
     private final LlmMemoryReranker reranker = new LlmMemoryReranker(
-            llm, new ObjectMapper(), MemoryCandidateFusionTest.properties(), new LlmCallContextHolder(), taskExecutor);
+            llm, new ObjectMapper(), MemoryCandidateFusionTest.properties(), new LlmCallContextHolder(), taskExecutor,
+            AtlasSwitches.only());
 
     @AfterEach
     void shutdownExecutor() {
@@ -93,7 +95,8 @@ class LlmMemoryRerankerTest {
             }
         };
         LlmMemoryReranker bounded = new LlmMemoryReranker(
-                blockingLlm, new ObjectMapper(), enabledProperties(250), new LlmCallContextHolder(), taskExecutor);
+                blockingLlm, new ObjectMapper(), enabledProperties(250), new LlmCallContextHolder(), taskExecutor,
+            AtlasSwitches.only());
         List<FusedCandidate> order = List.of(fused("első", false, 0.020), fused("második", false, 0.019));
 
         long started = System.nanoTime();
@@ -103,6 +106,17 @@ class LlmMemoryRerankerTest {
         assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)).isLessThan(1_000);
         // on a loaded machine the deadline can cancel the call before a thread picks it up: then there is nothing to stop
         assertThat(entered.getCount() == 1 || interrupted.await(1, TimeUnit.SECONDS)).isTrue();
+    }
+
+    /** Atlas 4.4: even where the reranker is configured, a chat question does not wait for it; other work still may. */
+    @Test
+    void testShouldRerank_shouldLeaveTheChatAlone_whenFastRecallIsOn() {
+        LlmMemoryReranker fast = new LlmMemoryReranker(llm, new ObjectMapper(), enabledProperties(),
+                new LlmCallContextHolder(), taskExecutor, AtlasSwitches.only("fast-recall"));
+        List<FusedCandidate> close = List.of(fused("első", false, 0.020), fused("második", false, 0.019));
+
+        assertThat(fast.shouldRerank(request(ConsumerPolicy.CHAT_AMBIENT, false), Map.of(), close)).isFalse();
+        assertThat(fast.shouldRerank(request(ConsumerPolicy.WEEKLY_MEMOIR, false), Map.of(), close)).isTrue();
     }
 
     @Test
@@ -116,7 +130,8 @@ class LlmMemoryRerankerTest {
                 List.of(first, close))).isFalse();
 
         LlmMemoryReranker enabled = new LlmMemoryReranker(
-                llm, new ObjectMapper(), enabledProperties(), new LlmCallContextHolder(), taskExecutor);
+                llm, new ObjectMapper(), enabledProperties(), new LlmCallContextHolder(), taskExecutor,
+            AtlasSwitches.only());
         assertThat(enabled.shouldRerank(request,
                 Map.of("dense", List.of(first.candidate()), "lexical", List.of(first.candidate())),
                 List.of(first, close))).isTrue();

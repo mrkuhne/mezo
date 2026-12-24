@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
-class MemoryCandidateFusionTest {
+public class MemoryCandidateFusionTest {
 
     private static final LocalDate AS_OF = LocalDate.of(2026, 9, 5);
 
@@ -104,7 +104,7 @@ class MemoryCandidateFusionTest {
         return new PreparedMemoryQuery(QueryMode.SELF_CONTAINED, "alvás", "alvás", Optional.empty(), Optional.empty());
     }
 
-    static MemoryPlatformProperties properties() {
+    public static MemoryPlatformProperties properties() {
         return new MemoryPlatformProperties(
                 "v1", "google", "model", 1, RetrievalServingMode.SHADOW,
                 new MemoryPlatformProperties.Retrieval(30, 1200, 600, 0.45),

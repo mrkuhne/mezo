@@ -16,7 +16,8 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.user-model=true",
     "mezo.companion.atlas.context-budget=true",
     "mezo.companion.atlas.query-intent=true",
-    "mezo.companion.atlas.sensitivity-gate=true"
+    "mezo.companion.atlas.sensitivity-gate=true",
+    "mezo.companion.atlas.fast-recall=true"
 })
 class AtlasMemoryIsolationAllOnIT extends AtlasMemoryIsolationIT {
 }
