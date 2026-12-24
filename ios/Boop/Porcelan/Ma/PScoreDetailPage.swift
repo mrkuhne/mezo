@@ -192,7 +192,11 @@ struct PScoreDetailPage: View {
         }
     }
 
-    private static let pulseWaitSentence = "Hét mérés után a saját szokásos pulzusodhoz mérlek."
+    /// The sentence counts the same thing as the line above it: nights with a ring, measurements otherwise.
+    private static func pulseWaitSentence(_ wait: WaitProgress?) -> String {
+        wait?.counts.first?.unit == .night ? "Hét éjszaka után a saját szokásos pulzusodhoz mérlek."
+                                            : "Hét mérés után a saját szokásos pulzusodhoz mérlek."
+    }
 
     private func sumRow(_ c: Brief.Regeneracio.Contributor, wait: WaitProgress? = nil) -> some View {
         let stacked = typeSize.isAccessibilitySize
@@ -205,7 +209,7 @@ struct PScoreDetailPage: View {
                 Text(c.label).font(PCFont.bodyStrong).foregroundStyle(c.points == nil ? PC.ink2 : PC.ink)
                 if let wait {
                     // the pulse has no usual value yet: what there is of what it needs, in the detail's place
-                    PCWaitLine(wait, sentence: Self.pulseWaitSentence, hue: hue).padding(.top, 3)
+                    PCWaitLine(wait, sentence: Self.pulseWaitSentence(wait), hue: hue).padding(.top, 3)
                 } else {
                     Text(c.detail).font(.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 }
@@ -217,7 +221,7 @@ struct PScoreDetailPage: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(wait.map { PCWaitWords.spoken(title: c.label, state: .init($0), sentence: Self.pulseWaitSentence) } ?? c.spoken)
+        .accessibilityLabel(wait.map { PCWaitWords.spoken(title: c.label, state: .init($0), sentence: Self.pulseWaitSentence($0)) } ?? c.spoken)
     }
 
     /// The score's own glyph (the explainer sheet's head).
