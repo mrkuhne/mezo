@@ -835,3 +835,6 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   test comments corrected.
 - **For the phase review:** measure the embedding p50 after a pause over 5 minutes (goal ≤ 500 ms, from 1 693) once the
   switch is on; a chat left open for over five minutes is not warmed. Local probes cannot show this number.
+- **Evidence:** full suite on the state before the review fixes: 11 956 tests, no failure (2 opt-in ones skipped), all
+  eval rows and the isolation tests with the new switch included. After the fixes the touched tests and
+  `ArchitectureTest` again, green.
