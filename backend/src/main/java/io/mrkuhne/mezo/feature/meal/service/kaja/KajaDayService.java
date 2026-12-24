@@ -31,6 +31,7 @@ import io.mrkuhne.mezo.feature.wearable.entity.WearableWorkoutEntity;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
 import io.mrkuhne.mezo.feature.wearable.service.BurnedEnergy;
+import io.mrkuhne.mezo.feature.wearable.service.WorkoutOverlap;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -282,8 +283,9 @@ public class KajaDayService {
     private Integer activeKcal(UUID owner, LocalDate date) {
         Integer day = dailyMetrics.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, date, date).stream()
             .map(DailyMetricEntity::getActiveKcal).filter(Objects::nonNull).findFirst().orElse(null);
-        return BurnedEnergy.of(day, wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(
-            owner, date, date).stream().map(WearableWorkoutEntity::getKcal).toList());
+        return BurnedEnergy.of(day, WorkoutOverlap.distinct(wearableWorkouts
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, date, date)).stream()
+            .map(WearableWorkoutEntity::getKcal).toList());
     }
 
     /** Σ grams of the day's creatine intakes; a dose text without a number is skipped. */

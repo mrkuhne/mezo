@@ -27,7 +27,7 @@ public class WatchWorkoutEnergyAdapter implements WatchWorkoutEnergyPort {
     @Override
     public Optional<Integer> watchKcal(UUID userId, LocalDate date, LoggedSession session) {
         List<LoggedSession> candidates = List.of(session);
-        return workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date).stream()
+        return WorkoutOverlap.distinct(workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date)).stream()
             .filter(w -> w.getKcal() != null && w.getKcal() > 0)
             .filter(w -> reconciler.match(new WorkoutReconciler.HealthWorkout(w.getActivityType(), w.getStartAt(),
                 w.getEndAt(), w.getKcal(), w.getAvgHr()), candidates).isPresent())

@@ -19,7 +19,7 @@ public class SportHealthAdapter implements SportHealthPort {
     @Override
     @Transactional(readOnly = true)
     public List<HealthWorkout> workouts(UUID owner, LocalDate from, LocalDate to) {
-        return workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, from, to).stream()
+        return WorkoutOverlap.distinct(workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, from, to)).stream()
             .map(w -> new HealthWorkout(w.getActivityType(), w.getStartAt(), w.getEndAt(), w.getKcal(), w.getAvgHr()))
             .toList();
     }

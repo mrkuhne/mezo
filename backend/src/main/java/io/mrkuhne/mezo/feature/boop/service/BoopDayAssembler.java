@@ -42,6 +42,7 @@ import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
 import io.mrkuhne.mezo.feature.wearable.service.BurnedEnergy;
+import io.mrkuhne.mezo.feature.wearable.service.WorkoutOverlap;
 import io.mrkuhne.mezo.feature.wearable.service.WorkoutReconciler;
 import io.mrkuhne.mezo.techcore.query.WeightTrendQuery;
 import java.math.BigDecimal;
@@ -177,7 +178,7 @@ public class BoopDayAssembler {
             today == null ? null : new BoopDay.HrToday(today.getMinHr(), today.getAvgHr(), today.getMaxHr()),
             today == null ? null : today.getSteps(),
             BurnedEnergy.of(today == null ? null : today.getActiveKcal(),
-                wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date).stream()
+                WorkoutOverlap.distinct(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date)).stream()
                     .map(WearableWorkoutEntity::getKcal).toList()),
             training.gym(),
             yesterdayLoad(loads.getOrDefault(date.minusDays(1), List.of())),
@@ -453,8 +454,8 @@ public class BoopDayAssembler {
      */
     private Map<LocalDate, List<Load>> loads(UUID user, LocalDate from, LocalDate to, ZoneId zone) {
         Map<LocalDate, List<LoggedSession>> logged = loggedSessions.loggedSessionsByDay(user, from, to, zone);
-        Map<LocalDate, List<WearableWorkoutEntity>> workouts = wearableWorkouts
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, from, to).stream()
+        Map<LocalDate, List<WearableWorkoutEntity>> workouts = WorkoutOverlap
+            .distinct(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, from, to)).stream()
             .collect(Collectors.groupingBy(WearableWorkoutEntity::getDate));
         return from.datesUntil(to.plusDays(1))
             .filter(d -> logged.containsKey(d) || workouts.containsKey(d))

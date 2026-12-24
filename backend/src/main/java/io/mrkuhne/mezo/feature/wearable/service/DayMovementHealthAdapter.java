@@ -44,7 +44,8 @@ public class DayMovementHealthAdapter implements DayMovementHealthPort {
     public DayHealth day(UUID userId, LocalDate date, List<LoggedSession> logged) {
         Map<UUID, HealthWorkoutView> matched = new HashMap<>();
         List<HealthWorkoutView> unmatched = new ArrayList<>();
-        for (WearableWorkoutEntity w : workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date)) {
+        for (WearableWorkoutEntity w : WorkoutOverlap.distinct(
+                workouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(userId, date, date))) {
             HealthWorkoutView view = view(w);
             Optional<LoggedSession> match = reconciler.match(new WorkoutReconciler.HealthWorkout(w.getActivityType(),
                 w.getStartAt(), w.getEndAt(), w.getKcal(), w.getAvgHr()), logged);

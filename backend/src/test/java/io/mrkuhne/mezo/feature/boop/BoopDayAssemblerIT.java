@@ -398,6 +398,41 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void oneSessionFromAWatchAndARingCountsOnce() {
+        UUID user = databasePopulator.populateUser("boopoverlap@test.local");
+        LocalDate yesterday = DAY.minusDays(1);
+        // The same evening run recorded twice (mezo-r36n9.526): the watch's row and a ring app's row with more energy.
+        var watch = workoutPopulator.createWorkout(user, "hk-watch", yesterday, "running",
+            local(yesterday, 18, 0), local(yesterday, 18, 40));
+        watch.setKcal(300);
+        watch.setSourceBundle("com.example.watchapp");
+        wearableWorkouts.saveAndFlush(watch);
+        var ring = workoutPopulator.createWorkout(user, "hk-ring", yesterday, "running",
+            local(yesterday, 18, 2), local(yesterday, 18, 41));
+        ring.setKcal(380);
+        ring.setSourceBundle("com.ouraring.oura");
+        wearableWorkouts.saveAndFlush(ring);
+        // Today the same pair, with no day total from Health: the burned energy is the watch's alone.
+        var watchToday = workoutPopulator.createWorkout(user, "hk-watch-2", DAY, "running",
+            local(DAY, 7, 0), local(DAY, 7, 30));
+        watchToday.setKcal(250);
+        watchToday.setSourceBundle("com.example.watchapp");
+        wearableWorkouts.saveAndFlush(watchToday);
+        var ringToday = workoutPopulator.createWorkout(user, "hk-ring-2", DAY, "running",
+            local(DAY, 7, 1), local(DAY, 7, 31));
+        ringToday.setKcal(290);
+        ringToday.setSourceBundle("com.ouraring.oura");
+        wearableWorkouts.saveAndFlush(ringToday);
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.yesterdayLoad()).isEqualTo(new BoopDay.WorkoutLoad(40, 300));
+        assertThat(d.activeKcal()).isEqualTo(250);
+        // Nothing is deleted: all four rows are still there.
+        assertThat(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, yesterday, DAY)).hasSize(4);
+    }
+
+    @Test
     void softDeletedHealthWorkoutAndCalendarEventAreIgnored() {
         UUID user = databasePopulator.populateUser("boopdeleted@test.local");
         LocalDate yesterday = DAY.minusDays(1);

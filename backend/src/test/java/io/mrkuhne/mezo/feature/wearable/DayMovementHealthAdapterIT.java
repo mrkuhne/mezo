@@ -61,6 +61,23 @@ class DayMovementHealthAdapterIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testDay_shouldKeepTheWatchRow_whenARingAppRecordedTheSameSession() {
+        UUID owner = databasePopulator.populateUser("movement-ring@test.local");
+        health(owner, "strength", "18:01", "18:59", 280, "Teszt Apple Watch");
+        WearableWorkoutEntity ring = health(owner, "strength", "18:00", "19:00", 340, "Oura");
+        ring.setSourceBundle("com.ouraring.oura");
+        repository.saveAndFlush(ring);
+        LoggedSession session = gym();
+
+        DayMovementHealthPort.DayHealth day = port.day(owner, DAY, List.of(session));
+
+        // the ring's row has more energy, yet the watch measured the workout (mezo-r36n9.526)
+        assertThat(day.matched().get(session.id()).kcal()).isEqualTo(280);
+        assertThat(day.standalone()).isEmpty();
+        assertThat(repository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(owner, DAY, DAY)).hasSize(2);
+    }
+
+    @Test
     void testDay_shouldIgnoreHealthRow_whenItOverlapsUnmatched() {
         UUID owner = databasePopulator.populateUser("movement-b@test.local");
         health(owner, "walking", "18:10", "18:30", 40, "HUAWEI Health");
