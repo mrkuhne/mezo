@@ -13,7 +13,17 @@ public final class CapacityCalculator {
     public record CapacityInputs(double baseUnits, Integer sleepMin, Integer sleepNeedMin, Integer restingHr,
                                  Double rhrBaseline, Double hrv, Double hrvBaseline, double yesterdayUnits,
                                  Boolean underAteYesterday, boolean recovery, Integer checkinEnergy,
-                                 Integer checkinMental) {
+                                 Integer checkinMental, boolean nightPulse) {
+
+        /** The resting pulse is in use; {@code nightPulse} marks a day judged by the night's pulse (mezo-r36n9.526). */
+        public CapacityInputs(double baseUnits, Integer sleepMin, Integer sleepNeedMin, Integer restingHr,
+                              Double rhrBaseline, Double hrv, Double hrvBaseline, double yesterdayUnits,
+                              Boolean underAteYesterday, boolean recovery, Integer checkinEnergy,
+                              Integer checkinMental) {
+            this(baseUnits, sleepMin, sleepNeedMin, restingHr, rhrBaseline, hrv, hrvBaseline, yesterdayUnits,
+                underAteYesterday, recovery, checkinEnergy, checkinMental, false);
+        }
+
     }
 
     /** effect: -1 lowers the capacity, +1 raises it, 0 neutral. */
@@ -66,13 +76,14 @@ public final class CapacityCalculator {
             return;
         }
         double diff = in.restingHr() - in.rhrBaseline();
+        String title = in.nightPulse() ? "Éjszakai pulzus" : "Nyugalmi pulzus";
         long rounded = Math.round(diff);
         if (diff >= 3) {
-            out.add(new Factor("rhr", "Nyugalmi pulzus",
+            out.add(new Factor("rhr", title,
                     in.restingHr() + " · " + rounded + " ütéssel magasabb a szokásosnál", -1,
                     diff >= 6 ? 0.85 : 0.93));
         } else {
-            out.add(new Factor("rhr", "Nyugalmi pulzus", in.restingHr() + " · a szokásos körül", 0, 1.0));
+            out.add(new Factor("rhr", title, in.restingHr() + " · a szokásos körül", 0, 1.0));
         }
     }
 

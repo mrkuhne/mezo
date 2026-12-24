@@ -43,6 +43,18 @@ class CapacityCalculatorTest {
     }
 
     @Test
+    void thePulseFactorIsNamedByItsKind() {
+        var night = new CapacityInputs(10, null, null, 66, 60.0, null, null, 0, null, false, null, null, true);
+        var resting = new CapacityInputs(10, null, null, 66, 60.0, null, null, 0, null, false, null, null);
+
+        assertThat(CapacityCalculator.today(night, P).factors()).extracting(CapacityCalculator.Factor::label)
+                .containsExactly("Éjszakai pulzus");
+        assertThat(CapacityCalculator.today(resting, P).factors()).extracting(CapacityCalculator.Factor::label)
+                .containsExactly("Nyugalmi pulzus");
+        assertThat(CapacityCalculator.today(night, P).units()).isEqualTo(CapacityCalculator.today(resting, P).units());
+    }
+
+    @Test
     void otherMultipliers() {
         var in = new CapacityInputs(10, null, null, 66, 60.0, null, null, 14, true, true, 9, null);
         var cap = CapacityCalculator.today(in, P);
