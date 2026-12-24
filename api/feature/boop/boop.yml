@@ -408,6 +408,7 @@ components:
         remMin: { type: integer, nullable: true }
         lightMin: { type: integer, nullable: true }
         awakeMin: { type: integer, nullable: true }
+        sleepingHr: { type: integer, nullable: true, description: "The night's own average pulse; null when the device sent none" }
         hypnogram:
           type: array
           items: { $ref: '#/components/schemas/BoopHypnogramSegment' }

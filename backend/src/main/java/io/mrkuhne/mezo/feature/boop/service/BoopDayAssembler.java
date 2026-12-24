@@ -224,7 +224,7 @@ public class BoopDayAssembler {
             ? n.getDurationH().multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue()
             : sumOrZero(n.getLightMin(), n.getRemMin(), n.getDeepMin());
         return new BoopDay.Sleep(n.getId(), n.getBedtime(), n.getWakeup(), total, n.getDeepMin(), n.getRemMin(),
-            n.getLightMin(), n.getAwakeMin(), n.getQuality(), hypnogram(n.getHypnogram()));
+            n.getLightMin(), n.getAwakeMin(), n.getQuality(), hypnogram(n.getHypnogram()), n.getSleepingHr());
     }
 
     /** Runs of equal stage letters → segments (0 awake, 1 REM, 2 light, 3 deep), minutes = bucket × run. */

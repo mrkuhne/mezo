@@ -43172,6 +43172,10 @@ components:
         awakeMin:
           type: integer
           nullable: true
+        sleepingHr:
+          type: integer
+          nullable: true
+          description: The night's own average pulse; null when the device sent none
         hypnogram:
           type: array
           items:

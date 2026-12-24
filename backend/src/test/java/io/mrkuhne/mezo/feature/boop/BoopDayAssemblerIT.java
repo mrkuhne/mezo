@@ -411,6 +411,7 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
         BoopDay d = assembler.assemble(user, DAY);
 
         assertThat(d.regen().nightPulse()).isTrue();
+        assertThat(d.sleep().sleepingHr()).isEqualTo(50);
         assertThat(d.restingHr()).isEqualTo(50);
         assertThat(d.regen().restingHistory()).hasSize(8).containsOnly(52);
         assertThat(d.baselineRestingHr()).isEqualTo(52.0);

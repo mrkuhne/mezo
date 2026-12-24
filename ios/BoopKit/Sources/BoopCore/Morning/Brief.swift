@@ -32,6 +32,8 @@ public struct Brief: Sendable, Equatable {
         public let totalMin: Int
         public let deepMin, remMin, lightMin, awakeMin: Int?
         public let hypnogram: [Segment]
+        /// The night's own average pulse (a ring writes this instead of a resting pulse, mezo-r36n9.526).
+        public var sleepingHr: Int? = nil
     }
     public struct HrToday: Sendable, Equatable { public let min, avg, max: Int? }
     public struct Exercise: Sendable, Equatable { public let name: String; public let sets: Int }
@@ -220,7 +222,8 @@ extension Brief {
                 sleep: d.sleep.map { s in
                     Sleep(bedtime: s.bedtime, wakeup: s.wakeup, totalMin: s.totalMin, deepMin: s.deepMin, remMin: s.remMin,
                           lightMin: s.lightMin, awakeMin: s.awakeMin,
-                          hypnogram: s.hypnogram.map { Segment(stage: $0.stage, minutes: $0.minutes) })
+                          hypnogram: s.hypnogram.map { Segment(stage: $0.stage, minutes: $0.minutes) },
+                          sleepingHr: s.sleepingHr)
                 },
                 bedtimeTarget: d.bedtimeTarget, deepSleepWeek: d.deepSleepWeek, restingHrWeek: d.restingHrWeek,
                 hrToday: d.hrToday.map { HrToday(min: $0.min, avg: $0.avg, max: $0.max) },

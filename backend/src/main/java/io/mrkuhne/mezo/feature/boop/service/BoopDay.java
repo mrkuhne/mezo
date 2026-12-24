@@ -172,7 +172,15 @@ public record BoopDay(
 
     /** {@code totalMin} = logged duration; stage minutes are null on sparse (manual) rows. */
     public record Sleep(UUID id, String bedtime, String wakeup, int totalMin, Integer deepMin, Integer remMin,
-                        Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram) {}
+                        Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram,
+                        Integer sleepingHr) {
+
+        /** A night without its own pulse ({@code sleepingHr}: the night's average, mezo-r36n9.526). */
+        public Sleep(UUID id, String bedtime, String wakeup, int totalMin, Integer deepMin, Integer remMin,
+                     Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram) {
+            this(id, bedtime, wakeup, totalMin, deepMin, remMin, lightMin, awakeMin, quality, hypnogram, null);
+        }
+    }
 
     /** One run of equal stages: 0 awake, 1 REM, 2 light, 3 deep. */
     public record Segment(int stage, int minutes) {}
