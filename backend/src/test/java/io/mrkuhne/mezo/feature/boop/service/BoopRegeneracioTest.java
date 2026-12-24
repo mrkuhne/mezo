@@ -52,6 +52,20 @@ class BoopRegeneracioTest {
     }
 
     @Test
+    void theNightPulseIsNamedAsWhatItIs() {
+        // A ring writes no resting pulse: the night's pulse stands in, judged against earlier nights only (mezo-r36n9.526).
+        BoopDay ring = day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null);
+        ring = ring.withRegen(new RegenInputs(PREV_410, PULSE_60, PLUS_3, null, true));
+
+        Result r = regen.compute(ring, 40);
+
+        assertThat(row(r, "pulzus").label()).isEqualTo("Éjszakai pulzus");
+        assertThat(r.score()).isEqualTo(regen.compute(day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null), 40).score());
+        assertThat(row(regen.compute(day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null), 40), "pulzus").label())
+            .isEqualTo("Nyugalmi pulzus");
+    }
+
+    @Test
     void allSignals() {
         Result r = regen.compute(day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null), 40);
         assertThat(r.score()).isEqualTo(83);

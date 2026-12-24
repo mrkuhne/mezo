@@ -153,7 +153,7 @@ public interface BoopBriefMapper {
     }
 
     private static String pulzusCaption(BoopDay d) {
-        return d.restingHr() == null ? null : "nyugalmi pulzus";
+        return d.restingHr() == null ? null : d.regen().nightPulse() ? "éjszakai pulzus" : "nyugalmi pulzus";
     }
 
     /** Day sheet; null steps / active kcal stay null on the wire ("no wearable day", never a fake 0). */

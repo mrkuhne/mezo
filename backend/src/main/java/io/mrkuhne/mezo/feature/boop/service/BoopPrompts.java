@@ -141,7 +141,7 @@ final class BoopPrompts {
         b.append('\n');
 
         b.append("[Pulzus] pontszám ").append(score(s.pulzus()))
-            .append(", nyugalmi ma ").append(d.restingHr() == null ? NO_DATA : d.restingHr() + " bpm")
+            .append(d.regen().nightPulse() ? ", éjszakai ma " : ", nyugalmi ma ").append(d.restingHr() == null ? NO_DATA : d.restingHr() + " bpm")
             .append(", szokásos ").append(d.baselineRestingHr() == null ? NO_DATA
                 : Math.round(d.baselineRestingHr()) + " bpm")
             .append('\n');

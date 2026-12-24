@@ -52,6 +52,7 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
     @Autowired private BoopDayAssembler assembler;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogs;
+    @Autowired private io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository sleepLogRows;
     @Autowired private SleepGoalPopulator sleepGoals;
     @Autowired private DailyMetricPopulator metricPopulator;
     @Autowired private DailyMetricRepository metrics;
@@ -395,6 +396,46 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
 
         // Gym once (its own 50 min, kcal lent by the Health workout) + the run; the strength workout is not added.
         assertThat(assembler.assemble(user, DAY).yesterdayLoad()).isEqualTo(new BoopDay.WorkoutLoad(80, 720));
+    }
+
+    @Test
+    void theNightPulseStandsInWhenNoRestingPulseArrives() {
+        // A ring (mezo-r36n9.526): nights carry their own pulse, no day has a resting pulse. Invented figures.
+        UUID user = databasePopulator.populateUser("boopnightpulse@test.local");
+        for (int back = 8; back >= 0; back--) {
+            var night = sleepLogs.createSleepLog(user, DAY.minusDays(back), new BigDecimal("7.50"), 7);
+            night.setSleepingHr(back == 0 ? 50 : 52);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.regen().nightPulse()).isTrue();
+        assertThat(d.restingHr()).isEqualTo(50);
+        assertThat(d.regen().restingHistory()).hasSize(8).containsOnly(52);
+        assertThat(d.baselineRestingHr()).isEqualTo(52.0);
+        assertThat(d.restingHrWeek()).containsExactly(52, 52, 52, 52, 52, 52, 50);
+    }
+
+    @Test
+    void aRestingPulseIsNeverMixedWithNightPulses() {
+        // Weeks of watch days, then the first ring nights: today's night pulse is compared to nights only.
+        UUID user = databasePopulator.populateUser("boopkinds@test.local");
+        for (int back = 20; back >= 3; back--) {
+            metricPopulator.createDay(user, DAY.minusDays(back), 6000, 60);
+        }
+        for (int back = 2; back >= 0; back--) {
+            var night = sleepLogs.createSleepLog(user, DAY.minusDays(back), new BigDecimal("7.50"), 7);
+            night.setSleepingHr(51);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.regen().nightPulse()).isTrue();
+        assertThat(d.regen().restingHistory()).containsExactly(51, 51);
+        // two nights are not a baseline yet: the signal waits instead of comparing a night to daytime values
+        assertThat(d.baselineRestingHr()).isNull();
     }
 
     @Test
