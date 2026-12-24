@@ -62,11 +62,18 @@ struct PSulyTop: View {
         } ?? PC.ink
         let value = rate.map { ($0 < -0.05 ? "−" : ($0 > 0.05 ? "+" : "")) + sulyKg(abs($0)) } ?? "–"
         let plan = s.season?.weight.kgPerWeek
-        let spoken = [rate.map { "Heti tempó: \(sulyKg(abs($0))) kilogramm \($0 > 0 ? "hízás" : "fogyás")" } ?? "Heti tempó: kevés még a mérés",
+        // no pace yet and fewer than the two weigh-in days a slope needs: the count takes the number's place
+        let days = Set(s.logs.map(\.date)).count
+        let wait: WaitProgress? = rate == nil && days < 2 ? .collecting(have: days, need: 2, .measurement) : nil
+        let waitSentence = "Két mérésből már látom a heti tempót."
+        let spoken = [rate.map { "Heti tempó: \(sulyKg(abs($0))) kilogramm \($0 > 0 ? "hízás" : "fogyás")" }
+                        ?? wait.map { PCWaitWords.spoken(title: "Heti tempó", state: .init($0), sentence: waitSentence) }
+                        ?? "Heti tempó: kevés még a mérés",
                       plan.map { "a terv heti \(sulyKg(abs($0))) kilogramm" }, PSulyText.direction(rate),
                       "Megnyitja a 12 hetes görbét."].compactMap { $0 }.joined(separator: ". ")
         return PSulyStatCard(symbol: "chart.line.downtrend.xyaxis", hue: hue, word: "Heti tempó", value: value,
-                             unit: rate == nil ? nil : "kg/hét", valueColor: color, spoken: spoken, action: openCurve)
+                             unit: rate == nil ? nil : "kg/hét", valueColor: color, spoken: spoken, wait: wait,
+                             waitSentence: waitSentence, action: openCurve)
     }
 
     private func fatCard(_ s: SulySnapshot) -> some View {
@@ -101,6 +108,9 @@ struct PSulyStatCard: View {
     let unit: String?
     var valueColor: Color = PC.ink
     let spoken: String
+    /// While the value is not ready: what there is of what it needs, drawn in the value's place (mezo-r36n9.526).
+    var wait: WaitProgress? = nil
+    var waitSentence: String? = nil
     let action: () -> Void
 
     var body: some View {
@@ -110,11 +120,15 @@ struct PSulyStatCard: View {
                     PCGlyphSeat(symbol, hue: hue, size: 40)
                     VStack(alignment: .leading, spacing: 4) {
                         Text(word).font(PText.small).foregroundStyle(PC.ink2).lineLimit(1).minimumScaleFactor(0.8)
-                        HStack(alignment: .firstTextBaseline, spacing: 4) {
-                            Text(value).font(PCFont.number(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(valueColor)
-                            if let unit { Text(unit).font(PText.quiet).foregroundStyle(PC.ink3) }
+                        if let wait {
+                            PCWaitLine(wait, sentence: waitSentence, hue: hue, stacked: true).padding(.top, 4)
+                        } else {
+                            HStack(alignment: .firstTextBaseline, spacing: 4) {
+                                Text(value).font(PCFont.number(34, .semibold, relativeTo: .largeTitle)).foregroundStyle(valueColor)
+                                if let unit { Text(unit).font(PText.quiet).foregroundStyle(PC.ink3) }
+                            }
+                            .lineLimit(1).minimumScaleFactor(0.6)
                         }
-                        .lineLimit(1).minimumScaleFactor(0.6)
                     }
                     .padding(.top, 2)
                 }

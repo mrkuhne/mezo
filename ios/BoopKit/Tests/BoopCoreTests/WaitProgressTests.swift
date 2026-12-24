@@ -156,3 +156,32 @@ import Testing
         #expect(try PlanJSON.decoder.decode(KapacitasWeek.self, from: Data(odd.utf8)).patternsWait == nil)
     }
 }
+
+/// The capacity's two waits in words, for the pages that are not in the new look yet (mezo-r36n9.526).
+@Suite struct CapacityWaitLineTests {
+    private func week(patterns: String = "[]", wait: String?) throws -> KapacitasWeek {
+        let json = #"{"monday":"2026-11-23","days":[],"proposals":[],"adjustments":[],"patterns":\#(patterns)\#(wait.map { #","patternsWait":"# + $0 } ?? "")}"#
+        return try PlanJSON.decoder.decode(KapacitasWeek.self, from: Data(json.utf8))
+    }
+
+    @Test func whileLearningThePatternsBlockSaysWhatItHasOfWhatItNeeds() throws {
+        let w = try week(wait: #"{"state":"collecting","counts":[{"have":9,"need":14,"unit":"day"},{"have":2,"need":5,"unit":"closedDay"}]}"#)
+        #expect(kapacitasPatternsWaitLine(w) == "9 / 14 nap, 2 / 5 lezárt nap. Figyelem, mi szokott sok lenni neked.")
+    }
+
+    @Test func onceLearnedWithoutAPatternItSaysNothingWasFound() throws {
+        #expect(kapacitasPatternsWaitLine(try week(wait: #"{"state":"noFinding","counts":[]}"#)) == "Megnéztem, egyelőre nem látok összefüggést.")
+    }
+
+    @Test func aShownPatternOrAnOlderServerLeavesTheBlockAsItWas() throws {
+        let shown = try week(patterns: #"[{"key":"k","line":"L","evidence":3}]"#, wait: #"{"state":"noFinding","counts":[]}"#)
+        #expect(kapacitasPatternsWaitLine(shown) == nil)
+        #expect(kapacitasPatternsWaitLine(try week(wait: nil)) == nil)
+    }
+
+    @Test func theLineNeverCountsDown() throws {
+        let w = try week(wait: #"{"state":"collecting","counts":[{"have":13,"need":14,"unit":"day"}]}"#)
+        let line = try #require(kapacitasPatternsWaitLine(w))
+        #expect(!line.contains("még") && !line.contains("múlva"))
+    }
+}
