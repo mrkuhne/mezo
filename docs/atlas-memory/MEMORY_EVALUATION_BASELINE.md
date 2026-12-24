@@ -167,6 +167,21 @@ Recall holds, **latency does not**: it grows faster than linearly (×10 data →
 the owner's pace this becomes noticeable within a year or two. Not a phase-1 item; carried to the retrieval slices
 (4.x, the Codex "dense query" item) as a measured target — the 5 000 row is the number to beat.
 
+**After slice 4.4 (2026-12-24, same check, same machine, both on the same day):**
+
+| Conversations | `fast-recall` off, p50 / p95 | `fast-recall` on, p50 / p95 |
+|---|---|---|
+| 100 | 5 / 6 ms | 4 / 5 ms |
+| 500 | 45 / 46 ms | 11 / 14 ms |
+| 1 000 | 157 / 171 ms | 20 / 26 ms |
+| 5 000 | 3.2 / 3.2 s | **100 / 117 ms** |
+
+The rare event is recalled in every row and the prompt has the same size. The visibility checks (is the source still
+there, forgotten, replaced) ran for **every** memory before the ranking; without table statistics the planner even chose
+a quadratic join for them. Now the index is ranked first and only the best rows are checked. `FastRecallSameResultsIT`
+holds the two searches to the same rows in the same order over a generated index with hidden sources, ties, kinds and
+date windows. This measures the search alone, without the embedding call.
+
 ## Limits (what this baseline does not measure)
 
 - **Retrieval quality is not measured in the free tier.** Fake embeddings place vectors by hash, so semantic recall is
@@ -538,3 +553,54 @@ switches: the only differences are which of several equally ranked memories come
 
 **What these numbers do not show:** the questions and the word lists were written by the same hand; an indirect question
 („mit tegyek vele?”) is not in the set. The free embeddings are hash-based (`.485.22`).
+
+## Switch set `fast-recall` and the graph ablation (slice 4.4, 2026-12-24)
+
+`fast-recall` = `context-budget` + `fast-recall`; `phase-4` now has it too. **Every metric of both rows equals its
+baseline**, the faster search changes no answer of the 73 scenarios.
+
+**Does the graph help the chat recall?**
+
+| | graph on | graph off |
+|---|---|---|
+| Atlas suite, row `context-budget` against `fast-recall` | all metrics equal | all metrics equal |
+| Links in that suite | 0 (86 nodes) | 0 |
+| Production, 30 days: links put into chat prompts | 157 in 22 answers, 18 771 characters | — |
+| Production: recalled links an answer used | **1 of 149** | — |
+
+**The free suite cannot decide this**: its scenarios hold no links, so the equal metrics prove only that nothing else
+depends on the graph. The decision rests on the production counts: links take room and are almost never used. One reason
+is in the code: a word of the question finds a node only when it begins a word of the title, so an inflected Hungarian
+name („Boglárkával”) finds nothing.
+**Decision:** with `fast-recall` on, the graph leaves the chat recall, its fallback block included. The other
+consumers keep it. `GraphTraversalService.seedsFor` was not moved into SQL: the chat no longer calls it, and with 112
+nodes it is no cost elsewhere.
+
+## Why the first question after a pause was slow (slice 4.4, 2026-12-24)
+
+Time of the question's embedding on production, 21 days, by the pause since the previous embedding call:
+
+| Pause | < 30 s | 30–60 s | 1–2 min | 2–5 min | 5–30 min | > 30 min |
+|---|---|---|---|---|---|---|
+| p50 | 186 ms | 207 ms | 217 ms | 427 ms | **1 347 ms** | **2 177 ms** |
+
+A probe with the same HTTP client from the development machine (few samples, neutral text):
+
+| Case | Total | The provider's own processing |
+|---|---|---|
+| kept connection, just used | 138–242 ms | 52–62 ms |
+| new connection, just after another call | 226–334 ms | 48–141 ms |
+| kept connection after 6 minutes | 408 ms | 63 ms |
+| new connection after 6 minutes | 520 ms | 59 ms |
+| new connection after 12 minutes | **1 342 ms** | 63 ms |
+| kept connection, right after that one | 163 ms | 79 ms |
+
+**Cause, in two parts.** The client dropped an idle connection after five minutes, and a new one costs about 50–100 ms
+of setup. The larger part is on the provider's side of the network: after a longer pause the first request waits about a
+second before it is processed, although the processing itself always takes about 60 ms. A kept connection therefore is
+not enough; one real, tiny embedding when the chat opens takes the wait before the question arrives. The effect on
+production (goal: p50 ≤ 500 ms after a pause over 5 minutes, from 1 693) is measured at the phase review, once the
+switch is on. The warm-up has its own operation name (`recall_warm`), so it does not mix into that number.
+
+**Lexical timeouts** (`mezo-r36n9.393`), production: 33 of 33 runs before 2026-12-11, 6 of 106 in the 13 days since.
+Search p50 / p95: dense 80 / 179 ms, lexical 92 / 198 ms, facts 10 / 136 ms, graph 24 / 119 ms.
