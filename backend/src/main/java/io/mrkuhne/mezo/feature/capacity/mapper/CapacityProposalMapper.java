@@ -26,6 +26,7 @@ public final class CapacityProposalMapper {
             .proposals(w.proposals().stream().map(CapacityProposalMapper::toDto).toList())
             .adjustments(w.adjustments().stream().map(CapacityAdjustmentMapper::toDto).toList())
             .patterns(w.patterns().stream().map(CapacityProposalMapper::pattern).toList())
+            .patternsWait(io.mrkuhne.mezo.common.wait.Waiting.dto(w.patternsWait()))
             .history(w.history().stream().map(h -> CapacityHistoryItem.builder()
                 .proposalId(h.proposalId())
                 .kind(CapacityHistoryItem.KindEnum.fromValue(h.kind()))

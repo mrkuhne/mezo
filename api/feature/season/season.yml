@@ -640,6 +640,7 @@ components:
         band: { allOf: [{ $ref: '#/components/schemas/SeasonBand' }], nullable: true }
         kgPerWeek: { type: number, nullable: true, description: 'Signed planned weekly change' }
         paceVerdict: { type: string, enum: [feasible, warnings, aggressive], nullable: true }
+        paceWait: { allOf: [{ $ref: '#/components/schemas/WaitProgress' }], description: 'Present only while the head status is no_data for too few weigh-ins - weigh-in days (unit weighIn) in the last 21 days of the 4 it needs' }
     SeasonSportLine:
       type: object
       required: [dayOfWeek, time, durationMin, sport]
@@ -770,6 +771,7 @@ components:
         pillars: { $ref: '#/components/schemas/SeasonPillars' }
         adherence: { allOf: [{ $ref: '#/components/schemas/SeasonAdherence' }], nullable: true, description: 'S2; null in S1' }
         insights: { type: array, items: { $ref: '#/components/schemas/SeasonInsight' }, description: 'S2; empty in S1' }
+        shortNightWait: { allOf: [{ $ref: '#/components/schemas/WaitProgress' }], description: 'Present only while no short_night_intake insight exists - collecting with judged short nights (unit shortNight) and other nights (unit otherNight) of the last 60 days, noFinding once both are met and nothing was found' }
         upcoming: { type: array, items: { $ref: '#/components/schemas/SeasonUpcoming' } }
         menu: { allOf: [{ $ref: '#/components/schemas/SeasonMenuStatus' }], nullable: true, description: 'S3 — next week''s menu state (the wall''s approval card); null without a weekly menu (menuDay null)' }
     SeasonMenuStatus:

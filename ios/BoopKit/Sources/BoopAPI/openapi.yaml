@@ -20720,6 +20720,54 @@ components:
       in: header
       name: X-Api-Key
   schemas:
+    WaitProgress:
+      type: object
+      description: >-
+        What a result still waits for (mezo-r36n9.526). Present only while the
+        result is not ready; absent when it is. collecting = not enough data yet
+        (counts say how much of how much); noFinding = enough data was looked at
+        and nothing was found (counts empty).
+      required:
+        - state
+        - counts
+      properties:
+        state:
+          type: string
+          enum:
+            - collecting
+            - noFinding
+        counts:
+          type: array
+          items:
+            $ref: '#/components/schemas/WaitCount'
+    WaitCount:
+      type: object
+      required:
+        - have
+        - need
+        - unit
+      properties:
+        have:
+          type: integer
+          minimum: 0
+          description: Never above need
+        need:
+          type: integer
+          minimum: 1
+        unit:
+          type: string
+          enum:
+            - night
+            - day
+            - closedDay
+            - trainingDay
+            - weighIn
+            - measurement
+            - repetition
+            - prediction
+            - week
+            - shortNight
+            - otherNight
     SystemMessage:
       type: object
       description: >
@@ -42747,6 +42795,12 @@ components:
           type: integer
           minimum: 0
           description: Signals in the score (kímélő mód is not one)
+        pulseWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while the pulse has no usual value yet - earlier
+            readings of the kind in use (unit night or day) of the 7 it needs
         possibleSignals:
           type: integer
           minimum: 0
@@ -42845,6 +42899,12 @@ components:
           description: >-
             The last 7 days against the usual week; null while the last weeks
             hold too few training days
+        weekWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while `week` is null - how many training days the
+            comparison has of how many it needs
     BoopTerhelesWeek:
       type: object
       description: >-
@@ -42894,6 +42954,12 @@ components:
         tanulo:
           type: boolean
           description: still learning his own base
+        learningWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while tanulo - full days (unit day) and closed days
+            (unit closedDay) of what the base needs
         labelledDays:
           type: integer
           minimum: 0
@@ -46998,6 +47064,12 @@ components:
             - warnings
             - aggressive
           nullable: true
+        paceWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while the head status is no_data for too few weigh-ins
+            - weigh-in days (unit weighIn) in the last 21 days of the 4 it needs
     SeasonSportLine:
       type: object
       required:
@@ -47347,6 +47419,14 @@ components:
           items:
             $ref: '#/components/schemas/SeasonInsight'
           description: S2; empty in S1
+        shortNightWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while no short_night_intake insight exists - collecting
+            with judged short nights (unit shortNight) and other nights (unit
+            otherNight) of the last 60 days, noFinding once both are met and
+            nothing was found
         upcoming:
           type: array
           items:
@@ -48198,6 +48278,13 @@ components:
           items:
             $ref: '#/components/schemas/CapacityPattern'
           description: 'The shown learned patterns ("Ebből tanulok"), strongest first'
+        patternsWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: >-
+            Present only while patterns is empty - collecting with the capacity
+            counts while the base is still learned, noFinding once it is learned
+            and nothing was found
         history:
           type: array
           items:

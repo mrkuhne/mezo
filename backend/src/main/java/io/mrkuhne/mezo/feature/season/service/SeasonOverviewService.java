@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.season.service;
 
+import io.mrkuhne.mezo.common.wait.Waiting;
 import io.mrkuhne.mezo.api.dto.SeasonBlockPillar;
 import io.mrkuhne.mezo.api.dto.SeasonFoodPillar;
 import io.mrkuhne.mezo.api.dto.SeasonInsight;
@@ -125,6 +126,7 @@ public class SeasonOverviewService {
                 .band(SeasonMapper.band(n.bandLowKg(), n.bandHighKg()))
                 .kgPerWeek(n.kgPerWeek())
                 .paceVerdict(n.paceVerdict() == null ? null : SeasonWeight.PaceVerdictEnum.fromValue(n.paceVerdict()))
+                .paceWait(Waiting.dto(paceWait(owner, today)))
                 .build())
             .pillars(SeasonPillars.builder()
                 .block(blockPillar(s, draft, block))
@@ -150,9 +152,20 @@ public class SeasonOverviewService {
             .adherence(adherenceService.lastWeek(owner, today).map(mapper::toDto).orElse(null))
             .insights(new ArrayList<>(insights.insights().stream().map(i -> SeasonInsight.builder()
                 .key(i.key()).title(i.title()).body(i.body()).build()).toList()))
+            .shortNightWait(Waiting.dto(insights.shortNightWait()))
             .upcoming(upcoming(s, block, week))
             .menu(menuService.status(owner, s, today))
             .build();
+    }
+
+    /**
+     * What the pace reading still waits for (mezo-r36n9.526): weigh-in days in the last {@value #NO_DATA_WINDOW_DAYS}
+     * days, of the {@value #NO_DATA_MIN_WEIGH_INS} the head status needs. Null once it has them.
+     */
+    Waiting paceWait(UUID owner, LocalDate today) {
+        return Waiting.whileShort(Waiting.count(
+            metricsPort.weighInDaysSince(owner, today.minusDays(NO_DATA_WINDOW_DAYS - 1)), NO_DATA_MIN_WEIGH_INS,
+            Waiting.Unit.WEIGH_IN));
     }
 
     private String status(UUID owner, SeasonDraftJson draft, SeasonNumbersJson n, BigDecimal trendKg, LocalDate today) {

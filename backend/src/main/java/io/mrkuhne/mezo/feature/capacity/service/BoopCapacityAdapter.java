@@ -46,7 +46,8 @@ public class BoopCapacityAdapter implements BoopCapacityPort {
                 .toList(),
             d.capacity().factors().stream()
                 .map(f -> new Factor(f.key(), f.label(), f.valueText(), effect(f.effect()))).toList(),
-            d.reasonFacts() == null ? "" : d.reasonFacts());
+            d.reasonFacts() == null ? "" : d.reasonFacts(),
+            CapacityWaits.learning(d.fullDays(), d.labelledDays(), props));
     }
 
     static String verdict(String hu) {

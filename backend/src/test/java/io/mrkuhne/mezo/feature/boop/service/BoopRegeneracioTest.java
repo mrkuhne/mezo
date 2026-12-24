@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.boop.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.common.wait.Waiting;
 import io.mrkuhne.mezo.feature.boop.service.BoopDay.Kimelo;
 import io.mrkuhne.mezo.feature.boop.service.BoopDay.Morning;
 import io.mrkuhne.mezo.feature.boop.service.BoopDay.RegenInputs;
@@ -63,6 +64,36 @@ class BoopRegeneracioTest {
         assertThat(r.score()).isEqualTo(regen.compute(day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null), 40).score());
         assertThat(row(regen.compute(day(430, 480, PREV_410, 59, PULSE_60, PLUS_3, null), 40), "pulzus").label())
             .isEqualTo("Nyugalmi pulzus");
+    }
+
+    // The waiting counts of the pulse signal (mezo-r36n9.526): earlier readings of the kind in use.
+
+    @Test
+    void thePulseWaitsWithItsReadingCount_untilItHasSeven() {
+        List<Integer> six = java.util.Collections.nCopies(BoopRegeneracio.MIN_PULSE_READINGS - 1, 60);
+        BoopDay watch = day(430, 480, PREV_410, 59, six, PLUS_3, null);
+        BoopDay ring = watch.withRegen(new RegenInputs(PREV_410, six, PLUS_3, null, true));
+
+        assertThat(BoopRegeneracio.pulseWait(watch).counts()).containsExactly(
+            Waiting.count(6, BoopRegeneracio.MIN_PULSE_READINGS, Waiting.Unit.DAY));
+        assertThat(BoopRegeneracio.pulseWait(ring).counts()).containsExactly(
+            Waiting.count(6, BoopRegeneracio.MIN_PULSE_READINGS, Waiting.Unit.NIGHT));
+        assertThat(BoopRegeneracio.pulseWait(ring).state()).isEqualTo(Waiting.State.COLLECTING);
+    }
+
+    @Test
+    void thePulseHasNoWait_onceItHasSevenReadingsOrMore() {
+        List<Integer> seven = java.util.Collections.nCopies(BoopRegeneracio.MIN_PULSE_READINGS, 60);
+        List<Integer> many = java.util.Collections.nCopies(40, 60);
+
+        assertThat(BoopRegeneracio.pulseWait(day(430, 480, PREV_410, 59, seven, PLUS_3, null))).isNull();
+        assertThat(BoopRegeneracio.pulseWait(day(430, 480, PREV_410, 59, many, PLUS_3, null))).isNull();
+    }
+
+    @Test
+    void thePulseWaitsFromZero_withoutAnyReading() {
+        assertThat(BoopRegeneracio.pulseWait(day(430, 480, PREV_410, null, List.of(), PLUS_3, null)).counts())
+            .containsExactly(Waiting.count(0, BoopRegeneracio.MIN_PULSE_READINGS, Waiting.Unit.DAY));
     }
 
     @Test

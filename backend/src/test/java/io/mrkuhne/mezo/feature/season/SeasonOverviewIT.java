@@ -129,8 +129,26 @@ class SeasonOverviewIT extends AbstractIntegrationTest {
         weightLogPopulator.createWeightLog(owner, LocalDate.now().minusDays(6), new BigDecimal("84.4"));
         activate(owner, SeasonFixture.draft());
 
-        assertThat(overviewService.overview(owner).getHead().getStatus())
-            .isEqualTo(SeasonOverviewHead.StatusEnum.NO_DATA);
+        SeasonOverview o = overviewService.overview(owner);
+        assertThat(o.getHead().getStatus()).isEqualTo(SeasonOverviewHead.StatusEnum.NO_DATA);
+        // mezo-r36n9.526: the pace says how many weigh-ins it has of how many it needs (the fixture adds one yesterday)
+        assertThat(o.getWeight().getPaceWait().getState()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitProgress.StateEnum.COLLECTING);
+        assertThat(o.getWeight().getPaceWait().getCounts()).singleElement().satisfies(c -> {
+            assertThat(c.getHave()).isEqualTo(3);
+            assertThat(c.getNeed()).isEqualTo(4);
+            assertThat(c.getUnit()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitCount.UnitEnum.WEIGH_IN);
+        });
+    }
+
+    @Test
+    void thePaceHasNoWait_onceItHasFourWeighInsOrMore() {
+        UUID owner = fixture.owner("season-overview-pacewait@test.local");
+        for (int d = 2; d <= 12; d++) {
+            weightLogPopulator.createWeightLog(owner, LocalDate.now().minusDays(d), new BigDecimal("84.0"));
+        }
+        activate(owner, SeasonFixture.draft());
+
+        assertThat(overviewService.overview(owner).getWeight().getPaceWait()).isNull();
     }
 
     @Test

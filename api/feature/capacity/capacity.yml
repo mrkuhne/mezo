@@ -386,6 +386,7 @@ components:
           type: array
           items: { $ref: '#/components/schemas/CapacityPattern' }
           description: The shown learned patterns ("Ebből tanulok"), strongest first
+        patternsWait: { allOf: [{ $ref: '#/components/schemas/WaitProgress' }], description: 'Present only while patterns is empty - collecting with the capacity counts while the base is still learned, noFinding once it is learned and nothing was found' }
         history:
           type: array
           items: { $ref: '#/components/schemas/CapacityHistoryItem' }

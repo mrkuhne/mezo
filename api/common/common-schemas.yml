@@ -5,6 +5,27 @@ info:
 paths: {}
 components:
   schemas:
+    WaitProgress:
+      type: object
+      description: >-
+        What a result still waits for (mezo-r36n9.526). Present only while the result is not ready; absent when it is.
+        collecting = not enough data yet (counts say how much of how much); noFinding = enough data was looked at
+        and nothing was found (counts empty).
+      required: [state, counts]
+      properties:
+        state: { type: string, enum: [collecting, noFinding] }
+        counts:
+          type: array
+          items: { $ref: '#/components/schemas/WaitCount' }
+    WaitCount:
+      type: object
+      required: [have, need, unit]
+      properties:
+        have: { type: integer, minimum: 0, description: Never above need }
+        need: { type: integer, minimum: 1 }
+        unit:
+          type: string
+          enum: [night, day, closedDay, trainingDay, weighIn, measurement, repetition, prediction, week, shortNight, otherNight]
     SystemMessage:
       type: object
       description: >
