@@ -812,7 +812,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   byte-identical (checksums before and after). The ids for a rollback are on the owner's machine, outside the repo
   (`~/Applications/Personal/mezo-mentesek/2026-12-24-atlas-4-2/`). The labelling switch is out of the deployment again.
 
-### 2026-12-24 · 4.4 Gyorsítás · merge MERGESHA (mezo-r36n9.485.15, .485.19, closes mezo-r36n9.393)
+### 2026-12-24 · 4.4 Gyorsítás · merge 7a67232f45 (mezo-r36n9.485.15, .485.19, closes mezo-r36n9.393)
 
 - **What changed (switch `fast-recall`, `MEZO_ATLAS_FAST_RECALL`, off everywhere):** the search ranks first and checks the
   visibility of the best rows only; a self-contained question's embedding starts before the turn's other reads; an idle

@@ -596,6 +596,7 @@ A probe with the same HTTP client from the development machine (few samples, neu
 | new connection after 6 minutes | 520 ms | 59 ms |
 | new connection after 12 minutes | **1 342 ms** | 63 ms |
 | kept connection, right after that one | 163 ms | 79 ms |
+| new connection after 20 minutes | **1 428 ms** | 62 ms |
 
 **Cause, in two parts.** The client dropped an idle connection after five minutes, and a new one costs about 50–100 ms
 of setup. The larger part is on the provider's side of the network: after a longer pause the first request waits about a
