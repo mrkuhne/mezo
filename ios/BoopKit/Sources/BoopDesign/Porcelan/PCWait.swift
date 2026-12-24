@@ -53,12 +53,13 @@ public struct PCWaitLine: View {
             ForEach(counts.indices, id: \.self) { i in
                 let c = counts[i]
                 // the number sits beside its own drawing; at the largest text sizes it moves under it
-                let layout = stacked || typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
-                                                          : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
+                let below = stacked || typeSize.isAccessibilitySize
+                let layout = below ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
+                                   : AnyLayout(HStackLayout(alignment: .center, spacing: 10))
                 layout {
                     PCWaitStrip(c, hue: hue).frame(maxWidth: .infinity)
                     Text(c.text).font(PCFont.number(14, .semibold, relativeTo: .subheadline)).foregroundStyle(PC.ink)
-                        .lineLimit(1).fixedSize()
+                        .lineLimit(below ? nil : 1).fixedSize(horizontal: !below, vertical: true)
                 }
             }
             if let sentence {
