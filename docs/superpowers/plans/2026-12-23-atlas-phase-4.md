@@ -273,7 +273,7 @@ Switch `fast-recall` (`MEZO_ATLAS_FAST_RECALL`).
 - [x] Scale check: p50 ≤ 500 ms and p95 ≤ 1 200 ms at 5 000 conversations (from 2.1 s / 5.0 s), same results as before.
 - [x] Lexical timeouts re-measured; `mezo-r36n9.393` closed with the number.
 - [x] Graph ablation table in `MEMORY_EVALUATION_BASELINE.md` with the decision.
-- [ ] Every eval metric in every row unchanged or better; gates, docs, review, shipping as in 4.1.
+- [x] Every eval metric in every row unchanged or better; gates, docs, review, shipping as in 4.1.
 
 ---
 
@@ -285,6 +285,7 @@ Switch `fast-recall` (`MEZO_ATLAS_FAST_RECALL`).
   decision family; re-check the 4.1 depth numbers on real similarity.
 - **Kész, ha…** the acceptance of `.485.22`, plus: a false forget veto on unrelated pairs = 0; the new thresholds ship
   behind configuration with today's values in production until the phase review.
+- **Done 2026-12-24**; numbers and deviations in the progress log. The conflict guard and the near threshold came with it.
 - **Phase review** (skill §6): before / after table, live numbers of used memories, the exact switch-on list.
 
 ---
