@@ -167,17 +167,17 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
         BoopBrief b = service.get(user, DAY, NOW);
 
         var pulse = b.getRegeneracio().getPulseWait();
-        assertThat(pulse.getState()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitProgress.StateEnum.COLLECTING);
+        assertThat(pulse.getState()).isEqualTo("collecting");
         assertThat(pulse.getCounts()).singleElement().satisfies(c -> {
             assertThat(c.getHave()).isEqualTo(3);
             assertThat(c.getNeed()).isEqualTo(7);
-            assertThat(c.getUnit()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitCount.UnitEnum.NIGHT);
+            assertThat(c.getUnit()).isEqualTo("night");
         });
         assertThat(b.getTerheles().getWeek()).isNull();
         assertThat(b.getTerheles().getWeekWait().getCounts()).singleElement().satisfies(c -> {
             assertThat(c.getHave()).isZero();
             assertThat(c.getNeed()).isEqualTo(6);
-            assertThat(c.getUnit()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitCount.UnitEnum.TRAINING_DAY);
+            assertThat(c.getUnit()).isEqualTo("trainingDay");
         });
         // the stored brief read again carries the live counts
         BoopBrief again = service.get(user, DAY, NOW.plusSeconds(60));

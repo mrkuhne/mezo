@@ -13,7 +13,11 @@ components:
         and nothing was found (counts empty).
       required: [state, counts]
       properties:
-        state: { type: string, enum: [collecting, noFinding] }
+        state:
+          type: string
+          description: >-
+            collecting | noFinding. Deliberately an open string, not an enum: a client that meets a value it does not
+            know shows nothing instead of failing to read the whole response.
         counts:
           type: array
           items: { $ref: '#/components/schemas/WaitCount' }
@@ -25,7 +29,9 @@ components:
         need: { type: integer, minimum: 1 }
         unit:
           type: string
-          enum: [night, day, closedDay, trainingDay, weighIn, measurement, repetition, prediction, week, shortNight, otherNight]
+          description: >-
+            night | day | closedDay | trainingDay | weighIn | measurement | repetition | prediction | week | shortNight |
+            otherNight. An open string for the same reason as state: an unknown unit shows the bare have / need.
     SystemMessage:
       type: object
       description: >
