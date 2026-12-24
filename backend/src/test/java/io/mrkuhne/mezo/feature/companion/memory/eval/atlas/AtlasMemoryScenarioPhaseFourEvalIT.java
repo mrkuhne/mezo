@@ -23,7 +23,8 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.atlas.change-history=true",
     "mezo.companion.atlas.context-budget=true",
     "mezo.companion.atlas.query-intent=true",
-    "mezo.companion.atlas.sensitivity-gate=true"
+    "mezo.companion.atlas.sensitivity-gate=true",
+    "mezo.companion.atlas.fast-recall=true"
 })
 class AtlasMemoryScenarioPhaseFourEvalIT extends AtlasMemoryScenarioEvalIT {
 

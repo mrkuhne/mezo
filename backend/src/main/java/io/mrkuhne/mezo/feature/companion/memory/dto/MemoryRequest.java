@@ -28,7 +28,16 @@ public record MemoryRequest(
         RecallPlan plan,
         /** Atlas 4.2 (sensitivity-gate): the areas the caller knows to be open; {@code null} = decided by the consumer
          *  policy and the question. Read only while the gate is on. */
-        OpenAreas areas) {
+        OpenAreas areas,
+        /** Atlas 4.4 (fast-recall): the question's embedding the caller already started; {@code null} = not started. */
+        QueryEmbedding embedding) {
+
+    public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
+            List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
+            UUID conversationId, boolean deep, Set<UUID> recallableFactIds, RecallPlan plan, OpenAreas areas) {
+        this(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf, maxTokenBudget, conversationId,
+                deep, recallableFactIds, plan, areas, null);
+    }
 
     public MemoryRequest(UUID userId, ConsumerPolicy consumerPolicy, String currentQuery,
             List<CompanionLlm.Turn> shortConversationHistory, LocalDate asOf, int maxTokenBudget,
@@ -53,11 +62,16 @@ public record MemoryRequest(
 
     public MemoryRequest withRecallableFactIds(Set<UUID> ids) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, ids, plan, areas);
+                maxTokenBudget, conversationId, deep, ids, plan, areas, embedding);
     }
 
     public MemoryRequest withAreas(OpenAreas open) {
         return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
-                maxTokenBudget, conversationId, deep, recallableFactIds, plan, open);
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, open, embedding);
+    }
+
+    public MemoryRequest withEmbedding(QueryEmbedding started) {
+        return new MemoryRequest(userId, consumerPolicy, currentQuery, shortConversationHistory, asOf,
+                maxTokenBudget, conversationId, deep, recallableFactIds, plan, areas, started);
     }
 }

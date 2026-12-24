@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.controller;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.RecallWarmUp;
 import io.mrkuhne.mezo.api.dto.ChatPhotoResponse;
 import io.mrkuhne.mezo.common.image.StoredImage;
 import io.mrkuhne.mezo.feature.companion.service.ChatPhotoService;
@@ -85,9 +86,11 @@ public class CompanionController implements CompanionApi {
     private final ChatPhotoService chatPhotoService;
     private final io.mrkuhne.mezo.feature.companion.service.ChatFileService chatFileService;
     private final io.mrkuhne.mezo.feature.companion.service.ChatSearchService chatSearchService;
+    private final RecallWarmUp recallWarmUp;
 
     @Override
     public List<ConversationResponse> listConversations() {
+        recallWarmUp.chatOpened(currentUserId.get());
         return conversationService.list(currentUserId.get());
     }
 
@@ -169,6 +172,7 @@ public class CompanionController implements CompanionApi {
 
     @Override
     public List<MessageResponse> listMessages(UUID conversationId) {
+        recallWarmUp.chatOpened(currentUserId.get());
         return conversationService.listMessages(currentUserId.get(), conversationId);
     }
 

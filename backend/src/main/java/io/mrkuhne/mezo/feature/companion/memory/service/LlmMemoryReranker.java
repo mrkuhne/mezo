@@ -1,16 +1,18 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
+import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
-import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -56,6 +58,7 @@ public class LlmMemoryReranker implements MemoryReranker {
     private final LlmCallContextHolder llmCallContextHolder;
     @Qualifier("applicationTaskExecutor")
     private final AsyncTaskExecutor applicationTaskExecutor;
+    private final AtlasMemoryProperties atlas;
 
     @Override
     public boolean shouldRerank(
@@ -63,6 +66,10 @@ public class LlmMemoryReranker implements MemoryReranker {
             Map<String, List<MemoryCandidate>> rankedByRetriever,
             List<FusedCandidate> selected) {
         if (!properties.reranker().enabled() || selected.isEmpty()) {
+            return false;
+        }
+        // Atlas 4.4: a chat question never waits for a second model to reorder its memories
+        if (atlas.fastRecall() && request.consumerPolicy() == ConsumerPolicy.CHAT_AMBIENT) {
             return false;
         }
         // mezo-eq85.7: every policy's rerank ALLOWANCE now comes from its own limitsFor(...) —

@@ -27,7 +27,7 @@ class OpenAiEmbeddingAdapterTest {
     private final LlmCallRecorder recorder = records::add;
 
     private OpenAiEmbeddingAdapter adapter(Function<List<String>, EmbeddingResponse> provider) {
-        return new OpenAiEmbeddingAdapter(properties(), recorder, new LlmCallContextHolder(), "sk-test") {
+        return new OpenAiEmbeddingAdapter(properties(), recorder, new LlmCallContextHolder(), "sk-test", null, false) {
             @Override
             EmbeddingResponse callEmbed(List<String> texts) {
                 return provider.apply(texts);
@@ -116,8 +116,9 @@ class OpenAiEmbeddingAdapterTest {
 
     /** What actually goes ON THE WIRE: the configured model and 768 dimensions (the vector(768)
      *  schema), against a local stand-in for the provider. Guards the Spring AI default-options merge. */
-    @Test
-    void wireRequest_carriesTheConfiguredModelAndSchemaDimensions() throws Exception {
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void wireRequest_carriesTheConfiguredModelAndSchemaDimensions(boolean keepWarm) throws Exception {
         java.util.concurrent.atomic.AtomicReference<String> body = new java.util.concurrent.atomic.AtomicReference<>();
         com.sun.net.httpserver.HttpServer server =
                 com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
@@ -139,7 +140,7 @@ class OpenAiEmbeddingAdapterTest {
         try {
             OpenAiEmbeddingAdapter adapter = new OpenAiEmbeddingAdapter(properties(), recorder,
                     new LlmCallContextHolder(), "sk-test",
-                    "http://127.0.0.1:" + server.getAddress().getPort() + "/v1");
+                    "http://127.0.0.1:" + server.getAddress().getPort() + "/v1", keepWarm);
 
             float[] result = adapter.embedQuery("alvás");
 

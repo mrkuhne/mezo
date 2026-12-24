@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.context.DateWindow;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
-import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.companion.memory.config.AtlasSwitches;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -84,8 +84,8 @@ class FastRecallSameResultsIT extends AbstractIntegrationTest {
 
     @Test
     void testNearest_shouldReturnTheSameRowsInTheSameOrder_whenRankedFirst() {
-        DenseMemoryQuery old = new DenseMemoryQuery(jdbc, atlas(false));
-        DenseMemoryQuery fast = new DenseMemoryQuery(jdbc, atlas(true));
+        DenseMemoryQuery old = new DenseMemoryQuery(jdbc, AtlasSwitches.only());
+        DenseMemoryQuery fast = new DenseMemoryQuery(jdbc, AtlasSwitches.only("fast-recall"));
         int found = 0;
         for (int limit : new int[] {1, 7, 30, 500}) {
             for (UUID conversation : Arrays.asList(null, current.getId())) {
@@ -106,8 +106,8 @@ class FastRecallSameResultsIT extends AbstractIntegrationTest {
 
     @Test
     void testSearch_shouldReturnTheSameRowsInTheSameOrder_whenRankedFirst() {
-        LexicalMemoryQuery old = new LexicalMemoryQuery(jdbc, atlas(false));
-        LexicalMemoryQuery fast = new LexicalMemoryQuery(jdbc, atlas(true));
+        LexicalMemoryQuery old = new LexicalMemoryQuery(jdbc, AtlasSwitches.only());
+        LexicalMemoryQuery fast = new LexicalMemoryQuery(jdbc, AtlasSwitches.only("fast-recall"));
         int found = 0;
         for (String query : new String[] {"futás", "Mikor volt kerámia Boglárka vacsora?", "alvas", "nincsilyenszó"}) {
             for (int limit : new int[] {1, 7, 500}) {
@@ -169,10 +169,5 @@ class FastRecallSameResultsIT extends AbstractIntegrationTest {
 
     private static String literal(float[] vector) {
         return Arrays.toString(vector).replace(" ", "");
-    }
-
-    private static AtlasMemoryProperties atlas(boolean fastRecall) {
-        return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, fastRecall, 0.88, 0.93, 0.80, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
-                AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
     }
 }
