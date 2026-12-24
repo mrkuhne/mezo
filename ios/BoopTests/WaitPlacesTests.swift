@@ -126,4 +126,36 @@ struct WaitPlacesTests {
         #expect(PCWaitTile.State(WaitProgress(state: .noFinding, counts: [])) == .noFinding)
         #expect(PCWaitTile.State(.collecting(have: 2, need: 7, .night)) == .collecting([PCWaitCount(have: 2, need: 7, unit: "éjszaka")]))
     }
+
+    // MARK: Súly · the weekly pace (row 9b)
+
+    private func suly(rate: Double?, sufficiency: String, days: [String]) -> SulySnapshot {
+        SulySnapshot(season: nil,
+                     trend: SulyTrend(ewmaSeries: [], latestTrendKg: nil, weeklyRateKgPerWeek: rate, weeklyRatePctPerWeek: nil,
+                                      last4wRateKgPerWeek: rate, dataSufficiency: sufficiency),
+                     logs: days.enumerated().map { SulyLog(id: "l\($0.offset)", date: $0.element, kg: 80) },
+                     fatPct: [], leanKg: [], fetchedAt: Date(timeIntervalSince1970: 0))
+    }
+
+    /// The server answers a zero pace with `none` while there are fewer than two weigh-in days: that is no pace.
+    @Test func theWeeklyPaceWaits_whenTheServerSaysThereIsNoneYet() {
+        let one = suly(rate: 0, sufficiency: "none", days: ["2026-11-20"])
+        #expect(PSulyPace.rate(one) == nil)
+        #expect(PSulyPace.wait(one) == WaitProgress.collecting(have: 1, need: 2, .measurement))
+        let none = suly(rate: 0, sufficiency: "none", days: [])
+        #expect(PSulyPace.wait(none) == WaitProgress.collecting(have: 0, need: 2, .measurement))
+    }
+
+    @Test func theWeeklyPaceShows_fromTwoWeighInDays() {
+        let two = suly(rate: -0.3, sufficiency: "provisional", days: ["2026-11-20", "2026-11-21"])
+        #expect(PSulyPace.rate(two) == -0.3)
+        #expect(PSulyPace.wait(two) == nil)
+        // two readings on one day are one weigh-in day
+        let sameDay = suly(rate: 0, sufficiency: "none", days: ["2026-11-20", "2026-11-20"])
+        #expect(PSulyPace.wait(sameDay) == WaitProgress.collecting(have: 1, need: 2, .measurement))
+        // no pace for another reason with two days: no count that would promise one
+        let other = suly(rate: 0, sufficiency: "none", days: ["2026-11-20", "2026-11-21"])
+        #expect(PSulyPace.rate(other) == nil)
+        #expect(PSulyPace.wait(other) == nil)
+    }
 }

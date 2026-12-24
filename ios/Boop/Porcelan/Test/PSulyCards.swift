@@ -55,7 +55,7 @@ struct PSulyTop: View {
     }
 
     private func paceCard(_ s: SulySnapshot) -> some View {
-        let rate = s.trend?.last4wRateKgPerWeek
+        let rate = PSulyPace.rate(s)
         let course = SulyCourse(trajectory: s.season?.head.trajectory)
         let color: Color = rate.map { r in
             switch weightVerdict(course: course, kgPerWeek: r) { case .better: PC.better; case .worse: PC.worse; case .neutral: PC.ink }
@@ -63,8 +63,7 @@ struct PSulyTop: View {
         let value = rate.map { ($0 < -0.05 ? "−" : ($0 > 0.05 ? "+" : "")) + sulyKg(abs($0)) } ?? "–"
         let plan = s.season?.weight.kgPerWeek
         // no pace yet and fewer than the two weigh-in days a slope needs: the count takes the number's place
-        let days = Set(s.logs.map(\.date)).count
-        let wait: WaitProgress? = rate == nil && days < 2 ? .collecting(have: days, need: 2, .measurement) : nil
+        let wait = PSulyPace.wait(s)
         let waitSentence = "Két mérésből már látom a heti tempót."
         let spoken = [rate.map { "Heti tempó: \(sulyKg(abs($0))) kilogramm \($0 > 0 ? "hízás" : "fogyás")" }
                         ?? wait.map { PCWaitWords.spoken(title: "Heti tempó", state: .init($0), sentence: waitSentence) }
@@ -100,6 +99,22 @@ struct PSulyTop: View {
 
 /// One small raised card of the top: the glyph in its soft circle on the left; beside it a short word and the big number
 /// with its unit on the same line. One font family (Outfit), one fact, nothing under the number.
+/// The weekly pace's number and its wait (mezo-r36n9.526). The server answers a zero pace marked `none` while a
+/// slope cannot be drawn, so `none` is "no pace", never „0,0".
+enum PSulyPace {
+    static let daysNeeded = 2
+
+    static func rate(_ s: SulySnapshot) -> Double? {
+        s.trend.flatMap { $0.dataSufficiency == "none" ? nil : $0.last4wRateKgPerWeek }
+    }
+
+    /// The weigh-in days there are of the two a slope needs; nil once there is a pace or the days are there.
+    static func wait(_ s: SulySnapshot) -> WaitProgress? {
+        let days = Set(s.logs.map(\.date)).count
+        return rate(s) == nil && days < daysNeeded ? .collecting(have: days, need: daysNeeded, .measurement) : nil
+    }
+}
+
 struct PSulyStatCard: View {
     let symbol: String
     let hue: PCHue
