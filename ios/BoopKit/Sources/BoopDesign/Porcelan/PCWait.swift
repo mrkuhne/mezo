@@ -127,7 +127,7 @@ public enum PCWaitWords {
     public static let noFinding = "Megnéztem, egyelőre nem látok összefüggést."
 
     /// „a" or „az" before a number as it is said: az 1 (egy), az 5 (öt), az 50–59 (ötven…), az 500-as and 1000-es runs.
-    static func article(_ n: Int) -> String {
+    public static func article(_ n: Int) -> String {
         var lead = abs(n)
         while lead >= 1000 { lead /= 1000 }
         return lead == 1 || lead == 5 || (50...59).contains(lead) || (500...599).contains(lead) ? "az" : "a"
