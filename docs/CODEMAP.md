@@ -189,12 +189,12 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CapacityContextAdapter`, `CapacityContextRenderer`, `CapacityDay`, `CapacityDayService`,
     `CapacityLearningService`, `CapacityLock`, `CapacityMealAdapter`, `CapacityMetricsAdapter`, `CapacityPatterns`,
     `CapacityReasonFacts`, `CapacitySeasonAdapter`, `CapacitySkipAdapter`, `CapacitySleepAdapter`,
-    `CapacityTrainAdapter`, `CrossEffectCalculator`, `DayAdjustmentService`, `DayAdjustmentView`, `DemandCalculator`,
-    `DraftWeek`, `Effects`, `EventFeedbackService`, `EventScore`, `EventScoringRunner`, `EventScoringService`,
-    `HuDays`, `LearningState`, `LedgerReadAdapter`, `LiveReplanListener`, `MoveDayOwners`, `NewBlockListener`,
-    `OutcomeJob`, `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`, `ProposalGenerator`,
-    `ProposalService`, `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`, `SeasonLoadService`,
-    `SundayPreviewJob`, `Verdicts`, `WeekPicture`, `WeekPictureService`
+    `CapacityTrainAdapter`, `CapacityWaits`, `CrossEffectCalculator`, `DayAdjustmentService`, `DayAdjustmentView`,
+    `DemandCalculator`, `DraftWeek`, `Effects`, `EventFeedbackService`, `EventScore`, `EventScoringRunner`,
+    `EventScoringService`, `HuDays`, `LearningState`, `LedgerReadAdapter`, `LiveReplanListener`, `MoveDayOwners`,
+    `NewBlockListener`, `OutcomeJob`, `ProposalCompareLines`, `ProposalDraft`, `ProposalFingerprint`,
+    `ProposalGenerator`, `ProposalService`, `ProposalWordingWriter`, `RuleEventScore`, `SeasonLoadModel`,
+    `SeasonLoadService`, `SundayPreviewJob`, `Verdicts`, `WeekPicture`, `WeekPictureService`
   - **controllers→contract:** `CapacityController`→`CapacityApi`
   - **mappers:** `CapacityAdjustmentMapper`, `CapacityProposalMapper`, `CapacitySeasonMapper`
   - **config:** `CapacityProperties`
@@ -206,7 +206,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/capacity/adjustments · DELETE /api/capacity/adjustments/{id} · GET /api/capacity/week ·
     POST /api/capacity/proposals/regenerate · POST /api/capacity/proposals/{id}/accept ·
     POST /api/capacity/proposals/{id}/decline
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 15 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 16 unit
   - **ITs:** `CalendarTodoWatcherIT`, `CapacityAdjustmentApiIT`, `CapacityApiIT`, `CapacityContextAdapterIT`,
     `CapacityDayServiceIT`, `CapacityFeedbackIT`, `CapacityLearningIT`, `CapacityRepositoryIT`, `CapacitySeasonIT`,
     `CrossEffectCalculatorIT`, `DayAdjustmentServiceIT`, `DoneMoveAcrossBlocksIT`, `EventScoringBackgroundIT`,
@@ -805,7 +805,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1465,7 +1465,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1517,7 +1517,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-24, done) ·
   [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-18, in-progress) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress) ·
   [docs/features/train.md](features/train.md) (updated 2026-12-18, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
