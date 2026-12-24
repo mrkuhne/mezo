@@ -173,6 +173,10 @@ struct PMaEgeszsegDoor: View {
                         VStack(alignment: .leading, spacing: 8) { PCBone(height: 14); PCBone(width: 90, height: 10) }
                     } else {
                         Text(headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        if case .learning(let have) = gap {
+                            // what there is of the week it needs, in the place of the future ring (mezo-r36n9.526)
+                            PCWaitLine(WaitProgress.collecting(have: have, need: vitalsDaysNeeded, .day), hue: .recovery, stacked: true)
+                        }
                     }
                     Spacer(minLength: 0)
                 }
@@ -212,7 +216,7 @@ struct PMaEgeszsegDoor: View {
         case .loading: "Az Egészség adataidat olvasom."
         case .unavailable: "Ha az óra és az Egészség app adatot ad, itt látod."
         case .noMeasurement: "Ha az óra szinkronizált, itt látod, a szokásos tartományban vagy-e."
-        case .learning(let have): "\(have)/\(vitalsDaysNeeded) nap — egy hét után látom, mi a szokásos."
+        case .learning(let have): "\(min(have, vitalsDaysNeeded)) megvan a \(vitalsDaysNeeded) nap közül. Hét nap után látom, mi nálad a szokásos."
         }
     }
 }

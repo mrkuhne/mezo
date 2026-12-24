@@ -89,3 +89,32 @@ struct PWaitGallery: View {
     }
 }
 #endif
+
+/// One waiting place's memory: it remembers that he saw the place waiting, tells the ready card to wear the „új"
+/// mark the first time, and takes the mark off once the card was looked at. `waiting` nil = not known yet.
+private struct PNewMarkTracker: ViewModifier {
+    let place: String
+    let waiting: Bool?
+    @Binding var isNew: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .onAppear { sync() }
+            .onChange(of: waiting) { _, _ in sync() }
+            .onDisappear { if waiting == false { PNewMarks.store.seen(place) } }
+    }
+
+    private func sync() {
+        switch waiting {
+        case true?: PNewMarks.store.sawWaiting(place); isNew = false
+        case false?: isNew = PNewMarks.store.isNew(place)
+        case nil: break
+        }
+    }
+}
+
+extension View {
+    func pNewMark(_ place: String, waiting: Bool?, isNew: Binding<Bool>) -> some View {
+        modifier(PNewMarkTracker(place: place, waiting: waiting, isNew: isNew))
+    }
+}

@@ -27,6 +27,8 @@ struct PScoreDetailPage: View {
     }
     /// The score's own hue, not Ma's teal: another area's data wears its own hue (owner 2026-12-19, „saját szín (A)")
     private var hue: PCHue { content.ring.pcHue }
+    /// The week comparison just arrived after he saw it waiting: it wears the small „új" mark once.
+    @State private var weekIsNew = false
     private var lean: PCLean { kind == .terheles ? .warm : .cool }
 
     var body: some View {
@@ -107,20 +109,43 @@ struct PScoreDetailPage: View {
     // MARK: - Values: read-only wells
 
     @ViewBuilder private func values(_ c: ScoreDetailContent) -> some View {
-        let all = c.values + (c.week.map { [$0] } ?? [])
+        // a week that still waits takes the full width: its count needs the room (mezo-r36n9.526)
+        let waitingWeek = c.week.flatMap { $0.wait == nil ? nil : $0 }
+        let all = c.values + (waitingWeek == nil ? (c.week.map { [$0] } ?? []) : [])
         let columns = typeSize.isAccessibilitySize ? [GridItem(.flexible())]
             : [GridItem(.flexible(), spacing: PC.gap), GridItem(.flexible(), spacing: PC.gap)]
-        LazyVGrid(columns: columns, alignment: .leading, spacing: PC.gap) {
-            ForEach(all.indices, id: \.self) { i in valueWell(all[i]) }
+        VStack(spacing: PC.gap) {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: PC.gap) {
+                ForEach(all.indices, id: \.self) { i in valueWell(all[i], isNew: weekIsNew && all[i].title == c.week?.title) }
+            }
+            if let waitingWeek, let wait = waitingWeek.wait { waitWell(waitingWeek, wait) }
+        }
+        .pNewMark("terheles.week", waiting: c.week.map { $0.wait != nil }, isNew: $weekIsNew)
+    }
+
+    /// The week comparison while it still waits: its title, what there is of what it needs, and what comes after.
+    private func waitWell(_ v: ScoreDetailContent.Value, _ wait: WaitProgress) -> some View {
+        PCWell(padding: 14) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 8) {
+                    PCGlyphSeat(v.icon, hue: hue, size: 30).opacity(0.6)
+                    Text(v.title).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(2).minimumScaleFactor(0.8)
+                }
+                .accessibilityHidden(true)
+                PCWaitLine(wait, sentence: v.waitSentence, hue: hue)
+                    .accessibilityLabel(PCWaitWords.spoken(title: v.title, state: .init(wait), sentence: v.waitSentence))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func valueWell(_ v: ScoreDetailContent.Value) -> some View {
+    private func valueWell(_ v: ScoreDetailContent.Value, isNew: Bool = false) -> some View {
         PCWell(padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
                     PCGlyphSeat(v.icon, hue: hue, size: 30)
                     Text(v.title).font(PCFont.label).foregroundStyle(PC.ink2).lineLimit(2).minimumScaleFactor(0.8)
+                    if isNew { PCNewMark() }
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(v.value ?? "–").font(PCFont.number(28, .semibold, relativeTo: .title))
@@ -148,7 +173,7 @@ struct PScoreDetailPage: View {
                 VStack(spacing: 0) {
                     ForEach(Array(b.contributors.enumerated()), id: \.element.id) { i, c in
                         if i > 0 { PCRule() }
-                        sumRow(c)
+                        sumRow(c, wait: c.key == "pulzus" && c.points == nil ? b.pulseWait.flatMap { $0.state == .collecting && $0.isShort ? $0 : nil } : nil)
                     }
                     if let score {
                         PCRule()
@@ -167,7 +192,9 @@ struct PScoreDetailPage: View {
         }
     }
 
-    private func sumRow(_ c: Brief.Regeneracio.Contributor) -> some View {
+    private static let pulseWaitSentence = "Hét mérés után a saját szokásos pulzusodhoz mérlek."
+
+    private func sumRow(_ c: Brief.Regeneracio.Contributor, wait: WaitProgress? = nil) -> some View {
         let stacked = typeSize.isAccessibilitySize
         let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
         let points = c.points ?? 0
@@ -176,7 +203,12 @@ struct PScoreDetailPage: View {
                 .opacity(c.points == nil ? 0.55 : 1)
             VStack(alignment: .leading, spacing: 3) {
                 Text(c.label).font(PCFont.bodyStrong).foregroundStyle(c.points == nil ? PC.ink2 : PC.ink)
-                Text(c.detail).font(.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                if let wait {
+                    // the pulse has no usual value yet: what there is of what it needs, in the detail's place
+                    PCWaitLine(wait, sentence: Self.pulseWaitSentence, hue: hue).padding(.top, 3)
+                } else {
+                    Text(c.detail).font(.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                }
             }
             if !stacked { Spacer(minLength: 8) }
             Text(RegeneracioSumCard.pointsText(c.points))
@@ -185,7 +217,7 @@ struct PScoreDetailPage: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(c.spoken)
+        .accessibilityLabel(wait.map { PCWaitWords.spoken(title: c.label, state: .init($0), sentence: Self.pulseWaitSentence) } ?? c.spoken)
     }
 
     /// The score's own glyph (the explainer sheet's head).

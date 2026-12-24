@@ -6,6 +6,10 @@ import BoopDesign
 struct ScoreDetailContent {
     struct Value {
         let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String
+        /// Set while the value is not ready and the server said what it has of what it needs (mezo-r36n9.526): the
+        /// new look draws the count in the value's place; `note` then carries the same in words for the classic look.
+        var wait: WaitProgress? = nil
+        var waitSentence: String? = nil
         /// The drawn 3D icon (`kaja-<art>`) once it exists; the gloss over `icon` stands in until then.
         var art: String? {
             switch icon {
@@ -145,6 +149,12 @@ struct ScoreDetailContent {
         case .usual: "A szokásos szinten"
         case .more: "A szokásosnál több"
         case nil: nil
+        }
+        if t.week == nil, let wait = t.weekWait, wait.state == .collecting, wait.isShort, let c = wait.counts.first {
+            let sentence = "Hat edzésnap után a szokásos hetedhez mérlek."
+            return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: nil, unit: "", delta: nil,
+                         deltaColor: VK.ink2, note: "\(c.have) / \(c.need) \(waitUnitWord(c.unit)). \(sentence)",
+                         wait: wait, waitSentence: sentence)
         }
         // one calm colour for all three: a heavier or lighter week is no verdict
         return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: t.week.map { "\($0.percent)" },
