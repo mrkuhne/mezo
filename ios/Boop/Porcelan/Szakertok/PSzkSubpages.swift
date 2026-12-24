@@ -127,9 +127,11 @@ struct PSzkPredictionsPage: View {
                                 }
                             }
                         }
-                        Text("Százalékot csak 10 jóslat után mutatok — addig túl kevés, hogy számítson.")
-                            .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 4)
+                        if page.records.contains(where: { $0.percent == nil }) {
+                            Text(Self.hitRateSentence)
+                                .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, 4)
+                        }
                     }
                 }
             }
@@ -204,6 +206,10 @@ struct PSzkPredictionsPage: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(PSzk.name(r.expert)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                 PSzkHitBeads(recent: r.recent, hue: h)
+                if r.percent == nil {
+                    // the hit rate's place: the closed predictions there are of the ten it needs (mezo-r36n9.526)
+                    PCWaitLine(WaitProgress.collecting(have: r.total, need: Self.hitRateNeeds, .prediction), hue: h, stacked: true)
+                }
             }
             Spacer(minLength: 8)
             VStack(alignment: .trailing, spacing: 2) {
@@ -212,8 +218,13 @@ struct PSzkPredictionsPage: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(PSzk.name(r.expert)): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). \(szSentence(szRecordLabel(r.recent))).")
+        .accessibilityLabel("\(PSzk.name(r.expert)): \(r.total) jóslatból \(r.hits) jött be\(r.percent.map { ", \($0) százalék" } ?? ""). \(szSentence(szRecordLabel(r.recent)))."
+                            + (r.percent == nil ? " \(min(r.total, Self.hitRateNeeds)) megvan a \(Self.hitRateNeeds) jóslat közül. \(Self.hitRateSentence)" : ""))
     }
+
+    /// The server gives a percentage from ten closed predictions (`SzRecordData.percent`).
+    private static let hitRateNeeds = 10
+    private static let hitRateSentence = "Tíz lezárt jóslat után mutatom, hányszor találtam el."
 }
 
 // MARK: - Vélemények rólad

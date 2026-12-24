@@ -101,7 +101,7 @@ struct CheckinInfoPager: View {
             .frame(height: 12)
             .accessibilityHidden(true)
             Text("\(l.done) / \(l.needed) nap").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-            Text("Még \(l.needed - l.done) nap, és megmondom.").font(.subheadline).foregroundStyle(VK.ink2)
+            Text("Figyelem, együtt jár-e a kettő.").font(.subheadline).foregroundStyle(VK.ink2)
         }
     }
 

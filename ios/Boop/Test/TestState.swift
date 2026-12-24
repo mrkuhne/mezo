@@ -14,6 +14,9 @@ struct TestState {
         /// No Health permission: offer the connect flow.
         let connect: Bool
         var loading = false
+        /// While the usual ranges are still learned: the days there are of the days they need (mezo-r36n9.526).
+        var wait: WaitProgress? = nil
+        static let waitSentence = "Hét nap után látom, mi nálad a szokásos."
     }
     struct Sleep {
         let lastNight: String?          // „7ó 12p"; nil = no night yet
@@ -51,7 +54,12 @@ struct TestState {
         /// Ever measured in the window (a group with nothing measured shows one quiet line).
         let measured: Bool
     }
-    struct Group: Identifiable { let id: String; let title: String; let empty: String; let metrics: [Metric] }
+    struct Group: Identifiable {
+        let id: String; let title: String; let empty: String; let metrics: [Metric]
+        /// While the group's trend is not ready: the measurements there are of those it needs (mezo-r36n9.526).
+        var wait: WaitProgress? = nil
+        var waitSentence: String? = nil
+    }
 
     let hero: Hero
     let sleep: Sleep
@@ -67,7 +75,9 @@ struct TestStatus {
     static let normal = TestStatus(text: "Normál tartomány", color: VK.better, icon: "checkmark.circle.fill")
     static let better = TestStatus(text: "A szokásosnál jobb", color: VK.better, icon: "arrow.up.circle.fill")
     static func worse(_ t: String = "Eltér a szokásostól") -> TestStatus { TestStatus(text: t, color: VK.worse, icon: "exclamationmark.circle.fill") }
-    static func learning(_ have: Int, _ need: Int) -> TestStatus { TestStatus(text: "Még tanulom · \(have)/\(need) nap", color: VK.ink3, icon: "clock") }
+    static func learning(_ have: Int, _ need: Int, unit: String = "nap") -> TestStatus {
+        TestStatus(text: "Még tanulom · \(min(have, need)) / \(need) \(unit)", color: VK.ink3, icon: "clock")
+    }
     static func stale(_ t: String) -> TestStatus { TestStatus(text: t, color: VK.ink3, icon: "clock.arrow.circlepath") }
     static let none = TestStatus(text: "Nincs mérés", color: VK.ink3, icon: "minus.circle")
 }

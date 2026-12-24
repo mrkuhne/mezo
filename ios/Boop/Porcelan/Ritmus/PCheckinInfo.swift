@@ -68,18 +68,13 @@ struct PCheckinInfo: View {
             VStack(alignment: .leading, spacing: 10) {
                 head("Atlas tanul rólad")
                 Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                PCBar(fraction: Double(l.done) / Double(max(1, l.needed)), hue: .recovery, height: 10)
-                    .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline) {
-                    Text("\(l.done) / \(l.needed) nap").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    Spacer(minLength: 8)
-                    Text("Még \(l.needed - l.done) nap, és megmondom.").font(PCFont.footnote).foregroundStyle(PC.ink2)
-                        .multilineTextAlignment(.trailing)
-                }
-                .accessibilityElement(children: .combine)
+                // what there is of what the rule needs; never a countdown (mezo-r36n9.526)
+                PCWaitLine(WaitProgress.collecting(have: l.done, need: l.needed, .day), sentence: Self.learningSentence, hue: .recovery)
             }
         }
     }
+
+    private static let learningSentence = "Figyelem, együtt jár-e a kettő."
 
     // MARK: - Javaslat
 
