@@ -26,7 +26,9 @@ public final class WorkoutOverlap {
         .comparing((WearableWorkoutEntity w) -> !ring(w))
         .thenComparing(w -> w.getKcal() != null && w.getKcal() > 0)
         .thenComparing(WorkoutOverlap::seconds)
-        // stable for equal rows: the lower id wins
+        // equal copies: the one with more energy (ids are random, they must not decide a figure)
+        .thenComparing(w -> w.getKcal() == null ? 0 : w.getKcal())
+        // stable for rows equal in everything: the lower id wins
         .thenComparing(w -> w.getId() == null ? "" : w.getId().toString(), Comparator.reverseOrder());
 
     private WorkoutOverlap() {

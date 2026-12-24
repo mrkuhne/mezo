@@ -110,6 +110,16 @@ class WorkoutOverlapTest {
         assertThat(WorkoutOverlap.distinct(List.of(first, bridge, second))).containsExactly(first, second);
     }
 
+    /** Two equal copies: the one with more energy, whichever was stored first (ids are random). */
+    @Test
+    void amongEqualCopiesTheLargerEnergyWins() {
+        WearableWorkoutEntity smaller = row(1, WATCH, 0, 60, 398);
+        WearableWorkoutEntity larger = row(2, WATCH, 0, 60, 412);
+
+        assertThat(WorkoutOverlap.distinct(List.of(smaller, larger))).containsExactly(larger);
+        assertThat(WorkoutOverlap.distinct(List.of(larger, smaller))).containsExactly(larger);
+    }
+
     @Test
     void nothingIsMutated() {
         WearableWorkoutEntity watch = row(1, WATCH, 0, 60, 300);

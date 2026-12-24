@@ -206,7 +206,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     GET /api/capacity/adjustments · DELETE /api/capacity/adjustments/{id} · GET /api/capacity/week ·
     POST /api/capacity/proposals/regenerate · POST /api/capacity/proposals/{id}/accept ·
     POST /api/capacity/proposals/{id}/decline
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 16 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/capacity` — 18 IT + 17 unit
   - **ITs:** `CalendarTodoWatcherIT`, `CapacityAdjustmentApiIT`, `CapacityApiIT`, `CapacityContextAdapterIT`,
     `CapacityDayServiceIT`, `CapacityFeedbackIT`, `CapacityLearningIT`, `CapacityRepositoryIT`, `CapacitySeasonIT`,
     `CrossEffectCalculatorIT`, `DayAdjustmentServiceIT`, `DoneMoveAcrossBlocksIT`, `EventScoringBackgroundIT`,
