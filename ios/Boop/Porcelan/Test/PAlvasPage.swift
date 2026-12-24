@@ -158,14 +158,15 @@ struct PAlvasPage: View {
         if hr != nil || open {
             Button { if open { ctx.drill(.pulzus) } } label: {
                 PCTray {
-                    PCShelfRow(symbol: "heart.fill", hue: .load, title: hr.map { "Nyugalmi pulzus \($0)" } ?? "Pulzus",
-                               line: open ? "Nyugalmi és napi pulzus" : nil, opens: open)
+                    PCShelfRow(symbol: "heart.fill", hue: .load, title: hr.map { "\(brief.day.pulseTitle) \($0)" } ?? "Pulzus",
+                               line: open ? (brief.day.nightPulse ? "Éjszakai és napi pulzus" : "Nyugalmi és napi pulzus") : nil, opens: open)
                 }
             }
             .buttonStyle(PCPress())
             .disabled(!open)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel((hr.map { "Nyugalmi pulzus \($0)" } ?? "Pulzus") + (open ? ". Megnyitja a nyugalmi és napi pulzust." : ""))
+            .accessibilityLabel((hr.map { "\(brief.day.pulseTitle) \($0)" } ?? "Pulzus")
+                + (open ? (brief.day.nightPulse ? ". Megnyitja az éjszakai és napi pulzust." : ". Megnyitja a nyugalmi és napi pulzust.") : ""))
             .accessibilityAddTraits(open ? .isButton : [])
         }
     }

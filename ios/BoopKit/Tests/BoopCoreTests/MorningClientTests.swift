@@ -266,6 +266,31 @@ struct MorningClientTests {
         #expect(sleep.totalMin == 420)
         #expect(sleep.bedtime == nil)
         #expect(sleep.wakeup == nil)
+        #expect(sleep.sleepingHr == nil)   // a server from before mezo-r36n9.526 sends no night pulse
+    }
+
+    /// mezo-r36n9.526: the night's own pulse (a ring writes it) reaches the night sheet. Invented figure.
+    @Test func briefCarriesTheNightPulse() async throws {
+        let json = briefJSON().replacingOccurrences(of: #""day":{"#, with:
+            #""day":{"sleep":{"bedtime":"23:10","wakeup":"06:40","totalMin":450,"deepMin":80,"remMin":100,"lightMin":230,"awakeMin":40,"sleepingHr":52,"hypnogram":[]},"#)
+        stub.on("getBoopBrief", .json(200, json))
+        let s = store()
+        await s.load(date: day(2026, 11, 10))
+        #expect(s.problem == nil)
+        #expect(s.brief?.day.sleep?.sleepingHr == 52)
+        #expect(s.brief?.day.nightPulse == false)   // no pulseKind on the wire = the resting pulse
+        #expect(s.brief?.day.pulseTitle == "Nyugalmi pulzus")
+    }
+
+    /// mezo-r36n9.526: with a ring the week series holds night pulses, and the screens name it so.
+    @Test func briefNamesThePulseByItsKind() async throws {
+        let json = briefJSON().replacingOccurrences(of: #""day":{"#, with: #""day":{"pulseKind":"night","#)
+        stub.on("getBoopBrief", .json(200, json))
+        let s = store()
+        await s.load(date: day(2026, 11, 10))
+        #expect(s.problem == nil)
+        #expect(s.brief?.day.nightPulse == true)
+        #expect(s.brief?.day.pulseTitle == "Éjszakai pulzus")
     }
 
     /// Final review M1: no wearable day → steps and active kcal arrive as null and stay "no data".

@@ -122,6 +122,14 @@ struct HealthSyncTests {
         #expect(health.froms.first == cal.date(from: DateComponents(year: 2026, month: 11, day: 6))!.addingTimeInterval(-18 * 3600))
     }
 
+    // mezo-r36n9.526: a ring that syncs late still lands — the daily rows reach a week behind the mark.
+    @Test func laterRunRereadsSevenDaysOfDailyRows() async {
+        markSynced("2026-11-08")
+        okEverything()
+        await sync().syncAll()
+        #expect(health.dayFroms.first == cal.date(from: DateComponents(year: 2026, month: 11, day: 1))!)
+    }
+
     @Test func batchesAndProgress() async {
         health.nights = nightsBack(61)
         okEverything()

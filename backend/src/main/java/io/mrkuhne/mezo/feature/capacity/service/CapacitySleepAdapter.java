@@ -37,6 +37,17 @@ public class CapacitySleepAdapter implements CapacitySleepPort {
     }
 
     @Override
+    public Map<LocalDate, Integer> sleepingHr(UUID owner, LocalDate from, LocalDate to) {
+        Map<LocalDate, Integer> out = new LinkedHashMap<>();
+        for (SleepLogEntity s : sleepLogs.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from, to)) {
+            if (s.getSleepingHr() != null && s.getSleepingHr() > 0) {
+                out.putIfAbsent(s.getDate(), s.getSleepingHr());
+            }
+        }
+        return out;
+    }
+
+    @Override
     public int needMinutes(UUID owner, int gymPerWeek, int sportPerWeek) {
         Integer goal = sleepGoals.findByCreatedByAndDeletedFalse(owner).map(g -> g.getTargetMinutes()).orElse(null);
         return SleepNeedRule.sleepNeedMinutes(SleepNeedRule.base(goal), gymPerWeek, sportPerWeek);

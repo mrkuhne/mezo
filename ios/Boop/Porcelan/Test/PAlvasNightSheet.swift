@@ -19,6 +19,7 @@ struct PAlvasNightSheet: View {
                     figureShown: !typeSize.isAccessibilitySize, onClose: { dismiss() }) {
             if let s {
                 tiles(s)
+                if let hr = s.sleepingHr { nightPulse(hr) }
                 stages(s)
             } else {
                 PSulyQuiet(text: "Erről az éjszakáról nincs alvásadatom. Ha az órád rögzítette, a következő frissítés után itt lesz.")
@@ -64,6 +65,28 @@ struct PAlvasNightSheet: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    /// The night's own pulse, when the device sent one (a ring writes it instead of a resting pulse).
+    private func nightPulse(_ hr: Int) -> some View {
+        PCWell(padding: 14) {
+            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                : AnyLayout(HStackLayout(spacing: 8))
+            layout {
+                HStack(spacing: 8) {
+                    PCGlyphSeat("waveform.path.ecg", hue: hue, size: 30)
+                    Text("Éjszakai pulzus").font(PText.label).foregroundStyle(PC.ink2)
+                }
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text("\(hr)").font(PCFont.number(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
+                    Text("ütés/perc").font(.caption).foregroundStyle(PC.ink3)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Éjszakai pulzus, \(hr) ütés percenként")
     }
 
     // MARK: - Szakaszok

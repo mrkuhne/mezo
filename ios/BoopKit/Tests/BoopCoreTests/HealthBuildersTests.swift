@@ -17,6 +17,27 @@ struct HealthBuildersTests {
         return out
     }
 
+    // mezo-r36n9.526: two apps writing the same quiet minutes must not count them twice.
+    func span(_ h: Int, _ m: Int, _ minutes: Int) -> DateInterval {
+        DateInterval(start: at(9, h, m), duration: Double(minutes) * 60)
+    }
+
+    @Test func mindfulMinutesCountOverlapsOnce() {
+        #expect(MindfulMinutes.unionMinutes([span(10, 0, 10), span(10, 5, 15), span(11, 0, 5)]) == 25)
+    }
+
+    @Test func mindfulMinutesOfNothingIsZero() {
+        #expect(MindfulMinutes.unionMinutes([]) == 0)
+    }
+
+    @Test func mindfulSessionInsideAnotherAddsNothing() {
+        #expect(MindfulMinutes.unionMinutes([span(10, 0, 30), span(10, 10, 5)]) == 30)
+    }
+
+    @Test func mindfulMinutesIgnoreInputOrder() {
+        #expect(MindfulMinutes.unionMinutes([span(11, 0, 5), span(10, 5, 15), span(10, 0, 10)]) == 25)
+    }
+
     @Test func nightAcrossMidnightLandsOnWakeDay() {
         let n = buildNights(blocks(at(8, 23, 40), [(430, .core)]), calendar: cal)
         #expect(n.count == 1)

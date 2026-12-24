@@ -124,6 +124,7 @@ public interface BoopBriefMapper {
         stored.setRegeneracio(regeneracio(d, live.regeneracio()));
         stored.setTerheles(terheles(live.terheles()));
         stored.getDay().setRestingHrWeek(d.restingHrWeek());
+        stored.getDay().setPulseKind(pulseKind(d));
         for (BoopMetric m : stored.getMetrics()) {
             if (m.getKey() == BoopMetric.KeyEnum.FORMA) {
                 m.setScore(live.forma());
@@ -153,12 +154,19 @@ public interface BoopBriefMapper {
     }
 
     private static String pulzusCaption(BoopDay d) {
-        return d.restingHr() == null ? null : "nyugalmi pulzus";
+        return d.restingHr() == null ? null : d.regen().nightPulse() ? "éjszakai pulzus" : "nyugalmi pulzus";
     }
 
     /** Day sheet; null steps / active kcal stay null on the wire ("no wearable day", never a fake 0). */
     @Mapping(target = "stepsGoal", source = "stepsGoal")
+    @Mapping(target = "pulseKind", expression = "java(pulseKind(day))")
     io.mrkuhne.mezo.api.dto.BoopDay toDay(BoopDay day, int stepsGoal);
+
+    /** Which pulse the week series and the pulse signal hold (mezo-r36n9.526). */
+    default io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum pulseKind(BoopDay d) {
+        return d.regen().nightPulse() ? io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.NIGHT
+            : io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.RESTING;
+    }
 
     default List<BoopMetric> metrics(BoopDay d, Scores s, Verdicts v, int stepsGoal) {
         List<BoopMetric> out = new ArrayList<>(5);

@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.capacity.service.CapacityCalculator.CapacityInput
 import io.mrkuhne.mezo.feature.capacity.service.DemandCalculator.Demand;
 import io.mrkuhne.mezo.feature.capacity.service.DemandCalculator.TimedDemand;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
+import io.mrkuhne.mezo.feature.wearable.service.PulseBasis;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Clock;
@@ -134,6 +135,14 @@ public class CapacityDayService {
 
         Map<LocalDate, Integer> sleepMin = sleep.sleepMinutes(owner, histFrom, last);
         Map<LocalDate, DayMetric> metricByDate = metrics.metrics(owner, histFrom, last);
+        // One kind of pulse per day: the resting pulse, or the night's when the device writes none (mezo-r36n9.526).
+        Map<LocalDate, Integer> restingByDate = new HashMap<>();
+        metricByDate.forEach((day, m) -> {
+            if (m.restingHr() != null) {
+                restingByDate.put(day, m.restingHr());
+            }
+        });
+        Map<LocalDate, Integer> nightPulseByDate = sleep.sleepingHr(owner, histFrom, last);
         Map<LocalDate, List<Session>> sessions = train.sessions(owner, histFrom, last);
         Set<LocalDate> recovery = train.recoveryDays(owner, first, last);
         Map<LocalDate, DayFeel> feel = checkin.feel(owner, histFrom, last);
@@ -162,7 +171,9 @@ public class CapacityDayService {
             int labelledDays = 0;
             List<Double> fullUnits = new ArrayList<>();
             List<Double> ratedUnits = new ArrayList<>();
-            List<Double> rhr = new ArrayList<>();
+            PulseBasis.Reading pulse = PulseBasis.pick(d, within(restingByDate, winFrom, d),
+                within(nightPulseByDate, winFrom, d));
+            List<Double> rhr = pulse.history().stream().map(Integer::doubleValue).toList();
             List<Double> hrv = new ArrayList<>();
             for (LocalDate h = winFrom; !h.isAfter(winTo); h = h.plusDays(1)) {
                 DayMetric m = metricByDate.get(h);
@@ -178,9 +189,6 @@ public class CapacityDayService {
                 if (f != null && f.dayRating() != null && f.dayRating() >= GOOD_RATING) {
                     ratedUnits.add(planDemandOf.apply(h).units());
                 }
-                if (m != null && m.restingHr() != null) {
-                    rhr.add(m.restingHr().doubleValue());
-                }
                 if (m != null && m.hrvMs() != null) {
                     hrv.add(m.hrvMs());
                 }
@@ -192,10 +200,11 @@ public class CapacityDayService {
             DayMetric today = metricByDate.get(d);
             DayFeel todayFeel = feel.get(d);
             CapacityInputs inputs = new CapacityInputs(base, sleepMin.get(d), sleepMin.containsKey(d) ? needMin : null,
-                today == null ? null : today.restingHr(), baseline(rhr),
+                pulse.today(), baseline(rhr),
                 today == null ? null : today.hrvMs(), baseline(hrv), demandOf.apply(d.minusDays(1)).units(),
                 underAte(owner, d.minusDays(1)), recovery.contains(d),
-                todayFeel == null ? null : todayFeel.energy(), todayFeel == null ? null : todayFeel.mental());
+                todayFeel == null ? null : todayFeel.energy(), todayFeel == null ? null : todayFeel.mental(),
+                pulse.night());
             Capacity capacity = CapacityCalculator.today(inputs, props);
             Demand demand = demandOf.apply(d);
             double ratio = capacity.units() > 0 ? demand.units() / capacity.units() : 0;
@@ -203,7 +212,7 @@ public class CapacityDayService {
             CapacityDay day = new CapacityDay(d, Verdicts.word(ratio, props), ratio, tanulo, fullDays, labelledDays,
                 calendarKnown(events, d), demand, capacity, CapacityReasonFacts.of(demand, capacity, zone));
             out.add(new DayRead(day, base, sleepMin.get(d), sleepMin.containsKey(d) ? needMin : null,
-                today == null ? null : today.restingHr(), baseline(rhr)));
+                pulse.today(), baseline(rhr)));
         }
         return out;
     }
@@ -249,6 +258,17 @@ public class CapacityDayService {
     private boolean calendarKnown(List<CalendarEventView> events, LocalDate d) {
         LocalDate from = d.minusDays(CALENDAR_PROBE_DAYS);
         return events.stream().anyMatch(e -> !e.date().isBefore(from) && !e.date().isAfter(d));
+    }
+
+    /** The days {@code from..to} (inclusive) of a per-day map. */
+    private static Map<LocalDate, Integer> within(Map<LocalDate, Integer> byDate, LocalDate from, LocalDate to) {
+        Map<LocalDate, Integer> out = new HashMap<>();
+        byDate.forEach((day, value) -> {
+            if (!day.isBefore(from) && !day.isAfter(to)) {
+                out.put(day, value);
+            }
+        });
+        return out;
     }
 
     private static Double baseline(List<Double> values) {

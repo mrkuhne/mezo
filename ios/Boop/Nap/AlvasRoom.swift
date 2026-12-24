@@ -107,7 +107,7 @@ struct AlvasRoom: View {
             VKStat(value: s.map { hoursMinutes($0.totalMin) }, label: "alvás", hot: true),
             VKStat(value: s?.deepMin.map { "\($0)" }, unit: "p", label: "mély alvás",
                    trend: deepTrend(s?.deepMin, week: brief.day.deepSleepWeek), upIsGood: true),
-            VKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus"),
+            VKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: brief.day.pulseTitle.lowercased()),
         ], hue: Self.hue)
         if let s, roomShowsHypnogram(s) {
             VKTintCard(hue: Self.hue) {

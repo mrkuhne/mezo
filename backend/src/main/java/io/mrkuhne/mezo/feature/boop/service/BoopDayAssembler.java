@@ -42,6 +42,8 @@ import io.mrkuhne.mezo.feature.wearable.repository.CalendarEventRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.DailyMetricRepository;
 import io.mrkuhne.mezo.feature.wearable.repository.WearableWorkoutRepository;
 import io.mrkuhne.mezo.feature.wearable.service.BurnedEnergy;
+import io.mrkuhne.mezo.feature.wearable.service.PulseBasis;
+import io.mrkuhne.mezo.feature.wearable.service.WorkoutOverlap;
 import io.mrkuhne.mezo.feature.wearable.service.WorkoutReconciler;
 import io.mrkuhne.mezo.techcore.query.WeightTrendQuery;
 import java.math.BigDecimal;
@@ -144,17 +146,31 @@ public class BoopDayAssembler {
             .stream()
             .collect(Collectors.toMap(DailyMetricEntity::getDate, Function.identity(), (a, b) -> b));
         DailyMetricEntity today = metricByDate.get(date);
-        List<Integer> restingWeek = week(date, d -> Optional.ofNullable(metricByDate.get(d))
-            .map(DailyMetricEntity::getRestingHr).orElse(null));
-        List<Integer> restingHistory = known(date, RESTING_HISTORY_DAYS, d -> Optional.ofNullable(metricByDate.get(d))
-            .map(DailyMetricEntity::getRestingHr).orElse(null));
+        // One kind of pulse for the day and everything it is compared to: the resting pulse, or the night's when the
+        // device writes no resting pulse (a ring, mezo-r36n9.526).
+        Map<LocalDate, Integer> restingByDate = new HashMap<>();
+        metricByDate.forEach((d, m) -> {
+            if (m.getRestingHr() != null) {
+                restingByDate.put(d, m.getRestingHr());
+            }
+        });
+        Map<LocalDate, Integer> nightPulseByDate = new HashMap<>();
+        nightByDate.forEach((d, n) -> {
+            if (n.getSleepingHr() != null && !d.isBefore(date.minusDays(RESTING_HISTORY_DAYS))) {
+                nightPulseByDate.put(d, n.getSleepingHr());
+            }
+        });
+        PulseBasis.Reading pulse = PulseBasis.pick(date, restingByDate, nightPulseByDate);
+        Map<LocalDate, Integer> pulseByDate = pulse.night() ? nightPulseByDate : restingByDate;
+        List<Integer> restingWeek = week(date, pulseByDate::get);
+        List<Integer> restingHistory = pulse.history();
         Double baselineResting = restingHistory.size() < BoopRegeneracio.MIN_PULSE_READINGS ? null
             : restingHistory.stream().mapToInt(Integer::intValue).average().orElseThrow();
         List<CheckInResponse> checkInRows = checkIns.listForDay(user, date);
         BoopDay.RegenInputs regen = new BoopDay.RegenInputs(
             known(date, PREVIOUS_NIGHTS_DAYS, d -> Optional.ofNullable(nightByDate.get(d))
                 .map(n -> sleep(n).totalMin()).orElse(null)),
-            restingHistory, morning(checkInRows), kimelo(user, date));
+            restingHistory, morning(checkInRows), kimelo(user, date), pulse.night());
 
         Training training = training(user, date, zone);
         Map<LocalDate, List<Load>> loads = loads(user, date.minusDays(BoopDay.LOAD_HISTORY_DAYS), date, zone);
@@ -173,11 +189,11 @@ public class BoopDayAssembler {
             restingWeek,
             baselineResting,
             baselineDeep,
-            today == null ? null : today.getRestingHr(),
+            pulse.today(),
             today == null ? null : new BoopDay.HrToday(today.getMinHr(), today.getAvgHr(), today.getMaxHr()),
             today == null ? null : today.getSteps(),
             BurnedEnergy.of(today == null ? null : today.getActiveKcal(),
-                wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date).stream()
+                WorkoutOverlap.distinct(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, date, date)).stream()
                     .map(WearableWorkoutEntity::getKcal).toList()),
             training.gym(),
             yesterdayLoad(loads.getOrDefault(date.minusDays(1), List.of())),
@@ -208,7 +224,7 @@ public class BoopDayAssembler {
             ? n.getDurationH().multiply(BigDecimal.valueOf(60)).setScale(0, RoundingMode.HALF_UP).intValue()
             : sumOrZero(n.getLightMin(), n.getRemMin(), n.getDeepMin());
         return new BoopDay.Sleep(n.getId(), n.getBedtime(), n.getWakeup(), total, n.getDeepMin(), n.getRemMin(),
-            n.getLightMin(), n.getAwakeMin(), n.getQuality(), hypnogram(n.getHypnogram()));
+            n.getLightMin(), n.getAwakeMin(), n.getQuality(), hypnogram(n.getHypnogram()), n.getSleepingHr());
     }
 
     /** Runs of equal stage letters → segments (0 awake, 1 REM, 2 light, 3 deep), minutes = bucket × run. */
@@ -453,8 +469,8 @@ public class BoopDayAssembler {
      */
     private Map<LocalDate, List<Load>> loads(UUID user, LocalDate from, LocalDate to, ZoneId zone) {
         Map<LocalDate, List<LoggedSession>> logged = loggedSessions.loggedSessionsByDay(user, from, to, zone);
-        Map<LocalDate, List<WearableWorkoutEntity>> workouts = wearableWorkouts
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, from, to).stream()
+        Map<LocalDate, List<WearableWorkoutEntity>> workouts = WorkoutOverlap
+            .distinct(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, from, to)).stream()
             .collect(Collectors.groupingBy(WearableWorkoutEntity::getDate));
         return from.datesUntil(to.plusDays(1))
             .filter(d -> logged.containsKey(d) || workouts.containsKey(d))

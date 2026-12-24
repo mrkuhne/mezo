@@ -1705,15 +1705,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **repositories:** `CalendarEventRepository`, `DailyMetricRepository`, `HealthSampleRepository`,
     `WearableWorkoutRepository`
   - **services:** `BurnedEnergy`, `CalendarDaysReplacedEvent`, `CalendarSnapshotService`, `DailyMetricService`,
-    `DailyMetricsIngestedEvent`, `DayMovementHealthAdapter`, `HealthSampleService`, `SportHealthAdapter`,
+    `DailyMetricsIngestedEvent`, `DayMovementHealthAdapter`, `HealthSampleService`, `PulseBasis`, `SportHealthAdapter`,
     `WatchWorkoutEnergyAdapter`, `WearableBatches`, `WearableCheckInBiomarkerSource`, `WearableDeletionService`,
-    `WearableSleepService`, `WearableWorkoutService`, `WorkoutReconciler`
+    `WearableSleepService`, `WearableWorkoutService`, `WorkoutOverlap`, `WorkoutReconciler`
   - **controllers→contract:** `WearableController`→`WearableApi`
   - **config:** `WearableProperties`
 - **Contract** `api/feature/wearable/wearable.yml` — 6 operations
   - **endpoints:** POST /api/wearable/sleep-nights · POST /api/wearable/daily-metrics · POST /api/wearable/workouts ·
     PUT /api/wearable/calendar-days · POST /api/wearable/samples · POST /api/wearable/deletions
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/wearable` — 7 IT + 2 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/wearable` — 7 IT + 4 unit
   - **ITs:** `DayMovementHealthAdapterIT`, `HealthSampleServiceIT`, `HealthSchemaIT`,
     `WearableCheckInBiomarkerSourceIT`, `WearableContractIT`, `WearableServiceIT`, `WearableSleepServiceIT`
   - **populators:** `ApnsDevicePopulator`, `DailyMetricPopulator`, `DatabasePopulator`, `HealthSamplePopulator`,

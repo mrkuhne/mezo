@@ -172,7 +172,15 @@ public record BoopDay(
 
     /** {@code totalMin} = logged duration; stage minutes are null on sparse (manual) rows. */
     public record Sleep(UUID id, String bedtime, String wakeup, int totalMin, Integer deepMin, Integer remMin,
-                        Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram) {}
+                        Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram,
+                        Integer sleepingHr) {
+
+        /** A night without its own pulse ({@code sleepingHr}: the night's average, mezo-r36n9.526). */
+        public Sleep(UUID id, String bedtime, String wakeup, int totalMin, Integer deepMin, Integer remMin,
+                     Integer lightMin, Integer awakeMin, Integer quality, List<Segment> hypnogram) {
+            this(id, bedtime, wakeup, totalMin, deepMin, remMin, lightMin, awakeMin, quality, hypnogram, null);
+        }
+    }
 
     /** One run of equal stages: 0 awake, 1 REM, 2 light, 3 deep. */
     public record Segment(int stage, int minutes) {}
@@ -257,11 +265,17 @@ public record BoopDay(
     public record Recovery(String reason, int day) {}
 
     /** {@code previousNights}: minutes of the known nights among the 6 days before {@link #date}; {@code
-     *  restingHistory}: the resting pulses of the 60 days before it; {@code morning} null = the morning check-in is not
+     *  restingHistory}: the pulses of the 60 days before it, of the one kind in use ({@code nightPulse}: the night's
+     *  pulse, when the day has no resting pulse, mezo-r36n9.526); {@code morning} null = the morning check-in is not
      *  done; {@code kimelo} null = none, and a day released for training still counts (the body is recovering). */
     public record RegenInputs(List<Integer> previousNights, List<Integer> restingHistory, Morning morning,
-                              Kimelo kimelo) {
+                              Kimelo kimelo, boolean nightPulse) {
         public static final RegenInputs EMPTY = new RegenInputs(List.of(), List.of(), null, null);
+
+        /** The resting pulse is in use (a watch); {@code nightPulse} marks a day judged by the night's pulse. */
+        public RegenInputs(List<Integer> previousNights, List<Integer> restingHistory, Morning morning, Kimelo kimelo) {
+            this(previousNights, restingHistory, morning, kimelo, false);
+        }
 
         public RegenInputs {
             previousNights = List.copyOf(previousNights);

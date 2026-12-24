@@ -359,6 +359,10 @@ components:
           minItems: 7
           maxItems: 7
           items: { type: integer, nullable: true }
+        pulseKind:
+          type: string
+          enum: [resting, night]
+          description: "Which pulse restingHrWeek and the pulse signal hold: the resting pulse, or the night's own pulse when the device writes no resting pulse (a ring). Absent = resting."
         hrToday: { $ref: '#/components/schemas/BoopHrToday' }
         steps: { type: integer, nullable: true, description: null without a wearable day (never a fake 0) }
         stepsGoal: { type: integer }
@@ -408,6 +412,7 @@ components:
         remMin: { type: integer, nullable: true }
         lightMin: { type: integer, nullable: true }
         awakeMin: { type: integer, nullable: true }
+        sleepingHr: { type: integer, nullable: true, description: "The night's own average pulse; null when the device sent none" }
         hypnogram:
           type: array
           items: { $ref: '#/components/schemas/BoopHypnogramSegment' }

@@ -7,9 +7,9 @@ import BoopAPI
 ///
 /// **What is read how**
 /// - *Day rollups* (statistics collections, the full `daily_metric` row): re-read window — first run the
-///   last **60 days**, afterwards from the last completed day (the mark) minus **2 days**.
+///   last **60 days**, afterwards from the last completed day (the mark) minus **7 days** (a ring can sync late).
 /// - *Nights*: an anchored read of sleep analysis decides. No change → nights are skipped; added samples →
-///   rebuild from the regular window (earlier when an added sample is older, capped at 60 days); **any
+///   rebuild from the regular window (the mark minus 2 days; earlier when an added sample is older, capped at 60 days); **any
 ///   deletion** → rebuild the whole 60-day window and send it with `windowFrom/windowTo`, so the server
 ///   drops Health nights that are gone. A deletion that leaves the window with no night at all cannot be
 ///   sent (the contract needs ≥ 1 night) — documented limitation. Each night carries the winning app
@@ -82,6 +82,12 @@ public final class HealthSync {
     static let backfillDays = 60
     static let heartRateBackfillDays = 14
     static let calendarBatchDays = 14
+    /// Daily rows are re-read this far behind the mark, so a ring that syncs days late still lands.
+    static let rereadDays = 7
+    /// Nights stay short: a late write reaches further back through the sleep anchor anyway.
+    static let nightRereadDays = 2
+    /// Heart rate stays short: 7 days would re-upload about three times as many 5-minute buckets every run.
+    static let heartRateRereadDays = 2
     /// The calendar window reaches this many days past today (day capacity scores the week ahead, mezo-r36n9.17).
     static let aheadDays = 8
 
@@ -155,7 +161,8 @@ public final class HealthSync {
         let end = now()
         let today = cal.startOfDay(for: end)
         let backfillStart = cal.date(byAdding: .day, value: -Self.backfillDays, to: today)!
-        let regular = regularWindowStart(today: today, backfillStart: backfillStart)
+        let regular = regularWindowStart(Self.nightRereadDays, today: today, backfillStart: backfillStart)
+        let dailyFrom = regularWindowStart(Self.rereadDays, today: today, backfillStart: backfillStart)
 
         // 1. Read everything first (the backfill page shows the counts before sending).
         let sleepAnchor = anchor("sleep")
@@ -186,7 +193,7 @@ public final class HealthSync {
             }
         }
 
-        let days = mapDays(try await health.dayTotals(from: regular, to: end, calendar: cal))
+        let days = mapDays(try await health.dayTotals(from: dailyFrom, to: end, calendar: cal))
 
         let workoutAnchor = anchor("workouts")
         let workoutChange = try await health.workoutChanges(anchor: workoutAnchor, from: backfillStart)
@@ -208,7 +215,7 @@ public final class HealthSync {
                                          deleted: change.deletedIds.map(sampleExternalId), anchor: change.anchor))
         }
 
-        let hrFrom = store.string(forKey: hrMarkKey).flatMap(parseDay).map { cal.date(byAdding: .day, value: -2, to: $0)! }
+        let hrFrom = store.string(forKey: hrMarkKey).flatMap(parseDay).map { cal.date(byAdding: .day, value: -Self.heartRateRereadDays, to: $0)! }
             ?? cal.date(byAdding: .day, value: -Self.heartRateBackfillDays, to: today)!
         let buckets = try await health.heartRateBuckets(from: hrFrom, to: end).map(mapBucket)
 
@@ -325,10 +332,10 @@ public final class HealthSync {
 
     // MARK: - Windows, anchors
 
-    /// First run (or a phone synced before B1 / before totals existed): 60 days; else the mark − 2 days.
-    private func regularWindowStart(today: Date, backfillStart: Date) -> Date {
+    /// First run (or a phone synced before B1 / before totals existed): 60 days; else the mark − `reread` days.
+    private func regularWindowStart(_ reread: Int, today: Date, backfillStart: Date) -> Date {
         if storedIds != nil, store.bool(forKey: v2Key), let mark = store.string(forKey: markKey), let markDay = parseDay(mark) {
-            return max(backfillStart, cal.date(byAdding: .day, value: -2, to: markDay)!)
+            return max(backfillStart, cal.date(byAdding: .day, value: -reread, to: markDay)!)
         }
         return backfillStart
     }

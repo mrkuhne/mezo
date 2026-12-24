@@ -32,6 +32,8 @@ public struct Brief: Sendable, Equatable {
         public let totalMin: Int
         public let deepMin, remMin, lightMin, awakeMin: Int?
         public let hypnogram: [Segment]
+        /// The night's own average pulse (a ring writes this instead of a resting pulse, mezo-r36n9.526).
+        public var sleepingHr: Int? = nil
     }
     public struct HrToday: Sendable, Equatable { public let min, avg, max: Int? }
     public struct Exercise: Sendable, Equatable { public let name: String; public let sets: Int }
@@ -87,6 +89,11 @@ public struct Brief: Sendable, Equatable {
         public let bedtimeTarget: String?
         public let deepSleepWeek: [Int?]
         public let restingHrWeek: [Int?]
+        /// `restingHrWeek` and the pulse signal hold the night's own pulse: the device writes no resting pulse
+        /// (a ring, mezo-r36n9.526). The two kinds are never mixed in one series.
+        public var nightPulse: Bool = false
+        /// The pulse's name on a screen: „Nyugalmi pulzus” or „Éjszakai pulzus”.
+        public var pulseTitle: String { nightPulse ? "Éjszakai pulzus" : "Nyugalmi pulzus" }
         public let hrToday: HrToday?
         /// Null = no wearable day yet (never a fake 0).
         public let steps: Int?
@@ -220,9 +227,11 @@ extension Brief {
                 sleep: d.sleep.map { s in
                     Sleep(bedtime: s.bedtime, wakeup: s.wakeup, totalMin: s.totalMin, deepMin: s.deepMin, remMin: s.remMin,
                           lightMin: s.lightMin, awakeMin: s.awakeMin,
-                          hypnogram: s.hypnogram.map { Segment(stage: $0.stage, minutes: $0.minutes) })
+                          hypnogram: s.hypnogram.map { Segment(stage: $0.stage, minutes: $0.minutes) },
+                          sleepingHr: s.sleepingHr)
                 },
                 bedtimeTarget: d.bedtimeTarget, deepSleepWeek: d.deepSleepWeek, restingHrWeek: d.restingHrWeek,
+                nightPulse: d.pulseKind == .night,
                 hrToday: d.hrToday.map { HrToday(min: $0.min, avg: $0.avg, max: $0.max) },
                 steps: d.steps, stepsGoal: d.stepsGoal, activeKcal: d.activeKcal,
                 session: d.session.map { s in

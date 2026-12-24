@@ -61,7 +61,7 @@ public class BoopRegeneracio {
         Double z = pulseZ(d.restingHr(), in.restingHistory());
         Double night = lastNight(d);
         Signal alvas = alvas(d, night);
-        Signal pulzus = pulzus(d.restingHr(), in.restingHistory(), z);
+        Signal pulzus = pulzus(d.restingHr(), in.restingHistory(), z, in.nightPulse());
         Signal terheles = terheles(yesterdayLoadPercent);
         List<Signal> signals = List.of(alvas, pulzus, terheles);
         Integer pulseScore = pulzus.sub() == null ? null : (int) Math.round(pulzus.sub());
@@ -163,11 +163,11 @@ public class BoopRegeneracio {
         return (mean - today) / Math.max(MIN_PULSE_SD, Math.sqrt(variance));
     }
 
-    private static Signal pulzus(Integer today, List<Integer> history, Double z) {
+    private static Signal pulzus(Integer today, List<Integer> history, Double z, boolean night) {
         Double sub = z == null ? null : Math.clamp(REFERENCE + 18 * z, 0, 100);
         String detail;
         if (today == null) {
-            detail = "Ma még nem jött pulzus az órádról";
+            detail = night ? "Az éjszakáról még nem jött pulzus" : "Ma még nem jött pulzus az órádról";
         } else if (z == null) {
             detail = "Még tanulom a szokásosat (" + history.size() + "/" + MIN_PULSE_READINGS + " nap)";
         } else if (Math.abs(z) < 0.25) {
@@ -177,7 +177,7 @@ public class BoopRegeneracio {
             String text = much + (z > 0 ? "nyugodtabb" : "magasabb") + " a szokásosnál";
             detail = capital(text);
         }
-        return new Signal("pulzus", "Nyugalmi pulzus", WEIGHT_PULZUS, sub, detail,
+        return new Signal("pulzus", night ? "Éjszakai pulzus" : "Nyugalmi pulzus", WEIGHT_PULZUS, sub, detail,
             today == null ? Status.MISSING : Status.LEARNING);
     }
 

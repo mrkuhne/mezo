@@ -57,6 +57,7 @@ class CapacityDayServiceIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private CalendarEventPopulator calendarPopulator;
     @Autowired private SleepLogPopulator sleepPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository sleepLogRows;
     @Autowired private DailyMetricPopulator metricPopulator;
     @Autowired private RecoveryPeriodPopulator recoveryPopulator;
     @Autowired private TrainPopulator trainPopulator;
@@ -135,6 +136,54 @@ class CapacityDayServiceIT extends AbstractIntegrationTest {
                 DAY.plusDays(6));
         assertThat(week.get(2).demand().units()).isGreaterThan(0);
         assertThat(week.get(0).demand().units()).isZero();
+    }
+
+    @Test
+    void theNightPulseIsTheFactorWhenNoRestingPulseArrives() {
+        // A ring (mezo-r36n9.526): five earlier nights with their own pulse, no resting pulse anywhere. Invented figures.
+        UUID owner = databasePopulator.populateUser("cap-nightpulse@test.local");
+        for (int i = 5; i >= 0; i--) {
+            var night = sleepPopulator.createSleepLog(owner, DAY.minusDays(i), new BigDecimal("8.0"), 4);
+            night.setSleepingHr(i == 0 ? 60 : 52);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        CapacityDay day = service.day(owner, DAY);
+
+        CapacityCalculator.Factor rhr = day.capacity().factors().stream()
+            .filter(f -> f.key().equals("rhr")).findFirst().orElseThrow();
+        assertThat(rhr.label()).isEqualTo("Éjszakai pulzus");
+        assertThat(rhr.effect()).isEqualTo(-1);   // 8 beats above the nights' usual
+    }
+
+    @Test
+    void fourEarlierNightsAreNotAPulseBaselineYet() {
+        UUID owner = databasePopulator.populateUser("cap-nightpulse4@test.local");
+        for (int i = 4; i >= 0; i--) {
+            var night = sleepPopulator.createSleepLog(owner, DAY.minusDays(i), new BigDecimal("8.0"), 4);
+            night.setSleepingHr(52);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        CapacityDay day = service.day(owner, DAY);
+
+        assertThat(day.capacity().factors()).extracting(CapacityCalculator.Factor::key).doesNotContain("rhr");
+    }
+
+    @Test
+    void aNightPulseIsNotComparedToRestingPulses() {
+        // Watch days with a resting pulse, then the first ring night: no baseline of its own kind, so no factor.
+        UUID owner = databasePopulator.populateUser("cap-kinds@test.local");
+        for (int i = 10; i >= 1; i--) {
+            metricPopulator.createDay(owner, DAY.minusDays(i), 8000, 62);
+        }
+        var night = sleepPopulator.createSleepLog(owner, DAY, new BigDecimal("8.0"), 4);
+        night.setSleepingHr(50);
+        sleepLogRows.saveAndFlush(night);
+
+        CapacityDay day = service.day(owner, DAY);
+
+        assertThat(day.capacity().factors()).extracting(CapacityCalculator.Factor::key).doesNotContain("rhr");
     }
 
     @Test

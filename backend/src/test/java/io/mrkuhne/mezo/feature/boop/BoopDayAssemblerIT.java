@@ -52,6 +52,7 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
     @Autowired private BoopDayAssembler assembler;
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogs;
+    @Autowired private io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository sleepLogRows;
     @Autowired private SleepGoalPopulator sleepGoals;
     @Autowired private DailyMetricPopulator metricPopulator;
     @Autowired private DailyMetricRepository metrics;
@@ -395,6 +396,82 @@ class BoopDayAssemblerIT extends AbstractIntegrationTest {
 
         // Gym once (its own 50 min, kcal lent by the Health workout) + the run; the strength workout is not added.
         assertThat(assembler.assemble(user, DAY).yesterdayLoad()).isEqualTo(new BoopDay.WorkoutLoad(80, 720));
+    }
+
+    @Test
+    void theNightPulseStandsInWhenNoRestingPulseArrives() {
+        // A ring (mezo-r36n9.526): nights carry their own pulse, no day has a resting pulse. Invented figures.
+        UUID user = databasePopulator.populateUser("boopnightpulse@test.local");
+        for (int back = 8; back >= 0; back--) {
+            var night = sleepLogs.createSleepLog(user, DAY.minusDays(back), new BigDecimal("7.50"), 7);
+            night.setSleepingHr(back == 0 ? 50 : 52);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.regen().nightPulse()).isTrue();
+        assertThat(d.sleep().sleepingHr()).isEqualTo(50);
+        assertThat(d.restingHr()).isEqualTo(50);
+        assertThat(d.regen().restingHistory()).hasSize(8).containsOnly(52);
+        assertThat(d.baselineRestingHr()).isEqualTo(52.0);
+        assertThat(d.restingHrWeek()).containsExactly(52, 52, 52, 52, 52, 52, 50);
+    }
+
+    @Test
+    void aRestingPulseIsNeverMixedWithNightPulses() {
+        // Weeks of watch days, then the first ring nights: today's night pulse is compared to nights only.
+        UUID user = databasePopulator.populateUser("boopkinds@test.local");
+        for (int back = 20; back >= 3; back--) {
+            metricPopulator.createDay(user, DAY.minusDays(back), 6000, 60);
+        }
+        for (int back = 2; back >= 0; back--) {
+            var night = sleepLogs.createSleepLog(user, DAY.minusDays(back), new BigDecimal("7.50"), 7);
+            night.setSleepingHr(51);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.regen().nightPulse()).isTrue();
+        assertThat(d.regen().restingHistory()).containsExactly(51, 51);
+        // two nights are not a baseline yet: the signal waits instead of comparing a night to daytime values
+        assertThat(d.baselineRestingHr()).isNull();
+    }
+
+    @Test
+    void oneSessionFromAWatchAndARingCountsOnce() {
+        UUID user = databasePopulator.populateUser("boopoverlap@test.local");
+        LocalDate yesterday = DAY.minusDays(1);
+        // The same evening run recorded twice (mezo-r36n9.526): the watch's row and a ring app's row with more energy.
+        var watch = workoutPopulator.createWorkout(user, "hk-watch", yesterday, "running",
+            local(yesterday, 18, 0), local(yesterday, 18, 40));
+        watch.setKcal(300);
+        watch.setSourceBundle("com.example.watchapp");
+        wearableWorkouts.saveAndFlush(watch);
+        var ring = workoutPopulator.createWorkout(user, "hk-ring", yesterday, "running",
+            local(yesterday, 18, 2), local(yesterday, 18, 41));
+        ring.setKcal(380);
+        ring.setSourceBundle("com.ouraring.oura");
+        wearableWorkouts.saveAndFlush(ring);
+        // Today the same pair, with no day total from Health: the burned energy is the watch's alone.
+        var watchToday = workoutPopulator.createWorkout(user, "hk-watch-2", DAY, "running",
+            local(DAY, 7, 0), local(DAY, 7, 30));
+        watchToday.setKcal(250);
+        watchToday.setSourceBundle("com.example.watchapp");
+        wearableWorkouts.saveAndFlush(watchToday);
+        var ringToday = workoutPopulator.createWorkout(user, "hk-ring-2", DAY, "running",
+            local(DAY, 7, 1), local(DAY, 7, 31));
+        ringToday.setKcal(290);
+        ringToday.setSourceBundle("com.ouraring.oura");
+        wearableWorkouts.saveAndFlush(ringToday);
+
+        BoopDay d = assembler.assemble(user, DAY);
+
+        assertThat(d.yesterdayLoad()).isEqualTo(new BoopDay.WorkoutLoad(40, 300));
+        assertThat(d.activeKcal()).isEqualTo(250);
+        // Nothing is deleted: all four rows are still there.
+        assertThat(wearableWorkouts.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDate(user, yesterday, DAY)).hasSize(4);
     }
 
     @Test

@@ -59,6 +59,12 @@ struct SleepSheet: View {
         return VKSheetFrame(tone: .alvas, eyebrow: "Alvás · ma éjjel", title: s.map { "\(hoursMinutes($0.totalMin)) alvás" } ?? "Nincs adat", scene: "alvas") {
             if let s {
                 tiles(s)
+                if let hr = s.sleepingHr {
+                    VKValueCard(icon: "waveform.path.ecg", title: "Éjszakai pulzus", value: "\(hr)", unit: "ütés/perc", delta: nil,
+                                deltaColor: VK.ink3, note: "az alvásod alatti átlag")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("Éjszakai pulzus, \(hr) ütés percenként")
+                }
                 stages(s)
             } else {
                 VKNote(icon: "moon.zzz", title: "Az éjszaka",
