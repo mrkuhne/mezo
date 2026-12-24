@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-18
+updated: 2026-12-24
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -14,6 +14,8 @@ key_files:
   - ios/BoopKit/Sources/BoopCore/Evad
 related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
+
+> **2026-12-24 — what the overview still waits for (`mezo-r36n9.526`).** Two optional fields on `GET /api/seasons/overview`, in the shared shape `WaitProgress {state: collecting | noFinding, counts: [{have, need, unit}]}` (schemas in `api/common/common-schemas.yml`; server type `common/wait/Waiting`, whose `Count` keeps `have` inside `0..need`), absent when the result is ready. `weight.paceWait`: weigh-in days in the last `NO_DATA_WINDOW_DAYS` = 21 days of the `NO_DATA_MIN_WEIGH_INS` = 4 the head status needs (`SeasonOverviewService.paceWait`; a `no_data` status with four weigh-ins and no trend rate carries none). `shortNightWait`: while no `short_night_intake` link exists, the judged short nights (`shortNight`, of `EffectLinkCalculator.MIN_SUBJECT_DAYS` = 5) and other nights (`otherNight`, of `MIN_COMPLEMENT_DAYS` = 10) of the last 60 days; `noFinding` once both are met and the difference is negligible or zero (`SeasonInsights.ShortNight.waiting`). Tests: `SeasonOverviewIT`, `SeasonInsightsIT`.
 
 > **2026-12-18 — yoga in the season's sport slots (`mezo-r36n9.500`).** `SeasonSportSlot.sport` accepts `yoga` (the twelfth kind; pattern in `season.yml`, the CHECKs in train — see [`train.md`](train.md)). On the phone `evadSportName` (`BoopCore/Evad/EvadLogic.swift`) names every known kind in Hungarian in the slot rows and the summary („jóga kedden", „futás…") instead of the wire value; volleyball / cross / TRX wording is unchanged.
 
