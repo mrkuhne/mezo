@@ -100,8 +100,9 @@ extension TestState {
             return TestState(
                 hero: Hero(headline: none ? "Nem látom az Egészség adataidat" : "Még tanulom a szokásodat",
                            sentence: none ? "Kapcsold össze az Egészség appal, és az órád méréseit itt látod a saját szokásodhoz mérve."
-                                          : "Egy hét mérés után látom, mi a szokásos neked.",
-                           dial: nil, off: [], tone: .nodata, connect: none),
+                                          : "2 / 7 nap. " + Hero.waitSentence,
+                           dial: nil, off: [], tone: .nodata, connect: none,
+                           wait: none ? nil : .collecting(have: 2, need: 7, .day)),
                 sleep: Sleep(lastNight: nil, times: nil, score: nil, nights: [], band: nil, status: none ? .none : .learning(2, 7)),
                 weight: Weight(kg: nil, pace: nil, paceColor: VK.ink3, goal: nil, series: [], lastWeighIn: nil,
                                note: none ? "A súlyodat most nem érem el." : nil),
