@@ -42,15 +42,27 @@ class AtlasVetoTuningIT extends AbstractIntegrationTest {
             topic.all().stream().skip(1).forEach(said -> {
                 double cosine = AtlasVectorFixture.cosine(fixture.get(key(topic.base())), fixture.get(key(said)));
                 boolean cue = io.mrkuhne.mezo.feature.companion.service.FactNeighbourLookup
-                        .conflictCue(topic.base(), said);
+                        .saidDiffers(topic.base(), said);
                 Check expected = cosine >= AtlasThresholdsTest.VETO && !cue ? Check.RESTATES
                         : cosine >= AtlasThresholdsTest.NEAR ? Check.NEAR : Check.CLEAR;
                 assertThat(guard.checkSaid(owner, said)).as(topic.base() + " / " + said).isEqualTo(expected);
                 // what Atlas derives by itself has no such benefit of the doubt
                 assertThat(guard.check(owner, said) == Check.RESTATES).as("plain check: " + said)
                         .isEqualTo(cosine >= AtlasThresholdsTest.VETO);
+                // a person detail has no „ask him” outcome: it keeps the older, higher threshold
+                assertThat(guard.relearnsAboutPerson(owner, said)).as("about a person: " + said)
+                        .isEqualTo(cosine >= 0.88);
             });
         }
+    }
+
+    /** He forgot two wordings; the sentence differs in number from one only, so it restates the other: dropped. */
+    @Test
+    void testCheckSaid_shouldDrop_whenOneOfSeveralForgottenTextsHasNoDifference() {
+        String said = "Két kutyája van [fake-embed:1 0]";
+        assertThat(guard.checkSaid(forgotten("Három kutyája van [fake-embed:1 0]"), said)).isEqualTo(Check.NEAR);
+        assertThat(guard.checkSaid(forgotten("Három kutyája van [fake-embed:1 0]", "2 kutyája van [fake-embed:1 0]"),
+                said)).isEqualTo(Check.RESTATES);
     }
 
     private static String key(String text) {

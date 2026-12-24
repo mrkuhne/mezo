@@ -149,4 +149,16 @@ class FactNeighbourLookupTest {
         assertThat(result.truncated()).isTrue();
         assertThat(result.neighbours().getFirst()).anySatisfy(n -> assertThat(n.id()).isEqualTo(live.id()));
     }
+
+    @Test
+    void testSaidDiffers_shouldReadNumbersWrittenOut_andLeaveThePlainCueAlone() {
+        assertThat(FactNeighbourLookup.saidDiffers("Hatkor kel", "Nyolckor kel")).isTrue();
+        assertThat(FactNeighbourLookup.saidDiffers("Wakes up at six", "Wakes up at seven thirty")).isTrue();
+        assertThat(FactNeighbourLookup.saidDiffers("Két kutyája van", "2 kutyája van")).isFalse();
+        assertThat(FactNeighbourLookup.saidDiffers("Swims twice a week", "Swims two times a week")).isFalse();
+        assertThat(FactNeighbourLookup.saidDiffers("A hét végén pihen", "Vasárnap pihen")).as("hét = week").isFalse();
+        assertThat(FactNeighbourLookup.saidDiffers("Eszik húst", "Nem eszik húst")).isTrue();
+        // the decision engine's cue is unchanged
+        assertThat(FactNeighbourLookup.conflictCue("Hatkor kel", "Nyolckor kel")).isFalse();
+    }
 }

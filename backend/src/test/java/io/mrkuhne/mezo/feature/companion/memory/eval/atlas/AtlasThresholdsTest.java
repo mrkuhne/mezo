@@ -32,7 +32,7 @@ import org.junit.jupiter.api.Test;
  *   question;</li>
  *   <li>decision band {@value #AMBIGUOUS}: the lowest step at which an owner with 90 facts has at most one unrelated
  *   pair per sentence in the relation call (1.1 % of the unrelated pairs) — the call itself is made once per turn
- *   whatever the band. Below it the ended facts („már nem teázik”) stay unrelated to what they end.</li>
+ *   whatever the band. From 0.60 up most ended facts („már nem teázik”) look unrelated to what they end.</li>
  * </ul>
  * The {@code holdout} topics are only checked. Free and offline; the tables go to {@code target/atlas-eval/thresholds/}.
  */
@@ -75,6 +75,9 @@ class AtlasThresholdsTest {
                     .as("new statements dropped, " + split).isEmpty();
             assertThat(count(pairs(split, "SAME"), VETO, true)).as("rewordings caught, " + split)
                     .isGreaterThan(count(pairs(split, "SAME"), 0.88, false));
+            // a refinement holds the forgotten sentence itself, so dropping one is right; it must stay an exception
+            assertThat(count(pairs(split, "REFINEMENT"), VETO, true)).as("refinements dropped, " + split)
+                    .isLessThanOrEqualTo(2);
         }
         assertThat(newStatements("tune").stream().filter(p -> dropped(p, VETO, false)).toList())
                 .as("without the guard a lower threshold drops corrections").isNotEmpty();
@@ -107,7 +110,7 @@ class AtlasThresholdsTest {
 
     /** The rule of {@code ForgetVetoVectors.checkSaid} ({@code AtlasVetoTuningIT} holds the real one to it). */
     private boolean dropped(Pair p, double threshold, boolean guard) {
-        return vetoCosine(p) >= threshold && !(guard && FactNeighbourLookup.conflictCue(p.known(), p.said()));
+        return vetoCosine(p) >= threshold && !(guard && FactNeighbourLookup.saidDiffers(p.known(), p.said()));
     }
 
     private double vetoCosine(Pair p) {
@@ -218,7 +221,7 @@ class AtlasThresholdsTest {
         }
     }
 
-    /** Every sentence said by an owner who already has the base fact of every topic of its language. */
+    /** Every sentence said by an owner who already has the base fact of every topic of its split and language. */
     private List<Outcome> decide(String split, double band, Judge judge) {
         FactNeighbourLookup lookup = new FactNeighbourLookup(new EmbeddingPort() {
             @Override
@@ -237,7 +240,8 @@ class AtlasThresholdsTest {
                 continue;
             }
             Map<String, UUID> ids = new LinkedHashMap<>();
-            topics.stream().filter(t -> t.lang().equals(topic.lang())).forEach(t -> ids.put(t.base(), UUID.randomUUID()));
+            topics.stream().filter(t -> t.lang().equals(topic.lang()) && t.split().equals(split))
+                    .forEach(t -> ids.put(t.base(), UUID.randomUUID()));
             List<FactNeighbourLookup.PoolEntry> pool = ids.entrySet().stream().map(e ->
                     new FactNeighbourLookup.PoolEntry(Neighbour.Kind.LIVE, e.getValue(), "life", e.getKey())).toList();
             List<Pair> said = new ArrayList<>();
