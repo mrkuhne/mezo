@@ -237,6 +237,11 @@ final class EvadPreviewModel: @unchecked Sendable {
                                               "nightsOk": 4, "nightsJudged": 7, "excusedDays": 1, "trainingDone": 3,
                                               "trainingPlanned": 4, "sportDone": 1, "sportPlanned": 2] as Any,
             "insights": quiet ? [] as [Any] : insights,
+            // the quiet season still waits for the sleep-and-food link; `-evadNoFinding YES`: looked, found nothing
+            "shortNightWait": !quiet ? NSNull() : UserDefaults.standard.bool(forKey: "evadNoFinding")
+                ? ["state": "noFinding", "counts": [] as [Any]] as Any
+                : ["state": "collecting", "counts": [["have": 3, "need": 5, "unit": "shortNight"],
+                                                      ["have": 10, "need": 10, "unit": "otherNight"]]] as Any,
             "upcoming": [["week": 10, "kind": "deload", "text": isMaintain ? "a könnyebb héten is tartjuk a súlyt" : "erre a hétre nem fogyunk: napi +350 kcal"],
                          ["week": draft["weeks"]!, "kind": "end", "text": "összefoglalom, mi vált be, és javaslok egy következőt"]],
         ]

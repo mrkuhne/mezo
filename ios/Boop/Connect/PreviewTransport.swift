@@ -1639,8 +1639,9 @@ extension PreviewTransport {
             r.map { #"{"key":"\#($0.0)","label":"\#($0.1)","points":\#($0.2.map(String.init) ?? "null"),"detail":"\#($0.3)","status":"\#($0.2 == nil ? "missing" : "used")"}"# }
                 .joined(separator: ",")
         }
-        func block(_ state: String, _ used: Int, _ avg: Int?, _ warning: String?, _ r: [(String, String, Int?, String)]) -> String {
-            #""regeneracio":{"state":"\#(state)","usedSignals":\#(used),"possibleSignals":4,"warning":\#(warning.map { "\"\($0)\"" } ?? "null"),"sleepWeekAvgMin":\#(avg.map(String.init) ?? "null"),"sleepTargetMin":480,"contributors":[\#(rows(r))]},"#
+        func block(_ state: String, _ used: Int, _ avg: Int?, _ warning: String?, _ r: [(String, String, Int?, String)],
+                   pulseWait: String = "") -> String {
+            #""regeneracio":{"state":"\#(state)","usedSignals":\#(used),"possibleSignals":4,"warning":\#(warning.map { "\"\($0)\"" } ?? "null"),"sleepWeekAvgMin":\#(avg.map(String.init) ?? "null"),"sleepTargetMin":480,"contributors":[\#(rows(r))]\#(pulseWait)},"#
         }
         let (a, p, t, c) = ("Alvás", "Nyugalmi pulzus", "Tegnapi terhelés", "Reggeli kérdések")
         let noPulse = "Ma még nem jött pulzus az órádról"
@@ -1650,7 +1651,8 @@ extension PreviewTransport {
         case "nopulse": block("ok", 3, 409, nil, [("alvas", a, 4, "Tegnap 6 ó 40 p, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, nil, noPulse),
                                              ("terheles", t, 2, "Közepes nap volt"), ("checkin", c, -4, "Fáradtan ébredtél")])
         case "estimate": block("estimate", 2, 410, nil, [("alvas", a, 5, "A tegnapi éjszaka hiányzik, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, nil, noPulse),
-                                                    ("terheles", t, 2, "Közepes nap volt"), ("checkin", c, nil, "Ma még nem válaszoltál")])
+                                                    ("terheles", t, 2, "Közepes nap volt"), ("checkin", c, nil, "Ma még nem válaszoltál")],
+                               pulseWait: #","pulseWait":{"state":"collecting","counts":[{"have":3,"need":7,"unit":"night"}]}"#)
         case "warning": block("ok", 4, 396, "Több jel egyszerre tér el a szokásostól. Ma inkább vegyél vissza, és figyeld, hogyan érzed magad.",
                               [("alvas", a, -6, "Tegnap 5 ó 10 p, az előző napok átlaga 6 ó 50 p"), ("pulzus", p, -12, "Jóval magasabb a szokásosnál"),
                                ("terheles", t, -1, "Keményebb nap volt"), ("checkin", c, -6, "Fáradtan ébredtél, erős izomláz")])
@@ -1669,7 +1671,7 @@ extension PreviewTransport {
         case "absent": return ""
         case "nodata": return #""terheles":{"score":null,"targetMin":null,"targetMax":null,"state":"nodata"},"#
         case "over": return #""terheles":{"score":112,"targetMin":45,"targetMax":75,"state":"over","personal":true,"week":{"percent":146,"state":"more"}},"#
-        case "learning": return #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
+        case "learning": return #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning","personal":true,"week":null,"weekWait":{"state":"collecting","counts":[{"have":4,"need":6,"unit":"trainingDay"}]}},"#
         default:
             return learning ? #""terheles":{"score":28,"targetMin":null,"targetMax":null,"state":"learning"},"#
                 : #""terheles":{"score":34,"targetMin":20,"targetMax":40,"state":"in","personal":true,"week":{"percent":104,"state":"usual"}},"#
