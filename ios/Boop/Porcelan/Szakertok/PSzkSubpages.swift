@@ -127,11 +127,10 @@ struct PSzkPredictionsPage: View {
                                 }
                             }
                         }
-                        if page.records.contains(where: { $0.percent == nil }) {
-                            Text(Self.hitRateSentence)
-                                .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
-                                .padding(.horizontal, 4)
-                        }
+                        // always there, as before: it also explains a percentage that is already shown
+                        Text(Self.hitRateSentence)
+                            .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 4)
                     }
                 }
             }

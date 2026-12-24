@@ -355,17 +355,19 @@ struct PTestadatokPage: View {
                 }
                 if latest != nil {
                     if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .lavender).frame(height: 56) }
-                } else {
-                    // the shared waiting line: the well-logged days there are of the ten the first learning needs
-                    PCWaitLine(WaitProgress.collecting(have: usable28 ?? 0, need: 10, .day), sentence: Self.learnedBaseSentence,
+                } else if let usable28 {
+                    // the shared waiting line: the well-logged days there are of the ten the first learning needs;
+                    // not drawn while the count is unknown (still loading, or the read failed): never a false zero
+                    PCWaitLine(WaitProgress.collecting(have: usable28, need: 10, .day), sentence: Self.learnedBaseSentence,
                                hue: .lavender)
                 }
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(latest == nil
-            ? PCWaitWords.spoken(title: "Tanult alap", state: .collecting([PCWaitCount(have: usable28 ?? 0, need: 10, unit: "nap")]),
-                                 sentence: Self.learnedBaseSentence) + " Addig a képlet szerinti alapot használom."
+            ? (usable28.map { PCWaitWords.spoken(title: "Tanult alap", state: .collecting([PCWaitCount(have: $0, need: 10, unit: "nap")]),
+                                                  sentence: Self.learnedBaseSentence) } ?? "Tanult alap: még nincs.")
+                + " Addig a képlet szerinti alapot használom."
             : spoken)
     }
 

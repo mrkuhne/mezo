@@ -146,7 +146,7 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
             .findFirst().orElseThrow();
         assertThat(pulse.getLabel()).isEqualTo("Éjszakai pulzus");
         assertThat(pulse.getPoints()).isZero();
-        assertThat(b.getDay().getPulseKind()).isEqualTo(io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.NIGHT);
+        assertThat(b.getDay().getPulseKind()).isEqualTo("night");
         assertThat(b.getDay().getRestingHrWeek().getLast()).isEqualTo(52);
         assertThat(b.getDay().getSleep().getSleepingHr()).isEqualTo(52);
         assertThat(metric(b, BoopMetric.KeyEnum.PULZUS).getCaption()).isEqualTo("éjszakai pulzus");
@@ -195,7 +195,7 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
 
         BoopBrief b = service.get(user, DAY, NOW);
 
-        assertThat(b.getDay().getPulseKind()).isEqualTo(io.mrkuhne.mezo.api.dto.BoopDay.PulseKindEnum.RESTING);
+        assertThat(b.getDay().getPulseKind()).isEqualTo("resting");
         assertThat(b.getRegeneracio().getContributors().stream().filter(c -> c.getKey().equals("pulzus"))
             .findFirst().orElseThrow().getLabel()).isEqualTo("Nyugalmi pulzus");
     }

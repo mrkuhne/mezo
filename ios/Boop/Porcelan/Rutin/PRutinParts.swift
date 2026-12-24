@@ -53,10 +53,16 @@ enum PRutin {
         return w
     }
 
-    /// For the „új" mark: true = the place is waiting, false = its note is there, nil = neither (nothing to remember).
+    /// Under the weight pace while it waits: the rule's own number, and words that fit a cut, a bulk and a hold.
+    static func paceWaitSentence(_ wait: WaitProgress) -> String {
+        "\(waitNumberWord(wait.counts.first?.need ?? 4)) mérés után megmondom, a terv szerint haladsz-e."
+    }
+
+    /// For the „új" mark: true = the place shows its tile (a count, or „nem látok összefüggést"), false = its note is
+    /// there, nil = neither (nothing to remember).
     static func shortNightState(_ o: EvadOverview) -> Bool? {
         if o.insights.contains(where: { $0.key == "short_night_intake" }) { return false }
-        return shortNightWait(o).map { $0.state == .collecting } == true ? true : nil
+        return shortNightWait(o) != nil ? true : nil
     }
 }
 

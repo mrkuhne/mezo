@@ -4,6 +4,15 @@ import Testing
 
 /// The waiting progress a result carries while it is not ready (mezo-r36n9.526). Invented figures.
 @Suite struct WaitProgressTests {
+    @Test func theNumberWordIsTheRulesNumber() {
+        #expect(waitNumberWord(2) == "Két")
+        #expect(waitNumberWord(6) == "Hat")
+        #expect(waitNumberWord(14) == "Tizennégy")
+        // beyond the words there are: the digits, never a wrong word
+        #expect(waitNumberWord(21) == "21")
+        #expect(waitNumberWord(0) == "0")
+    }
+
     private func decode(_ json: String) throws -> WaitProgress {
         try JSONDecoder().decode(WaitProgress.self, from: Data(json.utf8))
     }

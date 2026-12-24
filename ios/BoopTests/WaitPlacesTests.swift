@@ -104,10 +104,19 @@ struct WaitPlacesTests {
         #expect(PRutinLines.shortNightState(o) == true)
     }
 
-    @Test func nothingFoundIsSaidAndIsNotRememberedAsWaiting() throws {
+    /// The tile was shown, so a note that arrives later is new to him.
+    @Test func nothingFoundIsSaidAndIsRememberedAsShown() throws {
         let o = try overview(wait: ["state": "noFinding", "counts": [[String: Any]]()], withInsight: false)
         #expect(PRutinLines.shortNightWait(o)?.state == .noFinding)
-        #expect(PRutinLines.shortNightState(o) == nil)
+        #expect(PRutinLines.shortNightState(o) == true)
+    }
+
+    @Test func theSentencesNameTheRulesOwnNumber() {
+        #expect(PRutinLines.paceWaitSentence(.collecting(have: 1, need: 4, .weighIn)) == "Négy mérés után megmondom, a terv szerint haladsz-e.")
+        #expect(PRutinLines.paceWaitSentence(.collecting(have: 1, need: 6, .weighIn)).hasPrefix("Hat mérés után"))
+        #expect(PScoreDetailPage.pulseWaitSentence(.collecting(have: 3, need: 7, .night)) == "Hét éjszaka után a saját szokásos pulzusodhoz mérlek.")
+        #expect(PScoreDetailPage.pulseWaitSentence(.collecting(have: 3, need: 7, .day)) == "Hét nap után a saját szokásos pulzusodhoz mérlek.")
+        #expect(PScoreDetailPage.pulseWaitSentence(.collecting(have: 3, need: 5, .measurement)) == "Öt mérés után a saját szokásos pulzusodhoz mérlek.")
     }
 
     @Test func theNoteTakesTheTilesPlace() throws {

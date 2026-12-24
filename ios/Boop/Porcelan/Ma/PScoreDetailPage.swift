@@ -120,7 +120,9 @@ struct PScoreDetailPage: View {
             }
             if let waitingWeek, let wait = waitingWeek.wait { waitWell(waitingWeek, wait) }
         }
-        .pNewMark("terheles.week", waiting: c.week.map { $0.wait != nil }, isNew: $weekIsNew)
+        // a week with neither a count nor a number is nothing to remember or to mark
+        .pNewMark("terheles.week", waiting: c.week.flatMap { $0.wait != nil ? true : ($0.value != nil ? false : nil) },
+                  isNew: $weekIsNew)
     }
 
     /// The week comparison while it still waits: its title, what there is of what it needs, and what comes after.
@@ -192,10 +194,11 @@ struct PScoreDetailPage: View {
         }
     }
 
-    /// The sentence counts the same thing as the line above it: nights with a ring, measurements otherwise.
-    private static func pulseWaitSentence(_ wait: WaitProgress?) -> String {
-        wait?.counts.first?.unit == .night ? "Hét éjszaka után a saját szokásos pulzusodhoz mérlek."
-                                            : "Hét mérés után a saját szokásos pulzusodhoz mérlek."
+    /// The sentence counts the same thing, and to the same number, as the line above it.
+    static func pulseWaitSentence(_ wait: WaitProgress?) -> String {
+        let count = wait?.counts.first
+        let word = count.map { waitUnitWord($0.unit) }.flatMap { $0.isEmpty ? nil : $0 } ?? "mérés"
+        return "\(waitNumberWord(count?.need ?? 7)) \(word) után a saját szokásos pulzusodhoz mérlek."
     }
 
     private func sumRow(_ c: Brief.Regeneracio.Contributor, wait: WaitProgress? = nil) -> some View {

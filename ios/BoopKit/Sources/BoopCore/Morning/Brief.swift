@@ -239,7 +239,7 @@ extension Brief {
                           sleepingHr: s.sleepingHr)
                 },
                 bedtimeTarget: d.bedtimeTarget, deepSleepWeek: d.deepSleepWeek, restingHrWeek: d.restingHrWeek,
-                nightPulse: d.pulseKind == .night,
+                nightPulse: d.pulseKind == "night",
                 hrToday: d.hrToday.map { HrToday(min: $0.min, avg: $0.avg, max: $0.max) },
                 steps: d.steps, stepsGoal: d.stepsGoal, activeKcal: d.activeKcal,
                 session: d.session.map { s in

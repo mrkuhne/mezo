@@ -309,7 +309,7 @@ struct PRutinPartPage: View {
                     PCStatusPill(PRutinLines.pace(o.head.status), hue: part.hue)
                     if let wait = w.paceWait, wait.state == .collecting, wait.isShort {
                         // what the verdict still needs: the weigh-ins there are of the four (mezo-r36n9.526)
-                        PCWaitLine(wait, sentence: "Négy mérés után megmondom, tartod-e a tempót.", hue: part.hue)
+                        PCWaitLine(wait, sentence: PRutinLines.paceWaitSentence(wait), hue: part.hue)
                     }
                     if w.series.count + w.projection.count > 1 {
                         PRutinWeightChart(series: w.series, projection: w.projection, target: target, band: band,

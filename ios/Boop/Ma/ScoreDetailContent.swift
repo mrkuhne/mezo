@@ -151,7 +151,7 @@ struct ScoreDetailContent {
         case nil: nil
         }
         if t.week == nil, let wait = t.weekWait, wait.state == .collecting, wait.isShort, let c = wait.counts.first {
-            let sentence = "Hat edzésnap után a szokásos hetedhez mérlek."
+            let sentence = "\(waitNumberWord(c.need)) edzésnap után a szokásos hetedhez mérlek."
             return Value(icon: "figure.strengthtraining.traditional", title: "Az elmúlt 7 nap", value: nil, unit: "", delta: nil,
                          deltaColor: VK.ink2, note: "\(c.have) / \(c.need) \(waitUnitWord(c.unit)). \(sentence)",
                          wait: wait, waitSentence: sentence)

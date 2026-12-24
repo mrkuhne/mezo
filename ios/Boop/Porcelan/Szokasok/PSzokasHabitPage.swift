@@ -53,7 +53,9 @@ struct PSzokasHabitPage: View {
         return 0
     }
 
-    private static let estimateSentence = "Öt ismétlés után megbecsülöm, mikor válik szokássá."
+    private var estimateSentence: String {
+        "\(waitNumberWord(formation?.minReps ?? 5)) ismétlés után megbecsülöm, mikor válik szokássá."
+    }
 
     /// While the estimate has too few repetitions: what there is of what it needs (mezo-r36n9.526).
     private var estimateWait: WaitProgress? {
@@ -65,7 +67,7 @@ struct PSzokasHabitPage: View {
         guard loaded else { return "Számolom…" }
         guard let f = formation else { return "Most nem értem el a becslést." }
         if f.automaticityPct == nil || f.reps < f.minReps {
-            return "\(min(f.reps, f.minReps)) megvan \(f.minReps == 5 ? "az" : "a") \(f.minReps) ismétlés közül. \(Self.estimateSentence)"
+            return "\(min(f.reps, f.minReps)) megvan \(PCWaitWords.article(f.minReps)) \(f.minReps) ismétlés közül. \(estimateSentence)"
         }
         if stage == 3 { return "Beérett: magától megy. Láncolj rá újat." }
         if let lo = f.weeksLo, let hi = f.weeksHi {
@@ -91,7 +93,7 @@ struct PSzokasHabitPage: View {
                         .fixedSize(horizontal: false, vertical: true)
                     stages
                     if let wait = estimateWait {
-                        PCWaitLine(wait, sentence: Self.estimateSentence, hue: h)
+                        PCWaitLine(wait, sentence: estimateSentence, hue: h)
                     } else {
                         Text(estimateLine).font(PCFont.body).foregroundStyle(PC.ink2).lineSpacing(2)
                             .fixedSize(horizontal: false, vertical: true)

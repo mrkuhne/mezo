@@ -93,6 +93,14 @@ public struct WaitProgress: Equatable, Sendable, Codable {
     public var isShort: Bool { state == .noFinding || counts.contains { $0.have < $0.need } }
 }
 
+/// The count a sentence names, as a sentence-opening word („Hat edzésnap után…”): always the rule's own number, so
+/// the sentence can never promise a result at a number the count line does not show.
+public func waitNumberWord(_ n: Int) -> String {
+    let words = ["Egy", "Két", "Három", "Négy", "Öt", "Hat", "Hét", "Nyolc", "Kilenc", "Tíz",
+                 "Tizenegy", "Tizenkét", "Tizenhárom", "Tizennégy"]
+    return (1...words.count).contains(n) ? words[n - 1] : "\(n)"
+}
+
 /// The Hungarian word after „have / need”; empty for a unit this app does not know.
 public func waitUnitWord(_ unit: WaitProgress.Unit) -> String {
     switch unit {

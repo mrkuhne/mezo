@@ -92,6 +92,25 @@ class WorkoutOverlapTest {
     }
 
     @Test
+    void aLongRowOverTwoSessionsDropsOnlyItself() {
+        WearableWorkoutEntity gym = row(1, WATCH, 0, 60, 300);
+        WearableWorkoutEntity walk = row(2, WATCH, 65, 95, 120);
+        WearableWorkoutEntity ringAllAfternoon = row(3, RING, -5, 100, 480);   // covers both, a copy of neither alone
+
+        assertThat(WorkoutOverlap.distinct(List.of(gym, walk, ringAllAfternoon))).containsExactly(gym, walk);
+        assertThat(WorkoutOverlap.distinct(List.of(ringAllAfternoon, walk, gym))).containsExactly(walk, gym);
+    }
+
+    @Test
+    void aChainOfCopiesKeepsTheBestAndWhatItDoesNotCover() {
+        WearableWorkoutEntity first = row(1, WATCH, 0, 40, 200);
+        WearableWorkoutEntity bridge = row(2, RING, 20, 80, 300);    // half of each neighbour
+        WearableWorkoutEntity second = row(3, WATCH, 60, 100, 200);
+
+        assertThat(WorkoutOverlap.distinct(List.of(first, bridge, second))).containsExactly(first, second);
+    }
+
+    @Test
     void nothingIsMutated() {
         WearableWorkoutEntity watch = row(1, WATCH, 0, 60, 300);
         WearableWorkoutEntity ring = row(2, RING, 0, 60, 420);
