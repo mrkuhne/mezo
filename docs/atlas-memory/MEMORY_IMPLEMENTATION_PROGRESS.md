@@ -839,7 +839,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   eval rows and the isolation tests with the new switch included. After the fixes the touched tests and
   `ArchitectureTest` again, green.
 
-### 2026-12-24 · 4.5 Küszöbök valódi vektorokon · merge MERGESHA (mezo-r36n9.485.22)
+### 2026-12-24 · 4.5 Küszöbök valódi vektorokon · merge 8fb1b99216 (mezo-r36n9.485.22)
 
 - **What changed:** the free eval suite can replay recorded vectors of the production embedder (2 756 texts, 0.003 USD), and a
   corpus of 40 invented topics measures the thresholds. Two new settings, `veto-near-similarity` and `veto-conflict-guard`.
