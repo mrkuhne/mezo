@@ -163,6 +163,17 @@ public class BoopRegeneracio {
         return (mean - today) / Math.max(MIN_PULSE_SD, Math.sqrt(variance));
     }
 
+    /**
+     * What the pulse signal still waits for (mezo-r36n9.526): earlier readings of the kind in use, of the
+     * {@value #MIN_PULSE_READINGS} a usual value needs. Null once it has them.
+     */
+    public static io.mrkuhne.mezo.common.wait.Waiting pulseWait(BoopDay d) {
+        BoopDay.RegenInputs in = d.regen();
+        return io.mrkuhne.mezo.common.wait.Waiting.whileShort(io.mrkuhne.mezo.common.wait.Waiting.count(
+            in.restingHistory().size(), MIN_PULSE_READINGS,
+            in.nightPulse() ? io.mrkuhne.mezo.common.wait.Waiting.Unit.NIGHT : io.mrkuhne.mezo.common.wait.Waiting.Unit.DAY));
+    }
+
     private static Signal pulzus(Integer today, List<Integer> history, Double z, boolean night) {
         Double sub = z == null ? null : Math.clamp(REFERENCE + 18 * z, 0, 100);
         String detail;

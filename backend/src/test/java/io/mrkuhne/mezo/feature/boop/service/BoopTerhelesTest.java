@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.boop.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.common.wait.Waiting;
 import io.mrkuhne.mezo.feature.boop.service.BoopDay.LoadItem;
 import io.mrkuhne.mezo.feature.boop.service.BoopTerheles.Terheles;
 import java.time.LocalTime;
@@ -169,6 +170,45 @@ class BoopTerhelesTest {
         Terheles t = terheles.compute(withHistory(sport(100, 6.0), history(10, 20, 600)), 80);
         assertThat(t.personal()).isTrue();
         assertThat(t.week()).isNull();
+    }
+
+    // The waiting counts of the weekly comparison (mezo-r36n9.526): training days among the 28 before the last week.
+
+    @Test
+    void theWeekWaitsWithItsTrainingDayCount_whenTheyAreFew() {
+        // five of the last eight days trained: two of them fall into the four basis weeks
+        Terheles t = terheles.compute(withHistory(sport(120, 7.0), history(5, 8, 600)), 80);
+
+        assertThat(t.week()).isNull();
+        assertThat(t.weekWait().state()).isEqualTo(Waiting.State.COLLECTING);
+        assertThat(t.weekWait().counts()).containsExactly(
+            Waiting.count(2, BoopTerheles.MIN_TRAINING_DAYS, Waiting.Unit.TRAINING_DAY));
+    }
+
+    @Test
+    void theWeekHasNoWait_whenTheComparisonExists() {
+        Terheles t = terheles.compute(withHistory(sport(100, 6.0), weeks(1)), 80);
+
+        assertThat(t.week()).isNotNull();
+        assertThat(t.weekWait()).isNull();
+    }
+
+    @Test
+    void theWeekStillWaitsOneShort_whenEnoughTrainingDaysDoNotReachBackFarEnough() {
+        // ten training days in the basis, but nothing is known from its first week: never "6 / 6" while waiting
+        Terheles t = terheles.compute(withHistory(sport(100, 6.0), history(10, 20, 600)), 80);
+
+        assertThat(t.week()).isNull();
+        assertThat(t.weekWait().counts()).containsExactly(
+            Waiting.count(BoopTerheles.MIN_TRAINING_DAYS - 1, BoopTerheles.MIN_TRAINING_DAYS, Waiting.Unit.TRAINING_DAY));
+    }
+
+    @Test
+    void theWeekWaitsFromZero_whenThereIsNoHistoryAtAll() {
+        Terheles t = terheles.compute(withHistory(sport(100, 6.0), List.of()), 80);
+
+        assertThat(t.weekWait().counts()).containsExactly(
+            Waiting.count(0, BoopTerheles.MIN_TRAINING_DAYS, Waiting.Unit.TRAINING_DAY));
     }
 
     @Test

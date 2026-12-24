@@ -90,7 +90,8 @@ public class ProposalService {
      */
     public record WeekView(LocalDate monday, List<CapacityDay> days, List<ProposalView> proposals,
                            List<DayAdjustmentView> adjustments, List<PatternView> patterns, List<Line> allEffects,
-                           List<CapacityLearningService.HistoryItem> history) {
+                           List<CapacityLearningService.HistoryItem> history,
+                           io.mrkuhne.mezo.common.wait.Waiting patternsWait) {
     }
 
     /** One generated proposal, priced and worded, before it is stored. */
@@ -456,7 +457,8 @@ public class ProposalService {
             .toList();
         List<PatternView> shown = learning.shownPatterns(owner).stream().map(PatternView::of).toList();
         return new WeekView(monday, dayList, list, ledger.list(owner, monday, monday.plusDays(6)), shown,
-            allEffects(owner, monday, list, picture), learning.history(owner, monday));
+            allEffects(owner, monday, list, picture), learning.history(owner, monday),
+            CapacityWaits.patterns(dayList, !shown.isEmpty(), props, today()));
     }
 
     /**

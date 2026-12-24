@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.season.service;
 
+import io.mrkuhne.mezo.common.wait.Waiting;
 import io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkCalculator;
 import io.mrkuhne.mezo.feature.season.entity.SeasonDraftJson;
 import io.mrkuhne.mezo.feature.season.entity.SeasonEntity;
@@ -51,8 +52,27 @@ public class SeasonInsights {
     public record Insight(String key, String title, String body) {
     }
 
-    /** {@code sleepFoodKcal} = the short-night intake difference (rounded to 10) when its gate passes, else null. */
-    public record Result(List<Insight> insights, Integer sleepFoodKcal) {
+    /**
+     * {@code sleepFoodKcal} = the short-night intake difference (rounded to 10) when its gate passes, else null.
+     * {@code shortNightWait} (mezo-r36n9.526): null when that difference exists; else what it still waits for —
+     * judged short nights and other nights of the last {@value #EFFECT_WINDOW_DAYS} days, or {@code noFinding}
+     * once both counts are met and nothing was found.
+     */
+    public record Result(List<Insight> insights, Integer sleepFoodKcal, Waiting shortNightWait) {
+    }
+
+    /** The short-night link as computed: the difference (null below the gate or without an effect) and its counts. */
+    record ShortNight(Integer diffKcal, int shortNights, int otherNights) {
+
+        Waiting waiting() {
+            if (diffKcal != null) {
+                return null;
+            }
+            Waiting collecting = Waiting.whileShort(
+                Waiting.count(shortNights, EffectLinkCalculator.MIN_SUBJECT_DAYS, Waiting.Unit.SHORT_NIGHT),
+                Waiting.count(otherNights, EffectLinkCalculator.MIN_COMPLEMENT_DAYS, Waiting.Unit.OTHER_NIGHT));
+            return collecting != null ? collecting : Waiting.noFinding();
+        }
     }
 
     /** The active season's insights; empty without one. */
@@ -72,7 +92,8 @@ public class SeasonInsights {
                           List<SeasonPreviewService.Warning> warnings, LocalDate today) {
         List<Insight> out = new ArrayList<>();
         goalPort.learnedExpenditure(owner, season.getGoalId()).flatMap(SeasonInsights::learned).ifPresent(out::add);
-        Integer sleepFood = shortNightDifference(owner, today);
+        ShortNight link = shortNightDifference(owner, today);
+        Integer sleepFood = link.diffKcal();
         if (sleepFood != null) {
             out.add(shortNight(sleepFood, trajectory));
         }
@@ -80,7 +101,7 @@ public class SeasonInsights {
             out.add(new Insight("guard", "Erre figyelek",
                 warnings.stream().map(SeasonPreviewService.Warning::text).collect(Collectors.joining(" "))));
         }
-        return new Result(List.copyOf(out.subList(0, Math.min(3, out.size()))), sleepFood);
+        return new Result(List.copyOf(out.subList(0, Math.min(3, out.size()))), sleepFood, link.waiting());
     }
 
     private static Optional<Insight> learned(SeasonGoalPort.Expenditure e) {
@@ -95,8 +116,8 @@ public class SeasonInsights {
                 .formatted(SeasonFormat.kcal(planned), SeasonFormat.kcal(learned))));
     }
 
-    /** The mean next-day intake difference after a short night, rounded to 10 kcal; null below the gate. */
-    private Integer shortNightDifference(UUID owner, LocalDate today) {
+    /** The mean next-day intake difference after a short night, rounded to 10 kcal (null below the gate), with its counts. */
+    private ShortNight shortNightDifference(UUID owner, LocalDate today) {
         List<AdherenceService.AdherenceDay> days =
             adherenceService.days(owner, today.minusDays(EFFECT_WINDOW_DAYS), today.minusDays(1), today);
         Map<LocalDate, Double> intake = new LinkedHashMap<>();
@@ -110,11 +131,12 @@ public class SeasonInsights {
                 shortNights.add(d.date());
             }
         }
-        return EffectLinkCalculator.compute(shortNights, intake)
+        Integer diff = EffectLinkCalculator.compute(shortNights, intake)
             .filter(e -> Math.abs(e.cliffsDelta()) >= EffectLinkCalculator.SMALL)
             .map(e -> round10((int) Math.round(e.meanDiff())))
-            .filter(diff -> diff != 0)
+            .filter(d -> d != 0)
             .orElse(null);
+        return new ShortNight(diff, shortNights.size(), intake.size() - shortNights.size());
     }
 
     private static Insight shortNight(int diff, String trajectory) {

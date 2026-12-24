@@ -23,7 +23,16 @@ public interface BoopCapacityPort {
      */
     record View(String verdict, double ratio, boolean tanulo, int labelledDays, boolean calendarKnown,
                 double demandUnits, double[] hourly19, List<Item> demand, List<Factor> factors,
-                String reasonFacts) {}
+                String reasonFacts, io.mrkuhne.mezo.common.wait.Waiting learningWait) {
+
+        /** Without the waiting counts ({@code learningWait}: what the base still needs while {@code tanulo}). */
+        public View(String verdict, double ratio, boolean tanulo, int labelledDays, boolean calendarKnown,
+                    double demandUnits, double[] hourly19, List<Item> demand, List<Factor> factors,
+                    String reasonFacts) {
+            this(verdict, ratio, tanulo, labelledDays, calendarKnown, demandUnits, hourly19, demand, factors,
+                reasonFacts, null);
+        }
+    }
 
     /**
      * level: kicsi | kozepes | nagy | tolt. {@code eventKey}: the calendar event's feedback key (external id without

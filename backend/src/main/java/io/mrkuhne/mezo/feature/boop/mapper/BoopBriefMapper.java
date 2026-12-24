@@ -87,6 +87,7 @@ public interface BoopBriefMapper {
         out.setPersonal(t.personal());
         out.setWeek(t.week() == null ? null : new io.mrkuhne.mezo.api.dto.BoopTerhelesWeek(t.week().percent(),
             io.mrkuhne.mezo.api.dto.BoopTerhelesWeek.StateEnum.fromValue(t.week().state())));
+        out.setWeekWait(io.mrkuhne.mezo.common.wait.Waiting.dto(t.weekWait()));
         return out;
     }
 
@@ -99,6 +100,7 @@ public interface BoopBriefMapper {
         out.setState(io.mrkuhne.mezo.api.dto.BoopRegeneracio.StateEnum.fromValue(
             r.state().name().toLowerCase(Locale.ROOT)));
         out.setUsedSignals(r.usedSignals());
+        out.setPulseWait(io.mrkuhne.mezo.common.wait.Waiting.dto(BoopRegeneracio.pulseWait(d)));
         out.setPossibleSignals(BoopRegeneracio.POSSIBLE_SIGNALS);
         out.setWarning(r.warning());
         out.setSleepWeekAvgMin(BoopRegeneracio.sleepWeekAverage(d));
@@ -202,6 +204,7 @@ public interface BoopBriefMapper {
         out.setReason(modelReason != null && !modelReason.isBlank() ? modelReason : c.reasonFacts());
         out.setRatio(c.ratio());
         out.setTanulo(c.tanulo());
+        out.setLearningWait(io.mrkuhne.mezo.common.wait.Waiting.dto(c.learningWait()));
         out.setLabelledDays(c.labelledDays());
         out.setCalendarKnown(c.calendarKnown());
         out.setDemand(c.demand().stream().map(i -> {

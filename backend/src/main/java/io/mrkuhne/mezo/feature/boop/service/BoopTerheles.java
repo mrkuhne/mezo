@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.common.wait.Waiting;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.train.service.SessionLoad;
 import java.util.List;
@@ -21,9 +22,14 @@ public class BoopTerheles {
     /** {@code state}: nodata (score null), learning (no band), under / in / over against the band. {@code personal}:
      *  100 % is the owner's own hard day. {@code week} is null while the last four weeks are too thin to compare. */
     public record Terheles(Integer score, Integer targetMin, Integer targetMax, String state, boolean personal,
-                           Week week) {
+                           Week week, Waiting weekWait) {
         public Terheles(Integer score, Integer targetMin, Integer targetMax, String state) {
-            this(score, targetMin, targetMax, state, false, null);
+            this(score, targetMin, targetMax, state, false, null, null);
+        }
+
+        /** Without the waiting counts ({@code weekWait}: what the weekly comparison still needs while it is null). */
+        public Terheles(Integer score, Integer targetMin, Integer targetMax, String state, boolean personal, Week week) {
+            this(score, targetMin, targetMax, state, personal, week, null);
         }
     }
 
@@ -69,7 +75,8 @@ public class BoopTerheles {
         String state = score == null ? "nodata"
             : band == null ? "learning"
             : score < min ? "under" : score > max ? "over" : "in";
-        return new Terheles(score, min, max, state, personal != null, week(d));
+        Week week = week(d);
+        return new Terheles(score, min, max, state, personal != null, week, weekWait(d, week));
     }
 
     /** Load units of the day on the owner's scale, or null when nothing at all is known about it. */
@@ -154,6 +161,22 @@ public class BoopTerheles {
     /** Training units of the days that had a session, ascending. */
     private static List<Double> trainingDays(List<BoopDay.DayLoad> days) {
         return days.stream().map(d -> training(d.items())).filter(u -> u > 0).sorted().toList();
+    }
+
+    /**
+     * What the weekly comparison still waits for (mezo-r36n9.526): training days among the 28 before the last week,
+     * of the {@value #MIN_TRAINING_DAYS} it needs. Null when the comparison exists. A history that holds enough
+     * training days but does not reach back to the basis' first week still waits, one short of the target.
+     */
+    Waiting weekWait(BoopDay d, Week week) {
+        if (week != null) {
+            return null;
+        }
+        List<BoopDay.DayLoad> h = d.loadHistory();
+        int recentFrom = Math.max(0, h.size() - (WEEK_DAYS - 1));
+        int have = trainingDays(h.subList(Math.max(0, recentFrom - BASIS_DAYS), recentFrom)).size();
+        return Waiting.collecting(Waiting.count(Math.min(have, MIN_TRAINING_DAYS - 1), MIN_TRAINING_DAYS,
+            Waiting.Unit.TRAINING_DAY));
     }
 
     private Week week(BoopDay d) {

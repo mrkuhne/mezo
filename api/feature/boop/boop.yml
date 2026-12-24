@@ -192,6 +192,10 @@ components:
           enum: [ok, estimate, nodata]
           description: estimate = neither last night nor today's pulse is known; nodata = no score
         usedSignals: { type: integer, minimum: 0, description: Signals in the score (kímélő mód is not one) }
+        pulseWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: Present only while the pulse has no usual value yet - earlier readings of the kind in use (unit night or day) of the 7 it needs
         possibleSignals: { type: integer, minimum: 0 }
         warning:
           type: string
@@ -259,6 +263,10 @@ components:
             - $ref: '#/components/schemas/BoopTerhelesWeek'
           nullable: true
           description: The last 7 days against the usual week; null while the last weeks hold too few training days
+        weekWait:
+          allOf:
+            - $ref: '#/components/schemas/WaitProgress'
+          description: Present only while `week` is null - how many training days the comparison has of how many it needs
     BoopTerhelesWeek:
       type: object
       description: >-
@@ -276,6 +284,7 @@ components:
         reason: { type: string, description: 'One Hungarian line; the model may rephrase it, the rule text is the fallback' }
         ratio: { type: number, format: double }
         tanulo: { type: boolean, description: still learning his own base }
+        learningWait: { allOf: [{ $ref: '#/components/schemas/WaitProgress' }], description: 'Present only while tanulo - full days (unit day) and closed days (unit closedDay) of what the base needs' }
         labelledDays: { type: integer, minimum: 0 }
         calendarKnown: { type: boolean }
         demand:

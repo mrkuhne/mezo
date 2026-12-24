@@ -76,6 +76,11 @@ class SeasonInsightsIT extends AbstractIntegrationTest {
 
         assertThat(keys(insights.insights(owner))).as("four short nights are below the gate").doesNotContain(SHORT_NIGHT);
         assertThat(sleepFood(overviewService.overview(owner))).isNull();
+        // mezo-r36n9.526: below the gate the overview says what it has of what it needs
+        var wait = overviewService.overview(owner).getShortNightWait();
+        assertThat(wait.getState()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitProgress.StateEnum.COLLECTING);
+        assertThat(wait.getCounts()).extracting(c -> c.getUnit().getValue() + " " + c.getHave() + "/" + c.getNeed())
+            .containsExactly("shortNight 4/5", "otherNight 10/10");
 
         night(owner, today.minusDays(15), "6.00", 2600);
         night(owner, today.minusDays(16), "6.50", 2600);
@@ -84,6 +89,7 @@ class SeasonInsightsIT extends AbstractIntegrationTest {
         assertThat(i.title()).isEqualTo("Rossz alvás után többet eszel");
         assertThat(i.body()).startsWith("Ha 7 óránál kevesebbet alszol, másnap átlagosan 400 kcal-lal többet eszel.");
         assertThat(sleepFood(overviewService.overview(owner))).isEqualByComparingTo("400");
+        assertThat(overviewService.overview(owner).getShortNightWait()).as("a found link has nothing to wait for").isNull();
     }
 
     @Test
@@ -98,6 +104,21 @@ class SeasonInsightsIT extends AbstractIntegrationTest {
         }
 
         assertThat(keys(insights.insights(owner))).doesNotContain(SHORT_NIGHT);
+        // mezo-r36n9.526: enough nights on both sides and no difference = looked, found nothing
+        var wait = overviewService.overview(owner).getShortNightWait();
+        assertThat(wait.getState()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitProgress.StateEnum.NO_FINDING);
+        assertThat(wait.getCounts()).isEmpty();
+    }
+
+    @Test
+    void theShortNightWaitStartsFromZero_withoutAnyJudgedNight() {
+        UUID owner = fixture.owner("insights-sleep-empty@test.local");
+        activate(owner, SeasonFixture.draft());
+
+        var wait = overviewService.overview(owner).getShortNightWait();
+
+        assertThat(wait.getCounts()).extracting(c -> c.getUnit().getValue() + " " + c.getHave() + "/" + c.getNeed())
+            .containsExactly("shortNight 0/5", "otherNight 0/10");
     }
 
     @Test

@@ -150,7 +150,39 @@ class BoopBriefServiceIT extends AbstractIntegrationTest {
         assertThat(b.getDay().getRestingHrWeek().getLast()).isEqualTo(52);
         assertThat(b.getDay().getSleep().getSleepingHr()).isEqualTo(52);
         assertThat(metric(b, BoopMetric.KeyEnum.PULZUS).getCaption()).isEqualTo("éjszakai pulzus");
+        assertThat(b.getRegeneracio().getPulseWait()).as("eight earlier nights: the pulse has its usual value").isNull();
         assertAddsUp(b);
+    }
+
+    /** mezo-r36n9.526: while a result is not ready the brief says what it has of what it needs. */
+    @Test
+    void theBriefCarriesTheWaitingCounts_whileThePulseAndTheWeekAreNotReady() {
+        UUID user = databasePopulator.populateUser("regen-waits@test.local");
+        for (int i = 3; i >= 0; i--) {
+            var night = sleepLogs.createSleepLog(user, DAY.minusDays(i), new BigDecimal("7.20"), 8);
+            night.setSleepingHr(52);
+            sleepLogRows.saveAndFlush(night);
+        }
+
+        BoopBrief b = service.get(user, DAY, NOW);
+
+        var pulse = b.getRegeneracio().getPulseWait();
+        assertThat(pulse.getState()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitProgress.StateEnum.COLLECTING);
+        assertThat(pulse.getCounts()).singleElement().satisfies(c -> {
+            assertThat(c.getHave()).isEqualTo(3);
+            assertThat(c.getNeed()).isEqualTo(7);
+            assertThat(c.getUnit()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitCount.UnitEnum.NIGHT);
+        });
+        assertThat(b.getTerheles().getWeek()).isNull();
+        assertThat(b.getTerheles().getWeekWait().getCounts()).singleElement().satisfies(c -> {
+            assertThat(c.getHave()).isZero();
+            assertThat(c.getNeed()).isEqualTo(6);
+            assertThat(c.getUnit()).isEqualTo(io.mrkuhne.mezo.api.dto.WaitCount.UnitEnum.TRAINING_DAY);
+        });
+        // the stored brief read again carries the live counts
+        BoopBrief again = service.get(user, DAY, NOW.plusSeconds(60));
+        assertThat(again.getRegeneracio().getPulseWait().getCounts().getFirst().getHave()).isEqualTo(3);
+        assertThat(again.getTerheles().getWeekWait()).isNotNull();
     }
 
     @Test
