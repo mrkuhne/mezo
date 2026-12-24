@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Atlas 4.4 (mezo-r36n9.485.15): the rank-first search returns exactly the rows of the old one, in the same order — over
- * a generated index where every second memory's source is hidden (deleted, forgotten, paused, emptied) and many tie.
+ * a generated index where about one memory in five has a hidden source (deleted, forgotten, paused, emptied) and many tie.
  */
 @Transactional
 @ActiveProfiles("companion-fake")

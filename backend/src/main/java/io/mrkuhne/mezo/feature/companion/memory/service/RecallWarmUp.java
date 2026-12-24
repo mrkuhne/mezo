@@ -22,8 +22,9 @@ import org.springframework.stereotype.Service;
  * Atlas 4.4 (mezo-r36n9.485.15, switch {@code fast-recall}): the first question after a pause waited 1.3–2.2 s for its
  * embedding, a question right after another one 0.2 s. A kept connection takes away only a part of that — the
  * provider's own side is slower after a pause too — so opening the chat sends one real, tiny embedding ahead of the
- * question: a fixed neutral word, nothing of the owner's. At most one a minute per user, in the background; whatever
- * happens to it, the chat does not notice.
+ * question: a fixed neutral word, nothing of the owner's. At most one a minute per user and none within a minute of a
+ * real question (the app also reads the messages after each answer), in the background; whatever happens to it, the chat
+ * does not notice.
  */
 @Slf4j
 @Service
@@ -40,6 +41,7 @@ public class RecallWarmUp {
             new LlmCallContext(LlmCallContext.FEATURE_COMPANION_RECALL, "recall_warm", null, null);
 
     private final EmbeddingPort embeddingPort;
+    private final MemoryQueryEmbedder questions;
     private final AtlasMemoryProperties atlas;
     private final ConversationRecallProperties recall;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -50,7 +52,8 @@ public class RecallWarmUp {
 
     /** The owner looks at his conversations: a question may follow in a few seconds. */
     public void chatOpened(UUID userId) {
-        if (!atlas.fastRecall() || !recall.enabled() || !due(userId, System.nanoTime())) {
+        if (!atlas.fastRecall() || !recall.enabled() || questions.startedWithin(EVERY_NANOS)
+                || !due(userId, System.nanoTime())) {
             return;
         }
         try {

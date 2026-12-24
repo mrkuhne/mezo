@@ -61,6 +61,14 @@ public class MemoryQueryEmbedder {
     @Qualifier("applicationTaskExecutor")
     private final AsyncTaskExecutor applicationTaskExecutor;
 
+    /** Atlas 4.4: when an embedding last left, so {@link RecallWarmUp} does not warm what a question just used. */
+    private volatile Long lastStartedAt;
+
+    boolean startedWithin(long nanos) {
+        Long last = lastStartedAt;
+        return last != null && System.nanoTime() - last < nanos;
+    }
+
     /**
      * The dense-search vector for {@code denseQuery}, or empty when it could not be produced within
      * {@code execution.query-embedding-timeout-ms}.
@@ -89,6 +97,7 @@ public class MemoryQueryEmbedder {
         LlmCallContext label = callContext();
         Supplier<float[]> work = () -> embeddingPort.embedQuery(denseQuery);
         Supplier<float[]> labelled = () -> llmCallContextHolder.runWith(label, work);
+        lastStartedAt = System.nanoTime();
         try {
             return Optional.of(new QueryEmbedding(denseQuery,
                     applicationTaskExecutor.submit(() -> LlmActorContext.runAsCaptured(actor, labelled)), deadline));

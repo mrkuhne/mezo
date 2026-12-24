@@ -565,15 +565,17 @@ baseline**, the faster search changes no answer of the 73 scenarios.
 |---|---|---|
 | Atlas suite, row `context-budget` against `fast-recall` | all metrics equal | all metrics equal |
 | Links in that suite | 0 (86 nodes) | 0 |
-| Production, 30 days: links put into chat prompts | 157 in 22 answers, 18 771 characters | — |
+| Production, 30 days: links put into chat prompts | 157 in 21 recalls, 18 771 characters | — |
 | Production: recalled links an answer used | **1 of 149** | — |
 
 **The free suite cannot decide this**: its scenarios hold no links, so the equal metrics prove only that nothing else
 depends on the graph. The decision rests on the production counts: links take room and are almost never used. One reason
 is in the code: a word of the question finds a node only when it begins a word of the title, so an inflected Hungarian
 name („Boglárkával”) finds nothing.
-**Decision:** with `fast-recall` on, the graph leaves the chat recall, its fallback block included. The other
-consumers keep it. `GraphTraversalService.seedsFor` was not moved into SQL: the chat no longer calls it, and with 112
+**Decision:** with `fast-recall` on, the graph leaves every recall of the chat policy: the answer's own, its fallback
+block, and the two search tools that share the policy (the chat's and the feed's). All 21 production runs of the last 30
+days that carried links ran within three minutes of a chat message, so the feed most likely lost nothing. The other policies keep the graph
+(1 link in 170 runs). `GraphTraversalService.seedsFor` was not moved into SQL: the chat no longer calls it, and with 112
 nodes it is no cost elsewhere.
 
 ## Why the first question after a pause was slow (slice 4.4, 2026-12-24)
@@ -600,7 +602,9 @@ of setup. The larger part is on the provider's side of the network: after a long
 second before it is processed, although the processing itself always takes about 60 ms. A kept connection therefore is
 not enough; one real, tiny embedding when the chat opens takes the wait before the question arrives. The effect on
 production (goal: p50 ≤ 500 ms after a pause over 5 minutes, from 1 693) is measured at the phase review, once the
-switch is on. The warm-up has its own operation name (`recall_warm`), so it does not mix into that number.
+switch is on. The warm-up has its own operation name (`recall_warm`), so it does not mix into that number. It runs when the app lists
+the conversations or reads one, and not within a minute of a real question. **It does not cover** a chat left open on the
+screen for more than five minutes: the next question there still meets a cold provider, and the measurement will show it.
 
 **Lexical timeouts** (`mezo-r36n9.393`), production: 33 of 33 runs before 2026-12-11, 6 of 106 in the 13 days since.
 Search p50 / p95: dense 80 / 179 ms, lexical 92 / 198 ms, facts 10 / 136 ms, graph 24 / 119 ms.

@@ -115,7 +115,8 @@ class OpenAiEmbeddingAdapterTest {
     }
 
     /** What actually goes ON THE WIRE: the configured model and 768 dimensions (the vector(768)
-     *  schema), against a local stand-in for the provider. Guards the Spring AI default-options merge. */
+     *  schema), against a local stand-in for the provider. Guards the Spring AI default-options merge.
+     *  {@code keepWarm} (Atlas 4.4) must send the same; how long the connection really lives shows only in production. */
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
     void wireRequest_carriesTheConfiguredModelAndSchemaDimensions(boolean keepWarm) throws Exception {

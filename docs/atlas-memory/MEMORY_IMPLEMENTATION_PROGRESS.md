@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 (2026-12-23) and 4.2 (2026-12-24) merged, switches off. Phase 3 is closed (its three switches on since 2026-12-23) |
-| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → **next: 4.4 Gyorsabb keresés (`.485.15`)** → 4.5 (`.485.22`), 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
+| Current phase | **4 — Keret, sebesség, relevancia**: 4.1 (2026-12-23), 4.2 and 4.4 (2026-12-24) merged, switches off. Phase 3 is closed (its three switches on since 2026-12-23) |
+| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → 4.4 ✔ → **next: 4.5 Küszöbök valódi vektorokon + phase review (`.485.22`)**, 4.3 deferred. Open beside: `.485.22` (threshold retune on real vectors), `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
 | Phase plan | [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md) (phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing |
-| Switches in production | 17 Atlas switches (`mezo.companion.atlas.*`); 14 **on**; `context-budget` (4.1), `query-intent` and `sensitivity-gate` (4.2) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
+| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`); 14 **on**; `context-budget` (4.1), `query-intent` and `sensitivity-gate` (4.2) and `fast-recall` (4.4) **off** until the phase review: the six of phase 1 since 2026-12-17 („Igen, mind a hatot”), the five of phase 2 since 2026-12-19 („Igen, mind az ötöt”); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. the three of phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”) |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -811,3 +811,27 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   8 `special`; facts: 45 / 25 / 14 / 0. 22 calls, 0.03 USD of the 0.50 cap. The texts and the 20 topic lists that existed are
   byte-identical (checksums before and after). The ids for a rollback are on the owner's machine, outside the repo
   (`~/Applications/Personal/mezo-mentesek/2026-12-24-atlas-4-2/`). The labelling switch is out of the deployment again.
+
+### 2026-12-24 · 4.4 Gyorsítás · merge MERGESHA (mezo-r36n9.485.15, .485.19, closes mezo-r36n9.393)
+
+- **What changed (switch `fast-recall`, `MEZO_ATLAS_FAST_RECALL`, off everywhere):** the search ranks first and checks the
+  visibility of the best rows only; a self-contained question's embedding starts before the turn's other reads; an idle
+  connection to the embedding provider is kept for a day, and opening the chat sends one neutral word ahead of the
+  question; the graph and the reranker leave the recalls of the chat policy.
+- **Numbers:** at 5 000 conversations p50 / p95 3 160 / 3 221 ms → **100 / 117 ms** (goal 500 / 1 200), same rows in the same
+  order. Rows `fast-recall` and `phase-4`: every metric equals the baseline.
+- **Why the first question was slow:** the client dropped the connection after five idle minutes (50–100 ms to renew), but
+  most of the 1.3–2.2 s is a wait on the provider's side of the network after a pause. Timings in
+  `MEMORY_EVALUATION_BASELINE.md`.
+- **Lexical timeouts** (`mezo-r36n9.393`): 33 of 33 runs before 2026-12-11, 6 of 106 since; lexical p50 / p95 92 / 198 ms.
+- **Eltérések a tervtől:**
+  - **The free suite could not decide the graph ablation**: its scenarios hold no links. The decision rests on production
+    counts (30 days): 1 of 149 recalled links was used by an answer.
+  - A kept connection alone would not have been enough, so the warm-up is a real, tiny embedding, not only a connection.
+  - `GraphTraversalService.seedsFor` stays as it is: the chat no longer calls it.
+  - The search tools of the chat and of the feed share the chat policy, so they lose the links too.
+- **Fresh review (most capable model):** nothing critical or important, five minor findings, all handled: the scope of the
+  graph removal is stated, no warm-up within a minute of a real question, tests for a failed and a late embedding, two
+  test comments corrected.
+- **For the phase review:** measure the embedding p50 after a pause over 5 minutes (goal ≤ 500 ms, from 1 693) once the
+  switch is on; a chat left open for over five minutes is not warmed. Local probes cannot show this number.

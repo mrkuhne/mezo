@@ -106,6 +106,15 @@ class FastRecallTurnOffIT extends AbstractIntegrationTest {
         assertThat(embedded.texts).isEmpty();
     }
 
+    @Test
+    void testTurn_shouldStillAnswerFromTheOtherSearches_whenTheEmbeddingFails() {
+        embedded.broken = true;
+
+        assertThat(ask(conversations.conversation(user), QUESTION + " Bögrét korongoztunk?"))
+                .contains("Boglárkával bögrét korongoztunk.");
+        assertThat(embedded.texts).hasSize(1);
+    }
+
     private String ask(AiConversationEntity conversation, String question) {
         var turn = chat.prepareTurn(user, conversation.getId(), SendMessageRequest.builder().content(question).build());
         return turn.systemPrompt() + turn.turnContext();
@@ -114,10 +123,12 @@ class FastRecallTurnOffIT extends AbstractIntegrationTest {
     /** The fake provider, remembering what it was asked. */
     static class Recorder extends FakeEmbeddingAdapter {
         final List<String> texts = new CopyOnWriteArrayList<>();
+        volatile boolean broken;
         volatile CountDownLatch started = new CountDownLatch(1);
 
         void reset() {
             texts.clear();
+            broken = false;
             started = new CountDownLatch(1);
         }
 
@@ -125,6 +136,9 @@ class FastRecallTurnOffIT extends AbstractIntegrationTest {
         public float[] embedQuery(String text) {
             texts.add(text);
             started.countDown();
+            if (broken) {
+                throw new IllegalArgumentException("provider down");
+            }
             return super.embedQuery(text);
         }
     }

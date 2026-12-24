@@ -268,11 +268,11 @@ Switch `fast-recall` (`MEZO_ATLAS_FAST_RECALL`).
 
 ### Kész, ha… (4.4)
 
-- [ ] Cause of the idle delay written down with timings; on production, embedding p50 after an idle gap over 5 minutes
+- [ ] Cause of the idle delay written down with timings (done 2026-12-24, the production number is open); on production, embedding p50 after an idle gap over 5 minutes
       ≤ 500 ms (from 1 693) once the switch is on — measured at the phase review.
-- [ ] Scale check: p50 ≤ 500 ms and p95 ≤ 1 200 ms at 5 000 conversations (from 2.1 s / 5.0 s), same results as before.
-- [ ] Lexical timeouts re-measured; `mezo-r36n9.393` closed with the number.
-- [ ] Graph ablation table in `MEMORY_EVALUATION_BASELINE.md` with the decision.
+- [x] Scale check: p50 ≤ 500 ms and p95 ≤ 1 200 ms at 5 000 conversations (from 2.1 s / 5.0 s), same results as before.
+- [x] Lexical timeouts re-measured; `mezo-r36n9.393` closed with the number.
+- [x] Graph ablation table in `MEMORY_EVALUATION_BASELINE.md` with the decision.
 - [ ] Every eval metric in every row unchanged or better; gates, docs, review, shipping as in 4.1.
 
 ---

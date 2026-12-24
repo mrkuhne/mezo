@@ -41,7 +41,8 @@ public class GraphMemoryRetriever implements MemoryRetriever {
     }
 
     /** Atlas 4.4 (fast-recall): the chat recall runs without the graph — its links took room in the prompt and the
-     *  answers did not use them (MEMORY_EVALUATION_BASELINE.md, graph ablation). Every other consumer keeps it. */
+     *  answers did not use them (MEMORY_EVALUATION_BASELINE.md, graph ablation). That is every recall of the chat policy,
+     *  the search tools included; the other policies keep it. */
     private boolean leftOut(RetrievalInput input) {
         return atlas.fastRecall() && input.request().consumerPolicy() == ConsumerPolicy.CHAT_AMBIENT;
     }

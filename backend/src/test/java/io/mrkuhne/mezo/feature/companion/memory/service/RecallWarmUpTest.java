@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties;
+import io.mrkuhne.mezo.feature.companion.memory.MemoryCandidateFusionTest;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasSwitches;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import java.util.ArrayList;
@@ -41,6 +42,9 @@ class RecallWarmUpTest {
         }
     };
 
+    private final MemoryQueryEmbedder questions =
+            new MemoryQueryEmbedder(provider, MemoryCandidateFusionTest.properties(), labels, new Inline());
+
     @Test
     void testChatOpened_shouldSendOneNeutralWordPerMinuteAndUser() {
         RecallWarmUp warmUp = warmUp(true, "fast-recall");
@@ -53,6 +57,16 @@ class RecallWarmUpTest {
 
         warmUp.chatOpened(UUID.randomUUID());
         assertThat(sent).hasSize(2);
+    }
+
+    @Test
+    void testChatOpened_shouldSendNothing_rightAfterARealQuestion() {
+        questions.embed("Mikor úsztam?");
+        sent.clear();
+
+        warmUp(true, "fast-recall").chatOpened(UUID.randomUUID());
+
+        assertThat(sent).isEmpty();
     }
 
     @Test
@@ -70,7 +84,7 @@ class RecallWarmUpTest {
     }
 
     private RecallWarmUp warmUp(boolean recall, String... switches) {
-        return new RecallWarmUp(provider, AtlasSwitches.only(switches), new ConversationRecallProperties(recall), labels,
+        return new RecallWarmUp(provider, questions, AtlasSwitches.only(switches), new ConversationRecallProperties(recall), labels,
                 new Inline());
     }
 
