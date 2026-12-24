@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-18
+updated: 2026-12-24
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,8 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-12-24 — the night's pulse as the pulse factor (`mezo-r36n9.526`).** A ring writes no resting heart rate, only the night's. `CapacitySleepPort.sleepingHr(owner, from, to)` (new, defaulted; `CapacitySleepAdapter` reads `sleep_log.sleeping_hr`) feeds `wearable/service/PulseBasis.pick` in `CapacityDayService`: per day **one kind** (the resting pulse when the day has one, else the night's) with a baseline of that kind only inside the 28-day window, so the two are never compared. `MIN_BASELINE_DAYS = 5` is unchanged. `CapacityInputs.nightPulse` names the `rhr` factor „Éjszakai pulzus”; its thresholds and multipliers are the same. `DayRead.restingHr` / `rhrBaseline` carry the chosen pair, so the season load model's ratio stays same-kind. Tests: `PulseBasisTest`, `CapacityCalculatorTest.thePulseFactorIsNamedByItsKind`, `CapacityDayServiceIT` (three night-pulse tests).
 
 > **2026-12-18 — reviewed after `mezo-r36n9.500` (yoga, the twelfth sport kind; wording only).** The `BoopDay` sport-occurrence javadoc and the `boop.yml` `sport` description now say twelve kinds. No capacity behaviour changed.
 

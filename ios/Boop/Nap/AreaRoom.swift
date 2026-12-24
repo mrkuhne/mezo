@@ -192,7 +192,7 @@ struct AreaRoom: View {
             NKStat(value: s.map { hoursMinutes($0.totalMin) }, label: "alvás", hot: true),
             NKStat(value: s?.deepMin.map { "\($0) p" }, label: "mély alvás",
                    trend: deepTrend(s?.deepMin, week: brief.day.deepSleepWeek)),
-            NKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus"),
+            NKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: brief.day.pulseTitle.lowercased()),
         ], hue: hue)
         if let s, roomShowsHypnogram(s) {
             NKBare("AZ ÉJSZAKA MENETE", hue: hue) {
@@ -312,7 +312,7 @@ struct AreaRoom: View {
             ]
         }
         return [
-            NKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: "nyugalmi pulzus", hot: true),
+            NKStat(value: restingHr.map { "\($0)" }, unit: "bpm", label: brief.day.pulseTitle.lowercased(), hot: true),
             NKStat(value: brief.day.hrToday?.min.map { "\($0)" }, unit: "bpm", label: "mai legalacsonyabb"),
             NKStat(value: brief.day.hrToday?.max.map { "\($0)" }, unit: "bpm", label: "mai legmagasabb"),
         ]

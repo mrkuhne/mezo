@@ -13,15 +13,15 @@ struct PulseSheet: View {
 
     var body: some View {
         let week = weekSeries(brief.day.restingHrWeek)
-        NKSheetFrame(hue: .pulzus, eyebrow: "Nyugalmi pulzus", title: today.map { "\($0) ütés / perc" } ?? "Ma még nincs mérés", scene: "terheles") {
+        NKSheetFrame(hue: .pulzus, eyebrow: brief.day.pulseTitle, title: today.map { "\($0) ütés / perc" } ?? "Ma még nincs mérés", scene: "terheles") {
             if let week { tiles(week.average) }
-            SheetCard(title: "NYUGALMI PULZUS · 7 NAP") {
+            SheetCard(title: "\(brief.day.pulseTitle.uppercased(with: Locale(identifier: "hu_HU"))) · 7 NAP") {
                 if let week {
                     WeekBars(values: week.values, average: week.average, unit: "",
                              labels: weekLabels(endingOn: brief.date, count: week.values.count))
                         .frame(height: 140).padding(.top, 12)
                 } else {
-                    SheetEmptyLine(text: "Ezen a héten még nincs nyugalmipulzus-adatom.")
+                    SheetEmptyLine(text: brief.day.nightPulse ? "Ezen a héten még nincs éjszakaipulzus-adatom." : "Ezen a héten még nincs nyugalmipulzus-adatom.")
                 }
             }
             todayCard

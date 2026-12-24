@@ -89,6 +89,11 @@ public struct Brief: Sendable, Equatable {
         public let bedtimeTarget: String?
         public let deepSleepWeek: [Int?]
         public let restingHrWeek: [Int?]
+        /// `restingHrWeek` and the pulse signal hold the night's own pulse: the device writes no resting pulse
+        /// (a ring, mezo-r36n9.526). The two kinds are never mixed in one series.
+        public var nightPulse: Bool = false
+        /// The pulse's name on a screen: „Nyugalmi pulzus” or „Éjszakai pulzus”.
+        public var pulseTitle: String { nightPulse ? "Éjszakai pulzus" : "Nyugalmi pulzus" }
         public let hrToday: HrToday?
         /// Null = no wearable day yet (never a fake 0).
         public let steps: Int?
@@ -226,6 +231,7 @@ extension Brief {
                           sleepingHr: s.sleepingHr)
                 },
                 bedtimeTarget: d.bedtimeTarget, deepSleepWeek: d.deepSleepWeek, restingHrWeek: d.restingHrWeek,
+                nightPulse: d.pulseKind == .night,
                 hrToday: d.hrToday.map { HrToday(min: $0.min, avg: $0.avg, max: $0.max) },
                 steps: d.steps, stepsGoal: d.stepsGoal, activeKcal: d.activeKcal,
                 session: d.session.map { s in
