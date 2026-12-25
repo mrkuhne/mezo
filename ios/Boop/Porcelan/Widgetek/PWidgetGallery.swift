@@ -3,7 +3,7 @@ import BoopDesign
 import BoopShared
 import SwiftUI
 
-/// `-previewWidgets home|states|live` (+ `-pcSex M|F`, `-boop.appearance light|dark`): every Porcelán widget face and workout card state on one page,
+/// `-previewWidgets home|states|live|lock` (+ `-pcSex M|F`, `-boop.appearance light|dark`): every Porcelán widget face and workout card state on one page,
 /// at the widgets' real sizes, for stills and the review (rebuild row 31, `mezo-r36n9.421.77`). The faces are the very
 /// views the widget extension draws (`ios/BoopLive/Porcelan`); only the frame around them is made here. Invented data.
 struct PWidgetGallery: View {
@@ -21,6 +21,7 @@ struct PWidgetGallery: View {
                 VStack(spacing: 18) {
                     switch page {
                     case "live": live
+                    case "lock": lock
                     case "states": states
                     default: home
                     }
@@ -58,7 +59,15 @@ struct PWidgetGallery: View {
             small(day(items: [(15, "Röplabda", 0)]))
             small(day(items: [(95, "Esti zárás", 4)]))
         }
-        lock(day(items: [(80, "Ebéd", 3)], reminders: [(110, "Fogorvos", false, false)]))
+    }
+
+    /// The Lock Screen line (drawn by the system in one colour) and the Dynamic Island (always black).
+    @ViewBuilder private var lock: some View {
+        let d = day(items: [(80, "Ebéd", 3)], reminders: [(110, "Fogorvos", false, false)])
+        PLockFace(day: d, inline: true).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+        lock(d)
+        lock(day(items: [], reminders: [], tomorrow: "Vitamin"))
+        island
     }
 
     @ViewBuilder private var live: some View {
@@ -67,6 +76,9 @@ struct PWidgetGallery: View {
         card(.rest, rest: -5, stale: true)
         card(.technique, rest: 40)
         card(.debrief)
+    }
+
+    @ViewBuilder private var island: some View {
         // the Dynamic Island, opened: always black
         PWorkoutCard(attributes: .init(ref: "p", dayName: "Push nap"), state: state(.rest, rest: 82), stale: false)
             .environment(\.colorScheme, .dark)

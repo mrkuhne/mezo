@@ -65,7 +65,7 @@ struct RootView: View {
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
             } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
-                // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`.
+                // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
                 PWidgetGallery(page: page)
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
