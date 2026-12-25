@@ -159,6 +159,56 @@ struct ReminderPresentationTests {
         #expect(d.isLinked && d.canSave)
     }
 
+    @Test func pickingAModeSetsItsDays() {
+        var d = ReminderDraft()
+        d.pick(mode: .weekdays)
+        #expect(d.mode == .weekdays && d.days == [1, 2, 3, 4, 5])
+        d.days = [2, 4]
+        d.pick(mode: .weekdays)
+        #expect(d.days == [2, 4])
+        d.pick(mode: .daily)
+        #expect(d.mode == .daily && d.days == Set(1...7))
+        d.pick(mode: .once)
+        #expect(d.mode == .once)
+    }
+
+    @Test func savingALinkedDraftKeepsItsGroupsTitle() {
+        let store = ReminderStore(fileURL: FileManager.default.temporaryDirectory
+            .appendingPathComponent("rem-save-\(UUID().uuidString)/reminders.json"))
+        let r = Reminder(title: "Reggel", hour: 8, minute: 0, repeats: .daily, strength: .alarm, link: .supplement(daypart: "breakfast"))
+        store.upsert(r)
+        var d = ReminderDraft(r, calendar: cal)
+        d.title = "Más"; d.hour = 9
+        #expect(d.save(to: store, calendar: cal))
+        #expect(store.file.reminders.first?.title == "Reggel" && store.file.reminders.first?.hour == 9)
+
+        var empty = ReminderDraft()
+        empty.title = "  "
+        #expect(!empty.save(to: store, calendar: cal) && store.file.reminders.count == 1)
+    }
+
+    // MARK: the new look's lead card (`mezo-r36n9.421.78`)
+
+    @Test func leadSaysWhatRingsNext() {
+        let a = Reminder(title: "Reggel", hour: 7, minute: 0, repeats: .daily)
+        let b = Reminder(title: "Este", hour: 21, minute: 0, repeats: .daily, strength: .alarm)
+        var f = ReminderFile(reminders: [a, b])
+        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true)
+                == .next(TodayRow(reminder: a, key: "\(a.id.uuidString)|\(day)", done: false), done: 0, total: 2))
+        f.done = ["\(a.id.uuidString)|\(day)"]
+        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true)
+                == .next(TodayRow(reminder: b, key: "\(b.id.uuidString)|\(day)", done: false), done: 1, total: 2))
+        f.done.insert("\(b.id.uuidString)|\(day)")
+        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true) == .allDone(total: 2))
+    }
+
+    @Test func leadOfAQuietDayAndOfNoReminders() {
+        let later = Reminder(title: "Vérvétel", hour: 9, minute: 30, repeats: .once("2026-12-02"))
+        #expect(ReminderLead.of(reminderSections(ReminderFile(reminders: [later]), now: now, calendar: cal), hasAny: true) == .nothingToday)
+        #expect(ReminderLead.of(reminderSections(ReminderFile(), now: now, calendar: cal), hasAny: false) == .empty)
+        #expect(ReminderLead.spoken(.allDone(total: 3)) == "Mára mind megvan, 3 emlékeztető.")
+    }
+
     @Test func routeIgnoresTheQuery() {
         #expect(ReminderRoute(route: "boop://emlekeztetok") == .page)
         #expect(ReminderRoute(route: "boop://emlekeztetok?key=abc|2026-11-26") == .page)

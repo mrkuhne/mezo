@@ -89,3 +89,22 @@ struct MaSzokasokSectionTests {
                             hasSzokasok: true).contains(.szokasok))
     }
 }
+
+/// Today's reminders on Ma (`mezo-r36n9.421.78`): before the habits, today only, only when something rings today.
+struct MaEmlekeztetokSectionTests {
+    @Test func remindersStandBeforeTheHabits() {
+        #expect(maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false,
+                           hasSzokasok: true, hasReminders: true)
+                == [.boop, .napCarousel, .emlekeztetok, .szokasok, .timeline])
+    }
+    @Test func remindersShowWithoutTheBrief() {
+        #expect(maSections(isToday: true, hasBrief: false, hasTanulasCard: false, rutin: nil, hasProblem: false,
+                           hasReminders: true) == [.emlekeztetok])
+    }
+    @Test func remindersTodayOnlyAndOnlyWhenAsked() {
+        #expect(!maSections(isToday: false, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false,
+                            hasReminders: true).contains(.emlekeztetok))
+        #expect(!maSections(isToday: true, hasBrief: true, hasTanulasCard: false, rutin: nil, hasProblem: false)
+                    .contains(.emlekeztetok))
+    }
+}
