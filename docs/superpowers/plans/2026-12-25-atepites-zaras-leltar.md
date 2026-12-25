@@ -127,7 +127,7 @@ Traps the sub-agents found, each handled in its step:
 | Pénz | `Penz/` | 4,387 | triggers in `RootView`, a sheet in `ShellView`, a room in `NapView` |
 | Levél | `Level/` | 1,531 | the same three places |
 | Kapacitás | `Kapacitas/` | 698 | `KapacitasStore` must stay: the new check-in's closing page reads it |
-| Emlékeztetők | `Emlekeztetok/` | 1,949 | **cannot go**: scheduling, the headless context, the widget snapshot and the reminder actions live there; only a few views could |
+| Emlékeztetők | `Emlekeztetok/` | 1,949 | **cannot go**: scheduling, the headless context, the widget snapshot and the reminder actions live there; only a few views could. **No longer staying hidden** (coordinator's note, 2026-12-25): the owner asked for it back, a separate run rebuilds it behind the switch and un-hides it; the plan treats it as a rebuilt area after that run's merge (step Z21b) |
 | The old Évad page | `Evad/` | 2,468 of 3,476 | the other 1,008 are used elsewhere (text helpers, preview fixtures, the review reminder) |
 | Energia, the Forma room | `Nap/AreaRoom.swift` | 518 | also exports helpers that `EdzesRoom`, Pénz and Levél use |
 

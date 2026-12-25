@@ -19,7 +19,7 @@ to the new face, moves the shared pieces to a neutral file, then deletes what is
 [inventory and parity recheck](2026-12-25-atepites-zaras-leltar.md) ·
 [per-area detail](2026-12-25-atepites-zaras-reszletek.md).
 
-**Size.** 22 steps in three phases: 5 gap fixes, 2 for the default, 15 for the removal. About 33,000 lines of app
+**Size.** 23 steps in three phases: 5 gap fixes, 2 for the default, 16 for the removal. About 33,000 lines of app
 code and 18 or more test files go; about 64,000 lines of the old folders stay because the new look runs on them.
 Machine time: gaps 1–2 days, default under an hour, removal 6–9 days. The trial period sits between the default and
 the removal.
@@ -37,7 +37,11 @@ the removal.
   kinézetben", row 31, decision #321); this plan edits neither. Step Z22 waits for that run's merge.
 - `WorkoutAsPlannedSheet` and the after-the-fact workout logging belong to `mezo-r36n9.509`; they stay.
 - The hidden areas (`HiddenAreas.swift`) stay as they are, with the old-kit parts they draw with
-  (owner: „Rejtsük el őket, a kódot ne töröljük").
+  (owner: „Rejtsük el őket, a kódot ne töröljük"). **Emlékeztetők is no longer one of them:** the owner asked for it
+  back („az emlékeztetőket vissza kéne tenni kérlek"), and the run „Atlas — az Emlékeztetők visszahozása" builds its
+  `P…` screens behind the switch and un-hides it. Until that run is merged this plan touches nothing under
+  `ios/Boop/Emlekeztetok/**`, nor its entries in `ShellView.swift` and `HiddenAreas.swift`; a step that needs
+  `ShellView.swift` before then (Z3, Z5, Z8, Z11) leaves the reminder lines alone and agrees with that session first.
 - The phone is installed only by the coordinating session. This plan never installs.
 - One-writer books (`terkep.md`, `kanon.md` §10, `docs/IZLES.md`, `docs/features/boop-ios.md`,
   `docs/milestones/roadmap.md`, `14-decisions.md`, `docs/CODEMAP.md`) only in a step's last commit, after
@@ -158,7 +162,7 @@ containers that call `nkToast` / `vkToast` on the new-look path, `ShellView.swif
 
 Before Z8: `git tag atlas-regi-kinezet-utolso <main>` and push the tag: the last commit that still holds the old look.
 
-### The recipe of an area step (Z9–Z21)
+### The recipe of an area step (Z9–Z21b)
 
 1. One bd child issue with the area's file classes from the [detail file](2026-12-25-atepites-zaras-reszletek.md);
    re-read every line it names, the anchors are from `853d0ffb42`.
@@ -196,7 +200,7 @@ Before Z8: `git tag atlas-regi-kinezet-utolso <main>` and push the tag: the last
 - [ ] Both suites, a full walk of the five tabs, fresh-context review on the most capable model, merge, and a
       request to the coordinating session for the phone install.
 
-### Z9–Z21 — the areas, leaves first
+### Z9–Z21b — the areas, leaves first
 
 Each follows the recipe. What is special about a step is named here; the file lists are in the detail file.
 
@@ -215,13 +219,14 @@ Each follows the recipe. What is special about a step is named here; the file li
 | Z19 | Edzés 2: lejátszó, eleje és vége, aloldalak (`Edzes/`) | 27 door files, 9,111 lines: the largest step; the statics of `NapiMozgasPage`, `NapiMozgasSummaryCard`, `NapiMozgasHeartSection`, `muscleRows`, `ceremonyNumber` move. Fresh-context review before the merge |
 | Z20 | Edzésterv: Mezociklusok, Blokképítő (`EdzesTerv/`) | **(c)** `UjBlokkAlapok.muscles`, `UjBlokkBlocked`, `UjBlokkDayBars.minutes` move, then `UjBlokk/`, Éves terv and the restart and close sheets go, and `PMcHome.swift:217–219` loses their Rutin-off doors |
 | Z21 | Rutin, Szokások, and the old home (`Rutin/`, `Szokasok/`, `Nap/`) | `RTWrap` moves out of `RutinSteps.swift`; `NapView` and `MaiView` shrink to what the shell uses; `AreaRoom`'s exported helpers move, the hidden page itself stays. **(c)** `RutinFeature.enabled` becomes constant on and its off-branches go |
+| Z21b | Emlékeztetők (`Emlekeztetok/`), **only after its own run is merged** | a rebuilt area like the others by then: its old faces go by the recipe; the scheduling, the headless context, the widget snapshot and the reminder actions stay. If that run is still open when Z21 is done, the Zárás waits here |
 
 **(c) kept without a door:** Z15, Z20 and Z21 skip the lines marked (c); those pages and `RutinFeature` stay as they
 are, drawn with the old kits. **(c) rebuilt:** not part of this plan; it is its own `/atepites` run before Z20.
 
 ### Z22 — the switch's code and the unused old kit
 
-Waits for the widget run's merge. If that run is still open when Z21 is done, the Zárás stops here and says so.
+Waits for the widget run's merge and for Z21b. If either run is still open when Z21 is done, the Zárás stops here and says so.
 
 - [ ] Delete `PorcelanLook`, `PCLook` and every remaining read of them (`PCIconSet.on`, `PCLook.scene`, the
       figure gates): by now each is a constant. `PorcelanSwitchTests` goes.
@@ -243,7 +248,7 @@ Waits for the widget run's merge. If that run is still open when Z21 is done, th
 | Z1–Z5 | `git revert -m 1 <merge>`; each is behind the switch | nothing; switch off is today's app |
 | Z6 | the „Új kinézet" row in Settings, or revert the merge | one tap |
 | Z8 | revert the merge: the row and the old shell return | nothing; needs a new install |
-| Z9–Z21 | revert the step's merge; after later steps, revert them first, in reverse order | nothing; needs a new install |
+| Z9–Z21b | revert the step's merge; after later steps, revert them first, in reverse order | nothing; needs a new install |
 | Z22 | revert the merge | nothing |
 | Everything | the tag `atlas-regi-kinezet-utolso` is the last state with the old look | — |
 
@@ -276,20 +281,20 @@ From Z8 on the old look cannot be brought back with a tap, only from code. That 
   amit kérsz, javítom, mielőtt az új kinézet alapértelmezett lesz.
 - **Az új kinézet alapértelmezett lesz** a pótlások után; a Beállításokban egy koppintással visszaválthatsz.
 - **A próbaidő végén** (7 nap napi használat, vagy amennyit mondasz) egy szót kérek: „törölhető".
-- **A régi kinézet törlése 15 lépésben**, területenként: a kapcsoló eltűnik a Beállításokból, utána a régi képernyők
+- **A régi kinézet törlése 16 lépésben**, területenként: a kapcsoló eltűnik a Beállításokból, utána a régi képernyők
   mennek (kb. 33 000 sor és a hozzájuk tartozó tesztek). Innen a régi kinézet a telefonon nem kapcsolható vissza,
   csak a kódból hozható vissza. A sorrend: a kapcsoló megszűnése és a régi keret · A heted, Keretem, Szakértők, Mit
   tud rólam Atlas · Beszélgetés · „+" panel és csengő · Bejelentkezés és Esti zárás · Belépés és indulás · Ma és
   Napló · Test, Súly, Alvás, Testadatok · Étel két lépésben · Edzés két lépésben · Edzéstervek · Rutin, Szokások és
-  a régi kezdőlap maradéka · végül a kapcsoló kódja és a régi készlet nem használt része.
+  a régi kezdőlap maradéka · az Emlékeztetők, miután a visszahozása beolvadt · végül a kapcsoló kódja és a régi készlet nem használt része.
 - **Az Új blokk, az Éves terv és a csak kikapcsolt Rutinnal nyíló lapok törlése** (kb. 3 400 sor), és a Rutin
   kikapcsolhatóságának megszűnése. A telefonodon ezek ma sem nyithatók meg az új kinézetben.
 - **Beolvasztás a fő ágba minden lépés után**, és egy visszaállítási pont (címke) az utolsó régi kinézetű állapotra.
 - **Telepítés a telefonra három alkalommal**, a koordináló munkamenet végzi: az alapértelmezés után, a kapcsoló
   megszűnése után és a legvégén. A telefonnak akkor feloldva kell lennie.
-- **Más munka fájljai:** a widgetekhez és az élő kijelzőhöz nem nyúlok; a régi készlet maradéka csak azután megy,
-  hogy a widgetek átépítése beolvadt. Az utólagos edzésrögzítés lapja (`mezo-r36n9.509`) marad.
+- **Más munka fájljai:** a widgetekhez, az élő kijelzőhöz és az Emlékeztetőkhöz nem nyúlok, amíg a saját
+  munkamenetük be nem olvadt; a régi készlet maradéka csak utánuk megy. Az utólagos edzésrögzítés lapja (`mezo-r36n9.509`) marad.
 - **Nem változik:** a szerver, az adatok, a rejtett területek (Pénz, Levél, a régi Évad-oldal, Energia, Forma,
-  Kapacitás, Emlékeztetők) és a régi készletnek az a része, amivel ezek rajzolnak. Nincs fizetős képkészítés.
+  Kapacitás) és a régi készletnek az a része, amivel ezek rajzolnak. Nincs fizetős képkészítés.
 - **A törlés napjaiban** más munkamenet ne nyúljon annak a területnek a képernyőihez, amelyik éppen sorra kerül;
   ezt a munkamenetek egymás között egyeztetik.
