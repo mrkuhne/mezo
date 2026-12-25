@@ -132,6 +132,26 @@ struct ReminderSchedulerTests {
         #expect(sch.state.isEmpty)
     }
 
+    /// Emlékeztetők back (`mezo-r36n9.421.78`): what was saved while the area was hidden arms again at the first
+    /// launch refresh, from the same file, without asking for a permission.
+    @Test func aStoredReminderArmsAgainOnceTheAreaIsBack() async {
+        let s = store(), a = FakeAlarms(), c = SchedCenter()
+        let r = alarmReminder(), note = noteReminder()
+        s.upsert(r); s.upsert(note)
+        let n = now
+        let before = s.file
+        await ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, hidden: true)
+            .refresh(askPermission: false)
+        #expect(a.scheduled.isEmpty && c.requests.isEmpty)
+        let back = ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, hidden: false)
+        await back.refresh(askPermission: false)
+        #expect(a.scheduled.count == 7)
+        #expect(c.pending.filter { $0.hasPrefix("boop.rem.") }.count == 3)
+        #expect(a.requests == 0)
+        if case .armed = back.state[r.id] {} else { Issue.record("the stored alarm did not arm again") }
+        #expect(s.file == before)
+    }
+
     @Test func alarmPermissionAskedOnlyWhenAskPermission() async {
         let s = store(), a = FakeAlarms(.notDetermined), c = SchedCenter()
         s.upsert(alarmReminder())
