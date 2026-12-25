@@ -90,9 +90,9 @@ Place: **E** elöl · **A** ajtó mögött · **X** elhagynám (shown text only;
 | 21 | The rows' subtitle „check-in" | X | the name says it („Reggeli kitöltés") |
 | 22 | „Zárjuk le a napot": switch, minutes before bedtime (15–180, by 5) | A | same sheet |
 | 23 | „Lefekvés": switch, minutes before the target (5–120, by 5) | A | same sheet |
-| 24 | Footer „Az ébresztők néma módban és fókuszban is szólnak." | A | „i" sheet (the editor's strength choice says it too) |
-| 25 | Footer: the install expires on … | A | „i" sheet, only while there is an expiry |
-| 26 | Footer „Előre beállítva: …-ig" | A | „i" sheet |
+| 24 | Footer „Az ébresztők néma módban és fókuszban is szólnak." | A | „Tudnivalók" door at the foot of the page (the editor's strength choice says it too) |
+| 25 | Footer: the install expires on … | A | „Tudnivalók" door at the foot of the page, only while there is an expiry |
+| 26 | Footer „Előre beállítva: …-ig" | A | „Tudnivalók" door at the foot of the page |
 | 27 | Overflow warning (today's notifications do not all fit) | E | a line under today's tray, only when it happens |
 | 28 | A supplement-linked reminder wears Étel's colour | E | honey on its mark only (`kanon.md` §2.4) |
 | 29 | Editor: title „Új emlékeztető" / „Emlékeztető", close | E | `PCSheetPage` head |
