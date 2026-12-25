@@ -274,7 +274,12 @@ public struct WorkoutSession: Codable, Sendable, Equatable {
         // reopening the player continues rather than starting again.
         // A warm-up logged by an older build is not brought back: the app no longer shows warm-ups, and counting it
         // would put the plan one set out of step.
+        // A skip comes back as a marker row without weight or reps: it skips the exercise, it is not a set he did.
         for set in today.open?.sets ?? [] where map[set.exerciseId] != nil && set.kind != .warmup {
+            if set.skipped {
+                map[set.exerciseId]?.skipped = true
+                continue
+            }
             map[set.exerciseId]?.logged.append(
                 SessionSet(id: set.id, kind: set.kind, kg: set.weightKg, reps: set.reps ?? 0,
                            rir: set.rir, at: set.doneAt ?? startedAt, technique: set.technique, legs: set.legs))
