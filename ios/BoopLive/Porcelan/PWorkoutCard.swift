@@ -111,7 +111,8 @@ struct PWBar: View {
         GeometryReader { g in
             let share = total > 0 ? min(1, max(0, CGFloat(done) / CGFloat(total))) : 0
             ZStack(alignment: .leading) {
-                Capsule().fill(PC.well)
+                // not `PC.well`: on the dark ground (the Lock Screen at night, the island) the well is the ground's own colour
+                Capsule().fill(PC.ink.opacity(0.12))
                 Capsule().fill(hue.strong).frame(width: max(g.size.height, g.size.width * share))
                     .opacity(done > 0 ? 1 : 0)
             }
