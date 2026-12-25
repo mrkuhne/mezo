@@ -872,3 +872,21 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   `MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY` 0.55. Not switched on in this session.
 - **Second question to the owner:** allergy and injury in every answer, or only on food, training, sleep and health questions (4.2).
 - **After the switch-on:** p50 of `recall_embed` after a pause over 5 minutes (goal ≤ 500 ms, from 1 693).
+
+### 2026-12-25 · Phase-4 switch-on · merge 0ed97481b4 (mezo-r36n9.485.38)
+
+- **Owner OK:** „Kapcsold be” to „Bekapcsoljam élesben a 4. szakasz nyolc beállítását?” (decision #322).
+- **What changed:** `k8s/backend/deployment.yaml` sets `MEZO_ATLAS_CONTEXT_BUDGET`, `MEZO_ATLAS_QUERY_INTENT`,
+  `MEZO_ATLAS_SENSITIVITY_GATE`, `MEZO_ATLAS_FAST_RECALL` to `true`, and `MEZO_ATLAS_FORGET_VETO_SIMILARITY` 0.86,
+  `MEZO_ATLAS_VETO_NEAR_SIMILARITY` 0.55, `MEZO_ATLAS_VETO_CONFLICT_GUARD` `true`,
+  `MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY` 0.55. No code change, no data change.
+- **Evidence:** deploy green for the merge; the new pod (image 3.154.0, 0 restarts) carries all eight values; clean start,
+  no warning or error line in its log.
+- **Eltérések a tervtől:**
+  - The speed check could not run: no chat question arrived after the switch-on, and this session does not send one in the
+    owner's name. Before it, the question's embedding took 171–1 015 ms at the daily median, 1.8–3.1 s at worst (8 days).
+  - 3 memories written after the label backfill of 2026-12-24 have no sensitivity label; the gate judges them by their
+    words, as designed. New ones are labelled from now on.
+  - Allergy and injury: the owner did not ask for „every answer”, so the 4.2 rule stays.
+- **Follow-ups:** after the first chat questions, the p50 of `recall_embed` after a pause over 5 minutes (goal ≤ 500 ms), the
+  share of shown memories that an answer uses (10 % before), and the manifests of the first answers. Then the phase-5 plan.
