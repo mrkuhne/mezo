@@ -4,7 +4,11 @@ import OpenAPIRuntime
 
 /// Scripted transport: answers each operation from a queue, records every request.
 final class StubTransport: ClientTransport, @unchecked Sendable {
-    enum Reply { case json(Int, String), status(Int), fail(Error), slowJson(Int, String, ms: Int), jsonHeaders(Int, String, [String: String]) }
+    enum Reply {
+        case json(Int, String), status(Int), fail(Error), slowJson(Int, String, ms: Int), jsonHeaders(Int, String, [String: String])
+        /// Held until the test opens the gate: for "while the call is in flight" assertions, with no wall clock involved.
+        case gatedJson(Int, String, gate: StubGate)
+    }
     struct Sent { let op: String; let path: String; let auth: String?; let body: String? }
     private let lock = NSLock()
     private var replies: [String: [Reply]] = [:]
@@ -28,6 +32,10 @@ final class StubTransport: ClientTransport, @unchecked Sendable {
             try await Task.sleep(for: .milliseconds(ms))
             var h = HTTPFields(); h[.contentType] = "application/json"
             return (HTTPResponse(status: .init(code: code), headerFields: h), HTTPBody(json))
+        case .gatedJson(let code, let json, let gate)?:
+            await gate.pass()
+            var h = HTTPFields(); h[.contentType] = "application/json"
+            return (HTTPResponse(status: .init(code: code), headerFields: h), HTTPBody(json))
         case .jsonHeaders(let code, let json, let headers)?:
             var h = HTTPFields(); h[.contentType] = "application/json"
             for (k, v) in headers { h[HTTPField.Name(k)!] = v }
@@ -35,6 +43,57 @@ final class StubTransport: ClientTransport, @unchecked Sendable {
         case .status(let code)?: return (HTTPResponse(status: .init(code: code)), nil)
         case .fail(let e)?: throw e
         case nil: Issue.recordUnscripted(operationID); return (HTTPResponse(status: .init(code: 500)), nil)
+        }
+    }
+}
+
+/// A manual latch for `StubTransport.Reply.gatedJson`. The reply stays parked until `open()`;
+/// `reached()` returns once a request is parked, so a test can assert the in-flight state and then let it finish.
+/// It replaces "sleep N ms and hope the other task got there" in timing-sensitive tests (mezo-zlo4j).
+/// A cancelled request stays parked until `open()`: open every gate the test creates.
+final class StubGate: @unchecked Sendable {
+    private let lock = NSLock()
+    private var isOpen = false
+    private var isReached = false
+    private var openWaiters: [CheckedContinuation<Void, Never>] = []
+    private var reachWaiters: [CheckedContinuation<Void, Never>] = []
+
+    /// Releases the parked reply, and lets every later request through at once.
+    func open() {
+        let waiters: [CheckedContinuation<Void, Never>] = lock.withLock {
+            isOpen = true
+            defer { openWaiters = [] }
+            return openWaiters
+        }
+        waiters.forEach { $0.resume() }
+    }
+
+    /// Returns once a request has arrived at the gate (at once if one already has).
+    func reached() async {
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            let already: Bool = lock.withLock {
+                if isReached { return true }
+                reachWaiters.append(c)
+                return false
+            }
+            if already { c.resume() }
+        }
+    }
+
+    fileprivate func pass() async {
+        let arrivals: [CheckedContinuation<Void, Never>] = lock.withLock {
+            isReached = true
+            defer { reachWaiters = [] }
+            return reachWaiters
+        }
+        arrivals.forEach { $0.resume() }
+        await withCheckedContinuation { (c: CheckedContinuation<Void, Never>) in
+            let already: Bool = lock.withLock {
+                if isOpen { return true }
+                openWaiters.append(c)
+                return false
+            }
+            if already { c.resume() }
         }
     }
 }
