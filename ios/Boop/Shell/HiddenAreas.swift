@@ -12,7 +12,9 @@ enum HiddenArea: CaseIterable {
 enum HiddenAreas {
     /// Everything the redesign hid. One place: every guard reads this.
     /// The weekly menu is back (`mezo-r36n9.417`): Boop makes one in the chat, so it has to open somewhere.
-    static let hidden: Set<HiddenArea> = Set(HiddenArea.allCases).subtracting([.menu])
+    /// Emlékeztetők is back (owner, 2026-12-25, `mezo-r36n9.421.78`): its page, its doors, the widgets' rows, and the
+    /// scheduler arms the saved reminders again.
+    static let hidden: Set<HiddenArea> = Set(HiddenArea.allCases).subtracting([.menu, .emlekeztetok])
 
     static func isHidden(_ area: HiddenArea) -> Bool { hidden.contains(area) }
 
@@ -46,7 +48,7 @@ enum HiddenAreas {
         }
     }
 
-    /// The reminders the widgets may show: none while Emlékeztetők is hidden.
+    /// The reminders the widgets may show: none while Emlékeztetők is hidden (it is not, since `mezo-r36n9.421.78`).
     static func widgetReminders(_ file: ReminderFile) -> ReminderFile {
         guard isHidden(.emlekeztetok) else { return file }
         var f = file

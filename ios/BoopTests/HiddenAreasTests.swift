@@ -27,9 +27,11 @@ struct HiddenAreasTests {
         #expect(!HiddenAreas.isHidden(Hue.fuel) && !HiddenAreas.isHidden(Hue.mozgas))
     }
 
-    @Test func capturePenzRemindersAndRecipesAreHidden() {
+    @Test func capturePenzIsHiddenAndRemindersAreBack() {
         #expect(HiddenAreas.isHidden(CapturePick.penzExpense))
-        #expect(HiddenAreas.isHidden(CapturePick.reminder))
+        // Emlékeztetők came back (owner, 2026-12-25, `mezo-r36n9.421.78`)
+        #expect(!HiddenAreas.isHidden(CapturePick.reminder))
+        #expect(!HiddenAreas.isHidden(HiddenArea.emlekeztetok))
         #expect(!HiddenAreas.isHidden(CapturePick.quick(.water)))
         #expect(!HiddenAreas.isHidden(CapturePick.area(.mozgas)))
     }
@@ -41,9 +43,11 @@ struct HiddenAreasTests {
         #expect(!HiddenAreas.isHidden(CapturePick.meal(.pantry, text: "")))
     }
 
-    @Test func widgetsShowNoReminderWhileHidden() {
+    /// Emlékeztetők is back (`mezo-r36n9.421.78`): the widgets get the reminders and their ticks as stored.
+    @Test func widgetsShowTheRemindersAgain() {
         var f = ReminderFile()
         f.reminders = [Reminder(title: "Víz", hour: 9, minute: 0, repeats: .daily)]
-        #expect(HiddenAreas.widgetReminders(f).reminders.isEmpty)
+        f.done = ["x|2026-12-25"]
+        #expect(HiddenAreas.widgetReminders(f) == f)
     }
 }

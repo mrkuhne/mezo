@@ -275,6 +275,8 @@ struct MaPage: View {
             }
         case .timeline:
             if let brief { MaTimeline(entries: dayTimeline(brief), brief: brief).id("bottom") }
+        case .emlekeztetok:
+            EmptyView()   // the new look's card only (`mezo-r36n9.421.78`): this page never asks for it
         }
     }
 

@@ -230,6 +230,27 @@ struct ReminderDraft: Equatable {
         if days.count == 7 { mode = .daily }
     }
 
+    /// A repeat mode picked: „Ezeken a napokon” starts from the weekdays when every day was on, „Minden nap” turns
+    /// every day on.
+    mutating func pick(mode new: Mode) {
+        mode = new
+        if new == .weekdays, days.count == 7 { days = [1, 2, 3, 4, 5] }
+        if new == .daily { days = Set(1...7) }
+    }
+
+    /// „Mentem”: stores the draft (a linked reminder keeps its group's title). False when it cannot be saved. The
+    /// scheduler re-arms on the store's change, and asks for the permission the first time.
+    @MainActor @discardableResult
+    func save(to store: ReminderStore, calendar: Calendar) -> Bool {
+        guard canSave else { return false }
+        var reminder = reminder(calendar: calendar)
+        if case .supplement = reminder.link, let kept = store.file.reminders.first(where: { $0.id == reminder.id }) {
+            reminder.title = kept.title
+        }
+        store.upsert(reminder)
+        return true
+    }
+
     func reminder(calendar: Calendar) -> Reminder {
         let repeats: ReminderRepeat
         switch mode {
