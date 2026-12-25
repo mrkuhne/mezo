@@ -9,20 +9,25 @@ import WidgetKit
 struct DayEntry: TimelineEntry {
     let date: Date
     let day: WidgetDay
+    /// The app's „Új kinézet" switch and the figure, read with the snapshot (`WidgetLookStore`): Atlas · Porcelán
+    /// faces when on (`ios/BoopLive/Porcelan`), the faces below otherwise.
+    var look: WidgetLook = .shipping
 }
 
 struct DayProvider: TimelineProvider {
-    func placeholder(in context: Context) -> DayEntry { DayEntry(date: .now, day: Self.sample) }
+    func placeholder(in context: Context) -> DayEntry { DayEntry(date: .now, day: Self.sample, look: WidgetLookStore.load()) }
 
     func getSnapshot(in context: Context, completion: @escaping (DayEntry) -> Void) {
         let s = WidgetSnapshotStore.load()
-        completion(DayEntry(date: .now, day: context.isPreview && s == nil ? Self.sample : WidgetDay.make(s, at: .now, calendar: .current)))
+        completion(DayEntry(date: .now, day: context.isPreview && s == nil ? Self.sample : WidgetDay.make(s, at: .now, calendar: .current),
+                            look: WidgetLookStore.load()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<DayEntry>) -> Void) {
         let s = WidgetSnapshotStore.load()
+        let look = WidgetLookStore.load()
         let entries = WidgetDay.timeline(s, now: .now, calendar: .current)
-            .map { DayEntry(date: $0, day: WidgetDay.make(s, at: $0, calendar: .current)) }
+            .map { DayEntry(date: $0, day: WidgetDay.make(s, at: $0, calendar: .current), look: look) }
         completion(Timeline(entries: entries, policy: .atEnd))
     }
 
@@ -40,16 +45,6 @@ struct DayProvider: TimelineProvider {
 }
 
 // MARK: - Shared pieces
-
-enum WidgetCopy {
-    static let stale = "Nyisd meg az Atlast a mai tervhez"
-    static let empty = "Mára nincs több teendő"
-
-    static func clock(_ d: Date) -> String {
-        let c = Calendar.current.dateComponents([.hour, .minute], from: d)
-        return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
-    }
-}
 
 /// The painted sky behind a widget: the hue's gradient, darkened at the bottom for the type (no shader, no glass).
 struct WidgetSky: View {
@@ -89,7 +84,12 @@ extension WidgetThing {
 struct NextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.next", provider: DayProvider()) { entry in
-            NextFace(entry: entry)
+            if entry.look.porcelan {
+                PNextFace(day: entry.day, date: entry.date)
+                    .containerBackground(for: .widget) { PNextFace.Ground(day: entry.day) }
+            } else {
+                NextFace(entry: entry)
+            }
         }
         .configurationDisplayName("Következő")
         .description("A nap következő teendője, és mennyi idő van még addig.")
@@ -119,7 +119,7 @@ struct NextFace: View {
                 Text(entry.day.state == .stale ? WidgetCopy.stale : WidgetCopy.empty)
                     .font(.nkSerif(17)).foregroundStyle(.white).lineLimit(3).minimumScaleFactor(0.8)
                 if entry.day.state == .empty, let t = entry.day.tomorrowFirst {
-                    Text("holnap \(WidgetCopy.clock(t.at)) · \(t.title)").font(.system(size: 12))
+                    Text(WidgetCopy.tomorrow(at: t.at, title: t.title)).font(.system(size: 12))
                         .foregroundStyle(.white.opacity(0.75)).lineLimit(1).padding(.top, 4)
                 }
             }
@@ -135,7 +135,12 @@ struct NextFace: View {
 struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.day", provider: DayProvider()) { entry in
-            DayFace(entry: entry)
+            if entry.look.porcelan {
+                PDayFace(day: entry.day, date: entry.date, sex: entry.look.sex)
+                    .containerBackground(for: .widget) { PDayFace.Ground() }
+            } else {
+                DayFace(entry: entry)
+            }
         }
         .configurationDisplayName("Mai nap")
         .description("A nap következő teendői és a mai emlékeztetők — pipálni is lehet.")
@@ -171,7 +176,7 @@ struct DayFace: View {
                 case .empty:
                     Text(WidgetCopy.empty).font(.nkSerif(16)).foregroundStyle(.white).lineLimit(2)
                     if let t = entry.day.tomorrowFirst {
-                        Text("holnap \(WidgetCopy.clock(t.at)) · \(t.title)").font(.system(size: 12))
+                        Text(WidgetCopy.tomorrow(at: t.at, title: t.title)).font(.system(size: 12))
                             .foregroundStyle(.white.opacity(0.75)).lineLimit(1)
                     }
                 }
@@ -216,7 +221,7 @@ struct DayFace: View {
 struct LockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.lock", provider: DayProvider()) { entry in
-            LockFace(entry: entry)
+            if entry.look.porcelan { PLockWidgetFace(entry: entry) } else { LockFace(entry: entry) }
         }
         .configurationDisplayName("Atlas · Következő")
         .description("A következő teendő és a következő emlékeztető a zárolt képernyőn.")
@@ -254,5 +259,15 @@ struct LockFace: View {
             }
         }
         .containerBackground(for: .widget) { AccessoryWidgetBackground() }
+    }
+}
+
+/// The Lock Screen line in Atlas · Porcelán: the family picks the one-line or the three-line form.
+struct PLockWidgetFace: View {
+    let entry: DayEntry
+    @Environment(\.widgetFamily) private var family
+    var body: some View {
+        PLockFace(day: entry.day, inline: family == .accessoryInline)
+            .containerBackground(for: .widget) { AccessoryWidgetBackground() }
     }
 }

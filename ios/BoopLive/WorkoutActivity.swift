@@ -34,6 +34,11 @@ struct WorkoutActivityAttributes: ActivityAttributes, Sendable {
         var restTotal: TimeInterval?
         /// „Kész" is offered only for a plain set (a technique set's steps need the player).
         var canLogHere: Bool
+        /// The app's „Új kinézet" switch when the card was last written (rebuild row 31, `mezo-r36n9.421.77`): true
+        /// draws the Atlas · Porcelán card, nil or false today's. It travels in the state because the card's view cannot
+        /// read the shared Keychain (the Lock Screen's renderer refuses it), and so a flip of the switch reaches a
+        /// running card with its next update.
+        var porcelan: Bool?
     }
 
     /// The workout's own id (`WorkoutSession.ref`): one card per workout.
