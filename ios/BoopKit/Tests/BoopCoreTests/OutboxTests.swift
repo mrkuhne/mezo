@@ -392,4 +392,47 @@ final class OutboxTests {
         #expect(await seen.ids == [a.id])
         #expect(await box.inFlight == nil)
     }
+
+    // MARK: - mezo-zlo4j: a flush that meets a running flush
+
+    /// `deliver` asks for a flush and then looks whether its item is gone. While a trigger's flush is running that
+    /// answer must still be about a finished attempt, not "not delivered" because someone else was busy.
+    @available(macOS 26.0, *)
+    @Test func aFlushThatMeetsARunningFlushStillDeliversBeforeItReturns() async throws {
+        let gate = StubGate()
+        let c = time
+        let box = Outbox(directory: dir, sender: GatedSender(gate), clock: { c.now }, calendar: budapest)
+        let first = item(.goal), second = item(.dayClose)
+        try await box.enqueue(first)
+        let running = Task { await box.flush() }
+        await gate.reached()                       // the first flush is out on the wire
+        try await box.enqueue(second)
+        let delivered = await box.startDelivery(of: second.id)
+        gate.open()
+        #expect(await delivered.value)
+        await running.value
+        #expect(await box.pending.isEmpty)
+    }
+}
+
+/// Parks every send at the gate until it is opened, then answers `.sent`.
+private actor GatedSender: OutboxSender {
+    let gate: StubGate
+    init(_ gate: StubGate) { self.gate = gate }
+    func send(_ item: OutboxItem) async -> OutboxSendResult {
+        await gate.pass()
+        return .sent(nil)
+    }
+}
+
+private extension Outbox {
+    /// What `deliver` does, started from the outbox's own executor: `Task.immediate` runs it up to its first
+    /// suspension before this returns, so the caller knows the flush has met the running one — no timing involved.
+    @available(macOS 26.0, *)
+    func startDelivery(of id: UUID) -> Task<Bool, Never> {
+        Task.immediate {
+            await self.flush(ignoringBackoff: true)
+            return !self.pending.contains { $0.id == id }
+        }
+    }
 }
