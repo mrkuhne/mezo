@@ -27,6 +27,8 @@ public final class HabitStore {
     public private(set) var lastTicked: String?
     /// Yesterday's manual habits as the server holds them (the room's „Tegnap" toggle); empty until loaded.
     public private(set) var yesterday: [String: SzStatus] = [:]
+    /// The day `yesterday` was read for.
+    @ObservationIgnored private var yesterdayDay: String?
 
     @ObservationIgnored private let client: HabitClient?
     @ObservationIgnored private let cache: ServerCache?
@@ -375,6 +377,8 @@ public final class HabitStore {
     public func loadYesterday() async {
         guard let client else { return }
         let day = yesterdayKey
+        // The page stayed open past midnight: the shown rows are another day's, whatever the new read says.
+        if yesterdayDay != day { yesterday = [:]; yesterdayDay = day }
         guard let rows = try? await client.day(day) else { return }
         yesterday = Dictionary(rows.habits.filter { $0.mode != "DERIVED" }.map { ($0.key, $0.status) },
                                uniquingKeysWith: { a, _ in a })
@@ -382,9 +386,11 @@ public final class HabitStore {
 
     /// Flips a manual habit of yesterday: missed / pending → done, done → back. A refusal rolls back.
     public func toggleYesterday(_ key: String) async {
+        let day = yesterdayKey
+        // Never flip what he has not seen: after midnight a tap only brings the new yesterday.
+        if yesterdayDay != day { await loadYesterday(); return }
         guard let client, let before = yesterday[key] else { return }
         errorLine = nil
-        let day = yesterdayKey
         let tick = before != .done
         yesterday[key] = tick ? .done : .missed
         do throws(PlanFetchError) {
@@ -408,7 +414,7 @@ public final class HabitStore {
 
     public func clear() {
         generation += 1
-        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastMade = nil; lastTicked = nil; yesterday = [:]
+        snapshot = nil; chains = []; phase = .idle; errorLine = nil; lastMade = nil; lastTicked = nil; yesterday = [:]; yesterdayDay = nil
     }
 
     // MARK: Internals
