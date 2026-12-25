@@ -96,7 +96,8 @@ to hand off at 250k tokens or 24 h. Measured 2026-11-28 → 12-01, that hardly s
 - **Záró blokk** only when the work is done or the session waits for the owner.
 - **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups
   and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
-  fresh-context review (before the look OK where there is one, otherwise before the merge) and genuinely design-heavy work. Prefer doing a handful of reads yourself over a subagent.
+  fresh-context review (before the look OK where there is one, otherwise before the merge) and genuinely
+  design-heavy work. Prefer doing a handful of reads yourself over a subagent.
 - **Read narrowly.** `sed -n`/`grep` the lines you need; don't cat large files or logs; pipe long build/test output
   through `tail`/`grep`. Persistent bd memories are no longer injected at start — search them with
   `bd memories <keyword>` before working on an area.
