@@ -236,6 +236,27 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_HISTORY
               value: "true"
+            # mezo-r36n9.485 Atlas memória phase 4 (owner OK 2026-12-25: „Kapcsold be”, decision #322). Context budget,
+            # query intent (periods), sensitivity gate, fast recall; forget and repeat thresholds measured on real
+            # vectors (4.5). Rollback: the four switches to "false", the four thresholds to 0.88 / 0.65 / "false" /
+            # 0.80 (or remove them: those are the defaults). Nothing to undo in the data: manifests and labels
+            # already written stay, unread.
+            - name: MEZO_ATLAS_CONTEXT_BUDGET
+              value: "true"
+            - name: MEZO_ATLAS_QUERY_INTENT
+              value: "true"
+            - name: MEZO_ATLAS_SENSITIVITY_GATE
+              value: "true"
+            - name: MEZO_ATLAS_FAST_RECALL
+              value: "true"
+            - name: MEZO_ATLAS_FORGET_VETO_SIMILARITY
+              value: "0.86"
+            - name: MEZO_ATLAS_VETO_NEAR_SIMILARITY
+              value: "0.55"
+            - name: MEZO_ATLAS_VETO_CONFLICT_GUARD
+              value: "true"
+            - name: MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY
+              value: "0.55"
             # mezo-ibxy: observability. ECS JSON logs for VictoriaLogs; actuator on 8081.
             - name: MEZO_LOG_FORMAT
               value: ecs
