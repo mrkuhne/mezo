@@ -41,6 +41,13 @@ Sport, Test (Testadatok, Súly, Heti tanulás), Rutin, Szokások, „Így ismerl
 the workout's closing, the Rutin's question steps, a meal / recipe / pantry item page (the food photo is the picture),
 the experts themselves (each has its own clay face; their three pages do have scenes, row 4), hidden areas.
 
+**Widgets and the live card (row 31, 2026-12-25).** The widget extension cannot read the app's catalog, and a widget
+draws nothing when a picture is too large for its memory budget. So `ios/BoopWidgets/Assets.xcassets` holds its own
+downscaled copies, made with `sips -Z`: the icons `etel` `edzes` `bed` `moon` `sun` `bell` `pills` `clock` at 132 px and
+the scenes `etkezik` `suly` `alvas` `este` `piheno` `reggel` (man and woman) at 420 px, 1.8 MB together. `PWKind`
+(`ios/BoopLive/Porcelan/PWidgetParts.swift`) maps a thing to its icon and scene. When a source picture is regenerated,
+copy it again; a new kind needs its copy there, no project-file edit (the folder is synchronised).
+
 ## 3. Icons (54, matte clay in the character's own colours)
 
 One family: sculpted matte clay, dusty denim blue, cream, sand and a little peach, the same light as the character.
