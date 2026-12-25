@@ -246,7 +246,7 @@ struct LockFace: View {
                 if let t = entry.day.next { Text("\(WidgetCopy.clock(t.at)) \(t.title)") } else { Text(entry.day.state == .stale ? "Atlas" : WidgetCopy.empty) }
             } else {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("BOOP · KÖVETKEZŐ").font(.system(size: 11, weight: .medium)).opacity(0.8)
+                    Text("ATLAS · KÖVETKEZŐ").font(.system(size: 11, weight: .medium)).opacity(0.8)
                     if let t = entry.day.next {
                         Text("\(WidgetCopy.clock(t.at))  \(t.title)").font(.system(size: 16, weight: .semibold)).lineLimit(1)
                         if let line = reminderLine { Text(line).font(.system(size: 13)).lineLimit(1).opacity(0.85) }
