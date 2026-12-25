@@ -8,9 +8,15 @@ import WidgetKit
 /// widgets are redrawn. The running workout's card gets the switch with its own state (`WorkoutActivityController`).
 @MainActor enum WidgetLookWriter {
     static func sync(sex: String?) {
-        // the character belongs to the new look: with the switch off nothing of the profile is stored
-        let look = WidgetLook(porcelan: PCLook.on, sex: PCLook.on ? sex : nil)
+        // the character belongs to the new look: with the switch off nothing of the profile is stored; a profile that
+        // has not loaded yet (nil) leaves the stored figure alone
+        let look = WidgetLook.next(on: PCLook.on, sex: sex, stored: WidgetLookStore.load())
         if WidgetLookStore.save(look) { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// Sign-out: nothing of the account stays on the Home Screen, the character included.
+    static func signedOut() {
+        if WidgetLookStore.forgetFigure() { WidgetCenter.shared.reloadAllTimelines() }
     }
 }
 

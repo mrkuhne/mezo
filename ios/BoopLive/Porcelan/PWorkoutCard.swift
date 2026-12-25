@@ -17,11 +17,11 @@ struct PWorkoutCard: View {
 
     var body: some View {
         // The Lock Screen gives a card at most 160 pt: every size here is budgeted to fit it with the buttons.
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 5) {
             header
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(state.exercise).font(PW.display(20)).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+                    Text(state.exercise).font(PW.display(19)).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     Text(state.subline(stale: stale)).font(PW.text(12)).foregroundStyle(PC.ink2).lineLimit(1)
                 }
                 Spacer(minLength: 4)
@@ -58,8 +58,8 @@ struct PWorkoutCard: View {
         return HStack(spacing: 10) {
             PWIcon(key: "clock", size: 20)
             Text(timerInterval: start...ends, countsDown: true)
-                .font(PW.number(26, .semibold)).foregroundStyle(Self.hue.text)
-                .frame(width: 72, alignment: .leading)
+                .font(PW.number(24, .semibold)).foregroundStyle(Self.hue.text)
+                .frame(width: 68, alignment: .leading)
             ProgressView(timerInterval: start...ends, countsDown: true) { EmptyView() } currentValueLabel: { EmptyView() }
                 .progressViewStyle(.linear).tint(Self.hue.strong)
         }
@@ -93,10 +93,10 @@ struct PWorkoutCard: View {
             .font(PW.text(15, .semibold))
             .foregroundStyle(filled ? PC.onAction : PC.ink)
             .lineLimit(1).minimumScaleFactor(0.8)
-            .frame(maxWidth: .infinity, minHeight: 36)
+            .frame(maxWidth: .infinity, minHeight: 34)
             .background {
                 if filled { Capsule().fill(PC.action) } else {
-                    PCRaised(radius: 18).overlay { Capsule().strokeBorder(PC.shade(0.10), lineWidth: 1) }
+                    PCRaised(radius: 17).overlay { Capsule().strokeBorder(PC.shade(0.10), lineWidth: 1) }
                 }
             }
     }

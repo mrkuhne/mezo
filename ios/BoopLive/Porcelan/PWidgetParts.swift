@@ -134,6 +134,9 @@ struct PWFigure: View {
         let n = "pc-fig-\(kind.scene)-\(who)"
         return UIImage(named: n) == nil ? nil : n
     }
+    /// Whether a character picture exists for this thing and this profile.
+    static func has(_ kind: PWKind, sex: String?) -> Bool { PWFigure(kind: kind, sex: sex).name != nil }
+
     var body: some View {
         Group {
             if let name {
@@ -146,6 +149,16 @@ struct PWFigure: View {
     }
 }
 
+/// Where the system takes the widget's ground away and puts it on black (StandBy, the night mode), the faces draw
+/// in their dark colours: the ink is then light, as the shipping faces' white text was.
+struct PWBareGround: ViewModifier {
+    @Environment(\.showsWidgetContainerBackground) private var hasGround
+    @Environment(\.colorScheme) private var scheme
+    func body(content: Content) -> some View {
+        content.environment(\.colorScheme, hasGround ? scheme : .dark)
+    }
+}
+
 /// A small pressed-in pill for one value („még 1 ó 20 p", „80 kg × 8"), in the hue's text colour.
 struct PWPill: View {
     let text: String
@@ -153,8 +166,8 @@ struct PWPill: View {
     var font: Font = PW.text(12, .semibold)
     @Environment(\.widgetRenderingMode) private var mode
     var body: some View {
-        Text(text).font(font).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.75)
-            .padding(.horizontal, 9).padding(.vertical, 5)
+        Text(text).font(font).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.6)
+            .padding(.horizontal, 8).padding(.vertical, 5)
             .background { if mode == .fullColor { PCPressed(radius: 12) } }
     }
 }

@@ -20,7 +20,8 @@ struct PNextFace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: 6) {
-                PWSeat(key: kind.icon, hue: kind.hue, size: 42)
+                // a stale day with a reminder still next carries one more line: the seat and the time give it room
+                PWSeat(key: kind.icon, hue: kind.hue, size: crowded ? 32 : 42)
                 Spacer(minLength: 0)
                 if let thing = day.next, day.state != .stale {
                     PWPill(text: WidgetDay.timeLeft(to: thing.at, from: date), hue: kind.hue)
@@ -28,11 +29,11 @@ struct PNextFace: View {
             }
             Spacer(minLength: 4)
             if let thing = day.next {
-                Text(WidgetCopy.clock(thing.at)).font(PW.number(40, .medium)).foregroundStyle(PC.ink)
+                Text(WidgetCopy.clock(thing.at)).font(PW.number(crowded ? 30 : 40, .medium)).foregroundStyle(PC.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)
                 Text(thing.title).font(PW.text(17, .semibold)).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                 if day.state == .stale {
-                    Text(WidgetCopy.stale).font(PW.text(12)).foregroundStyle(PC.ink2).lineLimit(2)
+                    Text(WidgetCopy.stale).font(PW.text(11.5)).foregroundStyle(PC.ink2).lineLimit(2).minimumScaleFactor(0.85)
                 }
             } else {
                 Text(day.state == .stale ? WidgetCopy.stale : WidgetCopy.empty)
@@ -46,7 +47,10 @@ struct PNextFace: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken)
+        .modifier(PWBareGround())
     }
+
+    private var crowded: Bool { day.next != nil && day.state == .stale }
 
     /// Everything the card says, the word the icon replaced included.
     private var spoken: String {
@@ -82,32 +86,39 @@ struct PDayFace: View {
         HStack(alignment: .center, spacing: 12) {
             left.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             if reminders.isEmpty {
-                // the figure stands on the card's floor: it runs past the content's margin to the widget's edge
-                PWFigure(kind: PWKind(day), sex: sex).frame(maxWidth: 124, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, -16).padding(.top, -4)
+                // the figure stands on the card's floor: it runs past the content's margin to the widget's edge. With
+                // no figure (no profile, signed out) the side stays empty: the left side's icon already says it
+                if PWFigure.has(PWKind(day), sex: sex) {
+                    PWFigure(kind: PWKind(day), sex: sex).frame(maxWidth: 124, maxHeight: .infinity, alignment: .bottom)
+                        .padding(.bottom, -16).padding(.top, -4)
+                }
             } else {
                 Rectangle().fill(PC.hairline).frame(width: 1).accessibilityHidden(true)
-                ticks.frame(maxWidth: 148, maxHeight: .infinity, alignment: .leading)
+                // narrower than half: on a 390 pt phone the plan rows' names need the room (seat + time + name)
+                ticks.frame(maxWidth: 126, maxHeight: .infinity, alignment: .leading)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .modifier(PWBareGround())
     }
 
     @ViewBuilder private var left: some View {
         switch day.state {
         case .normal where rows.isEmpty:
             // only reminders are left today: the picture holds the place, the ticks say the rest
-            PWFigure(kind: .reminder, sex: sex).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                .padding(.bottom, -16).padding(.top, -4)
+            let standing = PWFigure.has(.reminder, sex: sex)
+            PWFigure(kind: .reminder, sex: sex)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: standing ? .bottom : .center)
+                .padding(.bottom, standing ? -16 : 0).padding(.top, standing ? -4 : 0)
         case .normal:
             VStack(alignment: .leading, spacing: 9) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { _, t in
                     let kind = PWKind(t)
-                    HStack(spacing: 9) {
-                        PWSeat(key: kind.icon, hue: kind.hue, size: 30)
+                    HStack(spacing: 7) {
+                        PWSeat(key: kind.icon, hue: kind.hue, size: 28)
                         Text(WidgetCopy.clock(t.at)).font(PW.number(17, .medium)).lineLimit(1).fixedSize()
-                            .frame(minWidth: 46, alignment: .leading)
-                        Text(t.title).font(PW.text(15, .medium)).lineLimit(1)
+                            .frame(minWidth: 43, alignment: .leading)
+                        Text(t.title).font(PW.text(15, .medium)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .foregroundStyle(PC.ink)
                     .accessibilityElement(children: .combine)
@@ -139,7 +150,7 @@ struct PDayFace: View {
                 Button(intent: WidgetReminderTickIntent(key: r.key, wasDone: r.done)) {
                     HStack(spacing: 9) {
                         tick(done: r.done)
-                        Text(r.title).font(PW.text(15, .medium)).lineLimit(1)
+                        Text(r.title).font(PW.text(15, .medium)).lineLimit(1).minimumScaleFactor(0.8)
                             .foregroundStyle(r.done ? PC.ink3 : PC.ink)
                     }
                     .contentShape(Rectangle())

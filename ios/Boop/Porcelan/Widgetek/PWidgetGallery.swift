@@ -55,6 +55,15 @@ struct PWidgetGallery: View {
         medium(day(items: [], reminders: [(-200, "Vitamin", true, true)], tomorrow: "Vitamin"))
         medium(WidgetDay.make(nil, at: now, calendar: cal))
         medium(day(items: [], reminders: [(40, "Fogorvos", false, false), (120, "Magnézium", false, true)]))
+        // the plan is not today's and a reminder is next (every morning before the app is opened), at the
+        // smallest phones' widget sizes
+        HStack(spacing: 20) {
+            small(day(items: [], reminders: [(25, "Magnézium", false, true)], stale: true), side: 158)
+            small(day(items: [(80, "Ebéd", 3)]), side: 148)
+        }
+        medium(day(items: [(80, "Vacsora", 3), (240, "Push nap", 2), (560, "Lefekvés", 1)],
+                   reminders: [(-10, "Vitamin", true, true), (110, "Fogorvos", false, false), (300, "Magnézium", false, true)]),
+               width: 338, height: 158)
         HStack(spacing: 20) {
             small(day(items: [(15, "Röplabda", 0)]))
             small(day(items: [(95, "Esti zárás", 4)]))
@@ -96,16 +105,16 @@ struct PWidgetGallery: View {
 
     // MARK: frames
 
-    private func small(_ d: WidgetDay) -> some View {
+    private func small(_ d: WidgetDay, side: CGFloat = 170) -> some View {
         PNextFace(day: d, date: now).padding(16)
-            .frame(width: 170, height: 170)
+            .frame(width: side, height: side)
             .background(PNextFace.Ground(day: d))
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
 
-    private func medium(_ d: WidgetDay) -> some View {
+    private func medium(_ d: WidgetDay, width: CGFloat = 364, height: CGFloat = 170) -> some View {
         PDayFace(day: d, date: now, sex: sex).padding(16)
-            .frame(width: 364, height: 170)
+            .frame(width: width, height: height)
             .background(PDayFace.Ground())
             .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
     }
@@ -119,8 +128,10 @@ struct PWidgetGallery: View {
 
     private func card(_ phase: WorkoutActivityAttributes.ContentState.Phase, rest: TimeInterval? = nil, stale: Bool = false) -> some View {
         PWorkoutCard(attributes: .init(ref: "p", dayName: "Push nap"), state: state(phase, rest: rest), stale: stale)
-            .padding(.horizontal, 16).padding(.vertical, 12)
+            .padding(.horizontal, 16).padding(.vertical, 11)
             .background(RoundedRectangle(cornerRadius: 26, style: .continuous).fill(PC.ground))
+            // the Lock Screen's limit: a card taller than 160 pt shows the red line under it
+            .overlay(alignment: .top) { Color.red.frame(height: 1).offset(y: 160).accessibilityHidden(true) }
             .padding(.horizontal, 12)
     }
 
@@ -133,7 +144,8 @@ struct PWidgetGallery: View {
     }
 
     /// Items: (minutes from now, title, the snapshot's hue number). Reminders: (minutes from now, title, done, supplement).
-    private func day(items: [(Double, String, Int)], reminders: [(Double, String, Bool, Bool)] = [], tomorrow: String? = nil) -> WidgetDay {
+    private func day(items: [(Double, String, Int)], reminders: [(Double, String, Bool, Bool)] = [], tomorrow: String? = nil,
+                     stale: Bool = false) -> WidgetDay {
         let today = WidgetDay.dayString(now, cal)
         var rows = reminders.enumerated().map { i, r in
             WidgetSnapshot.ReminderRow(key: "r\(i)", day: today, at: now.addingTimeInterval(r.0 * 60), title: r.1, done: r.2, supplement: r.3)
@@ -142,7 +154,7 @@ struct PWidgetGallery: View {
            let at = cal.date(bySettingHour: 7, minute: 30, second: 0, of: next) {
             rows.append(.init(key: "t", day: WidgetDay.dayString(next, cal), at: at, title: tomorrow, done: false, supplement: true))
         }
-        let s = WidgetSnapshot(writtenAt: now, day: today, hasPlan: true,
+        let s = WidgetSnapshot(writtenAt: now, day: today, hasPlan: !stale,
                                items: items.map { .init(at: now.addingTimeInterval($0.0 * 60), title: $0.1, hue: $0.2) },
                                reminders: rows)
         return WidgetDay.make(s, at: now, calendar: cal)

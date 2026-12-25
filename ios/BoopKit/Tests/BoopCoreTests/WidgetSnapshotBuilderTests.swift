@@ -42,4 +42,16 @@ struct WidgetSnapshotBuilderTests {
         #expect(s.reminders[0].supplement && !s.reminders[1].supplement)
         #expect(s.reminders[0].key == todayKey)
     }
+
+    /// The Atlas · Porcelán widgets pick a thing's hue, clay icon and scene from these numbers (`PWKind`,
+    /// `ios/BoopLive/Porcelan/PWidgetParts.swift`, pinned on that side by `PWidgetTests`): change both together.
+    @Test func theHueNumbersTheWidgetsReadAreStable() {
+        func hue(_ id: String) -> Int { WidgetSnapshotBuilder.hue(PlanRow(id: id, time: "", glyph: "", title: "", sub: "")) }
+        #expect(hue("meal-2") == 3)
+        #expect(hue("session") == 2)
+        #expect(hue("bedtime") == 1)
+        #expect(hue("checkin-evening") == 4)
+        #expect(hue("checkin-morning") == 0)
+        #expect(hue("sport-1") == 0)
+    }
 }

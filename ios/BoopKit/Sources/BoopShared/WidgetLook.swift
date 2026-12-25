@@ -18,6 +18,14 @@ public struct WidgetLook: Codable, Equatable, Sendable {
     /// The shipping look: what a widget shows before the app ever wrote the item, and when it cannot be read.
     public static let shipping = WidgetLook()
 
+    /// What the app stores now. With the switch off nothing of the profile is kept. With it on, `sex == nil` means
+    /// „not known yet" (the profile has not loaded, or there is no net), so the stored figure stays: an offline launch
+    /// must not take the character off the widget. Sign-out forgets it (`WidgetLookStore.forgetFigure`).
+    public static func next(on: Bool, sex: String?, stored: WidgetLook) -> WidgetLook {
+        guard on else { return .shipping }
+        return WidgetLook(porcelan: true, sex: sex ?? stored.sex)
+    }
+
     public static func encode(_ l: WidgetLook) throws -> Data { try JSONEncoder().encode(l) }
     /// Unreadable or missing data is the shipping look, never an error on the Home Screen.
     public static func decode(_ data: Data?) -> WidgetLook {
@@ -39,4 +47,13 @@ public enum WidgetLookStore {
     }
 
     public static func load() -> WidgetLook { WidgetLook.decode(SharedKeychain.read(account: account)) }
+
+    /// Sign-out: the switch stays, the figure goes. True when the item changed.
+    @discardableResult
+    public static func forgetFigure() -> Bool {
+        var l = load()
+        guard l.sex != nil else { return false }
+        l.sex = nil
+        return save(l)
+    }
 }

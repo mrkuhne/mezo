@@ -98,6 +98,7 @@ enum ReminderHub {
         restEnd = nil
         Task { await WeeklyReviewReminder.signedOut(center: SystemReminderCenter()) }
         WidgetSnapshotWriter.clear()     // nothing of the account stays on the Home or Lock Screen
+        WidgetLookWriter.signedOut()     // nor the character picked from the profile (the look switch is the device's)
         store = nil
         scheduler = nil
         userId = nil

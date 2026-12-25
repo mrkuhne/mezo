@@ -15,7 +15,7 @@ struct WorkoutLiveActivity: Widget {
             if context.state.porcelan == true {
                 // Atlas · Porcelán (`ios/BoopLive/Porcelan/PWorkoutCard.swift`): the porcelain ground, light or deep ink
                 PWorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
-                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .padding(.horizontal, 16).padding(.vertical, 11)
                     .activityBackgroundTint(PC.ground)
                     .activitySystemActionForegroundColor(PC.ink)
                     .widgetURL(Self.url)
