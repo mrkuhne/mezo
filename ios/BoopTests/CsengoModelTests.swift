@@ -1,6 +1,8 @@
 import Foundation
 import Testing
 import BoopCore
+import HTTPTypes
+import OpenAPIRuntime
 @testable import Boop
 
 /// The bell's model (mezo-r36n9.460): live state in, cards and the count out.
@@ -16,6 +18,26 @@ private final class SlowCsengoRinger: CsengoRinger, @unchecked Sendable {
     func schedule(_ ring: CsengoRing) async throws { pending.append(ring.id) }
     func pendingIds(withPrefix prefix: String) async -> [String] { pending.filter { $0.hasPrefix(prefix) } }
     func cancel(ids: [String]) { pending.removeAll { ids.contains($0) } }
+}
+
+/// The four reads behind the Súly snapshot; `logs` is what the server holds right now.
+private final class WeighInServer: ClientTransport, @unchecked Sendable {
+    var logs = #"[{"id":"w1","date":"2026-12-15","value":84.9}]"#
+    func send(_ request: HTTPRequest, body: HTTPBody?, baseURL: URL, operationID: String) async throws -> (HTTPResponse, HTTPBody?) {
+        let answer: (Int, String) = switch operationID {
+        case "listWeightLogs": (200, logs)
+        case "getWeightTrend": (200, #"{"ewmaSeries":[],"dataSufficiency":"none"}"#)
+        case "getBiometricProfile": (200, "{}")
+        default: (404, "{}")   // no season
+        }
+        var response = HTTPResponse(status: .init(code: answer.0))
+        response.headerFields[.contentType] = "application/json"
+        return (response, HTTPBody(answer.1))
+    }
+}
+
+private struct NoSend: OutboxSender {
+    func send(_ item: OutboxItem) async -> OutboxSendResult { .sent(nil) }
 }
 
 @MainActor
@@ -85,5 +107,31 @@ struct CsengoModelTests {
         await m.update(Self.inputs(menu: Self.menu("approved")))
         await first.value
         #expect(ringer.pending.isEmpty, "approved: no menu ring may stay armed")
+    }
+
+    /// A weigh-in logged from the „+" (not on the Test page) must clear „Holnap reggel mérj" at the next look.
+    @Test func weighInLoggedElsewhereLeavesTheBell() async throws {
+        let server = WeighInServer()
+        let now = Self.saturday
+        let raw = RawJSONClient(transport: server, baseURL: URL(string: "https://test.invalid")!, token: { "t" })
+        let suly = SulyStore(evad: EvadClient(raw: raw), client: SulyClient(raw: raw), health: nil, cache: nil,
+                             clock: { now })
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("csengo-weigh-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: root) }
+        let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"),
+                                    outboxDirectory: root.appendingPathComponent("outbox"),
+                                    sender: NoSend(), line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue() },
+                                    plans: nil, clock: { now }, calendar: Self.cal)
+        defer { env.retire() }
+        let m = Self.model()
+        await suly.load()
+        await m.refresh(evad: nil, aHeted: nil, ritmus: env, suly: suly, testadatok: nil)
+        #expect(m.cards.contains { $0.kind == .meres }, "one weigh-in this week, two needed")
+
+        server.logs = #"[{"id":"w1","date":"2026-12-15","value":84.9},{"id":"w2","date":"2026-12-19","value":84.6}]"#
+        env.weightChanged()   // what the „+" weight sheet and the delivery do
+        await m.refresh(evad: nil, aHeted: nil, ritmus: env, suly: suly, testadatok: nil)
+
+        #expect(!m.cards.contains { $0.kind == .meres }, "he weighed in: the to-do is gone")
     }
 }
