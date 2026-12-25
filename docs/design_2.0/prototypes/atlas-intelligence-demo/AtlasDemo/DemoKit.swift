@@ -32,7 +32,7 @@ struct DemoPage<S: DemoState, Content: View>: View {
                     hero.id("top")
                     VStack(spacing: VK.gap) {
                         DemoExplain(note: state.note, fix: state.fix)
-                        content(state)
+                        content(state).id("content")
                     }
                     .padding(.horizontal, 16)
                     .animation(reduceMotion ? nil : .smooth(duration: 0.3), value: state)

@@ -20,7 +20,7 @@ xcrun simctl launch booted io.mrkuhne.atlas.demo
 
 Launch flags: `-demo <screen>` opens a screen (`living`, `dashboard`, `blocks`, `twin`, `discovery`, `experiment`,
 `agent`, `safety`, `vision`, `review`, `interaction`), `-demoState <state>` picks its state, `-demoScroll <anchor>`
-scrolls, `-boop.appearance light` opens the light look.
+scrolls (`content` = past the hero and the explanation box), `-boop.appearance light` opens the light look.
 
 ## Structure
 
