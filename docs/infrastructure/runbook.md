@@ -319,6 +319,16 @@ A fresh cluster can be rebuilt by re-bootstrapping ArgoCD pointed at this repo.
      `com.mezo.db-backup`, daily 09:15, runs on wake if the Mac slept through it) streams a
      fresh dump over Tailscale into `~/MrKuhne/mezo-live-backups/` (30-copy rotation) and
      refreshes the sealed-secrets sealing-key export. Log: `/tmp/com.mezo.db-backup.log`.
+     **The agent lives on one Mac, not in the cluster:** on a new admin Mac, and after every
+     change to `backup-live-db.sh`, run `scripts/install-db-backup-agent.sh` (it copies the
+     script to `~/.local/share/mezo-backup/`, writes the plist and loads it). Check it:
+     `launchctl print gui/$(id -u)/com.mezo.db-backup`. It was missing from 2026-07-13 to
+     2026-12-25 after a machine change (`mezo-m3kd5`).
+     **The dump is checksum-verified:** a plain `kubectl exec ... > file` silently drops the end
+     of a large stream when the remote command exits (exit code 0), so the pod sends the SHA-256
+     of what it wrote and waits until this side has the same bytes; three attempts, then `FAIL`.
+     The nightly maintenance task on the Mac (`atlas-ejszakai`) rehearses a restore of the newest
+     dump and fails when it is older than 48 h.
   **Restore** (custom-format dump): copy a dump into the pod and
   `kubectl exec -i -n mezo postgres-0 -- pg_restore -U mezo -d mezo --clean --if-exists < mezo-<date>.dump`
   (or `createdb` a fresh target first). Plain-SQL era dumps (pre-2026-07-05) restore with `psql`.
