@@ -9,9 +9,9 @@
 | | |
 |---|---|
 | Current phase | **4 — Keret, sebesség, relevancia: closed.** 4.1 (2026-12-23), 4.2, 4.4 and 4.5 (2026-12-24) merged; its four switches and four thresholds are **on since 2026-12-25** („Kapcsold be”, decision #322). 4.3 deferred. Next phase: 5 |
-| Next slice | Phase 4 plan **approved 2026-12-23 („Igen, mehet”)** ([`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md)): 4.1 ✔ → 4.2 ✔ → 4.4 ✔ → 4.5 ✔, 4.3 deferred. **Next: the phase-5 plan (5.1 `.485.16`, 5.2 `.485.17`), in a fresh session.** After the first chat questions: the live numbers of phases 3 and 4 and the p50 of `recall_embed` after a pause. Open beside: `.485.24` (forget residuals), `.485.25` (ended fact in Tudás — **covered by 3.3's shelf „Már nem érvényes”; close after the owner's look**), `.485.26`, `.485.28` |
-| Phase plan | [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md) (phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | Nothing blocks. Allergy and injury stay on the 4.2 rule (with every training, food, sleep and health question) unless he asks for every answer |
+| Next slice | **Phase 5 plan written 2026-12-25, waits for the owner's OK** ([`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md)): 5.1 (`.485.16`, branch `feat/atlas-5-1`) → 5.2a (`.485.17`) → 5.2b (`.485.39`) + phase review → 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). On the OK: record it and build 5.1 |
+| Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (pending OK; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Waits on the owner | **The phase-5 plan OK** (asked 2026-12-25). Allergy and injury stay on the 4.2 rule (with every training, food, sleep and health question) unless he asks for every answer |
 | Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`), **all 18 on**; env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -890,3 +890,21 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   - Allergy and injury: the owner did not ask for „every answer”, so the 4.2 rule stays.
 - **Follow-ups:** after the first chat questions, the p50 of `recall_embed` after a pause over 5 minutes (goal ≤ 500 ms), the
   share of shown memories that an answer uses (10 % before), and the manifests of the first answers. Then the phase-5 plan.
+
+### 2026-12-25 · phase-5 plan written, waits for the OK · (mezo-r36n9.485.16)
+
+- Plan `docs/superpowers/plans/2026-12-25-atlas-phase-5.md` (recon: investigator + researcher on sonnet; production
+  counts and timings, no content). Asked the owner; **no OK yet**, nothing built.
+- **Eltérések a 2026-12-14 tervtől:**
+  - 5.1 cannot lean on the cluster's alerting: its receiver is a „blackhole”, no alert has ever left the cluster, and
+    the iPhone has no registered device for push. The alert is a GitHub issue opened by a scheduled watcher outside the
+    cluster (the `deploy-watch` pattern); metrics and rules are prepared for a later Telegram receiver.
+  - The signal a failed embedding leaves is in `llm_log_history`, not in `memory_vector` (a failed write leaves no row),
+    so the check has a real embedding canary and counts failed calls.
+  - 5.2 splits in three releases: 5.2a reads (`.485.17`), 5.2b writes behind `single-store` (`.485.39`), 5.2c data +
+    close-out (`.485.41`). `MemoryEmbeddingWriter` is the only publisher of the event that creates a `memory_item`, so
+    the legacy table cannot simply stop being written.
+  - Re-embedding is already done: each of the 202 active Gemini vectors has a current sibling. What is left is their
+    removal (a named OK at the phase review).
+  - New slice 5.3 (`.485.40`) for the residual issues, during the soak; `.485.30` leaves the programme.
+- **Live numbers of phases 3 and 4:** still none, no chat question since 2026-12-19.
