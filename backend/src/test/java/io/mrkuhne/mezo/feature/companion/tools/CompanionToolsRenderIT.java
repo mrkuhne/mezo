@@ -914,7 +914,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         medicationDosePopulator.createDoseAt(owner, medication.getId(), day,
                 Instant.parse("2026-07-07T22:30:00Z"), new BigDecimal("2.5"));
 
-        String out = medicationTools.getMedication(null, ctx(owner));
+        String out = medicationTools.getMedication("all", ctx(owner));
 
         assertThat(out).contains("Utolsó dózisok: 2026-07-08").doesNotContain("2026-07-07");
     }
