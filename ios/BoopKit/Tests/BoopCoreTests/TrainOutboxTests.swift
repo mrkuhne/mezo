@@ -135,6 +135,20 @@ struct TrainOutboxTests {
         #expect(await train.send(setItem(ref: start.id, index: 0)) == .retryLater)
     }
 
+    @Test func yesterdaysFinishNeverClosesTodaysWorkoutAfterARelaunch() async throws {
+        // Logged offline yesterday, sent after a relaunch: the server ids of this run are gone, and the only open
+        // workout is the one he started today.
+        let stub = StubTransport()
+        stub.on("getTodayWorkout", .json(200, #"{"weekDoneDates":[],"openWorkout":\#(instanceJSON())}"#))
+        stub.on("finishWorkout", .json(200, instanceJSON(status: "completed")))
+        let train = TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), calendar: budapest)
+
+        let result = await train.send(finishItem(ref: UUID(), date: "2026-11-15"))
+
+        #expect(result == .retryLater)
+        #expect(!stub.sent.contains { $0.op == "finishWorkout" })
+    }
+
     // MARK: - The closing note (mezo-r36n9.240.3)
 
     func noteItem(ref: UUID, _ note: String?) -> OutboxItem {
