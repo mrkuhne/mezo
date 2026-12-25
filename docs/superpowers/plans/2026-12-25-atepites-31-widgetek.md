@@ -96,15 +96,35 @@ Not invented: no new text, number or control. New pictures only (icons, the figu
 
 ## 5. Kész, ha…
 
-- [ ] Parity: each of the 54 rows has a still or a test; the 9 drops are the owner's.
-- [ ] Switch off: the shipping faces draw (code path + still where the simulator allows; app tests pass).
-- [ ] Exits: app open, tick, `boop://workout` to the Porcelán player, the three card buttons.
-- [ ] Looks: light and dark, every family and state of §1, tinted Home Screen mode.
-- [ ] VoiceOver: labels as in §3; pictures hidden.
-- [ ] Canon: one hue per thing, existing clay icons, half relief via the kit's parts; `elso-valtozat.md` §3.
-- [ ] Gates: `xcodebuild test` BoopKit + app; `gen-codemap`; `lint-docs` 0 errors.
-- [ ] Books (step 5). No Notion, no `docs/boop-handbook/`.
-- [ ] Shipped: merged, pushed. **Phone install: the coordinator, on the owner's word.**
+- [x] Parity: each of the 54 rows has a still or a test; the 9 drops are the owner's (#323). The fresh-context review
+      went through the list row by row and found no hole.
+- [x] Switch off: the shipping faces draw. Seen on the simulator's real Home Screen (flip off → the old widgets, flip
+      on → the new ones); app tests pass.
+- [x] Exits: the same intents and the same `boop://workout` URL as the shipping faces (review, code). *Not tapped on
+      the real Home Screen* (the sample day was empty at the time of the check); the intents and the router are untouched.
+- [x] Looks: light and dark, every family and state of §1 in the gallery (also at 338 × 158 and 148 pt); the real Home
+      Screen in both, the real Lock Screen card and island. *Tinted Home Screen: code only* (seats, pills and raised
+      ticks are full-colour only, pictures desaturated), not seen on a device.
+- [x] VoiceOver: labels as in §3 (code and review); pictures hidden. The Lock Screen does not expose its tree to the
+      simulator tool, so nothing was read back there.
+- [x] Canon: one hue per thing, existing clay icons, half relief via the kit's parts; `elso-valtozat.md` §3.
+- [x] Gates: `xcodebuild test` BoopKit (2283 tests) and app (1517 tests), one full round: four timing tests failed
+      under load (`LearningPauseTests`, the Sport store's cache test, `EtelHetLoadTests`; none touched here) and passed
+      alone; the touched suites re-run green after the review fixes. `gen-codemap`; `lint-docs` 0 errors.
+- [x] Books (step 5). No Notion, no `docs/boop-handbook/`.
+- [x] Shipped: merged, pushed. **Phone install: the coordinator, on the owner's word.**
+
+### Deviations from the plan (decided by the session)
+
+- Review fixes after the OK: an unknown figure keeps the stored one and sign-out forgets it (one line in
+  `ReminderHub.deactivate`, a third small edit outside the widget folders); the medium widget's reminder column is
+  narrower (126 pt) and its seats 28 pt so plan names fit a 390 pt phone; the small widget's stale-with-reminder state
+  uses a smaller seat and time; the workout card is about 8 pt lower (it measured over the Lock Screen's 160 pt);
+  where the system removes the ground (StandBy) the faces use their dark colours; the progress track is visible on
+  the dark ground.
+- Not done: a flip of the switch reaches a *running* workout card only with its next update (next set, rest or
+  button). Re-sending at once would need a new entry point on the Edzés store, outside this run's files.
+- Follow-up: the sport row's own mark (`mezo-r36n9.421` child issue).
 
 ## 6. Amire most adsz engedélyt
 
