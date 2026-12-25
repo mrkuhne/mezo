@@ -264,13 +264,12 @@ struct ShellView: View {
         .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page && !HiddenAreas.isHidden(.emlekeztetok) },
                                               set: { if !$0 { router.reminders = nil } }),
                          onDismiss: openCoverAfterSheet) {
-            EmlekeztetokPage { router.reminders = nil }
+            EmlekeztetokDoor.page { router.reminders = nil }   // the switch picks the face (`mezo-r36n9.421.78`)
         }
         .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new && !HiddenAreas.isHidden(.emlekeztetok) },
                                     set: { if !$0 { router.reminders = nil } })) {
             if let store = ReminderHub.store {
-                ReminderEditSheet(draft: ReminderDraft(), store: store) { router.reminders = nil }
-                    .vkSheetStyle([.large])
+                EmlekeztetokDoor.newSheet(store: store) { router.reminders = nil }
             }
         }
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
