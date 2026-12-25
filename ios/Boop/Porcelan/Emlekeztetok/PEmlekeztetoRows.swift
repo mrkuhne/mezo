@@ -34,12 +34,15 @@ struct PEmlTick: View {
 struct PEmlClock: View {
     let reminder: Reminder
     var dim = false
+    @Environment(\.dynamicTypeSize) private var typeSize
     var body: some View {
         Text(clockLabel(hour: reminder.hour, minute: reminder.minute))
             .font(PCFont.number(20, .semibold, relativeTo: .title3)).monospacedDigit()
             .foregroundStyle(dim ? PC.ink3 : PC.ink)
             .lineLimit(1).minimumScaleFactor(0.8)
-            .frame(width: 58, alignment: .leading)
+            // one column at the usual sizes; at the largest the time sits above the name and takes its own width
+            .frame(width: typeSize.isAccessibilitySize ? nil : 58, alignment: .leading)
+            .fixedSize(horizontal: typeSize.isAccessibilitySize, vertical: false)
     }
 }
 

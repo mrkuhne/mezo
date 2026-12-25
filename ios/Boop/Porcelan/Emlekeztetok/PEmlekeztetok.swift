@@ -113,7 +113,7 @@ struct PEmlBackPage<Content: View, Trailing: View>: View {
             }
             .frame(height: 48)
         } content: {
-            if leads, let scene { PCPageLead(title, scene: scene) }
+            if leads, let scene { PCPageLead(title, scene: scene, height: 128) }
             content
         }
     }
@@ -125,7 +125,8 @@ struct PEmlBeads: View {
     let hue: PCHue
     var body: some View {
         HStack(spacing: 5) {
-            ForEach(rows) { row in
+            // the done ones first: the row fills from the left as the day goes
+            ForEach(rows.filter(\.done) + rows.filter { !$0.done }) { row in
                 Capsule().fill(row.done ? hue.strong : PC.ink3.opacity(0.28)).frame(width: 18, height: 6)
             }
         }

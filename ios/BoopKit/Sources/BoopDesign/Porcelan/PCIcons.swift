@@ -12,7 +12,7 @@ public enum PCIconSet {
         "chart.line.uptrend.xyaxis": "chart", "bubble.left.and.text.bubble.right.fill": "chat",
         "bubble.left.fill": "chat", "message.fill": "chat", "questionmark.bubble.fill": "chat", "quote.bubble": "chat",
         "checklist": "clipboard", "list.bullet": "clipboard", "list.clipboard.fill": "clipboard", "clock": "clock",
-        "clock.arrow.circlepath": "clock", "clock.fill": "clock", "hourglass": "clock", "stopwatch": "clock",
+        "clock.arrow.circlepath": "clock", "clock.fill": "clock", "alarm.fill": "clock", "hourglass": "clock", "stopwatch": "clock",
         "stopwatch.fill": "clock", "timer": "clock", "drop": "drop", "drop.degreesign.fill": "drop", "drop.fill": "drop",
         "doc.fill": "file", "doc.text": "file", "doc.text.fill": "file", "dumbbell": "edzes", "dumbbell.fill": "edzes", "fork.knife": "etel", "flag": "flag", "flag.checkered": "flag",
         "flag.fill": "flag", "flame": "flame", "flame.fill": "flame", "gearshape": "gear", "gearshape.2.fill": "gear",
