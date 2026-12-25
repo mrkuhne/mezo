@@ -90,12 +90,20 @@ sorokat olvassa ki.
    iOS-lehetőség van rá (például új animációk, widgetek, Live Activity, interaktív elemek), és hogyan oldják meg a
    kategória legjobb appjai. Kimenet: egy oldal, linkekkel.
 3. **Ötletelés veled**, magyarul, egyszerre egy kérdés. 2–3 irány, ajánlással (nagy munkánál → **① leírás OK**).
+   **Tartalomlista (új képernyőnél, 2026-12-25):** mielőtt bármi épül, kapsz egy rövid listát arról, mi lesz a
+   képernyőn: minden adat és gomb mellett az áll, hogy *kiemelt*, *elöl*, *ajtó mögött* (info gomb vagy saját oldal)
+   vagy *elhagynám*, egy-egy mondat indoklással, a duplikációk és a nem világos feliratok megjelölve. Egyszer
+   válaszolsz rá; nagy munkánál ez a leírás része.
 4. **Szimulátoros próbaváltozat:** egy eldobható változat a valódi közös elemekből, képernyőképekkel:
    üres, töltődik, hiba, offline, legkisebb iPhone, csökkentett mozgás, nagy betűméret.
    A képi iterálás csak itt történik, weboldalon soha.
+   **Mielőtt meglátod, egy független átnézés megy rajta** (2026-12-25): hibák, lapozás és visszahúzás, üres és
+   hibás állapotok, akadálymentesség, legkisebb iPhone a legnagyobb betűvel. A súlyos találatok javítva vannak,
+   mire eléd kerül, és pár sorban megírom, mit változtatott az átnézés.
 5. **Terv** a „Kész, ha…” listával, a próbaváltozattal együtt megmutatva → **②+③ egy OK**.
 6. **Építés ugyanebben a sessionben:** a logikához előbb tesztek, a képernyők a jóváhagyott próbaváltozat alapján épülnek.
-7. **Ellenőrzés a 9. fejezet mércéjével** (UX/UI + teljesítmény), majd egy friss szemű átnézés a legerősebb modellel.
+7. **Ellenőrzés a 9. fejezet mércéjével** (UX/UI + teljesítmény), majd friss szemű átnézés a legerősebb modellel
+   arról, amit az első átnézés még nem látott (a megépített kód, a kért módosítások).
 8. Lezárás: beolvasztás → telepítés a telefonra → végigjárás → jelentés képekkel → archiválás.
 
 **Kész, ha:** a telefonon pontosan a jóváhagyott próbaváltozat látszik, minden állapotban, akadás nélkül.
@@ -123,6 +131,10 @@ sorokat olvassa ki.
 - Párhuzamos session csak akkor indul, ha **te kéred**, és a két rész **nem nyúl ugyanahhoz a fájlhoz**. Ez is
   beleszámít a két egyszerre futó munkába.
 - Ellenőrzéshez, átnézéshez és kutatáshoz nem nyílik session: ezek helyben vagy alügynökben futnak.
+- **Beolvasztó csak kérésre** (2026-12-25): alapból minden munka maga olvaszt be és telepít, egymás után. Ha több
+  munka fut egyszerre és egyben szeretnéd megkapni, mondd az egyiknek: „te vagy a beolvasztó”. Akkor a többi megáll
+  a kész, átnézett állapotnál, a beolvasztó pedig sorrendet javasol, egy OK után egyenként beolvaszt, egy közös
+  változatot telepít, és a végén táblázatban mutatja, mi van beolvasztva, élesítve és telepítve.
 
 ### 5.4 Az állapotmentés (a jegyben, legfeljebb 10 sor)
 A sablon a munkamenet skill „Állapotmentés” részében van. Menteni kell minden kész lépés után, a hosszfigyelő jelzésére,

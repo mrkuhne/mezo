@@ -96,6 +96,26 @@ reference: the meal page issue grew to 405 KB of notes. Never read a long issue 
 - Do not repeat a passing check just for certainty. Repeat only if the result was invalid or the code under it
   changed. Report honestly what was not checked; that alone is not a reason for another round.
 
+## Review before the look (owner decision 2026-12-25, mezo-r36n9.533)
+
+Independent reviews kept finding real bugs after the owner had already approved a screen (once 2 critical and 7
+important ones, once a broken swipe-back), so the approved screen changed before the merge. The review therefore
+moves **in front of his OK**; he gets no extra stop from it.
+
+- **Before the first cut of a visible change is shown**, a separate agent with a fresh context reviews it: logic bugs,
+  navigation and swipe-back, empty / loading / error / offline states, accessibility (VoiceOver labels, Dynamic
+  Type), the smallest iPhone at the largest text size, and the *Kész, ha…* items it can already judge. Give it the
+  diff and the checklist, not your conclusion.
+- **Fix every Critical and Important finding, then show him** the stills with two or three lines on what the review
+  changed. Minors become bd issues or a line in the plan.
+- **Which model:** where the first cut is the real code (a rebuild run, a spike that is kept), this is the main
+  review: the most capable model. Where the spike is thrown away, a `model: "sonnet"` agent checks what he will
+  judge (screens, states, navigation), and the real build still gets the most capable review before the merge.
+- **After his OK, review only what the first review did not see:** his corrections and the code written since. If
+  that is a few lines, read the diff yourself; a second full review of unchanged code is waste.
+- **Unchanged:** a small change or bug (no look round) and an invisible server change are reviewed once, before the
+  merge.
+
 ## Names
 
 Title: `<Terület> — <munka>` (Hungarian, no ids, no "Mezo", ≤ 50 characters), set once with `set_session_title`
@@ -137,10 +157,11 @@ The OKs follow the size (CLAUDE.md §Owner gates): small change or bug **0**, on
 | # | Phase | Owner OK |
 |---|---|---|
 | 1 | `superpowers:brainstorming` for large work (step 1 = `brainstorm-recon`, subagents in the background; questions one at a time; no Visual Companion for Atlas) → spec in `docs/superpowers/specs/` | ① large only |
-| 2 | Simulator spike, only when something visible changes; checked against `docs/IZLES.md`, committed on its own spike branch, opened for him without asking | ② together with ③ |
+| 1a | A **new** screen or feature: the content list (CLAUDE.md §Owner gates 1a), agreed before the spike; part of the spec for large work | a short yes (large: inside ①) |
+| 2 | Simulator spike, only when something visible changes; checked against `docs/IZLES.md`, committed on its own spike branch, **reviewed by a separate agent and fixed (§Review before the look)**, then opened for him without asking | ② together with ③ |
 | 3 | `superpowers:writing-plans` from spec + spike, with the *Kész, ha…* list (medium: a short plan in the brief). Steps are mergeable units, not session-sized ones. It includes „Amire most adsz engedélyt” | ③ = the go |
 | 4 | Inline `superpowers:executing-plans`, step by step to the end, without questions (§After the plan OK); save the state after each | **none** |
-| 5 | `superpowers:verification-before-completion` + §Verification; one final fresh-context review for non-trivial code | — |
+| 5 | `superpowers:verification-before-completion` + §Verification; the final fresh-context review covers what the look review did not see (§Review before the look); a full one for non-trivial code that had no look round | — |
 | 6 | **Lezárás** | — |
 
 A small change or bug skips what it does not need (playbook §2–3). `superpowers:subagent-driven-development` is opt-in,
