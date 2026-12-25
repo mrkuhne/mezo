@@ -108,6 +108,15 @@ public actor Outbox {
     private var items: [OutboxItem]
     private var flushing = false
     private var flushAgain = false
+    /// Flushes that met the running one and wait for it to end.
+    private var flushWaiters: [UUID: CheckedContinuation<Void, Never>] = [:]
+    /// Items a waiting flush wants tried again without backoff: what was out on the wire when it asked.
+    private var retryNow: Set<UUID> = []
+    private var flushRound = 0
+    /// Set while a flush runs and inherited by all it awaits: a flush asked for from in there must not wait for itself.
+    @TaskLocal private static var runningFlush: FlushMark?
+    private struct FlushMark: Equatable { let outbox: ObjectIdentifier; let round: Int }
+    private var mark: FlushMark { FlushMark(outbox: ObjectIdentifier(self), round: flushRound) }
     private var failureObserver: (@Sendable ([OutboxItem]) async -> Void)?
     private var heardFailures: [UUID]?
     private static let log = Logger(subsystem: "io.mrkuhne.boop", category: "outbox")
@@ -206,18 +215,57 @@ public actor Outbox {
     }
 
     /// Sends what is due. `ignoringBackoff` (reconnect, foreground) makes every pending item due now. A flush asked
-    /// for while one runs makes the running one go round again.
+    /// for while one runs makes the running one go round again, and returns when that has finished — so whatever was
+    /// queued before the call has had its try by then. Two exceptions return at once: a call made from inside the
+    /// running flush (a sender or a delivery listener), and a caller that is cancelled.
     public func flush(ignoringBackoff: Bool = false) async {
         if ignoringBackoff {
             for i in items.indices where items[i].failure == nil { items[i].nextAttempt = nil }
             save()
         }
-        if flushing { flushAgain = true; return }
-        flushing = true; defer { flushing = false }
-        repeat {
-            flushAgain = false
-            await drain()
-        } while flushAgain
+        if flushing {
+            flushAgain = true
+            if Self.runningFlush == mark { return }
+            // The item out right now may come back "later" and start a backoff this caller asked to ignore.
+            if ignoringBackoff, let inFlight { retryNow.insert(inFlight) }
+            await waitForRunningFlush()
+            return
+        }
+        flushing = true
+        flushRound += 1
+        defer { endFlush() }
+        await Self.$runningFlush.withValue(mark) {
+            repeat {
+                flushAgain = false
+                if !retryNow.isEmpty {
+                    for i in items.indices where retryNow.contains(items[i].id) { items[i].nextAttempt = nil }
+                    retryNow = []
+                    save()
+                }
+                await drain()
+            } while flushAgain
+        }
+    }
+
+    private func waitForRunningFlush() async {
+        let id = UUID()
+        await withTaskCancellationHandler {
+            await withCheckedContinuation { waiter in
+                if Task.isCancelled { waiter.resume() } else { flushWaiters[id] = waiter }
+            }
+        } onCancel: {
+            Task { await self.stopWaiting(id) }
+        }
+    }
+
+    /// A cancelled caller leaves alone; the flush and the other waiters carry on.
+    private func stopWaiting(_ id: UUID) { flushWaiters.removeValue(forKey: id)?.resume() }
+
+    private func endFlush() {
+        flushing = false
+        let waiters = flushWaiters.values
+        flushWaiters = [:]
+        for waiter in waiters { waiter.resume() }
     }
 
     /// 30 s × 2^(attempts − 1), at most 30 min.

@@ -413,15 +413,81 @@ final class OutboxTests {
         await running.value
         #expect(await box.pending.isEmpty)
     }
+
+    /// A sender (or a delivery listener) that asks for a flush is inside the running one: it must not wait for it.
+    @Test func aFlushAskedFromInsideAFlushReturns() async throws {
+        final class Ref: @unchecked Sendable { var box: Outbox? }
+        actor NestingSender: OutboxSender {
+            let ref: Ref
+            private(set) var sent = 0
+            init(_ r: Ref) { ref = r }
+            func send(_ item: OutboxItem) async -> OutboxSendResult {
+                sent += 1
+                await ref.box?.flush()
+                return .sent(nil)
+            }
+        }
+        let ref = Ref(), sender = NestingSender(ref)
+        let c = time
+        let box = Outbox(directory: dir, sender: sender, clock: { c.now }, calendar: budapest)
+        ref.box = box
+        try await box.enqueue(item(.journal))
+        await box.flush()
+        #expect(await sender.sent == 1)
+        #expect(await box.pending.isEmpty)
+    }
+
+    /// A caller that gives up (a background budget running out) leaves by itself; the flush and the other waiters go on.
+    @available(macOS 26.0, *)
+    @Test func aCancelledWaiterLeavesAndTheOthersStillWait() async throws {
+        let gate = StubGate()
+        let c = time
+        let box = Outbox(directory: dir, sender: GatedSender(gate), clock: { c.now }, calendar: budapest)
+        let first = item(.goal), second = item(.dayClose)
+        try await box.enqueue(first)
+        let running = Task { await box.flush() }
+        await gate.reached()
+        try await box.enqueue(second)
+        let givenUp = await box.startDelivery(of: second.id)
+        let patient = await box.startDelivery(of: second.id)
+        givenUp.cancel()
+        #expect(await !givenUp.value)              // back while the first send is still held
+        gate.open()
+        #expect(await patient.value)
+        await running.value
+        #expect(await box.pending.isEmpty)
+    }
+
+    /// `ignoringBackoff` of the second caller is not lost: what was on the wire when it asked, and came back "later",
+    /// goes again in the follow-up pass.
+    @available(macOS 26.0, *)
+    @Test func aWaitingFlushThatIgnoresBackoffRetriesTheItemThatWasOut() async throws {
+        let gate = StubGate()
+        let c = time
+        let sender = GatedSender(gate, script: [.retryLater])
+        let box = Outbox(directory: dir, sender: sender, clock: { c.now }, calendar: budapest)
+        let only = item(.journal)
+        try await box.enqueue(only)
+        let running = Task { await box.flush() }
+        await gate.reached()
+        let delivered = await box.startDelivery(of: only.id)
+        gate.open()
+        #expect(await delivered.value)
+        await running.value
+        #expect(await sender.sends == 2)
+    }
 }
 
-/// Parks every send at the gate until it is opened, then answers `.sent`.
+/// Parks every send at the gate until it is opened, then answers from the script (default `.sent`).
 private actor GatedSender: OutboxSender {
     let gate: StubGate
-    init(_ gate: StubGate) { self.gate = gate }
+    private var script: [OutboxSendResult]
+    private(set) var sends = 0
+    init(_ gate: StubGate, script: [OutboxSendResult] = []) { self.gate = gate; self.script = script }
     func send(_ item: OutboxItem) async -> OutboxSendResult {
+        sends += 1
         await gate.pass()
-        return .sent(nil)
+        return script.isEmpty ? .sent(nil) : script.removeFirst()
     }
 }
 
