@@ -128,6 +128,37 @@ extension HabitStoreTests {
         await store.toggleYesterday("feny")
         #expect(store.yesterday["feny"] == .done && store.errorLine != nil)
     }
+
+    /// The page stayed open over midnight: its "Tegnap" rows are Thursday's, but "yesterday" is now Friday. A tap must
+    /// not write Friday from what Thursday's row said — it reads Friday first.
+    @Test func yesterdayToggleAfterMidnightDoesNotWriteTheNewYesterdayFromTheOldRows() async {
+        let stub = StubTransport()
+        stub.on("getHabitDay", .json(200, Self.dayJSON("2026-12-10", feny: "done")))
+        stub.on("getHabitDay", .json(200, Self.dayJSON("2026-12-11", feny: "missed")))
+        stub.on("checkHabit", .status(204))
+        stub.on("uncheckHabit", .status(204))
+        let clock = SzTestClock(Self.local(2026, 12, 11, 23))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { clock.now })
+        await store.loadYesterday()
+        #expect(store.yesterday == ["feny": .done])          // Thursday
+        clock.now = Self.local(2026, 12, 12, 7)
+        await store.toggleYesterday("feny")
+        #expect(!stub.ops.contains("uncheckHabit") && !stub.ops.contains("checkHabit"))
+        #expect(store.yesterday == ["feny": .missed])        // Friday's own answer
+    }
+
+    /// The same, offline in the morning: Thursday's rows are not Friday's, so none are offered.
+    @Test func yesterdayRowsOfAnEarlierDayAreDroppedWhenTheNewReadFails() async {
+        let stub = StubTransport()
+        stub.on("getHabitDay", .json(200, Self.dayJSON("2026-12-10", feny: "done")))
+        stub.on("getHabitDay", .fail(URLError(.notConnectedToInternet)))
+        let clock = SzTestClock(Self.local(2026, 12, 11, 23))
+        let store = HabitStore(client: Self.client(stub), cache: nil, clock: { clock.now })
+        await store.loadYesterday()
+        clock.now = Self.local(2026, 12, 12, 7)
+        await store.loadYesterday()
+        #expect(store.yesterday.isEmpty)
+    }
 }
 
 extension HabitStoreTests {
