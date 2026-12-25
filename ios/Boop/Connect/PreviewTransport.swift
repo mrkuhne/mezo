@@ -1510,6 +1510,8 @@ struct PreviewTransport: ClientTransport {
         let recovering = UserDefaults.standard.bool(forKey: "previewRecovery")
         // `-previewLearning YES`: Forma unknown (nine nights of fourteen) — the ring must blank Forma alone (mezo-r36n9.152).
         let learning = UserDefaults.standard.bool(forKey: "previewLearning")
+        // `-previewEaten YES`: the day's food so far is filled in (Ma's Étel door in its mid-day state, mezo-r36n9.532).
+        let eaten = UserDefaults.standard.bool(forKey: "previewEaten")
         let formaKnown = recovering
             ? #"{"key":"forma","score":42,"display":"42","caption":"kímélő","headline":"Ma csak pihenj","sentence":"A pulzusod még öt ütéssel magasabb. Edzés helyett ma víz, alvás és egy rövid séta, ha jólesik."}"#
             : evening
@@ -1563,7 +1565,7 @@ struct PreviewTransport: ClientTransport {
           "hrToday":{"min":54,"avg":66,"max":92},"steps":\#(steps),"stepsGoal":10000,"activeKcal":210,
           "session":\#(session),
           "meals":\#(meals),
-          "kcalSoFar":0,"kcalTarget":2400,"proteinG":\#(evening ? 152 : 0),"proteinTarget":150,"carbsG":0,"fatG":0,
+          "kcalSoFar":\#(eaten ? 1520 : 0),"kcalTarget":2400,"proteinG":\#(evening ? 152 : eaten ? 96 : 0),"proteinTarget":150,"carbsG":\#(eaten ? 170 : 0),"fatG":\#(eaten ? 48 : 0),
           "checkins":\#(checkins),
           "intention":{"creed":"Egyenletesen, nem erőből.","foci":["Nyugodt tempó","Vizet inni"]},
           "observations":[\#(observations)],

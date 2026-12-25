@@ -99,7 +99,7 @@ Score stills, never descriptions. The matrix for one variant of one screen:
 - **Text size:** the default and the largest accessibility size.
 - **States:** every state the screen really has; at least **empty**, **partial** and **full**.
 - That is 2 × 2 × 3 = 12 stills at least, the first screenful of each, plus one scrolled still where the screen is
-  longer than one screenful. Light look for all; dark for the full state on both devices.
+  longer than one screenful. The app's default look (dark) for all; the light look for the full state on both devices.
 - **VoiceOver:** the accessibility tree of the full state as text (the simulator's `inspect`), one per device.
 
 A cell that is missing is reported as missing. It is never assumed to pass.
