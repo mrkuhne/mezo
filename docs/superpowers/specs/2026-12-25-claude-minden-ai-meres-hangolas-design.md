@@ -1,6 +1,6 @@
 # Claude on every AI function: measure, re-measure, tune to 4.9 accuracy (design)
 
-Issue `mezo-r36n9.534` · 2026-12-25 · status: waiting for the owner's OK
+Issue `mezo-r36n9.534` · 2026-12-25 · status: approved by the owner 2026-12-25 („Jóváhagyom”)
 
 ## Intent and why
 
