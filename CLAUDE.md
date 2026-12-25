@@ -36,6 +36,20 @@ bd close <id>         # Complete work
 - **Optional pre-merge cloud check** for risky changes (migrations, API contract, cross-cutting refactors): the old self-PR + `gh workflow run premerge.yml -f pr=<n>` flow remains available.
 - Conventional commit subjects carrying the driving bd id: `feat(api): ... (mezo-ej0)`.
 
+### Parallel sessions and merging (owner, 2026-12-25, `mezo-r36n9.531`)
+
+Several sessions land on main on the same day; these keep them from colliding.
+
+- **Fetch right before merging.** If main moved, bring the branch up to date first (rebase it on `origin/main`), then
+  rerun the tests the incoming changes touch, and regenerate `docs/CODEMAP.md` if it changed on either side.
+- **No decision number until the final rebase.** While working, write `#TBD` wherever the decisions log
+  (`14-decisions.md`) number would go, in the log, commits, docs and the bd issue; take the next free number only
+  after the last fetch, just before the merge.
+- **Confirm where you are before any `git checkout` or `git switch`:** `git rev-parse --show-toplevel` and
+  `git branch --show-current`. Never switch the branch of a worktree another session owns.
+- **The final report states three things separately:** what is merged to main, what is deployed (server), and what
+  is installed on the phone; for each one that is missing, who does it.
+
 ## Session Completion
 
 **Work is NOT complete until `git push` succeeds — never leave work stranded locally.** Before ending a session:
@@ -154,6 +168,31 @@ covers look and plan. Visual iteration happens **in Xcode + the iOS Simulator** 
 never in HTML artifacts. Product spec `docs/superpowers/specs/2026-11-11-boop-standalone-design.md`; data/backend
 background `docs/superpowers/specs/2026-11-09-boop-ios-v1-design.md`; the slice map, parallel-session rules and
 environment facts live in the `atlas` skill.
+
+### The first version of a screen (owner, 2026-12-25, `mezo-r36n9.531`)
+
+First versions kept coming back for the same reasons (Szakértők, Rutin, Heti tanulás, Testadatok, the workout player).
+Apply these **before** the owner sees anything; the quotes and the full list are in `docs/IZLES.md`.
+
+- **One hero element**, and only what he needs in order to act. Everything else goes behind an info button or onto a
+  detail page: still reachable (parity), not in front.
+- **No filler text, no duplicated data, no unexplained abbreviation or label, no near-duplicate options.**
+- **One unit or progress format per card**, and sections that are visibly distinct from each other.
+- **Before showing it, remove whatever does not support a decision or an action.**
+
+### Check the screens yourself before showing them or starting the review (owner, 2026-12-25, `mezo-r36n9.531`)
+
+Small-screen truncation, broken layouts at the largest text size and a swipe-back bug were found late, some after the
+look was already approved. So before asking for the look OK, and before the independent review, walk every changed
+screen in the simulator:
+
+- on the **smallest supported iPhone** and at the **largest text size**: truncation, mid-word breaks, broken charts,
+  background bands;
+- **VoiceOver labels** on every touched control;
+- **swipe-back** from every pushed page, and the **empty state**.
+
+This is part of building the first version, not a second verification round (munkamenet §Verification still holds):
+look with the naked eye, fix what is broken, no measuring.
 
 ## Owner gates for a change he will see
 
