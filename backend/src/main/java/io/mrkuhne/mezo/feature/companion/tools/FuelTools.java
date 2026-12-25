@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.api.dto.ProtocolResponse;
 import io.mrkuhne.mezo.api.dto.RecipeResponse;
 import io.mrkuhne.mezo.api.dto.SupplementStashResponse;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.fuel.entity.SupplementIntakeEntity;
 import io.mrkuhne.mezo.feature.fuel.repository.SupplementIntakeRepository;
 import io.mrkuhne.mezo.feature.fuel.service.IntakeService;
@@ -35,6 +36,7 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -72,6 +74,7 @@ public class FuelTools {
     private final RecipeService recipeService;
     private final PantryService pantryService;
     private final CompanionProperties properties;
+    private final OwnerToday ownerToday;
 
     @Tool(name = "get_fuel_log", description = "Napi vagy heti étkezés-összesítő: kcal és fehérje a célhoz "
             + "képest. range=day — napi bontású összesítők visszamenőleg N napra (a megadott dátumig): "
@@ -202,9 +205,14 @@ public class FuelTools {
         return b.toString();
     }
 
-    private static void appendMeal(StringBuilder b, MealResponse meal) {
+    /** The stored instant arrives as a UTC timestamp; the model must read the owner's wall clock. */
+    private OffsetDateTime ownerClock(OffsetDateTime at) {
+        return at == null ? null : at.atZoneSameInstant(ownerToday.zone()).toOffsetDateTime();
+    }
+
+    private void appendMeal(StringBuilder b, MealResponse meal) {
         b.append("\n  Étkezés id=").append(meal.getId()).append(": ").append(meal.getTitle())
-                .append("; idő: ").append(meal.getLoggedAt()).append("; sáv: ").append(meal.getSlot());
+                .append("; idő: ").append(ownerClock(meal.getLoggedAt())).append("; sáv: ").append(meal.getSlot());
         appendMacros(b, meal.getMacros());
         appendNutrients(b, meal.getNutrients());
         if (meal.getScore() != null && meal.getScore().getValue() != null) {
