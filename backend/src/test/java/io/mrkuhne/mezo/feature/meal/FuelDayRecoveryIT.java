@@ -18,6 +18,7 @@ import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity.Estimate;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.GoalPopulator;
+import io.mrkuhne.mezo.support.populator.MealPopulator;
 import io.mrkuhne.mezo.support.populator.PlannedSkipPopulator;
 import io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator;
 import java.math.BigDecimal;
@@ -52,6 +53,7 @@ class FuelDayRecoveryIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private RecoveryPeriodPopulator periods;
     @Autowired private PlannedSkipPopulator skips;
+    @Autowired private MealPopulator meals;
 
     private UUID owner;
     /** A past Monday, so no day is "today" (no pending preview) and the whole week is queryable. */
@@ -164,6 +166,19 @@ class FuelDayRecoveryIT extends AbstractIntegrationTest {
         assertThat(r.getFuelMode()).isNull();
         assertThat(r.getSkippedKcal()).isEqualTo(900);
         assertThat(r.getTargets().getKcal()).isEqualByComparingTo(BigDecimal.valueOf(DEFICIT_TARGET));
+    }
+
+    @Test
+    void testGetDay_shouldNotSubtractTheSkippedShare_whenTheSkippedMealWasLoggedAnyway() {
+        seed();
+        LocalDate day = weekStart.plusDays(1);
+        mealSkip(day, "lunch#1", 900);
+        mealSkip(day, "dinner#1", 600);
+        meals.createBareMeal(owner, day, "lunch");
+
+        // The eaten lunch is already in `consumed`; only the dinner he really left out leaves the day.
+        assertThat(fuelDayService.getDay(owner, day).getSkippedKcal()).isEqualTo(600);
+        assertThat(fuelDayService.getWeek(owner, weekStart).getDays().get(1).getSkippedKcal()).isEqualTo(600);
     }
 
     @Test
