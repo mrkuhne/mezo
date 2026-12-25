@@ -102,11 +102,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   merge nor install. The coordinator lists the ready branches, proposes an order from the files they share, waits
   for his OK once, then merges one at a time (affected tests after each), gives out the decision numbers, installs
   **one** combined build, and ends with a table: merged · deployed · installed.
-- **A decision gets its number at the merge, not before.** On the branch, write the row in `14-decisions.md` and
-  every reference to it with the placeholder `#ÚJ` (`#ÚJ-2` for a second one). After the last
-  `git rebase origin/main`, take the next free number, replace the placeholder everywhere
-  (`grep -rn '#ÚJ' docs .claude`), and commit that with the merge. Two sessions that land the same day no longer
-  renumber each other.
+- **A decision gets its number at the merge, not before**: `#TBD` on the branch, the next free number after the last
+  fetch (CLAUDE.md §Parallel sessions and merging). With a coordinator, the coordinator gives the numbers out.
 - **Merging is sequential**: `git fetch && git rebase origin/main` right before the local `--no-ff` merge (detached
   HEAD, `git push origin HEAD:main`), regenerate `docs/CODEMAP.md` after the merge, re-run the tests you own. If
   main moved under you, rebase again — never force-push main.

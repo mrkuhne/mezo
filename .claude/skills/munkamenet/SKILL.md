@@ -102,7 +102,8 @@ Independent reviews kept finding real bugs after the owner had already approved 
 important ones, once a broken swipe-back), so the approved screen changed before the merge. The review therefore
 moves **in front of his OK**; he gets no extra stop from it.
 
-- **Before the first cut of a visible change is shown**, a separate agent with a fresh context reviews it: logic bugs,
+- **Before the first cut of a visible change is shown**, and after your own walk-through of the screens (CLAUDE.md
+  §Check the screens yourself), a separate agent with a fresh context reviews it: logic bugs,
   navigation and swipe-back, empty / loading / error / offline states, accessibility (VoiceOver labels, Dynamic
   Type), the smallest iPhone at the largest text size, and the *Kész, ha…* items it can already judge. Give it the
   diff and the checklist, not your conclusion.
