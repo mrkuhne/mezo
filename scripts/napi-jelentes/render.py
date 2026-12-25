@@ -32,6 +32,24 @@ POLICIES = {"CHAT_AMBIENT": "Chat", "MORNING_BRIEFING": "Reggeli üzenet", "WEEK
             "CHARACTER_EVIDENCE": "Szakértői bizonyíték", "EXTRACTION": "Tény-kinyerés"}
 RETRIEVERS = {"dense": "Jelentés szerinti (vektoros) keresés", "lexical": "Szó szerinti keresés",
               "graph": "Tudásgráf-keresés", "facts": "Tény-keresés"}
+# Atlas 5.1: the memory health check's signal keys in the owner's words (MemoryHealthSignal on the server)
+HEALTH = {
+    "embed_canary": "A próbahívás nem kapott választ a keresést kiszolgáló szolgáltatástól",
+    "embed_errors": "Az emlékek kereshetővé tétele sorozatban elbukik",
+    "vectors_missing": "Van emlék, amely nem kereshető jelentés szerint",
+    "writes_lost": "Beszélgetésből vagy napi összefoglalóból nem lett emlék",
+    "jobs_dead": "Elakadt háttérfeladat",
+    "background_silent": "Az éjszakai rendszerezés két éjjel óta nem futott",
+    "generation_mismatch": "A kereső más beállítással fut, mint amire a küszöböket mértük",
+    "retrieval_partial": "Sok keresés csak félig sikerült",
+    "retrieval_fallback": "Volt válasz, amely a keresés hibája miatt csak a tényekből dolgozott",
+    "recall_embed_slow": "Szünet után lassú a kérdés előkészítése",
+    "used_share": "A válaszok a megmutatott emlékek kis részét használják",
+    "attribution_failed": "Gyakran nem sikerül megállapítani, mely emléket használta a válasz",
+    "unlabelled": "Emlékek várnak érzékenységi címkére",
+    "long_conversation": "Egy beszélgetés elérte a tömörítés méretét",
+    "quiet": "Napok az utolsó kérdés óta",
+}
 SOURCES = {"chat_turn": "chat", "daily_summary": "napi összefoglaló", "weekly_summary": "heti összefoglaló"}
 DECISIONS = {"accept": "elfogadtad", "reject": "elutasítottad", "refine": "pontosítottad", "snooze": "elhalasztottad"}
 # Logged as ERROR/WARN but they are normal "nothing there" answers, not faults.
@@ -136,11 +154,28 @@ def signals(d):
         if O["leaks"]:
             s.append(("red", "Egészségadat a szerver naplójában", ", ".join(
                 f"{l['logger']} ({l['c']})" for l in O["leaks"])))
+    H = d.get("health")
+    if H is not None and not broken(H):
+        last = H["latest"]
+        fired = lambda level: [HEALTH.get(x["key"], x["key"]) for x in (last["signals"] or [])
+                               if x.get("fired") and x.get("level") == level]
+        if not last:
+            s.append(("red", "A memória önellenőrzése egy napja nem futott",
+                      "Az óránkénti ellenőrzésnek nincs nyoma, ezért a memória állapota most ismeretlen."))
+        elif last["status"] == "red":
+            s.append(("red", "A memória hibát jelez", "; ".join(fired("red")) + "."))
+        elif last["status"] == "yellow":
+            s.append(("yellow", "A memória működik, de van figyelendő", "; ".join(fired("yellow")) + "."))
+        elif H["red"]:
+            s.append(("yellow", f"A memória napközben {H['red']} ellenőrzésen hibát jelzett, mostanra helyreállt",
+                      "Részletek lent, a memória egészsége részben."))
+        else:
+            s.append(("green", "A memória rendben", f"{H['checks']} önellenőrzés az elmúlt napban, egyik sem jelzett hibát."))
     M = d["memory"]
     if not broken(M) and M["dupes"]:
         s.append(("info", f"{len(M['dupes'])} majdnem azonos emlékpár", "Példák lent."))
-    for k in ("llm", "memory", "retrieval", "quality", "jobs", "logs", "other"):
-        if broken(d[k]):
+    for k in ("llm", "memory", "health", "retrieval", "quality", "jobs", "logs", "other"):
+        if broken(d.get(k)):
             s.append(("red", f"Egy adatforrás nem volt olvasható ({k})", d[k]["_error"][:160]))
     return s
 
@@ -233,6 +268,29 @@ def sec_memory(M):
     <h3>Tanult tény-jelöltek és a döntésed (7 nap)</h3>{facts}
     <h3>Összevont tények (7 nap)</h3>{merges}
     <h3>Majdnem azonos emlékpárok</h3>{dup}"""
+
+
+def sec_health(H):
+    """Atlas 5.1: the newest hourly health check, one row per signal. Numbers only, so nothing here needs masking."""
+    if H is None:
+        return "<p class='muted'>Ebben a jelentésben még nincs ilyen adat.</p>"
+    if broken(H):
+        return "<p class='err'>Nem olvasható.</p>"
+    last = H["latest"]
+    if not last:
+        return "<p class='err'>Az elmúlt 26 órában egyetlen önellenőrzés sem futott.</p>"
+    word = {"green": "rendben", "yellow": "figyelendő", "red": "hiba"}
+    fmt = lambda v: "–" if v is None else (f"{v:.2f}" if isinstance(v, float) and v != int(v) else f"{int(v)}")
+    rows = [[e(HEALTH.get(x["key"], x["key"])),
+             "<b>jelez</b>" if x.get("fired") else "csendes",
+             {"red": "hiba", "yellow": "figyelendő", "info": "tájékoztató"}.get(x.get("level"), ""),
+             fmt(x.get("value")), fmt(x.get("limit"))] for x in (last["signals"] or [])]
+    head = (f"<p>Utolsó ellenőrzés: <b>{e(last['at'])}</b> ({e(str(last['age_h']))} órája), eredménye: "
+            f"<b>{word.get(last['status'], e(last['status']))}</b>. Az elmúlt napban {H['checks']} ellenőrzés futott, "
+            f"ebből {H['red']} jelzett hibát, {H['yellow']} figyelendőt. A próbahívás {H['canary_failed']} alkalommal "
+            f"maradt válasz nélkül (legutóbb {fmt(last['canary_ms'])} ms alatt futott le). "
+            f"Tényekre visszaeső válasz: {H['fallbacks']}.</p>")
+    return head + table(["Jelzés", "Állapot", "Súlya", "Mért érték", "Határ"], rows)
 
 
 def sec_retrieval(R):
@@ -535,6 +593,7 @@ def render(d, summary_md=None):
     <h2>5. Ütemezett munkák (tegnap 00:00 – ma 09:00)</h2>{sec_jobs(d['jobs'])}
     <h2>6. Szerver napló</h2>{sec_logs(d['logs'])}
     <h2>7. Egyéb</h2>{sec_other(d['other'])}
+    <h2>8. A memória egészsége (óránkénti önellenőrzés)</h2>{sec_health(d.get('health'))}
     <div class='foot'>Forrás: éles adatbázis (AI-hívásnapló, emlékezet, keresésnapló, jóslatok, kísérletek), szerver
     napló (VictoriaLogs), Kubernetes. Az időpontok budapesti idő szerint.</div>"""
     return sig, level, title, f"<!DOCTYPE html><html lang='hu'><head><meta charset='utf-8'><style>{CSS}</style>" \

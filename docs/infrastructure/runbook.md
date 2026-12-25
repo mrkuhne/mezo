@@ -243,6 +243,47 @@ git add k8s/monitoring/sealedsecret-alertmanager.yaml && git commit && git push 
 
 See also *Disk & image GC* above — the `NodeDiskPressure` alert is fed by this stack.
 
+### Memory health (Atlas 5.1, `mezo-r36n9.485.16`)
+
+The server checks Atlas's memory every hour (`MemoryHealthService`, switch `MEZO_ATLAS_MEMORY_HEALTH`) and stores the
+verdict in `memory_health_check` (keys and numbers, never text). **The alert that leaves the cluster** is
+`.github/workflows/memory-watch.yml`: every six hours it asks `GET /api/companion/memory/health/status` and opens one
+`memory-health` GitHub issue when the check is red, older than three hours, or the server does not answer; the next
+good answer closes it. The repository is public: the script posts signal keys only.
+
+```bash
+# the last checks (status, canary, which signals fired)
+kubectl exec -n mezo postgres-0 -- psql -U mezo -d mezo -c "select checked_at, status, canary_ok, canary_ms, fallbacks,
+  (select string_agg(x->>'key', ',') from jsonb_array_elements(signals) x where (x->>'fired')::boolean) fired
+  from memory_health_check order by checked_at desc limit 12"
+# rehearse the alert path without a fault (prints what it would do)
+gh workflow run memory-watch.yml -f dry_run=true -f simulate=red
+```
+
+| Signal | Level | What it means | First thing to do |
+|---|---|---|---|
+| `embed_canary` | red | two hourly test embeddings in a row got no answer from the embedding provider | `llm_log_history` where `feature='memory_health'`: read `error_code` / `error_class`; check the provider key and billing (this is the 2026-10-21 outage) |
+| `embed_errors` | red | 3+ real embedding calls failed in 24 h and none succeeded since | the same rows for `feature in ('embed_memory','companion_recall')` |
+| `vectors_missing` | red | an active memory older than 2 h has no ready vector of the served generation | `MemoryReembeddingJob` (hourly, `MEZO_MEMORY_REEMBEDDING_ENABLED`) should fill it; if not, look at its log |
+| `writes_lost` | red | a chat turn or daily summary older than 26 h has no `memory_item` | the nightly self-heal in `DailySummaryJob` did not repair it: read the backend log around the turn for `MemoryProjectionListener` |
+| `jobs_dead` | red | a `memory_job` was abandoned (7 days) or is unfinished after 3 h | `select kind, status, attempts, last_error from memory_job where status <> 'done'`; `MemoryJobRecoveryJob` must be running |
+| `background_silent` | red | no `memory_synthesis_state` row was written for 48 h | the nightly synthesis (01:20) did not run: backend log, `MEZO_ATLAS_SYNTHESIS` |
+| `generation_mismatch` | red | `MEZO_MEMORY_EMBEDDING_VERSION` is not the generation the thresholds were measured on | an embedding model change: re-measure (`AtlasVectorRecorderIT` + `AtlasThresholdsTest`), then set `mezo.companion.memory-health.measured-embedding-version` |
+| `retrieval_partial` | yellow | over 20 % of 10+ recalls in 7 days lost a retriever | `memory_retrieval_run.retriever_trace` shows which one timed out |
+| `retrieval_fallback` | yellow | a chat recall failed and the answer used the facts only | backend log: „Unified memory retrieval failed” |
+| `recall_embed_slow` | yellow | the question's embedding after a 5-minute pause has a 7-day p50 above 500 ms | the warm-up of 4.4 (`RecallWarmUp`) is not reaching the provider in time |
+| `used_share` | yellow | under 5 % of the memories shown to 10+ checked answers were used (30 days) | recall quality: compare with the eval rows before changing anything |
+| `attribution_failed` | yellow | over 20 % of the „which memory did the answer use” checks failed | `ai_message.recalled_memories->>'attribution'`, `AnswerAttribution` log |
+| `unlabelled` | yellow | 5+ memories older than 2 h have no sensitivity label | the labeller (`MemoryLabeller`, on the job-recovery tick) |
+| `long_conversation` | yellow | a conversation reached 60 messages or 70 000 characters | the trigger of the deferred compaction slice `mezo-r36n9.485.14`: plan it |
+| `quiet` | info | days since the last chat question | nothing: quiet is not a fault |
+
+**The token.** `MEZO_MEMORY_HEALTH_TOKEN` lives in the SealedSecret `mezo-memory-health`
+(`k8s/backend/sealedsecret-memory-health.yaml`) and in the repository secret `MEMORY_HEALTH_TOKEN`. To rotate: generate a
+new value, seal it into that file, `gh secret set MEMORY_HEALTH_TOKEN`, push; the watcher's next run must be green.
+The limits of the rules are constants in `MemoryHealthRules`; the cluster's own rules `MemoryHealthRed` and
+`MemoryHealthSilent` deliver only once alertmanager has a receiver (above).
+
 ### Deploy a manifest change (the normal path)
 Edit a file under `k8s/`, then:
 ```bash

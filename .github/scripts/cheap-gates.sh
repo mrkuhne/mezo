@@ -36,5 +36,6 @@ run bash .github/scripts/release-commit.test.sh
 run bash .github/scripts/require-checks.test.sh
 run bash .github/scripts/ci-scope.test.sh
 run bash .github/scripts/deploy-alert.test.sh
+run bash .github/scripts/memory-watch.test.sh
 
 echo "✅ cheap gates passed."

@@ -1,10 +1,5 @@
 package io.mrkuhne.mezo.feature.companion.memory.repository;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryHealthFinding;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryHealthReport;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryHealthSignal;
@@ -23,6 +18,11 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Atlas 5.1 (mezo-r36n9.485.16): the stored health checks ({@code memory_health_check}). One row per check;
@@ -95,11 +95,11 @@ public class MemoryHealthCheckStore {
         JsonNode array;
         try {
             array = objectMapper.readTree(json);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return out;
         }
         for (JsonNode node : array) {
-            String key = node.path("key").asText();
+            String key = node.path("key").asString();
             for (MemoryHealthSignal signal : MemoryHealthSignal.values()) {
                 if (signal.key().equals(key)) {
                     out.add(new MemoryHealthFinding(signal, node.path("fired").asBoolean(),

@@ -2,7 +2,7 @@
 title: Platform · API Contract & Backend Architecture
 type: feature-platform
 status: done
-updated: 2026-12-24
+updated: 2026-12-26
 tags: [platform, backend, data-layer, frontend, boop, b4-etel, idempotency]
 key_files:
   - api/openapi.yml
@@ -75,6 +75,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 > **2026-11-20 — reviewed after the Boop block day editor (`mezo-r36n9.116`, no platform change).** Two new train error keys in both `messages_hu` and `messages_en` (parity kept, bundles now 313 keys each): `TRAIN_SUGGESTIONS_REQUEST_INVALID` (400, the day-suggestions request) and `TRAIN_DAY_WORKOUT_RUNNING` (409, a day with a running workout cannot be edited). Mechanics unchanged. See [`train.md`](train.md).
 
 # Platform · API Contract & Backend Architecture — Feature Documentation
+
+> **Change 2026-12-26 (Atlas 5.1 memory health check, `mezo-r36n9.485.16`):** new fragment `api/feature/memory-health/memory-health.yml` (one GET, `security: []`, registered in `api/generate/merge.yml`) and a third permit-all filter chain (`MemoryHealthSecurityConfig`, order `HIGHEST_PRECEDENCE + 12`) that matches only `/api/companion/memory/health/status`. The proof is the `X-Memory-Health-Token` header, compared in constant time in the controller; anything else answers 404. The answer carries the verdict and signal keys only. See [companion](companion.md).
 
 > **Change 2026-12-14 (App Store purchases, `mezo-r36n9.458` Task 10):** dependency `com.apple.itunes.storekit:app-store-server-library` 3.5.0 and the bundled public `apple/AppleRootCA-G3.cer`; a second permit-all filter chain (`AppleNotificationSecurityConfig`) matches only `/api/credit/apple/notifications` — the signed payload is the proof. See [credit](credit.md).
 
