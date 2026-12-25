@@ -322,6 +322,9 @@ A fresh cluster can be rebuilt by re-bootstrapping ArgoCD pointed at this repo.
   **Restore** (custom-format dump): copy a dump into the pod and
   `kubectl exec -i -n mezo postgres-0 -- pg_restore -U mezo -d mezo --clean --if-exists < mezo-<date>.dump`
   (or `createdb` a fresh target first). Plain-SQL era dumps (pre-2026-07-05) restore with `psql`.
+  **Rehearsal:** `scripts/ejszakai/mentes-proba.sh` restores the newest offsite dump into a throwaway local container
+  and checks it. It covers the Mac copy, not the on-cluster PVC. The nightly task runs it every 28 days once installed
+  ([`scripts/ejszakai/README.md`](../../scripts/ejszakai/README.md)).
 
 **Postgres image-swap note (2026-07-03, companion V2.1):** the StatefulSet image moved
 `postgres:16` → `pgvector/pgvector:pg16` (same PG16 major — the PVC data is reused as-is; only
