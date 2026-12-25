@@ -15,7 +15,7 @@ path leaves in three separate releases: reads, then writes, then the data.
 **Tech Stack:** Spring Boot / Java 21, Postgres + pgvector, Liquibase, Micrometer, JUnit + AssertJ + Testcontainers,
 GitHub Actions (the watcher), Python (the morning report). iOS untouched, no visible screen change.
 
-**Owner OK:** pending (asked 2026-12-25).
+**Owner OK 2026-12-25:** „Igen, mehet” (decision #TBD).
 
 **Spec:** this document (phase spec + plan in one, `atlas-memoria` skill §1.3). Inputs: brief
 `docs/atlas-memory/inputs/atlas-feladat.md` §12 and §14 phase 5; audit C19, C21; research rows R30, R31;
