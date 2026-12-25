@@ -53,6 +53,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewHome edzes -edzesTab Mezociklus -previewEdzesState nincs\|hiba\|offline` | the Edzés room on the Mezociklus tab with no running block, a failed load, or no net (the hero's states, mezo-r36n9.197.2); add `-previewScroll N` for the lower cards |
 | `-previewEdzesRestEnd YES` | the Edzés room opens on the „Pihenő vége” sheet (rest-end signal setting, mezo-r36n9.172); reach the room with `-previewDrill mozgas` (the Ma launch ignores it in some builds — tapping the Edzés orb works) |
 | `-previewLiveActivity set\|rest\|stale\|technique\|debrief` | puts a sample workout card (invented numbers) on the Lock Screen / Dynamic Island; combine with `-preview shell`, then lock the simulator. Its buttons act on no workout, and in this run no real card is started or ended (mezo-r36n9.172) |
+| `-porcelan YES -previewWidgets home\|states\|live\|lock` | the Atlas · Porcelán widgets and workout card at their real sizes with invented content (`PWidgetGallery`, row 31, mezo-r36n9.421.77): the two Home Screen widgets, every state, the live card in each phase, the Lock Screen line and the island. Add `-pcSex M\|F` and `-boop.appearance light\|dark` |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
 | `-boop.appearance light` | opens the app in the light look (the user's own setting, so it works in every preview) |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |

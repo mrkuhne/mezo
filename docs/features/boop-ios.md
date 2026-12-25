@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -2790,6 +2790,39 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **Tests:** `BoopTests/PEtelTobbiTests.swift`. **Stills:** `-porcelan YES -previewTestadatok page -tdSheet diet|rhythm
   [-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin] [-rutinEnabled NO]`, `-previewRutin pwizard -rutinStep 13`.
 - **Dropped on the owner's word (#308):** listed in [`2026-12-23-atepites-16-etel-tobbi`](../superpowers/plans/2026-12-23-atepites-16-etel-tobbi.md).
+
+### Porcelán Widgetek és élő kijelző — the three widgets and the workout card (row 31, `mezo-r36n9.421.77`, 2026-12-25)
+
+- **Door:** per surface, inside the widget extension. `DayProvider` reads `WidgetLookStore.load()` into `DayEntry.look`
+  and each `StaticConfiguration` picks `PNextFace` / `PDayFace` / `PLockWidgetFace` or today's `NextFace` / `DayFace` /
+  `LockFace`. `WorkoutLiveActivity` picks `PWorkoutCard` (Lock Screen and the island's expanded region),
+  `PWorkoutCompactTrailing` and the clay dumbbell when `context.state.porcelan == true`, else today's card.
+- **How the switch gets there.** The extension cannot read the app's settings (free Apple team, no App Group), so the
+  app copies them: `WidgetLookWriter.sync(sex:)` (`ios/Boop/Porcelan/Widgetek/`, mounted in `RootView` as
+  `WidgetLookTriggers`: at launch, when the switch or the character's sex changes, when the app comes forward) writes
+  `WidgetLook{porcelan, sex}` to the shared Keychain item `widget.look` (`BoopShared/WidgetLook.swift`) and reloads the
+  timelines only when the value changed. A missing or unreadable item is `.shipping`, today's widgets. The workout card
+  gets the switch in its own data (`ContentState.porcelan`, set by `WorkoutActivityController`), because the Lock
+  Screen's renderer may not read the Keychain; nil is today's card, so a card started by an older build keeps its look.
+- **No fork:** `WidgetSnapshot` / `WidgetDay` (what is next, the states, the timeline), the three intents and the
+  workout state builder are untouched. The words and the card's logic both looks share moved to
+  `ios/BoopLive/WidgetCopy.swift` (`WidgetCopy`, and `ContentState.subline/target/buttons/progressSpoken`).
+- **The faces** (`ios/BoopLive/Porcelan/`, compiled into the app too, so the gallery can draw them): `PWKind` turns a
+  thing into its area hue, clay icon and scene (meal and supplement honey, gym rose, bed violet, the day's own things
+  and reminders teal). **Következő:** a card in the next thing's hue, its icon on a seat, „még …” in a pill, the time
+  big, the name under it. **Mai nap:** the next three things with their icons on the left, reminders with round ticks
+  on the right (`ToggleReminderIntent`, as before); with no reminder the character stands there. **Lock line:** drawn by
+  the system in one colour, header „ATLAS”. **Workout card:** dumbbell, day name, one bar beside „7 / 16”, the target in
+  a pill, the rest with a clock icon, the timer and its bar, „+15 mp” raised and the main action filled.
+- **Pictures:** the extension's own catalog `ios/BoopWidgets/Assets.xcassets` holds downscaled copies (8 icons at
+  132 px, 12 figures at 420 px, 1.8 MB): a widget draws nothing when a picture is too large for its memory budget.
+  Both folders are file-system-synchronised groups, so the project file is untouched. On a tinted or clear Home Screen
+  the seats and raised parts are not drawn and the pictures are desaturated (`widgetAccentedRenderingMode`).
+- **Tests:** `BoopTests/PWidgetTests.swift`, `BoopSharedTests/WidgetLookTests.swift`; `WorkoutLiveActivityTests`
+  unchanged. **Stills:** `-porcelan YES -previewWidgets home|states|live|lock [-pcSex M|F] [-boop.appearance light|dark]`
+  (`PWidgetGallery`, DEBUG; every face and state at its real size with invented content).
+- **Dropped on the owner's word (#323):** nine labels, listed in [`2026-12-25-atepites-31-widgetek`](../superpowers/plans/2026-12-25-atepites-31-widgetek.md).
+  With the switch off the only change is the old lock line's header: „ATLAS · KÖVETKEZŐ”.
 
 ### Porcelán Aznapi mozgás and Egyedi edzés (row 17b, `mezo-r36n9.421.75`, 2026-12-23)
 

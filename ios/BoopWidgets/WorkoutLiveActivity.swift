@@ -12,25 +12,44 @@ struct WorkoutLiveActivity: Widget {
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            WorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
-                .padding(.horizontal, 16).padding(.vertical, 12)
-                .activityBackgroundTint(Color.black.opacity(0.55))
-                .activitySystemActionForegroundColor(.white)
-                .widgetURL(Self.url)
+            if context.state.porcelan == true {
+                // Atlas · Porcelán (`ios/BoopLive/Porcelan/PWorkoutCard.swift`): the porcelain ground, light or deep ink
+                PWorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
+                    .padding(.horizontal, 16).padding(.vertical, 11)
+                    .activityBackgroundTint(PC.ground)
+                    .activitySystemActionForegroundColor(PC.ink)
+                    .widgetURL(Self.url)
+            } else {
+                WorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
+                    .padding(.horizontal, 16).padding(.vertical, 12)
+                    .activityBackgroundTint(Color.black.opacity(0.55))
+                    .activitySystemActionForegroundColor(.white)
+                    .widgetURL(Self.url)
+            }
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.bottom) {
-                    WorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
+                    if context.state.porcelan == true {
+                        // the island is always black: the card wears the night porcelain there
+                        PWorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
+                            .environment(\.colorScheme, .dark)
+                    } else {
+                        WorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
+                    }
                 }
             } compactLeading: {
-                OrbDot(size: 18)
+                if context.state.porcelan == true { PWIcon(key: "edzes", size: 22) } else { OrbDot(size: 18) }
             } compactTrailing: {
-                CompactTrailing(state: context.state, stale: context.isStale)
+                if context.state.porcelan == true {
+                    PWorkoutCompactTrailing(state: context.state, stale: context.isStale).environment(\.colorScheme, .dark)
+                } else {
+                    CompactTrailing(state: context.state, stale: context.isStale)
+                }
             } minimal: {
-                OrbDot(size: 18)
+                if context.state.porcelan == true { PWIcon(key: "edzes", size: 22) } else { OrbDot(size: 18) }
             }
             .widgetURL(Self.url)
-            .keylineTint(WorkoutCard.glow)
+            .keylineTint(context.state.porcelan == true ? PWorkoutCard.hue.strong : WorkoutCard.glow)
         }
     }
 }
@@ -70,9 +89,9 @@ struct WorkoutCard: View {
     let state: WorkoutActivityAttributes.ContentState
     let stale: Bool
 
-    private var resting: Bool { state.restEndsAt != nil && !stale }
+    private var resting: Bool { state.resting(stale: stale) }
     /// The rest ran out with nobody touching the phone: the next set is up.
-    private var restOver: Bool { state.phase == .rest && stale }
+    private var restOver: Bool { state.restOver(stale: stale) }
 
     var body: some View {
         // The Lock Screen gives a card at most 160 pt: every size here is budgeted to fit it with the buttons.
@@ -113,28 +132,11 @@ struct WorkoutCard: View {
             }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Edzés, \(state.done) sorozat kész a \(state.total)-ból")
+        .accessibilityLabel(state.progressSpoken)
     }
 
-    private var subline: String {
-        let set = "\(state.setIndex). sorozat a \(state.setCount)-ből"
-        switch state.phase {
-        case .rest: return restOver ? set : "Következik: \(set)"
-        case .set: return set
-        case .technique: return "Technikás sorozat — az Atlasban folytatod"
-        case .debrief: return "Három gyors kérdés az Atlasban"
-        }
-    }
-
-    private var target: String? {
-        guard state.phase == .set || state.phase == .rest, let reps = state.targetReps else { return nil }
-        guard let kg = state.targetKg else { return "\(reps) ism." }
-        return "\(Self.kg(kg)) kg × \(reps)"
-    }
-
-    static func kg(_ v: Double) -> String {
-        v.rounded() == v ? String(Int(v)) : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-    }
+    private var subline: String { state.subline(stale: stale) }
+    private var target: String? { state.target }
 
     private func restRow(_ ends: Date) -> some View {
         let start = ends.addingTimeInterval(-(state.restTotal ?? 90))
@@ -151,19 +153,22 @@ struct WorkoutCard: View {
     }
 
     @ViewBuilder private var buttons: some View {
-        if state.phase == .rest && resting {
+        switch state.buttons(stale: stale) {
+        case .rest:
             HStack(spacing: 10) {
                 Button(intent: AddRestIntent()) { pill("+15 mp", filled: false) }
                     .buttonStyle(.plain).accessibilityLabel("Még 15 másodperc pihenő")
                 Button(intent: SkipRestIntent()) { pill("Tovább", filled: true) }
                     .buttonStyle(.plain).accessibilityLabel("Pihenő vége, tovább")
             }
-        } else if state.phase == .technique && resting {
+        case .next:
             Button(intent: SkipRestIntent()) { pill("Tovább", filled: true) }
                 .buttonStyle(.plain).accessibilityLabel("Pihenő vége, tovább")
-        } else if (state.phase == .set || restOver) && state.canLogHere, let target {
+        case .log(let target):
             Button(intent: LogPlannedSetIntent()) { pill("Kész · \(target)", filled: true) }
                 .buttonStyle(.plain).accessibilityLabel("Kész, \(target) rögzítése")
+        case .none:
+            EmptyView()
         }
     }
 

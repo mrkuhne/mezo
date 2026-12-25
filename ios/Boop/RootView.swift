@@ -64,6 +64,9 @@ struct RootView: View {
                 RutinPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKit") {
                 KitGallery()
+            } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
+                // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
+                PWidgetGallery(page: page)
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
@@ -101,6 +104,7 @@ struct RootView: View {
             #endif
         }
         .environment(\.pcFigureSex, figureSex)
+        .background { WidgetLookTriggers(sex: figureSex) }   // the widgets wear the same look (row 31)
     }
 
     /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
