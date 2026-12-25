@@ -13387,6 +13387,43 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/SystemMessageList'
+  /api/companion/memory/health/status:
+    get:
+      tags:
+        - MemoryHealth
+      operationId: getMemoryHealthStatus
+      summary: >-
+        Verdict of the last memory health check, for the watcher outside the
+        cluster (no user token; a shared secret in the X-Memory-Health-Token
+        header)
+      description: >-
+        Atlas 5.1. Answers the newest stored check as a status, its time and the
+        keys of the fired signals. Never any memory text or user data. 404 when
+        the check is switched off, no token is configured, the token is missing
+        or wrong, or no check has run yet.
+      security: []
+      parameters:
+        - name: X-Memory-Health-Token
+          in: header
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+      responses:
+        '200':
+          description: The newest stored check
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MemoryHealthStatusResponse'
+        '404':
+          description: >-
+            Not available (switched off, not configured, wrong token, or no
+            check yet)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemMessageList'
   /api/companion/graph/node:
     get:
       tags:
@@ -39412,6 +39449,30 @@ components:
         updatedAt:
           type: string
           format: date-time
+    MemoryHealthStatusResponse:
+      type: object
+      required:
+        - status
+        - checkedAt
+        - red
+        - yellow
+      properties:
+        status:
+          type: string
+          pattern: ^(green|yellow|red)$
+        checkedAt:
+          type: string
+          format: date-time
+        red:
+          type: array
+          description: Keys of the fired alerting signals
+          items:
+            type: string
+        yellow:
+          type: array
+          description: Keys of the fired quality signals
+          items:
+            type: string
     GraphNodeResponse:
       type: object
       required:

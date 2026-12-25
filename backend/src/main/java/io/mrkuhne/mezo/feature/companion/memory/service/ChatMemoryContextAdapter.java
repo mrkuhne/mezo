@@ -46,6 +46,7 @@ public class ChatMemoryContextAdapter {
     private final MemoryQueryAnalyzer queryAnalyzer;
     private final MemoryQueryEmbedder queryEmbedder;
     private final AtlasMemoryProperties atlas;
+    private final RecallFallbackCounter fallbacks;
 
     /**
      * Atlas 4.4 (fast-recall): sends the question's embedding off while the turn reads everything else. {@code null}
@@ -142,6 +143,7 @@ public class ChatMemoryContextAdapter {
         } catch (RuntimeException exception) {
             log.warn("Unified memory retrieval failed for conversation {}; falling back to legacy context",
                     request.conversationId(), exception);
+            fallbacks.increment(); // Atlas 5.1: the health check reports it (signal retrieval_fallback)
             return legacy(request);
         }
     }

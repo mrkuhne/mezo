@@ -76,6 +76,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.companion.service.MemoryJobWriter", maintains()),
             Map.entry("io.mrkuhne.mezo.feature.companion.service.MemoryJobRecoveryJob", Entry.learns("MemoryJobRecoveryIT", "io.mrkuhne.mezo.feature.companion.service.MemoryJobRecovery")),
             Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryReembeddingJob", maintains()),
+            Map.entry("io.mrkuhne.mezo.feature.companion.memory.service.MemoryHealthJob", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.character.service.chat.TeamChatFactMirrorListener", maintains()),
             // ---- NEUTRAL: creates no knowledge (notifications, plans, reactions to logged numbers, metrics, retention,
             //      explicit user acts such as a question answer or an undo - owner decision D4)

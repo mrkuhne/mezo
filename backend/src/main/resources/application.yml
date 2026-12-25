@@ -1463,6 +1463,16 @@ mezo:
       # asked at most this often about one line, then the words alone decide; the wait after a failed call
       max-tries: 3
       retry-delay: 15m
+    # Atlas 5.1 (mezo-r36n9.485.16) — the memory health check: hourly, code only, one real embedding as a canary; it
+    # stores signal keys and numbers (never text) in memory_health_check. Off = no check, no row, no metric, and the
+    # status endpoint answers 404. token: what the watcher outside the cluster sends (empty = endpoint closed).
+    # measured-embedding-version: the vectors the forget and decision thresholds were measured on (Atlas 4.5).
+    memory-health:
+      enabled: ${MEZO_ATLAS_MEMORY_HEALTH:false}
+      cron: ${MEZO_ATLAS_MEMORY_HEALTH_CRON:0 7 * * * *}
+      token: ${MEZO_MEMORY_HEALTH_TOKEN:}
+      measured-embedding-version: openai-text-embedding-3-small-768-v1
+      retention: 90d
     memory-platform:
       # Vector generation served by the new retrieval path; re-embedding never flips this value.
       # mezo-lb2yb: production serves openai-text-embedding-3-small-768-v1 (k3s env) — the same
