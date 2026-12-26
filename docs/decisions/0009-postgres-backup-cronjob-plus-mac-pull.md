@@ -29,7 +29,8 @@ would have destroyed everything since the last manual dump. Options considered:
   Secret. ArgoCD deploys it like everything else under `k8s/`.
 - **Offsite:** `scripts/backup-live-db.sh` on the admin Mac (launchd agent
   `scripts/com.mezo.db-backup.plist`, installed per machine by `scripts/install-db-backup-agent.sh`,
-  daily 09:15, fires on wake if the Mac was asleep) streams a
+  hourly at :15 until that day's dump exists (daily 09:15 until 2026-12-26), fires on wake if the Mac
+  was asleep) streams a
   fresh `pg_dump -Fc` over Tailscale into `~/MrKuhne/mezo-live-backups/` (30-copy rotation) and
   refreshes the **sealed-secrets sealing-key export** — the one secret a cluster rebuild cannot
   recreate (runbook §6).
