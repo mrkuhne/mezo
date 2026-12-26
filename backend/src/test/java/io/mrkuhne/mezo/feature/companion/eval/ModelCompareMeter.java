@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
@@ -17,8 +18,9 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  * so {@link #await} polls until the row count for the user has stopped growing. Shared by the model-compare ITs, so
  * the {@code mezo.eval.budget-usd} cap spans every feature of a JVM.
  *
- * <p>Embedding rows are left out: the embedder is the same in every arm, so it would only add a constant (and, without a
- * real embedding key, failed rows) to every cost and call count.
+ * <p>Embedding rows are left out of the arm's numbers: the embedder is the same in every arm, so it would only add a
+ * constant (and, without a real embedding key, failed rows) to every cost and call count. Their price is handed out
+ * apart, because the spend ledger books it on the OpenAI line (mezo-r36n9.534).
  *
  * <p>Review focus 2: a SUCCESSFUL call whose row has no cost means the served model id has no pricing row (a dated
  * snapshot id, for instance) and would show as "0 c" in the report. {@link Usage#unpricedModels()} names those ids so
@@ -26,9 +28,12 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  */
 public final class ModelCompareMeter {
 
-    /** Summed over the user's rows since the item started; {@code costUsd} null when no row carried a cost. */
+    /**
+     * Summed over the user's rows since the item started; {@code costUsd} null when no row carried a cost,
+     * {@code embeddingCostUsd} likewise for the embedding rows, which no other field counts.
+     */
     public record Usage(BigDecimal costUsd, int calls, Integer cachedTokens, Set<String> servedModels,
-                        Set<String> unpricedModels, String modelInput) { }
+                        Set<String> unpricedModels, String modelInput, BigDecimal embeddingCostUsd) { }
 
     /** Caps for the judge's copy of what the first call received (system prompt, then user message). */
     static final int SYSTEM_CHARS = 6000;
@@ -98,7 +103,8 @@ public final class ModelCompareMeter {
                 anyCached = true;
             }
         }
-        return new Usage(cost, last.size(), anyCached ? cached : null, served, unpriced, modelInput(last));
+        return new Usage(cost, last.size(), anyCached ? cached : null, served, unpriced, modelInput(last),
+            embeddingCost(user, since));
     }
 
     /**
@@ -125,6 +131,18 @@ public final class ModelCompareMeter {
             from llm_log_history where created_by = ? and created_at >= ? and call_kind not like 'EMBED%'
             order by created_at
             """, user, Timestamp.from(since));
+    }
+
+    /** Read after {@link #await} saw the pools go quiet, so the embedding rows are in too. */
+    private BigDecimal embeddingCost(UUID user, Instant since) {
+        return jdbc.queryForList("""
+                select cost_usd from llm_log_history
+                where created_by = ? and created_at >= ? and call_kind like 'EMBED%'
+                """, user, Timestamp.from(since)).stream()
+            .map(row -> (BigDecimal) row.get("cost_usd"))
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal::add)
+            .orElse(null);
     }
 
     public static synchronized void spend(BigDecimal usd) {
