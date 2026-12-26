@@ -45,7 +45,8 @@ enum ReminderHub {
         let alarms: AlarmScheduling
         let center: ReminderCenter
         let book: AlarmIdBook
-        /// Emlékeztetők hidden (`mezo-r36n9.288.3`): the scheduler arms nothing. A test of the kept code passes false.
+        /// While Emlékeztetők is a hidden area the scheduler arms nothing (`mezo-r36n9.288.3`). It is not hidden since
+        /// `mezo-r36n9.421.78`, so this is false; the flag stays for the day an area is hidden again.
         var hidden: Bool = HiddenAreas.isHidden(.emlekeztetok)
     }
 

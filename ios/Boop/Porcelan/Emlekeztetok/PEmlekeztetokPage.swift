@@ -15,6 +15,7 @@ struct PEmlekeztetokPage: View {
     /// Counts his own ticks: the success haptic answers his tap.
     @State private var ticked = 0
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dynamicTypeSize) private var typeSize
     #if DEBUG
     @State private var debugOpened = false
     #endif
@@ -48,9 +49,9 @@ struct PEmlekeztetokPage: View {
         return PEmlBackPage(title: "Emlékeztetők", scene: "ebredes", onClose: onClose, trailing: {
             PCRoundButton("plus", label: "Új emlékeztető", filled: true, size: 40) { editing = ReminderDraft() }
         }) {
-            lead(ReminderLead.of(sections, hasAny: !store.file.reminders.isEmpty), sections: sections)
+            lead(ReminderLead.of(sections, hasAny: !store.file.reminders.isEmpty, now: now, calendar: calendar), sections: sections)
             if let gone = store.file.notices, !gone.isEmpty {
-                PCAtlasNote(text: removedNotice(gone).replacingOccurrences(of: " — ", with: ": "))
+                PCAtlasNote(text: PEml.removedNotice(gone))
             }
             if !sections.today.isEmpty { todayTray(sections, today: today, store: store) }
             if !sections.repeating.isEmpty { list("Ismétlődő", sections.repeating, today: today, store: store) }
@@ -99,15 +100,21 @@ struct PEmlekeztetokPage: View {
                         Text("Mára mind megvan.").font(PCFont.tile).foregroundStyle(PC.ink)
                     }
                     PEmlBeads(rows: sections.today, hue: hue ?? .action)
-                case .next(let row, _, _):
-                    HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(clockLabel(hour: row.reminder.hour, minute: row.reminder.minute))
-                            .font(PCFont.number(38, .semibold, relativeTo: .largeTitle)).monospacedDigit()
-                            .foregroundStyle((hue ?? .action).text)
-                        Text(row.reminder.title).font(PCFont.tile).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 4)
-                        PCSymbol(PEml.symbol(row.reminder), size: 22).foregroundStyle((hue ?? .action).text)
+                case .next(let row, _, _, _):
+                    let time = Text(clockLabel(hour: row.reminder.hour, minute: row.reminder.minute))
+                        .font(PCFont.number(38, .semibold, relativeTo: .largeTitle)).monospacedDigit()
+                        .foregroundStyle((hue ?? .action).text)
+                    let name = Text(row.reminder.title).font(PCFont.tile).foregroundStyle(PC.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    let mark = PCSymbol(PEml.symbol(row.reminder), size: 22).foregroundStyle((hue ?? .action).text)
+                    if typeSize.isAccessibilitySize {
+                        // at the largest sizes the time and the name each get a line: a name never breaks mid-word
+                        VStack(alignment: .leading, spacing: 4) {
+                            HStack(alignment: .center, spacing: 10) { time; Spacer(minLength: 4); mark }
+                            name
+                        }
+                    } else {
+                        HStack(alignment: .firstTextBaseline, spacing: 10) { time; name; Spacer(minLength: 4); mark }
                     }
                     PEmlBeads(rows: sections.today, hue: hue ?? .action)
                 }
@@ -215,7 +222,10 @@ struct PEmlekeztetokPage: View {
     private func openDebug(_ store: ReminderStore) async {
         guard !debugOpened else { return }
         debugOpened = true
-        if UserDefaults.standard.string(forKey: "pEmlState") == "empty" { for r in store.file.reminders { store.delete(r.id) } }
+        // only on the preview's sample store: this empties it
+        if UserDefaults.standard.string(forKey: "preview") != nil, UserDefaults.standard.string(forKey: "pEmlState") == "empty" {
+            for r in store.file.reminders { store.delete(r.id) }
+        }
         try? await Task.sleep(for: .seconds(0.8))
         switch UserDefaults.standard.string(forKey: "reminders") {
         case "edit":

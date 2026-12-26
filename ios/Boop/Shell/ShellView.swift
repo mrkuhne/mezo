@@ -297,7 +297,8 @@ struct ShellView: View {
                 router.cover = nil
                 capturing = false
                 account = false
-            } else if router.review {
+            } else if router.review || router.reminders == .page {
+                // the Emlékeztetők page is a cover too: the asked one opens when it closes
                 coverAfterCapture = asked
                 router.cover = nil
             }
@@ -320,11 +321,17 @@ struct ShellView: View {
         }
         .onChange(of: router.reminders) { _, asked in
             if asked != nil, HiddenAreas.isHidden(.emlekeztetok) { router.reminders = nil; return }
-            guard asked == .page, capturing || account else { return }
-            router.reminders = nil
-            capturing = false
-            account = false
-            reminderPageAfterSheet = true
+            guard asked == .page else { return }
+            if capturing || account {
+                router.reminders = nil
+                capturing = false
+                account = false
+                reminderPageAfterSheet = true
+            } else if router.cover != nil || router.review {
+                // another cover is up (a check-in, the evening close, the weekly review): the page waits for it
+                router.reminders = nil
+                reminderPageAfterSheet = true
+            }
         }
         .onAppear {
             // An old stored place (before the barless home) opens its room once; then the ring is the start again.

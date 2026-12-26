@@ -11,10 +11,11 @@ import BoopDesign
 enum EmlekeztetokDoor {
     @MainActor @ViewBuilder
     static func page(onClose: @escaping () -> Void) -> some View {
+        // a cover is its own presentation: it takes the app's light / dark choice like every other cover root
         if PorcelanLook.on {
-            PEmlekeztetokPage(onClose: onClose)
+            PEmlekeztetokPage(onClose: onClose).vkScheme()
         } else {
-            EmlekeztetokPage(onClose: onClose)
+            EmlekeztetokPage(onClose: onClose).vkScheme()
         }
     }
 
@@ -57,22 +58,44 @@ enum PEml {
     }
 }
 
+extension PEml {
+    /// The removed-notice of this look, in whole sentences (the old page's has a dash in the middle).
+    static func removedNotice(_ titles: [String]) -> String {
+        let names = titles.map { "„\($0)”" }.joined(separator: ", ")
+        return titles.count == 1
+            ? "Töröltem ezt az emlékeztetőt: \(names). A kiegészítő-csoportja már nincs meg."
+            : "Töröltem ezeket az emlékeztetőket: \(names). A kiegészítő-csoportjuk már nincs meg."
+    }
+
+    /// „Mind a 4 mai" / „Mind az 5 mai": the foot of Ma's card.
+    static func allToday(_ count: Int) -> String { "Mind \(PCWaitWords.article(count)) \(count) mai" }
+
+    /// Ma's card in one spoken sentence.
+    static func cardSpoken(total: Int, done: Int) -> String { "Emlékeztetők, ma \(total) emlékeztetőből \(done) kész" }
+}
+
 /// What the page's lead card says about today. Pure.
 enum ReminderLead: Equatable {
     /// No reminder exists yet.
     case empty
     /// Reminders exist, none rings today.
     case nothingToday
-    /// The first open one of today, and how many of today's are done.
-    case next(TodayRow, done: Int, total: Int)
+    /// The open one that rings next today, and how many of today's are done. `late`: every open one's time has
+    /// passed, so this is the earliest still open, not one that will ring.
+    case next(TodayRow, late: Bool, done: Int, total: Int)
     case allDone(total: Int)
 
-    static func of(_ s: ReminderSections, hasAny: Bool) -> ReminderLead {
+    static func of(_ s: ReminderSections, hasAny: Bool, now: Date, calendar: Calendar) -> ReminderLead {
         guard hasAny else { return .empty }
         guard !s.today.isEmpty else { return .nothingToday }
-        if let open = s.today.first(where: { !$0.done }) { return .next(open, done: s.doneCount, total: s.today.count) }
-        return .allDone(total: s.today.count)
+        let open = s.today.filter { !$0.done }.sorted { minutes($0) < minutes($1) }
+        guard let earliest = open.first else { return .allDone(total: s.today.count) }
+        let clock = calendar.component(.hour, from: now) * 60 + calendar.component(.minute, from: now)
+        let ahead = open.first { minutes($0) >= clock }
+        return .next(ahead ?? earliest, late: ahead == nil, done: s.doneCount, total: s.today.count)
     }
+
+    private static func minutes(_ row: TodayRow) -> Int { row.reminder.hour * 60 + row.reminder.minute }
 
     /// The card in one spoken sentence (its beads and icons are hidden from VoiceOver).
     static func spoken(_ lead: ReminderLead) -> String {
@@ -80,9 +103,9 @@ enum ReminderLead: Equatable {
         case .empty: "Még nincs emlékeztetőd."
         case .nothingToday: "Mára nincs emlékeztetőd."
         case .allDone(let total): "Mára mind megvan, \(total) emlékeztető."
-        case .next(let row, let done, let total):
-            "Következik: \(clockLabel(hour: row.reminder.hour, minute: row.reminder.minute)), \(row.reminder.title), "
-                + "\(PEml.spoken(row.reminder.strength)). Ma \(total) emlékeztetőből \(done) kész."
+        case .next(let row, let late, let done, let total):
+            "\(late ? "Még nyitva" : "Következik"): \(clockLabel(hour: row.reminder.hour, minute: row.reminder.minute)), "
+                + "\(row.reminder.title), \(PEml.spoken(row.reminder.strength)). Ma \(total) emlékeztetőből \(done) kész."
         }
     }
 }
@@ -104,7 +127,7 @@ struct PEmlBackPage<Content: View, Trailing: View>: View {
         PCPage(tab: .ma) {
             HStack(spacing: 10) {
                 PCRoundButton("chevron.left", label: "Vissza", size: 40, weight: .regular, action: onClose)
-                if !leads {
+                if !leads, !typeSize.isAccessibilitySize {
                     Text(title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                 }
@@ -113,7 +136,14 @@ struct PEmlBackPage<Content: View, Trailing: View>: View {
             }
             .frame(height: 48)
         } content: {
-            if leads, let scene { PCPageLead(title, scene: scene, height: 128) }
+            if leads, let scene {
+                PCPageLead(title, scene: scene, height: 128)
+            } else if typeSize.isAccessibilitySize {
+                // the bar cannot hold the title at the largest sizes: it gets its own line and may wrap
+                Text(title).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+            }
             content
         }
     }
@@ -124,10 +154,11 @@ struct PEmlBeads: View {
     let rows: [TodayRow]
     let hue: PCHue
     var body: some View {
-        HStack(spacing: 5) {
+        HStack(spacing: rows.count > 12 ? 2 : 5) {
             // the done ones first: the row fills from the left as the day goes
             ForEach(rows.filter(\.done) + rows.filter { !$0.done }) { row in
-                Capsule().fill(row.done ? hue.strong : PC.ink3.opacity(0.28)).frame(width: 18, height: 6)
+                // a bead narrows when there are many: the row never pushes its card wider
+                Capsule().fill(row.done ? hue.strong : PC.ink3.opacity(0.28)).frame(minWidth: 3, maxWidth: 18).frame(height: 6)
             }
         }
         .accessibilityHidden(true)

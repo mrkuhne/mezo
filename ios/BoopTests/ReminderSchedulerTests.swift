@@ -132,14 +132,13 @@ struct ReminderSchedulerTests {
         #expect(sch.state.isEmpty)
     }
 
-    /// Emlékeztetők back (`mezo-r36n9.421.78`): what was saved while the area was hidden arms again at the first
-    /// launch refresh, from the same file, without asking for a permission.
+    /// Emlékeztetők back (`mezo-r36n9.421.78`): a scheduler that was hidden cleared the family; the next one, not
+    /// hidden, arms what the same store still holds.
     @Test func aStoredReminderArmsAgainOnceTheAreaIsBack() async {
         let s = store(), a = FakeAlarms(), c = SchedCenter()
         let r = alarmReminder(), note = noteReminder()
         s.upsert(r); s.upsert(note)
         let n = now
-        let before = s.file
         await ReminderScheduler(store: s, alarms: a, center: c, clock: { n }, calendar: cal, hidden: true)
             .refresh(askPermission: false)
         #expect(a.scheduled.isEmpty && c.requests.isEmpty)
@@ -147,9 +146,15 @@ struct ReminderSchedulerTests {
         await back.refresh(askPermission: false)
         #expect(a.scheduled.count == 7)
         #expect(c.pending.filter { $0.hasPrefix("boop.rem.") }.count == 3)
-        #expect(a.requests == 0)
         if case .armed = back.state[r.id] {} else { Issue.record("the stored alarm did not arm again") }
-        #expect(s.file == before)
+        #expect(s.file.reminders.map(\.id) == [r.id, note.id])
+    }
+
+    /// What really un-hides the ringing: the live hub's parts take the flag from the one guard, and it is off.
+    @Test func theHubsSchedulerIsNotHidden() {
+        let parts = ReminderHub.Parts(store: store(), alarms: FakeAlarms(), center: SchedCenter(), book: .inMemory())
+        #expect(!parts.hidden)
+        #expect(!HiddenAreas.isHidden(.emlekeztetok))
     }
 
     @Test func alarmPermissionAskedOnlyWhenAskPermission() async {

@@ -6,6 +6,7 @@ import BoopDesign
 /// switch and its time or lead. The same settings and ranges as the last section of `EmlekeztetokPage`; every change
 /// is stored at once (`ReminderStore.setBuiltIn`), so the sheet has no save.
 struct PAtlasEmlekeztetoiSheet: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
     let store: ReminderStore
     let onClose: () -> Void
     private var calendar: Calendar { .current }
@@ -27,11 +28,11 @@ struct PAtlasEmlekeztetoiSheet: View {
                 slot("Délutáni kitöltés", "sun.haze.fill", b.afternoon) { s in set { $0.afternoon = s } }
             }
             PCTray {
-                lead("Zárjuk le a napot", "moon.fill", stepper: "Lefekvés előtt", on: b.closeEnabled,
+                lead("Zárjuk le a napot", "moon.fill", stepper: "Perc lefekvés előtt", on: b.closeEnabled,
                      minutes: b.closeMinutesBeforeBed, range: 15...180, step: 5,
                      setOn: { on in set { $0.closeEnabled = on } }, setMinutes: { m in set { $0.closeMinutesBeforeBed = m } })
                 PCRule(inset: 66)
-                lead("Lefekvés", "bed.double.fill", stepper: "A célidő előtt", on: b.bedtimeEnabled,
+                lead("Lefekvés", "bed.double.fill", stepper: "Perc a célidő előtt", on: b.bedtimeEnabled,
                      minutes: b.bedtimeMinutesBefore, range: 5...120, step: 5,
                      setOn: { on in set { $0.bedtimeEnabled = on } }, setMinutes: { m in set { $0.bedtimeMinutesBefore = m } })
             }
@@ -39,7 +40,8 @@ struct PAtlasEmlekeztetoiSheet: View {
         .environment(\.pcSkin, .ma)
     }
 
-    /// A nudge at a clock time: its switch, and the time while it is on.
+    /// A nudge at a clock time: its switch and its time. The time stays in reach while the nudge is off (fainter),
+    /// as on the old page.
     private func slot(_ title: String, _ symbol: String, _ slot: BoopReminderSettings.Slot,
                       _ change: @escaping (BoopReminderSettings.Slot) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -52,20 +54,19 @@ struct PAtlasEmlekeztetoiSheet: View {
             .tint(PC.action)
             .accessibilityLabel("\(title) be- és kikapcsolva")
             .sensoryFeedback(.selection, trigger: slot.enabled)
-            if slot.enabled {
-                DatePicker("\(title) ideje", selection: Binding(get: { clockDate(slot.hour, slot.minute) }, set: { d in
-                    let c = calendar.dateComponents([.hour, .minute], from: d)
-                    var n = slot; n.hour = c.hour ?? n.hour; n.minute = c.minute ?? n.minute; change(n)
-                }), displayedComponents: .hourAndMinute)
-                    .labelsHidden().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
-                    .padding(.leading, 50)
-                    .accessibilityLabel("\(title) ideje")
-            }
+            DatePicker("\(title) ideje", selection: Binding(get: { clockDate(slot.hour, slot.minute) }, set: { d in
+                let c = calendar.dateComponents([.hour, .minute], from: d)
+                var n = slot; n.hour = c.hour ?? n.hour; n.minute = c.minute ?? n.minute; change(n)
+            }), displayedComponents: .hourAndMinute)
+                .labelsHidden().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
+                .padding(.leading, 50)
+                .opacity(slot.enabled ? 1 : 0.5)
+                .accessibilityLabel("\(title) ideje")
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
 
-    /// A nudge some minutes before a moment of the evening: its switch, and the minutes while it is on.
+    /// A nudge some minutes before a moment of the evening: its switch and the minutes (fainter while it is off).
     private func lead(_ title: String, _ symbol: String, stepper: String, on: Bool, minutes: Int, range: ClosedRange<Int>, step: Int,
                       setOn: @escaping (Bool) -> Void, setMinutes: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -78,12 +79,21 @@ struct PAtlasEmlekeztetoiSheet: View {
             .tint(PC.action)
             .accessibilityLabel("\(title) be- és kikapcsolva")
             .sensoryFeedback(.selection, trigger: on)
-            if on {
-                PCStepper(label: stepper, value: "\(minutes) perc",
-                          onDown: { setMinutes(max(range.lowerBound, minutes - step)) },
-                          onUp: { setMinutes(min(range.upperBound, minutes + step)) })
-                    .accessibilityLabel("\(title): hány perccel korábban, \(minutes) perc")
+            // the unit is in the label, the value is the bare number: the row holds on the narrowest iPhone;
+            // at the largest text sizes the label takes its own line
+            let down = max(range.lowerBound, minutes - step), up = min(range.upperBound, minutes + step)
+            VStack(alignment: .leading, spacing: 0) {
+                if typeSize.isAccessibilitySize {
+                    Text(stepper).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 16).padding(.top, 12)
+                }
+                PCStepper(label: typeSize.isAccessibilitySize ? "" : stepper, value: "\(minutes)",
+                          onDown: { if down != minutes { setMinutes(down) } },
+                          onUp: { if up != minutes { setMinutes(up) } })
             }
+            .opacity(on ? 1 : 0.5)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("\(title): \(minutes) perccel korábban")
         }
         .padding(.horizontal, 16).padding(.vertical, 10)
     }
@@ -122,9 +132,10 @@ struct PEmlekeztetoInfoSheet: View {
 
     /// The icon of a footer line, by what it is about.
     static func symbol(_ line: String) -> String {
-        if line.hasPrefix("A telepítés") { return "calendar" }
-        if line.hasPrefix("Előre beállítva") { return "clock.arrow.circlepath" }
-        return "alarm.fill"
+        // three different pictures: the clay clock would otherwise stand on two rows
+        if line.hasPrefix("A telepítés") { return "info" }
+        if line.hasPrefix("Előre beállítva") { return "calendar" }
+        return "bell.fill"
     }
 
     /// The footer's words as a whole sentence: no dash in the middle, a full stop at the end.
@@ -142,6 +153,7 @@ struct PMaEmlekeztetokCard: View {
     let now: Date
     let onOpen: () -> Void
     @State private var ticked = 0
+    @Environment(\.dynamicTypeSize) private var typeSize
     private var calendar: Calendar { .current }
 
     /// Whether Ma shows the card today.
@@ -159,9 +171,11 @@ struct PMaEmlekeztetokCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Button(action: onOpen) {
                         HStack(spacing: 10) {
+                            // the title keeps its width: the beads narrow, and leave at the largest text sizes
                             Text("Emlékeztetők").font(PCFont.tile).foregroundStyle(PC.ink)
+                                .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                             Spacer(minLength: 4)
-                            PEmlBeads(rows: sections.today, hue: PEml.lead ?? .action)
+                            if !typeSize.isAccessibilitySize { PEmlBeads(rows: sections.today, hue: PEml.lead ?? .action) }
                             Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
                         }
                         .padding(.horizontal, PC.tilePadding).padding(.top, 16).padding(.bottom, 8)
@@ -169,7 +183,7 @@ struct PMaEmlekeztetokCard: View {
                     }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("Emlékeztetők, \(sections.today.count)-ből \(sections.doneCount) kész")
+                    .accessibilityLabel(PEml.cardSpoken(total: sections.today.count, done: sections.doneCount))
                     .accessibilityHint("Megnyitja az emlékeztetők oldalát")
                     ForEach(Array(sections.today.prefix(3).enumerated()), id: \.element.id) { i, row in
                         if i > 0 { PCRule(inset: 68) }
@@ -182,7 +196,7 @@ struct PMaEmlekeztetokCard: View {
                         PCRule(inset: 16)
                         Button(action: onOpen) {
                             // the rows past the third may be done ones: "még N" would read as N left to do
-                            Text("Mind a \(sections.today.count) mai").font(PCFont.label).foregroundStyle(PC.actionText)
+                            Text(PEml.allToday(sections.today.count)).font(PCFont.label).foregroundStyle(PC.actionText)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .padding(.horizontal, PC.tilePadding)
                                 .contentShape(Rectangle())

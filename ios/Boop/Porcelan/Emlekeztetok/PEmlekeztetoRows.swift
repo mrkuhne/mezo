@@ -160,10 +160,8 @@ struct PEmlArmLine: View {
 
     var body: some View {
         if let text, let state {
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: 10) { line(text); settings(state) }
-                VStack(alignment: .leading, spacing: 6) { line(text); settings(state) }
-            }
+            // the sentence, then the way to the system's settings under it (a side-by-side fit gave a wrong height)
+            VStack(alignment: .leading, spacing: 6) { line(text); settings(state) }
         }
     }
 
@@ -177,6 +175,7 @@ struct PEmlArmLine: View {
                 Text("Beállítások").font(PCFont.label).foregroundStyle(PC.actionText)
                     .padding(.horizontal, 12).frame(minHeight: 32)
                     .background { PCRaised(radius: 16) }
+                    .frame(minHeight: 44).contentShape(Rectangle())
             }
             .buttonStyle(PCPress())
         }

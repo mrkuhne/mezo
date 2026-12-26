@@ -45,7 +45,7 @@ final class ReminderScheduler {
     /// Signed out (or handed over): no refresh arms anything any more; only the clear still runs.
     @ObservationIgnored private(set) var retired = false
 
-    /// Emlékeztetők is hidden (`mezo-r36n9.288.3`): a refresh arms nothing and clears what this family armed before;
+    /// True while Emlékeztetők is a hidden area (`mezo-r36n9.288.3`; not since `mezo-r36n9.421.78`): a refresh arms nothing and clears what this family armed before;
     /// the reminders stay stored and come back when the area does.
     @ObservationIgnored private let hidden: Bool
 

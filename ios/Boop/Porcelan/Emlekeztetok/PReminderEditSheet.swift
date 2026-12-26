@@ -65,6 +65,8 @@ struct PReminderEditSheet: View {
                 }
             }
             .accessibilityElement(children: .combine)
+            // the name is the group's; the note is his, and it is the notification's second line
+            PCFieldTray { PCField("Megjegyzés", text: $draft.note, prompt: "nem kötelező", last: true) }
         } else {
             PCFieldTray {
                 PCField("Mire szóljak?", text: $draft.title, prompt: "pl. Esti magnézium")

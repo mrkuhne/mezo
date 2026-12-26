@@ -189,24 +189,57 @@ struct ReminderPresentationTests {
 
     // MARK: the new look's lead card (`mezo-r36n9.421.78`)
 
+    /// At 10:00 the open 7:00 one has already rung: the lead is the one that rings next, the 21:00 one.
     @Test func leadSaysWhatRingsNext() {
         let a = Reminder(title: "Reggel", hour: 7, minute: 0, repeats: .daily)
         let b = Reminder(title: "Este", hour: 21, minute: 0, repeats: .daily, strength: .alarm)
         var f = ReminderFile(reminders: [a, b])
-        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true)
-                == .next(TodayRow(reminder: a, key: "\(a.id.uuidString)|\(day)", done: false), done: 0, total: 2))
-        f.done = ["\(a.id.uuidString)|\(day)"]
-        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true)
-                == .next(TodayRow(reminder: b, key: "\(b.id.uuidString)|\(day)", done: false), done: 1, total: 2))
-        f.done.insert("\(b.id.uuidString)|\(day)")
-        #expect(ReminderLead.of(reminderSections(f, now: now, calendar: cal), hasAny: true) == .allDone(total: 2))
+        func row(_ r: Reminder) -> TodayRow { TodayRow(reminder: r, key: "\(r.id.uuidString)|\(day)", done: false) }
+        func lead(at hour: Int) -> ReminderLead {
+            let t = cal.date(from: DateComponents(year: 2026, month: 11, day: 26, hour: hour))!
+            return ReminderLead.of(reminderSections(f, now: t, calendar: cal), hasAny: true, now: t, calendar: cal)
+        }
+        #expect(lead(at: 6) == .next(row(a), late: false, done: 0, total: 2))
+        #expect(lead(at: 10) == .next(row(b), late: false, done: 0, total: 2))
+        // past the last one: the earliest still open, said as open, not as coming
+        #expect(lead(at: 22) == .next(row(a), late: true, done: 0, total: 2))
+        f.done = ["\(b.id.uuidString)|\(day)"]
+        #expect(lead(at: 10) == .next(row(a), late: true, done: 1, total: 2))
+        f.done.insert("\(a.id.uuidString)|\(day)")
+        #expect(lead(at: 10) == .allDone(total: 2))
+        #expect(ReminderLead.spoken(.next(row(b), late: false, done: 0, total: 2))
+                == "Következik: 21:00, Este, ébresztő. Ma 2 emlékeztetőből 0 kész.")
+        #expect(ReminderLead.spoken(.next(row(a), late: true, done: 1, total: 2)).hasPrefix("Még nyitva: 7:00, Reggel, "))
     }
 
     @Test func leadOfAQuietDayAndOfNoReminders() {
         let later = Reminder(title: "Vérvétel", hour: 9, minute: 30, repeats: .once("2026-12-02"))
-        #expect(ReminderLead.of(reminderSections(ReminderFile(reminders: [later]), now: now, calendar: cal), hasAny: true) == .nothingToday)
-        #expect(ReminderLead.of(reminderSections(ReminderFile(), now: now, calendar: cal), hasAny: false) == .empty)
+        #expect(ReminderLead.of(reminderSections(ReminderFile(reminders: [later]), now: now, calendar: cal), hasAny: true,
+                                now: now, calendar: cal) == .nothingToday)
+        #expect(ReminderLead.of(reminderSections(ReminderFile(), now: now, calendar: cal), hasAny: false, now: now, calendar: cal) == .empty)
         #expect(ReminderLead.spoken(.allDone(total: 3)) == "Mára mind megvan, 3 emlékeztető.")
+    }
+
+    /// The new look's own sentences: whole ones, the right article, no suffix glued to a number.
+    @Test func theNewLooksWords() {
+        #expect(PEml.removedNotice(["Vitamin"]) == "Töröltem ezt az emlékeztetőt: „Vitamin”. A kiegészítő-csoportja már nincs meg.")
+        #expect(PEml.removedNotice(["A", "B"]) == "Töröltem ezeket az emlékeztetőket: „A”, „B”. A kiegészítő-csoportjuk már nincs meg.")
+        #expect(PEml.allToday(4) == "Mind a 4 mai")
+        #expect(PEml.allToday(5) == "Mind az 5 mai")
+        #expect(PEml.cardSpoken(total: 3, done: 1) == "Emlékeztetők, ma 3 emlékeztetőből 1 kész")
+    }
+
+    /// The notes sheet turns each footer line into a sentence with its own picture.
+    @Test func theNotesSheetsLines() {
+        let expiry = cal.date(byAdding: .day, value: 3, to: now)
+        let horizon = ArmHorizon(alarms: cal.date(byAdding: .day, value: 6, to: now), notifications: cal.date(byAdding: .day, value: 2, to: now))
+        let lines = ReminderFooter.build(expiry: expiry, horizon: horizon, now: now, calendar: cal).lines
+        #expect(lines.count == 3)
+        #expect(Set(lines.map(PEmlekeztetoInfoSheet.symbol)) == ["bell.fill", "info", "calendar"])
+        for line in lines {
+            let s = PEmlekeztetoInfoSheet.sentence(line)
+            #expect(s.hasSuffix(".") && !s.contains(" — "))
+        }
     }
 
     @Test func routeIgnoresTheQuery() {
