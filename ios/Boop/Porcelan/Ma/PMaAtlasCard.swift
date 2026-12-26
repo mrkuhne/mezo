@@ -2,67 +2,71 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Atlas on Ma (owner, 2026-12-17): the morning message and the review of yesterday share ONE card — the left half opens
-// today's, the right half yesterday's. Each half is an object and one word; what Atlas wrote is behind the tap.
+// Atlas on Ma, variant B „Atlas mondja el" (mezo-r36n9.532): the page's one tinted card is Atlas saying the day in
+// one sentence, the morning figure beside it. The whole card opens his message; the review of yesterday, when there is
+// one, is the round button in the corner.
 
 struct PMaAtlasCard: View {
-    /// „Ma", or a past day's short date.
-    var todayWord = "Ma"
-    /// What the halves say aloud (the whole headline / preview that is no longer written).
-    let todaySpoken: String
-    /// nil = no review of yesterday: the morning half takes the whole card.
+    let headline: String
+    /// What the card says aloud (whose message, the headline and its time).
+    let spoken: String
+    /// nil = no review of yesterday.
     let yesterdaySpoken: String?
     let onToday: () -> Void
     let onYesterday: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        HStack(spacing: 0) {
-            half(todayWord, scene: "reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", spoken: todaySpoken,
-                 hint: "Megnyitja Atlas mai üzenetét", action: onToday)
-            if let yesterdaySpoken {
-                half("Tegnap", scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill", spoken: yesterdaySpoken,
-                     hint: "Megnyitja Atlas értékelését a tegnapi napról", action: onYesterday)
+        let big = typeSize.isAccessibilitySize
+        Button(action: onToday) {
+            HStack(alignment: .bottom, spacing: 8) {
+                if !big {
+                    PCFigureView("reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .recovery, height: 184, zoom: 1.2)
+                        .frame(width: 128)
+                        // the figure melts into the card instead of ending on a line
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                             startPoint: .top, endPoint: .bottom))
+                }
+                VStack(alignment: .leading, spacing: 12) {
+                    PCAtlasMark(size: 30).frame(height: 52)
+                    Text(headline).font(PCFont.display(28, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, 26)
+                .frame(maxHeight: .infinity, alignment: .center)
             }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-        .pcCard(padding: 0) {
-            PCRaised(tint: .recovery)
-            // the morning's light on one side, the evening's on the other, both in the page's own hue
-            LinearGradient(colors: [PCHue.recovery.strong.opacity(0.04), PCHue.recovery.strong.opacity(0.24)], startPoint: .topLeading, endPoint: .bottomTrailing)
-                .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-        }
-        // one Atlas mark between the two words: both halves are Atlas speaking
-        .overlay(alignment: yesterdaySpoken == nil ? .bottomTrailing : .bottom) {
-            PCAtlasMark(size: 30)
-                // a seat, so the gap between the two words does not show through the ring's open centre
-                .background(Circle().fill(PC.tile).padding(-3))
-                .padding(.bottom, 16).padding(.horizontal, yesterdaySpoken == nil ? 20 : 0).allowsHitTesting(false)
-        }
-        .padding(.top, 18)
-    }
-
-    /// A half is the person at that end of the day, standing behind the panel that carries the word.
-    private func half(_ title: String, scene: String, object: String, fallback: String, spoken: String, hint: String,
-                      action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                PCFigureView(scene, object: object, fallback: fallback, hue: .recovery, height: 168, zoom: 1.22)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, -18).padding(.bottom, -8)
-                Text(title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 13)
-                    .background { PCRaised(radius: PC.tileRadius - 6) }
-                    .padding(6)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.top, 14)
+            .frame(maxWidth: .infinity)
+            .pcCard {
+                PCRaised(tint: .recovery)
+                RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
+                               center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
+                    .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
-        .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(spoken)
-        .accessibilityHint(hint)
+        .accessibilityHint("Megnyitja Atlas üzenetét")
         .accessibilityAddTraits(.isButton)
+        .overlay(alignment: .topTrailing) {
+            if let yesterdaySpoken {
+                Button(action: onYesterday) {
+                    ZStack {
+                        PCSeatDisc(fill: PC.tile, size: 52)
+                        PCObject("pc-obj-tegnap", fallback: "sunset.fill", hue: .recovery, size: 40, plinth: false)
+                    }
+                    .frame(width: 52, height: 52).contentShape(Circle())
+                }
+                .buttonStyle(PCPress())
+                .padding(.top, 14).padding(.trailing, 4)
+                .accessibilityLabel(yesterdaySpoken)
+                .accessibilityHint("Megnyitja Atlas értékelését a tegnapi napról")
+            }
+        }
     }
 }
 

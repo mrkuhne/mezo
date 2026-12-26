@@ -4,8 +4,8 @@ import BoopDesign
 
 /// **Ma in Porcelán** (experiment mezo-r36n9.438): what do I need to know today? The same data, stores, section
 /// rule (`maSections`) and routes as `MaPage` — only the composition is new:
-/// Glance = the shared header, the Regeneráció dial on its plate with Terhelés and Alvás beside it, Atlas's verdict;
-/// Explore = the day's three doors (Étel, Mozgás, Egészség), habits, the Rutin, the experts, the day's timeline.
+/// Variant B (mezo-r36n9.532): Atlas's sentence leads, the three readings back it up; then what needs attention, the
+/// day's four doors (Étel, Mozgás, Egészség, Szokások), the Rutin, the experts and the door to the day's timeline.
 /// The selected day is the shell's (`PCChromeState.day`), so all five pages look at the same day.
 struct PMaPage: View {
     let onScore: (ScoreKind) -> Void
@@ -48,6 +48,7 @@ struct PMaPage: View {
     @State private var calendarOpen = false
     @State private var yesterdayOpen: DayReview?
     @State private var messageOpen = false
+    @State private var dayOpen = false
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -59,13 +60,24 @@ struct PMaPage: View {
             PCHeader(isToday: pastDay == nil, day: pastDay, onCalendar: { calendarOpen = true }, onSettings: openAccount,
                      onToday: { pick(nil) })
         } content: {
-            hero
-            if waiting { PMaSkeleton().transition(.opacity) }
-            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first, onOpen: openFirstStep) }
-            ForEach(sections, id: \.self) { section($0) }
-            if brief == nil, !waiting, pastDay == nil, problemNote == nil {
-                emptyTile(Self.previewLearning ?? napEmptyState(link))
+            if let brief {
+                atlasNote(brief)
+            } else if waiting {
+                PMaSkeleton().transition(.opacity)
+            } else {
+                // no brief, no sentence: what is wrong and what to do lead the page
+                section(.problem)
+                if pastDay == nil, problemNote == nil { emptyTile(Self.previewLearning ?? napEmptyState(link)) }
             }
+            readings
+            if brief != nil || waiting { section(.problem) }
+            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first, onOpen: openFirstStep) }
+            section(.tanulas)
+            doors
+            section(.rutinScene)
+            section(.rutinCard)
+            section(.szakertok)
+            section(.timeline)
         }
         .task(id: vitals != nil) { await vitals?.load() }
         .task { await loadFood() }
@@ -129,6 +141,9 @@ struct PMaPage: View {
                     .vkSheetStyle([.medium, .large])
             }
         }
+        .sheet(isPresented: $dayOpen) {
+            if let brief { PMaDaySheet(brief: brief).pcSheetStyle() }
+        }
         .sheet(item: $yesterdayOpen) { review in
             // „Atlas a tegnapodról" (Ma aloldalai, `mezo-r36n9.421.12`)
             PNapErtekelesSheet(review: review,
@@ -152,6 +167,10 @@ struct PMaPage: View {
         }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
+        // stills: `-pMaOpen menet` opens the day's timeline
+        .task(id: brief?.generatedAt) {
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "menet", brief != nil { dayOpen = true }
+        }
         .task(id: szokasok?.snapshot != nil) {
             if UserDefaults.standard.bool(forKey: "previewSzokasok"), szokasok?.snapshot != nil { szokasokRoom = true }
         }
@@ -189,12 +208,13 @@ struct PMaPage: View {
         return .live(0.5 + Double(min(load, 120) - rec) / 180)
     }
 
-    // MARK: - Hero: the three readings
+    // MARK: - The three readings
 
-    /// Terhelés · Regeneráció · Alvás in one row, three equal tiles (owner, 2026-12-17).
-    private var hero: some View {
+    /// Terhelés · Regeneráció · Alvás: three equal tiles in a row, rows under each other at the largest sizes.
+    private var readings: some View {
         let rings = dailyScores(brief)
-        return HStack(spacing: 10) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             ForEach(ScoreKind.allCases) { kind in
                 if let ring = rings.first(where: { $0.kind == kind }) { scoreTile(ring) }
             }
@@ -203,14 +223,22 @@ struct PMaPage: View {
     }
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
-        scoreButton(ring) {
-            VStack(spacing: 10) {
-                PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 94,
-                       valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
-                Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.75)
+        let dial = PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 62,
+                          valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
+        let name = Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+        return scoreButton(ring) {
+            Group {
+                if typeSize.isAccessibilitySize {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 14) { dial; name.fixedSize(); Spacer(minLength: 0) }
+                        VStack(spacing: 8) { dial; name.fixedSize(horizontal: false, vertical: true) }
+                    }
+                } else {
+                    VStack(spacing: 6) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 14).padding(.horizontal, 6)
+            .padding(.vertical, 10).padding(.horizontal, typeSize.isAccessibilitySize ? 14 : 6)
         }
     }
 
@@ -218,7 +246,6 @@ struct PMaPage: View {
     @ViewBuilder private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
         if pastDay != nil {
             label().background { PCPressed(radius: PC.tileRadius) }
-                .dynamicTypeSize(...DynamicTypeSize.xxLarge)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ring.accessibility)
         } else {
@@ -227,7 +254,6 @@ struct PMaPage: View {
             }
             .buttonStyle(PCPress())
             .vkZoomSource(ShellPage.score(ring.kind), radius: PC.tileRadius)
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(waiting ? "\(ring.kind.title), töltöm" : ring.accessibility)
             .accessibilityHint("Megnyitja a \(ring.kind.title) részleteit")
@@ -243,17 +269,20 @@ struct PMaPage: View {
                                  saved: rutin.saved, today: RutinHub.today())
     }
 
+    /// The shipping rule of what is there today; the order on the page is this variant's own.
     private var sections: [MaSection] {
-        let all = maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
+        maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil,
                    hasSzakertok: szakertok?.rowAvailable ?? false,
                    hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil,
                    hasReminders: PMaEmlekeztetokCard.visible(now: BoopClock.now()))
-        // Atlas's card always sits right under the readings (owner, 2026-12-17)
-        return all.filter { $0 == .boop } + all.filter { $0 != .boop }
     }
 
     @ViewBuilder private func section(_ s: MaSection) -> some View {
+        if sections.contains(s) { content(s) }
+    }
+
+    @ViewBuilder private func content(_ s: MaSection) -> some View {
         switch s {
         case .rutinCard:
             if let state = rutinState {
@@ -267,19 +296,11 @@ struct PMaPage: View {
             }
         case .problem:
             if let note = problemNote { problemBanner(note) }
-        case .boop:
-            if let brief { atlasNote(brief) }
         case .szakertok:
             if let szakertok { PMaSzakertokRow(store: szakertok) }
         case .emlekeztetok:
             // today's reminders with their ticks; the card opens the Emlékeztetők page (`mezo-r36n9.421.78`)
             PMaEmlekeztetokCard(now: BoopClock.now()) { RitmusRouter.shared.openReminders() }
-        case .szokasok:
-            if let szokasok {
-                PMaSzokasokCard(store: szokasok, onOpenRoom: { szokasokRoom = true },
-                               onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
-                               onOpenLog: { onRoom($0.room) })
-            }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
                 PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted)
@@ -293,21 +314,22 @@ struct PMaPage: View {
             if let o = evadStore?.overview {
                 PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene")
             }
-        case .napCarousel:
-            if let brief { dayDoors(brief) }
         case .timeline:
-            if let brief { PMaTimeline(entries: dayTimeline(brief), brief: brief) }
+            PMaDayDoor { dayOpen = true }
+        // the hero and the grid place these themselves
+        case .boop, .napCarousel, .szokasok:
+            EmptyView()
         }
     }
 
     // MARK: - Atlas's verdict
 
-    /// Today's message and the review of yesterday on one card, half and half (owner, 2026-12-17).
     private func atlasNote(_ brief: Brief) -> some View {
         let head = maiCopy(brief, .forma).headline
         let review = yesterdayReview
-        return PMaAtlasCard(todayWord: pastDay.map(Self.dayWord) ?? "Ma",
-                            todaySpoken: "Atlas \(pastDay == nil ? "mai" : "aznapi") üzenete\(head.isEmpty ? "" : ". " + head), \(maClock(brief.generatedAt))",
+        let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
+        return PMaAtlasCard(headline: head,
+                            spoken: "\(whose). \(head), \(maClock(brief.generatedAt))",
                             yesterdaySpoken: review.map { "Atlas a tegnapodról. \($0.preview)" },
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review })
     }
@@ -321,19 +343,42 @@ struct PMaPage: View {
         return dayReviews.review(for: dayReviews.yesterday)
     }
 
-    // MARK: - The day's doors: Étel, Mozgás, Egészség
+    // MARK: - The day's doors: Étel, Mozgás, Egészség, Szokások
 
-    private func dayDoors(_ brief: Brief) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: PC.gap))
-        return VStack(alignment: .leading, spacing: 14) {
-            PMaEtelDoor(day: brief.day, points: pastDay == nil ? kaja?.score : nil, onOpen: onEtel)
-            layout {
-                PMaMozgasDoor(brief: brief, today: pastDay == nil, onOpen: { onTab(.edzes) })
-                if pastDay == nil {
-                    PMaEgeszsegDoor(vitals: vitals, suly: suly, brief: morning?.brief, onOpen: { onTab(.test) })
+    private enum Door { case etel, mozgas, egeszseg, szokasok }
+
+    @ViewBuilder private var doors: some View {
+        let habits = sections.contains(.szokasok) ? szokasok : nil
+        let list: [Door] = (brief == nil ? [] : [.etel, .mozgas] + (pastDay == nil ? [.egeszseg] : []))
+            + (habits == nil ? [] : [.szokasok])
+        let columns = typeSize.isAccessibilitySize ? 1 : 2
+        if !list.isEmpty {
+            VStack(spacing: PC.gap) {
+                ForEach(Array(stride(from: 0, to: list.count, by: columns)), id: \.self) { start in
+                    HStack(alignment: .top, spacing: PC.gap) {
+                        ForEach(list[start..<min(start + columns, list.count)], id: \.self) { door($0) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
+                if let habits { PMaLancaidLine(store: habits) }
             }
-            .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    @ViewBuilder private func door(_ d: Door) -> some View {
+        switch d {
+        case .etel:
+            if let brief { PMaEtelTile(day: brief.day, points: pastDay == nil ? kaja?.score : nil, onOpen: onEtel) }
+        case .mozgas:
+            if let brief { PMaMozgasTile(brief: brief, today: pastDay == nil, onOpen: { onTab(.edzes) }) }
+        case .egeszseg:
+            PMaEgeszsegTile(vitals: vitals, suly: suly, brief: morning?.brief, onOpen: { onTab(.test) })
+        case .szokasok:
+            if let szokasok {
+                PMaSzokasokTile(store: szokasok, onOpenRoom: { szokasokRoom = true },
+                                onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
+                                onOpenLog: { onRoom($0.room) })
+            }
         }
     }
 
@@ -348,16 +393,19 @@ struct PMaPage: View {
     }
 
     private func problemBanner(_ note: String) -> some View {
-        HStack(spacing: 10) {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                                                  : AnyLayout(HStackLayout(spacing: 10))
+        return layout {
             Image(systemName: "wifi.exclamationmark").font(.subheadline.weight(.semibold)).foregroundStyle(PC.warmDeep).accessibilityHidden(true)
             Text(note).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
+            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
             Button("Újra") {
                 if pastDay != nil { Task { await loadPast() } } else { Task { await morning?.load(date: Date()) } }
             }
             .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
             .frame(minWidth: 44, minHeight: 44)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous).fill(PC.warmSoft))
     }
