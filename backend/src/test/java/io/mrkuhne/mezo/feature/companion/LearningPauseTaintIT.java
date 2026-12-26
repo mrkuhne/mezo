@@ -27,6 +27,8 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
@@ -158,16 +160,30 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
 
     @Test
     void anOldJournalAndDecisionEditedDuringAPause_neverFeedTheWeeklyReviewContextOrTheCharacterDetectors() {
+        assertOldRowsEditedDuringAPauseStayOut(Instant.now());
+    }
+
+    /** 00:17 in Budapest, winter and summer: the pause that started an hour ago began on the previous local day. */
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-12-24T23:17:00Z", "2026-06-24T22:17:00Z"})
+    void anOldJournalAndDecisionEditedDuringAPause_staysOutInTheFirstHourAfterLocalMidnight(String now) {
+        assertOldRowsEditedDuringAPauseStayOut(Instant.parse(now));
+    }
+
+    private void assertOldRowsEditedDuringAPauseStayOut(Instant now) {
         UUID owner = users.createUser().getId();
-        LocalDate day = LocalDate.now().minusDays(1);
-        Instant now = Instant.now();
+        LocalDate today = now.atZone(LearningPauseService.ZONE).toLocalDate();
+        // the rows belong to the day BEFORE the one the pause starts on: a day the pause touches is dropped whole, which
+        // would hide the taint (and the control row) - an hour after midnight that day is already "yesterday"
+        Instant pauseStart = now.minus(1, ChronoUnit.HOURS);
+        LocalDate day = pauseStart.atZone(LearningPauseService.ZONE).toLocalDate().minusDays(1);
         var entry = journal.createEntry(owner, day, "Egyszeru nap, semmi extra.", "quickinput");
         var decision = journal.createDecision(owner, day, "Egyszeru dontes arrol hogy mit fozzek.", day.plusDays(7), "ctx");
         var control = journal.createEntry(owner, day, "Kontroll bejegyzes a tavaszi kirandulasrol.", "quickinput");
         for (UUID id : List.of(entry.getId(), decision.getId(), control.getId())) {
             backdater.backdate(id == decision.getId() ? "decision_entry" : "journal_entry", id, now.minus(5, ChronoUnit.HOURS));
         }
-        LearningPauseEntity pause = pauses.open(owner, now.minus(1, ChronoUnit.HOURS));
+        LearningPauseEntity pause = pauses.open(owner, pauseStart);
         jdbc.update("update journal_entry set text = 'Titkos kajaktura a Balatonon szunet kozben' where id = ?", entry.getId());
         jdbc.update("update decision_entry set decision_text = 'Titkos dontes a hajovasarlasrol szunet kozben' where id = ?",
                 decision.getId());
@@ -179,7 +195,7 @@ class LearningPauseTaintIT extends AbstractIntegrationTest {
                 weekStart.plusDays(7).atStartOfDay(LearningPauseService.ZONE).toInstant());
         assertThat(ctx).contains("tavaszi kirandulas").doesNotContain("kajaktura").doesNotContain("hajovasarlas");
 
-        var input = signalReads.gather(owner, LocalDate.now());
+        var input = signalReads.gather(owner, today);
         assertThat(input.journalTexts().values().stream().flatMap(List::stream).toList())
                 .anyMatch(t -> t.contains("tavaszi")).noneMatch(t -> t.contains("kajaktura"));
         assertThat(input.trend().decisions()).extracting(d -> d.textPreview()).noneMatch(t -> t != null && t.contains("hajovasarlas"));
