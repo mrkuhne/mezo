@@ -86,7 +86,9 @@ struct PEmlTodayRow: View {
                         Spacer(minLength: 4)
                         PEmlStrengthMark(reminder: r).opacity(row.done ? 0.5 : 1)
                     }
-                    .frame(minHeight: 44)
+                    // its own height whatever it is offered: a `minHeight` frame alone gives way under a tall
+                    // neighbour (the arm line at the largest text) and the words run over it
+                    .frame(minHeight: 44).fixedSize(horizontal: false, vertical: true)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
@@ -134,7 +136,7 @@ struct PEmlListRow: View {
                         Spacer(minLength: 4)
                         PEmlStrengthMark(reminder: r).opacity(r.enabled ? 1 : 0.45)
                     }
-                    .frame(minHeight: 48)
+                    .frame(minHeight: 48).fixedSize(horizontal: false, vertical: true)   // as the today row
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())

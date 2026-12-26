@@ -139,8 +139,8 @@ struct PEmlBackPage<Content: View, Trailing: View>: View {
             if leads, let scene {
                 PCPageLead(title, scene: scene, height: 128)
             } else if typeSize.isAccessibilitySize {
-                // the bar cannot hold the title at the largest sizes: it gets its own line and may wrap
-                Text(title).font(PCFont.group).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                // the bar cannot hold the title at the largest sizes: it gets its own line (one word: it shrinks, never breaks)
+                Text(title).font(PCFont.group).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.5)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
             }
