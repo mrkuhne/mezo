@@ -58,4 +58,16 @@ struct EvesTervKitTests {
         #expect(evesBolBol(90) == "ből")
     }
 
+
+    @Test func datesReadTheHungarianWay() {
+        #expect(evesDate("2026-09-21") == "szept. 21.")
+    }
+
+    @Test func articlesFollowTheSound() {
+        #expect(evesNumArticle(1) == "az")
+        #expect(evesNumArticle(5) == "az")
+        #expect(evesNumArticle(52) == "az")
+        #expect(evesNumArticle(8) == "a")
+        #expect(evesNumArticle(10) == "a")
+    }
 }

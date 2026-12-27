@@ -6,42 +6,7 @@ import BoopDesign
 // that keeps the old call sites' point sizes as a starting point, the card with its quiet title, the empty line and a
 // sentence-case label. Nothing here is a new visual idea — it is the kit's tokens in the builder's shape.
 
-/// Maps a design point size onto a Dynamic Type text style (system font, sentence-case labels; no serif, no Outfit).
-private struct PlanScaledFont: ViewModifier {
-    let size: CGFloat
-    let weight: Font.Weight
-    let design: Font.Design
-
-    private var style: Font.TextStyle {
-        // The old all-caps mono labels (9–11 pt) become sentence-case footnotes.
-        let s = design == .monospaced && size < 12 ? size + 2 : size
-        switch s {
-        case ..<10.5: return .caption2
-        case ..<12.5: return .caption
-        case ..<14: return .footnote
-        case ..<15.5: return .subheadline
-        case ..<17: return .callout
-        case ..<18.5: return .headline
-        case ..<21: return .title3
-        case ..<26: return .title2
-        case ..<32: return .title
-        default: return .largeTitle
-        }
-    }
-
-    func body(content: Content) -> some View {
-        let d: Font.Design = size >= 19 ? .rounded : .default
-        content
-            .font(.system(style, design: design == .monospaced ? .default : d).weight(weight == .regular && size >= 19 ? .semibold : weight))
-            .monospacedDigit()
-    }
-}
-
 extension View {
-    /// A Dynamic Type system font picked by the old design size.
-    func planFont(_ size: CGFloat, _ weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
-        modifier(PlanScaledFont(size: size, weight: weight, design: design))
-    }
 }
 
 /// The builder's accents in the training hue.

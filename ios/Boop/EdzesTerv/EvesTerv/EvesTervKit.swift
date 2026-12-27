@@ -58,11 +58,6 @@ private func evesDay(_ ymd: String) -> Date? {
     return evesCalendar.date(from: DateComponents(year: p.year, month: p.month, day: p.day))
 }
 
-private func evesString(_ d: Date) -> String {
-    let c = evesCalendar.dateComponents([.year, .month, .day], from: d)
-    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-}
-
 /// Days from `from` to `to` (both `yyyy-MM-dd`).
 func evesDays(from: String, to: String) -> Int? {
     guard let a = evesDay(from), let b = evesDay(to) else { return nil }
@@ -73,21 +68,6 @@ func evesDays(from: String, to: String) -> Int? {
 func evesWeek(of ymd: String, start: String) -> Int? {
     guard let d = evesDays(from: start, to: ymd) else { return nil }
     return Int((Double(d) / 7).rounded(.down)) + 1
-}
-
-/// `ymd` moved by whole days.
-func evesAdding(days: Int, to ymd: String) -> String? {
-    guard let d = evesDay(ymd), let moved = evesCalendar.date(byAdding: .day, value: days, to: d) else { return nil }
-    return evesString(moved)
-}
-
-/// The Monday on/after today, `yyyy-MM-dd` (the earliest start a new plan may have).
-func evesTodayMonday(_ today: Date, calendar: Calendar = .current) -> String {
-    let start = calendar.startOfDay(for: today)
-    let weekday = calendar.component(.weekday, from: start) // 1 = Sunday, 2 = Monday
-    let monday = calendar.date(byAdding: .day, value: (2 - weekday + 7) % 7, to: start) ?? start
-    let c = calendar.dateComponents([.year, .month, .day], from: monday)
-    return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
 }
 
 // MARK: - The strip

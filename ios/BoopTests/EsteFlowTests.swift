@@ -376,6 +376,24 @@ final class EsteFlowTests {
         #expect(p.eveningCheckIn?.values == [:] && p.eveningCheckIn?.askedItems == ["energy", "mood", "stress"])
         #expect(p.eveningCheckIn?.quickExit == true)
     }
+
+    @Test func typedJournalSentWithoutTranscription() async throws {
+        let env = environment()
+        let f = try await flow(env)
+        f.pickBalance(8)
+        f.typed("  Este fáradt voltam.  ")
+        await f.closeDay()
+        let journal = try #require(await sender.sent.first { $0.kind == .journal })
+        #expect(await !sender.sent.contains { $0.kind == .voice })
+        #expect(try JSONDecoder().decode(JournalPayload.self, from: journal.payload).text == "Este fáradt voltam.")
+        #expect(env.ledger.ledger(for: date).journal.first?.text == "Este fáradt voltam.")
+        #expect(f.journalQuote == .text("Este fáradt voltam."))
+    }
+
+    @Test func emptyTypedTextIsNotSaved() async throws {
+        let f = EsteFlow(env: environment(), brief: nil)
+        #expect(!f.typed("   "))
+    }
 }
 
 private extension JSONDecoder {

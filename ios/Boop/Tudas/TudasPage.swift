@@ -5,34 +5,6 @@ import BoopDesign
 // „Mit tud rólam Boop” (mezo-r36n9.319) — the shelves page: „Így ismerlek”, the „Igaz még?” review entry, fresh / most
 // used shelves, one shelf of group tiles per topic, „Még nem kellett” and the people. Look = spike rounds 2–3.
 
-/// The row in the account sheet and the chat settings that opens the page full-screen.
-struct TudasEntryRow: View {
-    @Environment(TudasStore.self) private var store: TudasStore?
-    @State private var open = false
-
-    var body: some View {
-        if store != nil {
-            Button { open = true } label: {
-                HStack(spacing: 12) {
-                    VKGlossIcon(symbol: "brain", hue: VK.alvas, size: 22, art: "ikon-memory")
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Mit tud rólam Boop").font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                        Text("Amit megjegyeztem rólad, és hol használom").font(.footnote).foregroundStyle(VK.ink2)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink3)
-                }
-                .padding(.horizontal, 16).padding(.vertical, 14)
-                .background { VKCardBackground(radius: 20) }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .fullScreenCover(isPresented: $open) { TudasScreen() }
-        }
-    }
-}
-
 /// Which group the deck shows, and on which fact it opens.
 struct TudasDeckTarget: Equatable {
     let groupID: String

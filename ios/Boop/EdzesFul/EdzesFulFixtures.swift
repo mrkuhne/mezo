@@ -93,28 +93,23 @@ enum EdzesFulFixture {
 /// The spike's stand-in for the tab while `-edzesFul` is set: every page of round 2 reachable by tapping.
 struct EdzesFulFixtureTab: View {
     let variant: String
-    @State private var layer: String?
     @State private var calendar = false
     @State private var selected = 3
 
     var body: some View {
         ZStack {
             let actions = EdzesFulActions(
-                openMezo: {}, buildOrStart: {}, customWorkout: { layer = "custom" },
+                openMezo: {}, buildOrStart: {}, customWorkout: {},
                 calendar: { calendar = true },
                 // only the fixture's own week (7–13 Dec); the Porcelán page's pull of the real today is ignored
                 pickDay: { d in if d.hasPrefix("2026-12-"), let n = Int(d.suffix(2)), (7...13).contains(n) { selected = n - 7 } })
             let model = EdzesFulFixture.model(variant, selected: variant == "past" ? 1 : selected)
             PEdzesView(model: model, actions: actions)
         }
-        .navigationDestination(item: $layer) { _ in
-            EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()
-        }
         .sheet(isPresented: $calendar) {
             PCCalendarSheet(selected: Date(), hue: .load, marks: [], latest: nil) { _ in calendar = false }.pcSheetStyle()
         }
         .onAppear {
-            if ["plan", "custom"].contains(variant) { layer = variant }
             if variant == "calendar" { calendar = true }
         }
     }

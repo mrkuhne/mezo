@@ -216,8 +216,6 @@ struct BoopTabView: View {
         .sheet(isPresented: $settings) {
             if let chat {
                 PChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.pcSheetStyle([.large])
-            } else if let chat {
-                ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large])
             }
         }
         .nkToast($toast)

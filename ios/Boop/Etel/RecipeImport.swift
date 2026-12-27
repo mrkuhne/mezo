@@ -98,9 +98,6 @@ struct RecipeReview: Equatable {
 
     // MARK: what the screen shows
 
-    /// Rows still waiting for the owner's look — what the header counts; it reaches zero as he goes. An unmatched row
-    /// needs no look (it is left out and says so).
-    var toReviewCount: Int { pendingConfirmation.count }
     /// Rows that matched nothing and were not taken out by the owner: they are not in the saved recipe.
     var unmatchedLeftOut: [ReviewLine] { lines.filter { !$0.isMatched && !$0.removed } }
     /// A large share of the recipe is left out, so its numbers and score would look authoritative and be wrong: the owner
@@ -303,26 +300,7 @@ func reviewRowFace(_ l: ReviewLine) -> ReviewRowFace {
     }
 }
 
-/// The summary over the rows, as pills: how many, how many wait for him, how many are not in the pantry.
-func reviewSummaryPills(_ review: RecipeReview) -> [ReviewRowFace.Pill] {
-    let inPlay = review.lines.filter { !$0.removed }.count
-    let waiting = review.toReviewCount, missing = review.unmatchedLeftOut.count
-    var out: [ReviewRowFace.Pill] = [.init(text: "\(inPlay) hozzávaló", tone: .plain)]
-    if waiting > 0 { out.append(.init(text: "\(waiting) megerősítésre vár", tone: .warn)) }
-    if missing > 0 { out.append(.init(text: "\(missing) nincs a kamrádban", tone: .muted)) }
-    if waiting == 0 && missing == 0 && inPlay > 0 { out.append(.init(text: "mind a kamrádból", tone: .hue, glyph: "check-sage")) }
-    return out
-}
-
 // MARK: - Allergens on the review (before the save, not after)
-
-/// One allergen the owner watches that some rows of the draft contain (or may contain).
-struct ReviewAllergenWarning: Equatable, Identifiable {
-    let text: String
-    let severity: SensitivityRules.Badge.Severity
-    let lineNames: [String]
-    var id: String { text }
-}
 
 /// The badges of one row against the owner's profile (silence when the row says nothing; `reviewNoDataLines` names it).
 func reviewLineBadges(_ line: ReviewLine, profile: SensitivityProfile?) -> [DraftBadge] {
@@ -331,22 +309,6 @@ func reviewLineBadges(_ line: ReviewLine, profile: SensitivityProfile?) -> [Draf
         DraftBadge(text: "\(allergenName($0.key ?? "")) · \($0.text)",
                    tone: $0.severity == .block ? .stop : ($0.severity == .warn ? .warn : .notice))
     }
-}
-
-/// What the owner's rules find in the rows still in the draft, grouped by what they found.
-func reviewAllergenWarnings(_ review: RecipeReview, profile: SensitivityProfile?) -> [ReviewAllergenWarning] {
-    guard let profile else { return [] }
-    var groups: [String: (severity: SensitivityRules.Badge.Severity, names: [String])] = [:]
-    var order: [String] = []
-    for l in review.lines where !l.removed {
-        guard let map = l.line.allergens else { continue }
-        for b in SensitivityRules.badges(allergens: map, profile: profile) where b.severity != .noData {
-            let text = "\(allergenName(b.key ?? "")) · \(b.text)"
-            if groups[text] == nil { order.append(text); groups[text] = (b.severity, []) }
-            groups[text]?.names.append(l.line.name)
-        }
-    }
-    return order.compactMap { t in groups[t].map { ReviewAllergenWarning(text: t, severity: $0.severity, lineNames: $0.names) } }
 }
 
 /// The rows that tell nothing about allergens (matched nothing, or a food with no declared states) — said out loud, never

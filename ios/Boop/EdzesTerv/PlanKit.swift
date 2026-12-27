@@ -11,14 +11,6 @@ let planHue = Hue.mozgas
 /// Still read by the Mezociklus and Éves terv pages outside this step; same colours as `PlanInk`.
 let planWarn = VK.terheles2
 
-func planTierColor(_ tier: MuscleTier) -> Color {
-    switch tier {
-    case .emphasize: PlanInk.accent
-    case .grow: VK.regen2
-    case .maintain: VK.ink2
-    }
-}
-
 /// The failure in his words.
 func planErrorText(_ error: PlanFetchError) -> String {
     switch error {

@@ -123,23 +123,22 @@ struct RecipeImportReviewTests {
             ImportedLine(name: "Feta sajt", amount: 100, unit: "g", catalogId: feta, confidence: 1, needsReview: false, allergens: ["milk": .contains]),
             line("Csirkemell", 400, catalog: chicken),                     // matched, but its food declares nothing
             line("Kapor", 1, "csokor", catalog: nil, confidence: 0, review: true)]))
-        let warnings = reviewAllergenWarnings(r, profile: milkProfile())
-        #expect(warnings.count == 1)
-        #expect(warnings[0].text.contains("Tej") && warnings[0].text.contains("tartalmazza"))
-        #expect(warnings[0].lineNames == ["Feta sajt"])
-        #expect(reviewLineBadges(r.lines[0], profile: milkProfile()).count == 1)
+        // said on the ingredient itself, and only there
+        let badges = reviewLineBadges(r.lines[0], profile: milkProfile())
+        #expect(badges.count == 1 && badges[0].text.contains("Tej") && badges[0].text.contains("tartalmazza"))
+        #expect(r.lines.dropFirst().allSatisfy { reviewLineBadges($0, profile: milkProfile()).isEmpty })
         // no data is said, never read as free: the row with no declared states and the unmatched row
         #expect(reviewNoDataLines(r, profile: milkProfile()) == ["Csirkemell", "Kapor"])
         // an owner with no allergen rules sees nothing about allergens
-        #expect(reviewAllergenWarnings(r, profile: nil).isEmpty && reviewNoDataLines(r, profile: nil).isEmpty)
+        #expect(reviewLineBadges(r.lines[0], profile: nil).isEmpty && reviewNoDataLines(r, profile: nil).isEmpty)
     }
 
     @Test func theHeaderCountReachesZeroAndIgnoresUnmatchedRows() {
         var r = RecipeReview(draft: draft([line("Feta", 100, catalog: feta, confidence: 0.5, review: true),
                                            line("Kapor", 1, "csokor", catalog: nil, confidence: 0, review: true)]))
-        #expect(r.toReviewCount == 1)
+        #expect(r.pendingConfirmation.count == 1)
         r.confirm(r.lines[0].id)
-        #expect(r.toReviewCount == 0)
+        #expect(r.pendingConfirmation.count == 0)
     }
 
     @Test func anAmountOfZeroOrLessIsNotAccepted() {
@@ -209,5 +208,13 @@ struct RecipeImportReviewTests {
         r.acknowledgeLeftOut()
         r.restore(gone)                      // back to 3: the warning must not reappear already ticked
         #expect(!r.leftOutAcknowledged && !r.canSave)
+    }
+
+    @Test func anAbsentAllergenKeyNeverReadsAsFree() {
+        let profile = SensitivityProfile(items: [SensitivityItem(key: "milk", level: .intolerance, note: nil)], novaRule: NovaRule(enabled: false, maxLevel: 4))
+        let unknown = Recipe(id: UUID(), name: "Zabkása", category: "breakfast", servings: 1, macros: Macros(kcal: 1, p: 1, c: 1, f: 1), allergens: [:])
+        #expect(recipeBadges(unknown, profile: profile).isEmpty)           // a row stays quiet…
+        let milk = Recipe(id: UUID(), name: "Túrós", category: "breakfast", servings: 1, macros: Macros(kcal: 1, p: 1, c: 1, f: 1), allergens: ["milk": .contains])
+        #expect(recipeBadges(milk, profile: profile).first?.text.contains("Tej") == true)
     }
 }

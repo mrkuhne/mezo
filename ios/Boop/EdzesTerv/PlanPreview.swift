@@ -23,15 +23,12 @@ import BoopDesign
 //                                          only hinge and whose back only rows: Combhajlító + Hát hints, Mell silent
 //                                          (Tartás); why: the „miért?" open, added: the leg curl taken, none: no hint
 //                                          block just created, with „Mégsem, eldobom")
-//   -previewEvesTerv YES                   the Éves terv (mezo-r36n9.113); its states in EvesTerv/EvesTervPreview.swift
 //   -previewMezo tab|list|detail|detailClosed|restart|close|report|pending|save|offline|empty|load|muscle
 //                                          the Mezociklus tab (mezo-r36n9.177): the card + tiles (tab), Mezociklusaim,
 //                                          a template's / a closed run's detail page, the restart / close sheets, the
 //                                          zárójelentés ready or with Boop still writing, the save confirmation, the
 //                                          list offline (a 5-hour-old copy) and with nothing at all; load: the
 //                                          mezociklus terhelése page on the shell's block, muscle: one muscle's page
-//   -previewKovetkezik YES|nincs|lezaras   with `-preview shell -previewHome edzes`: the Ma tab's Következik card and the
-//                                          pre-filled intake behind „Indítás" (scenarios in EvesTerv/EvesTervPreview.swift)
 //
 // The evaluator below is a FIXTURE: it imitates the server's answer so the steppers move the numbers on screen. The
 // app itself never computes a band — it asks `POST /api/train/meso-plans/evaluate`.
@@ -168,9 +165,6 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
         try await Task.sleep(for: .milliseconds(state == "loading" ? 600_000 : 350))
         if state == "offline" { throw URLError(.notConnectedToInternet) }
         if state == "error" { return (HTTPResponse(status: .internalServerError), nil) }
-        if operationID == "startMesoTemplate", UserDefaults.standard.string(forKey: "previewUjBlokkStart") == "fail" {
-            return (HTTPResponse(status: .serviceUnavailable), nil)
-        }
         // -previewBlokkState saveFail: everything loads, only the save itself fails.
         if state == "saveFail", request.method == .put { return (HTTPResponse(status: .serviceUnavailable), nil) }
         if operationID == "getBlockExerciseSuggestions", UserDefaults.standard.string(forKey: "previewBlokkSuggest") == "fail" {
@@ -226,15 +220,12 @@ final class PlanPreviewTransport: ClientTransport, @unchecked Sendable {
                 return template ?? [:]
             case "listMesoTemplates": return template.map { [$0] } ?? []
             case "startMesoTemplate":
-                EvesTervPreviewServer.started(yearBlockId: sent?["yearBlockId"] as? String)
                 var b = block; b["status"] = (sent?["status"] as? String) ?? "planned"; b["currentWeek"] = 1
                 return b
             case "closeMesocycle": return block
             case "discardMesocycle": return [String: Any]()
             case "getBlockExerciseSuggestions": return Self.suggestions(sent ?? [:])
             case "getBlockCoverage": return Self.coverage(sent ?? [:])
-            case "previewYearPlan", "createYearPlan", "getActiveYearPlan", "patchYearBlock", "archiveYearPlan":
-                return EvesTervPreviewServer.answer(operationID, path: request.path, sent: sent)
             case "listWeekProposals": return state == "empty" ? [] : [proposal()]
             case "decideWeekProposal":
                 if let s = sent {
