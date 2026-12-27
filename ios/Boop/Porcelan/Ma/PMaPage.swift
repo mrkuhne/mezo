@@ -261,7 +261,12 @@ struct PMaPage: View {
         let queue = await ritmus?.outbox.queue ?? []
         let body = MovementDetector.Body(birthDate: testadatok?.profile?.birthDate, pulses: day.restingHrWeek, on: BoopClock.now(),
                                          calendar: Calendar(identifier: .gregorian))
-        await mozgas.refresh(.init(body: body, busy: MovementStore.Context.queued(queue) + EdzesStore.workoutSpans(in: workoutFolder)))
+        let context = MovementStore.Context(body: body, busy: MovementStore.Context.queued(queue) + EdzesStore.workoutSpans(in: workoutFolder))
+        #if DEBUG
+        // `-mozgasSzamlalo YES`: how often it would have asked in two weeks, counts only, on the console
+        if UserDefaults.standard.bool(forKey: "mozgasSzamlalo") { print("MOZGAS", (try? await mozgas.calibration(context)) ?? "failed") }
+        #endif
+        await mozgas.refresh(context)
     }
 
     /// „Nem edzés volt": the card leaves at once, the toast brings it back for a few seconds.

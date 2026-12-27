@@ -275,6 +275,14 @@ struct MovementStoreTests {
         ])
     }
 
+    @Test func theCalibrationSaysOnlyCounts() async throws {
+        walk()
+        let ride = MovementBlock(id: "h", kind: .health, activity: "cycling", startAt: at(7, 0, day: 20), endAt: at(7, 45, day: 20), minutes: 45)
+        let line = try await make(blocks: ["2026-12-20": [ride]]).calibration(ready)
+        // the walk's 118 is 48 % of the way from 60 to 180
+        #expect(line == "days=14 body=true imported=1 untimedDays=0 stepMinutes=40 pulseMinutes=40 detected: 30%=1 40%=1 50%=0 60%=0")
+    }
+
     @Test func itReadsYesterdayAndTodayAndTheSleepBetween() async {
         walk()
         health.sleep = [SleepSample(start: at(17, 30), end: at(18, 0), stage: .core, source: "x")]

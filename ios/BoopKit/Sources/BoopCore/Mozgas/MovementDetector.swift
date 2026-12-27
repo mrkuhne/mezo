@@ -15,6 +15,7 @@ public struct MovementMinute: Equatable, Sendable {
 /// It would rather miss a movement than ask about one that was not there.
 public enum MovementDetector {
     static let minMinutes = 10
+    static let raisedPercent = 40
     static let bridge: TimeInterval = 3 * 60
     static let settle: TimeInterval = 20 * 60
     /// Slower than this is pottering about, not a walk.
@@ -41,10 +42,10 @@ public enum MovementDetector {
             restingHr = known.isEmpty ? nil : known[known.count / 2]
         }
 
-        /// Resting pulse + 40 % of the way to the age-based maximum.
-        func raised(_ hr: Double) -> Bool? {
+        /// Resting pulse + `percent` of the way to the age-based maximum.
+        func raised(_ hr: Double, percent: Int) -> Bool? {
             guard let age, let restingHr, (10...110).contains(age), 220 - age > restingHr else { return nil }
-            return (hr - Double(restingHr)) * 5 >= Double(220 - age - restingHr) * 2
+            return (hr - Double(restingHr)) * 100 >= Double((220 - age - restingHr) * percent)
         }
     }
 
@@ -53,6 +54,14 @@ public enum MovementDetector {
     /// - busy: sessions the server does not know yet (running, or still queued on the phone).
     public static func open(minutes: [MovementMinute], body: Body, blocks: [MovementBlock], busy: [DateInterval],
                             sleep: [DateInterval], answered: [DateInterval], now: Date, calendar: Calendar) -> DetectedMovement? {
+        let today = calendar.startOfDay(for: now)
+        return all(minutes: minutes, body: body, blocks: blocks, busy: busy, sleep: sleep, answered: answered, now: now,
+                   from: calendar.date(byAdding: .day, value: -1, to: today) ?? today).max { $0.end < $1.end }
+    }
+
+    /// Every movement since `from` that would be worth a question (`open` shows the newest; the calibration counts them).
+    static func all(minutes: [MovementMinute], body: Body, blocks: [MovementBlock], busy: [DateInterval], sleep: [DateInterval],
+                    answered: [DateInterval], now: Date, from earliest: Date, percent: Int = raisedPercent) -> [DetectedMovement] {
         let spans = blocks.compactMap { b in interval(b).map { (block: b, span: $0) } }
         let logged = spans.filter { $0.block.kind != .health }.map(\.span) + busy + sleep
         let imported = spans.filter { $0.block.kind == .health }
@@ -60,18 +69,15 @@ public enum MovementDetector {
             .filter { $0.span.duration >= Double(minMinutes) * 60 }
             .map { DetectedMovement(start: $0.span.start, end: $0.span.end, guess: kind(ofActivity: $0.block.activity),
                                     avgHr: $0.block.avgHr, kcal: $0.block.energy?.kcal) }
-        let detected = stretches(minutes, body: body)
+        let detected = stretches(minutes, body: body, percent: percent)
             .filter { m in !imported.contains { overlap($0.span, m.interval) > 0 } }
 
-        let today = calendar.startOfDay(for: now)
-        let earliest = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         return (workouts + detected)
             .filter { m in
                 m.start >= earliest && now.timeIntervalSince(m.end) >= settle
                     && !logged.contains { overlap($0, m.interval) > 0 }
                     && !answered.contains { overlap($0, m.interval) * 2 >= min($0.duration, m.interval.duration) }
             }
-            .max { $0.end < $1.end }
     }
 
     static func kind(ofActivity name: String?) -> SportKind {
@@ -95,7 +101,7 @@ public enum MovementDetector {
     }
 
     /// Runs of minutes with a raised pulse **and** steps, short breaks bridged.
-    private static func stretches(_ raw: [MovementMinute], body: Body) -> [DetectedMovement] {
+    private static func stretches(_ raw: [MovementMinute], body: Body, percent: Int) -> [DetectedMovement] {
         let minutes = raw.sorted { $0.start < $1.start }
         let readings = minutes.compactMap { m in m.hr.map { (at: m.start, hr: $0) } }
         var runs: [[MovementMinute]] = []
@@ -105,7 +111,7 @@ public enum MovementDetector {
             guard m.steps >= minSteps else { continue }
             let near = [next - 1, next].filter(readings.indices.contains).map { readings[$0] }
                 .min { abs($0.at.timeIntervalSince(m.start)) < abs($1.at.timeIntervalSince(m.start)) }
-            guard let near, abs(near.at.timeIntervalSince(m.start)) <= pulseReach, body.raised(near.hr) == true else { continue }
+            guard let near, abs(near.at.timeIntervalSince(m.start)) <= pulseReach, body.raised(near.hr, percent: percent) == true else { continue }
             if let last = runs.last?.last, m.start.timeIntervalSince(last.start) - 60 <= bridge {
                 runs[runs.count - 1].append(m)
             } else {

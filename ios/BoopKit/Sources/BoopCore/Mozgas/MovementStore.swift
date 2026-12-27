@@ -106,6 +106,26 @@ public final class MovementStore {
         movement = m
     }
 
+    /// How often the rule would have asked in the last `days` days, at several bars. **Counts only**, never a time, a pulse
+    /// or a day: it is read out of the phone when the bar is tuned (spec §7, step 5).
+    public func calibration(_ context: Context, days: Int = 14) async throws -> String {
+        let now = clock(), from = calendar.date(byAdding: .day, value: -days, to: calendar.startOfDay(for: now)) ?? now
+        let known = try await serverDays(from: from, to: now)
+        let minutes = try await health.movementMinutes(from: from, to: now)
+        let sleep = try await health.sleepSamples(from: from, to: now).filter { $0.stage != .inBed && $0.stage != .awake && $0.end > $0.start }
+            .map { DateInterval(start: $0.start, end: $0.end) }
+        func count(_ percent: Int, _ blocks: [MovementBlock]) -> Int {
+            MovementDetector.all(minutes: minutes, body: context.body, blocks: blocks, busy: context.busy + known.untimed, sleep: sleep,
+                                 answered: [], now: now, from: from, percent: percent).count
+        }
+        let imported = MovementDetector.all(minutes: [], body: context.body, blocks: known.blocks, busy: context.busy + known.untimed,
+                                            sleep: sleep, answered: [], now: now, from: from).count
+        let bars = [30, 40, 50, 60].map { "\($0)%=\(count($0, known.blocks) - imported)" }.joined(separator: " ")
+        return "days=\(days) body=\(context.body.age != nil && context.body.restingHr != nil) imported=\(imported) "
+            + "untimedDays=\(known.untimed.count) stepMinutes=\(minutes.filter { $0.steps >= MovementDetector.minSteps }.count) "
+            + "pulseMinutes=\(minutes.filter { $0.hr != nil }.count) detected: \(bars)"
+    }
+
     /// The server cuts its days in Budapest, whatever the phone's own zone says. A logged session without a clock time
     /// could be any movement of its day, so that whole day stays silent.
     private func serverDays(from: Date, to now: Date) async throws -> (blocks: [MovementBlock], untimed: [DateInterval]) {
