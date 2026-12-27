@@ -189,7 +189,7 @@ struct PMaPage: View {
             }
             .pcSheetStyle([.large])
         }
-        .pcToast($movementToast, action: dismissedMovement == nil ? nil : "Visszavonom") {
+        .vkToast($movementToast, action: dismissedMovement == nil ? nil : "Visszavonom") {
             if let back = dismissedMovement { withAnimation(reduceMotion ? nil : PCMotion.component) { mozgas?.reopen(back) } }
             dismissedMovement = nil
         }
