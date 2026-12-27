@@ -86,7 +86,8 @@ public class ChatForgetService {
      * Atlas 1.3 ({@code forget-v2}): extraction found that this user message restates something the user made Boop
      * forget (the semantic relearn guard). The raw message leaves memory like a forgotten turn — blocked (no tool read,
      * no episode, no recall), its mentions forgotten, the propagation run — while candidates the same extraction judged
-     * new stay proposed: only the restated part was forgotten. Joins the extraction's transaction.
+     * new stay proposed: only the restated part was forgotten. Joins the extraction's write transaction, which
+     * also marks the turn's job written: a failure here rolls both back and the job runs again.
      */
     @Transactional
     public void forgetRelearned(UUID userId, UUID userMessageId) {

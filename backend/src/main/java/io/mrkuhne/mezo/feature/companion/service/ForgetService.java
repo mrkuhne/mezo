@@ -51,6 +51,8 @@ public class ForgetService {
     private final OwnerToday ownerToday;
     private final ApplicationEventPublisher eventPublisher;
     private final AtlasMemoryProperties atlas;
+    /** Review 2026-12-27, A1: the person memory, when the people feature is on. */
+    private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.PersonFactService> personFactService;
     private final org.springframework.beans.factory.ObjectProvider<io.mrkuhne.mezo.feature.people.service.MentionDetectionService> mentionDetectionService;
     /** Atlas 3.3: a forgotten fact takes its earlier wordings with it; a forgotten text is nobody's earlier wording. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
@@ -78,8 +80,9 @@ public class ForgetService {
                         SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
         Optional<PatternEntity> source = sourcePattern(userId, fact);
         // BEFORE deleteAndVeto: purgeProposals soft-deletes the proposal rows this reads
-        java.util.Set<java.time.LocalDate> sourceDays = blockSourceTurns(userId, fact.getId());
+        java.util.Set<java.time.LocalDate> sourceDays = new java.util.HashSet<>(blockSourceTurns(userId, fact.getId()));
         deleteAndVeto(userId, fact);
+        sourceDays.addAll(forgetOrigin(userId, fact));
         source.ifPresent(pattern -> forgetPatternRow(userId, pattern));
         if (daysOut != null) {
             daysOut.addAll(sourceDays);
@@ -103,6 +106,37 @@ public class ForgetService {
         }
         return blockTurns(userId, learnedFactRepository.findByCreatedByAndPromotedFactIdInAndDeletedFalse(userId, List.of(factId))
                 .stream().map(LearnedFactEntity::getDerivedFromMessageId).toList());
+    }
+
+    /**
+     * Review 2026-12-27, A1 (mezo-r36n9.485.47, {@code forget-v2}): a „Rólam is” copy says the person fact's own
+     * sentence. Forgetting the copy forgets its origin too — as the chat forget does from the other side
+     * ({@code ChatForgetService}): the person fact is retired (its inactive row is its own veto) and the chat turn it
+     * was captured from is blocked. Without this the person block kept printing what he asked to forget. Taking the
+     * fact off „Rólam is” ({@code AboutMeService#remove}) stays the mild way: copy gone, person fact kept. Returns the
+     * blocked turn's days; off, no people memory, or the origin already gone: nothing.
+     */
+    private java.util.Set<java.time.LocalDate> forgetOrigin(UUID userId, KnowledgeFactEntity fact) {
+        var people = personFactService.getIfAvailable();
+        if (!atlas.forgetV2() || fact.getSourcePersonFactId() == null || people == null) {
+            return java.util.Set.of();
+        }
+        var origin = people.ownedFact(userId, fact.getSourcePersonFactId()).orElse(null);
+        if (origin == null) {
+            return java.util.Set.of();
+        }
+        if (origin.isActive()) {
+            people.undo(userId, origin.getPersonId(), origin.getId());
+        }
+        if (!io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN.equals(origin.getSourceRefKind())
+                || origin.getSourceRefId() == null) {
+            return java.util.Set.of();
+        }
+        try {
+            return blockTurns(userId, List.of(UUID.fromString(origin.getSourceRefId())));
+        } catch (IllegalArgumentException notAMessageId) {
+            return java.util.Set.of();
+        }
     }
 
     /** Blocks the owner's own chat messages among {@code candidateIds} (nulls allowed); see {@link #blockSourceTurns}. */

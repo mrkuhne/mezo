@@ -74,6 +74,8 @@ public class PracticeTools {
     private final ObjectProvider<HabitService> habitService;
     private final ObjectProvider<IntentionService> intentionService;
     private final ObjectProvider<RitualService> ritualService;
+    /** Review 2026-12-27, A3: the evening reflection's own words follow the sensitivity gate. */
+    private final io.mrkuhne.mezo.feature.companion.service.SensitivityGate gate;
 
     @Tool(name = "get_daily_practice", description = "Egy nap 'fegyelme': szokások, "
             + "napi szándék (vezérelv + fókuszok + esti reflexió), nap lezárva-e. "
@@ -89,7 +91,7 @@ public class PracticeTools {
         StringBuilder b = new StringBuilder("Napi gyakorlat (").append(d).append("):");
         b.append("\nSzokások (ma állapot szerint): ").append(renderHabits(userId));
         b.append("\nSzándék: ").append(renderIntention(userId, d));
-        b.append("\nNapzárás: ").append(renderRitual(userId, d));
+        b.append("\nNapzárás: ").append(renderRitual(userId, d, toolContext));
         ToolContexts.audit(toolContext).addRef("Practice", d.toString());
         return b + ToolText.detailHint("habit_day|habit_def|ritual_day");
     }
@@ -168,7 +170,7 @@ public class PracticeTools {
 
     /** Whether the resolved date's napzárás is closed — never "nincs adat" once the service itself
      *  is available (an unclosed day is a real, honest "nyitva" state, not an absence). */
-    private String renderRitual(UUID userId, LocalDate date) {
+    private String renderRitual(UUID userId, LocalDate date, ToolContext toolContext) {
         RitualService service = ritualService.getIfAvailable();
         if (service == null) {
             return ToolText.NO_DATA;
@@ -176,6 +178,7 @@ public class PracticeTools {
         RitualDayResponse ritual = service.getDay(userId, date);
         String state = Boolean.TRUE.equals(ritual.getClosed()) ? "zárva" : "nyitva";
         return ritual.getReflectionText() == null || ritual.getReflectionText().isBlank()
-                ? state : state + "; reflexió: " + ritual.getReflectionText();
+                ? state : state + "; reflexió: " + io.mrkuhne.mezo.feature.companion.service.SensitivityGate.note(
+                        gate.forTool(toolContext, null), ritual.getReflectionText());
     }
 }

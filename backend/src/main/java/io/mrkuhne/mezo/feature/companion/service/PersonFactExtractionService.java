@@ -83,7 +83,9 @@ public class PersonFactExtractionService {
             csak visszavon vagy átigazít valamit, ami maga nem tartós tény — ilyenkor a "fact" üres lehet. Az ELŐZMÉNY \
             csak háttér: belőle új tényt nem veszel fel. Például: az EDDIGI TÉNYEK 1. sora „Zalán — shared_activity — \
             Kedden nálam alszik", {{NÉV}} pedig azt írja: „Bocs, szerdán alszik itt." Válasz: \
-            [{"name":"Zalán","kind":"shared_activity","fact":"","replaces":1,"retract":true,"modality":"asserted"}]. \
+            [{"name":"Zalán","kind":"shared_activity","fact":"","replaces":1,"retract":true,"modality":"asserted",\
+            "quote":"szerdán alszik itt"}]. A "replaces" csak akkor számít, ha a "quote" {{NÉV}} MOSTANI üzenetéből \
+            való, betű szerint. \
             Másik példa: az 1. sor „Zalán — preference — Szereti a tengert", {{NÉV}} azt mondja: „Zalán már nem szereti \
             a tengert." Válasz: [{"name":"Zalán","kind":"preference","fact":"Nem szereti a tengert",\
             "replaces":1,"modality":"asserted","quote":"már nem szereti a tengert"}].""";
@@ -174,6 +176,7 @@ public class PersonFactExtractionService {
         List<PersonFactService.PersonFactCapture> captures = parsed.stream()
                 .filter(f -> !structured || asserted(f))
                 .map(f -> structured ? capped(f, evidence) : f)
+                .map(f -> structured ? retiringOnlyOnHisWords(f, evidence) : f)
                 .map(f -> resolve(known, f, listed))
                 .filter(Objects::nonNull)
                 .filter(c -> c.text() == null || !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
@@ -227,6 +230,27 @@ public class PersonFactExtractionService {
         }
         return new ExtractedPersonFact(f.name(), f.kind(), f.fact(), "medium", f.modality(), f.quote(),
                 f.replaces(), f.retract());
+    }
+
+    /**
+     * Review 2026-12-27, B1 (mezo-r36n9.485.47): a stored fact is retired only on the user's own words. The model's
+     * {@code replaces} counts when the item is explicitly labelled asserted AND its quote stands in this message;
+     * otherwise the item names nothing to retire — its own text, if it has one, is still kept as a new fact, and a bare
+     * retraction does nothing. A retired person fact has no way back, so doubt keeps the old fact.
+     */
+    static ExtractedPersonFact retiringOnlyOnHisWords(ExtractedPersonFact f, String userContent) {
+        if (f.replaces() == null) {
+            return f;
+        }
+        boolean labelled = f.modality() != null
+                && StructuredFactGate.ASSERTED.equals(f.modality().trim().toLowerCase(java.util.Locale.ROOT));
+        boolean said = f.quote() != null && !f.quote().isBlank() && StructuredFactGate.quoteFound(f.quote(), userContent);
+        if (labelled && said) {
+            return f;
+        }
+        log.info("Person-fact replacement ignored — {}", labelled ? "its quote is not in the message" : "no asserted label");
+        return new ExtractedPersonFact(f.name(), f.kind(), f.fact(), f.confidence(), f.modality(), f.quote(), null,
+                f.retract());
     }
 
     /** Defensive parse: first '['..last ']' substring — a {@code FactExtractionService.parse} idióma. */

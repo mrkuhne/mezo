@@ -226,7 +226,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
 
         int saved = run(user, turn,
                 "[{\"name\":\"Zalán\",\"kind\":\"shared_activity\",\"fact\":\"\",\"confidence\":\"high\","
-                        + "\"modality\":\"asserted\",\"replaces\":1,\"retract\":true}]");
+                        + "\"modality\":\"asserted\",\"quote\":\"szerdán alszik itt\",\"replaces\":1,\"retract\":true}]");
 
         assertThat(saved).isZero();
         assertThat(active(wrong)).isFalse();
@@ -243,7 +243,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
 
         int saved = run(user, turn,
                 "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Nem szereti a tengert\","
-                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":2}]");
+                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"a tengert sem szereti\",\"replaces\":2}]");
 
         // the list is newest first: 1 = hegy, 2 = tenger
         assertThat(saved).isEqualTo(1);
@@ -270,9 +270,9 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
         int boriNumber = list.indexOf("Bori — preference") < list.indexOf("Zalán — preference") ? 1 : 2;
 
         int saved = run(user, turn, "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Utálja a hideget\","
-                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":" + boriNumber + "},"
+                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"Zalán szőke\",\"replaces\":" + boriNumber + "},"
                 + "{\"name\":\"Zalán\",\"kind\":\"sensitivity\",\"fact\":\"Érzékeny a zajra\","
-                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":99}]");
+                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"Bori magas\",\"replaces\":99}]");
 
         assertThat(saved).isEqualTo(2);
         assertThat(active(boriFact)).isTrue();
@@ -289,7 +289,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
         AiMessageEntity turn = say(conversations.conversation(user), "Zalán nem szereti a tengert.");
 
         int saved = run(user, turn, "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Nem szereti a tengert\","
-                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":1}]");
+                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"nem szereti a tengert\",\"replaces\":1}]");
 
         assertThat(saved).isZero();
         assertThat(active(old)).isFalse();
@@ -305,7 +305,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
         messageRepository.saveAndFlush(turn);
 
         int saved = run(user, turn, "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Nem szereti a tengert\","
-                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":1}]");
+                + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"nem szereti a tengert\",\"replaces\":1}]");
 
         assertThat(saved).isZero();
         assertThat(active(old)).isTrue();
@@ -364,7 +364,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
         seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a hegyet", "old");
         seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a teát", "old");
         String retract = "{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"\",\"confidence\":\"high\","
-                + "\"modality\":\"asserted\",\"retract\":true,\"replaces\":";
+                + "\"modality\":\"asserted\",\"quote\":\"semmit sem szeret ezekből\",\"retract\":true,\"replaces\":";
 
         run(user, say(conversations.conversation(user), "Zalán már semmit sem szeret ezekből."),
                 "[" + retract + "1}," + retract + "2}," + retract + "3}]");
@@ -382,7 +382,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
 
         int saved = run(user, say(conversations.conversation(user), "Zalán szereti a teát."),
                 "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Szereti a teát\",\"confidence\":\"high\","
-                        + "\"modality\":\"asserted\",\"replaces\":1}]");
+                        + "\"modality\":\"asserted\",\"quote\":\"szereti a teát\",\"replaces\":1}]");
 
         assertThat(saved).isEqualTo(1);
         assertThat(active(sensitive)).isTrue();
@@ -400,7 +400,7 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
 
         int saved = run(user, say(conversation, "Bocs, szerdán alszik itt."),
                 "[{\"name\":\"Zalán\",\"kind\":\"shared_activity\",\"fact\":\"Szerdán nála alszik\","
-                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"replaces\":1,\"retract\":true}]");
+                        + "\"confidence\":\"high\",\"modality\":\"asserted\",\"quote\":\"szerdán alszik itt\",\"replaces\":1,\"retract\":true}]");
 
         assertThat(saved).isZero();
         assertThat(active(wrong)).isFalse();
@@ -423,4 +423,51 @@ class PersonFactLinkedContextIT extends AbstractIntegrationTest {
         assertThat(saved).isEqualTo(2);
         assertThat(active(old)).as("an unreadable number names nothing").isTrue();
     }
+    // Review 2026-12-27, B1 (mezo-r36n9.485.47): a stored fact is retired only on the user's own words. The model's
+    // "replaces" alone is not evidence: it needs an explicit "asserted" and a quote that stands in this very message.
+
+    @Test
+    void testExtract_shouldNotRetireTheNamedFact_whenTheQuoteIsNotInTheUsersMessage() {
+        UUID user = users.populateUser("plc-b1-quote@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity kept = seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a tengert", "old");
+        AiMessageEntity turn = say(conversations.conversation(user), "Zalán holnap átjön vacsorára.");
+
+        int saved = run(user, turn,
+                "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"\",\"confidence\":\"high\","
+                        + "\"modality\":\"asserted\",\"quote\":\"már nem szereti a tengert\","
+                        + "\"replaces\":1,\"retract\":true}]");
+
+        assertThat(saved).isZero();
+        assertThat(active(kept)).as("nothing he said withdraws it").isTrue();
+    }
+
+    @Test
+    void testExtract_shouldNotRetireTheNamedFact_whenThereIsNoQuoteAtAll() {
+        UUID user = users.populateUser("plc-b1-noquote@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity kept = seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a tengert", "old");
+        AiMessageEntity turn = say(conversations.conversation(user), "Zalán holnap átjön vacsorára.");
+
+        run(user, turn, "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"\",\"confidence\":\"high\","
+                + "\"modality\":\"asserted\",\"replaces\":1,\"retract\":true}]");
+
+        assertThat(active(kept)).isTrue();
+    }
+
+    @Test
+    void testExtract_shouldKeepTheOldFactAndStillSaveTheNewOne_whenTheModalityIsMissing() {
+        UUID user = users.populateUser("plc-b1-modality@test.local");
+        PersonEntity zalan = people.createPerson(user, "Zalán");
+        PersonFactEntity kept = seed(user, zalan.getId(), PersonFactEntity.KIND_PREFERENCE, "Szereti a tengert", "old");
+        AiMessageEntity turn = say(conversations.conversation(user), "Zalán szereti a hegyet.");
+
+        int saved = run(user, turn,
+                "[{\"name\":\"Zalán\",\"kind\":\"preference\",\"fact\":\"Szereti a hegyet\",\"confidence\":\"high\","
+                        + "\"quote\":\"szereti a hegyet\",\"replaces\":1}]");
+
+        assertThat(saved).as("the new fact is his own sentence: it is kept").isEqualTo(1);
+        assertThat(active(kept)).as("an unlabelled item retires nothing").isTrue();
+    }
+
 }

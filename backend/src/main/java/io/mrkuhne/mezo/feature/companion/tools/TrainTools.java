@@ -9,6 +9,8 @@ import io.mrkuhne.mezo.api.dto.RunningBlockResponse;
 import io.mrkuhne.mezo.api.dto.SportScheduleSlotResponse;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
+import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.train.entity.ExerciseSetEntity;
 import io.mrkuhne.mezo.feature.train.entity.RunSessionLogEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
@@ -65,6 +67,8 @@ public class TrainTools {
     private final SportSessionRepository sportSessionRepository;
     private final RunSessionLogRepository runSessionLogRepository;
     private final CompanionProperties properties;
+    /** Review 2026-12-27, A3: the free-text notes follow the sensitivity gate, like the same notes in the recall. */
+    private final io.mrkuhne.mezo.feature.companion.service.SensitivityGate gate;
     // Forward-plan collaborators (mezo-xixu): the planned day through EffectivePlanService (read-only —
     // NEVER WorkoutService.getToday, which auto-closes stale instances + ensures closing exercises,
     // the ContextSnapshotAssembler.todayLine precedent), TrainService.listMesocycles for scope=meso,
@@ -134,6 +138,7 @@ public class TrainTools {
         if (instances.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
+        OpenAreas areas = gate.forTool(toolContext, null);
         StringBuilder b = new StringBuilder(header);
         Map<UUID, String> exerciseNames = exerciseRepository.findIdentityRowsIncludingDeleted(userId).stream()
                 .collect(Collectors.toMap(ExerciseRepository.ExerciseIdentityRow::getId,
@@ -178,7 +183,9 @@ public class TrainTools {
                 if (set.getSide() != null) b.append(", oldal ").append(set.getSide());
                 if (set.getTargetWeightKg() != null) b.append(", célsúly ").append(ToolText.num(set.getTargetWeightKg()));
                 if (set.getTargetReps() != null) b.append(", célismétlés ").append(set.getTargetReps());
-                if (set.getNote() != null && !set.getNote().isBlank()) b.append("; megjegyzés: ").append(set.getNote());
+                if (set.getNote() != null && !set.getNote().isBlank()) {
+                    b.append("; megjegyzés: ").append(SensitivityGate.note(areas, set.getNote()));
+                }
             }
             for (var feedback : exerciseFeedbackRepository.findByCreatedByAndWorkoutSessionId(userId, w.getId())) {
                 b.append("\n  visszajelzés: ")
@@ -192,7 +199,7 @@ public class TrainTools {
             // nothing — never a placeholder for what the user chose not to write (ADR 0010).
             String note = w.getClosingNote();
             if (note != null && !note.isBlank()) {
-                b.append("\n  jegyzet: \"").append(note.strip()).append('"');
+                b.append("\n  jegyzet: \"").append(SensitivityGate.note(areas, note.strip())).append('"');
             }
             if (latest) {
                 ToolContexts.audit(toolContext).addRef("Workout", w.getDate().toString());
@@ -216,6 +223,7 @@ public class TrainTools {
         if (sport.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
+        OpenAreas areas = gate.forTool(toolContext, null);
         StringBuilder b = new StringBuilder(header);
         for (SportSessionEntity s : sport) {
             b.append('\n').append(s.getDate()).append(": ").append(s.getSport());
@@ -235,7 +243,7 @@ public class TrainTools {
             if (s.getShoulderStrain() != null) b.append("; vállterhelés ").append(s.getShoulderStrain()).append("/10");
             if (s.getJumpCount() != null) b.append("; ugrások ").append(s.getJumpCount());
             if (s.getRounds() != null) b.append("; körök ").append(s.getRounds());
-            if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
+            if (s.getNotes() != null) b.append("; jegyzet: ").append(SensitivityGate.note(areas, s.getNotes()));
             if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
         }
         if (sport.stream().anyMatch(s -> SPORT_RUNNING.equals(s.getSport()))) {
@@ -264,8 +272,9 @@ public class TrainTools {
             return header + " " + ToolText.NO_DATA;
         }
         // newest first across both logs, or "when did I last run?" reads the wrong line
-        List<RunLine> lines = java.util.stream.Stream.concat(sportRuns.stream().map(TrainTools::runLine),
-                        runs.stream().map(TrainTools::runLine))
+        OpenAreas areas = gate.forTool(toolContext, null);
+        List<RunLine> lines = java.util.stream.Stream.concat(sportRuns.stream().map(s -> runLine(s, areas)),
+                        runs.stream().map(r -> runLine(r, areas)))
                 .sorted(java.util.Comparator.comparing(RunLine::date).reversed()).toList();
         StringBuilder b = new StringBuilder(header).append(' ').append(lines.size()).append(" alkalom");
         lines.forEach(l -> b.append('\n').append(l.date()).append(": ").append(l.text()));
@@ -277,24 +286,24 @@ public class TrainTools {
     /** One run of either log, ready to print. */
     private record RunLine(LocalDate date, String refKind, String text) { }
 
-    private static RunLine runLine(SportSessionEntity s) {
+    private static RunLine runLine(SportSessionEntity s, OpenAreas areas) {
         StringBuilder b = new StringBuilder("futás");
         if (s.getDurationMin() != null) b.append(' ').append(s.getDurationMin()).append(" perc");
         if (s.getRpe() != null) b.append(", RPE ").append(ToolText.num(s.getRpe()));
         if (s.getTime() != null) b.append("; idő: ").append(s.getTime());
-        if (s.getNotes() != null) b.append("; jegyzet: ").append(s.getNotes());
+        if (s.getNotes() != null) b.append("; jegyzet: ").append(SensitivityGate.note(areas, s.getNotes()));
         if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
         return new RunLine(s.getDate(), "Sport", b.toString());
     }
 
-    private static RunLine runLine(RunSessionLogEntity r) {
+    private static RunLine runLine(RunSessionLogEntity r, OpenAreas areas) {
         StringBuilder b = new StringBuilder().append(r.getWeekNumber()).append(". hét ").append(r.getSessionKey());
         if (r.getCompletedRounds() != null) b.append(" — ").append(r.getCompletedRounds()).append(" kör");
         if (r.getRpeActual() != null) b.append(", RPE ").append(r.getRpeActual());
         if (r.getDurationMin() != null) b.append(", ").append(r.getDurationMin()).append(" perc");
         if (r.getHrRecoverySec() != null) b.append("; pulzusvisszaállás ").append(r.getHrRecoverySec()).append(" mp");
         if (r.getSprintLandmark() != null) b.append("; sprintpont: ").append(r.getSprintLandmark());
-        if (r.getNotes() != null) b.append("; jegyzet: ").append(r.getNotes());
+        if (r.getNotes() != null) b.append("; jegyzet: ").append(SensitivityGate.note(areas, r.getNotes()));
         if (r.getKcal() != null) b.append("; energia ").append(r.getKcal()).append(" kcal, becslés: ").append(r.getKcalIsEstimate());
         return new RunLine(r.getDate(), "Run", b.toString());
     }

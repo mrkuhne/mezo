@@ -85,6 +85,8 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     @Autowired private AiConversationPopulator conversations;
     @Autowired private DatabasePopulator users;
     @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired private io.mrkuhne.mezo.feature.companion.tools.BiometricsTools biometricsTools;
+    @Autowired private io.mrkuhne.mezo.support.populator.CheckInPopulator checkIns;
 
     private UUID user;
 
@@ -232,6 +234,40 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
 
         assertThat(recordTools.read("knowledge_fact", fact.toString(), null, null, null, null, 0, 0, context(closed)))
                 .contains(PersonalRecordService.CLOSED_PART).doesNotContain(silent);
+    }
+
+    // Review 2026-12-27, A3 (mezo-r36n9.485.47): the note of a check-in is his own words. It is gated in the recall as a
+    // memory item; the tools that read the same row must not hand it out on a question about something else.
+    private static final String CHECKIN_NOTE = "Reggel veszekedtünk Zselykével a pénz miatt.";
+
+    @Test
+    void testRecordTool_shouldGateTheFreeTextNoteOfAMeasurementSource() {
+        checkIns.createCheckIn(user, java.time.LocalDate.now(), "08:00", 3, 2, CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        String read = recordTools.read("check_in", null, null, null, null, null, 0, 0, context(closed));
+
+        assertThat(read).contains("energy\\\":3", PersonalRecordService.CLOSED_PART).doesNotContain("veszekedtünk");
+        UUID named = conversations.conversation(user).getId();
+        turn(named, "Mi volt Zselykével a múlt héten?");
+        assertThat(recordTools.read("check_in", null, null, null, null, null, 0, 0, context(named)))
+                .contains(CHECKIN_NOTE);
+    }
+
+    @Test
+    void testRecoveryTool_shouldGateTheCheckInNote_andKeepTheMeasuredValues() {
+        checkIns.createCheckIn(user, java.time.LocalDate.now(), "08:00", 3, 2, CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        String read = biometricsTools.getRecovery("checkins", 2, null, null, null, context(closed));
+
+        assertThat(read).contains("08:00", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+        UUID named = conversations.conversation(user).getId();
+        turn(named, "Mi volt Zselykével a múlt héten?");
+        assertThat(biometricsTools.getRecovery("checkins", 2, null, null, null, context(named)))
+                .contains(CHECKIN_NOTE);
     }
 
     @Test

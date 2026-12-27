@@ -66,6 +66,9 @@ class ForgetV2IT extends AbstractIntegrationTest {
     @Autowired private PersonalRecordService personalRecords;
     @Autowired private io.mrkuhne.mezo.support.populator.PersonPopulator people;
     @Autowired private io.mrkuhne.mezo.support.populator.MentionPopulator mentions;
+    @Autowired private AboutMeService aboutMe;
+    @Autowired private io.mrkuhne.mezo.feature.people.service.PersonFactService personFacts;
+    @Autowired private io.mrkuhne.mezo.feature.people.repository.PersonFactRepository personFactRepository;
 
     @Test
     void testForgetLatest_shouldPurgeProposal_staleTheDaysSummaries_regenerate_andEmbedTheVeto() {
@@ -317,4 +320,44 @@ class ForgetV2IT extends AbstractIntegrationTest {
         jdbc.update("update ai_message set created_at = ? where id = ?",
                 Timestamp.from(day.atTime(LocalTime.NOON).atZone(ownerToday.zone()).toInstant()), message.getId());
     }
+    /**
+     * Review 2026-12-27, A1 (mezo-r36n9.485.47): a „Rólam is” copy is the person fact's own sentence. Forgetting the copy
+     * forgets the origin too, as the chat forget does from the other side: the person fact is retired (its inactive row
+     * is its veto) and the turn it was captured from is hidden. Taking it off „Rólam is” stays the mild way.
+     */
+    @Test
+    void testForgetFact_shouldRetireThePersonFactBehindARolamIsCopy_andBlockItsSourceTurn() {
+        UUID user = users.populateUser("atlas-a1-rolam@test.local");
+        UUID dori = people.createPerson(user, "Dóri").getId();
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Dóri vegetáriánus, és én is.");
+        var origin = personFacts.capture(user, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN,
+                said.getId().toString(), List.of(new io.mrkuhne.mezo.feature.people.service.PersonFactService
+                        .PersonFactCapture(dori, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.KIND_PREFERENCE,
+                        "Vegetáriánus", "high"))).getFirst();
+        UUID copy = aboutMe.add(user, origin.getId());
+
+        forgetService.forgetFact(user, copy);
+
+        assertThat(personFactRepository.findById(origin.getId()).orElseThrow().isActive())
+                .as("the person memory no longer says it either").isFalse();
+        assertThat(messageRepository.findById(said.getId()).orElseThrow().isExtractionBlocked())
+                .as("the turn it came from is hidden").isTrue();
+    }
+
+    @Test
+    void testAboutMeRemove_shouldKeepThePersonFact_whenHeOnlyTakesItOffRolamIs() {
+        UUID user = users.populateUser("atlas-a1-toggle@test.local");
+        UUID dori = people.createPerson(user, "Dóri").getId();
+        var origin = personFacts.capture(user, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN,
+                UUID.randomUUID().toString(), List.of(new io.mrkuhne.mezo.feature.people.service.PersonFactService
+                        .PersonFactCapture(dori, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.KIND_PREFERENCE,
+                        "Vegetáriánus", "high"))).getFirst();
+        aboutMe.add(user, origin.getId());
+
+        aboutMe.remove(user, origin.getId());
+
+        assertThat(personFactRepository.findById(origin.getId()).orElseThrow().isActive()).isTrue();
+    }
+
 }

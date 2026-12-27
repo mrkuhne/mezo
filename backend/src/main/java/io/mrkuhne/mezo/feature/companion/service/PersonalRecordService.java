@@ -20,10 +20,7 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 @RequiredArgsConstructor
 public class PersonalRecordService {
-    /** Where the stored texts are his own words or what Atlas made of them; the other domains hold measurements. */
-    private static final java.util.Set<String> MEMORY_DOMAINS = java.util.Set.of("companion", "people", "journal",
-            "character", "proactive", "intention", "ritual", "lifegoal");
-    static final String CLOSED_PART = "[érzékeny rész kihagyva — csak akkor kérd le, ha a kérdés erről szól]";
+    static final String CLOSED_PART = SensitivityGate.CLOSED_PART;
 
     private final PersonalRecordQuery records;
     private final PersonalRecordProperties properties;
@@ -96,7 +93,9 @@ public class PersonalRecordService {
         boolean parity = atlas.toolParity();
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
                 currentFactRule.asOfIfOn().orElse(null), parity); // Atlas 1.2 + 1.4 (parity follows current-rule)
-        if (!areas.all() && MEMORY_DOMAINS.contains(source.domain())) {
+        // every source: a measurement row carries free text too (a check-in's or a workout's note), and only its
+        // sentences are looked at — numbers and one-word values pass untouched (review 2026-12-27, A3)
+        if (!areas.all()) {
             Map<UUID, SensitivityQuery.Label> labels = labels(user, source.name(), rows);
             rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(),
                     allowed(row.content(), labels.getOrDefault(row.id(), SensitivityQuery.Label.NONE), areas))).toList();

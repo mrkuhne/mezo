@@ -61,6 +61,11 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
     @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
     private io.mrkuhne.mezo.feature.companion.EmbeddingPort embeddingPort;
 
+    /** Review 2026-12-27, B2: delegates to the real service until a test makes the hiding fail. */
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private ChatForgetService chatForget;
+    @Autowired private ForgetVetoVectors vetoVectors;
+
     @Autowired private MemoryJobRecovery recovery;
     @Autowired private MemoryJobs jobs;
     @Autowired private MemoryJobQuery jobQuery;
@@ -402,4 +407,39 @@ class MemoryJobRecoveryIT extends AbstractIntegrationTest {
         assertThat(jdbc.queryForObject("select count(*) from memory_job where created_by = ?", Integer.class, owner))
                 .isZero();
     }
+    /**
+     * Review 2026-12-27, B2 (mezo-r36n9.485.47): a message that restates forgotten knowledge is hidden as part of the
+     * turn's job. When the hiding fails, the job must not be done: the next sweep runs the turn again and hides it.
+     */
+    @Test
+    void testRecovery_shouldRunTheTurnAgain_whenHidingAMessageThatRestatesForgottenKnowledgeFailed() {
+        UUID owner = users.populateUser("atlas-b2-relearn@test.local");
+        String text = "Péntekenként evezek [fake-embed:1 0]";
+        forget.vetoFactText(owner, text);
+        assertThat(vetoVectors.embed(owner, List.of(text))).isEqualTo(1);
+        llm.answer.set("[" + item(text, "péntekenként evezek") + "]");
+        AiMessageEntity turn = committedTurn(owner, "Péntekenként evezek.");
+        org.mockito.Mockito.doThrow(new IllegalStateException("database blip")).when(chatForget)
+                .forgetRelearned(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+
+        Instant now = Instant.now();
+        recovery.sweep(now.plus(Duration.ofMinutes(3)));
+
+        assertThat(job(MemoryJobs.FACT_EXTRACTION, turn.getId()).status())
+                .as("the restating message is still readable: the job is not finished").isEqualTo(MemoryJobQuery.FAILED);
+        assertThat(blocked(turn)).isFalse();
+
+        org.mockito.Mockito.reset(chatForget); // the database recovers
+        recovery.sweep(now.plus(Duration.ofMinutes(30)));
+
+        assertThat(job(MemoryJobs.FACT_EXTRACTION, turn.getId()).status()).isEqualTo(MemoryJobQuery.DONE);
+        assertThat(blocked(turn)).as("the restating message is forgotten").isTrue();
+        assertThat(pending(owner)).isEmpty();
+    }
+
+    private boolean blocked(AiMessageEntity message) {
+        return Boolean.TRUE.equals(jdbc.queryForObject("select extraction_blocked from ai_message where id = ?",
+                Boolean.class, message.getId()));
+    }
+
 }
