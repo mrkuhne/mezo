@@ -49,12 +49,6 @@ struct MezociklusokPorcelanTests {
         #expect(PMcWords.weekLine(card(.running, phases: []), 1) == "")
     }
 
-    @Test func newBlockDoorsAreGoneWhileTheRutinIsOn() {
-        #expect(PMcWords.newBlockDoors(canCreate: true, rutin: true) == false)
-        #expect(PMcWords.newBlockDoors(canCreate: true, rutin: false))
-        #expect(PMcWords.newBlockDoors(canCreate: false, rutin: false) == false)
-    }
-
     @Test func changesReadAsWholeValues() {
         #expect(PMcChange(.sets(from: 2, to: 3)).to == "3 sorozat")
         #expect(PMcChange(.weight(from: 62.5, to: 65)).from == "62,5 kg")

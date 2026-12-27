@@ -40,7 +40,7 @@ struct RecordsSheetTests {
         ("kozos", ["Összesített csúcs, 87,5 kg, 6 ismétlés, szept. 14.", "24 alkalom"]),
         ("tolt", ["Hétfői rekord, 82,5 kg", "Eddig összesen, betöltés"]),
         ("hiba", ["Hétfői rekord, 82,5 kg", "Ezek most nem töltődtek be."]),
-        ("regi", ["A legnehezebb szett", "2026-09-14", "24 alkalom"]),
+        ("regi", ["A legnehezebb szett", "szept. 14.", "24 alkalom"]),
         ("ures", ["Ezzel még nincs előzményed"]),
     ])
     func everyStateFitsTheSmallestScreen(state: String, texts: [String]) async throws {

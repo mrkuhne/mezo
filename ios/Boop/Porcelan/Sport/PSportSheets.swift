@@ -2,9 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The Sport sheets' Porcelán faces (row 23, `mezo-r36n9.421.21`). Each old sheet picks its face itself (`body`), so
-// every presenter — the Sport page, the Edzés page, the „+" panel, the Napló's Sport row — gets the new one with the
-// switch on, and the state, the save, the problem lines and the toasts stay the old sheet's own: nothing is forked.
+// The Sport sheets' Porcelán faces (row 23, `mezo-r36n9.421.21`). Each sheet's `body` shows its face, so every
+// presenter — the Sport page, the Edzés page, the „+" panel, the Napló's Sport row — gets it; the state, the save, the
+// problem lines and the toasts stay in the sheet's own type: nothing is forked.
 // The sheets wear the Edzés page's rose (`pcSkin`).
 
 // MARK: - Sport rögzítése / Alkalom javítása

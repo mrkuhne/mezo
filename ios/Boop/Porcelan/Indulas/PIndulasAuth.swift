@@ -2,10 +2,10 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// MARK: - Pages 1–2: the welcome, registration and sign-in in the new look
+// MARK: - Pages 1–2: the welcome, registration and sign-in
 //
-// The same session calls, the same local rules (`AuthForm`) and the same server answers as today's screens; only the
-// pages are new. A device that has signed in before opens on sign-in, a new one on the welcome.
+// The session calls, the local rules (`AuthForm`) and the server answers are the app's; these are the pages. A device
+// that has signed in before opens on sign-in, a new one on the welcome.
 
 /// The words of the three pages, in one place (never „Boop", never „Mezo").
 enum PAuthCopy {

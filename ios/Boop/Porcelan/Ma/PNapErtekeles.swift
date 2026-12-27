@@ -2,9 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — „Atlas a napról" (the old `NapErtekelesSheet` / `NapErtekelesCard`, `mezo-r36n9.327`), rebuilt in
-// the Ma aloldalai run (`mezo-r36n9.421.12`). Same text as the old look: the day's marks, what went well, the one thing
-// for the next day; no score. The sheet opens from the Ma page's Atlas card (its right half). A past day's review stays
+// ATLAS · Porcelán — „Atlas a napról" (`NapErtekelesCard`, `mezo-r36n9.327`), from the Ma aloldalai run
+// (`mezo-r36n9.421.12`): the day's marks, what went well, the one thing
 // off the Porcelán Napló on purpose (A4, owner round 6: no Atlas message there).
 
 /// The review of yesterday as a sheet: the scene card with the title, the marks as status pills, what went well as

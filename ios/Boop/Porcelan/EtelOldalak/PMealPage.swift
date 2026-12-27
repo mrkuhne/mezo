@@ -3,10 +3,9 @@ import UIKit
 import BoopCore
 import BoopDesign
 
-// **One logged meal in Atlas · Porcelán** (row 14, `mezo-r36n9.421.45`). The old page (`MealDetailPage`) picks this face
-// itself with the „Új kinézet" switch on, so every host that opens a meal — the Étel page's shelf, its score, factor and
-// glucose pages, the meal sheet's „Részletek" — lands here, and the state, the store, the composer, the delete and the
-// toast stay the old page's own: nothing is forked.
+// **One logged meal in Atlas · Porcelán** (row 14, `mezo-r36n9.421.45`). `MealDetailPage` shows this face, so every
+// host that opens a meal — the Étel page's shelf, its score, factor and glucose pages, the meal sheet's „Részletek" —
+// lands here; the state, the store, the composer, the delete and the toast stay that page's own: nothing is forked.
 //
 // Sorted (`elso-valtozat.md` §2): in front only the meal itself — his photo, Atlas's score with its word and sentence,
 // the four values and the eight dimensions as tiles (owner, 2026-12-22) — then one door each for what it was made of

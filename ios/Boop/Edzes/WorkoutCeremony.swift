@@ -32,20 +32,15 @@ struct WorkoutCeremony: View {
     @Binding var noteOpen: Bool
     let onDone: () -> Void
 
-    enum Focus { case stars, verdict }
-
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// The first ones, from when the cover opened, are kept: a later redraw of the room changes nothing here.
     @State var facts: WorkoutCeremonyFacts
     @State var pass: CeremonyPass
-    @State var details: Bool
     /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
     /// would end the workout.
     @State var editingNote = false
-    /// When „Részletek" was pressed; `nil` when the page opened on step two.
+    /// When the opening moment ended; `nil` while it runs.
     @State var steppedAt: ContinuousClock.Instant?
-    @State var eyebrowHeight: CGFloat = 14
-    @AccessibilityFocusState var focus: Focus?
 
     init(session: WorkoutSession, hue: Hue, energy: WorkoutEnergy?, closedAt: Date, review: Bool,
          notes: ClosingNotes?, noteOpen: Binding<Bool> = .constant(false), onDone: @escaping () -> Void) {
@@ -55,7 +50,6 @@ struct WorkoutCeremony: View {
         let facts = WorkoutCeremonyFacts(session: session, closedAt: closedAt, review: review)
         let onDetails = CeremonyPreview.step == 2
         _facts = State(initialValue: facts)
-        _details = State(initialValue: onDetails)
         _pass = State(initialValue: CeremonyPass(
             total: CeremonyClock.workoutTotal, hapticAt: facts.lastStarLights,
             still: review || onDetails || UIAccessibility.isReduceMotionEnabled,
@@ -71,19 +65,10 @@ struct WorkoutCeremony: View {
             let k = min(g.size.width / 340,
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
-                if PorcelanLook.on { PCGround().ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
-                if PorcelanLook.on {
-                    // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
-                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
-                } else if details {
-                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
-                        .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
-                } else {
-                    stepOne(width: g.size.width, k: k, safeTop: safeTop)
-                        .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
-                }
+                PCGround().ignoresSafeArea()
+                // One page (the owner, 2026-12-22): no second step to go to or come back from.
+                WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                                       pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
             }
         }
         .vkScheme()
@@ -92,7 +77,7 @@ struct WorkoutCeremony: View {
         .task { await pass.run() }
         // On the one page the way out arrives with the pass's end: a tap meant to finish the pass, or the double of the
         // one that opened the page, must not press it.
-        .onChange(of: pass.settled, initial: true) { if PorcelanLook.on, pass.settled { steppedAt = .now } }
+        .onChange(of: pass.settled, initial: true) { if pass.settled { steppedAt = .now } }
         .sheet(isPresented: $editingNote) {
             if let notes {
                 ClosingNoteSheet(initial: notes.saved) { notes.save($0); editingNote = false }
@@ -102,118 +87,13 @@ struct WorkoutCeremony: View {
         .onChange(of: editingNote, initial: true) { noteOpen = editingNote }
     }
 
-    func go(toDetails: Bool) {
-        // VoiceOver can press the button while the pass still runs: leaving the page finishes it.
-        pass.skip()
-        steppedAt = toDetails ? .now : nil
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
-    }
-
-    /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not
-    /// end the workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
+    /// The way out arrives just as the opening moment ends: the second half of a quick double tap must not end the
+    /// workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
     func leave() {
+        // VoiceOver reaches the button while the moment still runs: that press only finishes the moment, as a tap does.
+        guard pass.settled else { pass.skip(); return }
         if let steppedAt, ContinuousClock.now - steppedAt < .milliseconds(600) { return }
         onDone()
-    }
-
-    // MARK: - Step one
-
-    func stepOne(width: CGFloat, k: CGFloat, safeTop: CGFloat) -> some View {
-        let stage = CeremonyStage(k: k, hasStars: facts.result.stars != nil)
-        let stageTop: CGFloat = 14 + eyebrowHeight + 12
-        return ScrollView {
-            VStack(spacing: 0) {
-                Text(facts.eyebrow)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-                    .accessibilityLabel(facts.eyebrow)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { eyebrowHeight = $0 }
-                    .padding(.top, 14)
-                starsElement(height: stage.height + 12).padding(.top, 12)
-                verdict
-                VStack(spacing: 12) {
-                    if !facts.records.isEmpty {
-                        WorkoutRecordCard(records: facts.records)
-                            .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.record, length: 0.35,
-                                                      rise: 20, grow: 0.07,
-                                                      glow: VK.terheles.opacity(0.28)))
-                    }
-                    WorkoutNumbersCard(totals: facts.totals, hue: hue, pass: pass)
-                        .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.cards, length: 0.45, fade: 0.35, rise: 18))
-                }
-                .padding(.top, 22)
-            }
-            .padding(.horizontal, 20)
-            .padding(.bottom, 20)
-            .frame(maxWidth: .infinity)
-            .background(alignment: .top) {
-                // The whole painted stage belongs to the page: it scrolls away with it, so no text ever slides over
-                // a bright sky.
-                CeremonyStageView(stage: stage, ratio: facts.result.ratio, stars: facts.result.stars, hue: hue,
-                                  pass: pass, width: width, top: safeTop + stageTop)
-                    .padding(.top, -safeTop)
-            }
-            .nkTopBounceLock()
-        }
-        .scrollIndicators(.hidden)
-        .scrollDisabled(!pass.settled)
-        .modifier(VKWStatusVeil(safeTop: safeTop))
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            VKWFooter {
-                VKButton("Részletek", trailing: "chevron.right") { go(toDetails: true) }
-            }
-            .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.workoutTotal - 0.3, length: 0.3, rise: 24))
-        }
-        .overlay {
-            // Up from the first frame. A tap anywhere during the pass only finishes it.
-            if !pass.settled {
-                Color.clear.contentShape(Rectangle()).ignoresSafeArea()
-                    .onTapGesture { pass.skip() }
-                    .accessibilityHidden(true)
-            }
-        }
-        .task {
-            // VoiceOver can only be pointed at the page once the cover is up: a second try if the first came too early.
-            for wait in [0.4, 0.8] {
-                try? await Task.sleep(for: .seconds(wait))
-                guard !Task.isCancelled, focus == nil else { return }
-                focus = facts.result.stars == nil ? .verdict : .stars
-            }
-        }
-    }
-
-    /// The stars as one element for VoiceOver, over the drawn stage. Without stars it is only room.
-    @ViewBuilder
-    func starsElement(height: CGFloat) -> some View {
-        if let stars = facts.result.stars {
-            Color.clear.frame(height: height)
-                .accessibilityElement()
-                .accessibilityLabel(starsSpoken(stars))
-                .accessibilityFocused($focus, equals: .stars)
-        } else {
-            Color.clear.frame(height: height).accessibilityHidden(true)
-        }
-    }
-
-    var verdict: some View {
-        VStack(spacing: 6) {
-            Text(facts.result.verdict)
-                .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .multilineTextAlignment(.center)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($focus, equals: .verdict)
-            if let subtitle = facts.subtitle {
-                Text(subtitle)
-                    .font(.callout).foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.verdict, length: 0.45, rise: 14, grow: 0.06))
     }
 }
 

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The deep screens' pieces in the new look (spec §11, S6 `mezo-r36n9.288.10`): a sheet frame, its close button,
+/// The deep screens' pieces (spec §11, S6 `mezo-r36n9.288.10`): a sheet frame, its close button,
 /// the two buttons and a chip. Built from the S1 tokens; nothing here is a new visual idea.
 
-/// A sheet in the new look: a short lit head (the page's own mesh, bottom corners rounded), a quiet eyebrow and a bold
+/// A sheet: a short lit head (the page's own mesh, bottom corners rounded), a quiet eyebrow and a bold
 /// title, the content below on the ground. The glass close sits top-right — a tall sheet's drag competes with its
 /// scroll, so every sheet has a way out that is not a drag.
 /// Present with `.presentationBackground(VK.ground)`, `.presentationCornerRadius(34)`.
@@ -19,7 +19,7 @@ public struct VKSheetFrame<Content: View>: View {
 
     public init(tone: VKHeroTone = .ma, eyebrow: String? = nil, title: String, closable: Bool = true, scene: String? = nil,
                 @ViewBuilder content: () -> Content) {
-        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = PCLook.scene(scene); self.content = content()
+        self.tone = tone; self.eyebrow = eyebrow; self.title = title; self.closable = closable; self.scene = scene; self.content = content()
     }
 
     public var body: some View {
@@ -139,13 +139,6 @@ public struct VKButton: View {
 }
 
 public extension View {
-    /// A `VKButton` only as wide as its words; at the accessibility sizes it takes the row, so long words never push the page wider.
-    func vkHug() -> some View { modifier(VKHug()) }
-}
-
-private struct VKHug: ViewModifier {
-    @Environment(\.dynamicTypeSize) private var type
-    func body(content: Content) -> some View { content.fixedSize(horizontal: !type.isAccessibilitySize, vertical: false) }
 }
 
 /// A chip that toggles: quiet card fill when off, white with dark ink when on.
@@ -169,40 +162,6 @@ public struct VKChip: View {
         .buttonStyle(VKPressStyle(tick: false))
         .sensoryFeedback(.selection, trigger: on)
         .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
-/// A tile with a glyph in a hue disc, a title and a short line — the "+" sheet's doors and every grid of choices.
-public struct VKTile: View {
-    let icon: String
-    let hue: Color
-    let title: String
-    let sub: String?
-    let action: () -> Void
-    public init(icon: String, hue: Color, title: String, sub: String? = nil, action: @escaping () -> Void) {
-        self.icon = icon; self.hue = hue; self.title = title; self.sub = sub; self.action = action
-    }
-    public var body: some View {
-        Button(action: action) {
-            VStack(alignment: .leading, spacing: 10) {
-                VKGlyphDisc(icon: icon, hue: hue)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                    if let sub {
-                        Text(sub).font(.caption).foregroundStyle(VK.ink3).lineLimit(1).minimumScaleFactor(0.8)
-                    }
-                }
-            }
-            .padding(14).frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
-            .background { VKCardBackground(radius: 20) }
-            .vkTint(hue, at: .topLeading, strength: 0.16, radius: 20)
-            .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        }
-        .buttonStyle(VKPressStyle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(sub.map { "\(title) · \($0)" } ?? title)
-        .accessibilityAddTraits(.isButton)
     }
 }
 
@@ -252,49 +211,14 @@ public enum VKArt {
 }
 
 /// A glass capsule that slides in from the top for 2.2 s („Víz · hozzáadva"), with a success haptic. With an action
-/// („Visszavonom") it stays 6 s and the action is a white capsule at its end. The new look of `nkToast` (S6).
+/// („Visszavonom") it stays 6 s and the action is at its end. It draws `PCToast` (S6).
 public struct VKToast: ViewModifier {
     @Binding var text: String?
     var action: String?
     var onAction: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ViewBuilder public func body(content: Content) -> some View {
-        if PCLook.on { content.modifier(PCToast(text: $text, action: action, onAction: onAction)) } else { classic(content) }
-    }
-    private func classic(_ content: Content) -> some View {
-        content
-            .overlay(alignment: .top) {
-                if let t = text {
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.circle.fill").font(.subheadline).foregroundStyle(VK.better)
-                            .accessibilityHidden(true)
-                        Text(t).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
-                        if let action {
-                            Button {
-                                onAction()
-                                withAnimation(.easeInOut) { text = nil }
-                            } label: {
-                                Text(action).font(.subheadline.weight(.bold)).foregroundStyle(VK.ground)
-                                    .padding(.horizontal, 12).frame(minHeight: 32)
-                                    .background(Capsule().fill(VK.fg))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.leading, 16).padding(.trailing, action == nil ? 16 : 6).frame(minHeight: 44)
-                    // the glass is a background that takes no touches, so the action button gets its taps
-                    .background { Color.clear.glassEffect(.regular, in: .capsule).allowsHitTesting(false) }
-                    .padding(.top, 6).padding(.horizontal, 16)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
-                    .accessibilityElement(children: .combine)
-                    .task(id: t) {
-                        try? await Task.sleep(for: .seconds(action == nil ? 2.2 : 6))
-                        withAnimation(.easeInOut) { if text == t { text = nil } }
-                    }
-                }
-            }
-            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .spring(response: 0.4, dampingFraction: 0.8), value: text)
-            .sensoryFeedback(.success, trigger: text) { _, new in new != nil }
+        content.modifier(PCToast(text: $text, action: action, onAction: onAction))
     }
 }
 
@@ -305,33 +229,8 @@ public extension View {
     }
 }
 
-/// The „+" floating over a room page in the new look: a glass circle bottom-right.
-public struct VKFloatingPlus: View {
-    let raised: Bool
-    let action: () -> Void
-    public init(raised: Bool, action: @escaping () -> Void) { self.raised = raised; self.action = action }
-    public var body: some View {
-        VStack {
-            Spacer(minLength: 0)
-            HStack {
-                Spacer(minLength: 0)
-                Button(action: action) {
-                    Image(systemName: "plus").font(.system(size: 22, weight: .semibold)).foregroundStyle(VK.ink)
-                        .frame(width: 58, height: 58)
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
-                .shadow(color: VK.shade(0.35), radius: 12, y: 4)
-                .accessibilityLabel("Rögzítés")
-            }
-            .padding(.trailing, 20)
-            .padding(.bottom, raised ? 78 : 18)
-        }
-    }
-}
-
 public extension View {
-    /// How a new-look sheet is presented: the ground behind it, the large corner, the grabber.
+    /// How a sheet is presented: the ground behind it, the large corner, the grabber.
     func vkSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         presentationDetents(detents)
             .presentationBackground(VK.ground)

@@ -205,17 +205,6 @@ private func expiring(_ id: String, _ end: Date, area: String = WallSources.leve
         #expect(r2.scheduled.map(\.id) == ["wall.b", "wall.c"])
     }
 
-    @Test func differentUsersKeepTheirOwnCounters() async {
-        let d = defaults(), r1 = FakeRinger(), r2 = FakeRinger()
-        let cs = [expiring("a", at(10, 14)), expiring("b", at(10, 15))]
-        await notifier(r1, d, user: "u1").reconcile(cs, now: at(10, 10))
-        await notifier(r2, d, user: "u2").reconcile(cs, now: at(10, 10))
-        #expect(r1.scheduled.count == 2 && r2.scheduled.count == 2)
-        let n2 = notifier(FakeRinger(), d, user: "u2")
-        n2.markSeen(["z"], now: at(10, 10))
-        #expect(notifier(FakeRinger(), d, user: "u1").seenToday(now: at(10, 10)).isEmpty)
-    }
-
     @Test func deniedMeansSilenceAndNoSecondAsk() async {
         let r = FakeRinger(.denied)
         await notifier(r, defaults()).reconcile([expiring("a", at(10, 14))], now: at(10, 10))
@@ -251,16 +240,6 @@ private func expiring(_ id: String, _ end: Date, area: String = WallSources.leve
         #expect(r.scheduled.count == 2)
     }
 
-    @Test func aCardSeenWhileAReconcileRunsIsNotLost() async {
-        let r = FakeRinger(); r.delay = .milliseconds(60)
-        let n = notifier(r, defaults())
-        let t = Task { await n.reconcile([expiring("a", at(10, 14))], now: at(10, 10)) }
-        try? await Task.sleep(for: .milliseconds(20))
-        n.markSeen(["zz"], now: at(10, 10))
-        await t.value
-        #expect(n.seenToday(now: at(10, 10)) == ["zz"])
-    }
-
     @Test func aTakenBackRequestFreesItsSlot() async {
         let r = FakeRinger(), n = notifier(r, defaults())
         await n.reconcile([expiring("a", at(10, 14)), expiring("b", at(10, 15))], now: at(10, 10))
@@ -274,6 +253,7 @@ private func expiring(_ id: String, _ end: Date, area: String = WallSources.leve
         #expect(ReminderPresenter.presentation(for: "wall.level-expires-x") == ReminderPresenter.foregroundOptions)
     }
 
+
     @Test func clearingOnLogoutCancelsEveryWaitingRequestAndForgetsTheDay() async {
         let r = FakeRinger(), d = defaults(), n = notifier(r, d), now = at(10, 10)
         await n.reconcile([expiring("a", at(10, 14)), expiring("b", at(11, 20))], now: now)
@@ -284,7 +264,6 @@ private func expiring(_ id: String, _ end: Date, area: String = WallSources.leve
 
         #expect(r.pending == ["other.keep"])
         #expect(Set(r.cancelled) == ["wall.a", "wall.b"])
-        #expect(n.seenToday(now: now).isEmpty)
         // the next account on this phone starts with an empty cap: the same card may ring again
         await notifier(r, d).reconcile([expiring("a", at(10, 14))], now: now)
         #expect(r.pending.contains("wall.a"))

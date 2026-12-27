@@ -50,13 +50,5 @@ public extension Color {
 }
 
 public extension Font {
-    /// Display + numbers.
-    static func outfit(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { .custom(Lagy.outfitFamily, size: size).weight(weight) }
-    /// Body.
-    static func manrope(_ size: CGFloat, _ weight: Font.Weight = .semibold) -> Font { .custom(Lagy.manropeFamily, size: size).weight(weight) }
 }
 
-/// One decimal with a Hungarian comma: 82.4 → "82,4".
-public func hu1(_ v: Double) -> String {
-    v.formatted(.number.precision(.fractionLength(1)).locale(Locale(identifier: "hu_HU")))
-}

@@ -2,7 +2,7 @@
 title: Day close — the Boop evening close record
 type: feature-domain
 status: done
-updated: 2026-12-12
+updated: 2026-12-27
 tags: [backend, ios, boop, dayclose, biometrics, data-layer]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/dayclose
@@ -13,6 +13,8 @@ key_files:
   - ios/Boop/Ritmus/EsteFlow.swift
 related: [boop-ios, ritual, intention, journal, companion, today]
 ---
+
+> **2026-12-27 — reviewed after the Zárás of the Porcelán rebuild (`mezo-r36n9.421.76`, no change).** `EsteFlow` lost `stepsDone`, the step ticks only the old evening screen drew; what is sent and when is untouched.
 
 > **2026-12-11 — reviewed after Szokások S1 (`mezo-r36n9.380`, no change).** `RitmusClient` routes two more outbox kinds (`habitTick` / `habitUntick`, sent by `HabitSender`, order group `habit|<day>|<key>` so a tick then an untick keep their order); the day close is untouched.
 

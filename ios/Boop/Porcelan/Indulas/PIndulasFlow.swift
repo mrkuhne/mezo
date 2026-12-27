@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The first run in the new look, after sign-in: the four chapters, page by page (`IndulasModel`). Neutral skin: no
+/// The first run, after sign-in: the four chapters, page by page (`IndulasModel`). Neutral skin: no
 /// area colour, white porcelain and the action colour only (decision #274).
 struct PIndulasFlow: View {
     @State private var model: IndulasModel

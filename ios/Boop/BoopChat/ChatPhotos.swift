@@ -22,113 +22,15 @@ struct ChatPickedPhoto: Identifiable {
     }
 }
 
-/// „+” → what to send: Fotó (camera) · Galéria · Étel rögzítése. Drawn icons, no subtitles (owner, round 3).
-struct ChatAttachSheet: View {
-    /// nil where the phone has no camera (the row is not shown).
-    let onCamera: (() -> Void)?
-    let onGallery: () -> Void
-    var onFile: () -> Void = {}
-    let onMeal: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Mit küldenél?").font(.headline).foregroundStyle(VK.ink).padding(.horizontal, 8).padding(.bottom, 6)
-                .accessibilityAddTraits(.isHeader)
-            if let onCamera { row("kaja-ikon-photo", "Fotó", onCamera) }
-            row("kaja-ikon-gallery", "Galéria", onGallery)
-            row("kaja-ikon-file", "Fájl", onFile)
-            row("kaja-meal-main", "Étel rögzítése", onMeal)
-        }
-        .padding(.horizontal, 16).padding(.top, 22).padding(.bottom, 8)
-        .vkSheetStyle([.height(370)])
-    }
-
-    private func row(_ icon: String, _ title: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 14) {
-                Image(icon).resizable().scaledToFit().frame(width: 40, height: 40).accessibilityHidden(true)
-                Text(title).font(.body.weight(.medium)).foregroundStyle(VK.ink)
-                Spacer()
-            }
-            .padding(.horizontal, 12).frame(minHeight: 60)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.track))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-/// The picked photos above the field (at most four), each with its own remove button.
-struct ChatPhotoStrip: View {
-    let photos: [UIImage]
-    let onRemove: (Int) -> Void
-
-    var body: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 10) {
-                ForEach(Array(photos.enumerated()), id: \.offset) { i, photo in
-                    Image(uiImage: photo).resizable().scaledToFill()
-                        .frame(width: 64, height: 64)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                        .overlay(alignment: .topTrailing) {
-                            Button { onRemove(i) } label: {
-                                Image(systemName: "xmark").font(.caption2.weight(.bold)).foregroundStyle(.white)
-                                    .frame(width: 22, height: 22).background(Circle().fill(.black.opacity(0.6)))
-                                    .frame(width: 44, height: 44).contentShape(Rectangle())
-                            }
-                            .buttonStyle(.plain)
-                            .offset(x: 14, y: -14)
-                            .accessibilityLabel("Kép eltávolítása, \(i + 1). a \(photos.count)-ból")
-                        }
-                        .accessibilityLabel("Csatolt kép, \(i + 1). a \(photos.count)-ból")
-                }
-            }
-            .padding(.top, 12).padding(.trailing, 14)
-        }
-    }
-}
-
-/// His photos in the question bubble: one large, two side by side, three or four in a grid. Tap opens full screen.
-/// A photo still loading is a quiet tile.
-struct ChatPhotoGrid: View {
-    let photos: [UIImage?]
-    let onOpen: (Int) -> Void
-
-    var body: some View {
-        let cols = photos.count == 1 ? 1 : 2
-        let side: CGFloat = photos.count == 1 ? 230 : 118
-        LazyVGrid(columns: Array(repeating: GridItem(.fixed(side), spacing: 6), count: cols), spacing: 6) {
-            ForEach(Array(photos.enumerated()), id: \.offset) { i, photo in
-                Button { onOpen(i) } label: {
-                    Group {
-                        if let photo { Image(uiImage: photo).resizable().scaledToFill() } else { VK.track }
-                    }
-                    .frame(width: side, height: photos.count == 1 ? 260 : side)
-                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                }
-                .disabled(photo == nil)
-                .buttonStyle(.plain)
-                .accessibilityLabel("Elküldött kép, \(i + 1). a \(photos.count)-ból")
-                .accessibilityHint("Teljes képernyőn megnyitja")
-            }
-        }
-    }
-}
-
 /// The photos of one sent question, read through the chat's cache (on the phone first, else from the server).
 struct ChatBubblePhotos: View {
     let ids: [String]
     let cache: ChatPhotoCache
     let onOpen: ([UIImage], Int) -> Void
-    /// The Porcelán frame draws the grid in its own look (`PChatPhotoGrid`); the loading is the same.
-    var porcelain = false
     @State private var images: [String: UIImage] = [:]
 
     var body: some View {
-        Group {
-            if porcelain { PChatPhotoGrid(photos: ids.map { images[$0] }, onOpen: open) }
-            else { ChatPhotoGrid(photos: ids.map { images[$0] }, onOpen: open) }
-        }
+        PChatPhotoGrid(photos: ids.map { images[$0] }, onOpen: open)
         .task(id: ids) {
             for id in ids where images[id] == nil {
                 guard let data = try? await cache.load(id) else { continue }

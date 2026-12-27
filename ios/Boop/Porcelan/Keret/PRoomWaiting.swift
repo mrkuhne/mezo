@@ -62,7 +62,7 @@ struct PRoomWaiting<Extra: View>: View {
 }
 
 /// The Health row under a waiting room, in Porcelán: connected, it reports what arrived and refreshes on a tap; not
-/// connected, it opens the connect flow. The same facts and the same two actions as `ConnectCard`'s old face.
+/// connected, it opens the connect flow.
 struct PConnectRow: View {
     let link: HealthLink
     let onConnect: () -> Void

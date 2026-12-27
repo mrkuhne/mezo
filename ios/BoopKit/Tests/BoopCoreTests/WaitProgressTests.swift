@@ -166,7 +166,7 @@ import Testing
     }
 }
 
-/// The capacity's two waits in words, for the pages that are not in the new look yet (mezo-r36n9.526).
+/// The capacity's two waits in words (mezo-r36n9.526).
 @Suite struct CapacityWaitLineTests {
     private func week(patterns: String = "[]", wait: String?) throws -> KapacitasWeek {
         let json = #"{"monday":"2026-11-23","days":[],"proposals":[],"adjustments":[],"patterns":\#(patterns)\#(wait.map { #","patternsWait":"# + $0 } ?? "")}"#

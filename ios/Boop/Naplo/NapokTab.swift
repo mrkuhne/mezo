@@ -158,8 +158,8 @@ struct NaploDayDetail: View {
 
     var body: some View {
         let day = env.ledger.ledger(for: date)
-        // The new look (Kaja-minta, spec §12; `mezo-r36n9.288.26`): a sheet frame with the Napló's lit head, glass cards
-        // tinted in their own hue, drawn icons. Same blocks and order as before.
+        // Kaja-minta, spec §12 (`mezo-r36n9.288.26`): a sheet frame with the Napló's lit head, glass cards tinted in their
+        // own hue, drawn icons. Same blocks and order as before.
         VKSheetFrame(tone: .naplo, eyebrow: "Napló", title: NaploDate.label(date, today: env.today, calendar: env.calendar), scene: "iras") {
             if let catchUp {
                 NaploCatchUpBlock(model: catchUp, onCheckIn: { cover = .checkin($0) },
@@ -202,7 +202,7 @@ struct NaploDayDetail: View {
     }
 }
 
-/// A past day's energy in the new look: the owner's check-in dots on `VKEnergyCurveCard` (no prediction, no "most"
+/// A past day's energy: the owner's check-in dots on `VKEnergyCurveCard` (no prediction, no "most"
 /// line), a tapped dot opening its answers under the card — `MaEnergyCard`'s behaviour, the Kaja-minta dress.
 private struct NaploDayEnergy: View {
     let day: DayLedger

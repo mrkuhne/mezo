@@ -92,7 +92,7 @@ import BoopDesign
         #expect(!PChatDetailLook.swipes(recipe))
     }
 
-    /// The memory read as a dialogue says Atlas in the new look (never Boop or Mezo).
+    /// The memory read as a dialogue says Atlas (never Boop or Mezo).
     @Test func dialogueSaysAtlas() {
         #expect(PChatMemoryGist.name(.boop) == "Atlas")
         #expect(PChatMemoryGist.name(.me) == "Te")

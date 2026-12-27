@@ -89,27 +89,3 @@ public struct NKThumb: View {
     }
 }
 
-/// A room's inner tabs as capsules — the selected one white with dark type (the approved Étel spike). The thin
-/// underlined `NKTabStrip` stays for the page-level strips (the phases of Ma).
-public struct NKCapsuleTabs: View {
-    let tabs: [String]
-    @Binding var selected: String
-    public init(tabs: [String], selected: Binding<String>) { self.tabs = tabs; self._selected = selected }
-    public var body: some View {
-        HStack(spacing: 6) {
-            ForEach(tabs, id: \.self) { t in
-                let on = t == selected
-                Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { selected = t } } label: {
-                    Text(t).nkFont(14, on ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                        .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
-                        .padding(.horizontal, 15).padding(.vertical, 9)
-                        .background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .padding(.horizontal, 10)
-    }
-}

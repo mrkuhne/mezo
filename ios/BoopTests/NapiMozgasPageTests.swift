@@ -12,13 +12,6 @@ struct NapiMozgasPageTests {
                     cardio: nil, muscles: [], crossEffects: cross, blocks: [])
     }
 
-    @Test func burnedStatHidden_whenNoBurned() {
-        #expect(!NapiMozgasPage.showsBurnedStat(day()))
-        #expect(NapiMozgasPage.showsBurnedStat(day(burned: .init(kcal: 300, source: .day))))
-        #expect(NapiMozgasPage.burnedLabel(.init(kcal: 300, source: .estimate)) == "kcal (becslés)")
-        #expect(NapiMozgasPage.burnedLabel(.init(kcal: 300, source: .day)) == "kcal égetés")
-    }
-
     @Test func loadBarReplacedByVolume_whenRatioNil() {
         #expect(!NapiMozgasPage.showsLoadBar(day()))
         #expect(NapiMozgasPage.showsLoadBar(day(ratio: 1.2)))
@@ -26,19 +19,6 @@ struct NapiMozgasPageTests {
         #expect(NapiMozgasPage.weight(640) == "640 kg")
     }
 
-    @Test func crossEffectsHidden_whenEmpty() {
-        #expect(!NapiMozgasPage.showsCrossEffects(day()))
-        let c = DayMovement.CrossEffect(kind: .eatenBurned, eatenKcal: 2420, burnedKcal: 1010, proteinG: nil, proteinTargetG: nil)
-        #expect(NapiMozgasPage.showsCrossEffects(day(cross: [c])))
-        #expect(NapiMozgasPage.eatenBurnedLine(c) == "Evett 2420 · égetett 1010 → +1410 kcal")
-    }
-
-    @Test func starsHidden_whenNil() {
-        var b = MovementBlock(id: "gym:x", kind: .gym, minutes: 60, records: [], exercises: [])
-        #expect(!NapiMozgasPage.showsStars(b))
-        b.stars = 4
-        #expect(NapiMozgasPage.showsStars(b))
-    }
 }
 
 @MainActor

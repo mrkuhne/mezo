@@ -41,39 +41,6 @@ public struct VKMacroIcon: View {
     }
 }
 
-/// One macro as a tile: icon, number, then what it is ("g fehérje"). On glass in a shining room look, else on a dark
-/// plate.
-public struct VKMacroTile: View {
-    let macro: VKMacro
-    /// nil = not known ("–").
-    let value: String?
-    var numberSize: CGFloat
-    @Environment(\.nkRoomLook) private var look
-
-    public init(macro: VKMacro, value: String?, numberSize: CGFloat = 20) {
-        self.macro = macro; self.value = value; self.numberSize = numberSize
-    }
-
-    public var body: some View {
-        VStack(spacing: 4) {
-            VKMacroIcon(macro: macro, size: 26).opacity(value == nil ? 0.45 : 1)
-            Text(value ?? "–").nkFont(numberSize, .medium).monospacedDigit()
-                .foregroundStyle(value == nil ? VK.fg.opacity(0.6) : VK.fg)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            Text(macro == .kcal ? "kcal" : "g \(macro.word)").nkFont(11).foregroundStyle(VK.fg.opacity(0.7))
-                .lineLimit(1).minimumScaleFactor(0.6)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 11).padding(.horizontal, 3)
-        .background {
-            if look.card?.shine == true { VKGlass(radius: 18) }
-            else { RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.scrim(0.2)) }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(macro.word): \(value.map { "\($0) \(macro.spokenUnit)" } ?? "nincs adat")")
-    }
-}
-
 /// One macro inline: small icon, then the amount ("12 g", kcal grouped the Hungarian way).
 public struct VKMacroChip: View {
     let macro: VKMacro

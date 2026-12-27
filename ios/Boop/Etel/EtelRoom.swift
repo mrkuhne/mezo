@@ -1302,7 +1302,7 @@ struct EtelRoom: View {
             case "workshop": recipeSheet = .workshop
             case "cooked": recipeSheet = .cooked(.input)
             case "cooked-filled": recipeSheet = .cooked(.filled)
-            // with `-etelReview other|added|facts` the review opens one step further (ReviewBody.debugOpen)
+            // with `-etelReview other|added|facts` the review opens one step further (PRecipeReview.debugOpen)
             case "cooked-review": recipeSheet = .cooked(.review)
             case "kamra-estimated": if let food { await store.loadShelf(food: food); if let r = store.shelf.first(where: \.estimated) { kamraSheet = .item(r) } }
             case "kamra-item": if let food { await store.loadShelf(food: food); if let r = store.shelf.first { kamraSheet = .item(r) } }

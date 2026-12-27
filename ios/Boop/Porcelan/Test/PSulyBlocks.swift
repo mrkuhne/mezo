@@ -61,26 +61,6 @@ struct PSulyAgeLine: View {
     }
 }
 
-/// A weigh-in on a shelf: the weekday and date, the source or his note, the kilograms.
-struct PSulyLogRow: View {
-    let log: SulyLog
-    let hue: PCHue
-    let calendar: Calendar
-
-    var body: some View {
-        let title = "\(sulyLogTitle(log, calendar: calendar)) · \(sulyShortDate(log.date))"
-        PCShelfRow(symbol: log.note == nil ? "scalemass.fill" : "pencil", hue: hue, title: title, line: log.note ?? "mérés") {
-            HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(sulyKg(log.kg)).font(PCFont.number(19, .semibold, relativeTo: .body)).foregroundStyle(PC.ink)
-                Text("kg").font(PText.small).foregroundStyle(PC.ink3)
-            }
-            .fixedSize()
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(title), \(log.note ?? "mérés"): \(sulyKg(log.kg)) kilogramm")
-    }
-}
-
 /// Ask Atlas about this tab's subject (the old room's „Kérdezd meg Boopot …" row).
 struct PSulyAsk: View {
     let title: String
@@ -90,7 +70,6 @@ struct PSulyAsk: View {
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
-
 
 // MARK: - One type family
 
@@ -125,7 +104,6 @@ struct PFactRow<Value: View>: View {
         .frame(minHeight: 56)
     }
 }
-
 
 /// A row of numbers side by side that stacks at the accessibility text sizes, so no number is cut („8… kg").
 struct PStatRow<Content: View>: View {

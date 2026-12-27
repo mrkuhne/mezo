@@ -426,7 +426,7 @@ struct PMealProblem: View {
 /// warning sits in honey, a notice in a well, the processed mark has a rim.
 struct PMealBadge: View {
     let badge: DraftBadge
-    /// The canon's deep red in both looks: white on it stays readable at caption size.
+    /// The canon's deep red: white on it stays readable at caption size.
     private static let stopRed = Color(.sRGB, red: 0xB3 / 255, green: 0x36 / 255, blue: 0x2E / 255)
     var body: some View {
         let stop = badge.tone == .stop

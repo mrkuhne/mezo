@@ -126,9 +126,6 @@ final class WallNotifier {
         defaults.set(try? JSONEncoder().encode(d), forKey: stateKey)
     }
 
-    /// What he has had on screen today.
-    func seenToday(now: Date) -> Set<String> { load(now).seen }
-
     /// These cards were on the wall while it was visible: Boop does not ring for them **today**. A request whose time
     /// falls on a later day is still fair game — he saw the card, not tomorrow's deadline.
     func markSeen(_ ids: [String], now: Date) {

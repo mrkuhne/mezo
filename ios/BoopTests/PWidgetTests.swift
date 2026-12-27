@@ -6,7 +6,7 @@ import Testing
 @testable import Boop
 
 /// The widgets and the workout card in Atlas · Porcelán (rebuild row 31, `mezo-r36n9.421.77`): what picks the hue, the
-/// icon and the scene, and the words and buttons both looks of the card share.
+/// icon and the scene, and the card's words and buttons.
 struct PWidgetTests {
     typealias State = WorkoutActivityAttributes.ContentState
     let now = Date(timeIntervalSince1970: 1_795_089_600)
@@ -112,26 +112,10 @@ struct PWidgetTests {
         #expect(state(.set).progressSpoken == "Edzés, 7 sorozat kész a 16-ból")
     }
 
-    // MARK: the look flag
-
-    @Test func aStateWithoutTheFlagIsTheShippingCard() throws {
-        // what a card written before this change (or by the builder alone) carries
-        var s = state(.set)
-        #expect(s.porcelan == nil)
-        let old = try JSONSerialization.jsonObject(with: JSONEncoder().encode(s)) as? [String: Any]
-        #expect(old?["porcelan"] == nil)
-        #expect(try JSONDecoder().decode(State.self, from: JSONEncoder().encode(s)).porcelan == nil)
-        s.porcelan = true
-        #expect(try JSONDecoder().decode(State.self, from: JSONEncoder().encode(s)).porcelan == true)
-    }
-
-    @MainActor @Test func theBuilderNeverSetsTheLookItself() throws {
-        // the look is the controller's line: the builder's state stays what it was before this change
-        let set = PrescribedSet(kind: .working, targetKg: 80, targetReps: 8, targetRIR: 2)
-        let e = PlannedExercise(id: UUID(), name: "Fekvenyomás", muscle: "chest", type: .compound, sets: [set, set],
-                                warmupCount: 0, workingCount: 2, repMin: 6, repMax: 10, targetRIR: 2, anchorKg: 80)
-        let session = WorkoutSession(TodayWorkout(exercises: [e]), startedAt: now)
-        let st = try #require(WorkoutActivityState.state(session, now: now))
-        #expect(st.porcelan == nil)
+    /// A card an older version left running holds the old look switch: its state must still be read.
+    @Test func aStateOfTheOldVersionStillReads() throws {
+        var old = try #require(JSONSerialization.jsonObject(with: JSONEncoder().encode(state(.set))) as? [String: Any])
+        old["porcelan"] = true
+        #expect(try JSONDecoder().decode(State.self, from: JSONSerialization.data(withJSONObject: old)) == state(.set))
     }
 }

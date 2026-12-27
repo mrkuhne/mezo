@@ -4,8 +4,8 @@ import BoopDesign
 
 // MARK: - Átépítés 28 · Rutin varázsló (`mezo-r36n9.421.44`): the wizard's chapters and its words, as pure values
 //
-// The Porcelán wizard draws the same `RTWizardFlow` as today's look. What only the new look needs (which chapter a page
-// sits in, the chapter bar's mark, the recap's rows, the finale's lines) is worked out here, so a test reads it.
+// The wizard draws `RutinWizardFlow.swift`'s moves. What only the drawing needs (which chapter a page sits in, the
+// chapter bar's mark, the recap's rows, the finale's lines) is worked out here, so a test reads it.
 
 /// The wizard's six chapters: the drawn bar's grooves and the coloured overline of each page. The Rutin's own hue (teal)
 /// for what is about him and his goal, each part in its own colour (training rose, food honey, sleep violet).

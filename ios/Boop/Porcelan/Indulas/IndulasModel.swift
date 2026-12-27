@@ -5,7 +5,7 @@ import BoopDesign
 
 // MARK: - Az új indulás (Átépítés 30, `mezo-r36n9.421.18`, spec docs/superpowers/specs/2026-12-19-atlas-indulas-design.md)
 //
-// The first run in the new look is one guided flow of short pages in four chapters. This file is its head: the pages
+// The first run is one guided flow of short pages in four chapters. This file is its head: the pages
 // and their order, the answers, and the one door to the outside world (`IndulasDriver`). The pages never talk to the
 // session, the stores, Health or the system dialogs directly: the live driver does that for a real person, the sample
 // driver plays the same flow on invented data (the replay from Settings, the simulator stills, the tests).

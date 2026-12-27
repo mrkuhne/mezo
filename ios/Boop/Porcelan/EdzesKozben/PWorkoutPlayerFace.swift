@@ -4,9 +4,9 @@ import BoopDesign
 
 // ATLAS · Porcelán — the running workout (Átépítés 18 · Edzés közben, `mezo-r36n9.421.40`).
 //
-// **The player's own face in the new look, nothing else.** This is an extension of `WorkoutPlayer`: the same state
+// **The player's face, nothing else.** This is an extension of `WorkoutPlayer`: the same state
 // (`kg`, `reps`, `rir`, `sheet`, `feedback`…), the same `session`, the same writes (`logSet`, `logLeg`, `sendNew`,
-// `onLogged`…), the same tick and the same sheets' enum. `WorkoutPlayer.body` picks this face when `PorcelanLook.on`.
+// `onLogged`…), the same tick and the same sheets' enum. `WorkoutPlayer.body` shows this face.
 //
 // A re-skin, not a redesign (owner, 2026-12-21): every screen keeps its blocks in today's order — the header and the
 // strip; the exercise card, the scales, the plan and the sets, the one button; the rest with its verdict, the sets, what
@@ -14,7 +14,7 @@ import BoopDesign
 // materials change: the porcelain ground in the Edzés rose, raised = tappable, pressed in = read, clay icons, Outfit
 // numbers, the teal action.
 //
-// The swap, the records, the technique video and the gym keep today's sheets until row 17; the briefing until row 19.
+// The swap, the records, the technique video and the gym have their faces in `Porcelan/EdzesAloldalak/` (row 17).
 
 extension WorkoutPlayer {
     var porcelainFace: some View {

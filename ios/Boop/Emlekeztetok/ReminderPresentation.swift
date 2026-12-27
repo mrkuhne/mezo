@@ -23,7 +23,6 @@ struct ReminderSections: Equatable {
     /// The Ma fold shows only when something rings today.
     var foldVisible: Bool { !today.isEmpty }
     var doneCount: Int { today.filter(\.done).count }
-    var alarmCount: Int { today.filter { $0.reminder.strength == .alarm }.count }
 }
 
 /// Today's rows (open ones by time, then the done ones by time), the repeating reminders (switched off ones too) and
@@ -112,13 +111,6 @@ func reminderSubtitle(_ r: Reminder, today: String, inToday: Bool = false) -> St
     if case .supplement = r.link { return inToday ? "kiegészítők" : "\(repeatLabel(r.repeats)) · a kiegészítőknél szerkeszted" }
     if case .once(let d) = r.repeats { return inToday ? "egyszeri" : (d == today ? "ma" : repeatLabel(r.repeats)) }
     return repeatLabel(r.repeats)
-}
-
-/// The page's second line: „Ma 3 emlékeztető, ebből 1 ébresztő.” (the hue marks the numbers).
-func reminderSentence(_ s: ReminderSections) -> String {
-    if s.today.isEmpty { return "Mára nincs emlékeztetőd." }
-    let alarms = s.alarmCount
-    return alarms == 0 ? "Ma *\(s.today.count)* emlékeztető." : "Ma *\(s.today.count)* emlékeztető, ebből *\(alarms)* ébresztő."
 }
 
 /// The page's one-time line about linked reminders removed with their supplement group.

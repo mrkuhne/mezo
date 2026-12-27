@@ -3,7 +3,7 @@ import Foundation
 @testable import Boop
 import BoopCore
 
-/// Átépítés 28 (mezo-r36n9.421.44): the Porcelán Rutin wizard's chapters and words, and the moves both looks share.
+/// Átépítés 28 (mezo-r36n9.421.44): the Porcelán Rutin wizard's chapters and words, and its moves.
 @MainActor
 struct PRVWizardTests {
     private var cal: Calendar { var c = Calendar(identifier: .gregorian); c.timeZone = .current; return c }
@@ -80,7 +80,7 @@ struct PRVWizardTests {
         #expect(l == ["Kalóriacél beállítva", "Alvásigény beállítva: 7 ó 30 p"])
     }
 
-    // MARK: the shared moves (RTWizardFlow)
+    // MARK: the moves (`RutinWizardFlow.swift`)
 
     private func flow(_ draft: RutinDraft = RutinDraft(), at step: RutinStep, lancaid: Bool) -> RTWizardFlow {
         let model = RTModel(draft: draft, client: nil, body: nil, weights: nil, store: nil)

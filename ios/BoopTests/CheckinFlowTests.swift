@@ -249,16 +249,6 @@ final class CheckinFlowTests {
 
     // MARK: - After saving (spec §5.2, §7.1, §7.2)
 
-    @Test func onlineSaveClearsPendingAndBringsBoopsLine() async throws {
-        let env = environment(line: "Egyél egy banánt.")
-        let flow = CheckinFlow(env: env)
-        await flow.next(); await flow.quickExit()
-        #expect(flow.line == .line("Egyél egy banánt."))
-        #expect(!flow.offline)
-        #expect(env.ledger.ledger(for: "2026-11-12").checkIns.first?.pending == false)
-        #expect(flow.savedTimeLabel == "MENTVE · 16:02")
-    }
-
     @Test func offlineSaveStaysPendingWithCalmLine() async throws {
         await sender.goOffline()
         let env = environment()
@@ -380,20 +370,6 @@ final class CheckinFlowTests {
         #expect(flow.saved?.date == "2026-11-12")
     }
 
-    @Test func dateIsDecidedAtCapture() async throws {
-        clock.set(Self.at(23, 59))
-        let env = environment()
-        let flow = CheckinFlow(env: env)
-        await flow.next()
-        clock.set(Self.budapest.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 0, minute: 1))!)
-        await flow.quickExit()
-        #expect(flow.saved?.date == "2026-11-13")
-        #expect(await sender.sent.first?.date == "2026-11-13")
-        #expect(await payloads().first?.slot == "06:30")
-        #expect(env.ledger.ledger(for: "2026-11-13").checkIns.count == 1)
-        #expect(flow.savedTimeLabel == "MENTVE · 00:01")
-    }
-
     @Test func noteOnAnInFlightCheckInKeepsItPending() async throws {
         let gated = GatedSender()
         let env = environment(sender: gated)
@@ -439,6 +415,28 @@ final class CheckinFlowTests {
     @Test func momentLabelShowsTheClock() {
         let flow = CheckinFlow(env: environment())
         #expect(flow.momentLabel == "Délután · 16:02")
+    }
+
+    @Test func onlineSaveClearsPendingAndBringsBoopsLine() async throws {
+        let env = environment(line: "Egyél egy banánt.")
+        let flow = CheckinFlow(env: env)
+        await flow.next(); await flow.quickExit()
+        #expect(flow.line == .line("Egyél egy banánt."))
+        #expect(!flow.offline)
+        #expect(env.ledger.ledger(for: "2026-11-12").checkIns.first?.pending == false)
+    }
+
+    @Test func dateIsDecidedAtCapture() async throws {
+        clock.set(Self.at(23, 59))
+        let env = environment()
+        let flow = CheckinFlow(env: env)
+        await flow.next()
+        clock.set(Self.budapest.date(from: DateComponents(year: 2026, month: 11, day: 13, hour: 0, minute: 1))!)
+        await flow.quickExit()
+        #expect(flow.saved?.date == "2026-11-13")
+        #expect(await sender.sent.first?.date == "2026-11-13")
+        #expect(await payloads().first?.slot == "06:30")
+        #expect(env.ledger.ledger(for: "2026-11-13").checkIns.count == 1)
     }
 }
 

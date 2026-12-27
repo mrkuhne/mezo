@@ -62,22 +62,6 @@ public struct NKSectionCard<Content: View>: View {
     }
 }
 
-/// The „…" button of a card or hero head: the rarer actions of that card in a system menu (#129 — Újraindítás,
-/// Lezárás, Mentés a sablonba on a running block).
-public struct NKMoreMenu<Items: View>: View {
-    let items: Items
-    public init(@ViewBuilder items: () -> Items) { self.items = items() }
-    public var body: some View {
-        Menu { items } label: {
-            Image(systemName: "ellipsis").font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(VK.fg.opacity(0.10)).overlay(Circle().stroke(VK.fg.opacity(0.18))))
-                .contentShape(Circle())
-        }
-        .accessibilityLabel("Továbbiak")
-    }
-}
-
 public extension View {
     /// The inner treatment: anything that sits inside a section card is a faint fill, never a second glass
     /// (no glass on glass).

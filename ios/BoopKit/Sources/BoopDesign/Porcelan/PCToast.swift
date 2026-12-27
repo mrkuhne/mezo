@@ -2,8 +2,8 @@ import SwiftUI
 
 /// **The toast of Atlas · Porcelán**: a raised porcelain capsule that slides in from the top for 2.2 s („Víz ·
 /// hozzáadva"), with a success haptic. With an action („Visszavonom") it stays 6 s and the action is a capsule at its
-/// end. Zárás Z5 (`mezo-r36n9.421.76`): the old `vkToast` / `nkToast` show this face when the new look is on, so
-/// every page that says something says it the same way.
+/// end. Zárás Z5 (`mezo-r36n9.421.76`): `vkToast` / `nkToast` show this face too, so every page that says something
+/// says it the same way.
 public struct PCToast: ViewModifier {
     @Binding var text: String?
     var action: String?
@@ -63,8 +63,4 @@ public struct PCToast: ViewModifier {
 }
 
 public extension View {
-    func pcToast(_ text: Binding<String?>) -> some View { modifier(PCToast(text: text)) }
-    func pcToast(_ text: Binding<String?>, action: String?, onAction: @escaping () -> Void) -> some View {
-        modifier(PCToast(text: text, action: action, onAction: onAction))
-    }
 }

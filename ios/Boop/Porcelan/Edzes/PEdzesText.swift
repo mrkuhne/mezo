@@ -1,8 +1,8 @@
 import Foundation
 
 /// The Porcelán Edzés page's words, derived from the shared `EdzesFulModel` (A5, `mezo-r36n9.421.3`). Pure, so the
-/// sync's parity rules are tested: what the day card writes, what it says to VoiceOver, the back link's words and the
-/// week list's day names. The old face (`EdzesFulView`) keeps its own wording; nothing here changes it.
+// sync's parity rules are tested: what the day card writes, what it says to VoiceOver, the back link's words and the
+// week list's day names.
 enum PEdzesText {
     /// The companion is Atlas in every visible and spoken string of the new face; the shared model and the chat's
     /// texts still carry the old name („boop · mára", „Boop rakta össze …").

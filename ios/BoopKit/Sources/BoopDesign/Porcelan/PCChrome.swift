@@ -49,8 +49,6 @@ public final class PCChromeState {
     public var day: Date?
     public init() {}
 
-    /// The day every page shows.
-    public func shownDay(now: Date = Date()) -> Date { day ?? now }
     public var isToday: Bool { day == nil }
     /// Picks a day; today (or a later day) is stored as nil.
     public func pick(_ date: Date?, calendar: Calendar = .current, now: Date = Date()) {

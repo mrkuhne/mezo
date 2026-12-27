@@ -44,13 +44,11 @@ public enum PCIconSet {
         "tshirt.fill": "ruha",
     ]
     /// DEBUG `-pcIcons NO` shows the drawn symbols again, to compare.
-    private static let allowed = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")
-    /// The clay pictures belong to the new look: with the switch off every symbol is the drawn one, as before.
-    public static var on: Bool { PCLook.on && allowed }
+    public static let on = UserDefaults.standard.object(forKey: "pcIcons") == nil || UserDefaults.standard.bool(forKey: "pcIcons")
     /// Below this height (points, the symbol's own box) a picture is a blob: the drawn symbol stays.
     static let smallest: CGFloat = 16.5
-    public static func name(_ symbol: String, look: Bool = on) -> String? {
-        guard look, let k = keys[symbol] else { return nil }
+    public static func name(_ symbol: String) -> String? {
+        guard on, let k = keys[symbol] else { return nil }
         let n = "pc-ico-\(k)"
         return PCObject.exists(n) ? n : nil
     }

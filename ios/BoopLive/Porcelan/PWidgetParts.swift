@@ -116,7 +116,7 @@ struct PWSeat: View {
     @Environment(\.widgetRenderingMode) private var mode
     var body: some View {
         ZStack {
-            if mode == .fullColor { PCSeatDisc(fill: hue.soft, size: size, look: true) }
+            if mode == .fullColor { PCSeatDisc(fill: hue.soft, size: size) }
             PWIcon(key: key, size: size * 0.62)
         }
         .frame(width: size, height: size)

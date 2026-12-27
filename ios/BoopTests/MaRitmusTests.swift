@@ -289,18 +289,6 @@ final class MaRitmusTests {
         #expect(ritmusTap(midday, day: day, now: now, calendar: Self.budapest) == nil)
     }
 
-    @Test func heroPillStopsOfferingKitoltomOnceThePhoneHasTheMoment() {
-        let pill = LensAction(glyph: "pen-sun", title: "Kitöltöm", kind: .checkin)
-        var day = DayLedger(date: date)
-        #expect(heroAction(pill, day: day, now: Self.at(8, 10), calendar: Self.budapest) == pill)
-        day.checkIns = [LedgerCheckIn(id: UUID(), slot: "06:30", capturedAt: Self.at(7, 20), values: ["energy": 7])]
-        #expect(heroAction(pill, day: day, now: Self.at(8, 10), calendar: Self.budapest) == nil)
-        #expect(heroAction(pill, day: day, now: Self.at(16), calendar: Self.budapest) == pill)   // the afternoon is still open
-        let walk = LensAction(glyph: "shoe-cream", title: "Séta indítása", kind: .workout)
-        #expect(heroAction(walk, day: day, now: Self.at(8, 10), calendar: Self.budapest) == walk)
-        #expect(heroAction(pill, day: nil, now: Self.at(8, 10), calendar: Self.budapest) == pill)
-    }
-
     @Test func pastGoalsAreEachDaysFirstFocusOnly() async throws {
         let source = GoalsSource(["2026-11-02": ["Meal prep a hétre", "Vizet inni"], "2026-10-26": ["Meal prep a hétre", "Vizet inni"]])
         let env = environment(goals: source)

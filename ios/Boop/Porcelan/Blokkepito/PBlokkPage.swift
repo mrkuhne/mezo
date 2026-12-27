@@ -3,14 +3,13 @@ import BoopCore
 import BoopDesign
 
 // The block builder in Porcelán (rebuild row 21, mezo-r36n9.421.63): Izmok · Napok · Mezociklus over the same
-// `BlockBuilderModel` as the old face. `BlockBuilderPage.body` picks this one when the switch is on, so every caller
-// lands here: the Edzés room, the mezociklus pages, the Rutin wizard's steps 9–11 and the Egyedi edzés editor.
+// `BlockBuilderModel`. `BlockBuilderPage.body` shows this one, so every caller lands here: the Edzés room, the
+// mezociklus pages, the Rutin wizard's steps 9–11 and the Egyedi edzés editor.
 
 struct PBlokkPage: View {
     let model: BlockBuilderModel
     let wizard: BlockBuilderPage.WizardChrome?
     let custom: BlockBuilderPage.CustomChrome?
-    let onNewBlock: (() -> Void)?
     let onClose: () -> Void
     @State private var mode: BlockBuilderPage.Mode
     @State private var day = 0
@@ -28,8 +27,8 @@ struct PBlokkPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: BlockBuilderModel, mode: BlockBuilderPage.Mode, wizard: BlockBuilderPage.WizardChrome?,
-         custom: BlockBuilderPage.CustomChrome?, onNewBlock: (() -> Void)?, onClose: @escaping () -> Void) {
-        self.model = model; self.wizard = wizard; self.custom = custom; self.onNewBlock = onNewBlock; self.onClose = onClose
+         custom: BlockBuilderPage.CustomChrome?, onClose: @escaping () -> Void) {
+        self.model = model; self.wizard = wizard; self.custom = custom; self.onClose = onClose
         _mode = State(initialValue: mode)
     }
 
@@ -42,9 +41,8 @@ struct PBlokkPage: View {
                             loading: true, onClose: onClose)
             case .noBlock:
                 PBlokkState(title: "Nincs futó mezociklusod",
-                            text: onNewBlock == nil ? "Az építő a futó mezociklusodat állítja. Amint elindul egy, itt tudod igazítani."
-                                : "Megmondod, hány hétre és mennyi időd van egy edzésre, én pedig hozok két-három lehetőséget, mindegyiknél azzal, hogy miért.",
-                            scene: "tervez", action: onNewBlock.map { ("Új mezociklus", $0) }, onClose: onClose)
+                            text: "Az építő a futó mezociklusodat állítja. Amint elindul egy, itt tudod igazítani.",
+                            scene: "tervez", action: nil, onClose: onClose)
             case .failed(let e):
                 PBlokkState(title: "Most nem tudom betölteni", text: planErrorText(e), scene: "szunet",
                             action: ("Újra", { Task { await model.load() } }), onClose: onClose)
@@ -302,7 +300,7 @@ struct PBlokkPage: View {
     // MARK: review states
 
     #if DEBUG
-    /// The old face's preview flags (boop-ios.md) open the same states here.
+    /// The block builder's preview flags (boop-ios.md) open the states here.
     private func applyPreview() {
         guard !previewApplied, model.evaluation != nil, let draft = model.draft else { return }
         previewApplied = true

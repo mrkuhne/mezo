@@ -5,16 +5,12 @@ import BoopDesign
 // Row 4 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.30`): the Szakértők page, its hero and its three pages. The prefix is
 // `PSzk` (`PSz` belongs to Szokások). Same store, calls and routes as `SzakertokPage` / `SzakertokTodaySheet`.
 
-/// **The Szakértők door**: every caller opens the page through here (Ma's card in both looks), so the switch picks the
-/// screen in one place. In the new look the day's cards live in the page's hero; the old sheet stays the old look's.
+/// **The Szakértők door**: every caller opens the page through here (Ma's card), so the screen is picked in one place.
+/// The day's cards live in the page's hero.
 enum SzakertokDoor {
     @MainActor @ViewBuilder
     static func page(store: SzakertokStore, zoom: String, onClose: @escaping () -> Void) -> some View {
-        if PorcelanLook.on {
-            PSzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
-        } else {
-            SzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
-        }
+        PSzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
     }
 }
 
@@ -108,44 +104,6 @@ struct PSzkFace: View {
         } else {
             PCGlyphSeat(PSzk.symbol(expert), hue: PSzk.hue(expert), size: size)
         }
-    }
-}
-
-/// The seven experts' faces in a row, overlapping a little; VoiceOver reads their names once.
-struct PSzkCouncil: View {
-    var size: CGFloat = 34
-    /// What VoiceOver reads for the row; nil hides it (a sentence beside it already says it).
-    var label: String? = "A hét szakértő: " + SzExpertKey.council.map(\.name).joined(separator: ", ")
-    var body: some View {
-        HStack(spacing: size * 0.1) {
-            ForEach(SzExpertKey.council) { e in
-                PSzkFace(expert: e, size: size)
-                    .background(Circle().fill(PC.tile).padding(-2))
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label ?? "")
-        .accessibilityHidden(label == nil)
-    }
-}
-
-/// The face, the expert's name and Atlas's small line about it („A Szomnológusod javasolja") — the head of every
-/// card of the area.
-struct PSzkHead: View {
-    let expert: SzExpertKey
-    let line: String
-    var trailing: String? = nil
-    var body: some View {
-        HStack(spacing: 12) {
-            PSzkFace(expert: expert, size: 40)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(line).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                if let trailing { Text(trailing).font(PCFont.footnote).foregroundStyle(PC.ink3) }
-            }
-            Spacer(minLength: 0)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 }
 

@@ -59,15 +59,4 @@ struct MaiModeTests {
         #expect(kimeloBanner(reason: "  ", day: 1) == "Kímélő mód · 1. nap")
     }
 
-    @Test func skyFollowsTheMode() {
-        #expect(maiSky(evening: false, recovery: false) == nil)        // the selected orb's own sky
-        #expect(maiSky(evening: true, recovery: false) == .hue(.pulzus)) // dusk = the Pulzus sky
-        #expect(maiSky(evening: false, recovery: true) == .calm)
-        #expect(maiSky(evening: true, recovery: true) == .calm)          // kímélő outranks the evening
-    }
-
-    @Test func eveningPillsReadTheEveningWords() {
-        #expect(soonToast(soonName(.eveningCheckin)) == "Esti check-in · hamarosan")
-        #expect(soonName(.windDown) == "Esti levezetés")
-    }
 }

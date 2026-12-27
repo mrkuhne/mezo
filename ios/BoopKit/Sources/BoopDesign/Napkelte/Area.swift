@@ -168,41 +168,6 @@ public struct NKAreaTab: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The inner tabs of an area, each carrying its own badge. The selected one is a white capsule, as in the rooms
-/// shipped before the kit; the badge rides on its trailing edge.
-public struct NKAreaTabs: View {
-    let tabs: [NKAreaTab], hue: Hue
-    @Binding var selected: String
-    public init(tabs: [NKAreaTab], hue: Hue, selected: Binding<String>) {
-        self.tabs = tabs; self.hue = hue; self._selected = selected
-    }
-    public var body: some View {
-        ScrollView(.horizontal) {
-            HStack(spacing: 6) {
-                ForEach(tabs) { tab in
-                    let on = tab.name == selected
-                    Button { withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { selected = tab.name } } label: {
-                        HStack(spacing: 6) {
-                            Text(tab.name).nkFont(14, on ? .semibold : .regular).lineLimit(1).minimumScaleFactor(0.7)
-                                .foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
-                            if tab.dot { NKBadge(dot: true, hue: hue) } else { NKBadge(tab.badge, hue: hue) }
-                        }
-                        .padding(.horizontal, 15).padding(.vertical, 9)
-                        .background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
-                        .contentShape(Capsule())
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-                }
-            }
-            .padding(.horizontal, 12)
-        }
-        .scrollIndicators(.hidden)
-        .scrollBounceBehavior(.basedOnSize)
-        .sensoryFeedback(.selection, trigger: selected)
-    }
-}
-
 /// One corner control of an area head (search, settings, anything the area needs).
 public struct NKAreaAction: Identifiable {
     public let id = UUID()
@@ -497,7 +462,7 @@ public struct NKAreaSubPage<Content: View>: View {
                 photo: Image? = nil, scene: String? = nil, actions: [NKAreaAction] = [],
                 onBack: (@MainActor @Sendable () -> Void)?, @ViewBuilder content: () -> Content) {
         self.hue = hue; self.crumb = crumb; self.eyebrow = eyebrow; self.title = title; self.sentence = sentence
-        self.photo = photo; self.scene = PCLook.scene(scene); self.actions = actions; self.onBack = onBack; self.content = content()
+        self.photo = photo; self.scene = scene; self.actions = actions; self.onBack = onBack; self.content = content()
     }
 
     private var shine: Bool { look.card?.shine == true }

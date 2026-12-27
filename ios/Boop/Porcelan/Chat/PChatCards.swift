@@ -25,7 +25,7 @@ struct PChatActionCards: View {
     @State private var edited: [String: ChatActionPayload] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The same cards and actions `BoopTabView` builds for the old look: one builder, two drawings.
+    /// The cards and actions `BoopTabView` builds, drawn here.
     init(_ c: ChatActionCards) {
         actions = c.actions; busy = c.busy; problems = c.problems; online = c.online
         onConfirm = c.onConfirm; onUndo = c.onUndo; onDismiss = c.onDismiss; onReopen = c.onReopen; onOpen = c.onOpen

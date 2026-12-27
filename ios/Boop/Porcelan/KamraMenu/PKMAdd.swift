@@ -3,8 +3,8 @@ import BoopCore
 import BoopDesign
 
 // Putting a food on the shelf in Porcelán: the four ways as doors, each reader on its own step, and the ONE confirm
-// every way ends in. The state, the readers and the save are `PantryAddModel` and `BarcodeScanModel`, as in the old
-// sheet (`PantryAddSheet`, the shared door that picks by the switch).
+// every way ends in. The state, the readers and the save are `PantryAddModel` and `BarcodeScanModel`; the shared door
+// is `PantryAddSheet`.
 
 /// The Kamra page's „+": first the ways, then the one he picked; its back returns to the ways.
 struct PKMAddSheet: View {

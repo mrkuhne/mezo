@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-27 — One look: the Zárás (`mezo-r36n9.421.76`, decision #328, plan [`2026-12-25-atepites-zaras`](../superpowers/plans/2026-12-25-atepites-zaras.md)).** Atlas · Porcelán is the only look. The „Új kinézet” switch, the old shell, every old screen and most of the two old kits are gone (about 51,000 lines, 460 files); the last state with both looks is the tag `atlas-regi-kinezet-utolso`. Removed with the old look, on the owner's word: Új blokk, Éves terv and the pages only a switched-off Rutin showed; the Rutin is always on. Stores, models, clients and server calls did not change. The hidden areas (Pénz, Levél, Évad, Energia, Forma room, Kapacitás) keep their code and still draw with the rest of the old kits: who uses what is in `ios/BoopKit/Sources/BoopDesign/{Napkelte,Vilagos}/LEGACY.md` (`mezo-r36n9.559`). Some old view names stay as namespaces for shared rules (`RTJovahagy`, `UjBlokkDayBars`, …). One behaviour change: an early press of the exit button on the workout closing page finishes the opening animation instead of being ignored; a press after that leaves. Known gaps from before the removal: no door to a supplement group's edit sheet with its „Emlékeztess” switch, nor to the food sensitivity editor (`mezo-r36n9.558`).
+>
 > **2026-12-27 — Emlékeztetők are back, in Atlas · Porcelán (`mezo-r36n9.421.78`, decision #326, plan [`2026-12-25-atepites-emlekeztetok`](../superpowers/plans/2026-12-25-atepites-emlekeztetok.md)).** The area was hidden on 2026-12-07 (`mezo-r36n9.288.3`); the guard also made `ReminderScheduler` clear its family and arm nothing, so saved reminders did not ring (Atlas's own nudges kept working). **Un-hidden for both looks:** `HiddenAreas.hidden` no longer holds `.emlekeztetok`, so `ReminderHub.Parts.hidden` is false, the launch refresh (`askPermission: false`) arms the stored `reminders.json` again, the „+” panels show the „Emlékeztető” door, the notification route `boop://emlekeztetok` opens the page, and `HiddenAreas.widgetReminders` feeds the widgets real rows. **One door:** `EmlekeztetokDoor` (`ios/Boop/Porcelan/Emlekeztetok/PEmlekeztetok.swift`) picks the face in `ShellView`'s cover and sheet: the old `EmlekeztetokPage` / `ReminderEditSheet` with the switch off, the new screens with it on; both take the app's light / dark choice (`.vkScheme()`). **New screens** (`ios/Boop/Porcelan/Emlekeztetok/`): `PEmlekeztetokPage` (lead card `ReminderLead`: what rings next by the clock, or the earliest still open once all have passed, with one bead per reminder of today; trays „Ma” with ticks, „Ismétlődő” and „Egyszeri” with switches; the arm-state line with the way to Settings; a foot tray with two doors), `PReminderEditSheet` (name and note, the time wheel, once / every day / chosen days, alarm or notification, delete with a confirmation; a supplement-linked one keeps its group's name and still edits its note), `PAtlasEmlekeztetoiSheet` (the three check-in nudges, the day close 15–180 and bedtime 5–120 minutes by 5; time and minutes stay in reach while off), `PEmlekeztetoInfoSheet` (the old footer lines as sentences), `PMaEmlekeztetokCard` (Ma's card on days when something rings: `MaSection.emlekeztetok`, `maSections(hasReminders:)`, at most three rows). **Shared, not forked:** `ReminderDraft.pick(mode:)` and `save(to:calendar:)` hold the editor's rules for both sheets. **Shell:** a cover asked for while another is up waits for it (a reminder's page under a check-in, the evening close or the weekly review, and the reverse). Hue: Ma's teal (the owner's pick over neutral); no new picture (`alarm.fill` → the clay clock). Parity: 44 rows, 33 in front, 7 behind a door, 4 texts dropped with the owner's OK. Debug flags: `-pEmlHue neutral`, `-pEmlOpen atlas|info|new|days`, `-pEmlState empty|signedout` (`ios/README.md`). Tests: `ReminderSchedulerTests` (a stored reminder arms again; the hub's flag), `ReminderPresentationTests` (the draft's rules, the lead by the clock, the look's sentences), `MaEmlekeztetokSectionTests`, `HiddenAreasTests`, `CaptureSheetTests`. Not provable in the simulator: ringing, an alarm through silent mode, the widget's tick. Follow-ups: `mezo-r36n9.536` (AlarmKit's stop button), `mezo-r36n9.537` (review minors).
 >
 > **2026-12-24 — after the final review of the Oura work (`mezo-r36n9.526`).** Server: `WorkoutOverlap.distinct` keeps every row of a group that no better kept row covers (a long ring row over two separate watch sessions drops only itself; before, the second session went with it), and the day's done-ticks (`BoopDayAssembler.training`) read through it too; the fallback words (`RuleVerdicts`) and the capacity's reason (`CapacityReasonFacts`) say „éjszakai pulzus” on a ring-only day, the pulse row's learning detail counts „éjszaka”, and the brief's input hash carries the pulse kind (only for the night's, so a watch day's stored words are untouched); `patternsWait` is absent while a day still learns with both counts complete. The workout energy at the end of a session (`WatchWorkoutEnergyAdapter.best`) picks the rows that are this session first and only then reduces the copies to one, and equal copies fall to the one with more energy, never to the lower (random) id: three rows over one window (two strength copies and a run) had turned main's `WorkoutEnergyServiceIT` red at random. Contract: `BoopDay.pulseKind` is an open string (`resting` · `night`), read as resting when unknown. Phone: a waiting sentence names the rule's own number (`waitNumberWord(need)`: „Hat edzésnap után…”, „Hét éjszaka után…”), never a fixed word beside a server count; the Súly page's weekly pace reads the server's `dataSufficiency == "none"` as no pace (`PSulyPace`: the count „1 / 2 mérés” instead of a false „0,0”); the weight pace sentence is „Négy mérés után megmondom, a terv szerint haladsz-e.” (fits a hold too); a place first seen at „nem látok összefüggést” also earns its later note the „új” mark; Testadatok draws no count while it is unknown; the experts' hit-rate footnote shows always, as before.
@@ -414,13 +416,12 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **The app's name on the phone is Atlas (`mezo-r36n9.421.28`, 2026-12-23, #315):** `CFBundleDisplayName` of the app and
   the widget extension, every permission text (`project.pbxproj`, `Boop-Info.plist`), the widget gallery, the Live
   Activity lines, the expiry notification and every „Beállítások › Atlas” / „Appok › Atlas” path. Unchanged: target,
-  scheme and bundle names (`Boop`, `io.mrkuhne.boop`), the old look's own texts, and the separate Rpg app.
+  scheme and bundle names (`Boop`, `io.mrkuhne.boop`), and the separate Rpg app.
 - **The app icon and Atlas's mark (`mezo-r36n9.523`, 2026-12-23, #313):** the woven ring — five bands in the area colours
   (Ma teal, Étel honey, Napló blue, Edzés rose, Test violet), each one's round head lying on the next one's tail, open
   centre — with dark and tinted variants. Generated by `swift ios/tools/genatlasicon.swift` (`ios/README.md` §App icon).
-  The same drawing is `PCAtlasMark` in the Porcelán look: beside ATLAS in the header, on Atlas's notes, in the chat and
-  on the bottom bar's „Kérdezz Atlastól"; it replaced the pearl there. The old look keeps its orb. The icon does not
-  follow the „Új kinézet" switch. No watchOS icon yet (`mezo-r36n9.35`).
+  The same drawing is `PCAtlasMark`: beside ATLAS in the header, on Atlas's notes, in the chat and on the bottom bar's
+  „Kérdezz Atlastól". No watchOS icon yet (`mezo-r36n9.35`).
 - **The look (S2.5, Napkelte):** near-black ground that keeps the page's hue all the way down, a painted landscape
   backdrop per page, white type on glass cards, colour only in the sky and the orbs. Bottom bar = five icons, no
   labels. Sign-in/register, offline, onboarding (profile, first weight, "Szia, Boop vagyok"), Health + calendar
@@ -438,7 +439,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   - **Notifications.** Category **`boop.rem`** with two actions, **Kész** and **10 perc múlva**; `SystemReminderCenter.scheduleOnce` sets the category and `userInfo["key"]` for ids with the `boop.rem.` prefix. A snooze is a `boop.rem.snooze.<rid>` one-off whose **route query carries the originating key** (`boop://emlekeztetok?key=…`, `ReminderActions.snoozeRoute`/`key(inRoute:)`), so a snooze across midnight still ticks the original day; ticking cancels the pending snooze; a body tap strips the query before routing. `ReminderActions.toggleTick` is the one tick path for the page, the Ma fold and the intents (untick stays reminder-only).
   - **`HeadlessContext`.** When an intent or a notification action runs with no live environment (app killed), `HeadlessContext` builds the minimum — the user's reminder store, `supplements-taken.json` and an outbox that only writes `queue.json` — cached per (user, base) and invalidated by `ReminderHub.deactivate`. It also caches **one headless `ReminderScheduler`** per user, so back-to-back presses queue on one chain; when the UI comes up, `ReminderHub.activate` retires it (`HeadlessContext.handOver()`) and starts the live scheduler after its queued work. `HeadlessContext.activeScheduler()` (the live one, else the headless one over the re-read file) is what a **HealthKit background wake** refreshes — on a cold launch there is no scene and no hub, and those wakes are what keep the 3-day notification window topped up on a phone left alone. `ReminderActions.done(key:)` takes the live branch (and logs a capture failure) or the headless one.
   - **The supplement tick (D1).** `OutboxKind.supplementTick` (appended, in the same sender group as the food writes) carries a `SupplementTickPayload` (`day`, daypart group): a **one-way** offline write of "this supplement group was taken on this day", shared by the Étel room's supplement list and the alarm's „Bevettem". `SupplementTakenStore` (`supplements-taken.json` per user, 14-day prune, migrates the old `UserDefaults` flag once) is the phone-side "taken" state; `SupplementTickHub` (`Etel/EtelRoom.swift`) binds the user's store and capture to every `EtelStore`; an `EtelStore` without a hub (previews, tests) falls back to the direct `FoodClient` write. **An early tick (the room, before the alarm rings) cancels that day's ring.** A reminder's „Kész” / „Bevettem” files the intake on **the occurrence's day** (from its key, `SupplementPress`), not the press day: clearing yesterday's notification the next morning logs yesterday's intake at yesterday's ring time and ticks only yesterday's linked occurrence, so today's alarm still rings (D8: the data must say when it happened). The live path (`captureSupplementTick(daypart:at:day:)`) and the headless one (`HeadlessContext.Parts.tick(_:)`) do the same. Undo in the room unticks the linked reminder; undo has no server op beyond the protocol, so an unknown-undo says so.
-  - **Screens.** *(With „Új kinézet” on these are the Porcelán screens of the 2026-12-27 entry above, `mezo-r36n9.421.78`; what follows is the old look.)* The **Emlékeztetők** page (`EmlekeztetokPage.swift`, rows in `ReminderRows.swift`, `ReminderLine` for the time column), the edit sheet (`ReminderEditSheet.swift`; the supplement-linked variant shows the daypart and fixes the title), the **Ma fold** (`MaReminders.swift`, under the wall: today's reminders, tickable), the **10th door of the "+" sheet** (`CapturePick.reminder` — since 2026-11-26 it opens the Emlékeztetők *page*, so the page is reachable on a day with no reminder too (the Ma fold hides then); a new one is made with the page's own "+"; the sheet's detent was raised to 760 and it scrolls so the door is reachable at 667 pt), and the **„Emlékeztess" switch** on every supplement row of the Étel list sheet (creates/removes the linked alarm reminder, default 08:00 ÉBRESZTŐ). The switch shows the reminder's arming line under it (`ReminderArmLine`: a denied permission or a failed arming is told at the vitamin alarm's main door), and its time wheel saves once it rests (`Debouncer`, 0.6 s; flushed when the sheet closes) instead of re-arming on every tick. When a successfully loaded protocol no longer has a group, its linked reminder is deleted (`ReminderStore.removeLinked(keeping:)`, called by `EtelStore` after a protocol read) and the page says so once (`ReminderFile.notices`, cleared when the page closes); a failed read, offline or an empty group list never deletes anything. A tick of a linked reminder on the page also takes the supplement.
+  - **Screens.** The **Emlékeztetők** page and the edit sheet are `PEmlekeztetokPage` and `PReminderEditSheet` (2026-12-27 entry above, `mezo-r36n9.421.78`; the supplement-linked variant shows the daypart and fixes the title). The „+” panel's `CapturePick.reminder` opens the page, so it is reachable on a day with no reminder too; Ma's `PMaEmlekeztetokCard` shows when something rings today. The **„Emlékeztess” switch** of a supplement group sits in `SupplementEditSheet`, which has no door (Étel · többi, below); it creates or removes the linked alarm reminder (default 08:00 ÉBRESZTŐ), shows the arming line (`ReminderArmLine`) and saves its time once the wheel rests (`Debouncer`, 0.6 s). When a successfully loaded protocol no longer has a group, its linked reminder is deleted (`ReminderStore.removeLinked(keeping:)`, called by `EtelStore` after a protocol read) and the page says so once (`ReminderFile.notices`, cleared when the page closes); a failed read, offline or an empty group list never deletes anything. A tick of a linked reminder on the page also takes the supplement.
   - **Install expiry (`InstallExpiry.swift`, notification id `boop.expiry`).** A free-team install stops opening after seven days and its alarms stop with it; the date is read from `embedded.mobileprovision` (nil on a simulator or App Store build), and one notification „Holnap lejár a Boop telepítése" is queued for 10:00 the day before, re-queued on every launch/foreground.
   - **Rest end (`Edzes/RestEndSignal.swift`, notification id `boop.rest`; D5).** A serial task chain armed from `EdzesStore.update/endWorkout/attach` and the scene phase: **vibrate** (default) = a `boop.rest` notification at the exact `restEndsAt` (`ReminderCenter.scheduleAt`), **alarm** = an AlarmKit alarm with a fixed id (`scheduleRest`/`cancelRest`), deliberately outside the reminder family (not in `AlarmIdBook`, so the reminder scheduler never touches it); if AlarmKit refuses it falls back to the notification, and a denied alarm authorization stays on vibrate with a Hungarian note. The mode is per user in `UserDefaults` `boop.restEnd.<userKey>` (`RestEndMode`), chosen in `RestEndSheet` from the bell action „Pihenő vége" in the Edzés room header; `willPresent` suppresses `boop.rest` in the foreground. **A tap goes back to the workout** (`mezo-r36n9.233`): the notification carries `RestEndSignal.route` (`boop://workout`), the Live Activity the same as its `widgetURL` (`onOpenURL` in `BoopApp`); `RitmusRouter.openWorkout` opens the Edzés room unless one is already up (`workoutRoomAppeared/Disappeared`), and the room takes the ask (`resumeAsked`) once its saved session is read and neither a shell cover (`shellCovered`) nor a page of its own is open. The "+" and account sheets close at once; anything he may be typing in waits. With nothing running the ask is dropped. The AlarmKit alarm has no tap route. **The special set is always last** (`mezo-r36n9.232`): `SessionExercise.plan(at:)` is the one place that maps a set index to its plan — an added set is a plain one before the technique/`top_pause` set, a dropped one is plain too, and once started (`specialAt`) the special set keeps its index; never index `planned` directly. Review flags: `-previewColdTap workout`, `-previewWarmTap YES`, `-previewKeepWorkout YES`.
   - **Ids and the 64-notification budget.** iOS keeps at most **64** pending local notifications per app. The budget is spent as: the reminder window (≤24 dated + repeating built-ins), at most a few snoozes, `boop.expiry`, `boop.rest`, and the older check-in/close/bedtime requests; the planner's 24-cap is what keeps the total below 64. Alarms are not notifications and do not count.
@@ -638,7 +639,6 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   data. The page returns to the tab row on a tab change, and only when it is below it. **`EtelRoom` is the proof:**
   it moved onto `NKAreaPage` with every sheet, flow and section unchanged. A full-screen flow with its own chrome
   (the workout player, the check-in, the evening close) stays a page-level cover outside this system.
-  Review: `-previewKit YES` renders every block and every awkward state on one page (`Kezdolap/KitGallery.swift`).
   **Hero + glass-card pieces (`mezo-r36n9.197.1`, 2026-11-28, decision #119; spec
   [`2026-11-27-boop-edzes-ujratervezes-design.md`](../superpowers/specs/2026-11-27-boop-edzes-ujratervezes-design.md) §5.1).**
   New kit files, additive: `NKSectionCard` (`Napkelte/NKSectionCard.swift` — the `NKBare` head on `nkGlass(24)`,
@@ -653,7 +653,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
   menu/chevron slot. `Tokens.swift`: `Hue.mozgas.roomSky` = `[0x5C7FC0, 0xF4BC8E, 0xFFEFCB]`, `roomTop` `0x34507E`
   (the Edzés room's lighter sky; the Mozgás orb elsewhere keeps `sky`/`top`). **Étel Ma is the proof:** its private
   `card()` and hero moved onto `NKSectionCard`/`NKPagedHero` with pixel-identical simulator shots (normal, XXXL,
-  kímélő day). Review: `-previewKit YES -previewKitCards YES` shows only these pieces on a plain page.
+  kímélő day).
 
 - **The area pages (shipped 2026-11-16, `mezo-r36n9.57`; the build target is the Élet spike's own area screens —
   `BoopSpike/EletRooms.swift` + `EletContent.swift`, run with `-elet YES`, not the older PNGs).** The owner
@@ -883,7 +883,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
     snapshot, each with its own problem/offline flags, cached in `ServerCache` (`penz/portfolio` "current", `penz/digest`
     keyed by today — never yesterday's). Pure builders in `PenzPortfolioLogic.swift`, tests `PenzPortfolioTests.swift`.
   - **Kit (additive)**: `Napkelte/News.swift` — `NKNewsCard`, `NKConfidenceDots`, `NKNewsEffect`, `NKNewsSection`,
-    `NKNothingToDo` (also in the `-previewKit YES` gallery).
+    `NKNothingToDo`.
   - **Review (DEBUG)**: `-penzPortfolio full|empty|stale|unpriced|error`, `-penzDigest ready|pending|quiet|unhealthy|failed|limited|error`,
     `-penzPage news1|news2|news3|sleeve|sleeve-short|sleeve-mid`, `-penzSheet record|event|allocation`; the preview
     refuses the symbol `NOPE`, a sell above the value, and a non-forint buy dated on a Sunday (no FX rate).
@@ -933,7 +933,7 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
 - **Évad room — Most · Hét · Terv · Kísérlet (2026-11-28, `mezo-r36n9.196` step 2; decisions #132–#138; spec [`2026-11-27-boop-evad-szoba-kezdolap-design.md`](../superpowers/specs/2026-11-27-boop-evad-szoba-kezdolap-design.md)).** **Current — supersedes the single-page *Évad — the season* description that follows (kept for the cards' content, which now lives in these tabs).** The Évad orb opens `EvadRoom` (`Evad/EvadRoom.swift`; `EvadRoomTab` = Most · Hét · Terv · Kísérlet; sub-pages are `EvadRoomSub` covers: days, load, learned, map, whatIf, rules, newSeason, atrendezes, experiment, newExperiment). Every tab is a hero + one *what you see here* sentence + at most five cards (`EvadParts`):
   - **Most** (`EvadMost`): this week's adherence with seven day dots (a dot opens Nap › Napok — **known deviation:** not that specific day), what's next, the review countdown. The pure builders live in `BoopCore/Evad/EvadRoomLogic.swift` (day dots, bars, weeks, year bracket, wall targets); the orb number is the same adherence %.
   - **Hét** (`EvadHet`, `EvadHetPages`): the Sunday-review card, *Terhelés és pihenés* over the season, next week (**Átrendezés** opens the reorder page), Boop's lighter-week word, *Amit Boop tanult*.
-  - **Terv** (`EvadTerv`, `EvadYearStrip`): the year strip (tap → Edzés › Éves terv; with no year plan only the season is drawn — decision #136, blocks are still edited in Edzés), the season's weeks, the goal (→ Súly), *Mi mire hat* (`EvadSystemMap`), the per-room plan rows (each opens that room), *Szabályok*, *Módosítás*, *Új évad*.
+  - **Terv** (`EvadTerv`, `EvadYearStrip`): the year strip (a tap opens the Edzés tab; Éves terv was removed on 2026-12-27; with no year plan only the season is drawn — decision #136), the season's weeks, the goal (→ Súly), *Mi mire hat* (`EvadSystemMap`), the per-room plan rows (each opens that room), *Szabályok*, *Módosítás*, *Új évad*.
   - **Kísérlet** (`EvadKiserlet`, the former Hatás tab: proposal, running, past, new; result page `EvadExperimentPage`).
   - **Weekly review „Heti átnézés"** (`Evad/Review/WeeklyReviewFlow.swift` shell, `WeeklyReviewPages.swift`, `WeeklyReviewIllustration.swift`; logic `BoopCore/Evad/EvadReview.swift`). Five pages: 1 „Hogy ment a hét?" · 2 „Mit tanult Boop?" · 3 „Milyen lesz a jövő hét?" (Boop's proposals accepted / declined one by one; none → „Jól néz ki a jövő hét") · 4 „Mit eszel jövő héten?" (one menu line, „Megnézem a menüt" opens the Étel › Hét menu page) · 5 „Kész" (one takeaway sentence: an accepted proposal first, else the plan's weekly sessions + bedtime). Window **Sunday 18:00 – Monday 23:59 phone time**; „Később" closes and changes nothing; „Kész" records the week as done **on this phone only** (per-week key, no server). Opened from the Ma wall card (the `evad` wall source), the Hét tab card and the notification. `WeeklyReviewReminder` schedules a local notification **Sunday 18:00** („Kész a heti átnézés" / „Öt rövid lépés a hetedről — két perc.") only while a season exists **and** notifications are already authorised — it never asks.
   - **Ma wall re-routing** (`EvadWall` → `BoopDestination`, §9): learned-energy correction → Évad › Terv › Módosítás · menu waiting → Étel › Hét menu page · experiment proposal → Évad › Kísérlet · experiment result → that result page · season end → Évad › Terv · review → the review flow.
@@ -1325,42 +1325,15 @@ spine Ma · Terv · Napló · Boop + "+" (S4 is cancelled); **B3 Napi ritmus** (
     (with `-previewBlokk YES -previewBlokkOpen epito`): `-previewBlokkHiany list|why|added|none` — the fixture week's
     hamstrings hinge only (Építés) and its back rows only: Combhajlító + Hát hints, Mell silent (Tartás); *why*: the „miért?"
     open and the card scrolled to it, *added*: the leg curl taken, *none*: no hint (`PlanPreviewTransport.coverage`).
-  - **Új blokk — the new-block flow and the plan recommender (`mezo-r36n9.113`, S1 + S2, 2026-11-21; spec
+  - *(Removed from the app on 2026-12-27 with the old look, `mezo-r36n9.421.76`; the server side stays.)* **Új blokk — the
+    new-block flow and the plan recommender (`mezo-r36n9.113`, S1 + S2, 2026-11-21; spec
     [`2026-11-20-boop-eves-terv-design.md`](../superpowers/specs/2026-11-20-boop-eves-terv-design.md) §5, plan
-    [`2026-11-21-boop-eves-terv-s1-s2.md`](../superpowers/plans/2026-11-21-boop-eves-terv-s1-s2.md))** — the no-block state of
-    Edzés → Blokk has an *Új blokk* button; the flow (`ios/Boop/EdzesTerv/UjBlokk/`, model `BoopCore/Train/NewBlockModel`)
-    is **Alapok · Jelöltek · nem fér · létrehozva**. *Alapok* (step 1/2): the block length, the session minutes
-    (*Meddig tarthat egy edzés*), the training days read from the season's gym slots (changing them is the Évad page's job;
-    no season → the *Előbb egy évad kell* state with a link, no call made; fewer than 2 or more than 6 gym days → the
-    `seasonDaysOutOfRange(n)` state *„Az évadodban n edzésnap van — a tervajánló 2–6 napra tud tervet adni…"* with the Évad
-    link, no call made), one tier switch per landmark muscle (Hangsúly · Építés · Tartás; no Törzs row) and the **heti
-    keret** line from the server's **`intakeBudget`** (week 1 of the lead candidate — *„az első héten"* — consistent with
-    the candidate filter; a failed refresh clears it so the failure notice shows). A raise is checked **one tier per tap**
-    (`RaiseCheck`, no maths of our own): a third Hangsúly is refused (`emphasizeFull`); a raise the server marked
-    `raiseAllowed[m] = false` (raising only that muscle leaves no candidate) is refused (`noRoom`), the reason shown under
-    the row; a missing key, no target, or a tier on screen other than the one the server priced is not a refusal. The
-    minutes pills add the current minutes as its own selected pill when a fix set one outside 45/60/75/90. *Jelöltek*
-    (2/2): 1–3 ranked flawless candidates, the first marked *AJÁNLOTT*, each `splitLabel · ~N perc` (longest day) with the
-    server's reasons and a **„miért?"** sheet; *Mikor kezdjük* (*Jövő hétfőn* default, or today). *nem fér*: when
-    `nothingFits`, the closest candidate (*a legközelebbi, ha mégis kéred*) and the server's fixes as buttons (*EZ MEGOLDANÁ*:
-    more minutes applies, fewer Hangsúly lowers the muscle the server names in the fix — else the heaviest — to Építés, more
-    days sends him to the Évad tab).
-    *Ezzel kezdem* → `generate` (with the candidate's `splitKey` and the session minutes, so the server keeps the AI's picks
-    only while the plan still fits them; a failed generate falls back to the candidate's own
-    template) → `createMesoTemplate` → `startMesoTemplate` (next Monday `planned`, or today `active`; a saved template is
-    reused on retry, keyed by request + minutes) → the ordinary builder opens on the new block with **„Mégsem, eldobom"**
-    (`discardMesocycle`: the server deletes the never-trained block and its template — no report, no AI review). A start failure keeps the candidates on screen with an inline error; `SEASON_REQUIRED` → the
-    needs-season state. The builder itself gains the **heti keret** line (the server's `budget` for the open draft),
-    the minutes row (pills = the session-minutes target) and a **„miért?"** sheet per muscle (the server's `basis` +
-    band). No wording of a number is the phone's own: minutes, bands, costs and fixes all come from the candidates /
-    evaluate answers. DEBUG: `-previewUjBlokk YES` with `-previewUjBlokkScreen alapok|tele|jeloltek|nemfer|letrehozva`,
-    `-previewUjBlokkSeason none`, `-previewUjBlokkScroll Y`, `-previewUjBlokkStart fail`; the builder's own
-    `-previewBlokkMinutes 60` and `-previewBlokkWhy back` (all in `PlanPreview.swift`; `ios/README.md`'s table lists
-    spine flags only). Not in this slice: experience level (dropped), an AI pass on the
-    chosen candidate. The year map and following it arrived with S3+S4 (next bullet).
-  - **Éves terv — the year map and following it (S3+S4, `mezo-r36n9.113`, 2026-11-21; spec `2026-11-20-boop-eves-terv-design.md` §5, plan `2026-11-21-boop-eves-terv-s3-s4.md`).** Its **own page-level cover** (`ios/Boop/EdzesTerv/EvesTerv/`, opened by `EdzesPage`'s `openYearPlan`; the entry is an *Éves terv* tile in the Ma tab's *AZ EDZÉS TERÜLET* menu and an *AZ ÉVES TERV* row under the load card on the Blokk tab, both once the block plan has loaded; the sheets sit at page level so they are not clipped). **No plan** → the *Még nincs éves terved* state leading to **`EvesTervLetrehozas`**: the server's *preview* (`previewYearPlan`) — the blocks, the Hangsúly picks, the notes (`emphasis_once`, `no_focus`, `pair_relaxed` as plain sentences — what did not fit is said out loud) — and *Elfogadom* creates it (a running block becomes block 1 and „itt tartasz" sits on the right week). **The map** (`EvesTervTerkep`, `YearStrip`): the 52-week strip with the blocks, light weeks, the buffer, the consolidation and the *itt tartasz* mark (it draws `52 + overrun` columns when the year slipped), one card per block, the rule-break cards from `warnings`, the *A futó blokkod nincs az éves tervben* banner (*Hozzákötöm a következő blokkhoz*; for a planned run it reads *A tervezett blokkod …* and „… {date}-tól indul" — „fut" only when it runs, from `unlinkedRunning.status`), and — while the consolidation runs — the **year-review card** (blocks done/skipped, focused / unfocused groups) with **Jövő évi terv** (`replaceActive`), which starts on the server's **`nextYearStart`** (a late consolidation can outlast the plan's end; the phone does no date maths — a plan cached before the field falls back to the Monday on/after today). **The block sheet** (`EvesTervBlokkSheet`): swap the focus, *Időpont* (a week later / earlier), *Sorrend* (*Előrébb / Hátrébb a sorban*) and *Kihagyom* — each is one `patchYearBlock`; **a planned block already linked to a planned run** shows only „Indul {date-tól}. A blokkot a blokképítőben tudod módosítani." and *Kihagyom* (the server refuses its other edits with 409) — and the page re-draws from the whole re-dated plan that comes back. **A rule break is a warning, never a refusal.** The **skip box shows only the server's consequence** (which groups lose their only focus); **the „move the focus to block N" suggestion is a map card after the skip** (one extra tap, an accepted spike difference). The map ends with a quiet *Éves terv lezárása* (confirm → `archiveYearPlan`). The page holds the last plan in `ServerCache` (`train/year-plan`, 14 days): offline it shows that plan **with its true age** (a „… órája" line); **a decode that misses a required number is the error state, never a plan with invented weeks** (`WireYearPlan` is strict on every required field). `YearPlanModel` (`BoopCore/Train/YearPlanModel.swift`) is the logic — it renders what the server computed and does no date or rotation maths of its own.
-  - **Következik + the pre-filled intake (S4).** At the top of the Edzés room's **Ma** tab the **Következik card** (`Edzes/KovetkezikCard.swift`) shows the year plan's `next` block — focus names (with the Hangsúly pill), „6 hét · dec. 14-től · 3. blokk a 8-ból", the climb as a small timeline and the server's sentence — in the block's last week, or when no block runs and the next is due. **Offline or from a cached plan the card does not appear** (the room shows it only for a freshly loaded plan). **Indítás** opens the ordinary *Új blokk* intake **pre-filled** (the intake's model rides on the page item — `EdzesPage.newBlock(NewBlockCover)` — like the year cover's, so the cover never presents without it) (`YearBlockPrefill` → `NewBlockModel(prefill:)`): the block's focus groups on **Hangsúly**, the rest on **Tartás**, the weeks and the start. The **start-day pills** become *„dec. 14-től"* (the planned date, from the plan — shown when it is the server's date), *Jövő hétfőn*, *Ma*; **a due or overdue block opens on „Ma"** (the server's `next.startsOn` is `max(plannedStart, today)`, so the card, the intake and the year agree). The **consolidation intake** has no tier switches: every muscle on Tartás, 1–3 weeks (`consolidation: true` on candidates/generate), light level. *Ezzel kezdem* sends the block's id as `yearBlockId` on `startMesoTemplate`, so the started block is **linked to the year plan**; a „Jövő hétfőn" block starts on its own day server-side (`PlannedBlockStarter`, see [`train.md`](train.md) §4 *Éves terv*), and the season then follows it ([`season.md`](season.md) §3.3). Consolidation copy is „{w} hetes lezárás".
-  - **DEBUG flags (`EvesTerv/EvesTervPreview.swift`, served from invented fixtures in the server's shape; `ios/README.md`'s table lists spine flags only):** `-previewEvesTerv YES` with `-previewEvesTervScreen letrehozas|terkep|blokk|nincs|lezaras|csuszas|kotetlen` (create screen · the map in week 9 · a block's sheet · empty state · the consolidation runs with the year review · a late year — buffer eaten, consolidation 1 week, one week over 52 · an unlinked block runs), `-previewEvesTervScroll Y`, the shared `-previewBlokkState loading|error|offline` (offline = the last plan, 3 hours old); and `-previewKovetkezik YES|nincs|lezaras` (with `-preview shell -previewHome edzes`: the running block's last week · no block runs and the next is due · the consolidation is next; dates follow today, so the next block starts next Monday).
+    [`2026-11-21-boop-eves-terv-s1-s2.md`](../superpowers/plans/2026-11-21-boop-eves-terv-s1-s2.md))** — the server ranks
+    flawless candidates and names the fixes when nothing fits; `generate` → `createMesoTemplate` → `startMesoTemplate` starts
+    the block (`SEASON_REQUIRED` without a season), and `discardMesocycle` deletes a never-trained one with its template.
+    The model (`BoopCore/Train/NewBlockModel`) and some parts in `ios/Boop/EdzesTerv/UjBlokk/` still serve the Rutin wizard.
+  - *(Removed from the app on 2026-12-27 with the old look, `mezo-r36n9.421.76`; the server side stays.)* **Éves terv — the year map and following it (S3+S4, `mezo-r36n9.113`, 2026-11-21; spec `2026-11-20-boop-eves-terv-design.md` §5, plan `2026-11-21-boop-eves-terv-s3-s4.md`).** The server lays out a 52-week plan of blocks (preview, create, patch, archive); a rule break is a warning, never a refusal, and the client does no date or rotation maths (`BoopCore/Train/YearPlanModel.swift`, still in the kit).
+  - *(Removed from the app on 2026-12-27 with the old look, `mezo-r36n9.421.76`; the server side stays.)* **Következik + the pre-filled intake (S4).** The year plan's `next` block could be started from the Edzés room. A block started with `yearBlockId` on `startMesoTemplate` is linked to the year plan; a „Jövő hétfőn” block starts on its own day server-side (`PlannedBlockStarter`, see [`train.md`](train.md) §4 *Éves terv*), and the season then follows it ([`season.md`](season.md) §3.3).
   - **The identity-aware draft (`BlockDraft`, `BlockBuilderModel`; no wire ids in the editor).** A `DraftExercise.id` is a
     **local key** — the server's row id for a loaded row, `new-<uuid>` for one added in the draft; a swap keeps the row's key,
     technique (when the new exercise may carry it) and his picks; the ids are re-minted by every structural save, so the model
@@ -1605,7 +1578,7 @@ edit mode (opens at the last step, back walks every field, „Mentem"; the habit
 **chain editor** (`LancSzerkeszto`, the „Lánc szerkesztése" button at the bottom of each chain in the room): rename, pause (a paused chain is out of the day
 and does not break the streak), reorder with up/down buttons — `ChainEdit.move` re-hangs every habit that followed its
 old predecessor (and the old head) on its new one, so the „Miután …" lines stay true — and delete with two taps.
-**Resting one habit** (both looks, `mezo-r36n9.421.51`, 2026-12-23): „Pihenjen" takes a habit out of the day at once, its past
+**Resting one habit** (`mezo-r36n9.421.51`, 2026-12-23): „Pihenjen" takes a habit out of the day at once, its past
 kept; the chain's `SzChainView.resting` are listed under „Most pihen" with „Visszakapcsolom", which brings it back to its old
 place. A full chain (five) wakes nothing and says to rest another first. The server wants every living id in a reorder, so
 the resting ones go along; it cuts the links to a resting habit, so `ChainEdit.linksResting` / `linksWaking` hang the next one
@@ -1875,6 +1848,7 @@ Added to the `filter.operations` list in B3: `listCheckInsForDay`, `saveCheckIn`
 - **A queued write names a local `workoutRef`, never a server id**, because the workout may not exist yet when a set is logged without signal. `OutboxItem.groupRef` (appended, optional) carries it and is the item's **order group** — one workout is one chain, and a second session is a separate group, so one stuck session never holds another back. This is the first group keyed by something other than the date. The id is resolved at send time (what the run learned → today's open workout → today's completed workout) and **no queued payload is ever rewritten**.
 
 ### Éves terv calls (`mezo-r36n9.113` S3+S4, same hand-decoded rule — `BoopCore/Train/YearPlanWire.swift`, `PlanClient`)
+*(Removed from the app on 2026-12-27 with the old look, `mezo-r36n9.421.76`; the server side stays.)*
 `yearPlanPreview` (`POST /api/train/year-plans/preview` → `WireYearPlan`), `createYearPlan` (`POST /api/train/year-plans`; 409 `TRAIN_YEAR_PLAN_ACTIVE_EXISTS` without `replaceActive`), `activeYearPlan` (`GET /api/train/year-plans/active`; 404 `TRAIN_YEAR_PLAN_NONE` → `nil`, the empty state), `patchYearBlock` (`PATCH …/blocks/{id}` with `WireYearBlockPatch` — focus, weeks, ordinal, shiftWeeks, skip, linkRunning; 409 `TRAIN_YEAR_BLOCK_LOCKED`), `archiveYearPlan` (`POST …/{id}/archive`). `WireYearPlan` decodes the required numbers/statuses **strictly** (a miss is an error, never an invented value) and the optional lists leniently; unknown note/next codes pass as plain strings. The new-block calls gain `consolidation` (candidates, generate) and `startMesoTemplate` an optional `yearBlockId`. Cache: `ServerCache` endpoint `train/year-plan` (14 days); `YearPlanModel` keeps a cached plan's age and never offers the Következik card from it.
 
 ### Block builder + weekly review — the hand-decoded calls (`mezo-r36n9.83`, 2026-11-19)
@@ -2164,13 +2138,22 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 
 - **Light mode traps (2026-12-08, `mezo-r36n9.288.27`):** `EnvironmentValues()` in tests defaults to **light** — resolve token colours against an explicit trait or `colorScheme`. A literal `.white` that must stay white (gloss, type over a photo or a solid hue, the Kinézet tiles) is marked `// keep-white`; everything else uses `VK.fg`. A new view drawing a fixed look must not use the dynamic tokens. Ink on a saturated hue fill (badges, live set numbers, glow capsules) is **`VK.onHue`** (fixed dark), never `VK.ground` / `NK.ground` (near-white in light); the inverted pill is `fill(VK.fg)` + `VK.ground` ink; type over a photo is `.white` on a fixed `.black.opacity(x)` veil. `Color.vk` resolves its inner colours against the same traits, so tokens may nest.
 
-### Atlas · Porcelán behind the „Új kinézet" switch (`mezo-r36n9.421.2`, 2026-12-18, on main)
+### Atlas · Porcelán, the app's only look (`mezo-r36n9.421`; the switch: 2026-12-18 to 2026-12-27)
 
-- **The switch** is `PCLook` (`BoopDesign/Porcelan/PCLook.swift`): a stored setting (`porcelan`), **on by default since 2026-12-27** (Zárás Z6, #328, `mezo-r36n9.421.76`: `PCLook.adoptDefault` stores it on once per install, marker `porcelanDefaultOn`, first line of `BoopApp.init`; a later switch-off sticks; the test host runs with `-porcelan NO` from the scheme's test arguments). **No old-look state is left on the new look's path** (Z1–Z5): a room a page asks for goes through `PorcelanRoomRoute` (training → the Edzés tab, plain food → the Étel tab); every room the old container hosts waits in `Porcelan/Keret/PRoomWaiting.swift` (with `PConnectRow`, `PRoomNote`); launch and no-server are `Porcelan/Indulas/PSplash.swift` (`PSplash`, `POffline`); the Health connect steps are `Porcelan/Indulas/PConnect.swift` behind `ConnectFlow`; toasts are `BoopDesign/Porcelan/PCToast.swift` (the old `vkToast` / `nkToast` hand over to it). The app's
-  screens ask `PorcelanLook.on`. Off is the shipping app exactly; on shows the Porcelán shell (`ios/Boop/Porcelan/PorcelanShell.swift`,
-  five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
-  the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
-  `-porcelan YES` does the same.
+- **No switch.** The „Új kinézet" switch (#264) was locked on and removed with the old screens in the Zárás (owner, 2026-12-27,
+  #328, `mezo-r36n9.421.76`). `RootView` → `ShellView` → `PorcelanShell` (`ios/Boop/Porcelan/PorcelanShell.swift`, five tabs);
+  pages live in `ios/Boop/Porcelan/<Area>/`. The last state with the old look is the tag `atlas-regi-kinezet-utolso`.
+- **Old names that still mean something.** The stores, models and rules stayed in their area folders. Some old views stayed as the
+  *door* that holds the state and shows the new page (`NapView`, `EdzesRoom`, `KajaRoot`, `BlockBuilderPage`, `HetiTanulasPage`…),
+  and some are now an `enum` that only holds shared words and rules (`KeretemPage`, `NaploPage`, `ChatAnswerView`, `RutinPage`…).
+  What is left of the old kits is listed in `BoopDesign/Napkelte/LEGACY.md` and `BoopDesign/Vilagos/LEGACY.md`.
+- **Gone with the old look** (same decision): Éves terv, Új blokk, the restart and close sheets of a mezociklus, the old goal,
+  sleep-time and wizard sheets of Testadatok, `RutinFeature` (the Rutin is always on). The server's year-plan and new-block
+  endpoints are untouched. Passages below that describe an old screen are history.
+- **No old-look state is on the new path** (Z1–Z5): a room a page asks for goes through `PorcelanRoomRoute` (training → the Edzés
+  tab, plain food → the Étel tab); rooms wait in `Porcelan/Keret/PRoomWaiting.swift` (with `PConnectRow`, `PRoomNote`); launch and
+  no-server are `Porcelan/Indulas/PSplash.swift` (`PSplash`, `POffline`); the Health connect steps are
+  `Porcelan/Indulas/PConnect.swift` behind `ConnectFlow`; toasts are `BoopDesign/Porcelan/PCToast.swift`.
 - **Cards run the full width of the screen** (owner, 2026-12-23, #311; `BoopDesign/Porcelan/PCWide.swift`, `kanon.md` §4). A
   page keeps its 20 pt side margin (`PCPage`, or its own stack); a card that is offered the whole column runs out to both screen
   edges and its content stays on the margin. `PCWideCard` is a two-child `Layout` (surface, content) under every kit card
@@ -2182,22 +2165,20 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   that are pages: the briefing, the workout's closing, Tudás) and 0 everywhere else: inside every card, in `PCCarousel`, and
   under `.pcNarrow()` (`pcSheetStyle`, `PCSheetPage`, `PCStepPage`, `PCShowPage`, the chat, the workout player, the block builder, the weekly review
   deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
-  (`.pcWide()`), because a zoom source clips to its own frame. The old look never sets the width, so nothing changes there.
-  Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) shows the new look with the rule off.
-- **The relief is at half strength** (owner, 2026-12-23, #312; `BoopDesign/Porcelan/PCRelief.swift`, `kanon.md` §2): `PCRelief.k` (0.5) scales the light and shade of `PCRaised`, `PCPressed` and `PCSeatDisc`; `PCRelief.reach` brings them a little closer to the surface. A debug build compares strengths with `-pcRelief 1` (the first relief). The old look does not read it.
+  (`.pcWide()`), because a zoom source clips to its own frame.
+  Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) turns the rule off.
+- **The relief is at half strength** (owner, 2026-12-23, #312; `BoopDesign/Porcelan/PCRelief.swift`, `kanon.md` §2): `PCRelief.k` (0.5) scales the light and shade of `PCRaised`, `PCPressed` and `PCSeatDisc`; `PCRelief.reach` brings them a little closer to the surface. A debug build compares strengths with `-pcRelief 1` (the first relief).
 - **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
   under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
   `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as
   dots (Napló's entries, Edzés's workout days, Test's weigh-ins), days after `latest` closed (Edzés: open to the block's end),
-  a sideways drag or the chevrons move the month, „Ma" jumps back. The sheet is picked at the three shared doors that already
-  held the old `VKCalendarSheet` (`KajaPage`, `EdzesRoom`, `TestPage`) and in `PMaPage` / `PNaploPage`; with the switch off the
-  old sheet and the old pages' strips are untouched. Pure parts tested in `BoopDesignTests/PCCalendarTests`.
-- **The kit's doors follow the switch**, so a screen that is not rebuilt needs no branch: `PCIconSet.name` (clay icons),
-  `PCFigure.name` (the character) and the `scene:` of `VKSheetFrame`, `VKPageHead`, `VKFlowFrame`, `NKSheetFrame`, `NKAreaSubPage`
-  (`PCLook.scene`). A spacing that exists only for a picture must also ask the switch (`PorcelanSwitchTests` pins the three doors).
+  a sideways drag or the chevrons move the month, „Ma" jumps back. The sheet opens from `KajaPage`, `EdzesRoom`,
+  `TestPage`, `PMaPage` and `PNaploPage`. Pure parts tested in `BoopDesignTests/PCCalendarTests`.
+- **The kit carries the pictures**, so a screen needs no branch of its own: `PCIconSet.name` (clay icons), the
+  character, and the `scene:` of `VKSheetFrame`, `VKPageHead`, `NKSheetFrame`, `NKAreaSubPage`.
 - **Round icon seats have a fine bevelled edge** (owner, 2026-12-22, #301, `mezo-r36n9.421.46`): `PCSeatDisc`
   (`BoopDesign/Porcelan/PCRim.swift`) is the disc under `PCGlyphSeat`, `PSzkIcon`, `PIPaceSeat`, the door arrows (Ma, Rutin, Szakértők,
-  `PCAtlasNote`), Edzés's plus, Napló's averages and Ma's timeline. Plain gradient fills, no blur; with `PCLook` off the flat disc. The environment value `pcSeatLift`
+  `PCAtlasNote`), Edzés's plus, Napló's averages and Ma's timeline. Plain gradient fills, no blur. The environment value `pcSeatLift`
   says whether it casts a shadow: `PCWell` and Napló's read-only shelf set it to false, `PCTile` and `PCTray` back to true; a
   hand-made `PCPressed` background sets it next to itself, a choice row with `!picked`. Tested in `BoopDesignTests/PCRimTests`.
 - **The rebuild** goes area by area with the `/atepites` skill (`.claude/skills/atepites/`: `kanon.md` the look, `terkep.md` what is
@@ -2208,49 +2189,47 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   two environment values the shell sets on each page's stack: `pcBell` on all five, `pcCredit` on Ma and Napló (only once the
   balance is known). No page passes them. Order: wordmark · („Ma") · calendar · page control · credit · bell · settings; a third
   `ViewThatFits` row with the compact wordmark keeps the row on the smallest phone. `PorcelanShell` owns the bell's sheet
-  (`CsengoSheet`, its refresh key and loaders as in `VilagosShell`), Keretem, and `openBell` for an old-look bell inside it; its
+  (`PCsengoSheet`, its refresh key and loaders), Keretem, and `openBell` for a page's own bell inside it; its
   chat router has `edzes_indit:<id>` and `sajat_edzes` (`mezo-r36n9.449`). Ma's Szakértők card leads with the Monday weekly
   prediction (`PSzWeeklyBlock`, `Porcelan/Ma/PMaWeekly.swift`: last week's verdict and „Hasznos / Nem hasznos" as `PCChip`s,
   this week's threshold big in a well, „+N heti jóslat a Szakértőknél" to the page; feedback via `SzakertokStore.rate`).
-- **Étel (A3, `mezo-r36n9.421.5`, shipped 2026-12-19, decision #269 „Mehet, pontokkal”) is in sync** with today's food page: `KajaRoot` stays the one door (tab, Ma
-  tile, router, pushed room with menu / list) and picks `PEtelPage`. What the prototype lacked is built: the calendar marks
+- **Étel (A3, `mezo-r36n9.421.5`, shipped 2026-12-19, decision #269 „Mehet, pontokkal”) is in sync** with the food page: `KajaRoot` is the one door (tab, Ma
+  tile, router, pushed room with menu / list) and opens `PEtelPage`. What the prototype lacked is built: the calendar marks
   the days with a food score (`KajaCalendarMarks`: one `kajaDay` read per Monday-to-Sunday week of the month the calendar
   opens on, past weeks once, the shown week from the store; tests `BoopTests/KajaCalendarMarksTests`); the hour grid's meal
   cards show protein / carbohydrate / fat by their icons (under the kcal on the smallest iPhone; spoken in full); the ready
   drawer is `PEtelReadyDrawer`, signed by Atlas. Review stills: `-previewRoom etel -previewEtelSub calendar|ready`. The bell
   comes with A2's header.
-- **Napló (A4, `mezo-r36n9.421.8`, shipped 2026-12-19, decision #273) is in sync** with today's Napló page with no
-  new block: `PNaploPage` (`Porcelan/Naplo/`) uses the same stores, covers and sheets as `NaploPage` and carries all 33 rows
-  of its parity list (plan `2026-12-19-atepites-a4-naplo`); the bell and the credit counter come from the shell's header
+- **Napló (A4, `mezo-r36n9.421.8`, shipped 2026-12-19, decision #273):** `PNaploPage` (`Porcelan/Naplo/`) carries all
+  33 rows of its parity list (plan `2026-12-19-atepites-a4-naplo`); the bell and the credit counter come from the shell's header
   (`pcBell` / `pcCredit`). Review fixes: the journal sheet's close button, the Edzés value dimmed without a
   finished workout, each average card's place spoken. Its calendar dots are `NaploPage.entryMarks` (the phone's diary, last 90 days), so every month
   shows them. Removed on purpose and kept out: the week strip (#267), the count, the past-day Atlas review (Ma shows
-  yesterday's), the section titles. Review stills: `-porcelan YES -ptab naplo [-pcDay yyyy-MM-dd] [-naploCalendar YES] [-naploJournal YES]
+  yesterday's), the section titles. Review stills: `-ptab naplo [-pcDay yyyy-MM-dd] [-naploCalendar YES] [-naploJournal YES]
   [-previewAHeted naplo] [-pcScrollY 0…1]`.
-- **Test (A6, `mezo-r36n9.421.7`, shipped 2026-12-19, decision #272 „Mehet”) is in sync** with today's Test tab: `TestTab` stays
-  the one door (tab, other pages' `onTab`, chat card „test", deep links) and picks `PTestPage`. The only change on the old
-  page since 2026-12-13 was the bell, which the shared header carries. Built: the Alvás / Súly / Testadatok tiles are zoom
-  sources again (`ShellPage.room(RoomEntry(.alvas|.suly))`, `.testadatok(.page)`, the ids the shell pushes), the Alvás
+- **Test (A6, `mezo-r36n9.421.7`, shipped 2026-12-19, decision #272 „Mehet”):** `TestTab` is the one door (tab, other
+  pages' `onTab`, chat card „test", deep links) and opens `PTestPage`. The Alvás / Súly / Testadatok tiles are zoom
+  sources (`ShellPage.room(RoomEntry(.alvas|.suly))`, `.testadatok(.page)`, the ids the shell pushes), the Alvás
   label says „nincs éjszaka", the goal flag and offline mark go through `PCSymbol`. The calendar gets every weigh-in
   (`SulyClient.logs` returns all), so its marks show in any month. Review hook (DEBUG): `-testOpen
   sleep|weight|testadatok|sleepLog|weightLog|connect|wizard` calls the page's doors. The Súly door opens
-  `PTestWeightPage` (teal, row 24), the Alvás door the old Alvás room (row 24b).
-- **Keret (row 1, `mezo-r36n9.421.10`, shipped 2026-12-19, decision #274 „Mehet, semleges”).** The shell's shared doors pick
-  the Porcelán sheets when `PCLook` is on and `PorcelanLook.on` (`ShellView.porcelain`): the „+" overlay is `PCapturePanel`, the
+  `PTestWeightPage` (teal, row 24), the Alvás door `PAlvasPage` (row 24b).
+- **Keret (row 1, `mezo-r36n9.421.10`, shipped 2026-12-19, decision #274 „Mehet, semleges”).** The shell's shared doors open
+  the Porcelán sheets: the „+" overlay is `PCapturePanel`, the
   quick sheets `PWaterSheet` / `PWeightSheet` / `PSleepSheet` / `PSupplementsSheet` (`Porcelan/Keret/PQuickSheets.swift`; the
-  journal is `PNaploJournalSheet`, sport stays `QuickSheets`' own), the account sheet `PAccountSheet`; `PorcelanShell`'s bell
-  opens `PCsengoSheet`. Same stores, calls, toasts and problem lines as the old sheets; no logic forked. They wear no area hue
+  journal is `PNaploJournalSheet`), the account sheet `PAccountSheet`; `PorcelanShell`'s bell
+  opens `PCsengoSheet`. They wear no area hue
   (#274, `kanon.md` §9). Kit: `PCSheet.swift` (`PCSheetPage`, `PCSheetHead`, `PCSheetFoot`, `PCWhenPicker`, `PCStepper`,
   `PCSwitchRow`, `PCChoiceTiles`), `PCScale.swift` (the number stops growing at xxxLarge; a typed value counts while
   typing), `PCSecondaryButton(destructive:)`, `PC.worseText`; sheets close with „Bezárom" like `VKCloseButton`. The shared
-  `PNaploJournalSheet` now uses `PWhenPicker` („Melyik nap", „Ma") and the old sheet's hint. Tests
-  `BoopTests/KeretPorcelanTests`. Review stills: `-preview shell -porcelan YES -previewOpen
+  `PNaploJournalSheet` uses `PWhenPicker` („Melyik nap", „Ma") and its hint. Tests
+  `BoopTests/KeretPorcelanTests`. Review stills: `-preview shell -previewOpen
   capture|water|weight|sleep|supplements|journal|account [-previewDetent large] [-previewBell YES -previewCsengo all]`.
 
 ### Porcelán Edzés page synced with today's tab (A5, `mezo-r36n9.421.3`, 2026-12-18)
 
 - `ios/Boop/Porcelan/Edzes/` (`PEdzesView`, `PEdzesParts`) draws the shared `EdzesFulModel` / `EdzesFulActions` that
-  `EdzesRoom` builds for both faces; the words the new face derives live in the pure `PEdzesText` (tests:
+  `EdzesRoom` builds; the words the face derives live in the pure `PEdzesText` (tests:
   `PEdzesTextTests`). Parity list and entries: plan [`2026-12-18-atepites-a5`](../superpowers/plans/2026-12-18-atepites-a5.md).
 - **The day card's one line** (`PEdzesText.line`): Atlas's own workout says what it does to the plan („Atlas rakta össze,
   a(z) … helyett / mellé"); a picked past or coming day says „Kimaradt" or the planned time; a rest day the next session;
@@ -2258,17 +2237,17 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   The title and every spoken string pass `PEdzesText.atlas` (the chat's texts still say „Boop").
 - The back button uses the model's `takeTodayLabel` („Inkább a tervezettet csinálom" for Atlas's workout); the
   other-session button is the swap arrows (the header's calendar picks the day to look at).
-- **The Sport page's door** is the round whistle (`sportscourt`) beside „A heti terv" — the old tab reached it from
-  „A heted"'s sport slide, which the owner removed. The week list marks today („Ma · 10.").
+- **The Sport page's door** is the round whistle (`sportscourt`) beside „A heti terv" (the owner removed
+  „A heted"'s sport slide). The week list marks today („Ma · 10.").
 - VoiceOver: each muscle row's value gives the gym and sport parts; the no-block card's hint keeps today's sentence.
 - The bell and the chat's „Indítom" / „Saját edzés" routes come from the shell (A2); `EdzesRoom` reacts to
-  `router.ownWorkoutStart` / `ownWorkoutAsked` under both faces. Review: `-vtab edzes -edzesFul atlas|past|rest …
-  -porcelan YES`, `-pcWeekOpen YES` opens „A heti terv".
+  `router.ownWorkoutStart` / `ownWorkoutAsked`. Review: `-vtab edzes -edzesFul atlas|past|rest …`,
+  `-pcWeekOpen YES` opens „A heti terv".
 
 ### Porcelán Ma: the layout of 2026-12-27 (`mezo-r36n9.532`, decision #327)
 
-The new look's Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section shows is still decided
-by `maSections`, the order is the page's own. The old look's `MaPage` is unchanged.
+Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section shows is still decided
+by `maSections`, the order is the page's own.
 
 - **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence (the whole card opens the message sheet),
   a „Tegnap” pill (opens `PNapErtekelesSheet`), and, today only, a **„Következik” row**: the day's next planned thing
@@ -2303,87 +2282,82 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
 - **Score page** (`ios/Boop/Porcelan/Ma/PScoreDetailPage.swift`, pushed by `PorcelanShell` `.score(k)` from the Ma
   tiles, live day only) draws the shared `ScoreDetailContent` on `PCPage`, so the pinned back · wordmark · „i” row gets
   the header shelf. It wears the score's own hue (`ring.pcHue`, owner #275); the reading's title passes
-  `PScoreText.readingTitle` (no „Boop olvasata”). Review flags: `-preview shell -porcelan YES -previewScore
+  `PScoreText.readingTitle` (no „Boop olvasata”). Review flags: `-preview shell -previewScore
   regeneracio|terheles|alvas`, `-pScoreInfo YES`, `-previewNoBrief YES` (the brief fails: the no-data state).
-- **Explainer** — `ScoreInfoSheet` (old file) is the shared door: switch on → `PScoreInfoSheet` (glyph in the score's
+- **Explainer** — `PScoreInfoSheet` (glyph in the score's
   hue, the same words from `ScoreInfoSheet.text(_:)` split into paragraphs by `PScoreInfoSheet.paragraphs`, the
-  disclaimer on its own). It also serves the old Alvás room's „i” when the switch is on.
+  disclaimer on its own). It also serves the „i” of `PAlvasPage`.
 - **Yesterday's review** — `PMaPage`'s yesterday half opens `PNapErtekelesSheet` (`PNapErtekeles.swift`, `pcSheetStyle`
   medium/large): scene card with the day and „Atlas a tegnapodról”, the chips as `PCStatusPill`s, the good text,
   „Ma erre figyelj” well, „Kérdezem Atlast róla” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen tegnap` opens it.
-  A past day's review beyond yesterday is not shown in the new look (Napló keeps it off, A4). Tests:
+  A past day's review beyond yesterday is not shown (Napló keeps it off, A4). Tests:
   `PMaAloldalakTextTests`.
 
 ### Porcelán Étel sub-pages and the shortened Étel page (row 12, `mezo-r36n9.421.17`, 2026-12-19)
 
 - **The door** is `KajaRoot` (`ios/Boop/Kaja/KajaPage.swift`): every sub-page opens only from its
-  `navigationDestination`s, and each picks by `PorcelanLook.on` (`.search` → `PEtelSearchPage` / `KajaSearchPage`,
-  `.goals` → `PEtelGoalsPage` / `KajaGoalsPage`, both factor routes → `factorPage(_:)` → `PEtelFactorPage` /
-  `KajaFactorPage`; score, quality, glucose and the factor list were already switched in A3). DEBUG
+  `navigationDestination`s (`.search` → `PEtelSearchPage`,
+  `.goals` → `PEtelGoalsPage`, both factor routes → `factorPage(_:)` → `PEtelFactorPage`; score, quality,
+  glucose and the factor list were switched in A3). DEBUG
   `-previewEtelSub score|quality|glucose|factors|goals|search|factor` opens one, once per launch.
 - **Score, quality, glucose** — `PEtelReadingPage` (`ios/Boop/Porcelan/Etel/PEtelReadingPage.swift`): the Ma score
   frame (`PScoreDetailPage`) in the Étel skin; „Hogyan számolunk?" is `PEtelInfoSheet` behind the „i" button
   (DEBUG `-pEtelInfo YES`). `PEtelScorePage` and the two pages of `PEtelWhyPages.swift` hand it a `PEtelReading`.
 - **One factor** — `PEtelFactorPage`: `PEtelFactorPicker` (the siblings), `PEtelFactorStrip` (a bar a day, a tap
   moves the page to that day, older days load in steps of 14 up to 63), the day's points, the meals behind it, tips,
-  what it measures. Shared maths with the old chart: `KVFactorWeek` (`ios/Boop/Kaja/KVFactorWeek.swift`).
+  what it measures. The chart maths: `KVFactorWeek` (`ios/Boop/Kaja/KVFactorWeek.swift`).
 - **Search** — `PEtelSearchPage`: field, kinds and filters as one pinned header of a `LazyVStack`, results in trays of
   12. The filtering, order, row texts and the loading of the three lists are `KajaSearch`
-  (`ios/Boop/Kaja/KajaSearch.swift`), used by the old page too.
-- **Goals** — `PEtelGoalsPage`: three groups; read-only wells while the Rutin owns the goals
-  (`RutinFeature.enabled`), a tray with a pencil per row and `PEtelGoalEditor` (a `PCScale`, „Vissza az
-  automatikusra") otherwise. `PEtelGoalScale` gives the step, range and typed-number parsing.
+  (`ios/Boop/Kaja/KajaSearch.swift`).
+- **Goals** — `PEtelGoalsPage`: three groups in read-only wells, with one line saying the goals are changed in the Rutin.
+  `PEtelGoalEditor` (a `PCScale`, „Vissza az automatikusra") is reachable only through the DEBUG `-pEtelGoalEdit <key>`.
+  `PEtelGoalScale` gives the step, range and typed-number parsing.
 - **The Étel page, shortened** (owner, 2026-12-19; `PEtelPage`): energy · macros · job cards · the three readings ·
   search · goals · factors · meals · weekly menu. Goals and factors show only what matters (`KajaFocus`,
   `ios/Boop/Kaja/KajaFocus.swift`: a limit he ran past or a target under three quarters of the day's share, never
   before 10:30, three rows and a counting line; the two factors that gave and the two that took the most). The meals
   are `PEtelMealShelf` (`PEtelMealShelf.swift`): `PEtelScoreSeal` in front, the name, protein · carbohydrate · fat ·
-  energy as `PEtelMacroValue`s, no time, one „+" in the head; the hour grid (`PEtelDayGrid`) is gone from the new
-  look. The glucose curve shows only on the glucose page. `PEtelMacroIcon` draws `pc-ico-protein|carbs|fat|flame`.
+  energy as `PEtelMacroValue`s, no time, one „+" in the head; the hour grid (`PEtelDayGrid`) is gone. The glucose curve shows only on the glucose page. `PEtelMacroIcon` draws `pc-ico-protein|carbs|fat|flame`.
 - **Large text and narrow phones:** the meal row's four values drop the energy under the macros when one line does
   not fit, and at accessibility sizes read as one wrapping line in words; the search kinds stand two by two; the factor
   strip's head stacks. The goal editor's „Mentem" is off until the number differs from the goal.
 - **Tests:** `KVFactorWeekTests`, `PEtelGoalScaleTests`, `KajaSearchTests` (`ios/BoopTests/KVFactorWeekTests.swift`),
-  `KajaFocusTests` (the focus rules, „a/az" before the count, the „+" hour). The old look's pages are untouched in
-  behaviour.
+  `KajaFocusTests` (the focus rules, „a/az" before the count, the „+" hour).
 
 ### Porcelán Napló sub-pages: a past day's evening, no Edzés line, the calendar when-picker (row 11, `mezo-r36n9.421.11`, 2026-12-19)
 
 - **No day list, no day sheet.** `NapokTab` and `NaploDayDetail` (`ios/Boop/Naplo/NapokTab.swift`, `NaploCatchUp.swift`) are
-  unreachable in both looks since „Korábbi napok” was dropped (2026-12-07, `mezo-r36n9.288.9`): only the unreferenced
-  `KezdolapView` and the DEBUG `-previewOpen naploDay` build them. The Napló page with the header calendar is a day's
-  details; they stay in the code untouched until the closing run.
+  unreachable since „Korábbi napok” was dropped (2026-12-07, `mezo-r36n9.288.9`): only the DEBUG `-previewOpen naploDay`
+  builds `NaploDayDetail`. The Napló page with the header calendar is a day's
+  details.
 - **A closed past day's evening** — `PNaploEveningSummary` (`ios/Boop/Porcelan/Naplo/PNaploPastDay.swift`) under the
   journal well of `PNaploPage` on a past day with `ledger.close`: `EsteFlow.summaryRows` with a clay icon each (pure
   `PNaploEvening.rows`, „Boop céljai” → „Atlas céljai”) and the evening line (`EsteFlow.quote`) unless a journal line
   already shows the same words (`PNaploEvening.quote`). Tests: `PNaploEveningTests`.
-- **No Edzés line** on the Porcelán Napló (owner #276); the old page keeps its row. Backdated gym booking
-  (`WorkoutAsPlannedSheet`, #104) has no door in either look; it goes to the Edzés page (`mezo-r36n9.509`).
+- **No Edzés line** on the Porcelán Napló (owner #276). Backdated gym booking
+  (`WorkoutAsPlannedSheet`, #104) has no door on the Napló; it goes to the Edzés page (`mezo-r36n9.509`).
 - **When-picker** — the shared `PCWhenPicker` (`BoopDesign/Porcelan/PCSheet.swift`, every Porcelán quick logger and the
   journal sheet): „Ma · Tegnap” chips and a calendar `PCRoundButton` („Más nap”, filled while another day is chosen)
   that drops a graphical month open in a `PCWell`; a picked day closes it, closing it untouched puts „Ma” back, and
   VoiceOver hears the button as selected while another day is chosen; Reduce Motion skips the slide. A time choice
   (`withTime`) keeps „Más időpont” and the compact picker. DEBUG `-pcWhenCalendar YES` opens it.
-- Review: `-preview shell -porcelan YES -ptab naplo -pcDay 2026-12-18` (a closed sample day), `-naploJournal YES -pcWhenCalendar YES`.
+- Review: `-preview shell -ptab naplo -pcDay 2026-12-18` (a closed sample day), `-naploJournal YES -pcWhenCalendar YES`.
 
 ### Porcelán chat frame, door closed until the answers (row 2, `mezo-r36n9.421.15`, 2026-12-19)
 
-- **One door, two faces.** Every chat entry lands on `BoopTabView` (`PorcelanShell.shellPage(.chat)`, the bar's „Kérdezz
-  Atlastól", `onChat` / `onAsk`, `openDestination(.chat)` from old pages, bell and notification links). It keeps every
-  state, action and presentation; with `PChatDoor.open` it draws the parts in `ios/Boop/Porcelan/Chat/`: `PChatTopBar`
+- **One door.** Every chat entry lands on `BoopTabView` (`PorcelanShell.shellPage(.chat)`, the bar's „Kérdezz
+  Atlastól", `onChat` / `onAsk`, `openDestination(.chat)`, bell and notification links). It keeps every
+  state, action and presentation and draws the parts in `ios/Boop/Porcelan/Chat/`: `PChatTopBar`
   (mark that breathes while Atlas thinks; the date only in the VoiceOver label), `PChatPauseStrip`, `PChatEmpty`
   (`beszelget` scene, ready questions on one tray), `PChatMine` (his words pressed in on the right), `PChatFailed`,
   `PChatLookingUp`, `PChatOfflineLine`, `PChatComposer` (the bar's Atlas row grown into a floating tray; controls stop
   growing at xxLarge), `PChatModeMenu`, `PChatDrawer` + `PChatSearchResults` (a floating rounded panel almost the
   screen's width, owner 2026-12-19), `PChatAttachSheet` (four doors, clay `gallery` / `file` icons), `PChatFileCard`,
   `PChatPhotoStrip`, `PChatPhotoGrid`, `PChatSettingsSheet`. Neutral, no area hue (#274).
-- **The door was closed** until the answers were rebuilt (owner #277 „Ajtó a válaszokkal"); row 3a opened it
-  (`PChatDoor.opened == true`, #279), see the next section.
-- **Shared, not forked:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
-  `ChatBubblePhotos(porcelain:)` (one loader, two grids). The old screens' words stay („Boop beállításai"); the new frame
-  says Atlas (`Personality.porcelainTitle`).
+- **Helpers:** `ChatDrawer.filtered` / `ChatDrawer.groups` (the list's filter and groups),
+  `ChatBubblePhotos` (the photo loader and grid). The page says Atlas (`Personality.porcelainTitle`).
 - On a short phone (SE) the empty page's figure shrinks (`PChatEmpty.figureHeight`), since the page opens scrolled to its end.
-- Review: `-preview shell -porcelan YES -pcChat YES -previewLayer chat -previewOpen chatEmpty|chatAnswer|chatDrawer|
+- Review: `-preview shell -pcChat YES -previewLayer chat -previewOpen chatEmpty|chatAnswer|chatDrawer|
   chatSettings|chatMode|chatBroken [-previewDetail chatAttach|chatPhotoPick|chatFileSent] [-previewSearch <text>]`.
   Tests: `BoopTests/PChatVazTests`. Plan and parity list (63 rows):
   [`2026-12-19-atepites-2-chat-vaz`](../superpowers/plans/2026-12-19-atepites-2-chat-vaz.md).
@@ -2391,9 +2365,9 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
 
 ### Porcelán chat answers, the door open (row 3a, `mezo-r36n9.421.19`, 2026-12-19)
 
-- **The same seam, two drawings.** `BoopTabView.conversation()` draws `PChatAnswer` / `PChatRichText` (streaming) when
-  `PChatDoor.open`, else `ChatAnswerView` / `ChatRichText`. `PChatActionCards.init(_:)` takes the very `ChatActionCards`
-  value `BoopTabView.cards(_:_:)` builds, so the confirm / undo / dismiss / reopen / open / say / edit closures are one.
+- **The seam.** `BoopTabView.conversation()` draws `PChatAnswer` / `PChatRichText` (streaming). `PChatActionCards.init(_:)`
+  takes the very `ChatActionCards` value `BoopTabView.cards(_:_:)` builds, so the confirm / undo / dismiss / reopen /
+  open / say / edit closures are one.
 - **Atlas's answer** (`PChatAnswer.swift`): the words flat, Outfit headings; raised mark pills (`magnifyingglass`,
   `brain.head.profile`, `book.pages.fill`, `person.2.fill` + count; pressed in while the counts are pending); three
   drawn reactions, the picked one pressed in; „Mélyebben · n" as a raised secondary; what Atlas learned
@@ -2407,51 +2381,48 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
 - **Row 3b** rebuilt the „miért / források" sheet and the recipe / week page (section below).
 - Fresh review round: the supplement's dose is one line (`PChatField(single:)`, VoiceOver „Adag”), a plan card with
   no rows draws no empty well (`PPlanRows`), the answer's mark pills take a 44-pt tap.
-- Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer|chatBroken|chatCards
+- Review: `-preview shell -previewLayer chat -previewOpen chatAnswer|chatBroken|chatCards
   -chatCard move|meal|multi|habit|recipe|rutin|workoutq|workout|plans|states|tick [-chatCardEdit YES] [-previewOffline YES]`.
-  Tests: `BoopTests/PChatVazTests` (`doorOpenedWithTheAnswers`, `everyCardKindHasAMark`). Plan and parity (85 rows):
+  Tests: `BoopTests/PChatVazTests` (`everyCardKindHasAMark`). Plan and parity (85 rows):
   [`2026-12-19-atepites-3-chat-valaszok`](../superpowers/plans/2026-12-19-atepites-3-chat-valaszok.md).
 ### Porcelán Keretem és kredit (row 7, `mezo-r36n9.421.24`, 2026-12-19)
 
-- **Doors** (`ios/Boop/Kredit/KreditDoors.swift`): `KeretemSheet(store:)` draws `PKeretemPage` + `pcSheetStyle` when
-  `PorcelanLook.on`, else `KeretemPage` + `vkSheetStyle`; every Keretem opener uses it (the shell's `keretemOpen`, the old
-  `MaPage` and `NaploPage` counters). `CreditUnlockDoor` does the same for the unlock sheet (the chat's „Mélyebben” denial
-  in `BoopTabView`, and Keretem's own +1 extra on a 402). Switch off is the old sheets with their old detents.
+- **Doors** (`ios/Boop/Kredit/KreditDoors.swift`): `KeretemSheet(store:)` draws `PKeretemPage` + `pcSheetStyle`; the shell's
+  `keretemOpen` presents it. `CreditUnlockDoor` does the same for the unlock sheet (`PCreditUnlockSheet`; the chat's
+  „Mélyebben” denial in `BoopTabView`, and Keretem's own +1 extra on a 402).
 - **One set of rules** (`ios/Boop/Kredit/KeretemRules.swift`, `@MainActor`): title with the monthly price, the meters'
   filter, units, background values, extra and pack prices, the 80 % note, product ids, App Store or forint tier price,
-  the renewal text (non-breaking Plus price) and the pack price; moved unchanged out of `KeretemPage` / `SzintValaszto`,
-  which now call it. Tests: `BoopTests/KeretemRulesTests`.
+  the renewal text (non-breaking Plus price) and the pack price. Tests: `BoopTests/KeretemRulesTests`.
 - **Screens** (`ios/Boop/Porcelan/Kredit/`): `PKeretemPage` (status pill, balance `PCDial` with the next grant as its
   band, the amount, renew or Free line, stale line; the 80 % Atlas note; `PKeretemNap` — today's earnable credit rows
   and the week's dots; „Ami még maradt” meters with `PCBar` and the „+1 … ma” extras; „Mit ér egy kredit”; „Szint
   váltása” and the pack button), `PSzintValaszto` (the tiers as `PCChoiceTiles`, the chosen tier's detail in a well,
   its one action, the legal lines and restore), `PCreditPackSheet` and `PCreditUnlockSheet` (now and after,
   `PKreditBeforeAfter`). Neutral (#274), scenes `tervez` and `cel`, feature icons via `PKredit.symbol` (clay set).
-- Review: `-preview shell -porcelan YES -previewKeretem YES [-previewCredit pro|plus|plus80|free|offline]
+- Review: `-preview shell -previewKeretem YES [-previewCredit pro|plus|plus80|free|offline]
   [-previewCreditStore YES] [-previewKredit szint|pack|unlock|unlockUsed] [-previewKreditScroll day|meters|prices|actions]`.
   Plan and parity (60 rows): [`2026-12-19-atepites-7-kredit`](../superpowers/plans/2026-12-19-atepites-7-kredit.md).
 ### Porcelán A heted (row 5, `mezo-r36n9.421.23`, 2026-12-19)
 
-- **Door:** `PorcelanShell` route `.aHeted` draws `PAHetedPage(store:onClose:onHeti:)` (was the old `AHetedPage`); the Ma
-  card, the Napló door (`PNaploHetedDoor`, now `.sky`), the bell and the chat card all `push(.aHeted)`. Switch off: the old
-  shell and `AHetedPage`, unchanged.
+- **Door:** `PorcelanShell` route `.aHeted` draws `PAHetedPage(store:onClose:onHeti:)`; the Ma card, the Napló door
+  (`PNaploHetedDoor`, `.sky`), the bell and the chat card all open it.
 - **One store:** `AHetedStore` (answer, undo, flush, closeWeek, morePatterns, markHetiReviewed, load) is shared; the day
-  marks of Heti tanulás are one function for both looks, `aHetedDayMarks(monday:days:)` (`AHeted/AHetedParts.swift`).
+  marks of Heti tanulás are `aHetedDayMarks(monday:days:)` (`AHeted/AHetedParts.swift`).
 - **Screens** (`ios/Boop/Porcelan/AHeted/`): `PAHetedPage` (week pager, `PCSceneCard` lead `naptar`, numbers well — one
   column at accessibility sizes, month and story as `PCAtlasNote`, lessons, the decks `PAHetedDeck` with the answer
   `PAHetedStamp`, more patterns, kept / watched, the Heti tanulás tile with one short VoiceOver label, the floating
   `PAHetedDock` that stacks when narrow), `PAHetedEvidenceSheet` (`tervez`) and `PAHetedRefineSheet` (`beszelget`),
   `PAHetedRewardPage` (`siker`, three `PCDial`s, no confetti). Hue `PAHeted.hue` = `.sky`, skin `.naplo` (#281).
-- Review: `-preview shell -porcelan YES -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
+- Review: `-preview shell -previewAHeted page|reward|empty|offline|naplo|ma [-hetedAnswered N]
   [-hetedHetiDone YES] [-hetedScroll numbers|month|story|lessons|patterns|facts|kept|watched|heti] [-pAHetedSheet <askId>]`
   (`p…` ids open the evidence sheet, others the refine sheet). Tests: `BoopTests/PAHetedTests`. Plan and parity (54
   rows): [`2026-12-19-atepites-5-a-heted`](../superpowers/plans/2026-12-19-atepites-5-a-heted.md).
 ### Porcelán Szokások (row 29, `mezo-r36n9.421.25`, 2026-12-19)
 
-- **One door.** `SzokasokDoor.room(store:onOpenLog:)` (`ios/Boop/Porcelan/Szokasok/PSzokasokParts.swift`) picks
-  `PSzokasokPage` when `PorcelanLook.on`, else `SzokasokRoom`; `MaPage`, `PMaPage` (the card and the
-  `RitmusRouter.szokasokChain` notification route) and `RutinHub` all open it, so every entry lands on the new page.
-- **Screens** (same `HabitStore`, same calls and guards as the old ones): `PSzokasokPage` (a teal well with a dial
+- **One door.** `SzokasokDoor.room(store:onOpenLog:)` (`ios/Boop/Porcelan/Szokasok/PSzokasokParts.swift`) opens
+  `PSzokasokPage`; `PMaPage` (the card and the `RitmusRouter.szokasokChain` notification route) and `PRutinPage` both use
+  it.
+- **Screens** (on `HabitStore`): `PSzokasokPage` (a teal well with a dial
   per chain, streak and week beads; each chain a tray of rows with the round tick — raised for manual, pressed in for
   derived or paused — and the rope between them; reminders with their time pickers; „Atlas javasol" with Atlas's mark;
   „Új szokás"), `PSzokasHabitPage` (automaticity dial, stage, estimate, recipe, the 8-week days grid, signals),
@@ -2460,14 +2431,14 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
 - **Shared hand-over:** `SzWizardLaunch.suggestion(_:pickedChain:chains:)` (`Szokasok/SzokasokFeature.swift`) builds
   the wizard draft from an idea for both javasol sheets; tests `BoopTests/SzWizardLaunchSuggestionTests`.
 - **The wizard** behind „Új szokás", „Szerkesztem" and javasol: row 29b, below.
-- Review: `-preview shell -porcelan YES -previewSzokasok YES [-pSzOpen habit|lanc|javasol]
-  [-pSzState failed|offline|loading|empty]` (a fresh simulator: launch once with `-porcelan NO` so Ma's brief loads).
+- Review: `-preview shell -previewSzokasok YES [-pSzOpen habit|lanc|javasol]
+  [-pSzState failed|offline|loading|empty]`.
   Plan and parity (64 rows): [`2026-12-19-atepites-29-szokasok`](../superpowers/plans/2026-12-19-atepites-29-szokasok.md).
 ### Porcelán chat answer sheets (row 3b, `mezo-r36n9.421.20`, 2026-12-19)
 
 - **Doors:** `PChatAnswer`'s marks open `PChatDetailSheet(detail:message:onHide:onClose:)` as a `.sheet` with
-  `pcSheetStyle([.large])` (the old look keeps its `ChatDetailSheet` full-screen cover); `PChatPlanCard`'s „Megnézem"
-  opens `PChatPlanPage` over the same `ChatActionPayload` binding and confirm closure as the old `ChatPlanPage`.
+  `pcSheetStyle([.large])`; `PChatPlanCard`'s „Megnézem"
+  opens `PChatPlanPage` over the card's `ChatActionPayload` binding and confirm closure.
 - **The sheet** (`PChatDetailSheet.swift`, `PChatDetailParts.swift`, `PChatDetailLook.swift`): `PCSheetPage` with one
   scene (sources `tervez`, memories `iras`, facts `profil`, experts none), neutral; a source's or topic's hue only on its
   seat (`PChatDetailLook.domainHue` / `topicHue`: sleep and body violet, food honey, training rose, calendar teal,
@@ -2483,45 +2454,43 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
   numbered; the week as day groups with flame kcal and meal rows with „változott"; `PCSheetFoot` confirm, off when offline.
 - **3a leftovers:** `PChatChip` (the chat's chips, 44-pt tap; the kit's `PCChip` fix is its own issue) and
   `PChatLook.symbol` „allergens" for a food-settings card that loosens a rule.
-- Review: `-preview shell -porcelan YES -previewLayer chat -previewOpen chatAnswer -previewDetail
+- Review: `-preview shell -previewLayer chat -previewOpen chatAnswer -previewDetail
   chatSources|chatMemories|chatFacts|chatCouncil [-pcDetailPage YES]`, `-previewOpen chatCards -chatCard recipe|menu
   -chatCardEdit YES [-previewOffline YES]`. Tests: `BoopTests/PChatLapokTests`. Plan and parity (42 rows):
   [`2026-12-19-atepites-3b-chat-lapok`](../superpowers/plans/2026-12-19-atepites-3b-chat-lapok.md).
 ### Porcelán Sport (row 23, `mezo-r36n9.421.21`, 2026-12-19)
 
-- **Door:** `NapView`'s room drill shows `PSportPage` for `.sport` when `PorcelanLook.on` (else `SportRoom`), so every
-  `.room(RoomEntry(.sport))` lands there (the Edzés sport card and its buttons, the Ma wall, `MaiPath`, Kezdőlap; a
-  `sub: "log"` entry opens the log sheet). The sheets keep their types: `SportLogSheet`, `SportSkipSheet`,
-  `SportSlotSheet`, `SportEventSheet` and `SportWhySheet` pick their face in `body` (`porcelain` in
-  `ios/Boop/Porcelan/Sport/PSportSheets.swift`, the old body renamed `classic`; their `@State` lost `private` so the
-  extension shares the state and the save), so the „+" panel's Sport, the Napló Sport row and the Edzés „Egyedi
-  sport" tile get the new sheet too.
+- **Door:** `NapView`'s room drill shows `PSportPage` for `.sport`, so a `.room(RoomEntry(.sport))` request lands there (the
+  Edzés sport card and its buttons; a `sub: "log"` entry opens the log sheet). `SportLogSheet`, `SportSkipSheet`,
+  `SportSlotSheet`, `SportEventSheet` and `SportWhySheet` show their `porcelain` body
+  (`ios/Boop/Porcelan/Sport/PSportSheets.swift`), so the „+" panel's Sport, the Napló Sport row and the Edzés „Egyedi
+  sport" tile get the same sheet.
 - **Page** (`ios/Boop/Porcelan/Sport/`, Edzés rose skin): head (back · „Sport" · round „Sport rögzítése" · Atlas mark
   → chat); one raised tray of the four inner pages (Ma · Hét · Napló · Test; 2×2 at accessibility sizes). **Ma:** one
   `PCSceneCard` (the day's sport scene, headline + line, the week dial in sport blue; the foot holds the figures,
   chips, note and the actions), Atlas's sentence, „A napod" timeline, the week's day cards, „Amire figyelek".
   **Hét:** lead well (headline, figures, two lanes), Atlas's sentence, the 6-week load chart, the weekly rhythm
   (slots, events, kinds). **Napló:** Atlas's sentence, the 4-week lead with the effort spark, one tray of waiting and
-  logged sessions (tap → edit). **Test:** Atlas's sentence, the body map (old `NKBodyMap` drawing) with wrapping mode
+  logged sessions (tap → edit). **Test:** Atlas's sentence, the body map (`NKBodyMap` drawing) with wrapping mode
   chips, the shoulder chart, rest between the two, the hints with „miért?".
-- **Logic is shared:** same `SportStore`, closures, toasts and undo as `SportRoom`; derived values in `PSportText`
+- **Logic:** `SportStore`; derived values in `PSportText`
   (scene order, object, lead figures without the dial's count, `leadLine`/`leadSpoken` that name the next sport when
   there is none today, `atlas()` for the one shared „Boop …" sentence). Tests `BoopTests/PSportTextTests.swift` (9).
 - 146 / 146 parity rows (plan [`2026-12-19-atepites-23-sport`](../superpowers/plans/2026-12-19-atepites-23-sport.md));
-  switch off unchanged; no new picture (0 USD).
+  no new picture (0 USD).
 
 ### Porcelán Heti tanulás (row 26, `mezo-r36n9.421.34`, 2026-12-21)
 
-- **Door:** `HetiTanulasPage` (`Testadatok/HetiTanulasPage.swift`) picks `PHetiTanulasPage` when `PorcelanLook.on`, else `HetiTanulasClassicPage` (the old page, unchanged). Every entry goes through it: the `.testadatok(.het)` route (Ma card, A heted in both shells), `TestadatokRoot` and `PTestadatokRoot`.
-- **One store:** `TestadatokStore` (history, card, explanation, days, mark, usableLast28) and `SulyStore` weigh-ins; the day tiles are `tdDayTiles`, the gauge `tdGauge`, the words `tdStatusWord` and friends; the only new builder is `PHTWhy` (the Miért rows, classic words).
+- **Door:** `HetiTanulasPage` (`Testadatok/HetiTanulasPage.swift`) shows `PHetiTanulasPage`. Every entry goes through it: the `.testadatok(.het)` route (Ma card, A heted) and `PTestadatokRoot`.
+- **One store:** `TestadatokStore` (history, card, explanation, days, mark, usableLast28) and `SulyStore` weigh-ins; the day tiles are `tdDayTiles`, the gauge `tdGauge`, the words `tdStatusWord` and friends; the only new builder is `PHTWhy` (the Miért rows).
 - **Screens** (`ios/Boop/Porcelan/HetiTanulas/`): `PHetiTanulasPage` (head back · history · „i"; title, week and the base before → after with the kcal flame beside `merleg`, the older-week note, `PHTDayStrip`, the Miért `PCAtlasNote` + rows), `PHTHistoryPage` (Korábbi hetek, `naptar`: `PHTWeeksStrip`, legend, one row a week; a pick opens the week), `PHTDaySheet` (`iras`; two raised answers, clear, result with before → after), `PHTInfoSheet` („Hogyan számolok?", `tervez`). Hue Test violet (`PHT.tab = .test`, #288); owner round 2 (#290) removed „Mennyi kell a tanuláshoz" and the status pill.
-- Review: `-preview shell -porcelan YES -previewTestadatok het [-tdWeek N] [-tdDay N] [-tdExplainer YES] [-tdHistory YES] [-previewOffline YES]`. Tests: `BoopTests/PHetiTanulasTests`. Plan and parity: [`2026-12-20-atepites-26-heti-tanulas`](../superpowers/plans/2026-12-20-atepites-26-heti-tanulas.md).
+- Review: `-preview shell -previewTestadatok het [-tdWeek N] [-tdDay N] [-tdExplainer YES] [-tdHistory YES] [-previewOffline YES]`. Tests: `BoopTests/PHetiTanulasTests`. Plan and parity: [`2026-12-20-atepites-26-heti-tanulas`](../superpowers/plans/2026-12-20-atepites-26-heti-tanulas.md).
 
 ### Porcelán Súly and Alvás (rows 24 + 24b, `mezo-r36n9.421.16`, 2026-12-20)
 
-- **Doors:** `SulyRoom.body`, `AlvasRoom.body` and `SleepSheet.body` pick the Porcelán face when `PCLook.on`; the
-  shell's `roomPage(.suly)` already shows `PTestWeightPage`. So the Test page's two cards, the chat links, the bell's
-  Súly to-do and its notification, the habits and every old page that drills into the rooms land on the new pages.
+- **Doors:** `SulyRoom`, `AlvasRoom` and `SleepSheet` show `PTestWeightPage`, `PAlvasPage` and `PAlvasNightSheet`; the
+  shell's `roomPage(.suly)` shows `PTestWeightPage`. So the Test page's two cards, the chat links, the bell's Súly to-do
+  and its notification, the habits and every page that drills into the rooms land on these pages.
 - **Súly** (`ios/Boop/Porcelan/Test/`, teal): head back · „i" (pace explainer) · bell · settings. `PSulyTop`: three
   stat cards (today's weight → the week page, weekly pace → 12 weeks, fat % → body) beside the `merleg` figure
   (hidden at accessibility sizes). `PSulyStatus`: one card with the verdict, Atlas's sentence, the weeks to the goal
@@ -2529,11 +2498,11 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
   No pace dial and no log button on the page (the „+" logs). **A hét** (`PSulyHetPage`): week pager by the arrows
   (12 weeks), the week's average, step and energy averages, the days as a `PCCarousel` of day cards. **12 hét**
   (`PSulyCurveSheet`): the 12 weeks' numbers, the trend's change week by week (`PSulyWeekSteps`, plan as a dashed
-  line), the Rutin's road with its door (only while the Rutin page is shown, as today), the weeks' averages as cards.
+  line), the Rutin's road with its door, the weeks' averages as cards.
   **Testösszetétel** (`PSulyBodySheet`): fat % · lean · BMI, each 90-day series as then-and-now.
 - **Alvás** (violet): the same shape — three stat cards (the night → `PAlvasNightSheet`, deep sleep → the deep
   drawer, weekly average → `PAlvasHistoryPage`) beside `ebredes`; the score card (dial, headline, Atlas's sentence,
-  opens the chat); resting pulse (hidden area, as today); „Mit tehetsz" stays a list with the bedtime reminder. The
+  opens the chat); resting pulse (hidden area); „Mit tehetsz" stays a list with the bedtime reminder. The
   deep drawer's bars carry their minutes; „Ami hatott rá" and the history's nights are card carousels.
 - **Accessibility sizes:** number rows stack (`PStatRow`, `AnyLayout` switches), carousels become stacks (the kit),
   chart labels stay at the standard size (`pChartTextCap`), every card has one spoken sentence.
@@ -2547,15 +2516,14 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
   day; `PWeekPager` clamps its index; while the trend stands or goes the other way the status card states the goal
   („A cél 82,0 kg · január 30.").
 - 83 / 83 parity rows (plan [`2026-12-19-atepites-24-suly-alvas`](../superpowers/plans/2026-12-19-atepites-24-suly-alvas.md));
-  switch off unchanged; no new picture (0 USD). Preview flags: `-ptab test -testOpen weight|sleep`,
+  no new picture (0 USD). Preview flags: `-ptab test -testOpen weight|sleep`,
   `-sulyOpen het|gorbe|test`, `-alvasOpen mely|elozmenyek`, `-sulyState offline|noseason`.
 
 ### Porcelán Bejelentkezés — the daily check-in (row 9, `mezo-r36n9.421.22`, 2026-12-19)
 
-- **One door.** `CheckinView` (`ios/Boop/Ritmus/CheckinView.swift`) picks `PCheckinFace` when `PCLook` is on and
-  `PorcelanLook.on`; every entry constructs it (the router's `.checkin` cover in `ShellView` — the „+" panel, the
-  `boop://checkin` notification, Ma's and Szakértők' cards, the Napló „now" and „+" —, and the catch-up covers of
-  `PNaploPage`, `NaploPage`, `NapokTab`). The evening close (`EsteView`) is row 10 and unchanged.
+- **One door.** `CheckinView` (`ios/Boop/Ritmus/CheckinView.swift`) shows `PCheckinFace`; every entry constructs it (the
+  router's `.checkin` cover in `ShellView` — the „+" panel, the `boop://checkin` notification, Ma's and Szakértők' cards,
+  the Napló „now" and „+" —, and `PNaploPage`'s catch-up cover). The evening close (`EsteView`) is row 10.
 - **Screens** over the same `CheckinFlow` and `CheckinSummaryModel` (same writes: ledger → outbox → flush):
   `PCheckinQuestion` (round back / close, `PCheckinSteps`, „Most csak ennyi", the question, `PCCheckinFigure` with the
   drawn figure as fallback, `PCheckinDial`, the pain gate as two tiles, `PCChip` regions and kinds, „Kihagyom" /
@@ -2566,26 +2534,24 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
   payoffs; leaving mid-recording stops and discards it and stops the timer. Kit parts `PCCheckInDetail` and
   `PCVoiceRow` (`BoopDesign/Porcelan/PCRitmus.swift`) are ready for row 10.
 - Tests `BoopTests/PCheckinTests` (the dial's tap, the steps' spoken words, the note row). Review:
-  `-preview shell -porcelan YES -previewOpen checkin|checkinDone [-previewCatchup YES] [-previewOffline YES]
+  `-preview shell -previewOpen checkin|checkinDone [-previewCatchup YES] [-previewOffline YES]
   [-pCheckinItem pain|painYes|craving|<key>]`. Plan and parity (50 rows):
   [`2026-12-19-atepites-9-bejelentkezes`](../superpowers/plans/2026-12-19-atepites-9-bejelentkezes.md).
 
 ### Porcelán Esti zárás — the evening close as a wizard (row 10, `mezo-r36n9.421.33`, 2026-12-21)
 
-- **One door.** `EsteView` (`ios/Boop/Ritmus/EsteView.swift`) shows `PEsteFace` when `PCLook` is on and
-  `PorcelanLook.on`; every entry constructs it (the router's `.este` cover in `ShellView` — Ma's first steps, the old Ma's
-  evening card, `boop://este` —, and the catch-up covers of `PNaploPage`, `NaploPage`, `NapokTab`). The recording logic,
-  the refresh, the brief follow-up and the leave-cleanup stay in `EsteView` and serve both faces.
+- **One door.** `EsteView` (`ios/Boop/Ritmus/EsteView.swift`) shows `PEsteFace`; every entry constructs it (the router's
+  `.este` cover in `ShellView` — Ma's first steps, `boop://este` —, and `PNaploPage`'s catch-up cover). The recording logic,
+  the refresh, the brief follow-up and the leave-cleanup stay in `EsteView`.
 - **Screens** over the same `EsteFlow` (same writes: ledger → outbox → flush), a wizard whose page is view state only:
   `PCheckinQuestion` (row 9) over `flow.run` → `PEsteGoalPage` (only when Ma has a goal; `cel` scene, `PEsteOutcomes`
   tall, „Tovább”) → `PEsteRatePage` (the day's check-in scene following the rating, `PEsteRating` 1–5, `PCVoiceRow`,
   „Lezárom a napot” once rated) → `PEsteSummary` (`PCSceneCard` sleeper, `PCAtlasNote`, `PEsteClosedDay` with row 11's
   rows, `PEsteAtlasGoals`, the bedtime row, Módosítom / Kész). Frame: `PEsteWizardPage` (kanon §10). Hue: Ma's teal.
 - **Rating 1–5 over the stored 1–10:** `PEsteText.balance(forRating:)` stores ×2, `rating(forBalance:)` shows
-  (b + 1) / 2 (the old `dayRating` rule); `PNaploEvening.rows` shows the balance as „n / 5” too. The old face keeps its
-  1–10 dial.
+  (b + 1) / 2 (the `dayRating` rule); `PNaploEvening.rows` shows the balance as „n / 5” too.
 - Tests `BoopTests/PEsteTests` (pages, overlines, the rating mapping, the summary rows). Review:
-  `-preview shell -porcelan YES -previewOpen este|esteDone [-pEste goal|rate|picked|closed] [-pEsteScroll YES]
+  `-preview shell -previewOpen este|esteDone [-pEste goal|rate|picked|closed] [-pEsteScroll YES]
   [-previewOffline YES]`. Plan and parity (57 rows):
   [`2026-12-20-atepites-10-esti-zaras`](../superpowers/plans/2026-12-20-atepites-10-esti-zaras.md).
 
@@ -2594,8 +2560,7 @@ by `maSections`, the order is the page's own. The old look's `MaPage` is unchang
 Not a re-skin: the first run was redesigned after research on how leading apps onboard (spec
 [`2026-12-19-atlas-indulas-design.md`](../superpowers/specs/2026-12-19-atlas-indulas-design.md), plan
 [`2026-12-19-atlas-indulas.md`](../superpowers/plans/2026-12-19-atlas-indulas.md), research
-`docs/superpowers/research/atlas-onboarding/`). Behind „Új kinézet" only; with the switch off `AuthFlow` and
-`OnboardingFlow` are today's.
+`docs/superpowers/research/atlas-onboarding/`). `AuthFlow` shows `PAuthFlow` and `OnboardingFlow` shows `PIndulasDoor`.
 
 - **Pages** (`ios/Boop/Porcelan/Indulas/`): sign-in / welcome / registration (`PIndulasAuth.swift`, same session
   calls and `AuthForm` rules; a device that signed in before opens on sign-in), then four chapters on `PCStepPage`
@@ -2630,7 +2595,7 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   calendar page; the live driver's previews are keyed by trajectory, target and the saved lifestyle; the import page
   counts `HealthSync.totals`, not the last run's changes; without a device memory the door seeds sex, height, birth and
   the latest weigh-in from the server.
-- **Replay:** „Indulás megnézése" in `PAccountSheet` (new look only) opens `PIndulasReplay`: the welcome, then the
+- **Replay:** „Indulás megnézése" in `PAccountSheet` opens `PIndulasReplay`: the welcome, then the
   whole flow on `IndulasSample`, nothing saved, no system dialog; a round „Bezárom" on every step page through the
   kit's `PCStepClose` environment value.
 - **First days on Ma** (`PElsoLepesek.swift`, `PMaPage`): „Az első lépéseid" card for three calendar days after the
@@ -2645,13 +2610,13 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Rutin oldala — the page and its parts (row 27, `mezo-r36n9.421.32`, 2026-12-21)
 
-- **Door:** `RutinDoor.page(hub:)` (`ios/Boop/Porcelan/Rutin/PRutinParts.swift`) picks `PRutinPage` with `PorcelanLook.on`,
-  else today's `RutinPage`; `MaPage` and `PMaPage` (the Ma card and the running Rutin's scene in both looks) open it.
+- **Door:** `RutinDoor.page(hub:)` (`ios/Boop/Porcelan/Rutin/PRutinParts.swift`) opens `PRutinPage`; `PMaPage` (the Ma card
+  and the running Rutin's scene) uses it.
 - **Page (`PRutinPage.swift`):** the same `EvadStore` / `SulyStore` / `HabitStore` / `planClient`; lead `PCSceneCard`
   (scene `cel`, Ma's teal) with the name, the dates and „N. hét" over `PRutinWeekRoad`; four `PRutinPartTile`s
   (Edzés · Étel · Alvás · Súly) showing `overview.adherence` (the seven days ending yesterday) through
   `PRutinLines.count`; the Szokások tile opens `SzokasokDoor.room`; „Rutin módosítása" / „Rutin lezárása" and the
-  close / stop-block dialogs are the old page's, word for word; loading bones, an error card with „Újra", the empty
+  close / stop-block dialogs keep their words; loading bones, an error card with „Újra", the empty
   state with „Építsük fel" and the running-block stop. Insights with an unknown key stay on the page.
 - **Part pages (`PRutinDetail.swift`, `PRutinPartPage`, pushed with `.vkPage()`):** the part's tinted lead card, „Az
   elmúlt 7 nap" (count and day marks from one `EvadClient.adherence(from:to:)` response; training marks from gym and
@@ -2665,15 +2630,13 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Szakértők — a hub with three pages (row 4, `mezo-r36n9.421.30`, 2026-12-21)
 
-- **Door:** `SzakertokDoor.page` (`ios/Boop/Porcelan/Szakertok/PSzkParts.swift`) picks `PSzakertokPage` when
-  `PorcelanLook.on`, else the old `SzakertokPage`; both Ma cards (`SzakertokRow`, `PMaSzakertokRow`) go through it. The old
-  look keeps its card, sheet (`SzakertokTodaySheet`) and page unchanged. The store (`SzakertokStore`) is shared.
+- **Door:** `SzakertokDoor.page` (`ios/Boop/Porcelan/Szakertok/PSzkParts.swift`) opens `PSzakertokPage`; Ma's
+  `PMaSzakertokRow` goes through it. The store is `SzakertokStore`.
 - **Ma card** (`PMaSzakertokCard`, `ios/Boop/Porcelan/Ma/PMaLegacyCards.swift`): one raised door, the area's clay icon
   (`pc-ico-szakertok`), „Szakértők", one line from `PSzkPageModel.maLine` (a tick stays open while its measurement is due).
 - **Page** (`PSzakertokPage`): back · title · „i" (`PSzkInfoSheet`: the seven and what each watches, the server's life
   areas). The hero `PSzkTodayHero` is today's cards as the swipe deck in the page's teal card, drawn from `store.today`
-  alone (answerable while the page data loads, fails or is offline), stepping on after an answer; it replaces the day's
-  sheet in the new look (tick, 1–10 / hours, offer, result + the „Megtartom" habit wizard, confirm, weekly feedback,
+  alone (answerable while the page data loads, fails or is offline), stepping on after an answer (tick, 1–10 / hours, offer, result + the „Megtartom" habit wizard, confirm, weekly feedback,
   check-in door). Then three `PSzkDoorCard`s to `PSzkExperimentsPage`, `PSzkPredictionsPage`, `PSzkOpinionsPage`
   (`PSzkSubpages.swift`), each with its own scene (`kiserlet`, `joslat`, `velemeny`).
 - **One card structure** (`PSzkCard`): face + eyebrow, one sentence, one status line (`PSzkProgress`), answers or stamp.
@@ -2687,30 +2650,29 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 ### Porcelán Testadatok — the page and the body-value sheets (row 25, `mezo-r36n9.421.31`, 2026-12-21)
 
 - **Door:** `PorcelanShell` routes `.testadatok(.page)` to `PTestadatokRoot` (`ios/Boop/Porcelan/Testadatok/PTestadatokPage.swift`);
-  the Test page's Testadatok card and round arrow (`PTestPage`) and the chat's `openScreen("testadatok")` push it. `.het` and
-  `.wizard` stay the old screens. The stores (`TestadatokStore`, the food client) are shared with `TestadatokPage`.
+  the Test page's Testadatok card and round arrow (`PTestPage`) and the chat's `openScreen("testadatok")` push it. `.het`
+  opens the Heti tanulás page alone, `.wizard` the Rutin cover. It reads `TestadatokStore` and the food client.
 - **Page:** lead `PCTile(tint: .lavender, lead: true)` hero (base kcal, learned/formula mark, `PTDBuildBar` with movement, goal
   cut and today's budget; empty: one sentence from `ptdMissingSentence` + „Beállítom”), goal card (clay target seat,
-  „N kg célsúly”, `PTDCourse` bar, `ptdGoalSentence`; maintain line; owner button opens the Rutin, or the goal sheet with the
-  Rutin off), learned-base card (value beside its seat, `PCSpark`, round button → Heti tanulás; collecting: ten dots), body
+  „N kg célsúly”, `PTDCourse` bar, `ptdGoalSentence`; maintain line; owner button opens the Rutin),
+  learned-base card (value beside its seat, `PCSpark`, round button → Heti tanulás; collecting: ten dots), body
   tray (Nem, Születési dátum, Magasság, Súly with „+” → quick weigh-in, Testzsír, Életmód), sleep card (need, bed, wake,
-  night strip; Rutin door), food tray (diet sheet; Rutin on: caffeine stop; off: Napi ritmus); the „Beállítás” button only
-  with the Rutin off. Loading bones (`ReviewSwitch.holdLoading`), problem card with retry, offline line. Sorting per #292 in
+  night strip; Rutin door), food tray (diet sheet; caffeine stop). Loading bones (`ReviewSwitch.holdLoading`), problem
+  card with retry, offline line. Sorting per #292 in
   the plan; removed texts are spoken.
 - **Sheets (`PTestadatokSheets.swift`, `PTDEditSheet`):** `PCSheetPage` + `PCSheetFoot("Mentem")`; Nem two figure tiles,
   Születési dátum wheel ≤ today with the age, Magasság `PCScale` 120…230 step 1, Testzsír switch + `PCScale` 4…50 step 0.1
   with the Health value to adopt, Életmód three tiles with level bars. Start and payload come from `TDEditDraft`
-  (`ios/Boop/Testadatok/TDEditDraft.swift`), which today's `TDEditSheet` uses too, so both looks save the same values. The
-  anchor editor, `TDGoalSheet` and `TDWizard` open in the old look; the food and caffeine sheets are `PDietSheet` and `PRhythmSheet` since row 16.
+  (`ios/Boop/Testadatok/TDEditDraft.swift`). The food and caffeine sheets are `PDietSheet` and `PRhythmSheet` since row 16.
 - **Tests:** `ios/BoopTests/TDEditDraftTests.swift` (`TDEditDraftTests`, `PTDMissingSentenceTests`, `PTDGoalSentenceTests`).
-  DEBUG stills: `-ptab test -testOpen testadatok`, `-tdSheet sex|birth|height|bodyFat|activity|goal|diet`,
+  DEBUG stills: `-ptab test -testOpen testadatok`, `-tdSheet sex|birth|height|bodyFat|activity|diet|rhythm`,
   `-previewTestadatok empty -evadState empty`, `-previewOffline YES`, `-holdLoading YES`.
 
 ### Porcelán „Mit tud rólam Atlas” (row 6, `mezo-r36n9.421.35`, 2026-12-21)
 
-- **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen` when `PCLook.on`, else the old page; the
-  account sheet, the chat settings (both looks) and `-previewTudas` all open `TudasScreen`. The stores (`TudasStore`,
-  `LearningPauseStore`) are shared; forget/undo/commit, confirm, edit (person facts too), mute and pause call them as before.
+- **Door:** `TudasScreen.body` (`ios/Boop/Tudas/TudasPage.swift`) shows `PTudasScreen`; the
+  account sheet, the chat settings and `-previewTudas` all open `TudasScreen`. The stores (`TudasStore`,
+  `LearningPauseStore`) do the writes: forget/undo/commit, confirm, edit (person facts too), mute and pause.
 - **Screens** (`ios/Boop/Porcelan/Tudas/`): `PTudasPage` (lead „Így ismerlek” + `PCAtlasNote` portrait + topic count chips,
   pause strip, „Igaz még?” row, `PCCarousel` shelves fresh / most-used / resting, topic trays, people tray, `PTudasPauseRow`;
   empty, failed, offline, loading), `PTudasFactPage` (`PTudasDeck` paged pages: overline, fact as header, seat, origin
@@ -2725,11 +2687,10 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Edzés közben — the running-workout player (row 18, `mezo-r36n9.421.40`, 2026-12-21)
 
-- **Door:** `WorkoutPlayer.body` (`ios/Boop/Edzes/WorkoutPlayer.swift`) picks `porcelainFace` with `PorcelanLook.on`, else
-  `classicFace` (today's content, moved verbatim); the sheet closure picks `porcelainSheet(for:)` or `sheet(for:)`. The
-  player is only made in `EdzesRoom`'s full-screen cover, so every entry (Edzés hero and menu, the Ma card, the rest-end
-  notification / Live Activity route, the chat start, a resumed `workout.json`) lands on the face the switch picks.
-- **No fork:** the face is an extension of `WorkoutPlayer` (`ios/Boop/Porcelan/EdzesKozben/PWorkoutPlayerFace.swift`,
+- **Door:** `WorkoutPlayer.body` (`ios/Boop/Edzes/WorkoutPlayer.swift`) shows `porcelainFace`. The player is only made in
+  `EdzesRoom`'s full-screen cover, so every entry (Edzés hero and menu, the Ma card, the rest-end notification / Live
+  Activity route, the chat start, a resumed `workout.json`) lands there.
+- **The face** is an extension of `WorkoutPlayer` (`ios/Boop/Porcelan/EdzesKozben/PWorkoutPlayerFace.swift`,
   `PWorkoutPlayerSheets.swift`): the same `@State`, `session`, tick, `loadCurrent`, `logSet` / `logLeg` / `correct` /
   `sendNew`, toasts and callbacks; `WorkoutPlayer.swift` only lost its `private` keywords. `VKScale`'s `snap` /
   `neighbours` / `neighbourCount` became public. `WorkoutSession`, `EdzesStore`, the outbox, `WorkoutActivityController`,
@@ -2739,7 +2700,7 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   · reserve in one row, one neighbour, stacked at accessibility sizes; `PKozbenSetTable`; the teal action), rest
   (`PKozbenRestBar` beside the bench scene `szunet`, the verdict as an arrow or medal and one sentence from
   `PKozben.verdictSentence`, the table, next up, +30 mp / Tovább), technique steps (`PKozbenStepCard`), half reps
-  (`PKozbenPartials`), the three questions, „nothing left". Sheets in the new look: note (`iras`), set correction, the
+  (`PKozbenPartials`), the three questions, „nothing left". Sheets: note (`iras`), set correction, the
   „…" menu (briefing, `PKozbenSwapRow` asking „Csak ma / A mezociklusban is", „Most mást csinálok, ezt később", skip, a
   sets `PCStepper`, finish; note / records / technique rows only where the head is not on screen), „Mit csinálsz
   helyette?" (`terem`; „A sor végére teszem" first, then the other exercises). Swap, records, technique video and gym
@@ -2749,11 +2710,10 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Rutin varázsló — the Rutin builder, all chapters (rows 28 and 28b, `mezo-r36n9.421.44`, `mezo-r36n9.421.47`, 2026-12-23)
 
-- **Door:** `RutinWizardCover` (`ios/Boop/Rutin/RutinHub.swift`) opens `PRVWizard` when `PorcelanLook.on`,
-  else `RTWizard`. Every caller goes through it (Ma card both looks, Rutin page both looks for new and modify, end of
-  the Porcelán Indulás, chat plan card, Edzés room, Mezociklus home, Testadatok both looks, Test nudge, Diet settings);
-  only the old onboarding builds `RTWizard` directly (old look).
-- **No fork:** `RTWizardFlow` (`ios/Boop/Rutin/RutinWizardFlow.swift`) holds every move both looks draw: index and
+- **Door:** `RutinWizardCover` (`ios/Boop/Rutin/RutinHub.swift`) opens `PRVWizard`. Its callers: the Ma card, the Rutin
+  page (new and modify), the end of the Indulás, the chat plan card, the Edzés room, Mezociklus home, Testadatok, the Test
+  page and the diet settings. `RTWizard` is built only by the DEBUG `RutinMotion` preview.
+- **Moves:** `RTWizardFlow` (`ios/Boop/Rutin/RutinWizardFlow.swift`) holds every move: index and
   saved step, the life-style save on leaving step 3, the stale-programme bounce to Hangsúly, the new-block intake sync,
   the programme template, the one approve (`RTModel.approve()` → `POST /api/seasons/rutin`) with the loader and the
   finale, the Láncaid skip. `RTModel.blocked(on:)` and `netStatus` moved out of the old frame verbatim.
@@ -2787,12 +2747,10 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 
 ### Porcelán Étkezés és recept oldala — one meal's page and the recipe page (row 14, `mezo-r36n9.421.45`, 2026-12-22)
 
-- **Door:** `MealDetailPage.body` and `RecipeDetailPage.body` (`ios/Boop/Etel/`) pick `porcelain` with `PorcelanLook.on`,
-  else `classic` (today's content, moved verbatim), so every host lands on the face the switch picks: the Étel page's
-  meal rows, the day score and factor pages, search, and the moment sheet's „Részletek" cover (`MealMomentDetail`, which
-  gets a `NavigationStack` with the switch on). The Receptek list and the import have no way in with the switch on
-  until row 14b.
-- **No fork:** the faces are extensions (`ios/Boop/Porcelan/EtelOldalak/PMealPage.swift`, `PRecipePage.swift`) over the
+- **Door:** `MealDetailPage.body` and `RecipeDetailPage.body` (`ios/Boop/Etel/`) show `porcelain`, so every host lands
+  there: the Étel page's meal rows, the day score and factor pages, search, and the moment sheet's „Részletek" cover
+  (`MealMomentDetail`, which has its own `NavigationStack`). The Receptek list and the import came with row 14b.
+- **The faces** are extensions (`ios/Boop/Porcelan/EtelOldalak/PMealPage.swift`, `PRecipePage.swift`) over the
   same stores, `MealUndo`, `loadExtras` / `pollProse`, vote, photo and one-tap log. The recipe's open inner page
   (`recipeDoor`) and its load and prose tasks live on `RecipeDetailPage`: a push fires the covered page's `onDisappear`
   and ends its `.task`s, so they are cancelled, and a waiting delete is sent, only when the recipe itself is closed.
@@ -2805,43 +2763,39 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   clock, the photo menu behind the camera, „Menübe jöhet".
 - **Dropped on the owner's word (#298):** the slot and time pills, the item count, repeated headings and labels, the rosette,
   the rank dot strip. **Tests:** `BoopTests/PEtelOldalakTests.swift` (`PEO` line builders, a clay picture per dimension).
-  **Stills:** `-preview shell -porcelan YES -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
+  **Stills:** `-preview shell -ptab etel -previewEtelSub meal|recipe`, with `-mealCase`, `-mealDim`,
   `-receptState`, `-peoDoor`, `-peoLog`.
 
 ### Porcelán Étel · többi — the food-setting sheets and the wizard's ratio step (row 16, `mezo-r36n9.421.62`, 2026-12-23)
 
 - **Door:** `PTestadatokPage.sheetView` (`.diet` → `PDietSheet`, `.rhythm` → `PRhythmSheet`, folder
-  `ios/Boop/Porcelan/EtelTobbi/`). That page exists only with the switch on, so the old page keeps the old sheets.
-- **No fork:** `PDietSheet` runs on `DietSettingsModel` (draft, 350 ms preview, save), `PRhythmSheet` on the same food client;
+  `ios/Boop/Porcelan/EtelTobbi/`).
+- **Models:** `PDietSheet` runs on `DietSettingsModel` (draft, 350 ms preview, save), `PRhythmSheet` on the same food client;
   pure words are in `PEtelTobbiText.swift`. Water is shown in litres and stored in ml, 100 ml a step.
-- **Rutin on:** the split (and the protein, when the Rutin holds g/kg) is one card that opens `RutinWizardCover` at the ratio
-  step and reloads after it; the caffeine sheet has only the time. **Rutin off:** presets, custom split, protein level; the
-  sheet is „Napi ritmus” with the meals of a day.
-- **Ratio step, both looks:** the styles start under the title; `PRVMacroRing` (new) / `RTAranyRing` (old) stands over
+- **Sheets:** the split (and the protein, when the Rutin holds g/kg) is one card that opens `RutinWizardCover` at the ratio
+  step and reloads after it; the caffeine sheet has only the time.
+- **Ratio step:** the styles start under the title; `PRVMacroRing` stands over
   „Tovább” with kcal and the three macros; the cards keep only the coloured bar, the grams stay in their spoken label.
-- **Not rebuilt, no door in either look since 2026-12-07:** `SensitivitySheet`, `SupplementEditSheet`, `SkipSheet`,
+- **Not rebuilt, no door since 2026-12-07:** `SensitivitySheet`, `SupplementEditSheet`, `SkipSheet`,
   `EtelSettingsList`; the chat cards change these (`propose_food_settings`, `propose_supplement`, `propose_skip_meal`,
   `propose_recovery`).
-- **Tests:** `BoopTests/PEtelTobbiTests.swift`. **Stills:** `-porcelan YES -previewTestadatok page -tdSheet diet|rhythm
+- **Tests:** `BoopTests/PEtelTobbiTests.swift`. **Stills:** `-previewTestadatok page -tdSheet diet|rhythm
   [-previewFoodSettings loadfail|savefail|previewfail|nogoal|rutin] [-rutinEnabled NO]`, `-previewRutin pwizard -rutinStep 13`.
 - **Dropped on the owner's word (#308):** listed in [`2026-12-23-atepites-16-etel-tobbi`](../superpowers/plans/2026-12-23-atepites-16-etel-tobbi.md).
 
 ### Porcelán Widgetek és élő kijelző — the three widgets and the workout card (row 31, `mezo-r36n9.421.77`, 2026-12-25)
 
 - **Door:** per surface, inside the widget extension. `DayProvider` reads `WidgetLookStore.load()` into `DayEntry.look`
-  and each `StaticConfiguration` picks `PNextFace` / `PDayFace` / `PLockWidgetFace` or today's `NextFace` / `DayFace` /
-  `LockFace`. `WorkoutLiveActivity` picks `PWorkoutCard` (Lock Screen and the island's expanded region),
-  `PWorkoutCompactTrailing` and the clay dumbbell when `context.state.porcelan == true`, else today's card.
-- **How the switch gets there.** The extension cannot read the app's settings (free Apple team, no App Group), so the
+  and the three widgets draw `PNextFace` / `PDayFace` / `PLockWidgetFace`. `WorkoutLiveActivity` draws `PWorkoutCard`
+  (Lock Screen and the island's expanded region), `PWorkoutCompactTrailing` and the clay dumbbell.
+- **How the character gets there.** The extension cannot read the app's settings (free Apple team, no App Group), so the
   app copies them: `WidgetLookWriter.sync(sex:)` (`ios/Boop/Porcelan/Widgetek/`, mounted in `RootView` as
-  `WidgetLookTriggers`: at launch, when the switch or the character's sex changes, when the app comes forward) writes
-  `WidgetLook{porcelan, sex}` to the shared Keychain item `widget.look` (`BoopShared/WidgetLook.swift`) and reloads the
-  timelines only when the value changed. A missing or unreadable item is `.shipping`, today's widgets. The workout card
-  gets the switch in its own data (`ContentState.porcelan`, set by `WorkoutActivityController`), because the Lock
-  Screen's renderer may not read the Keychain; nil is today's card, so a card started by an older build keeps its look.
-- **No fork:** `WidgetSnapshot` / `WidgetDay` (what is next, the states, the timeline), the three intents and the
-  workout state builder are untouched. The words and the card's logic both looks share moved to
-  `ios/BoopLive/WidgetCopy.swift` (`WidgetCopy`, and `ContentState.subline/target/buttons/progressSpoken`).
+  `WidgetLookTriggers`: when the character's sex changes and when the app comes forward) writes `WidgetLook{sex}` to the
+  shared Keychain item `widget.look` (`BoopShared/WidgetLook.swift`) and reloads the timelines only when the value changed.
+  A missing or unreadable item means no figure; sign-out forgets it.
+- **Shared:** `WidgetSnapshot` / `WidgetDay` (what is next, the states, the timeline), the three intents and the workout
+  state builder. The words and the card's logic are in `ios/BoopLive/WidgetCopy.swift` (`WidgetCopy`, and
+  `ContentState.subline/target/buttons/progressSpoken`).
 - **The faces** (`ios/BoopLive/Porcelan/`, compiled into the app too, so the gallery can draw them): `PWKind` turns a
   thing into its area hue, clay icon and scene (meal and supplement honey, gym rose, bed violet, the day's own things
   and reminders teal). **Következő:** a card in the next thing's hue, its icon on a seat, „még …” in a pill, the time
@@ -2854,19 +2808,17 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   Both folders are file-system-synchronised groups, so the project file is untouched. On a tinted or clear Home Screen
   the seats and raised parts are not drawn and the pictures are desaturated (`widgetAccentedRenderingMode`).
 - **Tests:** `BoopTests/PWidgetTests.swift`, `BoopSharedTests/WidgetLookTests.swift`; `WorkoutLiveActivityTests`
-  unchanged. **Stills:** `-porcelan YES -previewWidgets home|states|live|lock [-pcSex M|F] [-boop.appearance light|dark]`
+  unchanged. **Stills:** `-previewWidgets home|states|live|lock [-pcSex M|F] [-boop.appearance light|dark]`
   (`PWidgetGallery`, DEBUG; every face and state at its real size with invented content).
 - **Dropped on the owner's word (#323):** nine labels, listed in [`2026-12-25-atepites-31-widgetek`](../superpowers/plans/2026-12-25-atepites-31-widgetek.md).
-  With the switch off the only change is the old lock line's header: „ATLAS · KÖVETKEZŐ”.
 
 ### Porcelán Aznapi mozgás and Egyedi edzés (row 17b, `mezo-r36n9.421.75`, 2026-12-23)
 
-- **Door:** inside the old views, so every caller lands there: `NapiMozgasPage.body` (`PorcelanLook.on` → `PNapiMozgasPage`,
-  else `classicFace`) and `EdzesFulCustomLayer.body` (→ `porcelainFace` = `PEgyediPage`, else `classicFace`). Entries:
-  the Edzés page's „Aznapi mozgás" button and „Egyedi edzés" door (`EdzesRoom.fulLayer`), the chat's `sajat_edzes`
-  button. Folder `ios/Boop/Porcelan/EdzesTobbi/`.
-- **No fork:** `NapiMozgasStore`, `DayMovement`, `MovementCopy`, `EdzesFulBuild` and the layer's own `load()`, editor
-  cover and start path are shared; the texts come from the pure builder `PTobbiText`.
+- **Door:** `NapiMozgasPage.body` shows `PNapiMozgasPage` and `EdzesFulCustomLayer.body` shows `porcelainFace`
+  (= `PEgyediPage`), so every caller lands there: the Edzés page's „Aznapi mozgás" button and „Egyedi edzés" door
+  (`EdzesRoom.fulLayer`), the chat's `sajat_edzes` button. Folder `ios/Boop/Porcelan/EdzesTobbi/`.
+- **Logic:** `NapiMozgasStore`, `DayMovement`, `MovementCopy`, `EdzesFulBuild` and the layer's own `load()`, editor
+  cover and start path; the texts come from the pure builder `PTobbiText`.
 - **Aznapi mozgás:** the lead card (date, time moved, energy, workouts; the two loads in its foot), one card per workout
   (mark, name, stars for a gym workout, three values), the worked muscles, the two cross effects as icon sentences.
   A card opens `PNapiMozgasBlockPage`: the closing page's parts (`PZaras…`, row 19) with the numbers, records, the last
@@ -2874,17 +2826,17 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   change). A day that is already fresh is not read again on the way back from a workout's page.
 - **Egyedi edzés:** the lead card, one card per workout (the card opens the `BlockBuilderPage` editor, the round button
   starts through the room → Eligazítás), „Új saját edzés" pinned at the bottom; empty, loading and problem states.
-- **Tests:** `BoopTests/PTobbiTextTests.swift`. **Stills:** `-porcelan YES -previewTobbi
+- **Tests:** `BoopTests/PTobbiTextTests.swift`. **Stills:** `-previewTobbi
   mozgas|mozgas-tolt|mozgas-offline|mozgas-hiba|mozgas-regi|lista|lista-sok|lista-ures|lista-tolt|lista-hiba
   [-pnmDay futas|ures] [-pnmOpen 0|1|info|naptar]`.
 - **Dropped on the owner's word (#317):** listed in [`2026-12-23-atepites-17b-edzes-tobbi`](../superpowers/plans/2026-12-23-atepites-17b-edzes-tobbi.md).
 
 ### Porcelán Blokképítő — Izmok, Napok, Mezociklus, Egyedi edzés (row 21, `mezo-r36n9.421.63`, 2026-12-23)
 
-- **Door:** `BlockBuilderPage.body` (`PorcelanLook.on` → `PBlokkPage`, else `classicFace`), so every caller lands there:
-  `EdzesRoom`, `MezoHomePage`, `MezoDetailPage`, `EdzesFulLayers` (Egyedi edzés), `BoopTabView`, the old and the new Rutin
-  wizard (steps 9–11). Folder `ios/Boop/Porcelan/Blokkepito/`.
-- **No fork:** `BlockBuilderModel`, `BlockDraft`, `EditorRules`, `PlanBudget`, `DayEditUI` are shared; both faces save the same body.
+- **Door:** `BlockBuilderPage.body` shows `PBlokkPage`, so every caller lands there: `EdzesRoom`, `MezoHomePage`,
+  `MezoDetailPage`, `EdzesFulLayers` (Egyedi edzés), `BoopTabView` and the Rutin wizard (steps 9–11). Folder
+  `ios/Boop/Porcelan/Blokkepito/`.
+- **Logic:** `BlockBuilderModel`, `BlockDraft`, `EditorRules`, `PlanBudget`, `DayEditUI`.
 - **Izmok:** the lead card (how many muscles are out, the first week's sets against what fits), what „Igazítsd a sávba" would
   change, one tile per muscle. A muscle's sheet holds the level, the band, its exercises by day (edit, swap, delete, add),
   the missing movement and the weeks.
@@ -2892,18 +2844,16 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   the drawer: steppers, live effects and advice from `BoopCore/Train/PlanAdvisor.swift` (rules on the phone, no AI, no
   request; sets follow the server's own proposal), start weight, video, reset to the style.
 - **Mezociklus:** weeks as columns (tap one to make it the light week), style, minutes, techniques, weekly review.
-- **Tests:** `BoopTests/BlokkepitoPorcelanTests.swift`, `BoopCoreTests/PlanAdvisorTests.swift`. **Stills:** `-porcelan YES
-  -previewBlokk YES -previewBlokkOpen epito [-previewBlokkTab napok|mezociklus] [-previewBlokkMinutes 60]
+- **Tests:** `BoopTests/BlokkepitoPorcelanTests.swift`, `BoopCoreTests/PlanAdvisorTests.swift`. **Stills:** `-previewBlokk YES -previewBlokkOpen epito [-previewBlokkTab napok|mezociklus] [-previewBlokkMinutes 60]
   [-previewBlokkEdit …] [-previewBlokkState offline|error|saveFail|…]`, `-previewEgyedi YES|uj`.
 - **Dropped on the owner's word (#309):** listed in [`2026-12-23-atepites-21-blokkepito`](../superpowers/plans/2026-12-23-atepites-21-blokkepito.md).
 
 ### Porcelán Mezociklusok — home, details, report, library, weekly review (row 20, `mezo-r36n9.421.60`, 2026-12-23)
 
 - **Door:** `MezoHomePage`, `MezoDetailPage`, `MezoReportPage`, `MezoLibrarySheet` + `MezoPickSheet`, `MezoStatSheet`, `WeekReviewDeck` and
-  `WeekReviewEntrance` pick the face in their own `body` (`porcelainFace` in `ios/Boop/Porcelan/Mezociklusok/`, prefix `PMc`), so
-  the Edzés tab's card, the library, the old area page and the details' report row all land on it.
-- **No fork:** the faces read the old views' state, `MezociklusokModel`, `MezoReportModel` and `WeekReviewModel`; every write is the
-  old one. Pure words and rules are in `PMcWords` (standing, week title and line, result, `reviewKey`, `now`).
+  `WeekReviewEntrance` show their `porcelainFace` (in `ios/Boop/Porcelan/Mezociklusok/`, prefix `PMc`), so
+  the Edzés tab's card, the library and the details' report row all land on it.
+- **Logic:** the faces read their views' state, `MezociklusokModel`, `MezoReportModel` and `WeekReviewModel`. Pure words and rules are in `PMcWords` (standing, week title and line, result, `reviewKey`, `now`).
 - **Weekly proposal on the home:** `loadWeekReview` runs at every arrival and whenever `PMcWords.reviewKey` changes (nil while
   paused, because a paused and a running block share an id). A fresh answer never replaces a model that is sending, was answered
   or is open meanwhile. `PMcReviewPlace` keeps the rows from moving: a bone for 1.5 s, then a late card goes under them.
@@ -2913,12 +2863,10 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
 - **The bar:** `pcOwnFoot()` (`PCOwnFoot.swift`) adds the page to `PCChromeState.footed`; `PorcelanShell` hides the bar while it is
   not empty. Needed on pages pushed **inside** a tab, which are not `ShellPage`s; the home and the details put it on
   `BlockBuilderPage` too.
-- **Rutin on:** starting, restarting, closing and deleting on the home, and the library's „Atlas javasol egy újat” and „Éves terv”
-  doors, show only while the Rutin is off (`PMcWords.newBlockDoors`).
-- **Not rebuilt:** `BlockLoadPage` („Izmok ezen a héten”), reachable only from the old area page (`mezo-r36n9.421.69`).
+- **Not rebuilt:** `BlockLoadPage` („Izmok ezen a héten”), with no door (`mezo-r36n9.421.69`).
 - **Dropped on the owner's word (#306):** the list of 7 is in
   [`2026-12-23-atepites-20-mezociklusok`](../superpowers/plans/2026-12-23-atepites-20-mezociklusok.md).
-- **Tests:** `BoopTests/MezociklusokPorcelanTests.swift`. **Stills:** `-porcelan YES -previewMezo
+- **Tests:** `BoopTests/MezociklusokPorcelanTests.swift`. **Stills:** `-previewMezo
   list|detail|detailClosed|report|paused|pausedLong|plannedOnly|empty|offline`, `-previewBlokk YES -previewBlokkOpen het`.
 
 ### Porcelán Kamra, menü, lista — pantry, a food's page, adding, weekly menu, shopping list (row 15, `mezo-r36n9.421.64`, 2026-12-23)
@@ -2928,47 +2876,45 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 `PHetiMenuPage` (week, day keys, meals, swap sheet), `PBevasarlasPage` (list, earlier lists, staples) and `PKMParts`
 (pure builders, tested in `BoopTests/KamraMenuPorcelanTests.swift`).
 
-- **Doors.** The old views pick the new face themselves on `PorcelanLook.on`: `PantryAddSheet`, `PantryItemDetailSheet`,
-  `EtelMenuPage`, `EtelListPage`. So the Étel page, its search, the bell, the notification, the wall card, the chat's
-  „Megnyitom a listát" and the recipe review all land on the new pages. The pantry page is `KajaPage`'s `.pantry`
-  destination, opened by „Kamra" beside „Receptek" on `PEtelPage`; the old look has no such page.
-- **Logic is shared:** `EtelStore`'s shelf, `PantryAddModel`, `BarcodeScanModel`, `EvadMenuStore`.
+- **Doors.** `PantryAddSheet`, `PantryItemDetailSheet`, `EtelMenuPage` and `EtelListPage` show their Porcelán pages in their
+  own `body`, so the Étel page, its search, the bell, the notification, the wall card, the chat's „Megnyitom a listát" and
+  the recipe review all land on them. The pantry page is `KajaPage`'s `.pantry` destination, opened by „Kamra" beside
+  „Receptek" on `PEtelPage`.
+- **Logic:** `EtelStore`'s shelf, `PantryAddModel`, `BarcodeScanModel`, `EvadMenuStore`.
 - **Traps.** `EtelStore.shelfAdded` marks the shelf as loaded with that one food in it, so `PKamraPage` reads the whole
   shelf every time it opens, in its own task (leaving the page must not cut the profile's read off). The pantry shows
   its own toast; `KajaPage`'s must stay off while it is open, or it takes the line away at once.
 - **Allergens:** `pkmShelfWord` and `pkmAllergenWord` separate no rules, nothing watched and no data; the page never says
   that nothing conflicts.
-- With no net the menu and the list show the server-error sentence, in both looks: `mezo-r36n9.517`.
+- With no net the menu and the list show the server-error sentence: `mezo-r36n9.517`.
 
 ### Porcelán Receptek — the recipe list and the ways a recipe comes in (row 14b, `mezo-r36n9.421.61`, 2026-12-23)
 
 - **Doors:** `KajaRoot.Sub.recipes` (`ios/Boop/Kaja/KajaPage.swift`) shows `PRecipesPage`. It opens from „Receptek" under
   the search on the Étel page (`PEtelPage.onRecipes`; `onPantry` is row 15's, then the two stand side by side) and from
   the menu page's recipe link, filtered to the menu's recipes only when the week is ready and something is allowed.
-  The shared sheets pick their Porcelán body with `PorcelanLook.on`, so every caller lands there, the Rutin wizard's
+  The shared sheets show their Porcelán body, so every caller lands there, the Rutin wizard's
   workshop door too: `RecipeImportSheet`, `CookedCaptureSheet`, `RecipeWorkshopSheet` (`ios/Boop/Etel/`).
-- **No fork:** the same `RecipeImportModel`, `CookedCaptureModel`, workshop model and `FoodClient` as the old look; the
-  save sends the same request (test).
+- **Logic:** `RecipeImportModel`, `CookedCaptureModel`, the workshop model and `FoodClient`.
 - **Screens** (`ios/Boop/Porcelan/Receptek/`): `PRecipesPage` (search, meal and menu filters, `PRecipeWays`, long press
   for the menu switch), `PRecipeImport`, `PCookedCapture`, `PRecipeWorkshop`, `PRecipeReview` + `PRecipeReviewFoot`
   (what needs him first, amounts in place, „Részletek" for the rest; reusable with any `RecipeImportModel`),
   `PRecipeDoors` (`PRecipeDoor`, the sheets' host `PRecipeSheets`), `PRecipeParts` (camera refusal note, the leave
   guard „Még nem mentetted el a receptet").
 - **Dropped on the owner's word (#305):** eight texts listed in the plan. **Tests:** `BoopTests/PReceptekTests.swift`.
-  **Stills:** `-preview shell -porcelan YES -previewRoom etel -previewEtelSub recipes`, with `-previewRecipeSheet
+  **Stills:** `-preview shell -previewRoom etel -previewEtelSub recipes`, with `-previewRecipeSheet
   link|text|photo|workshop|cooked|cooked-filled|cooked-review`, `-pRecipeState failed|working|empty|stopped`,
   `-pRecipeCamera refused|ready`, `-previewRecipes empty`, `-previewOffline YES`, `-holdLoading YES`.
 
 ### Porcelán Étkezés rögzítése — the meal capture and the meal moment (row 13, `mezo-r36n9.421.41`, 2026-12-23)
 
 - **Doors:** `MealComposerSheet.body` (`ios/Boop/Etel/Composer.swift`), the one view every composer host presents (the
-  shell's „+" panel, `KajaPage`, `EtelRoom`, both faces of the meal page's „Javítás"), picks `PMealComposer` with
-  `PorcelanLook.on`; `MealMomentPresenter` (`ios/Boop/Etel/MealMoment.swift`) picks `PMealMomentSheet`. The Kamra's own
-  add-by-barcode keeps the old `BarcodeScanView`.
-- **No fork:** both faces run on `MealComposerModel`, `BarcodeScanModel` and `ServingConfirmation`; the sheet's setup and first
+  shell's „+" panel, `KajaPage`, the meal page's „Javítás"), shows `PMealComposer`; `MealMomentPresenter`
+  (`ios/Boop/Etel/MealMoment.swift`) shows `PMealMomentSheet`.
+- **Models:** it runs on `MealComposerModel`, `BarcodeScanModel` and `ServingConfirmation`; the sheet's setup and first
   move are `MealComposerModel.sheet(start:food:ritmus:)` and `.begin(_:)`. `isNow` says whether the stamp is now:
   false for a capture taken over from a card (`keepsCardMoment`) or redone after a failure (`redoesOldCapture`), so
-  the „Mikor" row shows its own time. `MealResult.word` is the word under the points in both looks.
+  the „Mikor" row shows its own time. `MealResult.word` is the word under the points.
 - **Screens** (`ios/Boop/Porcelan/EtelRogzites/`): `PMealComposer` (first page, drink, reading, kept on the phone),
   `PMealLists` (recipes, pantry, usual meals as `PMealFoodCard`s), `PMealBarcode` (scan or typed code, the product with
   its allergen line, `PMealServingPage`), `PMealDraft` (the confirmation card: `PMealPlateHero`, „Mikor etted" folded,
@@ -2976,16 +2922,16 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
   (`PMealStepPage`, `PMealMacroTiles`, the door cards). Values everywhere: kcal · carbohydrate · protein · fat.
 - **Dropped on the owner's word (#303):** the step title of the confirmation card (spoken only) and ten texts listed in the
   plan. **Tests:** `BoopTests/EtelRogzitesPorcelanTests.swift`.
-  **Stills:** `-preview shell -porcelan YES -previewOpen meal|drink|barcode|mealText|capture`, with `-etelCompose
+  **Stills:** `-preview shell -previewOpen meal|drink|barcode|mealText|capture`, with `-etelCompose
   photo|scan|draft|card|working|failed`, `-pMealStage recipes|pantry|usuals|queued`, `-previewCode`,
   `-previewServing YES`, `-previewMealMoment ot|ketto|foto`, `-pMealWhen YES`.
 
 ### Porcelán Szokás varázsló — the seven-step habit wizard (row 29b, `mezo-r36n9.421.27`, 2026-12-22)
 
-- **Door:** `SzokasVarazslo.body` (`ios/Boop/Szokasok/SzokasVarazslo.swift`) shows `PSzokasVarazslo` with `PorcelanLook.on`, else
-  `classic`. Every caller in both looks builds the same type, so all entries land on the picked face: Ma's empty Szokások card,
-  „Új szokás", the chain editor (new and edit), a habit's pencil, „Atlas javasol" and a kept experiment („Megtartom").
-- **No fork:** the decisions of both faces live in `SzWizardRules` (`ios/Boop/Szokasok/SzWizardRules.swift`): when a step may go on,
+- **Door:** `SzokasVarazslo.body` (`ios/Boop/Szokasok/SzokasVarazslo.swift`) shows `PSzokasVarazslo`. Every caller builds
+  that type, so all entries land there: Ma's empty Szokások card, „Új szokás", the chain editor (new and edit), a habit's
+  pencil, „Atlas javasol" and a kept experiment („Megtartom").
+- **Rules:** the decisions live in `SzWizardRules` (`ios/Boop/Szokasok/SzWizardRules.swift`): when a step may go on,
   the anchors, the full chain's resting habit, effort, the sentence and `commit` (save, first reminders, failure keeps the draft).
 - **Screens** (`ios/Boop/Porcelan/SzokasVarazslo/`): seven full pages on `PCStepPage` — chain, anchor, act, effort, tick, celebration,
   the chain as it will be. One question, one figure, clay choices (`PIChoiceRow`, `PCChoiceTiles`), one Atlas note a page; the action is pinned, the failure line sits above it.
@@ -2993,53 +2939,52 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 - **Dropped on the owner's word (#299):** the step's floating icon, the grey line under each question, the „láncból" and
   „minden reggel" tags, the microphone tip, two small headings, the burst at the vow; the habit's sentence shows on the last page only. Parity (48 rows):
   [`2026-12-21-atepites-29b-szokas-varazslo`](../superpowers/plans/2026-12-21-atepites-29b-szokas-varazslo.md).
-- **Saving, both looks (`mezo-r36n9.421.50`, `.49`, 2026-12-22):** `SzWizardSave` holds one „Vállalom": it stays taken until the
+- **Saving (`mezo-r36n9.421.50`, `.49`, 2026-12-22):** `SzWizardSave` holds one „Vállalom": it stays taken until the
   wizard is gone, so a second tap makes no second habit; closing after the save keeps nothing half-done, and a save that lands
   after he closed shuts no other wizard. `HabitStore.save` runs one at a time, and the same draft vowed again after it went in
   is already done. The phone keeps one half-done habit, always a new one (`HabitDraftStore`): an edit neither replaces nor
   clears it, a late save clears only its own. On a full chain it creates first and rests after (tried twice): a failed create
   rests nothing, a failed rest is said in `errorLine` (Szakértők shows it too, after a kept experiment's wizard). The wizard
-  opens without a line another action left, and a failed save is said right above the button in both looks. A chain he does not have yet is named by its daypart (`EVENING`) and gets its words.
+  opens without a line another action left, and a failed save is said right above the button. A chain he does not have yet is named by its daypart (`EVENING`) and gets its words.
   To match the server's rules: positions start at 1, a habit needs an anchor, and an edit that adds a celebration sends
   `framework: FOGG` (built-in habits have none).
-- **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -porcelan YES -pMaOpen szokasok -pSzOpen wizard|edit|javasol
+- **Tests:** `BoopTests/SzWizardRulesTests.swift`. **Stills:** `-preview shell -pMaOpen szokasok -pSzOpen wizard|edit|javasol
   [-pSzStep N -pSzSample YES -pSzVow YES]`; the sample app has no server, so „Vállalom" always shows the failure line there.
 
 ### Porcelán Edzés eleje és vége — the briefing, the closing, the note (row 19, `mezo-r36n9.421.42`, 2026-12-22)
 
-- **Door:** `WorkoutBriefing`, `WorkoutCeremony` and `ClosingNoteSheet` (`ios/Boop/Edzes/`) pick the new face with
-  `PorcelanLook.on`. Only `EdzesRoom`'s covers build them, so every entry in both looks (Edzés page, menu, player's
-  „Eligazítás", a finished workout's „Megnézem a mai eredményt") lands on the picked face.
-- **No fork:** the faces are extensions (`ios/Boop/Porcelan/EdzesEleje/`) over the old views' state; `WorkoutCeremonyFacts`,
+- **Door:** `WorkoutBriefing`, `WorkoutCeremony` and `ClosingNoteSheet` (`ios/Boop/Edzes/`) show the Porcelán face. Only
+  `EdzesRoom`'s covers build them, so every entry (Edzés page, menu, player's „Eligazítás", a finished workout's „Megnézem
+  a mai eredményt") lands there.
+- **The faces** are extensions (`ios/Boop/Porcelan/EdzesEleje/`) over those views' state; `WorkoutCeremonyFacts`,
   `CeremonyPass`, `EdzesStore.energy` and the note's save queue are shared. `PZarasFacts` only arranges the facts.
 - **Briefing** (`PElejeBriefing`): the rose head card, the time as a well, mission cards with a taken check and no
   numbers, the day's row, Atlas's line, the start pinned. `PElejeWhySheet` shows last time and today in one frame and
   the reason in sentences: `PElejeWhy` reads the engine's rule from its text and takes the numbers from the plan; an
   unknown wording falls back to what changes. **A new wording of the engine needs a case there.**
-- **Closing** (`PZarasPage`): one page of `PZarasSection`s for the fresh closing and the later result; the old look keeps
-  its two steps. A tap ends the pass; the way out is deaf for 600 ms after it. Muscles and loads use the server's day
+- **Closing** (`PZarasPage`): one page of `PZarasSection`s for the fresh closing and the later result. A tap ends the pass; the way out is deaf for 600 ms after it. Muscles and loads use the server's day
   only when its block is this workout's.
 - **Dropped on the owner's word (#300):** the list and the parity table (82 rows) are in
   [`2026-12-21-atepites-19-edzes-eleje-vege`](../superpowers/plans/2026-12-21-atepites-19-edzes-eleje-vege.md).
-- **Tests:** `BoopTests/PElejeWhyTests.swift`, `PZarasFactsTests.swift`. **Stills:** `-preview shell -porcelan YES -ptab edzes`
+- **Tests:** `BoopTests/PElejeWhyTests.swift`, `PZarasFactsTests.swift`. **Stills:** `-preview shell -ptab edzes`
   with `-previewEdzesBriefing YES [-previewEdzesPlain YES | -previewEdzesComeback YES]` or `-previewEdzesCeremony
   estimate|watch|none -previewCeremonyState eros|kihagyott|visszanezes [-previewRekord zaras -pzarasDay YES -pzarasNote YES]`.
 
 ### Porcelán Edzés aloldalai — finder, swap, records, gym, rest end, technique, other day (row 17, `mezo-r36n9.421.43`, 2026-12-22)
 
-- **Door:** `ExerciseFinder`, `RecordsSheet`, `GymSheet`, `RestEndSheet`, `OtherDaySheet` and `TechniqueSheet` pick the face
-  in their own `body`, `SwapSheet` through the finder it wraps, so every caller lands on it: both players, the Edzés page, the
-  day editor's add and swap, the custom workout's add, the exercise settings' technique. `edzesSheetStyle(_:)`
-  (`PAloldalParts.swift`) gives the sheet its ground and the Edzés skin with the switch on, `vkSheetStyle` when off. The block
-  builder (row 21) still presents them with the old sheet style; the faces carry their own ground and skin.
-- **No fork:** the faces (`ios/Boop/Porcelan/EdzesAloldalak/`) read the old views' state, stores and `finderSections`.
+- **Door:** `ExerciseFinder`, `RecordsSheet`, `GymSheet`, `RestEndSheet`, `OtherDaySheet` and `TechniqueSheet` show the
+  Porcelán face in their own `body`, `SwapSheet` through the finder it wraps, so every caller lands on it: the player, the
+  Edzés page, the day editor's add and swap, the custom workout's add, the exercise settings' technique.
+  `edzesSheetStyle(_:)` (`PAloldalParts.swift`) gives the sheet its ground and the Edzés skin; the faces carry their own
+  ground and skin too.
+- **The faces** (`ios/Boop/Porcelan/EdzesAloldalak/`) read those views' state, stores and `finderSections`.
 - **Finder** (`PExerciseFinder`): the filters come as the face's **own** `@Binding`; read through the stored `finder` they are
   the value of its last update and the list ignores typing. Heads and trays are direct children of one `LazyVStack`: a tray's id
   names its shelf, because a repeated id is not drawn. `PFinderDetail` is the pushed exercise page.
 - **Gym:** „Pihenő vége" opens from the bottom of the gym sheet too. **Technique:** the YouTube player keeps its square corners.
 - **Dropped on the owner's word (#302):** the list of 12 is in
   [`2026-12-21-atepites-17-edzes-aloldalak`](../superpowers/plans/2026-12-21-atepites-17-edzes-aloldalak.md).
-- **Tests:** `BoopTests/EdzesAloldalakTests.swift`. **Stills:** `-preview shell -porcelan YES -ptab edzes` with `-previewKereso
+- **Tests:** `BoopTests/EdzesAloldalakTests.swift`. **Stills:** `-preview shell -ptab edzes` with `-previewKereso
   kijelolve|nap|csere|adatlap|ures|rejtett|hibas`, or `-previewHome edzes` with `-previewEdzesGym YES`, `-previewEdzesRestEnd YES`,
   `-previewOtherDay sheet`, or `-previewEdzesPlayer YES -previewEdzesSheet records|technique|swapBlock` /
   `-previewEdzesSwap YES`; `-boop.appearance light|dark` picks the appearance.
@@ -3053,7 +2998,7 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 - **Which:** `BoopCore/Train/TrainScene` (muscles weighted by sets → the day's name → `suly`; sport kind → `sport`) and
   `BoopDesign/Porcelan/PCCheckinScene` (the answer's third: 0–3, 4–7, 8–10).
 - **Where:** `PCHeadFigure` (heads; hidden at accessibility sizes), `PCBeside` (next to a dial), `PCPageLead` (Porcelán sub-page title),
-  `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`, `VKFlowFrame`,
+  `PCCheckinFigure` (free-standing, with a fallback view), and the `scene:` parameter of `VKSheetFrame`, `NKSheetFrame`,
   `VKPageHead`, `NKAreaSubPage`. All are hidden from VoiceOver and take no touches.
 - Review launches: `-pcSex M|F` forces the sex, `-previewSzokasok YES` opens Szokások from Ma.
 - **Icon set (2026-12-18):** 48 sculpted icons `pc-ico-<key>` in the characters' clay. `PCSymbol(symbol)`
@@ -3070,7 +3015,7 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
     mark) still returns at once; `ignoringBackoff` of the newcomer clears the backoff of the item on the wire; a cancelled waiter leaves
     alone. Consequence: deliver, "Újra" and a redo take as long as what is already being sent. Two callers must not wait and ask
     first: `CheckinFlow.addNote` delivers in the background when a flush is already running (`Outbox.isFlushing`; with nothing
-    running it starts the flush itself and waits for the whole drain, as before), and the old-look food room's `reload()` goes
+    running it starts the flush itself and waits for the whole drain, as before), and `EtelRoom`'s `reload()` goes
     through `FoodOutbox.flushUnlessBusy()`, so the room never sits behind a photo analysis or a voice upload. A new caller that
     awaits `flush`/`deliver` on a path the user is looking at needs the same check. The re-entrancy mark is one task-local, not
     a stack: fine with the single shared outbox, a second outbox calling back into the first would need one.
@@ -3128,7 +3073,7 @@ B2: `ios/Boop/Shell/{ShellView,PlacePage,AccountSheet}.swift` · `ios/Boop/Captu
 `ios/BoopKit/Sources/BoopDesign/Napkelte/{SpineBar,Proposal,Drill}.swift` ·
 B1: `ios/BoopKit/Sources/BoopCore/Health/{HealthKitReader,HealthReader,HealthSync,HealthBackground,SleepNightBuilder,WorkoutMapper}.swift` · `…/Push/PushRegistrar.swift` · `ios/Boop/App/{BoopAppDelegate,BackgroundSyncHost}.swift` · `ios/Boop.entitlements` · `ios/Boop-Paid.entitlements` · `backend/…/feature/wearable/service/{HealthSampleService,WearableDeletionService,WorkoutReconciler}.java` · `backend/…/feature/biometrics/sleep/service/SleepNightMerge.java` · `api/feature/device/device.yml` · `scripts/ops/boop-b1-merge-accounts*.sql`
 
-Éves terv (S3+S4, `mezo-r36n9.113`): `ios/Boop/EdzesTerv/EvesTerv/{EvesTervTerkep,EvesTervLetrehozas,EvesTervBlokkSheet,EvesTervKit,YearStrip,EvesTervPreview}.swift` · `ios/Boop/Edzes/{KovetkezikCard,EdzesRoom}.swift` · `ios/BoopKit/Sources/BoopCore/Train/{YearPlanWire,YearPlanModel,NewBlockModel}.swift` · tests `YearPlanModelTests`, `NewBlockPrefillTests`, `EvesTervKitTests`, `KovetkezikTests`
+*(Removed from the app on 2026-12-27 with the old look, `mezo-r36n9.421.76`; the server side stays.)* Éves terv (S3+S4, `mezo-r36n9.113`): `ios/BoopKit/Sources/BoopCore/Train/{YearPlanWire,YearPlanModel,NewBlockModel}.swift` · tests `YearPlanModelTests`, `NewBlockPrefillTests`
 
 Blokképítő + heti átnézés: `ios/Boop/EdzesTerv/{BlockBuilderPage,DayEditSheets,WeekReviewDeck,PlanKit,PlanEnvironment,PlanPreview}.swift` · `ios/BoopKit/Sources/BoopCore/Train/{PlanTransport,PlanWire,PlanClient,BlockDraft,WeekReview,BlockBuilderModel}.swift` · `backend/…/feature/train/service/{TrainService#updateSettings,ExerciseStyler#restampRows}`
 

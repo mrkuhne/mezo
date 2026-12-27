@@ -66,9 +66,9 @@ struct RecipeReviewTests {
 
     @Test func testConfirmAll_clearsEveryWaitingRow() {
         var r = RecipeReview(draft: draft([confirm(), confirm(doubt: true), matched(), missing()]))
-        #expect(r.toReviewCount == 2 && r.confirmableCount == 2)
+        #expect(r.pendingConfirmation.count == 2 && r.confirmableCount == 2)
         r.confirmAll()
-        #expect(r.toReviewCount == 0 && r.canSave)
+        #expect(r.pendingConfirmation.count == 0 && r.canSave)
         // the missing row is untouched: it is left out, and says so
         #expect(r.lines[3].mark == .unmatched && r.leftOut.map(\.line.name) == ["Kurkuma"])
     }
@@ -147,7 +147,7 @@ struct RecipeReviewTests {
         #expect(r.canSave == false)   // two of three rows left out: he must say he knows
         #expect(r.leftOutWarning?.hasPrefix("2 hozzávaló kimarad") == true)
         #expect(r.request().lines.count == 1)
-        #expect(reviewSummaryPills(r).map(\.text) == ["3 hozzávaló", "2 nincs a kamrádban"])
+        #expect(r.unmatchedLeftOut.count == 2)
     }
 
     @Test func testWorkshopDraft_missingLineCanBeQuickAdded() {

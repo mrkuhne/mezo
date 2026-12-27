@@ -36,84 +36,9 @@ enum CheckinPalette {
     static func look(_ key: String) -> CheckinLook { looks[key] ?? looks["energy"]! }
 }
 
-/// The question screen's moving gradient ground in the item's hues (Reduce Motion → still).
-struct CheckinMeshGround: View {
-    let look: CheckinLook
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { t in
-            let s = reduceMotion ? 0 : t.date.timeIntervalSinceReferenceDate
-            let dx = Float(sin(s * 0.35) * 0.12), dy = Float(cos(s * 0.28) * 0.10)
-            MeshGradient(width: 3, height: 3, points: [
-                [0, 0], [0.5, 0], [1, 0],
-                [0, 0.5], [0.55 + dx, 0.42 + dy], [1, 0.5],
-                [0, 1], [0.5, 1], [1, 1],
-            ], colors: [
-                look.strong, look.light, look.strong.opacity(0.9),
-                look.deep, look.strong, look.light.opacity(0.85),
-                VK.ground, look.deep, VK.ground,
-            ])
-        }
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
-    }
-}
-
 /// The big answer dial: drag up/down (26 pt a step) or tap a point of the arc (start 135°, sweep 270°); a firm haptic
 /// click each step (a prepared UIKit generator: the soft SwiftUI `.sensoryFeedback` was not felt on the phone). VoiceOver: the item and the value, adjustable ±1.
-struct CheckinDial: View {
-    let value: Int
-    let label: String
-    let hue: VKHue
-    let size: CGFloat
-    /// The two ends' words, read to VoiceOver (the on-screen anchors are hidden from it).
-    var low: String? = nil
-    var high: String? = nil
-    /// False while nothing is picked yet (the evening balance): VoiceOver hears „még nincs megadva".
-    var chosen = true
-    let onChange: (Int) -> Void
-    @State private var dragBase: Int?
-    @State private var click = UIImpactFeedbackGenerator(style: .rigid)
-
-    private func set(_ next: Int) {
-        guard next != value else { return }
-        click.impactOccurred(intensity: 1.0)
-        click.prepare()
-        onChange(next)
-    }
-
-    var body: some View {
-        VKDialRing(value: Double(value), max: 10, word: "a 10-ből", hue: hue, size: size, endLabels: false, accessibilityName: label, followsTouch: true)
-            .allowsHitTesting(false)
-            .frame(width: size * 1.1, height: size * 1.05)
-            .contentShape(Circle())
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { g in
-                        if abs(g.translation.height) < 4 && abs(g.translation.width) < 4 { if dragBase == nil { click.prepare() }; dragBase = value; return }
-                        let base = dragBase ?? value
-                        let next = min(10, max(1, base - Int((g.translation.height / 26).rounded())))
-                        if next != value { withAnimation(.spring(response: 0.25, dampingFraction: 0.8)) { set(next) } }
-                    }
-                    .onEnded { g in
-                        defer { dragBase = nil }
-                        guard abs(g.translation.height) < 4 && abs(g.translation.width) < 4 else { return }
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { set(Self.tapValue(g.location, size: size)) }
-                    }
-            )
-            .accessibilityElement()
-            .accessibilityLabel(label)
-            .accessibilityValue(Self.spokenValue(value, chosen: chosen))
-            .accessibilityHint(low.flatMap { l in high.map { Self.anchorsHint(low: l, high: $0) } } ?? "")
-            .accessibilityAdjustableAction { dir in
-                switch dir {
-                case .increment: set(min(10, value + 1))
-                case .decrement: set(max(1, value - 1))
-                @unknown default: break
-                }
-            }
-    }
+enum CheckinDial {
 
     static func anchorsHint(low: String, high: String) -> String { "1: \(low), 10: \(high)" }
 

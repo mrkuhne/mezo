@@ -59,11 +59,6 @@ private func rgb(_ c: Color) -> (Int, Int, Int) {
     for h in Hue.allCases { #expect(NKSky.hue(h).colors.map(rgb).elementsEqual(h.sky.map(rgb), by: ==)) }
 }
 
-@Test func backdropDefaultsToItsHuesSky() {
-    #expect(NKBackdrop(hue: .alvas, heroHeight: 500, scrollY: 0).sky == .hue(.alvas))
-    #expect(NKBackdrop(hue: .alvas, heroHeight: 500, scrollY: 0, sky: .calm).sky == .calm)
-}
-
 /// The tenth area's world (`mezo-r36n9.196`, decision #138): evening violet, distinct from Forma.
 @Test func evadWorldIsEveningViolet() {
     #expect(rgb(Hue.evad.glow) == (0xC7, 0x7D, 0xE0))

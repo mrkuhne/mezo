@@ -5,16 +5,12 @@ import BoopDesign
 // Row 27 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.32`): the Rutin page and its card. The twenty-step builder is
 // row 28: until then every „Építsük fel" / „Rutin módosítása" opens today's `RutinWizardCover`, untouched.
 
-/// **The Rutin door**: every caller opens the Rutin page through here (the Ma card and the running Rutin's scene in
-/// both looks, later the weight page's 12-week sheet), so the switch picks the screen in one place.
+/// **The Rutin door**: every caller opens the Rutin page through here (the Ma card and the running Rutin's scene,
+/// later the weight page's 12-week sheet), so the screen is picked in one place.
 enum RutinDoor {
     @MainActor @ViewBuilder
     static func page(hub: RutinHub) -> some View {
-        if PorcelanLook.on {
-            PRutinPage(hub: hub)
-        } else {
-            RutinPage(hub: hub)
-        }
+        PRutinPage(hub: hub)
     }
 }
 

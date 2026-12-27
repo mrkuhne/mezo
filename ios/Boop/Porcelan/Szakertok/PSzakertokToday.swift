@@ -4,9 +4,9 @@ import BoopDesign
 
 /// **„A mai teendő"** (row 4, `mezo-r36n9.421.30`, owner round 2026-12-21: „A mai teendő", „Lapozva a tetején"): the
 /// Szakértők page's hero. The day's cards one after the other in the page's one coloured card, „A heted"'s swipe deck
-/// with the dots; an answer sinks into a stamp and the deck steps on to the next card. It replaces the old „Ma a
-/// szakértőktől" sheet in the new look: the same cards, answers, decisions and the „Megtartom" habit wizard as
-/// `SzakertokTodaySheet`. Drawn from today's cards alone, so it works while the page data is loading, failed or offline.
+/// with the dots; an answer sinks into a stamp and the deck steps on to the next card. It holds the day's cards,
+/// answers, decisions and the „Megtartom" habit wizard. Drawn from today's cards alone, so it works while the page
+/// data is loading, failed or offline.
 struct PSzkTodayHero: View {
     let store: SzakertokStore
     var onCheckin: (() -> Void)? = nil
@@ -62,7 +62,7 @@ struct PSzkTodayHero: View {
         }
     }
 
-    /// The old sheet's decision: the call, and „Megtartom" opens the habit wizard pre-filled (spec §4.10).
+    /// The decision: the call, and „Megtartom" opens the habit wizard pre-filled (spec §4.10).
     private func decide(_ card: SzCardData, _ decision: SzDecision) {
         if let id = card.experimentId { Task { await store.decide(experimentID: id, decision) } }
         if decision == .keep, SzokasokFeature.enabled, let szokasok, let title = card.title {

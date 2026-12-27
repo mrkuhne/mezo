@@ -3,8 +3,8 @@ import BoopCore
 import BoopDesign
 
 /// ATLAS · Porcelán — the check-in, both steps (Átépítés 9 · Bejelentkezés, `mezo-r36n9.421.22`). `CheckinView` is the
-/// shared door: with the switch on it shows this face over the same `CheckinFlow`, so every entry (the „+" panel, a
-/// notification, Ma's expert card, the Napló's moments and catch-ups) lands here and every write is the old one.
+/// shared door: it shows this face over `CheckinFlow`, so every entry (the „+" panel, a notification, Ma's expert
+/// card, the Napló's moments and catch-ups) lands here and every write is the flow's.
 struct PCheckinFace: View {
     let env: RitmusEnvironment
     let flow: CheckinFlow

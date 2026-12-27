@@ -23,9 +23,4 @@ public enum CeremonyClock {
         return starsStart + (starsEnd - starsStart) * pow(Double(i) / Double(n - 1), 1.08)
     }
 
-    /// The same on the meal sheet.
-    public static func mealLights(_ i: Int, stars: Int) -> Double? {
-        guard i < stars else { return nil }
-        return stars > 1 ? 0.15 + 0.65 * Double(i) / Double(stars - 1) : 0.5
-    }
 }

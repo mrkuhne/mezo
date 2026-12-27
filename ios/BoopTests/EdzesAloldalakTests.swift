@@ -103,11 +103,9 @@ struct EdzesAloldalakTests {
     private struct Middle: View {
         @Binding var filters: FinderFilters
         var body: some View {
-            var finder = ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: "", title: "Mit teszünk bele?"),
-                                        items: FinderFixtures.items, history: FinderFixtures.history, suggestions: [],
-                                        suggestionsFailed: false, filters: $filters, onPick: { _ in })
-            finder.porcelain = true
-            return finder
+            ExerciseFinder(config: FinderConfig(mode: .add, eyebrow: "", title: "Mit teszünk bele?"),
+                           items: FinderFixtures.items, history: FinderFixtures.history, suggestions: [],
+                           suggestionsFailed: false, filters: $filters, onPick: { _ in })
         }
     }
 

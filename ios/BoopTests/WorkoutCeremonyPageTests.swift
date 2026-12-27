@@ -5,7 +5,7 @@ import BoopCore
 import BoopDesign
 @testable import Boop
 
-/// The second step of the workout close and its note (mezo-r36n9.240.7), in a real full-screen cover. Closing the
+/// The page of the workout close and its note (mezo-r36n9.240.7), in a real full-screen cover. Closing the
 /// ceremony ends the workout, so closing the note sheet must never close the ceremony. Its buttons are pressed the way
 /// VoiceOver presses them.
 @MainActor
@@ -75,14 +75,14 @@ struct WorkoutCeremonyPageTests {
         }
     }
 
-    /// The room with its ceremony on screen, on step two.
+    /// The room with its ceremony on screen.
     @MainActor final class Screen {
         let room: Room, window: UIWindow, root: UIViewController
         private(set) var cover: UIViewController
         private let previousKey: UIWindow?
 
-        /// On step two, with its first moment (when the way out does nothing) already over; or still on step one.
-        init(_ room: Room, toDetails: Bool = true) async throws {
+        /// With the page's first moment (when the way out does nothing) already over; or right as it opens.
+        init(_ room: Room, settled: Bool = true) async throws {
             let scene = try #require(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
             self.room = room
             previousKey = scene.keyWindow
@@ -95,10 +95,10 @@ struct WorkoutCeremonyPageTests {
                 let root = root
                 await wait { root.presentedViewController?.isBeingPresented == false }
                 cover = try #require(root.presentedViewController, "the ceremony must be up")
-                guard toDetails else { return }
-                try await press("Részletek")
-                try await see("Vissza az értékeléshez")
-                try await Task.sleep(for: .milliseconds(700))
+                guard settled else { return }
+                try await see(room.review ? "Vissza" : "Vissza a mai napra")
+                // The way out shows 0.3 s before the moment ends, and does nothing for 0.6 s after it.
+                try await Task.sleep(for: .milliseconds(1200))
             } catch {
                 close()
                 throw error
@@ -128,7 +128,7 @@ struct WorkoutCeremonyPageTests {
         }
 
         func openNote() async throws {
-            try await press { $0.hasPrefix("Hogy ment?") }
+            try await press { $0.hasPrefix("Hogy ment?, ") }
             await wait { self.field != nil && self.sheet?.isBeingPresented == false }
             _ = try #require(field, "the note sheet must open with its field")
         }
@@ -169,7 +169,7 @@ struct WorkoutCeremonyPageTests {
         #expect(screen.ceremonyIsUp && screen.room.done == 0 && screen.room.finishes == 0)
         #expect(!screen.room.noteOpen)
         #expect(screen.room.store.session != nil)
-        try await screen.see("Vissza az értékeléshez")                // still on step two
+        try await screen.see("Vissza a mai napra")
     }
 
     @Test func unsavedNoteIsDropped() async throws {
@@ -278,16 +278,13 @@ struct WorkoutCeremonyPageTests {
         #expect(!screen.room.noteOpen && screen.room.finishes == 1)
     }
 
-    /// At large text the way out appears right where „Részletek" was: a quick second tap must not end the workout.
-    @Test func aQuickSecondTapStaysOnThePage() async throws {
-        let screen = try await Screen(Room(), toDetails: false)
+    /// The way out arrives with the end of the opening moment: a tap meant to finish that must not end the workout.
+    @Test func aQuickTapAsThePageSettlesStaysOnThePage() async throws {
+        let screen = try await Screen(Room(), settled: false)
         defer { screen.close() }
-        try await screen.press("Részletek")
-        let pressed = ContinuousClock.now
-        for _ in 0..<40 where !screen.label("Vissza a mai napra") { try? await Task.sleep(for: .milliseconds(10)) }
+        for _ in 0..<800 where !screen.label("Vissza a mai napra") { try? await Task.sleep(for: .milliseconds(10)) }
         try await screen.press("Vissza a mai napra")
-        try #require(ContinuousClock.now - pressed < .milliseconds(550), "too late to prove anything")
-        try? await Task.sleep(for: .milliseconds(700))
+        try? await Task.sleep(for: .milliseconds(1200))
         #expect(screen.ceremonyIsUp && screen.room.finishes == 0 && screen.room.done == 0)
         try await screen.press("Vissza a mai napra")
         await wait { screen.root.presentedViewController == nil }
@@ -307,12 +304,14 @@ struct WorkoutCeremonyPageTests {
     @Test func eachPartIsOneElement() async throws {
         let screen = try await Screen(Room())
         defer { screen.close() }
-        try await screen.see("hát, 1 szett")
+        try await screen.see("Hát, 1 szett")
         #expect(!screen.label { $0.contains("kilokalória") })
         screen.room.energy = WorkoutEnergy(kcal: 380, source: .estimate)
-        try await screen.see("kb. 380 kilokalória, becslés")
+        await wait { screen.label { $0.hasPrefix("kb. 380 kilokalória, ") } }
+        #expect(screen.label { $0.hasPrefix("kb. 380 kilokalória, ") })
         screen.room.energy = WorkoutEnergy(kcal: 412, source: .watch)
-        try await screen.see("412 kilokalória, az órád mérte")
+        await wait { screen.label { $0.hasPrefix("412 kilokalória, ") } }
+        #expect(screen.label { $0.hasPrefix("412 kilokalória, ") })
     }
 }
 

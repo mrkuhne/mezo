@@ -2,9 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): `AccountSheet`'s rows,
-/// unchanged in what they do — who is signed in, „Mit tud rólam Atlas" (the old Tudás screen, until its own run), the
-/// look (Sötét · Világos · Rendszer szerint), the „Új kinézet" switch, and sign-out with its confirmation. Settings has
+/// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): who is signed in, „Mit
+/// tud rólam Atlas", the look (Sötét · Világos · Rendszer szerint) and sign-out with its confirmation. Settings has
 /// no main page, so it wears no area hue (`kanon.md` §9): white tiles on the shared ground, the action colour only.
 struct PAccountSheet: View {
     let me: Me
@@ -12,7 +11,6 @@ struct PAccountSheet: View {
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(VKAppearance.storageKey) private var appearance = VKAppearance.fallback.rawValue
-    @AppStorage(PCLook.key) private var newLook = false
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
@@ -33,13 +31,11 @@ struct PAccountSheet: View {
                     .buttonStyle(PCPress(tick: false))
                 }
             }
-            if newLook {
-                PCTray {
-                    Button { replayOpen = true } label: {
-                        PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
-                    }
-                    .buttonStyle(PCPress(tick: false))
+            PCTray {
+                Button { replayOpen = true } label: {
+                    PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                 }
+                .buttonStyle(PCPress(tick: false))
             }
             VStack(alignment: .leading, spacing: 12) {
                 PCGroupHead("Kinézet")
@@ -49,13 +45,6 @@ struct PAccountSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 PCSheetNote(Self.footnote(current))
-            }
-            PCTray {
-                PCSwitchRow("Új kinézet",
-                            line: newLook ? "Ez az Atlas végleges arculata."
-                                          : "A régi kinézet látszik. Hamarosan megszűnik.",
-                            hint: "Az Atlas végleges arculata. Kikapcsolva a régi kinézet látszik.",
-                            isOn: Binding(get: { newLook }, set: { PCLook.set($0) }))
             }
             HStack {
                 Spacer()

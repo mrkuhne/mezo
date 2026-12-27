@@ -1,33 +1,32 @@
 import Foundation
 import Testing
-@testable import BoopShared
+import BoopShared
 
+/// The character's sex field on its way to the widgets (rebuild row 31, `mezo-r36n9.421.77`).
 struct WidgetLookTests {
-    @Test func nothingStoredIsTheShippingLook() {
-        #expect(WidgetLook.decode(nil) == WidgetLook(porcelan: false, sex: nil))
+    @Test func nothingStoredOrUnreadableDataIsNoFigure() {
+        #expect(WidgetLook.decode(nil) == WidgetLook(sex: nil))
         #expect(WidgetLook.decode(Data("not json".utf8)) == .shipping)
     }
 
-    @Test func theSwitchAndTheFigureSurviveTheRoundTrip() throws {
-        let look = WidgetLook(porcelan: true, sex: "F")
+    @Test func theItemSurvivesTheRoundTrip() throws {
+        let look = WidgetLook(sex: "F")
         #expect(WidgetLook.decode(try WidgetLook.encode(look)) == look)
     }
 
-    @Test func theSwitchOffStoresNothingOfTheProfile() {
-        #expect(WidgetLook.next(on: false, sex: "F", stored: WidgetLook(porcelan: true, sex: "F")) == .shipping)
+    /// An offline launch (the profile has not loaded) must not take the character off the widget.
+    @Test func anUnknownSexKeepsTheStoredFigure() {
+        #expect(WidgetLook.next(sex: nil, stored: WidgetLook(sex: "M")) == WidgetLook(sex: "M"))
+        #expect(WidgetLook.next(sex: nil, stored: .shipping) == .shipping)
     }
 
-    @Test func anUnknownFigureKeepsTheStoredOne() {
-        // a launch with no net, or before the profile has loaded: the character stays on the widget
-        #expect(WidgetLook.next(on: true, sex: nil, stored: WidgetLook(porcelan: true, sex: "M")) == WidgetLook(porcelan: true, sex: "M"))
-        #expect(WidgetLook.next(on: true, sex: nil, stored: .shipping) == WidgetLook(porcelan: true, sex: nil))
+    @Test func aKnownSexReplacesTheStoredOne() {
+        #expect(WidgetLook.next(sex: "F", stored: WidgetLook(sex: "M")) == WidgetLook(sex: "F"))
     }
 
-    @Test func aKnownFigureReplacesTheStoredOne() {
-        #expect(WidgetLook.next(on: true, sex: "F", stored: WidgetLook(porcelan: true, sex: "M")) == WidgetLook(porcelan: true, sex: "F"))
-    }
-
-    @Test func anItemWithoutAFigureStillReadsTheSwitch() {
-        #expect(WidgetLook.decode(Data(#"{"porcelan":true}"#.utf8)) == WidgetLook(porcelan: true, sex: nil))
+    /// Items an older version wrote also hold the old look switch: they still give the figure.
+    @Test func anItemOfTheOldVersionKeepsItsFigure() {
+        #expect(WidgetLook.decode(Data(#"{"porcelan":true,"sex":"F"}"#.utf8)) == WidgetLook(sex: "F"))
+        #expect(WidgetLook.decode(Data(#"{"porcelan":false}"#.utf8)) == .shipping)
     }
 }

@@ -100,11 +100,10 @@ struct WorkoutPlayer: View {
     @State var now = Date()
     let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EdzesKozben/`, row 18), else this one. One state,
-    /// one session, the same writes: only the drawing differs.
+    /// The face is in `Porcelan/EdzesKozben/` (row 18); the state, the session and the writes are here.
     var body: some View {
         Group {
-            if PorcelanLook.on { porcelainFace } else { classicFace }
+            porcelainFace
         }
         .vkScheme()
         .vkToast($toast)
@@ -161,35 +160,7 @@ struct WorkoutPlayer: View {
         .onChange(of: session.technique?.legs.count) { loadCurrent() }
         .onChange(of: session.technique == nil) { loadCurrent() }
         .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
-            if PorcelanLook.on { porcelainSheet(for: sheet) } else { self.sheet(for: sheet) }
-        }
-    }
-
-    /// Today's look (Világos): the dark ground, the header, the scrolling steps.
-    var classicFace: some View {
-        ZStack {
-            // **The player is dark** — the new look's grey ground, the training orange on the numbers and the
-            // set table, white for the one big button. No painted sky: a gym at 7 p.m. wants the number, not a view.
-            VK.ground.ignoresSafeArea()
-            VStack(spacing: 0) {
-                header
-                ScrollView {
-                    VStack(spacing: 18) {
-                        switch session.step {
-                        case .set: lifting
-                        case .rest: resting
-                        case .debrief: debrief
-                        case .techniqueRest, .leg: techniqueStep
-                        case .partials: partialsMoment
-                        case .finish: allDone
-                        }
-                    }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 14)
-                    .padding(.bottom, 40)
-                }
-                .scrollIndicators(.hidden)
-            }
+            porcelainSheet(for: sheet)
         }
     }
 
@@ -265,100 +236,6 @@ struct WorkoutPlayer: View {
 
     // MARK: - Lifting
 
-    @ViewBuilder var lifting: some View {
-        if let e = session.current {
-            // **The exercise card** (spec §5.5): the name, today's technique line, the note and the technique set's
-            // steps as one unit. A `VStack` with the page's own 18 spacing, so not a point of the layout moves.
-            VStack(spacing: 18) {
-                exerciseHead(e)
-
-                // The note is on the screen while he lifts — the owner caught its absence once.
-                if let note = e.note, !note.isEmpty {
-                    Button { sheet = .note(e.id) } label: {
-                        HStack(alignment: .top, spacing: 9) {
-                            VKWGlyph("book-sage", VK.fg.opacity(0.7), size: 15)
-                            Text(note).font(.footnote).foregroundStyle(VK.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        .padding(12)
-                        .vkInner()
-                    }
-                    .buttonStyle(.plain)
-                    .frameProbe("player.note")
-                }
-
-                // The technique set is next: the card shows every step before he starts, the first one lit.
-                // No step list before the technique set starts (owner 2026-12-08): its steps show once it runs.
-
-                if let plan = e.plan(at: e.logged.count), plan.technique == .topPause, let seconds = plan.topHoldSec {
-                    HStack(alignment: .top, spacing: 10) {
-                        PlanMark(.timer, color: VK.terheles, size: 20)
-                        Text("Minden ismétlés tetején tartsd meg \(seconds) másodpercig.")
-                            .font(.subheadline.weight(.medium)).foregroundStyle(VK.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(14)
-                    .vkInner()
-                    .accessibilityLabel("Minden ismétlés tetején tartsd meg \(seconds) másodpercig.")
-                }
-            }
-            .vkWorkoutCard()
-
-            numberPads
-            // The plan and the sets, one quieter card under the scales.
-            VStack(spacing: 18) {
-                planLine(e)
-                setList(e)
-            }
-            .vkWorkoutCard(.quiet)
-
-            primary(liftLabel(e)) { logSet() }
-        }
-    }
-
-    /// The exercise: its photograph, the muscle group above its name, and the one „…" that holds everything
-    /// else he can do with it.
-    func exerciseHead(_ e: SessionExercise) -> some View {
-        HStack(alignment: .top, spacing: 13) {
-            if showsVideoButton(e) {
-                // Card B (#179): the photo itself opens the technique video; the badge says so. Nothing plays yet.
-                Button { openTechnique(e.id) } label: {
-                    NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
-                        .overlay(alignment: .bottomTrailing) { TechniquePlayBadge().offset(x: 4, y: 4) }
-                        .frame(width: 58, height: 58)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Technikavideó megnyitása")
-                .frameProbe("player.videoButton")
-            } else {
-                NKRemoteThumb(BoopConfig.mediaURL(photo(for: e)), size: 58)
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                // The muscle group is gone from here (owner, 2026-11-17): standing in front of the machine
-                // he knows what he is working, and the name is the only thing worth the top of the screen.
-                Text(e.name).font(.title2.weight(.bold)).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                // What is special about this exercise today, said up front (owner decision 2026-11-17 #3) — in
-                // words, not bare pills, and also on a day that leaves it out (owner 2026-11-27, mezo-r36n9.195).
-                if let line = TechniqueHeadline.today(technique: e.liveTechnique, challenge: e.liveChallenge,
-                                                      best: e.challengeBest) {
-                    TechniqueHeadlineRow(text: line, challenge: e.liveChallenge,
-                                         technique: techniqueToShow(e), hue: hue)
-                        .padding(.top, 3)
-                }
-                if let line = TechniqueHeadline.skipped(e.skippedToday, keptTechnique: e.liveTechnique) {
-                    TechniqueSkippedRow(text: line, challenge: e.skippedToday?.challenge == true)
-                        .padding(.top, 2)
-                }
-            }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .frameProbe("player.head")
-    }
-
     /// Only an exercise with a video link gets the photo button; any other keeps today's plain photo.
     func showsVideoButton(_ e: SessionExercise) -> Bool {
         if case .link = videos.shown(catalogId: e.catalogId, copy: e.videoURL) { return true }
@@ -397,31 +274,6 @@ struct WorkoutPlayer: View {
     /// the picture is looked up by name — which also survives a swap, because the new row brings its own name.
     func photo(for e: SessionExercise) -> String? { photos[e.name.lowercased()] }
 
-    /// Weight and reps side by side, **the reserve directly under them** — the owner's own layout from round 4,
-    /// with the stepper swapped for **a scale he drags with a finger** (owner, 2026-11-23: „súly és ismétlés legyen
-    /// görgetős / tekerős", the weight in 0,5 kg steps). Typing stays: a tap on the number opens the keyboard.
-    var numberPads: some View {
-        let plan = session.current.flatMap { $0.plan(at: $0.logged.count) }
-        return VStack(spacing: 10) {
-            HStack(spacing: 10) {
-                VKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: VK.terheles, tag: tag,
-                        plan: plan?.targetKg, format: { $0 > 0 ? Self.plain($0) : "–" },
-                        onChange: { kg = $0; touched = true },
-                        onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
-                .frameProbe("player.kg")
-                VKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 1...60, hue: VK.terheles, tag: tag,
-                        plan: plan?.targetReps.map(Double.init), format: { "\(Int($0))" },
-                        onChange: { reps = max(1, Int($0)); touched = true },
-                        onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v > 0 { reps = v; touched = true } })
-                .frameProbe("player.reps")
-            }
-            VKInlineStepper(label: "Tartalék · ismétlés", value: rir >= 5 ? "5+" : "\(rir)", hue: hue,
-                            onDown: { rir = max(0, rir - 1) },
-                            onUp: { rir = min(5, rir + 1) })
-            .frameProbe("player.rir")
-        }
-    }
-
     /// The small word beside the pad's label — where its number came from — until he changes it.
     var tag: String? {
         guard !touched else { return nil }
@@ -430,73 +282,6 @@ struct WorkoutPlayer: View {
         case .previous: return "előző"
         case .none: return nil
         }
-    }
-
-    /// **The plan's own line, which stays** (owner, 2026-11-23: „nem mutatja, hogy mennyi a recommended súly").
-    /// The pads start from it, but once he changed a number the plan was gone from the screen — now it is here,
-    /// under them, whatever the pads say. With no weight from the server it says so instead of a dash.
-    func planLine(_ e: SessionExercise) -> some View {
-        // Owner 2026-12-08 („a terv … puritán, hiányzik belőle az extra"): the plan as a lit head — a drawn
-        // icon, the three numbers as glass chips, his best beside them and one dot per set.
-        let plan = e.plan(at: e.logged.count)
-        let known = plan?.targetKg.map { nkKg($0) }
-        let special = plan?.technique != nil
-        let best: String? = e.bestKg.map { kg in [nkKg(kg), e.bestReps.map { "× \($0)" }].compactMap { $0 }.joined(separator: " ") }
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                edzesIcon(special ? "sparkles" : "chart.bar.fill", hue: special ? vkSpecial : VK.terheles, size: 16).frame(width: 34, height: 34)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(special ? "Különleges szett jön" : "A terv erre a szettre")
-                        .font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    Text(e.logged.count < e.setCount ? "\(e.logged.count + 1). szett / \(e.setCount)" : "\(e.logged.count + 1). szett").font(.caption).foregroundStyle(VK.ink3)
-                }
-                Spacer(minLength: 6)
-                if let best {
-                    VStack(alignment: .trailing, spacing: 1) {
-                        Text("csúcsod").font(.caption2).foregroundStyle(VK.ink3)
-                        Text(best).font(.caption.weight(.semibold)).monospacedDigit().foregroundStyle(vkGold)
-                    }
-                }
-            }
-            if known == nil {
-                Text("Ehhez még nincs ajánlott súly, az első alkalom után lesz.").font(.footnote).foregroundStyle(VK.ink2)
-            }
-            HStack(spacing: 8) {
-                planChip(known ?? "–", "súly", tint: VK.terheles2)
-                planChip(plan?.targetReps.map { "\($0)" } ?? "–", "ismétlés", tint: VK.ink)
-                planChip(plan?.targetRIR.map { "\($0)" } ?? "–", "tartalék", tint: VK.ink)
-            }
-            HStack(spacing: 5) {
-                ForEach(0..<max(e.setCount, 1), id: \.self) { i in
-                    Capsule().fill(i < e.logged.count ? AnyShapeStyle(LinearGradient(colors: [VK.terheles2, VK.terheles], startPoint: .top, endPoint: .bottom))
-                                   : i == e.logged.count ? AnyShapeStyle(VK.terheles.opacity(0.45)) : AnyShapeStyle(VK.track))
-                        .frame(height: 5)
-                        .shadow(color: i < e.logged.count ? VK.terheles.opacity(0.5) : .clear, radius: 4)
-                }
-            }
-            .accessibilityHidden(true)
-        }
-        .padding(14)
-        .background {
-            ZStack {
-                VKGlass(radius: 20)
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(RadialGradient(colors: [(special ? vkSpecial : VK.terheles).opacity(0.22), .clear],
-                                         center: .topLeading, startRadius: 0, endRadius: 300))
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    func planChip(_ value: String, _ label: String, tint: Color) -> some View {
-        VStack(spacing: 1) {
-            Text(value).font(.system(.headline, design: .rounded).weight(.semibold)).monospacedDigit().foregroundStyle(tint)
-                .lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(.caption2).foregroundStyle(VK.ink3)
-        }
-        .frame(maxWidth: .infinity).padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.06))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(VK.fg.opacity(0.10), lineWidth: 1)))
     }
 
     /// „az 1. szett", „a 2. szett" — Hungarian takes `az` before a vowel sound, and 1 and 5 are the two set
@@ -689,29 +474,6 @@ struct WorkoutPlayer: View {
 
     // MARK: - Inside a technique set
 
-    /// The short rest and the next step of a technique set: the step card with the countdown in it, and — when it
-    /// is time to lift — the step's own numbers.
-    @ViewBuilder var techniqueStep: some View {
-        if let e = session.current, let run = session.technique, let plan = techniquePlanOfRun(e) {
-            exerciseHead(e).vkWorkoutCard()
-            let card = TechniqueLines.lines(plan: plan, run: run)
-            let resting: Bool = { if case .techniqueRest = session.step { return true } else { return false } }()
-            TechniqueStepCard(technique: run.technique, lines: card.lines, current: card.current,
-                              remaining: resting ? techniqueRemaining : nil, total: run.restTotal, hue: hue)
-            if resting {
-                HStack(spacing: 10) {
-                    secondary("Elég volt · befejezem") { stopSteps() }
-                    VKButton("Kezdem", trailing: "chevron.right", height: 56) { session.skipTechniqueRest() }
-                    .frameProbe("player.tech.start")
-                }
-            } else {
-                legPads(run)
-                primary(legLabel(run)) { logLeg() }
-                secondary("Elég volt · befejezem a sorozatot") { stopSteps() }
-            }
-        }
-    }
-
     func techniquePlanOfRun(_ e: SessionExercise) -> PrescribedSet? {
         e.plan(at: e.logged.count)
     }
@@ -724,46 +486,10 @@ struct WorkoutPlayer: View {
         return min(session.technique?.restTotal ?? .infinity, max(0, ends.timeIntervalSince(now)))
     }
 
-    /// The step's weight and reps. A drop says what it came off; „ugyanannyi" is prefilled with the reps he did.
-    func legPads(_ run: TechniqueRun) -> some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 10) {
-                VKScale(label: "Súly · kg", value: kg, step: 0.5, range: 0...300, hue: VK.terheles,
-                        format: { $0 > 0 ? Self.plain($0) : "–" },
-                        onChange: { kg = $0; touched = true },
-                        onSet: { typed in if let v = Self.decimal(typed) { kg = max(0, v); touched = true } })
-                VKScale(label: "Ismétlés", value: Double(reps), step: 1, range: 0...60, hue: VK.terheles,
-                        format: { "\(Int($0))" },
-                        onChange: { reps = max(0, Int($0)); touched = true },
-                        onSet: { typed in if let v = Int(typed.filter(\.isNumber)), v >= 0 { reps = v; touched = true } })
-            }
-            if run.next?.kind == .drop, let main = run.main.kg {
-                Text("\(run.next?.dropPercent ?? 30)%-kal kevesebb, mint \(nkKg(main))")
-                    .font(.caption.weight(.medium)).foregroundStyle(VK.terheles)
-            } else if run.next?.kind == .mini, let min = run.next?.minReps {
-                Text("Ha \(min)-nál kevesebb jön ki, ott a vége.").font(.caption).foregroundStyle(VK.ink2)
-            }
-        }
-    }
-
     func legLabel(_ run: TechniqueRun) -> String {
         switch run.next?.kind {
         case .mini?: return "Megvan a mini szett"
         default: return "Megvan a drop"
-        }
-    }
-
-    /// The half reps — the challenge's own moment after the last full set.
-    @ViewBuilder var partialsMoment: some View {
-        if let e = session.current {
-            PartialsCounter(count: $partials, best: e.liveChallenge ? e.challengeBest : nil, challenge: e.liveChallenge)
-            primary(partials == 0 ? "Most nem megy · kihagyom" : "Megvan: \(partials) félismétlés") {
-                let before = sentIds
-                let step = partials == 0 ? session.endTechnique() : session.logLeg(kg: nil, reps: partials)
-                partials = 0
-                sendNew(since: before)
-                if step == .finish { onFinish() }
-            }
         }
     }
 
@@ -848,7 +574,6 @@ struct WorkoutPlayer: View {
         return ("\(today) félismétlés", false)
     }
 
-
     func question(_ title: String, _ options: [String], value: Binding<Int>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
@@ -924,7 +649,6 @@ struct WorkoutPlayer: View {
         sendNew(since: before)
         if step == .finish { onFinish() }
     }
-
 
     /// A technique set that was the exercise's last one ends the exercise: its three questions come before
     /// whatever he asked for.

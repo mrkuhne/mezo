@@ -17,7 +17,7 @@ extension WorkoutPlayer {
         case .exerciseMenu(let id): pMenuSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle()
         case .pick: pPickSheet.environment(\.pcSkin, .edzes).pcSheetStyle()
         // Row 17 (`Porcelan/EdzesAloldalak/`): the swap, the records, the technique video and the gym in Porcelán too,
-        // full height as before; each old sheet picks its Porcelán face itself.
+        // full height as before; each sheet shows its own Porcelán face.
         case .swap(let id, let whole): swapSheet(id, wholeBlock: whole).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
         case .records(let id): recordsSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
         case .technique(let id): techniqueSheet(id).environment(\.pcSkin, .edzes).pcSheetStyle([.large])

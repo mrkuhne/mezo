@@ -6,8 +6,6 @@ import BoopDesign
 /// Switches on the session: splash, sign-in, offline, onboarding or the shell.
 struct RootView: View {
     @Environment(Session.self) private var session
-    /// The stored „Új kinézet" switch (not the cached `PCLook.on`): a flip re-evaluates the root.
-    @AppStorage(PCLook.key) private var newLook = false
     @State private var link: HealthLink?
     @State private var morning: MorningStore?
     @State private var ritmus: RitmusEnvironment?
@@ -62,8 +60,6 @@ struct RootView: View {
                 TudasPreviewRoot(state: t)
             } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
-            } else if UserDefaults.standard.bool(forKey: "previewKit") {
-                KitGallery()
             } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
                 // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
                 PWidgetGallery(page: page)
@@ -75,14 +71,11 @@ struct RootView: View {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
             } else if let what = UserDefaults.standard.string(forKey: "previewTobbi") {
-                // The new look's Aznapi mozgás page and Egyedi edzés list in every state (mezo-r36n9.421.75).
+                // The Aznapi mozgás page and Egyedi edzés list in every state (mezo-r36n9.421.75).
                 PTobbiPreviewRoot(what: what)
             } else if let date = UserDefaults.standard.string(forKey: "previewNapiMozgas") {
                 // The Aznapi mozgás page on fixtures (mezo-r36n9.326): `-previewNapiMozgas 2026-12-08`.
                 NapiMozgasPreviewRoot(date: date)
-            } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
-                // The Éves terv on fixtures (mezo-r36n9.113).
-                EvesTervPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKapacitas") {
                 // The Átrendezés page and Minden hatása on fixtures (B7 K3): `-kapOpen atrendezes|hatas`.
                 KapacitasPreviewRoot()
@@ -97,7 +90,7 @@ struct RootView: View {
                 BlockBuilderPage(model: BlockBuilderModel(client: PlanPreview.client,
                                                           source: .custom(id: egyedi == "uj" ? nil : PlanPreviewTransport.customId)),
                                  initialMode: .napok, custom: .init(back: {}, onSaved: {}, onDeleted: {}), onClose: {})
-            } else if UserDefaults.standard.bool(forKey: "previewBlokk") || UserDefaults.standard.bool(forKey: "previewUjBlokk") {
+            } else if UserDefaults.standard.bool(forKey: "previewBlokk") {
                 // The block builder and the weekly review on fixtures (mezo-r36n9.83).
                 PlanPreviewRoot()
             } else {
@@ -114,8 +107,6 @@ struct RootView: View {
     /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
     /// shell, so every sheet and cover sees it too.
     private var figureSex: String? {
-        // only with the new look: with the switch off the root never reads the profile, as before
-        guard newLook else { return nil }
         #if DEBUG
         if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
         #endif
@@ -125,9 +116,9 @@ struct RootView: View {
     @ViewBuilder private var shell: some View {
         Group {
             switch session.state {
-            case .loading: if PorcelanLook.on { PSplash() } else { Splash() }
+            case .loading: PSplash()
             case .signedOut: AuthFlow()
-            case .offline: if PorcelanLook.on { POffline() } else { OfflineView() }
+            case .offline: POffline()
             case .needsOnboarding(let me): OnboardingFlow(me: me)
             case .ready(let me):
                 let _ = ReminderHub.activate(for: me.id) // before the Ma tree: BedtimeReminder reads the store at creation
@@ -242,7 +233,7 @@ struct RootView: View {
                 level = LevelStore(client: LevelPreview.client, cache: cache)
                 Task { await LevelPreview.primeCache(previewCache) }
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
-                // the Rutin on review launches (`-rutinEnabled YES`): demo wizard, fixture season, a scratch draft folder
+                // the Rutin on review launches: demo wizard, fixture season, a scratch draft folder
                 let previewDrafts = RutinDraftStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("rutin-preview"))
                 if UserDefaults.standard.string(forKey: "rutinDraft") != "half" { previewDrafts.clear() }
                 rutin = RutinHub(drafts: previewDrafts, evad: EvadPreviewFixtures.client) { draft in
@@ -493,37 +484,6 @@ private struct WeeklyReviewTriggers: View {
         guard store.overview != nil || store.empty else { return }
         let hasSeason = store.overview != nil
         Task { await WeeklyReviewReminder(center: SystemReminderCenter(), log: weeklyReviewLog()).refresh(now: Date(), hasSeason: hasSeason) }
-    }
-}
-
-private struct Splash: View {
-    var body: some View {
-        ZStack {
-            VK.ground.ignoresSafeArea()
-            VKBoopDot(size: 72)
-        }
-        .vkScheme()
-    }
-}
-
-private struct OfflineView: View {
-    @Environment(Session.self) private var session
-    var body: some View {
-        VKScreen(tone: .nodata, onBack: nil) {
-            VStack(spacing: 14) {
-                if PorcelanLook.on {
-                    FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
-                } else {   // the shipping screen, as it was
-                    Spacer(minLength: 220)
-                    VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
-                }
-                Text("Nem érem el a szervert.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
-                Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")
-                    .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                VKButton("Újra próbálom") { Task { await session.retry() } }.padding(.top, 14)
-            }
-        }
     }
 }
 

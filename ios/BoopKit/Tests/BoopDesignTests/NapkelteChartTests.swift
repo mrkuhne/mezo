@@ -2,14 +2,6 @@ import Testing
 import SwiftUI
 @testable import BoopDesign
 
-@Test func hypnogramShareSumsToOne() {
-    let s = stageShares([(0, 10), (2, 50), (3, 30), (1, 10)])
-    #expect(abs(s.values.reduce(0, +) - 1) < 0.01)
-    #expect(abs((s[2] ?? 0) - 0.5) < 0.001)
-}
-
-@Test func stageSharesOfNothingIsEmpty() { #expect(stageShares([]).isEmpty) }
-
 @Test func weekBarsHandleFlatData() {
     let (lo, hi) = weekBarScale(values: [59, 59, 59, 59, 59, 59, 59])
     #expect(lo.isFinite && hi.isFinite)
@@ -19,11 +11,6 @@ import SwiftUI
 @Test func weekBarsHandleEmptyData() {
     let (lo, hi) = weekBarScale(values: [])
     #expect(lo < hi)
-}
-
-@Test @MainActor func tileRendersAtAccessibilitySize() {
-    #expect(render(NKTile(label: "NYUGALMI PULZUS", value: "57", sub: "heti átlag 59") { StepTrail(progress: 0.6) }
-        .dynamicTypeSize(.accessibility3), width: 130, height: 150) != nil)
 }
 
 @Test @MainActor func chartsRender() {

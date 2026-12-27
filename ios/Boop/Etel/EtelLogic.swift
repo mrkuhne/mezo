@@ -476,19 +476,6 @@ func etelDayCurve(day: FoodDay, plan: FuelPlan?, now: Date, calendar: Calendar =
     return EtelCurve(values: values, labels: labels, nowIndex: nowIndex, target: target, note: note)
 }
 
-/// The three numbers under the highlight: energy, protein (the lit one), and how many meals are behind him.
-func etelStats(day: FoodDay, plan: FuelPlan?) -> [NKStat] {
-    let guidance = day.fuelMode == "GUIDANCE"
-    let windows = (plan?.windows ?? []).filter { $0.state != .skipped }.count
-    return [
-        NKStat(value: huInt(Int(day.consumed.kcal.rounded())), unit: "kcal",
-               label: guidance ? "megvan mára" : "a kereted \(huInt(Int(day.targets.kcal.rounded())))"),
-        NKStat(value: "\(Int(day.consumed.p.rounded()))", target: day.targets.p > 0 ? "\(Int(day.targets.p.rounded()))" : nil,
-               unit: "g", label: "fehérje", hot: true),
-        NKStat(value: "\(day.meals.filter { $0.slot != "drink" }.count)", target: windows > 0 ? "\(windows)" : nil, unit: "", label: "étkezés a tervből"),
-    ]
-}
-
 /// What the head says on each tab: Ma and Hét speak about the day, Receptek about the library, Kamra about the shelf
 /// (the orb keeps the day's level everywhere — it is the area's, not the tab's).
 func etelTabVerdict(_ tab: EtelTab, today: EtelVerdict, recipes: [Recipe]?, shelf: [PantryRow]?, week: HetWeek? = nil) -> EtelVerdict {

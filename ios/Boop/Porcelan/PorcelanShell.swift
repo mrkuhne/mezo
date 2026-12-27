@@ -2,30 +2,18 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán, the final look (owner 2026-12-18, #263), behind a switch until every area is rebuilt (#264):
-// the look switch and the five-tab shell. Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
+// ATLAS · Porcelán, the final and only look (owner 2026-12-18, #263; locked on 2026-12-27, #328): the five-tab shell.
+// Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
 
-/// The look switch as the app's screens ask it: the stored „Új kinézet" setting, off by default (`PCLook`).
-enum PorcelanLook {
-    static var on: Bool { PCLook.on }
-}
-
-/// The shell `ShellView` hosts: Porcelán's with the switch on, the shipping one otherwise. It reads the stored value,
-/// so flipping the row in Settings rebuilds the shell at once (a fresh identity: no page keeps a half-old state).
+/// The shell `ShellView` hosts.
 struct ShellFace: View {
-    @AppStorage(PCLook.key) private var stored = false
     var body: some View {
-        Group {
-            if stored && PorcelanLook.on {
-                PorcelanShell()
-                    #if DEBUG
-                    // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
-                    // frames and every animation would freeze on its first frame. State changes apply at once.
-                    .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
-                    #endif
-            } else { VilagosShell() }
-        }
-        .id(stored)
+        PorcelanShell()
+            #if DEBUG
+            // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
+            // frames and every animation would freeze on its first frame. State changes apply at once.
+            .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
+            #endif
     }
 }
 
@@ -200,7 +188,7 @@ struct PorcelanShell: View {
 
     /// The bell reads the menu and the weigh-ins from any page: if Ma has not loaded them yet, load them (cached first).
     private func loadForBell() async {
-        if RutinFeature.enabled, evad?.overview == nil { await evad?.load() }
+        if evad?.overview == nil { await evad?.load() }
         if suly?.snapshot == nil { await suly?.load() }
     }
 
@@ -231,7 +219,6 @@ struct PorcelanShell: View {
     private var edzesTab: some View {
         NapView(initialRoom: .mozgas, onHome: { select(.ma) })
             .environment(\.roomEntry, RoomEntry(.mozgas))
-            .environment(\.edzesVilagos, true)
     }
 
     /// A page pushed onto a tab's stack: the shipping shell's set, unchanged.
@@ -250,7 +237,7 @@ struct PorcelanShell: View {
                 PAHetedPage(store: aHetedStore, onClose: pop, onHeti: { push(.testadatok(.het)) })   // row 5
             }
         case .testadatok(let start):
-            if start == .page { PTestadatokRoot(onClose: pop) } else { TestadatokRoot(start: start, onClose: pop) }
+            PTestadatokRoot(start: start, onClose: pop)
         case .score(let kind):
             PScoreDetailPage(kind: kind, onBack: pop, onChat: { open(.chat) })
         case .chat:
@@ -269,8 +256,6 @@ struct PorcelanShell: View {
             NapView(initialRoom: entry.hue, onHome: pop)
                 .environment(\.roomEntry, entry)
                 .environment(\.closeRoom, pop)
-                // no path shows the old four-tab Edzés page: a training room that is pushed wears the tab's face
-                .environment(\.edzesVilagos, entry.hue == .mozgas)
         }
     }
 
@@ -464,9 +449,6 @@ struct PorcelanShell: View {
     }
     #endif
 }
-
-/// „Dec. 13., Vasárnap" — the header's date line on every page.
-func pcDateLine(_ date: Date) -> String { maHeadDate(date) }
 
 /// „yyyy-MM-dd" → a date at noon in the device's zone (nil for a malformed day).
 func pcDate(_ ymd: String) -> Date? {

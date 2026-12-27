@@ -69,11 +69,6 @@ struct MaPriorityOrderTests {
 }
 
 struct MaHeadDateTests {
-    @Test func monthAndDayCapitalised() {
-        var c = DateComponents(); c.year = 2026; c.month = 12; c.day = 10; c.hour = 12
-        let d = Calendar(identifier: .gregorian).date(from: c)!
-        #expect(maHeadDate(d) == "Dec. 10., Csütörtök")
-    }
 }
 
 struct MaSzokasokSectionTests {

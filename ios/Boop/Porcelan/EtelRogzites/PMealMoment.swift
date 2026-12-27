@@ -7,7 +7,7 @@ import BoopDesign
 /// (`PEtelScoreSeal`'s look: the number, a rim filled as far as the score, a small still spark), under it the verdict
 /// and the four values in one line; the quiet lines that still matter („a fotó még a telefonon vár") with their icon.
 /// The sheet lands, then the rim fills once in a second with one light tap; a tap on the sheet finishes it, Reduce
-/// Motion shows the end at once. „Részletek" opens the meal's page (the old one until row 14), the close goes back.
+/// Motion shows the end at once. „Részletek" opens the meal's page, the close goes back.
 struct PMealMomentSheet: View {
     let moment: MealMoment
     let onDetails: () -> Void

@@ -6,131 +6,9 @@ import BoopDesign
 /// answers add up to on the Ma page's top band, with the four moments and the time; Boop's line when it arrives; the
 /// chart pager (opens on Energia; tap a dot → that check-in's answers and what the watch said); the info pager;
 /// "Mondj hozzá egy mondatot" (voice or typed — the check-in's note) and *Kész*.
-struct CheckinDone: View {
-    let env: RitmusEnvironment
-    let flow: CheckinFlow
-    let motion: OrbMotion
-    let onClose: () -> Void
-    @Environment(MorningStore.self) private var morning: MorningStore?
-    @Environment(KapacitasStore.self) private var kapacitas: KapacitasStore?
-    @State private var selected: UUID?
-    @State private var note: CheckinNoteModel
-    @State private var summary: CheckinSummaryModel?
-    @State private var ringIn = false
-
-    init(env: RitmusEnvironment, flow: CheckinFlow, motion: OrbMotion, onClose: @escaping () -> Void) {
-        self.env = env; self.flow = flow; self.motion = motion; self.onClose = onClose
-        _note = State(initialValue: CheckinNoteModel(env: env, flow: flow))
-    }
-
-    private var day: DayLedger { env.ledger.ledger(for: flow.date) }
-    private var predicted: [Double] {
-        guard let brief = morning?.brief, brief.date == flow.date else { return [] }
-        return brief.energy.hourly
-    }
-
-    var body: some View {
-        ScrollView {
-            VStack(spacing: 22) {
-                if let summary {
-                    hero(summary)
-                    boopCard.padding(.horizontal, 16)
-                    CheckinChartPager(series: summary.series, dots: dots, predicted: predicted, labels: Self.itemLabels,
-                                      selected: $selected)
-                    if let c = day.checkIns.first(where: { $0.id == selected }) {
-                        VStack(spacing: 10) {
-                            detail(c)
-                            // the server did not take it: a quiet row with Újra, not the "waiting for the net" look
-                            if let refused = env.refusal(forCheckIn: c, date: flow.date) {
-                                RefusedRow { Task { await env.retry([refused]) } }
-                                    .padding(.horizontal, 18).padding(.vertical, 12).background { VKCardBackground(radius: 20) }
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .transition(.opacity)
-                    }
-                    let cards = summary.infoCards
-                    if !cards.isEmpty {
-                        CheckinInfoPager(cards: cards, choosing: summary.choosing, deciding: kapacitas?.deciding ?? [],
-                                         chooseLighter: { lighter in Task { await summary.choose(lighter: lighter) } },
-                                         acceptProposal: { p in Task { await kapacitas?.accept(p, monday: monday); refreshProposals() } },
-                                         declineProposal: { p in Task { await kapacitas?.decline(p, monday: monday); refreshProposals() } })
-                    }
-                }
-                VStack(alignment: .leading, spacing: 10) {
-                    VKVoiceRecorderRow(phase: note.voice, prompt: "Mondj hozzá egy mondatot", micEnabled: env.recorder != nil,
-                                     onMic: note.mic, onTyped: note.typed)
-                    if let problem = note.micProblem ?? flow.saveProblem {
-                        Text(problem).font(.footnote).foregroundStyle(VK.worse).fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(18).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
-                .padding(.horizontal, 16)
-                VKButton("Kész", action: onClose).frame(maxWidth: 220).padding(.bottom, 30)
-            }
-            .animation(.easeInOut(duration: 0.3), value: flow.line)
-            .animation(.easeInOut(duration: 0.3), value: selected)
-        }
-        .scrollIndicators(.hidden)
-        .scrollDismissesKeyboard(.interactively)
-        .background(VK.ground.ignoresSafeArea())
-        .environment(\.colorScheme, .dark)
-        .task {
-            guard summary == nil, let saved = flow.saved else { return }
-            let model = CheckinSummaryModel(env: env, checkIn: saved.checkIn, date: saved.date, brief: morning?.brief)
-            summary = model
-            refreshProposals()
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.6).delay(0.3)) { ringIn = true }
-            await model.load()
-            if let kapacitas, kapacitas.weeks[monday] == nil { await kapacitas.loadWeek(monday: monday); refreshProposals() }
-        }
-        .onChange(of: morning?.brief) { _, b in summary?.briefChanged(b) }
-        .sensoryFeedback(.success, trigger: ringIn) { _, new in new && (summary?.celebrate ?? false) }
-        .onDisappear { note.leave() }
-    }
+@MainActor enum CheckinDone {
 
     // MARK: - Hero: Boop's mood
-
-    private func hero(_ s: CheckinSummaryModel) -> some View {
-        VStack(spacing: 6) {
-            HStack(spacing: 8) {
-                fourPills(s)
-                Text(s.overline).font(.caption.weight(.semibold)).tracking(1.2).foregroundStyle(.white.opacity(0.85))
-                    .lineLimit(1).minimumScaleFactor(0.8)
-                Spacer()
-                VKCloseButton(symbol: "chevron.down", label: "Bezárom", action: onClose)
-            }
-            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-            PCCheckinFigure(PCCheckinScene.mood(s.mood.rawValue) ?? "", height: 200) {
-                BoopMoodView(mood: s.mood, size: 104)
-                    .frame(height: 160)
-            }
-            Text(s.mood.title).font(.title.weight(.bold)).foregroundStyle(.white).multilineTextAlignment(.center)
-                .accessibilityAddTraits(.isHeader)
-            Text(s.why).font(.subheadline).foregroundStyle(.white.opacity(0.88)).multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 24)
-            if flow.offline { VKOfflineChip().padding(.top, 6) }
-        }
-        .padding(.horizontal, 16).padding(.top, 8).padding(.bottom, 22)
-        .frame(maxWidth: .infinity)
-        .background { VKHeroPanel(tone: s.mood.heroTone) }
-    }
-
-    /// Reggel · Délben · Délután · Este as tiny pills; the one just saved fills in, all four → a soft glow.
-    private func fourPills(_ s: CheckinSummaryModel) -> some View {
-        let savedIndex = CheckinSummaryModel.slots.firstIndex(of: flow.saved?.checkIn.slot ?? "")
-        return HStack(spacing: 3) {
-            ForEach(0..<4, id: \.self) { k in
-                let on = s.fourDone[k] && (k != savedIndex || ringIn)
-                Capsule().fill(on ? Color.white : Color.white.opacity(0.3)).frame(width: 14, height: 6)
-            }
-        }
-        .shadow(color: .white.opacity(s.celebrate && ringIn ? 0.8 : 0), radius: 6)
-        .accessibilityElement()
-        .accessibilityLabel("\(s.fourDone.filter { $0 }.count) bejelentkezés kész a négyből")
-    }
-
-    private var monday: String { Self.monday(env, date: flow.date) }
 
     /// The Monday of the check-in's week (the capacity store's key).
     static func monday(_ env: RitmusEnvironment, date: String) -> String {
@@ -140,13 +18,6 @@ struct CheckinDone: View {
         return env.day(of: start)
     }
 
-    private func refreshProposals() {
-        summary?.proposals = kapacitas?.weeks[monday]?.proposals ?? []
-    }
-
-    /// Today's answers per chart item, with their check-in ids (tap → detail).
-    private var dots: [String: [CheckinChartDot]] { Self.dots(day, calendar: env.calendar) }
-
     static func dots(_ day: DayLedger, calendar: Calendar) -> [String: [CheckinChartDot]] {
         var out: [String: [CheckinChartDot]] = [:]
         for c in day.checkIns.sorted(by: { $0.capturedAt < $1.capturedAt }) {
@@ -154,33 +25,6 @@ struct CheckinDone: View {
             for (key, v) in c.values { out[key, default: []].append(CheckinChartDot(id: c.id, hour: hour, value: v)) }
         }
         return out
-    }
-
-    private func detail(_ c: LedgerCheckIn) -> some View {
-        VKCheckInDetail(
-            heading: "\(Self.slotName(c.slot).uppercased()) · \(CheckinFlow.clock(c.capturedAt, env.calendar))",
-            pending: env.showsPending(c, date: flow.date), answers: Self.answers(c), note: c.note, snapshot: Self.figures(c))
-    }
-
-    @ViewBuilder private var boopCard: some View {
-        let text: String? = switch flow.line {
-        case .line(let s), .offline(let s): s
-        case .waiting, .none: nil
-        }
-        if let text {
-            VStack(alignment: .leading, spacing: 10) {
-                HStack(spacing: 10) {
-                    VKBoopDot(size: 24)
-                    Text("Boop").font(.headline).foregroundStyle(VK.ink)
-                }
-                Text(text).font(.body).lineSpacing(3).foregroundStyle(VK.ink.opacity(0.9))
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .padding(20).frame(maxWidth: .infinity, alignment: .leading).background { VKCardBackground() }
-            .vkTint(VK.terheles, strength: 0.16)
-            .accessibilityElement(children: .combine)
-            .transition(.opacity)
-        }
     }
 
     // MARK: - Copy

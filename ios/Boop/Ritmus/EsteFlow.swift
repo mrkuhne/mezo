@@ -115,8 +115,6 @@ final class EsteFlow {
     /// The summary instead of the steps.
     var showsSummary: Bool { closed != nil && !editing }
     var canClose: Bool { balance != nil && !delivering }
-    /// Each numbered step's tick; the goal step has nothing to answer when there is no goal.
-    var stepsDone: [Bool] { [phase == .page, outcome != nil || goalText == nil, balance != nil, journal != nil] }
     /// Saved on the phone, waiting for the net (not refused).
     var offline: Bool { closed?.pending == true && !delivering && !sendFailed }
     /// The server refused the close, a relink or the typed line: the summary shows "nem sikerült elküldeni" with *Újra*.

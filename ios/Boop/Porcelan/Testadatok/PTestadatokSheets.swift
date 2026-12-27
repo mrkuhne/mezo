@@ -2,10 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — the Testadatok page's body-value editors (Átépítés 25, `mezo-r36n9.421.31`), the Porcelán face of
-// `TDEditSheet` for Nem · Születési dátum · Magasság · Testzsír · Életmód. The same store call, the same starting values
-// and the same payload (`TDEditDraft`), the same ranges and steps; only the face changes. The sleep-time editor and the
-// goal editor are reached only with the Rutin off, so they keep today's sheets.
+// ATLAS · Porcelán — the Testadatok page's body-value editors (Átépítés 25, `mezo-r36n9.421.31`) for Nem · Születési
+// dátum · Magasság · Testzsír · Életmód. The starting values and the payload are `TDEditDraft`'s. The sleep-time editor
+// and the goal editor are reached only with the Rutin off and have sheets of their own.
 
 struct PTDEditSheet: View {
     let editor: TDEditor
@@ -92,7 +91,7 @@ struct PTDEditSheet: View {
             }
             .accessibilityLabel("\(draft.activity.title): \(draft.activity.line)")
         case .anchor:
-            EmptyView()           // never opened here: `PTestadatokPage` keeps today's sheet for it
+            EmptyView()           // never opened here: `PTestadatokPage` has its own sheet for it
         }
     }
 

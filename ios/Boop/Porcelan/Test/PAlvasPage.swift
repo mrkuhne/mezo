@@ -8,7 +8,7 @@ import BoopDesign
 /// 7 days in a drawer, with what moved it), the week's average (the nights week by week on a page); one card with the
 /// score, the headline and Atlas's sentence (opens the chat); the resting pulse; tonight's short path with the
 /// bedtime reminder. The same brief
-/// and context as the old room; no new logic. Opened by `AlvasRoom` when the switch is on, so every entry lands
+/// and context as the room's; no new logic. Opened by `AlvasRoom`, so every entry lands
 /// here. Not the sleep *score* page (`PScoreDetailPage`, row 8).
 struct PAlvasPage: View {
     let brief: Brief

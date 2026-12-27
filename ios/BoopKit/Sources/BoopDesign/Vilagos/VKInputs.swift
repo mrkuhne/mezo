@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The capture sheets' inputs in the new look (S6, `mezo-r36n9.288.10`): the „Mikor?" row, a small stepper and a
+/// The capture sheets' inputs (S6, `mezo-r36n9.288.10`): the „Mikor?" row, a small stepper and a
 /// quiet note card. Same behaviour as their `NK` twins, §11 dress.
 
 /// The „Mikor" row (`NKWhenRow`'s behaviour): day form Ma · Tegnap · Más nap, time form Most · Tegnap · Más időpont;

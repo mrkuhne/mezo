@@ -22,16 +22,6 @@ func phaseRange(_ p: DayPhase) -> String {
     }
 }
 
-/// The span the Napközben timeline really covers: the first station's time – the last one's (MOST and timeless
-/// stations left out), e.g. "23:05 – 22:30"; nil on an empty day.
-func timelineSpan(_ stations: [PathStation]) -> String? {
-    let times = stations.filter { !$0.isNow }.map(\.time).filter { t in
-        let p = t.split(separator: ":"); return p.count == 2 && p.allSatisfy { $0.count == 2 && Int($0) != nil }
-    }
-    guard let first = times.first, let last = times.last else { return nil }
-    return "\(first) – \(last)"
-}
-
 /// The whole day's stations as quiet one-line rows (no card hangs off them).
 func quietStations(_ steps: [PathStep]) -> [PathStation] {
     steps.map { PathStation(id: $0.id, time: $0.time, glyph: $0.glyph, title: $0.title, sub: $0.sub,
@@ -196,8 +186,6 @@ struct MaBelow: View {
     @State private var napodOpen: Bool?
     @State private var etel = EtelStore()
     @State private var foodSeen = false
-
-    private var key: MetricKey { metricKey(for: ctx.hue) }
 
     // MARK: proposals
 

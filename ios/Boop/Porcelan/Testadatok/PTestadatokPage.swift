@@ -2,28 +2,28 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438; synced with today's page in Átépítés 25,
-// `mezo-r36n9.421.31`), the Porcelán face of `TestadatokPage`. The hero is the page's one coloured card (Test violet);
+// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438; Átépítés 25, `mezo-r36n9.421.31`). The hero is
+// the page's one coloured card (Test violet);
 // Test's own data wears violet on its marks, food honey, movement rose.
-// Same `TestadatokStore` / `SulyStore`, the same sheets, the same actions (wizard / Rutin, edit sheets, weigh-in log,
-// adopt Health body fat, the weekly learning page); only the face changes. Text diet: values and icons, the words
-// of every card go to VoiceOver.
+// The data is `TestadatokStore` / `SulyStore`; the actions: wizard / Rutin, edit sheets, weigh-in log, adopt Health
+// body fat, the weekly learning page. Text diet: values and icons, the words of every card go to VoiceOver.
 
 /// Which sheet the page has open.
 private enum PTDSheet: Identifiable {
-    case edit(TDEditor), goal, diet, rhythm
+    case edit(TDEditor), diet, rhythm
     var id: String {
         switch self {
         case .edit(let e): "edit-\(e.rawValue)"
-        case .goal: "goal"
         case .diet: "diet"
         case .rhythm: "rhythm"
         }
     }
 }
 
-/// The layer for the `.page` start: the page, the Heti tanulás page pushed over it, the wizard / Rutin as a cover.
+/// The Testadatok layer: the page, the Heti tanulás page pushed over it (or alone, for the `.het` start), the Rutin
+/// as a cover (at once for the `.wizard` start).
 struct PTestadatokRoot: View {
+    var start: TDLayerStart = .page
     let onClose: () -> Void
     @Environment(TestadatokStore.self) private var store: TestadatokStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
@@ -39,7 +39,9 @@ struct PTestadatokRoot: View {
 
     var body: some View {
         Group {
-            if let store {
+            if let store, start == .het {
+                HetiTanulasPage(store: store, suly: suly, onClose: onClose)
+            } else if let store {
                 PTestadatokPage(store: store, suly: suly, onClose: onClose, onHeti: { heti = true }, onWizard: { wizard = true })
             } else {
                 PCPage(tab: .test, lean: nil) { header } content: {
@@ -52,16 +54,17 @@ struct PTestadatokRoot: View {
             if let store { HetiTanulasPage(store: store, suly: suly, onClose: { heti = false }).vkPage() }
         }
         .fullScreenCover(isPresented: $wizard) {
-            if RutinFeature.enabled, let rutin {
+            if let rutin {
                 RutinWizardCover(launch: rutinLaunch(rutin), hub: rutin) { Task { await store?.load() } }
-            } else if let store {
-                TDWizard(store: store, suly: suly, first: 1, onClose: { wizard = false })
+            } else {
+                Color.clear.onAppear { wizard = false }   // no Rutin yet (signing in): nothing to open
             }
         }
+        .onAppear { if start == .wizard { wizard = true } }
         .task {
             await store?.load()
             await suly?.load()
-            if RutinFeature.enabled { await evad?.load() }
+            await evad?.load()
         }
     }
 
@@ -144,11 +147,6 @@ struct PTestadatokPage: View {
                 kajaTray
                 // With the Rutin on, the goal and sleep cards' round buttons open it (#292: one route, one place);
                 // off, this button is the only door to the guided setup.
-                if !RutinFeature.enabled {
-                    PCPrimaryButton("Beállítás", symbol: "arrow.triangle.2.circlepath", action: onWizard)
-                        .accessibilityLabel("Végigmegyek a beállításon")
-                        .accessibilityHint("Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
-                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -165,7 +163,6 @@ struct PTestadatokPage: View {
             guard let s = UserDefaults.standard.string(forKey: "tdSheet") else { return }
             try? await Task.sleep(for: .milliseconds(900))
             switch s {
-            case "goal": sheet = .goal
             case "diet": sheet = .diet
             case "rhythm": sheet = .rhythm
             default: if let e = TDEditor(rawValue: s) { sheet = .edit(e) }
@@ -184,21 +181,12 @@ struct PTestadatokPage: View {
 
     @ViewBuilder private func sheetView(_ s: PTDSheet) -> some View {
         switch s {
-        case .edit(.anchor):
-            // reached only with the Rutin off (it owns the sleep time): today's sheet
-            TDEditSheet(editor: .anchor, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
-                Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
-            })
-            .vkSheetStyle([.large])
         case .edit(let e):
             PTDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
                 Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
             })
             // a short editor opens at half height; the date wheel needs the room
             .pcSheetStyle(e == .birth || e == .activity ? [.large] : [.medium, .large])
-        case .goal:
-            TDGoalSheet(store: store, weight: weight) { toast = $0 }
-                .vkSheetStyle([.large])
         case .diet:
             // the two food-setting sheets in Porcelán (row 16, `mezo-r36n9.421.62`): this page is their only door
             PDietSheet(food: food) { text in toast = text; Task { await loadFood(); await store.load() } }
@@ -206,7 +194,7 @@ struct PTestadatokPage: View {
         case .rhythm:
             PRhythmSheet(food: food) { text in toast = text; Task { await loadFood() } }
                 // the time alone needs less than a full page
-                .pcSheetStyle(RutinFeature.enabled ? [.height(600), .large] : [.large]).environment(\.pcSkin, .etel)
+                .pcSheetStyle([.height(600), .large]).environment(\.pcSkin, .etel)
         }
     }
 
@@ -265,12 +253,9 @@ struct PTestadatokPage: View {
 
     // MARK: - Cél
 
-    /// The Rutin owns the goal and the sleep when it is on: the round button opens it; off, the same button edits.
-    private func ownerButton(edit: PTDSheet, hint: String) -> some View {
-        PCRoundButton(RutinFeature.enabled ? "arrow.right" : "pencil",
-                      label: RutinFeature.enabled ? "A Rutinban módosítod" : hint) {
-            if RutinFeature.enabled { onWizard() } else { sheet = edit }
-        }
+    /// The Rutin owns the goal and the sleep: the round button opens it.
+    private var ownerButton: some View {
+        PCRoundButton("arrow.right", label: "A Rutinban módosítod") { onWizard() }
     }
 
     private var goalCard: some View {
@@ -285,8 +270,7 @@ struct PTestadatokPage: View {
                 if let d = g.targetDate { spoken += ", várható: \(tdDateText(d))" }
             }
         } else {
-            spoken += ": még nincs célod. " + (RutinFeature.enabled ? "A célodat a Rutinban állítod be, abból jön a napi kereted."
-                                              : "Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
+            spoken += ": még nincs célod. " + ("A célodat a Rutinban állítod be, abból jön a napi kereted.")
         }
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
@@ -306,7 +290,7 @@ struct PTestadatokPage: View {
                         Text("Még nincs célod").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                     }
                     Spacer(minLength: 0)
-                    ownerButton(edit: .goal, hint: g == nil ? "Cél beállítása" : "Cél szerkesztése")
+                    ownerButton
                 }
                 // Owner, 2026-12-21: „nem értem … mi a saját, mi a 0,4 mi a febr 1." — the tempo name, the pace and the
                 // date become one plain sentence under a bare progress bar; the tempo name is spoken only.
@@ -420,8 +404,8 @@ struct PTestadatokPage: View {
         let other = anchor.flatMap { a in need.flatMap { Calendar.current.date(byAdding: .minute, value: wake ? -$0 : $0, to: a) } }
         let bed = wake ? other : anchor
         let up = wake ? anchor : other
-        let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\(RutinFeature.enabled ? "a Rutinodból" : "az edzésedből számolva")). "
-            + "\(wake ? "Ébredés" : "Lefekvés")\(RutinFeature.enabled ? "" : ", te adod meg"): \(anchor.map(tdTime) ?? "nincs megadva")"
+        let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\("a Rutinodból")). "
+            + "\(wake ? "Ébredés" : "Lefekvés")\(""): \(anchor.map(tdTime) ?? "nincs megadva")"
             + (other.map { ", \(wake ? "lefekvés" : "ébredés") \(tdTime($0))" } ?? "")
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
@@ -430,7 +414,7 @@ struct PTestadatokPage: View {
                     Text(need.map(tdNeedText) ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
-                    ownerButton(edit: .edit(.anchor), hint: "Ébredési idő szerkesztése")
+                    ownerButton
                 }
                 if let bed, let up {
                     HStack(spacing: 8) {
@@ -464,14 +448,8 @@ struct PTestadatokPage: View {
             PTDRow(symbol: "fork.knife", hue: .food, label: "Kaja beállítások", value: dietLine,
                    spoken: "Kaja beállítások: " + (diet == nil ? "Makró-arány, fehérje-szint" : dietLine)) { sheet = .diet }
             PCRule()
-            if RutinFeature.enabled {
-                PTDRow(symbol: "mug.fill", hue: .food, label: "Koffein-stop", value: fuel.map { $0.caffeineCutoff },
-                       spoken: fuel.map { "Koffein-stop: az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Koffein-stop: az utolsó koffein ideje") { sheet = .rhythm }
-            } else {
-                PTDRow(symbol: "clock", hue: .food, label: "Napi ritmus",
-                       value: fuel.map { "\($0.mealsPerDay) · \($0.caffeineCutoff)" },
-                       spoken: fuel.map { "Napi ritmus: napi \($0.mealsPerDay) étkezés, koffein \($0.caffeineCutoff)-ig" } ?? "Napi ritmus: étkezések száma, koffein-stop") { sheet = .rhythm }
-            }
+            PTDRow(symbol: "mug.fill", hue: .food, label: "Koffein-stop", value: fuel.map { $0.caffeineCutoff },
+                   spoken: fuel.map { "Koffein-stop: az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Koffein-stop: az utolsó koffein ideje") { sheet = .rhythm }
         }
     }
 }

@@ -13,10 +13,8 @@ struct CheckinView: View {
     let onClose: () -> Void
     @State private var flow: CheckinFlow
     @State private var motion = OrbMotion()
-    /// The „Új kinézet" switch: the check-in's shared door (every caller builds this view), so with it on every entry
-    /// shows the Porcelán face over the same flow (Átépítés 9, `mezo-r36n9.421.22`). The evening close is not here.
-    @AppStorage(PCLook.key) private var newLook = false
-    private var porcelain: Bool { newLook && PorcelanLook.on }
+    /// The check-in's shared door (every caller builds this view): it shows the Porcelán face over the flow (Átépítés 9,
+    /// `mezo-r36n9.421.22`). The evening close is not here.
 
     init(env: RitmusEnvironment, catchUp: CheckinFlow.CatchUp? = nil, onClose: @escaping () -> Void) {
         self.env = env; self.onClose = onClose
@@ -25,9 +23,7 @@ struct CheckinView: View {
 
     var body: some View {
         Group {
-            if porcelain { PCheckinFace(env: env, flow: flow, onClose: onClose) }
-            else if flow.saved != nil { CheckinDone(env: env, flow: flow, motion: motion, onClose: onClose).transition(.opacity) }
-            else { question }
+            PCheckinFace(env: env, flow: flow, onClose: onClose)
         }
         .animation(.easeInOut(duration: 0.5), value: flow.saved != nil)
         .vkScheme()
@@ -41,20 +37,6 @@ struct CheckinView: View {
         }
     }
 
-    // MARK: - The question
-
-    private var question: some View {
-        CheckinQuestionScreen(
-            questions: flow.questions, index: flow.index, value: flow.value, painGate: flow.painStage == .gate,
-            picked: flow.picked, canGoBack: flow.canGoBack, canQuickExit: flow.canQuickExit && !flow.isCatchUp,
-            saving: flow.saving, isLast: flow.isLast, trailingLabel: flow.momentLabel,
-            subtitle: flow.isCatchUp ? "Ahogy akkor voltál." : nil,
-            notice: flow.index == 0 ? flow.overwriteNotice : nil, problem: flow.saveProblem,
-            onClose: onClose, onBack: { flow.back() }, onSetValue: { flow.setValue($0) },
-            onNext: { Task { await flow.next() } }, onSkip: { Task { await flow.skip() } },
-            onPain: { yes in Task { await flow.answerPain(yes) } }, onToggle: { flow.toggleOption($0) },
-            onQuickExit: { Task { await flow.quickExit() } })
-    }
 }
 
 /// Lays chips out in rows, wrapping to the width, each row centred.

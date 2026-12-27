@@ -196,7 +196,6 @@ import BoopDesign
     }
     var volley: Int { sportOn ? sportSessions : 0 }
     var trainDay: Double { preview.map { Double($0.after.trainDayKcal) } ?? base + gymKcal }
-    var sportDay: Double { base + sportKcal }
     func burn(_ day: Int) -> Double { base + (gymDays[day] != nil ? gymKcal : 0) + (sportDays.contains(day) ? sportKcal : 0) }
     /// What he eats that day, in the chosen nutrition mode.
     func dayKcal(_ day: Int) -> Double {

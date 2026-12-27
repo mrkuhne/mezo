@@ -2,9 +2,8 @@ import Foundation
 import Observation
 import BoopCore
 
-/// The habit wizard's rules, shared by both looks (`SzokasVarazslo` and Porcelán's `PSzokasVarazslo`, row 29b,
-/// `mezo-r36n9.421.27`): the step, the chain, the choices built from his chain, what each step needs before „Tovább",
-/// and the saving and closing. Moved out of `SzokasVarazslo` unchanged, so the two screens can never drift apart.
+/// The habit wizard's rules (`PSzokasVarazslo`, row 29b, `mezo-r36n9.421.27`): the step, the chain, the choices built
+/// from his chain, what each step needs before „Tovább", and the saving and closing.
 struct SzWizardRules {
     let draft: HabitDraft
     let chains: [SzChainView]

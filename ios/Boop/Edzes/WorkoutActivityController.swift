@@ -65,7 +65,7 @@ final class WorkoutActivityController: WorkoutActivitySyncing {
         let ends = kind == "stale" ? now.addingTimeInterval(-5) : now.addingTimeInterval(82)
         let state = S(phase: phase, exercise: "Fekvenyomás", setIndex: 3, setCount: 4, done: 7, total: 16,
                       targetKg: 80, targetReps: 8, restEndsAt: resting ? ends : nil, restTotal: resting ? 90 : nil,
-                      canLogHere: true, porcelan: PCLook.on ? true : nil)
+                      canLogHere: true)
         for a in Activity<WorkoutActivityAttributes>.activities { await a.end(nil, dismissalPolicy: .immediate) }
         do {
             _ = try Activity.request(attributes: WorkoutActivityAttributes(ref: "preview", dayName: "Push nap"),
@@ -94,8 +94,6 @@ final class WorkoutActivityController: WorkoutActivitySyncing {
             for a in running { await a.end(nil, dismissalPolicy: .immediate) }
             return
         }
-        // the „Új kinézet" switch travels with every write: the card's view cannot read the app's settings
-        state.porcelan = PCLook.on ? true : nil
         let ref = s.ref.uuidString
         for a in running where a.attributes.ref != ref { await a.end(nil, dismissalPolicy: .immediate) }
         // Stale when the rest runs out with nobody touching the phone: the card then says „Lejárt a pihenő".

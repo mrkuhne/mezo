@@ -7,26 +7,18 @@ import BoopDesign
 // faces are new: the page, the editor, Atlas's own nudges, the notes sheet and Ma's card.
 
 /// **The Emlékeztetők door**: the shell's cover and sheet open through here (the „+" panel, a reminder's
-/// notification, Ma's card), so the switch picks the screen in one place.
+/// notification, Ma's card), so the screen is picked in one place.
 enum EmlekeztetokDoor {
     @MainActor @ViewBuilder
     static func page(onClose: @escaping () -> Void) -> some View {
         // a cover is its own presentation: it takes the app's light / dark choice like every other cover root
-        if PorcelanLook.on {
-            PEmlekeztetokPage(onClose: onClose).vkScheme()
-        } else {
-            EmlekeztetokPage(onClose: onClose).vkScheme()
-        }
+        PEmlekeztetokPage(onClose: onClose).vkScheme()
     }
 
     /// The editor alone, for a new reminder.
     @MainActor @ViewBuilder
     static func newSheet(store: ReminderStore, onDone: @escaping () -> Void) -> some View {
-        if PorcelanLook.on {
-            PReminderEditSheet(draft: ReminderDraft(), store: store, onDone: onDone).pcSheetStyle([.large])
-        } else {
-            ReminderEditSheet(draft: ReminderDraft(), store: store, onDone: onDone).vkSheetStyle([.large])
-        }
+        PReminderEditSheet(draft: ReminderDraft(), store: store, onDone: onDone).pcSheetStyle([.large])
     }
 }
 

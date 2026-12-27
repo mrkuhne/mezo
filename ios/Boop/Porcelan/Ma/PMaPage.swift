@@ -109,7 +109,7 @@ struct PMaPage: View {
             if let szokasok { SzokasokDoor.room(store: szokasok, onOpenLog: { onRoom($0.room) }) }
         }
         .task(id: rutin != nil) {
-            if RutinFeature.enabled { rutin?.reload(); await evadStore?.load() }
+            rutin?.reload(); await evadStore?.load()
             #if DEBUG
             // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
             if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { try? await Task.sleep(for: .seconds(1.2)); rutinPage = true }
@@ -266,7 +266,7 @@ struct PMaPage: View {
     // MARK: - Sections (the shipping order and visibility rule)
 
     private var rutinState: RutinCardState? {
-        guard pastDay == nil, RutinFeature.enabled, let rutin else { return nil }
+        guard pastDay == nil, let rutin else { return nil }
         return RutinCardState.of(season: evadStore?.overview?.season, week: evadStore?.overview?.head.week,
                                  saved: rutin.saved, today: RutinHub.today())
     }

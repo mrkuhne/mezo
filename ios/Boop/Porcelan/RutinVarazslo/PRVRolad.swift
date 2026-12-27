@@ -42,7 +42,7 @@ struct PRVChapterMarks: View {
     }
 }
 
-/// 1 · „Hogy állsz most?" What the profile holds, each row its editor (the Testadatok sheets of the new look).
+/// 1 · „Hogy állsz most?" What the profile holds, each row its editor (the Testadatok sheets).
 struct PRVRolad: View {
     @Environment(RTModel.self) private var d
     @State private var editor: TDEditor?

@@ -2,45 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// What the hero pill shows. `speaks` = the Forma check-in is done: the pill is *Boop elmondja* and the voice circle hides.
-struct MaiPill: Equatable { let glyph: String?, title: String, speaks: Bool }
-
-func lensPill(_ action: LensAction?) -> MaiPill {
-    guard let action else { return MaiPill(glyph: nil, title: MaiText.speak, speaks: true) }
-    return MaiPill(glyph: action.glyph, title: action.title, speaks: false)
-}
-
-/// Fuel's quick actions under the pills. Each one does its thing (B4): the composer open, the composer with a coffee
-/// already typed, or a glass of water straight onto the day.
-struct FuelChip: Equatable {
-    enum Action: Equatable { case compose, coffee, water(Int) }
-    let title, glyph: String
-    let action: Action
-}
-let fuelChips = [FuelChip(title: "Étel rögzítése", glyph: "bowl-cream", action: .compose),
-                 FuelChip(title: "Kávé", glyph: "drop-sky", action: .coffee),
-                 FuelChip(title: "Víz +250 ml", glyph: "drop-sky", action: .water(250))]
-
-/// Mozgás pill's long-press menu.
-func workoutMenu(sessionTitle: String?) -> [String] {
-    [sessionTitle.map { "Mai edzés · \($0)" } ?? "Mai edzés", "Futás", "Séta"]
-}
-
 /// The toast of an action that arrives in a later slice.
 func soonToast(_ what: String) -> String { "\(what) · hamarosan" }
-
-/// The short name of a lens action for its "hamarosan" toast.
-func soonName(_ kind: LensKind) -> String {
-    switch kind {
-    case .checkin: "Check-in"
-    case .eveningCheckin: "Esti check-in"
-    case .bedtime: "Emlékeztető"
-    case .windDown: "Esti levezetés"
-    case .workout: "Edzés"
-    case .photo: "Fotózás"
-    case .breath: "Légzés"
-    }
-}
 
 /// Fixed words of the Mai hero.
 enum MaiText {

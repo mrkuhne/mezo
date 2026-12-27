@@ -26,7 +26,7 @@ struct PCWideTests {
     }
 
     @Test func nothingWidensWhereTheRuleIsOff() {
-        #expect(PCWide.bleed(width: 362, screen: 0) == 0)       // a sheet, a cover, the old look
+        #expect(PCWide.bleed(width: 362, screen: 0) == 0)       // a sheet, a cover
         #expect(PCWide.bleed(width: nil, screen: screen) == 0)  // no width offered (an ideal-size pass)
         #expect(PCWide.bleed(width: .infinity, screen: screen) == 0)
         #expect(PCWide.bleed(width: screen, screen: screen) == 0)   // already at the edges

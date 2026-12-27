@@ -3,10 +3,9 @@ import BoopCore
 import BoopDesign
 
 /// ATLAS · Porcelán — the evening close, all of it (Átépítés 10 · Esti zárás, `mezo-r36n9.421.33`). `EsteView` is the
-/// shared door: with the switch on it shows this face over the same `EsteFlow` (same questions, same close, same outbox,
-/// the same recording logic, which stays in `EsteView`), so every entry — Ma's first steps, the old Ma's evening card and
-/// path row, the bedtime notification, the bell's evening card through the Napló, the Napló's evening row and a past
-/// evening's catch-up — lands here.
+/// shared door: it shows this face over `EsteFlow` (the questions, the close, the outbox; the recording logic stays in
+/// `EsteView`), so every entry — Ma's first steps, Ma's evening card and path row, the bedtime notification, the bell's
+/// evening card through the Napló, the Napló's evening row and a past evening's catch-up — lands here.
 ///
 /// A wizard of full-screen pages (owner, 2026-12-21: „négy külön full screen oldal, kicsit mint a wizard"): the evening
 /// questions (row 9's step page) → the day's goal (only when there is one) → the day's rating with *Mesélj* under it and

@@ -1,11 +1,5 @@
 import Foundation
 
-/// The three scenes of the Test tab, in their fixed order (owner 2026-12-10: Alvás, Súly, Testadatok — equal weight).
-enum TestScene: String, CaseIterable, Identifiable {
-    case sleep, weight, body
-    var id: String { rawValue }
-}
-
 /// What the Testadatok scene says, worked out from the store's plain values (mezo-r36n9.342).
 struct TestBodyScene: Equatable {
     /// „2 183" or „–" before the first day's energy arrives.

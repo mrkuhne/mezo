@@ -129,7 +129,7 @@ extension TechniqueSheet {
                         .accessibilityLabel("Tölt a videó") }
                 }
                 .frame(height: stageHeight(link))
-                // YouTube's player keeps its own corners, as on the old face.
+                // YouTube's player keeps its own corners.
                 if case .loading(true) = state.playback.state {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Lassan töltődik").font(PCFont.body).foregroundStyle(PC.ink)

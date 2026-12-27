@@ -3,7 +3,7 @@ import Testing
 import BoopCore
 @testable import Boop
 
-/// Átépítés 19: what the one-page closing says in the new look.
+/// Átépítés 19: what the one-page closing says.
 @MainActor
 struct PZarasFactsTests {
     let totals = [WorkoutTotal(value: 14, label: "szett"), WorkoutTotal(value: 141, label: "ismétlés"),

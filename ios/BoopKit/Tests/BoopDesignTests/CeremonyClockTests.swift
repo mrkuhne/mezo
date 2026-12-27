@@ -12,31 +12,9 @@ struct CeremonyClockTests {
         #expect(zip(lights, lights.dropFirst()).allSatisfy { $0 < $1 })
     }
 
-    /// A moment before its beat the star is still dark, even if a page hands over a negative age.
-    @MainActor @Test func aStarIsDarkBeforeItsBeat() {
-        #expect(!IgnitingStar(target: .full, size: 48, age: -0.1).lit)
-        #expect(!IgnitingStar(target: .full, size: 48, age: nil).lit)
-        #expect(!IgnitingStar(target: .outline, size: 48, age: 1).lit)
-        #expect(IgnitingStar(target: .full, size: 48, age: 0).lit)
-        #expect(IgnitingStar(target: .half, size: 48, age: 0.2).lit)
-    }
-
-    @Test func unearnedStarsNeverLight() {
-        #expect(CeremonyClock.workoutLights(2, stars: 3) != nil)
-        #expect(CeremonyClock.workoutLights(3, stars: 3) == nil)
-        #expect(CeremonyClock.workoutLights(4, stars: 3) == nil)
-        #expect(CeremonyClock.mealLights(3, stars: 3) == nil)
-    }
-
     @Test func oneStar() {
         #expect(close(CeremonyClock.workoutLights(0, stars: 0.5), 1.3))
         #expect(CeremonyClock.workoutLights(1, stars: 0.5) == nil)
-    }
-
-    @Test func mealLights() {
-        #expect(close(CeremonyClock.mealLights(0, stars: 5), 0.15))
-        #expect(close(CeremonyClock.mealLights(4, stars: 5), 0.8))
-        #expect(close(CeremonyClock.mealLights(0, stars: 1), 0.5))
     }
 
     @Test func rampStaysBetweenZeroAndOne() {

@@ -14,7 +14,7 @@ import UIKit
 
     /// Pure red, so the hue's own reach can be told from the blue-grey shade around it.
     @Test(arguments: [true, false]) func theDiscKeepsItsSize(lift: Bool) throws {
-        let image = try draw(PCSeatDisc(fill: .red, size: 40, look: true).environment(\.pcSeatLift, lift))
+        let image = try draw(PCSeatDisc(fill: .red, size: 40).environment(\.pcSeatLift, lift))
         let inside = try pixel(image, x: 26, y: 40), outside = try pixel(image, x: 16, y: 40), below = try pixel(image, x: 46, y: 62)
         #expect(inside.r > 200 && inside.a == 255)
         #expect(Int(outside.r) - Int(outside.b) < 20)      // no red past the disc's edge
@@ -38,13 +38,6 @@ import UIKit
         #expect(lift { r in PCWell { r } } == false)
         #expect(lift { r in PCWell { PCTile { r } } } == true)
         #expect(lift { r in PCWell { PCTray { r } } } == true)
-    }
-
-    @Test func withTheNewLookOffItIsTheFlatDisc() throws {
-        let image = try draw(PCSeatDisc(fill: .red, size: 40, look: false))
-        let light = try pixel(image, x: 30, y: 28), shade = try pixel(image, x: 50, y: 52), below = try pixel(image, x: 46, y: 62)
-        #expect(light == shade && light.a == 255)          // no grading from corner to corner
-        #expect(below.a == 0)
     }
 
     /// The disc in the middle of an 80 by 80 picture, one pixel to a point.

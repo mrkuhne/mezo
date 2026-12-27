@@ -49,18 +49,3 @@ struct EnergyCurveGeometryTests {
         #expect(snapshotSleep(minutes: nil) == "—")
     }
 }
-
-@Test @MainActor func ritmusPartsRenderAtAccessibilitySize() {
-    let dots = [EnergyCurveDot(id: UUID(), hour: 7.3, energy: 7, pending: false),
-                EnergyCurveDot(id: UUID(), hour: 16, energy: 5, pending: true)]
-    #expect(render(EnergyCurveCard(title: "AZ ENERGIÁD MA", predicted: Array(repeating: 0.6, count: 19), dots: dots, now: 16.05,
-                                   selected: .constant(dots[1].id)).dynamicTypeSize(.accessibility3), width: 360, height: 260) != nil)
-    #expect(render(CheckInDetail(heading: "DÉLUTÁN · 16:02", pending: true,
-                                 answers: [.init(label: "Energia", value: "5"), .init(label: "Hangulat", value: nil)],
-                                 note: "Leeresztettem.", snapshot: CheckInSnapshotFigures(hr: 78))
-        .dynamicTypeSize(.accessibility3), width: 360, height: 360) != nil)
-    #expect(render(OfflineChip().dynamicTypeSize(.accessibility3), width: 360, height: 80) != nil)
-    #expect(render(VoiceRecorderRow(phase: .idle, prompt: "Mondj hozzá egy mondatot", onMic: {}, onTyped: { _ in }), width: 360, height: 160) != nil)
-    #expect(render(VoiceRecorderRow(phase: .saved(text: nil, typed: false), prompt: "x", onMic: {}, onTyped: { _ in }), width: 360, height: 160) != nil)
-    #expect(render(LevelRow(palette: Hue.mozgas.orb, value: 4, motion: OrbMotion(), onPick: { _ in }), width: 360, height: 60) != nil)
-}

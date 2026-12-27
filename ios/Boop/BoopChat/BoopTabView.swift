@@ -2,59 +2,6 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// How one server chip reads in the "Boop látja · most" strip: a glyph, a headline and a quiet second line. Every word
-/// of the server's chip shows — the label always leads; a short value joins it in the headline ("Alvás 6ó 10p"), a
-/// phrase goes to the second line before the sub ("Naptár" / "még 2 esemény · következő 14:00").
-struct ChipFace: Equatable {
-    let glyph: String, title: String, sub: String
-
-    /// The new look's SF Symbol for the glyph (S6).
-    var symbol: String {
-        switch glyph {
-        case "moon-cream": "moon.fill"
-        case "ball-sun": "sportscourt.fill"
-        case "dumbbell-ink": "dumbbell.fill"
-        case "pen-sun": "checkmark.bubble.fill"
-        case "bowl-cream": "fork.knife"
-        case "star-sun": "star.fill"
-        case "clock-ink": "calendar"
-        default: "sparkles"
-        }
-    }
-
-    /// The chip's own hue (§12.2 tint + the drawn icon's colour): the score or area it is about.
-    var hue: Color {
-        switch glyph {
-        case "moon-cream": VK.alvas2
-        case "ball-sun", "dumbbell-ink": VK.terheles
-        case "bowl-cream": VKHue.kaja.strong
-        case "pen-sun": VK.regen
-        case "star-sun": VK.terheles2
-        default: VK.ink2
-        }
-    }
-
-    init(glyph: String, title: String, sub: String) { self.glyph = glyph; self.title = title; self.sub = sub }
-
-    init(_ chip: DayChip) {
-        glyph = switch chip.key {
-        case "sleep": "moon-cream"
-        case "session": chip.label.hasPrefix("Röpi") ? "ball-sun" : "dumbbell-ink"
-        case "checkins": "pen-sun"
-        case "fuel": "bowl-cream"
-        case "goal": "star-sun"
-        case "calendar": "clock-ink"
-        default: "spark-cream"
-        }
-        switch chip.key {
-        case "checkins", "goal", "calendar":
-            title = chip.label; sub = [chip.value, chip.sub].compactMap { $0 }.joined(separator: " · ")
-        default:
-            title = "\(chip.label) \(chip.value)"; sub = chip.sub ?? ""
-        }
-    }
-}
-
 /// Boop's chat (mezo-r36n9.18, "Az egy AI" slice 1, spike round 3): the day's own conversation by default, separate
 /// threads from the list, Napszem beside the conversation's name, answers streaming in word by word with what Boop
 /// looked up, remembered and knows about him, his reaction, suggested next questions above the composer, the answer
@@ -110,9 +57,8 @@ struct BoopTabView: View {
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
 
     private var chat: ChatStore2? { ritmus?.chatStore }
-    /// Átépítés 2 (`mezo-r36n9.421.15`): with the new look's door open the frame draws its Porcelán parts
-    /// (`ios/Boop/Porcelan/Chat/`); every state, action and presentation below stays the one shared logic.
-    private var porcelain: Bool { PChatDoor.open }
+    /// The frame draws the parts in `ios/Boop/Porcelan/Chat/` (`mezo-r36n9.421.15`); every state, action and
+    /// presentation below is the logic here.
 
     @Environment(LearningPauseStore.self) private var learningPause: LearningPauseStore?
     /// Room under the top bar; the „Most ne tanulj” strip needs more.
@@ -125,10 +71,8 @@ struct BoopTabView: View {
                     VStack(alignment: .leading, spacing: 18) {
                         if let chat {
                             if chat.messages.isEmpty {
-                                if porcelain {
-                                    PChatEmpty(greeting: Self.greeting(Date()), drafting: chat.draftingThread,
-                                               questions: chat.readyQuestions, busy: chat.answering) { q in Task { await ask(q) } }
-                                } else { empty(chat) }
+                                PChatEmpty(greeting: Self.greeting(Date()), drafting: chat.draftingThread,
+                                           questions: chat.readyQuestions, busy: chat.answering) { q in Task { await ask(q) } }
                             } else { conversation(chat) }
                         }
                         Color.clear.frame(height: composerRoom).id("end")
@@ -164,15 +108,11 @@ struct BoopTabView: View {
                 }
                 .refreshable { await chat?.refresh() }
                 .background {
-                    if porcelain { PCGround(lean: .pale).ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
+                    PCGround(lean: .pale).ignoresSafeArea()
                 }
                 .overlay(alignment: .top) {
                     Group {
-                        if porcelain {
-                            VStack(spacing: 6) { porcelainTopBar; PChatPauseStrip().padding(.horizontal, 16) }
-                        } else {
-                            VStack(spacing: 6) { topBar; TudasPauseStrip().padding(.horizontal, 16) }   // „Most ne tanulj” (mezo-r36n9.319)
-                        }
+                        VStack(spacing: 6) { porcelainTopBar; PChatPauseStrip().padding(.horizontal, 16) }
                     }
                     .task { await learningPause?.load() }
                 }
@@ -197,35 +137,21 @@ struct BoopTabView: View {
                 }
             }
             VStack(spacing: 8) {
-                if porcelain {
-                    if chat?.hasQueued == true { PChatOfflineLine(text: Self.offlineLine) }
-                    PChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
-                                  followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording,
-                                  transcribing: transcribing, micAvailable: micAvailable, micUsable: ritmus?.recorder != nil,
-                                  typing: $typing, onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic,
-                                  onPlus: { attachOpen = true }, photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
-                                  file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
-                } else {
-                if chat?.hasQueued == true { OfflineChip(Self.offlineLine) }
-                ChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
-                             followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording, transcribing: transcribing,
-                             micAvailable: micAvailable, micUsable: ritmus?.recorder != nil, typing: $typing,
-                             onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic, onPlus: { attachOpen = true },
-                             photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
-                             file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
-                }
+                if chat?.hasQueued == true { PChatOfflineLine(text: Self.offlineLine) }
+                PChatComposer(input: $input, modeOpen: $modeOpen, mode: chat?.mode ?? .adaptive, followUps: followUps,
+                              followUpsShown: followUpScroll.shown, busy: chat?.answering == true, recording: recording,
+                              transcribing: transcribing, micAvailable: micAvailable, micUsable: ritmus?.recorder != nil,
+                              typing: $typing, onSend: send, onAsk: { q in Task { await ask(q) } }, onMic: mic,
+                              onPlus: { attachOpen = true }, photos: photos.map(\.image), onRemovePhoto: { photos.remove(at: $0) },
+                              file: file.map(ChatFileShown.init), onRemoveFile: { file = nil })
             }
             .keepsKeyboard()
             .padding(.bottom, typing ? 8 : 20)
             .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9), value: followUps)
             if modeOpen, let chat {
-                if porcelain {
-                    PChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
-                } else {
-                    ChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
-                }
+                PChatModeMenu(mode: chat.mode, onPick: { chat.mode = $0; modeOpen = false }, onClose: { modeOpen = false })
             }
-            if drawer, let chat, porcelain {
+            if drawer, let chat {
                 PChatDrawer(threads: chat.threads, openId: chat.thread?.id,
                             search: { [chat] q in try await chat.search(q) },
                             onOpen: { t in close { Task { await chat.open(t.id) } } },
@@ -261,14 +187,9 @@ struct BoopTabView: View {
             let onCamera: (() -> Void)? = PhotoCapture.cameraAvailable && photos.count < ChatPhotoPrep.maxPerQuestion
                 ? { attachOpen = false; cameraOpen = true } : nil
             let onGallery = { attachOpen = false; if roomForPhotos > 0 { galleryOpen = true } else { toast = Self.photoLimitLine } }
-            if porcelain {
-                PChatAttachSheet(onCamera: onCamera, onGallery: onGallery, onFile: { attachOpen = false; fileImporterOpen = true },
-                                 onMeal: { attachOpen = false; openCapture() })
-                    .pcSheetStyle([.height(PChatAttachSheet.height(camera: onCamera != nil))])
-            } else {
-                ChatAttachSheet(onCamera: onCamera, onGallery: onGallery, onFile: { attachOpen = false; fileImporterOpen = true },
-                                onMeal: { attachOpen = false; openCapture() })
-            }
+            PChatAttachSheet(onCamera: onCamera, onGallery: onGallery, onFile: { attachOpen = false; fileImporterOpen = true },
+                             onMeal: { attachOpen = false; openCapture() })
+                .pcSheetStyle([.height(PChatAttachSheet.height(camera: onCamera != nil))])
         }
         .fullScreenCover(isPresented: $cameraOpen) {
             CameraPicker(onPick: { data in cameraOpen = false; addPhotos([data]) }, onCancel: { cameraOpen = false })
@@ -293,10 +214,8 @@ struct BoopTabView: View {
             ChatPhotoViewer(photos: v.photos, index: v.index) { viewer = nil }
         }
         .sheet(isPresented: $settings) {
-            if let chat, porcelain {
+            if let chat {
                 PChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.pcSheetStyle([.large])
-            } else if let chat {
-                ChatSettingsSheet(preferences: chat.preferences) { p in Task { await chat.save(p) } }.vkSheetStyle([.large])
             }
         }
         .nkToast($toast)
@@ -366,38 +285,6 @@ struct BoopTabView: View {
 
     // MARK: - Top bar
 
-    private var topBar: some View {
-        HStack(spacing: 8) {
-            if let onBack { round("chevron.left", "Vissza") { onBack() } }
-            round("line.3.horizontal", "Beszélgetések") {
-                withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true }
-            }
-            Spacer()
-            HStack(spacing: 9) {
-                VKBoopFace(size: 28, thinking: chat?.answering == true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
-                    Text(subtitle).font(.caption2).foregroundStyle(VK.ink3).lineLimit(1)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            Spacer()
-            round("square.and.pencil", "Új beszélgetés") { chat?.newThread() }
-                .disabled(chat?.answering == true).opacity(chat?.answering == true ? 0.4 : 1)
-            if onBack != nil { Color.clear.frame(width: 44, height: 44) }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
-        // the conversation fades out under the bar instead of running into its buttons
-        .background {
-            LinearGradient(stops: [.init(color: VK.ground, location: 0), .init(color: VK.ground, location: 0.7),
-                                   .init(color: VK.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
-        }
-    }
-
     private var porcelainTopBar: some View {
         PChatTopBar(title: title, thinking: chat?.answering == true, onBack: onBack.map { back in { back() } },
                     onThreads: { withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true } },
@@ -405,20 +292,10 @@ struct BoopTabView: View {
     }
 
     private var title: String {
-        guard let chat else { return porcelain ? "Atlas" : "Boop" }
+        guard let chat else { return "Atlas" }
         if chat.draftingThread { return "Új beszélgetés" }
         guard let t = chat.thread else { return "Ma" }
         return ChatStore2Title.shown(t)
-    }
-
-    private var subtitle: String { chat?.answering == true ? "Boop gondolkodik…" : ChatStore2Title.todayLong }
-
-    private func round(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PCSymbol(symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
-                .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
-        }
-        .buttonStyle(.plain).accessibilityLabel(label)
     }
 
     // MARK: - Empty
@@ -541,10 +418,10 @@ struct BoopTabView: View {
         ForEach(chat.messages) { m in
             Group {
             if m.mine {
-                if porcelain { porcelainMine(m, chat) } else { mine(m, chat) }
+                porcelainMine(m, chat)
             } else if m.state == .streaming {
-                if porcelain { PChatRichText(text: m.text, cursor: true) } else { streaming(m.text) }
-            } else if porcelain {
+                PChatRichText(text: m.text, cursor: true)
+            } else {
                 PChatAnswer(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
                             learned: chat.turnMemory[m.id], cards: cards(m, chat).map(PChatActionCards.init),
                             onReact: { r in Task { await chat.react(r, to: m.id) } },
@@ -556,30 +433,18 @@ struct BoopTabView: View {
                             deepening: chat.deepening == m.id,
                             deepNote: m.id == newestAnswer ? deepNote : nil)
                     .transition(.opacity)
-            } else {
-                ChatAnswerView(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
-                               learned: chat.turnMemory[m.id], cards: cards(m, chat),
-                               onReact: { r in Task { await chat.react(r, to: m.id) } },
-                               onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
-                               onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },
-                               onUndo: { item in Task { await chat.undo(item, answerId: m.id) } },
-                               onRetry: { retry(m.id) },
-                               onDeepen: { Task { await chat.deepen(messageId: m.id) } },
-                               deepening: chat.deepening == m.id,
-                               deepNote: m.id == newestAnswer ? deepNote : nil)
-                    .transition(.opacity)
             }
             }
             .id(m.id)
             .background {
                 if highlighted == m.id {
-                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(porcelain ? PC.actionSoft : VK.terheles.opacity(0.16))
+                    RoundedRectangle(cornerRadius: 16, style: .continuous).fill(PC.actionSoft)
                         .padding(-6).transition(.opacity)
                 }
             }
         }
         if chat.answering, chat.messages.last?.state != .streaming {
-            if porcelain { PChatLookingUp(names: chat.lookingUp) } else { lookingUp(chat.lookingUp) }
+            PChatLookingUp(names: chat.lookingUp)
         }
     }
 
@@ -640,8 +505,7 @@ struct BoopTabView: View {
             if !m.photos.isEmpty {
                 HStack {
                     Spacer(minLength: 50)
-                    ChatBubblePhotos(ids: m.photos, cache: chat.photos, onOpen: { shown, i in viewer = PhotoViewing(photos: shown, index: i) },
-                                     porcelain: true)
+                    ChatBubblePhotos(ids: m.photos, cache: chat.photos, onOpen: { shown, i in viewer = PhotoViewing(photos: shown, index: i) })
                 }
             }
             if !m.text.isEmpty { PChatMine(text: m.text) }
@@ -664,10 +528,6 @@ struct BoopTabView: View {
         .padding(.horizontal, 12).padding(.vertical, 9)
         .background { VKCardBackground(radius: 14) }
         .accessibilityElement(children: .combine)
-    }
-
-    private func streaming(_ text: String) -> some View {
-        ChatRichText(text: text, cursor: true)
     }
 
     // MARK: - Asking
@@ -778,7 +638,6 @@ enum ChatStore2Title {
         return f.string(from: Date())
     }
 }
-
 
 /// The photos open full screen, and which one.
 struct PhotoViewing: Identifiable {

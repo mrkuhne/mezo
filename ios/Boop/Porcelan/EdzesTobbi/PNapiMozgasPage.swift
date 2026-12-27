@@ -2,17 +2,17 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — „Aznapi mozgás" (Átépítés 17b, `mezo-r36n9.421.75`): `NapiMozgasPage`'s new face.
+// ATLAS · Porcelán — „Aznapi mozgás" (Átépítés 17b, `mezo-r36n9.421.75`): `NapiMozgasPage`'s face.
 //
 // A chart-and-facts page. In front: the day on the one rose card (the date, three facts in a line each, the two loads as
 // bars), then one raised card per workout with its values, the muscles, and what the day meant for eating. Each workout
 // opens its own page (`PNapiMozgasBlockPage`), built from the closing page's parts (row 19, #300), where its records,
-// the last time, the exercises and the heart live. The week strip is gone as on every page of the new look (#267): the
+// the last time, the exercises and the heart live. There is no week strip, as on the other pages (#267): the
 // head's calendar picks the day. How the loads are counted sits behind the „i".
 //
-// One store with the old face (`NapiMozgasStore`): the cached day at once, the fresh read behind it.
+// The store is `NapiMozgasStore`: the cached day at once, the fresh read behind it.
 
-/// The store-bound page: what `NapiMozgasPage` shows with the switch on.
+/// The store-bound page: what `NapiMozgasPage` shows.
 struct PNapiMozgasPage: View {
     let store: NapiMozgasStore
     let marks: Set<String>

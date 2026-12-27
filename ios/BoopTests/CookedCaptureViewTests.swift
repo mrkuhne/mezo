@@ -22,7 +22,7 @@ struct CookedCaptureViewTests {
         #expect(d.lines.map(\.state) == [.matched, .matched, .confirm, .confirm, .missing, .missing])
         #expect(d.lines.allSatisfy { $0.sourceText?.isEmpty == false })
         let review = RecipeReview(draft: d)
-        #expect(review.toReviewCount == 2 && review.unmatchedLeftOut.count == 2)
+        #expect(review.pendingConfirmation.count == 2 && review.unmatchedLeftOut.count == 2)
         #expect(review.lines[2].line.alternatives.count == 2)
     }
 

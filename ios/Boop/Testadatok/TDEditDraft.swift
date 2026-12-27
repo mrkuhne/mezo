@@ -2,8 +2,8 @@ import Foundation
 import BoopCore
 
 // Testadatok és célok (`mezo-r36n9.288.29`, Átépítés 25 `mezo-r36n9.421.31`): what a body-value editor starts from and
-// what its save sends. One pure value shared by both looks' sheets (`TDEditSheet`, `PTDEditSheet`), so the defaults,
-// the rounding and the payload can never drift apart.
+// what its save sends. One pure value behind `PTDEditSheet`, so the defaults, the rounding and the payload are in one
+// place.
 
 /// The editable body values of one sheet: filled from the profile (or a recent Apple Health body fat), turned into
 /// the one `TDProfileEdit` the editor saves.

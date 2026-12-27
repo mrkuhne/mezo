@@ -60,55 +60,7 @@ extension EnvironmentValues {
 /// The global "+": everything the web app's quick log could record, on one sheet (owner 2026-11-24, `mezo-r36n9.154`).
 /// The meal chips open the composer (B4); the nine doors below are the web's nine plus the cash expense (Pénz L5):
 /// Check-in opens its cover, "Edzés indítása" opens the Edzés room, the rest are the quick log's own sheets.
-struct CaptureSheet: View {
-    let onPick: (CapturePick) -> Void
-
-    var body: some View {
-        // A floating panel over the „+" (owner 2026-12-07): no head, no text line — one card of icon buttons with their
-        // names, the meal entrances first, then the quick doors. Free-text meals start from „Szöveg".
-        VStack(alignment: .leading, spacing: 14) {
-            groupLabel("Étkezés")
-            grid(Self.foodChips.map { ($0.title, $0.pick) })
-            Rectangle().fill(VK.hairline).frame(height: 1)
-            groupLabel("Gyors rögzítés")
-            grid(Self.doors.map { ($0.title, $0.pick) })
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            let shape = RoundedRectangle(cornerRadius: 30, style: .continuous)
-            shape.fill(VK.ground.opacity(0.55)).glassEffect(.regular, in: shape)
-                .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.18), .white.opacity(0.04)],
-                                                           startPoint: .top, endPoint: .bottom), lineWidth: 1))
-                .shadow(color: VK.shade(0.45), radius: 30, y: 12)
-        }
-    }
-
-    private func groupLabel(_ text: String) -> some View {
-        Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
-    }
-
-    /// Four to a row; each button is the drawn icon and the name under it.
-    private func grid(_ items: [(title: String, pick: CapturePick)]) -> some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6, alignment: .top), count: 4), spacing: 14) {
-            ForEach(items, id: \.title) { item in iconButton(item.title, item.pick) }
-        }
-    }
-
-    private func iconButton(_ title: String, _ pick: CapturePick) -> some View {
-        Button { onPick(pick) } label: {
-            VStack(spacing: 7) {
-                VKGlyphDisc(icon: Self.icon(pick), hue: Self.hue(pick), size: 50, art: Self.art(pick))
-                Text(title).font(.caption.weight(.semibold)).foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center).lineLimit(2).minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(Self.doors.first { $0.pick == pick }.map { "\($0.title) · \($0.sub)" } ?? title)
-    }
+enum CaptureSheet {
 
     /// The meal chips on the sheet: the core only (spec §5.8, `mezo-r36n9.288.3`) — Recept and Kamra belong to a
     /// hidden area and wait in `allFoodChips`.
@@ -140,7 +92,7 @@ struct CaptureSheet: View {
         ("bell-cream", "Emlékeztető", "bármire", .reminder),
     ]
 
-    /// The new look's glyph for a pick (SF Symbols, filled — spec §11).
+    /// The glyph for a pick (SF Symbols, filled — spec §11).
     static func icon(_ pick: CapturePick) -> String {
         switch pick {
         case .meal(let e, _):
@@ -206,23 +158,3 @@ struct CaptureSheet: View {
     }
 }
 
-/// The „+" panel as a layer of the shell (owner 2026-12-07): a dimmed ground that closes it on a tap, the panel rising
-/// from the „+" in the bottom-right corner. Reduced motion: a fade only. VoiceOver: modal, the escape gesture closes.
-struct CapturePanel: View {
-    let onPick: (CapturePick) -> Void
-    let onClose: () -> Void
-
-    var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Color.black.opacity(0.45).ignoresSafeArea()
-                .onTapGesture(perform: onClose)
-                .accessibilityLabel("Bezárom")
-                .accessibilityAddTraits(.isButton)
-            CaptureSheet(onPick: onPick)
-                .padding(.horizontal, 16)
-                .padding(.bottom, 92)   // above the bottom bar and its „+"
-                .accessibilityAddTraits(.isModal)
-                .accessibilityAction(.escape, onClose)
-        }
-    }
-}

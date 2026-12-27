@@ -12,22 +12,6 @@ extension PCHue {
 
 // MARK: - Readings
 
-/// A short row of ticks filled to a fraction.
-struct PEtelTicks: View {
-    let fraction: Double
-    var color: Color = PC.recovery
-    var count = 22
-    var body: some View {
-        let on = min(max(fraction, 0), 1) * Double(count)
-        HStack(spacing: 2) {
-            ForEach(0..<count, id: \.self) { i in
-                Capsule().fill(Double(i) < on ? color : PC.ink3.opacity(0.2)).frame(height: 10)
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
 /// Net energy on a −1500…+1500 scale: cool for a deficit, warm for a surplus, a bead where the day stands.
 struct PEtelNetScale: View {
     let net: Double

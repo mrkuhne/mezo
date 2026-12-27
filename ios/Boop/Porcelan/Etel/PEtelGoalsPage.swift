@@ -11,13 +11,10 @@ struct PEtelGoalsPage: View {
     let onSet: (String, Double?) async -> Bool
     @State private var editing: KVGoal?
 
-    /// Goals and limits are set in the Rutin while it is on (spec §7), as on the old page.
-    private var inRutin: Bool { RutinFeature.enabled }
-
     var body: some View {
         PEtelBackPage(title: "Étel-célok", scene: "cel", onClose: onClose) {
             Text("A célokat a korod, a súlyod és az edzésnapjaid alapján számoljuk az európai ajánlásból."
-                 + (inRutin ? " A Rutinban módosítod őket." : " Bármelyiket átírhatod."))
+                 + (" A Rutinban módosítod őket."))
                 .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true).lineSpacing(2)
             group("Energia és makrók", model.goalsEnergy)
             group("Érd el", model.goalsTarget)
@@ -41,11 +38,7 @@ struct PEtelGoalsPage: View {
         if !goals.isEmpty {
             VStack(alignment: .leading, spacing: 14) {
                 PCGroupHead(title)
-                if inRutin {
-                    PCWell(padding: 0, radius: PC.tileRadius) { rows(goals) }
-                } else {
-                    PCTray { rows(goals) }
-                }
+                PCWell(padding: 0, radius: PC.tileRadius) { rows(goals) }
             }
         }
     }
@@ -63,9 +56,6 @@ struct PEtelGoalsPage: View {
                     }
                     .accessibilityElement(children: .combine)
                     .accessibilityHint(g.own ? "" : "Automatikusan számolva")
-                    if !inRutin {
-                        PCRoundButton("pencil", label: "\(g.name) célját átírom", size: 38) { editing = g }
-                    }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 12)
             }

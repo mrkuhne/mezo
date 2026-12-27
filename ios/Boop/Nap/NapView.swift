@@ -80,10 +80,10 @@ struct NapView: View {
                             // Súly's room (mezo-r36n9.158): the season's weight course, the trend and the weigh-ins.
                             SulyRoom()
                         } else if hue == .sport {
-                            // mezo-r36n9.203; the Porcelán face with the „Új kinézet" switch on (row 23, mezo-r36n9.421.21)
-                            if PorcelanLook.on { PSportPage() } else { SportRoom() }
+                            // mezo-r36n9.203; the Porcelán Sport page (row 23, mezo-r36n9.421.21)
+                            PSportPage()
                         } else if hue == .alvas {
-                            // Alvás's room in the new look (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
+                            // Alvás's room (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
                             AlvasRoom(brief: morning.brief ?? brief, ctx: ctx) { sheet = DetailSheet($0) }
                         } else {
                             AreaRoom(hue: hue, brief: morning.brief ?? brief, store: morning, ctx: ctx, desk: desk) { sheet = DetailSheet($0) }
@@ -136,70 +136,19 @@ struct NapView: View {
         return nil
     }
 
-    /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
+    /// Not connected, syncing, learning, offline, loading or a failed brief (S6 `mezo-r36n9.288.10`):
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
     @ViewBuilder private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
-        if PorcelanLook.on {
-            // Every room this container hosts waits in the Porcelán frame (Edzés first, `mezo-r36n9.438`; all of
-            // them since the Zárás, Z2).
-            PRoomWaiting(tab: initialRoom == .mozgas ? .edzes : .ma, copy: copy, progress: s.syncFraction, offline: offline,
-                         onHome: onHome == nil ? nil : { onHome?() }, onAction: onAction) {
-                if let link { ConnectCard(link: link) { connecting = true } }
-                if s == .noCalendar {
-                    PRoomNote(symbol: "calendar", title: "A naptárad még üres nálam",
-                              line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
-                }
+        // Every room this container hosts waits in the Porcelán frame (Edzés first, `mezo-r36n9.438`; all of
+        // them since the Zárás, Z2).
+        PRoomWaiting(tab: initialRoom == .mozgas ? .edzes : .ma, copy: copy, progress: s.syncFraction, offline: offline,
+                     onHome: onHome == nil ? nil : { onHome?() }, onAction: onAction) {
+            if let link { ConnectCard(link: link) { connecting = true } }
+            if s == .noCalendar {
+                PRoomNote(symbol: "calendar", title: "A naptárad még üres nálam",
+                          line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
             }
-        } else {
-        ScrollView {
-            VStack(spacing: VK.gap) {
-                VStack(spacing: 14) {
-                    HStack {
-                        if let onHome { VKRoundButton("chevron.left", label: "Vissza") { onHome() } }
-                        Spacer()
-                        VKRoundButton("person.crop.circle", label: "A fiókod", action: openAccount)
-                    }
-                    .padding(.top, 8)
-                    ZStack {
-                        VKRing(spec: VKRingSpec(value: s.syncFraction, hue: .neutral), size: 150, stroke: 12, sweeps: false)
-                        VStack(spacing: 2) {
-                            Text(copy.orb).font(.system(.largeTitle, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink)
-                                .monospacedDigit().minimumScaleFactor(0.6).lineLimit(1)
-                            if let c = copy.orbCaption { Text(c).font(.footnote).foregroundStyle(VK.ink2) }
-                        }
-                        .frame(width: 110)
-                    }
-                    .opacity(offline ? 0.6 : 1)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel([copy.orb == "–" ? nil : copy.orb, copy.orbCaption].compactMap { $0 }.joined(separator: " "))
-                    .accessibilityHidden(copy.orb == "–")
-                    Text(vkSentence(copy.caps)).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                    Text(copy.title).font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink).multilineTextAlignment(.center)
-                        .minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
-                    Text(copy.sentence).font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let action = copy.action {
-                        VKButton(action, action: onAction).frame(maxWidth: 280).padding(.top, 4)
-                    }
-                }
-                .padding(.horizontal, 20).padding(.bottom, 28)
-                .frame(maxWidth: .infinity)
-                .background { VKHeroPanel(tone: .nodata) }
-                VStack(spacing: 12) {
-                    if let link { ConnectCard(link: link) { connecting = true } }
-                    if s == .noCalendar {
-                        VKNote(icon: "calendar", title: "A naptárad még üres nálam",
-                               line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
-                    }
-                }
-                .padding(.horizontal, 16)
-            }
-            .padding(.bottom, 120)
-        }
-        .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
-        .vkScheme()
         }
     }
 

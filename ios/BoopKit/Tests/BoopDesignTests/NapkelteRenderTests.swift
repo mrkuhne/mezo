@@ -57,36 +57,8 @@ func pixel(_ img: UIImage, x: Int, y: Int) -> (Int, Int, Int)? {
     #expect(render(Text("x").padding().nkGlass(), width: 200, height: 100) != nil)
 }
 
-@Test @MainActor func tabStripRendersAtAccessibilitySize() {
-    #expect(render(NKTabStrip(tabs: ["Mai", "A napom", "Beszélgetés", "Rutin"], selected: .constant("Mai"), dot: "A napom")
-        .dynamicTypeSize(.accessibility3), width: 390, height: 60) != nil)
-}
-
-@Test @MainActor func flowFrameRenders() {
-    #expect(render(NKFlowFrame(hue: .alvas, crumb: "Egészség és naptár", eyebrow: "Kössük össze", title: "Egészség és naptár",
-                               sub: "Ebből tudom, milyen napod lesz.", onBack: {}) { Text("x") }, height: 800) != nil)
-}
-
-@Test @MainActor func tabPageRenders() {
-    #expect(render(NKTabPage(hue: .forma, heroHeight: 500, compact: nil) { Text("hero") } content: { Text("body") }, height: 800) != nil)
-}
-
 @Test @MainActor func boopCardRenders() {
     #expect(render(NKBoopCard(pre: "A csapat üzenőfala ", em: "ide költözik", post: ".", action: "Megnyitom") {}, height: 200) != nil)
-}
-
-@Test @MainActor func glassFieldShowsItsProblem() {
-    #expect(render(NKField("Meghívókód", text: .constant("BOOP-7Q2K"), kind: .code, problem: "Ezt a kódot már felhasználták."), height: 120) != nil)
-    #expect(render(NKField("Jelszó", text: .constant("x"), kind: .password).dynamicTypeSize(.accessibility3), height: 140) != nil)
-}
-
-@Test @MainActor func skyScreenRenders() {
-    #expect(render(NKSkyScreen(hue: .forma, onBack: nil) { Text("Jó újra látni") }, height: 800) != nil)
-}
-
-@Test @MainActor func rowWithTagsRenders() {
-    #expect(render(NKRow(glyph: "heart-cream", title: "Apple Egészség",
-                         tags: [NKTag("alvás, mozgás, pulzus"), NKTag("nincs engedély", warn: true)], chevron: true), height: 90) != nil)
 }
 
 @MainActor private func naturalWidth<V: View>(_ v: V) -> CGFloat {
@@ -101,9 +73,4 @@ func pixel(_ img: UIImage, x: Int, y: Int) -> (Int, Int, Int)? {
         let big = naturalWidth(Text("Jó napod lesz").nkFont(17, design: design).dynamicTypeSize(.accessibility3))
         #expect(big > small * 1.3, "design \(design): \(small) → \(big)")
     }
-}
-
-/// The barless home's floating „+" (`mezo-r36n9.196`).
-@Test @MainActor func floatingPlusRenders() {
-    #expect(render(NKFloatingPlus(raised: true) {}, height: 140) != nil)
 }

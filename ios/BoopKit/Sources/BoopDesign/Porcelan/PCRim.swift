@@ -14,25 +14,20 @@ public extension EnvironmentValues {
 
 /// The disc under a round icon, in the icon's soft hue. Light comes from the upper left: the edge catches it there and
 /// turns to blue-grey shade at the lower right, the face is graded the same way. The cast shadow is a radial gradient,
-/// not a blur, so a scrolling list pays for a few plain fills only. With the new look off it is the flat disc.
+/// not a blur, so a scrolling list pays for a few plain fills only.
 ///
 /// For icons only: rings, charts, status dots, number badges and faces (an initial, the Atlas mark) stay as they are,
 /// and a round button already has its own raised surface (`PCRoundButton`).
 public struct PCSeatDisc: View {
     let fill: Color
     let size: CGFloat
-    let look: Bool
     @Environment(\.pcSeatLift) private var lift
     @Environment(\.pcSkin) private var skin
-    public init(fill: Color, size: CGFloat, look: Bool = PCLook.on) {
-        self.fill = fill; self.size = size; self.look = look
+    public init(fill: Color, size: CGFloat) {
+        self.fill = fill; self.size = size
     }
 
     public var body: some View {
-        if look { bevelled } else { Circle().fill(fill).frame(width: size, height: size) }
-    }
-
-    private var bevelled: some View {
         ZStack {
             if lift { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
             Circle().fill(fill)

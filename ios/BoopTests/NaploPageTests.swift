@@ -11,21 +11,6 @@ struct NaploPageTests {
         LedgerCheckIn(id: UUID(), slot: "\(h):\(m)", capturedAt: at(h, m), values: values)
     }
 
-    @Test func noCheckInMeansNoCard() {
-        #expect(NaploCheckinSummary([]) == nil)
-        #expect(NaploCheckinSummary([checkIn(9, 0, ["craving": 3])]) == nil)
-    }
-
-    @Test func eachItemTakesItsNewestAnswer() throws {
-        let s = try #require(NaploCheckinSummary([
-            checkIn(8, 0, ["energy": 6, "mood": 7, "stress": 3, "body": 6, "mental": 5]),
-            checkIn(14, 10, ["energy": 4, "stress": 8]),
-        ]))
-        #expect(s.time == at(14, 10))
-        #expect(s.count == 2)
-        #expect(s.items.map(\.value) == [4, 7, 8, 6, 5])
-        #expect(s.items.first { $0.id == "stress" }?.higherIsWorse == true)
-    }
 }
 
 /// The Napló's week strip (`mezo-r36n9.288.9`): the week of the chosen day, marks, and moving by weeks.

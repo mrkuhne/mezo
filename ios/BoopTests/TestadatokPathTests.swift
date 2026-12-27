@@ -5,28 +5,6 @@ import BoopCore
 
 /// The guided setup's route, the one-time nudge and reading the tempo back from a season draft (`mezo-r36n9.288.29`).
 struct TestadatokPathTests {
-    @Test func fullPathHasEightStepsAndTartasSkipsTempo() {
-        #expect(TDWizardPath(first: 1, maintain: false).steps == [1, 2, 3, 4, 5, 6, 7, 8])
-        let keep = TDWizardPath(first: 1, maintain: true)
-        #expect(keep.steps == [1, 2, 3, 4, 5, 7, 8])
-        #expect(keep.next(after: 5) == 7)
-        #expect(keep.back(from: 7) == 5)
-        #expect(keep.position(of: 7) == (index: 6, count: 7))
-    }
-
-    @Test func afterOnboardingThePathStartsAtStepFourAndNeverGoesBackBeforeIt() {
-        let path = TDWizardPath(first: 4, maintain: false)
-        #expect(path.steps == [4, 5, 6, 7, 8])
-        #expect(path.back(from: 4) == nil)
-        #expect(path.next(after: 8) == nil)
-        #expect(path.position(of: 4) == (index: 1, count: 5))
-    }
-
-    @Test func tempoAfterSwitchingToTartasLandsOnTheNextStep() {
-        let keep = TDWizardPath(first: 1, maintain: true)
-        #expect(keep.landing(6) == 7)
-        #expect(keep.landing(3) == 3)
-    }
 
     @Test func nudgeShowsOnceForAMissingGoalOrActivity() {
         let full = TDProfile(sex: "M", heightCm: 180, birthDate: "1990-01-01", activityLevel: "MIXED")

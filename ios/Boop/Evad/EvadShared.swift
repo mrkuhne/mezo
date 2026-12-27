@@ -60,10 +60,5 @@ extension View {
     }
 }
 
-/// The Lista tab's badge: lines still to buy (0 = no badge).
-func evadListLeft(_ l: EvadShoppingList?) -> Int {
-    l?.items.filter { !$0.checked && !$0.removed }.count ?? 0
-}
-
 /// "0,40 kg".
 func evadPaceText(_ kg: Double) -> String { String(format: "%.2f kg", kg).replacingOccurrences(of: ".", with: ",") }

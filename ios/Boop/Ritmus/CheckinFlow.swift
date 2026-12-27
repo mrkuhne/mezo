@@ -101,8 +101,6 @@ final class CheckinFlow {
         if let catchUp { return catchUpLabel(date: catchUp.date, moment: catchUp.moment, today: env.today, calendar: env.calendar) }
         return "\(Self.momentName(moment)) · \(Self.clock(openedAt, env.calendar))"
     }
-    /// "MENTVE · 16:02" — the capture time.
-    var savedTimeLabel: String? { saved.map { "MENTVE · \(Self.clock($0.checkIn.capturedAt, env.calendar))" } }
     func isSelected(_ option: String) -> Bool { run.picked.contains(option) }
 
     // MARK: - Answering

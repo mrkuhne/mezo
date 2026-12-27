@@ -5,10 +5,10 @@ import BoopDesign
 // ATLAS · Porcelán — „Miért ez?" in plain Hungarian (Átépítés 19, `mezo-r36n9.421.42`).
 //
 // The progression engine writes shorthand („Múlt hét 8×10 kg a tartomány tetején → +2,5 kg (+25%)"). The owner,
-// 2026-12-22: „nagyon magyartalan meg ez a -> + 2,5kg béna. ezt fogalmazzuk meg szépen mindig". So the new look says it
+// 2026-12-22: „nagyon magyartalan meg ez a -> + 2,5kg béna. ezt fogalmazzuk meg szépen mindig". So it is said here
 // in whole sentences. **Nothing is invented:** the engine's text tells which rule decided and which earlier set it was
-// about; every other number comes from the plan's own fields. A text no rule here knows is shown as the server wrote it when it is already a sentence, and
-// otherwise as the plain fact of what changes. The old look keeps the engine's text.
+// about; every other number comes from the plan's own fields. A text no rule here knows is shown as the server wrote
+// it when it is already a sentence, and otherwise as the plain fact of what changes.
 
 /// Which rule of the engine moved the exercise (`ProgressionDecider`, `SetRecommendationService`, `WorkoutService`).
 enum PElejeReason: Equatable {

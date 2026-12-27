@@ -31,27 +31,3 @@ func edzesIcon(_ symbol: String, hue: Color, size: CGFloat) -> VKGlossIcon {
 /// The special (technique) set's colour — the drawn spark's violet.
 let vkSpecial = Color(red: 0.62, green: 0.52, blue: 0.98)
 
-/// `VKCardHead` with the drawn icon: a 24 pt picture, a quiet title, an optional trailing note, the arrow when it opens.
-struct EdzesCardHead: View {
-    let icon: String
-    let title: String
-    var trailing: String? = nil
-    var arrow: Bool = true
-
-    var body: some View {
-        HStack(spacing: 7) {
-            if EdzesArt.name(for: icon) != nil {
-                edzesIcon(icon, hue: VK.terheles, size: 13).frame(width: 24, height: 24)
-            } else {
-                PCSymbol(icon).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3).accessibilityHidden(true)
-            }
-            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-            Spacer(minLength: 8)
-            if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
-            if arrow {
-                Image(systemName: "arrow.right").font(.subheadline.weight(.medium)).foregroundStyle(VK.ink3)
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-}

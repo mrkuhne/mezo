@@ -27,25 +27,6 @@ func drillDays(_ hue: Hue, _ brief: Brief) -> [DrillDay] {
     }
 }
 
-/// "ALVÁS · MA ÉJJEL" above the room's headline.
-func drillEyebrow(_ hue: Hue) -> String {
-    switch hue {
-    case .alvas: "\(hue.name) · ma éjjel"
-    case .pulzus: "\(hue.name) · nyugalmi"
-    default: "\(hue.name) · ma"
-    }
-}
-
-/// The label of a room's week section.
-func drillWeekLabel(_ hue: Hue) -> String {
-    switch hue {
-    case .alvas: "MÉLYALVÁS · 7 NAP"
-    case .pulzus: "NYUGALMI PULZUS · 7 NAP"
-    case .forma: "AZ ENERGIÁD · MA"
-    default: "A HÉT"
-    }
-}
-
 enum DrillText {
     static let noWeek = "Ehhez még nem gyűjtök heti képet — hamarosan."
     static let noDays = "Ezen a héten még nincs mit sorba tennem."

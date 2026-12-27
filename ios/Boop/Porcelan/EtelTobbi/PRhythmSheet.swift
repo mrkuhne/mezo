@@ -14,7 +14,7 @@ struct PRhythmSheet: View {
     @State private var message: String?
 
     var body: some View {
-        PCSheetPage(RutinFeature.enabled ? "Koffein-stop" : "Napi ritmus", scene: RutinFeature.enabled ? "kave" : "eletmod",
+        PCSheetPage("Koffein-stop", scene: "kave",
                     onClose: { dismiss() }) {
             if let m = model { content(m) } else { PFoodSettingsProblem(text: "A napirendedet most nem érem el.", detail: .unauthorized) }
         } foot: {
@@ -47,12 +47,6 @@ struct PRhythmSheet: View {
                 PFoodSettingsLoading(label: "A napirended betöltése folyamatban")
             }
         } else {
-            if !RutinFeature.enabled {
-                PCStepper(label: rhythmSummary(m.meals), value: "\(m.meals)",
-                          onDown: { m.meals = max(3, m.meals - 1) }, onUp: { m.meals = min(6, m.meals + 1) })
-                PCSheetNote("Ennyi ablakra osztom a napot. A ritmus vezet, nem korlátoz: bármelyik ablak utólag is logolható.")
-                PCGroupHead("Koffein-stop")     // with the Rutin on this is the sheet's title
-            }
             PCWell(padding: 10) {
                 DatePicker("Utolsó koffein", selection: Binding(get: { date(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes($0)) }),
                            displayedComponents: .hourAndMinute)

@@ -8,7 +8,7 @@ import BoopDesign
 /// one card with the verdict, Atlas's whole sentence and the weeks to the goal as a bar (→ the chat); the Rutin opens
 /// from the 12 weeks' drawer. The head carries the bell and the settings. No pace dial and no log button
 /// (the „+" logs weight). The same store (`SulyStore`), the same two explainers; no new logic. Opened by
-/// the shell's room door (`.suly`) and by `SulyRoom` itself when the switch is on, so every entry lands here.
+/// the shell's room door (`.suly`) and by `SulyRoom`, so every entry lands here.
 struct PTestWeightPage: View {
     let onBack: () -> Void
 

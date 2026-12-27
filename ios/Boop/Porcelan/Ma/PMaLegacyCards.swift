@@ -2,10 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The cards that still wore the old glass look inside Ma, now in the Porcelán grammar (mezo-r36n9.438):
-// Rutin (small card + the running one) and Szakértők. The same inputs, the same stores, the same callbacks
-// as the shipping `RutinMaCard` / `MaRutinScene` / `SzakertokRow` — raised tile = it opens something,
-// pressed well = read-only, dials / bars / dots instead of sentences; every removed sentence is in the spoken label.
+// Cards inside Ma in the Porcelán grammar (mezo-r36n9.438): Rutin (small card + the running one) and Szakértők.
+// Raised tile = it opens something, pressed well = read-only, dials / bars / dots instead of sentences; every removed
+// sentence is in the spoken label.
 
 /// The chevron-in-a-disc that marks a whole raised card as a door (the card itself is the button).
 struct PMaDoorDisc: View {
@@ -16,7 +15,7 @@ struct PMaDoorDisc: View {
     }
 }
 
-// MARK: - Rutin card (RutinMaCard)
+// MARK: - Rutin card
 
 struct PMaRutinCard: View {
     let state: RutinCardState

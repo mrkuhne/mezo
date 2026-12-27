@@ -48,7 +48,6 @@ final class SensitivityEditor {
     init(food: FoodClient) { self.food = food }
 
     var dirty: Bool { draft != nil && draft != saved }
-    var freeText: [SensitivityItem] { draft?.items.filter { !eu14Keys.contains($0.key) } ?? [] }
 
     func load() async {
         loading = true; defer { loading = false }

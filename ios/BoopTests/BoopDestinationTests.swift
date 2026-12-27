@@ -51,10 +51,4 @@ struct BoopDestinationTests {
         #expect(!r.takeWorkout())
     }
 
-    @Test func homeAsksForNoRoute() {
-        #expect(KezdolapRoute(.home) == nil)
-        #expect(KezdolapRoute(.chat) == .chat)
-        #expect(KezdolapRoute(.nap(.napok)) == .nap(.napok))
-        #expect(KezdolapRoute(.room(RoomEntry(.evad))) == .room(RoomEntry(.evad)))
-    }
 }
