@@ -982,13 +982,18 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     whole prompt) into the next turn, so a first planning round passed for a second one and no card was proposed.
     Fixed in the scripted model (it reads the digest that closes the context). No production difference: a real
     answer never carries that header.
+  - **The cloud run of the merge was red, one test:** `ProfilePromptAssemblerIT` lost the recall's 200 ms database
+    budget on the slower runner (`Memory retriever dense timed out`), so the turn carried no memory. Every chat test
+    recalls through the unified path now, so the shared test settings give the retrievers 5 s; the one class that
+    tests the deadline itself (`MemoryContextServiceIT`) keeps 200 ms. Production's budget is unchanged. Fixed in a
+    third small merge, within the hour.
   - From the review (one fresh pass, 0 critical / 1 important, handled): the SQL guard also sees JPQL by entity name
     and a schema prefix; the keeper list of the ArchUnit rule is two classes; a whole-turn test proves the facts
     appear exactly once when the recall fails; a false javadoc and stale comments corrected.
 - **Numbers.** Eval: 18 baseline rows, 740 committed numbers, **0 moved** (measured on the full run, and again on the
   memory rows after the scripted-model fix). Tests: local full suite, 12 018 tests; the 14 failures were the thirteen
   action-card tests above (fixed, 34 of 34 green) and one fixture guard that main had already repaired (green after
-  the rebase). 12 legacy-only test classes deleted, 9 ported to unified seeding, 3 new fallback tests.
+  the rebase). The cloud run of the merge: 12 028 tests, 1 failure (the timing one above). 12 legacy-only test classes deleted, 9 ported to unified seeding, 3 new fallback tests.
 - **Switches:** none added, none flipped. Rollback of this slice is a revert of the merge (the table and its rows are
   untouched).
 - **Follow-ups:** `.485.42` orphaned graph block · `.485.43` transactional chat tests run the recall's fallback ·
