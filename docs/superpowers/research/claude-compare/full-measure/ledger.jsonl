@@ -11315,3 +11315,7 @@
 {"type":"begin","id":"0d1a05e0-e40a-4bf4-a24b-19b062a75f0c","at":"2026-12-27T20:28:58.113Z","phase":"TUNE","feature":"proactive_challenge/generate","itemId":"long-challenge-mv-progress","estimateUsd":0.001489}
 {"type":"settle","id":"7b3a23e4-d564-42ec-a2ec-bd18ed453a8d","at":"2026-12-27T20:29:07.533Z","claudeUsd":0.023346,"openaiUsd":0.000004}
 {"type":"begin","id":"350707e2-324e-44ad-832c-fc4131327834","at":"2026-12-27T20:29:07.569Z","phase":"TUNE","feature":"proactive_feed/morning","itemId":"other-morning-16","estimateUsd":0.050201}
+{"type":"settle","id":"56197a58-f5af-4523-b6b0-4d0f01051259","at":"2026-12-27T20:29:10.939Z","claudeUsd":0.001121,"openaiUsd":0}
+{"type":"begin","id":"37473f7e-4cb4-43aa-a3a4-f3ef0f79f90d","at":"2026-12-27T20:29:10.971Z","phase":"TUNE","feature":"companion_portrait/generate","itemId":"memory-portrait-ilona-07","estimateUsd":0.001521}
+{"type":"settle","id":"0d1a05e0-e40a-4bf4-a24b-19b062a75f0c","at":"2026-12-27T20:29:12.637Z","claudeUsd":0.001189,"openaiUsd":0}
+{"type":"begin","id":"ee64591b-905c-4001-b8a0-a344d98bfdf4","at":"2026-12-27T20:29:12.653Z","phase":"TUNE","feature":"proactive_challenge/generate","itemId":"long-challenge-mv-stall","estimateUsd":0.001489}
