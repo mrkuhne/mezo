@@ -138,7 +138,7 @@ class DayCloseApiIT extends ApiIntegrationTest {
         // mezo-xz9ij: the fake LLM is shared by the whole context, so lastUserMessage() can be another
         // call's prompt (an async staleness prompt won the race on CI). Look only at the prompts recorded
         // since this test's own call.
-        List<String> ownPrompts = fakeLlm.userMessages().subList(promptsBefore, fakeLlm.userMessages().size());
+        List<String> ownPrompts = since(fakeLlm.userMessages(), promptsBefore);
         assertThat(ownPrompts).anySatisfy(prompt -> assertThat(prompt).contains("energia 7").contains("06:30"));
 
         postForBody("/api/day-close/" + today + "/checkin-line", new CheckInLineRequest().slot("10:00"),
@@ -149,5 +149,11 @@ class DayCloseApiIT extends ApiIntegrationTest {
             u.headers(), HttpStatus.BAD_REQUEST, String.class);
         postForBody("/api/day-close/" + today.plusDays(2) + "/checkin-line", new CheckInLineRequest().slot("14:00"),
             u.headers(), HttpStatus.BAD_REQUEST, String.class);
+    }
+
+    /** One snapshot, then the tail: reading the fake's list twice races its background callers (a call landing
+     *  between the two reads made the second size larger than the first copy: IndexOutOfBounds on CI). */
+    private static <T> List<T> since(List<T> snapshot, int from) {
+        return snapshot.subList(from, snapshot.size());
     }
 }

@@ -77,7 +77,7 @@ class BoopChatPhotosIT extends AbstractIntegrationTest {
 
         assertThat(answer.getContent()).isNotBlank();
         // the answering call carried the photo on its user message
-        assertThat(fakeLlm.turnPhotos().subList(before, fakeLlm.turnPhotos().size())).contains(1);
+        assertThat(since(fakeLlm.turnPhotos(), before)).contains(1);
         AiMessageEntity question = questionRow(conversation, user, "Jó ez így edzés előtt?");
         assertThat(question.getPhotoIds()).containsExactly(photo);
         assertThat(conversationService.listMessages(user, conversation).stream()
@@ -92,7 +92,7 @@ class BoopChatPhotosIT extends AbstractIntegrationTest {
 
         int mark = fakeLlm.turnPhotos().size();
         chatService.sendMessage(user, conversation, SendMessageRequest.builder().content("És mit egyek utána?").build());
-        assertThat(fakeLlm.turnPhotos().subList(mark, fakeLlm.turnPhotos().size())).containsOnly(0);
+        assertThat(since(fakeLlm.turnPhotos(), mark)).containsOnly(0);
         assertThat(PhotoNoteWriter.MARKER).isEqualTo(FakeCompanionLlm.PHOTO_NOTE_MARKER_MIRROR);
     }
 
@@ -106,7 +106,7 @@ class BoopChatPhotosIT extends AbstractIntegrationTest {
         chatStreamService.streamMessage(user, conversation, SendMessageRequest.builder()
                 .content("Milyen ez a kaja?").photoIds(List.of(photo)).build()).collectList().block();
 
-        assertThat(fakeLlm.turnPhotos().subList(before, fakeLlm.turnPhotos().size())).contains(1);
+        assertThat(since(fakeLlm.turnPhotos(), before)).contains(1);
         assertThat(questionRow(conversation, user, "Milyen ez a kaja?").getPhotoIds()).containsExactly(photo);
     }
 
@@ -151,5 +151,11 @@ class BoopChatPhotosIT extends AbstractIntegrationTest {
         conversationService.delete(user, thread);
 
         assertThat(imageStore.get(user, photo)).isEmpty();
+    }
+
+    /** One snapshot, then the tail: reading the fake's list twice races its background callers (a call landing
+     *  between the two reads made the second size larger than the first copy: IndexOutOfBounds on CI). */
+    private static <T> List<T> since(List<T> snapshot, int from) {
+        return snapshot.subList(from, snapshot.size());
     }
 }

@@ -47,12 +47,12 @@ class ObservationRecoveryBatchApiIT extends ApiIntegrationTest {
         int contextStart = fake.userMessages().size();
         JsonNode result = request();
         assertThat(result.path("candidates").size()).isEqualTo(3);
-        assertThat(fake.recoveryProposalPrompts().subList(promptStart, fake.recoveryProposalPrompts().size()))
+        assertThat(since(fake.recoveryProposalPrompts(), promptStart))
                 .hasSize(2).satisfies(prompts -> {
                     assertThat(prompts.getFirst()).contains("legfeljebb 2");
                     assertThat(prompts.getLast()).contains("legfeljebb 1");
                 });
-        assertThat(fake.userMessages().subList(contextStart, fake.userMessages().size()))
+        assertThat(since(fake.userMessages(), contextStart))
                 .anySatisfy(context -> assertThat(context).contains("Visszaállítási kör: 2.", "energy-work", "sleep"));
         assertThat(patterns.findByCreatedByAndDeletedFalseOrderByLastDetectedAtDesc(owner())).isEmpty();
     }
@@ -99,5 +99,11 @@ class ObservationRecoveryBatchApiIT extends ApiIntegrationTest {
         log.setOperation("propose");
         log.setResponseText("[{\"title\":\"Korábbi sejtés\"}]");
         logRepository.saveAndFlush(log);
+    }
+
+    /** One snapshot, then the tail: reading the fake's list twice races its background callers (a call landing
+     *  between the two reads made the second size larger than the first copy: IndexOutOfBounds on CI). */
+    private static <T> List<T> since(List<T> snapshot, int from) {
+        return snapshot.subList(from, snapshot.size());
     }
 }

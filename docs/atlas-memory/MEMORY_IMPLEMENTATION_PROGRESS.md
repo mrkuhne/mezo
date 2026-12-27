@@ -988,8 +988,10 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     tests the deadline itself (`MemoryContextServiceIT`) keeps 200 ms. Production's budget is unchanged. Fixed in a
     third small merge (`38254356c6`). **That fix was mine and incomplete:** the next cloud run failed on
     `EvalProductionArmTest`, the guard that every shared test setting is either undone or knowingly kept by the eval's
-    production arm; I had not rerun it. Fourth small merge: the production arm keeps the real 200 ms. Main was red
-    from 12:55 to the fix's green run; no production code involved.
+    production arm; I had not rerun it. Fourth small merge: the production arm keeps the real 200 ms. The run after that failed on a different, older race
+    (`BoopChatPhotosIT` read the scripted model's list twice while a background call appended to it); the same double
+    read is fixed in four test classes (fifth small merge). Main was red from 12:55 UTC until that run; no production
+    code involved in any of the three.
   - From the review (one fresh pass, 0 critical / 1 important, handled): the SQL guard also sees JPQL by entity name
     and a schema prefix; the keeper list of the ArchUnit rule is two classes; a whole-turn test proves the facts
     appear exactly once when the recall fails; a false javadoc and stale comments corrected.

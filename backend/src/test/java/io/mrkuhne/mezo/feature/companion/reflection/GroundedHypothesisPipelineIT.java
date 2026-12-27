@@ -192,7 +192,7 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
                 && "REFLECTION".equals(r.getConsumerPolicy())).toList())
                 .singleElement().satisfies(r -> assertThat(r.getRawQuery())
                         .hasSizeLessThanOrEqualTo(companionProperties.embedding().embedMaxChars()));
-        assertThat(fakeLlm.userMessages().subList(previousMessages, fakeLlm.userMessages().size()))
+        assertThat(since(fakeLlm.userMessages(), previousMessages))
                 .anySatisfy(prompt -> {
                     assertThat(prompt.length()).isGreaterThan(companionProperties.embedding().embedMaxChars());
                     assertThat(prompt).contains("LONG_SOURCE_0", "LONG_SOURCE_1", "LONG_SOURCE_2",
@@ -300,5 +300,11 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
                 "question", "Nálad is így van?", "evidenceRefs", List.of(ref), "topicKey", "work-energy"));
         fields.putAll(extra);
         return mapper.writeValueAsString(List.of(fields));
+    }
+
+    /** One snapshot, then the tail: reading the fake's list twice races its background callers (a call landing
+     *  between the two reads made the second size larger than the first copy: IndexOutOfBounds on CI). */
+    private static <T> List<T> since(List<T> snapshot, int from) {
+        return snapshot.subList(from, snapshot.size());
     }
 }
