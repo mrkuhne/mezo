@@ -261,7 +261,11 @@ struct PMaSzokasokTile: View {
         let streak = HStack(spacing: 5) {
             PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))
                 .foregroundStyle(restart ? PC.ink3 : h.strong)
-            if !restart { Text("\(days)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink) }
+            if !restart {
+                // the number says what it counts: days in a row
+                Text("\(Text("\(days)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)) \(Text("nap").font(PCFont.body).foregroundStyle(PC.ink2))")
+                    .fixedSize()
+            }
         }
         let words = VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
