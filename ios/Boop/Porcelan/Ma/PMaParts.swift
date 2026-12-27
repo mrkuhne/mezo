@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Ma in Porcelán — the day in clock order, opened from „A nap menete".
+// Ma in Porcelán — the day in clock order, at the bottom of the page.
 
 // MARK: - Timeline
 

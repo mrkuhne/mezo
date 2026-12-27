@@ -29,8 +29,10 @@ private struct PMaWeekFace<Trailing: View>: View {
     }
     @ViewBuilder private var disc: some View {
         if let mark {
-            PCSymbol(mark, size: 17, weight: .bold).foregroundStyle(PC.onAction)
-                .frame(width: 48, height: 48).background(Circle().fill(PC.action)).accessibilityHidden(true)
+            // quiet: the page's one filled button is the lead card's „Következik"
+            PCSymbol(mark, size: 17, weight: .bold).foregroundStyle(PC.ink)
+                .frame(width: 48, height: 48).background(Circle().fill(PC.tile))
+                .overlay(Circle().strokeBorder(PC.hairline, lineWidth: 1)).accessibilityHidden(true)
         }
     }
 

@@ -48,7 +48,6 @@ struct PMaPage: View {
     @State private var calendarOpen = false
     @State private var yesterdayOpen: DayReview?
     @State private var messageOpen = false
-    @State private var dayOpen = false
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -80,8 +79,7 @@ struct PMaPage: View {
             section(.rutinScene)
             section(.rutinCard)
             section(.szakertok)
-            // the day could not be read: the door stays, it says so inside
-            if unread { PMaDayDoor { dayOpen = true } } else { section(.timeline) }
+            section(.timeline)
         }
         .task(id: vitals != nil) { await vitals?.load() }
         .task { await loadFood() }
@@ -145,9 +143,6 @@ struct PMaPage: View {
                     .vkSheetStyle([.medium, .large])
             }
         }
-        .sheet(isPresented: $dayOpen) {
-            PMaDaySheet(brief: brief, note: problemNote).pcSheetStyle()
-        }
         .sheet(item: $yesterdayOpen) { review in
             // „Atlas a tegnapodról" (Ma aloldalai, `mezo-r36n9.421.12`)
             PNapErtekelesSheet(review: review,
@@ -171,10 +166,6 @@ struct PMaPage: View {
         }
         #if DEBUG
         .task { if UserDefaults.standard.bool(forKey: "maCalendar") { calendarOpen = true } }
-        // stills: `-pMaOpen menet` opens the day's timeline
-        .task(id: brief?.generatedAt) {
-            if UserDefaults.standard.string(forKey: "pMaOpen") == "menet", brief != nil { dayOpen = true }
-        }
         .task(id: szokasok?.snapshot != nil) {
             if UserDefaults.standard.bool(forKey: "previewSzokasok"), szokasok?.snapshot != nil { szokasokRoom = true }
         }
@@ -322,7 +313,13 @@ struct PMaPage: View {
                 PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene")
             }
         case .timeline:
-            PMaDayDoor { dayOpen = true }
+            // the whole day stays on the page, in clock order (owner, 2026-12-27)
+            if let brief {
+                VStack(alignment: .leading, spacing: PC.gap) {
+                    PCGroupHead("A nap menete")
+                    PMaTimeline(entries: dayTimeline(brief), brief: brief)
+                }
+            }
         // the hero and the grid place these themselves
         case .boop, .napCarousel, .szokasok:
             EmptyView()
@@ -336,10 +333,23 @@ struct PMaPage: View {
         let review = yesterdayReview
         let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
         let sentence = maiCopy(brief, .forma).sentence
+        // today only: the next planned thing and the door it already has
+        let next = pastDay == nil ? maNextEntry(dayTimeline(brief), now: maClock(BoopClock.now())) : nil
+        let closed = ritmus?.ledger.ledger(for: localDay(.now)).close != nil
+            || brief.day.checkins.contains { $0.slot == .evening && $0.done }
         return PMaAtlasCard(headline: head, sentence: sentence,
                             spoken: "\(whose). \(head). \(sentence.isEmpty ? "" : sentence + " ")\(maClock(brief.generatedAt))",
                             hasYesterday: review != nil,
-                            onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review })
+                            onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review },
+                            next: next, nextAction: next.flatMap { PMaNextAction.of($0, dayClosed: closed) },
+                            onNext: { action in
+                                switch action {
+                                case .train: onTab(.edzes)
+                                case .food: onEtel()
+                                case .checkin: RitmusRouter.shared.open(.checkin)
+                                case .close: RitmusRouter.shared.open(.este)
+                                }
+                            })
     }
 
     private static func dayWord(_ d: Date) -> String {
@@ -353,21 +363,16 @@ struct PMaPage: View {
 
     // MARK: - The day's doors: Étel, Mozgás, Egészség, Szokások
 
-    private enum Door { case etel, mozgas, egeszseg, szokasok }
+    private enum Door { case egeszseg, szokasok }
 
+    /// Egészség and Szokások, one slim row each. Étel and Mozgás have their own tabs and are not repeated here
+    /// (owner, 2026-12-27); what was eaten and trained today is in the day's timeline below.
     @ViewBuilder private var doors: some View {
         let habits = sections.contains(.szokasok) || (unread && SzokasokFeature.enabled) ? szokasok : nil
-        let list: [Door] = (brief == nil && !unread ? [] : [.etel, .mozgas] + (pastDay == nil ? [.egeszseg] : []))
-            + (habits == nil ? [] : [.szokasok])
-        let columns = typeSize.isAccessibilitySize ? 1 : 2
+        let list: [Door] = (pastDay == nil && (brief != nil || unread) ? [.egeszseg] : []) + (habits == nil ? [] : [.szokasok])
         if !list.isEmpty {
             VStack(spacing: PC.gap) {
-                ForEach(Array(stride(from: 0, to: list.count, by: columns)), id: \.self) { start in
-                    HStack(alignment: .top, spacing: PC.gap) {
-                        ForEach(list[start..<min(start + columns, list.count)], id: \.self) { door($0) }
-                    }
-                    .fixedSize(horizontal: false, vertical: true)
-                }
+                ForEach(list, id: \.self) { door($0) }
                 if let habits { PMaLancaidLine(store: habits) }
             }
         }
@@ -375,18 +380,6 @@ struct PMaPage: View {
 
     @ViewBuilder private func door(_ d: Door) -> some View {
         switch d {
-        case .etel:
-            if let brief { PMaEtelTile(day: brief.day, points: pastDay == nil ? kaja?.score : nil, onOpen: onEtel) }
-            else {
-                PMaBareTile(icon: "pc-obj-etel", fallback: "fork.knife", hue: .food, name: "Étel",
-                            hint: "Megnyitja az Étel oldalt", onOpen: onEtel)
-            }
-        case .mozgas:
-            if let brief { PMaMozgasTile(brief: brief, today: pastDay == nil, onOpen: { onTab(.edzes) }) }
-            else {
-                PMaBareTile(icon: "pc-obj-edzes", fallback: "dumbbell.fill", hue: .load, name: "Mozgás",
-                            hint: "Megnyitja az Edzés oldalt", onOpen: { onTab(.edzes) })
-            }
         case .egeszseg:
             if unread {
                 PMaBareTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",

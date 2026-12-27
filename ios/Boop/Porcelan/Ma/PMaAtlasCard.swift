@@ -16,6 +16,11 @@ struct PMaAtlasCard: View {
     let hasYesterday: Bool
     let onToday: () -> Void
     let onYesterday: () -> Void
+    /// The day's next planned thing (today only); nil = nothing left, or a past day.
+    var next: TimelineEntry? = nil
+    /// What its button starts; nil = nothing to start (a bedtime after the day is closed).
+    var nextAction: PMaNextAction? = nil
+    var onNext: (PMaNextAction) -> Void = { _ in }
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The summary only when it is short enough to sit in about two lines; a longer one is never cut.
@@ -27,6 +32,7 @@ struct PMaAtlasCard: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         ZStack(alignment: .topTrailing) {
+            VStack(spacing: 0) {
             Button(action: onToday) {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .bottom, spacing: 8) {
@@ -56,12 +62,6 @@ struct PMaAtlasCard: View {
                 }
                 .padding(.top, 14)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .pcCard {
-                    PCRaised(tint: .recovery)
-                    RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
-                                   center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
-                        .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-                }
                 .contentShape(Rectangle())
             }
             .buttonStyle(PCPress())
@@ -70,6 +70,14 @@ struct PMaAtlasCard: View {
             .accessibilityHint("Megnyitja Atlas üzenetét")
             .accessibilityAddTraits(.isButton)
             .accessibilitySortPriority(1)
+            if let next { nextRow(next) }
+            }
+            .pcCard {
+                PCRaised(tint: .recovery)
+                RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
+                               center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
+                    .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+            }
 
             if hasYesterday {
                 Button(action: onYesterday) {
@@ -92,6 +100,29 @@ struct PMaAtlasCard: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    /// What comes next today, with the one filled button of the page (owner, 2026-12-27).
+    @ViewBuilder private func nextRow(_ e: TimelineEntry) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        PCRule(inset: PC.tilePadding)
+        layout {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Következik").font(PCFont.body).foregroundStyle(PC.ink2)
+                Text("\(Text(e.title).font(PCFont.tile).foregroundStyle(PC.ink))  \(Text(e.time).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink2))")
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Következik: \(e.title), \(e.time)")
+            if let nextAction {
+                // the glyph stays inside its disc at the largest text sizes
+                PCRoundButton(nextAction.symbol, label: nextAction.label, filled: true, size: 52) { onNext(nextAction) }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+        }
+        .padding(.horizontal, PC.tilePadding).padding(.vertical, 12)
     }
 }
 
