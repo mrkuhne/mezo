@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -25,7 +27,11 @@ import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.PersonPopulator;
 import java.math.BigDecimal;
+import io.mrkuhne.mezo.feature.companion.memory.service.ChatMemoryContextAdapter;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -63,6 +69,8 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     private static final String PERSON_FACT = "Nemrég szakítottak, azóta ritkábban beszélnek.";
 
     @Autowired private ChatService chat;
+    @Autowired private ChatMemoryContextAdapter recall;
+    @MockitoSpyBean private MemoryContextService contextService;
     @Autowired private KnowledgeFactService knowledge;
     @Autowired private SensitivityGate gate;
     @Autowired private ConversationContextTools contextTools;
@@ -148,6 +156,20 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     }
 
     // ---- the blocks other channels read --------------------------------------------------------------------------
+
+    /** Atlas 5.2a: a failed recall leaves the facts, and only those the question opens. */
+    @Test
+    void testChatTurn_shouldAnswerFromTheOpenFactsOnly_whenTheRecallFails() {
+        UUID conversation = conversations.conversation(user).getId();
+        doThrow(new IllegalArgumentException("recall down")).when(contextService).retrieveForServing(any());
+
+        String unrelated = recall.resolve(user, conversation, UNRELATED, List.of(), LocalDate.now()).factsBlock();
+        String food = recall.resolve(user, conversation, "Mit főzzek vacsorára?", List.of(), LocalDate.now())
+                .factsBlock();
+
+        assertThat(unrelated).contains(OPEN).doesNotContain(ALLERGY, QUARREL, BELIEF);
+        assertThat(food).contains(OPEN, ALLERGY).doesNotContain(QUARREL, BELIEF);
+    }
 
     @Test
     void testFactBlock_shouldBeClosedByDefault_andOpenWithTheAreas() {

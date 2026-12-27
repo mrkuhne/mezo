@@ -117,6 +117,39 @@ class ArchitectureTest {
                 "okhttp3..")
             .because("IDENT-2: companion tools are internal-sphere reads only (no HTTP/mail/outward action)");
 
+    // ── Atlas 5.2a (mezo-r36n9.485.17) — one read path ──────────────────────────
+
+    /**
+     * The classes that still keep the legacy {@code memory_embedding} table: its writer, the note catch-up and the
+     * character reply worker (the write side until Atlas 5.2b/5.2c), and the kind constants two sources share.
+     * Nothing that answers a question is here — a new entry needs a reason of the same kind. Raw SQL on the table is
+     * held by {@code LegacyMemoryTableSqlGuardTest}.
+     */
+    private static final Set<String> LEGACY_MEMORY_TABLE_KEEPERS = Set.of(
+        "io.mrkuhne.mezo.feature.companion.embedding.MemoryEmbeddingWriter",
+        "io.mrkuhne.mezo.feature.companion.embedding.NoteEmbeddingCatchUp",
+        "io.mrkuhne.mezo.feature.companion.NarrativeNoteSource",
+        "io.mrkuhne.mezo.feature.character.service.CharacterReplyWorker",
+        "io.mrkuhne.mezo.feature.character.service.CharacterReplyMemorySource");
+
+    /** No recall, prompt assembler or tool reads the legacy table: one store answers, {@code memory_item}. */
+    @ArchTest
+    static final ArchRule legacy_memory_table_is_not_read_for_recall =
+        noClasses().that(new DescribedPredicate<>("are not keepers of the legacy memory table") {
+                @Override
+                public boolean test(JavaClass clazz) {
+                    String outer = clazz.getName().replaceAll("\\$.*", "");
+                    return !LEGACY_MEMORY_TABLE_KEEPERS.contains(outer)
+                        && !outer.equals("io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository")
+                        && !outer.equals("io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity");
+                }
+            })
+            .should().dependOnClassesThat().haveFullyQualifiedName(
+                "io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository")
+            .orShould().dependOnClassesThat().haveFullyQualifiedName(
+                "io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity")
+            .because("Atlas 5.2a: memory_embedding is written until 5.2c drops it, and read by nothing that answers");
+
     // ── api_contract_conventions.md — contract-first controllers ────────────────
 
     /**

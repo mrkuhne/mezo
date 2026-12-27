@@ -15,7 +15,6 @@ import io.mrkuhne.mezo.feature.character.repository.CharacterDimensionRepository
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphEdgeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
-import io.mrkuhne.mezo.feature.companion.graph.service.GraphPromptAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -31,7 +30,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /**
  * mezo-r36n9.321 (deeper chat context): on the shipped conversation-first path every question carries the experts'
- * [Karakter] dossier and the question's slice of the relationship map ([Összefüggések]) — before this they were built
+ * [Karakter] dossier and the question's slice of the relationship map — before this they were built
  * and dropped (graph) or reachable only through a tool (dossier). Not {@code @Transactional}: the turns commit.
  */
 @ActiveProfiles("companion-fake")
@@ -115,10 +114,11 @@ class ConversationDeepContextIT extends AbstractIntegrationTest {
         MessageResponse answer = chatService.sendMessage(userId, conversation.getId(),
                 request("miért rossz az alvás?"));
 
-        assertThat(answer.getContent()).contains(GraphPromptAssembler.CONNECTIONS_HEADER)
-                .contains("- Késői evés → kiváltja → Rossz alvás · erős");
+        // since Atlas 5.2a the slice travels inside the one memory block (the graph retriever), not in a block of its own
+        assertThat(answer.getContent()).contains("[Hosszú távú memória]")
+                .contains("Késői evés --TRIGGERS--> Rossz alvás");
         var turn = chatService.prepareTurn(userId, conversation.getId(), request("a késői evés miatt?"));
-        assertThat(turn.turnContext()).contains(GraphPromptAssembler.CONNECTIONS_HEADER);
+        assertThat(turn.turnContext()).contains("Késői evés --TRIGGERS--> Rossz alvás");
     }
 
     @Test
@@ -131,6 +131,6 @@ class ConversationDeepContextIT extends AbstractIntegrationTest {
 
         MessageResponse answer = chatService.sendMessage(userId, conversation.getId(), request("mi a terv ma?"));
 
-        assertThat(answer.getContent()).doesNotContain(GraphPromptAssembler.CONNECTIONS_HEADER);
+        assertThat(answer.getContent()).doesNotContain("Késői evés --TRIGGERS--> Rossz alvás");
     }
 }

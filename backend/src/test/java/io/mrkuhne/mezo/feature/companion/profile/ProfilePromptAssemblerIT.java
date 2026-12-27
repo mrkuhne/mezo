@@ -1,11 +1,14 @@
 package io.mrkuhne.mezo.feature.companion.profile;
 
+import static io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator.axisVector;
+import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
-import io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity;
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.repository.GraphNodeRepository;
 import io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler;
@@ -13,24 +16,25 @@ import io.mrkuhne.mezo.feature.companion.profile.service.ProfilePromptAssembler;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.KnowledgeFactService;
-import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.GraphPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
-import io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator;
 import java.time.LocalDate;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.TestPropertySource;
 
 /**
  * W4.3 (mezo-b3pp.17): the injected [Rólad tanultam] block — present, capped, empty once
- * archived, and correctly positioned (after the fact blocks, before [Emlékek]) on a real turn.
+ * archived, and correctly positioned (after the fact blocks, before the memory block) on a real turn.
  */
 @ActiveProfiles("companion-fake")
+@TestPropertySource(properties = {
+        "mezo.companion.conversation.enabled=true"})
 class ProfilePromptAssemblerIT extends AbstractIntegrationTest {
 
     @Autowired
@@ -44,7 +48,7 @@ class ProfilePromptAssemblerIT extends AbstractIntegrationTest {
     @Autowired
     private AiConversationPopulator conversationPopulator;
     @Autowired
-    private MemoryEmbeddingPopulator memoryEmbeddingPopulator;
+    private MemoryItemPopulator memoryPopulator;
     @Autowired
     private KnowledgeFactPopulator knowledgeFactPopulator;
     @Autowired
@@ -104,8 +108,8 @@ class ProfilePromptAssemblerIT extends AbstractIntegrationTest {
         seedProfile(owner, "A rövid reggeli üzenet válik be nálad.");
         knowledgeFactPopulator.fact(owner, "Reggel fut, ha teheti.", "train", 3);
         AiConversationEntity conversation = conversationPopulator.conversation(owner);
-        memoryEmbeddingPopulator.embedding(owner, MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, UUID.randomUUID(),
-                "futás után jobban aludtam", LocalDate.now().minusDays(3), MemoryEmbeddingPopulator.axisVector(0));
+        memory(owner, "futás után jobban aludtam",
+                LocalDate.now().minusDays(3));
 
         ChatService.PreparedTurn turn = chatService.prepareTurn(owner, conversation.getId(),
                 SendMessageRequest.builder().content("[fake-embed:1] mi a mai terv?").build());
@@ -120,9 +124,16 @@ class ProfilePromptAssemblerIT extends AbstractIntegrationTest {
         // Guard (review fix): both ends of the ordering comparison must be real hits, not -1 —
         // an unseeded facts/memories block would make isGreaterThan/isLessThan vacuously true.
         assertThat(prompt.indexOf(factsHeader)).isPositive();
-        assertThat(prompt.indexOf(PromptMemoryAssembler.MEMORIES_HEADER)).isPositive();
+        assertThat(prompt.indexOf("[Hosszú távú memória]")).isPositive();
         assertThat(prompt.indexOf(ProfilePromptAssembler.PROFILE_HEADER))
                 .isGreaterThan(prompt.indexOf(factsHeader))
-                .isLessThan(prompt.indexOf(PromptMemoryAssembler.MEMORIES_HEADER));
+                .isLessThan(prompt.indexOf("[Hosszú távú memória]"));
+    }
+
+    private MemoryItemEntity memory(UUID owner, String content, LocalDate day) {
+        MemoryItemEntity item = memoryPopulator.item(owner, "journal_entry", UUID.randomUUID(), "napló", content,
+                day, new String[0], new String[0], MemoryProvenanceEnvelope.empty());
+        memoryPopulator.vector(item, "gemini-embedding-001-768-v1", axisVector(0));
+        return item;
     }
 }

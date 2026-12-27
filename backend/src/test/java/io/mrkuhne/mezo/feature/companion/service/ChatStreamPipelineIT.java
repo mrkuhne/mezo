@@ -35,9 +35,6 @@ import org.springframework.test.context.ActiveProfiles;
  * {@link ChatServicePipelineIT} skip it: {@code prepareTurn}/{@code completeTurn} run in their
  * own transactions through the proxy, and {@link PlanExecutor} fans steps out onto pool threads
  * that open their own DB connections. Cleanup is the per-test {@code ResetDatabase}.
- *
- * <p>Copies {@link ChatStreamServiceIT}'s {@code serving-mode=OLD} trait: prepareTurn is the same
- * streamed assembly site that memory-platform fixture depends on.
  */
 @ActiveProfiles("companion-fake")
 class ChatStreamPipelineIT extends AbstractIntegrationTest {

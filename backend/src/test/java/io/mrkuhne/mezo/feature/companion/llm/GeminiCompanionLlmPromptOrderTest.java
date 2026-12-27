@@ -5,7 +5,6 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm.Role;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Advisors;
-import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.AmbientRecall;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Chat;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Consolidation;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties.Embedding;
@@ -231,12 +230,6 @@ class GeminiCompanionLlmPromptOrderTest {
                 new HabitSuggest(5),
                 new CompanionProperties.LifegoalPropose(5),
                 new Transcription(5_242_880, List.of("audio/wav")),
-                new AmbientRecall(true, 30, 1200, true,
-                        new AmbientRecall.Group(2, 0.55, 90),
-                        new AmbientRecall.Group(2, 0.55, 180),
-                        new AmbientRecall.Group(2, 0.60, 90),
-                        new AmbientRecall.Group(1, 0.55, 90),
-                        new AmbientRecall.Group(1, 0.55, 90)),
                 new Graph(2, 8, 0.99, 0.05, 800, 6, 0.4, "0 20 3 * * *", 30, 0.05, 8),
                 List.of(),
                 new CompanionProperties.Turn(true,

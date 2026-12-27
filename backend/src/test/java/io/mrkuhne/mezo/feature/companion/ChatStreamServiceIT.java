@@ -1,5 +1,9 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import static io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator.axisVector;
+import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.api.dto.MessageRef;
 import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.MessageTool;
@@ -10,7 +14,6 @@ import io.mrkuhne.mezo.api.dto.StreamToolCall;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
-import io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity;
 import io.mrkuhne.mezo.feature.companion.entity.RecalledMemoriesEnvelope;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository;
@@ -18,13 +21,11 @@ import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ChatStreamService;
 import io.mrkuhne.mezo.feature.companion.service.ConversationService;
-import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
-import io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator;
 import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import org.assertj.core.groups.Tuple;
@@ -60,7 +61,7 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator databasePopulator;
     @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private KnowledgeFactPopulator factPopulator;
-    @Autowired private MemoryEmbeddingPopulator memoryEmbeddingPopulator;
+    @Autowired private MemoryItemPopulator memoryPopulator;
 
     private SendMessageRequest request(String content) {
         // gear-audited: forwards its caller's string — the call sites are the audited ones.
@@ -289,6 +290,7 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
 
         String systemBlock = streamed.substring(streamed.indexOf("system=["), streamed.indexOf("] history=["));
         String toneReminder = ChatService.TONE_REMINDER.replace(PromptPersona.NAME_TOKEN, "stream-tone-tail@test.local");
+        assertThat(systemBlock.indexOf("MEGERŐSÍTETT TÉNYEK")).as("the facts are in the prompt").isPositive();
         assertThat(systemBlock.indexOf(toneReminder))
                 .isGreaterThan(systemBlock.indexOf("MEGERŐSÍTETT TÉNYEK"));
         assertThat(systemBlock).endsWith(toneReminder);
@@ -299,8 +301,8 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
         UUID userId = databasePopulator.populateUser("stream-memories@test.local");
         AiConversationEntity conversation = conversationPopulator.conversation(userId);
         factPopulator.fact(userId, "Laktózérzékeny", "health", 2);
-        memoryEmbeddingPopulator.embedding(userId, MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, UUID.randomUUID(),
-                "futás után jobban aludtam", LocalDate.now().minusDays(3), MemoryEmbeddingPopulator.axisVector(0));
+        MemoryItemEntity memory = memory(userId, "futás után jobban aludtam",
+                LocalDate.now().minusDays(3));
 
         List<ServerSentEvent<Object>> events = chatStreamService
                 .streamMessage(userId, conversation.getId(), request("[fake-embed:1] hogy aludtam futás után?"))
@@ -312,18 +314,19 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
                 .map(e -> ((StreamDelta) e.data()).getText())
                 .reduce("", String::concat);
         String systemBlock = streamed.substring(streamed.indexOf("system=["), streamed.indexOf("] history=["));
-        assertThat(systemBlock.indexOf(PromptMemoryAssembler.MEMORIES_HEADER))
+        assertThat(systemBlock.indexOf("MEGERŐSÍTETT TÉNYEK")).as("the facts are in the prompt").isPositive();
+        assertThat(systemBlock.indexOf("[Hosszú távú memória]"))
                 .isGreaterThan(systemBlock.indexOf("MEGERŐSÍTETT TÉNYEK"));
-        assertThat(systemBlock).contains("(napló): futás után jobban aludtam");
+        assertThat(systemBlock).contains("- napló|" + LocalDate.now().minusDays(3) + "|futás után jobban aludtam");
         assertThat(systemBlock).endsWith(ChatService.TONE_REMINDER.replace(PromptPersona.NAME_TOKEN, "stream-memories@test.local"));
 
         MessageResponse done = (MessageResponse) events.getLast().data();
         assertThat(done.getRefs()).extracting(MessageRef::getKind, MessageRef::getId)
-                .contains(Tuple.tuple("Memory", LocalDate.now().minusDays(3).toString()));
+                .contains(Tuple.tuple("journal_entry", memory.getSourceId().toString()));
         AiMessageEntity assistant = messageRepository
                 .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversation.getId(), userId)
                 .getLast();
-        assertThat(assistant.getRefs().refs()).extracting(r -> r.kind()).contains("Memory");
+        assertThat(assistant.getRefs().refs()).extracting(r -> r.kind()).contains("journal_entry");
         // W3.1b (mezo-b3pp.28): the streamed twin of the sync disclosure — the terminal 'done' row
         // carries the recalled memories, and the same envelope is on the committed assistant row
         assertThat(done.getRecalled()).singleElement().satisfies(item -> {
@@ -344,8 +347,8 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
         UUID userId = databasePopulator.populateUser("stream-memories-order@test.local");
         sleepLogPopulator.createSleepLog(userId, LocalDate.now(), new BigDecimal("7.0"), 3);
         AiConversationEntity conversation = conversationPopulator.conversation(userId);
-        memoryEmbeddingPopulator.embedding(userId, MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, UUID.randomUUID(),
-                "futás után jobban aludtam", LocalDate.now().minusDays(3), MemoryEmbeddingPopulator.axisVector(0));
+        memory(userId, "futás után jobban aludtam",
+                LocalDate.now().minusDays(3));
 
         List<ServerSentEvent<Object>> events = chatStreamService
                 .streamMessage(userId, conversation.getId(),
@@ -356,9 +359,9 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
         // added after the tool loop AND the advisor review, so tool refs keep the cap priority
         MessageResponse done = (MessageResponse) events.getLast().data();
         List<String> kinds = done.getRefs().stream().map(MessageRef::getKind).toList();
-        assertThat(kinds).contains("Sleep", "Memory");
-        assertThat(kinds.indexOf("Memory")).isGreaterThan(kinds.lastIndexOf("Sleep"));
-        assertThat(kinds.getLast()).isEqualTo("Memory");
+        assertThat(kinds).contains("Sleep", "journal_entry");
+        assertThat(kinds.indexOf("journal_entry")).isGreaterThan(kinds.lastIndexOf("Sleep"));
+        assertThat(kinds.getLast()).isEqualTo("journal_entry");
     }
 
     /** The delta text, concatenated in order — the same map+reduce the happy-path test above uses,
@@ -372,5 +375,12 @@ class ChatStreamServiceIT extends AbstractIntegrationTest {
                 .filter(e -> "delta".equals(e.event()))
                 .map(e -> ((StreamDelta) e.data()).getText())
                 .reduce("", String::concat);
+    }
+
+    private MemoryItemEntity memory(UUID owner, String content, LocalDate day) {
+        MemoryItemEntity item = memoryPopulator.item(owner, "journal_entry", UUID.randomUUID(), "napló", content,
+                day, new String[0], new String[0], MemoryProvenanceEnvelope.empty());
+        memoryPopulator.vector(item, "gemini-embedding-001-768-v1", axisVector(0));
+        return item;
     }
 }

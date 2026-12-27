@@ -32,6 +32,14 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > Sonnet against Opus on 16 real councils: [council-chair](../superpowers/research/claude-compare/council-chair.md)).
 
 
+> **2026-12-27 — Atlas 5.2a: one read path (`mezo-r36n9.485.17`, no switch).** The legacy chat recall is
+> gone: the OLD/SHADOW/NEW `serving-mode`, `MemoryShadowRunner`, `PromptMemoryAssembler`,
+> `MemoryEmbeddingAnnQuery` and `ambient-recall.*`. `ChatMemoryContextAdapter` has one path (the unified
+> recall, `[Hosszú távú memória]`); when it fails as a whole the turn answers from the facts alone.
+> `memory_embedding` is still written but no question is answered from it, held by an ArchUnit rule and
+> `LegacyMemoryTableSqlGuardTest`. `MEZO_MEMORY_SERVING_MODE` is no longer read and stays in the
+> Deployment for one release. `GraphPromptAssembler` has no caller in the chat turn now; it goes in 5.3.
+
 > **2026-12-25 — Atlas 5.1: the memory health check (`mezo-r36n9.485.16`, switch `mezo.companion.memory-health.enabled` / `MEZO_ATLAS_MEMORY_HEALTH`).** Hourly (`MemoryHealthJob`, cron `mezo.companion.memory-health.cron`), `MemoryHealthService.check` reads what the tables already record (`MemoryHealthSignalQuery`: counts, ages and timings over the whole installation, no text column), sends one real embedding of a fixed neutral sentence and one nearest-neighbour query (`EmbeddingCanary`, logged as `memory_health/canary_embed`; it writes no memory, vector or retrieval run), lets `MemoryHealthRules` judge and stores the verdict in `memory_health_check` (`MemoryHealthCheckStore`; keys, levels and numbers, 90 days). **Signals** (`MemoryHealthSignal`): red `embed_canary` (two failed canaries in a row), `embed_errors` (3+ failed embedding calls in 24 h, none succeeded since), `vectors_missing` (an active memory older than 2 h without a ready vector of the served generation), `writes_lost` (a chat turn or daily summary older than 26 h without a `memory_item`; turns marked „ne jegyezd meg” or inside a learning pause do not count), `jobs_dead` (a `memory_job` abandoned in 7 days or unfinished after 3 h), `background_silent` (no `memory_synthesis_state` trace for 48 h while `background-synthesis` is on), `generation_mismatch` (served vector generation ≠ `measured-embedding-version`); yellow `retrieval_partial`, `retrieval_fallback`, `recall_embed_slow`, `used_share`, `attribution_failed`, `unlabelled`, `long_conversation` (60 messages or 70 000 characters: the trigger of the deferred compaction slice); info `quiet`. Every share has a minimum sample, so a quiet week cannot raise an alert. **Readers of the one stored verdict:** `GET /api/companion/memory/health/status` (`MemoryHealthController`, own security chain `MemoryHealthSecurityConfig`, shared secret in `X-Memory-Health-Token`, everything else is 404) for `.github/workflows/memory-watch.yml`, which opens one deduplicated `memory-health` issue on red, a stale check or no answer and closes it on recovery; the morning report (`scripts/napi-jelentes`, part 8); the gauges `mezo_memory_health_status`, `mezo_memory_health_signal{signal}`, `mezo_memory_health_last_check_seconds` (rules `MemoryHealthRed`, `MemoryHealthSilent`). `RecallFallbackCounter` counts chat recalls that fell back to facts (always on; `ChatMemoryContextAdapter`), drained into each check. Off = no bean, no row, no meter, endpoint 404. What each signal means and what to do: [`runbook.md`](../infrastructure/runbook.md) §Memory health. Tests: `MemoryHealthRulesTest`, `MemoryHealthServiceIT`, `MemoryHealthOffIT`.
 
 > **2026-12-24 — Atlas 4.5: thresholds on real vectors (`mezo-r36n9.485.22`, production values unchanged).** The free eval suite can replay recorded vectors of the production embedder (`AtlasVectorFixture`, `AtlasRecordedEmbedding`; recorder `AtlasVectorRecorderIT`, opt-in and paid). Two new settings: `mezo.companion.atlas.veto-near-similarity` (`MEZO_ATLAS_VETO_NEAR_SIMILARITY`, 0.65, the former constant of `AutoLearnPolicy`) and `veto-conflict-guard` (`MEZO_ATLAS_VETO_CONFLICT_GUARD`, off): `ForgetVetoVectors.checkSaid`, used by `FactExtractionService` for the owner's own statements, treats a veto hit with a differing number or negation as near instead of a restatement. `relearnsAboutPerson` (`PersonFactExtractionService`) keeps a veto of at least 0.88, because person facts are stored without a yes. Measured values waiting for the owner: veto 0.86, near 0.55, guard on, `decision-ambiguous-similarity` 0.55. Tables: [`MEMORY_EVALUATION_BASELINE.md`](../atlas-memory/MEMORY_EVALUATION_BASELINE.md) §Real vectors and the thresholds. Tests: `AtlasThresholdsTest`, `AtlasVetoTuningIT`, eval rows `real-vectors`, `real-vectors-tuned`.
@@ -589,13 +597,14 @@ The sections below describe its current behavior and the supporting components.
   from any embedding model.
 - `memory_vector` stores independently deployable embedding generations per item. Multiple
   generations can coexist; only a ready live row is ANN-searchable. This makes re-embedding and
-  OLD/SHADOW/NEW comparison possible without overwriting the current vector.
+  a comparison between generations possible without overwriting the current vector.
 - `memory_retrieval_run` → `memory_retrieval_result` → `memory_retrieval_feedback` is the durable
   retrieval audit chain: policy/query/serving mode, ranked candidates with score components, then
   a user judgement. Composite foreign keys keep every link within one owner.
 - The migration backfills every live legacy `memory_embedding` into one canonical item plus one
   ready `gemini-embedding-001-768-v1` vector and fails on an incomplete copy. The legacy table is
-  deliberately unchanged and remains the chat's OLD serving source until the later shadow gate.
+  deliberately unchanged by that migration. It was the chat's OLD serving source until the unified
+  recall took over; that read path was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`).
 - `knowledge_fact` now has additive pinning, validity, supersession/conflict links and typed
   provenance. Existing prompt inclusion semantics remain unchanged.
 
@@ -611,8 +620,8 @@ The sections below describe its current behavior and the supporting components.
 - The optional re-embedding job is disabled by default. When enabled it fans out over active,
   onboarded users and fills one explicit target generation in bounded, `SKIP LOCKED` batches;
   pending/failed/stale rows resume safely while older ready generations remain readable.
-- `memory_embedding` is still the sole serving source. The new canonical rows are population and
-  migration infrastructure only; retrieval cutover remains behind later shadow/evaluation gates.
+- At this slice `memory_embedding` was still the sole serving source. Since Atlas 5.2a it is still
+  written but no question is answered from it; recall reads `memory_item` + `memory_vector`.
 
 **Adaptive memory query preparation (`mezo-6dii.3`) — consumer-neutral input, still no serving cutover:**
 
@@ -645,8 +654,8 @@ The sections below describe its current behavior and the supporting components.
   or deep/weekly policy. It can reorder only the IDs actually exposed to it; its own configured
   deadline, malformed output or provider failure returns the deterministic fused order.
 - The result is one provenance-carrying `MemoryContext` (`items`, `[Hosszú távú memória]` block,
-  refs, persisted run ID and diagnostic trace ID). Chat now consumes it in SHADOW by default and
-  can switch to NEW without a second assembly path; OLD remains frozen for rollback.
+  refs, persisted run ID and diagnostic trace ID). Since Atlas 5.2a it is
+  the chat's only recall path; the OLD/SHADOW/NEW serving modes were retired.
 
 **Retrieval feedback and canonical suppression (`mezo-6dii.7`):**
 
@@ -677,10 +686,11 @@ The sections below describe its current behavior and the supporting components.
   confined within a split. Ownership distractors deliberately share the gold vector axis and have
   higher salience, so owner filtering—not an easy ranking mismatch—is what keeps them out.
 - The JSON contains no fake-adapter sentinels. Network-free CI adds scripted geometry only in the
-  deterministic runner with source-derived stable fixture UUIDs, then compares the frozen OLD
-  assembler with `MemoryContextService` and
+  deterministic runner with source-derived stable fixture UUIDs, then runs the corpus through
+  `MemoryContextService` and
   calculates macro Recall@5, nDCG@5, MRR, context precision, empty false positives and ownership
-  leakage over each path's final selected prompt context (the same lifecycle stage on both sides).
+  leakage over the final selected prompt context (the comparison with the old assembler was
+  retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`)).
   The runner relaxes the retriever deadline to 5 seconds only in this test so host load cannot turn
   ranking results into timeout results; latency remains a real-provider concern. This is a
   wiring/regression smoke test, not evidence for the 85% semantic release gate.
@@ -1222,7 +1232,7 @@ null/stale even though the nightly detection job keeps running on schedule.
 | Vector infra (pgvector + EmbeddingPort) | ✅ V2.1 | `memory_embedding` (`vector(768)`, HNSW, cosine) + `EmbeddingPort` (real Gemini SDK adapter / fake); image `pgvector/pgvector:pg16` in compose + k3s + Testcontainers. |
 | Narrative memory (summaries + embed pipeline) | ✅ V2.2 | Nightly `DailySummaryJob` (first cron; catch-up = backfill) → `daily_summary` + embeddings; post-turn `TurnEmbeddingListener` embeds every chat turn; `mezo.companion.summary.*` + `embedding.*` tunables. |
 | Canonical dual-write + vector generations | ✅ `mezo-6dii.2` | Every OLD memory write projects AFTER_COMMIT into source-addressable `memory_item` + versioned `memory_vector`; isolated failure preserves OLD. Optional resumable re-embedding builds a target generation without switching serving. |
-| Shared chat retrieval rollout | ✅ `mezo-6dii.6` · **production runs `NEW` since 2026-09-17 (`mezo-i7x5v`)** | One adapter feeds sync and SSE. `OLD` serves the frozen facts + ambient + graph path; `SHADOW` serves the identical payload and audits unified retrieval asynchronously; `NEW` serves the hybrid `MemoryContext` and falls back to OLD only on an audited total retriever outage. `application.yml` keeps `SHADOW` as the default — production sets `MEZO_MEMORY_SERVING_MODE=NEW` on the Deployment, so dev/CI/tests are untouched and the rollback is one deleted env entry. Decided on the `mezo-6dii.9` measurement (recall@5 0.155 → 0.837, invented-memory rate 0.833 → 0.000, p95 +8 ms), whose aggregate FAIL the product owner deliberately overrode: [`2026-09-17-memory-retrieval-gemini-eval.md`](../research/raw/measurements/2026-09-17-memory-retrieval-gemini-eval.md). Not decidable before `mezo-iddo` — until then the platform's dense retriever timed out on 55 of 55 production runs. |
+| Shared chat retrieval rollout | ✅ `mezo-6dii.6` · **production runs `NEW` since 2026-09-17 (`mezo-i7x5v`)** | One adapter feeds sync and SSE and serves the hybrid `MemoryContext`; when the recall fails as a whole the turn answers from the facts alone. The `OLD`/`SHADOW` modes and the `serving-mode` setting were retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`); there is no switch, rollback is a revert. Decided on the `mezo-6dii.9` measurement (recall@5 0.155 → 0.837, invented-memory rate 0.833 → 0.000, p95 +8 ms), whose aggregate FAIL the product owner deliberately overrode: [`2026-09-17-memory-retrieval-gemini-eval.md`](../research/raw/measurements/2026-09-17-memory-retrieval-gemini-eval.md). Not decidable before `mezo-iddo` — until then the platform's dense retriever timed out on 55 of 55 production runs. |
 | Journal embedding seam | ✅ `mezo-b3pp.1` | `memory_embedding` kind-CHECK widened to 10 (only `journal_entry` populated); `JournalEmbeddingListener` (AFTER_COMMIT, `COMPANION_SWITCH`+journal-switch gated) → `MemoryEmbeddingWriter.writeJournal`/`.deleteJournalEmbedding` (edit = update-in-place, not delete+insert). Full detail: [`journal.md`](journal.md). |
 | Decision embedding seam | ✅ `mezo-b3pp.4` | A FOURTH `memory_embedding` kind, `decision`, joins `chat_turn`/`daily_summary`/`journal_entry`; `DecisionEmbeddingListener` (same AFTER_COMMIT/`@Async`, `COMPANION_SWITCH`+journal-switch gated idiom) → `MemoryEmbeddingWriter.writeDecision` — embeds the decision text on create, then **re-embeds the SAME row in place on review** with the outcome folded in (`"…\n\nKimenet (N/5): …"`), because the outcome is the half worth recalling. No delete path (decisions aren't deletable), so no orphaned-vector race to handle. Full detail: [`journal.md`](journal.md). |
 | Reflection embedding seam | ✅ `mezo-b3pp.2` | A FIFTH `memory_embedding` kind, `reflection`: the Napzárás evening prose (`ritual_day.reflection_text`, [`ritual.md`](ritual.md) §4). `ReflectionEmbeddingListener` reuses the AFTER_COMMIT/`@Async` idiom but is gated on `COMPANION_SWITCH` + **`RITUAL_SWITCH`** — the first seam whose second switch isn't journal's — and consumes `feature/ritual`'s `RitualClosedEvent` → `MemoryEmbeddingWriter.writeReflection`, embedding **on close** rather than per keystroke-save; a post-close edit re-publishes the event and re-embeds the same `(kind, ref_id)` row in place, and clearing the prose soft-deletes the vector so an erased evening stops being recallable. No migration — `reflection` was already legal in the W1.1 kind CHECK. Full detail: [`ritual.md`](ritual.md) §5. |
@@ -1235,9 +1245,9 @@ null/stale even though the nightly detection job keeps running on schedule.
 | Graph traversal + [Összefüggések] prompt block | ✅ `mezo-b3pp.9` | Phase 5 W2.4 — every chat turn (both paths) gets a deterministic `[Összefüggések]` block: `GraphTraversalService.seedsFor` matches the folded user-message tokens (`ToolText.searchTokens`, punctuation stripped, ≥3 chars, not a Hungarian stopword, no LLM) against active node titles/summaries at a WORD START (`startsAWordInFolded`, mezo-b3pp.34), ranks matches (title hit, then distinct token hits, ties left to the query's own TOTAL `created_at desc, id` row order) and caps them at `graph.max-seeds` (default 8); `GraphTraversalQuery` (both reads raw JDBC under one savepoint: the seed-candidate read + the recursive CTE — undirected, cycle-safe path array, `graph.max-hops`, weight-desc `graph.top-k`, active + non-deleted + owner-scoped nodes only) returns the neighborhood; `GraphPromptAssembler` renders `- A → kiváltja → B · erős` lines (`PRECEDED_BY` swapped so the line stays cause-first) under `graph.render-max-tokens` between `[Emlékek]` and `TONE_REMINDER` and adds one `GraphNode` ref per rendered node — carrying the traversal's own `fromTitle`/`toTitle` as its `label` (`mezo-b3pp.33`), capped at `graph.max-refs` (default 6) — after the Memory refs. Bean exists only under `COMPANION_SWITCH` ∧ `KNOWLEDGE_GRAPH_SWITCH` (`ChatService` holds it via `ObjectProvider`) — off ⇒ block absent. IDENT-3: failures log + omit, `degraded` untouched, savepoint keeps the turn's transaction alive. |
 | Graph maintenance job (decay + reinforcement) | ✅ `mezo-b3pp.10`, retraction sweep `mezo-b3pp.31`, person-extraction phase `mezo-06o0.3` | Phase 5 W2.5 — nightly `GraphMaintenanceJob` (`mezo.companion.graph.cron`, dawn slot, `COMPANION_SWITCH` ∧ `KNOWLEDGE_GRAPH_SWITCH` ∧ its own job switch): per-user, four phase-isolated steps — `GraphMaintenanceService.runMaintenance` (edge weight ×= `decayFactor` daily, edges under `pruneFloor` soft-deleted in the same pass, candidate nodes older than `candidateMaxAgeDays` soft-deleted, fresh same-night `pattern_event` snapshot evidence bumps a promoted pattern's touching edges by `reinforcementBump` capped at 1.0), then W2.2's `GraphPromotionService.reconcile` (now per-row isolated, mezo-b3pp.32 fixed alongside) — **its phase-2 promotion loops now run BOTH directions (`mezo-b3pp.31`)**: the original three promoter loops UPSERT forward from a still-qualifying source row, and a fourth complement-set sweep runs after them, walking every active node back to its source row and archiving any whose source stopped qualifying — the backstop for a retraction missed while the switch was off, and (for the still-untriggered delete half of `retractFact`) the ONLY trigger it gets, since nothing in main source soft-deletes a `knowledge_fact`; the opt-out half reaches `retractFact` on the same turn via `syncFact` (`mezo-b3pp.30`) — then W2.3's `LifeEventExtractionService.extractFor(yesterday)` — then, since **Emberek S4** (`mezo-06o0.3`), `feature/people`'s `PersonExtractionService.extractFor(userId, yesterday)`: gated on its own `COMPANION_SWITCH ∧ PEOPLE_SWITCH` pair (not the job's trio), so it's wired via `ObjectProvider<PersonExtractionService>.getIfAvailable()` — the bean can legitimately be absent. It enriches the day's toneless mentions with `tone`/`intensity`/`contextLabel` and proposes `candidate` persons for unknown names that appear in the day's own text (`mezo-06o0.9` turned that gate from "must recur" into "must be grounded"; `mezo-06o0.10` widened the day narrative to every free-text source the user writes into — see [me.md §5.4](me.md)). A failure in any phase for any user never skips the rest. |
 | Episodic recall in chat | ✅ V2.3 | `find_similar_past_days` tool + `MemoryRecallService` (similarity × exp(-age/τ), similarity floor, daily-summary scope); `Memory` ref chips; `mezo.companion.recall.*` tunables. |
-| Ambient recall in chat (W3.1) | ✅ `mezo-b3pp.12` | `service/PromptMemoryAssembler` — every turn embeds the user message ONCE (`LlmCallContext("companion_recall","recall_embed","conversation",id)`), then runs the kind-group ANN queries through `repository/MemoryEmbeddingAnnQuery` (four here, five since W3.2 added the rungs) (raw JDBC under a savepoint, §9 — NOT a JPA finder): daily_summary · journal family (journal_entry/reflection/gratitude/decision) · chat_turn · notes (activity_note/checkin_note). Per group: the V2.3 `similarity × exp(-age/τ)` re-rank over `recall.candidate-pool` candidates, the stricter ambient floor, today-and-later dates skipped (the snapshot already carries the day), the group's cap of items kept (a cap of 0 skips the query entirely) — **since W3.3 (`mezo-b3pp.14`) the floor, τ and cap are all per kind-group, `ambient-recall.<group>.{min-similarity,decay-days,cap}`**. Survivors dedupe by `(kind, ref_id)`, sort by score and render the **`[Emlékek]`** block (`- <ISO date> (<HU forrás>): <first line, cut at recall.render-max-chars and suffixed with …>`) under `ambient-recall.max-tokens` (≈3 chars/token; the loop STOPS at the first overflowing item — relevance order is never reshuffled). Position: pattern-ack → **[Emlékek]** → **[Összefüggések]** (W2.4) → `TONE_REMINDER`, assembled ONCE for both paths (`ChatService.turnContext`, split off `assembleSystemPrompt` in `mezo-ozri.5`). Every rendered **day** adds one `Memory`/date ref (same-day items collapse; tool refs keep priority under `tools.max-refs-per-turn`) **after** the LLM round. IDENT-3: an embed/ANN failure logs + omits the block; `degraded` stays `false` and the turn's transaction survives. Runtime kill-switch `ambient-recall.enabled`. **W3.1b (`mezo-b3pp.28`) made it visible:** the rendered items are persisted per answer as the `ai_message.recalled_memories` jsonb envelope and returned as `MessageResponse.recalled`, which the chat UI shows as the collapsible „Emlékek · N" disclosure (§2). |
-| Consolidation ladder (W3.2) | ✅ `mezo-b3pp.13` | Phase 5 W3.2 — `period_summary` (`week`/`month` rungs, uq `(created_by, granularity, period_start)`) generated by `service/PeriodSummaryService`: pure-code gather (the week's `daily_summary` narratives → the week rung; the month's week rungs → the month rung) + ONE cheap-tier condensation call (`LlmCallContext("companion_consolidation", "weekly"|"monthly", …)`), idempotent per period (an existing rung is returned, the model is NOT called) and honest (no source rows or a blank answer ⇒ no row). `service/ConsolidationJob` (Monday 03:30 weekly + 1st-of-month 03:50 monthly, switch `mezo.techcore.cron.consolidation-job.enabled`) fills and embeds every missing rung of its backfill window per user, so the catch-up doubles as the history backfill; each rung is embedded through `MemoryEmbeddingWriter.writePeriodSummary` as `weekly_summary`/`monthly_summary` at `occurred_on = period_start` (unchanged text short-circuits before the provider call). Recall SHADOWING: `PromptMemoryAssembler` asks for `daily_summary` hits only inside `ambient-recall.weekly-shadow-days` and queries the rung group unfiltered — beyond the cutoff a stretch is remembered through its rung. **Nothing is ever deleted** (spec §12). |
-| Recall tuning pass (W3.3) | ✅ `mezo-b3pp.14` | Ambient recall is tuned from yml ALONE: `ambient-recall.<group>.{cap,min-similarity,decay-days}` per kind-group (`daily-summary` · `period-summary` · `journal` · `chat-turn` · `other`; `CompanionProperties.AmbientRecall.Group(cap, minSimilarity, decayDays)`) replaced the flat `cap-*` keys, the single `min-similarity` floor and the τ borrowed from `recall.decay-days` — no ambient-recall TUNING number lives in code any more (the render-side `CHARS_PER_TOKEN = 3` estimate is not a tuning knob). Defaults keep W3.1/W3.2 behaviour except the **journal floor 0.60** (lived-with 2026-08-22: 0.59–0.62 journal hits were noise) and **period rungs τ=180 d** (a rung stands for a whole stretch, so it fades slower than a single day). `AmbientRecallEvalIT` is the regression net — a hand-crafted 20-row axis/blend vector corpus + a `@ParameterizedTest` TABLE of (query → expected gists in prompt order), every entry mutation-verified; `AmbientRecallTuningIT` proves a `@TestPropertySource` override ALONE re-ranks and drops items with no code change. `mezo-b3pp.27` input: `ambient-recall.exclude-current-conversation` (default **true**) makes the chat_turn ANN query skip the conversation being answered (`ref_id not in (select m.id from ai_message m where m.conversation_id = :excludeConversationId)`, composed into `MemoryEmbeddingAnnQuery`'s statement) — this excludes the WHOLE conversation, not just what fits `chat.history-window` (20 messages ≈ 10 turns); beyond the window it is a deliberate trade — a long thread's own early turns drop out of ambient recall, but the thread is still the conversation being answered. The `find_similar_past_days` tool embed is retagged `LlmCallContext("companion_recall","recall_embed","tool",null)` (was `embed_memory`/`query`), so the `/me/ai-usage` `companion_recall` feature row is recall's WHOLE cost share, ambient and tool alike. |
+| Ambient recall in chat (W3.1) | retired (was `mezo-b3pp.12`) | The `[Emlékek]` block built from the legacy `memory_embedding` table (`PromptMemoryAssembler` + `MemoryEmbeddingAnnQuery`) was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`). The unified recall (`[Hosszú távú memória]`, row above) replaced it; the per-answer disclosure (`ai_message.recalled_memories`, `MessageResponse.recalled`) remains. |
+| Consolidation ladder (W3.2) | ✅ `mezo-b3pp.13` | Phase 5 W3.2 — `period_summary` (`week`/`month` rungs, uq `(created_by, granularity, period_start)`) generated by `service/PeriodSummaryService`: pure-code gather (the week's `daily_summary` narratives → the week rung; the month's week rungs → the month rung) + ONE cheap-tier condensation call (`LlmCallContext("companion_consolidation", "weekly"|"monthly", …)`), idempotent per period (an existing rung is returned, the model is NOT called) and honest (no source rows or a blank answer ⇒ no row). `service/ConsolidationJob` (Monday 03:30 weekly + 1st-of-month 03:50 monthly, switch `mezo.techcore.cron.consolidation-job.enabled`) fills and embeds every missing rung of its backfill window per user, so the catch-up doubles as the history backfill; each rung is embedded through `MemoryEmbeddingWriter.writePeriodSummary` as `weekly_summary`/`monthly_summary` at `occurred_on = period_start` (unchanged text short-circuits before the provider call). The recall shadowing of old daily summaries by their rung lived in `PromptMemoryAssembler` and was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`). **Nothing is ever deleted** (spec §12). |
+| Recall tuning pass (W3.3) | retired (was `mezo-b3pp.14`) | The per-group `ambient-recall.<group>.{cap,min-similarity,decay-days}` tuning and its eval tests were retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`) together with ambient recall. |
 | Statistical patterns + Inbox | ✅ V3.1, monitor `mezo-viqs`, group balance `mezo-0469` | Nightly `PatternDetectionJob` (Pearson + real p-value, LIVE-only persistence, frozen user judgements) → `pattern` table → Inbox API → **PatternsPage real dual-mode**. The shared `PatternGate` also powers the read-only monitor/detail pair DTO: six surface verdicts including `imbalanced_groups`, exact windows, value kinds and group counts, no diagnostic writes ([`insights.md`](insights.md) §2.1/§2.1b). |
 | AI hypothesis loop | ✅ V3.2 | Weekly smart-tier propose→critique→revise (`mezo.companion.hypotheses.*`, arch §4.7 scoring); survivors = `ai_hypothesis` Inbox rows with critique + `thinking`. |
 | Pattern → fact promotion + reinforcement | ✅ V3.3 | Confirm ⇒ `knowledge_fact` (source=pattern, linked back); same-direction recurrence reinforces; `ÚJ FELISMERÉSEK` ack block; `minta:` evidence chip on the Knowledge tab. **Epic complete.** |
@@ -2185,8 +2195,8 @@ companion surface since V0.4, dual-mode:
   emlékezett a társ a válasz előtt (W3.1 ambient recall)"). Tapping it expands one line per
   recalled memory — `<YYYY-MM-DD> · <forrás> · <NN>%` with the injected one-line gist under it, in
   **prompt order**. What it is NOT: it is not the answer, and not a citation list the model chose —
-  it is the answer's **provenance**, the raw material ambient recall put in front of the model
-  before it wrote anything (the model may well have ignored all of it). For an OLD/SHADOW row the
+  it is the answer's **provenance**, the raw material the recall put in front of the model
+  before it wrote anything (the model may well have ignored all of it). For a row written before the unified recall served it the
   percentage remains raw cosine similarity; for a NEW row it is the normalized final hybrid score.
   Neither is confidence in the answer. NEW rows additionally carry stable audit run/result IDs,
   the canonical memory ID when one exists, and a selection indicator. Timeless fact/graph context
@@ -2207,10 +2217,10 @@ companion surface since V0.4, dual-mode:
   is actually present among the `recalled` items' `occurredOn` dates**, because for that day
   `RecalledMemoriesRow` shows the very same memory with source and gist — a bare `[Memory]` date
   chip beside it would be pure duplication. A kind-only filter (dedupe whenever `recalled` is
-  non-empty at all) is unsound: two independent backend paths emit `Memory` refs, and only ambient
+  non-empty at all) is unsound: two independent backend paths emit `Memory` refs, and only the chat
   recall's feeds `recalled` — the `find_similar_past_days` tool's `Memory` refs never do, so a
-  kind-only filter would hide the very day a tool-driven answer was built from whenever ambient
-  recall (always-on) also fired that turn. Matching by day fixes that while still fully subsuming
+  kind-only filter would hide the very day a tool-driven answer was built from whenever the chat
+  recall also fired that turn. Matching by day fixes that while still fully subsuming
   the old behaviour: with no `recalled` list the day-set is empty, so nothing is filtered and every
   `Memory` chip stays — it is then the answer's only provenance for the recall, so filtering it
   would destroy information rather than dedupe it. The footer's visibility guard is unchanged —
@@ -2302,7 +2312,7 @@ quotation, recall from a separate conversation with a pronoun follow-up, and a g
 The three extra reads are `get_personal_context(scope=facts|people|character|reflections|today)`,
 `search_personal_memory(query)` and `get_conversation_history(page,messageOffset)`. All use the
 server-supplied owner; history also uses the current conversation only. Memory goes through the
-existing OLD/SHADOW/NEW adapter and carries retrieval disclosure and refs into the final message.
+chat's memory adapter (`ChatMemoryContextAdapter`) and carries retrieval disclosure and refs into the final message.
 The additional `list_personal_sources(domain,offset)` and `read_personal_records(source,id,parentId,from,to,query,offset,contentOffset)` reads expose the approved personal domain projections described below.
 
 The restored evidence is read from `tool_outcomes.outcomes[].text` — the ONE storage place for
@@ -2434,7 +2444,7 @@ Tests: `PersonalRecordIT`, `PersonalBaselineContextIT`, `MemorySourceRepairIT`, 
 
 ```text
 source event/job → MemoryEmbeddingWriter transaction
-  ├─ embed once → write/update/delete memory_embedding (OLD)
+  ├─ embed once → write/update/delete memory_embedding (legacy)
   └─ publish MemoryProjectionEvent
        AFTER_COMMIT → MemoryProjectionListener
          → MemoryProjectionWriter (REQUIRES_NEW)
@@ -2474,7 +2484,7 @@ self-contained questions free of rewrite latency/cost, bounds conversational pro
 makes failure behavior deterministic. The four-value `ConsumerPolicy` is already part of the core
 request contract; later tasks apply its retrieval/ranking differences.
 
-**Shared hybrid candidate retrieval (`mezo-6dii.4`; SHADOW by default, NEW-capable):**
+**Shared hybrid candidate retrieval (`mezo-6dii.4`; serves the chat):**
 
 ```text
 query embedding (ONCE, before the fan-out — MemoryQueryEmbedder, own 2500 ms budget)
@@ -2519,7 +2529,7 @@ count dense as a success and re-hide the outage. `MemoryPlatformPropertiesIT` pi
 budget above the retriever deadline so the two can never collapse back into one number.
 
 **The embed carries its own cost label (`mezo-1qfzu`).** `MemoryQueryEmbedder` stamps
-`companion_recall/recall_embed` — its own, never the ambient one — in exactly the shape
+`companion_recall/recall_embed` — its own, never the caller's ambient context — in exactly the shape
 `LlmMemoryQueryRewriter` already uses, and honours only the admin replay's override. Two reasons.
 It shipped **unlabelled**: observed live on 2026-09-17, a chat turn logged the legacy path's embed
 as `companion_recall/recall_embed` and the platform's own as `unknown`, so the serving-mode flip
@@ -2554,25 +2564,24 @@ IDs and all score components. When every retriever fails the service returns an 
 context instead of failing the caller. The chat-serving variant converts this audited total outage
 into an OLD fallback signal; partial failures still serve every successful retriever's context.
 
-**Chat rollout boundary (`mezo-6dii.6`):**
+**Chat recall boundary (`mezo-6dii.6`; one path since Atlas 5.2a, `mezo-r36n9.485.17`):**
 
 ```text
 sync send / SSE prepare → load the same bounded history → ChatMemoryContextAdapter
-  OLD    → confirmed facts + PromptMemoryAssembler + GraphPromptAssembler
-  SHADOW → return the exact OLD payload; immutable MemoryRequest runs asynchronously → audit only
-  NEW    → MemoryContextService.retrieveForServing
-             ├─ success/partial failure → one [Hosszú távú memória] block + refs + stable IDs
-             └─ audited total outage   → exact OLD fallback
-       ↓
-one ChatMemoryPayload → identical prompt ordering and recalled_memories persistence in both paths
+  → MemoryContextService.retrieveForServing
+       ├─ success/partial failure → one [Hosszú távú memória] block + refs + stable IDs
+       └─ the recall fails as a whole → facts only: renderPromptBlock(userId, areas),
+          no memories block, no graph block, no refs; RecallFallbackCounter counts it
+  → one ChatMemoryPayload → identical prompt ordering and recalled_memories persistence in both paths
 ```
 
-`mezo.companion.memory-platform.serving-mode` is environment-overridable and defaults to
-`SHADOW`, so beta traffic creates realistic comparison/audit data without changing answers.
-`NEW` never appends the legacy fact/ambient/graph blocks beside the unified block, preventing
-duplicate evidence. Pattern acknowledgement, character/profile context and tone retain their old
-positions. The opening turn has no user query and intentionally keeps the legacy confirmed-fact
-block rather than manufacturing a retrieval request.
+`areas` is what the question opens (`SensitivityGate.forQuestion`; every area while the gate is
+off). The counter feeds the health signal `retrieval_fallback` (Atlas 5.1). The stored error code
+`MEMORY_RETRIEVAL_ALL_FAILED_FALLBACK_OLD` keeps its name because audit rows carry it. The
+OLD/SHADOW/NEW rollout and `mezo.companion.memory-platform.serving-mode` were retired in Atlas 5.2a.
+Pattern acknowledgement, character/profile context and tone retain their old positions. The opening
+turn has no user query and keeps the confirmed-fact block rather than manufacturing a retrieval
+request.
 
 **Retrieval-feedback path (`mezo-6dii.7`):**
 
@@ -2621,7 +2630,7 @@ POST /api/companion/conversation/{id}/message/stream   (text/event-stream)
       HAND-WRITTEN (§9 Decision 11) — @Valid + mapping live here, not on a generated interface
   → ChatStreamService.streamMessage            service/ChatStreamService.java:94
       1. chatService.prepareTurn(userId, id, req)     ── TX #1: getOwned (404 BEFORE the stream),
-         prompt = voice + snapshot + facts + pattern-ack + [Rólad tanultam] (W4.3) + [Emlékek]
+         prompt = voice + snapshot + facts + pattern-ack + [Rólad tanultam] (W4.3) + [Hosszú távú memória]
          (W3.1) + [Összefüggések] (W2.4) + TONE_REMINDER
          (mezo-q71s: history is NOT in here — loadWindow()'s Turns ride PreparedTurn.history
          separately) — the SAME private assembleSystemPrompt(userId, today, memoriesBlock, graphBlock) helper
@@ -2690,7 +2699,7 @@ POST /api/companion/conversation/{id}/message/stream   (text/event-stream)
          into one method at S9.8 — every gear (CHAT, a pipeline LOOKUP/ANALYSIS answer, and the
          LEGACY tool-loop fallback) now runs the SAME two checks; none of them ever reaches an
          LLM judge any more.
-      4b. turn.recalledRefs().forEach(audit::addRef)   ── W3.1: the ambient Memory refs join the
+      4b. turn.recalledRefs().forEach(audit::addRef)   ── W3.1: the recall's Memory refs join the
          audit AFTER the tool loop AND the advisor review, immediately before step 5 — the tool
          refs are the answer's own provenance and win the tools.max-refs-per-turn cap (first-wins)
       4c. blank-answer guard (mezo-8z79) ── a null/blank finalAnswer NEVER reaches step 5: the
@@ -2723,11 +2732,11 @@ POST /api/companion/conversation/{id}/message   (sync JSON)
   → ChatService.sendMessage(userId, id, req)   service/ChatService.java:184
       1. conversationService.getOwned(userId, id)          → 404 RESOURCE_NOT_FOUND if missing/foreign
       2. today = LocalDate.now()                     ── W3.1: ONE clock read per turn, shared by
-                                                         the snapshot and the ambient recall
-         recalled = promptMemoryAssembler.recall(userId, id, req.content, today)   ── W3.1 ──
+                                                         the snapshot and the recall
+         memory = chatMemoryContextAdapter.resolve(userId, id, req.content, history, today)
          graph = graphContext(userId, req.content)   ── W2.4: GraphPromptAssembler.GraphContext,
                  EMPTY when the switch is off (no bean, ObjectProvider) or nothing matched ──
-         systemPrompt = assembleSystemPrompt(userId, today, recalled.block(), graph.block())  ── the
+         systemPrompt = assembleSystemPrompt(userId, today, memory.memoriesBlock(), graph.block())  ── the
                         ONE private helper both paths call (mezo-b3pp.12/mezo-b3pp.9); it returns:
                         SYSTEM_PROMPT (incl. the V0.5 tool-usage line)
                       + contextSnapshotAssembler.render(userId, today)             ── V0.3 ──
@@ -2735,7 +2744,7 @@ POST /api/companion/conversation/{id}/message   (sync JSON)
                       + knowledgeFactService.renderNewPatternFactsBlock(userId)     ── V3.3 ──
                       + personalContextAssembler.render(userId, today) ── canonical facts, own text and
                         optional active learned profile (omitted when excluded/absent) ──
-                      + memoriesBlock  ── W3.1: the [Emlékek] block ("" when nothing was recalled) ──
+                      + memoriesBlock  ── the [Hosszú távú memória] block ("" when nothing was recalled) ──
                       + graphBlock  ── W2.4: the [Összefüggések] block ("" when the graph switch is
                         off or nothing matched) ──
                       + TONE_REMINDER                                              ── mezo-q71s ──
@@ -2748,19 +2757,19 @@ POST /api/companion/conversation/{id}/message   (sync JSON)
          (real: GeminiCompanionLlm → Gemini tool loop · tests: FakeCompanionLlm echoes
           system/history/user (mezo-q71s) + executes [fake-tool:…] sentinels through the REAL
           callbacks + answers verdict calls via the [fake-violate…] sentinels)
-      4b. recalled.refs().forEach(audit::addRef)     ── W3.1: the ambient Memory refs join the audit
+      4b. memory.refs().forEach(audit::addRef)       ── the recall's Memory refs join the audit
           AFTER the LLM round, so the tool refs (the answer's own provenance) take the
           tools.max-refs-per-turn cap first — the streamed twin does the same before completeTurn
-      4c. RecalledMemoriesEnvelope.ofOrNull(recalled.items())  ── W3.1b (mezo-b3pp.28): the answer
+      4c. memory.recalled()  ── W3.1b (mezo-b3pp.28): the answer
           also DISCLOSES what it was given — the SAME rendered items, in prompt order, each gist
-          byte-identical to the [Emlékek] line the model read (both go through oneLine at
-          recall.render-max-chars). Refs collapse a day into one Memory/date ref; the items do NOT
+          taken from the recalled item's content
+          (one item per recalled memory). Refs collapse a day into one Memory/date ref; the items do NOT
           (a dense day is two lines in the prompt and two lines in the disclosure). Also carries
           refId, which the wire deliberately does not
       5. persist the ASSISTANT row with audit.toToolCallsEnvelope()/toRefsEnvelope() + the W3.1b
          recalled_memories envelope + degraded
          (tool_calls stays null when no tool ran — the V0.2 steady state is unchanged; refs is null
-          only when NEITHER a tool nor the ambient recall contributed one; recalled_memories is null
+          only when NEITHER a tool nor the recall contributed one; recalled_memories is null
           whenever the recall produced nothing — an omitted block and a failed recall look the same
           on the row, and every pre-W3.1b row is already null)
       6. touchConversation → lastMessageAt = now; title = first user msg (once)
@@ -3180,7 +3189,7 @@ a step. Independent steps fan out in PARALLEL over `applicationTaskExecutor`
 `companion_tools_are_internal_sphere_only` ArchUnit guarantee all hold unchanged; outcomes return in
 PLAN ORDER regardless of completion order. `LlmActorContext.capture()` runs ONCE on the submitting
 thread before the fan-out and every pool task re-binds that SAME actor via
-`LlmActorContext.runAsCaptured` (mirroring `MemoryShadowRunner`/`MemoryQueryEmbedder`), because a
+`LlmActorContext.runAsCaptured` (mirroring `MemoryQueryEmbedder`), because a
 step's tool may itself make a provider embedding call (e.g. `find_similar_past_days`) whose
 `llm_log` row would otherwise book against nobody. One ABSOLUTE deadline
 (`mezo.companion.turn.executor.step-timeout-ms`) is computed once before collection and shared
@@ -4592,7 +4601,7 @@ around every turn (`ChatService.routeAndAssemble`/`forgetIfAsked`, `ChatService.
   Unified recall (`LexicalMemoryQuery`, `DenseMemoryQuery`, `PersonalRecordQuery`'s `memory_item`)
   hides it through `MemorySourceVisibilitySql.predicate`; `MemorySourceRepairQuery` treats the pair
   as not-live, so the nightly sweep's `orphaned()` suppresses the projected item and `changed()`
-  never re-projects it. Legacy pgvector: `MemoryEmbeddingAnnQuery` excludes such `chat_turn` rows,
+  never re-projects it. The legacy pgvector read that excluded such `chat_turn` rows was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`);
   `TurnEmbeddingListener` skips a blocked event and `MemoryEmbeddingWriter.embedTurnByMessageId`
   (live + catch-up) never embeds a forgotten turn. People: `ChatMentionListener` skips a blocked
   event and re-checks the row under `MessageExtractionGate` (FOR SHARE) in the write transaction;
@@ -4602,8 +4611,7 @@ around every turn (`ChatService.routeAndAssemble`/`forgetIfAsked`, `ChatService.
   it. Raw reads (`PersonalRecordQuery` `ai_message`: the LLM personal-record tool and the
   reflection evidence of `ObservationContextService`) hide the blocked user row AND its paired
   assistant reply. Not covered: the conversation's own history window, and daily summaries
-  written before the forget. Pinned by `ChatForgetRecallIT`, `ChatMentionListenerIT`,
-  `MemoryEmbeddingAnnQueryIT`.
+  written before the forget. Pinned by `ChatForgetRecallIT`, `ChatMentionListenerIT`.
 
 ## 4. Data model & API
 
@@ -4647,7 +4655,7 @@ Migration `202607031400_mezo-fnnq.2_create_ai_conversation_message.sql` (registe
   not null default false` (`202607031900_mezo-fnnq.8_ai_message_degraded.sql`) — true when the
   advisor chain rejected the answer even after the corrective retry. **W3.1b** adds
   `recalled_memories jsonb` (`202608221700_mezo-b3pp.28_ai_message_recalled_memories.sql`,
-  `mezo-b3pp.28`) — the `[Emlékek]` items ambient recall injected into THIS answer's prompt, in
+  `mezo-b3pp.28`) — the recalled items injected into THIS answer's prompt, in
   prompt order (`RecalledMemoriesEnvelope`); **null** on user rows, on every pre-W3.1b answer, and
   whenever the turn recalled nothing (the `refs`/`tool_calls` null-not-empty precedent). Additive,
   no backfill, no index — it is read only alongside its own row. `mezo-6dii.6` extends each JSON
@@ -4792,7 +4800,7 @@ fixed SHA-256 invariant.
   result returns `MEMORY_RETRIEVAL_SUPPRESSION_FINAL` (400).
 
 Runtime population (`mezo-6dii.2`) is configured under `mezo.companion.memory-platform`:
-`serving-mode` (`OLD|SHADOW|NEW`, default/environment fallback `SHADOW` since `mezo-6dii.6`),
+(`serving-mode` was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`)),
 `serving-embedding-version`, provider/model/schema metadata, future retrieval limits, an explicit
 re-embedding target/batch/cron switch, and audit-retention settings. `MemoryProjectionWriter`
 normalizes `search_text` with `ToolText.fold`, writes deterministic empty topics/people and default
@@ -5775,7 +5783,7 @@ The graph's first READ surface (spec §6.4): the part of the knowledge graph tha
 user just said, rendered into the chat prompt. No LLM anywhere in the slice.
 
 - **`GraphTraversalQuery`** (`graph/repository/`) — BOTH statements the block needs, both raw JDBC
-  under the same savepoint helper (`underSavepoint`) — the `MemoryEmbeddingAnnQuery` idiom (§9): a
+  under the same savepoint helper (`underSavepoint`) — the savepoint idiom of §9: a
   failed statement can't abort the chat turn's transaction. Gated `KNOWLEDGE_GRAPH_SWITCH`.
   - `activeNodes(userId)` → `ActiveNode(id, title, summary)`, the owner's active non-deleted nodes,
     `created_at desc, id` — the seed candidates. The `id` secondary key makes the order TOTAL
@@ -5858,18 +5866,22 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   `tools.max-refs-per-turn` default 10 already truncated it before this slice), and the `[Összefüggések]`
   block is prompt raw material the model is explicitly told not to read out verbatim, not a
   citation list the refs owe full coverage to.
+- **No caller in the chat turn since Atlas 5.2a (`mezo-r36n9.485.17`).** `assemble` was only called
+  from the retired legacy path, so `ChatMemoryPayload.graphBlock` is always empty. The graph still
+  reaches the chat through `GraphMemoryRetriever` inside the unified recall. The class and the
+  `graphBlock` plumbing are removed in slice 5.3. The bullet below describes the wiring as built.
 - **`ChatService`** holds the assembler through an `ObjectProvider` — switch off ⇒ no bean ⇒ the
-  prompt simply has no block. Order: … → `[Emlékek]` → **`[Összefüggések]`** → `TONE_REMINDER`,
+  prompt simply has no block. Order: … → the memory block → **`[Összefüggések]`** → `TONE_REMINDER`,
   assembled once for both paths; the GraphNode refs ride `PreparedTurn.recalledRefs` after the
   Memory refs and join the audit AFTER the LLM round. **`ToolCallAudit` dedups on `(kind, id)`
   ONLY, first-wins (`mezo-b3pp.33`)** — a private `RefKey(kind, id)` record keys the
   `LinkedHashMap`, deliberately narrower than `RefsEnvelope.Ref`'s own (now label-inclusive)
   equality: `Ref` became a record whose equality covers `label` too, so a naive
   `LinkedHashSet<Ref>` would stop deduping the instant the same `(kind, id)` arrives once without
-  a label and once with one (e.g. a Memory day surfaced by both a tool call and ambient recall, or
+  a label and once with one (e.g. a Memory day surfaced by both a tool call and the chat recall, or
   a graph node reached via two edges) and the entity would occupy the cap twice. First-wins keeps
   tool refs — added first, and each one specific provenance for a specific answer — ahead of the
-  ambient/graph refs added afterwards, matching `ChatService`'s ordering. FE: `RefTag`/
+  recall/graph refs added afterwards, matching `ChatService`'s ordering. FE: `RefTag`/
   `chatRefDisplay` (`frontend/src/features/insights/logic/chatRefs.ts`) prefers `ref.label?.trim()`
   and falls back to the existing id-derived label with `||` — deliberately, not `??`, so an empty
   or whitespace-only label degrades exactly like a missing one rather than rendering a blank chip.
@@ -5882,10 +5894,7 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   incl. punctuation-hugged tokens, block + refs, empty cases), `GraphPromptAssemblerTest` (render +
   cap + the `PRECEDED_BY` endpoint swap), `GraphPromptAssemblerRefsCapIT` (`mezo-b3pp.33`: a
   5-node star topology over `graph.max-refs=3` proves the cap AND first-appearance order — hub,
-  n1, n2, dropping n3/n4), `ChatServiceGraphBlockIT` (position, refs on wire + row, stream-path
-  refs), `ChatServiceGraphBlockFailureIT` (IDENT-3: `@MockitoSpyBean` makes the seed read throw ⇒
-  block absent, `degraded` false, **both message rows still committed** — own IT class so the
-  spy's forked context can't leak into the others), `ChatServiceGraphBlockSwitchOffIT`,
+  n1, n2, dropping n3/n4),
   `ToolCallAuditTest.testAddRef_shouldStillDedupe_whenTheSameKindAndIdArriveWithDifferentLabels`
   (`mezo-b3pp.33` — the label-breaks-equality trap above, pinned directly), `chatRefs.test.ts`
   (`mezo-b3pp.33` — carried label wins, empty/whitespace label falls back, absent label falls
@@ -5902,6 +5911,7 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   message returns empty), `GraphSeedSelectionRankingIT` (`max-seeds=1`: a title hit outranks a
   summary-only hit and more distinct token hits outranks fewer, once the cap actually bites),
   `GraphSeedSelectionCapIT` (`max-seeds=2`: a large matching set is truncated to the cap).
+  The `ChatServiceGraphBlock*` chat-turn ITs were retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`).
 
 ### W2.5 graph maintenance job (✅ `mezo-b3pp.10`)
 
@@ -6101,7 +6111,7 @@ weekly direction. Now every CHAT turn's snapshot carries an **`[Emberek]`** bloc
   the turn continues; a `DataAccessException` from `chatContext` (its own `@Transactional
   (readOnly = true)` joins `prepareTurn`'s transaction) leaves the Hibernate session
   rollback-only regardless of this catch, so the turn still dies at commit — the same hazard
-  `MemoryEmbeddingAnnQuery` exists to work around. `people-max-persons = 0` omits the block
+  the retired `MemoryEmbeddingAnnQuery` was built to work around. `people-max-persons = 0` omits the block
   entirely. Raw quotes, `knownFacts`, `notes` never ride.
 - **Chat variant only:** `ContextSnapshotAssembler.render` inserts it after `[Napi gyakorlat]`;
   `renderWithoutBiometrics` (the morning message) deliberately does not — that would be the
@@ -6199,13 +6209,9 @@ memory's second and third rungs above `daily_summary` (spec §4.3/§7.2).
   PLACE on text change; an UNCHANGED text short-circuits before the provider call, so re-offering
   the whole backfill window every night costs nothing. Both kinds were already legal in
   `ck_memory_embedding_kind` (W1.1 carried the batch).
-- **Recall shadowing, nothing deleted** — `PromptMemoryAssembler`'s daily-summary group is queried
-  with an `occurred_on >= today - ambient-recall.weekly-shadow-days` metadata floor
-  (`MemoryEmbeddingAnnQuery.nearestInKinds(..., notBefore)`, a second SQL constant rather than a
-  nullable predicate), while the new `weekly_summary`+`monthly_summary` group is queried
-  unfiltered under its own cap (`ambient-recall.period-summary.cap` since W3.3). The fine-grained
-  rows and their vectors stay in the store untouched (spec §12) — shadowing changes what recall
-  ASKS for, never what exists.
+- **Recall shadowing (retired)** — the W3.2 coverage floor that hid old daily summaries behind
+  their rung lived in `PromptMemoryAssembler` and was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`). The fine-grained rows
+  and their vectors stay in the store (spec §12).
 - **Fake dispatch** — `FakeCompanionLlm` answers the two markers with the `[fake-period:…]`
   sentinel (planted in a source narrative, the memoir-sentinel channel) or the defaults
   `FAKE-HETI-KONSZOLIDACIO` / `FAKE-HAVI-KONSZOLIDACIO`.
@@ -6339,7 +6345,7 @@ worth talking to Daniel), injected into every turn as its own prompt block.
   the `GraphPromptAssembler` idiom). **The never-throws contract now has a failure-path IT**
   (`mezo-b3pp.35`, item 2, `ProfilePromptAssemblerFailureIT
   .testRender_shouldReturnEmptyBlock_whenTheProfileReadFails` — its own IT class, same
-  `@MockitoSpyBean`-forks-the-context reasoning as `ChatServiceGraphBlockFailureIT`): the catch is
+  `@MockitoSpyBean`-forks-the-context reasoning as the retired `ChatServiceGraphBlockFailureIT`): the catch is
   correct today, so nothing else in the suite would fail if a future refactor deleted it. The test
   exists so that refactor fails loudly instead — the profile block is optional, the surrounding
   turn is not.
@@ -6664,14 +6670,11 @@ two fields); the service enforces it instead (below).
 `MemoryEmbeddingEntity` (`entity/MemoryEmbeddingEntity.java`, V2.1) `extends OwnedEntity`,
 soft-deleted, `KIND_*` constants + `@Pattern` mirror; the vector maps as `float[]` via
 **hibernate-vector** (`@JdbcTypeCode(SqlTypes.VECTOR)` + `@Array(length = EmbeddingPort.DIMENSIONS)`
-— new pom dependency, Boot-BOM managed). ANN search: `MemoryEmbeddingRepository.findNearest(userId,
-kind?, vectorLiteral, k)` — **native SQL** (`<=>` has no JPQL form, so `@SQLRestriction` does NOT
-apply → `is_deleted = false` is explicit in the query), returns a `MemoryMatch` projection
-(id/kind/refId/content/occurredOn + `distance`); `toVectorLiteral(float[])` renders the pgvector
-text literal the query binds. Proven by `MemoryEmbeddingRepositoryIT` over hand-seeded axis vectors
-(order, kind filter, ownership, soft-delete, k-limit, uq violation — no embedding provider in tests).
+— new pom dependency, Boot-BOM managed). The legacy ANN finder
+(`findNearest` and its `MemoryMatch` projection) was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`);
+`PgVectorLiteral.of(float[])` renders the pgvector text literal that native queries bind.
 **Filtered-ANN recall guard:** every pooled connection runs `SET hnsw.iterative_scan =
-strict_order` (Hikari `connection-init-sql`) — without it a `kind`-filtered `findNearest` silently
+strict_order` (Hikari `connection-init-sql`) — without it a `kind`-filtered ANN query silently
 returns fewer than k rows once the table outgrows the HNSW frontier (`hnsw.ef_search`, default 40);
 regression-proven by the 63-row frontier IT case.
 
@@ -7185,57 +7188,11 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
 - `mezo.companion.recall.candidate-pool` = **20** (`@Min(1) @Max(100)`) — ANN candidates fetched
   before the decay re-rank.
 - `mezo.companion.recall.render-max-chars` = **300** (`@Min(50) @Max(2000)`) — per-memory render
-  cap in the tool result (gist over full re-quote; token budget). **Since W3.1 the ambient
-  `[Emlékek]` block reuses it** for its per-item first-line cap.
-- `mezo.companion.ambient-recall.enabled` = **true** — W3.1 runtime kill-switch (off ⇒ no embed
-  call, no ANN query, no block; the turn is otherwise identical). A blank user message short-circuits
-  the same way.
-- `mezo.companion.ambient-recall.<group>.cap` / `.min-similarity` / `.decay-days` — **W3.3
-  (`mezo-b3pp.14`) per kind-group tuning** (`AmbientRecall.Group(cap, minSimilarity, decayDays)`:
-  `@Min(0) @Max(10)` / 0..1 / `@Min(1) @Max(3650)`). The five groups and their shipped values:
-
-  | group | kinds | cap | min-similarity | decay-days (τ) |
-  |---|---|---|---|---|
-  | `daily-summary` | `daily_summary` | **2** | **0.55** | **90** |
-  | `period-summary` | `weekly_summary` + `monthly_summary` (the W3.2 rungs) | **2** | **0.55** | **180** |
-  | `journal` | `journal_entry` + `reflection` + `gratitude` + `decision` | **2** | **0.60** | **90** |
-  | `chat-turn` | `chat_turn` | **1** | **0.55** | **90** |
-  | `other` | `activity_note` + `checkin_note` | **1** | **0.55** | **90** |
-
-  **A cap of 0 skips that group's query entirely** — not "query then drop" (and `kind in ()` is a
-  SQL error, so the skip is load-bearing). The floor is applied to the RAW cosine, τ only to the
-  `similarity × exp(-age/τ)` re-rank; the block is one global score-ordered list across groups, so a
-  group's τ decides how its items interleave with everyone else's. Two defaults deviate from the
-  W3.1 single-floor/single-τ world and the reasons are on the record: the **journal floor 0.60**
-  (lived-with 2026-08-22 — journal hits at 0.59–0.62 read as noise next to the day they were pulled
-  into) and the **period τ 180** (a rung stands for a whole stretch; at τ90 an 80-day monthly falls
-  below a 28-day daily and the ladder stops leading). Tune in yml, then run `AmbientRecallEvalIT`
-  and read its table — it is built so every cap and those two knobs each have a row that moves.
-- `mezo.companion.ambient-recall.exclude-current-conversation` = **true** (`mezo-b3pp.27`) — the
-  chat_turn query skips the conversation being answered (`ref_id not in (select m.id from
-  ai_message m where m.conversation_id = …)`); those turns are already in the history window, so
-  recalling them is a duplicate. Off ⇒ the pre-W3.3 behaviour, own turns compete for the cap.
-- `mezo.companion.ambient-recall.weekly-shadow-days` = **30** (`@Min(1) @Max(3650)`) — W3.2 coverage
-  cutoff: a `daily_summary` older than this is no longer asked for, its covering rung answers for the
-  stretch. Raising it delays consolidation's takeover, lowering it hands more of the past to the
-  rungs; nothing is deleted either way.
-  Ambient floors are deliberately stricter than the tool's **0.25** (`recall.min-similarity`): the
-  tool was ASKED for a memory, the ambient block volunteers one. **Before W3.3 there was one flat
-  `ambient-recall.min-similarity` (0.55) and τ was borrowed from `recall.decay-days`** — both keys
-  are gone from ambient recall; `recall.decay-days` still drives the `find_similar_past_days` tool.
-- `mezo.companion.ambient-recall.max-tokens` = **1200** (`@Min(100) @Max(6000)`) — hard cap on the
-  rendered block in ESTIMATED tokens (`ceil(chars / 3)`, conservative for accented Hungarian);
-  the render loop stops at the first item that would overflow. **Under the shipped defaults this
-  never binds** — 6 items × ≤300 chars ≈ 700 tokens worst case — it is a safety net for someone
-  raising the caps or `render-max-chars`. At the validated extremes it becomes a real gag: the
-  102-char `MEMORIES_HEADER` alone is 34 estimated tokens, so `max-tokens` at its 100 minimum leaves
-  ~198 chars for lines — about one short memory — and an item rendered at the 2000-char
-  `render-max-chars` maximum can never fit at all.
-- The ANN candidate pool (`recall.candidate-pool`) and the per-item render cap
-  (`recall.render-max-chars`) are **reused** from `mezo.companion.recall.*` — W3.1 added no
-  duplicates of them, and they are still shared. **τ is no longer among them**: W3.1 borrowed
-  `recall.decay-days`, W3.3 (`mezo-b3pp.14`) gave every ambient group its own `decay-days`, so
-  `recall.decay-days` now serves the `find_similar_past_days` tool alone.
+  cap in the tool result (gist over full re-quote; token budget). The W3.1 ambient block that also reused it was
+  retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`).
+- `mezo.companion.ambient-recall.*` — the whole block (enabled, per-group cap / min-similarity /
+  decay-days, current-conversation exclusion, weekly shadow days, max tokens) was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`).
+  The unified recall is configured under `mezo.companion.memory-platform`.
 - `mezo.companion.patterns.cron` = `"0 40 2 * * *"` — the V3.1 nightly correlation job (after the
   summary job by convention); switch `mezo.techcore.cron.pattern-detection-job.enabled`
   (`PATTERN_DETECTION_JOB_SWITCH`).
@@ -7849,8 +7806,7 @@ audit domain stays self-contained and never calls back. `LlmCallRecorder` publis
 from the call site**, not the adapter: `LlmActorResolver` reads the principal on the calling thread
 (null on cron threads — deliberately, it never throws) and `LlmCallContextHolder.runWith(new
 LlmCallContext(feature, operation, entityKind, entityId), …)` wraps every tagged call site
-(companion chat/summary/extraction/hypotheses/recall/**ambient
-recall**/embedding/advisor/
+(companion chat/summary/extraction/hypotheses/recall/embedding/advisor/
 smoke-test + meal draft & coach, pantry scrape & photo, sleep shot, recipe prose, activity classify,
 quest flavor, habit-suggest, fuel stack-placement & slot-template, voice transcription, memory
 **query-rewrite & rerank** (`companion_recall`/`query_rewrite`, `companion_recall`/`rerank`, since
@@ -7858,14 +7814,14 @@ mezo-ozri.1 — the reranker binds the context INSIDE the task it submits to
 `applicationTaskExecutor`, because the holder is a `ThreadLocal` and the call runs on the pooled
 thread), and the proactive generators — the exact count drifts with every slice, see
 `grep -rn '\.runWith(' backend/src/main/java` for the current one rather than trusting a number
-here). The W3.1 ambient recall was, at the time, the newest of them (`mezo-b3pp.12`): its
+here). The W3.1 ambient recall (retired in Atlas 5.2a) was, at the time, the newest of them (`mezo-b3pp.12`): its
 per-turn embed is tagged `companion_recall`/`recall_embed` — **its own feature name, not
 `companion_chat`** — so `/me/ai-usage` can show recall's cost share as its own row (the design
 spec's §7.3 requirement, satisfied early). **W3.3 (`mezo-b3pp.14`) finished that thought on the
 TOOL path**: `MemoryRecallService`'s query embed for `find_similar_past_days` was tagged
 `embed_memory`/`query` — the DOCUMENT-embed feature name — and now carries
 `LlmCallContext("companion_recall", "recall_embed", "tool", null)`, the same feature/operation pair
-as the ambient path with `entityKind` telling the two apart. So the `companion_recall` row is
+as the then-ambient path with `entityKind` telling the two apart. So the `companion_recall` row is
 recall's WHOLE cost share, and `embed_memory` is once again exactly what `MemoryEmbeddingWriter`
 spends writing vectors — nothing else. An untagged site records `feature = 'unknown'`. Switch
 `mezo.feature.llm-log.enabled` off ⇒ the injected recorder is the no-op ⇒ nothing happens; the
@@ -7878,16 +7834,15 @@ the `EmbeddingPort` provider seam and embeds `PreparedMemoryQuery.denseQuery`; l
 local PostgreSQL reads, while graph delegates to the existing deterministic
 `GraphTraversalService`. Every adapter receives the same owner/as-of/policy envelope and returns
 `MemoryCandidate` source identity, label/content, local score and selection signals. The shared
-coordinator calls them for every SHADOW audit and every NEW served turn; OLD never invokes them.
+coordinator calls them for every served turn.
 
 **Shared RAG context seam (`mezo-6dii.5`, chat rollout `mezo-6dii.6`).**
 `MemoryContextService.retrieve` is the
 single consumer-neutral entrypoint above all four retrievers. It returns rendered context and
 structured provenance together, while `MemoryReranker` keeps optional ordering replaceable without
 coupling the coordinator to an orchestration framework. `ChatMemoryContextAdapter` is the first
-consumer: OLD preserves the frozen path; SHADOW asynchronously writes comparison audits without
-touching the response; NEW serves the unified block and falls back to OLD only after a total
-retriever outage has itself been audited. Sync and SSE consume the same payload. Briefing, memoir
+consumer: it serves the unified block, and when the recall fails as a whole (a total retriever
+outage is audited first) the turn answers from the facts alone. Sync and SSE consume the same payload. Briefing, memoir
 and prediction remain on their existing paths until their own staged rollout tasks.
 
 **Retrieval feedback seam (`mezo-6dii.7`).** `MemoryItemFeedbackService` links user judgement to
@@ -7997,16 +7952,9 @@ precedent). The nightly job fans out over the ACTIVE + onboarded accounts via `U
 **V2.3 recall seam (✅ wired).** `find_similar_past_days` is companion-internal (tools →
 `MemoryRecallService` → the V2.1 repository + V2.1 `EmbeddingPort`) — no new cross-feature reads.
 
-**W3.1 ambient-recall seam (✅ wired, `mezo-b3pp.12`).** Also entirely companion-internal
-(`ChatService` → `PromptMemoryAssembler` → `MemoryEmbeddingAnnQuery` + the V2.1 `EmbeddingPort`) —
-no new cross-feature reads, no contract change (the `MessageRef` envelope already carries free
-`kind`/`id` strings and `Memory` was already an emitted kind), no frontend change: the recalled days
-render through the SAME generic ref chips the V2.3 tool has been feeding since then. The kinds it
-searches are exactly the ones the W1.x embedding seams above populate, which is why W3.1 could ship
-without touching any of them. **W3.3 (`mezo-b3pp.27`) added one read INSIDE companion**: the
-chat_turn ANN query now correlates against `ai_message` (`ref_id not in (select m.id from ai_message
-m where m.conversation_id = …)`) to skip the conversation being answered — same feature, same
-schema, still no cross-feature reach.
+**W3.1 ambient-recall seam (retired).** `ChatService` → `PromptMemoryAssembler` →
+`MemoryEmbeddingAnnQuery` was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`); the chat now reaches memory through
+`ChatMemoryContextAdapter` → `MemoryContextService`, still entirely inside companion.
 
 **V3.1 patterns seam (✅ wired — read-only, one-way).** `MetricSeriesService` composes the
 owning features' existing reads date-scoped (sleep/sport/run/workout+sets/meal/FuelDay/medication
@@ -8430,9 +8378,9 @@ all five tables are reset before the legacy `memory_embedding` table.
 idempotent update/no-op, suppress and revive behavior. `MemoryProjectionFailureIsolationIT` forces
 the NEW write to fail and proves the committed OLD row remains available. `MemoryReembeddingIT`
 covers pending-batch resume, matching-hash skip, stale-hash refresh, stable provider failure + retry,
-coexisting v1/v2 generations, and active/onboarded-user fan-out. The frozen OLD retrieval suite
-(`AmbientRecallEvalIT`, `NoteVectorLifecycleIT`, `TurnEmbeddingListenerIT`) remains the regression
-gate while serving has not cut over.
+coexisting v1/v2 generations, and active/onboarded-user fan-out. `NoteVectorLifecycleIT` and
+`TurnEmbeddingListenerIT` cover the legacy write path (`AmbientRecallEvalIT` was deleted in
+Atlas 5.2a).
 
 **Adaptive query preparation (`mezo-6dii.3`).**
 `memory/service/MemoryQueryAnalyzerTest` pins the closed Hungarian routing table, history requirement and ISO-date
@@ -8463,15 +8411,16 @@ candidate seam. `MemoryPlatformPropertiesIT` proves valid binding and startup
 rejection for invalid positive bounds. `MemoryRetrievalRetentionIT` proves the active-user purge
 hard-deletes an expired run and cascade children while preserving a recent run.
 
-**Chat rollout (`mezo-6dii.6`).**
-`ChatServiceAmbientRecallIT` and `ChatStreamServiceIT` are pinned explicitly to OLD so their frozen
-prompt/envelope assertions remain a compatibility gate. `ChatMemoryShadowRolloutIT` proves both
-sync and SSE return that legacy payload while an audit run eventually appears off-thread.
-`ChatMemoryRolloutIT` runs NEW through both delivery paths and proves one unified block (no duplicate
-legacy fact/graph blocks), stable run/result/item disclosure IDs, cross-owner isolation and dense
-provider failure degrading to lexical context. `MemoryContextServiceIT` separately forces every
-retriever to fail and proves the serving variant persists the explicit fallback error before chat
-uses OLD.
+**Chat recall (`mezo-6dii.6`; one path since Atlas 5.2a, `mezo-r36n9.485.17`).**
+Every IT runs the unified recall (the test default `serving-mode=OLD` is gone, and
+`ChatMemoryShadowRolloutIT` was deleted). `ChatMemoryRolloutIT` runs both delivery paths and proves
+one unified block, stable run/result/item disclosure IDs, cross-owner isolation and dense provider
+failure degrading to lexical context. `MemoryContextServiceIT` separately forces every retriever to
+fail and proves the serving variant persists the explicit fallback error. The facts-only fallback is
+pinned by `MemoryHealthWiringIT.testRecall_shouldAnswerFromTheFactsAloneAndCountOneFallback_whenTheRecallThrows`
+(gate off) and `SensitivityGateSurfacesIT.testChatTurn_shouldAnswerFromTheOpenFactsOnly_whenTheRecallFails`
+(gate on). Two guards keep the legacy table out of recall: the ArchUnit rule
+`legacy_memory_table_is_not_read_for_recall` (`ArchitectureTest`) and `LegacyMemoryTableSqlGuardTest`.
 
 **Retrieval feedback and suppression (`mezo-6dii.7`).**
 `MemoryRetrievalFeedbackApiIT` pins authentication, owner-only batch reads, idempotent action
@@ -8912,7 +8861,7 @@ IT):**
   forks the context, kept out of the clean `ProfilePromptAssemblerIT` context on purpose): a spied
   `GraphNodeRepository` throws `DataAccessResourceFailureException` from inside the guarded read;
   `render` still returns `""` and the exception never escapes — pins IDENT-3 against a future
-  refactor that removes the catch, the same reasoning `ChatServiceGraphBlockFailureIT` pins for
+  refactor that removes the catch, the same reasoning the retired `ChatServiceGraphBlockFailureIT` pinned for
   `GraphPromptAssembler`.
 
 **W5.1 composite-flag test additions (`mezo-b3pp.18`, spec §9.1) — no LLM anywhere in this path:**
@@ -9130,27 +9079,12 @@ delivery-chain note above) — these tests run against `FakeCompanionLlm`, never
   `testComparePeriods_shouldNotLeakAnotherUsersPeriods_whenOwnershipDiffers` (ownership-scoped
   like every other tool read).
 
-**W3.1 ambient-recall test additions (`mezo-b3pp.12`) — the LLM and the embedding port are both
-fakes; the ANN math is real Postgres/pgvector over hand-seeded axis vectors:**
+**W3.1 ambient-recall test additions (`mezo-b3pp.12`):** `PromptMemoryAssemblerTest`,
+`PromptMemoryAssemblerIT`, `PromptMemoryAssemblerShadowIT`, `PromptMemoryAssemblerSwitchOffIT` and
+`MemoryEmbeddingAnnQueryIT` were deleted in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`) with the code
+they tested. `ChatServiceAmbientRecallIT` remains and covers the `[Hosszú távú memória]` block on the
+sync path (position, `Memory` refs on wire and row, tool refs first, embed and dense failures).
 
-- **`PromptMemoryAssemblerTest`** (8, pure unit — no Spring, no DB): `renderBlock` renders
-  `- <date> (<HU forrás>): <gist>`, stops at the FIRST overflowing item (a later, shorter item never
-  jumps ahead of a more relevant one), returns empty when even the first item overflows, **skips a
-  whitespace-only gist without spending a ref or leaving a dangling line** and keeps scanning
-  (a blank gist is not a budget stop), falls back to the raw kind for an unlabelled kind; plus
-  `oneLine` (first line + `…` truncation) and `estimateTokens` (ceil at 3 chars/token).
-- **`PromptMemoryAssemblerIT`** (11, `@Transactional`, `companion-fake`): a relevant episode renders
-  with its date and HU source tag; **two episodes of the SAME day render two lines but yield ONE
-  `Memory`/date ref** (refs carry the date, not the row id — a dense day cannot eat the turn's ref
-  budget); each kind group is capped independently; **the floor is pinned BETWEEN the two
-  thresholds** — a similarity-0.4 `journal_entry` row passes the tool's `recall.min-similarity`
-  (0.25) and must still fail the ambient journal floor (0.55 as shipped in W3.1, **0.60 since
-  W3.3**), so a `recall.minSimilarity()`/`ambient.<group>().minSimilarity()` typo fails here first;
-  today's episodes are skipped (the snapshot already carries the day); equal similarity orders by
-  the decayed score; an empty store, a blank message, `FakeEmbeddingAdapter.FAIL_EMBED`
-  (`[fake-embed-fail]` — the port throws) and `FAIL_ANN` (`[fake-embed-shortvec]` — the embed
-  SUCCEEDS but returns a 3-dim vector, so Postgres rejects the query with "different vector
-  dimensions") each return `AmbientRecall.EMPTY` **without throwing**.
 - **W3.2 consolidation ladder (`mezo-b3pp.13`)** — `PeriodSummaryPersistenceIT` (5, the uq/soft
   delete/`ck_period_summary_granularity` schema contract, the DB-check case through a native
   insert), `PeriodSummaryServiceIT` (7, `companion-fake`: the week condenses only ITS days (the
@@ -9163,58 +9097,18 @@ fakes; the ANN math is real Postgres/pgvector over hand-seeded axis vectors:**
   no monthly rung without weeks), `ConsolidationJobSwitchOffIT` (the switch removes the bean) and
   `ConsolidationPropertiesIT` (the yml binding for both the schedules/backfill and the two
   shadowing knobs).
-- **`PromptMemoryAssemblerShadowIT`** (4, `@Transactional`, `companion-fake`) — the W3.2 coverage
-  filter: a 60-day-old `daily_summary` is replaced in the block by its covering weekly rung **while
-  its row is still in the store** (shadowed, not deleted), a 2-day-old day still renders directly,
-  a monthly rung carries a 200-day-old stretch, and a period-summary cap of 2 keeps the two freshest
-  rungs. `PromptMemoryAssemblerIT`'s decay-order case moved its old day from 60 to **20** days for
-  the same reason — beyond the cutoff a bare daily hit is no longer asked for at all.
-- **`MemoryEmbeddingAnnQueryIT`** (3, deliberately NOT `@Transactional` — the savepoint test needs a
-  real outer transaction that actually COMMITS, which a test-managed always-rolled-back one cannot
-  give): kind restriction + distance ordering, the `k` limit + other-user exclusion, and **the
-  savepoint proof** — a failing ANN inside a live transaction, then a JPA write AND a second, good
-  ANN read on that same transaction, then a clean commit. Without the savepoint the failed statement
-  would leave Postgres's "current transaction is aborted" state and Hibernate's rollback-only mark.
-- **`ChatServiceAmbientRecallIT`** (4, deliberately NOT `@Transactional` — these assert the turn
-  COMMITS): the block sits strictly between the pattern-ack block and `TONE_REMINDER` in the real
-  assembled prompt, the rendered item's `Memory`/date ref appears BOTH on the wire and on the
-  persisted row, `FAIL_EMBED` and `FAIL_ANN` each omit the block while the turn still answers with
-  `degraded=false`, and tool refs precede the ambient `Memory` refs in the envelope.
-- **`PromptMemoryAssemblerSwitchOffIT`** — `mezo.companion.ambient-recall.enabled=false` ⇒ empty
-  even with seeded, matching vectors (short-circuits before the embed — by construction, not
-  observable through the return value).
-- **Extended:** `ChatServiceIT` keeps the seedless case (no `[Emlékek]` when there is nothing to
-  recall — the V0.2 steady state is untouched); `ChatStreamServiceIT` gained the streamed block +
-  `Memory`-refs-on-`done` test and the streamed twin of the tool-refs-before-Memory-refs ordering;
-  `CompanionPropertiesIT` gained the `ambient-recall.*` binding case (all seven keys from
-  `application.yml`; **since W3.3 it binds the five `Group` records whole** —
-  `isEqualTo(new Group(2, 0.55, 90))` … — alongside `enabled`/`weekly-shadow-days`/`max-tokens`);
-  `FakeEmbeddingAdapterIT` pins BOTH new sentinels (`FAIL_EMBED` throws from
-  `embedQuery` and `embedDocuments`; `FAIL_ANN` returns a unit-norm 3-dim vector) — without that,
-  a sentinel that quietly stopped failing would turn every "the block is omitted" assertion above
-  into a vacuous truth.
-- **Support:** no new populator — the V2.1 `support/populator/MemoryEmbeddingPopulator` already
-  stages exact cosine geometry (`axisVector`/`blendVector`), which is what makes the floor/cap/order
-  assertions deterministic without any embedding provider.
-- **House rule this slice added:** an ambient test that seeds vectors AND asserts a COMMIT must live
-  in a non-`@Transactional` class. Inside a test-managed transaction the turn never commits, so a
-  `done`-row/refs-envelope assertion would be asserting nothing.
+- **Support:** `support/populator/MemoryEmbeddingPopulator` stages exact cosine geometry
+  (`axisVector`/`blendVector`), and the `FakeEmbeddingAdapter` sentinels `FAIL_EMBED` / `FAIL_ANN`
+  (pinned by `FakeEmbeddingAdapterIT`) drive the failure cases.
 
 **W3.1b disclosure test additions (`mezo-b3pp.28`) — no new test class on the backend: every
 assertion was folded into the class that already owned that seam, so a regression fails where the
 behaviour lives:**
 
-- **`PromptMemoryAssemblerIT`** — the same-day case now pins **items vs refs**: two episodes of one
-  day render **2 `AmbientRecall.items()` but still 1 `Memory` ref** (the disclosure is per episode,
-  the ref budget is per day), each item's `gist` equals the `[Emlékek]` line's text and `similarity`
-  is the raw cosine (`isCloseTo(1.0, within(1e-6))` on the staged axis vectors — the decayed score is
-  never what reaches the wire). The `FAIL_EMBED`/`FAIL_ANN` cases now also assert `items()` is
-  empty, not merely that the block is — `AmbientRecall.EMPTY` must be empty in all three fields.
-- **`ChatServiceAmbientRecallIT`** — the sync answer's `recalled[]` on the WIRE (occurredOn/kind/
-  label/gist/similarity) **and** the same envelope on the COMMITTED row (history re-renders it), the
-  **user row's `recalledMemories` is null** (a disclosure belongs to an answer), and both failure
-  branches (`FAIL_EMBED`/`FAIL_ANN`) leave `recalled` `[]` on the wire and **null on the row** while
-  the turn still answers with `degraded=false` — a failed recall must be invisible, not an empty row.
+- **`PromptMemoryAssemblerIT`** (deleted in Atlas 5.2a) pinned the items-versus-refs distinction of
+  the retired ambient block.
+- **`ChatServiceAmbientRecallIT`** — the sync side of the disclosure (wire and committed row). Since
+  Atlas 5.2a it runs on the unified recall.
 - **`ChatStreamServiceIT`** — the streamed twin: the terminal `done` `MessageResponse` carries the
   items and the committed assistant row carries the envelope, proving `PreparedTurn.recalled`
   survives the TX #1 → TX #2 hop (the one place the two paths could silently diverge).
@@ -9241,46 +9135,9 @@ behaviour lives:**
   shifts above it; every other page's golden is byte-identical. Darwin regenerated locally
   (`pnpm test:visual:update`), linux via `gh workflow run update-visual-baselines.yml`.
 
-**W3.3 recall tuning test additions (`mezo-b3pp.14`, spec §7.3) — the eval layer: fake embedder,
-hand-seeded vectors, real Postgres/pgvector math, so tuning is testable without a provider:**
-
-- **`AmbientRecallEvalIT`** (5 cases, `@ParameterizedTest` + `@MethodSource`, `@Transactional`,
-  `companion-fake`) — the **eval harness**: one 20-row hand-crafted corpus (`tilted(axis, c)` puts
-  the remainder of a unit vector on a filler axis no query touches, so a row answers exactly one
-  case; `spanning(a, c, b)` is the only two-axis shape) and a readable TABLE of *(query → the exact
-  `[Emlékek]` gists, in prompt order)*. Every ordering decision has ≥0.021 of headroom and every
-  floor/cap decision ≥0.017 — far above float4 noise. Its javadoc is the contract and it is honest
-  about the edges. **Pinned** (each verified by MUTATION — the knob moved on the command line and
-  this class confirmed red): all **five caps in BOTH directions** (each group seeds one above-floor
-  candidate its cap must cut); `daily-summary.min-similarity` from both sides (pinned to
-  (0.52, 0.62] — the 0.52 day is fresh enough to OUTSCORE the 0.62 one, so lowering the floor takes
-  a slot rather than merely adding a row); `journal.min-similarity` from both sides ((0.58, 0.66]);
-  `period-summary.decay-days` 180 (at τ90 the 80-day monthly falls under the 28-day daily and case 3
-  reorders) and `daily-summary.decay-days` 90 from above; `weekly-shadow-days` 30 (the 75-day
-  festival day is invisible; at 90 case 3 gains it). **NOT pinned, stated so a green run is not
-  over-read**: `journal`/`chat-turn`/`other.decay-days` (verified unchanged across τ 45…180 — every
-  ordering they take part in has more headroom than that), the `period`/`chat`/`other` floors from
-  BELOW (their kept rows sit at 0.66, so only "raise it to 0.70" goes red), and the journal floor at
-  exactly 0.58 (the seeded `0.58f` is 0.5799999 and still reads as "under" a 0.58 floor). A fifth
-  case queries an axis no memory leans on: nothing clears any floor ⇒ **no block at all**.
-- **`AmbientRecallTuningIT`** (2, `@Transactional`, `companion-fake`, `@TestPropertySource`
-  `journal.min-similarity=0.8` + `chat-turn.decay-days=2`) — the acceptance "config-only tuning
-  verified": with NO code change, a raised journal floor drops a 0.707 journal hit while the 0.707
-  daily of the same age (untouched group) stays, and a shrunk chat-turn τ sinks a 4-day-old chat
-  turn (e^(-4/2) ≈ 0.135) below an 8-day-old daily (e^(-8/90) ≈ 0.915). Both prove the knob reaches
-  its group and ONLY its group.
-- **Extended:** `PromptMemoryAssemblerIT` gained
-  `testRecall_shouldSkipOwnConversationsChatTurns_whenTheyAreAlreadyInTheHistoryWindow` — two
-  identical-similarity chat turns, the FRESHER one in the conversation being answered; with
-  `chat-turn.cap = 1` only the exclusion can let the older conversation's turn win (`mezo-b3pp.27`).
-  `MemoryRecallServiceIT` gained
-  `testRecallSimilarDays_shouldTagTheQueryEmbedAsCompanionRecall_whenCalled` — a hand-built
-  `EmbeddingPort` probe reads `LlmCallContextHolder` from inside `embedQuery` and asserts the exact
-  `LlmCallContext("companion_recall", "recall_embed", "tool", null)`, so the retag cannot silently
-  revert. `CompanionPropertiesIT`'s ambient case now binds the five `Group` records whole
-  (`isEqualTo(new Group(2, 0.55, 90))` …) instead of seven flat keys; `ConsolidationPropertiesIT`
-  reads `periodSummary().cap()`; `GeminiCompanionLlmPromptOrderTest`'s hand-built
-  `CompanionProperties` was updated for the new `AmbientRecall` shape.
+**W3.3 recall tuning test additions (`mezo-b3pp.14`, spec §7.3):** `AmbientRecallEvalIT` and
+`AmbientRecallTuningIT`, which pinned the `ambient-recall.*` tuning, were deleted in Atlas 5.2a
+(2026-12-27, `mezo-r36n9.485.17`) together with that setting block.
 
 Carried over from V0.1 (`mezo-fnnq.1`): `CompanionLlmFakeIT` (fake picked + echoes/streams),
 `CompanionRealWiringIT` (Gemini adapter picked when the fake profile is absent), `CompanionSwitchOffIT`
@@ -9947,40 +9804,11 @@ transaction) — its reads are cheap single-row/short-list lookups by design; an
   `CompanionController.listMessages` server-side so a page never renders 1000 ids to begin with;
   that is out of scope for this slice and undocumented as solved anywhere in this file.
 
-**W3.1 ambient-recall gotchas (`mezo-b3pp.12`, spec §7.1):**
-
-- **The ANN runs on raw JDBC under a HAND-TAKEN savepoint, not through JPA — and not through
-  `PROPAGATION_NESTED` either.** `MemoryEmbeddingAnnQuery` executes on the *caller's own*
-  connection and wraps the statement in `connection.setSavepoint(...)`, so a failed query rolls
-  back to that savepoint and the turn's transaction stays usable. A JPA query would poison it
-  twice over: Postgres would leave the transaction in its "current transaction is aborted,
-  commands ignored until end of transaction block" state, and Hibernate marks the session
-  rollback-only on **any** query `PersistenceException`. `PROPAGATION_NESTED` was tried and does
-  NOT work here — `JpaTransactionManager` throws `NestedTransactionNotSupportedException: JpaDialect
-  does not support savepoints` even with `setNestedTransactionAllowed(true)`, because
-  `HibernateJpaDialect` exposes no `SavepointManager`. **Do not "simplify" this back into a
-  `@Query` finder or a `REQUIRES_NEW`/`NESTED` annotation.** Same-connection also means the query
-  sees the caller's uncommitted rows and never waits on a second connection's lock — which is what
-  lets the `@Transactional` ITs work at all (the house idiom keeps `ResetDatabase`'s TRUNCATE lock
-  inside the test transaction). Outside a transaction (auto-commit) no savepoint is taken; a
-  savepoint would be illegal there.
-- **The test split is not stylistic.** Assembler behavior (caps, floor, today-skip, decay order,
-  failure paths) is asserted in `@Transactional` ITs; anything that asserts the turn COMMITS — the
-  persisted refs envelope, the `done` row, the savepoint surviving a real commit — must live in a
-  NON-`@Transactional` class (`ChatServiceAmbientRecallIT`, `ChatStreamServiceIT`,
-  `MemoryEmbeddingAnnQueryIT`). A commit assertion inside a test-managed, always-rolled-back
-  transaction asserts nothing. Any future ambient test that seeds vectors and checks a commit
-  belongs in the non-transactional class.
-- **`ambient-recall.max-tokens` is a safety net, not a working limit.** Under the shipped defaults
-  (6 items × ≤300 chars) the block tops out around 700 estimated tokens against a 1200 cap, so the
-  render loop never truncates in practice. It exists so that raising the caps or
-  `recall.render-max-chars` cannot silently blow the prompt budget — see the §4 config bullet for
-  what happens at the validated extremes.
-- **Weekly/monthly summaries were HU labels before they were a group.** W3.1 shipped `KIND_LABELS`
-  entries for `weekly_summary`/`monthly_summary` (`heti összefoglaló` / `havi összefoglaló`) while
-  nothing wrote those rows and no query group asked for them — the seam left ready on purpose.
-  **W3.2** (`mezo-b3pp.13`) closed it: the rungs are generated, embedded, queried as the fifth
-  group, and the coverage filter shadows old daily hits with their covering rung.
+**W3.1 ambient-recall gotchas (`mezo-b3pp.12`, spec §7.1):** retired with the code in Atlas 5.2a
+(2026-12-27, `mezo-r36n9.485.17`). The lesson still holds for the native queries that replaced it: a
+failed statement inside the turn's transaction needs a hand-taken JDBC savepoint (a JPA query or
+`PROPAGATION_NESTED` does not give one), and a test that asserts a commit must not be
+`@Transactional`.
 
 **The empty-answer guard (`mezo-8z79`, 2026-08-23 live incident):**
 
@@ -9996,7 +9824,7 @@ transaction) — its reads are cheap single-row/short-list lookups by design; an
   always did — nothing to match — so this failure mode needed its own dedicated guard either way,
   which is exactly what the blank-answer guard below is.
 - **What the user saw:** an answer card with no prose, carrying only the `Hivatkozott · L3` strip
-  and the `Emlékek` row — because the ambient Memory refs are added to the audit **after** the LLM
+  and the `Emlékek` row — because the recall's Memory refs are added to the audit **after** the LLM
   round (step 4b of the stream flow), so they exist even when the answer does not.
 - **The guard:** `ChatStreamService` rejects a null/blank `finalAnswer` before `completeTurn` and
   terminates the stream with `event:error, code=COMPANION_EMPTY_ANSWER` — the assistant row is
@@ -10181,13 +10009,12 @@ transaction) — its reads are cheap single-row/short-list lookups by design; an
 
 **Shared RAG chat rollout decisions (`mezo-6dii.6`).**
 
-- SHADOW is the safe default: the model still sees and returns exactly the frozen OLD context while
-  the platform collects beta-shaped latency, failure and ranking evidence in the audit tables.
+- SHADOW was the safe default during the rollout; the OLD/SHADOW/NEW modes were retired in Atlas
+  5.2a (2026-12-27, `mezo-r36n9.485.17`). Rollback is a revert, there is no switch.
 - Sync and SSE do not own separate retrieval logic. Both load history first and call one adapter,
-  then persist the same disclosure envelope; this prevents rollout drift between delivery modes.
-- NEW composes only the unified rendered block. It never double-injects legacy facts, ambient
-  memories or graph context. A partial retriever failure serves successful peers; only an audited
-  total outage falls back to OLD.
+  then persist the same disclosure envelope; this prevents drift between delivery modes.
+- The adapter composes only the unified rendered block. A partial retriever failure serves successful
+  peers; when the recall fails as a whole the turn answers from the facts alone.
 - No LangGraph dependency is introduced for this deterministic fan-out/fusion pipeline. The
   existing typed service boundary remains replaceable if later multi-step agent orchestration earns
   its operational cost.
@@ -10212,7 +10039,7 @@ transaction) — its reads are cheap single-row/short-list lookups by design; an
   `min-similarity`/τ/cap in config, the deterministic eval harness, and its follow-up
   **`mezo-b3pp.27`** (ambient recall re-surfacing the active conversation's own `chat_turn` rows,
   which the history window already carries) closed by
-  `ambient-recall.exclude-current-conversation`. See the W3.3 row in §1 and the §4 config bullets.
+  `ambient-recall.exclude-current-conversation` (all of ambient recall was retired in Atlas 5.2a).
 - **W4.2 — what the captured verdicts are FOR.** W4.1 only records; nothing reads `message_feedback`
   yet (no prompt influence, no ranking, no aggregate surface). That is the point — it starts the
   data collecting now so the personalization slice has history instead of a cold start.
@@ -10464,7 +10291,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/service/{MemoryContextService,MemoryCandidateFusion,MemoryContextSelector,MemoryContextRenderer}.java` — concurrent failure-isolated orchestration, deterministic explainable ranking and exact-budget provenance rendering.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/service/{MemoryReranker,LlmMemoryReranker}.java` — optional uncertainty-only smart-tier ordering with exposed-ID validation and deterministic fallback; `LlmMemoryReranker`'s call is tagged `LlmCallContext("companion_recall", "rerank", null, null)` since mezo-ozri.1 — bound INSIDE the task submitted to `applicationTaskExecutor`, because `LlmCallContextHolder` is a `ThreadLocal` and the call runs on the pooled thread.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/service/{MemoryRetrievalAuditWriter,MemoryRetrievalRetentionJob}.java` — independent run/result persistence and active-user 30-day physical audit purge.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/dto/{MemoryContext,MemoryContextItem,ScoreBreakdown,RetrievalServingMode}.java` — structured context/provenance/score and staged rollout contracts.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/dto/{MemoryContext,MemoryContextItem,ScoreBreakdown}.java` — structured context/provenance/score contracts (`RetrievalServingMode` was deleted in Atlas 5.2a).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/memory/{MemoryCandidateFusionTest,MemoryContextSelectorTest,LlmMemoryRerankerTest,MemoryContextServiceIT,MemoryPlatformPropertiesIT,MemoryRetrievalRetentionIT}.java` — pure ranking/rendering and PostgreSQL orchestration/config/retention gates.
 
 **Backend — Memória mindenhol S7, shared Part-B seam (`mezo-eq85.7` — §1/§3/§4/§8)**
@@ -10477,10 +10304,11 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 
 **Backend + contract — chat rollout (`mezo-6dii.6` — §2–§5/§8–§9)**
 
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/service/{ChatMemoryContextAdapter,MemoryShadowRunner}.java` — the single OLD/SHADOW/NEW boundary and its fire-and-forget, exception-isolated audit runner.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — sync/SSE preparation loads bounded history before resolving one shared memory payload; NEW never assembles duplicate legacy blocks.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/memory/service/ChatMemoryContextAdapter.java` — the chat's one recall path with the facts-only fallback (`MemoryShadowRunner` was deleted in Atlas 5.2a).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — sync/SSE preparation loads bounded history before resolving one shared memory payload.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/entity/RecalledMemoriesEnvelope.java` + `mapper/CompanionMapper.java` — backward-compatible JSONB plus optional retrieval run/result/item IDs and indicator on the wire.
-- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{ChatMemoryRolloutIT,ChatMemoryShadowRolloutIT,ChatServiceAmbientRecallIT,ChatStreamServiceIT}.java` — NEW, SHADOW and frozen OLD behavior across synchronous and streamed turns.
+- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{ChatMemoryRolloutIT,ChatServiceAmbientRecallIT,ChatStreamServiceIT}.java` — unified recall across synchronous and streamed turns.
+- `backend/src/test/java/io/mrkuhne/mezo/LegacyMemoryTableSqlGuardTest.java` — Atlas 5.2a guard: only `MemoryEmbeddingRepository` and `ForgetPropagationQuery` may contain SQL reading `memory_embedding`.
 - `frontend/src/data/{types.ts,insights/chatApi.ts,insights/chatApi.test.ts,_client/api.gen.ts}` — optional disclosure provenance passthrough generated from the additive Companion contract.
 
 **Backend + FE — retrieval feedback (`mezo-6dii.7` — §2–§5/§8–§9)**
@@ -10643,7 +10471,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/ChatHistory.java` — **mezo-q71s** the `List<Turn>` → "Daniel: … / Mezo: …" text renderer, the sole source for the three non-model consumers (advisor judge payload, fake LLM echo, `llm_log_history.conversation_history`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatStreamService.java` — the V0.4 streamed turn (`delta`/`tool`/`done`/`error` Flux over the port; the `tool` sink since mezo-280).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ContextSnapshotAssembler.java` — the V0.3 cross-feature "today" block (8 HU blocks, `nincs adat` absences). Every prompt-facing figure now goes through `ToolText` (§3 "Three render seams"): `huWeight`/`huRate`/`huHours` for `[Profil]`'s mérés/súlytrend, `[Cél]`'s start → target and its sleep-hours target, `rating` for sleep quality and the check-in sliders (honest absence instead of the literal `null/10`), `huTrajectory` for the goal's `cut|bulk|maintain`; plus the `[Edzés]` digest's own inclusive bounds + „nem a naptári hét" and the `[Mai üzemanyag]` protocol's stated namelessness.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/PromptMemoryAssembler.java` — **`mezo-b3pp.12`** W3.1 ambient recall: embed-once → five kind-group ANN queries (W3.2 added the rungs) → per-group floor/decay/cap (**per group since W3.3, `mezo-b3pp.14`**) → `(kind, ref_id)` dedupe → the `MEMORIES_HEADER` (`[Emlékek]`) render under the token cap, plus the `Memory`/date refs. **Never throws** — any `RuntimeException` becomes a `log.warn` + `AmbientRecall.EMPTY`, so the block is optional and the turn is not (IDENT-3). Not `@Transactional` (the ANN carries its own savepoint, §9).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/PromptMemoryAssembler.java` — deleted in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`); the unified recall replaced it.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/TodayQuestSource.java` — the companion-owned port for `[Napi gyakorlat]`'s quest count, implemented by `feature/quest/service/TodayQuestAdapter.java` (keeps the quest↔companion dependency one-directional; the `progression.QuestLedgerSource` precedent).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/KnowledgeFactService.java` — V1.1 fact CRUD + `renderPromptBlock` (facts-always since mezo-d6ivw.8: every enabled fact, `prompt-cap` safety ceiling, `FACTS_HEADER`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/FactExtractionService.java` — V1.2 post-turn extraction (`EXTRACTION_MARKER`, parse/dedupe/cap).
@@ -10748,8 +10576,8 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/{AiConversationRepository,AiMessageRepository,KnowledgeFactRepository,LearnedFactRepository}.java` — **`mezo-al1i`** added finders for the observatory: `LearnedFactRepository.countByCreatedByAndUserDecisionIsNullAndDeletedFalse` (the L2 pending count).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/DailySummaryRepository.java` — **`mezo-al1i`** added `countByCreatedBy`, `findTop1ByCreatedByOrderBySummaryDateAsc/Desc` (L1 first/last date), `findByCreatedByAndSummaryDateBetweenOrderBySummaryDateDesc` (the journal query).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/MemoryEmbeddingRepository.java` — **`mezo-al1i`** added `countByCreatedByAndKind` (L1 embedding counts) + `findRefIdsByCreatedByAndKind` (the memory-observatory L1 journal's `embedded` flag lookup — the daily-summary journal, not `feature/journal`), of which **`mezo-eq85.10` DELETED `findRefIdsByCreatedByAndKind` and `countByKindForUser`** once both observatory reads moved to `MemoryItemRepository` (`countByCreatedByAndKind` stays — several ITs still assert one kind's live-vector count); **`mezo-b3pp.1`** added `findByKindAndRefId` (the journal embed pipeline's update-in-place lookup, above); **`mezo-b3pp.2`** added `findByKindAndRefIdIncludingDeleted` (native — `@SQLRestriction` applies to JPQL too — the revive lookup `upsert` now reads through).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/MemoryEmbeddingAnnQuery.java` — **`mezo-b3pp.12`** the W3.1 kind-set ANN search, deliberately OUTSIDE Hibernate: a `NamedParameterJdbcTemplate` query on the CALLER's connection under a hand-taken JDBC savepoint, so a failed statement never poisons the turn's transaction (§9 — not a `@Query` finder, and `PROPAGATION_NESTED` does not work on Hibernate). Returns `Hit(id, kind, refId, content, occurredOn, distance)`; `kinds` must be non-empty. The statement is COMPOSED, not picked from a menu: `SQL_HEAD` + the optional `SQL_NOT_BEFORE` (W3.2 coverage floor) + the optional `SQL_EXCLUDE_CONVERSATION` (**W3.3 / `mezo-b3pp.27`** — `ref_id not in (select m.id from ai_message m where m.conversation_id = :excludeConversationId)`, applied only to the chat_turn group) + `SQL_TAIL`; a `null` argument simply leaves its fragment out, because an `(:param is null or …)` predicate would be an untyped-parameter cast headache and a muddier plan.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/config/CompanionProperties.java` — `Llm` + `Chat` + `Snapshot` + `Tools` + `Facts` + `Extraction` + `Advisors` records; **`mezo-b3pp.12`** added the nested `AmbientRecall` record on `mezo.companion.ambient-recall.*`; **`mezo-b3pp.14`** (W3.3) reshaped it to `(enabled, weeklyShadowDays, maxTokens, excludeCurrentConversation, dailySummary, periodSummary, journal, chatTurn, other)` where each of the five groups is a `@NotNull @Valid Group(cap @Min(0) @Max(10), minSimilarity 0..1, decayDays @Min(1) @Max(3650))` — the flat `cap-*` keys and the single `minSimilarity` are gone, and ambient recall no longer borrows `Recall.decayDays`. **`mezo-b3pp.1`** landed a `Journal` record here (`decisionReviewDays`, unused by that slice, ahead of W1.4's need); **ADR 0029** (W1.4 branch review) moved it out to `feature/journal/config/JournalProperties.java` — a journal-owned `@ConfigurationProperties` record on the SAME `mezo.companion.journal.*` prefix — to break the cycle a direct `journal → companion` import for the config record would otherwise have closed. **`mezo-ozri.2`** reshaped `Llm` into `(provider, gemini, openai, perCallKind)` with a nested `Tier(chatModel, smartModel)` — tiers per PROVIDER, because both providers stay live at once.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/PgVectorLiteral.java` — `of(float[])`, the pgvector text literal for native queries (moved out of `MemoryEmbeddingRepository` in Atlas 5.2a; `MemoryEmbeddingAnnQuery.java` was deleted then).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/config/CompanionProperties.java` — `Llm` + `Chat` + `Snapshot` + `Tools` + `Facts` + `Extraction` + `Advisors` records; **`mezo-b3pp.12`** added a nested `AmbientRecall` record on `mezo.companion.ambient-recall.*` (removed in Atlas 5.2a). **`mezo-b3pp.1`** landed a `Journal` record here (`decisionReviewDays`, unused by that slice, ahead of W1.4's need); **ADR 0029** (W1.4 branch review) moved it out to `feature/journal/config/JournalProperties.java` — a journal-owned `@ConfigurationProperties` record on the SAME `mezo.companion.journal.*` prefix — to break the cycle a direct `journal → companion` import for the config record would otherwise have closed. **`mezo-ozri.2`** reshaped `Llm` into `(provider, gemini, openai, perCallKind)` with a nested `Tier(chatModel, smartModel)` — tiers per PROVIDER, because both providers stay live at once.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/config/LlmProvider.java` — the `GEMINI`/`OPENAI` enum that `mezo.companion.llm.provider` and `.per-call-kind` speak (mezo-ozri.2).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/journal/config/JournalProperties.java` — `decisionReviewDays` (ADR 0029; see above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/journal/service/DecisionContextPort.java` — the journal-owned port for the reverse (companion→journal) context-snapshot read (ADR 0029).
@@ -10776,9 +10604,8 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{CompanionAdvisorChainIT,ChatStreamAdvisorIT,CompanionAdvisorsSwitchOffIT}.java` + `advisor/{ClinicalOutputCheckTest,ActionClaimCheckTest,AdvisorRetryTest,TurnVerdictCheckIT}.java` — the advisor batch: the V1.3 originals plus S9.8's `ActionClaimCheckTest`/`AdvisorRetryTest` (the deterministic backstop + the no-more-hedge-license retry block); `TurnVerdictCheckIT` still runs, now exercising an offline-only instrument.
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/MesoReviewGeneratorIT.java` — the `mezo-meyc.3` §5.6 batch (7 tests, `companion-fake`, deliberately NOT `@Transactional`): per-week/totals context numbers incl. the honest-absence nulls of a data-less W2 **plus the contract round-trip through `getReport`**, the metric **legend** asserted on the real prompt via the `[fake-meso-review-echo]` channel (content + ordering before the JSON), `markReady`'s **fresh-row** write (a concurrent `selfEval` survives), the title-planted sentinel proving the assembled payload reached the port, pending-only idempotency (a `ready` row's narrative AND null context both survive), `[fake-fail]` → `failed` **with the context still persisted**, and the real `closeMesocycle` → AFTER_COMMIT → `@Async` path awaited with Awaitility. The switch-off half lives in `feature/train/MesoReviewSwitchOffIT.java` (own `@TestPropertySource` context: `aiEvalEnabled` false + context written/status left `pending`, and it now **awaits** the listener's write so the async thread cannot collide with the next class's `ResetDatabase` TRUNCATE). Note `feature/train/MesocycleCloseReportIT.java` runs with `mezo.feature.companion.enabled=false` so the deterministic close report is asserted without this listener racing it from another thread; its regenerate test also pins that `computeAndStore` clears `context`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/{entity/PeriodSummaryEntity,repository/PeriodSummaryRepository,service/PeriodSummaryService,service/ConsolidationJob}.java` + `backend/src/main/resources/db/changelog/1.0.0/script/202608231400_mezo-b3pp.13_create_period_summary.sql` — the `mezo-b3pp.13` W3.2 consolidation ladder (§4): the two rungs, their generator, their cron and the table.
-- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{PeriodSummaryPersistenceIT,PeriodSummaryServiceIT,ConsolidationJobIT,ConsolidationJobSwitchOffIT,ConsolidationPropertiesIT,PromptMemoryAssemblerShadowIT}.java` + `backend/src/test/java/io/mrkuhne/mezo/support/populator/PeriodSummaryPopulator.java` — the W3.2 test batch (§8), incl. the shadowing proof that the fine-grained row survives.
-- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/service/PromptMemoryAssemblerTest.java` + `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{PromptMemoryAssemblerIT,PromptMemoryAssemblerSwitchOffIT,MemoryEmbeddingAnnQueryIT,ChatServiceAmbientRecallIT}.java` — the `mezo-b3pp.12` W3.1 batch (§8): pure render/cap unit tests, the `@Transactional` assembler ITs (caps, the floor pinned between 0.25 and the journal group's floor — 0.60 since W3.3, today-skip, decay order, `FAIL_EMBED`/`FAIL_ANN`), and the two deliberately NON-`@Transactional` classes that need a real commit (the savepoint proof; the block position + `Memory` refs on wire and row + tool-refs-first ordering). `FakeEmbeddingAdapter` gained the `FAIL_EMBED`/`FAIL_ANN` sentinels these drive.
-- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{AmbientRecallEvalIT,AmbientRecallTuningIT}.java` — the `mezo-b3pp.14` W3.3 eval layer (§8): the parameterized (query → expected gists in order) TABLE over a fixed 20-row hand-crafted vector corpus — the regression net for every `ambient-recall.<group>.*` change, with a javadoc that states what it does and does NOT pin — and the `@TestPropertySource` twin proving a yml-only override re-ranks and drops items with no code change.
+- `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{PeriodSummaryPersistenceIT,PeriodSummaryServiceIT,ConsolidationJobIT,ConsolidationJobSwitchOffIT,ConsolidationPropertiesIT}.java` + `backend/src/test/java/io/mrkuhne/mezo/support/populator/PeriodSummaryPopulator.java` — the W3.2 test batch (§8), incl. the shadowing proof that the fine-grained row survives.
+- The `mezo-b3pp.12` W3.1 and `mezo-b3pp.14` W3.3 ambient-recall test classes were deleted in Atlas 5.2a except `backend/src/test/java/io/mrkuhne/mezo/feature/companion/ChatServiceAmbientRecallIT.java` (§8).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/{CompanionMemoryOverviewApiIT,CompanionMemorySummaryApiIT,CompanionMemorySimilarDaysApiIT,CompanionMemoryLlmUsageApiIT,CompanionMemoryLlmUsageDisabledIT,CompanionMemorySwitchOffIT}.java` — the `mezo-al1i` memory-observatory batch: populated + empty overview, range-filtered summaries, the deterministic fake-embedding similar-days path, the LLM-usage rollup + its `enabled:false` disabled-audit branch, and the switch-off 404 across all 4 endpoints; `CompanionApiSwitchOffIT` extended to assert the memory/overview route (one of the four), with `CompanionMemorySwitchOffIT` proving bean absence covers all four.
 - `backend/src/test/java/io/mrkuhne/mezo/support/populator/{AiConversationPopulator,AiMessagePopulator,KnowledgeFactPopulator,LearnedFactPopulator}.java` + `support/ResetDatabase.java` (companion tables in the TRUNCATE list).
 - `backend/src/test/java/io/mrkuhne/mezo/ArchitectureTest.java` — the two documented V0.4 allowlist entries (hand-written controller + fake-LLM raw exception) + the V0.5 `companion_tools_are_internal_sphere_only` rule.

@@ -65,8 +65,7 @@ class FlagTraceReadServiceIT extends AbstractIntegrationTest {
     private EntityManager em;
     /** This class is deliberately NOT {@code @Transactional} (see the DAY field's javadoc), so the
      *  native UPDATE below has no ambient transaction of its own — the
-     *  {@code GoalSuggestionNotificationIT}/{@code MemoryEmbeddingAnnQueryIT} house idiom for the
-     *  same situation. */
+     *  {@code GoalSuggestionNotificationIT} house idiom for the same situation. */
     @Autowired
     private TransactionTemplate transactionTemplate;
 

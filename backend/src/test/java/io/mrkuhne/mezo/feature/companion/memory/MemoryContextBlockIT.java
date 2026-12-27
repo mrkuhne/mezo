@@ -116,7 +116,7 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
         MemoryPlatformProperties.Policies policies = base.policies();
         return new MemoryPlatformProperties(
                 base.servingEmbeddingVersion(), base.embeddingProvider(), base.embeddingModel(),
-                base.schemaVersion(), base.servingMode(), base.serving(), base.reembedding(),
+                base.schemaVersion(), base.serving(), base.reembedding(),
                 base.audit(), base.fusion(), base.execution(), base.reranker(), base.indicators(),
                 new MemoryPlatformProperties.Policies(policies.reflection(),
                         new MemoryPlatformProperties.PolicyLimits(false,

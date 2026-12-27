@@ -23,6 +23,18 @@
 | thresholds: `forget-veto-similarity` (`MEZO_ATLAS_FORGET_VETO_SIMILARITY`), `veto-near-similarity` (`MEZO_ATLAS_VETO_NEAR_SIMILARITY`), `veto-conflict-guard` (`MEZO_ATLAS_VETO_CONFLICT_GUARD`), `decision-ambiguous-similarity` (`MEZO_ATLAS_DECISION_AMBIGUOUS_SIMILARITY`) | 4.5 | **0.86 / 0.55 / true / 0.55** since 2026-12-25 („Kapcsold be”, decision #322); the defaults in code stay 0.88 / 0.65 / false / 0.80 | the behaviour before 4.5 | remove the four envs; nothing is stored |
 | `mezo.companion.memory-labels.backfill` (`MEZO_ATLAS_LABEL_BACKFILL`; `MEZO_ATLAS_LABEL_LINES_PER_DAY`) | 4.2 | off — the one-off run was 2026-12-24 (321 memories, 84 facts, 0.03 USD) | no label is written while the gate is off | `scripts/atlas-memory/label_backfill_rollback.sql` with the ids the run labelled (compared with those noted before it) |
 
+## Retiring the legacy memory store (slice 5.2)
+
+| Step | State | What | Rollback |
+|---|---|---|---|
+| 5.2a | done 2026-12-27 (`mezo-r36n9.485.17`) | one read path: the legacy chat recall, `serving-mode` and `ambient-recall.*` are removed; no switch. Production had run the unified recall since 2026-09-17 with the sensitivity gate on, so the removed code could not run there. `memory_embedding` is still written | revert |
+| 5.2b | next | the write path moves behind the switch `single-store` | set the switch off |
+| 5.2c | after the soak | `memory_embedding` is dropped | |
+
+`MEZO_MEMORY_SERVING_MODE` is no longer read. It stays in `k8s/backend/deployment.yaml` for one release and is removed
+in a follow-up commit once the new image is live: an env change lands on the old image first, and that would fall back
+to `SHADOW`.
+
 ## Migrations
 
 | Changeset | Slice | What | Rollback |
@@ -40,7 +52,7 @@
   in two places only: the personal-record tool's raw JSON (which already lists those columns), and the date of a fact
   line the non-chat retrieval (`KnowledgeFactRetrievalQuery`, `coalesce(valid_from, created_at)`) renders — an accepted
   chat fact now shows the day it was said instead of the day it was accepted (and with it the `old` indicator).
-  Accepted as more truthful (review 2026-12-15). Chat ambient recall skips the facts retriever, so the chat prompt is
+  Accepted as more truthful (review 2026-12-15). Chat recall skipped the facts retriever at the time, so the chat prompt was
   unchanged.
 
 ## Before switching on in production (phase-1 review)

@@ -184,12 +184,12 @@ RAM upgrade is not an option, so reduce the footprint instead. In rough order of
 Some rollout switches deliberately live in the deployment environment rather than in
 `application.yml`, so a code review can never flip production behaviour by accident.
 
-### Chat serving mode (mezo-eq85, product-owner decision 2026-09-06)
+### Chat serving mode (retired)
 
-Chat serves from the unified memory platform when the environment sets
-`MEZO_MEMORY_SERVING_MODE=NEW` (the yml default stays `SHADOW`). `NEW` falls back to the legacy
-context on a total retriever outage (audited as `MEMORY_RETRIEVAL_ALL_FAILED_FALLBACK_OLD`).
-Set it in the deployment environment, not in `application.yml`.
+The chat serving mode (`MEZO_MEMORY_SERVING_MODE`, mezo-eq85) was retired in Atlas 5.2a (2026-12-27,
+`mezo-r36n9.485.17`): chat always serves from the unified memory platform, the variable is no longer
+read, and a total recall failure answers from the facts alone (still audited as
+`MEMORY_RETRIEVAL_ALL_FAILED_FALLBACK_OLD`).
 
 ## Reaching this dev environment from another machine (remote guide)
 

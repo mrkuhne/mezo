@@ -795,13 +795,16 @@ public class ChatService {
                                     + blocks), people, stable, history, null);
         }
         TurnGear gear = turnGearRouter.route(userContent);
-        ChatMemoryPayload memory = gear == TurnGear.CHAT || askScope
-                ? ChatMemoryPayload.empty()
-                : chatMemoryContextAdapter.resolve(
-                        userId, conversation.getId(), userContent, history, today);
+        boolean recalls = gear != TurnGear.CHAT && !askScope;
+        ChatMemoryPayload memory = recalls
+                ? chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today)
+                : ChatMemoryPayload.empty();
+        // Atlas 5.2a: the recall brings memories, never the fact dump (the retired recall used to bring both), so
+        // this path renders the facts the question opens itself — the conversation path has them in its stable half
+        String facts = recalls ? knowledgeFactService.renderPromptBlock(userId, areas) : "";
         String turnContext = gear == TurnGear.CHAT
                 ? chatGearContext(userId, conversation, today, blocks)
-                : turnContext(userId, conversation, today, memory.factsBlock(),
+                : turnContext(userId, conversation, today, facts,
                         memory.memoriesBlock(), memory.graphBlock(), blocks, areas);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
                 history, null);

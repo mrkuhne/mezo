@@ -88,7 +88,8 @@ this view has no selectable row.
 **Felidézések** (`RunsView`/`RunDetail`/`ReplayBox`, URL value `runs`): a paged run list, newest
 first; each row shows the serving mode, candidate/selected counts, retention. A row carrying
 `servingMode !== 'NEW'` gets the **árnyék** (shadow) badge, `title="Árnyékfutás — nem ezt látta a
-modell"` — SHADOW is the production default, so most rows carry it. Opening a run shows a plain-
+modell"` — since Atlas 5.2a (2026-12-27) every new run is written as `NEW`, so only older rows
+carry it. Opening a run shows a plain-
 Hungarian **verdict-lead sentence** ("A legjobb találatot {forrás} találta meg a rendszer" —
 `runVerdictSentence()`, over the top selected candidate, falling back to the first candidate when
 none was selected) ahead of the ranked-candidate list, so a reader gets "why this run worked"
@@ -380,8 +381,8 @@ scripts/gen-codemap.mjs --check`, `pnpm build`.
   would have moved every chat turn's `query_rewrite`/`rerank` rows from `companion_recall` to
   `companion_chat`, corrupting part 1's cost matrix. The fix re-labels ONLY when the ambient
   context is already `admin_replay`; a normal chat turn is untouched.
-- **SHADOW is the production default** — most runs a reviewer opens will carry the árnyék badge;
-  that is expected, not a bug in the mock data.
+- **The árnyék badge marks old rows only** — the SHADOW serving mode was retired in Atlas 5.2a
+  (2026-12-27, `mezo-r36n9.485.17`); audit rows written before keep their value.
 - **`shadow_embedding_version` is always null today** — the shared-RAG-platform spec promises it,
   but nothing populates it yet (follow-up); the explorer already renders the field, so it will
   light up the moment it is written.
@@ -398,8 +399,8 @@ scripts/gen-codemap.mjs --check`, `pnpm build`.
 - **Deferred (follow-ups filed at the end of the `mezo-4qyt` epic, see the plan's "Follow-up bd
   issues" section, still open)**: admin relevance labels on run candidates (the Phoenix eval
   pattern); a real FK from `llm_log_history.run_id` instead of the ±10-minute time-window join;
-  populating `shadow_embedding_version`; the SHADOW→NEW serving-mode product decision this whole
-  explorer exists to inform; a real per-candidate reranker score; sharing the PCA basis across
+  populating `shadow_embedding_version`; (the SHADOW→NEW serving-mode decision this explorer was
+  built to inform is taken, and the modes are retired); a real per-candidate reranker score; sharing the PCA basis across
   replicas; the desktop mosaic treatment for the two pages moved in during part 1 (since resolved
   for `AdminCostPage` by its mezo-pfdv rebuild — see admin-hub.md §9 — `AdminAccountsPage` still
   outstanding).

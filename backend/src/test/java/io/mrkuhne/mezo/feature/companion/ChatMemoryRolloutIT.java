@@ -16,7 +16,6 @@ import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryRetrievalRunRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.feature.companion.service.ChatStreamService;
-import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
@@ -31,7 +30,7 @@ import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
-/** NEW-mode chat wiring: one shared context and identical disclosure on sync and SSE paths. */
+/** The chat's memory wiring: one shared context and identical disclosure on sync and SSE paths. */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
     "mezo.feature.companion.enabled=true",
@@ -56,7 +55,7 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
     @Autowired private MemoryRetrievalRunRepository runRepository;
 
     @Test
-    void testSendMessage_shouldServeUnifiedContextAndStableDisclosureIds_whenModeIsNew() {
+    void testSendMessage_shouldServeUnifiedContextAndStableDisclosureIds() {
         UUID owner = databasePopulator.populateUser("chat-memory-new-sync@test.local");
         AiConversationEntity conversation = conversationPopulator.conversation(owner);
         MemoryItemEntity memory = memory(owner, "Boglárka után jobban aludtam. [fake-embed:1]");
@@ -69,7 +68,7 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testStreamMessage_shouldServeSameUnifiedDisclosure_whenModeIsNew() {
+    void testStreamMessage_shouldServeSameUnifiedDisclosure() {
         UUID owner = databasePopulator.populateUser("chat-memory-new-stream@test.local");
         AiConversationEntity conversation = conversationPopulator.conversation(owner);
         MemoryItemEntity memory = memory(owner, "Boglárka után jobban aludtam. [fake-embed:1]");
@@ -89,7 +88,7 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testSendMessage_shouldNeverRetrieveAnotherUsersMemory_whenModeIsNew() {
+    void testSendMessage_shouldNeverRetrieveAnotherUsersMemory() {
         UUID ownerA = databasePopulator.populateUser("chat-memory-new-a@test.local");
         UUID ownerB = databasePopulator.populateUser("chat-memory-new-b@test.local");
         memory(ownerA, "A-TITKOS-Boglárka [fake-embed:1]");
@@ -143,8 +142,8 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
     private static void assertUnifiedPrompt(String echoed, String memoryContent) {
         String system = echoed.substring(echoed.indexOf("system=["), echoed.indexOf("] history=["));
         assertThat(system).contains("[Hosszú távú memória]", memoryContent);
-        assertThat(system).doesNotContain(PromptMemoryAssembler.MEMORIES_HEADER,
-                GraphPromptAssembler.CONNECTIONS_HEADER, "MEGERŐSÍTETT TÉNYEK");
+        // the retired recall's block, the graph block and the fact dump never join the unified context
+        assertThat(system).doesNotContain("[Emlékek]", GraphPromptAssembler.CONNECTIONS_HEADER, "MEGERŐSÍTETT TÉNYEK");
     }
 
     private void assertStableDisclosure(MessageResponse response, UUID owner, MemoryItemEntity memory) {
