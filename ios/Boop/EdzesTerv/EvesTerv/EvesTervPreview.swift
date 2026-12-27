@@ -30,40 +30,6 @@ enum EvesTervPreview {
     static var kovetkezik: String? { UserDefaults.standard.string(forKey: "previewKovetkezik") }
 }
 
-struct EvesTervPreviewRoot: View {
-    @State private var model: YearPlanModel?
-
-    var body: some View {
-        ZStack {
-            VK.ground.ignoresSafeArea()
-            if let model {
-                EvesTervPage(model: model,
-                             step: EvesTervPreview.screen == "letrehozas" ? .create(replace: false) : .map,
-                             sheetBlock: EvesTervPreview.screen == "blokk" ? EvesTervFixture.blockId(6) : nil) {
-                    Task { await model.load() }
-                }
-            }
-        }
-        .task {
-            let dir = FileManager.default.temporaryDirectory.appendingPathComponent("eves-terv-preview-\(UUID().uuidString)")
-            if UserDefaults.standard.string(forKey: "previewBlokkState") == "offline" {
-                // The last good plan, read three hours ago: the map shows it with its age.
-                let writer = ServerCache(directory: dir, clock: { Date().addingTimeInterval(-3 * 3600) })
-                let plan = try? JSONDecoder().decode(WireYearPlan.self, from: JSONSerialization.data(withJSONObject: EvesTervFixture.scenario("terkep").json(ids: true)))
-                try? await writer.put(EvesCachedPlan(plan: plan), endpoint: "train/year-plan", date: "-")
-            }
-            let m = YearPlanModel(client: PlanPreview.client, cache: ServerCache(directory: dir))
-            // The spike's draft: the shoulder and the calf to grow this year.
-            if EvesTervPreview.screen == "letrehozas" { m.emphasis = ["shoulder", "calf"] }
-            model = m
-        }
-        .vkScheme()
-    }
-}
-
-/// The cache entry's shape (`YearPlanModel.Snapshot`).
-private struct EvesCachedPlan: Codable, Sendable { let plan: WireYearPlan? }
-
 /// The year plan the preview transport answers from; edits change what the next read returns.
 final class EvesTervFixture {
     struct Block {

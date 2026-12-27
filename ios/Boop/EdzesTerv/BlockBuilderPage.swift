@@ -23,7 +23,6 @@ struct BlockBuilderPage: View {
     /// Today's open workout's day, from the caller: that day's card is read-only.
     let lockedDay: BlockBuilderModel.LockedDay?
     /// „Új blokk" on the no-block state (mezo-r36n9.113): the caller presents the new-block flow.
-    let onNewBlock: (() -> Void)?
     /// The muscle whose „miért?" sheet is up, presented at page level (boop-ios.md §9).
     @State private var whyMuscle: String?
     @State private var confirmDiscard = false
@@ -46,13 +45,12 @@ struct BlockBuilderPage: View {
 
     init(model: BlockBuilderModel, initialMode: Mode = .izmok, lockedDay: BlockBuilderModel.LockedDay? = nil,
          wizard: WizardChrome? = nil, custom: CustomChrome? = nil,
-         onNewBlock: (() -> Void)? = nil, onClose: @escaping () -> Void) {
+         onClose: @escaping () -> Void) {
         self.wizard = wizard
         self.custom = custom
         _model = State(initialValue: model)
         _mode = State(initialValue: initialMode)
         self.lockedDay = lockedDay
-        self.onNewBlock = onNewBlock
         self.onClose = onClose
         #if DEBUG
         // Simulator review: `-previewBlokkPicker YES` opens the picker on the first day's second exercise.
@@ -67,7 +65,7 @@ struct BlockBuilderPage: View {
 
     var body: some View {
         Group {
-            PBlokkPage(model: model, mode: mode, wizard: wizard, custom: custom, onNewBlock: onNewBlock, onClose: onClose)
+            PBlokkPage(model: model, mode: mode, wizard: wizard, custom: custom, onClose: onClose)
         }
         .task { if model.phase == .loading, model.draft == nil { await model.load() } }
         .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }

@@ -215,8 +215,6 @@ extension MezoHomePage {
         } foot: {
             if viaRutin, let rutin {
                 PKozbenButton(title: "Rutin építése", symbol: "plus") { rutinLaunch = rutin.startLaunch() }
-            } else if canCreate {
-                PKozbenButton(title: "Atlas javasol egyet", symbol: "sparkles") { onNewBlock() }
             }
         }
         if !viaRutin {
@@ -224,10 +222,6 @@ extension MezoHomePage {
                 PMcRow(symbol: "square.stack.fill", title: "Sablonból", line: "\(model.groups.templates.count) sablon", opens: true) { picker = .templates }
                 PCRule()
                 PMcRow(symbol: "clock.arrow.circlepath", title: "Korábbiból", line: "\(model.groups.closed.count) lezárt", opens: true) { picker = .closed }
-                if canCreate {
-                    PCRule()
-                    PMcRow(symbol: "calendar", title: "Éves terv", line: "A mezociklusok sorrendje az évben.", opens: true) { onYear() }
-                }
             }
         }
     }

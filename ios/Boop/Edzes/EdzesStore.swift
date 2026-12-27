@@ -664,8 +664,6 @@ final class EdzesStore {
     /// is a record attempt.
     var missions: [TrainMission] { trainMissions(today?.value) }
 
-    var blockAgeText: String? { Self.ageText(block?.age) }
-
     /// How old what the room shows is, in his words — nil when it came from the server just now.
     var ageText: String? { Self.ageText(today?.age) }
 

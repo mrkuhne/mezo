@@ -10,7 +10,6 @@ struct PBlokkPage: View {
     let model: BlockBuilderModel
     let wizard: BlockBuilderPage.WizardChrome?
     let custom: BlockBuilderPage.CustomChrome?
-    let onNewBlock: (() -> Void)?
     let onClose: () -> Void
     @State private var mode: BlockBuilderPage.Mode
     @State private var day = 0
@@ -28,8 +27,8 @@ struct PBlokkPage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: BlockBuilderModel, mode: BlockBuilderPage.Mode, wizard: BlockBuilderPage.WizardChrome?,
-         custom: BlockBuilderPage.CustomChrome?, onNewBlock: (() -> Void)?, onClose: @escaping () -> Void) {
-        self.model = model; self.wizard = wizard; self.custom = custom; self.onNewBlock = onNewBlock; self.onClose = onClose
+         custom: BlockBuilderPage.CustomChrome?, onClose: @escaping () -> Void) {
+        self.model = model; self.wizard = wizard; self.custom = custom; self.onClose = onClose
         _mode = State(initialValue: mode)
     }
 
@@ -42,9 +41,8 @@ struct PBlokkPage: View {
                             loading: true, onClose: onClose)
             case .noBlock:
                 PBlokkState(title: "Nincs futó mezociklusod",
-                            text: onNewBlock == nil ? "Az építő a futó mezociklusodat állítja. Amint elindul egy, itt tudod igazítani."
-                                : "Megmondod, hány hétre és mennyi időd van egy edzésre, én pedig hozok két-három lehetőséget, mindegyiknél azzal, hogy miért.",
-                            scene: "tervez", action: onNewBlock.map { ("Új mezociklus", $0) }, onClose: onClose)
+                            text: "Az építő a futó mezociklusodat állítja. Amint elindul egy, itt tudod igazítani.",
+                            scene: "tervez", action: nil, onClose: onClose)
             case .failed(let e):
                 PBlokkState(title: "Most nem tudom betölteni", text: planErrorText(e), scene: "szunet",
                             action: ("Újra", { Task { await model.load() } }), onClose: onClose)

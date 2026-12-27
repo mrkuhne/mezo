@@ -2,16 +2,13 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// Behind the home's „…" (spec 2026-12-08 §7.1): a new mezociklus (Boop javasol), the planned run, the library
-/// (Sablonok · Lezártak, one carousel) and the year plan. Every card opens the detail page; nothing starts here.
+/// Behind the home's library button (spec 2026-12-08 §7.1): the planned run and the library (Sablonok · Lezártak).
+/// Every card opens the detail page; nothing starts here.
 struct MezoLibrarySheet: View {
     let groups: MezoGroups
     let reports: [String: WireReport]
     let hue: Hue
-    let canCreate: Bool
-    let onSuggest: () -> Void
     let onOpen: (MezoCard) -> Void
-    let onYear: () -> Void
     @State var tab: Tab = .templates
     @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 186
     private let vh = VKHue.terheles

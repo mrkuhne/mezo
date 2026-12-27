@@ -22,12 +22,7 @@ import BoopDesign
 //   -previewBlokkHiany list|why|added|none the Izmok tab's coverage hints (mezo-r36n9.114) on a week whose hamstrings
 //                                          only hinge and whose back only rows: Combhajlító + Hát hints, Mell silent
 //                                          (Tartás); why: the „miért?" open, added: the leg curl taken, none: no hint
-//   -previewUjBlokk YES                    the new-block flow (mezo-r36n9.113) on season days H·K·Cs·P
-//   -previewUjBlokkScreen alapok|tele|jeloltek|nemfer|letrehozva   one state of it (letrehozva: the builder on the
 //                                          block just created, with „Mégsem, eldobom")
-//   -previewUjBlokkSeason none             no season days: the needs-season state
-//   -previewUjBlokkScroll Y                the step opens scrolled down by Y points
-//   -previewUjBlokkStart fail              „Ezzel kezdem" fails at the start (503): the inline error under the button
 //   -previewEvesTerv YES                   the Éves terv (mezo-r36n9.113); its states in EvesTerv/EvesTervPreview.swift
 //   -previewMezo tab|list|detail|detailClosed|restart|close|report|pending|save|offline|empty|load|muscle
 //                                          the Mezociklus tab (mezo-r36n9.177): the card + tiles (tab), Mezociklusaim,
@@ -46,28 +41,6 @@ enum PlanPreview {
     static let client = PlanClient(raw: RawJSONClient(transport: PlanPreviewTransport(), baseURL: URL(string: "https://preview.invalid")!,
                                                       token: { "preview" }))
 
-    private static var screen: String? { UserDefaults.standard.string(forKey: "previewUjBlokkScreen") }
-
-    /// The intake as the spike's states open it (fresh: the back at Hangsúly, calf and core at Tartás).
-    @MainActor static func newBlockModel(screen: String? = PlanPreview.screen) -> NewBlockModel {
-        let days: [Int]? = UserDefaults.standard.string(forKey: "previewUjBlokkSeason") == "none" ? nil : [0, 1, 3, 4]
-        let m = NewBlockModel(client: client, seasonGymDays: days)
-        var tiers = ["back": "emphasize", "calf": "maintain", "core": "maintain"]
-        switch screen {
-        case "tele": tiers["chest"] = "emphasize"
-        case "nemfer": tiers["chest"] = "emphasize"; m.minutes = 45
-        default: break
-        }
-        m.tiers = tiers
-        return m
-    }
-
-    static var initialStep: UjBlokkFlow.Step { ["jeloltek", "nemfer"].contains(screen ?? "") ? .jeloltek : .alapok }
-
-    /// 2b: the calf's raise the full keret refused.
-    static var initialBlocked: UjBlokkBlocked? {
-        screen == "tele" ? UjBlokkBlocked(muscle: "calf", text: planRaiseText(.noRoom(minutes: 60, days: 4), emphasizeMax: 2) ?? "") : nil
-    }
 }
 
 /// `-previewMezo …` (mezo-r36n9.177): the Mezociklus tab's card and tiles on fixtures, with the same flow the room
@@ -76,50 +49,18 @@ struct MezoPreviewRoot: View {
     @State private var model = MezociklusokModel(client: PlanPreview.client, cache: nil)
     @State private var flow = MezoFlowState()
     @State private var toast: String?
-    /// `load` / `muscle` (mezo-r36n9.197.4): the shell fixture's running block behind the terhelés page.
-    @State private var loadBlock: BlockPlan?
     @Namespace private var zoom
     private let state = UserDefaults.standard.string(forKey: "previewMezo") ?? "tab"
-
-    /// The running card as a block (the list knows its title, weeks and split; the phase curve stays flat here).
-    private var previewHeroState: MezoHeroState {
-        guard let r = model.groups.running else { return .none(planned: model.groups.upcoming.first) }
-        return .running(BlockPlan(id: UUID(), title: r.title, shortTitle: r.title, status: "active", startDate: "",
-                                  endDate: "", weeks: r.weeks, currentWeek: r.currentWeek, split: r.split ?? "", style: ""))
-    }
 
     var body: some View {
         NavigationStack { content.toolbar(.hidden, for: .navigationBar) }.vkZoomScope(zoom)
     }
 
     private var content: some View {
-        ZStack {
-            VK.ground.ignoresSafeArea()
-            NKAreaSubPage(hue: planHue, crumb: "Edzés", eyebrow: "Mezociklus", title: model.groups.running?.title ?? "Edzés",
-                          sentence: "", onBack: nil) {
-                MezoHero(state: previewHeroState, hue: planHue, offlineReason: nil,
-                         onEdit: { toast = "Szerkesztés" },
-                         onRestart: { if let r = model.groups.running { flow.sheet = .restart(r) } },
-                         onClose: { if let r = model.groups.running { flow.sheet = .close(r) } },
-                         onSaveTemplate: { if let r = model.groups.running { flow.saveRunning = r } },
-                         onNew: { toast = "Új mezociklus" },
-                         onOpenPlanned: { flow.cover = .detail($0) })
-                MezoTiles(hue: planHue, groups: model.groups, year: nil, onAll: { flow.cover = .list }, onYear: { toast = "Éves terv" })
-            }
-        }
+        PCGround(lean: .pale).ignoresSafeArea()
         .nkToast($toast)
-        .mezoFlow($flow, model: model, plan: PlanPreview.client, hue: planHue, toast: $toast,
-                   onNewBlock: { toast = "Új mezociklus" }, onYear: { toast = "Éves terv" }) {}
-        .navigationDestination(item: $loadBlock) { b in
-            BlockLoadPage(block: b, hue: planHue, age: nil, onBack: { loadBlock = nil })
-                .vkPage()
-        }
+        .mezoFlow($flow, model: model, plan: PlanPreview.client, hue: planHue, toast: $toast) {}
         .task {
-            if state == "load" || state == "muscle" {
-                let train = TrainClient(client: makeClient(tokens: MemoryTokenStore("preview"), transport: PreviewTransport()))
-                loadBlock = try? await train.blockPlan()
-                return
-            }
             if state == "offline" {
                 // A copy read five hours ago, then the net goes.
                 let dir = FileManager.default.temporaryDirectory.appendingPathComponent("mezo-preview-\(UUID().uuidString)")
@@ -134,8 +75,6 @@ struct MezoPreviewRoot: View {
             case "list", "offline", "empty", "paused", "pausedLong", "plannedOnly": flow.cover = .list
             case "detail": if let t = g.templates.first { flow.cover = .detail(t) }
             case "detailClosed": if let c = g.closed.first { flow.cover = .detail(c) }
-            case "restart": if let r = g.running { flow.sheet = .restart(r) }
-            case "close": if let r = g.running { flow.sheet = .close(r) }
             case "report", "pending": if let id = g.closed.first?.blockId { flow.cover = .report(id) }
             case "save": flow.saveRunning = g.running
             default: break
@@ -147,10 +86,6 @@ struct MezoPreviewRoot: View {
 
 struct PlanPreviewRoot: View {
     @State private var page: EdzesPage? = {
-        if UserDefaults.standard.bool(forKey: "previewUjBlokk") {
-            return UserDefaults.standard.string(forKey: "previewUjBlokkScreen") == "letrehozva"
-                ? .builder : .newBlock(NewBlockCover(model: PlanPreview.newBlockModel()))
-        }
         switch UserDefaults.standard.string(forKey: "previewBlokkOpen") {
         case "epito": return .builder
         case "het": return .review
@@ -162,7 +97,6 @@ struct PlanPreviewRoot: View {
         let m = BlockBuilderModel(client: PlanPreview.client)
         let d = UserDefaults.standard
         if d.object(forKey: "previewBlokkMinutes") != nil { m.minutesTarget = d.integer(forKey: "previewBlokkMinutes") }
-        if d.string(forKey: "previewUjBlokkScreen") == "letrehozva" { m.justCreated = true; m.minutesTarget = 60 }
         return m
     }()
     @Namespace private var zoom
@@ -195,8 +129,7 @@ struct PlanPreviewRoot: View {
             Group { switch p {
             case .builder:
                 BlockBuilderPage(model: builder,
-                                 initialMode: BlockBuilderPage.Mode(rawValue: (UserDefaults.standard.string(forKey: "previewBlokkTab") ?? "").capitalized) ?? .izmok,
-                                 onNewBlock: { page = .newBlock(NewBlockCover(model: PlanPreview.newBlockModel(screen: nil))) }) {
+                                 initialMode: BlockBuilderPage.Mode(rawValue: (UserDefaults.standard.string(forKey: "previewBlokkTab") ?? "").capitalized) ?? .izmok) {
                     page = nil
                     builder = BlockBuilderModel(client: PlanPreview.client)
                     Task { await builder.load() }
@@ -208,19 +141,6 @@ struct PlanPreviewRoot: View {
             case .review:
                 WeekReviewDeck(model: review) { page = nil; Task { await review.load() } }
                     .vkZoomPage(PlanZoom.review)
-            case .newBlock(let cover):
-                UjBlokkFlow(model: cover.model, step: PlanPreview.initialStep, blocked: PlanPreview.initialBlocked,
-                            onClose: { page = nil },
-                            onCreated: { minutes in
-                                // The cover's content keeps the model it was built with: re-arm that one.
-                                builder.justCreated = true
-                                builder.minutesTarget = minutes
-                                page = .builder
-                                Task { await builder.load() }
-                            },
-                            onOpenSeason: { _ in page = nil })
-            case .blockLoad:
-                EmptyView()
             } }
             .vkPage()
         }

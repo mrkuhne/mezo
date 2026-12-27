@@ -53,26 +53,3 @@ enum PlanInk {
     static let bad = VK.worse
 }
 
-/// A card with a quiet sentence-case title (and a trailing note) — replaces `NKSectionCard`.
-struct PlanCard<Content: View>: View {
-    let title: String
-    var trailing: String? = nil
-    @ViewBuilder var content: Content
-    init(_ title: String, trailing: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title; self.trailing = trailing; self.content = content()
-    }
-    var body: some View {
-        VKGlassCard {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 8) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer(minLength: 8)
-                    if let trailing { Text(trailing).font(.footnote.weight(.medium)).foregroundStyle(VK.ink3) }
-                }
-                content
-            }
-        }
-    }
-}
-

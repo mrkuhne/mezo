@@ -13,21 +13,3 @@ func kovetkezikToday(_ now: Date = Date(), calendar: Calendar = .current) -> Str
     return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
 }
 
-/// The new-block intake's head sentence when it opens from a year block.
-func ujBlokkYearSentence(_ p: YearBlockPrefill) -> String {
-    if p.consolidation { return "Az éves terved lezárása. A hossza és a szintek a tervből jönnek." }
-    let ordered = evesGroupOrder.filter(p.focus.contains) + p.focus.filter { !evesGroupOrder.contains($0) }
-    let title = ordered.first.map { ([evesMuscle($0)] + ordered.dropFirst().map(evesMuscleLower)).joined(separator: " + ") }
-    let named = [p.ordinal > 0 ? "Az éves terved \(p.ordinal). mezociklusa" : "Az éves terved mezociklusa", title].compactMap { $0 }
-    return named.joined(separator: ": ") + ". Kitöltöttem, amit tudok; átállíthatod."
-}
-
-/// A start-day choice's pill: „dec. 14-től", „Jövő hétfőn", „Ma".
-func ujBlokkStartText(_ choice: NewBlockModel.StartChoice) -> String {
-    switch choice {
-    case .planned(let day): evesFrom(day)
-    case .nextMonday: "Jövő hétfőn"
-    case .today: "Ma"
-    }
-}
-

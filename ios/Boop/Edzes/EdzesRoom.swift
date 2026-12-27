@@ -29,19 +29,13 @@ enum EdzesTab: String, CaseIterable {
 
 /// A sub-page of the room, opened from a card.
 enum EdzesPage: Identifiable, Hashable {
-    case blockLoad
     /// The block builder and the weekly review (mezo-r36n9.83, `ios/Boop/EdzesTerv/`).
     case builder, review
-    /// The new-block flow (mezo-r36n9.113, `ios/Boop/EdzesTerv/UjBlokk/`). Its model rides on the item (as the year
-    /// cover's does): a model kept in separate state could be read as nil by a cover built in the same update.
-    case newBlock(NewBlockCover)
 
     var id: String {
         switch self {
-        case .blockLoad: "blockLoad"
         case .builder: "builder"
         case .review: "review"
-        case .newBlock(let cover): "newBlock-\(cover.id)"
         }
     }
 
@@ -67,7 +61,7 @@ struct EdzesRoom: View {
     @Environment(MorningStore.self) private var morning: MorningStore?
     /// The season overview: its training days are the new block's days (mezo-r36n9.113).
     @Environment(EvadStore.self) private var evad: EvadStore?
-    /// Évad › Terv's year strip opens this room on the Éves terv (`mezo-r36n9.196`): taken once.
+    /// A sub-page asked for with the room (the Mezociklus home): taken once.
     @Environment(\.roomEntry) private var roomEntry
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @State private var tookEntry = false
@@ -82,14 +76,9 @@ struct EdzesRoom: View {
     @State private var weekReview: WeekReviewModel?
     /// The builder, loaded in the background when the room opens, so it opens without a spinner (owner, 2026-11-19).
     @State private var builder: BlockBuilderModel?
-    /// The Éves terv on screen (mezo-r36n9.113, `ios/Boop/EdzesTerv/EvesTerv/`): its own cover, the model riding on
-    /// the item — a model kept in separate state was read as nil by a cover built in the same update.
-    @State private var yearPlan: YearPlanCover?
-    /// With the Rutin on, a new block comes with a new Rutin (spec §7): the build card opens the Rutin wizard.
+    /// A new block comes with a new Rutin (spec §7): the build card opens the Rutin wizard.
     @Environment(RutinHub.self) private var rutinHub: RutinHub?
     @State private var rutinLaunch: RutinLaunch?
-    /// The year plan behind the Ma tab's Következik card; the card reads only a freshly loaded plan (`freshPlan`).
-    @State private var year: YearPlanModel?
     /// Which of the workout's own surfaces is up. The session itself lives in the store, so
     /// closing the player („kis méretre") leaves the workout running.
     @State private var phase: WorkoutPhase = .hidden
@@ -190,37 +179,14 @@ struct EdzesRoom: View {
         // out of the button / card that opened them.
         .navigationDestination(item: $page) { p in
             Group { switch p {
-            case .blockLoad:
-                if let block { BlockLoadPage(block: block, hue: hue, age: store?.blockAgeText) { page = nil } }
             case .builder:
                 if let plan {
-                    BlockBuilderPage(model: builder ?? BlockBuilderModel(client: plan), lockedDay: openWorkoutDay,
-                                     onNewBlock: { openNewBlock() }) {
+                    BlockBuilderPage(model: builder ?? BlockBuilderModel(client: plan), lockedDay: openWorkoutDay) {
                         page = nil
                         // Today's plan first: a day he just edited must reach the started workout (owner, 2026-11-23).
                         Task { await store?.load(force: true); await store?.loadBlock(); await weekReview?.load(); await prepareBuilder(fresh: true) }
                     }
                     .vkZoomPage(PlanZoom.builder)
-                }
-            case .newBlock(let cover):
-                if let plan {
-                    UjBlokkFlow(model: cover.model,
-                                onClose: { page = nil },
-                                onCreated: { minutes in
-                                    // The builder re-reads and picks up the planned block; it may still be thrown away. The
-                                    // same model is re-armed (a cover's content keeps the model it was first built with).
-                                    let model = builder ?? BlockBuilderModel(client: plan)
-                                    builder = model
-                                    model.justCreated = true
-                                    model.minutesTarget = minutes
-                                    page = .builder
-                                    Task { await model.load(); await store?.loadBlock(); await weekReview?.load() }
-                                },
-                                onOpenSeason: { note in
-                                    page = nil
-                                    if let note { toast = note }
-                                    openDestination(.room(RoomEntry(.evad)))
-                                })
                 }
             case .review:
                 if let weekReview {
@@ -233,16 +199,7 @@ struct EdzesRoom: View {
         .fullScreenCover(item: $rutinLaunch) { l in
             if let rutinHub { RutinWizardCover(launch: l, hub: rutinHub) { Task { await refreshAfterMezo() } } }
         }
-        .navigationDestination(item: $yearPlan) { cover in
-            EvesTervPage(model: cover.model) { yearPlan = nil }
-                .vkPage()
-                .vkZoomPage("edzes-year")
-        }
-        .mezoFlow($mezoFlow, model: mezo, plan: plan, hue: hue, toast: $toast,
-                   onNewBlock: { openNewBlock() }, onYear: { openYearPlan() }) { Task { await refreshAfterMezo() } }
-        // The year may have moved on behind a cover (a block started from the card, an edit on the map): read it again.
-        .onChange(of: page) { _, now in if now == nil { Task { await year?.load() } } }
-        .onChange(of: yearPlan?.id) { _, now in if now == nil { Task { await year?.load() } } }
+        .mezoFlow($mezoFlow, model: mezo, plan: plan, hue: hue, toast: $toast) { Task { await refreshAfterMezo() } }
         .fullScreenCover(isPresented: Binding(get: { shown == .briefing && workout != nil },
                                               set: { if !$0 { closed(.briefing) } })) {
             if let w = workout {
@@ -328,7 +285,6 @@ struct EdzesRoom: View {
             .edzesSheetStyle()
         }
         .task {
-            if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "evesterv" { tookEntry = true; openYearPlan() }
             // the Ma wall's long-pause card (mezo-r36n9.288.28) lands on the Mezociklus home
             if !tookEntry, let e = roomEntry, e.hue == .mozgas, e.sub == "mezo" { tookEntry = true; mezoFlow.cover = .list }
             if store == nil {
@@ -391,14 +347,11 @@ struct EdzesRoom: View {
             }
             #endif
             if weekReview == nil, let plan { weekReview = WeekReviewModel(client: plan) }
-            if year == nil, let plan { year = YearPlanModel(client: plan, cache: cache) }
             if mezo == nil, let plan { mezo = MezociklusokModel(client: plan, cache: cache) }
             async let preload: Void = prepareBuilder(fresh: false)
-            async let yearLoad: Void = loadYear()
             async let mezoLoad: Void = loadMezo()
             await weekReview?.load()
             await preload
-            await yearLoad
             await mezoLoad
             if blockDay == nil { blockDay = block?.days.first(where: \.isCurrent)?.day ?? block?.days.first?.day }
         }
@@ -406,43 +359,23 @@ struct EdzesRoom: View {
         .environment(store?.videos)
     }
 
-    /// Opens the new-block flow on the season's training days (read from the Évad overview, cached when offline);
-    /// `prefill` when it starts a year block (the Következik card's „Indítás").
-    private func openNewBlock(prefill: YearBlockPrefill? = nil) {
-        guard let plan else { return }
-        Task {
-            await evad?.load()
-            page = .newBlock(NewBlockCover(model: NewBlockModel(client: plan,
-                                                                seasonGymDays: evad?.overview?.pillars.block.gymDays,
-                                                                prefill: prefill)))
-        }
-    }
-
-    private func loadYear() async { await year?.load() }
     private func loadMezo() async { await mezo?.load() }
 
-    /// A mezociklus started, restarted, closed or edited: today, the block, the week and the year re-read.
+    /// A mezociklus started or edited: today, the block and the week re-read.
     private func refreshAfterMezo() async {
         await store?.load(force: true)
         await store?.loadBlock(force: true)
         await weekReview?.load()
         await prepareBuilder(fresh: true)
-        await year?.load()
         await mezo?.load()
         if blockDay == nil || block?.days.contains(where: { $0.day == blockDay }) != true {
             blockDay = block?.days.first(where: \.isCurrent)?.day ?? block?.days.first?.day
         }
     }
 
-    /// Opens the Éves terv: the map, or the empty state that leads to creating one. A fresh model each time, so the map
-    /// never opens on a stale plan from an earlier visit (the model falls back to the cached copy with its age).
+    /// The build card: the Rutin wizard, or the Mezociklus home while the Rutin is not there yet.
     private func openBuild() {
         if let rutinHub { rutinLaunch = rutinHub.startLaunch() } else { mezoFlow.cover = .list }
-    }
-
-    private func openYearPlan() {
-        guard let plan else { return }
-        yearPlan = YearPlanCover(model: YearPlanModel(client: plan, cache: cache))
     }
 
     /// Loads the builder's block, catalog and evaluation ahead of the tap. `fresh` starts over after the builder closed
@@ -836,7 +769,7 @@ struct EdzesRoom: View {
 
     /// Something of the room's own is open over it; pages where he may be editing are never closed for him.
     private var covered: Bool {
-        page != nil || yearPlan != nil || mezoFlow.cover != nil || mezoFlow.sheet != nil
+        page != nil || mezoFlow.cover != nil
             || showGym || showRestEnd || showOtherDays || (closingNotes != nil && noteOpen)
     }
 
@@ -1085,20 +1018,6 @@ private struct ExerciseCard: View {
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(exercise.name), \(SubMuscles.name(exercise.muscle))\(done ? ", megvan" : "")")
     }
-}
-
-/// The Éves terv cover's item: a fresh model per opening.
-struct YearPlanCover: Identifiable, Hashable {
-    let id = UUID()
-    let model: YearPlanModel
-    static func == (a: YearPlanCover, b: YearPlanCover) -> Bool { a.id == b.id }
-    func hash(into hasher: inout Hasher) { hasher.combine(id) }
-}
-
-/// The new-block flow's item (`EdzesPage.newBlock`): a fresh model per opening, carried by the page itself.
-struct NewBlockCover: Identifiable {
-    let id = UUID()
-    let model: NewBlockModel
 }
 
 // MARK: - Words

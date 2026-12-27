@@ -11,80 +11,11 @@ let planHue = Hue.mozgas
 /// Still read by the Mezociklus and Éves terv pages outside this step; same colours as `PlanInk`.
 let planWarn = VK.terheles2
 
-/// The ground behind a full-screen page: the dark ground with a faint training glow at the top.
-struct PlanSky: View {
-    var height: CGFloat = 420
-    var body: some View {
-        ZStack(alignment: .top) {
-            VK.ground
-            LinearGradient(colors: [VK.terheles.opacity(0.22), VK.ground], startPoint: .top, endPoint: .bottom)
-                .frame(height: min(height, 260))
-        }
-        .ignoresSafeArea()
-    }
-}
-
-/// The round close button of a full-screen page.
-struct PlanCloseButton: View {
-    let action: () -> Void
-    var body: some View {
-        VKCloseButton(symbol: "chevron.left", label: "Vissza", action: action)
-    }
-}
-
 func planTierColor(_ tier: MuscleTier) -> Color {
     switch tier {
     case .emphasize: PlanInk.accent
     case .grow: VK.regen2
     case .maintain: VK.ink2
-    }
-}
-
-/// A quiet full-screen state (loading, nothing to show, failure) on the ground.
-struct PlanStateView: View {
-    let title: String
-    let text: String
-    var mark: PlanMark.Kind = .keep
-    var action: (String, () -> Void)? = nil
-    var loading = false
-    let onClose: () -> Void
-
-    var body: some View {
-        ZStack {
-            PlanSky(height: 340)
-            if loading { skeleton } else { message }
-        }
-    }
-
-    /// The plan's own shape while it loads: the close button works, the title says what is coming.
-    private var skeleton: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            PlanCloseButton(action: onClose)
-            Text(title).font(.title2.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            // the bones never push the close button off a short screen
-            ScrollView { VKSkeletonList(text, heights: [170, 120, 120, 120]).padding(.bottom, 40) }
-                .scrollDisabled(true).scrollClipDisabled()
-        }
-        .padding(.horizontal, 16).padding(.top, 8)
-    }
-
-    private var message: some View {
-            VStack(alignment: .leading, spacing: 14) {
-                PlanCloseButton(action: onClose)
-                Spacer()
-                edzesIcon(PlanMark.symbol(mark), hue: PlanInk.accent, size: 28.8).frame(width: 48, height: 48)
-                // Past accessibility1 a long Hungarian word („mezociklust") breaks mid-word (spec 2026-11-27 §6.1).
-                Text(title).font(.title.weight(.bold)).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                    .accessibilityAddTraits(.isHeader)
-                Text(text).font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                if let action {
-                    VKButton(action.0, action: action.1).padding(.top, 6)
-                }
-                Spacer(); Spacer()
-            }
-            .padding(.horizontal, 24).padding(.top, 8)
     }
 }
 
@@ -134,16 +65,6 @@ func planReasonLine(_ reason: WireReason, target: Int) -> (tone: PlanTone, text:
         return (.good, "Minden izom hetente \(v)×, naponta kevés sorozattal.")
     // „more_warmups" is deliberately silent: the app never talks about warm-ups (owner, 2026-11-25).
     default: return nil
-    }
-}
-
-/// What would make a plan fit, as the button says it; nil for a fix this build does not know.
-func planFixTitle(_ fix: WireFix, days: Int) -> String? {
-    switch fix.code {
-    case "more_minutes": fix.value.map { "Legyen \($0) perc" }
-    case "fewer_emphasis": "Egy izom Hangsúly helyett Építés"
-    case "more_days": "Legyen \(days + 1) nap"
-    default: nil
     }
 }
 

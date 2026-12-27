@@ -10,8 +10,6 @@ struct MezoHomePage: View {
     let model: MezociklusokModel
     let plan: PlanClient
     let hue: Hue
-    /// Boop javasol (the existing new-mezociklus flow) and the year plan live on the room; the home closes itself first.
-    var canCreate = true
     let onBack: () -> Void
     /// A mezociklus started: the whole stack closes back to the tab with this line.
     let onStarted: (String) -> Void
@@ -19,8 +17,6 @@ struct MezoHomePage: View {
     let onChanged: () -> Void
     @Environment(RutinHub.self) var rutin: RutinHub?
     @State var rutinLaunch: RutinLaunch?
-    let onNewBlock: () -> Void
-    let onYear: () -> Void
 
     private let vh = VKHue.terheles
 
@@ -31,7 +27,6 @@ struct MezoHomePage: View {
     @State var open: MezoCard?
     @State private var editor: MezoEditorCover?
     @State var openingEditor = false
-    @State var sheet: MezoSheet?
     @State private var reportId: String?
     @State var saveRunning: MezoCard?
     @State private var confirm: Confirm?
@@ -83,10 +78,8 @@ struct MezoHomePage: View {
             }
         }
         .sheet(isPresented: $library) {
-            MezoLibrarySheet(groups: model.groups, reports: model.reports, hue: hue, canCreate: canCreate,
-                             onSuggest: { library = false; after { onNewBlock() } },
-                             onOpen: { m in library = false; after { open = m } },
-                             onYear: { library = false; after { onYear() } })
+            MezoLibrarySheet(groups: model.groups, reports: model.reports, hue: hue,
+                             onOpen: { m in library = false; after { open = m } })
                 .edzesSheetStyle([.large])
         }
         .sheet(item: $picker) { kind in
@@ -94,26 +87,6 @@ struct MezoHomePage: View {
                 picker = nil; after { open = m }
             }
             .edzesSheetStyle([.large])
-        }
-        .sheet(item: $sheet) { s in
-            Group {
-                switch s {
-                case .restart(let card):
-                    MezoRestartSheet(card: card, model: model, hue: hue,
-                                     onDone: { sheet = nil; show("Újraindítva · 1. hét"); onChanged() },
-                                     onCancel: { sheet = nil })
-                case .close(let card):
-                    MezoCloseSheet(card: card, model: model, hue: hue,
-                                   onClosed: { closed in
-                                       sheet = nil
-                                       onChanged()
-                                       // The sheet must be gone before a cover can come up over the page.
-                                       after { reportId = closed.id }
-                                   },
-                                   onCancel: { sheet = nil })
-                }
-            }
-            .vkSheetStyle([.large])
         }
         .confirmationDialog(confirm?.title ?? "", isPresented: Binding(get: { confirm != nil }, set: { if !$0 { confirm = nil } }),
                             titleVisibility: .visible, presenting: confirm) { c in

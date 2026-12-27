@@ -61,8 +61,6 @@ struct RootView: View {
                 TudasPreviewRoot(state: t)
             } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
-            } else if UserDefaults.standard.bool(forKey: "previewKit") {
-                KitGallery()
             } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
                 // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
                 PWidgetGallery(page: page)
@@ -79,9 +77,6 @@ struct RootView: View {
             } else if let date = UserDefaults.standard.string(forKey: "previewNapiMozgas") {
                 // The Aznapi mozgás page on fixtures (mezo-r36n9.326): `-previewNapiMozgas 2026-12-08`.
                 NapiMozgasPreviewRoot(date: date)
-            } else if UserDefaults.standard.bool(forKey: "previewEvesTerv") {
-                // The Éves terv on fixtures (mezo-r36n9.113).
-                EvesTervPreviewRoot()
             } else if UserDefaults.standard.bool(forKey: "previewKapacitas") {
                 // The Átrendezés page and Minden hatása on fixtures (B7 K3): `-kapOpen atrendezes|hatas`.
                 KapacitasPreviewRoot()
@@ -96,7 +91,7 @@ struct RootView: View {
                 BlockBuilderPage(model: BlockBuilderModel(client: PlanPreview.client,
                                                           source: .custom(id: egyedi == "uj" ? nil : PlanPreviewTransport.customId)),
                                  initialMode: .napok, custom: .init(back: {}, onSaved: {}, onDeleted: {}), onClose: {})
-            } else if UserDefaults.standard.bool(forKey: "previewBlokk") || UserDefaults.standard.bool(forKey: "previewUjBlokk") {
+            } else if UserDefaults.standard.bool(forKey: "previewBlokk") {
                 // The block builder and the weekly review on fixtures (mezo-r36n9.83).
                 PlanPreviewRoot()
             } else {
