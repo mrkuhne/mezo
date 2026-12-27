@@ -202,11 +202,13 @@ struct SportStoreTests {
         let cache = ServerCache(directory: Self.tempDir())
         try await cache.put(try SportFixtures.decode(SportFixtures.week()), endpoint: "sport/overview", date: "-")
         let stub = StubTransport()
-        stub.on("getSportOverview", .slowJson(200, SportFixtures.week(moment: "DONE", weekCount: #"{"done":3,"planned":4}"#), ms: 300))
+        let gate = StubGate()
+        stub.on("getSportOverview", .gatedJson(200, SportFixtures.week(moment: "DONE", weekCount: #"{"done":3,"planned":4}"#), gate: gate))
         let store = SportStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: cache)
         let reading = Task { await store.load() }
-        try await Task.sleep(for: .milliseconds(100))
-        #expect(store.week?.weekCount?.done == 2)          // the cache, at once
+        await gate.reached()                               // the fresh read is in flight, its answer held back
+        #expect(store.week?.weekCount?.done == 2)          // the cache is already on screen
+        gate.open()
         await reading.value
         #expect(store.week?.weekCount?.done == 3 && store.age == nil && !store.offline)
     }
