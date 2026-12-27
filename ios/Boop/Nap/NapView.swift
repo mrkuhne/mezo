@@ -140,14 +140,15 @@ struct NapView: View {
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
     @ViewBuilder private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {
-        if PorcelanLook.on && initialRoom == .mozgas {
-            // Porcelán experiment (mezo-r36n9.438): the Edzés tab's wait screens wear the Porcelán frame.
-            PEdzesWaiting(copy: copy, progress: s.syncFraction, offline: offline, onHome: onHome == nil ? nil : { onHome?() },
-                          onAction: onAction) {
+        if PorcelanLook.on {
+            // Every room this container hosts waits in the Porcelán frame (Edzés first, `mezo-r36n9.438`; all of
+            // them since the Zárás, Z2).
+            PRoomWaiting(tab: initialRoom == .mozgas ? .edzes : .ma, copy: copy, progress: s.syncFraction, offline: offline,
+                         onHome: onHome == nil ? nil : { onHome?() }, onAction: onAction) {
                 if let link { ConnectCard(link: link) { connecting = true } }
                 if s == .noCalendar {
-                    VKNote(icon: "calendar", title: "A naptárad még üres nálam",
-                           line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
+                    PRoomNote(symbol: "calendar", title: "A naptárad még üres nálam",
+                              line: "Add hozzá a Google-fiókod az iPhone-on: Beállítások › Naptár › Fiókok, és onnan én is látom.")
                 }
             }
         } else {

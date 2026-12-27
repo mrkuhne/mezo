@@ -121,9 +121,9 @@ struct RootView: View {
     @ViewBuilder private var shell: some View {
         Group {
             switch session.state {
-            case .loading: Splash()
+            case .loading: if PorcelanLook.on { PSplash() } else { Splash() }
             case .signedOut: AuthFlow()
-            case .offline: OfflineView()
+            case .offline: if PorcelanLook.on { POffline() } else { OfflineView() }
             case .needsOnboarding(let me): OnboardingFlow(me: me)
             case .ready(let me):
                 let _ = ReminderHub.activate(for: me.id) // before the Ma tree: BedtimeReminder reads the store at creation
