@@ -65,11 +65,7 @@ struct SzokasVarazslo: View {
     /// **The wizard's door**: every caller opens the wizard through this view, so with „Új kinézet" on every entry
     /// lands on Porcelán's step pages (row 29b); off, the classic wizard below, unchanged.
     var body: some View {
-        if PorcelanLook.on {
-            PSzokasVarazslo(store: store, draft: $draft, onClose: onClose, onSaved: onSaved, keepsDraft: keepsDraft)
-        } else {
-            classic
-        }
+        PSzokasVarazslo(store: store, draft: $draft, onClose: onClose, onSaved: onSaved, keepsDraft: keepsDraft)
     }
 
     private var classic: some View {

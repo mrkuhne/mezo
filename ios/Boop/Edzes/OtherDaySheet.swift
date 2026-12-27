@@ -12,7 +12,7 @@ struct OtherDaySheet: View {
 
     var body: some View {
         // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`).
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     private var classicFace: some View {

@@ -56,7 +56,7 @@ struct SportLogSheet: View {
 
     /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one. One state, one save.
     var body: some View {
-        if PorcelanLook.on { porcelain } else { classic }
+        porcelain
     }
 
     private var classic: some View {
@@ -217,7 +217,7 @@ struct SportSkipSheet: View {
 
     /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
     var body: some View {
-        if PorcelanLook.on { porcelain } else { classic }
+        porcelain
     }
 
     private var classic: some View {

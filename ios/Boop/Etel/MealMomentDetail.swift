@@ -23,7 +23,7 @@ struct MealMomentDetail: View {
     var body: some View {
         // The Porcelán page opens what it was made of by pushing: a cover has no stack of
         // its own, so with the switch on it gets one. The old page pushes nothing.
-        if PorcelanLook.on { NavigationStack { page.toolbar(.hidden, for: .navigationBar) } } else { page }
+        NavigationStack { page.toolbar(.hidden, for: .navigationBar) }
     }
 
     private var page: some View {

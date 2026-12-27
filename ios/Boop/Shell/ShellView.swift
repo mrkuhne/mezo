@@ -60,8 +60,6 @@ struct ShellView: View {
     @State private var toast: String?
     /// The „Új kinézet" switch (`PCLook`): with it on, the „+" panel, the quick loggers and the account sheet open in
     /// Porcelán (Átépítés 1 · Keret, `mezo-r36n9.421.10`). Read here so a flip takes effect at once.
-    @AppStorage(PCLook.key) private var newLook = false
-    private var porcelain: Bool { newLook && PorcelanLook.on }
 
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
     /// from a page (the home screen's quick doors) it opens at once.
@@ -167,13 +165,8 @@ struct ShellView: View {
             .overlay {
                 if capturing {
                     Group {
-                        if porcelain {
-                            PCapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
-                                          onClose: { capturing = false })
-                        } else {
-                            CapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
-                                         onClose: { capturing = false })
-                        }
+                        PCapturePanel(onPick: { pick in capturing = false; handle(pick, afterSheet: false) },
+                                      onClose: { capturing = false })
                     }
                     .transition(reduceMotion ? .opacity
                                 : .opacity.combined(with: .scale(scale: 0.85, anchor: .bottomTrailing)))
@@ -221,7 +214,7 @@ struct ShellView: View {
                 .penzSheetStyle([.large])
         }
         .sheet(item: $quick) { kind in
-            if porcelain { pQuickSheet(kind) } else { quickSheet(kind).vkSheetStyle([.large]) }
+            pQuickSheet(kind)
         }
         .sheet(isPresented: $previewNaploDay) {
             if let ritmus, let y = ritmus.calendar.date(byAdding: .day, value: -1, to: ritmus.clock()) {
@@ -235,12 +228,7 @@ struct ShellView: View {
                 .penzSheetStyle([.large])
         }
         .sheet(isPresented: $account, onDismiss: openCoverAfterSheet) {
-            if porcelain {
-                PAccountSheet(me: me).pcSheetStyle(Self.accountDetents)
-            } else {
-                AccountSheet(me: me)
-                    .vkSheetStyle()
-            }
+            PAccountSheet(me: me).pcSheetStyle(Self.accountDetents)
         }
         // The page reads the router's flag here, so the cover presents when anything below asks for it.
         .fullScreenCover(item: Binding(get: { [cover = router.cover] in cover }, set: { router.cover = $0 }),
@@ -401,14 +389,6 @@ struct ShellView: View {
 
 }
 
-/// "hétfő, 06:50" from the device clock, Hungarian.
-func hungarianNow(_ date: Date = Date()) -> String {
-    let f = DateFormatter()
-    f.locale = Locale(identifier: "hu_HU")
-    f.dateFormat = "EEEE, HH:mm"
-    return f.string(from: date)
-}
-
 /// Time-of-day greeting: reggel 5–10, napközben 10–18, este 18–5.
 func greeting(_ date: Date = Date(), calendar: Calendar = .current) -> String {
     switch calendar.component(.hour, from: date) {
@@ -418,5 +398,3 @@ func greeting(_ date: Date = Date(), calendar: Calendar = .current) -> String {
     }
 }
 
-/// "12,4" — one decimal, Hungarian comma.
-func hungarianKg(_ kg: Double) -> String { String(format: "%.1f", locale: Locale(identifier: "hu_HU"), kg) }

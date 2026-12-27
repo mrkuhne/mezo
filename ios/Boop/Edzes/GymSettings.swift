@@ -107,7 +107,7 @@ struct GymSheet: View {
     var body: some View {
         Group {
             // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`), the same editor.
-            if PorcelanLook.on { porcelainFace } else { classicFace }
+            porcelainFace
         }
         .task { await editor.start() }
     }

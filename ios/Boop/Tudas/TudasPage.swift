@@ -84,7 +84,7 @@ struct TudasScreen: View {
     /// The door of the area (Átépítés 6, `mezo-r36n9.421.35`): every entry opens `TudasScreen`, so with the new look on
     /// each of them lands on the Porcelán page; off, this screen as it always was.
     var body: some View {
-        if PCLook.on { PTudasScreen(initialDeck: initialDeck) } else { classic }
+        PTudasScreen(initialDeck: initialDeck)
     }
 
     private var classic: some View {

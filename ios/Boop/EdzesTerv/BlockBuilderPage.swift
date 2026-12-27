@@ -67,9 +67,7 @@ struct BlockBuilderPage: View {
 
     var body: some View {
         Group {
-            if PorcelanLook.on {
-                PBlokkPage(model: model, mode: mode, wizard: wizard, custom: custom, onNewBlock: onNewBlock, onClose: onClose)
-            } else { classicFace }
+            PBlokkPage(model: model, mode: mode, wizard: wizard, custom: custom, onNewBlock: onNewBlock, onClose: onClose)
         }
         .task { if model.phase == .loading, model.draft == nil { await model.load() } }
         .onChange(of: lockedDay, initial: true) { model.lockedDay = lockedDay }

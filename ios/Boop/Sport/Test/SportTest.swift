@@ -210,6 +210,6 @@ struct SportTest: View {
 struct SportWhySheet: View {
     let why: SportWhy
     var body: some View {
-        if PorcelanLook.on { PSportWhyPage(why: why) } else { SportWhyPage(why: why) }
+        PSportWhyPage(why: why)
     }
 }

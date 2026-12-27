@@ -21,7 +21,7 @@ struct MezoStatSheet: View {
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     @ViewBuilder private var classicFace: some View {

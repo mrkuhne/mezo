@@ -651,18 +651,9 @@ struct MealComposerSheet: View {
         Group {
             if let food {
                 // The Porcelán face behind the switch (`mezo-r36n9.421.41`): every entry comes through this sheet.
-                if PorcelanLook.on {
-                    PMealComposer(start: start, food: food, ritmus: ritmus, onDone: onDone)
-                } else {
-                    MealComposerHost(start: start, food: food, ritmus: ritmus, onDone: onDone)
-                }
-            } else if PorcelanLook.on {
-                PMealComposerOffline(onClose: { onDone(nil) })
+                PMealComposer(start: start, food: food, ritmus: ritmus, onDone: onDone)
             } else {
-                NKSheetFrame(hue: .fuel, eyebrow: "Rögzítés", title: "Most nem érem el", scene: "nincsnet") {
-                    Text("Jelentkezz be újra, és utána rögzíthetsz.").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
-                        .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-                }
+                PMealComposerOffline(onClose: { onDone(nil) })
             }
         }
         // Étel's look wherever it opens (room, a meal's page, the global „+"), unless the opener passes one.

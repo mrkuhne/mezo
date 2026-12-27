@@ -521,28 +521,18 @@ struct EdzesRoom: View {
     @ViewBuilder private var vilagosFace: some View {
         Group {
             // Porcelán experiment (mezo-r36n9.438): the same model and actions, the new face (`-porcelan NO` = shipping).
-            if PorcelanLook.on { PEdzesView(model: fulModel, actions: fulActions) }
-            else { EdzesFulView(model: fulModel, actions: fulActions) }
+            PEdzesView(model: fulModel, actions: fulActions)
         }
         .navigationDestination(item: $fulLayer) { layer in
             fulLayerView(layer).environment(store?.videos).nkToast($toast).vkPage()
         }
         .sheet(isPresented: $fulCalendar) {
-            if PorcelanLook.on {
-                PCCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .load,
-                                marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
-                    fulCalendar = false
-                    fulPick(EdzesFulBuild.ymd(picked))
-                }
-                .pcSheetStyle()
-            } else {
-                VKCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .terheles,
-                                marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
-                    fulCalendar = false
-                    fulPick(EdzesFulBuild.ymd(picked))
-                }
-                .vkSheetStyle()
+            PCCalendarSheet(selected: EdzesFulBuild.date(fulDay ?? fulToday) ?? Date(), hue: .load,
+                            marks: fulCalendarMarks, latest: block.flatMap { EdzesFulBuild.date($0.endDate) }) { picked in
+                fulCalendar = false
+                fulPick(EdzesFulBuild.ymd(picked))
             }
+            .pcSheetStyle()
         }
         .sheet(isPresented: $fulSportLog) {
             let log = SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
@@ -551,7 +541,7 @@ struct EdzesRoom: View {
                 Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
-            if PorcelanLook.on { log.environment(\.pcSkin, .edzes).pcSheetStyle([.large]) } else { log.vkSheetStyle([.large]) }
+            log.environment(\.pcSkin, .edzes).pcSheetStyle([.large])
         }
         .task {
             if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }

@@ -23,7 +23,7 @@ struct MezoLibrarySheet: View {
     private var current: MezoCard? { groups.running }
 
     var body: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     private var classicFace: some View {
@@ -100,7 +100,7 @@ struct MezoPickSheet: View {
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     @ViewBuilder private var classicFace: some View {

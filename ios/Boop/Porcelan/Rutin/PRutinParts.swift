@@ -10,11 +10,7 @@ import BoopDesign
 enum RutinDoor {
     @MainActor @ViewBuilder
     static func page(hub: RutinHub) -> some View {
-        if PorcelanLook.on {
-            PRutinPage(hub: hub)
-        } else {
-            RutinPage(hub: hub)
-        }
+        PRutinPage(hub: hub)
     }
 }
 

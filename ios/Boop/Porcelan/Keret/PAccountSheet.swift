@@ -12,7 +12,6 @@ struct PAccountSheet: View {
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(VKAppearance.storageKey) private var appearance = VKAppearance.fallback.rawValue
-    @AppStorage(PCLook.key) private var newLook = false
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
@@ -33,13 +32,11 @@ struct PAccountSheet: View {
                     .buttonStyle(PCPress(tick: false))
                 }
             }
-            if newLook {
-                PCTray {
-                    Button { replayOpen = true } label: {
-                        PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
-                    }
-                    .buttonStyle(PCPress(tick: false))
+            PCTray {
+                Button { replayOpen = true } label: {
+                    PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                 }
+                .buttonStyle(PCPress(tick: false))
             }
             VStack(alignment: .leading, spacing: 12) {
                 PCGroupHead("Kinézet")
@@ -49,13 +46,6 @@ struct PAccountSheet: View {
                         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 }
                 PCSheetNote(Self.footnote(current))
-            }
-            PCTray {
-                PCSwitchRow("Új kinézet",
-                            line: newLook ? "Ez az Atlas végleges arculata."
-                                          : "A régi kinézet látszik. Hamarosan megszűnik.",
-                            hint: "Az Atlas végleges arculata. Kikapcsolva a régi kinézet látszik.",
-                            isOn: Binding(get: { newLook }, set: { PCLook.set($0) }))
             }
             HStack {
                 Spacer()

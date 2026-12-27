@@ -14,13 +14,9 @@ struct ConnectFlow: View {
         Group {
             switch step {
             case .permissions:
-                if PorcelanLook.on {
-                    PPermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) { allowed() }
-                } else {
-                    PermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) { allowed() }
-                }
+                PPermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) { allowed() }
             case .backfill:
-                if PorcelanLook.on { PBackfillStep(link: link, onDone: onDone) } else { BackfillStep(link: link, onDone: onDone) }
+                PBackfillStep(link: link, onDone: onDone)
             }
         }
         .animation(.easeInOut(duration: 0.3), value: step)

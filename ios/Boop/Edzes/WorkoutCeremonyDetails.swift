@@ -46,7 +46,7 @@ struct WorkoutCeremonyDetails: View {
     let hue = Hue.mozgas
 
     var body: some View {
-        Group { if PorcelanLook.on { porcelainFace } else { classicFace } }
+        Group { porcelainFace }
         // The day read re-runs when the server's kcal arrives (the finish has landed), and once more a little later.
         .task(id: energy) {
             if movement == nil {
@@ -60,8 +60,7 @@ struct WorkoutCeremonyDetails: View {
             // Once, after the step has changed: VoiceOver can't be pointed at a page that is still arriving.
             try? await Task.sleep(for: .seconds(0.6))
             if !Task.isCancelled { recapFocused = true }
-            // In the new look this is the cover's first page: the first try can come before the cover is up.
-            guard PorcelanLook.on else { return }
+            // This is the cover's first page: the first try can come before the cover is up.
             try? await Task.sleep(for: .seconds(0.8))
             if !Task.isCancelled, !recapFocused { recapFocused = true }
         }

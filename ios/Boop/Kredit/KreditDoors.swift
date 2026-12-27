@@ -10,11 +10,7 @@ struct KeretemSheet: View {
     let store: CreditStore
 
     var body: some View {
-        if PorcelanLook.on {
-            PKeretemPage(store: store).pcSheetStyle([.large])
-        } else {
-            KeretemPage(store: store).vkSheetStyle([.large])
-        }
+        PKeretemPage(store: store).pcSheetStyle([.large])
     }
 }
 
@@ -27,12 +23,7 @@ struct CreditUnlockDoor: View {
     var onUnlock: () -> Void = {}
 
     var body: some View {
-        if PorcelanLook.on {
-            PCreditUnlockSheet(denial: denial, storeEnabled: storeEnabled, what: what, why: why, onUnlock: onUnlock)
-                .pcSheetStyle([.height(PCreditUnlockSheet.height), .large])
-        } else {
-            CreditUnlockSheet(denial: denial, storeEnabled: storeEnabled, what: what, why: why, onUnlock: onUnlock)
-                .presentationDetents([.height(360)])
-        }
+        PCreditUnlockSheet(denial: denial, storeEnabled: storeEnabled, what: what, why: why, onUnlock: onUnlock)
+            .pcSheetStyle([.height(PCreditUnlockSheet.height), .large])
     }
 }

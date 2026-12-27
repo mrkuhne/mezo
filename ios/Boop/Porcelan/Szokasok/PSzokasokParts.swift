@@ -10,11 +10,7 @@ import BoopDesign
 enum SzokasokDoor {
     @MainActor @ViewBuilder
     static func room(store: HabitStore, onOpenLog: @escaping (SzLogTarget) -> Void = { _ in }) -> some View {
-        if PorcelanLook.on {
-            PSzokasokPage(store: store, onOpenLog: onOpenLog).vkPage()
-        } else {
-            SzokasokRoom(store: store, onOpenLog: onOpenLog).vkPage()
-        }
+        PSzokasokPage(store: store, onOpenLog: onOpenLog).vkPage()
     }
 }
 

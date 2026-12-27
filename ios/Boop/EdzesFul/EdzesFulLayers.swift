@@ -50,7 +50,7 @@ struct EdzesFulCustomLayer: View {
     struct Editing: Identifiable { var id: String { workout?.id ?? "new" }; var workout: WireCustomWorkout? }
 
     var body: some View {
-        Group { if PorcelanLook.on { porcelainFace } else { classicFace } }
+        Group { porcelainFace }
         .task { await load() }
         .fullScreenCover(item: $editing) { e in
             if let plan {
@@ -63,7 +63,6 @@ struct EdzesFulCustomLayer: View {
                 Color.clear.onAppear { editing = nil; problem = "A saját edzéseidet most nem érem el." }
             }
         }
-        .overlay(alignment: .bottom) { if !PorcelanLook.on { EdzesFulToast(text: $toast) } }
     }
 
     private var classicFace: some View {

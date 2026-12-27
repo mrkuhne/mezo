@@ -15,7 +15,7 @@ extension View {
     /// The look's own sheet frame when the switch is on, today's otherwise. The callers that wrap one of these sheets in
     /// `vkSheetStyle` use this instead, so the outer frame and the face inside never disagree.
     @ViewBuilder func edzesSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
-        if PorcelanLook.on { pcSheetStyle(detents).environment(\.pcSkin, .edzes) } else { vkSheetStyle(detents) }
+        pcSheetStyle(detents).environment(\.pcSkin, .edzes)
     }
 }
 

@@ -10,11 +10,7 @@ import BoopDesign
 enum SzakertokDoor {
     @MainActor @ViewBuilder
     static func page(store: SzakertokStore, zoom: String, onClose: @escaping () -> Void) -> some View {
-        if PorcelanLook.on {
-            PSzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
-        } else {
-            SzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
-        }
+        PSzakertokPage(store: store, onClose: onClose).vkZoomPage(zoom).vkPage()
     }
 }
 

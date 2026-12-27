@@ -31,19 +31,7 @@ struct TechniqueSheet: View {
     var body: some View {
         Group {
             // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PTechniqueSheet.swift`), the same state.
-            if PorcelanLook.on {
-                porcelainFace.environment(\.pcSkin, .edzes)
-            } else {
-                VKSheetFrame(tone: .terheles, eyebrow: state.target.name, title: "Technika") {
-                    VStack(alignment: .leading, spacing: 30) {
-                        if let onBack { backButton(onBack) }
-                        if restEnds != nil { TechniqueRestLineBox(clock: restClock, hue: hue) }
-                        videoPart
-                        stillsPart
-                        if let note = state.target.note, !note.isEmpty { notePart(note) }
-                    }
-                }
-            }
+            porcelainFace.environment(\.pcSkin, .edzes)
         }
         .task {
             if state.target.catalogId != nil { await state.videos.loadCatalog() }

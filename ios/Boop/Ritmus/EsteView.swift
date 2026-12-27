@@ -16,8 +16,6 @@ struct EsteView: View {
     @State private var micProblem: String?
     /// The „Új kinézet" switch: the evening close's shared door (every caller builds this view), so with it on every
     /// entry shows the Porcelán face over the same flow and the same recording logic (Átépítés 10, `mezo-r36n9.421.33`).
-    @AppStorage(PCLook.key) private var newLook = false
-    private var porcelain: Bool { newLook && PorcelanLook.on }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The evening's colour: the sleep violet (S6) — the day is turning into the night.
@@ -30,13 +28,11 @@ struct EsteView: View {
 
     var body: some View {
         Group {
-            if porcelain {
-                PEsteFace(env: env, flow: flow, voice: voice, micProblem: micProblem, onMic: mic, onTyped: typed,
-                          onResetVoice: { voice = .idle; micProblem = nil }, onClose: onClose)
-            } else if !flow.showsSummary && flow.phase == .questions { questions.transition(.opacity) } else { page.transition(.opacity) }
+            PEsteFace(env: env, flow: flow, voice: voice, micProblem: micProblem, onMic: mic, onTyped: typed,
+                      onResetVoice: { voice = .idle; micProblem = nil }, onClose: onClose)
         }
         // the new face moves its own pages (none under Reduce Motion); the old one keeps its fade
-        .animation(porcelain ? (reduceMotion ? nil : .easeInOut(duration: 0.35)) : .easeInOut(duration: 0.45), value: flow.phase)
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.35), value: flow.phase)
         .vkScheme()
         .onDisappear {
             if case .recording = voice, let recorder = env.recorder { Task { if let c = await recorder.stop() { recorder.discard(c) } } }

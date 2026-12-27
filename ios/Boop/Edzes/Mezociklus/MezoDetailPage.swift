@@ -29,7 +29,7 @@ struct MezoDetailPage: View {
     var report: WireReport? { card.blockId.flatMap { model.reports[$0] } }
 
     @ViewBuilder private var face: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace.vkPageBar(onBack: onBack) }
+        porcelainFace
     }
 
     private var classicFace: some View {
@@ -60,7 +60,7 @@ struct MezoDetailPage: View {
     var body: some View {
         face
         .vkScheme()
-        .sheet(isPresented: $menu) { if PorcelanLook.on { porcelainMenu } else { menuSheet } }
+        .sheet(isPresented: $menu) { porcelainMenu }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
             Button(card.kind == .planned ? "Indítás ma" : "Indítás") { start() }

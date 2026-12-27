@@ -244,7 +244,7 @@ public struct NKToast: ViewModifier {
     var action: String?
     var onAction: () -> Void = {}
     @ViewBuilder public func body(content: Content) -> some View {
-        if PCLook.on { content.modifier(PCToast(text: $text, action: action, onAction: onAction)) } else { classic(content) }
+        content.modifier(PCToast(text: $text, action: action, onAction: onAction))
     }
     private func classic(_ content: Content) -> some View {
         content

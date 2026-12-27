@@ -84,28 +84,19 @@ struct KajaRoot: View {
     var body: some View {
         page
         .animation(reduceMotion ? nil : VKMotion.reveal, value: store?.day == nil)   // the skeleton fades into the day
-        .background((PorcelanLook.on ? PC.ground : VK.ground).ignoresSafeArea())
+        .background(PC.ground.ignoresSafeArea())
         .navigationDestination(item: $sub) { which in
             if let model {
                 Group {
                     switch which {
                     // Porcelán (row 12, mezo-r36n9.421.17): the switch picks at this door, so every way in lands on the new page
                     case .search:
-                        if PorcelanLook.on {
-                            PEtelSearchPage(onClose: { sub = nil }, onLog: { start in composer = start },
-                                            onOpenRecipe: openSearchRecipe, onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
-                        } else {
-                            KajaSearchPage(onClose: { sub = nil },
-                                           onLog: { start in composer = start },
-                                           onOpenRecipe: openSearchRecipe,
-                                           onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
-                        }
+                        PEtelSearchPage(onClose: { sub = nil }, onLog: { start in composer = start },
+                                        onOpenRecipe: openSearchRecipe, onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
                     case .goals:
-                        if PorcelanLook.on { PEtelGoalsPage(model: model, onClose: { sub = nil }, onSet: setGoal) }
-                        else { KajaGoalsPage(model: model, onClose: { sub = nil }, onSet: setGoal) }
+                        PEtelGoalsPage(model: model, onClose: { sub = nil }, onSet: setGoal)
                     case .score:
-                        if PorcelanLook.on { PEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor) }
-                        else { KajaScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal) }
+                        PEtelScorePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor)
                     case .quality: PEtelQualityPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
                     case .glucose: PEtelGlucosePage(model: model, onClose: { sub = nil }, onMeal: openMeal, onFactor: openSubFactor)
                     case .factors: PEtelFactorsPage(model: model, onClose: { sub = nil }, onFactor: openSubFactor)
@@ -148,12 +139,10 @@ struct KajaRoot: View {
                 switch w {
                 case .menu: EtelMenuPage(crumb: "Kaja", close: { week = nil }, openRecipes: {
                                              week = nil
-                                             if PorcelanLook.on {
-                                                 // choosing the first ones needs the whole list, not the empty filter
-                                                 let w = evad?.menu.week
-                                                 recipesMenuOnly = w?.status != "seeding" && (w?.allowedCount ?? 0) > 0
-                                                 sub = .recipes
-                                             } else { sub = .search }
+                                             // choosing the first ones needs the whole list, not the empty filter
+                                             let w = evad?.menu.week
+                                             recipesMenuOnly = w?.status != "seeding" && (w?.allowedCount ?? 0) > 0
+                                             sub = .recipes
                                          },
                                          picture: { etel.picture(of: $0) }, look: EtelLook.kaja)
                 case .list: EtelListPage(crumb: "Kaja", close: { week = nil }, openMenu: { week = .menu })
@@ -222,21 +211,13 @@ struct KajaRoot: View {
         }
         .mealMoment(moment)
         .sheet(isPresented: $calendarOpen) {
-            if PorcelanLook.on {
-                PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, marks: calendarMarks, latest: Date()) { picked in
-                    calendarOpen = false
-                    pickDay(ymd(picked))
-                }
-                .pcSheetStyle()
-            } else {
-                VKCalendarSheet(selected: date(store?.date ?? today), hue: .kaja, latest: Date()) { picked in
-                    calendarOpen = false
-                    Task { await select(ymd(picked)) }
-                }
-                .vkSheetStyle()
+            PCCalendarSheet(selected: date(store?.date ?? today), hue: .food, marks: calendarMarks, latest: Date()) { picked in
+                calendarOpen = false
+                pickDay(ymd(picked))
             }
+            .pcSheetStyle()
         }
-        .task(id: calendarOpen) { if calendarOpen, PorcelanLook.on { await loadMarks() } }
+        .task(id: calendarOpen) { if calendarOpen { await loadMarks() } }
         // over the recipe list and the pantry their own line says it: a covered page's would take it away at once (row 14b)
         .vkToast(sub == .recipes || sub == .pantry ? .constant(nil) : $toast, action: undo.action(for: toast)) { undo.undo() }
         .sheet(item: $watcher.offer) { card in
@@ -244,13 +225,8 @@ struct KajaRoot: View {
                 watcher.offer = nil
                 Task { try? await Task.sleep(for: .milliseconds(450)); composer = MealStart(entrance: .pick, card: card) }
             }
-            if PorcelanLook.on {
-                PEtelReadyDrawer(card: card, onOpen: open, onLater: { watcher.offer = nil })
-                    .pcSheetStyle([.height(340), .large])
-            } else {
-                KajaReadyDrawer(card: card, onOpen: open, onLater: { watcher.offer = nil })
-                    .vkSheetStyle([.height(330)])
-            }
+            PEtelReadyDrawer(card: card, onOpen: open, onLater: { watcher.offer = nil })
+                .pcSheetStyle([.height(340), .large])
         }
         .task { await watchJobs() }
         #if DEBUG
@@ -259,9 +235,7 @@ struct KajaRoot: View {
         // analysis (mezo-r36n9.421.5, .17). Once per launch: the page's task runs again whenever the Étel page comes
         // back, and it must not pull him back to the same page every time.
         .task {
-            // `meal` and `recipe` also run with the switch off: the old pages are row 14's switch-off evidence
-            guard !KajaPreviewOnce.done, let raw = UserDefaults.standard.string(forKey: "previewEtelSub"),
-                  PorcelanLook.on || raw == "meal" || raw == "recipe" else { return }
+            guard !KajaPreviewOnce.done, let raw = UserDefaults.standard.string(forKey: "previewEtelSub") else { return }
             KajaPreviewOnce.done = true
             try? await Task.sleep(for: .seconds(1.5))
             if let s = Sub(rawValue: raw) {
@@ -331,47 +305,27 @@ struct KajaRoot: View {
 
     @ViewBuilder private var page: some View {
         if let model, !ReviewSwitch.holdLoading {
-            if PorcelanLook.on {
-                PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                          onCalendar: { calendarOpen = true },
-                          onOpen: { s in sub = s },
-                          onMeal: openMeal,
-                          onFactor: { f in
-                              factor = f
-                              Task { await loadFactorWeek() }
-                          },
-                          onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                          pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                          menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
-                          onToday: { pickDay(today) },
-                          onRecipes: { recipesMenuOnly = false; sub = .recipes }, onPantry: { sub = .pantry })
-                    .refreshable { await reload() }
-            } else {
-                KajaPage(model: model, stale: store?.stale ?? false, onClose: onClose,
-                         onPick: { d in Task { await select(d) } },
-                         onCalendar: { calendarOpen = true },
-                         onOpen: { s in sub = s },
-                         onMeal: openMeal,
-                         onFactor: { f in
-                             factor = f
-                             Task { await loadFactorWeek() }
-                         },
-                         onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
-                         pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
-                         menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 })
-                    .refreshable { await reload() }
-            }
-        } else if PorcelanLook.on {
+            PEtelPage(model: model, stale: store?.stale ?? false, onClose: onClose,
+                      onCalendar: { calendarOpen = true },
+                      onOpen: { s in sub = s },
+                      onMeal: openMeal,
+                      onFactor: { f in
+                          factor = f
+                          Task { await loadFactorWeek() }
+                      },
+                      onAdd: { hour in composer = MealStart(entrance: .pick, at: at(hour)) },
+                      pending: etel.pending, online: ritmus?.online ?? true, onCard: cardAction,
+                      menu: HiddenAreas.isHidden(.menu) || evad?.overview == nil ? nil : evad?.menu, onWeek: { week = $0 },
+                      onToday: { pickDay(today) },
+                      onRecipes: { recipesMenuOnly = false; sub = .recipes }, onPantry: { sub = .pantry })
+                .refreshable { await reload() }
+        } else {
             let shown = store?.date ?? today
             PEtelStateFace(problem: store?.problem, loading: store?.loading ?? true, shown: date(shown), isToday: shown == today,
                            onClose: onClose,
                            onCalendar: { calendarOpen = true }, onToday: { pickDay(today) },
                            onRetry: { Task { await reload() } })
                 .refreshable { await reload() }
-        } else {
-            KajaEmptyState(problem: store?.problem, loading: store?.loading ?? true, onClose: onClose) {
-                Task { await reload() }
-            }
         }
     }
 
@@ -499,15 +453,9 @@ struct KajaRoot: View {
     /// One factor's page, in the look the switch picks (row 12, `mezo-r36n9.421.17`): both doors to it come here.
     @ViewBuilder private func factorPage(_ f: KVFactor, model: KVModel, onSwitch: @escaping (KVFactor) -> Void,
                                          onClose: @escaping () -> Void) -> some View {
-        if PorcelanLook.on {
-            PEtelFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
-                            onSwitch: onSwitch, onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
-                            onClose: onClose, onMeal: openMeal)
-        } else {
-            KajaFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
-                           onSwitch: onSwitch, onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
-                            onClose: onClose, onMeal: openMeal)
-        }
+        PEtelFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
+                        onSwitch: onSwitch, onMore: { Task { await loadFactorWeek(count: factorDays.count + 14) } },
+                        onClose: onClose, onMeal: openMeal)
     }
 
     /// The search's recipe row: the recipe page, once the recipes are read (both looks).
@@ -591,7 +539,6 @@ private struct KajaSubPageChrome: ViewModifier {
     let watch: () async -> Void
     func body(content: Content) -> some View {
         content
-            .overlay(alignment: .bottom) { if !PorcelanLook.on { VKFloatingPlus(raised: true, action: onPlus) } }   // Porcelán: the bar has the „+"
             .vkToast($toast, action: undo.action(for: toast)) { undo.undo() }
             .task { await watch() }
             .vkPage()

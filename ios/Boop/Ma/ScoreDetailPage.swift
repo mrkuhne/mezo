@@ -165,11 +165,7 @@ func maShortDate(_ date: Date) -> String {
 struct ScoreInfoSheet: View {
     let kind: ScoreKind
     var body: some View {
-        if PorcelanLook.on {
-            PScoreInfoSheet(kind: kind)
-        } else {
-            old
-        }
+        PScoreInfoSheet(kind: kind)
     }
 
     private var old: some View {

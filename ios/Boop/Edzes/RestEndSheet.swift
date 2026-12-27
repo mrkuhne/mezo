@@ -18,7 +18,7 @@ struct RestEndSheet: View {
 
     var body: some View {
         // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PEdzesSettings.swift`), same state and writes.
-        if PorcelanLook.on { porcelainFace.pcSheetStyle([.large]).environment(\.pcSkin, .edzes) } else { classicFace }
+        porcelainFace.pcSheetStyle([.large]).environment(\.pcSkin, .edzes)
     }
 
     private var classicFace: some View {

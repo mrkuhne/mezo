@@ -22,11 +22,7 @@ struct AlvasRoom: View {
     /// The shared door (row 24b, `mezo-r36n9.421.16`): with the „Új kinézet" switch on every entry of the room (the
     /// Test page's card, a habit, the chat, an old page's drill) lands on the Porcelán page; off, the room is unchanged.
     var body: some View {
-        if PCLook.on {
-            PAlvasPage(brief: brief, ctx: ctx, onLink: onLink, onBack: back)
-        } else {
-            room
-        }
+        PAlvasPage(brief: brief, ctx: ctx, onLink: onLink, onBack: back)
     }
 
     private var room: some View {

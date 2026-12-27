@@ -651,7 +651,7 @@ struct RecipeImportSheet: View {
 
     /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks at this door, so every way in lands on the new screen.
     var body: some View {
-        if PorcelanLook.on { PRecipeImport(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog) } else { napkelte }
+        PRecipeImport(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog)
     }
 
     private var napkelte: some View {

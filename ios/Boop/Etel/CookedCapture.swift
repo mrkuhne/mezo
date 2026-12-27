@@ -52,12 +52,8 @@ struct CookedCaptureSheet: View {
     /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models, pickers and hooks are shared.
     var body: some View {
         Group {
-            if PorcelanLook.on {
-                PCookedCapture(capture: capture, review: review, profile: profile, showCamera: $showCamera, showLibrary: $showLibrary,
-                               onBack: { capture.back(); review = nil }, onSaved: onSaved, onSavedLog: onSavedLog)
-            } else {
-                napkelte
-            }
+            PCookedCapture(capture: capture, review: review, profile: profile, showCamera: $showCamera, showLibrary: $showLibrary,
+                           onBack: { capture.back(); review = nil }, onSaved: onSaved, onSavedLog: onSavedLog)
         }
         .reviewFoodForm(review, profile: profile)
         .scrollDismissesKeyboard(.interactively)
@@ -73,7 +69,7 @@ struct CookedCaptureSheet: View {
                 review = RecipeImportModel(mode: .text, food: food, review: RecipeReview(draft: draft), eyebrow: "EZT FŐZTEM")
             }
         }
-        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true || (PorcelanLook.on && review != nil))
+        .interactiveDismissDisabled(capture.stage == .working || review?.saving == true || review != nil)
         #if DEBUG
         .task { await debugStart() }
         #endif

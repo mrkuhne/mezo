@@ -14,7 +14,7 @@ struct WeekReviewDeck: View {
     @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     @ViewBuilder private var face: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     private var classicFace: some View {
@@ -544,7 +544,7 @@ struct WeekReviewEntrance: View {
     @State var accepting = false
 
     var body: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     private var classicFace: some View {

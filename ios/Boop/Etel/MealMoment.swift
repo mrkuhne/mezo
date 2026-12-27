@@ -188,8 +188,7 @@ private struct MealMomentPresenter: ViewModifier {
                    onDismiss: { model.momentGone() }) { moment in
                 // the Porcelán face behind the switch (`mezo-r36n9.421.41`); the gate and the details page are shared
                 Group {
-                    if PorcelanLook.on { PMealMomentSheet(moment: moment) { model.openDetails() } }
-                    else { MealMomentSheet(moment: moment) { model.openDetails() } }
+                    PMealMomentSheet(moment: moment) { model.openDetails() }
                 }
                 .onAppear { model.sheetShown() }
             }

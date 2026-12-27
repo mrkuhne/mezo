@@ -34,7 +34,7 @@ struct WorkoutBriefing: View {
     var taken: [TrainMission] { missions.filter { !released.contains($0.exerciseId) } }
 
     var body: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     var classicFace: some View {

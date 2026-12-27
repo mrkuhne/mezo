@@ -67,7 +67,7 @@ struct MezoHomePage: View {
     // MARK: body
 
     @ViewBuilder private var face: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     private var classicFace: some View {

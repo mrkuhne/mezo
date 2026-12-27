@@ -20,16 +20,14 @@ import WidgetKit
     }
 }
 
-/// Kept in its own invisible view, like the other triggers of the root: it follows the stored switch, the figure and
+/// Kept in its own invisible view, like the other triggers of the root: it follows the figure and
 /// the app coming to the front (the first run after an update writes the item once).
 struct WidgetLookTriggers: View {
     let sex: String?
-    @AppStorage(PCLook.key) private var stored = false
     @Environment(\.scenePhase) private var scenePhase
     var body: some View {
         Color.clear
             .task(id: sex) { WidgetLookWriter.sync(sex: sex) }
-            .onChange(of: stored) { WidgetLookWriter.sync(sex: sex) }
             .onChange(of: scenePhase) { _, phase in if phase == .active { WidgetLookWriter.sync(sex: sex) } }
     }
 }

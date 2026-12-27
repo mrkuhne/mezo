@@ -47,11 +47,7 @@ struct SleepSheet: View {
     /// The shared door (row 24b, `mezo-r36n9.421.16`): with the switch on the sheet is the Porcelán one, from every
     /// caller („Az éjszaka részletei" on the Alvás page, a tappable phrase on an old page).
     var body: some View {
-        if PCLook.on {
-            PAlvasNightSheet(brief: brief)
-        } else {
-            sheet
-        }
+        PAlvasNightSheet(brief: brief)
     }
 
     private var sheet: some View {

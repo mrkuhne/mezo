@@ -11,21 +11,7 @@ struct ConnectCard: View {
 
     var body: some View {
         Group {
-            if PorcelanLook.on {
-                PConnectRow(link: link, onConnect: onConnect)
-            } else if link.connected {
-                Button { Task { await link.syncNow() } } label: {
-                    VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Beérkezett adatok", tags: tags)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Most frissítem")
-            } else {
-                Button(action: onConnect) {
-                    VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Kössük össze az Egészséget és a naptárat",
-                             tags: [VKTag("alvás, mozgás, naptár")], chevron: true)
-                }
-                .buttonStyle(.plain)
-            }
+            PConnectRow(link: link, onConnect: onConnect)
         }
     }
 

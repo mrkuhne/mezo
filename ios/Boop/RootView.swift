@@ -7,7 +7,6 @@ import BoopDesign
 struct RootView: View {
     @Environment(Session.self) private var session
     /// The stored „Új kinézet" switch (not the cached `PCLook.on`): a flip re-evaluates the root.
-    @AppStorage(PCLook.key) private var newLook = false
     @State private var link: HealthLink?
     @State private var morning: MorningStore?
     @State private var ritmus: RitmusEnvironment?
@@ -114,8 +113,6 @@ struct RootView: View {
     /// The character is the user's mirror: the profile's sex field picks it, never a name or a photo. Set here, above the
     /// shell, so every sheet and cover sees it too.
     private var figureSex: String? {
-        // only with the new look: with the switch off the root never reads the profile, as before
-        guard newLook else { return nil }
         #if DEBUG
         if let s = UserDefaults.standard.string(forKey: "pcSex") { return s }
         #endif
@@ -125,9 +122,9 @@ struct RootView: View {
     @ViewBuilder private var shell: some View {
         Group {
             switch session.state {
-            case .loading: if PorcelanLook.on { PSplash() } else { Splash() }
+            case .loading: PSplash()
             case .signedOut: AuthFlow()
-            case .offline: if PorcelanLook.on { POffline() } else { OfflineView() }
+            case .offline: POffline()
             case .needsOnboarding(let me): OnboardingFlow(me: me)
             case .ready(let me):
                 let _ = ReminderHub.activate(for: me.id) // before the Ma tree: BedtimeReminder reads the store at creation
@@ -493,37 +490,6 @@ private struct WeeklyReviewTriggers: View {
         guard store.overview != nil || store.empty else { return }
         let hasSeason = store.overview != nil
         Task { await WeeklyReviewReminder(center: SystemReminderCenter(), log: weeklyReviewLog()).refresh(now: Date(), hasSeason: hasSeason) }
-    }
-}
-
-private struct Splash: View {
-    var body: some View {
-        ZStack {
-            VK.ground.ignoresSafeArea()
-            VKBoopDot(size: 72)
-        }
-        .vkScheme()
-    }
-}
-
-private struct OfflineView: View {
-    @Environment(Session.self) private var session
-    var body: some View {
-        VKScreen(tone: .nodata, onBack: nil) {
-            VStack(spacing: 14) {
-                if PorcelanLook.on {
-                    FlowFigure("nincsnet") { VKBoopDot(size: 70).saturation(0.3).opacity(0.8) }
-                } else {   // the shipping screen, as it was
-                    Spacer(minLength: 220)
-                    VKBoopDot(size: 70).saturation(0.3).opacity(0.8)
-                }
-                Text("Nem érem el a szervert.").font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center).padding(.top, 10).accessibilityAddTraits(.isHeader)
-                Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")
-                    .font(.body).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                VKButton("Újra próbálom") { Task { await session.retry() } }.padding(.top, 14)
-            }
-        }
     }
 }
 

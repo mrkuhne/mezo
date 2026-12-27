@@ -33,11 +33,7 @@ struct SulyRoom: View {
     /// The shared door (row 24, `mezo-r36n9.421.16`): with the „Új kinézet" switch on every entry that reaches this
     /// room (an old page's drill, a habit, a notification) lands on the Porcelán page; off, the room is unchanged.
     var body: some View {
-        if PCLook.on {
-            PTestWeightPage(onBack: { if let closeRoom { closeRoom() } else { dismiss() } })
-        } else {
-            room
-        }
+        PTestWeightPage(onBack: { if let closeRoom { closeRoom() } else { dismiss() } })
     }
 
     private var room: some View {

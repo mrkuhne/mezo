@@ -101,11 +101,7 @@ struct RecipeWorkshopSheet: View {
     /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models and the first message are shared.
     private var sheet: some View {
         Group {
-            if PorcelanLook.on {
-                PRecipeWorkshop(model: model, reviewing: $reviewing, profile: profile, starters: starters, makeReview: makeReview, onSaved: onSaved)
-            } else {
-                napkelte
-            }
+            PRecipeWorkshop(model: model, reviewing: $reviewing, profile: profile, starters: starters, makeReview: makeReview, onSaved: onSaved)
         }
         .reviewFoodForm(reviewing, profile: profile)
     }

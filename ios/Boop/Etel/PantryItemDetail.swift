@@ -24,7 +24,7 @@ struct PantryItemDetailSheet: View {
     @State private var openDim: DimensionEntry?
 
     var body: some View {
-        if PorcelanLook.on { PKMItemPage(row: row, store: store, onEat: onEat, onToast: onToast, onRefine: onRefine) } else { old }   // mezo-r36n9.421.64
+        PKMItemPage(row: row, store: store, onEat: onEat, onToast: onToast, onRefine: onRefine)   // mezo-r36n9.421.64
     }
 
     // The logged meal's page, in the same order (mezo-r36n9.298): what it is and its numbers → Boop's evaluation → the

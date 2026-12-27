@@ -105,18 +105,13 @@ struct EdzesFulFixtureTab: View {
                 // only the fixture's own week (7–13 Dec); the Porcelán page's pull of the real today is ignored
                 pickDay: { d in if d.hasPrefix("2026-12-"), let n = Int(d.suffix(2)), (7...13).contains(n) { selected = n - 7 } })
             let model = EdzesFulFixture.model(variant, selected: variant == "past" ? 1 : selected)
-            if PorcelanLook.on { PEdzesView(model: model, actions: actions) } else { EdzesFulView(model: model, actions: actions) }
+            PEdzesView(model: model, actions: actions)
         }
         .navigationDestination(item: $layer) { _ in
             EdzesFulCustomPage(workouts: EdzesFulFixture.customs, onBack: { layer = nil }).vkPage()
         }
         .sheet(isPresented: $calendar) {
-            if PorcelanLook.on {
-                PCCalendarSheet(selected: Date(), hue: .load, marks: [], latest: nil) { _ in calendar = false }.pcSheetStyle()
-            } else {
-                VKCalendarSheet(selected: Date(), hue: .terheles, marks: [], latest: nil) { _ in }
-                    .vkSheetStyle()
-            }
+            PCCalendarSheet(selected: Date(), hue: .load, marks: [], latest: nil) { _ in calendar = false }.pcSheetStyle()
         }
         .onAppear {
             if ["plan", "custom"].contains(variant) { layer = variant }

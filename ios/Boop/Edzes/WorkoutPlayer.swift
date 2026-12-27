@@ -104,7 +104,7 @@ struct WorkoutPlayer: View {
     /// one session, the same writes: only the drawing differs.
     var body: some View {
         Group {
-            if PorcelanLook.on { porcelainFace } else { classicFace }
+            porcelainFace
         }
         .vkScheme()
         .vkToast($toast)
@@ -161,7 +161,7 @@ struct WorkoutPlayer: View {
         .onChange(of: session.technique?.legs.count) { loadCurrent() }
         .onChange(of: session.technique == nil) { loadCurrent() }
         .sheet(item: $sheet, onDismiss: sheetClosed) { sheet in
-            if PorcelanLook.on { porcelainSheet(for: sheet) } else { self.sheet(for: sheet) }
+            porcelainSheet(for: sheet)
         }
     }
 

@@ -15,11 +15,7 @@ struct HetiTanulasPage: View {
     let onClose: () -> Void
 
     var body: some View {
-        if PorcelanLook.on {
-            PHetiTanulasPage(store: store, suly: suly, onClose: onClose)
-        } else {
-            HetiTanulasClassicPage(store: store, suly: suly, onClose: onClose)
-        }
+        PHetiTanulasPage(store: store, suly: suly, onClose: onClose)
     }
 }
 

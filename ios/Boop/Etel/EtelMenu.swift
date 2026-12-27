@@ -255,7 +255,7 @@ struct EtelMenuPage: View {
     @State private var swapMeal: EvadMenuMeal?
 
     var body: some View {
-        if PorcelanLook.on { PHetiMenuPage(close: close, openRecipes: openRecipes, picture: picture) } else { old }   // mezo-r36n9.421.64
+        PHetiMenuPage(close: close, openRecipes: openRecipes, picture: picture)   // mezo-r36n9.421.64
     }
 
     private var old: some View {

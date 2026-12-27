@@ -75,7 +75,7 @@ struct RecipeDetailPage: View {
     /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PRecipePage.swift`), else this one —
     /// one state, one load, one log; the Étel room, the Kaja pages and the search all land on the face the switch picks.
     var body: some View {
-        if PorcelanLook.on { porcelain } else { classic }
+        porcelain
     }
 
     @ViewBuilder private var classic: some View {

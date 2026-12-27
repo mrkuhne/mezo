@@ -94,25 +94,7 @@ struct SwapSheet: View {
                        filters: $filters, busy: swapping,
                        onPick: { ids in if let id = ids.first, let c = byId[id] { onPick(c) } }) {
             // Átépítés 17: the same chips, notes and door in Porcelán (`Porcelan/EdzesAloldalak/PSwapTop.swift`).
-            if PorcelanLook.on { porcelainTop } else {
-            VStack(alignment: .leading, spacing: 10) {
-                // The chips need the outgoing exercise's catalogue row; a custom exercise has none, and then
-                // neither chip has anything true to say.
-                if let outRow { chips(outRow) }
-                if let asking { askPick(asking) }
-                if let note { noteLine(note) }
-                Text(wholeBlock ? "A csere a mezociklus végéig szól: a nap minden további alkalmán ez lesz."
-                                : "A csere csak a mai edzésre szól, a mezociklusod nem változik.")
-                    .font(.caption).foregroundStyle(VK.ink2)
-                    .fixedSize(horizontal: false, vertical: true)
-                Button(action: openGym) {
-                    Text("Mi van a termemben ›").font(.footnote.weight(.medium)).foregroundStyle(VK.ink)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(.plain)
-                .frameProbe("swap.gym")
-            }
-            }
+            porcelainTop
         }
         .task {
             if !started {

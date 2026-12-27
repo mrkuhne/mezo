@@ -2,30 +2,24 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán, the final look (owner 2026-12-18, #263), behind a switch until every area is rebuilt (#264):
-// the look switch and the five-tab shell. Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
+// ATLAS · Porcelán, the final and only look (owner 2026-12-18, #263; locked on 2026-12-27, #328): the five-tab shell.
+// Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
 
-/// The look switch as the app's screens ask it: the stored „Új kinézet" setting, off by default (`PCLook`).
+/// The look as the app's screens ask it: always on since the Zárás lock; the old halves that still ask are removed
+/// area by area, and this name goes with the last of them.
 enum PorcelanLook {
     static var on: Bool { PCLook.on }
 }
 
-/// The shell `ShellView` hosts: Porcelán's with the switch on, the shipping one otherwise. It reads the stored value,
-/// so flipping the row in Settings rebuilds the shell at once (a fresh identity: no page keeps a half-old state).
+/// The shell `ShellView` hosts.
 struct ShellFace: View {
-    @AppStorage(PCLook.key) private var stored = false
     var body: some View {
-        Group {
-            if stored && PorcelanLook.on {
-                PorcelanShell()
-                    #if DEBUG
-                    // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
-                    // frames and every animation would freeze on its first frame. State changes apply at once.
-                    .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
-                    #endif
-            } else { VilagosShell() }
-        }
-        .id(stored)
+        PorcelanShell()
+            #if DEBUG
+            // `-pcStill YES`: review stills on an overloaded Mac, where the simulator hands the app almost no
+            // frames and every animation would freeze on its first frame. State changes apply at once.
+            .transaction { t in if PorcelanStill.on { t.animation = nil; t.disablesAnimations = true } }
+            #endif
     }
 }
 

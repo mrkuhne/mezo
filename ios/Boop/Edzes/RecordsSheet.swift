@@ -15,13 +15,7 @@ struct RecordsSheet: View {
     var body: some View {
         Group {
             // Átépítés 17: the Porcelán face (`Porcelan/EdzesAloldalak/PRecordsSheet.swift`), same model.
-            if PorcelanLook.on {
-                PRecordsFace(name: name, model: model)
-            } else {
-                VKSheetFrame(tone: .terheles, eyebrow: name, title: "Rekordok", scene: "rekord") {
-                    content.padding(.top, model.legacy || model.isEmpty ? 0 : 8)
-                }
-            }
+            PRecordsFace(name: name, model: model)
         }
         .task { await onAppearLoad() }
     }

@@ -280,7 +280,7 @@ struct EtelListPage: View {
     enum EtelListSub: String, Identifiable { case past, staples; var id: String { rawValue } }
 
     var body: some View {
-        if PorcelanLook.on { PBevasarlasPage(close: close, openMenu: openMenu) } else { old }   // mezo-r36n9.421.64
+        PBevasarlasPage(close: close, openMenu: openMenu)   // mezo-r36n9.421.64
     }
 
     private var old: some View {

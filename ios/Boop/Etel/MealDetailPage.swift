@@ -40,7 +40,7 @@ struct MealDetailPage: View {
     /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PMealPage.swift`), else this one —
     /// one state, one store, one composer; every host that opens a meal lands on the face the switch picks.
     var body: some View {
-        if PorcelanLook.on { porcelain } else { classic }
+        porcelain
     }
 
     private var classic: some View {

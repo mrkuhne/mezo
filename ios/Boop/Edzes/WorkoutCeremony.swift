@@ -71,19 +71,10 @@ struct WorkoutCeremony: View {
             let k = min(g.size.width / 340,
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
-                if PorcelanLook.on { PCGround().ignoresSafeArea() } else { VK.ground.ignoresSafeArea() }
-                if PorcelanLook.on {
-                    // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
-                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
-                } else if details {
-                    WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
-                                           onNote: { editingNote = true }, onBack: { go(toDetails: false) }, onDone: { leave() })
-                        .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
-                } else {
-                    stepOne(width: g.size.width, k: k, safeTop: safeTop)
-                        .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
-                }
+                PCGround().ignoresSafeArea()
+                // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
+                WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
+                                       pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
             }
         }
         .vkScheme()
@@ -92,7 +83,7 @@ struct WorkoutCeremony: View {
         .task { await pass.run() }
         // On the one page the way out arrives with the pass's end: a tap meant to finish the pass, or the double of the
         // one that opened the page, must not press it.
-        .onChange(of: pass.settled, initial: true) { if PorcelanLook.on, pass.settled { steppedAt = .now } }
+        .onChange(of: pass.settled, initial: true) { if pass.settled { steppedAt = .now } }
         .sheet(isPresented: $editingNote) {
             if let notes {
                 ClosingNoteSheet(initial: notes.saved) { notes.save($0); editingNote = false }

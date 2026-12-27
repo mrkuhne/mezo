@@ -19,7 +19,7 @@ struct MezoReportPage: View {
     }
 
     @ViewBuilder private var face: some View {
-        if PorcelanLook.on { porcelainFace } else { classicFace }
+        porcelainFace
     }
 
     @ViewBuilder private var classicFace: some View {
