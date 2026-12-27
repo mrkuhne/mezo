@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA, claudeVerdictSchema, claudeCostOf, judgeRoute,
-  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry, defaultVia } from './model-compare-judge.mjs';
+  subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry, defaultVia,
+  runJudge, itemRandom } from './model-compare-judge.mjs';
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
@@ -166,4 +169,146 @@ test('aVerdictThatStaysIncompleteFailsWithItsReasonAfterThreeAttempts', async ()
 test('aClaudeJudgeRunsOnTheSubscriptionUnlessToldOtherwise', () => {
   assert.equal(judgeRoute(DEFAULT_JUDGE_MODEL, defaultVia(DEFAULT_JUDGE_MODEL)), 'subscription');
   assert.equal(judgeRoute('gpt-6.2-sol', defaultVia('gpt-6.2-sol')), 'openai');
+});
+
+// Full-measure judging (mezo-r36n9.534): new layout, new-style items, a fake judge in place of the CLI.
+const KEY = 'companion_hypothesis/critique';
+const call = (user, over = {}) => ({ feature: 'companion_hypothesis', operation: 'critique', model: 'claude-sonnet-5-5',
+  system: 'Te kritikus vagy.', history: '', user, response: '{}', status: 'success', callKind: 'CHAT', latencyMs: 10, ...over });
+const caseLine = (itemId, output, over = {}) => ({ arm: 'PC', model: 'claude-sonnet-5-5', feature: KEY, itemId, personaId: 'p1',
+  input: null, output, error: null, empty: false, expected: null, half: 'tuning', modelCalls: [call(`adat ${itemId}`)], ...over });
+
+function measureRoot(rounds) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'judge-'));
+  for (const [round, lines] of Object.entries(rounds)) {
+    const dir = path.join(root, 'raw', round, 'PC');
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'companion_hypothesis__critique.jsonl'), lines.map((l) => JSON.stringify(l)).join('\n'));
+  }
+  return root;
+}
+
+/** Scores every label of every case it is shown; `drop` hides a case from the reply, `values` overrides a criterion. */
+function reply(request, { drop = [], values = {} } = {}) {
+  const score = (label) => ({ label, ...Object.fromEntries(CRITERIA.map((c) => [c, values[c] ?? 5])), note: 'rendben' });
+  const scores = request.caseIds
+    ? request.caseIds.filter((id) => !drop.includes(id)).flatMap((id) => request.labels.map((l) => ({ case: id, ...score(l) })))
+    : request.labels.map(score);
+  return { text: JSON.stringify({ scores }), costUsd: 0 };
+}
+
+const verdictsOf = (root, rounds = 'm1') => fs.readFileSync(path.join(root, `judge-${rounds}.jsonl`), 'utf8')
+  .split('\n').filter(Boolean).map((l) => JSON.parse(l));
+const quiet = () => {};
+
+test('judges any function present in the rubrics', async () => {
+  const root = measureRoot({ m1: [caseLine('c1', 'Gyenge.'), caseLine('c2', 'Erős.', { half: 'held' })] });
+  const requests = [];
+  const result = await runJudge({ root, rounds: 'm1', half: 'tuning', feature: KEY },
+    { call: async (r) => { requests.push(r); return reply(r); }, log: quiet });
+  assert.equal(result.exitCode, 0);
+  assert.equal(requests.length, 1);
+  assert.ok(requests[0].system.includes(rubric.features[KEY]));
+  assert.deepEqual(verdictsOf(root), [{ feature: KEY, itemId: 'c1', round: 'm1', pass: 1, facts: 5, rules: 5, useful: 5,
+    hungarian: 5, note: 'rendben', judgeModel: 'claude-opus-5-5', judgeCostUsd: 0 }]);
+});
+
+test('refuses a function without a rubric', async () => {
+  const root = measureRoot({ m1: [] });
+  await assert.rejects(runJudge({ root, rounds: 'm1', feature: 'nincs/ilyen' },
+    { call: async () => assert.fail('no call'), log: quiet }), /no rubric for nincs\/ilyen/);
+});
+
+test('excludes cannot_tell from the mean and counts it', async () => {
+  const root = measureRoot({ m1: [caseLine('c1', 'x'.repeat(700)), caseLine('c2', 'y'.repeat(700))] });
+  let n = 0;
+  const result = await runJudge({ root, rounds: 'm1', feature: KEY, parallel: '1' }, { log: quiet,
+    call: async (r) => reply(r, { values: { facts: n++ === 0 ? 3 : 'cannot_tell' } }) });
+  assert.deepEqual(verdictsOf(root).map((v) => v.facts), [3, 'cannot_tell']);
+  assert.deepEqual(result.stats.m1.facts, { mean: 3, n: 1, cannotTell: 1 });
+  assert.deepEqual(result.stats.m1.useful, { mean: 5, n: 2, cannotTell: 0 });
+  const schema = claudeVerdictSchema(['A'], { cannotTell: true }).properties.scores.items.properties.facts;
+  assert.ok(JSON.stringify(schema).includes('cannot_tell'));
+});
+
+test('keeps blind labels when resumed after a limit', async () => {
+  const lines = (v) => Array.from({ length: 6 }, (_, i) => caseLine(`c${i}`, `${v}-c${i} ${'x'.repeat(700)}`));
+  const options = (root) => ({ root, rounds: 'm1,m2', feature: KEY, parallel: '1' });
+  // which round's text stood under label A, per case
+  const recording = (labels, limit = Infinity) => {
+    let n = 0;
+    return { log: quiet, call: async (r) => {
+      if (n++ === limit) throw new Error('claude CLI: usage limit');
+      const [, round, id] = r.user.match(/## Answer A\n([ab])-(c\d)/);
+      labels[id] = round;
+      return reply(r);
+    } };
+  };
+  const whole = measureRoot({ m1: lines('a'), m2: lines('b') });
+  const expected = {};
+  await runJudge(options(whole), recording(expected));
+  const resumed = measureRoot({ m1: lines('a'), m2: lines('b') });
+  const seen = {};
+  await assert.rejects(runJudge(options(resumed), recording(seen, 2)), /usage limit/);
+  assert.equal(verdictsOf(resumed, 'm1+m2').length, 4);
+  const after = await runJudge(options(resumed), recording(seen));
+  assert.equal(after.calls, 4);
+  assert.equal(verdictsOf(resumed, 'm1+m2').length, 12);
+  assert.deepEqual(seen, expected);
+  assert.equal(new Set(Object.values(expected)).size, 2, 'labels differ between items');
+  assert.equal(itemRandom(466, KEY, 'c1', 1)(), itemRandom(466, KEY, 'c1', 1)());
+  assert.notEqual(itemRandom(466, KEY, 'c1', 1)(), itemRandom(466, KEY, 'c1', 2)());
+});
+
+test('never runs more than two calls at once', async () => {
+  const root = measureRoot({ m1: Array.from({ length: 7 }, (_, i) => caseLine(`c${i}`, 'x'.repeat(700))) });
+  let inFlight = 0;
+  let peak = 0;
+  const result = await runJudge({ root, rounds: 'm1', feature: KEY, parallel: '2' }, { log: quiet, call: async (r) => {
+    peak = Math.max(peak, ++inFlight);
+    await new Promise((done) => setTimeout(done, 5));
+    inFlight--;
+    return reply(r);
+  } });
+  assert.equal(result.calls, 7);
+  assert.equal(peak, 2);
+  await assert.rejects(runJudge({ root, rounds: 'm1', feature: KEY, parallel: '3' }, { log: quiet }), /--parallel/);
+});
+
+test('parses four cases from one reply and retries only the missing one', async () => {
+  const root = measureRoot({ m1: [...Array.from({ length: 4 }, (_, i) => caseLine(`c${i}`, `rövid ${i}`)),
+    caseLine('c4', 'z'.repeat(600))] });
+  const requests = [];
+  const result = await runJudge({ root, rounds: 'm1', feature: KEY, batch: '4', parallel: '1' }, { log: quiet,
+    call: async (r) => { requests.push(r); return reply(r, { drop: requests.length === 1 ? ['3'] : [] }); } });
+  assert.equal(result.calls, 3);
+  assert.deepEqual(requests[0].caseIds, ['1', '2', '3', '4']);
+  assert.equal(requests[1].caseIds, undefined);
+  assert.ok(requests[1].user.includes('rövid 2') && !requests[1].user.includes('rövid 1'));
+  assert.ok(requests[2].user.includes('zzz'), 'a 600 character output is judged alone');
+  assert.deepEqual(verdictsOf(root).map((v) => v.itemId).sort(), ['c0', 'c1', 'c2', 'c3', 'c4']);
+  assert.equal(verdictsOf(root)[0].case, undefined);
+});
+
+test('grounds on every captured call', () => {
+  const calls = [call('első kérdés', { history: 'korábbi üzenet', response: 'TITOK-VÁLASZ' }),
+    call('második kérdés', { operation: 'revise', system: 'Javítsd.' })];
+  const byArm = { m1: { arm: 'm1', feature: KEY, itemId: 'c1', output: 'ok', modelCalls: calls },
+    m2: { arm: 'm2', feature: KEY, itemId: 'c1', output: 'jó', modelCalls: [calls[0]] } };
+  const b = blindItem(byArm, { feature: KEY, rubric, personaSummary: 'NYERS PERSONA', random: rng(1) });
+  for (const seen of ['első kérdés', 'második kérdés', 'korábbi üzenet', 'Javítsd.', 'Te kritikus vagy.']) {
+    assert.ok(b.user.includes(seen), seen);
+  }
+  assert.equal(b.user.split('első kérdés').length - 1, 1, 'the same call of two rounds is shown once');
+  for (const leak of ['TITOK-VÁLASZ', 'claude-', 'm1', 'm2', 'NYERS PERSONA']) assert.ok(!(b.system + b.user).includes(leak), leak);
+});
+
+test('judges an empty output as a decision', async () => {
+  const root = measureRoot({ m1: [caseLine('c1', '', { empty: true })] });
+  let request;
+  await runJudge({ root, rounds: 'm1', feature: KEY }, { log: quiet, call: async (r) => { request = r; return reply(r); } });
+  assert.match(request.system, /was there something to say\?/i);
+  assert.match(request.user, /## Answer A\n\(nothing/);
+  assert.equal(verdictsOf(root)[0].facts, 5);
+  assert.equal(verdictsOf(root)[0].hungarian, 'cannot_tell');
 });

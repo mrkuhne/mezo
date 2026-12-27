@@ -5,7 +5,13 @@
 //
 //   node scripts/eval/model-compare-judge.mjs --root backend/target/eval/model-compare --cap 15 [--limit 2]
 //        [--model claude-opus-5-5] [--via api|subscription] [--effort medium] [--repass 0.2] [--seed 466]
-//        [--out judge.jsonl]
+//        [--out judge.jsonl] [--feature <key>] [--parallel 1|2] [--batch 1..4]
+//
+// Full measure (mezo-r36n9.534), one function per run. Rounds are read from <root>/raw/<round>/PC/<feature>.jsonl ("/"
+// in the key is "__" in the file name) and, given several, judged side by side under blind labels; one line per case
+// and round goes to <root>/judge-<rounds joined by +>.jsonl:
+//
+//   node scripts/eval/model-compare-judge.mjs --rounds m1[,m2] --feature <key> [--half tuning|held]
 //
 // The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507), and since 2026-12-23 (mezo-r36n9.524) a Claude
 // judge goes through the local `claude` CLI on the owner's subscription: no API cost, the same verdicts as the API. The
@@ -13,6 +19,7 @@
 // claude-opus-5-5). --via api sends it to the Anthropic API instead (ANTHROPIC_API_KEY); gpt-* always goes to OpenAI
 // (OPENAI_API_KEY).
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -20,6 +27,14 @@ import { pathToFileURL } from 'node:url';
 export const JUDGED_FEATURES = ['chat_deep', 'proactive_feed', 'proactive_weekly_review', 'proactive_memoir',
   'character', 'companion_profile', 'companion_hypothesis'];
 export const CRITERIA = ['facts', 'rules', 'useful', 'hungarian'];
+export const CANNOT_TELL = 'cannot_tell';
+export const MAX_PARALLEL = 2;
+export const MAX_BATCH = 4;
+/** Cases share a judge call only when every output in the batch is shorter than this. */
+export const BATCH_OUTPUT_CHARS = 600;
+const MEASURE_ROOT = 'docs/superpowers/research/claude-compare/full-measure';
+const PINNED_DAY = '2026-12-02';
+const NOTHING = '(nothing: the app decided to produce no text)';
 export const DEFAULT_JUDGE_MODEL = 'claude-opus-5-5';
 // USD per 1M tokens: developers.openai.com/api/docs/pricing (2026-12-14) and platform.claude.com pricing (2026-12-18).
 export const JUDGE_PRICES = { 'gpt-6.3-astra': { input: 8, cached: 0.4, output: 40 },
@@ -64,6 +79,24 @@ export function shuffle(list, random) {
   return out;
 }
 
+/** A random stream that depends only on the case, never on the order cases are judged in (parallel, resumed runs). */
+export function itemRandom(seed, feature, itemId, pass) {
+  return rng(crypto.createHash('sha256').update(JSON.stringify([seed, feature, itemId, pass])).digest().readUInt32LE(0));
+}
+
+const readLines = (file) => fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
+
+/** itemId -> round -> item of one function in the full-measure layout; in a round the last line of a case wins. */
+export function readRounds(root, rounds, feature) {
+  const byId = {};
+  for (const round of rounds) {
+    const file = path.join(root, 'raw', round, 'PC', `${feature.replaceAll('/', '__')}.jsonl`);
+    if (!fs.existsSync(file)) throw new Error(`no results for round ${round}: ${file}`);
+    for (const line of readLines(file)) (byId[line.itemId] ??= {})[round] = { ...line, arm: round };
+  }
+  return byId;
+}
+
 export function readItems(root) {
   const items = [];
   if (!fs.existsSync(root)) return items;
@@ -100,10 +133,20 @@ const LOOKUP_CHARS = 8000;
  * (mezo-r36n9.493).
  */
 export function chatGrounding(items) {
-  const lookups = new Map();
   for (const it of items) {
     if (!Array.isArray(it.lookups)) throw new Error(`chat item ${it.itemId} (${it.arm}) has no recorded lookups: re-run chat_deep`);
-    for (const l of it.lookups) {
+  }
+  return [
+    '## The app\'s own snapshot of this user (goal, targets and smoothed trends are computed by the app and correct)',
+    items[0]?.context || '(none)',
+    ...lookupSection(items),
+  ];
+}
+
+function lookupSection(items) {
+  const lookups = new Map();
+  for (const it of items) {
+    for (const l of it.lookups ?? []) {
       // a failed lookup is not data, and a card one answer proposed is that answer's own invention
       if (l.failed || !l.text || l.name.startsWith('propose_')) continue;
       const call = `${l.name}(${l.args ?? ''})`;
@@ -112,25 +155,30 @@ export function chatGrounding(items) {
   }
   const cut = (t) => (t.length <= LOOKUP_CHARS ? t : `${t.slice(0, LOOKUP_CHARS)} …[cut]`);
   return [
-    '## The app\'s own snapshot of this user (goal, targets and smoothed trends are computed by the app and correct)',
-    items[0]?.context || '(none)',
     '## Data the app looked up for the answers (all of it is real user data; an answer may use any part)',
     ...[...lookups].sort(([a], [b]) => a.localeCompare(b)).flatMap(([call, texts]) => [...texts].sort().map((text) => `### ${call}\n${cut(text)}`)),
   ];
 }
 
 /**
- * Builds one blinded judge prompt. Only answered arms are shown (an errored arm scores 0 in the report); model ids
- * and arm ids never appear in the prompt.
+ * Every captured call's input of a new-style case. One candidate keeps the call order; several candidates show each
+ * distinct input once, in a label-free order, so the grounding does not tell which answer it belongs to.
  */
-export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
-  const answered = Object.keys(byArm).filter((arm) => !byArm[arm].error && byArm[arm].output?.trim());
-  const arms = shuffle(answered.sort(), random);
-  const labels = arms.map((_, i) => String.fromCharCode(65 + i));
-  const labelToArm = Object.fromEntries(labels.map((l, i) => [l, arms[i]]));
-  const criteria = shuffle(CRITERIA, random);
-  const anyItem = byArm[answered[0]] ?? Object.values(byArm)[0];
-  const system = [
+function callGrounding(items) {
+  const inputs = items.flatMap((it) => it.modelCalls ?? []).map((c) => [
+    `${c.feature}/${c.operation}`,
+    `SYSTEM:\n${c.system ?? ''}`,
+    ...(c.history?.length ? [`HISTORY:\n${typeof c.history === 'string' ? c.history : JSON.stringify(c.history)}`] : []),
+    `USER:\n${c.user ?? ''}`,
+  ].join('\n'));
+  const shown = items.length > 1 ? [...new Set(inputs)].sort() : inputs;
+  return ['## What the app sent to the model (every call of this function)',
+    ...shown.map((text, i) => `### Call ${i + 1}: ${text}`),
+    ...(items.some((it) => it.lookups?.length) ? lookupSection(items) : [])];
+}
+
+function judgeSystem({ criteria, rubric, feature, cannotTell, empty, batch }) {
+  return [
     'You are a strict, fair evaluator of a Hungarian-language personal health and fitness coach app called Boop.',
     'You see one task, the user data it was based on, and several anonymous answers (labelled A, B, ...).',
     'Score EACH answer independently on each criterion from 1 (bad) to 5 (excellent). Answers may be equally good.',
@@ -149,13 +197,40 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
     'note names even one statement that is wrong, invented or contradicted by the data, that answer\'s facts score is 1:',
     'a wrong side remark counts, and so does a period that leaves out data the task asked for. A statement that is only',
     'vague, hedged or unhelpful is not wrong. Write each note in Hungarian.',
+    ...(cannotTell ? ['', `Give "${CANNOT_TELL}" instead of a score only when what you are shown cannot settle that criterion.`,
+      'Never use it to avoid a low score: a statement the data contradicts is still a 1.'] : []),
+    ...(empty ? ['', `An answer shown as "${NOTHING}" is a decision, not a text. Judge one question: was there something to say?`,
+      'Score facts, rules and useful 5 when saying nothing was right for this data and these feature rules, 1 when the',
+      `data clearly held something the feature had to say. There is no language to rate: hungarian is "${CANNOT_TELL}".`] : []),
+    ...(batch ? ['', `This call holds ${batch} separate cases. Judge each case only on its own data and answers; return one`,
+      'score per case and label, with the case number in "case".'] : []),
   ].join('\n');
-  // Ground truth = what the model actually received (its first call), when captured; the generators add derived
-  // numbers (scores, targets, averages) that the raw persona does not contain. A chat answer works from the snapshot
-  // plus its tool lookups, so it is judged on the persona data, the snapshot and every arm's lookups together.
+}
+
+/**
+ * Builds one blinded judge prompt. Only answered candidates are shown (an errored one scores 0 in the report); model ids,
+ * arm ids and round ids never appear in the prompt.
+ */
+export function blindItem(byArm, { feature, rubric, personaSummary, random, cannotTell }) {
+  const answered = Object.keys(byArm)
+    .filter((arm) => !byArm[arm].error && (byArm[arm].empty || byArm[arm].output?.trim()));
+  const arms = shuffle(answered.sort(), random);
+  const labels = arms.map((_, i) => String.fromCharCode(65 + i));
+  const labelToArm = Object.fromEntries(labels.map((l, i) => [l, arms[i]]));
+  const criteria = shuffle(CRITERIA, random);
+  const anyItem = byArm[answered[0]] ?? Object.values(byArm)[0];
+  const captured = Array.isArray(anyItem.modelCalls);
+  const empty = answered.some((arm) => byArm[arm].empty);
+  const unsure = cannotTell ?? (captured || empty);
+  const meta = { criteria, rubric, feature, cannotTell: unsure, empty };
+  // Ground truth = what the model actually received, when captured; the generators add derived numbers (scores,
+  // targets, averages) that the raw persona does not contain. A new-style case carries every call. An older chat answer
+  // works from the snapshot plus its tool lookups, so it is judged on persona data, snapshot and every arm's lookups.
   const persona = ['## User data (synthetic test persona)', personaSummary || '(none: judge from the task input only)'];
   let grounding = persona;
-  if (feature === 'chat_deep') {
+  if (captured && answered.some((arm) => byArm[arm].modelCalls?.length)) {
+    grounding = callGrounding([...answered].sort().map((arm) => byArm[arm]));
+  } else if (!captured && feature === 'chat_deep') {
     grounding = [...persona, ...chatGrounding(answered.map((arm) => byArm[arm]))];
   } else if (anyItem.modelInput) {
     grounding = ['## What the app sent to the model (system prompt, then user message; may be cut)', anyItem.modelInput];
@@ -163,16 +238,30 @@ export function blindItem(byArm, { feature, rubric, personaSummary, random }) {
   const user = [
     ...grounding,
     '',
-    '## Task',
-    anyItem.input || '',
-    '',
-    ...labels.flatMap((l) => [`## Answer ${l}`, byArm[labelToArm[l]].output, '']),
+    ...(captured && !anyItem.input ? [] : ['## Task', anyItem.input || '', '']),
+    ...labels.flatMap((l) => [`## Answer ${l}`, byArm[labelToArm[l]].empty ? NOTHING : byArm[labelToArm[l]].output, '']),
   ].join('\n');
-  return { system, user, labels, labelToArm, criteria };
+  const emptyLabels = labels.filter((l) => byArm[labelToArm[l]].empty);
+  return { system: judgeSystem(meta), user, labels, labelToArm, criteria, cannotTell: unsure, emptyLabels, meta };
 }
 
-export function verdictSchema(labels) {
-  const score = { type: 'integer', minimum: 1, maximum: 5 };
+/** One request for up to four cases of the same function; a single case stays the plain one-case prompt. */
+export function judgeRequest(blinds) {
+  if (blinds.length === 1) return blinds[0];
+  const caseIds = blinds.map((_, i) => String(i + 1));
+  const labels = [...new Set(blinds.flatMap((b) => b.labels))].sort();
+  const cannotTell = blinds.some((b) => b.cannotTell);
+  return {
+    system: judgeSystem({ ...blinds[0].meta, cannotTell, empty: blinds.some((b) => b.meta.empty), batch: blinds.length }),
+    user: blinds.map((b, i) => `# Case ${caseIds[i]} (answers: ${b.labels.join(', ')})\n\n${b.user}`).join('\n\n'),
+    labels, caseIds, criteria: blinds[0].criteria, cannotTell,
+  };
+}
+
+export function verdictSchema(labels, { cannotTell = false, caseIds } = {}) {
+  const number = { type: 'integer', minimum: 1, maximum: 5 };
+  const score = cannotTell ? { anyOf: [number, { type: 'string', enum: [CANNOT_TELL] }] } : number;
+  const caseField = caseIds ? { case: { type: 'string', enum: caseIds } } : {};
   return {
     name: 'verdict', strict: true,
     schema: {
@@ -182,9 +271,9 @@ export function verdictSchema(labels) {
           type: 'array',
           items: {
             type: 'object', additionalProperties: false,
-            required: ['label', ...CRITERIA, 'note'],
-            properties: { label: { type: 'string', enum: labels }, ...Object.fromEntries(CRITERIA.map((c) => [c, score])),
-              note: { type: 'string' } },
+            required: [...Object.keys(caseField), 'label', ...CRITERIA, 'note'],
+            properties: { ...caseField, label: { type: 'string', enum: labels },
+              ...Object.fromEntries(CRITERIA.map((c) => [c, score])), note: { type: 'string' } },
           },
         },
       },
@@ -192,7 +281,7 @@ export function verdictSchema(labels) {
   };
 }
 
-/** Validates the judge JSON: every label exactly once, every criterion an integer 1-5. Throws otherwise. */
+/** Validates the judge JSON: every label exactly once, every criterion 1-5 or "cannot_tell". Throws otherwise. */
 export function parseVerdict(text, labels) {
   const parsed = typeof text === 'string' ? JSON.parse(text) : text;
   const byLabel = {};
@@ -200,7 +289,7 @@ export function parseVerdict(text, labels) {
     if (!labels.includes(s.label)) throw new Error(`unknown label ${s.label}`);
     if (byLabel[s.label]) throw new Error(`duplicate label ${s.label}`);
     for (const c of CRITERIA) {
-      if (!Number.isInteger(s[c]) || s[c] < 1 || s[c] > 5) throw new Error(`bad ${c} for ${s.label}`);
+      if (s[c] !== CANNOT_TELL && (!Number.isInteger(s[c]) || s[c] < 1 || s[c] > 5)) throw new Error(`bad ${c} for ${s.label}`);
     }
     byLabel[s.label] = s;
   }
@@ -209,14 +298,27 @@ export function parseVerdict(text, labels) {
   return byLabel;
 }
 
+/** The scores of one case out of a reply to `judgeRequest(blinds)`; an empty answer has no language to rate. */
+function parseCase(parsed, blinds, index) {
+  const blind = blinds[index];
+  const scores = blinds.length === 1 ? parsed.scores
+    : (parsed.scores ?? []).filter((s) => s.case === String(index + 1)).map(({ case: _, ...s }) => s);
+  const byLabel = parseVerdict({ scores }, blind.labels);
+  for (const l of blind.emptyLabels) byLabel[l].hungarian = CANNOT_TELL;
+  return byLabel;
+}
+
 /**
  * The verdict schema for Claude's JSON outputs: no numeric bounds there (a 400), so a score is an enum of 1 to 5, and
  * the OpenAI wrapper (name, strict) is dropped.
  */
-export function claudeVerdictSchema(labels) {
-  const schema = structuredClone(verdictSchema(labels).schema);
+export function claudeVerdictSchema(labels, options = {}) {
+  const schema = structuredClone(verdictSchema(labels, options).schema);
   const props = schema.properties.scores.items.properties;
-  for (const c of CRITERIA) props[c] = { type: 'integer', enum: [1, 2, 3, 4, 5] };
+  const number = { type: 'integer', enum: [1, 2, 3, 4, 5] };
+  for (const c of CRITERIA) {
+    props[c] = options.cannotTell ? { anyOf: [number, { type: 'string', enum: [CANNOT_TELL] }] } : number;
+  }
   return schema;
 }
 
@@ -249,25 +351,25 @@ async function postJson(url, headers, body) {
   }
 }
 
-async function callOpenAi({ model, system, user, labels, effort }) {
+async function callOpenAi({ model, system, user, labels, effort, cannotTell, caseIds }) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error('OPENAI_API_KEY is not set');
   const response = await postJson('https://api.openai.com/v1/chat/completions', { Authorization: `Bearer ${apiKey}` }, {
     model, reasoning_effort: effort,
     messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
-    response_format: { type: 'json_schema', json_schema: verdictSchema(labels) },
+    response_format: { type: 'json_schema', json_schema: verdictSchema(labels, { cannotTell, caseIds }) },
   });
   return { text: response.choices[0].message.content, costUsd: costOf(response.usage, JUDGE_PRICES[model]) };
 }
 
-async function callAnthropic({ model, system, user, labels, effort }) {
+async function callAnthropic({ model, system, user, labels, effort, cannotTell, caseIds }) {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set');
   // Thinking is adaptive by default on these models and counts into max_tokens; no temperature (a 400 there).
   const response = await postJson('https://api.anthropic.com/v1/messages',
     { 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' }, {
       model, max_tokens: 16000, system, messages: [{ role: 'user', content: user }],
-      output_config: { effort, format: { type: 'json_schema', schema: claudeVerdictSchema(labels) } },
+      output_config: { effort, format: { type: 'json_schema', schema: claudeVerdictSchema(labels, { cannotTell, caseIds }) } },
     });
   if (response.stop_reason !== 'end_turn') throw new Error(`judge stopped with ${response.stop_reason}`);
   const text = response.content.find((b) => b.type === 'text')?.text;
@@ -276,9 +378,9 @@ async function callAnthropic({ model, system, user, labels, effort }) {
 }
 
 /** The `claude -p` arguments of one subscription judge call: no tools, no project or user settings, no saved session. */
-export function subscriptionArgs({ model, system, labels, effort }) {
+export function subscriptionArgs({ model, system, labels, effort, cannotTell, caseIds }) {
   return ['-p', '--model', model, '--effort', effort, '--system-prompt', system,
-    '--json-schema', JSON.stringify(claudeVerdictSchema(labels)), '--output-format', 'json', '--tools', '',
+    '--json-schema', JSON.stringify(claudeVerdictSchema(labels, { cannotTell, caseIds })), '--output-format', 'json', '--tools', '',
     '--setting-sources', '', '--strict-mcp-config', '--no-session-persistence'];
 }
 
@@ -335,6 +437,53 @@ export async function judgeWithRetry(call, labels, attempts = 3) {
   }
 }
 
+/**
+ * Judges a batch: every case that parses is handed to `onVerdict` at once, only the others are asked again (a limit
+ * during a retry then loses nothing already judged). A call's cost is split over the verdicts it produced.
+ */
+export async function judgeBatch(call, blinds, onVerdict, attempts = 3) {
+  let pending = blinds;
+  let unbooked = 0;
+  for (let attempt = 1; pending.length; attempt++) {
+    const response = await call(judgeRequest(pending));
+    unbooked += response.costUsd;
+    const good = [];
+    const failed = [];
+    let reason;
+    pending.forEach((blind, i) => {
+      try {
+        const parsed = typeof response.text === 'string' ? JSON.parse(response.text) : response.text;
+        good.push([blind, parseCase(parsed, pending, i)]);
+      } catch (e) {
+        reason = e.message;
+        failed.push(blind);
+      }
+    });
+    for (const [blind, byLabel] of good) onVerdict(blind, byLabel, unbooked / good.length);
+    if (good.length) unbooked = 0;
+    pending = failed;
+    if (pending.length) {
+      if (attempt >= attempts) throw new Error(`${reason} (${attempts} attempts)`);
+      console.error(`judge verdict rejected (${reason}); asking again for ${pending.length} case(s)`);
+    }
+  }
+}
+
+/** Per candidate and criterion: the mean of the scores, and how many verdicts could not tell (left out of the mean). */
+export function criterionStats(verdicts) {
+  const stats = {};
+  for (const v of verdicts) {
+    for (const [arm, score] of v.round ? [[v.round, v]] : Object.entries(v.scores)) {
+      for (const c of CRITERIA) {
+        const cell = (((stats[arm] ??= {})[c]) ??= { mean: null, n: 0, cannotTell: 0 });
+        if (score[c] === CANNOT_TELL) cell.cannotTell++;
+        else cell.mean = ((cell.mean ?? 0) * cell.n + score[c]) / ++cell.n;
+      }
+    }
+  }
+  return stats;
+}
+
 function args(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i++) {
@@ -373,69 +522,157 @@ function personaSummaries(runDate) {
   return Object.fromEntries(list.map((p) => [p.id, personaContext(p, runDate)]));
 }
 
-async function main() {
-  const a = args(process.argv.slice(2));
-  const root = path.resolve(a.root ?? 'backend/target/eval/model-compare');
+function intOption(value, fallback, max, flag) {
+  const n = value === undefined ? fallback : Number(value);
+  if (!Number.isInteger(n) || n < 1 || n > max) throw new Error(`${flag} must be 1..${max}, got ${value}`);
+  return n;
+}
+
+/**
+ * One judge run. `call` replaces the real judge (tests). Returns {calls, spent, exitCode, stats}; throws on a failed
+ * call, after the calls already in flight have written their verdicts.
+ */
+export async function runJudge(a, { call, log = console.log } = {}) {
+  const rounds = a.rounds ? a.rounds.split(',').filter(Boolean) : null;
+  if (rounds && !a.feature) throw new Error('--rounds needs --feature: one function per run');
+  if (a.half && !['tuning', 'held'].includes(a.half)) throw new Error(`--half is tuning or held, got ${a.half}`);
+  // Without --feature and --rounds the old comparison runs as before: its features, one call at a time, no "cannot tell".
+  const widened = Boolean(rounds || a.feature);
+  const root = path.resolve(a.root ?? (rounds ? MEASURE_ROOT : 'backend/target/eval/model-compare'));
   const cap = Number(a.cap ?? 15);
   const model = a.model ?? DEFAULT_JUDGE_MODEL;
   const route = judgeRoute(model, a.via ?? defaultVia(model));
   if (route !== 'subscription' && !JUDGE_PRICES[model]) throw new Error(`no price for judge model ${model}`);
   // Claude checks the arithmetic on `medium`; the OpenAI judges ran on `low` (kept, so old runs repeat as they were).
   const effort = a.effort ?? (route === 'openai' ? 'low' : 'medium');
-  const repass = Number(a.repass ?? 0.2);
+  const parallel = intOption(a.parallel, rounds ? MAX_PARALLEL : 1, MAX_PARALLEL, '--parallel');
+  const batch = intOption(a.batch, rounds ? MAX_BATCH : 1, MAX_BATCH, '--batch');
+  const repass = Number(a.repass ?? (rounds ? 0 : 0.2));
+  const seed = Number(a.seed ?? 466);
   const limit = a.limit ? Number(a.limit) : Infinity;
   const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
+  if (a.feature && !rubric.features[a.feature]) throw new Error(`no rubric for ${a.feature} in model-compare-rubrics.json`);
+  const features = a.feature ? [a.feature] : JUDGED_FEATURES;
   const runDateFile = path.join(root, 'run-date');
   const runDate = a['run-date'] ?? (fs.existsSync(runDateFile) ? fs.readFileSync(runDateFile, 'utf8').trim()
-    : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }));
+    : rounds ? PINNED_DAY : new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Budapest' }));
   const personas = personaSummaries(runDate);
-  const out = path.join(root, a.out ?? 'judge.jsonl');
-  const done = new Set(fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
-    .map((l) => JSON.parse(l)).map((v) => `${v.feature}|${v.itemId}|${v.pass}`) : []);
-  const items = readItems(root);
-  let spent = spentUsd(items) + (fs.existsSync(out) ? fs.readFileSync(out, 'utf8').split('\n').filter(Boolean)
-    .reduce((s, l) => s + (JSON.parse(l).judgeCostUsd || 0), 0) : 0);
-  const groups = groupItems(items);
-  const random = rng(Number(a.seed ?? 466));
-  let estimate = 0.05;
-  let calls = 0;
-  for (const feature of JUDGED_FEATURES) {
-    const ids = Object.keys(groups[feature] ?? {}).sort().slice(0, limit);
-    for (const itemId of ids) {
+  const out = path.join(root, a.out ?? (rounds ? `judge-${rounds.join('+')}.jsonl` : 'judge.jsonl'));
+  const previous = fs.existsSync(out) ? readLines(out) : [];
+  // Full-measure lines are per case and round, and carry the judge model: a second judge's cross-check is its own.
+  const keyOf = (feature, itemId, pass, round) => (rounds ? `${feature}|${itemId}|${pass}|${model}|${round}`
+    : `${feature}|${itemId}|${pass}`);
+  const done = new Set(previous.map((v) => (rounds ? `${v.feature}|${v.itemId}|${v.pass}|${v.judgeModel}|${v.round}`
+    : keyOf(v.feature, v.itemId, v.pass))));
+  const items = rounds ? [] : readItems(root);
+  const groups = rounds ? { [a.feature]: readRounds(root, rounds, a.feature) } : groupItems(items);
+  // Generation spend of a full-measure run is on the spend ledger; this cap is then the judge's own.
+  let spent = spentUsd(items) + previous.reduce((s, l) => s + (l.judgeCostUsd || 0), 0);
+  let exitCode = 0;
+
+  const jobs = [];
+  for (const feature of features) {
+    let ids = Object.keys(groups[feature] ?? {}).sort();
+    if (a.half) ids = ids.filter((id) => Object.values(groups[feature][id]).some((it) => it.half === a.half));
+    if (rounds) {
+      const paired = ids.filter((id) => rounds.every((r) => groups[feature][id][r]));
+      if (paired.length < ids.length) log(`judge: ${ids.length - paired.length} case(s) left out, not in every round`);
+      ids = paired;
+    }
+    let open = [];
+    for (const itemId of ids.slice(0, limit)) {
       const byArm = groups[feature][itemId];
-      const passes = random() < repass ? [1, 2] : [1];
+      const passes = itemRandom(seed, feature, itemId, 0)() < repass ? [1, 2] : [1];
       for (const pass of passes) {
-        const key = `${feature}|${itemId}|${pass}`;
-        const personaSummary = personas[Object.values(byArm)[0].personaId];
         let blind;
         try {
-          blind = blindItem(byArm, { feature, rubric, personaSummary, random });
+          blind = blindItem(byArm, { feature, rubric, personaSummary: personas[Object.values(byArm)[0].personaId],
+            random: itemRandom(seed, feature, itemId, pass), cannotTell: widened });
         } catch (e) {
-          if (done.has(key)) continue;
-          console.error(`SKIPPED ${key}: ${e.message}`); // one old item must not block the other features
-          process.exitCode = 4;
+          if (done.has(keyOf(feature, itemId, pass))) continue;
+          console.error(`SKIPPED ${feature}|${itemId}|${pass}: ${e.message}`); // one old item must not block the others
+          exitCode = 4;
           continue;
         }
-        if (done.has(key) || blind.labels.length === 0) continue;
-        if (shouldStop(spent, estimate, cap)) {
-          console.error(`STOP: spent ${spent.toFixed(3)} USD + next ~${estimate.toFixed(3)} would pass the ${cap} USD cap`);
-          process.exitCode = 3;
-          return;
+        const arms = Object.values(blind.labelToArm);
+        const judged = rounds ? arms.every((arm) => done.has(keyOf(feature, itemId, pass, arm)))
+          : done.has(keyOf(feature, itemId, pass));
+        if (judged || arms.length === 0) continue;
+        blind.entry = { feature, itemId, pass };
+        if (batch === 1 || !arms.every((arm) => (byArm[arm].output?.length ?? 0) < BATCH_OUTPUT_CHARS)) {
+          jobs.push([blind]);
+          continue;
         }
-        const { byLabel, costUsd: judgeCostUsd } = await judgeWithRetry(
-          () => CALLERS[route]({ model, effort, ...blind }), blind.labels);
-        spent += judgeCostUsd;
-        estimate = Math.max(estimate, judgeCostUsd * 1.5);
-        const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
-        fs.appendFileSync(out, `${JSON.stringify({ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]),
-          scores, judgeModel: model, judgeVia: route, judgeEffort: effort, judgeCostUsd })}\n`);
-        calls++;
+        // the two passes of one case never share a call: the second look must not see the first
+        if (open.some((b) => b.entry.itemId === itemId)) open = [];
+        if (!open.length) jobs.push(open);
+        open.push(blind);
+        if (open.length === batch) open = [];
       }
     }
   }
-  console.log(`judge: ${calls} calls, total spend now ${spent.toFixed(3)} USD`);
+
+  const caller = call ?? CALLERS[route];
+  const written = [];
+  let estimate = 0.05;
+  let calls = 0;
+  let inFlight = 0;
+  let next = 0;
+  let failure;
+  let stopped = false;
+  const write = (blind, byLabel, judgeCostUsd) => {
+    const { feature, itemId, pass } = blind.entry;
+    const scores = Object.fromEntries(Object.entries(byLabel).map(([l, s]) => [blind.labelToArm[l], s]));
+    const lines = rounds
+      ? rounds.filter((round) => scores[round]).map((round) => ({ feature, itemId, round, pass,
+        ...Object.fromEntries(CRITERIA.map((c) => [c, scores[round][c]])), note: scores[round].note,
+        judgeModel: model, judgeCostUsd: judgeCostUsd / blind.labels.length }))
+      : [{ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]), scores, judgeModel: model,
+        judgeVia: route, judgeEffort: effort, judgeCostUsd }];
+    // one append per case, so an interrupted run never leaves half of a paired verdict
+    fs.appendFileSync(out, lines.map((l) => `${JSON.stringify(l)}\n`).join(''));
+    written.push(...lines);
+  };
+  const ask = async (request) => {
+    const response = await caller({ model, effort, ...request });
+    calls++;
+    spent += response.costUsd;
+    estimate = Math.max(estimate, response.costUsd * 1.5);
+    return response;
+  };
+  const worker = async () => {
+    while (!failure && !stopped && next < jobs.length) {
+      if (shouldStop(spent + inFlight * estimate, estimate, cap)) {
+        console.error(`STOP: spent ${spent.toFixed(3)} USD + next ~${estimate.toFixed(3)} would pass the ${cap} USD cap`);
+        stopped = true;
+        exitCode = 3;
+        return;
+      }
+      const job = jobs[next++];
+      inFlight++;
+      try {
+        await judgeBatch(ask, job, write);
+      } catch (e) {
+        failure ??= e;
+      } finally {
+        inFlight--;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: parallel }, worker));
+  if (failure) throw failure;
+  const stats = criterionStats(written);
+  log(`judge: ${calls} calls, total spend now ${spent.toFixed(3)} USD`);
+  if (widened) {
+    for (const [arm, byCriterion] of Object.entries(stats)) {
+      log(`  ${arm}: ${Object.entries(byCriterion)
+        .map(([c, x]) => `${c} ${x.mean?.toFixed(2) ?? '-'} (n=${x.n}, ${CANNOT_TELL}=${x.cannotTell})`).join(', ')}`);
+    }
+  }
+  return { calls, spent, exitCode, stats };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
-  main().catch((e) => { console.error(e.message); process.exit(1); });
+  runJudge(args(process.argv.slice(2))).then((r) => { process.exitCode = r.exitCode; })
+    .catch((e) => { console.error(e.message); process.exit(1); });
 }
