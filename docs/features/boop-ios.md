@@ -3033,15 +3033,22 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
     close and the check-in note briefly said offline; `EsteFlowTests` failed ~4 in 10 and crashed the test host on `sent[0]`). Now the
     newcomer asks for another pass and waits on a continuation until the drain loop ends. A flush asked from inside a drain (task-local
     mark) still returns at once; `ignoringBackoff` of the newcomer clears the backoff of the item on the wire; a cancelled waiter leaves
-    alone. Consequence: deliver, "Újra" and a redo take as long as what is already being sent. `CheckinFlow.addNote` therefore delivers
-    in the background when a flush is running (`Outbox.isFlushing`), so a note never waits behind a voice upload.
+    alone. Consequence: deliver, "Újra" and a redo take as long as what is already being sent. Two callers must not wait and ask
+    first: `CheckinFlow.addNote` delivers in the background when a flush is already running (`Outbox.isFlushing`; with nothing
+    running it starts the flush itself and waits for the whole drain, as before), and the old-look food room's `reload()` goes
+    through `FoodOutbox.flushUnlessBusy()`, so the room never sits behind a photo analysis or a voice upload. A new caller that
+    awaits `flush`/`deliver` on a path the user is looking at needs the same check. The re-entrancy mark is one task-local, not
+    a stack: fine with the single shared outbox, a second outbox calling back into the first would need one.
   - **Yesterday's habit rows are bound to their day** (`BoopCore/Szokasok/HabitStore.swift`, `yesterdayDay`): rows read for another day
-    are dropped, and a tap after midnight only reloads the new yesterday and writes nothing.
+    are dropped (also the answer of a read that was in flight across midnight), and a tap after midnight only reloads the new
+    yesterday and writes nothing.
   - **A restored workout keeps a skipped exercise skipped** (`BoopCore/Train/WorkoutSession.swift`): the server's skip marker row is no
     longer appended as a logged set with 0 reps.
   - **A queued workout write never lands on a later workout** (`BoopCore/Train/TrainClient.swift`, `workoutId(for:writtenOn:)`): after a
     relaunch the ref-to-id memo is empty, and the fallback no longer accepts a workout dated after the queued write (yesterday's finish
-    cannot close today's workout). Open gap: such writes now wait and end as "Újra" rows; delivering them needs the memo on disk.
+    cannot close today's workout). The write's day is `writeDay`: the later of its stamp (the brief's day, which can be empty or
+    still yesterday's) and the day of `capturedAt`, so a write of today is never refused. Open gap: the refused old writes wait and
+    end as "Újra" rows; delivering them needs the memo on disk.
   - **The bell re-reads the weigh-ins when one is logged elsewhere** (`Boop/Csengo/CsengoModel.swift`; `ritmus.weightTick` is part of
     `bellKey` in both shells).
   - **A heted recovers after a decision found no net** (`BoopCore/AHeted/AHetedStore.swift`): the offline branch clears `askedAt[week]`,

@@ -85,7 +85,7 @@ class TextSignalNameNormalizationIT extends AbstractIntegrationTest {
             assertThat(memoryItemRepository
                     .findByCreatedByAndSourceKindAndSourceId(
                             owner, TextSignalEntity.SOURCE_JOURNAL, entryId)
-                    .orElseThrow().getPeople()).containsExactly("Liza");
+                    .orElseThrow(() -> new AssertionError("no memory item yet")).getPeople()).containsExactly("Liza");
         });
     }
 

@@ -88,7 +88,7 @@ struct AHetedStoreTests {
         let s = Self.store(stub)
         await s.load()
         s.answer(try #require(s.current?.patterns.first), .yes)
-        try await Task.sleep(for: .milliseconds(250))
+        await s.flush()                                 // the held answer goes out now and finds no net
         #expect(s.offline)
         let reads = stub.ops.filter { $0 == "listPatterns" }.count
         Self.script(stub)

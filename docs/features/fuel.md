@@ -813,8 +813,11 @@ When Slice C lands, add MSW handlers so real-mode hook tests exercise `fuelApi`,
 - **A skipped main meal that is logged anyway no longer leaves the budget twice (2026-12-27, `mezo-zlo4j`).** `FuelDayService.getDay` /
   `getWeek` summed every MEAL skip into `skippedKcal` even when a meal was logged into that slot, so the day showed too little left
   (the iPhone has no "mégis ettem" button: logging by +, photo or chat leaves the skip row in place). `stillSkipped` now drops a skip
-  `<slot>#<n>` once the n-th meal of that slot is logged, the same "a logged meal beats a skip" rule the day plan already applies
-  (`FuelDayRecoveryIT`). **Deliberately not covered:** snacks (with several snack windows only the day plan's windows can tell which
+  `<slot>#<n>` once the n-th meal of that slot is logged: the day plan's "a logged meal beats a skip", counted by order
+  (`FuelDayRecoveryIT`). With one window per main meal (the default rhythm) this equals the plan's rule. **Known difference:** the
+  plan (`DayPlanService.assign`) gives a logged meal the nearest free window by time, so a custom template with two windows of the
+  same main kind can disagree (skip `lunch#1`, eat at the second lunch: the plan shows window 1 skipped, the budget gets its share
+  back); closing it needs the plan's assignment here. **Deliberately not covered:** snacks (with several snack windows only the day plan's windows can tell which
   one was eaten, so a skipped snack eaten anyway is still double-counted), and the coach's "Kihagyott étkezés" text still lists the
   eaten slot.
 

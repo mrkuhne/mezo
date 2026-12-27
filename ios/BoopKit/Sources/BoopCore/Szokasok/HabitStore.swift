@@ -380,6 +380,8 @@ public final class HabitStore {
         // The page stayed open past midnight: the shown rows are another day's, whatever the new read says.
         if yesterdayDay != day { yesterday = [:]; yesterdayDay = day }
         guard let rows = try? await client.day(day) else { return }
+        // A read that was in flight across midnight answers for a day that is no longer yesterday: drop it.
+        guard yesterdayDay == day else { return }
         yesterday = Dictionary(rows.habits.filter { $0.mode != "DERIVED" }.map { ($0.key, $0.status) },
                                uniquingKeysWith: { a, _ in a })
     }
