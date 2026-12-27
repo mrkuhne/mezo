@@ -86,6 +86,25 @@ export function itemRandom(seed, feature, itemId, pass) {
 
 const readLines = (file) => fs.readFileSync(file, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 
+/**
+ * The rubric: `model-compare-rubrics.json` plus one file per area under `full-measure-rubrics/` (each
+ * `{ "features": { "<feature/operation>": "<rules>" } }`). Per-area files let the areas be written side by side; a key
+ * defined twice is a mistake, not an override.
+ */
+export function loadRubric(dir = new URL('.', import.meta.url)) {
+  const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', dir), 'utf8'));
+  const areas = new URL('./full-measure-rubrics/', dir);
+  if (!fs.existsSync(areas)) return rubric;
+  for (const file of fs.readdirSync(areas).filter((f) => f.endsWith('.json')).sort()) {
+    const extra = JSON.parse(fs.readFileSync(new URL(file, areas), 'utf8')).features ?? {};
+    for (const [key, rules] of Object.entries(extra)) {
+      if (rubric.features[key]) throw new Error(`rubric for ${key} is defined twice (${file})`);
+      rubric.features[key] = rules;
+    }
+  }
+  return rubric;
+}
+
 /** itemId -> round -> item of one function in the full-measure layout; in a round the last line of a case wins. */
 export function readRounds(root, rounds, feature) {
   const byId = {};
@@ -550,8 +569,10 @@ export async function runJudge(a, { call, log = console.log } = {}) {
   const repass = Number(a.repass ?? (rounds ? 0 : 0.2));
   const seed = Number(a.seed ?? 466);
   const limit = a.limit ? Number(a.limit) : Infinity;
-  const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
-  if (a.feature && !rubric.features[a.feature]) throw new Error(`no rubric for ${a.feature} in model-compare-rubrics.json`);
+  const rubric = loadRubric();
+  if (a.feature && !rubric.features[a.feature]) {
+    throw new Error(`no rubric for ${a.feature} in model-compare-rubrics.json or full-measure-rubrics/`);
+  }
   const features = a.feature ? [a.feature] : JUDGED_FEATURES;
   const runDateFile = path.join(root, 'run-date');
   const runDate = a['run-date'] ?? (fs.existsSync(runDateFile) ? fs.readFileSync(runDateFile, 'utf8').trim()

@@ -14,7 +14,8 @@ import org.yaml.snakeyaml.Yaml;
  * every function with the Atlas memory switches off; the production arm {@code PC} binds what the server binds, so a
  * function is measured the way a user gets it.
  *
- * <p>Two sources. The literal {@code MEZO_ATLAS_*}, {@code MEZO_MEMORY_*} and {@code MEZO_COMPANION_*} entries of
+ * <p>Two sources. The literal {@code MEZO_ATLAS_*}, {@code MEZO_MEMORY_*}, {@code MEZO_COMPANION_*} and
+ * {@code MEZO_FEATURE_*} entries of
  * {@code k8s/backend/deployment.yaml} are registered under their env names, which {@code application.yml}'s
  * placeholders resolve. The test profile ({@code src/test/resources/application.properties}) hard-sets some keys a
  * placeholder cannot reach; {@link #UNDO_THE_TEST_PROFILE} gives those production's value, and
@@ -27,7 +28,8 @@ public final class EvalProductionArm {
     /** Maven runs the tests from {@code backend/}. */
     public static final Path DEPLOYMENT = Path.of("..", "k8s", "backend", "deployment.yaml");
 
-    private static final List<String> PREFIXES = List.of("MEZO_ATLAS_", "MEZO_MEMORY_", "MEZO_COMPANION_");
+    private static final List<String> PREFIXES = List.of("MEZO_ATLAS_", "MEZO_MEMORY_", "MEZO_COMPANION_",
+        "MEZO_FEATURE_");
     private static final List<String> NEVER = List.of("CRON", "CREDIT", "MAIL", "REEMBEDDING", "KEY", "SECRET",
         "PASSWORD", "TOKEN");
 

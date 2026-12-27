@@ -46,7 +46,10 @@ class EvalProductionArmTest {
             seen++;
         }
         assertThat(seen).isGreaterThanOrEqualTo(15);
-        assertThat(properties).containsEntry("MEZO_MEMORY_SERVING_MODE", "NEW");
+        assertThat(properties).containsEntry("MEZO_MEMORY_SERVING_MODE", "NEW")
+            .containsEntry("MEZO_FEATURE_COMPANION_ENABLED", "true")
+            .containsEntry("MEZO_FEATURE_PROACTIVE_ENABLED", "true")
+            .containsEntry("MEZO_FEATURE_LLM_LOG_ENABLED", "true");
     }
 
     @Test
@@ -59,7 +62,7 @@ class EvalProductionArmTest {
             || key.contains("KEY") || key.contains("SECRET") || key.contains("PASSWORD"));
         assertThat(properties.keySet().stream().filter(key -> key.startsWith("MEZO_")))
             .allMatch(key -> key.startsWith("MEZO_ATLAS_") || key.startsWith("MEZO_MEMORY_")
-                || key.startsWith("MEZO_COMPANION_"));
+                || key.startsWith("MEZO_COMPANION_") || key.startsWith("MEZO_FEATURE_"));
     }
 
     @Test

@@ -151,7 +151,9 @@ public class ModelComparePersonas {
     /** Persists one persona as a fresh user and returns its id. Nothing here calls a model. */
     public UUID seed(String personaId, LocalDate today) {
         Persona p = persona(personaId);
-        var user = users.createUser("model-compare-" + p.id() + "@test.local");
+        // a fresh address per seeding: the full measurement seeds the same persona once per case
+        var user = users.createUser("model-compare-" + p.id() + "-" + UUID.randomUUID().toString().substring(0, 8)
+            + "@test.local");
         user.setName(p.name());
         users.save(user);
         UUID owner = user.getId();

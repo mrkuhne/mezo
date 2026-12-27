@@ -1,0 +1,618 @@
+{
+ "note": "Live call counts per AI function, last 60 days before 2026-12-27, generation calls only (no embeddings). Counts and prices only, no texts. Claude has been the provider since 2026-12-17, so onClaude covers about ten days.",
+ "queriedOn": "2026-12-27",
+ "rows": [
+  {
+   "feature": "character",
+   "operation": "crosstalk",
+   "calls60d": 603,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "character",
+   "operation": "propose",
+   "calls60d": 366,
+   "onClaude": 40,
+   "claudeUsd": 0.025,
+   "claudeUsdPerCall": 0.00063,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "boop_brief",
+   "operation": "verdicts",
+   "calls60d": 348,
+   "onClaude": 42,
+   "claudeUsd": 0.034,
+   "claudeUsdPerCall": 0.00081,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "character",
+   "operation": "observe",
+   "calls60d": 187,
+   "onClaude": 26,
+   "claudeUsd": 0.0064,
+   "claudeUsdPerCall": 0.00025,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "character",
+   "operation": "skeptic",
+   "calls60d": 148,
+   "onClaude": 22,
+   "claudeUsd": 0.0561,
+   "claudeUsdPerCall": 0.00255,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_hypothesis",
+   "operation": "propose",
+   "calls60d": 127,
+   "onClaude": 33,
+   "claudeUsd": 1.9206,
+   "claudeUsdPerCall": 0.0582,
+   "claudeModels": "claude-sonnet-5-5"
+  },
+  {
+   "feature": "companion_hypothesis",
+   "operation": "critique",
+   "calls60d": 102,
+   "onClaude": 35,
+   "claudeUsd": 1.9162,
+   "claudeUsdPerCall": 0.05475,
+   "claudeModels": "claude-sonnet-5-5"
+  },
+  {
+   "feature": "meal_coach",
+   "operation": "verdict",
+   "calls60d": 99,
+   "onClaude": 1,
+   "claudeUsd": 0.0015,
+   "claudeUsdPerCall": 0.0015,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "day_review",
+   "operation": "narrate",
+   "calls60d": 79,
+   "onClaude": 8,
+   "claudeUsd": 0.0059,
+   "claudeUsdPerCall": 0.00074,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "conversation_plan",
+   "calls60d": 78,
+   "onClaude": 9,
+   "claudeUsd": 0.0217,
+   "claudeUsdPerCall": 0.00242,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "capacity_event_score",
+   "operation": "score",
+   "calls60d": 57,
+   "onClaude": 12,
+   "claudeUsd": 0.0119,
+   "claudeUsdPerCall": 0.00099,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_fact_extract",
+   "operation": "extract",
+   "calls60d": 52,
+   "onClaude": 8,
+   "claudeUsd": 0.0031,
+   "claudeUsdPerCall": 0.00038,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_person_fact_extract",
+   "operation": "extract",
+   "calls60d": 52,
+   "onClaude": 8,
+   "claudeUsd": 0.0012,
+   "claudeUsdPerCall": 0.00015,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_daily_summary",
+   "operation": "narrative",
+   "calls60d": 50,
+   "onClaude": 3,
+   "claudeUsd": 0.0011,
+   "claudeUsdPerCall": 0.00036,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "stream",
+   "calls60d": 49,
+   "onClaude": 8,
+   "claudeUsd": 0.2155,
+   "claudeUsdPerCall": 0.02693,
+   "claudeModels": "claude-haiku-5-5+claude-sonnet-5-5"
+  },
+  {
+   "feature": "character",
+   "operation": "monthly",
+   "calls60d": 49,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "character",
+   "operation": "integrate",
+   "calls60d": 48,
+   "onClaude": 17,
+   "claudeUsd": 0.9577,
+   "claudeUsdPerCall": 0.05634,
+   "claudeModels": "claude-opus-5-5"
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "midday",
+   "calls60d": 47,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "meal_draft",
+   "operation": "photo",
+   "calls60d": 46,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "morning",
+   "calls60d": 45,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "people_extraction",
+   "operation": "enrich_and_candidates",
+   "calls60d": 40,
+   "onClaude": 3,
+   "claudeUsd": 0.0012,
+   "claudeUsdPerCall": 0.00042,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_graph",
+   "operation": "extract_life_events",
+   "calls60d": 39,
+   "onClaude": 3,
+   "claudeUsd": 0.0009,
+   "claudeUsdPerCall": 0.00028,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "follow_ups",
+   "calls60d": 37,
+   "onClaude": 4,
+   "claudeUsd": 0.0003,
+   "claudeUsdPerCall": 8e-05,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "council_attribution",
+   "calls60d": 35,
+   "onClaude": 4,
+   "claudeUsd": 0.0004,
+   "claudeUsdPerCall": 0.0001,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "recipe_breakdown",
+   "operation": "prose",
+   "calls60d": 33,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_fact_merge",
+   "operation": "judge",
+   "calls60d": 31,
+   "onClaude": 4,
+   "claudeUsd": 0.0161,
+   "claudeUsdPerCall": 0.00402,
+   "claudeModels": "claude-sonnet-5-5"
+  },
+  {
+   "feature": "quest_flavor",
+   "operation": "rewrite",
+   "calls60d": 31,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "evening",
+   "calls60d": 29,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "meal_draft",
+   "operation": "text",
+   "calls60d": 28,
+   "onClaude": 1,
+   "claudeUsd": 0.0038,
+   "claudeUsdPerCall": 0.00385,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "answer_attribution",
+   "calls60d": 27,
+   "onClaude": 4,
+   "claudeUsd": 0.0074,
+   "claudeUsdPerCall": 0.00185,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "character",
+   "operation": "integrate-complex",
+   "calls60d": 24,
+   "onClaude": 5,
+   "claudeUsd": 0.5025,
+   "claudeUsdPerCall": 0.10049,
+   "claudeModels": "claude-opus-5-5"
+  },
+  {
+   "feature": "memory_label",
+   "operation": "classify",
+   "calls60d": 24,
+   "onClaude": 24,
+   "claudeUsd": 0.0306,
+   "claudeUsdPerCall": 0.00128,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "capacity_proposal_words",
+   "operation": "words",
+   "calls60d": 24,
+   "onClaude": 7,
+   "claudeUsd": 0.0031,
+   "claudeUsdPerCall": 0.00044,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "character_edition",
+   "operation": "voice",
+   "calls60d": 24,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_challenge",
+   "operation": "generate",
+   "calls60d": 17,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_reflection",
+   "operation": "signal_chat_day",
+   "calls60d": 13,
+   "onClaude": 2,
+   "claudeUsd": 0.0006,
+   "claudeUsdPerCall": 0.0003,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_consolidation",
+   "operation": "weekly",
+   "calls60d": 11,
+   "onClaude": 1,
+   "claudeUsd": 0.0006,
+   "claudeUsdPerCall": 0.0006,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "chat_fast_path",
+   "operation": "classify",
+   "calls60d": 11,
+   "onClaude": 8,
+   "claudeUsd": 0.0003,
+   "claudeUsdPerCall": 3e-05,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "proactive_memoir",
+   "operation": "generate",
+   "calls60d": 10,
+   "onClaude": 1,
+   "claudeUsd": 0.0899,
+   "claudeUsdPerCall": 0.08992,
+   "claudeModels": "claude-opus-5-5"
+  },
+  {
+   "feature": "proactive_weekly_review",
+   "operation": "generate",
+   "calls60d": 9,
+   "onClaude": 1,
+   "claudeUsd": 0.0798,
+   "claudeUsdPerCall": 0.07981,
+   "claudeModels": "claude-opus-5-5"
+  },
+  {
+   "feature": "team_chat",
+   "operation": "open",
+   "calls60d": 9,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_profile",
+   "operation": "assemble",
+   "calls60d": 8,
+   "onClaude": 1,
+   "claudeUsd": 0.0219,
+   "claudeUsdPerCall": 0.02192,
+   "claudeModels": "claude-opus-5-5"
+  },
+  {
+   "feature": "boop_day_close",
+   "operation": "checkin_line",
+   "calls60d": 8,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_prediction",
+   "operation": "generate",
+   "calls60d": 8,
+   "onClaude": 1,
+   "claudeUsd": 0.0017,
+   "claudeUsdPerCall": 0.00172,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_recall",
+   "operation": "query_rewrite",
+   "calls60d": 7,
+   "onClaude": 1,
+   "claudeUsd": 0.0002,
+   "claudeUsdPerCall": 0.00015,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "character",
+   "operation": "szakertok-prediction",
+   "calls60d": 7,
+   "onClaude": 3,
+   "claudeUsd": 0.0019,
+   "claudeUsdPerCall": 0.00063,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "companion_graph",
+   "operation": "structure_edges",
+   "calls60d": 7,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "hydration",
+   "calls60d": 6,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "pantry_quick_add",
+   "operation": "estimate",
+   "calls60d": 5,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "character",
+   "operation": "szakertok-experiment",
+   "calls60d": 5,
+   "onClaude": 3,
+   "claudeUsd": 0.002,
+   "claudeUsdPerCall": 0.00065,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "sleep",
+   "calls60d": 5,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "boop_day_close",
+   "operation": "day_line",
+   "calls60d": 4,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "team_chat",
+   "operation": "resolve",
+   "calls60d": 4,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "weight",
+   "calls60d": 4,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "send",
+   "calls60d": 4,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_weekly",
+   "operation": "generate",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "advice",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_consolidation",
+   "operation": "monthly",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "proactive_feed",
+   "operation": "people",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "recipe_cooked",
+   "operation": "extract",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "recipe_cooked",
+   "operation": "match",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "recipe_workshop",
+   "operation": "turn",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "train_technique",
+   "operation": "refine",
+   "calls60d": 3,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "meso_review",
+   "operation": "generate",
+   "calls60d": 2,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "character",
+   "operation": "portrait",
+   "calls60d": 2,
+   "onClaude": 2,
+   "claudeUsd": 0.002,
+   "claudeUsdPerCall": 0.001,
+   "claudeModels": "claude-haiku-5-5"
+  },
+  {
+   "feature": "unknown",
+   "operation": null,
+   "calls60d": 1,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "train_meso_plan",
+   "operation": "generate",
+   "calls60d": 1,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  },
+  {
+   "feature": "companion_chat",
+   "operation": "photo_note",
+   "calls60d": 1,
+   "onClaude": 0,
+   "claudeUsd": 0.0,
+   "claudeUsdPerCall": 0.0,
+   "claudeModels": null
+  }
+ ]
+}

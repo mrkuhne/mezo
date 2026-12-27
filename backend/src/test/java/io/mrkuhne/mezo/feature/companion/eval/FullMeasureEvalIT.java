@@ -1,0 +1,205 @@
+package io.mrkuhne.mezo.feature.companion.eval;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecorder;
+import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.populator.UserPopulator;
+import io.mrkuhne.mezo.techcore.security.LlmActorContext;
+import java.math.BigDecimal;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Import;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * The full measurement (mezo-r36n9.534): every AI function the way production runs it (arm {@code PC}: production's
+ * model, effort and switches per function), on invented personas, on a pinned day. One JSON line per case in
+ * {@code target/eval/full-measure/<round>/<feature__operation>.jsonl}; {@code scripts/eval/full-measure.sh} wraps the
+ * run, copies the results out of {@code target/} and calls the judge and the report.
+ *
+ * <p>Opt-in, never in CI, never touches production data:
+ * {@code ./mvnw test -Dtest=FullMeasureEvalIT -Dmezo.excludedTestGroups= -Dmezo.test.use-testcontainers=true
+ * -Dmezo.eval.arm=PC -Dmezo.eval.phase=SMOKE -Dmezo.eval.round=s1 [-Dmezo.eval.area=chat,day]
+ * [-Dmezo.eval.feature=<key>] [-Dmezo.eval.half=tuning|held] [-Dmezo.eval.limit=3]}.
+ *
+ * <p>Each case gets a fresh user, the clock set to its day, its persona, one run, and then a wait until that user has
+ * made no model call for three seconds, so the function's background calls are captured and billed with it. Money is
+ * checked against the spend ledger BEFORE every case; a case that already succeeded in this round is skipped, so an
+ * interrupted round continues and paid results are never thrown away.
+ *
+ * <p>An error is recorded in the item, never thrown and never dropped. What fails the run: a successful call whose log
+ * row has no cost (a served model nobody priced), and a selection that matched no case.
+ */
+@Tag("eval")
+@EnabledIfSystemProperty(named = EvalArm.ARM_PROPERTY, matches = "PC.*")
+@ExtendWith(EvalApiKeyCondition.class)
+@Import({ModelComparePersonas.class, CapturingLlmCallRecorder.Wiring.class, FullMeasureAreas.class})
+@Timeout(value = 480, unit = TimeUnit.MINUTES)
+class FullMeasureEvalIT extends AbstractIntegrationTest {
+
+    private static final EvalArm ARM = EvalArm.fromSystemProperties();
+
+    @DynamicPropertySource
+    static void arm(DynamicPropertyRegistry registry) {
+        ARM.register(registry);
+    }
+
+    @Autowired private ObjectMapper json;
+    @Autowired private JdbcTemplate jdbc;
+    @Autowired @Qualifier("llmLogExecutor") private ThreadPoolTaskExecutor llmLogExecutor;
+    @Autowired(required = false) private ThreadPoolTaskExecutor applicationTaskExecutor;
+    @Autowired private ModelComparePersonas personas;
+    @Autowired private UserPopulator users;
+    @Autowired private LlmCallRecorder recorder;
+    @Autowired(required = false) private List<AreaCases> areas = List.of();
+
+    private final Set<String> unpriced = new TreeSet<>();
+    private int written;
+    private int skipped;
+
+    @Test
+    void measure_shouldRunEverySelectedCaseOnceAndBillIt() {
+        assertThat(ARM.production()).as("the full measurement runs on the production arm").isTrue();
+        assertThat(recorder).as("the capturing recorder wraps the real one").isInstanceOf(CapturingLlmCallRecorder.class);
+        CapturingLlmCallRecorder capture = (CapturingLlmCallRecorder) recorder;
+        ModelCompareMeter meter = new ModelCompareMeter(jdbc, llmLogExecutor, applicationTaskExecutor);
+        EvalLedger ledger = EvalLedger.open(ledgerFile(), EvalPhase.fromProperty());
+        Path dir = Path.of(System.getProperty("mezo.eval.output-root", "target/eval/full-measure"),
+            System.getProperty("mezo.eval.round", "dev"));
+        Set<String> wantAreas = csv("mezo.eval.area");
+        Set<String> wantFeatures = csv("mezo.eval.feature");
+        String wantHalf = System.getProperty("mezo.eval.half");
+        int limit = Integer.getInteger("mezo.eval.limit", Integer.MAX_VALUE);
+
+        EvalClock.install();
+        try {
+            for (AreaCases area : areas.stream().sorted(Comparator.comparing(AreaCases::area)).toList()) {
+                if (!wantAreas.isEmpty() && !wantAreas.contains(area.area())) {
+                    continue;
+                }
+                Map<String, Integer> selected = new HashMap<>();
+                for (EvalCase c : EvalCase.load(area.area())) {
+                    if (!area.features().contains(c.feature())) {
+                        throw new IllegalStateException("Case " + c.id() + " names " + c.feature() + ", which area "
+                            + area.area() + " cannot run: " + area.features());
+                    }
+                    if ((!wantFeatures.isEmpty() && !wantFeatures.contains(c.feature()))
+                        || (wantHalf != null && !wantHalf.equals(c.half()))
+                        || selected.merge(c.feature(), 1, Integer::sum) > limit) {
+                        continue;
+                    }
+                    String file = ModelCompareItem.fileOf(c.feature());
+                    if (ModelCompareItem.finishedIds(dir, file).contains(c.id())) {
+                        skipped++;
+                        continue;
+                    }
+                    ModelCompareItem item = measure(area, c, capture, meter, ledger);
+                    item.appendTo(dir, file);
+                    ModelCompareItem.stagesOf(area.stages(), c, item)
+                        .forEach(stage -> stage.appendTo(dir, ModelCompareItem.fileOf(stage.feature())));
+                    written++;
+                }
+            }
+        } finally {
+            EvalClock.reset();
+        }
+
+        assertThat(written + skipped).as("cases matched by area=%s feature=%s half=%s", wantAreas, wantFeatures, wantHalf)
+            .isPositive();
+        assertThat(unpriced).as("served model ids with a successful call but no cost in llm_log (pricing row missing)")
+            .isEmpty();
+    }
+
+    private ModelCompareItem measure(AreaCases area, EvalCase c, CapturingLlmCallRecorder capture,
+                                     ModelCompareMeter meter, EvalLedger ledger) {
+        ledger.requireRoom(c.feature(), 1);
+        UUID entry = ledger.begin(c.feature(), c.id(), ledger.estimate(c.feature()));
+        EvalClock.at(c.asOf());
+        UUID user = c.persona() == null ? users.createUser().getId() : personas.seed(c.persona(), c.asOf());
+
+        AreaCases.Result result = null;
+        String error = null;
+        long t0 = System.nanoTime();
+        try {
+            LlmActorContext.runAsCaptured(user, () -> area.prepare(c, user));
+            capture.awaitQuiet(user, Duration.ofMillis(500), Duration.ofSeconds(30), this::busy);
+            capture.forget(user);
+            t0 = System.nanoTime();
+            Object raw = LlmActorContext.runAsCaptured(user, () -> area.run(c, user));
+            result = raw instanceof AreaCases.Result r ? r : AreaCases.Result.of(raw);
+        } catch (RuntimeException e) {
+            error = e.getClass().getSimpleName() + ": " + e.getMessage();
+        }
+        long latencyMs = (System.nanoTime() - t0) / 1_000_000;
+
+        List<ModelCall> calls = capture.awaitQuiet(user, Duration.ofSeconds(3), Duration.ofMinutes(4), this::busy);
+        // the user is fresh, so "since the epoch" is exactly this case; the pinned clock makes a time window useless
+        var usage = meter.await(user, Instant.EPOCH, Duration.ofSeconds(calls.isEmpty() ? 2 : 20));
+        unpriced.addAll(usage.unpricedModels());
+        List<ModelCall> generation = calls.stream().filter(call -> !ModelCall.isEmbedding(call)).toList();
+        // no generation call and no cost: the case was free; calls without a cost keep the ledger's estimate
+        BigDecimal claudeUsd = usage.costUsd() != null ? usage.costUsd() : generation.isEmpty() ? BigDecimal.ZERO : null;
+        ledger.settle(entry, claudeUsd, usage.embeddingCostUsd() == null ? BigDecimal.ZERO : usage.embeddingCostUsd());
+
+        Object output = result == null ? null : result.output();
+        Map<String, Object> check = new LinkedHashMap<>(result == null || result.check() == null ? Map.of()
+            : result.check());
+        check.put("servedModels", usage.servedModels());
+        if (error == null) {
+            Boolean right = area.right(c, output);
+            if (right != null) {
+                check.put("right", right);
+            }
+        }
+        String text = output == null ? null : output instanceof String s ? s : json.writeValueAsString(output);
+        return ModelCompareItem.measured(ARM.id(), String.join("+", usage.servedModels()), c,
+            json.writeValueAsString(c.input()), text, error, latencyMs, usage.costUsd(), usage.calls(),
+            usage.cachedTokens(), check, result == null ? null : result.context(),
+            result == null ? null : result.lookups(), generation);
+    }
+
+    /** True while work that may still call a model, or still writes a call's log row, is running or queued. */
+    private boolean busy() {
+        for (ThreadPoolTaskExecutor pool : new ThreadPoolTaskExecutor[] {llmLogExecutor, applicationTaskExecutor}) {
+            if (pool != null && (pool.getActiveCount() > 0 || !pool.getThreadPoolExecutor().getQueue().isEmpty())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Outside {@code target/}, so a {@code clean} cannot erase what was spent. Maven runs from {@code backend/}. */
+    private static Path ledgerFile() {
+        return Path.of(System.getProperty("mezo.eval.ledger",
+            "../docs/superpowers/research/claude-compare/full-measure/ledger.jsonl"));
+    }
+
+    private static Set<String> csv(String property) {
+        String value = System.getProperty(property, "");
+        return Arrays.stream(value.split(",")).map(String::trim).filter(s -> !s.isEmpty()).collect(Collectors.toSet());
+    }
+}
