@@ -12,6 +12,9 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryHealthSecurityConfi
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryHealthSignalQuery;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
+import io.mrkuhne.mezo.api.dto.MessageResponse;
+import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
@@ -55,6 +58,7 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
     @Autowired private MemoryHealthService health;
     @Autowired private MemoryHealthSignalQuery query;
     @Autowired private ChatMemoryContextAdapter recall;
+    @Autowired private ChatService chat;
     @Autowired private RecallFallbackCounter fallbacks;
     @Autowired private MemoryItemPopulator memories;
     @Autowired private KnowledgeFactPopulator facts;
@@ -180,6 +184,23 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
         assertThat(payload.recalled()).isNull();
         assertThat(fallbacks.drain()).isEqualTo(1);
         assertThat(fallbacks.drain()).isZero();
+    }
+
+    /** The whole turn (classic path): the facts reach the prompt once, whether the recall or its fallback ran. */
+    @Test
+    void testChatTurn_shouldCarryTheFactsExactlyOnce_whenTheRecallThrows() {
+        UUID conversation = conversations.conversation(user).getId();
+        facts.fact(user, "Túrára mindig visz esőkabátot.", "life", 3);
+        doThrow(new IllegalArgumentException("recall down")).when(contextService).retrieveForServing(any());
+
+        // "ma" keeps the turn off the light chat gear, which skips the recall altogether
+        MessageResponse answer = chat.sendMessage(user, conversation,
+                SendMessageRequest.builder().content("Mit vigyek ma a túrára?").build());
+
+        assertThat(answer.getContent()).containsOnlyOnce("MEGERŐSÍTETT TÉNYEK")
+                .containsOnlyOnce("Túrára mindig visz esőkabátot.");
+        assertThat(answer.getDegraded()).isFalse();
+        assertThat(fallbacks.drain()).isEqualTo(1);
     }
 
     private static HttpHeaders token(String value) {

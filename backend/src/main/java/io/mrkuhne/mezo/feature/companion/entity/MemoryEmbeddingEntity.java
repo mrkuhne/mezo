@@ -28,9 +28,8 @@ import java.util.UUID;
  * behind tools); recall is thematic ("volt már ilyen nap"), never the source of facts (that is
  * the L3 knowledge_fact layer).
  *
- * <p>ANN search runs as native SQL in {@code MemoryEmbeddingRepository} — the {@code <=>}
- * cosine operator has no JPQL form, and {@code @SQLRestriction} does NOT apply there (native
- * queries filter {@code is_deleted} explicitly).
+ * <p>Nothing searches this table since Atlas 5.2a (the recall reads {@code memory_item} + {@code memory_vector});
+ * it is still written until 5.2b/5.2c. {@code @SQLRestriction} does NOT apply to the repository's native lookups.
  */
 @Getter
 @Setter

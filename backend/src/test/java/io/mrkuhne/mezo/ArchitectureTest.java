@@ -120,17 +120,14 @@ class ArchitectureTest {
     // ── Atlas 5.2a (mezo-r36n9.485.17) — one read path ──────────────────────────
 
     /**
-     * The classes that still keep the legacy {@code memory_embedding} table: its writer, the note catch-up and the
-     * character reply worker (the write side until Atlas 5.2b/5.2c), and the kind constants two sources share.
-     * Nothing that answers a question is here — a new entry needs a reason of the same kind. Raw SQL on the table is
+     * The classes that still keep the legacy {@code memory_embedding} table: its writer and the note catch-up (the
+     * write side until Atlas 5.2b/5.2c). The entity's {@code KIND_*} constants are inlined by the compiler, so
+     * reading one is no dependency. Nothing that answers a question is here — a new entry needs a reason of the same kind. Raw SQL on the table is
      * held by {@code LegacyMemoryTableSqlGuardTest}.
      */
     private static final Set<String> LEGACY_MEMORY_TABLE_KEEPERS = Set.of(
         "io.mrkuhne.mezo.feature.companion.embedding.MemoryEmbeddingWriter",
-        "io.mrkuhne.mezo.feature.companion.embedding.NoteEmbeddingCatchUp",
-        "io.mrkuhne.mezo.feature.companion.NarrativeNoteSource",
-        "io.mrkuhne.mezo.feature.character.service.CharacterReplyWorker",
-        "io.mrkuhne.mezo.feature.character.service.CharacterReplyMemorySource");
+        "io.mrkuhne.mezo.feature.companion.embedding.NoteEmbeddingCatchUp");
 
     /** No recall, prompt assembler or tool reads the legacy table: one store answers, {@code memory_item}. */
     @ArchTest

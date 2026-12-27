@@ -218,7 +218,7 @@ public class ChatService {
     private final ConversationService conversationService;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
     private final KnowledgeFactService knowledgeFactService;
-    /** Shared OLD/SHADOW/NEW boundary used identically by synchronous and streamed turns. */
+    /** The one memory boundary, used identically by synchronous and streamed turns. */
     private final ChatMemoryContextAdapter chatMemoryContextAdapter;
     /** mezo-1gim.8 — the [Karakter] dossier block; absent (null) unless CHARACTER_SWITCH + COMPANION_SWITCH are both on. */
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
@@ -841,7 +841,7 @@ public class ChatService {
         ChatMemoryPayload memory = askScope || depth == ContextDepth.NONE ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,
                         picture == null ? null : picture.recallableFactIds(detail), plan, embedding);
-        // the planned recall fits already; only the legacy fallback (its own block and the graph lines) is cut here
+        // the planned recall fits already; the cut is a guard, and the graph lines are empty since Atlas 5.2a
         String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
         String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
 

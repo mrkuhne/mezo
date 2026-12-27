@@ -319,8 +319,6 @@ public record CompanionProperties(
         @Min(1) @Max(10) int maxK,
         /** Raw-cosine-similarity floor — below it a match is noise, not a memory (0..1). */
         @DecimalMin("0.0") @DecimalMax("1.0") double minSimilarity,
-        /** ANN candidates fetched before decay re-ranking (recall quality vs query cost). */
-        @Min(1) @Max(100) int candidatePool,
         /** Per-memory render cap in the tool result (chars) — gist over full re-quote (token budget). */
         @Min(50) @Max(2000) int renderMaxChars
     ) {}

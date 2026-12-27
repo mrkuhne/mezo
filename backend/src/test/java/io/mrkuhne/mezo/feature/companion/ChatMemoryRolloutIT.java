@@ -142,8 +142,8 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
     private static void assertUnifiedPrompt(String echoed, String memoryContent) {
         String system = echoed.substring(echoed.indexOf("system=["), echoed.indexOf("] history=["));
         assertThat(system).contains("[Hosszú távú memória]", memoryContent);
-        // the retired recall's block, the graph block and the fact dump never join the unified context
-        assertThat(system).doesNotContain("[Emlékek]", GraphPromptAssembler.CONNECTIONS_HEADER, "MEGERŐSÍTETT TÉNYEK");
+        // the graph block and the fact dump never join the unified context (these users have no facts)
+        assertThat(system).doesNotContain(GraphPromptAssembler.CONNECTIONS_HEADER, "MEGERŐSÍTETT TÉNYEK");
     }
 
     private void assertStableDisclosure(MessageResponse response, UUID owner, MemoryItemEntity memory) {

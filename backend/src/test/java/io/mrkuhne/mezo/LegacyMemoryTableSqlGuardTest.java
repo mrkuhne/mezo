@@ -13,13 +13,14 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Atlas 5.2a (mezo-r36n9.485.17): one store answers. {@code ArchitectureTest} fences the legacy repository and
- * entity; this holds what ArchUnit cannot see — SQL text. Only the two files below may name {@code memory_embedding}
- * after a {@code from} / {@code join}: the repository's own idempotence lookup, and the forget cleanup's delete.
+ * entity; this holds what ArchUnit cannot see — query text. Only the two files below may name the table (or, in JPQL, the
+ * entity) after a {@code from} / {@code join}: the repository's own lookups, and the forget cleanup's delete.
  */
 class LegacyMemoryTableSqlGuardTest {
 
     private static final Pattern READS_THE_TABLE =
-            Pattern.compile("\\b(from|join)\\s+memory_embedding\\b", Pattern.CASE_INSENSITIVE);
+            Pattern.compile("\\b(from|join)\\s+(?:public\\.)?(memory_embedding|MemoryEmbeddingEntity)\\b",
+                    Pattern.CASE_INSENSITIVE);
     private static final Set<String> ALLOWED = Set.of("MemoryEmbeddingRepository.java", "ForgetPropagationQuery.java");
 
     @Test

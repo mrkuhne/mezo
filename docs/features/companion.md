@@ -7185,8 +7185,7 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   `k` arg.
 - `mezo.companion.recall.min-similarity` = **0.25** (0..1) — raw-cosine floor; below it a match
   is noise, not a memory.
-- `mezo.companion.recall.candidate-pool` = **20** (`@Min(1) @Max(100)`) — ANN candidates fetched
-  before the decay re-rank.
+- `mezo.companion.recall.candidate-pool` — removed in Atlas 5.2a: its only reader was the retired ambient recall.
 - `mezo.companion.recall.render-max-chars` = **300** (`@Min(50) @Max(2000)`) — per-memory render
   cap in the tool result (gist over full re-quote; token budget). The W3.1 ambient block that also reused it was
   retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`).

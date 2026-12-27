@@ -15,7 +15,7 @@ import java.util.regex.Pattern;
  * Atlas 4.1 (mezo-r36n9.485.12): the character budget of one chat request, and what gives way when it is over. Pure:
  * lengths and texts in, lengths and texts out.
  *
- * <p>Order of giving way: the graph lines (legacy fallback only), the picture's detail, the recall's tail, the stored
+ * <p>Order of giving way: the graph lines (empty since Atlas 5.2a), the picture's detail, the recall's tail, the stored
  * tool data of older messages, then the oldest messages. Never: the voice and the rules, what he said about himself,
  * the forget / remember / pause notes, the day block, the question, and the last {@code keepMessages} messages.
  */
