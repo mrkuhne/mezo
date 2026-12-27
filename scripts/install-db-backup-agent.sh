@@ -34,5 +34,5 @@ launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 launchctl bootstrap "$DOMAIN" "$TARGET"
 launchctl print "$DOMAIN/$LABEL" >/dev/null || { echo "FAIL: the agent did not load"; exit 1; }
 
-echo "OK: $LABEL loaded, daily 09:15 -> $SCRIPT"
+echo "OK: $LABEL loaded, hourly at :15 until today's dump exists -> $SCRIPT"
 echo "    log: /tmp/$LABEL.log · run now: launchctl kickstart $DOMAIN/$LABEL"

@@ -357,7 +357,8 @@ A fresh cluster can be rebuilt by re-bootstrapping ArgoCD pointed at this repo.
      read the last Job's log: `kubectl logs -n mezo job/<newest postgres-backup-...>`.
      Manual run: `kubectl create job -n mezo --from=cronjob/postgres-backup pg-backup-manual`.
   2. **Offsite (admin Mac):** `scripts/backup-live-db.sh` (launchd agent
-     `com.mezo.db-backup`, daily 09:15, runs on wake if the Mac slept through it) streams a
+     `com.mezo.db-backup`, hourly at :15 until that day's dump exists, runs on wake if the Mac
+     slept through it; `mezo-b4s1y`) streams a
      fresh dump over Tailscale into `~/MrKuhne/mezo-live-backups/` (30-copy rotation) and
      refreshes the sealed-secrets sealing-key export. Log: `/tmp/com.mezo.db-backup.log`.
      **The agent lives on one Mac, not in the cluster:** on a new admin Mac, and after every

@@ -8,8 +8,9 @@
 # (30-copy rotation) and also refreshes the sealed-secrets SEALING KEY export —
 # the one secret a cluster rebuild cannot recreate (runbook §6).
 #
-# Scheduled by launchd: scripts/com.mezo.db-backup.plist (daily; if the Mac was
-# asleep at the scheduled time, launchd fires it on wake). The agent runs a COPY
+# Scheduled by launchd: scripts/com.mezo.db-backup.plist (hourly at :15 with
+# --if-missing-today, so it pulls once a day and retries hourly until it has;
+# if the Mac was asleep at the scheduled time, launchd fires it on wake). The agent runs a COPY
 # of this file outside the repo: after changing it, and on a new Mac, run
 # scripts/install-db-backup-agent.sh. Run manually any time.
 # =============================================================================
@@ -21,6 +22,14 @@ KEEP=30
 STAMP=$(date +%F-%H%M)
 
 mkdir -p "$DEST"
+
+# The launchd agent fires every hour with --if-missing-today: one verified dump a day, and a
+# morning without network (Mac asleep, Tailscale down) is retried the next hour instead of the
+# next day (mezo-b4s1y). Silent, so the log is not filled with 23 skip lines a day.
+if [ "${1:-}" = "--if-missing-today" ] && ls "$DEST"/mezo-"$(date +%F)"-*.dump >/dev/null 2>&1; then
+  exit 0
+fi
+
 echo "[$(date '+%F %T')] mezo live backup starting -> $DEST"
 
 # 1. Fresh logical dump, custom format (pg_restore-able), streamed over Tailscale.
@@ -40,13 +49,12 @@ fetch_verified() {  # $1 = command run in the pod, its stdout is the payload · 
   exec 9> "$tmp/ack"                      # holds the pod's stdin open
   while kill -0 "$pid" 2>/dev/null; do
     sleep 2
-    want=$(grep -Eo '^[0-9a-f]{64}' "$tmp/err" | head -1 || true)
-    [ -n "$want" ] || continue            # the pod is still writing
+    want=$(grep -Eo '^[0-9a-f]{64}' "$tmp/err" | head -1 || true)   # empty while the pod still writes
     size=$(stat -f %z "$out")
-    if [ "$size" = "$last" ]; then
-      [ "$(shasum -a 256 "$out" | cut -d' ' -f1)" = "$want" ] && break
-      idle=$((idle + 2)); [ "$idle" -lt 120 ] || break   # nothing arrived for 2 minutes
-    else idle=0; last=$size; fi
+    if [ "$size" != "$last" ]; then idle=0; last=$size; continue; fi
+    [ -n "$want" ] && [ "$(shasum -a 256 "$out" | cut -d' ' -f1)" = "$want" ] && break
+    idle=$((idle + 2))
+    [ "$idle" -lt 300 ] || { kill "$pid" 2>/dev/null || true; break; }   # no byte for 5 minutes
   done
   exec 9>&-                               # release the pod
   wait "$pid" 2>/dev/null || true
