@@ -104,7 +104,7 @@ struct VilagosShell: View {
         let ledger = ritmus.map { $0.ledger.ledger(for: $0.today) }
         return [evad?.overview?.menu?.status ?? "-", evad?.overview?.menu?.weekStart ?? "-",
                 "\(aHetedStore?.cardOpen ?? false)", "\(ledger?.checkIns.count ?? -1)", "\(ledger?.close != nil)",
-                "\(suly?.snapshot?.logs.count ?? -1)", "\(testadatok?.card?.minWeighInDays ?? 0)", tabRaw].joined(separator: "|")
+                "\(suly?.snapshot?.logs.count ?? -1)", "\(testadatok?.card?.minWeighInDays ?? 0)", "\(ritmus?.weightTick ?? 0)", tabRaw].joined(separator: "|")
     }
 
     private func refreshBell() async {
