@@ -32,10 +32,8 @@ public final class EvalProductionArm {
 
     private static final List<String> PREFIXES = List.of("MEZO_ATLAS_", "MEZO_MEMORY_", "MEZO_COMPANION_",
         "MEZO_FEATURE_");
-    // MEZO_MEMORY_SERVING_MODE: no longer read (Atlas 5.2a); it leaves the deployment, and this list, in the commit
-    // after the 5.2a image is live
     private static final List<String> NEVER = List.of("CRON", "CREDIT", "MAIL", "REEMBEDDING", "KEY", "SECRET",
-        "PASSWORD", "TOKEN", "MEZO_MEMORY_SERVING_MODE");
+        "PASSWORD", "TOKEN");
 
     /** Production's value for keys the test profile overrides directly (application.yml defaults, 2026-12-26). */
     private static final Map<String, String> UNDO_THE_TEST_PROFILE = Map.of(

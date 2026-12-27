@@ -31,9 +31,8 @@
 | 5.2b | next | the write path moves behind the switch `single-store` | set the switch off |
 | 5.2c | after the soak | `memory_embedding` is dropped | |
 
-`MEZO_MEMORY_SERVING_MODE` is no longer read. It stays in `k8s/backend/deployment.yaml` for one release and is removed
-in a follow-up commit once the new image is live: an env change lands on the old image first, and that would fall back
-to `SHADOW`.
+`MEZO_MEMORY_SERVING_MODE` is gone. It left `k8s/backend/deployment.yaml` in a second push, after the 5.2a image was
+live: an env change lands on the old image first, and that would have fallen back to `SHADOW`.
 
 ## Migrations
 
