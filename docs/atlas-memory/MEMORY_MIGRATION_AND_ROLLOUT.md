@@ -29,11 +29,14 @@
 | Step | State | What | Rollback |
 |---|---|---|---|
 | 5.2a | done 2026-12-27 (`mezo-r36n9.485.17`) | one read path: the legacy chat recall, `serving-mode` and `ambient-recall.*` are removed; no switch. Production had run the unified recall since 2026-09-17 with the sensitivity gate on, so the removed code could not run there. `memory_embedding` is still written | revert |
-| 5.2b | merged 2026-12-27 (`mezo-r36n9.485.39`), **switch off in production** | one write path behind `single-store`: no `memory_embedding` row is written or refreshed; removals and forgets still clear both stores | set the switch off: the two-store write resumes, a legacy row is refreshed by its source's next write or nightly sweep; nothing answers from the legacy table either way |
+| 5.2b | merged 2026-12-27 (`mezo-r36n9.485.39`), **switch off in production** | one write path behind `single-store`: no `memory_embedding` row is written or refreshed; removals and forgets still clear both stores | set the switch off: the two-store write resumes and nothing answers from the legacy table either way. What switching back costs: the turns of the last 7 days and the notes written meanwhile are embedded once more into the legacy table (the nightly self-heals, up to 200 notes a night); journal, gratitude, decision and reflection units written meanwhile get a legacy row only on their next edit (no nightly legacy sweep for them); and a source written meanwhile and deleted after the switch-off has no legacy row to delete, so its memory is suppressed by the nightly orphan sweep (hidden from recall by the visibility rule until then) |
 | 5.2c | after the soak | `memory_embedding` is dropped | |
 
 `MEZO_MEMORY_SERVING_MODE` is gone. It left `k8s/backend/deployment.yaml` in a second push, after the 5.2a image was
 live: an env change lands on the old image first, and that would have fallen back to `SHADOW`.
+
+With `single-store` on, the embedding cost rows of a memory write carry the operation `document_chunk` (the
+projection's label) instead of `document` (the legacy writer's); the feature label `embed_memory` is the same.
 
 ## Migrations
 

@@ -41,8 +41,10 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > a call would be spent). The self-heals read the same store: `findUnembeddedTurnIds` (a turn with no item in any
 > state) and `NoteEmbeddingCatchUp` (first chunk of the active item against the live note). A removal still covers
 > both stores while the table exists: a deleted source, a replaced or retired day and a forgotten source lose their
-> legacy row too (`ForgetPropagationQuery.dropLegacyRowsOfSuppressedSources` runs in the forget). Off = two stores,
-> unchanged. The table goes in 5.2c, after the soak.
+> legacy row too (`ForgetPropagationQuery.dropLegacyRowsOfSuppressedSources` runs in the forget); a forgotten source's
+> `memory_item` stays suppressed and unrecallable, as before. Two saves of one new source are put in order by a
+> per-source advisory lock (`MemoryItemRepository.lockSource`, taken in `MemoryProjectionWriter.upsert`), the part the
+> legacy row's unique key used to play. Off = two stores, unchanged. The table goes in 5.2c, after the soak.
 
 > **2026-12-27 — Atlas 5.2a: one read path (`mezo-r36n9.485.17`, no switch).** The legacy chat recall is
 > gone: the OLD/SHADOW/NEW `serving-mode`, `MemoryShadowRunner`, `PromptMemoryAssembler`,
