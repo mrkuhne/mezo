@@ -249,7 +249,7 @@ class OpenAiCompanionLlmOptionsTest {
         CompanionProperties properties = new CompanionProperties(
             new Llm(LlmProvider.OPENAI, gemini, openai, openai, Map.of()),
             null, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null, null, null,
+            null, null,
             new CompanionProperties.Turn(true,
                 new CompanionProperties.Turn.Gear(true),
                 new CompanionProperties.Turn.Planner(1),

@@ -49,7 +49,6 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.conversation.enabled=true",
     "mezo.companion.extraction.enabled=true",
     "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000",
-    "mezo.companion.memory-platform.serving-mode=NEW",
     // Atlas 3.2: the nightly job is a bean here so a scenario's "night" runs the real job (driven by hand, never by cron)
     "mezo.techcore.cron.daily-summary-job.enabled=true"
 })

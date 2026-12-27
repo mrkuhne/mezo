@@ -26,9 +26,9 @@ import java.util.UUID;
  * {@code (created_by, granularity, period_start)} — {@code period_start} is the ISO Monday for a
  * week and the first of the month for a month, so a period can never be summarized twice.
  *
- * <p>The ladder SHADOWS the fine-grained memory in ambient recall, it never deletes it: the daily
- * rows and their vectors stay in the store untouched (spec §12), and {@code PromptMemoryAssembler}
- * simply stops asking for daily hits older than the coverage cutoff.
+ * <p>The ladder never deletes the fine-grained memory: the daily rows and their vectors stay in the store
+ * untouched (spec §12). The recall that preferred a rung over its old days was retired in Atlas 5.2a; daily,
+ * weekly and monthly summaries now compete as ordinary memory items.
  */
 @Getter
 @Setter

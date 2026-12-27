@@ -4,7 +4,6 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.dto.PreparedMemoryQuery;
 import io.mrkuhne.mezo.feature.companion.memory.dto.QueryMode;
-import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryRetrievalResultEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryRetrievalRunEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.ScoreBreakdownEnvelope;
@@ -32,6 +31,12 @@ import org.springframework.transaction.annotation.Transactional;
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class MemoryRetrievalAuditWriter {
 
+    /**
+     * The only value written since Atlas 5.2a: one recall serves. The column and its CHECK (OLD / SHADOW / NEW)
+     * stay for the rows of the rollout months.
+     */
+    static final String SERVING_MODE = "NEW";
+
     private final MemoryRetrievalRunRepository runRepository;
     private final MemoryRetrievalResultRepository resultRepository;
 
@@ -46,7 +51,7 @@ public class MemoryRetrievalAuditWriter {
         run.setRewrittenQuery(rewrittenQuery(command.query()));
         run.setEmbeddingVersion(command.embeddingVersion());
         run.setShadowEmbeddingVersion(command.shadowEmbeddingVersion());
-        run.setServingMode(command.servingMode().name());
+        run.setServingMode(SERVING_MODE);
         run.setDurationMs(command.durationMs());
         run.setRetrieverTrace(command.retrieverTrace());
         run.setErrorCode(command.errorCode());
@@ -114,7 +119,6 @@ public class MemoryRetrievalAuditWriter {
             PreparedMemoryQuery query,
             String embeddingVersion,
             String shadowEmbeddingVersion,
-            RetrievalServingMode servingMode,
             long durationMs,
             Map<String, Object> retrieverTrace,
             String errorCode,

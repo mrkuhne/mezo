@@ -21,10 +21,10 @@ final class CompanionPropertiesFixtures {
             new CompanionProperties.Turn.Replan(1),
             new CompanionProperties.Turn.Provenance(90, "0 50 3 * * *"));
         // tools (4th component) mirrors application.yml's companion.tools block; the remaining
-        // 17 nulls + interventions + turn make up the 20 components of CompanionProperties.
+        // 16 nulls + interventions + turn make up the 19 components of CompanionProperties.
         CompanionProperties.Tools tools = new CompanionProperties.Tools(15, 30, 26, 10);
         return new CompanionProperties(null, null, null, tools, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null, java.util.List.of(), turn);
+            null, null, null, null, null, null, null, java.util.List.of(), turn);
     }
 
     /** Only {@code tools().maxCallsPerTurn()} is meaningful — for {@code ChatService.capToRemainingBudget}
@@ -32,7 +32,7 @@ final class CompanionPropertiesFixtures {
     static CompanionProperties withMaxCallsPerTurn(int maxCallsPerTurn) {
         CompanionProperties.Tools tools = new CompanionProperties.Tools(maxCallsPerTurn, 30, 26, 10);
         return new CompanionProperties(null, null, null, tools, null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null, java.util.List.of(), null);
+            null, null, null, null, null, null, null, java.util.List.of(), null);
     }
 
     static CompanionProperties withExecutor(int parallelism, long stepTimeoutMs) {
@@ -45,6 +45,6 @@ final class CompanionPropertiesFixtures {
             new CompanionProperties.Turn.Provenance(90, "0 50 3 * * *"));
         return new CompanionProperties(null, null, null, new CompanionProperties.Tools(15, 30, 26, 10),
             null, null, null, null, null, null,
-            null, null, null, null, null, null, null, null, java.util.List.of(), turn);
+            null, null, null, null, null, null, null, java.util.List.of(), turn);
     }
 }

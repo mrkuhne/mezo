@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion;
 
+import static io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator.axisVector;
 import io.mrkuhne.mezo.api.dto.ConversationRenameRequest;
 import io.mrkuhne.mezo.api.dto.ConversationResponse;
 import io.mrkuhne.mezo.api.dto.DayContextResponse;
@@ -8,10 +9,11 @@ import io.mrkuhne.mezo.api.dto.RecalledMemory;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
-import io.mrkuhne.mezo.feature.companion.entity.MemoryEmbeddingEntity;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
+import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
-import io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator;
+import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -30,7 +32,7 @@ class CompanionApiIT extends ApiIntegrationTest {
 
     private static final String CONVERSATION_URI = "/api/companion/conversation";
 
-    @Autowired private MemoryEmbeddingPopulator memoryEmbeddingPopulator;
+    @Autowired private MemoryItemPopulator memoryPopulator;
     @Autowired private AppUserRepository appUserRepository;
     @Autowired private OwnerProperties ownerProperties;
 
@@ -119,9 +121,7 @@ class CompanionApiIT extends ApiIntegrationTest {
     @Test
     void testListMessages_shouldReturnPersistedRecalledMemories_whenTurnRecalledMemories() {
         LocalDate memoryDay = LocalDate.now().minusDays(3);
-        memoryEmbeddingPopulator.embedding(ownerId(), MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY,
-                UUID.randomUUID(), "futás után jobban aludtam", memoryDay,
-                MemoryEmbeddingPopulator.axisVector(0));
+        memory(ownerId(), "futás után jobban aludtam", memoryDay);
         ConversationResponse conversation = postForBody(
                 CONVERSATION_URI, null, ownerAuthHeaders(), HttpStatus.CREATED, ConversationResponse.class);
 
@@ -132,7 +132,7 @@ class CompanionApiIT extends ApiIntegrationTest {
 
         assertThat(answer.getRecalled()).extracting(RecalledMemory::getOccurredOn, RecalledMemory::getKind,
                         RecalledMemory::getLabel, RecalledMemory::getGist)
-                .containsExactly(tuple(memoryDay, MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY,
+                .containsExactly(tuple(memoryDay, "journal_entry",
                         "napló", "futás után jobban aludtam"));
 
         List<MessageResponse> messages = getForList(
@@ -239,5 +239,11 @@ class CompanionApiIT extends ApiIntegrationTest {
                 ownerAuthHeaders(), HttpStatus.NOT_FOUND, String.class);
 
         assertHasRequestError(body, "RESOURCE_NOT_FOUND");
+    }
+
+    private void memory(UUID owner, String content, LocalDate day) {
+        MemoryItemEntity item = memoryPopulator.item(owner, "journal_entry", UUID.randomUUID(), "napló", content,
+                day, new String[0], new String[0], MemoryProvenanceEnvelope.empty());
+        memoryPopulator.vector(item, "gemini-embedding-001-768-v1", axisVector(0));
     }
 }

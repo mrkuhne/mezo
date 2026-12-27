@@ -104,7 +104,7 @@ class OpenAiEmbeddingAdapterTest {
 
     private static CompanionProperties properties() {
         return new CompanionProperties(null, null, null, null, null, null, null,
-            new CompanionProperties.Embedding("openai", EMBED_MODEL, false, 2_000, true, 80, 200), null, null, null, null, null, null, null, null, null, null, null,
+            new CompanionProperties.Embedding("openai", EMBED_MODEL, false, 2_000, true, 80, 200), null, null, null, null, null, null, null, null, null, null,
             new CompanionProperties.Turn(true,
                 new CompanionProperties.Turn.Gear(true),
                 new CompanionProperties.Turn.Planner(1),

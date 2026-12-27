@@ -39,7 +39,7 @@ import org.springframework.test.context.TestPropertySource;
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
-    "mezo.companion.memory-platform.serving-mode=OLD", "mezo.feature.companion.enabled=true",
+    "mezo.feature.companion.enabled=true",
     "mezo.feature.proactive.enabled=true", "mezo.feature.character.enabled=true",
     "mezo.character.council-debate.cross-talk=false", "mezo.character.szakertok.min-covered-days=4"})
 @Import({CharacterCases.class, ModelComparePersonas.class, CharacterCasesTest.ContextNoting.class})

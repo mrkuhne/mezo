@@ -14,7 +14,6 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContextItem;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.dto.PreparedMemoryQuery;
-import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryRetrievalRunRepository;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
@@ -57,7 +56,6 @@ import tools.jackson.databind.ObjectMapper;
 @TestPropertySource(properties = {
         "mezo.companion.conversation.enabled=true",
         "mezo.companion.advisors.enabled=false",
-        "mezo.companion.memory-platform.serving-mode=NEW"
 })
 class CompletePersonalContextEvalIT extends AbstractIntegrationTest {
     private static final EvalTarget TARGET = EvalTarget.fromSystemProperties();
@@ -229,7 +227,7 @@ class CompletePersonalContextEvalIT extends AbstractIntegrationTest {
             var result = LlmActorContext.runAsCaptured(user, () -> memory.retrieveDetailed(
                     new MemoryRequest(user, ConsumerPolicy.CHAT_AMBIENT, question, history,
                             LocalDate.now(), 1200, conversation, false),
-                    MemoryContextService.RetrieveOptions.audited(RetrievalServingMode.NEW)));
+                    MemoryContextService.RetrieveOptions.audited()));
             return new Probe(question, result.query(), result.context().items(), result.runId(),
                     result.retrieverTrace(), System.currentTimeMillis() - started, result.errorCode());
         } catch (RuntimeException failure) {

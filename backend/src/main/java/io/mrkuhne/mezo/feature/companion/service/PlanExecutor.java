@@ -37,7 +37,7 @@ import tools.jackson.databind.ObjectMapper;
  * a provider embedding call. That call runs on an {@code applicationTaskExecutor} pool thread,
  * where {@link LlmActorContext#capture()} resolves null: the actor is captured ONCE on the
  * submitting thread before the submit loop and re-bound inside each task with
- * {@link LlmActorContext#runAsCaptured}, mirroring {@code MemoryShadowRunner} /
+ * {@link LlmActorContext#runAsCaptured}, mirroring
  * {@code MemoryQueryEmbedder}, so the downstream {@code llm_log} row books against the right user
  * instead of silently against nobody.
  *

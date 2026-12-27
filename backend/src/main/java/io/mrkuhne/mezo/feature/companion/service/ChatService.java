@@ -218,7 +218,7 @@ public class ChatService {
     private final ConversationService conversationService;
     private final ContextSnapshotAssembler contextSnapshotAssembler;
     private final KnowledgeFactService knowledgeFactService;
-    /** Shared OLD/SHADOW/NEW boundary used identically by synchronous and streamed turns. */
+    /** The one memory boundary, used identically by synchronous and streamed turns. */
     private final ChatMemoryContextAdapter chatMemoryContextAdapter;
     /** mezo-1gim.8 — the [Karakter] dossier block; absent (null) unless CHARACTER_SWITCH + COMPANION_SWITCH are both on. */
     private final ObjectProvider<CharacterPromptSource> characterPromptSource;
@@ -795,13 +795,16 @@ public class ChatService {
                                     + blocks), people, stable, history, null);
         }
         TurnGear gear = turnGearRouter.route(userContent);
-        ChatMemoryPayload memory = gear == TurnGear.CHAT || askScope
-                ? ChatMemoryPayload.empty()
-                : chatMemoryContextAdapter.resolve(
-                        userId, conversation.getId(), userContent, history, today);
+        boolean recalls = gear != TurnGear.CHAT && !askScope;
+        ChatMemoryPayload memory = recalls
+                ? chatMemoryContextAdapter.resolve(userId, conversation.getId(), userContent, history, today)
+                : ChatMemoryPayload.empty();
+        // Atlas 5.2a: the recall brings memories, never the fact dump (the retired recall used to bring both), so
+        // this path renders the facts the question opens itself — the conversation path has them in its stable half
+        String facts = recalls ? knowledgeFactService.renderPromptBlock(userId, areas) : "";
         String turnContext = gear == TurnGear.CHAT
                 ? chatGearContext(userId, conversation, today, blocks)
-                : turnContext(userId, conversation, today, memory.factsBlock(),
+                : turnContext(userId, conversation, today, facts,
                         memory.memoriesBlock(), memory.graphBlock(), blocks, areas);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
                 history, null);
@@ -838,7 +841,7 @@ public class ChatService {
         ChatMemoryPayload memory = askScope || depth == ContextDepth.NONE ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,
                         picture == null ? null : picture.recallableFactIds(detail), plan, embedding);
-        // the planned recall fits already; only the legacy fallback (its own block and the graph lines) is cut here
+        // the planned recall fits already; the cut is a guard, and the graph lines are empty since Atlas 5.2a
         String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
         String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
 

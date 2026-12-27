@@ -78,7 +78,6 @@ import org.springframework.test.context.TestPropertySource;
     "MEZO_COMPANION_EMBEDDING_MODEL=text-embedding-3-small",
     "MEZO_MEMORY_EMBEDDING_PROVIDER=openai",
     "MEZO_MEMORY_EMBEDDING_VERSION=openai-text-embedding-3-small-768-v1",
-    "mezo.companion.memory-platform.serving-mode=NEW",
     // paid run 2 (end of phase 2, mezo-r36n9.485.7): every phase-1 and phase-2 switch, as production would run them
     "mezo.companion.atlas.current-rule=true",
     "mezo.companion.atlas.supersede-on-correction=true",

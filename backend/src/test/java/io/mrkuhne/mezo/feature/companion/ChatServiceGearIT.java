@@ -49,7 +49,7 @@ class ChatServiceGearIT extends AbstractIntegrationTest {
         // The voice survives; the expensive volatile blocks do not.
         assertThat(answer).contains("Te vagy a mezo");
         assertThat(answer).doesNotContain("AKTUÁLIS ÁLLAPOT");
-        assertThat(answer).doesNotContain("[Emlékek]");
+        assertThat(answer).doesNotContain("[Hosszú távú memória]");
         assertThat(answer).doesNotContain("[Összefüggések]");
     }
 

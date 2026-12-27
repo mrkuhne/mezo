@@ -1,6 +1,6 @@
 # Atlas memória — data model
 
-> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2, 3.3 and 5.2 extend it. Describes the
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2, 3.3 and 5.2 extend it (5.2a, 2026-12-27, made the read path single). Describes the
 > memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
 > [`docs/features/companion.md`](../features/companion.md).
 
@@ -21,6 +21,17 @@ chat turn ──extract──▶ learned_fact (candidate) ──accept/refine─
 
 **Existing rows are not touched.** The 92 production facts keep `valid_from = NULL`, which the rule reads as „since
 unknown” = current. No backfill in phase 1.
+
+## The two narrative stores (5.2a, `mezo-r36n9.485.17`, 2026-12-27)
+
+| Table | Written | Read to answer a question |
+|---|---|---|
+| `memory_item` + `memory_vector` | projected from the legacy write (`MemoryProjectionEvent`) | yes, the only recall |
+| `memory_embedding` (legacy) | yes: `MemoryEmbeddingWriter` is the only writer and the only publisher of the projection event; idempotency, edit detection, revive and delete key on its row | no, since 5.2a |
+
+`memory_retrieval_run.serving_mode` keeps its column and check (`OLD` / `SHADOW` / `NEW`); the writer now always writes
+`NEW`, old rows keep their value. Next: 5.2b moves the write path behind the switch `single-store`; 5.2c drops
+`memory_embedding` after a soak.
 
 ## The current rule (`CurrentFactRule`)
 

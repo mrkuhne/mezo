@@ -16,14 +16,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 
 /**
  * Deliberately NOT {@code @Transactional} — the streamed path runs prepareTurn and completeTurn in
  * separate transactions through the proxy, exactly as {@code ChatStreamServiceIT} documents.
  */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = "mezo.companion.memory-platform.serving-mode=OLD")
 class ChatStreamServiceGearIT extends AbstractIntegrationTest {
 
     @Autowired private ChatStreamService chatStreamService;

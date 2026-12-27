@@ -42,7 +42,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     "mezo.feature.companion.enabled=true",
     "mezo.feature.knowledge-graph.enabled=true",
     "mezo.companion.conversation.enabled=true",
-    "mezo.companion.memory-platform.serving-mode=NEW",
     "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000"
 })
 class FastRecallTurnOffIT extends AbstractIntegrationTest {

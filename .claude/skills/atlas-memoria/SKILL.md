@@ -61,7 +61,7 @@ phase (the phase plan). Everything here was set by him on 2026-12-14; do not re-
 | | 4.3 Tömörítés | `.485.14` | compaction beyond the 80-message window |
 | | 4.4 Gyorsítás + reranker | `.485.15` | lexical timeout fix, adaptive depth, reranker only if eval proves gain |
 | 5 Éles működés | 5.1 Megfigyelés | `.485.16` | hourly memory health check, status endpoint, outside watcher (done 2026-12-27) |
-| | 5.2a Egy olvasási út | `.485.17` | remove OLD/SHADOW serving and the legacy recall, no switch |
+| | 5.2a Egy olvasási út | `.485.17` | remove OLD/SHADOW serving and the legacy recall, no switch (done 2026-12-27) |
 | | 5.2b Egy írási út | `.485.39` | writes behind `single-store`; then the phase review |
 | | 5.3 Rendrakás | `.485.40` | residual fixes during the soak |
 | | 5.2c + zárás | `.485.41` | drop `memory_embedding` after the soak, paid run 3, final report |
@@ -159,9 +159,9 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 
 ## Traps (paid for already)
 
-- **Prod differs from the code defaults:** `MEZO_MEMORY_SERVING_MODE=NEW` (code default SHADOW), OpenAI chat +
-  `text-embedding-3-small` 768 dims (code defaults Gemini). Check `k8s/backend/deployment.yaml` before reasoning about
-  "what prod does".
+- **Prod differs from the code defaults:** OpenAI chat + `text-embedding-3-small` 768 dims (code defaults Gemini).
+  Check `k8s/backend/deployment.yaml` before reasoning about "what prod does". There is one recall since 5.2a: no
+  serving mode to check any more.
 - **Mixed embedding generations** in `memory_vector` (gemini + openai rows). Never compare across generations; the
   legacy fallback path is where that leaks.
 - Temporal columns already exist but are never written — 1.2 is mostly wiring, not new schema.
@@ -227,4 +227,10 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   in the cloud, then merge locally as usual (5.1: 11 998 tests in about 40 minutes).
 - A script that can post to GitHub is tried with a stubbed `gh` on `PATH`, never against the real repository: a local
   trial with the wrong dry-run value opened two false-alarm issues (5.1).
+- An env entry that the OLD image still needs is removed in a second push, after the new image is live: the env of a
+  push lands minutes before its image, and the old image falls back to its code default in between (5.2a).
+- GitHub starts this repository's scheduled workflows hours late, sometimes never: a watcher needs many slots (hourly)
+  and its own throttle, and "the schedule ran" is checked with `gh run list --event schedule` (5.2a).
+- A positional settings record that loses a component breaks every test constructor by one `null`: count the
+  arguments (`CompanionProperties`, `MemoryPlatformProperties`) (5.2a).
 - Add new traps here (short, one line each) when a slice pays for one.

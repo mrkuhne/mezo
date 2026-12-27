@@ -492,10 +492,10 @@ class ChatServiceIT extends AbstractIntegrationTest {
     /**
      * The seedless half of the W3.1 coverage — a message with nothing to recall changes nothing.
      * The seed-dependent ambient tests live in {@link ChatServiceAmbientRecallIT}: they assert that
-     * the turn COMMITS (both message rows on disk after a failed ANN statement, the Memory refs on
+     * the turn COMMITS (both message rows on disk after a failed dense statement, the source refs on
      * the persisted row), which a {@code @Transactional} test — always rolled back — cannot observe.
-     * Visibility is not the reason: the ANN query runs on the caller's own connection and does see
-     * uncommitted test-transaction rows.
+     * The recall's retriever workers run on their own connections, so they would not see
+     * uncommitted test-transaction rows either.
      */
     @Test
     void testSendMessage_shouldOmitMemoriesBlock_whenNothingSimilar() {
@@ -504,7 +504,7 @@ class ChatServiceIT extends AbstractIntegrationTest {
 
         MessageResponse answer = chatService.sendMessage(userId, conversation.getId(), request("szia, mi volt ma?"));
 
-        assertThat(answer.getContent()).doesNotContain("[Emlékek]");
+        assertThat(answer.getContent()).doesNotContain("[Hosszú távú memória]");
         assertThat(answer.getRefs()).isEmpty();
     }
 

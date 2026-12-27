@@ -6,7 +6,7 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.memory.repository.DenseMemoryQuery;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryQueryEmbedder;
 import io.mrkuhne.mezo.feature.companion.repository.ChatSearchQuery;
-import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
+import io.mrkuhne.mezo.feature.companion.repository.PgVectorLiteral;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
@@ -105,7 +105,7 @@ public class ChatSearchService {
         }
         List<DenseMemoryQuery.Hit> near;
         try {
-            near = denseMemoryQuery.nearest(user, MemoryEmbeddingRepository.toVectorLiteral(vector.get()),
+            near = denseMemoryQuery.nearest(user, PgVectorLiteral.of(vector.get()),
                     memoryProperties.servingEmbeddingVersion(), ownerToday.today(), null, MEANING_CANDIDATES, "chat_turn");
         } catch (RuntimeException e) {
             log.warn("chat search: meaning lookup failed: {}", e.getMessage());

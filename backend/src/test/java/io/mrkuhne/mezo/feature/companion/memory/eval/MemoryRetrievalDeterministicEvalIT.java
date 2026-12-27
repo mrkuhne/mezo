@@ -14,10 +14,8 @@ import io.mrkuhne.mezo.feature.companion.memory.eval.MemoryEvalMetrics.EvalMetri
 import io.mrkuhne.mezo.feature.companion.memory.eval.MemoryEvalMetrics.EvalOutcome;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
-import io.mrkuhne.mezo.feature.companion.service.PromptMemoryAssembler;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
-import io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -40,7 +38,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * Network-free OLD-vs-NEW regression evaluation over fixed scripted vector geometry.
+ * Network-free regression evaluation of the unified recall over fixed scripted vector geometry.
  *
  * <p>This class is intentionally not transactional: retrieval workers and their audit writes use
  * separate transactions, so fixtures must be committed before those connections can observe them.
@@ -60,11 +58,9 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
     private static final String FAKE_REWRITE = "FAKE-ÖNÁLLÓ-KERESŐKÉRDÉS";
 
     @Autowired private DatabasePopulator databasePopulator;
-    @Autowired private MemoryEmbeddingPopulator legacyPopulator;
     @Autowired private MemoryItemPopulator memoryPopulator;
     @Autowired private MemoryItemRepository itemRepository;
     @Autowired private MemoryContextService memoryContextService;
-    @Autowired private PromptMemoryAssembler legacyAssembler;
     @Autowired private EmbeddingPort embeddingPort;
     @Autowired private JdbcTemplate jdbcTemplate;
 
@@ -127,33 +123,26 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void testCompare_shouldMeetSmokeFloor_onDevelopmentSplit() {
-        Comparison comparison = compare(SyntheticMemoryCorpusGenerator.load("development"));
-
-        assertSmokeFloor(comparison);
+    void testRetrieve_shouldMeetSmokeFloor_onDevelopmentSplit() {
+        assertSmokeFloor(evaluate(SyntheticMemoryCorpusGenerator.load("development")));
     }
 
     @Test
-    void testCompare_shouldMatchHumanApprovedHoldoutAndMeetSmokeFloor() {
+    void testRetrieve_shouldMatchHumanApprovedHoldoutAndMeetSmokeFloor() {
         MemoryEvalCorpus holdout = SyntheticMemoryCorpusGenerator.load("holdout");
         SyntheticMemoryCorpusGenerator.loadApprovedReview(holdout);
 
-        assertSmokeFloor(compare(holdout));
+        assertSmokeFloor(evaluate(holdout));
     }
 
-    private Comparison compare(MemoryEvalCorpus corpus) {
+    private EvalMetrics evaluate(MemoryEvalCorpus corpus) {
         Fixture fixture = seed(corpus);
-        List<EvalOutcome> legacy = new ArrayList<>();
-        List<EvalOutcome> candidate = new ArrayList<>();
+        List<EvalOutcome> outcomes = new ArrayList<>();
         for (EvalQuery query : corpus.queries()) {
             UUID owner = fixture.owners().get(query.personaId());
-            String deterministicQuery = deterministicQuery(query, fixture);
-            legacy.add(runLegacy(query, owner, deterministicQuery, fixture));
-            candidate.add(runCandidate(query, owner, deterministicQuery, fixture));
+            outcomes.add(runRecall(query, owner, deterministicQuery(query, fixture), fixture));
         }
-        return new Comparison(
-                MemoryEvalMetrics.evaluate(corpus.queries(), legacy),
-                MemoryEvalMetrics.evaluate(corpus.queries(), candidate));
+        return MemoryEvalMetrics.evaluate(corpus.queries(), outcomes);
     }
 
     private Fixture seed(MemoryEvalCorpus corpus) {
@@ -167,8 +156,6 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
             UUID owner = owners.get(source.personaId());
             UUID sourceId = stableUuid(source.key());
             float[] vector = sourceVector(source);
-            legacyPopulator.embedding(
-                    owner, source.sourceKind(), sourceId, source.content(), source.occurredOn(), vector);
             MemoryItemEntity item = memoryPopulator.item(
                     owner, source.sourceKind(), sourceId, source.content(), source.occurredOn());
             replaceGeneratedId(item, stableUuid(source.key() + ":memory-item"));
@@ -190,22 +177,11 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
         item.setId(stableId);
     }
 
-    private EvalOutcome runLegacy(
-            EvalQuery query, UUID owner, String deterministicQuery, Fixture fixture) {
-        PromptMemoryAssembler.AmbientRecall result = legacyAssembler.recall(
-                owner, stableUuid(query.id() + ":old"), deterministicQuery, AS_OF);
-        List<String> selected = result.items().stream()
-                .map(item -> fixture.sourceKeyById().get(item.refId()))
-                .filter(java.util.Objects::nonNull)
-                .toList();
-        return outcome(query, selected, selected, fixture);
-    }
-
-    private EvalOutcome runCandidate(
+    private EvalOutcome runRecall(
             EvalQuery query, UUID owner, String deterministicQuery, Fixture fixture) {
         MemoryContext result = memoryContextService.retrieve(new MemoryRequest(
                 owner, ConsumerPolicy.CHAT_AMBIENT, deterministicQuery, query.history(), AS_OF,
-                1200, stableUuid(query.id() + ":new"), false));
+                1200, stableUuid(query.id() + ":recall"), false));
         List<String> selected = result.items().stream()
                 .map(item -> fixture.sourceKeyById().get(item.sourceId()))
                 .filter(java.util.Objects::nonNull)
@@ -263,15 +239,14 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
         return marker.append(']').toString();
     }
 
-    private static void assertSmokeFloor(Comparison comparison) {
-        System.out.println("Deterministic memory eval: " + comparison);
-        assertThat(comparison.legacy().ownershipLeaks()).isZero();
-        assertThat(comparison.candidate().ownershipLeaks()).isZero();
-        assertThat(comparison.candidate().recallAt5()).isGreaterThanOrEqualTo(0.40);
-        assertThat(comparison.candidate().ndcgAt5()).isGreaterThanOrEqualTo(0.40);
-        assertThat(comparison.candidate().mrr()).isGreaterThanOrEqualTo(0.40);
-        assertThat(comparison.candidate().contextPrecision()).isGreaterThanOrEqualTo(0.05);
-        assertThat(comparison.candidate().emptyFalsePositiveRate()).isZero();
+    private static void assertSmokeFloor(EvalMetrics metrics) {
+        System.out.println("Deterministic memory eval: " + metrics);
+        assertThat(metrics.ownershipLeaks()).isZero();
+        assertThat(metrics.recallAt5()).isGreaterThanOrEqualTo(0.40);
+        assertThat(metrics.ndcgAt5()).isGreaterThanOrEqualTo(0.40);
+        assertThat(metrics.mrr()).isGreaterThanOrEqualTo(0.40);
+        assertThat(metrics.contextPrecision()).isGreaterThanOrEqualTo(0.05);
+        assertThat(metrics.emptyFalsePositiveRate()).isZero();
     }
 
     private static Set<String> scenarioIds(MemoryEvalCorpus corpus) {
@@ -289,9 +264,6 @@ class MemoryRetrievalDeterministicEvalIT extends AbstractIntegrationTest {
             Map<String, EvalSource> sourcesByKey,
             Map<UUID, String> sourceKeyById,
             Map<String, UUID> itemIdBySourceKey) {
-    }
-
-    private record Comparison(EvalMetrics legacy, EvalMetrics candidate) {
     }
 
     @Autowired private AiConversationPopulator conversations;

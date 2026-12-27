@@ -31,7 +31,7 @@ import org.springframework.stereotype.Repository;
  *       {@code weight desc, hops asc} and cut at {@code topK}.</li>
  * </ul>
  *
- * <p>Raw JDBC under a savepoint — the {@code MemoryEmbeddingAnnQuery} idiom, for the same reason:
+ * <p>Raw JDBC under a savepoint, for the same reason every optional read inside a turn uses one:
  * the block this feeds is optional, the chat turn is not (IDENT-3). A failed statement rolls back
  * to the savepoint so the surrounding turn transaction is neither aborted nor rollback-only. Same
  * connection by construction ({@code DataSourceUtils} hands the transaction-bound one), savepoint

@@ -19,10 +19,4 @@ class ConsolidationPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.consolidation().backfillWeeks()).isEqualTo(8);
         assertThat(properties.consolidation().backfillMonths()).isEqualTo(3);
     }
-
-    @Test
-    void testConfig_shouldBindShadowingKnobs_whenContextStarts() {
-        assertThat(properties.ambientRecall().periodSummary().cap()).isEqualTo(2);
-        assertThat(properties.ambientRecall().weeklyShadowDays()).isEqualTo(30);
-    }
 }

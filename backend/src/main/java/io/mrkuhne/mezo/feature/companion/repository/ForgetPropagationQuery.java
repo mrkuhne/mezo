@@ -121,7 +121,7 @@ public class ForgetPropagationQuery {
         return jdbc.update("update memory_forget_veto set embedding = cast(:v as vector), embedding_version = :version"
                         + " where created_by = :owner and not is_deleted and domain = :domain and veto_key = :key"
                         + " and (embedding is null or embedding_version is distinct from :version)",
-                new MapSqlParameterSource("owner", owner).addValue("v", MemoryEmbeddingRepository.toVectorLiteral(vector))
+                new MapSqlParameterSource("owner", owner).addValue("v", PgVectorLiteral.of(vector))
                         .addValue("version", version).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT).addValue("key", vetoKey)) > 0;
     }
 
@@ -177,7 +177,7 @@ public class ForgetPropagationQuery {
         Double best = jdbc.queryForObject("select max(1 - (embedding <=> cast(:v as vector))) from memory_forget_veto"
                         + " where created_by = :owner and not is_deleted and embedding is not null"
                         + " and embedding_version = :version",
-                new MapSqlParameterSource("owner", owner).addValue("v", MemoryEmbeddingRepository.toVectorLiteral(vector))
+                new MapSqlParameterSource("owner", owner).addValue("v", PgVectorLiteral.of(vector))
                         .addValue("version", version), Double.class);
         return best == null ? 0 : best;
     }
@@ -187,7 +187,7 @@ public class ForgetPropagationQuery {
         return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
                         + " and embedding is not null and embedding_version = :version"
                         + " and 1 - (embedding <=> cast(:v as vector)) >= :similarity",
-                new MapSqlParameterSource("owner", owner).addValue("v", MemoryEmbeddingRepository.toVectorLiteral(vector))
+                new MapSqlParameterSource("owner", owner).addValue("v", PgVectorLiteral.of(vector))
                         .addValue("version", version).addValue("similarity", similarity), String.class);
     }
 }

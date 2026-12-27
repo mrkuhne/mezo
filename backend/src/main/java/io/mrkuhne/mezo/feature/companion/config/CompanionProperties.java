@@ -41,7 +41,6 @@ public record CompanionProperties(
     @NotNull @Valid HabitSuggest habitSuggest,
     @NotNull @Valid LifegoalPropose lifegoalPropose,
     @NotNull @Valid Transcription transcription,
-    @NotNull @Valid AmbientRecall ambientRecall,
     @NotNull @Valid Graph graph,
     @NotNull List<@Valid Intervention> interventions,
     @NotNull @Valid Turn turn
@@ -320,51 +319,9 @@ public record CompanionProperties(
         @Min(1) @Max(10) int maxK,
         /** Raw-cosine-similarity floor — below it a match is noise, not a memory (0..1). */
         @DecimalMin("0.0") @DecimalMax("1.0") double minSimilarity,
-        /** ANN candidates fetched before decay re-ranking (recall quality vs query cost). */
-        @Min(1) @Max(100) int candidatePool,
         /** Per-memory render cap in the tool result (chars) — gist over full re-quote (token budget). */
         @Min(50) @Max(2000) int renderMaxChars
     ) {}
-
-    /**
-     * W3.1 always-on ambient recall (mezo-b3pp.12, spec §7.1) — the {@code [Emlékek]} block every
-     * chat turn opens with. The ANN candidate pool and the per-item render cap are REUSED from
-     * {@link Recall}; since W3.3 (mezo-b3pp.14, spec §7.3) the raw-cosine floor and the recency τ
-     * are PER KIND-GROUP ({@link Group}) so the block is tuned from yml alone — no number lives in code.
-     */
-    public record AmbientRecall(
-        /** Runtime kill-switch — off ⇒ no embed call and no block; the turn is otherwise unchanged. */
-        boolean enabled,
-        /** W3.2 coverage cutoff: a daily_summary hit older than this many days is not asked for at
-         *  all — its covering weekly/monthly rung speaks for that stretch instead. The fine-grained
-         *  rows and vectors stay in the store untouched (spec §12); only recall's reach changes. */
-        @Min(1) @Max(3650) int weeklyShadowDays,
-        /** Hard cap on the rendered block in ESTIMATED tokens (part of the ~6k memory budget). */
-        @Min(100) @Max(6000) int maxTokens,
-        /** W3.3 input (mezo-b3pp.27): skip the CURRENT conversation's own chat turns — they are
-         *  already in the history window, recalling them is a duplicate. */
-        boolean excludeCurrentConversation,
-        /** daily_summary (inside the coverage window). */
-        @NotNull @Valid Group dailySummary,
-        /** weekly_summary + monthly_summary — the ladder rungs (W3.2), queried without a date floor. */
-        @NotNull @Valid Group periodSummary,
-        /** journal_entry + reflection + gratitude + decision. */
-        @NotNull @Valid Group journal,
-        /** chat_turn. */
-        @NotNull @Valid Group chatTurn,
-        /** activity_note + checkin_note. */
-        @NotNull @Valid Group other
-    ) {
-        /** One kind-group's tuning: how many items may enter the block, the raw-cosine floor, and τ. */
-        public record Group(
-            /** Items allowed into the block (0 = the group is not even queried). */
-            @Min(0) @Max(10) int cap,
-            /** Raw-cosine floor — below it a match is noise, not a memory (0..1). */
-            @DecimalMin("0.0") @DecimalMax("1.0") double minSimilarity,
-            /** τ: the recency scale in days — rank = similarity × exp(-age/τ). */
-            @Min(1) @Max(3650) int decayDays
-        ) {}
-    }
 
     /** W2.1 knowledge-graph tuning (spec §6.1) — traversal bounds + nightly maintenance knobs. */
     public record Graph(

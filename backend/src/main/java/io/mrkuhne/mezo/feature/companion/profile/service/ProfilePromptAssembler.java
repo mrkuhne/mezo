@@ -57,8 +57,7 @@ public class ProfilePromptAssembler {
     /**
      * Header + prose, with the WHOLE block (header included) kept under {@code renderMaxTokens} —
      * the same house accounting as the sibling blocks: {@code GraphPromptAssembler.renderBlock}
-     * seeds its {@code StringBuilder} with the header before measuring, and {@code
-     * PromptMemoryAssembler} does the same. The header's own token cost is charged first (ceiling
+     * seeds its {@code StringBuilder} with the header before measuring. The header's own token cost is charged first (ceiling
      * estimate, so it can never be undercounted), and the prose gets whatever budget remains.
      */
     private String renderBlock(String summary) {

@@ -49,8 +49,8 @@ spring:
     password: ${DB_PASSWORD:mezo}
     hikari:
       # pgvector 0.8+: HNSW scans keep searching until LIMIT is satisfied instead of stopping at
-      # the ef_search frontier (default 40) — without this, a filtered ANN query (kind/is_deleted
-      # in memory_embedding.findNearest) silently returns fewer than k rows once the table outgrows
+      # the ef_search frontier (default 40) — without this, a filtered ANN query (owner/version/state
+      # over memory_vector) silently returns fewer than k rows once the table outgrows
       # the frontier. Session-level GUC on every pooled connection; a placeholder no-op until the
       # vector extension is loaded, exact result ordering preserved (strict_order).
       connection-init-sql: SET hnsw.iterative_scan = strict_order
@@ -1484,8 +1484,6 @@ mezo:
       embedding-model: ${MEZO_COMPANION_EMBEDDING_MODEL:gemini-embedding-001}
       # Version of the canonical memory_item projection shape.
       schema-version: 1
-      # Safe beta rollout: legacy context serves while unified retrieval is audited in the background.
-      serving-mode: ${MEZO_MEMORY_SERVING_MODE:SHADOW}
       serving:
         # Candidates requested from each retriever before fusion. mezo-r36n9.379: 60 so a ~45-memory budget can
         # fill (the dense retriever hit its 30 cap on the first live question).
@@ -1636,55 +1634,8 @@ mezo:
       max-k: 5
       # Raw cosine-similarity floor — below it a match is noise, not a memory
       min-similarity: 0.25
-      # ANN candidates fetched before decay re-ranking
-      candidate-pool: 20
       # Per-memory render cap in the tool result (chars) — gist over full re-quote
       render-max-chars: 300
-    ambient-recall:
-      # W3.1 (mezo-b3pp.12, spec §7.1): always-on episodic recall — every chat turn embeds the user
-      # message once (feature=companion_recall, operation=recall_embed) and the prompt opens with an
-      # [Emlékek] block of similar past episodes. The ANN candidate pool and the per-item render cap
-      # reuse mezo.companion.recall.*; a failed embed/ANN just omits the block.
-      enabled: true
-      # Coverage cutoff (W3.2): daily summaries older than this are no longer asked for — the covering
-      # weekly/monthly rung answers for that stretch. Nothing is deleted, only shadowed.
-      weekly-shadow-days: 30
-      # Hard cap on the rendered block (estimated tokens; ~3 chars/token for Hungarian prose)
-      max-tokens: 1200
-      # W3.3 input (mezo-b3pp.27): excludes the WHOLE conversation from ambient chat_turn recall, not
-      # just what fits in mezo.companion.chat.history-window (20 messages ≈ 10 turns) — beyond the
-      # window this is a deliberate trade: a long thread's own early turns drop out of ambient
-      # recall, but the thread is still the conversation being answered.
-      exclude-current-conversation: true
-      # W3.3 (mezo-b3pp.14, spec §7.3): PER KIND-GROUP tuning — cap = items in the block
-      # (0 = group not queried); min-similarity = raw cosine floor; decay-days = τ of the
-      # similarity × exp(-age/τ) re-rank.
-      # Moving any of these is expected to turn AmbientRecallEvalIT red: its corpus is built so
-      # every cap, the daily/journal floors and the period τ each have a row that moves. Re-derive
-      # that table's geometry by hand — its javadoc lists exactly what it does and does not pin.
-      daily-summary:
-        cap: 2
-        min-similarity: 0.55
-        decay-days: 90
-      # Ladder rungs stand for whole stretches — they fade slower than single days
-      period-summary:
-        cap: 2
-        min-similarity: 0.55
-        decay-days: 180
-      # Lived-with 2026-08-22: journal hits at 0.59–0.62 were only weakly related → stricter floor
-      journal:
-        cap: 2
-        min-similarity: 0.60
-        decay-days: 90
-      chat-turn:
-        cap: 1
-        min-similarity: 0.55
-        decay-days: 90
-      # activity_note + checkin_note
-      other:
-        cap: 1
-        min-similarity: 0.55
-        decay-days: 90
     graph:
       # W2.1 (mezo-b3pp.6, spec §6.1): traversal bounds consumed by W2.4's GraphTraversalService
       # and nightly maintenance knobs consumed by W2.5's GraphMaintenanceJob. Declared here now so

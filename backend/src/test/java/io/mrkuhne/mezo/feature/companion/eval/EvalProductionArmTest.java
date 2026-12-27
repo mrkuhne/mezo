@@ -46,8 +46,7 @@ class EvalProductionArmTest {
             seen++;
         }
         assertThat(seen).isGreaterThanOrEqualTo(15);
-        assertThat(properties).containsEntry("MEZO_MEMORY_SERVING_MODE", "NEW")
-            .containsEntry("MEZO_FEATURE_COMPANION_ENABLED", "true")
+        assertThat(properties).containsEntry("MEZO_FEATURE_COMPANION_ENABLED", "true")
             .containsEntry("MEZO_FEATURE_PROACTIVE_ENABLED", "true")
             .containsEntry("MEZO_FEATURE_LLM_LOG_ENABLED", "true");
     }
@@ -108,7 +107,6 @@ class EvalProductionArmTest {
 
         assertThat(unexplained).as("test-profile keys the production arm neither sets nor knowingly leaves").isEmpty();
         assertThat(properties)
-            .containsEntry("mezo.companion.memory-platform.serving-mode", "NEW")
             .containsEntry("mezo.companion.conversation.enabled", "true")
             .containsEntry("mezo.companion.conversation.fast-path.enabled", "true")
             .containsEntry("mezo.feature.contextual-feed.enabled", "true")
@@ -131,7 +129,6 @@ class EvalProductionArmTest {
         assertThat(registered.keySet()).noneMatch(key -> key.contains("chat-model") || key.contains("smart-model")
             || key.contains("feature-models") || key.contains("reasoning-effort"));
         assertThat(registered).containsEntry("mezo.companion.llm.provider", "claude")
-            .containsEntry("MEZO_ATLAS_CONTEXT_BUDGET", "true")
-            .containsEntry("mezo.companion.memory-platform.serving-mode", "NEW");
+            .containsEntry("MEZO_ATLAS_CONTEXT_BUDGET", "true");
     }
 }

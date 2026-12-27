@@ -12,8 +12,12 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryHealthSecurityConfi
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryHealthSignalQuery;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
+import io.mrkuhne.mezo.api.dto.MessageResponse;
+import io.mrkuhne.mezo.api.dto.SendMessageRequest;
+import io.mrkuhne.mezo.feature.companion.service.ChatService;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
+import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -45,7 +49,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     "mezo.companion.memory-health.token=it-watch-token",
     "mezo.companion.memory-health.measured-embedding-version=it-768-v1",
     "mezo.companion.memory-platform.serving-embedding-version=it-768-v1",
-    "mezo.companion.memory-platform.serving-mode=NEW"
 })
 class MemoryHealthWiringIT extends ApiIntegrationTest {
 
@@ -55,8 +58,10 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
     @Autowired private MemoryHealthService health;
     @Autowired private MemoryHealthSignalQuery query;
     @Autowired private ChatMemoryContextAdapter recall;
+    @Autowired private ChatService chat;
     @Autowired private RecallFallbackCounter fallbacks;
     @Autowired private MemoryItemPopulator memories;
+    @Autowired private KnowledgeFactPopulator facts;
     @Autowired private AiConversationPopulator conversations;
     @Autowired private AiMessagePopulator messages;
     @Autowired private JdbcTemplate jdbc;
@@ -160,17 +165,42 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
         assertThat(query.read(now, VERSION).embedRecovered()).as("a real success after the last failure").isTrue();
     }
 
+    /** Atlas 5.2a: there is no second recall behind the first — a failed one leaves the facts, and is counted once. */
     @Test
-    void testRecall_shouldStillAnswerAndCountOneFallback_whenTheUnifiedRecallThrows() {
+    void testRecall_shouldAnswerFromTheFactsAloneAndCountOneFallback_whenTheRecallThrows() {
         UUID conversation = conversations.conversation(user).getId();
+        facts.fact(user, "Túrára mindig visz esőkabátot.", "life", 3);
+        memories.item(user, "journal_entry", UUID.randomUUID(), "A múltkori túrán eláztunk a Mátrában.",
+                LocalDate.now().minusDays(9));
         doThrow(new IllegalArgumentException("recall down")).when(contextService).retrieveForServing(any());
 
         ChatMemoryContextAdapter.ChatMemoryPayload payload =
                 recall.resolve(user, conversation, "Mit vigyek a túrára?", List.of(), LocalDate.now(), null);
 
-        assertThat(payload).as("the chat path gets the old context, not an exception").isNotNull();
+        assertThat(payload.factsBlock()).contains("Túrára mindig visz esőkabátot.");
+        assertThat(payload.memoriesBlock()).as("no other recall stands behind the failed one").isEmpty();
+        assertThat(payload.graphBlock()).isEmpty();
+        assertThat(payload.refs()).isEmpty();
+        assertThat(payload.recalled()).isNull();
         assertThat(fallbacks.drain()).isEqualTo(1);
         assertThat(fallbacks.drain()).isZero();
+    }
+
+    /** The whole turn (classic path): the facts reach the prompt once, whether the recall or its fallback ran. */
+    @Test
+    void testChatTurn_shouldCarryTheFactsExactlyOnce_whenTheRecallThrows() {
+        UUID conversation = conversations.conversation(user).getId();
+        facts.fact(user, "Túrára mindig visz esőkabátot.", "life", 3);
+        doThrow(new IllegalArgumentException("recall down")).when(contextService).retrieveForServing(any());
+
+        // "ma" keeps the turn off the light chat gear, which skips the recall altogether
+        MessageResponse answer = chat.sendMessage(user, conversation,
+                SendMessageRequest.builder().content("Mit vigyek ma a túrára?").build());
+
+        assertThat(answer.getContent()).containsOnlyOnce("MEGERŐSÍTETT TÉNYEK")
+                .containsOnlyOnce("Túrára mindig visz esőkabátot.");
+        assertThat(answer.getDegraded()).isFalse();
+        assertThat(fallbacks.drain()).isEqualTo(1);
     }
 
     private static HttpHeaders token(String value) {

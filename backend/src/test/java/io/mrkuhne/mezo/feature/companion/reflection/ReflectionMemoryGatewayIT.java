@@ -89,8 +89,7 @@ class ReflectionMemoryGatewayIT extends AbstractIntegrationTest {
                 io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy.REFLECTION,
                 "Anna találkozó [fake-embed:1]", java.util.List.of(), LocalDate.now(), 800, null, false);
         var result = contextService.retrieveDetailed(request,
-                new MemoryContextService.RetrieveOptions(false,
-                        io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode.NEW, false, false));
+                new MemoryContextService.RetrieveOptions(false, false, false));
         assertThat(result.query().from()).contains(LocalDate.now().minusDays(89));
         assertThat(result.query().to()).contains(LocalDate.now());
         assertThat(result.context().promptBlock()).contains("friss találkozó").doesNotContain("túl régi");
@@ -100,8 +99,7 @@ class ReflectionMemoryGatewayIT extends AbstractIntegrationTest {
                 io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy.CHAT_AMBIENT,
                 request.currentQuery(), java.util.List.of(), LocalDate.now(), 800, null, false);
         assertThat(contextService.retrieveDetailed(chat,
-                new MemoryContextService.RetrieveOptions(false,
-                        io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode.NEW, false, false))
+                new MemoryContextService.RetrieveOptions(false, false, false))
                 .query().from()).isEmpty();
     }
 

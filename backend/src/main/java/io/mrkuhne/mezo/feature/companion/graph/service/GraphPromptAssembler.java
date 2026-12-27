@@ -53,7 +53,7 @@ public class GraphPromptAssembler {
         static final Rendered EMPTY = new Rendered("", List.of());
     }
 
-    /** Same chars-per-token estimate as the [Emlékek] block (PromptMemoryAssembler). */
+    /** Chars-per-token estimate for accented Hungarian prose, the house value of the prompt blocks. */
     static final int CHARS_PER_TOKEN = 3;
 
     private final GraphTraversalService traversalService;

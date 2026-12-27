@@ -31,7 +31,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 /**
@@ -40,7 +39,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
  * the call context at the moment the fake is asked.
  */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = "mezo.companion.memory-platform.serving-mode=OLD")
 @Import({LongCases.class, ModelComparePersonas.class})
 class LongCasesTest extends AbstractIntegrationTest {
 

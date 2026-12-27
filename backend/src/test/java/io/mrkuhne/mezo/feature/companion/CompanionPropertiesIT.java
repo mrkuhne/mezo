@@ -132,7 +132,6 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.recall().decayDays()).isEqualTo(90);
         assertThat(properties.recall().maxK()).isEqualTo(5);
         assertThat(properties.recall().minSimilarity()).isEqualTo(0.25);
-        assertThat(properties.recall().candidatePool()).isEqualTo(20);
         assertThat(properties.recall().renderMaxChars()).isEqualTo(300);
     }
 
@@ -231,20 +230,6 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.tools().maxWindowDays()).isEqualTo(30);
         assertThat(properties.tools().maxTrendWeeks()).isEqualTo(26);
         assertThat(properties.tools().maxRefsPerTurn()).isEqualTo(10);
-    }
-
-    @Test
-    void testAmbientRecallConfig_shouldBindPerGroupFloorsAndDecayFromYaml_whenContextStarts() {
-        CompanionProperties.AmbientRecall ambient = properties.ambientRecall();
-        assertThat(ambient.enabled()).isTrue();
-        assertThat(ambient.weeklyShadowDays()).isEqualTo(30);
-        assertThat(ambient.maxTokens()).isEqualTo(1200);
-        assertThat(ambient.dailySummary()).isEqualTo(new CompanionProperties.AmbientRecall.Group(2, 0.55, 90));
-        assertThat(ambient.periodSummary()).isEqualTo(new CompanionProperties.AmbientRecall.Group(2, 0.55, 180));
-        // W3.3 (mezo-b3pp.14): lived-with 2026-08-22 — the journal family wants a higher floor
-        assertThat(ambient.journal()).isEqualTo(new CompanionProperties.AmbientRecall.Group(2, 0.60, 90));
-        assertThat(ambient.chatTurn()).isEqualTo(new CompanionProperties.AmbientRecall.Group(1, 0.55, 90));
-        assertThat(ambient.other()).isEqualTo(new CompanionProperties.AmbientRecall.Group(1, 0.55, 90));
     }
 
     @Test

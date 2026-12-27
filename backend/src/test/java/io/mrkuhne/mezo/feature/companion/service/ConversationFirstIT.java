@@ -33,7 +33,7 @@ class ConversationFirstIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository messageRepository;
     @Autowired private io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry tools;
     @Autowired private io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools contextTools;
-    @Autowired private io.mrkuhne.mezo.support.populator.MemoryEmbeddingPopulator memories;
+    @Autowired private io.mrkuhne.mezo.support.populator.MemoryItemPopulator memories;
     @Autowired private io.mrkuhne.mezo.feature.companion.EmbeddingPort embeddings;
 
     private static final String SLEEP_PLAN = " [fake-plan:{\"needsData\":true,\"steps\":["
@@ -210,10 +210,8 @@ class ConversationFirstIT extends AbstractIntegrationTest {
         var conversation = conversations.conversation(user);
         String query = "kirándulás";
         float[] vector = embeddings.embedQuery(query);
-        memories.embedding(user, "journal_entry", UUID.randomUUID(), "Saját kirándulás a hegyre.",
-                LocalDate.now().minusDays(2), vector);
-        memories.embedding(other, "journal_entry", UUID.randomUUID(), "IDEGEN TITKOS kirándulás.",
-                LocalDate.now().minusDays(2), vector);
+        memory(user, "Saját kirándulás a hegyre.", vector);
+        memory(other, "IDEGEN TITKOS kirándulás.", vector);
         var answer = chatService.sendMessage(user, conversation.getId(), request("Emlékszel rá? "
                 + "[fake-plan:{\"needsData\":true,\"steps\":[{\"tool\":\"search_personal_memory\","
                 + "\"args\":{\"query\":\"kirándulás\"},\"why\":\"emlék\"}]}]"));
@@ -231,5 +229,10 @@ class ConversationFirstIT extends AbstractIntegrationTest {
         assertThat(events.getLast().event()).isEqualTo("error");
         assertThat(messageRepository.findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(
                 conversation.getId(), user)).extracting(AiMessageEntity::getRole).containsExactly("user");
+    }
+
+    private void memory(UUID owner, String content, float[] vector) {
+        var item = memories.item(owner, "journal_entry", UUID.randomUUID(), content, LocalDate.now().minusDays(2));
+        memories.vector(item, "gemini-embedding-001-768-v1", vector);
     }
 }

@@ -300,9 +300,8 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
 
     /**
      * mezo-1qfzu: the query-embedding hop is a PAID provider call and must be attributable. It used
-     * to land as {@link LlmCallContext#UNKNOWN} — observed live on 2026-09-17, where the legacy path
-     * logged {@code companion_recall/recall_embed} and the platform's own embed logged
-     * {@code unknown}, so the serving-mode flip made chat attribution worse, not better.
+     * to land as {@link LlmCallContext#UNKNOWN} — observed live on 2026-09-17, where the platform's own
+     * embed logged {@code unknown}, so chat attribution got worse, not better.
      */
     @Test
     void testEmbed_shouldTagTheCallWithTheRecallContext_whenTheQueryIsEmbedded() {

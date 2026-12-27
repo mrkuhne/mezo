@@ -133,9 +133,8 @@ public class MemoryQueryEmbedder {
      * {@code companion_recall/recall_embed} for every caller EXCEPT the admin explorer's dry-run
      * replay (mezo-4qyt), which re-labels this call to its own feature so one replay's total cost
      * is priceable in the admin cost matrix. Deliberately the SAME shape as
-     * {@link LlmMemoryQueryRewriter}'s, and deliberately the same label the legacy recall path
-     * already used, so the OLD → NEW serving-mode cutover does not split this traffic across two
-     * feature buckets.
+     * {@link LlmMemoryQueryRewriter}'s, and deliberately the same label the recall retired in Atlas 5.2a
+     * used, so the months before and after the cutover sit in one feature bucket.
      *
      * <p>Why not simply inherit the ambient feature: {@code LlmCallContextHolder.runWith}
      * save-and-restores, so a chat turn's ambient {@code companion_chat} is live on this thread
