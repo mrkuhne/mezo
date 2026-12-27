@@ -170,3 +170,7 @@ reminder arms again; the stored file is read unchanged.
 - From the first launch after the install his saved reminders ring again, in both looks.
 - The phone install is the coordinator's, on his word. Ringing, alarms through silent mode and the widget's tick can
   only be proven on the phone.
+
+## 8. After the OK (2026-12-26)
+
+Owner: „Mehet az ajánlott” (teal, both looks, the four texts dropped). The fresh-context review ran after it (no Critical, six Important, all fixed): the linked reminder's note is editable (row 36), the lead goes by the clock, beads narrow and the lead, the title and Ma's card hold at the largest text, the arm line no longer overlaps its row, Atlas's nudges keep time and minutes in reach while off (rows 20, 22, 23), covers wait for each other in the shell, the cover pins light / dark. `PorcelanShell.swift` was not touched: the shared door is in `ShellView`. Follow-ups: `mezo-r36n9.536`, `mezo-r36n9.537` (review minors).

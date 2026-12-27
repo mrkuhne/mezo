@@ -78,6 +78,8 @@ picture would be a blob; `PCSymbol` falls back by itself). Also outside the set:
 (`Label(systemImage:)`), widgets, the Watch. An unselected tab's picture is fainter, not grey. `-pcIcons NO` shows the
 drawn symbols for comparison.
 
+**Emlékeztetők (row 32, 2026-12-27, `mezo-r36n9.421.78`).** No new picture, 0 USD. `alarm.fill` now maps to the clay clock (`PCIconSet.keys`): the clock is an ébresztő, the clay bell an értesítés, the pills a supplement group's reminder, in every row and in the lead card. Scenes: `ebredes` on the page, `naptar` on its sheets (both existed). The „Tudnivalók” rows use bell · calendar · the plain „i”.
+
 ## 4. Objects (11)
 
 `pc-obj-reggel` · `pc-obj-tegnap` · `pc-obj-etel` · `pc-obj-naplo` · `pc-obj-edzes` · `pc-obj-sport` · `pc-obj-futas` ·
