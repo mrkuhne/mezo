@@ -6,16 +6,6 @@ import BoopDesign
 // custom-workout client. The page itself stays a pure view (`EdzesFulWeekPlan.swift`). The Heti terv page was cut in
 // mezo-r36n9.368: the Rutin plans the week (training days included).
 
-private struct EdzesVilagosKey: EnvironmentKey { static let defaultValue = false }
-
-extension EnvironmentValues {
-    /// The Világos shell's Edzés tab: `EdzesRoom` shows its new face (S4) instead of the Napkelte area page.
-    var edzesVilagos: Bool {
-        get { self[EdzesVilagosKey.self] }
-        set { self[EdzesVilagosKey.self] = newValue }
-    }
-}
-
 /// The pages pushed from the Edzés tab. The movement page's day is state of its own: a day hop changes the page in
 /// place instead of pushing another one.
 enum EdzesFulLayer: Hashable { case custom, movement }

@@ -219,7 +219,6 @@ struct PorcelanShell: View {
     private var edzesTab: some View {
         NapView(initialRoom: .mozgas, onHome: { select(.ma) })
             .environment(\.roomEntry, RoomEntry(.mozgas))
-            .environment(\.edzesVilagos, true)
     }
 
     /// A page pushed onto a tab's stack: the shipping shell's set, unchanged.
@@ -257,8 +256,6 @@ struct PorcelanShell: View {
             NapView(initialRoom: entry.hue, onHome: pop)
                 .environment(\.roomEntry, entry)
                 .environment(\.closeRoom, pop)
-                // no path shows the old four-tab Edzés page: a training room that is pushed wears the tab's face
-                .environment(\.edzesVilagos, entry.hue == .mozgas)
         }
     }
 

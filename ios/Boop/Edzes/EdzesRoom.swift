@@ -122,7 +122,6 @@ struct EdzesRoom: View {
     @State private var mezo: MezociklusokModel?
     @State private var mezoFlow = MezoFlowState()
     /// S4 (`mezo-r36n9.288.6`): the shell's Edzés tab shows the Világos face; the room's flows stay the same.
-    @Environment(\.edzesVilagos) private var vilagos
     @Environment(SportStore.self) private var sportStore: SportStore?
     @State private var fulDay: String?
     @State private var fulLayer: EdzesFulLayer?
@@ -149,27 +148,7 @@ struct EdzesRoom: View {
     private var block: BlockPlan? { store?.block?.value }
 
     var body: some View {
-        let c = brief.map { maiCopy($0, .mozgas) }
-        Group {
-        if vilagos {
-            vilagosFace
-        } else {
-        NKAreaPage(hue: hue, name: areaName(hue), eyebrow: areaEyebrow(hue, tab: selected),
-                   level: c?.score.map { Double($0) / 100 }, display: c?.score.map { "\($0)" },
-                   headline: c?.headline ?? "Még gyűjtöm a mai képet",
-                   sentence: c?.sentence ?? "Amint megvan a mai terved, itt fog állni.",
-                   photo: areaPhoto(hue), glyph: areaGlyph(hue),
-                   tabs: tabs, selectedTab: $selected,
-                   actions: [NKAreaAction(glyph: "search-ink", label: "Keresés") { toast = soonToast("Keresés · Edzés") },
-                             NKAreaAction(glyph: "repeat-deep", label: "Beállítások") { showGym = true },
-                             NKAreaAction(glyph: "bell-cream", label: "Pihenő vége") { showRestEnd = true }],
-                   onBack: { if let closeRoom { closeRoom() } else { dismiss() } },
-                   onAsk: { openDestination(.chat) }) {
-            content
-            Color.clear.frame(height: 10)
-        }
-        }
-        }
+        vilagosFace
         .toolbar(.hidden, for: .navigationBar)
         .background(RoomSwipeBack().frame(width: 0, height: 0).accessibilityHidden(true))
         .nkToast($toast)
@@ -493,22 +472,6 @@ struct EdzesRoom: View {
         let failed: Bool = { if case .failed = builder?.phase { true } else { false } }()
         if fresh || builder == nil || failed { builder = BlockBuilderModel(client: plan) }
         if builder?.phase == .loading { await builder?.load() }
-    }
-
-    /// The tab set and the badge are the page's own, unchanged: a session planned for today and
-    /// not yet done is the one thing the bar marks.
-    private var tabs: [NKAreaTab] {
-        let pending = (brief?.day.session != nil && brief?.day.session?.done != true) ? 1 : 0
-        return EdzesTab.allCases.map { NKAreaTab($0.rawValue, badge: $0 == .ma ? pending : 0) }
-    }
-
-    @ViewBuilder private var content: some View {
-        switch EdzesTab(rawValue: selected) ?? .ma {
-        case .ma: ma
-        case .blokk: blokk
-        case .gyakorlatok: gyakorlatok
-        case .elozmenyek: elozmenyek
-        }
     }
 
     // MARK: - Világos face (S4)
