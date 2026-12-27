@@ -51,7 +51,8 @@ class TextSignalNameNormalizationIT extends AbstractIntegrationTest {
         return textSignalRepository
                 .findFirstByCreatedByAndSourceKindAndSourceIdAndDeletedFalseOrderByVersionDesc(
                         owner, TextSignalEntity.SOURCE_JOURNAL, entryId)
-                .orElseThrow()
+                // Called inside await(): only an AssertionError is polled again, so "not written yet" must be one.
+                .orElseThrow(() -> new AssertionError("no text signal written yet"))
                 .getPeople();
     }
 
