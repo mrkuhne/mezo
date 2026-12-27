@@ -80,7 +80,8 @@ final class StubGate: @unchecked Sendable {
         }
     }
 
-    fileprivate func pass() async {
+    /// The parked side (the stub transport, or a test's own sender).
+    func pass() async {
         let arrivals: [CheckedContinuation<Void, Never>] = lock.withLock {
             isReached = true
             defer { reachWaiters = [] }

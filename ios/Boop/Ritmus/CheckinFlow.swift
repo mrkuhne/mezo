@@ -247,8 +247,14 @@ final class CheckinFlow {
             return false
         }
         saved = s
-        if !(await env.deliver(s.checkIn.id)), await env.isWaiting(s.checkIn.id) { offline = true }
+        let id = s.checkIn.id
+        // The check-in itself may still be on its way: the note goes right after it, and the row must not wait for both.
+        if await env.outbox.isFlushing { Task { await deliverNote(id) } } else { await deliverNote(id) }
         return true
+    }
+
+    private func deliverNote(_ id: UUID) async {
+        if !(await env.deliver(id)), await env.isWaiting(id) { offline = true }
     }
 
     /// What became of a recorded sentence the phone could not write down itself.

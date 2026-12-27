@@ -289,8 +289,12 @@ final class RitmusSyncTests {
         let note = Task { await first.addVoiceNote(fileName: "note.m4a") }
         await settle { await gated.voiceStarted }
         let redo = CheckinFlow(env: env)
-        await redo.next(); await redo.quickExit()
+        // the redo's delivery waits for the recording that is going out, so the hold is released while it runs
+        let redone = Task { await redo.next(); await redo.quickExit() }
+        await settle { await redo.saved != nil }     // the redo is kept and queued behind the recording
+        #expect(redo.saved != nil)
         await gated.release()
+        await redone.value
         _ = await note.value
         await env.outbox.flush(ignoringBackoff: true)
         #expect(await env.outbox.failed.isEmpty)
