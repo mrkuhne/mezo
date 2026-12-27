@@ -106,8 +106,10 @@ struct PMaTimeline: View {
 
     /// How long the night was, on the sleep entry. The Alvás score is on its ring at the top, not here again.
     private func slept(_ e: TimelineEntry) -> String? {
-        guard e.kind == .sleep, let length = e.detail.components(separatedBy: " · ").first, !length.isEmpty else { return nil }
-        return length
+        guard e.kind == .sleep else { return nil }
+        if let night = brief?.day.sleep { return sleepDuration(night.totalMin) }
+        let length = e.detail.components(separatedBy: " · ").first ?? ""
+        return length.isEmpty ? nil : length
     }
 }
 

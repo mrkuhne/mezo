@@ -4,8 +4,9 @@ import BoopDesign
 
 /// **Ma in Porcelán** (experiment mezo-r36n9.438): what do I need to know today? The same data, stores, section
 /// rule (`maSections`) and routes as `MaPage` — only the composition is new:
-/// Variant B (mezo-r36n9.532): Atlas's sentence leads, the three readings back it up; then what needs attention, the
-/// day's four doors (Étel, Mozgás, Egészség, Szokások), the Rutin, the experts and the door to the day's timeline.
+/// The layout (mezo-r36n9.532): Atlas's sentence leads, with the day's next thing; the three readings back it up; then
+/// what needs attention, the day's two doors (Egészség, the habits card), the reminders, the Rutin, the experts and
+/// the day's timeline, inline. Étel and Mozgás have their own tabs.
 /// The selected day is the shell's (`PCChromeState.day`), so all five pages look at the same day.
 struct PMaPage: View {
     let onScore: (ScoreKind) -> Void
@@ -176,8 +177,9 @@ struct PMaPage: View {
 
     // MARK: - Data
 
+    /// Today's meals, read only for the first days' card (its „first meal" step); nothing else on Ma shows food.
     private func loadFood() async {
-        guard let food else { return }
+        guard let food, let first = firstSteps, !first.finished else { return }
         kaja = try? await food.kajaDay(on: Date(), week: false)
     }
 
@@ -336,14 +338,17 @@ struct PMaPage: View {
         let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
         let sentence = maiCopy(brief, .forma).sentence
         // today only: the next planned thing and the door it already has
-        let next = pastDay == nil ? maNextEntry(dayTimeline(brief), now: maClock(BoopClock.now())) : nil
         let closed = ritmus?.ledger.ledger(for: localDay(.now)).close != nil
             || brief.day.checkins.contains { $0.slot == .evening && $0.done }
+        // the check-in door fills the moment of the clock, so only that moment's check-in gets the button
+        let moment = CheckInMoment.moment(at: BoopClock.now())
+        let next = pastDay == nil
+            ? maNextEntry(dayTimeline(brief), now: maClock(BoopClock.now()), moment: moment, dayClosed: closed) : nil
         return PMaAtlasCard(headline: head, sentence: sentence,
                             spoken: "\(whose). \(head). \(sentence.isEmpty ? "" : sentence + " ")\(maClock(brief.generatedAt))",
                             hasYesterday: review != nil,
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review },
-                            next: next, nextAction: next.flatMap { PMaNextAction.of($0, dayClosed: closed) },
+                            next: next, nextAction: next.flatMap { PMaNextAction.of($0, dayClosed: closed, moment: moment) },
                             onNext: { action in
                                 switch action {
                                 case .train: onTab(.edzes)
@@ -363,14 +368,15 @@ struct PMaPage: View {
         return dayReviews.review(for: dayReviews.yesterday)
     }
 
-    // MARK: - The day's doors: Étel, Mozgás, Egészség, Szokások
+    // MARK: - The day's doors: Egészség, Szokások
 
     private enum Door { case egeszseg, szokasok }
 
-    /// Egészség and Szokások, one slim row each. Étel and Mozgás have their own tabs and are not repeated here
+    /// Egészség and Szokások, one roomy card each. Étel and Mozgás have their own tabs and are not repeated here
     /// (owner, 2026-12-27); what was eaten and trained today is in the day's timeline below.
     @ViewBuilder private var doors: some View {
-        let habits = sections.contains(.szokasok) || (unread && SzokasokFeature.enabled) ? szokasok : nil
+        // today's habits only: a past day never shows them, not even one that failed to load
+        let habits = pastDay == nil && (sections.contains(.szokasok) || (unread && SzokasokFeature.enabled)) ? szokasok : nil
         let list: [Door] = (pastDay == nil && (brief != nil || unread) ? [.egeszseg] : []) + (habits == nil ? [] : [.szokasok])
         if !list.isEmpty {
             VStack(spacing: PC.gap) {

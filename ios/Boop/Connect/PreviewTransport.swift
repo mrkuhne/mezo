@@ -1510,7 +1510,7 @@ struct PreviewTransport: ClientTransport {
         let recovering = UserDefaults.standard.bool(forKey: "previewRecovery")
         // `-previewLearning YES`: Forma unknown (nine nights of fourteen) — the ring must blank Forma alone (mezo-r36n9.152).
         let learning = UserDefaults.standard.bool(forKey: "previewLearning")
-        // `-previewEaten YES`: the day's food so far is filled in (Ma's Étel door in its mid-day state, mezo-r36n9.532).
+        // `-previewEaten YES`: the day's food so far is filled in (a mid-day state for Ma's stills, mezo-r36n9.532).
         let eaten = UserDefaults.standard.bool(forKey: "previewEaten")
         let formaKnown = recovering
             ? #"{"key":"forma","score":42,"display":"42","caption":"kímélő","headline":"Ma csak pihenj","sentence":"A pulzusod még öt ütéssel magasabb. Edzés helyett ma víz, alvás és egy rövid séta, ha jólesik."}"#

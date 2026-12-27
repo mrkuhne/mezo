@@ -2,9 +2,15 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// Ma variant B (mezo-r36n9.532): the day's doors as slim rows. One skeleton: the clay icon (with one small graphic
-// beside it where there is one), the name, then ONE line. Same data and rules as before; what does not fit one line is
-// behind the door and spoken on the row.
+// Ma (mezo-r36n9.532): the day's doors, Egészség and the habits card, as roomy full-width cards. One skeleton: the
+// clay icon (with one ring beside it where there is one), the name, then ONE line. Same data and rules as before;
+// what does not fit is behind the door and spoken on the card.
+
+/// The chain the habits card leads with: the one of the time of day (`HabitChains.active`), among the chains that
+/// have habits. Everyone has a seeded evening chain; one that was never built must not hide the morning habits.
+func maLeadChain(_ chains: [SzChainView], now: Date, eveningFrom: DateComponents, calendar: Calendar = .current) -> SzChainView? {
+    HabitChains.active(chains.filter { !$0.habits.isEmpty }, now: now, eveningFrom: eveningFrom, calendar: calendar)
+}
 
 /// The shared skeleton. The whole row is the button; a corner action (ticking a habit) sits over it as its own button.
 private struct PMaDoorTile<Value: View>: View {
@@ -213,7 +219,7 @@ struct PMaSzokasokTile: View {
         let chains = store.chains.filter(\.isActive)
         if chains.allSatisfy({ $0.habits.isEmpty }) {
             empty
-        } else if let lead = HabitChains.active(chains, now: moment, eveningFrom: store.eveningLead) {
+        } else if let lead = maLeadChain(chains, now: moment, eveningFrom: store.eveningLead) {
             filled(lead)
         }
     }
@@ -346,7 +352,7 @@ struct PMaSzokasokTile: View {
         .overlay(alignment: typeSize.isAccessibilitySize ? .topTrailing : .trailing) {
             // quiet: the page's one filled button is the lead card's „Következik"
             PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
-                .padding(12).accessibilitySortPriority(0)
+                .padding(12).accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)
     }
