@@ -2166,7 +2166,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 
 ### Atlas · Porcelán behind the „Új kinézet" switch (`mezo-r36n9.421.2`, 2026-12-18, on main)
 
-- **The switch** is `PCLook` (`BoopDesign/Porcelan/PCLook.swift`): a stored setting (`porcelan`), **off by default**; the app's
+- **The switch** is `PCLook` (`BoopDesign/Porcelan/PCLook.swift`): a stored setting (`porcelan`), **on by default since 2026-12-27** (Zárás Z6, #328, `mezo-r36n9.421.76`: `PCLook.adoptDefault` stores it on once per install, marker `porcelanDefaultOn`, first line of `BoopApp.init`; a later switch-off sticks; the test host runs with `-porcelan NO` from the scheme's test arguments); the app's
   screens ask `PorcelanLook.on`. Off is the shipping app exactly; on shows the Porcelán shell (`ios/Boop/Porcelan/PorcelanShell.swift`,
   five tabs), the five main pages in `ios/Boop/Porcelan/<Area>/` and the pictures below. The row is `Shell/UjKinezetCard.swift` in
   the account sheet (one sheet for both looks); `ShellFace` reads the stored value and rebuilds the shell on a flip. Launch argument
