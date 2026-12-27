@@ -247,9 +247,21 @@ See also *Disk & image GC* above — the `NodeDiskPressure` alert is fed by this
 
 The server checks Atlas's memory every hour (`MemoryHealthService`, switch `MEZO_ATLAS_MEMORY_HEALTH`) and stores the
 verdict in `memory_health_check` (keys and numbers, never text). **The alert that leaves the cluster** is
-`.github/workflows/memory-watch.yml`: every hour (GitHub starts this repository's schedules hours late, so many slots; an open alert is reminded at most every six hours) it asks `GET /api/companion/memory/health/status` and opens one
+`.github/workflows/memory-watch.yml`: every hour (an open alert is reminded at most every six hours) it asks `GET /api/companion/memory/health/status` and opens one
 `memory-health` GitHub issue when the check is red, older than three hours, or the server does not answer; the next
 good answer closes it. The repository is public: the script posts signal keys only.
+
+**Who starts it** (`mezo-r36n9.485.45`). GitHub's scheduler does not start this repository's schedules reliably: the
+hourly cron did not fire once in its first eleven hours (2026-12-27) and the weekly `ghcr-retention` starts 5 to 15
+hours late. So the admin Mac dispatches the workflow every hour at :37: launchd agent `com.mezo.memory-watch` →
+`~/.local/share/mezo-memory-watch/memory-watch-dispatch.sh` (a copy of `scripts/memory-watch-dispatch.sh`; it skips
+the slot when any run started in the last 50 minutes, and runs on wake when the Mac slept). The check itself still
+runs on GitHub, so the alert is opened by the workflow's bot and reaches the owner as a notification. The workflow's
+own cron stays as the second line for the days the Mac is off. Install on a new Mac, and again after the script
+changes: `scripts/install-memory-watch-agent.sh` (needs `gh` signed in). Check: `launchctl print
+gui/$(id -u)/com.mezo.memory-watch`, log `/tmp/com.mezo.memory-watch.log`, and
+`gh run list --workflow memory-watch.yml --limit 5` must show a run in the last two hours while the Mac is awake.
+Remove: `launchctl bootout gui/$(id -u)/com.mezo.memory-watch` and delete its plist in `~/Library/LaunchAgents/`.
 
 ```bash
 # the last checks (status, canary, which signals fired)

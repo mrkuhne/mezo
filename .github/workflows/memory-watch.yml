@@ -9,6 +9,9 @@ name: memory-watch
 # Hourly, not six-hourly (mezo-r36n9.485.17): GitHub runs this repository's schedules many hours late (the
 # Monday 03:00 `ghcr-retention` starts between 10:00 and 18:00), and the first six-hourly slot never ran. Many
 # slots mean a late or dropped one costs an hour, not a day; the script reminds on an open alert at most every six hours.
+# The cron is the SECOND line (mezo-r36n9.485.45): it did not fire once in its first eleven hours, so the admin Mac
+# dispatches this workflow every hour (scripts/memory-watch-dispatch.sh, launchd agent com.mezo.memory-watch), with
+# dry_run=false. The cron covers the days that Mac is off, however late GitHub starts it.
 on:
   schedule:
     - cron: '23 * * * *'
