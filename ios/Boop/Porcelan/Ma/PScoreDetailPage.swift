@@ -57,7 +57,13 @@ struct PScoreDetailPage: View {
                             stamp: brief.map { "ma \(maClock($0.generatedAt))" }, door: "Beszéljük meg", onOpen: onChat)
             }
             if c.breakdown == nil, let why = c.whyNoData { whyWell(why) }
-            if !c.timeline.isEmpty { PMaTimeline(entries: c.timeline, brief: brief) }
+            if !c.timeline.isEmpty {
+                // the title is the caller's since Ma names its own („A nap menete", mezo-r36n9.532)
+                VStack(alignment: .leading, spacing: 14) {
+                    PCGroupHead("Idővonal")
+                    PMaTimeline(entries: c.timeline, brief: brief)
+                }
+            }
             if !c.trends.isEmpty { trends(c.trends) }
         }
         .task {
