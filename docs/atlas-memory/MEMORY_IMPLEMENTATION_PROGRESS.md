@@ -1105,4 +1105,11 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Before it:** a fresh checksum-verified dump on the Mac (`mezo-2026-12-27-2125.dump`); `memory_embedding` 301 rows,
   last written 2026-12-26 01:20 UTC; `memory_item` 325.
 - **The soak for 5.2c starts here:** 14 days (2027-01-10 at the earliest) and 30 real recalls, zero fallbacks, no row in
-  `memory_embedding` created after the switch-on. Live check: __LIVE__
+  `memory_embedding` created after the switch-on. Merge 4f431881d8; the server
+  has run with the switch on since 20:31 UTC (v3.160.0, started without an error line).
+- **Not proven live yet:** no memory was written between the switch-on and the end of the session (`memory_embedding`
+  301 rows and `memory_item` 325, as before). The first real write is the next chat turn or the nightly summary
+  (about 01:20 UTC). First thing in the next session: `memory_item` grew, `memory_embedding` did not
+  (`select count(*), max(created_at)` on both), and the health check is not red.
+- **Filed:** `.485.48` (`RetrieverDeadlineTest` is timing-sensitive on a loaded cloud runner; it reddened one main run
+  of another change, the next ones were green).
