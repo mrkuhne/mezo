@@ -66,7 +66,7 @@ public struct PCCalendarSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)
-        .background(PC.ground.ignoresSafeArea())
+        .background { if PCGlass.cards { PCGround(lean: .pale) } else { PC.ground.ignoresSafeArea() } }
         .sensoryFeedback(.selection, trigger: month)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -152,7 +152,7 @@ public extension View {
     /// A Porcelán sheet's frame: the two detents, the porcelain ground, the app's own light or dark choice.
     func pcSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         presentationDetents(detents)
-            .presentationBackground(PC.ground)
+            .presentationBackground { if PCGlass.cards { PCGround(lean: .pale) } else { PC.ground } }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
             .pcNarrow()   // cards of a sheet keep the margin, whatever page presented it (`PCWide`)

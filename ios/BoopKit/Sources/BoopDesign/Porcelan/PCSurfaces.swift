@@ -7,6 +7,7 @@ import SwiftUI
 /// bottom-right. Two radial gradients, no blur: free to scroll over.
 public struct PCGround: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var lean: PCLean
     public init(lean: PCLean = .balanced) { self.lean = lean }
     public var body: some View {
@@ -16,6 +17,7 @@ public struct PCGround: View {
             PCOwnWash(skin: skin, weight: w.cool)
             RadialGradient(colors: [skin.washB.opacity(w.warm), skin.washB.opacity(0)],
                            center: .init(x: 1.0, y: 0.78), startRadius: 0, endRadius: 560)
+            if PCGlass.cards && !solid { PCGlassLights() }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -38,6 +40,8 @@ struct PCOwnWash: View {
 /// shade on the other — in the page's white or, with a `tint`, in a pastel.
 public struct PCRaised: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.pcGlassFloat) private var over
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var radius: CGFloat
     var floating: Bool
     var tint: PCHue?
@@ -45,6 +49,15 @@ public struct PCRaised: View {
         self.radius = radius; self.floating = floating; self.tint = tint
     }
     public var body: some View {
+        if PCGlass.floats, !solid, floating || over {
+            PCGlassFloat(radius: radius, tint: tint?.strong.opacity(0.3))
+        } else if PCGlass.cards, !solid {
+            PCGlassPane(radius: radius, tint: tint)
+        } else {
+            porcelain
+        }
+    }
+    @ViewBuilder private var porcelain: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // a small control gets a small shadow: the relief scales with the piece
         let k = Swift.min(1, 0.45 + radius / 50) * PCRelief.reach
@@ -76,10 +89,14 @@ public struct PCRaised: View {
 /// The pressed-in surface: a shade gathering under the upper-left edge, a light catching the lower-right one.
 public struct PCPressed: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var radius: CGFloat
     var tint: PCHue?
     public init(radius: CGFloat = PC.wellRadius, tint: PCHue? = nil) { self.radius = radius; self.tint = tint }
     public var body: some View {
+        if PCGlass.cards, !solid { PCGlassWell(radius: radius, tint: tint) } else { porcelain }
+    }
+    @ViewBuilder private var porcelain: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         shape.fill((tint?.tint ?? skin.well)
                 .shadow(.inner(color: PC.shade(0.24 * PCRelief.k), radius: 4 * PCRelief.reach, x: 2.5 * PCRelief.reach, y: 2.5 * PCRelief.reach))
@@ -443,11 +460,11 @@ public struct PCAtlasNote: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .pcCard(padding: 16) {
             let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-            shape.fill(LinearGradient(colors: [PC.coolSoft, PC.tile.opacity(0.7), PC.warmSoft],
+            shape.fill(LinearGradient(colors: [PC.coolSoft, PCGlass.cards ? PCGlass.pane : PC.tile.opacity(0.7), PC.warmSoft],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-                .background(shape.fill(PC.tile))
+                .background(shape.fill(PCGlass.cards ? PCGlass.paneLow : PC.tile))
                 .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
-                .shadow(color: PC.shade(onOpen == nil ? 0.05 : 0.10), radius: onOpen == nil ? 8 : 16, x: 0, y: onOpen == nil ? 4 : 8)
+                .shadow(color: PC.shade(PCGlass.cards ? 0 : onOpen == nil ? 0.05 : 0.10), radius: onOpen == nil ? 8 : 16, x: 0, y: onOpen == nil ? 4 : 8)
         }
         if let onOpen {
             Button(action: onOpen) { body }.buttonStyle(PCPress())

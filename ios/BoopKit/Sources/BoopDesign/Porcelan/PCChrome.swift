@@ -350,6 +350,7 @@ public struct PCPage<Header: View, Content: View>: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             header
                 .padding(.horizontal, PC.margin - 4)
+                .environment(\.pcGlassFloat, true)
                 .padding(.bottom, 4)
                 .background(alignment: .bottom) {
                     PCHeaderShelf(lean: lean ?? tab.lean).opacity(under ? 1 : 0).ignoresSafeArea(edges: .top)
@@ -376,8 +377,14 @@ struct PCHeaderShelf: View {
     @Environment(\.pcSkin) private var skin
     var body: some View {
         ZStack {
-            skin.ground
-            PCOwnWash(skin: skin, weight: lean.weights.cool)
+            // in glass the shelf is frosted: what runs under the header blurs away instead of reading through the wordmark
+            if PCGlass.floats {
+                Rectangle().fill(.ultraThinMaterial)
+                skin.ground.opacity(0.62)
+            } else {
+                skin.ground
+            }
+            PCOwnWash(skin: skin, weight: lean.weights.cool * (PCGlass.floats ? 0.5 : 1))
         }
         .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.78),
                                      .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
@@ -552,10 +559,12 @@ private struct PCNavBarBody: View, Animatable {
                 .foregroundStyle(PC.onAction)
                 .frame(width: height, height: height)
                 .background {
+                    if PCGlass.floats { PCGlassFloat(radius: height / 2, tint: PC.action.opacity(0.85)) } else {
                     Circle().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
                         .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0)],
                                                                       startPoint: .top, endPoint: .center), lineWidth: 1))
                         .shadow(color: PC.action.opacity(0.36), radius: 12, x: 0, y: 7)
+                    }
                 }
                 .contentShape(Circle())
         }
@@ -571,7 +580,7 @@ public struct PCBarFloor: View {
     let tall: Bool
     public init(skin: PCSkin = .ma, tall: Bool = false) { self.skin = skin; self.tall = tall }
     public var body: some View {
-        LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(0.82), skin.ground.opacity(0.94)],
+        LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(PCGlass.floats ? 0.42 : 0.82), skin.ground.opacity(PCGlass.floats ? 0.74 : 0.94)],
                        startPoint: .top, endPoint: .init(x: 0.5, y: tall ? 0.5 : 0.7))
             .frame(height: tall ? 180 : 128)
             .ignoresSafeArea(edges: .bottom)
