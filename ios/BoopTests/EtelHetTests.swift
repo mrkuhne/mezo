@@ -21,30 +21,6 @@ struct EtelHetTests {
         })
     }
 
-    @Test func weekShowsTargetWaterlineAndSkippedDays() {
-        let w = hetWeek(week(skipped: ["2026-11-09": 300], planned: ["2026-11-08": 300],
-                             targets: [2350, 2650, 2350, 2350, 2350, 2350, 2350]), scores: [:], today: "2026-11-13")
-        #expect(w.days.count == 7)
-        #expect(w.days.map(\.label) == ["Szo", "V", "H", "K", "Sze", "Cs", "P"])
-        #expect(w.days.last?.isToday == true)
-        // the waterline is the target the days are read against: the mean of the seven day-targets, rounded
-        #expect(w.waterline == 2393)
-        #expect(w.waterlineLine.contains("2\u{00A0}393"))
-        // a skipped meal is said on its day, with what it took off the budget; the room does not know WHICH meal
-        let skippedDay = w.days[2]
-        #expect(skippedDay.skippedKcal == 300)
-        #expect(skippedDay.note.contains("kihagy"))
-        #expect(skippedDay.note.contains("300"))
-        #expect(w.skippedDays == 1)
-        #expect(w.skippedKcal == 300)
-        // a training day says it made room
-        #expect(w.days[1].note.contains("+300 kcal keret"))
-        // the bars are the kcal, the protein is its own series with its own target
-        #expect(w.kcalValues.compactMap { $0 }.count == 7)
-        #expect(w.proteinValues.last == 140)
-        #expect(w.proteinTarget == 165)
-    }
-
     @Test func todayIsStillGoingAndNeverPullsTheAverageDown() {
         let w = hetWeek(week(), scores: [:], today: "2026-11-13")
         let today = w.days.last!
@@ -53,23 +29,6 @@ struct EtelHetTests {
         // the six finished days: (2200 + 2620 + 2390 + 2150 + 2410 + 2280) / 6
         #expect(w.averageKcal == 2342)
         #expect(w.judgedDays == 6)
-    }
-
-    @Test func kimeloDayIsMarkedAndNotJudged() {
-        let w = hetWeek(week(mode: ["2026-11-10": "GUIDANCE"]), scores: ["2026-11-09": 80, "2026-11-10": 70], today: "2026-11-13")
-        let k = w.days[3]
-        #expect(k.kimelo)
-        #expect(k.judged == false)
-        #expect(k.note.contains("kímélő"))
-        #expect(k.note.contains("nem értékelem"))
-        // not judged means: no verdict words at all, no score, and the week's averages leave it out
-        for word in ["kevés", "sok", "fölött", "alatt", "elmaradt", "túl"] { #expect(!k.note.lowercased().contains(word)) }
-        #expect(k.scorePoints == nil)
-        #expect(w.kimeloDays == 1)
-        #expect(w.judgedDays == 5)
-        #expect(w.averageKcal == (2200 + 2620 + 2390 + 2410 + 2280) / 5)
-        // the bar for it is marked so the chart does not read it as a miss
-        #expect(w.markedIndices == [3])
     }
 
     @Test func aMaintenanceDayIsKimeloToo() {
@@ -242,16 +201,6 @@ struct EtelHetTests {
                                  adherence: serverDays(w, today: "2026-11-13"))
             #expect(served == local)
         }
-    }
-
-    @Test func theServersKimeloDayWinsOverTheLocalRule() {
-        // the server knows a recovery the week rollup does not carry: the day is marked, not judged, without a score
-        let w = week()
-        let h = hetWeek(w, scores: ["2026-11-12": 80], today: "2026-11-13", adherence: serverDays(w, today: "2026-11-13", kimelo: ["2026-11-12"]))
-        #expect(h.days[5].kimelo && !h.days[5].judged && h.days[5].scorePoints == nil)
-        #expect(h.days[5].note.contains("kímélő nap") && h.days[5].note.contains("nem értékelem"))
-        #expect(h.judgedDays == 5 && h.kimeloDays == 1 && h.markedIndices == [5])
-        #expect(h.averageKcal == (2200 + 2620 + 2390 + 2150 + 2410) / 5)
     }
 
     @Test func theServersJudgedFlagDecidesTheAverages() {

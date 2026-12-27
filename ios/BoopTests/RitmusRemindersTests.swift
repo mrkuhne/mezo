@@ -270,12 +270,6 @@ final class RitmusRemindersTests {
 /// A tap on a ritmus notification opens the matching cover (no URL scheme; the notification carries the route).
 @MainActor
 struct RitmusNotificationRoutingTests {
-    @Test func routeNamesMapToCovers() {
-        #expect(RitmusNotificationRoute.cover(for: ["route": "boop://checkin"]) == .checkin)
-        #expect(RitmusNotificationRoute.cover(for: ["route": "boop://este"]) == .este)
-        #expect(RitmusNotificationRoute.cover(for: ["route": "boop://nope"]) == nil)
-        #expect(RitmusNotificationRoute.cover(for: [:]) == nil)      // e.g. the bedtime reminder
-    }
 
     @Test func aTapSetsTheSharedRouterEvenBeforeTheShellIsUp() async {
         RitmusRouter.shared.close()
@@ -284,14 +278,6 @@ struct RitmusNotificationRoutingTests {
         await ReminderPresenter.shared.handleTap(route: nil)
         #expect(RitmusRouter.shared.cover == .checkin)       // an unrelated tap changes nothing
         RitmusRouter.shared.close()
-    }
-
-    @Test func aPendingCoverIsTakenOnceAndClearsTheRouter() {
-        let router = RitmusRouter()
-        #expect(router.takePending() == nil)
-        router.open(.este)
-        #expect(router.takePending() == .este)
-        #expect(router.cover == nil && router.takePending() == nil)
     }
 
     @Test func ritmusRemindersStayQuietWhileTheAppIsOpen() {

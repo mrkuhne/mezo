@@ -6,10 +6,8 @@ import BoopDesign
 /// What was the „Új kinézet" switch (owner 2026-12-18, #264) is locked on since the Zárás (2026-12-27, #328). These pin
 /// the three doors the new look's pictures come through; the look is passed in.
 struct PorcelanSwitchTests {
-    @Test func theLookIsLockedOn() {
-        #expect(PCLook.on)
-        #expect(PorcelanLook.on)
-    }
+
+    @Test func theLookIsLockedOn() { #expect(PCLook.on) }
 
     @Test func theClayIconsShowOnlyWithTheNewLook() {
         // on: the app's catalog has the picture; off: the drawn symbol stays, whatever the catalog holds

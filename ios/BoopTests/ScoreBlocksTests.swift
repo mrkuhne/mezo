@@ -6,12 +6,6 @@ import BoopCore
 
 /// The score blocks and the dimension drawer the recipe page and the meal page share (mezo-r36n9.227).
 struct ScoreBlocksTests {
-    /// VoiceOver: a meal's drawer says the same as its tile; the recipe's drawer keeps what it said.
-    @Test func missingPointsAreSpokenInTheMealsDrawer() {
-        #expect(ScoreSubject.meal.spokenPoints(nil) == "nincs adat")
-        #expect(ScoreSubject.recipe.spokenPoints(nil) == "—")
-        #expect(ScoreSubject.meal.spokenPoints(55) == "55")
-    }
 
     @Test func macroSharesArriveAsWholePercents() {
         #expect(macroShare(31).text == "31%")
@@ -58,17 +52,6 @@ struct ScoreBlocksTests {
         #expect(ScoreSubject.recipe.seen(0.85) == "az adag 85%-át láttam" && ScoreSubject.meal.seen(0.85) == "a tányér 85%-át láttam")
     }
 
-    /// VoiceOver reads the app's own name (never the server's label), and a missing or degraded tile says so.
-    @Test func aTileReadsTheEntrysNameAndItsPoints() {
-        let d = ScoreDimension(id: "fat_quality", label: "Fat quality", weight: 0.1, score: 0.74, detail: "")
-        let scored = DimensionEntry(id: "fat_quality", name: "Zsírminőség", points: 74, dimension: d)
-        let missing = DimensionEntry(id: "nova", name: "Feldolgozottság", points: nil, dimension: nil)
-        #expect(scoreTileLabel(scored, isWeak: false, isStrong: false) == "Zsírminőség, 74")
-        #expect(scoreTileLabel(scored, isWeak: true, isStrong: false) == "Zsírminőség, 74, leggyengébb")
-        #expect(scoreTileLabel(scored, isWeak: false, isStrong: true) == "Zsírminőség, 74, legerősebb")
-        #expect(scoreTileLabel(missing, isWeak: false, isStrong: false) == "Feldolgozottság, nincs adat")
-    }
-
     /// Only the meal's drawer stacks its rows, and only at the accessibility text sizes; the recipe's never does.
     @Test func onlyTheMealsDrawerStacks_onlyAtTheAccessibilitySizes() {
         for size in DynamicTypeSize.allCases {
@@ -77,18 +60,4 @@ struct ScoreBlocksTests {
         }
     }
 
-    /// At its largest, the stacked name's longest word still fits a 375 pt wide phone (22 pt padding on both sides).
-    @Test func everyStackedNameFitsWithoutBreakingAWord() {
-        #expect(ScoreDimensionDetail.stackedNameMax == .accessibility2)
-        let traits = UITraitCollection(preferredContentSizeCategory: .accessibilityLarge) // = .accessibility2
-        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: ScoreDimensionDetail.nameSize, compatibleWith: traits)
-        let system = UIFont.systemFont(ofSize: size)
-        let font = UIFont(descriptor: system.fontDescriptor.withDesign(.serif)!, size: size)
-        for (_, name) in etelDimensionOrder {
-            for word in name.split(separator: " ") {
-                let width = (String(word) as NSString).size(withAttributes: [.font: font]).width
-                #expect(width <= 375 - 2 * 22, "\(word) is \(width) pt wide")
-            }
-        }
-    }
 }

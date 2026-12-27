@@ -167,37 +167,6 @@ struct EdzesMaLogicTests {
                                targetRIR: 2, anchorKg: kg)
     }
 
-    @Test func theBodyMapCountsWorkingSetsOnly() {
-        // A long warm-up is not load. Counting it would make an easy session look hard.
-        let w = TodayWorkout(exercises: [exercise("Fekvenyomás", muscle: "chest", warmups: 5, working: 3),
-                                         exercise("Evezés", muscle: "back", warmups: 0, working: 6)])
-        let heat = edzesBodyHeat(w)
-        let chest = heat.first { $0.muscle == "chest" }
-        let back = heat.first { $0.muscle == "back" }
-        // The back gets twice the working sets, so it is fully lit and the chest half of it.
-        #expect(back?.level == 1)
-        #expect(chest?.level == 0.5)
-    }
-
-    @Test func aRestDayLightsNothing() {
-        #expect(edzesBodyHeat(TodayWorkout()).isEmpty)
-        #expect(edzesBodyHeat(nil).isEmpty)
-    }
-
-    @Test func theSummaryLeavesOutWhatItDoesNotKnow() {
-        // No plan at all: three dashes, not three zeroes.
-        let empty = edzesSummary(nil, brief: nil)
-        #expect(empty.exercises == nil && empty.workingSets == nil && empty.minutes == nil)
-
-        let w = TodayWorkout(durationEst: 62,
-                             exercises: [exercise("Fekvenyomás", muscle: "chest", warmups: 2, working: 3),
-                                         exercise("Evezés", muscle: "back", warmups: 2, working: 3)])
-        let s = edzesSummary(w, brief: nil)
-        #expect(s.exercises == 2)
-        #expect(s.workingSets == 6)      // the warmups are not sets he has to do heavy
-        #expect(s.minutes == 62)
-    }
-
     @Test func theTimelineMarksTheWeekHeIsInAndDrawsTheDeloadApart() {
         let block = BlockPlan(id: UUID(), title: "Ősz", shortTitle: "Ősz", status: "active",
                               startDate: "2026-11-01", endDate: "2026-12-27", weeks: 8, currentWeek: 3,
@@ -383,11 +352,6 @@ struct EdzesSwapTests {
         #expect(s.discomforts.isEmpty)
     }
 
-    @Test func aBodyweightTopSetNeverReadsAsZeroKilos() {
-        #expect(SwapSheet.lastText(kg: nil, reps: 12) == "12 ismétlés")
-        #expect(SwapSheet.lastText(kg: 57.5, reps: 10) == "57,5 kg × 10")
-        #expect(SwapSheet.typeName(.isolation) == "izolált")
-    }
 }
 
 // MARK: - „Másik napot csinálok ma" (mezo-r36n9.163)

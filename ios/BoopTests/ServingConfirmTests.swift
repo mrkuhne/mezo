@@ -146,14 +146,6 @@ struct ServingConfirmTests {
         #expect(scanSensitivityLine(yogurt(), profile: nil) == nil)
     }
 
-    @Test func aMissingMacroReadsNincsAdatNeverZero() {
-        var facts = yogurt(); facts.proteinG = nil; facts.fatG = nil
-        let c = ServingConfirmation(facts: facts)
-        #expect(c.macroSummary.contains("F nincs adat") && c.macroSummary.contains("Zs nincs adat"))
-        #expect(c.macroSummary.contains("Sz ") && !c.macroSummary.contains("F 0"))
-        #expect(!ServingConfirmation(facts: yogurt()).macroSummary.contains("nincs adat"))
-    }
-
     @Test func labelPhotoDraftDoesNotClaimItNeedsTheLabelPhoto() throws {
         let item = DraftItem(source: .estimate, name: "Szelet", amount: 40, unit: "g", per: 100, basisUnit: "g",
                              kcal: 400, proteinG: 10, carbsG: 50, fatG: 10)

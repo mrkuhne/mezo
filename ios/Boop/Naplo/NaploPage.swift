@@ -7,7 +7,7 @@ import BoopDesign
 /// kiegészítők, sport), its journal lines and its automatic rows (lépés, edzés, kardió, stressz, kaja-pontszám), one
 /// line each. The check-in, the evening close and the quick sheets are the existing screens; every presentation
 /// hangs at this page's level (boop-ios.md §9). Older days come from the week strip and the top-left calendar (`.288.15`).
-@MainActor enum NaploPage {
+enum NaploPage {
 
     /// „yyyy-MM-dd" of a picked calendar day in the ledger's calendar.
     static func ymd(_ date: Date, calendar: Calendar) -> String {
@@ -17,7 +17,7 @@ import BoopDesign
 
     /// The calendar's dots: the days of the last 90 that hold a check-in, an evening close or a journal line (the
     /// week strip's rule).
-    static func entryMarks(_ env: RitmusEnvironment) -> Set<String> {
+    @MainActor static func entryMarks(_ env: RitmusEnvironment) -> Set<String> {
         guard let noon = NaploCatchUpModel.noon(env.today, calendar: env.calendar) else { return [] }
         return Set((0..<90).compactMap { back -> String? in
             guard let d = env.calendar.date(byAdding: .day, value: -back, to: noon) else { return nil }

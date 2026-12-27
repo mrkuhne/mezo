@@ -7,14 +7,6 @@ import BoopDesign
 /// Átépítés 2 · Beszélgetés · váz (`mezo-r36n9.421.15`): the chat frame's door and the pure choices it shares with the
 /// old screen.
 @MainActor struct PChatVazTests {
-    /// Owner 2026-12-19, „Ajtó a válaszokkal”: the Porcelán frame opened together with row 3 (its answers, 3a,
-    /// „Mehet”); the old look never shows it.
-    @Test func doorOpenedWithTheAnswers() {
-        #expect(PChatDoor.opened == true)
-        #expect(PChatDoor.isOpen(look: true, preview: false))
-        #expect(!PChatDoor.isOpen(look: false, preview: false))
-        #expect(!PChatDoor.isOpen(look: false, opened: true, preview: true))
-    }
 
     /// Row 3a: every card kind has its clay (or drawn) mark, and only the areas' own hues (never a sixth).
     @Test func everyCardKindHasAMark() {

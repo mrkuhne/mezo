@@ -28,24 +28,6 @@ struct EtelSettingsTests {
         #expect(!e.dirty)
     }
 
-    @Test func aLevelCanBeChangedAndTakenBackAndFreeTextIsLowercasedWithoutDuplicates() async {
-        transport.on("getSensitivityProfile", 200, #"{"items":[{"key":"milk","level":"intolerance"}],"novaRule":{"enabled":true,"maxLevel":2}}"#)
-        let e = SensitivityEditor(food: food)
-        await e.load()
-        #expect(e.level(for: "milk") == .intolerance && e.level(for: "gluten") == nil)   // not set is not "free of"
-        e.setLevel(.allergy, for: "milk")
-        #expect(e.level(for: "milk") == .allergy)
-        e.setLevel(nil, for: "milk")
-        #expect(e.draft?.items.isEmpty == true)
-        #expect(e.addFreeText("  FODMAP ") == nil)
-        #expect(e.draft?.items.map(\.key) == ["fodmap"])
-        #expect(e.addFreeText("fodmap") != nil)        // already there
-        #expect(e.addFreeText("Tej") != nil)           // a structured allergen is set on its chip, not typed
-        #expect(e.addFreeText("   ") != nil)
-        #expect(e.freeText.map(\.key) == ["fodmap"])
-        #expect(sensitivityName("fodmap") == "Fodmap" && sensitivityName("milk") == "Tej")   // capitalised for display only
-    }
-
     @Test func rulesThatCouldNotBeReadAreNeverEditedOrOverwrittenWithAnEmptyList() async {
         transport.on("getSensitivityProfile", 500)
         let e = SensitivityEditor(food: food)

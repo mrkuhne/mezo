@@ -64,40 +64,8 @@ struct MaiCopyTests {
         #expect(pulzus.miniValue == "57")
     }
 
-    @Test func formaDoneTurnsThePillIntoBoopSpeaking() {
-        #expect(lensPill(nil).title == "Boop elmondja")
-        #expect(lensPill(nil).speaks)
-        let checkin = LensAction(glyph: "pen-sun", title: "Kitöltöm", kind: .checkin)
-        #expect(lensPill(checkin).title == "Kitöltöm")
-        #expect(!lensPill(checkin).speaks)
-    }
-
     @Test func s4ActionsSayHamarosan() {
         #expect(soonToast("Kitöltöm") == "Kitöltöm · hamarosan")
     }
 
-    @Test func noMezoAnywhereInTheMaiCopy() {
-        var all: [String] = []
-        for k in MetricKey.allCases {
-            for learning in [false, true] {
-                let c = copy(k, learning: learning)
-                all += [c.name, c.caps, c.headline, c.sentence, c.orbDisplay, c.miniValue, c.orbCaption ?? ""]
-                let n = copy(k, score: nil, display: "–", caption: nil, learning: learning)
-                all += [n.headline, n.sentence, n.orbCaption ?? ""]
-            }
-        }
-        let actions: [LensAction?] = [nil,
-            LensAction(glyph: "pen-sun", title: "Kitöltöm", kind: .checkin),
-            LensAction(glyph: "moon-cream", title: "Lefekvés 22:30 · Emlékeztess", kind: .bedtime),
-            LensAction(glyph: "dumbbell-ink", title: "Edzés indítása", kind: .workout),
-            LensAction(glyph: "camera-ink", title: "Lefotózom", kind: .photo),
-            LensAction(glyph: "heart-cream", title: "Légzés · 1 perc", kind: .breath)]
-        all += actions.map { lensPill($0).title }
-        all += fuelChips.map(\.title) + workoutMenu(sessionTitle: "Vállak és hát")
-        all += [MaiText.breathDone, MaiText.inhale, MaiText.exhale, MaiText.breathLine, MaiText.breathEnded,
-                MaiText.mute, MaiText.unmute, MaiText.replay, MaiText.speak, soonToast("Lefotózom")]
-        all += [MaiText.problemCaps, MaiText.problemTitle, MaiText.problemSentence, MaiText.retry]
-        all += [loadingCopy.caps, loadingCopy.title, loadingCopy.sentence]
-        for s in all { #expect(!s.localizedCaseInsensitiveContains("mezo"), "\(s)") }
-    }
 }

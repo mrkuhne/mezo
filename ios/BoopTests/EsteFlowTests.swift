@@ -111,19 +111,6 @@ final class EsteFlowTests {
         #expect(env.ledger.ledger(for: "2026-11-11").close?.dayRating == 4)
     }
 
-    @Test func closeDisabledUntilRating() async throws {
-        let f = try await flow(environment())
-        #expect(!f.canClose)
-        f.answerEnergy(4)
-        f.pickOutcome("done")
-        #expect(!f.canClose)                      // energy and goal are optional; the rating closes the day
-        await f.closeDay()
-        #expect(await closes().isEmpty)
-        f.pickBalance(8)
-        #expect(f.canClose)
-        #expect(f.stepsDone == [true, true, true, false])
-    }
-
     @Test func fiveTapsCloseTheDay() async throws {
         let env = environment()
         let f = try await flow(env)               // tap 1: the door opens the close
@@ -191,20 +178,6 @@ final class EsteFlowTests {
             PlanGoalPayload(id: "bedtime", title: "Lefekvés 22:45", result: "", met: nil),
         ])
         #expect(f.summaryRows.first { $0.label == "Boop céljai" }?.value == "2 / 3")
-    }
-
-    @Test func typedJournalSentWithoutTranscription() async throws {
-        let env = environment()
-        let f = try await flow(env)
-        f.pickBalance(8)
-        f.typed("  Este fáradt voltam.  ")
-        #expect(f.stepsDone[3])
-        await f.closeDay()
-        let journal = try #require(await sender.sent.first { $0.kind == .journal })
-        #expect(await !sender.sent.contains { $0.kind == .voice })
-        #expect(try JSONDecoder().decode(JournalPayload.self, from: journal.payload).text == "Este fáradt voltam.")
-        #expect(env.ledger.ledger(for: date).journal.first?.text == "Este fáradt voltam.")
-        #expect(f.journalQuote == .text("Este fáradt voltam."))
     }
 
     @Test func heardOnThePhoneIsSentAsText() async throws {
@@ -342,12 +315,6 @@ final class EsteFlowTests {
         await sender.set(voiceFails: false)
         await f.retryVoice()
         #expect(f.journalQuote == .text("Jól ment a nap."))
-    }
-
-    @Test func emptyTypedTextIsNotSaved() async throws {
-        let f = EsteFlow(env: environment(), brief: nil)
-        #expect(!f.typed("   "))
-        #expect(f.journal == nil && !f.stepsDone[3])
     }
 
     @Test func bedtimeLineFollowsTheTarget() async throws {

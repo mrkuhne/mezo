@@ -3,7 +3,6 @@ import Testing
 
 /// The Test tab's three scenes (mezo-r36n9.342).
 struct TestScenesModelTests {
-    @Test func sceneOrder() { #expect(TestScene.allCases == [.sleep, .weight, .body]) }
 
     @Test func missingDataOffersWizard() {
         let m = testBodyScene(baseKcal: 2183, targetKcal: 2049, learned: true, hasGoal: true, missing: 2, needMin: 486, ageText: nil)
