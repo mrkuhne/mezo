@@ -45,6 +45,18 @@ struct WorkoutSessionTests {
         #expect(s.progress == (done: 1, total: 3))
     }
 
+    @Test func anExerciseSkippedBeforeTheRestoreComesBackSkippedNotAsAnEmptySet() {
+        // The server keeps a skip as a marker row with no weight and no reps.
+        let open = WorkoutInstance(id: UUID(), date: "2026-11-25", status: .active, sets: [
+            LoggedSet(id: UUID(), exerciseId: press, setIndex: 0, kind: .working, weightKg: nil, reps: nil, skipped: true),
+        ])
+        let s = session([exercise(press, "Fekvenyomás", working: 3), exercise(row, "Evezés", working: 2)], open: open)
+        #expect(s.exercises[press]?.skipped == true)
+        #expect(s.exercises[press]?.logged.isEmpty == true)
+        #expect(s.currentExerciseId == row)
+        #expect(s.progress == (done: 0, total: 2))
+    }
+
     // MARK: - The shape of a set
 
     @Test func itStartsOnTheFirstSetOfTheFirstExercise() {

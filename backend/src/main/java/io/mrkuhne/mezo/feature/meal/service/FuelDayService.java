@@ -42,6 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -108,7 +109,7 @@ public class FuelDayService {
             .recoveryCategory(period == null ? null
                 : FuelDayResponse.RecoveryCategoryEnum.fromValue(period.getCategory().name()))
             .recoveryDay(recoveryDay(period, date))
-            .skippedKcal(skippedKcal(mode, plannedSkips.mealSkipsOn(userId, date), t))
+            .skippedKcal(skippedKcal(mode, stillSkipped(userId, date, plannedSkips.mealSkipsOn(userId, date)), t))
             .build();
     }
 
@@ -167,7 +168,7 @@ public class FuelDayService {
                     .recoveryCategory(period == null ? null
                         : FuelDayRollup.RecoveryCategoryEnum.fromValue(period.getCategory().name()))
                     .recoveryDay(recoveryDay(period, d))
-                    .skippedKcal(skippedKcal(mode, weekSkips.getOrDefault(d, List.of()), t))
+                    .skippedKcal(skippedKcal(mode, stillSkipped(userId, d, weekSkips.getOrDefault(d, List.of())), t))
                     .build();
             })
             .toList();
@@ -319,6 +320,26 @@ public class FuelDayService {
     /** 1-based day of the recovery period; null outside one. */
     private static Integer recoveryDay(RecoveryPeriodEntity period, LocalDate date) {
         return period == null ? null : (int) ChronoUnit.DAYS.between(period.getStartDate(), date) + 1;
+    }
+
+    /**
+     * The skips that still stand: a main meal logged into the skipped slot beats the skip (the day plan's rule), so its
+     * share must not leave the budget a second time. {@code <slot>#<n>} is taken by the n-th logged meal of that slot.
+     * Snacks are left as skipped: only the day plan's windows can tell which of several snacks was eaten.
+     */
+    private List<PlannedSkipPolicy.Row> stillSkipped(UUID userId, LocalDate date, List<PlannedSkipPolicy.Row> skips) {
+        if (skips.isEmpty()) {
+            return skips;
+        }
+        Map<String, Long> logged = mealRepository
+            .findByCreatedByAndMealDateAndDeletedFalseOrderByLoggedAtAsc(userId, date).stream()
+            .collect(Collectors.groupingBy(MealEntity::getSlot, Collectors.counting()));
+        return skips.stream()
+            .filter(r -> {
+                String[] key = r.sessionKey().split("#");
+                return "snack".equals(key[0]) || logged.getOrDefault(key[0], 0L) < Integer.parseInt(key[1]);
+            })
+            .toList();
     }
 
     /**
