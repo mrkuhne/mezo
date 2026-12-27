@@ -2265,7 +2265,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `router.ownWorkoutStart` / `ownWorkoutAsked` under both faces. Review: `-vtab edzes -edzesFul atlas|past|rest …
   -porcelan YES`, `-pcWeekOpen YES` opens „A heti terv".
 
-### Porcelán Ma: the layout of 2026-12-27 (`mezo-r36n9.532`, decision #TBD)
+### Porcelán Ma: the layout of 2026-12-27 (`mezo-r36n9.532`, decision #327)
 
 The new look's Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section shows is still decided
 by `maSections`, the order is the page's own. The old look's `MaPage` is unchanged.
