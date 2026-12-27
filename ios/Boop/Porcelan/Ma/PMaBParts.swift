@@ -48,6 +48,22 @@ private func pmaValue(_ text: String) -> some View {
         .fixedSize(horizontal: false, vertical: true)
 }
 
+/// A door on a day that could not be read: its picture and its name, nothing claimed.
+struct PMaBareTile: View {
+    let icon: String
+    let fallback: String
+    let hue: PCHue
+    let name: String
+    let hint: String
+    let onOpen: () -> Void
+
+    var body: some View {
+        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, onOpen: onOpen) {
+            EmptyView()
+        }
+    }
+}
+
 // MARK: - Étel
 
 /// Energy so far as the number, the bar toward the day's target. Macros and the food score are on the Étel page.
@@ -56,12 +72,25 @@ struct PMaEtelTile: View {
     let points: Int?
     let onOpen: () -> Void
 
+    private var eaten: some View {
+        Text(maThousands(day.kcalSoFar)).font(PCFont.number(24, .semibold, relativeTo: .title2))
+            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
+    }
+    private var goal: some View {
+        Text("/ \(maThousands(day.kcalTarget)) kcal").font(PCFont.body).foregroundStyle(PC.ink2)
+            .lineLimit(1).minimumScaleFactor(0.8)
+    }
+
     var body: some View {
         PMaDoorTile(icon: "pc-obj-etel", fallback: "fork.knife", hue: .food, name: "Étel",
                     spoken: "Étel: \(day.kcalSoFar) a \(day.kcalTarget) kilokalóriából. Szénhidrát \(day.carbsG) gramm, fehérje \(day.proteinG) gramm, zsír \(day.fatG) gramm\(points.map { ". \($0) pont" } ?? "")",
                     hint: "Megnyitja az Étel oldalt", onOpen: onOpen) {
-            Text("\(maThousands(day.kcalSoFar)) kcal").font(PCFont.number(24, .semibold, relativeTo: .title2))
-                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
+            // eaten against the goal, one unit; on two lines when the tile is narrow
+            ViewThatFits(in: .horizontal) {
+                Text("\(Text(maThousands(day.kcalSoFar)).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)) \(Text("/ \(maThousands(day.kcalTarget)) kcal").font(PCFont.body).foregroundStyle(PC.ink2))")
+                    .fixedSize().contentTransition(.numericText())
+                VStack(alignment: .leading, spacing: 0) { eaten; goal }
+            }
             PCBar(fraction: Double(day.kcalSoFar) / Double(max(day.kcalTarget, 1)), hue: .food, height: 8)
         }
     }
@@ -76,6 +105,8 @@ struct PMaMozgasTile: View {
     let onOpen: () -> Void
 
     private struct Item { let title: String; let detail: String; let time: String?; let done: Bool; let gym: Bool }
+
+    @ScaledMetric(relativeTo: .title3) private var clock: CGFloat = 20
 
     private var item: Item? {
         let d = brief.day
@@ -100,8 +131,9 @@ struct PMaMozgasTile: View {
                     spoken: spoken, hint: "Megnyitja az Edzés oldalt", done: it?.done == true, onOpen: onOpen) {
             pmaValue(it?.title ?? (today ? "Ma pihenőnap" : "Pihenőnap"))
             if let t = it?.time, it?.done == false {
-                HStack(spacing: 4) {
-                    PCSymbol("clock").font(.subheadline.weight(.semibold)).foregroundStyle(PCHue.load.text)
+                HStack(spacing: 8) {
+                    PCSymbol("clock", size: clock * 0.8, weight: .semibold).foregroundStyle(PCHue.load.text)
+                        .frame(width: clock * 1.5, height: clock * 1.2)
                     Text(t).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                 }
             } else if it == nil, let steps = d.steps {
@@ -140,10 +172,11 @@ struct PMaEgeszsegTile: View {
                     spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test oldalt", onOpen: onOpen) {
             if let summary {
                 let allIn = summary.normal >= summary.checked
-                HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 8) {
                     PCDial(value: Double(summary.normal), max: Double(max(summary.checked, 1)), hue: allIn ? .recovery : .load,
-                           size: 54, valueText: "\(summary.normal)/\(summary.checked)", accessibilityName: "Egészségfigyelő")
-                    Text("rendben").font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
+                           size: 54, valueText: "", accessibilityName: "Egészségfigyelő")
+                    pmaValue(allIn ? "Mind \([1, 5].contains(summary.checked) ? "az" : "a") \(summary.checked) érték rendben"
+                                   : "\(summary.checked) értékből \(summary.normal) rendben")
                 }
             } else if case .loading = gap {
                 VStack(alignment: .leading, spacing: 8) { PCBone(height: 14); PCBone(width: 90, height: 10) }
@@ -221,9 +254,11 @@ struct PMaSzokasokTile: View {
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }
         }
+        .accessibilitySortPriority(1)
         .overlay(alignment: .topTrailing) {
-            corner(empty: empty, next: next).padding(12)
+            corner(empty: empty, next: next).padding(12).accessibilitySortPriority(0)
         }
+        .accessibilityElement(children: .contain)
         .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 
@@ -232,9 +267,13 @@ struct PMaSzokasokTile: View {
             PCRoundButton("plus", label: "Építsd fel a reggeli láncod", filled: true, size: 48, action: onOpenWizard)
         } else if let n = next {
             if !n.derived {
-                PCRoundButton("checkmark", label: "Megvan, \(n.title), \(n.accessibilityState), koppints a pipáláshoz", filled: true, size: 48) {
-                    Task { await store.tick(n.key) }
+                Button { Task { await store.tick(n.key) } } label: {
+                    Circle().strokeBorder(PC.ink3, lineWidth: 2.5).frame(width: 34, height: 34)
+                        .frame(width: 48, height: 48).contentShape(Circle())
                 }
+                .buttonStyle(PCPress())
+                .accessibilityLabel("\(n.title), \(n.accessibilityState)")
+                .accessibilityHint("Koppints a pipáláshoz")
             } else if let target = SzLogTarget.of(metric: n.metric) {
                 PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", filled: true, size: 48) {
                     onOpenLog(target)
@@ -328,7 +367,9 @@ struct PMaDayDoor: View {
 }
 
 struct PMaDaySheet: View {
-    let brief: Brief
+    let brief: Brief?
+    /// Why there is no day to list.
+    var note: String? = nil
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -340,7 +381,12 @@ struct PMaDaySheet: View {
                     Spacer(minLength: 8)
                     PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
                 }
-                PMaTimeline(entries: dayTimeline(brief), brief: brief)
+                if let brief {
+                    PMaTimeline(entries: dayTimeline(brief), brief: brief)
+                } else {
+                    Text(note ?? "Ezt a napot most nem érem el.").font(PCFont.body).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
         }

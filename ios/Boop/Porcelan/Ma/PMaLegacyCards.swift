@@ -11,7 +11,7 @@ import BoopDesign
 struct PMaDoorDisc: View {
     var symbol = "arrow.right"
     var body: some View {
-        PCSymbol(symbol).font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
+        PCSymbol(symbol, size: 16, weight: .bold).foregroundStyle(PC.actionText)
             .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
     }
 }
@@ -185,7 +185,10 @@ struct PMaSzakertokRow: View {
     var body: some View {
         Group {
             if let today = store.today {
-                PMaSzakertokCard(line: PSzkPageModel.maLine(today.cards), errorLine: store.errorLine,
+                // the grey line only when something waits: the page model's line for „no cards" means nothing new, and a
+                // card that is only collecting data waits on nobody
+                let line = PSzkPageModel.maLine(today.cards.filter { $0.kind != .waiting })
+                PMaSzakertokCard(line: line == PSzkPageModel.maLine([]) ? nil : line, errorLine: store.errorLine,
                                  onOpenPage: { pageOpen = true })
                     .vkZoomSource(Self.zoom)
             } else if let line = store.errorLine {
@@ -204,7 +207,7 @@ struct PMaSzakertokRow: View {
 
 /// The door card: the area's clay icon on a seat, „Szakértők", one line, the round arrow — the whole card is the button.
 struct PMaSzakertokCard: View {
-    let line: String
+    let line: String?
     let errorLine: String?
     let onOpenPage: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -219,8 +222,10 @@ struct PMaSzakertokCard: View {
                         PSzkIcon(art: .szakertok, size: 52)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
-                            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
+                            if let line {
+                                Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                         }
                         if !typeSize.isAccessibilitySize {
                             Spacer(minLength: 0)

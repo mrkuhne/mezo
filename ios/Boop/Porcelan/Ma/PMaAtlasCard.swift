@@ -8,65 +8,90 @@ import BoopDesign
 
 struct PMaAtlasCard: View {
     let headline: String
-    /// What the card says aloud (whose message, the headline and its time).
+    /// The brief's one-sentence summary, the quiet second line; hidden at accessibility sizes.
+    var sentence: String? = nil
+    /// What the card says aloud (whose message, the headline, the summary and its time).
     let spoken: String
-    /// nil = no review of yesterday.
-    let yesterdaySpoken: String?
+    /// Is there a review of yesterday?
+    let hasYesterday: Bool
     let onToday: () -> Void
     let onYesterday: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// The summary only when it is short enough to sit in about two lines; a longer one is never cut.
+    private var second: String? {
+        guard !typeSize.isAccessibilitySize, let sentence, !sentence.isEmpty, sentence.count <= 100 else { return nil }
+        return sentence
+    }
+
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        Button(action: onToday) {
-            HStack(alignment: .bottom, spacing: 8) {
-                if !big {
-                    PCFigureView("reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .recovery, height: 184, zoom: 1.2)
-                        .frame(width: 128)
-                        // the figure melts into the card instead of ending on a line
-                        .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
-                                             startPoint: .top, endPoint: .bottom))
-                }
-                VStack(alignment: .leading, spacing: 12) {
-                    PCAtlasMark(size: 30).frame(height: 52)
-                    Text(headline).font(PCFont.display(28, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
-                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 26)
-                .frame(maxHeight: .infinity, alignment: .center)
-            }
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 14)
-            .frame(maxWidth: .infinity)
-            .pcCard {
-                PCRaised(tint: .recovery)
-                RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
-                               center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
-                    .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PCPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(spoken)
-        .accessibilityHint("Megnyitja Atlas üzenetét")
-        .accessibilityAddTraits(.isButton)
-        .overlay(alignment: .topTrailing) {
-            if let yesterdaySpoken {
-                Button(action: onYesterday) {
-                    ZStack {
-                        PCSeatDisc(fill: PC.tile, size: 52)
-                        PCObject("pc-obj-tegnap", fallback: "sunset.fill", hue: .recovery, size: 40, plinth: false)
+        ZStack(alignment: .topTrailing) {
+            Button(action: onToday) {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(alignment: .bottom, spacing: 8) {
+                        if !big {
+                            PCFigureView("reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .recovery, height: 184, zoom: 1.2)
+                                .frame(width: 128)
+                                // the figure melts into the card instead of ending on a line
+                                .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
+                                                     startPoint: .top, endPoint: .bottom))
+                        }
+                        VStack(alignment: .leading, spacing: 12) {
+                            PCAtlasMark(size: 30).frame(height: 52)
+                            Text(headline).font(PCFont.display(28, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                                .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, big ? PC.tilePadding : 0).padding(.trailing, PC.tilePadding)
+                        .padding(.bottom, second == nil ? 26 : 8)
+                        .frame(maxHeight: .infinity, alignment: .center)
                     }
-                    .frame(width: 52, height: 52).contentShape(Circle())
+                    .fixedSize(horizontal: false, vertical: true)
+                    if let second {
+                        Text(second).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, PC.tilePadding).padding(.top, 6).padding(.bottom, 16)
+                    }
+                }
+                .padding(.top, 14)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .pcCard {
+                    PCRaised(tint: .recovery)
+                    RadialGradient(colors: [PCHue.recovery.strong.opacity(0.30), PCHue.recovery.strong.opacity(0)],
+                                   center: .init(x: 0.2, y: 0.35), startRadius: 0, endRadius: 240)
+                        .clipShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(PCPress())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(spoken)
+            .accessibilityHint("Megnyitja Atlas üzenetét")
+            .accessibilityAddTraits(.isButton)
+            .accessibilitySortPriority(1)
+
+            if hasYesterday {
+                Button(action: onYesterday) {
+                    HStack(spacing: 6) {
+                        PCObject("pc-obj-tegnap", fallback: "sunset.fill", hue: .recovery, size: 30, plinth: false)
+                        Text("Tegnap").font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).fixedSize()
+                    }
+                    .padding(.leading, 10).padding(.trailing, 14).padding(.vertical, 6)
+                    .frame(minHeight: 44)
+                    .background(Capsule().fill(PC.tile))
+                    .overlay(Capsule().strokeBorder(PC.hairline, lineWidth: 1))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(PCPress())
-                .padding(.top, 14).padding(.trailing, 4)
-                .accessibilityLabel(yesterdaySpoken)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                .padding(.top, 14).padding(.trailing, big ? PC.tilePadding : 8)
+                .accessibilityLabel("Atlas a tegnapodról")
                 .accessibilityHint("Megnyitja Atlas értékelését a tegnapi napról")
+                .accessibilitySortPriority(0)
             }
         }
+        .accessibilityElement(children: .contain)
     }
 }
 

@@ -54,6 +54,8 @@ struct PMaPage: View {
     private var pastDay: Date? { chrome?.day }
     private var waiting: Bool { brief == nil && (ReviewSwitch.holdLoading || morning?.loading ?? false || (pastDay != nil && !pastFailed)) }
     private var brief: Brief? { ReviewSwitch.holdLoading ? nil : pastDay == nil ? morning?.brief : pastBrief }
+    /// The day could not be read: unknown is not none, so the doors keep their names and carry no value.
+    private var unread: Bool { brief == nil && !waiting }
 
     var body: some View {
         PCPage(tab: .ma, lean: lean) {
@@ -64,20 +66,22 @@ struct PMaPage: View {
                 atlasNote(brief)
             } else if waiting {
                 PMaSkeleton().transition(.opacity)
-            } else {
-                // no brief, no sentence: what is wrong and what to do lead the page
-                section(.problem)
-                if pastDay == nil, problemNote == nil { emptyTile(Self.previewLearning ?? napEmptyState(link)) }
+            } else if let note = problemNote {
+                // no brief, no sentence: what is wrong and what to do is the page's lead
+                problemLead(note)
+            } else if pastDay == nil {
+                emptyTile(Self.previewLearning ?? napEmptyState(link))
             }
             readings
             if brief != nil || waiting { section(.problem) }
-            if pastDay == nil, let first = firstSteps, !first.finished { PMaElsoLepesek(state: first, onOpen: openFirstStep) }
+            if pastDay == nil, let first = firstSteps, !first.finished { PMaFirstSteps(state: first, onOpen: openFirstStep) }
             section(.tanulas)
             doors
             section(.rutinScene)
             section(.rutinCard)
             section(.szakertok)
-            section(.timeline)
+            // the day could not be read: the door stays, it says so inside
+            if unread { PMaDayDoor { dayOpen = true } } else { section(.timeline) }
         }
         .task(id: vitals != nil) { await vitals?.load() }
         .task { await loadFood() }
@@ -142,7 +146,7 @@ struct PMaPage: View {
             }
         }
         .sheet(isPresented: $dayOpen) {
-            if let brief { PMaDaySheet(brief: brief).pcSheetStyle() }
+            PMaDaySheet(brief: brief, note: problemNote).pcSheetStyle()
         }
         .sheet(item: $yesterdayOpen) { review in
             // „Atlas a tegnapodról" (Ma aloldalai, `mezo-r36n9.421.12`)
@@ -223,22 +227,25 @@ struct PMaPage: View {
     }
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
-        let dial = PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: 62,
+        let big = typeSize.isAccessibilitySize
+        let dial = PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: big ? 84 : 62,
                           valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
         let name = Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
         return scoreButton(ring) {
             Group {
-                if typeSize.isAccessibilitySize {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 14) { dial; name.fixedSize(); Spacer(minLength: 0) }
-                        VStack(spacing: 8) { dial; name.fixedSize(horizontal: false, vertical: true) }
+                if big {
+                    // one row for all three; the name stops growing at accessibility2 so the longest one fits the SE
+                    HStack(spacing: 14) {
+                        dial
+                        name.lineLimit(1).minimumScaleFactor(0.8).dynamicTypeSize(...DynamicTypeSize.accessibility2)
+                        Spacer(minLength: 0)
                     }
                 } else {
                     VStack(spacing: 6) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, typeSize.isAccessibilitySize ? 14 : 6)
+            .padding(.vertical, 10).padding(.horizontal, big ? 14 : 6)
         }
     }
 
@@ -328,9 +335,10 @@ struct PMaPage: View {
         let head = maiCopy(brief, .forma).headline
         let review = yesterdayReview
         let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
-        return PMaAtlasCard(headline: head,
-                            spoken: "\(whose). \(head), \(maClock(brief.generatedAt))",
-                            yesterdaySpoken: review.map { "Atlas a tegnapodról. \($0.preview)" },
+        let sentence = maiCopy(brief, .forma).sentence
+        return PMaAtlasCard(headline: head, sentence: sentence,
+                            spoken: "\(whose). \(head). \(sentence.isEmpty ? "" : sentence + " ")\(maClock(brief.generatedAt))",
+                            hasYesterday: review != nil,
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review })
     }
 
@@ -348,8 +356,8 @@ struct PMaPage: View {
     private enum Door { case etel, mozgas, egeszseg, szokasok }
 
     @ViewBuilder private var doors: some View {
-        let habits = sections.contains(.szokasok) ? szokasok : nil
-        let list: [Door] = (brief == nil ? [] : [.etel, .mozgas] + (pastDay == nil ? [.egeszseg] : []))
+        let habits = sections.contains(.szokasok) || (unread && SzokasokFeature.enabled) ? szokasok : nil
+        let list: [Door] = (brief == nil && !unread ? [] : [.etel, .mozgas] + (pastDay == nil ? [.egeszseg] : []))
             + (habits == nil ? [] : [.szokasok])
         let columns = typeSize.isAccessibilitySize ? 1 : 2
         if !list.isEmpty {
@@ -369,15 +377,34 @@ struct PMaPage: View {
         switch d {
         case .etel:
             if let brief { PMaEtelTile(day: brief.day, points: pastDay == nil ? kaja?.score : nil, onOpen: onEtel) }
+            else {
+                PMaBareTile(icon: "pc-obj-etel", fallback: "fork.knife", hue: .food, name: "Étel",
+                            hint: "Megnyitja az Étel oldalt", onOpen: onEtel)
+            }
         case .mozgas:
             if let brief { PMaMozgasTile(brief: brief, today: pastDay == nil, onOpen: { onTab(.edzes) }) }
+            else {
+                PMaBareTile(icon: "pc-obj-edzes", fallback: "dumbbell.fill", hue: .load, name: "Mozgás",
+                            hint: "Megnyitja az Edzés oldalt", onOpen: { onTab(.edzes) })
+            }
         case .egeszseg:
-            PMaEgeszsegTile(vitals: vitals, suly: suly, brief: morning?.brief, onOpen: { onTab(.test) })
+            if unread {
+                PMaBareTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",
+                            hint: "Megnyitja a Test oldalt", onOpen: { onTab(.test) })
+            } else {
+                PMaEgeszsegTile(vitals: vitals, suly: suly, brief: morning?.brief, onOpen: { onTab(.test) })
+            }
         case .szokasok:
             if let szokasok {
-                PMaSzokasokTile(store: szokasok, onOpenRoom: { szokasokRoom = true },
-                                onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
-                                onOpenLog: { onRoom($0.room) })
+                // habits that are really there stay tickable; an empty or unknown list invites nothing on an unread day
+                if unread, !szokasok.chains.contains(where: { $0.isActive && !$0.habits.isEmpty }) {
+                    PMaBareTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások",
+                                hint: "Megnyitja a Szokások szobát", onOpen: { szokasokRoom = true })
+                } else {
+                    PMaSzokasokTile(store: szokasok, onOpenRoom: { szokasokRoom = true },
+                                    onOpenWizard: { szokasWizard = SzWizardLaunch.new(szokasok) },
+                                    onOpenLog: { onRoom($0.room) })
+                }
             }
         }
     }
@@ -392,22 +419,42 @@ struct PMaPage: View {
         return offline ? "Nincs net — amint visszajön, betöltöm a napot." : "Most nem érem el Atlast."
     }
 
+    private func retry() {
+        if pastDay != nil { Task { await loadPast() } } else { Task { await morning?.load(date: Date()) } }
+    }
+
     private func problemBanner(_ note: String) -> some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                                                  : AnyLayout(HStackLayout(spacing: 10))
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
         return layout {
             Image(systemName: "wifi.exclamationmark").font(.subheadline.weight(.semibold)).foregroundStyle(PC.warmDeep).accessibilityHidden(true)
             Text(note).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-            if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-            Button("Újra") {
-                if pastDay != nil { Task { await loadPast() } } else { Task { await morning?.load(date: Date()) } }
-            }
-            .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
-            .frame(minWidth: 44, minHeight: 44)
+                .frame(maxWidth: big ? .infinity : nil, alignment: .leading)
+            if !big { Spacer(minLength: 8) }
+            Button("Újra", action: retry)
+                .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
+                .frame(minWidth: 44, minHeight: 44)
         }
+        // whole words only: past accessibility3 the longest word no longer fits the SE
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, 16).padding(.trailing, 8).padding(.vertical, 4)
+        .padding(.leading, 16).padding(.trailing, big ? 16 : 8).padding(.vertical, big ? 12 : 4)
         .background(RoundedRectangle(cornerRadius: PC.wellRadius, style: .continuous).fill(PC.warmSoft))
+    }
+
+    /// The lead of a day that could not be read: in Atlas's place, one sentence and the retry.
+    private func problemLead(_ note: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Image(systemName: "wifi.exclamationmark").font(.system(size: 30, weight: .semibold))
+                .foregroundStyle(PC.warmDeep).accessibilityHidden(true)
+            Text(note).font(PCFont.display(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            PCPrimaryButton("Újra", compact: true, action: retry)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(PC.tilePadding)
+        .pcCard { PCRaised(tint: .load) }
     }
 
     /// This person's first-run memory on this device (`Porcelan/Indulas/IndulasMemory.swift`).
