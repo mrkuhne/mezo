@@ -247,7 +247,7 @@ See also *Disk & image GC* above — the `NodeDiskPressure` alert is fed by this
 
 The server checks Atlas's memory every hour (`MemoryHealthService`, switch `MEZO_ATLAS_MEMORY_HEALTH`) and stores the
 verdict in `memory_health_check` (keys and numbers, never text). **The alert that leaves the cluster** is
-`.github/workflows/memory-watch.yml`: every six hours it asks `GET /api/companion/memory/health/status` and opens one
+`.github/workflows/memory-watch.yml`: every hour (GitHub starts this repository's schedules hours late, so many slots; an open alert is reminded at most every six hours) it asks `GET /api/companion/memory/health/status` and opens one
 `memory-health` GitHub issue when the check is red, older than three hours, or the server does not answer; the next
 good answer closes it. The repository is public: the script posts signal keys only.
 

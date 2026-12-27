@@ -1,14 +1,17 @@
 name: memory-watch
-# Asks the server every six hours whether Atlas's memory is healthy and turns a bad answer into ONE
+# Asks the server every hour whether Atlas's memory is healthy and turns a bad answer into ONE
 # `memory-health` issue (mezo-r36n9.485.16). It lives outside the cluster on purpose: the cluster's own alert
 # manager delivers nowhere, and a watcher inside the thing it watches goes down with it. Details, and why only
 # signal keys may ever be printed here (the repository is public): .github/scripts/memory-watch.sh.
 #
 # Manual run, also how the alert path is rehearsed without a real fault:
 #   gh workflow run memory-watch.yml -f dry_run=true -f simulate=red
+# Hourly, not six-hourly (mezo-r36n9.485.17): GitHub runs this repository's schedules many hours late (the
+# Monday 03:00 `ghcr-retention` starts between 10:00 and 18:00), and the first six-hourly slot never ran. Many
+# slots mean a late or dropped one costs an hour, not a day; the script reminds on an open alert at most every six hours.
 on:
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
