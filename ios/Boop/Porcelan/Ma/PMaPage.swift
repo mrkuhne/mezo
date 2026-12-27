@@ -173,9 +173,10 @@ struct PMaPage: View {
         }
         .task(id: movementKey) { await lookForMovement() }
         #if DEBUG
-        .task {
-            if UserDefaults.standard.string(forKey: "pMaOpen") == "mozgas" {
-                try? await Task.sleep(for: .seconds(1.2)); movementOpen = mozgas?.movement
+        .task(id: mozgas?.movement != nil) {
+            // stills: `-pMaOpen mozgas` opens its sheet
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "mozgas", let m = mozgas?.movement {
+                try? await Task.sleep(for: .seconds(0.6)); movementOpen = m
             }
         }
         #endif
