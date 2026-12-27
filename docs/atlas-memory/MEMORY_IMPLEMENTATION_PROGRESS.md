@@ -1023,7 +1023,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Seen later the same day:** GitHub's schedule ran the watcher once, at 17:01 UTC (success), seven and a half
   hours after the hourly schedule was merged: late, not never, so the Mac trigger stays the reliable line.
 
-### 2026-12-27 · 5.2b Egy írási út · merge __MERGE__ (mezo-r36n9.485.39)
+### 2026-12-27 · 5.2b Egy írási út · merge d4f2d049a7 (mezo-r36n9.485.39)
 
 - **What changed.** New switch `mezo.companion.atlas.single-store` (`MEZO_ATLAS_SINGLE_STORE`, off in production).
   With it on, `MemoryEmbeddingWriter` keeps its guards (learning pause, forgotten turn, blank text) and hands the
