@@ -58,8 +58,6 @@ struct ShellView: View {
     @Environment(\.trainClient) private var train
     @Environment(PenzStore.self) private var penz: PenzStore?
     @State private var toast: String?
-    /// The „Új kinézet" switch (`PCLook`): with it on, the „+" panel, the quick loggers and the account sheet open in
-    /// Porcelán (Átépítés 1 · Keret, `mezo-r36n9.421.10`). Read here so a flip takes effect at once.
 
     /// What a pick asks for. From the "+" sheet it waits until that sheet is gone (two presentations never overlap);
     /// from a page (the home screen's quick doors) it opens at once.
@@ -157,8 +155,6 @@ struct ShellView: View {
     }
 
     var body: some View {
-        // The four-tab shell (`mezo-r36n9.288.3`); the orb-ring home (`KezdolapView`) stays in the code, unreferenced.
-        // Porcelán experiment (mezo-r36n9.438, this branch only): `ShellFace` picks the Porcelán shell unless `-porcelan NO`.
         ShellFace()
             .environment(router)
             // The „+" panel is a layer, not a sheet (owner 2026-12-07): a pick opens its target at once.

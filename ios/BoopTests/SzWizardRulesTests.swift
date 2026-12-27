@@ -98,7 +98,7 @@ struct SzWizardRulesTests {
         let cheers = SzChoices.cheers.map { PSzWizardIcons.cheer($0.key) }
         let metrics = SzDraftTick.derivedNames.map { PSzWizardIcons.metric($0.metric) }
         for symbol in anchors + ideas + cheers + metrics + PSzWizardIcons.effort {
-            #expect(PCIconSet.name(symbol, look: true) != nil, "\(symbol)")
+            #expect(PCIconSet.name(symbol) != nil, "\(symbol)")
         }
     }
 

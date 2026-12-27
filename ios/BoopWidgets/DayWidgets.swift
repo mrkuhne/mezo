@@ -84,12 +84,8 @@ extension WidgetThing {
 struct NextWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.next", provider: DayProvider()) { entry in
-            if entry.look.porcelan {
-                PNextFace(day: entry.day, date: entry.date)
-                    .containerBackground(for: .widget) { PNextFace.Ground(day: entry.day) }
-            } else {
-                NextFace(entry: entry)
-            }
+            PNextFace(day: entry.day, date: entry.date)
+                .containerBackground(for: .widget) { PNextFace.Ground(day: entry.day) }
         }
         .configurationDisplayName("Következő")
         .description("A nap következő teendője, és mennyi idő van még addig.")
@@ -135,12 +131,8 @@ struct NextFace: View {
 struct DayWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.day", provider: DayProvider()) { entry in
-            if entry.look.porcelan {
-                PDayFace(day: entry.day, date: entry.date, sex: entry.look.sex)
-                    .containerBackground(for: .widget) { PDayFace.Ground() }
-            } else {
-                DayFace(entry: entry)
-            }
+            PDayFace(day: entry.day, date: entry.date, sex: entry.look.sex)
+                .containerBackground(for: .widget) { PDayFace.Ground() }
         }
         .configurationDisplayName("Mai nap")
         .description("A nap következő teendői és a mai emlékeztetők — pipálni is lehet.")
@@ -221,7 +213,7 @@ struct DayFace: View {
 struct LockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "boop.lock", provider: DayProvider()) { entry in
-            if entry.look.porcelan { PLockWidgetFace(entry: entry) } else { LockFace(entry: entry) }
+            PLockWidgetFace(entry: entry)
         }
         .configurationDisplayName("Atlas · Következő")
         .description("A következő teendő és a következő emlékeztető a zárolt képernyőn.")

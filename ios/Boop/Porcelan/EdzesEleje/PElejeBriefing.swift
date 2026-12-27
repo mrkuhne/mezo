@@ -6,7 +6,7 @@ import BoopDesign
 //
 // **The briefing's own face in the new look.** An extension of `WorkoutBriefing`: the same workout, missions, the room's
 // `released` binding, `running`, the same `onClose` / `onStart`, the same counted lede, scene, warning and sentence.
-// `WorkoutBriefing.body` picks this face when `PorcelanLook.on`.
+// `WorkoutBriefing.body` shows this face.
 //
 // A re-skin, not a redesign (owner on the player, 2026-12-21: „itt nagyon jó már a megévő design és UX, csak az kell
 // hogy stílúsában hozzuk a mostanival egy szintre"): the head with the day's name and its scene, the time it takes,

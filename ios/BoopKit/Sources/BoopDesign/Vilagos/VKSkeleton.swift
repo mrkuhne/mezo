@@ -84,8 +84,6 @@ public struct VKSkeletonCard<Content: View>: View {
 }
 
 public extension View {
-    /// The moving light alone, for bones that stand outside a card.
-    func vkShimmer() -> some View { modifier(VKShimmer()) }
 }
 
 /// A plain page's skeleton: a column of cards with a title and a few lines, as tall as the cards to come.

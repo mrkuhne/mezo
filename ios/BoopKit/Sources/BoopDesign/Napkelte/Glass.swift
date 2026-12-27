@@ -246,40 +246,6 @@ public struct NKToast: ViewModifier {
     @ViewBuilder public func body(content: Content) -> some View {
         content.modifier(PCToast(text: $text, action: action, onAction: onAction))
     }
-    private func classic(_ content: Content) -> some View {
-        content
-            .overlay(alignment: .top) {
-                if let t = text {
-                    HStack(spacing: 8) {
-                        NKGlyph("check-ink", VK.fg, size: 15)
-                        Text(t).nkFont(14, .semibold).foregroundStyle(VK.fg).lineLimit(1).minimumScaleFactor(0.8)
-                        if let action {
-                            Button {
-                                onAction()
-                                withAnimation(.easeInOut) { text = nil }
-                            } label: {
-                                Text(action).nkFont(14, .bold).foregroundStyle(NK.ground)
-                                    .padding(.horizontal, 12).frame(minHeight: 30)
-                                    .background(Capsule().fill(VK.fg))
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .padding(.leading, 16).padding(.trailing, action == nil ? 16 : 6).frame(minHeight: 42)
-                    // The glass is a background that takes no touches: glass wrapped around the content swallowed every
-                    // tap on the action, so Visszavonás never fired (mezo-r36n9.184, iOS 27 simulator).
-                    .background { Color.clear.glassEffect(.regular, in: .capsule).allowsHitTesting(false) }
-                    .padding(.top, 6)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .task(id: t) {
-                        try? await Task.sleep(for: .seconds(action == nil ? 2.2 : 6))
-                        withAnimation(.easeInOut) { if text == t { text = nil } }
-                    }
-                }
-            }
-            .animation(.spring(response: 0.4, dampingFraction: 0.8), value: text)
-            .sensoryFeedback(.success, trigger: text) { _, new in new != nil }
-    }
 }
 
 public extension View {
@@ -314,63 +280,6 @@ public struct NKBoopCard: View {
     }
 }
 
-/// A glass input with a mono label and its problem line (rose) under it. Same typing rules as `LagyField.Kind`.
-public struct NKField: View {
-    let label: String
-    @Binding var text: String
-    let kind: LagyField.Kind, content: UITextContentType?, problem: String?
-    public init(_ label: String, text: Binding<String>, kind: LagyField.Kind = .name, content: UITextContentType? = nil, problem: String? = nil) {
-        self.label = label; self._text = text; self.kind = kind; self.content = content; self.problem = problem
-    }
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(label.uppercased()).nkFont(11, .medium, design: .monospaced).tracking(1.2).foregroundStyle(VK.fg.opacity(0.6))
-            Group {
-                if kind == .password { SecureField("", text: $text) } else { TextField("", text: $text) }
-            }
-            .nkFont(17).foregroundStyle(VK.fg).tint(VK.fg)
-            .keyboardType(kind == .email ? .emailAddress : (kind == .code ? .asciiCapable : .default))
-            .textContentType(content)
-            .textInputAutocapitalization(kind.capitalizesWords ? .words : .never)
-            .autocorrectionDisabled(kind.autocorrectionDisabled)
-            .padding(.horizontal, 16).frame(minHeight: 52)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.07)))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(problem == nil ? VK.fg.opacity(0.12) : Color(hex: 0xF06A9A).opacity(0.9), lineWidth: 1))
-            .accessibilityLabel(label)
-            if let problem {
-                HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Circle().fill(Color(hex: 0xF06A9A)).frame(width: 6, height: 6)
-                    Text(problem).nkFont(13).foregroundStyle(Color(hex: 0xF7A8C4)).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-        }
-    }
-}
-
-/// A full-screen painted sky with the content floating over it (sign-in, the greeting, offline).
-public struct NKSkyScreen<Content: View>: View {
-    let hue: Hue, onBack: (() -> Void)?, content: Content
-    public init(hue: Hue, onBack: (() -> Void)?, @ViewBuilder content: () -> Content) { self.hue = hue; self.onBack = onBack; self.content = content() }
-    public var body: some View {
-        ZStack(alignment: .topLeading) {
-            NKGround(hue: hue)
-            PaintedLandscape(hue: hue).ignoresSafeArea()
-                .overlay(LinearGradient(colors: [.clear, NK.ground.opacity(0.92)], startPoint: UnitPoint(x: 0.5, y: 0.35), endPoint: .bottom).ignoresSafeArea())
-            ScrollView { content.padding(.horizontal, 20).padding(.bottom, 40) }
-                .scrollIndicators(.hidden).scrollDismissesKeyboard(.interactively)
-            if let onBack {
-                Button(action: onBack) {
-                    Image(systemName: "chevron.left").nkFont(16, .semibold).foregroundStyle(VK.fg)
-                        .frame(width: 44, height: 44).glassEffect(.clear, in: .circle)
-                }
-                .buttonStyle(.plain).accessibilityLabel("Vissza").padding(.leading, 16).padding(.top, 4)
-            }
-        }
-        .vkScheme()
-    }
-}
-
 /// A small status pill: white 10 % (plain) or rose (warn).
 public struct NKTag: View {
     let text: String, warn: Bool
@@ -383,23 +292,3 @@ public struct NKTag: View {
     }
 }
 
-/// A list row: glyph in a glass circle, title, status tags, optional chevron.
-public struct NKRow: View {
-    let glyph: String, title: String, tags: [NKTag], chevron: Bool
-    public init(glyph: String, title: String, tags: [NKTag] = [], chevron: Bool = false) {
-        self.glyph = glyph; self.title = title; self.tags = tags; self.chevron = chevron
-    }
-    public var body: some View {
-        HStack(spacing: 14) {
-            NKGlyph(glyph, VK.fg, size: 18).frame(width: 44, height: 44).background(Circle().fill(VK.fg.opacity(0.1)))
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).nkFont(16.5, .medium).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
-                if !tags.isEmpty { HStack(spacing: 6) { ForEach(tags.indices, id: \.self) { tags[$0] } } }
-            }
-            Spacer(minLength: 0)
-            if chevron { Image(systemName: "chevron.right").nkFont(13, .semibold).foregroundStyle(VK.fg.opacity(0.4)) }
-        }
-        .padding(14).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
-        .accessibilityElement(children: .combine)
-    }
-}

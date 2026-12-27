@@ -2,13 +2,6 @@ import SwiftUI
 
 // MARK: - Sleep stages
 
-/// Stage 0 = awake, 1 = REM, 2 = light, 3 = deep. The share of each stage in the night.
-public func stageShares(_ segments: [(stage: Int, minutes: Double)]) -> [Int: Double] {
-    let total = segments.map(\.minutes).reduce(0, +)
-    guard total > 0 else { return [:] }
-    return Dictionary(grouping: segments, by: \.stage).mapValues { $0.map(\.minutes).reduce(0, +) / total }
-}
-
 /// The sleep-stage colours (data colours, allowed inside charts — spec §5.5).
 public let stageColors: [Color] = [Color(hex: 0xF4E9E2), Color(hex: 0x9ED4F5), Color(hex: 0x4BA8E6), Color(hex: 0x2A6E96)]
 
@@ -37,29 +30,6 @@ public struct Hypnogram: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// The legend: a bar as long as the share, the stage name, its time, its percent.
-public struct HypnogramLegend: View {
-    public struct Row { public let stage: Int, label: String, time: String, share: Double
-        public init(stage: Int, label: String, time: String, share: Double) { self.stage = stage; self.label = label; self.time = time; self.share = share } }
-    let rows: [Row]
-    public init(rows: [Row]) { self.rows = rows }
-    public var body: some View {
-        VStack(alignment: .leading, spacing: 9) {
-            ForEach(rows.indices, id: \.self) { i in
-                let r = rows[i]
-                HStack(spacing: 10) {
-                    Capsule().fill(stageColors[min(3, max(0, r.stage))]).frame(width: 14 + 80 * r.share, height: 7).frame(width: 96, alignment: .leading)
-                    Text(r.label).nkFont(15).foregroundStyle(VK.fg)
-                    Text(r.time).nkFont(15).foregroundStyle(VK.fg.opacity(0.75))
-                    Spacer()
-                    Text("\(Int((r.share * 100).rounded()))%").nkFont(12, .medium, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
-                }
-                .accessibilityElement(children: .combine)
-            }
-        }
     }
 }
 

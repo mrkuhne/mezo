@@ -14,5 +14,3 @@ import Testing
     #expect(NKPagedHero.stacks(accessibilitySize: true, voiceOver: false))
     #expect(NKPagedHero.stacks(accessibilitySize: false, voiceOver: true))
 }
-
-@Test func cardActionsAllowAtMostTwoQuiet() { #expect(NKCardActions.maxQuiet == 2) }

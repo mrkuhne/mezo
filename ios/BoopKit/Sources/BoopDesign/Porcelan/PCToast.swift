@@ -63,8 +63,4 @@ public struct PCToast: ViewModifier {
 }
 
 public extension View {
-    func pcToast(_ text: Binding<String?>) -> some View { modifier(PCToast(text: text)) }
-    func pcToast(_ text: Binding<String?>, action: String?, onAction: @escaping () -> Void) -> some View {
-        modifier(PCToast(text: text, action: action, onAction: onAction))
-    }
 }

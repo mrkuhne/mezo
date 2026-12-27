@@ -140,7 +140,7 @@ struct PWidgetGallery: View {
     private func state(_ phase: WorkoutActivityAttributes.ContentState.Phase, rest: TimeInterval?) -> WorkoutActivityAttributes.ContentState {
         .init(phase: phase, exercise: "Fekvenyomás", setIndex: 3, setCount: 4, done: 7, total: 16,
               targetKg: 80, targetReps: 8, restEndsAt: rest.map { now.addingTimeInterval($0) }, restTotal: rest == nil ? nil : 90,
-              canLogHere: true, porcelan: true)
+              canLogHere: true)
     }
 
     /// Items: (minutes from now, title, the snapshot's hue number). Reminders: (minutes from now, title, done, supplement).

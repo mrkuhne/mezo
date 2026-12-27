@@ -6,7 +6,7 @@ import BoopDesign
 //
 // **The player's own face in the new look, nothing else.** This is an extension of `WorkoutPlayer`: the same state
 // (`kg`, `reps`, `rir`, `sheet`, `feedback`…), the same `session`, the same writes (`logSet`, `logLeg`, `sendNew`,
-// `onLogged`…), the same tick and the same sheets' enum. `WorkoutPlayer.body` picks this face when `PorcelanLook.on`.
+// `onLogged`…), the same tick and the same sheets' enum. `WorkoutPlayer.body` shows this face.
 //
 // A re-skin, not a redesign (owner, 2026-12-21): every screen keeps its blocks in today's order — the header and the
 // strip; the exercise card, the scales, the plan and the sets, the one button; the rest with its verdict, the sets, what

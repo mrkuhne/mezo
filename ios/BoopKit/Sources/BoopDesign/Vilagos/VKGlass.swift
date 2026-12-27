@@ -58,12 +58,6 @@ public struct VKPillowPaint: Sendable {
         shadow: .black.opacity(0.55), contact: .black.opacity(0.45))
 }
 
-/// Inks drawn on the glass in both looks.
-public enum VKGlassInk {
-    /// An unlit equalizer tick.
-    public static let tickOff = Color.vk(.white.opacity(0.12), light: .black.opacity(0.09))
-}
-
 /// Content on the glass, the kit's standard card (§12.2 `KajaCard`).
 public struct VKGlassCard<Content: View>: View {
     var padding: CGFloat
@@ -132,58 +126,3 @@ public struct VKGlossIcon: View {
     }
 }
 
-/// One value as the dial's ticks stood up (§12.5 equalizer): short rounded dashes from the bottom, the lit ones
-/// running from the hue's deep end to its light end with a soft glow, the rest dim grey.
-public struct VKTickColumn: View {
-    let fraction: Double?
-    let color: Color
-    var picked: Bool
-    private let count = 20
-
-    public init(fraction: Double?, color: Color, picked: Bool = false) {
-        self.fraction = fraction; self.color = color; self.picked = picked
-    }
-
-    public var body: some View {
-        Canvas { ctx, sz in
-            let step = sz.height / CGFloat(count)
-            let lit = fraction.map { f in f > 0 ? max(1, Int((f * Double(count)).rounded())) : 0 } ?? 0
-            var glow = ctx
-            glow.addFilter(.shadow(color: color.opacity(picked ? 0.9 : 0.55), radius: picked ? 6 : 4))
-            let inset = sz.width * 0.14
-            for i in 0..<count {
-                let y = sz.height - step * (CGFloat(i) + 0.5)
-                var p = Path()
-                p.move(to: CGPoint(x: inset, y: y)); p.addLine(to: CGPoint(x: sz.width - inset, y: y))
-                if i < lit {
-                    let t = Double(i) / Double(max(count - 1, 1))
-                    glow.stroke(p, with: .color(color.mix(with: .white, by: 0.08 + 0.4 * t)),
-                                style: StrokeStyle(lineWidth: min(step * 0.5, 4), lineCap: .round))
-                } else {
-                    ctx.stroke(p, with: .color(VKGlassInk.tickOff), style: StrokeStyle(lineWidth: min(step * 0.42, 3), lineCap: .round))
-                }
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// A small score ring with the number (§12.4): track 3.5 pt, the arc in the area's strong hue.
-public struct VKMiniScore: View {
-    let score: Int?
-    var size: CGFloat
-    var hue: Color
-    public init(score: Int?, size: CGFloat = 34, hue: Color = VKHue.kaja.strong) {
-        self.score = score; self.size = size; self.hue = hue
-    }
-    public var body: some View {
-        ZStack {
-            Circle().stroke(VK.track, lineWidth: 3.5)
-            Circle().trim(from: 0, to: Double(score ?? 0) / 100)
-                .stroke(hue, style: StrokeStyle(lineWidth: 3.5, lineCap: .round)).rotationEffect(.degrees(-90))
-            Text(score.map(String.init) ?? "–").font(.system(size: size * 0.34, weight: .semibold, design: .rounded))
-                .monospacedDigit().foregroundStyle(VK.ink)
-        }
-        .frame(width: size, height: size)
-    }
-}

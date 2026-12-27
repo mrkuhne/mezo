@@ -6,7 +6,6 @@ import BoopDesign
 /// Switches on the session: splash, sign-in, offline, onboarding or the shell.
 struct RootView: View {
     @Environment(Session.self) private var session
-    /// The stored „Új kinézet" switch (not the cached `PCLook.on`): a flip re-evaluates the root.
     @State private var link: HealthLink?
     @State private var morning: MorningStore?
     @State private var ritmus: RitmusEnvironment?

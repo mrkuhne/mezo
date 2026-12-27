@@ -202,8 +202,6 @@ public enum PCMotion {
     public static let fold = Animation.smooth(duration: 0.55)
     /// The Reduce Motion answer to everything above.
     public static let fade = Animation.easeInOut(duration: 0.18)
-    /// Lines of a page arriving one after the other.
-    public static func stagger(_ index: Int) -> Animation { .smooth(duration: 0.34).delay(0.04 * Double(index)) }
 }
 
 public extension View {

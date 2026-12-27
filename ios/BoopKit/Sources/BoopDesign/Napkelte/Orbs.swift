@@ -8,20 +8,6 @@ public func orbPalette(_ c: [Color]) -> [Color] {
     return Array((base + Array(repeating: base.last!, count: 4)).prefix(4))
 }
 
-/// Where the hero orb's centre sits in its frame of height `height`: on the horizon, the same spot for every metric
-/// and every score (owner, 2026-11-12: "mindegyik legyen ott ahol a Fuel-nak van" — Fuel at 0 sat there). The
-/// score no longer moves the orb; its fill level still shows it.
-public func heroOrbCenterY(height: CGFloat) -> CGFloat { height - 8 }
-
-/// How far above the orb's centre the number and caption sit, so they stay in the half above the horizon.
-public func heroLabelLift(orbSize: CGFloat) -> CGFloat { orbSize * 0.26 }
-
-/// What VoiceOver says for an orb value: the no-data dash is "nincs adat".
-public func orbSpoken(_ display: String) -> String { display == "–" ? "nincs adat" : display }
-
-/// The hero number's size: numbers and the no-data dash are big (58); a learning label ("9 / 14") is smaller (34).
-public func risingDisplaySize(score: Int?, display: String) -> CGFloat { score != nil || display == "–" ? 58 : 34 }
-
 /// Physics and sensors behind a living orb: tilt spring (device gravity or drag), speech surge, tap ripple.
 @MainActor @Observable public final class OrbMotion {
     public var tilt: Double = 0
@@ -54,8 +40,6 @@ public func risingDisplaySize(score: Int?, display: String) -> CGFloat { score !
 
     public func stop() { timer?.invalidate(); timer = nil; manager.stopDeviceMotionUpdates() }
     public func tap(atX x: Double) { rippleX = x; rippleDate = Date() }
-    /// A spoken word: a small surge in the liquid.
-    public func kick() { speak = min(1.4, speak + 0.45) }
 
     private func step() {
         let target = dragTarget ?? gravityTarget
@@ -145,102 +129,3 @@ public struct StillOrb: View {
     }
 }
 
-/// The hero: the metric's orb as the morning sun, half risen on the horizon at one fixed spot for every metric
-/// (`heroOrbCenterY`); the number rides in the visible upper half. A nil score is "még tanulom": a calm,
-/// half-saturated still orb at the same spot.
-/// `orbScale` scales the orb alone (Pulzus breathing: 1.22 in, 0.84 out); the number and the glow stay put.
-public struct RisingOrb: View {
-    let hue: Hue, score: Int?, display: String, caption: String?, motion: OrbMotion, orbScale: CGFloat
-    public init(hue: Hue, score: Int?, display: String, caption: String? = nil, motion: OrbMotion, orbScale: CGFloat = 1) {
-        self.hue = hue; self.score = score; self.display = display; self.caption = caption; self.motion = motion
-        self.orbScale = orbScale
-    }
-
-    public var body: some View {
-        GeometryReader { g in
-            let H = g.size.height, size: CGFloat = 156
-            let cy = heroOrbCenterY(height: H)
-            ZStack {
-                Circle().fill(hue.glow.opacity(0.18)).frame(width: size * 1.7).blur(radius: 60)
-                if score == nil {
-                    StillOrb(palette: hue.orb, size: size, level: 0.5).saturation(0.6)
-                } else {
-                    LivingOrb(palette: hue.orb, size: size, level: Double(score ?? 0) / 100, glow: true, motion: motion)
-                        .id(hue)
-                        .scaleEffect(orbScale)
-                }
-                VStack(spacing: 2) {
-                    // L0/b: an empty display is the orb with no number at all — the 0–100 score left the home
-                    // (owner decision #13), and the orb is still the hero.
-                    // a display like "7ó 12p" or "3 240" must stay inside the orb
-                    if !display.isEmpty {
-                    Text(display).font(.nkNumber(risingDisplaySize(score: score, display: display))).foregroundStyle(.white).monospacedDigit()
-                        .fontWeight(display == "–" ? .medium : nil)       // the light dash alone reads as a hairline
-                        .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: size - 20)
-                        .contentTransition(.numericText())
-                    }
-                    if let caption { Text(caption).nkFont(12).foregroundStyle(.white.opacity(0.75)) }
-                }
-                .shadow(color: .black.opacity(0.35), radius: 10)
-                .offset(y: -heroLabelLift(orbSize: size))
-                .allowsHitTesting(false)
-            }
-            .frame(width: g.size.width, height: size * 2)
-            .position(x: g.size.width / 2, y: cy)
-            .mask(alignment: .top) {
-                LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.93), .init(color: .clear, location: 1)],
-                               startPoint: .top, endPoint: .bottom)
-                    .frame(height: H + 6)
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(display.isEmpty ? hue.name : "\(hue.name): \(orbSpoken(display))")
-    }
-}
-
-/// Five mini orbs in five equal columns. Only the selected one is alive and in full colour; the rest are still and
-/// muted (~25 % saturation). No rings. Tap selects (the orbs themselves don't take the tap).
-public struct MiniOrbRow: View {
-    let items: [(Hue, String)]
-    @Binding var selected: Hue
-    let motion: OrbMotion
-    public init(items: [(Hue, String)], selected: Binding<Hue>, motion: OrbMotion) {
-        self.items = items; self._selected = selected; self.motion = motion
-    }
-
-    public var body: some View {
-        HStack(spacing: 0) {
-            ForEach(items, id: \.0) { item in
-                let on = item.0 == selected
-                VStack(spacing: 7) {
-                    ZStack {
-                        if on {
-                            LivingOrb(palette: item.0.orb, size: 46, level: miniLevel(item.1), glow: false, motion: motion)
-                        } else {
-                            StillOrb(palette: item.0.orb, size: 46, level: miniLevel(item.1)).saturation(0.25).opacity(0.75)
-                        }
-                        Text(item.1).font(.custom(Lagy.outfitFamily, size: 17).weight(.medium)).foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.45), radius: 4)
-                            .minimumScaleFactor(0.6).lineLimit(1).frame(width: 42)
-                    }
-                    .allowsHitTesting(false)
-                    Text(item.0.name).nkFont(13, on ? .semibold : .regular)
-                        .foregroundStyle(.white.opacity(on ? 1 : 0.6)).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture { withAnimation(.spring(response: 0.7, dampingFraction: 0.82)) { selected = item.0 } }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(item.0.name) \(orbSpoken(item.1))")
-                .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-            }
-        }
-        .sensoryFeedback(.selection, trigger: selected)
-        .padding(.horizontal, 12)
-    }
-
-    private func miniLevel(_ display: String) -> Double {
-        guard let v = Double(display) else { return 0.5 }
-        return min(1, max(0.05, v / 100))
-    }
-}

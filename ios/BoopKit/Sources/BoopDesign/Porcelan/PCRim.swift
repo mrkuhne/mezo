@@ -21,18 +21,13 @@ public extension EnvironmentValues {
 public struct PCSeatDisc: View {
     let fill: Color
     let size: CGFloat
-    let look: Bool
     @Environment(\.pcSeatLift) private var lift
     @Environment(\.pcSkin) private var skin
-    public init(fill: Color, size: CGFloat, look: Bool = PCLook.on) {
-        self.fill = fill; self.size = size; self.look = look
+    public init(fill: Color, size: CGFloat) {
+        self.fill = fill; self.size = size
     }
 
     public var body: some View {
-        if look { bevelled } else { Circle().fill(fill).frame(width: size, height: size) }
-    }
-
-    private var bevelled: some View {
         ZStack {
             if lift { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
             Circle().fill(fill)
