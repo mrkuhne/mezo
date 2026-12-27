@@ -117,6 +117,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         // Atlas 4.4: how much graph the suite holds at all — a graph on/off comparison says nothing without links
         counts.put("graphNodes", jdbc.queryForObject("select count(*) from knowledge_node", Long.class));
         counts.put("graphEdges", jdbc.queryForObject("select count(*) from knowledge_edge", Long.class));
+        // Atlas 5.2b: every scenario writes its memories through the real pipeline, so the legacy table's row count
+        // says which write path ran: rows with two stores, none at all with single-store
+        long legacyRows = jdbc.queryForObject("select count(*) from memory_embedding", Long.class);
+        counts.put("legacyRows", legacyRows);
+        assertThat(legacyRows == 0).as("memory_embedding rows written by the suite: " + legacyRows)
+                .isEqualTo(switches.singleStore());
         AtlasBaseline.write(report, switchSet, counts, Path.of("target", "atlas-eval", switchSet));
         AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", switchSet));
 

@@ -120,6 +120,9 @@ public class ForgetPropagationListener {
         List<ForgetPropagationQuery.Period> periods = attempt(user, "stale period summaries",
                 () -> query.stalePeriodSummaries(user, forgottenDays));
         step(user, "suppress memory items", () -> sourceRepair.suppressOrphans(user, SUPPRESS_BUDGET));
+        if (atlas.singleStore()) { // 5.2b: with one store the forgotten source's legacy row is removed here
+            step(user, "legacy rows of suppressed sources", () -> query.dropLegacyRowsOfSuppressedSources(user));
+        }
         step(user, "context manifests", () -> contextManifests.removeGone(user)); // Atlas 4.1: after the suppression
         for (LocalDate day : days) {
             step(user, "regenerate daily summary " + day, () -> {

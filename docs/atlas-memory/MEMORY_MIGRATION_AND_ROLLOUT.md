@@ -8,6 +8,7 @@
 
 | Switch (env) | Slice | Production | Off = | Rollback |
 |---|---|---|---|---|
+| `mezo.companion.atlas.single-store` (`MEZO_ATLAS_SINGLE_STORE`) | 5.2b | **off** (asked at the phase-5 review, with a backup of `memory_embedding` first) | both stores are written, as before | unset it; the legacy rows of sources edited meanwhile are refreshed by their next write or the nightly sweep |
 | `mezo.companion.atlas.current-rule` (`MEZO_ATLAS_CURRENT_RULE`) | 1.2 | **on** since 2026-12-17 | every reader runs its old query | set the env back to false; no data to undo |
 | `mezo.companion.atlas.supersede-on-correction` (`MEZO_ATLAS_SUPERSEDE`) | 1.2 | **on** since 2026-12-17 | extraction prompt byte-identical, `replaces_fact_id` never written, accept supersedes nothing, `replacesText` null | set false; facts already superseded stay historical — the owner can re-enable any of them in the Tudás hub |
 | `forget-v2`, `trust-fence`, `user-only-evidence`, `tool-parity` | 1.3–1.4 | **on** since 2026-12-17 | the behaviour before slices 1.3–1.4 | set the env back to false |
@@ -28,7 +29,7 @@
 | Step | State | What | Rollback |
 |---|---|---|---|
 | 5.2a | done 2026-12-27 (`mezo-r36n9.485.17`) | one read path: the legacy chat recall, `serving-mode` and `ambient-recall.*` are removed; no switch. Production had run the unified recall since 2026-09-17 with the sensitivity gate on, so the removed code could not run there. `memory_embedding` is still written | revert |
-| 5.2b | next | the write path moves behind the switch `single-store` | set the switch off |
+| 5.2b | merged 2026-12-27 (`mezo-r36n9.485.39`), **switch off in production** | one write path behind `single-store`: no `memory_embedding` row is written or refreshed; removals and forgets still clear both stores | set the switch off: the two-store write resumes, a legacy row is refreshed by its source's next write or nightly sweep; nothing answers from the legacy table either way |
 | 5.2c | after the soak | `memory_embedding` is dropped | |
 
 `MEZO_MEMORY_SERVING_MODE` is gone. It left `k8s/backend/deployment.yaml` in a second push, after the 5.2a image was

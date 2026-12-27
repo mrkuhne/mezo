@@ -1,6 +1,6 @@
 # Atlas memória — data model
 
-> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2, 3.3 and 5.2 extend it (5.2a, 2026-12-27, made the read path single). Describes the
+> First version by slice 1.2 (`mezo-r36n9.485.2`, 2026-12-15); 2.1, 2.2, 2.4, 3.1, 3.2, 3.3 and 5.2 extend it (5.2a, 2026-12-27, made the read path single; 5.2b, the same day, the write path behind `single-store`). Describes the
 > memory tables as the programme uses them. Column-level truth stays in the Liquibase changelog and
 > [`docs/features/companion.md`](../features/companion.md).
 
@@ -30,8 +30,21 @@ unknown” = current. No backfill in phase 1.
 | `memory_embedding` (legacy) | yes: `MemoryEmbeddingWriter` is the only writer and the only publisher of the projection event; idempotency, edit detection, revive and delete key on its row | no, since 5.2a |
 
 `memory_retrieval_run.serving_mode` keeps its column and check (`OLD` / `SHADOW` / `NEW`); the writer now always writes
-`NEW`, old rows keep their value. Next: 5.2b moves the write path behind the switch `single-store`; 5.2c drops
-`memory_embedding` after a soak.
+`NEW`, old rows keep their value.
+
+**With `single-store` on (5.2b, `mezo-r36n9.485.39`, 2026-12-27; off in production):**
+
+| Table | Written | Read |
+|---|---|---|
+| `memory_item` + `memory_vector` | directly: `SingleStoreMemoryWriter` publishes the projection event, `MemoryProjectionWriter` stores | the only recall; also the self-heals (`findUnembeddedTurnIds`: no item in any state; the note sweep: first chunk of the active item) |
+| `memory_embedding` (legacy) | **no new row, no refresh.** A row from before the switch is removed when its source is deleted, its day replaced or retired, or its source forgotten | by nothing |
+
+The identity of a memory is `(created_by, source_kind, source_id, chunk_index)` (`uq_memory_item_owner_source`) and its
+version is `content_hash`: unchanged text costs no embedding call, changed text is re-embedded in place, a suppressed
+item is revived by its source's next write, an item the owner asked to forget (`provenance.suppressionReason = user`)
+never is. While the switch is on the legacy rows of live sources go stale (they keep the text of the switch-on day);
+switching back off refreshes a legacy row on its source's next write or nightly sweep, and nothing answers from that
+table in either state. 5.2c drops `memory_embedding` after the soak.
 
 ## The current rule (`CurrentFactRule`)
 

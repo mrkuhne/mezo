@@ -3,8 +3,6 @@ package io.mrkuhne.mezo.feature.companion.embedding;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource;
 import io.mrkuhne.mezo.feature.companion.NarrativeNoteSource.Note;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
-import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository;
-import io.mrkuhne.mezo.feature.companion.repository.MemoryEmbeddingRepository.RefContent;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.List;
@@ -51,7 +49,6 @@ import org.springframework.stereotype.Component;
 public class NoteEmbeddingCatchUp {
 
     private final ObjectProvider<NarrativeNoteSource> noteSources;
-    private final MemoryEmbeddingRepository memoryEmbeddingRepository;
     private final MemoryEmbeddingWriter memoryEmbeddingWriter;
     private final CompanionProperties properties;
     private final io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService sourceRepair;
@@ -102,9 +99,7 @@ public class NoteEmbeddingCatchUp {
         // What the vectors currently SAY, keyed by source row — the sweep compares against this
         // instead of merely asking "does a vector exist?" (mezo-b3pp.26). These kinds have no
         // listener, so drift and orphaning can only be noticed here.
-        Map<UUID, String> storedByRef = memoryEmbeddingRepository
-                .findRefContentByCreatedByAndKind(userId, kind).stream()
-                .collect(Collectors.toMap(RefContent::getRefId, RefContent::getContent));
+        Map<UUID, String> storedByRef = memoryEmbeddingWriter.storedNoteContent(userId, kind);
 
         // REAP first, ALWAYS, and outside the budget: a reap spends no embedding call, and a
         // vector whose source is gone must stop being recallable tonight even if THIS source's
