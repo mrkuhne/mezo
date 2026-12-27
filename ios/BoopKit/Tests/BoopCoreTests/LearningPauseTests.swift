@@ -32,17 +32,24 @@ struct LearningPauseTests {
         #expect(try await c.resume() == .off)
     }
 
-    @MainActor @Test func storeStopsReadingPausedWhenTheTimedPauseEnds() async throws {
+    @MainActor @Test(.timeLimit(.minutes(1))) func storeStopsReadingPausedWhenTheTimedPauseEnds() async throws {
         let stub = StubTransport()
-        let end = Date().addingTimeInterval(0.3)
-        let iso = ISO8601DateFormatter(); iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        stub.on("startLearningPause", .json(200, #"{"paused":true,"plannedEndAt":"\#(iso.string(from: end))"}"#))
+        stub.on("startLearningPause", .json(200, #"{"paused":true,"plannedEndAt":"2026-12-10T13:05:00Z"}"#))   // 5 min after `now`
         stub.on("getLearningPause", .json(200, #"{"paused":false}"#))
-        let store = LearningPauseStore(client: LearningPauseClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "t" })))
+        let clock = ManualClock(Self.now)
+        let sleeper = ManualSleeper()
+        let store = LearningPauseStore(client: LearningPauseClient(raw: RawJSONClient(transport: stub, baseURL: URL(string: "https://example.test")!, token: { "t" })),
+                                       clock: { clock.now }, sleep: { await sleeper.sleep($0) })
         await store.start(.today)
         #expect(store.isPaused)
-        for _ in 0..<100 where store.expiredTick == 0 { try await Task.sleep(for: .milliseconds(100)) }   // ≤ 10 s under load
+        let expiry = try #require(store.expiryTask)
+        #expect(await sleeper.requested() == .seconds(301))   // to the planned end, plus one second of slack
+        #expect(store.expiredTick == 0)
+        clock.advance(by: 301)
+        sleeper.wake()
+        await expiry.value
         #expect(!store.isPaused)
         #expect(store.expiredTick == 1)
+        #expect(store.state == .off)   // the store re-read the server
     }
 }
