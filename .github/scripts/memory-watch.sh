@@ -20,6 +20,7 @@ set -uo pipefail
 
 readonly ALERT_LABEL="memory-health"
 readonly STALE_AFTER_SECONDS=$((3 * 3600))
+readonly REMIND_AFTER_SECONDS=$((6 * 3600))   # the watcher runs hourly; an open alert is repeated at most this often
 
 # key -> what it means, in the owner's language (no jargon; the runbook has the technical side)
 meaning() {
@@ -126,8 +127,17 @@ main() {
 
   if [ -n "$existing" ]; then
     existing=$(echo "$existing" | head -1)
-    echo "alert issue #${existing} is already open — commenting instead of opening a second one."
-    run_or_echo gh issue comment "$existing" -R "$REPO" --body "$(alert_body "$verdict" "$detail")"
+    # Unreadable or unparsable => 0 => "long ago" => remind: a doubt must never silence an alert.
+    local touched
+    touched=$(gh issue view "$existing" -R "$REPO" --json updatedAt \
+      -q '(.updatedAt | sub("\\.[0-9]+"; "") | fromdateiso8601?) // 0' 2>/dev/null || echo 0)
+    case "$touched" in ''|*[!0-9]*) touched=0 ;; esac
+    if [ $(( $(date -u +%s) - touched )) -lt "$REMIND_AFTER_SECONDS" ]; then
+      echo "alert issue #${existing} is already open and was updated less than six hours ago — no new comment."
+    else
+      echo "alert issue #${existing} is already open — commenting instead of opening a second one."
+      run_or_echo gh issue comment "$existing" -R "$REPO" --body "$(alert_body "$verdict" "$detail")"
+    fi
   else
     run_or_echo gh label create "$ALERT_LABEL" -R "$REPO" -c d73a4a -d "The memory health check is red (memory-watch.sh)" 2>/dev/null || true
     run_or_echo gh issue create -R "$REPO" --title "$(alert_title "$verdict" "$detail")" --label "$ALERT_LABEL" \
