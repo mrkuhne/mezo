@@ -133,6 +133,10 @@ public class LlmModelRouter {
      */
     public String featureStyleFor(LlmProvider provider) {
         Map<String, String> styles = configOf(provider).featureStyles();
+        if (styles.isEmpty()) {
+            // nothing set: no lookup at all, so an empty map changes nothing whatever the call context holds
+            return "";
+        }
         LlmCallContext context = llmCallContextHolder.get();
         if (context.operation() != null) {
             String byOperation = styles.get(context.feature() + "/" + context.operation());
