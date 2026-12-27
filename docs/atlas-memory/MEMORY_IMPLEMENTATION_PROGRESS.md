@@ -8,7 +8,7 @@
 
 | | |
 |---|---|
-| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #TBD). 5.1 (memory health check) merged and switched on 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
+| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
 | Next slice | **5.2a — One read path** (`.485.17`): remove the OLD/SHADOW serving modes and the legacy recall, no switch. Then 5.2b (`.485.39`, write path behind `single-store`) + phase review → 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing now. Asked later, each with fresh numbers and a backup: switching on `single-store` (5.2b), deleting the 202 redundant Gemini vectors (phase review), dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
@@ -894,7 +894,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 ### 2026-12-25 · phase-5 plan written and approved · (mezo-r36n9.485.16)
 
 - Plan `docs/superpowers/plans/2026-12-25-atlas-phase-5.md` (recon: investigator + researcher on sonnet; production
-  counts and timings, no content). Asked the owner; **approved the same day: „Igen, mehet”** (decision #TBD), with the
+  counts and timings, no content). Asked the owner; **approved the same day: „Igen, mehet”** (decision #325), with the
   permission list and the recommended alert channel (a GitHub notification).
 - **Eltérések a 2026-12-14 tervtől:**
   - 5.1 cannot lean on the cluster's alerting: its receiver is a „blackhole”, no alert has ever left the cluster, and
@@ -942,7 +942,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     script now treats a simulated verdict as print-only and understands `true`, and `memory-watch.test.sh` (in the
     cheap gates) holds both.
 - **Numbers.** Switch off: no bean, no row, no gauge, 404 (`MemoryHealthOffIT`); eval rows unchanged (no retrieval or
-  prompt code touched). Tests: TESTS_LINE. First production checks: LIVE_LINE.
+  prompt code touched). Tests: the cloud check of the final tree (`ff5bf51606`, PR 700) ran the whole suite, 11 998 tests, 0 failures, 3 skipped; the health check has 27 tests in 4 classes. The local full suite was stopped at 740 classes without a failure: other sessions had the machine at a load of several hundred, so the full run moved to the cloud before the merge. First production checks: LIVE_LINE.
 - **Switch:** `MEZO_ATLAS_MEMORY_HEALTH=true` in production since the merge (permission list item 2). Rollback: unset
   it and `gh workflow disable memory-watch.yml`; `drop table memory_health_check` if the table should go too.
 - **Follow-ups:** 5.2a next (`.485.17`). The yellow signals are the phase-3/4 live numbers from now on (`used_share`,
