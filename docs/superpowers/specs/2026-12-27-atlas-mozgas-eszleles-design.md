@@ -1,7 +1,7 @@
 # Atlas: „Mozgást észleltem” — brief, design and plan
 
 Date: 2026-12-27 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.547` · Decision:
-#TBD · Size: medium (one feature). OKs: the content list (**given 2026-12-27**), then the look together with the plan
+#329 · Size: medium (one feature). OKs: the content list (**given 2026-12-27**), then the look together with the plan
 (§7), which is the go (**given 2026-12-27**, with the three pills). Built; what differs is in §8.
 
 ## 1. Feladatlap (`/flow` fields)
