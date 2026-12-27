@@ -231,6 +231,12 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   push lands minutes before its image, and the old image falls back to its code default in between (5.2a).
 - GitHub starts this repository's scheduled workflows hours late, sometimes never: a watcher needs many slots (hourly)
   and its own throttle, and "the schedule ran" is checked with `gh run list --event schedule` (5.2a).
+- A new line in the shared test settings (`src/test/resources/application.properties`) needs its entry in
+  `EvalProductionArm` (undone or knowingly kept): rerun `EvalProductionArmTest`, plus every `*GuardTest` and
+  `*PropertiesIT`, before pushing any test-settings change (5.2a: main was red for it).
+- A test that asserts WHAT is recalled must not run under production's 200 ms retriever budget: a slow runner times
+  the dense retriever out and the turn carries no memory. The shared test settings give 5 s; only a deadline test
+  sets 200 (5.2a).
 - A positional settings record that loses a component breaks every test constructor by one `null`: count the
   arguments (`CompanionProperties`, `MemoryPlatformProperties`) (5.2a).
 - Add new traps here (short, one line each) when a slice pays for one.
