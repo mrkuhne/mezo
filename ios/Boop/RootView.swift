@@ -67,6 +67,10 @@ struct RootView: View {
             } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
                 // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
                 PWidgetGallery(page: page)
+            } else if let what = UserDefaults.standard.string(forKey: "previewLaunch") {
+                // The launch and the no-server page in Porcelán (Zárás Z3): `-previewLaunch splash|offline`.
+                Group { if what == "offline" { POffline() } else { PSplash() } }
+                    .environment(\.pcFigureSex, UserDefaults.standard.string(forKey: "pcSex"))
             } else if UserDefaults.standard.bool(forKey: "previewWait") {
                 // The shared waiting tile in every state (mezo-r36n9.526).
                 PWaitGallery()
@@ -121,9 +125,9 @@ struct RootView: View {
     @ViewBuilder private var shell: some View {
         Group {
             switch session.state {
-            case .loading: Splash()
+            case .loading: if PorcelanLook.on { PSplash() } else { Splash() }
             case .signedOut: AuthFlow()
-            case .offline: OfflineView()
+            case .offline: if PorcelanLook.on { POffline() } else { OfflineView() }
             case .needsOnboarding(let me): OnboardingFlow(me: me)
             case .ready(let me):
                 let _ = ReminderHub.activate(for: me.id) // before the Ma tree: BedtimeReminder reads the store at creation

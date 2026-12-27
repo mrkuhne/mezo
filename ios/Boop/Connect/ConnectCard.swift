@@ -11,7 +11,9 @@ struct ConnectCard: View {
 
     var body: some View {
         Group {
-            if link.connected {
+            if PorcelanLook.on {
+                PConnectRow(link: link, onConnect: onConnect)
+            } else if link.connected {
                 Button { Task { await link.syncNow() } } label: {
                     VKTagRow(icon: "heart.fill", hue: VK.worse, title: "Beérkezett adatok", tags: tags)
                 }
@@ -28,7 +30,9 @@ struct ConnectCard: View {
     }
 
     /// Two chips at most: the counts, then one status (refreshing › failed › calendar refused › last refresh).
-    private var tags: [VKTag] {
+    private var tags: [VKTag] { Self.tags(link) }
+    @MainActor static func tags(_ link: HealthLink) -> [VKTag] {
+        if !link.connected { return [VKTag("alvás, mozgás, naptár")] }
         var out: [VKTag] = []
         if let last = link.sync.totals ?? link.sync.lastSummary {    // everything synced so far (mezo-r36n9.5)
             out.append(VKTag(countsChip(last), warn: last.nights + last.days + last.workouts == 0))
@@ -51,7 +55,10 @@ extension View {
     /// Presents the connect flow full screen; attach at page level.
     func connectCover(_ link: HealthLink?, isPresented: Binding<Bool>) -> some View {
         fullScreenCover(isPresented: isPresented) {
-            if let link { ConnectFlow(link: link, showsBack: true) { isPresented.wrappedValue = false } }
+            if let link {
+                ConnectFlow(link: link, showsBack: true) { isPresented.wrappedValue = false }
+                    .environment(\.pcSkin, .ma)   // a flow wears no page's hue (#274)
+            }
         }
     }
 }

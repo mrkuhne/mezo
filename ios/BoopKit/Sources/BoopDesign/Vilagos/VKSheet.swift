@@ -258,7 +258,10 @@ public struct VKToast: ViewModifier {
     var action: String?
     var onAction: () -> Void = {}
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    public func body(content: Content) -> some View {
+    @ViewBuilder public func body(content: Content) -> some View {
+        if PCLook.on { content.modifier(PCToast(text: $text, action: action, onAction: onAction)) } else { classic(content) }
+    }
+    private func classic(_ content: Content) -> some View {
         content
             .overlay(alignment: .top) {
                 if let t = text {

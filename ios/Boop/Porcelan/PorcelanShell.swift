@@ -277,7 +277,7 @@ struct PorcelanShell: View {
     /// A room a page asks for. The plain food room is the Étel main page here.
     private func openRoom(_ e: RoomEntry) {
         switch PorcelanRoomRoute.target(e) {
-        case .tab(let t): select(t)
+        case .tab(let t): paths = [:]; select(t)   // going to a main page closes every open page, as `open` does
         case .push: open(.room(e, over: nil))
         }
     }

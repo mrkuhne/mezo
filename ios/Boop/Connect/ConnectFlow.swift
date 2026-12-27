@@ -14,14 +14,20 @@ struct ConnectFlow: View {
         Group {
             switch step {
             case .permissions:
-                PermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) {
-                    step = .backfill
-                    Task { await link.syncNow() }
+                if PorcelanLook.on {
+                    PPermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) { allowed() }
+                } else {
+                    PermissionsStep(link: link, showsBack: showsBack, onSkip: onDone) { allowed() }
                 }
             case .backfill:
-                BackfillStep(link: link, onDone: onDone)
+                if PorcelanLook.on { PBackfillStep(link: link, onDone: onDone) } else { BackfillStep(link: link, onDone: onDone) }
             }
         }
         .animation(.easeInOut(duration: 0.3), value: step)
+    }
+
+    private func allowed() {
+        step = .backfill
+        Task { await link.syncNow() }
     }
 }
