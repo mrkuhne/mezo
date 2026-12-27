@@ -3,7 +3,7 @@ import Testing
 import BoopCore
 @testable import Boop
 
-/// The body-value editors' shared start and save (`mezo-r36n9.421.31`): both looks' sheets go through `TDEditDraft`.
+/// The body-value editors' shared start and save (`mezo-r36n9.421.31`): the sheets go through `TDEditDraft`.
 struct TDEditDraftTests {
     @Test func startsFromTheSavedProfile() {
         let p = TDProfile(sex: "F", heightCm: 168.4, birthDate: "1988-05-17", bodyFatPct: 24.3, activityLevel: "PHYSICAL")

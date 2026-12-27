@@ -12,8 +12,8 @@ enum PAloldal {
 }
 
 extension View {
-    /// The look's own sheet frame when the switch is on, today's otherwise. The callers that wrap one of these sheets in
-    /// `vkSheetStyle` use this instead, so the outer frame and the face inside never disagree.
+    /// The look's own sheet frame. The callers that wrap one of these sheets use this instead of `vkSheetStyle`, so the
+    /// outer frame and the face inside never disagree.
     @ViewBuilder func edzesSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         pcSheetStyle(detents).environment(\.pcSkin, .edzes)
     }

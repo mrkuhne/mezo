@@ -19,9 +19,6 @@ enum GlucoseCurve {
     static let axis = ["evés", "+1 ó", "+2 ó", "+3 ó"]
     static func spoken(_ level: GlucoseLevel) -> String { "A várható vércukor-válasz alakja három órán át: \(level.shape)" }
 
-    private static let size = CGSize(width: 240, height: 110)
-    private static let baseline: CGFloat = 78
-
 }
 
 /// The result line under the computed swaps: the band the two reach together.

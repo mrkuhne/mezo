@@ -12,20 +12,11 @@ struct TudasDeckTarget: Equatable {
 }
 
 struct TudasScreen: View {
-    @Environment(TudasStore.self) private var store: TudasStore?
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.scenePhase) private var phase
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var deck: TudasDeckTarget?
-    @State private var reviewing = false
-    @State private var toast: String?
-    /// Everything forgotten in the open undo window: „Visszavonom” takes all of it back (a double tap may hit two rows).
-    @State private var lastForgotten: [TudasForgotten] = []
-    @State private var forgetCount = 0
     var initialDeck: TudasDeckTarget?
 
-    /// The door of the area (Átépítés 6, `mezo-r36n9.421.35`): every entry opens `TudasScreen`, so with the new look on
-    /// each of them lands on the Porcelán page; off, this screen as it always was.
+    /// The door of the area (Átépítés 6, `mezo-r36n9.421.35`): every entry opens `TudasScreen`, which shows the Porcelán
+    /// page.
     var body: some View {
         PTudasScreen(initialDeck: initialDeck)
     }

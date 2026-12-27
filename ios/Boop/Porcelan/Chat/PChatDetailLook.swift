@@ -5,8 +5,7 @@ import BoopDesign
 // MARK: - Átépítés 3b · the „miért / források" sheet's rules (`mezo-r36n9.421.20`)
 //
 // The pure decisions behind the Porcelán detail sheet, kept apart from the views so they are tested: which hue a
-// look-up or a topic wears, what one look-up shows, how the memories split, the head's words. The same decisions as
-// `ChatDetailSheet` (the old look), one to one; only the colours move to the Porcelán hues.
+// look-up or a topic wears, what one look-up shows, how the memories split, the head's words.
 
 enum PChatDetailLook {
     /// A look-up's mark wears the hue of the area its data belongs to (`kanon.md` §2.4); a memory search the journal's.

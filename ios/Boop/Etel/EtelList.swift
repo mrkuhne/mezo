@@ -28,10 +28,6 @@ struct EtelListPage: View {
     var crumb = "Étel › Hét"
     let close: @MainActor @Sendable () -> Void
     let openMenu: @MainActor @Sendable () -> Void
-    @Environment(EvadStore.self) private var store: EvadStore?
-    @State private var sub: EtelListSub?
-
-    enum EtelListSub: String, Identifiable { case past, staples; var id: String { rawValue } }
 
     var body: some View {
         PBevasarlasPage(close: close, openMenu: openMenu)   // mezo-r36n9.421.64

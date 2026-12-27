@@ -88,7 +88,7 @@ struct KajaRoot: View {
             if let model {
                 Group {
                     switch which {
-                    // Porcelán (row 12, mezo-r36n9.421.17): the switch picks at this door, so every way in lands on the new page
+                    // Row 12 (mezo-r36n9.421.17): every way in comes through this door
                     case .search:
                         PEtelSearchPage(onClose: { sub = nil }, onLog: { start in composer = start },
                                         onOpenRecipe: openSearchRecipe, onOpenPantry: { row in subPantry = KajaPantryRef(row: row) })
@@ -107,7 +107,7 @@ struct KajaRoot: View {
                                      onRetry: { Task { if let food { await etel.loadRecipes(food: food) } } },
                                      onClose: { sub = nil })
                             .task { if let food { await etel.loadRecipes(food: food) } }
-                    // Porcelán only (row 15, mezo-r36n9.421.64): the old look reaches the pantry through its search
+                    // Row 15 (mezo-r36n9.421.64): the pantry's own page
                     case .pantry: PKamraPage(store: etel, onClose: { sub = nil }, onOpen: { subPantry = KajaPantryRef(row: $0) }, onToast: { toast = $0 })
                     }
                 }
@@ -449,7 +449,7 @@ struct KajaRoot: View {
         KajaSubPageChrome(toast: $toast, undo: undo, onPlus: { openCapture() }, watch: { await watchJobs() })
     }
 
-    /// One factor's page, in the look the switch picks (row 12, `mezo-r36n9.421.17`): both doors to it come here.
+    /// One factor's page (row 12, `mezo-r36n9.421.17`): both doors to it come here.
     @ViewBuilder private func factorPage(_ f: KVFactor, model: KVModel, onSwitch: @escaping (KVFactor) -> Void,
                                          onClose: @escaping () -> Void) -> some View {
         PEtelFactorPage(factor: f, model: model, days: factorDays, week: factorWeek, dayMeals: factorMeals,
@@ -457,7 +457,7 @@ struct KajaRoot: View {
                         onClose: onClose, onMeal: openMeal)
     }
 
-    /// The search's recipe row: the recipe page, once the recipes are read (both looks).
+    /// The search's recipe row: the recipe page, once the recipes are read.
     private func openSearchRecipe(_ id: UUID) {
         Task {
             if let food, etel.recipes.first(where: { $0.id == id }) == nil { await etel.loadRecipes(food: food) }

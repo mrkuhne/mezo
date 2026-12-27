@@ -2,11 +2,11 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **„Mit tud rólam Atlas" in Porcelán** (row 6, `mezo-r36n9.421.35`): the same page as `TudasScreen`'s — the portrait
+/// **„Mit tud rólam Atlas" in Porcelán** (row 6, `mezo-r36n9.421.35`): the portrait
 /// („Így ismerlek"), the counts by topic, the pause strip, „Igaz még?", the fresh, most-used and resting facts, the
 /// topics with their groups, the people and „Most ne tanulj" — over the same `TudasStore`. A fact opens its deck, the
 /// review opens full-screen, a forget waits for its undo exactly as before. Neutral (#274): white trays on the shared
-/// ground, a topic's mark in its area's hue. `TudasScreen` is the door: with the switch on it shows this.
+/// ground, a topic's mark in its area's hue. `TudasScreen` is the door.
 struct PTudasScreen: View {
     @Environment(TudasStore.self) private var store: TudasStore?
     @Environment(\.dismiss) private var dismiss

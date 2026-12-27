@@ -14,7 +14,7 @@ public extension EnvironmentValues {
 
 /// The disc under a round icon, in the icon's soft hue. Light comes from the upper left: the edge catches it there and
 /// turns to blue-grey shade at the lower right, the face is graded the same way. The cast shadow is a radial gradient,
-/// not a blur, so a scrolling list pays for a few plain fills only. With the new look off it is the flat disc.
+/// not a blur, so a scrolling list pays for a few plain fills only.
 ///
 /// For icons only: rings, charts, status dots, number badges and faces (an initial, the Atlas mark) stay as they are,
 /// and a round button already has its own raised surface (`PCRoundButton`).

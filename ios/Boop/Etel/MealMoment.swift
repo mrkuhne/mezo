@@ -186,7 +186,7 @@ private struct MealMomentPresenter: ViewModifier {
         content
             .sheet(item: Binding(get: { [p = model.presented] in p }, set: { if $0 == nil { model.dismissMoment() } }),
                    onDismiss: { model.momentGone() }) { moment in
-                // the Porcelán face behind the switch (`mezo-r36n9.421.41`); the gate and the details page are shared
+                // the Porcelán sheet (`mezo-r36n9.421.41`); the gate and the details page are here
                 Group {
                     PMealMomentSheet(moment: moment) { model.openDetails() }
                 }

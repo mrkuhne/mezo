@@ -3,10 +3,9 @@ import UIKit
 import BoopCore
 import BoopDesign
 
-// **The recipe page in Atlas · Porcelán** (row 14, `mezo-r36n9.421.45`). The old page (`RecipeDetailPage`) picks this
-// face itself with the „Új kinézet" switch on, so the Étel room, the Kaja pages and the search all land here; the load,
-// the background explanation's polling, the vote, the photo, the one-tap log and the meal sheet after it stay the old
-// page's own: nothing is forked.
+// **The recipe page in Atlas · Porcelán** (row 14, `mezo-r36n9.421.45`). `RecipeDetailPage` shows this face, so the
+// Étel room, the Kaja pages and the search all land here; the load, the background explanation's polling, the vote,
+// the photo, the one-tap log and the meal sheet after it stay that page's own: nothing is forked.
 //
 // Sorted (`elso-valtozat.md` §2): in front the recipe itself — its photo, Atlas's score with its word and sentence, one
 // serving's four values, the time and the servings — the one action „Megeszem 1 adagot", an allergen or sensitivity

@@ -6,7 +6,7 @@ import BoopCore
 import BoopDesign
 @testable import Boop
 
-/// The habit wizard's shared rules (both looks, row 29b, mezo-r36n9.421.27): what each step needs, the choices, the
+/// The habit wizard's rules (row 29b, mezo-r36n9.421.27): what each step needs, the choices, the
 /// lines, closing and saving.
 @MainActor
 struct SzWizardRulesTests {

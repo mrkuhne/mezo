@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The rooms' pieces in the new look (S6 `mezo-r36n9.288.10`): inner tabs, a week of bars, the night's stages, a row
+/// The rooms' pieces (S6 `mezo-r36n9.288.10`): inner tabs, a week of bars, the night's stages, a row
 /// of three numbers, one card of icon buttons, the "ask Boop" row and a list of days. Compositions of §11 tokens —
 /// the `NKArea*` blocks' behaviour in the dark kit's dress.
 

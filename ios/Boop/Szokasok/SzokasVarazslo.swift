@@ -13,24 +13,12 @@ struct SzokasVarazslo: View {
     /// false: closing leaves the saved half-done draft alone (a kept experiment must not overwrite his own draft).
     var keepsDraft = true
 
-    @State private var ownAnchor = ""
-    @State private var ownCheer = ""
-    @State private var vowed = false
-    @State private var vowBurst = 0
-    @State private var landed = false
-    @State private var scrolling = false
-    @State private var vow = SzWizardSave()
-    @State private var saved = 0
-    @FocusState private var typing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-
     let count = SzWizardRules.count
 
 // MARK: Body
 
-    /// **The wizard's door**: every caller opens the wizard through this view, so with „Új kinézet" on every entry
-    /// lands on Porcelán's step pages (row 29b); off, the classic wizard below, unchanged.
+    /// **The wizard's door**: every caller opens the wizard through this view, which shows Porcelán's step pages
+    /// (row 29b).
     var body: some View {
         PSzokasVarazslo(store: store, draft: $draft, onClose: onClose, onSaved: onSaved, keepsDraft: keepsDraft)
     }

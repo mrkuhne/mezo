@@ -19,7 +19,7 @@ import UIKit
 ///
 /// Where it is on: the Porcelán shell turns it on for every main page and everything they push. **A sheet or a cover
 /// presented from such a page inherits it**, so what must keep its margin turns it off at its own root (`pcNarrow()`;
-/// `pcSheetStyle`, `PCSheetPage`, `PCStepPage` and `PCShowPage` do it themselves). The old look never sets it. Inside
+/// `pcSheetStyle`, `PCSheetPage`, `PCStepPage` and `PCShowPage` do it themselves). Inside
 /// a card it is always 0.
 public enum PCWide {
     /// The widest side margin a card may be offered and still count as filling its page's column.

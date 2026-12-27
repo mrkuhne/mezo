@@ -187,7 +187,7 @@ struct ReminderPresentationTests {
         #expect(!empty.save(to: store, calendar: cal) && store.file.reminders.count == 1)
     }
 
-    // MARK: the new look's lead card (`mezo-r36n9.421.78`)
+    // MARK: the lead card (`mezo-r36n9.421.78`)
 
     /// At 10:00 the open 7:00 one has already rung: the lead is the one that rings next, the 21:00 one.
     @Test func leadSaysWhatRingsNext() {
@@ -220,7 +220,7 @@ struct ReminderPresentationTests {
         #expect(ReminderLead.spoken(.allDone(total: 3)) == "Mára mind megvan, 3 emlékeztető.")
     }
 
-    /// The new look's own sentences: whole ones, the right article, no suffix glued to a number.
+    /// The page's own sentences: whole ones, the right article, no suffix glued to a number.
     @Test func theNewLooksWords() {
         #expect(PEml.removedNotice(["Vitamin"]) == "Töröltem ezt az emlékeztetőt: „Vitamin”. A kiegészítő-csoportja már nincs meg.")
         #expect(PEml.removedNotice(["A", "B"]) == "Töröltem ezeket az emlékeztetőket: „A”, „B”. A kiegészítő-csoportjuk már nincs meg.")

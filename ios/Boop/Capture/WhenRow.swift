@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// `WhenRow` in the new look (S6): the same choice wiring on the kit's `VKWhenRow`.
+/// `WhenRow`: the choice wiring on the kit's `VKWhenRow`.
 struct VWhenRow: View {
     let title: String
     let hue: Color

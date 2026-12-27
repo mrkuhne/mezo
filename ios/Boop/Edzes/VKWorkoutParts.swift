@@ -9,7 +9,7 @@ import BoopDesign
 // needs — the set table, the rest countdown, the set strip, the mission card — lives here, built from the same
 // tokens. Behaviour is the old pieces' behaviour; only the dress is new.
 
-/// Gold stays the record's alone (owner rule from the Napkelte player, kept in the new look).
+/// Gold stays the record's alone (owner rule from the Napkelte player).
 let vkGold = Color(red: 0.95, green: 0.79, blue: 0.30)         // #F2C94C
 
 /// SF Symbol for a glyph name the old screens used (`vkSymbol` covers the shared ones; the training flow adds its own).

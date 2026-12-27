@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 // ATLAS · Porcelán — one block looked at before anything happens (`MezoDetailPage`'s new face): what it is, its weeks, its
-// days, what the muscles get. A closed one leads with how it went. The decision stays at the foot, as in the old look.
+// days, what the muscles get. A closed one leads with how it went. The decision stays at the foot.
 
 extension MezoDetailPage {
     var porcelainFace: some View {

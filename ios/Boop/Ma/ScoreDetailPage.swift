@@ -2,8 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// What each score means, in the owner's words (the ⓘ button). The shared door: with the „Új kinézet" switch on it
-/// shows the Porcelán sheet, also when an old page (the Alvás room) opens it (`mezo-r36n9.421.12`).
+/// What each score means, in the owner's words (the ⓘ button). The shared door: it shows the Porcelán sheet, also
+/// when the Alvás room opens it (`mezo-r36n9.421.12`).
 enum ScoreInfoSheet {
 
     /// The explainer's words, shared with the Porcelán sheet (`PScoreInfoSheet`).

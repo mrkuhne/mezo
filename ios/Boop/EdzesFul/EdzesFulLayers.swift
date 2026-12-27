@@ -31,7 +31,7 @@ struct EdzesFulCustomLayer: View {
     var onStart: (String) -> Void
 
     @Environment(\.planClient) private var plan
-    // Not private: the new look's face (`PEgyediPage.swift`, Átépítés 17b) is an extension that reads the same state.
+    // Not private: the face (`PEgyediPage.swift`, Átépítés 17b) is an extension that reads this state.
     @State var workouts: [WireCustomWorkout]?
     @State var problem: String?
     @State var editing: Editing?

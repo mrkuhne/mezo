@@ -165,9 +165,8 @@ struct EtelGroup {
 
 /// The ground of a drawer that draws its own page (the room's green; outside Étel the app's dark ground).
 struct EtelGround: View {
-    @Environment(\.nkRoomLook) private var look
     var body: some View {
-        // Zárás Z5: behind a sheet of the new look stands the Porcelán ground, never the old food gradient
+        // Zárás Z5: behind a sheet stands the Porcelán ground
         PC.ground.ignoresSafeArea()
     }
 }

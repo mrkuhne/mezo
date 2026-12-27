@@ -2,7 +2,7 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The heart of a block in the new look (`NapiMozgasHeartSection`'s content), Átépítés 19: the curve over the zone floors in one
+/// The heart of a block (`NapiMozgasHeartSection`'s content), Átépítés 19: the curve over the zone floors in one
 /// colour, the zones 5 to 1 as bars, the one-minute recovery. The chart is one VoiceOver element.
 struct PZarasHeart: View {
     let heart: MovementBlock.Heart

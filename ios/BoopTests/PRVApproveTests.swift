@@ -26,8 +26,8 @@ struct PRVApproveTests {
         return m
     }
 
-    /// One full set of answers for steps 12–21: today's look with the statements its steps have, the new look through the
-    /// functions its controls call. What it cannot see is a control wired to the wrong one of them.
+    /// One full set of answers for steps 12–21, written two ways: the statements the steps have, and the functions the
+    /// wizard's controls call. What it cannot see is a control wired to the wrong one of them.
     private func answer(_ m: RTModel, as look: Look) {
         m.macroStyle = "custom"
         if look == .today { m.customProtein = min(2.6, m.customProtein + 0.1); m.customFat = 0.31 } else { m.stepProtein(0.1); m.typeFat("31 %") }

@@ -4,7 +4,7 @@ import UIKit
 #endif
 
 // Light mode (mezo-r36n9.288.27): the user's choice of look — Sötét, Világos or Rendszer szerint — and the colour
-// helper every kit token is built on, so one token answers in both looks.
+// helper every kit token is built on, so one token answers in dark and light.
 
 /// The user's appearance choice. Stored under `VKAppearance.storageKey` in the standard defaults.
 public enum VKAppearance: String, CaseIterable, Sendable, Identifiable {

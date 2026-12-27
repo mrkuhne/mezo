@@ -12,7 +12,7 @@ public struct VKGlass: View {
     public var body: some View { VKPillow(radius: radius, dark: scheme == .dark) }
 }
 
-/// The card in both looks (§13.3, owner 2026-12-08: the Bevel-like raised feel): an opaque pillow — a bright top
+/// The card in dark and light (§13.3, owner 2026-12-08: the Bevel-like raised feel): an opaque pillow — a bright top
 /// rim, a glint from the top-left, a soft shade gathering inside the bottom edge, and a wide lavender-grey shadow
 /// under it with a tight contact shadow, so it lifts off the pale ground the way the dark glass glows.
 public struct VKPillow: View {

@@ -604,18 +604,10 @@ struct RecipeImportSheet: View {
     var onSavedLog: ((Recipe) -> Void)? = nil
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var showLibrary = false
-    @State private var showCamera = false
-    @FocusState private var typing: Bool
 
-    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks at this door, so every way in lands on the new screen.
+    /// The door of the import (row 14b, `mezo-r36n9.421.61`): every way in lands on the Porcelán screen.
     var body: some View {
         PRecipeImport(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog)
-    }
-
-    private var title: String {
-        if let r = model.review, model.stage == .review { return r.name.isEmpty ? "Új recept" : r.name }
-        return model.mode == .photo ? "Lefotózom a receptet" : "Új recept"
     }
 
 }

@@ -34,7 +34,7 @@ public enum PC {
     public static let action = pair(0x0B857F, 0x2CC5B6)
     public static let actionGlow = pair(0x19B3A6, 0x5FE0D2)
     public static let onAction = pair(0xFFFFFF, 0x06201E)
-    /// The action colour as small text on a tile (AA in both looks).
+    /// The action colour as small text on a tile (AA in dark and light).
     public static let actionText = pair(0x0A746F, 0x4FD6C8)
     /// A faint action tint: the selected tab's seat, a chosen chip's ground.
     public static let actionSoft = Color.vk(hex(0x2CC5B6, 0.16), light: hex(0x0B857F, 0.10))

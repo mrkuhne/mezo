@@ -26,7 +26,7 @@ struct SportSlotSheet: View {
 
     var edited: SportSlot { var s = slot; s.location = place; return s }
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
+    /// The face is in `PSportSheets.swift`.
     var body: some View {
         porcelain
     }
@@ -63,7 +63,7 @@ struct SportEventSheet: View {
         _draft = State(initialValue: SportEventDraft(date: date ?? sportAddDays(today, 7), time: "09:00", durationMin: 120, kind: "match"))
     }
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
+    /// The face is in `PSportSheets.swift`.
     var body: some View {
         porcelain
     }

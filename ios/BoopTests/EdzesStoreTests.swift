@@ -167,28 +167,6 @@ struct EdzesMaLogicTests {
                                targetRIR: 2, anchorKg: kg)
     }
 
-    @Test func theTimelineMarksTheWeekHeIsInAndDrawsTheDeloadApart() {
-        let block = BlockPlan(id: UUID(), title: "Ősz", shortTitle: "Ősz", status: "active",
-                              startDate: "2026-11-01", endDate: "2026-12-27", weeks: 8, currentWeek: 3,
-                              split: "5 napos", style: "hypertrophy",
-                              phaseCurve: [.mev, .mav, .mav, .mrv, .deload, .mav, .mrv, .mrv])
-        let weeks = edzesTimeline(block)
-        #expect(weeks.count == 8)
-        #expect(weeks.filter { $0.state == .current }.map(\.week) == [3])
-        #expect(weeks.prefix(2).allSatisfy { $0.state == .past })
-        #expect(weeks.suffix(5).allSatisfy { $0.state == .future })
-        // The easy week is marked as itself — drawn apart so a dip never reads as a week missed.
-        let deload = weeks.first { $0.isDeload }
-        #expect(deload?.week == 5)
-        #expect(deload?.phase == "Pihenőhét")
-        // And it really is the lightest week on the row.
-        #expect(deload?.load == weeks.map(\.load).min())
-    }
-
-    @Test func noBlockMeansNoTimeline() {
-        #expect(edzesTimeline(nil).isEmpty)
-    }
-
     @Test func muscleNamesAreTheOnesHeUses() {
         // The shared group names (mezo-r36n9.127), lower-case for running text.
         #expect(muscleName("chest") == "mell")

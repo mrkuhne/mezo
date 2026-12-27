@@ -2,9 +2,9 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The Rutin wizard's moves (mezo-r36n9.317), shared by both looks (Átépítés 28, `mezo-r36n9.421.44`): where he is, what
+/// The Rutin wizard's moves (mezo-r36n9.317, Átépítés 28 `mezo-r36n9.421.44`): where he is, what
 /// „Tovább" and „Vissza" do on each page, the programme-template step, the stale-programme guard and the one approve.
-/// `RTWizard` (today's look) and `PRVWizard` (Atlas · Porcelán) only draw it, so the two can never step differently.
+/// `PRVWizard` only draws it.
 @MainActor @Observable final class RTWizardFlow {
     let model: RTModel
     let plan: PlanClient

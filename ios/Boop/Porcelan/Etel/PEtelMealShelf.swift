@@ -111,7 +111,7 @@ struct PEtelMacroValue: View {
 
 /// **A macro's own clay icon** (owner, 2026-12-19: „kapjon saját ikont a makró"): the drumstick for protein, the loaf
 /// for carbohydrate, the avocado for fat, the flame for energy — the same picture on the meal rows, the three macro
-/// tiles and the search rows. With the icon set off (the old look's symbols) the plain symbol in the macro's hue.
+/// tiles and the search rows. With the icon set off (`-pcIcons NO`) the plain symbol in the macro's hue.
 struct PEtelMacroIcon: View {
     let macro: DayMacro
     var size: CGFloat = 17

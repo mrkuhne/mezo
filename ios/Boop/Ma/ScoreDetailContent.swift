@@ -6,8 +6,8 @@ import BoopDesign
 struct ScoreDetailContent {
     struct Value {
         let icon, title: String; let value: String?; let unit: String; let delta: String?; let deltaColor: Color; let note: String
-        /// Set while the value is not ready and the server said what it has of what it needs (mezo-r36n9.526): the
-        /// new look draws the count in the value's place; `note` then carries the same in words for the classic look.
+        /// Set while the value is not ready and the server said what it has of what it needs (mezo-r36n9.526): the page
+        /// draws the count in the value's place; `note` then carries the same in words.
         var wait: WaitProgress? = nil
         var waitSentence: String? = nil
         /// The drawn 3D icon (`kaja-<art>`) once it exists; the gloss over `icon` stands in until then.

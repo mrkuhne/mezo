@@ -19,8 +19,6 @@ struct MealDetailPage: View {
     let onDelete: (BoopCore.Meal, String) -> Void
     let onClose: () -> Void
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
     @State var composer: MealStart?
     /// The page is a full-screen cover: the room's sheets and toast cannot show over it, so it keeps its own.
     @State var drawer: MealDrawer?
@@ -31,8 +29,8 @@ struct MealDetailPage: View {
     var title: String { mealTitle(meal, slotLabel: label) }
     var online: Bool { ritmus?.online ?? true }
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PMealPage.swift`), else this one —
-    /// one state, one store, one composer; every host that opens a meal lands on the face the switch picks.
+    /// The face is `Porcelan/EtelOldalak/PMealPage.swift`; the state, the store and the composer are here. Every host
+    /// that opens a meal comes through this page.
     var body: some View {
         porcelain
     }

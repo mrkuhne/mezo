@@ -94,7 +94,6 @@ final class WorkoutActivityController: WorkoutActivitySyncing {
             for a in running { await a.end(nil, dismissalPolicy: .immediate) }
             return
         }
-        // the „Új kinézet" switch travels with every write: the card's view cannot read the app's settings
         let ref = s.ref.uuidString
         for a in running where a.attributes.ref != ref { await a.end(nil, dismissalPolicy: .immediate) }
         // Stale when the rest runs out with nobody touching the phone: the card then says „Lejárt a pihenő".

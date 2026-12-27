@@ -59,16 +59,11 @@ struct EdzesRoom: View {
     @Environment(\.workoutFolder) private var workoutFolder
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
     @Environment(MorningStore.self) private var morning: MorningStore?
-    /// The season overview: its training days are the new block's days (mezo-r36n9.113).
-    @Environment(EvadStore.self) private var evad: EvadStore?
     /// A sub-page asked for with the room (the Mezociklus home): taken once.
     @Environment(\.roomEntry) private var roomEntry
     @Environment(RitmusRouter.self) private var router: RitmusRouter?
     @State private var tookEntry = false
     @SceneStorage("edzes.tab") private var selected: String = EdzesTab.ma.rawValue
-    @Environment(\.dynamicTypeSize) private var typeSize
-    /// The week's day cards grow with the text size, so a day's name is never cut at the largest sizes.
-    @ScaledMetric(relativeTo: .body) private var dayCardHeight: CGFloat = 150
     @State private var store: EdzesStore?
     @State private var toast: String?
     @State private var page: EdzesPage?
@@ -103,10 +98,6 @@ struct EdzesRoom: View {
     @State private var showRestEnd = false
     /// „Melyik napot csinálod ma?" (mezo-r36n9.163).
     @State private var showOtherDays = false
-    /// The Ma hero's page 1, measured — the pager takes its height, so no state leaves an empty band (spike glitch).
-    @State private var maFrontHeight: CGFloat = 240
-    /// Page 2 (the body map) needs at least this much.
-    @ScaledMetric(relativeTo: .body) private var maLoadMinHeight: CGFloat = 180
     /// Every mezociklus — the Mezociklus tab's card actions, tiles and pages (mezo-r36n9.177).
     @State private var mezo: MezociklusokModel?
     @State private var mezoFlow = MezoFlowState()
@@ -391,7 +382,7 @@ struct EdzesRoom: View {
 
     @ViewBuilder private var vilagosFace: some View {
         Group {
-            // Porcelán experiment (mezo-r36n9.438): the same model and actions, the new face (`-porcelan NO` = shipping).
+            // Porcelán (mezo-r36n9.438): the model and actions are this room's, the face is `PEdzesView`.
             PEdzesView(model: fulModel, actions: fulActions)
         }
         .navigationDestination(item: $fulLayer) { layer in
@@ -714,23 +705,6 @@ struct EdzesRoom: View {
         var queued: [WorkoutAsPlannedPayload] = []
         if let ritmus { queued = asPlannedBookings(in: await ritmus.outbox.queue) }
         await store?.loadWeek(queued: queued)
-    }
-
-    /// **Hol tartasz** — the block's weeks as the small arc (the Mezociklus hero's graphic), the week he is in lit;
-    /// the whole card opens the Mezociklus tab.
-    @ViewBuilder private var timeline: some View {
-        let weeks = edzesTimeline(block)
-        if !weeks.isEmpty, let b = block {
-            NKSectionCard("Hol tartasz", hue: hue, trailing: .chevron, onOpen: { selected = EdzesTab.blokk.rawValue }) {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("\(b.shortTitle) · \(b.currentWeek). hét \(mezoOf(b.weeks))")
-                        .nkFont(15, .semibold).foregroundStyle(VK.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                    EdzesWeeksArc(weeks: weeks, hue: hue, compact: true)
-                }
-            }
-            .accessibilityHint("A mezociklus fül")
-        }
     }
 
     /// **A mai gyakorlatok** — the session's exercises, one card each, swipeable. A carousel is never inside a card

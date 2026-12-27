@@ -567,13 +567,13 @@ final class MealComposerModel {
     func discardCard() async { if let cardId { await outbox?.discard(cardId); changed() } }
 }
 
-// MARK: - Opening the composer (shared by both looks)
+// MARK: - Opening the composer
 
 /// What the sheet does first once its composer is set up: nothing, the camera (or the library), or the keyboard.
 enum MealOpening: Equatable { case none, photo, type }
 
 extension MealComposerModel {
-    /// The app sheet's composer, set up from its start: the same for the old look and Porcelán (`mezo-r36n9.421.41`).
+    /// The app sheet's composer, set up from its start (`mezo-r36n9.421.41`).
     /// A ready card's photo comes back as an image for the draft's head.
     static func sheet(start: MealStart, food: FoodClient, ritmus: RitmusEnvironment?) -> (model: MealComposerModel, cardPhoto: UIImage?) {
         let m = MealComposerModel(food: food, outbox: ritmus?.food, online: { [weak ritmus] in ritmus?.online ?? true },
@@ -650,7 +650,7 @@ struct MealComposerSheet: View {
     var body: some View {
         Group {
             if let food {
-                // The Porcelán face behind the switch (`mezo-r36n9.421.41`): every entry comes through this sheet.
+                // Every entry comes through this sheet (`mezo-r36n9.421.41`).
                 PMealComposer(start: start, food: food, ritmus: ritmus, onDone: onDone)
             } else {
                 PMealComposerOffline(onClose: { onDone(nil) })

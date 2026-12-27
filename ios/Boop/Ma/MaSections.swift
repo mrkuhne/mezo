@@ -5,7 +5,7 @@ import BoopCore
 /// card, the timeline. A past day shows only what belongs to that day.
 enum MaSection: Equatable {
     case rutinCard, problem, boop, szakertok, szokasok, tanulas, rutinScene, napCarousel, timeline
-    /// Today's reminders with their ticks (the new look's Ma only; `mezo-r36n9.421.78`).
+    /// Today's reminders with their ticks (`mezo-r36n9.421.78`).
     case emlekeztetok
 }
 

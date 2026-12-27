@@ -22,8 +22,6 @@ struct RecordsSheet: View {
 
 // MARK: 4 · the all-time numbers
 
-    private static let failedLine = "Ezek most nem töltődtek be."
-
 }
 
 #if DEBUG

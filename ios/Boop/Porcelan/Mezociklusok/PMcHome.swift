@@ -4,7 +4,7 @@ import BoopDesign
 
 // ATLAS · Porcelán — Mezociklusaim, the home of the blocks (`MezoHomePage`'s new face): where the block stands and the one
 // next step, the weeks with the picked one in words, the week's proposal when there is one, and the few things he can do.
-// Starting, restarting and closing belong to the Rutin; they show here only while the Rutin is off, as in the old look.
+// Starting, restarting and closing belong to the Rutin; they show here only while the Rutin is off.
 
 /// Where the week's proposal stands on the home: the rows wait for it a moment, a late one goes under them.
 enum PMcReviewPlace { case waiting, above, below }

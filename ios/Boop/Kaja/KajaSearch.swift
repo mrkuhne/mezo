@@ -2,9 +2,9 @@ import Foundation
 import BoopCore
 import BoopDesign
 
-/// The food search's results as data, shared by both looks (`KajaSearchPage`, `PEtelSearchPage`,
-/// `mezo-r36n9.421.17`): which recipes, usual meals and pantry foods a mode, the filters and the typed text let
-/// through, in that order, each with its line, its energy and protein, and what logging it starts.
+/// The food search's results as data (`PEtelSearchPage`, `mezo-r36n9.421.17`): which recipes, usual meals and pantry
+/// foods a mode, the filters and the typed text let through, in that order, each with its line, its energy and
+/// protein, and what logging it starts.
 enum KajaSearch {
     enum Mode: String, CaseIterable { case all = "Mind", recipes = "Receptek", usuals = "Szokásos", pantry = "Kamra" }
     enum Filter: String, CaseIterable { case starred = "Kedvencek", protein = "Magas fehérje", quick = "15 perc alatt", home = "Van itthon" }

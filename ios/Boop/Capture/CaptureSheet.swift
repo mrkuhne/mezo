@@ -92,7 +92,7 @@ enum CaptureSheet {
         ("bell-cream", "Emlékeztető", "bármire", .reminder),
     ]
 
-    /// The new look's glyph for a pick (SF Symbols, filled — spec §11).
+    /// The glyph for a pick (SF Symbols, filled — spec §11).
     static func icon(_ pick: CapturePick) -> String {
         switch pick {
         case .meal(let e, _):

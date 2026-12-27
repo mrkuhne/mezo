@@ -57,8 +57,8 @@ struct BoopTabView: View {
     static let offlineLine = "Nincs net · a kérdésed elküldöm, amint lesz"
 
     private var chat: ChatStore2? { ritmus?.chatStore }
-    /// Átépítés 2 (`mezo-r36n9.421.15`): with the new look's door open the frame draws its Porcelán parts
-    /// (`ios/Boop/Porcelan/Chat/`); every state, action and presentation below stays the one shared logic.
+    /// The frame draws the parts in `ios/Boop/Porcelan/Chat/` (`mezo-r36n9.421.15`); every state, action and
+    /// presentation below is the logic here.
 
     @Environment(LearningPauseStore.self) private var learningPause: LearningPauseStore?
     /// Room under the top bar; the „Most ne tanulj” strip needs more.

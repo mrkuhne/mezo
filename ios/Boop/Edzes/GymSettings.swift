@@ -87,7 +87,7 @@ struct GymSheet: View {
     let store: EdzesStore
     let hue: Hue
     @State var editor: GymEditor
-    /// Átépítés 17: „Pihenő vége" opens from here in the new look (it had no door left in either look).
+    /// Átépítés 17: „Pihenő vége" opens from here.
     @State var showRestEnd = false
     @Environment(\.dismiss) var dismissSheet
 

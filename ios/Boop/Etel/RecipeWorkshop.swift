@@ -66,7 +66,6 @@ struct RecipeWorkshopSheet: View {
     let onSaved: (Recipe) -> Void
     /// Sent as the first message when the sheet opens (the Rutin wizard's „írj recepteket ezekből").
     private let ask: String?
-    @FocusState private var typing: Bool
 
     init(food: FoodClient?, profile: SensitivityProfile?, ask: String? = nil, onSaved: @escaping (Recipe) -> Void) {
         self.ask = ask
@@ -98,7 +97,7 @@ struct RecipeWorkshopSheet: View {
         #endif
     }
 
-    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models and the first message are shared.
+    /// The face is Porcelán (row 14b, `mezo-r36n9.421.61`); the models and the first message are here.
     private var sheet: some View {
         Group {
             PRecipeWorkshop(model: model, reviewing: $reviewing, profile: profile, starters: starters, makeReview: makeReview, onSaved: onSaved)

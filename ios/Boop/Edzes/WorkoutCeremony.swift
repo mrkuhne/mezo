@@ -66,7 +66,7 @@ struct WorkoutCeremony: View {
                         facts.records.isEmpty ? max(0.86, min(1.24, tall * 1.2)) : max(0.8, min(1, tall)))
             ZStack {
                 PCGround().ignoresSafeArea()
-                // One page in the new look (the owner, 2026-12-22): no second step to go to or come back from.
+                // One page (the owner, 2026-12-22): no second step to go to or come back from.
                 WorkoutCeremonyDetails(facts: facts, session: session, closedAt: closedAt, energy: energy, notes: notes, review: review, safeTop: safeTop,
                                        pass: pass, onSkip: { pass.skip() }, onNote: { editingNote = true }, onBack: {}, onDone: { leave() })
             }

@@ -1,29 +1,5 @@
 import SwiftUI
 
-// MARK: - Where you are in the block
-
-/// One week of a training block on the timeline: how hard it asks you to work, and whether it
-/// is behind you, the one you are in, or still to come.
-public struct NKBlockWeek: Identifiable, Equatable, Sendable {
-    public enum State: Sendable { case past, current, future }
-    /// 1…n.
-    public let week: Int
-    /// What the week asks of you, 0…1 — the phase's own height on the curve.
-    public let load: Double
-    /// „Alap" · „Építés" · „Csúcs" · „Pihenőhét".
-    public let phase: String
-    public let state: State
-    /// A deload is the one week that is deliberately *easier*, and it is drawn apart so a dip
-    /// never reads as a week you missed.
-    public let isDeload: Bool
-    public var id: Int { week }
-
-    public init(week: Int, load: Double, phase: String, state: State, isDeload: Bool = false) {
-        self.week = week; self.load = max(0, min(1, load)); self.phase = phase
-        self.state = state; self.isDeload = isDeload
-    }
-}
-
 // MARK: - The player's own pieces
 
 /// The strip across the top of the player: every set of the whole workout as one tick, grouped

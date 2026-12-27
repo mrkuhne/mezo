@@ -170,7 +170,7 @@ struct PChatMemoryGist: View {
         }
     }
 
-    /// The companion's name in the new look is Atlas (the shared model still says Boop for the old screens).
+    /// The companion's name here is Atlas (the shared model still says Boop).
     static func name(_ s: ChatMemoryText.Speaker) -> String { s == .boop ? "Atlas" : "Te" }
 }
 

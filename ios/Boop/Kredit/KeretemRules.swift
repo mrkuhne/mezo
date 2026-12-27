@@ -1,8 +1,8 @@
 import Foundation
 import BoopCore
 
-/// mezo-r36n9.421.24 — the Keretem, tier chooser and pack rules both looks read (moved out of `KeretemPage` and
-/// `SzintValaszto` unchanged, so the old and the Porcelán screens never disagree about a price, a meter or a name).
+/// mezo-r36n9.421.24 — the Keretem, tier chooser and pack rules, kept apart from the screens so they never disagree
+/// about a price, a meter or a name.
 @MainActor
 enum KeretemRules {
     /// „Pro”, „Plus”, „Free” — the tier as the screens write it.

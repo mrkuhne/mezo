@@ -14,9 +14,6 @@ enum TechniqueWebPolicy {
         return .cancel
     }
 
-    private static let providers = ["youtube.com", "youtube-nocookie.com", "ytimg.com", "googlevideo.com",
-                                    "instagram.com", "cdninstagram.com", "facebook.com", "fbcdn.net"]
-
     static func isLogin(_ url: URL) -> Bool {
         guard let host = url.host?.lowercased() else { return false }
         if host == "accounts.google.com" { return true }

@@ -18,7 +18,7 @@ import BoopDesign
         MealComposerModel(drafter: NoDrafter(), saver: { _, _, _ in throw FoodFetchError.offline }, outbox: nil)
     }
 
-    /// Every entrance opens the same step in both looks (`MealComposerModel.begin`, shared by the two sheets).
+    /// Every entrance opens the same step (`MealComposerModel.begin`).
     @Test func everyEntranceOpensItsStep() async {
         let photo = model(); #expect(await photo.begin(MealStart(entrance: .photo)) == .photo); #expect(photo.stage == .pick)
         let text = model(); #expect(await text.begin(MealStart(entrance: .text)) == .type)

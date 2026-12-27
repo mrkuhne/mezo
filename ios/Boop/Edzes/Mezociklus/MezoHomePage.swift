@@ -18,8 +18,6 @@ struct MezoHomePage: View {
     @Environment(RutinHub.self) var rutin: RutinHub?
     @State var rutinLaunch: RutinLaunch?
 
-    private let vh = VKHue.terheles
-
     @State var pickedWeek: Int?
     @State var stat: MezoStat?
     @State var library = false
@@ -34,7 +32,7 @@ struct MezoHomePage: View {
     @State private var toast: String?
     @State private var toastAction: String?
     @State private var undo: (() -> Void)?
-    /// The new look's home shows the week's proposal and opens its review.
+    /// The home shows the week's proposal and opens its review.
     @State var weekReview: WeekReviewModel?
     @State var reviewRoute: PMcReviewRoute?
     @State var reviewPlace: PMcReviewPlace = .waiting

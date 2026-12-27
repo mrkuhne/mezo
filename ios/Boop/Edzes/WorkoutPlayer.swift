@@ -100,8 +100,7 @@ struct WorkoutPlayer: View {
     @State var now = Date()
     let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EdzesKozben/`, row 18), else this one. One state,
-    /// one session, the same writes: only the drawing differs.
+    /// The face is in `Porcelan/EdzesKozben/` (row 18); the state, the session and the writes are here.
     var body: some View {
         Group {
             porcelainFace

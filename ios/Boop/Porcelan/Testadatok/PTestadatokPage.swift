@@ -2,12 +2,11 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438; synced with today's page in Átépítés 25,
-// `mezo-r36n9.421.31`), the Porcelán face of `TestadatokPage`. The hero is the page's one coloured card (Test violet);
+// ATLAS · Porcelán — Testadatok és célok (experiment mezo-r36n9.438; Átépítés 25, `mezo-r36n9.421.31`). The hero is
+// the page's one coloured card (Test violet);
 // Test's own data wears violet on its marks, food honey, movement rose.
-// Same `TestadatokStore` / `SulyStore`, the same sheets, the same actions (wizard / Rutin, edit sheets, weigh-in log,
-// adopt Health body fat, the weekly learning page); only the face changes. Text diet: values and icons, the words
-// of every card go to VoiceOver.
+// The data is `TestadatokStore` / `SulyStore`; the actions: wizard / Rutin, edit sheets, weigh-in log, adopt Health
+// body fat, the weekly learning page. Text diet: values and icons, the words of every card go to VoiceOver.
 
 /// Which sheet the page has open.
 private enum PTDSheet: Identifiable {

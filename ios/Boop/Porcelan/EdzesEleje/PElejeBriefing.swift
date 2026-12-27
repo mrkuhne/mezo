@@ -4,7 +4,7 @@ import BoopDesign
 
 // ATLAS · Porcelán — the briefing before the first set (Átépítés 19 · Edzés eleje és vége, `mezo-r36n9.421.42`).
 //
-// **The briefing's own face in the new look.** An extension of `WorkoutBriefing`: the same workout, missions, the room's
+// **The briefing's face.** An extension of `WorkoutBriefing`: the same workout, missions, the room's
 // `released` binding, `running`, the same `onClose` / `onStart`, the same counted lede, scene, warning and sentence.
 // `WorkoutBriefing.body` shows this face.
 //

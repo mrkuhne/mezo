@@ -5,8 +5,8 @@ import BoopDesign
 // Row 4 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.30`): the Szakértők page, its hero and its three pages. The prefix is
 // `PSzk` (`PSz` belongs to Szokások). Same store, calls and routes as `SzakertokPage` / `SzakertokTodaySheet`.
 
-/// **The Szakértők door**: every caller opens the page through here (Ma's card in both looks), so the switch picks the
-/// screen in one place. In the new look the day's cards live in the page's hero; the old sheet stays the old look's.
+/// **The Szakértők door**: every caller opens the page through here (Ma's card), so the screen is picked in one place.
+/// The day's cards live in the page's hero.
 enum SzakertokDoor {
     @MainActor @ViewBuilder
     static func page(store: SzakertokStore, zoom: String, onClose: @escaping () -> Void) -> some View {

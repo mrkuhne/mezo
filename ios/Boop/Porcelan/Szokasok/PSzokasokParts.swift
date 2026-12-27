@@ -5,8 +5,8 @@ import BoopDesign
 // Row 29 of the Atlas · Porcelán rebuild (`mezo-r36n9.421.25`): the Szokások page, one habit's page, the chain editor
 // and „Atlas javasol". The wizard is row 29b: until then every „Új szokás" / „Szerkesztem" opens `SzokasVarazslo`.
 
-/// **The Szokások door**: every caller opens the page through here (the Ma card in both looks, a chain reminder's tap
-/// through Ma, the Rutin page), so the switch picks the screen in one place.
+/// **The Szokások door**: every caller opens the page through here (the Ma card, a chain reminder's tap through Ma,
+/// the Rutin page), so the screen is picked in one place.
 enum SzokasokDoor {
     @MainActor @ViewBuilder
     static func room(store: HabitStore, onOpenLog: @escaping (SzLogTarget) -> Void = { _ in }) -> some View {

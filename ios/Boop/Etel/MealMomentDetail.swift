@@ -21,8 +21,7 @@ struct MealMomentDetail: View {
     private var store: EtelStore { hostStore ?? own }
 
     var body: some View {
-        // The Porcelán page opens what it was made of by pushing: a cover has no stack of
-        // its own, so with the switch on it gets one. The old page pushes nothing.
+        // The page opens what it was made of by pushing: a cover has no stack of its own, so it gets one here.
         NavigationStack { page.toolbar(.hidden, for: .navigationBar) }
     }
 

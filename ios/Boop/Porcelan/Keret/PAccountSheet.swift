@@ -2,9 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): `AccountSheet`'s rows,
-/// unchanged in what they do — who is signed in, „Mit tud rólam Atlas" (the old Tudás screen, until its own run), the
-/// look (Sötét · Világos · Rendszer szerint), the „Új kinézet" switch, and sign-out with its confirmation. Settings has
+/// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): who is signed in, „Mit
+/// tud rólam Atlas", the look (Sötét · Világos · Rendszer szerint) and sign-out with its confirmation. Settings has
 /// no main page, so it wears no area hue (`kanon.md` §9): white tiles on the shared ground, the action colour only.
 struct PAccountSheet: View {
     let me: Me

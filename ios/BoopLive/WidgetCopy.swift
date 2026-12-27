@@ -1,7 +1,6 @@
 import Foundation
 
-// The words both looks of the widgets and of the workout card say (rebuild row 31, `mezo-r36n9.421.77`). They lived in
-// the old faces; the Porcelán faces must say exactly the same, so both read them from here.
+// The words of the widgets and of the workout card (rebuild row 31, `mezo-r36n9.421.77`).
 
 enum WidgetCopy {
     static let stale = "Nyisd meg az Atlast a mai tervhez"

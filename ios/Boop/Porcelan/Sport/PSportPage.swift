@@ -2,10 +2,10 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// **The Sport page in Porcelán** (row 23, `mezo-r36n9.421.21`): the face of `SportRoom` with the „Új kinézet"
-/// switch on. The same store (`SportStore`, its schedule, journal and body week), the same four inner pages
-/// (Ma · Hét · Napló · Test), the same sheets, toasts, undo and room entry (`sub: "log"` opens the log on arrival).
-/// The door is `NapView`'s room drill, which every Sport entry goes through. It wears the Edzés page's rose.
+/// **The Sport page in Porcelán** (row 23, `mezo-r36n9.421.21`). The store is `SportStore` (its schedule, journal and
+/// body week), with four inner pages (Ma · Hét · Napló · Test), the sheets, toasts, undo and room entry (`sub: "log"`
+/// opens the log on arrival). The door is `NapView`'s room drill, which every Sport entry goes through. It wears the
+/// Edzés page's rose.
 struct PSportPage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.closeRoom) private var closeRoom

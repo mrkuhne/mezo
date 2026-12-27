@@ -6,7 +6,7 @@ import Testing
 @testable import Boop
 
 /// The widgets and the workout card in Atlas · Porcelán (rebuild row 31, `mezo-r36n9.421.77`): what picks the hue, the
-/// icon and the scene, and the words and buttons both looks of the card share.
+/// icon and the scene, and the card's words and buttons.
 struct PWidgetTests {
     typealias State = WorkoutActivityAttributes.ContentState
     let now = Date(timeIntervalSince1970: 1_795_089_600)

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Boop's face in the new look: a small amber orb with a soft glow.
+/// Boop's face: a small amber orb with a soft glow.
 public struct VKBoopDot: View {
     var size: CGFloat
     public init(size: CGFloat = 28) { self.size = size }

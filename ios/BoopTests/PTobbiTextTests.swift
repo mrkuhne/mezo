@@ -3,7 +3,7 @@ import Testing
 import BoopCore
 @testable import Boop
 
-/// Átépítés 17b: what the new look's Aznapi mozgás page and Egyedi edzés list say.
+/// Átépítés 17b: what the Aznapi mozgás page and Egyedi edzés list say.
 @MainActor
 struct PTobbiTextTests {
     func day(_ json: String) throws -> DayMovement {

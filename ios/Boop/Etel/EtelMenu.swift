@@ -29,8 +29,6 @@ struct EtelMenuPage: View {
     var openRecipes: (@MainActor @Sendable () -> Void)? = nil
     var picture: (EvadMenuMeal) -> UIImage? = { _ in nil }
     var look = EtelLook.room
-    @Environment(EvadStore.self) private var store: EvadStore?
-    @State private var swapMeal: EvadMenuMeal?
 
     var body: some View {
         PHetiMenuPage(close: close, openRecipes: openRecipes, picture: picture)   // mezo-r36n9.421.64

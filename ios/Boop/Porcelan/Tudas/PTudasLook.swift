@@ -6,7 +6,7 @@ import BoopDesign
 //
 // What the Porcelán page decides apart from its views, so it is tested: which hue and which clay icon a topic, a
 // group or a person wears, the spoken count, the shelves' foot lines, the review's summary. The data and every
-// action are `TudasStore`'s and `LearningPauseStore`'s, shared with the old screen; only the face is new.
+// action are `TudasStore`'s and `LearningPauseStore`'s.
 
 enum PTudasLook {
     /// The feature has no main page, so the page is neutral (#274); a topic's mark wears the hue of the area its

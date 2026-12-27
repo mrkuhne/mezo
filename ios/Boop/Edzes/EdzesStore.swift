@@ -676,27 +676,3 @@ final class EdzesStore {
     }
 }
 
-// MARK: - What today's session asks of the body
-
-/// The block's weeks for the timeline: the phase curve as height, and where he is now.
-func edzesTimeline(_ block: BlockPlan?) -> [NKBlockWeek] {
-    guard let block, block.weeks > 0 else { return [] }
-    return (1...block.weeks).map { week in
-        let phase = block.phaseCurve.indices.contains(week - 1) ? block.phaseCurve[week - 1] : .mav
-        let state: NKBlockWeek.State = week < block.currentWeek ? .past
-            : (week == block.currentWeek ? .current : .future)
-        return NKBlockWeek(week: week, load: phaseLoad(phase), phase: phase.hungarian,
-                           state: state, isDeload: phase == .deload)
-    }
-}
-
-/// How hard a phase asks you to work, as a height. A deload is drawn low **and** hollow, so it
-/// reads as the planned easy week rather than as a week that went wrong.
-private func phaseLoad(_ phase: BlockPhase) -> Double {
-    switch phase {
-    case .mev: 0.45
-    case .mav: 0.72
-    case .mrv: 1.0
-    case .deload: 0.3
-    }
-}

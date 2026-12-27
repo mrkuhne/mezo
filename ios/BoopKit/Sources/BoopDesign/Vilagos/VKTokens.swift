@@ -11,7 +11,7 @@ public enum VK {
     public static let ink2 = Color.vk(.white.opacity(0.64), light: Color(red: 0.29, green: 0.294, blue: 0.32))   // #4A4B52
     public static let ink3 = Color.vk(.white.opacity(0.36), light: Color(red: 0.40, green: 0.405, blue: 0.44))  // #666770, AA on the ground
     /// The "contrast ink" behind every old literal white on glass: white in dark, the ink colour in light, so
-    /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in both looks.
+    /// `VK.fg.opacity(x)` keeps its role (a faint fill, a soft label) in dark and light.
     public static let fg = Color.vk(.white, light: Color(red: 0.09, green: 0.094, blue: 0.11))
     public static let track = Color.vk(.white.opacity(0.08), light: .black.opacity(0.07))
     public static let hairline = Color.vk(.white.opacity(0.08), light: .black.opacity(0.08))
@@ -38,7 +38,7 @@ public enum VK {
                                             light: Color(red: 0.42, green: 0.52, blue: 0.57).opacity(0.85))
 
     /// A drop shadow that is black on the dark ground and a soft lavender-grey on the light one (§13.3).
-    /// Ink on a saturated hue fill (badges, live set numbers, glow capsules): always the dark ground, in both looks —
+    /// Ink on a saturated hue fill (badges, live set numbers, glow capsules): always the dark ground, in dark and light —
     /// the dynamic `VK.ground` turns near-white in light and drops below 2.5 : 1 on orange or yellow.
     public static let onHue = Color(red: 0.125, green: 0.13, blue: 0.145)
 

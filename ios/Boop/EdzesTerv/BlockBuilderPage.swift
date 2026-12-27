@@ -13,25 +13,16 @@ struct BlockBuilderPage: View {
     @State var model: BlockBuilderModel
     let onClose: () -> Void
     @State private var mode: Mode
-    @State private var muscle: String?
     @State private var day = 0
-    @State private var confirmLeave = false
     /// The technique picker, presented at page level (boop-ios.md §9).
     @State private var picking: TechniquePick?
-    /// The day editor's menu, sheets, undo line and drag.
-    @State private var edit = DayEditUI()
     /// Today's open workout's day, from the caller: that day's card is read-only.
     let lockedDay: BlockBuilderModel.LockedDay?
     /// „Új blokk" on the no-block state (mezo-r36n9.113): the caller presents the new-block flow.
     /// The muscle whose „miért?" sheet is up, presented at page level (boop-ios.md §9).
     @State private var whyMuscle: String?
-    @State private var confirmDiscard = false
-    @State private var discarding = false
     #if DEBUG
-    @State private var previewApplied = false
-    @State private var previewHianyApplied = false
     #endif
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Rutin wizard (mezo-r36n9.317): one tab shown as a step of the Rutin wizard — its own head and button, no tabs.
     struct WizardChrome { let step: Int, eyebrow: String, title: String, sub: String, weeks: Int; let back: () -> Void, next: () -> Void }
@@ -40,8 +31,6 @@ struct BlockBuilderPage: View {
     /// tabs, no day pager, „Mentés" at the bottom. `onSaved` / `onDeleted` let the list re-read and say so.
     struct CustomChrome { let back: () -> Void; let onSaved: () -> Void; let onDeleted: () -> Void }
     var custom: CustomChrome?
-    @State private var confirmDelete = false
-    @State private var deleting = false
 
     init(model: BlockBuilderModel, initialMode: Mode = .izmok, lockedDay: BlockBuilderModel.LockedDay? = nil,
          wizard: WizardChrome? = nil, custom: CustomChrome? = nil,

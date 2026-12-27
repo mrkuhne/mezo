@@ -5,7 +5,7 @@ import UIKit
 /// (decision #95: a finger-dragged ruler, a haptic tick every step, the faint neighbours a tap takes, a tap on the
 /// number opens the keyboard, VoiceOver adjusts by a swipe) on Porcelán's surfaces. The number is read, so it sits in
 /// a pressed-in well in the area's hue text; the ruler slides under a fixed pointer in the hue. The maths is
-/// `VKScale`'s own (`snap`, `neighbours`, `neighbourCount`), so both looks step the same way.
+/// `VKScale`'s own (`snap`, `neighbours`, `neighbourCount`), so both rulers step the same way.
 public struct PCScale: View {
     let label: String
     let value: Double

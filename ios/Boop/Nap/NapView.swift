@@ -80,10 +80,10 @@ struct NapView: View {
                             // Súly's room (mezo-r36n9.158): the season's weight course, the trend and the weigh-ins.
                             SulyRoom()
                         } else if hue == .sport {
-                            // mezo-r36n9.203; the Porcelán face with the „Új kinézet" switch on (row 23, mezo-r36n9.421.21)
+                            // mezo-r36n9.203; the Porcelán Sport page (row 23, mezo-r36n9.421.21)
                             PSportPage()
                         } else if hue == .alvas {
-                            // Alvás's room in the new look (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
+                            // Alvás's room (S6, mezo-r36n9.288.10); the hidden hues keep AreaRoom.
                             AlvasRoom(brief: morning.brief ?? brief, ctx: ctx) { sheet = DetailSheet($0) }
                         } else {
                             AreaRoom(hue: hue, brief: morning.brief ?? brief, store: morning, ctx: ctx, desk: desk) { sheet = DetailSheet($0) }
@@ -136,7 +136,7 @@ struct NapView: View {
         return nil
     }
 
-    /// Not connected, syncing, learning, offline, loading or a failed brief — in the new look (S6 `mezo-r36n9.288.10`):
+    /// Not connected, syncing, learning, offline, loading or a failed brief (S6 `mezo-r36n9.288.10`):
     /// back and the account on the glass, a quiet lit head with a still ring holding the state's word, the words and
     /// the one action; the Health row and the calendar note below.
     @ViewBuilder private func page(_ s: NapEmptyState, copy: NapCopy, offline: Bool, onAction: @escaping () -> Void) -> some View {

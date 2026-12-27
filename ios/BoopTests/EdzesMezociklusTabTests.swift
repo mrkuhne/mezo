@@ -26,14 +26,6 @@ struct EdzesMezociklusTabTests {
         #expect(muscleRows(Array(bands.prefix(3))).more == 0)
     }
 
-    @Test func weeksArcLabelsTheCurrentWeek() {
-        let weeks = [NKBlockWeek(week: 1, load: 0.5, phase: "Alap", state: .past),
-                     NKBlockWeek(week: 2, load: 0.8, phase: "Építés", state: .current),
-                     NKBlockWeek(week: 3, load: 0.3, phase: "Deload", state: .future, isDeload: true)]
-        #expect(EdzesWeeksArc.accessibilityText(weeks) == "3 hetes mezociklus, a 2. héten jársz: Építés")
-        #expect(EdzesWeeksArc.accessibilityText([]) == "A mezociklus hetei")
-    }
-
     @Test func storeMarksTheFirstBlockAnswer() async {
         transport.on("listMesocycles", 200, "[]")
         let store = EdzesStore(client: TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: transport)),

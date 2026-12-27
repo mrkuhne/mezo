@@ -4,9 +4,9 @@ import BoopCore
 import BoopDesign
 
 // The Porcelán face of the meal capture (Átépítés 13 · Étkezés rögzítése, `mezo-r36n9.421.41`). `MealComposerSheet`
-// picks it with the switch on, so every entry (the „+" panel, the Étel page, its search, a card, the ready drawer, the
-// pantry's „Megeszem", a correction) lands here. The composer's model, its outbox path, the barcode lookup and the save
-// are the old sheet's own (`MealComposerModel.sheet`, `.begin`): only the drawing differs. Étel's honey hue.
+// shows it, so every entry (the „+" panel, the Étel page, its search, a card, the ready drawer, the pantry's
+// „Megeszem", a correction) lands here. The composer's model, its outbox path, the barcode lookup and the save are
+// `MealComposerModel`'s (`.sheet`, `.begin`). Étel's honey hue.
 
 struct PMealComposer: View {
     let start: MealStart
@@ -309,7 +309,7 @@ struct PMealComposer: View {
     #endif
 }
 
-/// The sheet with no food client (signed out): one line and the close, in the new look.
+/// The sheet with no food client (signed out): one line and the close.
 struct PMealComposerOffline: View {
     let onClose: () -> Void
     var body: some View {

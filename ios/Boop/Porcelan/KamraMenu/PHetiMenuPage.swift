@@ -5,7 +5,7 @@ import BoopDesign
 
 /// **Heti menü** in Porcelán (Átépítés 15): what the week's menu waits for with its one action, the seven days in one
 /// tray, and the chosen day's meals as cards; a card opens the swap. The states, the generating, the approving and the
-/// swap are `EvadMenuStore`'s, as in the old page (`EtelMenuPage`, the shared door that picks by the switch).
+/// swap are `EvadMenuStore`'s (`EtelMenuPage` is the shared door).
 struct PHetiMenuPage: View {
     let close: @MainActor @Sendable () -> Void
     /// nil (inside the weekly review) leaves the recipe count without a door.

@@ -3,7 +3,7 @@ import Foundation
 import BoopCore
 @testable import Boop
 
-/// „Miért ez?" in the new look: whole Hungarian sentences from the plan's own numbers, never the engine's shorthand
+/// „Miért ez?": whole Hungarian sentences from the plan's own numbers, never the engine's shorthand
 /// (owner, 2026-12-22). The engine texts below are the server's own wordings (`ProgressionDecider` and its callers).
 @MainActor
 struct PElejeWhyTests {

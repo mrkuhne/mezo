@@ -54,9 +54,6 @@ struct RecipeDetailPage: View {
     /// What went wrong with the explanation: stays on the card (a toast would vanish, and looks like a success).
     @State var proseProblem: String?
     private static let proseFailed = "Most nem sikerült megírnom a magyarázatot. Nézz vissza később."
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The room look it was opened with (Étel or Kaja); its drawer keeps it.
-    @Environment(\.nkRoomLook) private var look
 
     enum LoadState { case loading, ready, unavailable }
 
@@ -72,8 +69,8 @@ struct RecipeDetailPage: View {
     /// The card is shown and Boop is still writing its words — the page re-fetches until they arrive.
     var proseWriting: Bool { !proseGaveUp && RecipeProsePoll.awaitingProse(breakdown) }
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`Porcelan/EtelOldalak/PRecipePage.swift`), else this one —
-    /// one state, one load, one log; the Étel room, the Kaja pages and the search all land on the face the switch picks.
+    /// The face is `Porcelan/EtelOldalak/PRecipePage.swift`; the state, the load and the log are here. The Étel room,
+    /// the Kaja pages and the search all come through this page.
     var body: some View {
         porcelain
     }

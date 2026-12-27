@@ -105,7 +105,7 @@ struct TestTab: View {
             #endif
     }
 
-    /// The page's face: Porcelán's, or the shipping one (`-porcelan NO`).
+    /// The page's face: `PTestPage`.
     @ViewBuilder private func face(_ selected: String) -> some View {
         PTestPage(state: state, isToday: pastDay == nil,
                   day: pastDay.flatMap(testNoon),

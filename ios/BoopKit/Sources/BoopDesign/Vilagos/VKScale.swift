@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-// MARK: - The scale in the new look (S6, `mezo-r36n9.288.10`): `NKScale`'s behaviour, §11 dress.
+// MARK: - The scale (S6, `mezo-r36n9.288.10`): `NKScale`'s behaviour, §11 dress.
 
 /// **A number he sets by dragging a scale** — the owner's ask of 2026-11-23 („súly és ismétlés legyen görgetős /
 /// tekerős"), the weight in **0,5 kg** steps. The number stays big; beside it the steps below and above sit faint (two

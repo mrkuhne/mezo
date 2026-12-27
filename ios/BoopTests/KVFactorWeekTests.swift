@@ -3,8 +3,8 @@ import Testing
 import BoopCore
 @testable import Boop
 
-/// The factor page's day strip, shared by both looks (`mezo-r36n9.421.17`): which days, their numbers, the title and
-/// the average — the old chart's own maths, moved into one place so the Porcelán strip cannot drift from it.
+/// The factor page's day strip (`mezo-r36n9.421.17`): which days, their numbers, the title and
+/// the average, worked out in one place.
 struct KVFactorWeekTests {
     private func factor(_ key: String, _ points: Double, max: Double = 10, sign: Int = 1) -> KVFactor {
         let json = "{\"key\":\"\(key)\",\"sign\":\(sign),\"points\":\(abs(points)),\"max\":\(max),\"valueText\":\"\",\"mealIds\":[]}"
@@ -92,7 +92,7 @@ struct PEtelGoalScaleTests {
     }
 }
 
-/// The food search's results, shared by both looks (`mezo-r36n9.421.17`).
+/// The food search's results (`mezo-r36n9.421.17`).
 struct KajaSearchTests {
     private func recipe(_ name: String, p: Double, mins: Int?, starred: Bool = false) -> Recipe {
         Recipe(id: UUID(), name: name, category: "main", servings: 2, prepMins: mins, starred: starred,

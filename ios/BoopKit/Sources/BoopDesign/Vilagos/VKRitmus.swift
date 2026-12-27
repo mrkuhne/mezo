@@ -1,10 +1,10 @@
 import SwiftUI
 
-// The daily loop's pieces in the new look (S6, `mezo-r36n9.288.10`): `EnergyCurveCard`, `CheckInDetail`,
+// The daily loop's pieces (S6, `mezo-r36n9.288.10`): `EnergyCurveCard`, `CheckInDetail`,
 // `LevelRow`, `OfflineChip` and `VoiceRecorderRow` with the same behaviour, in §11 dress (system type, card
 // background, SF Symbols). The NK originals stay for the screens not repainted yet.
 
-/// An old NK glyph name as the new look's SF Symbol.
+/// An old NK glyph name as its SF Symbol.
 public func vkSymbol(_ glyph: String) -> String {
     let base = glyph.split(separator: "-").first.map(String.init) ?? glyph
     switch base {

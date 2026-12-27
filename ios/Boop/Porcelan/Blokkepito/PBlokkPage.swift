@@ -3,8 +3,8 @@ import BoopCore
 import BoopDesign
 
 // The block builder in Porcelán (rebuild row 21, mezo-r36n9.421.63): Izmok · Napok · Mezociklus over the same
-// `BlockBuilderModel` as the old face. `BlockBuilderPage.body` picks this one when the switch is on, so every caller
-// lands here: the Edzés room, the mezociklus pages, the Rutin wizard's steps 9–11 and the Egyedi edzés editor.
+// `BlockBuilderModel`. `BlockBuilderPage.body` shows this one, so every caller lands here: the Edzés room, the
+// mezociklus pages, the Rutin wizard's steps 9–11 and the Egyedi edzés editor.
 
 struct PBlokkPage: View {
     let model: BlockBuilderModel
@@ -300,7 +300,7 @@ struct PBlokkPage: View {
     // MARK: review states
 
     #if DEBUG
-    /// The old face's preview flags (boop-ios.md) open the same states here.
+    /// The block builder's preview flags (boop-ios.md) open the states here.
     private func applyPreview() {
         guard !previewApplied, model.evaluation != nil, let draft = model.draft else { return }
         previewApplied = true

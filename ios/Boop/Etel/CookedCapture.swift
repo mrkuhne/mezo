@@ -24,8 +24,6 @@ struct CookedCaptureSheet: View {
     @State private var review: RecipeImportModel?
     @State private var showCamera = false
     @State private var showLibrary = false
-    @FocusState private var typing: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     private let food: FoodClient?
     private let profile: SensitivityProfile?
     private let start: CookedStart
@@ -44,12 +42,7 @@ struct CookedCaptureSheet: View {
         self.onSaved = onSaved; self.onSavedLog = onSavedLog
     }
 
-    private var title: String {
-        if case .review = capture.stage, let r = review?.review { return r.name.isEmpty ? "Új recept" : r.name }
-        return "Miből főztél?"
-    }
-
-    /// Porcelán (row 14b, `mezo-r36n9.421.61`): the switch picks the face; the models, pickers and hooks are shared.
+    /// The face is Porcelán (row 14b, `mezo-r36n9.421.61`); the models, pickers and hooks are here.
     var body: some View {
         Group {
             PCookedCapture(capture: capture, review: review, profile: profile, showCamera: $showCamera, showLibrary: $showLibrary,

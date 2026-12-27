@@ -5,9 +5,8 @@ import BoopDesign
 // ATLAS · Porcelán — the running workout's own parts (Átépítés 18 · Edzés közben, `mezo-r36n9.421.40`).
 //
 // A re-skin, not a redesign (owner, 2026-12-21: „itt nagyon jó már a megévő design és UX, csak az kell hogy stílúsában
-// hozzuk a mostanival egy szintre"): every part below draws what its Világos twin in `Edzes/VKWorkoutParts.swift` and
-// `Edzes/PlayerTechnique.swift` draws, in the same place and the same order, on Porcelán's surfaces. The maths is the
-// twins' own (`VKScale.snap`, `vkTicksOn`, `PartialsWheel.count`), so both looks step and count the same way.
+// hozzuk a mostanival egy szintre"): every part below keeps the place and order it had, on Porcelán's surfaces. The
+// maths is shared (`VKScale.snap`, `vkTicksOn`, `PartialsWheel.count`).
 // Deliberately without the character during the sets (`kanon.md` §6); the rest keeps the scene it already had.
 
 /// The player's colours: the Edzés page's rose, the record's gold, the small good / bad marks.
@@ -147,7 +146,7 @@ struct PKozbenScale: View {
                 .lineLimit(1).minimumScaleFactor(0.7)
 
             GeometryReader { g in
-                // Counted on the card's width, as `VKScale` counts it (it has no well inside), so both looks show as many
+                // Counted on the card's width, as `VKScale` counts it (it has no well inside), so both rulers show as many
                 // faint steps on the same phone.
                 let count = neighbours ?? VKScale.neighbourCount(width: g.size.width + 16, accessibility: typeSize.isAccessibilitySize)
                 let around = VKScale.neighbours(of: VKScale.snap(value, step: step, range: range), step: step, range: range, count: count)

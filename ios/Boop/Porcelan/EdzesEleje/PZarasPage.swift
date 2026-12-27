@@ -5,7 +5,7 @@ import BoopDesign
 // ATLAS · Porcelán — the workout's closing on ONE page (Átépítés 19, `mezo-r36n9.421.42`).
 //
 // The owner, 2026-12-22: „vonjuk össze a két oldalt … csillagok, medálok, ismétlés és súly mozgatva, alatta a gyakorlat
-// lista, alatta muscle map … tagoltan, egységesen, legyen strukturált, minden legyen helye." So the new look has no
+// lista, alatta muscle map … tagoltan, egységesen, legyen strukturált, minden legyen helye." So there is no
 // „Részletek" step: `WorkoutCeremony` shows this page from the first frame. Every part is the same `PZarasSection`: a
 // title, and one white card under it with the same edge, padding and hairlines. A part with nothing to say is left out.
 //

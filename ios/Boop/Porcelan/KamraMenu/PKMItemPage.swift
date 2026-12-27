@@ -4,7 +4,7 @@ import BoopDesign
 
 /// **A pantry or catalog food's own page** in Porcelán: the food group's drawing, the name and Atlas's verdict, the four
 /// values, its actions, what the score is made of, and two doors (the label, the allergens). An estimated food offers the
-/// three readers that make it exact. Opened from the shared door `PantryItemDetailSheet`, which picks by the switch; no
+/// three readers that make it exact. Opened from the shared door `PantryItemDetailSheet`; no
 /// character on it, as on a recipe (`kanon.md` §6).
 struct PKMItemPage: View {
     let row: PantryRow

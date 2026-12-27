@@ -5,7 +5,7 @@ import BoopDesign
 /// **„Az éjszaka részletei" in Atlas · Porcelán** (row 24b, `mezo-r36n9.421.16`): today's `SleepSheet` on the
 /// approved sheet frame (`PCSheetPage`, kanon §10): the night's length as the title, the sleeping scene, the deep part
 /// and the clock times as read-only wells, the stages with their legend, seven days of deep sleep, Atlas's reading.
-/// `SleepSheet` shows it when the switch is on, so every caller of the old sheet lands here.
+/// `SleepSheet` shows it, so every caller of that sheet lands here.
 struct PAlvasNightSheet: View {
     let brief: Brief
     @Environment(\.dismiss) private var dismiss

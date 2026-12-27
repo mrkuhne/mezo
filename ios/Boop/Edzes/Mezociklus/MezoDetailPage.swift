@@ -21,9 +21,6 @@ struct MezoDetailPage: View {
     @State var openingEditor = false
     @State var menu = false
     @State var deleting: MezoDeleteRequest?
-    /// The day cards grow with the text size, so a large Dynamic Type never cuts the day's name.
-    @ScaledMetric(relativeTo: .body) private var dayCardHeight: CGFloat = 150
-    private let vh = VKHue.terheles
 
     var closed: Bool { card.kind == .closed }
     var report: WireReport? { card.blockId.flatMap { model.reports[$0] } }

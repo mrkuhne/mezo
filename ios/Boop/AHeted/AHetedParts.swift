@@ -33,8 +33,7 @@ extension AHetedNumber {
 
 // MARK: - The floating dock
 
-/// 1 = teljes, 0 = hiányos, nil = még jelölni kell — per day of the week starting `monday`. Shared by the old page and
-/// its Porcelán twin (`PAHetedPage`).
+/// 1 = teljes, 0 = hiányos, nil = még jelölni kell — per day of the week starting `monday`. Used by `PAHetedPage`.
 func aHetedDayMarks(monday: String, days: [TDIntakeDay]) -> [Int?] {
     (0..<7).map { i in
         guard let date = tdAddDays(monday, i), let d = days.first(where: { $0.date == date }) else { return nil }

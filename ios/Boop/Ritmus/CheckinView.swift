@@ -13,8 +13,8 @@ struct CheckinView: View {
     let onClose: () -> Void
     @State private var flow: CheckinFlow
     @State private var motion = OrbMotion()
-    /// The „Új kinézet" switch: the check-in's shared door (every caller builds this view), so with it on every entry
-    /// shows the Porcelán face over the same flow (Átépítés 9, `mezo-r36n9.421.22`). The evening close is not here.
+    /// The check-in's shared door (every caller builds this view): it shows the Porcelán face over the flow (Átépítés 9,
+    /// `mezo-r36n9.421.22`). The evening close is not here.
 
     init(env: RitmusEnvironment, catchUp: CheckinFlow.CatchUp? = nil, onClose: @escaping () -> Void) {
         self.env = env; self.onClose = onClose

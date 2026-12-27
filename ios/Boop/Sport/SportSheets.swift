@@ -54,7 +54,7 @@ struct SportLogSheet: View {
     /// The watch's workout, when tonight has one — and only for a session not logged yet (never when correcting).
     var health: SportHealthWorkout? { editing != nil || tonight?.moment == "DONE" ? nil : tonight?.health }
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one. One state, one save.
+    /// The face is in `PSportSheets.swift`; the state and the save are here.
     var body: some View {
         porcelain
     }
@@ -134,7 +134,7 @@ struct SportSkipSheet: View {
     @State var problem: String?
     @Environment(\.dismiss) var dismiss
 
-    /// The face: Porcelán with the „Új kinézet" switch on (`PSportSheets.swift`), else this one.
+    /// The face is in `PSportSheets.swift`.
     var body: some View {
         porcelain
     }

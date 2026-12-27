@@ -248,7 +248,7 @@ struct ShellView: View {
         .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page && !HiddenAreas.isHidden(.emlekeztetok) },
                                               set: { if !$0 { router.reminders = nil } }),
                          onDismiss: openCoverAfterSheet) {
-            EmlekeztetokDoor.page { router.reminders = nil }   // the switch picks the face (`mezo-r36n9.421.78`)
+            EmlekeztetokDoor.page { router.reminders = nil }   // the shared door (`mezo-r36n9.421.78`)
         }
         .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new && !HiddenAreas.isHidden(.emlekeztetok) },
                                     set: { if !$0 { router.reminders = nil } })) {

@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The deep screens' pieces in the new look (spec §11, S6 `mezo-r36n9.288.10`): a sheet frame, its close button,
+/// The deep screens' pieces (spec §11, S6 `mezo-r36n9.288.10`): a sheet frame, its close button,
 /// the two buttons and a chip. Built from the S1 tokens; nothing here is a new visual idea.
 
-/// A sheet in the new look: a short lit head (the page's own mesh, bottom corners rounded), a quiet eyebrow and a bold
+/// A sheet: a short lit head (the page's own mesh, bottom corners rounded), a quiet eyebrow and a bold
 /// title, the content below on the ground. The glass close sits top-right — a tall sheet's drag competes with its
 /// scroll, so every sheet has a way out that is not a drag.
 /// Present with `.presentationBackground(VK.ground)`, `.presentationCornerRadius(34)`.
@@ -211,7 +211,7 @@ public enum VKArt {
 }
 
 /// A glass capsule that slides in from the top for 2.2 s („Víz · hozzáadva"), with a success haptic. With an action
-/// („Visszavonom") it stays 6 s and the action is a white capsule at its end. The new look of `nkToast` (S6).
+/// („Visszavonom") it stays 6 s and the action is at its end. It draws `PCToast` (S6).
 public struct VKToast: ViewModifier {
     @Binding var text: String?
     var action: String?
@@ -230,7 +230,7 @@ public extension View {
 }
 
 public extension View {
-    /// How a new-look sheet is presented: the ground behind it, the large corner, the grabber.
+    /// How a sheet is presented: the ground behind it, the large corner, the grabber.
     func vkSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         presentationDetents(detents)
             .presentationBackground(VK.ground)

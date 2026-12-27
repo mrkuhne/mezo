@@ -4,7 +4,7 @@ import BoopDesign
 
 // **The review of a recipe before it is saved, in Porcelán** (row 14b, `mezo-r36n9.421.61`), for all four ways in and
 // for any page that holds a `RecipeImportModel`: `PRecipeReview` is the content, `PRecipeReviewFoot` the save. Every
-// decision and write is the model's, as in `ReviewBody`.
+// decision and write is the model's.
 //
 // Sorted (`elso-valtozat.md` §2): in front the name, the servings and the meal; then only the ingredients that ask
 // something of him, a card each; then the ones that are fine, as quiet rows; an allergen when there is one. An
@@ -82,7 +82,7 @@ struct PRecipeReview: View {
     }
 
     #if DEBUG
-    /// The old review's hook, on the new sheet: `-etelReview other|added|facts|line`.
+    /// The review's stills hook: `-etelReview other|added|facts|line`.
     private func debugOpen() async {
         guard let which = UserDefaults.standard.string(forKey: "etelReview"), let review = model.review else { return }
         try? await Task.sleep(for: .milliseconds(700))

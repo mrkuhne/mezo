@@ -12,7 +12,7 @@ import BoopDesign
         #expect(PAHeted.tab == .naplo)
     }
 
-    /// One day-mark rule for both looks: complete / usable = 1, incomplete = 0, otherwise still to mark; always 7 days.
+    /// The day-mark rule: complete / usable = 1, incomplete = 0, otherwise still to mark; always 7 days.
     @Test func dayMarksFollowTheWeek() {
         let monday = "2026-12-07"
         let days = [

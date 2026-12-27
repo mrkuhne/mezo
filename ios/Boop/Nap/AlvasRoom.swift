@@ -2,11 +2,8 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The Alvás room in the new look (S6 `mezo-r36n9.288.10`, spec §11): back and info, the lit violet head with the
-/// sleep score's ring, the headline and Boop's sentence, then Ma · Hét · Előzmények. The same data and actions as
-/// `AreaRoom`'s Alvás branch (night card → „Az éjszaka részletei", the three numbers, the hypnogram, the area's icon
-/// buttons, the week of deep sleep, what affected it, the days behind it, tonight's short path with the bedtime
-/// reminder's switch, ask Boop). The other `AreaRoom` hues are hidden areas and keep the old page.
+/// The Alvás room: the door to the Porcelán page (`PAlvasPage`), with the brief, the links and the way back. The
+/// other `AreaRoom` hues are hidden areas and keep `AreaRoom`.
 struct AlvasRoom: View {
     let brief: Brief
     let ctx: MaiContext
@@ -14,13 +11,9 @@ struct AlvasRoom: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.closeRoom) private var closeRoom
     @Environment(\.openDestination) private var openDestination
-    @State private var selected = "Ma"
-    @State private var info = false
 
-    private static let hue = VK.alvas2
-
-    /// The shared door (row 24b, `mezo-r36n9.421.16`): with the „Új kinézet" switch on every entry of the room (the
-    /// Test page's card, a habit, the chat, an old page's drill) lands on the Porcelán page; off, the room is unchanged.
+    /// The shared door (row 24b, `mezo-r36n9.421.16`): every entry of the room (the Test page's card, a habit, the chat,
+    /// a drill from another page) lands on the Porcelán page.
     var body: some View {
         PAlvasPage(brief: brief, ctx: ctx, onLink: onLink, onBack: back)
     }

@@ -95,6 +95,6 @@ struct PChatSettingsSheet: View {
 }
 
 extension ChatPreferences.Personality {
-    /// The new look's name for the default voice (the old screen keeps „Boop saját hangja").
+    /// The name shown for the default voice.
     var porcelainTitle: String { self == .default ? "Atlas saját hangja" : title }
 }

@@ -16,7 +16,6 @@ struct MezoStatSheet: View {
     let today: Date
     /// The planned run waiting behind a paused one.
     let waiting: MezoCard?
-    private let hue = VKHue.terheles
 
     @Environment(\.dismiss) var dismiss
 

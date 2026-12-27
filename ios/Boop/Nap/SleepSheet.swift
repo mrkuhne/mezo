@@ -38,14 +38,14 @@ func axisTimes(start: String, minutes: Int, count: Int) -> [String] {
     }
 }
 
-// MARK: - The sheet (spec §5.4 Alvás; new look S6 `mezo-r36n9.288.10`)
+// MARK: - The sheet (spec §5.4 Alvás; S6 `mezo-r36n9.288.10`)
 
 /// Last night: Mély / Elalvás numbers, the stages with their legend, seven days of deep sleep, Boop's sentence.
 struct SleepSheet: View {
     let brief: Brief
 
-    /// The shared door (row 24b, `mezo-r36n9.421.16`): with the switch on the sheet is the Porcelán one, from every
-    /// caller („Az éjszaka részletei" on the Alvás page, a tappable phrase on an old page).
+    /// The shared door (row 24b, `mezo-r36n9.421.16`): every caller („Az éjszaka részletei" on the Alvás page, a tappable
+    /// phrase on another page) gets the Porcelán sheet.
     var body: some View {
         PAlvasNightSheet(brief: brief)
     }

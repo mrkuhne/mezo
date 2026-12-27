@@ -14,14 +14,6 @@ struct PantryItemDetailSheet: View {
     /// „Pontosítom" on an estimated food: the room opens that reader on this same food.
     var onRefine: (PantryAddRoute) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The room look it was opened with (Étel or Kaja); its drawer keeps it.
-    @Environment(\.nkRoomLook) private var look
-    @State private var adding = false
-    @State private var breakdown: MealBreakdown?
-    /// The dimension whose explanation is open (a drawer over the blurred page).
-    @State private var openDim: DimensionEntry?
 
     var body: some View {
         PKMItemPage(row: row, store: store, onEat: onEat, onToast: onToast, onRefine: onRefine)   // mezo-r36n9.421.64

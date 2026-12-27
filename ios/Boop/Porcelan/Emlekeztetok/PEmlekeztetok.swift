@@ -7,7 +7,7 @@ import BoopDesign
 // faces are new: the page, the editor, Atlas's own nudges, the notes sheet and Ma's card.
 
 /// **The Emlékeztetők door**: the shell's cover and sheet open through here (the „+" panel, a reminder's
-/// notification, Ma's card), so the switch picks the screen in one place.
+/// notification, Ma's card), so the screen is picked in one place.
 enum EmlekeztetokDoor {
     @MainActor @ViewBuilder
     static func page(onClose: @escaping () -> Void) -> some View {

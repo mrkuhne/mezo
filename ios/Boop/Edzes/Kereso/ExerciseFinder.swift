@@ -46,8 +46,6 @@ struct ExerciseFinder<Top: View>: View {
 
     @State var selection = FinderSelection()
     @State var path: [UUID] = []
-    @ScaledMetric(relativeTo: .body) private var cardHeight: CGFloat = 176
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dismiss) private var dismiss
 
     init(config: FinderConfig, items: [FinderItem], history: FinderHistory, suggestions: [FinderSuggestion],
