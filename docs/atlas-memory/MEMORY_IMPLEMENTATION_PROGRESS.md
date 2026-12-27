@@ -910,7 +910,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   - New slice 5.3 (`.485.40`) for the residual issues, during the soak; `.485.30` leaves the programme.
 - **Live numbers of phases 3 and 4:** still none, no chat question since 2026-12-19.
 
-### 2026-12-27 · 5.1 Memória-egészség · merge MERGE_SHA (mezo-r36n9.485.16)
+### 2026-12-27 · 5.1 Memória-egészség · merge 43c2aea549 (mezo-r36n9.485.16)
 
 - **What changed.** The server checks its own memory every hour (`MemoryHealthService`, :07): one probe embedding
   plus an index query (`EmbeddingCanary`), then a read-only pass over the existing tables
@@ -942,7 +942,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     script now treats a simulated verdict as print-only and understands `true`, and `memory-watch.test.sh` (in the
     cheap gates) holds both.
 - **Numbers.** Switch off: no bean, no row, no gauge, 404 (`MemoryHealthOffIT`); eval rows unchanged (no retrieval or
-  prompt code touched). Tests: the cloud check of the final tree (`ff5bf51606`, PR 700) ran the whole suite, 11 998 tests, 0 failures, 3 skipped; the health check has 27 tests in 4 classes. The local full suite was stopped at 740 classes without a failure: other sessions had the machine at a load of several hundred, so the full run moved to the cloud before the merge. First production checks: LIVE_LINE.
+  prompt code touched). Tests: the cloud check of the final tree (`ff5bf51606`, PR 700) ran the whole suite, 11 998 tests, 0 failures, 3 skipped; the health check has 27 tests in 4 classes. The local full suite was stopped at 740 classes without a failure: other sessions had the machine at a load of several hundred, so the full run moved to the cloud before the merge. First production check, 2026-12-27 05:07 UTC on v3.155.0: **yellow**, probe answered (2 768 ms, cold), all 15 signals evaluated, nothing red. `recall_embed_slow` fired: the first question after a pause takes 1 751 ms at the median (limit 500). Below their limits: partial recalls 13.8 % (20), share of shown memories an answer uses 9.8 % (floor 5), attribution failed 18.2 % (20, close), longest conversation 31 messages (60), nightly synthesis 3.8 h ago (48). The status path answers 404 without the token and its neighbour 401; the watcher's first real run said „ok” and opened nothing; the morning report's block reads the live table.
 - **Switch:** `MEZO_ATLAS_MEMORY_HEALTH=true` in production since the merge (permission list item 2). Rollback: unset
   it and `gh workflow disable memory-watch.yml`; `drop table memory_health_check` if the table should go too.
 - **Follow-ups:** 5.2a next (`.485.17`). The yellow signals are the phase-3/4 live numbers from now on (`used_share`,

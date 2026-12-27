@@ -173,39 +173,39 @@ New package `companion/memory/health`.
 
 ### Kész, ha… (5.1)
 
-- [ ] Switch off: no check runs, no row, no metric, the status endpoint answers 404; all eval rows equal the baseline.
-- [ ] Each signal has a test that makes it fire and one that keeps it silent; `quiet` never raises the status.
-- [ ] Fault injection: a failing embedder gives RED after the second check and GREEN after it recovers; the canary
+- [x] Switch off: no check runs, no row, no metric, the status endpoint answers 404; all eval rows equal the baseline.
+- [x] Each signal has a test that makes it fire and one that keeps it silent; `quiet` never raises the status.
+- [x] Fault injection: a failing embedder gives RED after the second check and GREEN after it recovers; the canary
       leaves `memory_item`, `memory_vector` and `memory_retrieval_run` untouched (counts before and after).
-- [ ] A stored check, a metric label, the endpoint body and the issue text carry no memory text (test over a seeded
+- [x] A stored check, a metric label, the endpoint body and the issue text carry no memory text (test over a seeded
       memory with a marker string).
-- [ ] The endpoint rejects a missing or wrong token and never throws on a failing check.
-- [ ] The watcher script: dry runs for `green`, `red`, `stale` and `unreachable` print the right action; the real run
+- [x] The endpoint rejects a missing or wrong token and never throws on a failing check.
+- [x] The watcher script: dry runs for `green`, `red`, `stale` and `unreachable` print the right action; the real run
       after the deploy is green.
-- [ ] Morning report: `test_report.py` covers the new block and signals; `check_privacy.py` passes; a local run of the
+- [x] Morning report: `test_report.py` covers the new block and signals; `check_privacy.py` passes; a local run of the
       report shows the block.
-- [ ] Gates: focused ITs + `ArchitectureTest` + `LearningPauseRegistryTest` with Testcontainers; the full suite
+- [x] Gates: focused ITs + `ArchitectureTest` + `LearningPauseRegistryTest` with Testcontainers; the full suite
       (a new job, a new endpoint, a change in the chat recall adapter); `bash .github/scripts/cheap-gates.sh`;
       `node scripts/gen-codemap.mjs`; `node scripts/lint-docs.mjs` 0 errors / 0 stale.
-- [ ] Docs: `docs/features/companion.md` (health check), `docs/infrastructure/runbook.md` (what each signal means and
+- [x] Docs: `docs/features/companion.md` (health check), `docs/infrastructure/runbook.md` (what each signal means and
       what to do), `MEMORY_MIGRATION_AND_ROLLOUT.md` (switch, table, token), `MEMORY_EVALUATION_BASELINE.md` (the live
       numbers of phases 3 and 4 if a question arrived), roadmap, progress log.
-- [ ] Fresh review on the most capable model, findings handled.
-- [ ] Shipped: merged, `deploy` green, the pod carries the switch and the token, the first production check row is
+- [x] Fresh review on the most capable model, findings handled.
+- [x] Shipped: merged, `deploy` green, the pod carries the switch and the token, the first production check row is
       there with every signal evaluated, the watcher's first scheduled run is green, and a simulated red dry run
       shows the issue it would open.
 
 ### Tasks (5.1)
 
-- [ ] Re-verify anchors; `bd memories` for `memory`, `deploy`, `liquibase`.
-- [ ] Liquibase: `memory_health_check` (additive). Properties: switch, cron, token, limits.
-- [ ] Signals query (extend or replace the unused `MemoryHealthQuery`), TDD per signal.
-- [ ] `EmbeddingCanary`, `MemoryHealthService`, `MemoryHealthJob`, registry entry, retention.
-- [ ] Fallback recorded as a run; gauges; the two rules.
-- [ ] Status endpoint + token; sealed secret and the repository secret (permission list item 4).
-- [ ] Watcher workflow + script with dry runs.
-- [ ] Morning report block + tests.
-- [ ] Docs, gates, review, merge, deploy, switch on, live evidence, tracker and log.
+- [x] Re-verify anchors; `bd memories` for `memory`, `deploy`, `liquibase`.
+- [x] Liquibase: `memory_health_check` (additive). Properties: switch, cron, token, limits.
+- [x] Signals query (extend or replace the unused `MemoryHealthQuery`), TDD per signal.
+- [x] `EmbeddingCanary`, `MemoryHealthService`, `MemoryHealthJob`, registry entry, retention.
+- [x] Fallback recorded as a run; gauges; the two rules.
+- [x] Status endpoint + token; sealed secret and the repository secret (permission list item 4).
+- [x] Watcher workflow + script with dry runs.
+- [x] Morning report block + tests.
+- [x] Docs, gates, review, merge, deploy, switch on, live evidence, tracker and log.
 
 ## Slice 5.2a — Egy olvasási út (`mezo-r36n9.485.17`)
 
