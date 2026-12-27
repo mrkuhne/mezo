@@ -10335,6 +10335,20 @@ change is distinct from those smoothed rates. The underlying trend calculation i
   enum body still 500s rather than a clean 400 (`mezo-jq98o`); the sensitive-category proactive gate
   the S3/S5 `PROACTIVE_EXCLUDED_KINDS` constant was meant to eventually enforce everywhere remains
   unbuilt (`mezo-gwh0y`, tracked since before S8, still open).
+- **Chat tools print the owner's clock, not UTC (2026-12-27, `mezo-zlo4j`).** `FuelTools.appendMeal` (the `idő:` field) and the
+  `MedicationTools` dose list converted nothing: a 12:30 meal reached the model as `10:30Z`, and a dose taken between 00:00 and 02:00
+  was listed under the previous day. Both now go through `OwnerToday.zone()`, as `DayTools` already did
+  (`CompanionToolsRenderIT`). Same family, not changed yet: `ConversationContextTools` (~138) and `ConversationHistory` (~85) still
+  print UTC timestamps to the model.
+- **Awaitility polls only on `AssertionError` (2026-12-27, `mezo-zlo4j`).** Inside `await().untilAsserted` a `queryForObject` on a row
+  that is not written yet (`EmptyResultDataAccessException`) or a bare `orElseThrow()` (`NoSuchElementException`) ends the wait at
+  once, so the test fails whenever the async write loses the race. Query a list and assert on it, or
+  `orElseThrow(() -> new AssertionError(...))` (`EventScoringBackgroundIT`, `TextSignalListenerIT`, `TextSignalNameNormalizationIT`).
+- **First hour after local midnight in ITs (2026-12-27, `mezo-zlo4j`, ticket `mezo-r36n9.485.36`).** A fixture stamped "now − 1 h"
+  falls on the previous owner day between 00:00 and 01:00, and a test that derives the day in UTC disagrees with the service's owner
+  zone. `LearningPauseTaintIT` and `PersonExtractionServiceIT` now derive the day the way the service does and carry pinned-clock
+  cases for that hour; `ContextBudgetTurnIT`'s forget-manifest test gives its notes a real source so the async orphan sweep cannot
+  suppress them mid-test.
 
 ## 10. Key files
 

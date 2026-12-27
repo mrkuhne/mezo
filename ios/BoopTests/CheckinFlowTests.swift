@@ -402,6 +402,7 @@ final class CheckinFlowTests {
         let saving = Task { await flow.quickExit() }
         await until { await gated.started >= 1 }
         #expect(await flow.addNote("Közben eszembe jutott."))
+        #expect(!flow.offline)                      // a send in flight is not a lost connection (mezo-zlo4j)
         await gated.releaseOne()                    // the old version arrives; the note version is still queued
         await until { await gated.started >= 2 }
         #expect(env.ledger.ledger(for: "2026-11-12").checkIns.first?.pending == true)

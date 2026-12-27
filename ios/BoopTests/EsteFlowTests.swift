@@ -146,6 +146,7 @@ final class EsteFlowTests {
 
         let sent = await sender.sent.filter { $0.kind != .goal }
         #expect(sent.map(\.kind) == [.dayClose, .journal, .dayClose])
+        try #require(sent.count == 3)
         let first = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent[0].payload)
         let relink = try JSONDecoder.isoDates.decode(DayClosePayload.self, from: sent[2].payload)
         #expect(first.journalClientRef == nil && first.clientRef == nil)
@@ -223,6 +224,7 @@ final class EsteFlowTests {
         await f.closeDay()
         let queued = await env.outbox.pending.filter { $0.kind != .goal }
         #expect(queued.map(\.kind) == [.dayClose, .voice, .dayClose])
+        try #require(queued.count == 3)
         let voice = try JSONDecoder().decode(VoicePayload.self, from: queued[1].payload)
         #expect(voice == VoicePayload(fileName: "voice-1.m4a", target: .journal))
         #expect(env.ledger.ledger(for: date).journal.first?.text == nil)

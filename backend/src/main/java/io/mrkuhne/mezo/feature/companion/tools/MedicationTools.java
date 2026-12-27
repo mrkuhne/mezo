@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.dto.MedicationCycleResponse;
 import io.mrkuhne.mezo.api.dto.MedicationDayResponse;
 import io.mrkuhne.mezo.api.dto.MedicationDoseResponse;
 import io.mrkuhne.mezo.api.dto.MedicationResponse;
+import io.mrkuhne.mezo.feature.companion.service.OwnerToday;
 import io.mrkuhne.mezo.feature.medication.entity.MedicationDoseEntity;
 import io.mrkuhne.mezo.feature.medication.entity.MedicationEntity;
 import io.mrkuhne.mezo.feature.medication.repository.MedicationDoseRepository;
@@ -39,6 +40,7 @@ public class MedicationTools {
      *  MedicationService#getDay} only) — ungated (no {@code @ConditionalOnProperty} on the class),
      *  so injected directly (the {@code ProgressionService}/{@code GrowthWeekService} precedent). */
     private final MedicationService medicationService;
+    private final OwnerToday ownerToday;
 
     @Tool(name = "get_medication", description = "Gyógyszer: ciklusállás vagy általános "
             + "gyógyszer-áttekintés. scope=cycle (alapértelmezés) — az aktív gyógyszer ciklusállása: "
@@ -124,7 +126,7 @@ public class MedicationTools {
         List<MedicationDoseResponse> doses = day.getRecentDoses();
         if (doses != null && !doses.isEmpty()) {
             b.append("\nUtolsó dózisok: ").append(doses.stream()
-                    .map(d -> d.getAdministeredAt().toLocalDate() + ": " + ToolText.num(d.getDose())
+                    .map(d -> d.getAdministeredAt().atZoneSameInstant(ownerToday.zone()).toLocalDate() + ": " + ToolText.num(d.getDose())
                             + " " + m.getDoseUnit())
                     .collect(Collectors.joining("; ")));
         }

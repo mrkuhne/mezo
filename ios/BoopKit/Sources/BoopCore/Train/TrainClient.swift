@@ -456,12 +456,24 @@ extension TrainClient: OutboxSender {
     /// The server's workout id for a queued write's `workoutRef`: what this run learned, else today's open
     /// workout (the case after a relaunch), else the finished one — a note or a finish may arrive after the
     /// session was closed. `nil` means the start has not landed yet, so the write waits.
-    private func workoutId(for ref: UUID) async -> UUID? {
+    /// `date`: the day of the queued write (`writeDay`). A workout dated after it cannot be the one it was written
+    /// in — after a relaunch, yesterday's late finish must never close the workout he started today.
+    private func workoutId(for ref: UUID, writtenOn date: String) async -> UUID? {
         if let known = await memo.id(for: ref) { return known }
         guard let today = try? await todayWorkout() else { return nil }
-        guard let id = today.open?.id ?? today.completed?.id else { return nil }
+        guard let instance = today.open ?? today.completed, instance.date <= date else { return nil }
+        let id = instance.id
         await memo.keep(id, for: ref)
         return id
+    }
+
+    /// The day a queued write belongs to: the later of the day it was stamped with and the day it was captured on.
+    /// The stamp is the brief's day, which can be empty (no brief yet) or still yesterday's when the app stayed
+    /// open overnight; the capture time is always real. Taking the later one never refuses a write of today.
+    private func writeDay(_ item: OutboxItem) -> String {
+        let c = cal.dateComponents([.year, .month, .day], from: item.capturedAt)
+        let captured = String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+        return max(item.date, captured)
     }
 
     // MARK: The writes behind a start
@@ -469,7 +481,7 @@ extension TrainClient: OutboxSender {
     private func sendSet(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSetPayload.self, from: item.payload)
         else { return malformed("workout set") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         var body = Components.Schemas.SetLogRequest(
             exerciseId: p.exerciseId.wire, setIndex: p.setIndex, weightKg: p.weightKg, reps: p.reps, rir: p.rir,
             side: p.side, note: p.note, kind: p.kind.rawValue,
@@ -498,7 +510,7 @@ extension TrainClient: OutboxSender {
     private func sendSetEdit(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSetEditPayload.self, from: item.payload)
         else { return malformed("set correction") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         guard let setId = try await serverSetId(for: p, workout: workout) else { return .failed("TRAIN_SET_NOT_FOUND") }
         // `legs` absent = the server leaves them untouched; a correction of the main part never wipes its steps.
         var body = Components.Schemas.SetUpdateRequest(weightKg: p.weightKg, reps: p.reps, rir: p.rir,
@@ -539,7 +551,7 @@ extension TrainClient: OutboxSender {
     private func sendSkipExercise(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutSkipExercisePayload.self, from: item.payload)
         else { return malformed("exercise skip") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         switch try await client.skipWorkoutExercise(path: .init(id: workout.wire),
                                                     body: .json(.init(exerciseId: p.exerciseId.wire))) {
         case .noContent: return .sent(nil)
@@ -554,7 +566,7 @@ extension TrainClient: OutboxSender {
     private func sendFeedback(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutFeedbackPayload.self, from: item.payload)
         else { return malformed("workout feedback") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         // In the app the answers are 0-based; the contract is 1-based (pump 1-4, jointPain 1-3, workload 1-3).
         // Mapped here, at the wire only, so items queued before the fix are corrected too (mezo-r36n9.67).
         let body = p.items.map {
@@ -584,7 +596,7 @@ extension TrainClient: OutboxSender {
             case .undocumented(let code, _): return Self.map(code)
             }
         }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         switch try await client.saveWorkoutNote(path: .init(id: workout.wire), body: .json(.init(note: p.note))) {
         case .noContent: return .sent(nil)
         case .notFound: return .failed("TRAIN_WORKOUT_NOT_FOUND")
@@ -597,7 +609,7 @@ extension TrainClient: OutboxSender {
     private func sendFinish(_ item: OutboxItem) async throws -> OutboxSendResult {
         guard let p = TrainPayloadCodec.decode(WorkoutFinishPayload.self, from: item.payload)
         else { return malformed("workout finish") }
-        guard let workout = await workoutId(for: p.workoutRef) else { return .retryLater }
+        guard let workout = await workoutId(for: p.workoutRef, writtenOn: writeDay(item)) else { return .retryLater }
         switch try await client.finishWorkout(path: .init(id: workout.wire), body: .json(.init(note: p.note, stars: p.stars, verdict: p.verdict))) {
         case .ok(let ok): return .sent(TrainPayloadCodec.encode(Self.map(try ok.body.json)))
         case .notFound: return .failed("TRAIN_WORKOUT_NOT_FOUND")

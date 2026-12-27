@@ -892,6 +892,33 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
                 .contains("Víz (" + today + "): 1800/4000 ml");
     }
 
+    /** The owner asks "mikor ettem": the tool must show his Budapest clock, not the stored UTC instant. */
+    @Test
+    void testGetFuelLog_shouldShowTheMealTimeOnTheOwnersClock_whenStoredAsUtcInstant() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate day = LocalDate.of(2026, 7, 8);
+        PantryItemEntity item = pantryItemPopulator.createFood(owner, "Csirkemell", day.plusDays(5));
+        mealPopulator.createPantryMeal(owner, item, day, Instant.parse("2026-07-08T10:30:00Z")); // 12:30 Budapest
+
+        String out = fuelTools.getFuelLog("day", day.toString(), 1, ctx(owner));
+
+        assertThat(out).contains("idő: 2026-07-08T12:30+02:00").doesNotContain("10:30");
+    }
+
+    /** A dose taken at 00:30 Budapest belongs to that day, though it is still the previous day in UTC. */
+    @Test
+    void testGetMedication_shouldDateAJustAfterMidnightDoseOnTheOwnersDay() {
+        UUID owner = userPopulator.createUser().getId();
+        MedicationEntity medication = medicationPopulator.createMedication(owner);
+        LocalDate day = LocalDate.of(2026, 7, 8);
+        medicationDosePopulator.createDoseAt(owner, medication.getId(), day,
+                Instant.parse("2026-07-07T22:30:00Z"), new BigDecimal("2.5"));
+
+        String out = medicationTools.getMedication("all", ctx(owner));
+
+        assertThat(out).contains("Utolsó dózisok: 2026-07-08").doesNotContain("2026-07-07");
+    }
+
     @Test
     void testGetFuelLog_shouldRenderDayRollupsWithTitlesAndWater_whenRangeDay() {
         UUID owner = userPopulator.createUser().getId();

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.repository.AppNotificationRepository;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -28,17 +29,21 @@ import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
+import io.mrkuhne.mezo.support.populator.CreatedAtBackdater;
 import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.MentionPopulator;
 import io.mrkuhne.mezo.support.populator.PersonPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
@@ -53,6 +58,7 @@ class PersonExtractionServiceIT extends AbstractIntegrationTest {
 
     private static final LocalDate DAY = LocalDate.of(2026, 8, 21);
 
+    @Autowired private CreatedAtBackdater createdAtBackdater;
     @Autowired private PersonExtractionService extractionService;
     @Autowired private PersonRepository personRepository;
     @Autowired private AppNotificationRepository appNotificationRepository;
@@ -526,15 +532,41 @@ class PersonExtractionServiceIT extends AbstractIntegrationTest {
         return message;
     }
 
+    /** The day the service reads a row under: the owner's calendar day, not the UTC date of its timestamp. */
+    private static LocalDate ownerDayOf(AiMessageEntity message) {
+        return message.getCreatedAt().atZone(LearningPauseService.ZONE).toLocalDate();
+    }
+
+    /** {@code message} re-stamped as written at {@code at}. */
+    private AiMessageEntity writtenAt(AiMessageEntity message, Instant at) {
+        createdAtBackdater.backdate("ai_message", message.getId(), at);
+        return aiMessageRepository.findById(message.getId()).orElseThrow();
+    }
+
     @Test
     void testExtractFor_shouldLeaveExtractionBlockedChatOutOfTheNarrative() {
+        assertBlockedChatLeftOutOfTheNarrative(null);
+    }
+
+    /** 00:17 in Budapest, winter and summer: the UTC date is still the previous day. */
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-12-24T23:17:00Z", "2026-06-24T22:17:00Z"})
+    void testExtractFor_shouldLeaveExtractionBlockedChatOut_whenWrittenInTheFirstHourAfterLocalMidnight(String at) {
+        assertBlockedChatLeftOutOfTheNarrative(Instant.parse(at));
+    }
+
+    private void assertBlockedChatLeftOutOfTheNarrative(Instant writtenAt) {
         UUID owner = ownerId();
         personPopulator.createPerson(owner, "Anna");
         AiConversationEntity conversation = conversationPopulator.conversation(owner);
         AiMessageEntity live = chatMessage(conversation, "Anna ma futni ment velem.", false);
-        chatMessage(conversation, "Anna titokban munkahelyet vált.", true);
+        AiMessageEntity blocked = chatMessage(conversation, "Anna titokban munkahelyet vált.", true);
+        if (writtenAt != null) {
+            live = writtenAt(live, writtenAt);
+            writtenAt(blocked, writtenAt); // the same day, or "left out" would hold vacuously
+        }
         // anchored to the rows' own timestamp, never a separate now() (midnight-safe)
-        LocalDate day = live.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate();
+        LocalDate day = ownerDayOf(live);
 
         extractionService.extractFor(owner, day);
 
@@ -545,6 +577,16 @@ class PersonExtractionServiceIT extends AbstractIntegrationTest {
 
     @Test
     void testExtractFor_shouldNotRelearnAFact_fromAnExtractionBlockedChatMessage() {
+        assertNoFactRelearnedFromBlockedChat(null);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"2026-12-24T23:17:00Z", "2026-06-24T22:17:00Z"})
+    void testExtractFor_shouldNotRelearnAFact_whenBlockedChatIsFromTheFirstHourAfterLocalMidnight(String at) {
+        assertNoFactRelearnedFromBlockedChat(Instant.parse(at));
+    }
+
+    private void assertNoFactRelearnedFromBlockedChat(Instant writtenAt) {
         UUID owner = ownerId();
         PersonEntity anna = personPopulator.createPerson(owner, "Anna");
         AiConversationEntity conversation = conversationPopulator.conversation(owner);
@@ -552,7 +594,10 @@ class PersonExtractionServiceIT extends AbstractIntegrationTest {
             + "[fake-people:{\"mentions\":[],\"candidates\":[],"
             + "\"facts\":[{\"person\":\"Anna\",\"kind\":\"preference\","
             + "\"fact\":\"Nem szereti a meglepetéseket\",\"confidence\":\"high\"}]}]", true);
-        LocalDate day = blocked.getCreatedAt().atZone(ZoneOffset.UTC).toLocalDate();
+        if (writtenAt != null) {
+            blocked = writtenAt(blocked, writtenAt);
+        }
+        LocalDate day = ownerDayOf(blocked);
 
         extractionService.extractFor(owner, day);
 

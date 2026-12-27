@@ -276,7 +276,9 @@ public final class AHetedStore {
                 // Decided elsewhere (or gone): it leaves the deck quietly.
                 weeks[week]?.patterns.removeAll { $0.id == ask.id }
                 weeks[week]?.candidates.removeAll { $0.id == ask.id }
-            case .offline: offline = true
+            case .offline:
+                offline = true
+                askedAt[week] = nil   // the next look reads again at once, so the decks come back with the net
             default: break
             }
         }

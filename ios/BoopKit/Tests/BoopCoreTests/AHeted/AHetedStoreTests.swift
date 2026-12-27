@@ -81,6 +81,22 @@ struct AHetedStoreTests {
         #expect(s.offline)
     }
 
+    /// A decision that found no net must not keep the decks switched off: opening the page again reads again.
+    @Test func reopeningAfterAFailedDecisionGoesBackOnline() async throws {
+        let stub = StubTransport(); Self.script(stub)
+        stub.on("decidePattern", .fail(URLError(.notConnectedToInternet)))
+        let s = Self.store(stub)
+        await s.load()
+        s.answer(try #require(s.current?.patterns.first), .yes)
+        await s.flush()                                 // the held answer goes out now and finds no net
+        #expect(s.offline)
+        let reads = stub.ops.filter { $0 == "listPatterns" }.count
+        Self.script(stub)
+        await s.load()                                  // the net is back; he leaves the page and opens it again
+        #expect(stub.ops.filter { $0 == "listPatterns" }.count == reads + 1)
+        #expect(!s.offline)
+    }
+
     @Test func reloadAfterPauseFillsLateSections() async {
         let stub = StubTransport(); Self.script(stub, review: false)
         nonisolated(unsafe) var t = Self.now
