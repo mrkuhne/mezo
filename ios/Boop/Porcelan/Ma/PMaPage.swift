@@ -76,6 +76,8 @@ struct PMaPage: View {
             if pastDay == nil, let first = firstSteps, !first.finished { PMaFirstSteps(state: first, onOpen: openFirstStep) }
             section(.tanulas)
             doors
+            // today's reminders, only when something rings today (mezo-r36n9.421.78)
+            section(.emlekeztetok)
             section(.rutinScene)
             section(.rutinCard)
             section(.szakertok)

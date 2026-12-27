@@ -2265,6 +2265,39 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   `router.ownWorkoutStart` / `ownWorkoutAsked` under both faces. Review: `-vtab edzes -edzesFul atlas|past|rest …
   -porcelan YES`, `-pcWeekOpen YES` opens „A heti terv".
 
+### Porcelán Ma: the layout of 2026-12-27 (`mezo-r36n9.532`, decision #TBD)
+
+The new look's Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section shows is still decided
+by `maSections`, the order is the page's own. The old look's `MaPage` is unchanged.
+
+- **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence (the whole card opens the message sheet),
+  a „Tegnap” pill (opens `PNapErtekelesSheet`), and, today only, a **„Következik” row**: the day's next planned thing
+  from `maNextEntry(dayTimeline(brief), now:)` (`PMaNext.swift`: the first planned entry at or after now, else the last
+  overdue one that is not the bedtime) with the page's one filled button. `PMaNextAction` maps the entry to its door:
+  workout or sport → the Edzés tab, meal → the Étel page, check-in → `RitmusRouter.open(.checkin)`, evening check-in
+  or bedtime with the day not closed → `.este`; a bedtime after the close has no button. Without a brief the lead is
+  the skeleton, the problem line with „Újra”, or the empty tile.
+- **Readings**: the three dials (Terhelés, Regeneráció, Alvás), each opening its score page.
+- **First steps / weekly cards** (`PMaFirstSteps.swift`, `PMaWeekCards.swift`) when they apply; the weekly card's round
+  mark is quiet, the lead's button is the only filled one.
+- **Doors** (`PMaBParts.swift`), roomy full-width cards on one skeleton (`PMaDoorTile`: clay icon, an optional ring
+  beside it, name, one line): **Egészség** (`PMaEgeszsegTile`: ring `normal/checked` from `maHealthSummary`, the line
+  names the off values or says none is; loading / unavailable / no measurement / learning states with the shared
+  waiting line; opens the Test tab) and the **habits card** (`PMaSzokasokTile`): the streak card of the chain
+  `HabitChains.active` picks for the time of day (morning until `HabitStore.eveningLead`, then evening): ring
+  `done/total`, flame with the days in a row, the week's beads, and a „Most jön” row with a quiet tick (a habit he
+  ticks) or plus (a recorded one); the other chain is in the Szokások room. **No Étel and no Mozgás tile**: both have
+  their own tabs (owner, 2026-12-27).
+- **Reminders card** (`PMaEmlekeztetokCard`, only when something rings today), **Rutin**, **Szakértők**.
+- **„A nap menete”** (`PMaTimeline` in `PMaParts.swift`): the whole day inline at the bottom. A planned check-in shows
+  a pencil (the tick is for a done one); the sleep row shows the night's length (the Alvás score is on its ring); at
+  accessibility sizes each row stacks and the name takes the full width.
+- **Stills**: `-previewEaten YES` (a day with food logged), `-pMaNapszak este` (the habits card in the evening),
+  `-pMaOpen rutin|szokasok|tegnap`.
+- **Tests**: `ios/BoopTests/PMaNextTests.swift`.
+- **Scoring sheet**: the layout was scored against `.claude/skills/design-taste/SKILL.md` (the owner's six layout
+  rules with hard checks); use it for the next screen's first version.
+
 ### Porcelán Ma sub-pages: score pages, explainer, yesterday's review (row 8, `mezo-r36n9.421.12`, 2026-12-19)
 
 - **Score page** (`ios/Boop/Porcelan/Ma/PScoreDetailPage.swift`, pushed by `PorcelanShell` `.score(k)` from the Ma
