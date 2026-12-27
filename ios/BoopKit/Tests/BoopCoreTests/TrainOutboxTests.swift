@@ -38,10 +38,10 @@ struct TrainOutboxTests {
                       workoutRef: ref, date: date, capturedAt: time.now)
     }
 
-    func finishItem(ref: UUID, date: String = "2026-11-16") -> OutboxItem {
+    func finishItem(ref: UUID, date: String = "2026-11-16", capturedAt: Date? = nil) -> OutboxItem {
         .workoutWrite(.workoutFinish,
                       payload: TrainPayloadCodec.encode(WorkoutFinishPayload(workoutRef: ref)),
-                      workoutRef: ref, date: date, capturedAt: time.now)
+                      workoutRef: ref, date: date, capturedAt: capturedAt ?? time.now)
     }
 
     // MARK: - Order
@@ -143,10 +143,25 @@ struct TrainOutboxTests {
         stub.on("finishWorkout", .json(200, instanceJSON(status: "completed")))
         let train = TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), calendar: budapest)
 
-        let result = await train.send(finishItem(ref: UUID(), date: "2026-11-15"))
+        let result = await train.send(finishItem(ref: UUID(), date: "2026-11-15", capturedAt: day(15)))
 
         #expect(result == .retryLater)
         #expect(!stub.sent.contains { $0.op == "finishWorkout" })
+    }
+
+    @Test(arguments: ["", "2026-11-15"])
+    func todaysWriteWithAMissingOrStaleDayStampStillReachesItsWorkoutAfterARelaunch(stamp: String) async throws {
+        // The stamp is the brief's day: empty before the brief is read, yesterday's when the app stayed open overnight.
+        // The write itself was captured today, so today's open workout is the one it was written in.
+        let stub = StubTransport()
+        stub.on("getTodayWorkout", .json(200, #"{"weekDoneDates":[],"openWorkout":\#(instanceJSON())}"#))
+        stub.on("finishWorkout", .json(200, instanceJSON(status: "completed")))
+        let train = TrainClient(client: makeClient(tokens: MemoryTokenStore("t"), transport: stub), calendar: budapest)
+
+        let result = await train.send(finishItem(ref: UUID(), date: stamp, capturedAt: day(16)))
+
+        #expect(stub.sent.contains { $0.op == "finishWorkout" })
+        guard case .sent = result else { Issue.record("expected the finish to be sent, got \(result)"); return }
     }
 
     // MARK: - The closing note (mezo-r36n9.240.3)
