@@ -83,6 +83,10 @@ public class FakeCompanionLlm implements CompanionLlm {
      *  not need the producing class. Routes the answerer branch. */
     private static final String ANSWERER_DIGEST_PREFIX = "ESZKÖZHÍVÁSOK";
 
+    /** Mirror of {@code ToolOutcomeDigest.NONE}, LITERAL for the same reason: the conversation planner's
+     *  context ends with it while no tool has run in the turn. */
+    private static final String PLANNER_NO_OUTCOMES = "ESZKÖZHÍVÁSOK: nincs";
+
     /** Scripts a lap-1 data-gap reply from the answerer: [fake-datagap:<reason>] in the user
      *  message. Fires ONLY when the volatile half ALSO carries the DATA-GAP OFFER block ({@code
      *  "[Adathiány]"} — present only on ANALYSIS lap 1, Task 4's literal) — the honest
@@ -2204,7 +2208,10 @@ public class FakeCompanionLlm implements CompanionLlm {
                 if (userMessage.contains("[fake-broken-conversation-plan]")) {
                     return PLANNER_NO_SCRIPT;
                 }
-                if (turnContext.contains("ESZKÖZHÍVÁSOK ÉS A KIMENETÜK:")) {
+                // The planner's own digest closes its context: "nincs" there means no tool ran yet. Looking for
+                // the digest header anywhere would also find it inside a recalled earlier answer (this fake's
+                // answers echo their whole prompt), and a first round would pass for a second one.
+                if (!turnContext.endsWith(PLANNER_NO_OUTCOMES)) {
                     Matcher next = Pattern.compile("\\[fake-next-plan:(\\{.*})]", Pattern.DOTALL).matcher(userMessage);
                     if (next.find() && !turnContext.contains("- get_personal_context(")) {
                         return next.group(1);
