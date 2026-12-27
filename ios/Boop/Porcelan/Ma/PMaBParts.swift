@@ -105,15 +105,17 @@ struct PMaEgeszsegTile: View {
         // the ring stands right beside the heart; the line says in words what the ring counts
         let ring = summary.map { s in
             AnyView(PCDial(value: Double(s.normal), max: Double(max(s.checked, 1)), hue: s.normal >= s.checked ? .recovery : .load,
-                           size: 44, valueText: "", accessibilityName: "Egészségfigyelő"))
+                           size: 44, valueText: "", accessibilityName: "Egészség"))
+        }
+        let line = summary.map { s in
+            s.normal >= s.checked ? "Mind \([1, 5].contains(s.checked) ? "az" : "a") \(s.checked) mért értéked a szokásos sávodban"
+                                  : "\(s.checked) mért értékből \(s.normal) a szokásos sávodban"
         }
         PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",
-                    spoken: "Egészségfigyelő: \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
+                    spoken: line.map { "Egészség. \($0)" } ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
                     graphic: ring, onOpen: onOpen) {
-            if let summary {
-                let allIn = summary.normal >= summary.checked
-                pmaValue(allIn ? "Mind \([1, 5].contains(summary.checked) ? "az" : "a") \(summary.checked) mért értéked a szokásos sávodban"
-                               : "\(summary.checked) mért értékből \(summary.normal) a szokásos sávodban")
+            if let line {
+                pmaValue(line)
             } else if case .loading = gap {
                 VStack(alignment: .leading, spacing: 8) { PCBone(height: 14); PCBone(width: 90, height: 10) }
             } else {
@@ -217,7 +219,8 @@ struct PMaSzokasokTile: View {
 
     @ViewBuilder private func corner(empty: Bool, next: SzHabitView?) -> some View {
         if empty {
-            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", filled: true, size: 48, action: onOpenWizard)
+            // quiet: the page's one filled button is the lead card's „Következik"
+            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
         } else if let n = next {
             if !n.derived {
                 Button { Task { await store.tick(n.key) } } label: {
@@ -250,7 +253,7 @@ struct PMaSzokasokTile: View {
         }
         for c in chains {
             let days = c.streak?.streakDays ?? 0
-            var chain = "\(c.title), \(c.done) kész a \(c.total)-ból, " + (days == 0 ? "még nincs sorozat" : "\(days) napos sorozat")
+            var chain = "\(c.title): \(c.done) kész, összesen \(c.total), " + (days == 0 ? "még nincs sorozat" : "\(days) napos sorozat")
             if c.streak?.forgivenThisWeek == true { chain += ", egy kihagyást ezen a héten elengedtünk" }
             parts.append(chain)
         }

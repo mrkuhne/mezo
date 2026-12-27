@@ -32,20 +32,21 @@ struct PMaTimeline: View {
     }
 
     private func stackedRow(_ e: TimelineEntry) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            seat(e)
-            VStack(alignment: .leading, spacing: 4) {
+        // the name gets the whole width, so a long word is not broken in the middle
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(spacing: 12) {
+                seat(e)
                 Text(e.time).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink2)
-                Text(e.title).font(PCFont.bodyStrong).foregroundStyle(e.planned ? PC.ink2 : PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                if let s = score(e) {
-                    Text("\(s)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PCHue.sleep.text)
-                } else if let m = meal(e) {
-                    Text("\(m.kcal) kcal").font(PCFont.number(13, .medium, relativeTo: .caption)).foregroundStyle(PC.ink2)
-                }
             }
-            Spacer(minLength: 0)
+            Text(e.title).font(PCFont.bodyStrong).foregroundStyle(e.planned ? PC.ink2 : PC.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            if let n = slept(e) {
+                Text(n).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PCHue.sleep.text)
+            } else if let m = meal(e) {
+                Text("\(m.kcal) kcal").font(PCFont.number(13, .medium, relativeTo: .caption)).foregroundStyle(PC.ink2)
+            }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.bottom, 18)
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(e.time), \(e.title)\(e.planned ? ", tervezett" : ""). \(e.detail)")
@@ -68,8 +69,8 @@ struct PMaTimeline: View {
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 4)
                     // one number at the end of the row; the details are spoken and live on their own pages
-                    if let s = score(e) {
-                        Text("\(s)").font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PCHue.sleep.text)
+                    if let n = slept(e) {
+                        Text(n).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(PCHue.sleep.text)
                     } else if let m = meal(e) {
                         Text("\(m.kcal) kcal").font(PCFont.number(13, .medium, relativeTo: .caption)).foregroundStyle(PC.ink2)
                     }
@@ -83,7 +84,8 @@ struct PMaTimeline: View {
 
     private func seat(_ e: TimelineEntry) -> some View {
         let hue = e.kind.pcHue
-        return PCSymbol(e.kind.pcSymbol, size: 14)
+        // a check-in still ahead is a thing to fill in; the tick is kept for the done one
+        return PCSymbol(e.kind == .checkin && e.planned ? "pencil" : e.kind.pcSymbol, size: 14)
             .foregroundStyle(e.planned ? PC.ink3 : hue.text)
             .frame(width: 36, height: 36)
             .background {
@@ -102,10 +104,10 @@ struct PMaTimeline: View {
         return brief.day.meals[i]
     }
 
-    /// The night's Alvás score on the sleep entry.
-    private func score(_ e: TimelineEntry) -> Int? {
-        guard e.kind == .sleep else { return nil }
-        return dailyScores(brief).first { $0.kind == .alvas }?.percent.map { min($0, 100) }
+    /// How long the night was, on the sleep entry. The Alvás score is on its ring at the top, not here again.
+    private func slept(_ e: TimelineEntry) -> String? {
+        guard e.kind == .sleep, let length = e.detail.components(separatedBy: " · ").first, !length.isEmpty else { return nil }
+        return length
     }
 }
 
