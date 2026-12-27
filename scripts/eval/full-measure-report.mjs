@@ -1,17 +1,22 @@
 #!/usr/bin/env node
 // Per-function report of the full measurement (mezo-r36n9.534): the four judge criteria apart, never blended.
 //
-//   node scripts/eval/full-measure-report.mjs --rounds m1[,m2] [--root <dir>] [--verdicts <file>]
-//        [--half tuning|held] [--json] [--out <file>]
+//   node scripts/eval/full-measure-report.mjs --rounds m1[,m2] --half tuning|held|all [--root <dir>]
+//        [--verdicts <file>] [--judge-model claude-opus-5-5] [--json] [--out <file>]
 //   node scripts/eval/full-measure-report.mjs --collect <runner output dir> --into <root>/raw/<round>/PC
 //
 // Items: <root>/raw/<round>/PC/<featureFile>. Verdicts: <root>/judge-<rounds joined by +>.jsonl.
+// A row is "ok" only when every case ran without an error, every case was judged, and facts is at the bar. One judge
+// per table: a second judge's cross-check lines in the same file are counted under the table, never averaged in.
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const DEFAULT_ROOT = 'docs/superpowers/research/claude-compare/full-measure';
 export const FACTS_BAR = 4.9;
+export const DEFAULT_JUDGE_MODEL = 'claude-opus-5-5';
+const HALVES = ['tuning', 'held', 'all'];
 const CRITERIA = ['facts', 'rules', 'useful', 'hungarian'];
 // two-sided 95 % Student t for 1..30 degrees of freedom: with a handful of personas 1.96 would be far too narrow
 const T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179, 2.16, 2.145, 2.131,
@@ -20,6 +25,11 @@ const T95 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.2
 /** The file of one function's items: every "/" in the key becomes "__". */
 export function featureFile(feature) {
   return `${feature.replaceAll('/', '__')}.jsonl`;
+}
+
+/** Identity of what a case answered: a verdict belongs to one output, and a re-run case has a new one. */
+export function outputHash(item) {
+  return crypto.createHash('sha1').update(String(item.output ?? '')).digest('hex').slice(0, 12);
 }
 
 const sum = (xs) => xs.reduce((a, b) => a + b, 0);
@@ -47,10 +57,16 @@ function clusteredInterval(cases) {
   return { low: Math.max(1, m - halfWidth), high: Math.min(5, m + halfWidth), halfWidth, clusters: g };
 }
 
-/** itemId -> pass -> verdict; a repeated line of the same pass replaces the earlier one. */
-function byItem(verdicts) {
+/**
+ * itemId -> pass -> verdict of one judge; a repeated line of the same pass replaces the earlier one. A verdict given
+ * on an earlier output of a case that was run again is left out (lines from before the hash existed are kept).
+ */
+function byItem(verdicts, cases, judgeModel) {
+  const hashes = new Map(cases.map((it) => [it.itemId, outputHash(it)]));
   const out = new Map();
   for (const v of verdicts) {
+    if (v.judgeModel !== judgeModel || !hashes.has(v.itemId)) continue;
+    if (v.outputHash && v.outputHash !== hashes.get(v.itemId)) continue;
     if (!out.has(v.itemId)) out.set(v.itemId, new Map());
     out.get(v.itemId).set(v.pass, v);
   }
@@ -64,34 +80,39 @@ const score = (passes, criterion) => mean(passes.map((v) => v[criterion]).filter
 const latest = (items) => [...new Map(items.map((it) => [it.itemId, it])).values()];
 
 /** `verdicts` must belong to the same round as `items`. */
-export function summarizeFunction(items, verdicts, feature = items[0]?.feature ?? null) {
+export function summarizeFunction(items, verdicts, feature = items[0]?.feature ?? null,
+  { judgeModel = DEFAULT_JUDGE_MODEL } = {}) {
   const cases = latest(items);
-  const judged = byItem(verdicts.filter((v) => v.feature === feature));
+  const judged = byItem(verdicts.filter((v) => v.feature === feature), cases, judgeModel);
   const scored = { facts: [], rules: [], useful: [], hungarian: [] };
+  let judgedCases = 0;
   let cannotTell = 0;
   let right = 0;
   let wrong = 0;
   let labelled = 0;
   for (const it of cases) {
     // an errored case has no answer to score; it is counted under errors instead
-    if (it.error || !judged.has(it.itemId)) continue;
+    if (it.error) continue;
+    // the runner's own check against the case's expected answer, whether or not the judge has seen the case
+    if (it.expected != null && typeof it.check?.right === 'boolean') {
+      labelled += 1;
+      if (it.check.right) right += 1;
+      else wrong += 1;
+    }
+    if (!judged.has(it.itemId)) continue;
+    judgedCases += 1;
     const passes = [...judged.get(it.itemId).values()];
     for (const c of CRITERIA) {
       const value = score(passes, c);
       if (value !== null) scored[c].push({ persona: it.personaId, value });
     }
     if (passes.some((v) => CRITERIA.some((c) => v[c] === 'cannot_tell'))) cannotTell += 1;
-    const labels = passes.map((v) => v.right).filter((x) => typeof x === 'boolean');
-    if (it.expected != null && labels.length) {
-      labelled += 1;
-      if (labels.every(Boolean)) right += 1;
-      else wrong += 1;
-    }
   }
   const facts = scored.facts.map((c) => c.value);
   return {
     feature,
     n: cases.length,
+    judged: judgedCases,
     empty: cases.filter((it) => it.empty).length,
     cannotTell,
     errors: cases.filter((it) => it.error).length,
@@ -107,10 +128,11 @@ export function summarizeFunction(items, verdicts, feature = items[0]?.feature ?
 }
 
 /** Mean `facts` change over the item ids scored in both rounds. */
-function pairedDiff(feature, before, after) {
+function pairedDiff(feature, before, after, judgeModel) {
   const facts = (round) => {
-    const judged = byItem(round.verdicts.filter((v) => v.feature === feature));
-    return new Map(latest(round.items.filter((it) => it.feature === feature))
+    const cases = latest(round.items.filter((it) => it.feature === feature));
+    const judged = byItem(round.verdicts.filter((v) => v.feature === feature), cases, judgeModel);
+    return new Map(cases
       .filter((it) => !it.error && judged.has(it.itemId))
       .map((it) => [it.itemId, score([...judged.get(it.itemId).values()], 'facts')])
       .filter(([, value]) => value !== null));
@@ -132,7 +154,10 @@ function readJsonl(file) {
 }
 
 /** The whole report as data: per round, one summary per function, worst `facts` first. */
-export function report({ root = DEFAULT_ROOT, rounds, half = null, verdicts: verdictsFile = null }) {
+export function report({ root = DEFAULT_ROOT, rounds, half, verdicts: verdictsFile = null,
+  judgeModel = DEFAULT_JUDGE_MODEL }) {
+  // the held half decides and the tuning half is read by hand: blending them has to be asked for
+  if (!HALVES.includes(half)) throw new Error(`--half is required: ${HALVES.join(', ')}`);
   const file = verdictsFile ?? path.join(root, `judge-${rounds.join('+')}.jsonl`);
   if (verdictsFile && !fs.existsSync(file)) throw new Error(`no verdicts at ${file}`);
   const verdicts = fs.existsSync(file) ? readJsonl(file) : [];
@@ -141,20 +166,26 @@ export function report({ root = DEFAULT_ROOT, rounds, half = null, verdicts: ver
     if (!fs.existsSync(dir)) throw new Error(`no results for round ${round} at ${dir}`);
     const items = fs.readdirSync(dir).filter((f) => f.endsWith('.jsonl')).sort()
       .flatMap((f) => readJsonl(path.join(dir, f)))
-      .filter((it) => !half || it.half === half);
+      .filter((it) => half === 'all' || it.half === half);
     return { round, items, verdicts: verdicts.filter((v) => v.round === round) };
   });
   // a function seen in any round gets a row in every round, so a missing one shows as not measured
   const features = [...new Set(loaded.flatMap((r) => r.items.map((it) => it.feature)))].sort();
   const worstFirst = (a, b) => (a.facts ?? Infinity) - (b.facts ?? Infinity) || a.feature.localeCompare(b.feature);
+  const otherJudges = {};
+  for (const v of verdicts) {
+    if (v.judgeModel !== judgeModel && rounds.includes(v.round)) otherJudges[v.judgeModel] = (otherJudges[v.judgeModel] ?? 0) + 1;
+  }
   return {
     half,
+    judgeModel,
+    otherJudges,
     verdictsFile: fs.existsSync(file) ? file : null,
     rounds: loaded.map((r, i) => ({
       round: r.round,
       functions: features.map((feature) => ({
-        ...summarizeFunction(r.items.filter((it) => it.feature === feature), r.verdicts, feature),
-        ...(i > 0 ? { paired: pairedDiff(feature, loaded[0], r) } : {}),
+        ...summarizeFunction(r.items.filter((it) => it.feature === feature), r.verdicts, feature, { judgeModel }),
+        ...(i > 0 ? { paired: pairedDiff(feature, loaded[0], r, judgeModel) } : {}),
       })).sort(worstFirst),
     })),
   };
@@ -162,19 +193,22 @@ export function report({ root = DEFAULT_ROOT, rounds, half = null, verdicts: ver
 
 export function status(f) {
   if (!f.n) return 'not measured';
-  if (f.facts === null) return 'not judged';
-  return f.facts < FACTS_BAR - 1e-9 ? `BELOW ${FACTS_BAR}` : 'ok';
+  if (!f.judged) return f.errors === f.n ? `ALL ${f.n} FAILED` : 'not judged';
+  if (f.facts !== null && f.facts < FACTS_BAR - 1e-9) return `BELOW ${FACTS_BAR}`;
+  // a mean over the cases that happened to finish is not the function's score
+  if (f.errors > 0 || f.judged < f.n) return `INCOMPLETE (${f.judged} of ${f.n} judged, ${f.errors} errors)`;
+  return f.facts === null ? 'no facts score' : 'ok';
 }
 
 const fixed = (v, digits = 2) => (v === null ? '-' : v.toFixed(digits));
 
 export function renderReport(data) {
   const blocks = data.rounds.map((round, i) => {
-    const head = ['function', 'n', 'facts (95 % interval)', 'pass rate', 'facts below 5', 'rules', 'useful', 'hungarian',
+    const head = ['function', 'n', 'judged', 'facts (95 % interval)', 'pass rate', 'facts below 5', 'rules', 'useful', 'hungarian',
       'right / wrong', 'empty', 'cannot tell', 'errors', 'USD per case', 'median latency ms', 'status',
       ...(i > 0 ? [`facts diff vs ${data.rounds[0].round} (pairs)`] : [])];
     const rows = round.functions.map((f) => [
-      f.feature, f.n,
+      f.feature, f.n, f.judged,
       f.spread ? `${fixed(f.facts)} (${fixed(f.spread.low)}-${fixed(f.spread.high)})` : fixed(f.facts),
       f.passRate === null ? '-' : `${Math.round(f.passRate * 100)} %`,
       f.factsBelow5 ?? '-', fixed(f.rules), fixed(f.useful), fixed(f.hungarian),
@@ -183,10 +217,13 @@ export function renderReport(data) {
       status(f),
       ...(i > 0 ? [f.paired.n ? `${f.paired.factsDiff > 0 ? '+' : ''}${fixed(f.paired.factsDiff)} (${f.paired.n})` : '-'] : []),
     ]);
-    return [`## Round ${round.round}${data.half ? ` (${data.half} half)` : ''}`, '',
+    return [`## Round ${round.round} (${data.half === 'all' ? 'both halves blended' : `${data.half} half`})`, '',
       ...[head, head.map(() => '---'), ...rows].map((r) => `| ${r.join(' | ')} |`)].join('\n');
   });
-  return `${blocks.join('\n\n')}\n`;
+  const others = Object.entries(data.otherJudges ?? {}).map(([model, n]) => `${model} (${n} verdicts)`);
+  const foot = [`Judge: ${data.judgeModel}.`, ...(others.length
+    ? [`Not in the table, from other judges in the same file: ${others.join(', ')}; see them with --judge-model.`] : [])];
+  return `${blocks.join('\n\n')}\n\n${foot.join(' ')}\n`;
 }
 
 /**
@@ -215,16 +252,16 @@ function main(argv) {
   for (let i = 0; i < argv.length; i++) {
     const name = argv[i].replace(/^--/, '');
     if (name === 'json') a.json = true;
-    else if (['rounds', 'root', 'verdicts', 'half', 'out', 'collect', 'into'].includes(name) && argv[i + 1]) a[name] = argv[++i];
+    else if (['rounds', 'root', 'verdicts', 'half', 'out', 'collect', 'into', 'judge-model'].includes(name) && argv[i + 1]) a[name] = argv[++i];
     else throw new Error(`unknown argument ${argv[i]}`);
   }
   if (a.collect && a.into) {
     console.log(`collected ${collectResults(a.collect, a.into)} new result lines into ${a.into}`);
     return;
   }
-  if (!a.rounds) throw new Error('usage: full-measure-report.mjs --rounds m1[,m2] [--root <dir>] [--half tuning|held]');
-  if (a.half && !['tuning', 'held'].includes(a.half)) throw new Error(`unknown --half ${a.half} (tuning or held)`);
-  const data = report({ root: a.root, rounds: a.rounds.split(','), half: a.half ?? null, verdicts: a.verdicts ?? null });
+  if (!a.rounds) throw new Error('usage: full-measure-report.mjs --rounds m1[,m2] --half tuning|held|all [--root <dir>]');
+  const data = report({ root: a.root, rounds: a.rounds.split(','), half: a.half, verdicts: a.verdicts ?? null,
+    judgeModel: a['judge-model'] });
   if (!data.verdictsFile) console.error('no verdicts file found: every function shows as not judged');
   const text = a.json ? `${JSON.stringify(data, null, 2)}\n` : renderReport(data);
   if (a.out) fs.writeFileSync(a.out, text);

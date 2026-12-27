@@ -17,7 +17,9 @@ import org.yaml.snakeyaml.Yaml;
  * <p>Two sources. The literal {@code MEZO_ATLAS_*}, {@code MEZO_MEMORY_*}, {@code MEZO_COMPANION_*} and
  * {@code MEZO_FEATURE_*} entries of
  * {@code k8s/backend/deployment.yaml} are registered under their env names, which {@code application.yml}'s
- * placeholders resolve. The test profile ({@code src/test/resources/application.properties}) hard-sets some keys a
+ * placeholders resolve. A switch {@code application.yml} has no placeholder for reaches the server through Spring's
+ * env-name binding, which a test property does not get: {@link #BOUND_BY_NAME} gives each of those its real key (the
+ * first paid proof ran chat without action cards because of this). The test profile ({@code src/test/resources/application.properties}) hard-sets some keys a
  * placeholder cannot reach; {@link #UNDO_THE_TEST_PROFILE} gives those production's value, and
  * {@code EvalProductionArmTest} fails when the test profile grows a key this class does not account for.
  *
@@ -43,6 +45,14 @@ public final class EvalProductionArm {
         "mezo.proactive.advice-card.enabled", "false",
         "mezo.character.council-debate.cross-talk", "false",
         "mezo.character.szakertok.min-covered-days", "4");
+
+    /** Deployment entries without a {@code ${NAME}} placeholder in {@code application.yml}, and the key each binds. */
+    static final Map<String, String> BOUND_BY_NAME = Map.of(
+        "MEZO_COMPANION_LLM_PROVIDER", "mezo.companion.llm.provider",
+        "MEZO_COMPANION_ACTIONS_ENABLED", "mezo.companion.actions.enabled",
+        "MEZO_FEATURE_COMPANION_ENABLED", "mezo.feature.companion.enabled",
+        "MEZO_FEATURE_PROACTIVE_ENABLED", "mezo.feature.proactive.enabled",
+        "MEZO_FEATURE_LLM_LOG_ENABLED", "mezo.feature.llm-log.enabled");
 
     private EvalProductionArm() {
     }
@@ -73,6 +83,11 @@ public final class EvalProductionArm {
             throw new IllegalStateException("No MEZO_MEMORY_SERVING_MODE in " + deploymentYaml + ": wrong file?");
         }
         properties.put("mezo.companion.memory-platform.serving-mode", properties.get("MEZO_MEMORY_SERVING_MODE"));
+        BOUND_BY_NAME.forEach((name, key) -> {
+            if (properties.containsKey(name)) {
+                properties.put(key, properties.get(name));
+            }
+        });
         properties.putAll(UNDO_THE_TEST_PROFILE);
         return properties;
     }

@@ -52,6 +52,34 @@ class EvalProductionArmTest {
             .containsEntry("MEZO_FEATURE_LLM_LOG_ENABLED", "true");
     }
 
+    /**
+     * A test property under an env name only works through a {@code ${NAME}} placeholder; production binds the rest by
+     * name. Every copied entry must therefore have a placeholder or a real key in {@code BOUND_BY_NAME}.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void properties_shouldReachTheirKey_whenApplicationYmlHasNoPlaceholder() throws Exception {
+        String yml = Files.readString(Path.of("src", "main", "resources", "application.yml"));
+        Map<String, Object> tree = new org.yaml.snakeyaml.Yaml().load(yml);
+        Map<String, String> properties = EvalProductionArm.properties(DEPLOYMENT);
+
+        List<String> unbound = properties.keySet().stream().filter(name -> name.startsWith("MEZO_"))
+            .filter(name -> !yml.contains("${" + name) && !EvalProductionArm.BOUND_BY_NAME.containsKey(name))
+            .sorted().toList();
+        assertThat(unbound).as("copied deployment entries no placeholder resolves and no key is named for").isEmpty();
+
+        EvalProductionArm.BOUND_BY_NAME.forEach((name, key) -> {
+            Object node = tree;
+            for (String part : key.split("\\.")) {
+                assertThat(node).as(key + " is a key of application.yml").isInstanceOf(Map.class);
+                node = ((Map<String, Object>) node).get(part);
+            }
+            assertThat(node).as(key + " is a key of application.yml").isNotNull();
+            assertThat(properties).as(name).containsEntry(key, properties.get(name));
+        });
+        assertThat(properties).containsEntry("mezo.companion.actions.enabled", "true");
+    }
+
     @Test
     void properties_shouldNeverCarrySecretsCronsOrGating() throws Exception {
         Map<String, String> properties = EvalProductionArm.properties(DEPLOYMENT);

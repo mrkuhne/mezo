@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -210,7 +211,8 @@ test('judges any function present in the rubrics', async () => {
   assert.equal(requests.length, 1);
   assert.ok(requests[0].system.includes(rubric.features[KEY]));
   assert.deepEqual(verdictsOf(root), [{ feature: KEY, itemId: 'c1', round: 'm1', pass: 1, facts: 5, rules: 5, useful: 5,
-    hungarian: 5, note: 'rendben', judgeModel: 'claude-opus-5-5', judgeCostUsd: 0 }]);
+    hungarian: 5, note: 'rendben', judgeModel: 'claude-opus-5-5', judgeCostUsd: 0,
+    outputHash: crypto.createHash('sha1').update('Gyenge.').digest('hex').slice(0, 12) }]);
 });
 
 test('refuses a function without a rubric', async () => {
@@ -311,4 +313,36 @@ test('judges an empty output as a decision', async () => {
   assert.match(request.user, /## Answer A\n\(nothing/);
   assert.equal(verdictsOf(root)[0].facts, 5);
   assert.equal(verdictsOf(root)[0].hungarian, 'cannot_tell');
+});
+
+test('judges a case again when it was run again', async () => {
+  const root = measureRoot({ m1: [caseLine('c0', 'first answer'), caseLine('c1', 'one')] });
+  await runJudge({ root, rounds: 'm1', feature: KEY, batch: '1' }, { log: quiet, call: async (r) => reply(r) });
+  assert.equal(verdictsOf(root).length, 2);
+  assert.ok(verdictsOf(root).every((v) => /^[0-9a-f]{12}$/.test(v.outputHash)));
+  const file = path.join(root, 'raw/m1/PC', `${KEY.replaceAll('/', '__')}.jsonl`);
+  fs.appendFileSync(file, `\n${JSON.stringify(caseLine('c0', 'second answer'))}\n`);
+  const again = await runJudge({ root, rounds: 'm1', feature: KEY, batch: '1' }, { log: quiet, call: async (r) => reply(r) });
+  assert.equal(again.calls, 1);
+  assert.equal(verdictsOf(root).length, 3);
+});
+
+test('a paid judge of a round needs a cap and books every call on the ledger', async () => {
+  const root = measureRoot({ m1: [caseLine('c0', 'one'), caseLine('c1', 'two')] });
+  const paid = { root, rounds: 'm1', feature: KEY, model: 'gpt-6.3-astra', batch: '1' };
+  const call = async (r) => ({ ...(await reply(r)), costUsd: 0.25 });
+  await assert.rejects(runJudge(paid, { log: quiet, call }), /needs --cap <USD> and --ledger/);
+  const ledger = path.join(root, 'ledger.jsonl');
+  const result = await runJudge({ ...paid, cap: '5', ledger }, { log: quiet, call });
+  assert.equal(result.calls, 2);
+  const lines = fs.readFileSync(ledger, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  assert.deepEqual(lines.map((l) => l.type), ['begin', 'settle', 'begin', 'settle']);
+  assert.deepEqual([lines[0].phase, lines[0].feature, lines[1].openaiUsd, lines[1].claudeUsd],
+    ['RESERVE', 'judge/gpt-6.3-astra', 0.25, 0]);
+  // 2.98 USD of the 3 USD OpenAI line is gone: less room than one call is expected to cost, so nothing is asked
+  fs.appendFileSync(ledger, `${JSON.stringify({ type: 'begin', id: 'x', phase: 'RESERVE', feature: 'f', itemId: 'i', estimateUsd: 0 })}\n`
+    + `${JSON.stringify({ type: 'settle', id: 'x', claudeUsd: 0, openaiUsd: 2.48 })}\n`);
+  const more = measureRoot({ m1: [caseLine('c5', 'five')] });
+  const stopped = await runJudge({ ...paid, root: more, cap: '5', ledger }, { log: quiet, call });
+  assert.deepEqual([stopped.calls, stopped.exitCode], [0, 3]);
 });

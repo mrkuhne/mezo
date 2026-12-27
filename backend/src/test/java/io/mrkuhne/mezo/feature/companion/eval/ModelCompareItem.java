@@ -90,6 +90,29 @@ public record ModelCompareItem(String arm, String model, String feature, String 
      * round continues where it stopped and paid results are never thrown away; a failed case is run again and its new
      * line is appended (readers take the last line of an id).
      */
+    /**
+     * The configurations ({@code check.config}) a round's file already holds; a line from before the field existed
+     * counts as {@code base}. A round name stands for one configuration: mixing two would average two products.
+     */
+    public static Set<String> configsOf(Path dir, String file) {
+        Path path = dir.resolve(file + ".jsonl");
+        if (!Files.exists(path)) {
+            return Set.of();
+        }
+        try {
+            Set<String> configs = new HashSet<>();
+            for (String line : Files.readAllLines(path)) {
+                if (!line.isBlank()) {
+                    JsonNode config = JSON.readTree(line).path("check").path("config");
+                    configs.add(config.isMissingNode() || config.isNull() ? "base" : config.asString());
+                }
+            }
+            return configs;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Cannot read " + path, e);
+        }
+    }
+
     public static Set<String> finishedIds(Path dir, String file) {
         Path path = dir.resolve(file + ".jsonl");
         if (!Files.exists(path)) {

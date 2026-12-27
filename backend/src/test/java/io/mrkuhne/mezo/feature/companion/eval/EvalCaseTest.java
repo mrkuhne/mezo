@@ -95,4 +95,26 @@ class EvalCaseTest {
     void load_shouldBeEmpty_whenTheAreaHasNoCaseFile() {
         assertThat(EvalCase.load("no-such-area")).isEmpty();
     }
+
+    /**
+     * A half that is computed moves when a case is added or removed: every later case of that function would swap
+     * between the half that is tuned on and the half that decides. So every committed case carries its half
+     * ({@code node scripts/eval/pin-halves.mjs} writes it for new cases and never changes an existing one).
+     */
+    @Test
+    void committedCases_shouldAllCarryTheirHalf() throws Exception {
+        java.nio.file.Path dir = java.nio.file.Path.of("src", "test", "resources", "eval", "full-measure", "cases");
+        List<String> open = new ArrayList<>();
+        try (var files = java.nio.file.Files.list(dir)) {
+            for (java.nio.file.Path file : files.filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+                for (var node : tools.jackson.databind.json.JsonMapper.builder().build().readTree(file.toFile())) {
+                    String half = node.hasNonNull("half") ? node.get("half").asString() : null;
+                    if (!EvalCase.TUNING.equals(half) && !EvalCase.HELD.equals(half)) {
+                        open.add(file.getFileName() + ":" + node.path("id").asString());
+                    }
+                }
+            }
+        }
+        assertThat(open).as("cases without a half: run node scripts/eval/pin-halves.mjs").isEmpty();
+    }
 }

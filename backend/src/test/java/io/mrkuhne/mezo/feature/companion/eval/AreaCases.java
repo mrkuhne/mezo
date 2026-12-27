@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.eval;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,6 +29,14 @@ public interface AreaCases {
      */
     default Set<String> stages() {
         return Set.of();
+    }
+
+    /**
+     * How long the user must make no model call before a case counts as finished. Longer for a function whose
+     * after-the-answer work runs on its own pool with a time box (a chat turn's follow-ups and attribution: 15 s).
+     */
+    default Duration quiet(EvalCase c) {
+        return Duration.ofSeconds(3);
     }
 
     /** Case-specific data on top of the persona, before the clock starts. Calls no generator. */

@@ -13,6 +13,10 @@
 //
 //   node scripts/eval/model-compare-judge.mjs --rounds m1[,m2] --feature <key> [--half tuning|held]
 //
+// A verdict carries the hash of the output it judged, so a case that was run again is judged again. A judge that costs
+// money (--via api, or a gpt-* cross-check) then needs --cap <USD> and --ledger <file>: every call is booked on the
+// programme's spend ledger (phase RESERVE) and the run stops at the ledger's limits.
+//
 // The judge is Claude by default (owner, 2026-12-18, mezo-r36n9.507), and since 2026-12-23 (mezo-r36n9.524) a Claude
 // judge goes through the local `claude` CLI on the owner's subscription: no API cost, the same verdicts as the API. The
 // CLI must be logged in (`env -u ANTHROPIC_API_KEY claude auth login`) and new enough to know the model (2.1.280 for
@@ -23,6 +27,8 @@ import crypto from 'node:crypto';
 import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readLedger, summarizeLedger } from './eval-ledger.mjs';
+import { outputHash } from './full-measure-report.mjs';
 
 export const JUDGED_FEATURES = ['chat_deep', 'proactive_feed', 'proactive_weekly_review', 'proactive_memoir',
   'character', 'companion_profile', 'companion_hypothesis'];
@@ -558,10 +564,21 @@ export async function runJudge(a, { call, log = console.log } = {}) {
   // Without --feature and --rounds the old comparison runs as before: its features, one call at a time, no "cannot tell".
   const widened = Boolean(rounds || a.feature);
   const root = path.resolve(a.root ?? (rounds ? MEASURE_ROOT : 'backend/target/eval/model-compare'));
-  const cap = Number(a.cap ?? 15);
+  let cap = Number(a.cap ?? 15);
   const model = a.model ?? DEFAULT_JUDGE_MODEL;
   const route = judgeRoute(model, a.via ?? defaultVia(model));
   if (route !== 'subscription' && !JUDGE_PRICES[model]) throw new Error(`no price for judge model ${model}`);
+  // A paid judge of the full measurement spends the programme's money: its own cap, and every call on the ledger.
+  const ledger = rounds && route !== 'subscription' ? a.ledger : null;
+  let ledgerRoom = Infinity;
+  if (rounds && route !== 'subscription') {
+    if (a.cap === undefined || !ledger) throw new Error('a paid judge with --rounds needs --cap <USD> and --ledger <file>');
+    const booked = summarizeLedger(readLedger(ledger));
+    if (booked.over.length) throw new Error(`the spend ledger is over a limit: ${booked.over.join(', ')}`);
+    const line = booked.providers[route === 'openai' ? 'openai' : 'claude'];
+    const reserve = booked.phases.RESERVE;
+    ledgerRoom = Math.min(line.limitUsd - line.usd, route === 'openai' ? Infinity : reserve.shareUsd - reserve.claudeUsd);
+  }
   // Claude checks the arithmetic on `medium`; the OpenAI judges ran on `low` (kept, so old runs repeat as they were).
   const effort = a.effort ?? (route === 'openai' ? 'low' : 'medium');
   const parallel = intOption(a.parallel, rounds ? MAX_PARALLEL : 1, MAX_PARALLEL, '--parallel');
@@ -581,14 +598,20 @@ export async function runJudge(a, { call, log = console.log } = {}) {
   const out = path.join(root, a.out ?? (rounds ? `judge-${rounds.join('+')}.jsonl` : 'judge.jsonl'));
   const previous = fs.existsSync(out) ? readLines(out) : [];
   // Full-measure lines are per case and round, and carry the judge model: a second judge's cross-check is its own.
-  const keyOf = (feature, itemId, pass, round) => (rounds ? `${feature}|${itemId}|${pass}|${model}|${round}`
-    : `${feature}|${itemId}|${pass}`);
-  const done = new Set(previous.map((v) => (rounds ? `${v.feature}|${v.itemId}|${v.pass}|${v.judgeModel}|${v.round}`
-    : keyOf(v.feature, v.itemId, v.pass))));
   const items = rounds ? [] : readItems(root);
   const groups = rounds ? { [a.feature]: readRounds(root, rounds, a.feature) } : groupItems(items);
+  // ... and the hash of the judged output: a case that was run again has a new output and is judged again. A line
+  // from before the hash existed ("*") counts for whatever the case holds now.
+  const keyOf = (feature, itemId, pass, round, hash = outputHash(groups[feature][itemId][round])) => (rounds
+    ? `${feature}|${itemId}|${pass}|${model}|${round}|${hash}` : `${feature}|${itemId}|${pass}`);
+  const done = new Set(previous.map((v) => (rounds
+    ? `${v.feature}|${v.itemId}|${v.pass}|${v.judgeModel}|${v.round}|${v.outputHash ?? '*'}`
+    : keyOf(v.feature, v.itemId, v.pass))));
+  const isDone = (feature, itemId, pass, round) => done.has(keyOf(feature, itemId, pass, round))
+    || (rounds && done.has(keyOf(feature, itemId, pass, round, '*')));
   // Generation spend of a full-measure run is on the spend ledger; this cap is then the judge's own.
   let spent = spentUsd(items) + previous.reduce((s, l) => s + (l.judgeCostUsd || 0), 0);
+  cap = Math.min(cap, spent + ledgerRoom);
   let exitCode = 0;
 
   const jobs = [];
@@ -610,14 +633,14 @@ export async function runJudge(a, { call, log = console.log } = {}) {
           blind = blindItem(byArm, { feature, rubric, personaSummary: personas[Object.values(byArm)[0].personaId],
             random: itemRandom(seed, feature, itemId, pass), cannotTell: widened });
         } catch (e) {
-          if (done.has(keyOf(feature, itemId, pass))) continue;
+          if (rounds ? rounds.every((r) => isDone(feature, itemId, pass, r)) : isDone(feature, itemId, pass)) continue;
           console.error(`SKIPPED ${feature}|${itemId}|${pass}: ${e.message}`); // one old item must not block the others
           exitCode = 4;
           continue;
         }
         const arms = Object.values(blind.labelToArm);
-        const judged = rounds ? arms.every((arm) => done.has(keyOf(feature, itemId, pass, arm)))
-          : done.has(keyOf(feature, itemId, pass));
+        const judged = rounds ? arms.every((arm) => isDone(feature, itemId, pass, arm))
+          : isDone(feature, itemId, pass);
         if (judged || arms.length === 0) continue;
         blind.entry = { feature, itemId, pass };
         if (batch === 1 || !arms.every((arm) => (byArm[arm].output?.length ?? 0) < BATCH_OUTPUT_CHARS)) {
@@ -647,7 +670,8 @@ export async function runJudge(a, { call, log = console.log } = {}) {
     const lines = rounds
       ? rounds.filter((round) => scores[round]).map((round) => ({ feature, itemId, round, pass,
         ...Object.fromEntries(CRITERIA.map((c) => [c, scores[round][c]])), note: scores[round].note,
-        judgeModel: model, judgeCostUsd: judgeCostUsd / blind.labels.length }))
+        judgeModel: model, judgeCostUsd: judgeCostUsd / blind.labels.length,
+        outputHash: outputHash(groups[feature][itemId][round]) }))
       : [{ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]), scores, judgeModel: model,
         judgeVia: route, judgeEffort: effort, judgeCostUsd }];
     // one append per case, so an interrupted run never leaves half of a paired verdict
@@ -658,6 +682,13 @@ export async function runJudge(a, { call, log = console.log } = {}) {
     const response = await caller({ model, effort, ...request });
     calls++;
     spent += response.costUsd;
+    if (ledger && response.costUsd > 0) {
+      // the same two lines EvalLedger.java writes; one append, so a reader never sees a begin without its settle
+      const entry = { id: crypto.randomUUID(), at: new Date().toISOString() };
+      fs.appendFileSync(ledger, `${JSON.stringify({ type: 'begin', ...entry, phase: 'RESERVE', feature: `judge/${model}`,
+        itemId: a.feature, estimateUsd: response.costUsd })}\n${JSON.stringify({ type: 'settle', ...entry,
+        claudeUsd: route === 'anthropic' ? response.costUsd : 0, openaiUsd: route === 'openai' ? response.costUsd : 0 })}\n`);
+    }
     estimate = Math.max(estimate, response.costUsd * 1.5);
     return response;
   };

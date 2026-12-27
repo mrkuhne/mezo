@@ -183,7 +183,8 @@ public final class EvalLedger {
         Map<String, Object> line = new LinkedHashMap<>();
         line.put("type", type);
         line.put("id", id.toString());
-        line.put("at", Instant.now().toString());
+        // the wall clock: Instant.now() follows the measurement's pinned day
+        line.put("at", Instant.ofEpochMilli(System.currentTimeMillis()).toString());
         return line;
     }
 

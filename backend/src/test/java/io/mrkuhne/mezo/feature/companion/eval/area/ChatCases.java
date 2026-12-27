@@ -86,6 +86,12 @@ public class ChatCases implements AreaCases {
             "companion_chat/answer_attribution", "companion_chat/council_attribution", CLASSIFY);
     }
 
+    /** A turn's follow-ups and attribution run on their own pools, each inside a 15 second time box. */
+    @Override
+    public Duration quiet(EvalCase c) {
+        return STREAM.equals(c.feature()) ? Duration.ofSeconds(16) : AreaCases.super.quiet(c);
+    }
+
     @Override
     public void prepare(EvalCase c, UUID user) {
         if ("expertClaims".equals(c.input().get("mutation")) && c.input().get("claims") instanceof List<?> texts) {

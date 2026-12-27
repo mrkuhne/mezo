@@ -47,12 +47,17 @@ import tools.jackson.databind.ObjectMapper;
  * [-Dmezo.eval.feature=<key>] [-Dmezo.eval.half=tuning|held] [-Dmezo.eval.limit=3]}.
  *
  * <p>Each case gets a fresh user, the clock set to its day, its persona, one run, and then a wait until that user has
- * made no model call for three seconds, so the function's background calls are captured and billed with it. Money is
- * checked against the spend ledger BEFORE every case; a case that already succeeded in this round is skipped, so an
- * interrupted round continues and paid results are never thrown away.
+ * made no model call for the area's quiet time, so the function's background calls are captured and billed with it.
+ * Money is checked against the spend ledger BEFORE every case; a case that already succeeded in this round is skipped
+ * (looked up in {@code target/} and in the collected results, {@code -Dmezo.eval.resume-dir}), so an interrupted round
+ * continues and paid results are never paid twice. A round name stands for one configuration (the overrides file's
+ * hash): a round that already holds another configuration's results refuses to run.
  *
- * <p>An error is recorded in the item, never thrown and never dropped. What fails the run: a successful call whose log
- * row has no cost (a served model nobody priced), and a selection that matched no case.
+ * <p>An error is recorded in the item, never thrown and never dropped. A case whose cost is not fully known (a failed
+ * call, a log row short, a call nobody was the actor of) is booked at its estimate or its known cost, whichever is
+ * higher. What stops the run, after the case is written: a successful call whose log row has no cost (a served model
+ * nobody priced) and a model call with no acting user (it is paid for, and no case would show it). A selection that
+ * matched no case fails too.
  */
 @Tag("eval")
 @EnabledIfSystemProperty(named = EvalArm.ARM_PROPERTY, matches = "PC.*")
@@ -62,6 +67,8 @@ import tools.jackson.databind.ObjectMapper;
 class FullMeasureEvalIT extends AbstractIntegrationTest {
 
     private static final EvalArm ARM = EvalArm.fromSystemProperties();
+    /** What this run measures besides the code: {@code base}, or the hash of the overrides file. */
+    private static final String CONFIG = configOf(System.getProperty("mezo.eval.overrides-file"));
 
     @DynamicPropertySource
     static void arm(DynamicPropertyRegistry registry) {
@@ -78,6 +85,7 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
     @Autowired(required = false) private List<AreaCases> areas = List.of();
 
     private final Set<String> unpriced = new TreeSet<>();
+    private String stop;
     private int written;
     private int skipped;
 
@@ -94,11 +102,14 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
         Set<String> wantFeatures = csv("mezo.eval.feature");
         String wantHalf = System.getProperty("mezo.eval.half");
         int limit = Integer.getInteger("mezo.eval.limit", Integer.MAX_VALUE);
+        // target/ is erased by a clean and is per checkout; the collected results are where a round really lives
+        List<Path> resumeFrom = System.getProperty("mezo.eval.resume-dir") == null ? List.of(dir)
+            : List.of(dir, Path.of(System.getProperty("mezo.eval.resume-dir")));
 
         EvalClock.install();
         try {
             for (AreaCases area : areas.stream().sorted(Comparator.comparing(AreaCases::area)).toList()) {
-                if (!wantAreas.isEmpty() && !wantAreas.contains(area.area())) {
+                if (stop != null || (!wantAreas.isEmpty() && !wantAreas.contains(area.area()))) {
                     continue;
                 }
                 Map<String, Integer> selected = new HashMap<>();
@@ -113,7 +124,13 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
                         continue;
                     }
                     String file = ModelCompareItem.fileOf(c.feature());
-                    if (ModelCompareItem.finishedIds(dir, file).contains(c.id())) {
+                    Set<String> held = resumeFrom.stream().flatMap(d -> ModelCompareItem.configsOf(d, file).stream())
+                        .collect(Collectors.toCollection(TreeSet::new));
+                    if (!held.isEmpty() && !held.equals(Set.of(CONFIG))) {
+                        throw new IllegalStateException("Round " + dir.getFileName() + " already holds " + c.feature()
+                            + " results of configuration " + held + ", this run is " + CONFIG + ": use a new round");
+                    }
+                    if (resumeFrom.stream().anyMatch(d -> ModelCompareItem.finishedIds(d, file).contains(c.id()))) {
                         skipped++;
                         continue;
                     }
@@ -122,12 +139,16 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
                     ModelCompareItem.stagesOf(area.stages(), c, item)
                         .forEach(stage -> stage.appendTo(dir, ModelCompareItem.fileOf(stage.feature())));
                     written++;
+                    if (stop != null) {
+                        break;
+                    }
                 }
             }
         } finally {
             EvalClock.reset();
         }
 
+        assertThat(stop).as("the run stopped early, after writing the case").isNull();
         assertThat(written + skipped).as("cases matched by area=%s feature=%s half=%s", wantAreas, wantFeatures, wantHalf)
             .isPositive();
         assertThat(unpriced).as("served model ids with a successful call but no cost in llm_log (pricing row missing)")
@@ -137,7 +158,9 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
     private ModelCompareItem measure(AreaCases area, EvalCase c, CapturingLlmCallRecorder capture,
                                      ModelCompareMeter meter, EvalLedger ledger) {
         ledger.requireRoom(c.feature(), 1);
-        UUID entry = ledger.begin(c.feature(), c.id(), ledger.estimate(c.feature()));
+        BigDecimal estimate = ledger.estimate(c.feature());
+        UUID entry = ledger.begin(c.feature(), c.id(), estimate);
+        int unattributedBefore = capture.callsOf(CapturingLlmCallRecorder.NOBODY).size();
         EvalClock.at(c.asOf());
         UUID user = c.persona() == null ? users.createUser().getId() : personas.seed(c.persona(), c.asOf());
 
@@ -156,19 +179,33 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
         }
         long latencyMs = (System.nanoTime() - t0) / 1_000_000;
 
-        List<ModelCall> calls = capture.awaitQuiet(user, Duration.ofSeconds(3), Duration.ofMinutes(4), this::busy);
+        List<ModelCall> calls = capture.awaitQuiet(user, area.quiet(c), Duration.ofMinutes(4), this::busy);
         // the user is fresh, so "since the epoch" is exactly this case; the pinned clock makes a time window useless
         var usage = meter.await(user, Instant.EPOCH, Duration.ofSeconds(calls.isEmpty() ? 2 : 20));
         unpriced.addAll(usage.unpricedModels());
         List<ModelCall> generation = calls.stream().filter(call -> !ModelCall.isEmbedding(call)).toList();
-        // no generation call and no cost: the case was free; calls without a cost keep the ledger's estimate
-        BigDecimal claudeUsd = usage.costUsd() != null ? usage.costUsd() : generation.isEmpty() ? BigDecimal.ZERO : null;
-        ledger.settle(entry, claudeUsd, usage.embeddingCostUsd() == null ? BigDecimal.ZERO : usage.embeddingCostUsd());
+        int unattributed = capture.callsOf(CapturingLlmCallRecorder.NOBODY).size() - unattributedBefore;
+        // the sum is only the truth when every captured call has its log row and every call succeeded and was priced
+        boolean costKnown = usage.calls() == generation.size() && usage.unpricedModels().isEmpty() && unattributed == 0
+            && generation.stream().allMatch(call -> "SUCCESS".equalsIgnoreCase(call.status()));
+        BigDecimal known = usage.costUsd() == null ? BigDecimal.ZERO : usage.costUsd();
+        // no generation call and no cost: the case was free; an unsure cost is booked at the higher of the two
+        ledger.settle(entry, costKnown ? known : known.max(estimate),
+            usage.embeddingCostUsd() == null ? BigDecimal.ZERO : usage.embeddingCostUsd());
+        if (!usage.unpricedModels().isEmpty()) {
+            stop = "served model with no price: " + usage.unpricedModels();
+        } else if (unattributed > 0) {
+            stop = unattributed + " model call(s) with no acting user during " + c.id();
+        }
 
         Object output = result == null ? null : result.output();
         Map<String, Object> check = new LinkedHashMap<>(result == null || result.check() == null ? Map.of()
             : result.check());
         check.put("servedModels", usage.servedModels());
+        check.put("config", CONFIG);
+        if (!costKnown) {
+            check.put("costUnsure", true);
+        }
         if (error == null) {
             Boolean right = area.right(c, output);
             if (right != null) {
@@ -192,10 +229,26 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
         return false;
     }
 
-    /** Outside {@code target/}, so a {@code clean} cannot erase what was spent. Maven runs from {@code backend/}. */
+    /**
+     * Outside {@code target/}, so a {@code clean} cannot erase what was spent. {@code full-measure.sh} passes the one
+     * working ledger of this machine; the default here is the repo's record, for a run started by hand.
+     */
     private static Path ledgerFile() {
         return Path.of(System.getProperty("mezo.eval.ledger",
             "../docs/superpowers/research/claude-compare/full-measure/ledger.jsonl"));
+    }
+
+    static String configOf(String overridesFile) {
+        if (overridesFile == null || overridesFile.isBlank()) {
+            return "base";
+        }
+        try {
+            byte[] hash = java.security.MessageDigest.getInstance("SHA-256")
+                .digest(java.nio.file.Files.readAllBytes(Path.of(overridesFile)));
+            return java.util.HexFormat.of().formatHex(hash, 0, 6);
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
+            throw new IllegalStateException("Cannot read " + overridesFile, e);
+        }
     }
 
     private static Set<String> csv(String property) {
