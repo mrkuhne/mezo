@@ -32,6 +32,20 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > Sonnet against Opus on 16 real councils: [council-chair](../superpowers/research/claude-compare/council-chair.md)).
 
 
+> **2026-12-27 — Atlas 5.2b: one write path (`mezo-r36n9.485.39`, switch `mezo.companion.atlas.single-store` /
+> `MEZO_ATLAS_SINGLE_STORE`, off in production).** With the switch on, `MemoryEmbeddingWriter` keeps its guards
+> (learning pause, forgotten turn, blank text) and hands every source to `SingleStoreMemoryWriter`, which only
+> publishes the projection event: the source lands in `memory_item` + `memory_vector` and **no `memory_embedding` row
+> is written or refreshed**. Idempotency, edit detection, revive and delete key on `(source_kind, source_id, chunk_index)`
+> and the content hash (`MemoryProjectionWriter`; its read-only twin `needsWrite` tells the nightly note sweep whether
+> a call would be spent). The self-heals read the same store: `findUnembeddedTurnIds` (a turn with no item in any
+> state) and `NoteEmbeddingCatchUp` (first chunk of the active item against the live note). A removal still covers
+> both stores while the table exists: a deleted source, a replaced or retired day and a forgotten source lose their
+> legacy row too (`ForgetPropagationQuery.dropLegacyRowsOfSuppressedSources` runs in the forget); a forgotten source's
+> `memory_item` stays suppressed and unrecallable, as before. Two saves of one new source are put in order by a
+> per-source advisory lock (`MemoryItemRepository.lockSource`, taken in `MemoryProjectionWriter.upsert`), the part the
+> legacy row's unique key used to play. Off = two stores, unchanged. The table goes in 5.2c, after the soak.
+
 > **2026-12-27 — Atlas 5.2a: one read path (`mezo-r36n9.485.17`, no switch).** The legacy chat recall is
 > gone: the OLD/SHADOW/NEW `serving-mode`, `MemoryShadowRunner`, `PromptMemoryAssembler`,
 > `MemoryEmbeddingAnnQuery` and `ambient-recall.*`. `ChatMemoryContextAdapter` has one path (the unified
@@ -2450,6 +2464,11 @@ source event/job → MemoryEmbeddingWriter transaction
          → MemoryProjectionWriter (REQUIRES_NEW)
            ├─ upsert/suppress memory_item by owner + source kind + source id
            └─ create/update/soft-delete the configured memory_vector generation
+
+# Atlas 5.2b, switch single-store on: the legacy branch is skipped
+source event/job → MemoryEmbeddingWriter transaction (guards) → SingleStoreMemoryWriter
+  └─ publish MemoryProjectionEvent (no memory_embedding read or write; a removal also drops a pre-switch legacy row)
+       AFTER_COMMIT → MemoryProjectionListener → MemoryProjectionWriter, as above (one embedding call per changed chunk)
 
 optional MemoryReembeddingJob
   → UserFanOut(active + onboarded users)

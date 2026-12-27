@@ -24,7 +24,7 @@ public class MemoryProjectionListener {
             projectionWriter.suppressIfForgotten(event.command().userId(), event.command().sourceKind(),
                     event.command().sourceId());
         } catch (RuntimeException e) {
-            log.warn("Canonical memory projection failed for {} {} — OLD remains available",
+            log.warn("Canonical memory projection failed for {} {} — the nightly source repair retries it",
                     event.command().sourceKind(), event.command().sourceId(), e);
         }
     }
@@ -34,7 +34,7 @@ public class MemoryProjectionListener {
         try {
             projectionWriter.suppress(event.userId(), event.sourceKind(), event.sourceId());
         } catch (RuntimeException e) {
-            log.warn("Canonical memory suppression failed for {} {} — OLD lifecycle remains authoritative",
+            log.warn("Canonical memory suppression failed for {} {} — the nightly orphan sweep retries it",
                     event.sourceKind(), event.sourceId(), e);
         }
     }

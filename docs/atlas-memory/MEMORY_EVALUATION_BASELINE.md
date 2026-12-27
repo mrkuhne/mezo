@@ -715,3 +715,20 @@ call are scripted here, so „right action when the label is right” is an uppe
 memories shown, **64 used (10 %)**, 24 shown and 2.5 used per answer; 8 answers used none. By kind: earlier conversations
 59 of 305, links 1 of 111, daily summaries 1 of 50, everything else 3 of 154. No chat question was asked between
 2026-12-19 and 2026-12-24, so neither phase 3 nor phase 4 has a live number yet.
+
+## Switch set `single-store` (slice 5.2b, 2026-12-27)
+
+`phase-4` plus `mezo.companion.atlas.single-store`. The switch changes where a memory is written, not what is stored or
+found, so the row's baseline is a copy of `phase-4` and the claim is equality, not improvement. The suite's check is a
+ratchet (no metric worse), so equality was read from the run's own `report.json` against the `phase-4` row, key by key.
+
+| | `phase-4` | `single-store` |
+|---|---|---|
+| Metrics that differ (of 52) | – | **0** |
+| Scenarios / probes | 73 / 537 | 73 / 537 |
+| Relation calls / graph nodes | 38 / 86 | 38 / 86 |
+| Rows the suite left in `memory_embedding` (`counts.legacyRows`) | 1 483 | **0** |
+
+`legacyRows` is new in every row's report and is asserted in the suite itself: rows with two stores, none with
+`single-store`. So each row also proves which write path it ran, and a row that silently fell back to the other path
+fails. 19 baseline rows now.

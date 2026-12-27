@@ -32,8 +32,10 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /**
  * The V2.2 embed pipeline's single write path: narrative unit → {@link EmbeddingPort} →
@@ -44,6 +46,12 @@ import java.util.UUID;
  * {@code embedding.embed-max-chars} BEFORE embedding, and the capped text is what gets stored
  * (the vector must describe the stored content, not a longer original). The canonical projection
  * receives the FULL source and indexes consecutive chunks; the cap applies only to legacy storage.
+ *
+ * <p><b>Atlas 5.2b ({@code mezo.companion.atlas.single-store}).</b> With the switch on, every method keeps its
+ * guards (learning pause, forgotten turn, blank text) and then hands the source to {@link SingleStoreMemoryWriter}:
+ * no {@code memory_embedding} row is written or refreshed. The one thing still done to that table is removal: a row
+ * from before the switch goes with its source (deleted, replaced, retired), so no text outlives its source there.
+ * With the switch off nothing here changes. The legacy half goes in 5.2c, with the table.
  */
 @Slf4j
 @Component
@@ -58,6 +66,8 @@ public class MemoryEmbeddingWriter {
     private final LlmCallContextHolder llmCallContextHolder;
     private final ApplicationEventPublisher eventPublisher;
     private final LearningPauseService learningPause;
+    private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
+    private final SingleStoreMemoryWriter singleStore;
 
     /**
      * Embeds a generated daily summary (kind={@code daily_summary}, ref = the summary row).
@@ -69,6 +79,12 @@ public class MemoryEmbeddingWriter {
     public void writeSummary(DailySummaryEntity summary) {
         if (learningPause.isPausedDay(summary.getCreatedBy(), summary.getSummaryDate())) {
             return; // mezo-rrjxe: a paused day has no summary vector (and the job writes no summary for it)
+        }
+        if (atlas.singleStore()) {
+            retireLegacyDailySummaries(summary.getCreatedBy(), summary.getSummaryDate(), summary.getId());
+            singleStore.replaceDailySummary(summary.getCreatedBy(), summary.getId(), summary.getNarrative(),
+                    summary.getSummaryDate());
+            return;
         }
         Optional<MemoryEmbeddingEntity> existing = memoryEmbeddingRepository.findByKindAndRefId(
                 MemoryEmbeddingEntity.KIND_DAILY_SUMMARY, summary.getId());
@@ -96,6 +112,11 @@ public class MemoryEmbeddingWriter {
      */
     @Transactional
     public void retireDailySummary(UUID userId, LocalDate day) {
+        if (atlas.singleStore()) {
+            retireLegacyDailySummaries(userId, day, null);
+            singleStore.retireDailySummaries(userId, day, null);
+            return;
+        }
         memoryEmbeddingRepository.findByCreatedByAndKindAndOccurredOn(userId, MemoryEmbeddingEntity.KIND_DAILY_SUMMARY, day)
                 .forEach(stale -> {
                     memoryEmbeddingRepository.delete(stale); // @SQLDelete → soft delete
@@ -120,8 +141,8 @@ public class MemoryEmbeddingWriter {
         if (learningPause.isPausedAt(assistant.getCreatedBy(), assistant.getCreatedAt())) {
             return;
         }
-        Optional<MemoryEmbeddingEntity> existing = memoryEmbeddingRepository.findByKindAndRefId(
-                MemoryEmbeddingEntity.KIND_CHAT_TURN, assistant.getId());
+        Optional<MemoryEmbeddingEntity> existing = atlas.singleStore() ? Optional.empty()
+                : memoryEmbeddingRepository.findByKindAndRefId(MemoryEmbeddingEntity.KIND_CHAT_TURN, assistant.getId());
         Optional<AiMessageEntity> user = aiMessageRepository
                 .findFirstByConversationIdAndRoleAndDeletedFalseAndCreatedAtLessThanEqualOrderByCreatedAtDesc(
                         assistant.getConversation().getId(), AiMessageEntity.ROLE_USER,
@@ -138,13 +159,18 @@ public class MemoryEmbeddingWriter {
         }
         String userContent = user.map(AiMessageEntity::getContent).orElse("");
         String fullContent = PromptPersona.USER_TURN_LABEL + userContent + "\nMezo: " + assistant.getContent();
+        LocalDate turnDay = LocalDate.ofInstant(assistant.getCreatedAt(), ZoneId.systemDefault());
+        if (atlas.singleStore()) {
+            singleStore.write(assistant.getCreatedBy(), MemoryEmbeddingEntity.KIND_CHAT_TURN, assistant.getId(),
+                    fullContent, turnDay);
+            return;
+        }
         if (existing.isPresent()) {
             publishProjection(existing.get(), fullContent);
             return;
         }
         write(assistant.getCreatedBy(), MemoryEmbeddingEntity.KIND_CHAT_TURN, assistant.getId(),
-                fullContent,
-                LocalDate.ofInstant(assistant.getCreatedAt(), ZoneId.systemDefault()));
+                fullContent, turnDay);
     }
 
     /**
@@ -170,8 +196,9 @@ public class MemoryEmbeddingWriter {
                 .filter(m -> !paused.test(m.getCreatedAt())) // mezo-rrjxe: paused turns are never "missing"
                 .filter(m -> !pairedQuestionPaused(m, paused))
                 .map(AiMessageEntity::getId)
-                .filter(id -> !memoryEmbeddingRepository.existsByKindAndRefId(
-                        MemoryEmbeddingEntity.KIND_CHAT_TURN, id))
+                .filter(id -> atlas.singleStore()
+                        ? !singleStore.everWritten(userId, MemoryEmbeddingEntity.KIND_CHAT_TURN, id)
+                        : !memoryEmbeddingRepository.existsByKindAndRefId(MemoryEmbeddingEntity.KIND_CHAT_TURN, id))
                 .toList();
     }
 
@@ -188,9 +215,7 @@ public class MemoryEmbeddingWriter {
     /** Deleted entries must not be recallable — soft-deletes the entry's vector row (IDENT-1 honesty). */
     @Transactional
     public void deleteJournalEmbedding(UUID entryId) {
-        memoryEmbeddingRepository
-                .findByKindAndRefId(MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, entryId)
-                .ifPresent(row -> deleteAndSuppress(row));
+        deleteSource(MemoryEmbeddingEntity.KIND_JOURNAL_ENTRY, entryId);
     }
 
     /** W1.3 gratitude unit (spec §4.1 / §5.3): short lines, same upsert-in-place seam as journal. */
@@ -206,9 +231,7 @@ public class MemoryEmbeddingWriter {
     /** Deleted gratitude entries must not be recallable — soft-deletes the entry's vector row. */
     @Transactional
     public void deleteGratitudeEmbedding(UUID entryId) {
-        memoryEmbeddingRepository
-                .findByKindAndRefId(MemoryEmbeddingEntity.KIND_GRATITUDE, entryId)
-                .ifPresent(row -> deleteAndSuppress(row));
+        deleteSource(MemoryEmbeddingEntity.KIND_GRATITUDE, entryId);
     }
 
     /**
@@ -241,9 +264,7 @@ public class MemoryEmbeddingWriter {
         }
         String text = day.getReflectionText();
         if (text == null || text.isBlank()) {
-            memoryEmbeddingRepository
-                    .findByKindAndRefId(MemoryEmbeddingEntity.KIND_REFLECTION, day.getId())
-                    .ifPresent(row -> deleteAndSuppress(row));
+            deleteSource(MemoryEmbeddingEntity.KIND_REFLECTION, day.getId());
             return;
         }
         upsert(day.getCreatedBy(), MemoryEmbeddingEntity.KIND_REFLECTION, day.getId(), text,
@@ -265,6 +286,12 @@ public class MemoryEmbeddingWriter {
         String kind = PeriodSummaryEntity.GRANULARITY_MONTH.equals(summary.getGranularity())
                 ? MemoryEmbeddingEntity.KIND_MONTHLY_SUMMARY
                 : MemoryEmbeddingEntity.KIND_WEEKLY_SUMMARY;
+        if (atlas.singleStore()) {
+            // the projection compares every chunk's hash: an unchanged period costs no provider call here either
+            singleStore.write(summary.getCreatedBy(), kind, summary.getId(), summary.getSummaryText(),
+                    summary.getPeriodStart());
+            return;
+        }
         String capped = cap(summary.getSummaryText());
         Optional<MemoryEmbeddingEntity> existing = memoryEmbeddingRepository.findByKindAndRefId(
                 kind, summary.getId());
@@ -295,13 +322,18 @@ public class MemoryEmbeddingWriter {
      * {@code @SQLRestriction} to revive it (the mezo-b3pp.2 trap).
      *
      * @return true iff an embedding call was spent — a first write or a drift re-embed. The sweep
-     *         uses this to charge its per-run budget, so an unchanged note costs nothing.
+     *         uses this to charge its per-run budget, so an unchanged note costs nothing. Single store
+     *         (5.2b): true iff the note was handed to the projection; the call is made after the commit,
+     *         so a failed one is still charged tonight and offered again tomorrow.
      */
     @Transactional
     public boolean syncNote(String kind, NarrativeNoteSource.Note note) {
         if (learningPause.isPausedNote(note.createdBy(), NoteMentionCatchUp.noteTable(kind), note.id(),
                         note.createdAt(), note.occurredOn())) {
             return false; // mezo-rrjxe: written inside a pause - never embedded (nightly sweeps included)
+        }
+        if (atlas.singleStore()) {
+            return singleStore.sync(note.createdBy(), kind, note.id(), note.text(), note.occurredOn());
         }
         String capped = cap(note.text());
         Optional<MemoryEmbeddingEntity> live = memoryEmbeddingRepository.findByKindAndRefId(kind, note.id());
@@ -318,6 +350,28 @@ public class MemoryEmbeddingWriter {
      *  VECTOR only; the source row is never touched here. */
     @Transactional
     public void deleteNoteEmbedding(String kind, UUID refId) {
+        deleteSource(kind, refId);
+    }
+
+    /** The stored text of one user's notes of a kind, by source row: what {@link NoteEmbeddingCatchUp} compares the
+     *  live notes with. Two stores: the legacy row's capped content. Single store (5.2b): the first chunk of the
+     *  active memory, which is the same prefix ({@link #cap} and the chunker share one boundary rule). */
+    Map<UUID, String> storedNoteContent(UUID userId, String kind) {
+        if (atlas.singleStore()) {
+            return singleStore.firstChunks(userId, kind);
+        }
+        return memoryEmbeddingRepository.findRefContentByCreatedByAndKind(userId, kind).stream()
+                .collect(Collectors.toMap(MemoryEmbeddingRepository.RefContent::getRefId,
+                        MemoryEmbeddingRepository.RefContent::getContent));
+    }
+
+    private void deleteSource(String kind, UUID refId) {
+        if (atlas.singleStore()) {
+            // a row written before the switch goes too: while the table exists, a removal covers both stores
+            memoryEmbeddingRepository.findByKindAndRefId(kind, refId).ifPresent(memoryEmbeddingRepository::delete);
+            singleStore.delete(kind, refId);
+            return;
+        }
         memoryEmbeddingRepository.findByKindAndRefId(kind, refId)
                 .ifPresent(row -> deleteAndSuppress(row));
     }
@@ -340,6 +394,10 @@ public class MemoryEmbeddingWriter {
      * and decisions cannot be deleted at all.
      */
     private void upsert(UUID createdBy, String kind, UUID refId, String content, LocalDate occurredOn) {
+        if (atlas.singleStore()) {
+            singleStore.write(createdBy, kind, refId, content, occurredOn);
+            return;
+        }
         memoryEmbeddingRepository.findByKindAndRefIdIncludingDeleted(kind, refId)
                 .ifPresentOrElse(existing -> {
                     String capped = cap(content);
@@ -383,6 +441,16 @@ public class MemoryEmbeddingWriter {
         // catching it here cannot recover an aborted PG transaction. Callers log-and-continue.
         memoryEmbeddingRepository.saveAndFlush(entity);
         publishFreshProjection(entity, content);
+    }
+
+    /**
+     * Single store (5.2b): nothing is written to the legacy table, but what it still holds from before the switch is
+     * removed with its source, exactly as with two stores. A day's replaced or retired summaries, except {@code keep}.
+     */
+    private void retireLegacyDailySummaries(UUID userId, LocalDate day, UUID keep) {
+        memoryEmbeddingRepository.findByCreatedByAndKindAndOccurredOn(userId, MemoryEmbeddingEntity.KIND_DAILY_SUMMARY, day)
+                .stream().filter(row -> !row.getRefId().equals(keep))
+                .forEach(memoryEmbeddingRepository::delete); // @SQLDelete → soft delete
     }
 
     private void deleteAndSuppress(MemoryEmbeddingEntity row) {

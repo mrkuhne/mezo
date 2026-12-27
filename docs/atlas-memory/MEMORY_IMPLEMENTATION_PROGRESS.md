@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
-| Next slice | **5.2b — One write path** (`.485.39`): the legacy table stops being written, behind `single-store` (off until the owner says so, with fresh numbers and a backup) + phase review. Then 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
+| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path behind `single-store`, off) merged 2026-12-27, phase review part one put to the owner. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
+| Next slice | **5.3 — clean-up and the checks the 5.2b review asked for** (`.485.40`, its notes list them), during the soak. Then 5.2c + close-out (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). If the owner has said yes to the switch-on, do that first (fresh dump, then `MEZO_ATLAS_SINGLE_STORE=true` in `k8s/backend/deployment.yaml`, then the health check and `max(created_at)`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | Nothing now. Asked later, each with fresh numbers and a backup: switching on `single-store` (5.2b), deleting the 202 redundant Gemini vectors (phase review), dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
-| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`), **all 18 on**; env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
+| Waits on the owner | **Asked 2026-12-27 (phase review, part one):** (1) switching on `single-store`, with a fresh dump first; (2) deleting the 203 Gemini-generation rows of `memory_vector` after an export. Also his one command: `scripts/install-memory-watch-agent.sh` (`.485.45`; the session may not install a standing job on his Mac). Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
+| Switches in production | 19 Atlas switches (`mezo.companion.atlas.*`): **18 on, `single-store` off** (5.2b, no env line yet: the default is off); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -1004,3 +1004,96 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Follow-ups:** `.485.42` orphaned graph block · `.485.43` transactional chat tests run the recall's fallback ·
   `.485.44` no filtered-search test past the index frontier on `memory_vector` (all three for 5.3). Next slice:
   5.2b (`.485.39`).
+
+### 2026-12-27 · the outside watcher gets a reliable trigger · merge 734dbe79ae (mezo-r36n9.485.45)
+
+- **Checked first, as 5.2a asked:** `gh run list --workflow memory-watch.yml --event schedule` was still empty at
+  16:30 UTC, eleven hours after the workflow's first schedule and seven after it became hourly. GitHub's scheduler is
+  not usable as this repository's clock.
+- **What changed.** `scripts/memory-watch-dispatch.sh` asks GitHub to run the workflow (`dry_run=false`) unless a run
+  started in the last 50 minutes; the launchd agent `com.mezo.memory-watch` (template + `scripts/install-memory-watch-agent.sh`,
+  the shape of the database-backup agent) runs it hourly at :37 on the admin Mac, and on wake when the Mac slept. The
+  check itself still runs on GitHub, so an alert is opened by the workflow's bot (GitHub does not notify the owner
+  about what his own account opens) and the health token stays off the Mac. The workflow's cron stays as the second
+  line. Test `memory-watch-dispatch.test.sh` (stubbed `gh`, in the cheap gates); runbook §Memory health „Who starts it”.
+- **Not done: the agent is not installed.** The session's permission check refused the install on the owner's Mac (a
+  standing background job is his call). One command: `scripts/install-memory-watch-agent.sh`. Until it runs, the
+  outside alarm depends on GitHub's late schedule and on manual dispatches; the hourly in-server check and the morning
+  report are unaffected. `.485.45` stays open for that.
+- **Seen later the same day:** GitHub's schedule ran the watcher once, at 17:01 UTC (success), seven and a half
+  hours after the hourly schedule was merged: late, not never, so the Mac trigger stays the reliable line.
+
+### 2026-12-27 · 5.2b Egy írási út · merge __MERGE__ (mezo-r36n9.485.39)
+
+- **What changed.** New switch `mezo.companion.atlas.single-store` (`MEZO_ATLAS_SINGLE_STORE`, off in production).
+  With it on, `MemoryEmbeddingWriter` keeps its guards (learning pause, forgotten turn, blank text) and hands the
+  source to the new `SingleStoreMemoryWriter`, which only publishes the projection event: the memory is written to
+  `memory_item` + `memory_vector` by the step both paths have always ended with, and no `memory_embedding` row is
+  written or refreshed. The projection's own key `(source_kind, source_id, chunk_index)` + content hash carries
+  idempotency, edit detection and revive; its read-only twin `needsWrite` tells the note sweep whether a call would be
+  spent. The self-heals read the store that answers: `findUnembeddedTurnIds` (a turn with no item in any state),
+  `NoteEmbeddingCatchUp` (first chunk of the active item against the live note, through the writer; it no longer
+  touches the legacy repository, so the ArchUnit keeper list is one class). Off = the two-store write, unchanged.
+- **Eltérések a tervtől:**
+  - **Removals still reach the legacy table with the switch on.** The plan said „no `memory_embedding` row is written”
+    and „forget keeps deleting from both stores”. Read together: nothing is inserted or refreshed there, but a row left
+    from before the switch is removed when its source is deleted, its day replaced or retired
+    (`deleteSource`, `retireLegacyDailySummaries`), or its source forgotten. For the last one the forget gained a step,
+    only with the switch on: `ForgetPropagationQuery.dropLegacyRowsOfSuppressedSources`. Reason: with two stores a
+    forgotten chat turn's legacy row was never deleted (the legacy recall hid it by the visibility rule); with one
+    store nothing would ever touch it again, so the forgotten text would sit there until 5.2c. Effect on 5.2c: these
+    three go with the table.
+  - **No `legacy writes` signal in the health check.** 5.2c's gate („zero legacy writes”) is read from the table
+    itself (`max(created_at)` and the rows created after the switch-on); written into `.485.41`.
+  - **The switch is the record's last component, with the old-arity constructor kept** (`@ConstructorBinding` on the
+    canonical one): the 25 test constructors and every earlier eval row stay as they are and mean „off”. Both leave
+    with the switch in 5.2c.
+  - **No single-store twin of `MemoryEmbeddingPopulator`:** `MemoryItemPopulator` already is one (5.2a ported nine
+    classes to it). „The writer ITs run in both modes” is `MemoryEmbeddingWriterIT` (two stores, unchanged, still
+    green) beside the new `SingleStoreMemoryWriterIT`.
+  - The training sweep of the plan's list needed nothing: it writes mentions, not memories.
+  - **Known and accepted:** with one store a write that fails after the commit (a provider outage) is logged, not
+    thrown to the caller; the nightly `MemorySourceRepairService` and the turn self-heal repair it from `memory_item`,
+    and the health check reports a turn or summary that stayed without a memory. That is how the projection has
+    behaved since it became the store that answers (2026-09-17).
+  - **A per-source lock, added after the review.** With two stores the legacy row's unique key put two saves of one
+    new source in order; with one store the second save hit `uq_memory_item_owner_source` and its text was dropped
+    until the nightly repair. `MemoryProjectionWriter.upsert` now takes a transaction-scoped advisory lock on
+    `(source_kind, source_id)` (`MemoryItemRepository.lockSource`), only with the switch on.
+  - **What a forget leaves, unchanged by this slice:** a suppressed `memory_item` row keeps its text until account
+    deletion (forget-v2, `MEMORY_SECURITY_AND_PRIVACY.md`); it is hidden from every recall. The new forget step
+    removes the legacy copy, so with one store the text is held once, hidden, instead of twice.
+- **Independent review** (fresh context, most capable model): 0 Critical, 2 Important, both handled before the merge
+  (the lock above; the forget test and docs now say „not recallable”, not „stored nowhere”). The reviewer read the
+  switch-off path as unchanged. Deferred to 5.3 (notes on `.485.40`): the legacy drop keys on a suppressed item, so
+  it misses a legacy row whose source never got an item; switch-on tests for the listener flows, a provider failure
+  then heal, a forget during a write in flight, on-then-off; `character_reply` is not in the nightly source repair.
+- **Numbers.** Eval row `single-store` (19 rows now): **0 of 52 metrics differ from `phase-4`**, 73 scenarios / 537
+  probes both; the suite left 1 483 rows in `memory_embedding` on `phase-4` and **0** on `single-store` (new
+  `counts.legacyRows`, asserted in every row: rows with two stores, none with one). `SingleStoreMemoryWriterIT` 17
+  cases: every source kind written, written again (no call), edited (one call), removed, revived; the nightly note
+  sweep; a long text in chunks (one call per chunk); two saves of one new source at the same moment (12 rounds,
+  none collides; it fails without the lock, checked by removing it once). `SingleStoreForgetIT`: a forget of a turn whose turn, day and
+  week were written before the switch leaves no live legacy row and no recallable memory; it fails without the new
+  forget step (checked by removing it once). Full suite: 12 046 tests, 0 failures, 3 skipped
+  (on the code before the review fixes; the tests the fixes touch were run again after them).
+- **Switch:** `single-store` off in production; nothing flipped. Rollback of the slice: leave the switch off (or
+  revert the merge; no schema change).
+- **Follow-ups:** `.485.45` (install the watcher agent, the owner's one command). Next: the owner's answer to the
+  phase review below, then 5.3 (`.485.40`) during the soak.
+
+### 2026-12-27 · Phase-5 review, part one: the switch-on · (mezo-r36n9.485)
+
+- **Before → after.** Read path: three serving modes and two recalls → one (5.2a, 740 committed eval numbers, 0 moved).
+  Write path: two stores → one behind `single-store` (5.2b, 52 of 52 metrics equal, 0 legacy rows). Observation: none
+  → an hourly check with 15 signals, a status page, the morning report's section 8 and an outside watcher (5.1).
+- **The stored health checks of the phase** (2026-12-27 05:07 – 16:07 UTC, 12 checks): 0 red, 12 yellow, 0 fallbacks,
+  the probe answered every time. The one signal that fires is `recall_embed_slow` (1 751 ms at the median against a
+  500 ms limit): the first question after a pause still pays a cold connection. No chat question was asked since
+  5.2a, so the one read path has no live recall yet.
+- **Production now** (read-only counts): `memory_embedding` 301 rows, all live, last written 2026-12-26 01:20 UTC;
+  `memory_item` 325 (324 active); `memory_vector` 324 of the served generation (OpenAI), all ready, and 203 of the
+  old Gemini generation (202 ready) that nothing reads. The Mac holds today's database dump (00:28).
+- **Put to the owner:** (1) `MEZO_ATLAS_SINGLE_STORE=true` in `k8s/backend/deployment.yaml`, with a fresh dump first;
+  (2) delete the 203 Gemini-generation rows of `memory_vector` after an export to his machine. Neither done in this
+  session. The soak for 5.2c (14 days and 30 real recalls, zero fallbacks, zero legacy writes) starts at the switch-on.

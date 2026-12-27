@@ -75,6 +75,47 @@ public interface MemoryItemRepository extends JpaRepository<MemoryItemEntity, UU
     Optional<MemoryItemEntity> findByCreatedByAndSourceKindAndSourceIdAndChunkIndex(
             UUID createdBy, String sourceKind, UUID sourceId, int chunkIndex);
 
+    /**
+     * Atlas 5.2b (single-store): was this source ever written, in any state? A suppressed or soft-deleted item still
+     * counts (native, so {@code @SQLRestriction} does not hide it): a forgotten or deleted source is not "missing",
+     * and the nightly self-heal must not offer it again every night.
+     */
+    @Query(value = "select exists(select 1 from memory_item where created_by = :createdBy"
+            + " and source_kind = :sourceKind and source_id = :sourceId)", nativeQuery = true)
+    boolean sourceEverWritten(@Param("createdBy") UUID createdBy, @Param("sourceKind") String sourceKind,
+            @Param("sourceId") UUID sourceId);
+
+    /**
+     * Atlas 5.2b (single-store): one writer at a time per source, until the calling transaction ends. Two saves of a
+     * source that has no item yet have no row to lock, so the second would lose on {@code uq_memory_item_owner_source}
+     * and its text would be dropped; with this lock it waits and then updates the first one's item.
+     */
+    @Query(value = "select pg_advisory_xact_lock(hashtextextended('memory_source:' || :sourceKind || ':'"
+            + " || cast(:sourceId as text), 0))", nativeQuery = true)
+    void lockSource(@Param("sourceKind") String sourceKind, @Param("sourceId") UUID sourceId);
+
+    /** Atlas 5.2b: the sources of a kind that are active on one day (the daily summary's replace-by-day). */
+    @Query("select distinct i.sourceId from MemoryItemEntity i where i.createdBy = :createdBy"
+            + " and i.sourceKind = :sourceKind and i.occurredOn = :occurredOn and i.state = 'active'")
+    List<UUID> findActiveSourceIdsOn(@Param("createdBy") UUID createdBy, @Param("sourceKind") String sourceKind,
+            @Param("occurredOn") java.time.LocalDate occurredOn);
+
+    /** Atlas 5.2b: who owns a source. A delete event carries the source id only; ids are random, so the kind and
+     *  the id name one owner (or none, when nothing was written yet). */
+    @Query("select distinct i.createdBy from MemoryItemEntity i where i.sourceKind = :sourceKind and i.sourceId = :sourceId")
+    List<UUID> findOwnersOfSource(@Param("sourceKind") String sourceKind, @Param("sourceId") UUID sourceId);
+
+    /** Atlas 5.2b: source id + first chunk of one user's active items of a kind: what the nightly note sweep
+     *  compares with the live source text. A projection, so no row drags its other columns through the sweep. */
+    interface SourceContent {
+        UUID getSourceId();
+        String getContent();
+    }
+
+    @Query("select i.sourceId as sourceId, i.content as content from MemoryItemEntity i where i.createdBy = :createdBy"
+            + " and i.sourceKind = :sourceKind and i.chunkIndex = 0 and i.state = 'active'")
+    List<SourceContent> findActiveFirstChunks(@Param("createdBy") UUID createdBy, @Param("sourceKind") String sourceKind);
+
     @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
     @Query("select i from MemoryItemEntity i where i.createdBy = :createdBy and i.sourceKind = :sourceKind and i.sourceId = :sourceId order by i.chunkIndex")
     List<MemoryItemEntity> findSourceForUpdate(UUID createdBy, String sourceKind, UUID sourceId);

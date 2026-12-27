@@ -62,7 +62,7 @@ phase (the phase plan). Everything here was set by him on 2026-12-14; do not re-
 | | 4.4 Gyorsítás + reranker | `.485.15` | lexical timeout fix, adaptive depth, reranker only if eval proves gain |
 | 5 Éles működés | 5.1 Megfigyelés | `.485.16` | hourly memory health check, status endpoint, outside watcher (done 2026-12-27) |
 | | 5.2a Egy olvasási út | `.485.17` | remove OLD/SHADOW serving and the legacy recall, no switch (done 2026-12-27) |
-| | 5.2b Egy írási út | `.485.39` | writes behind `single-store`; then the phase review |
+| | 5.2b Egy írási út | `.485.39` | writes behind `single-store` (merged 2026-12-27, off in production until the owner's OK at the phase review) |
 | | 5.3 Rendrakás | `.485.40` | residual fixes during the soak |
 | | 5.2c + zárás | `.485.41` | drop `memory_embedding` after the soak, paid run 3, final report |
 
@@ -239,4 +239,14 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
   sets 200 (5.2a).
 - A positional settings record that loses a component breaks every test constructor by one `null`: count the
   arguments (`CompanionProperties`, `MemoryPlatformProperties`) (5.2a).
+- The eval's baseline check is a ratchet (no metric worse), not equality. „Row X equals row Y” is proven by comparing
+  `target/atlas-eval/<row>/report.json` → `baselineShape` with row Y of `baseline.json`, key by key (5.2b).
+- A new Atlas switch goes LAST in `AtlasMemoryProperties`, with the old-arity constructor kept beside the canonical one
+  (`@ConstructorBinding`): the 25 test constructors stay as they are and mean „off” (5.2b; both go in 5.2c).
+- With `single-store` on the after-commit projection is the only write: a `@Transactional` test stores nothing, and a
+  source deleted before its first write has no owner to suppress (the listener's re-check and the nightly orphan sweep
+  cover it) (5.2b).
+- GitHub's scheduler is not a clock for this repository: the outside memory watcher is started hourly by the launchd
+  agent `com.mezo.memory-watch` on the admin Mac (`scripts/install-memory-watch-agent.sh`); check
+  `gh run list --workflow memory-watch.yml --limit 3` for a run in the last two hours (`.485.45`).
 - Add new traps here (short, one line each) when a slice pays for one.

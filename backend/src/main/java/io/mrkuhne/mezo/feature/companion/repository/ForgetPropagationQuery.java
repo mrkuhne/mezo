@@ -116,6 +116,17 @@ public class ForgetPropagationQuery {
                 + " and period_start = :start", parameters);
     }
 
+    /**
+     * Atlas 5.2b (single-store): the legacy rows of every source whose memory is suppressed are removed for good; how
+     * many. With one store nothing refreshes or hides a legacy row any more, so a forgotten turn written before the
+     * switch would keep its text there until the table is dropped (5.2c). Run after the suppression step of a forget.
+     */
+    public int dropLegacyRowsOfSuppressedSources(UUID owner) {
+        return jdbc.update("delete from memory_embedding e using memory_item i where e.created_by = :owner"
+                + " and i.created_by = :owner and i.source_kind = e.kind and i.source_id = e.ref_id"
+                + " and i.chunk_index = 0 and i.state = 'suppressed'", new MapSqlParameterSource("owner", owner));
+    }
+
     /** Stores the embedding of the {@code fact_text} veto with {@code vetoKey}; returns whether a row took it. */
     public boolean storeVetoVector(UUID owner, String vetoKey, float[] vector, String version) {
         return jdbc.update("update memory_forget_veto set embedding = cast(:v as vector), embedding_version = :version"

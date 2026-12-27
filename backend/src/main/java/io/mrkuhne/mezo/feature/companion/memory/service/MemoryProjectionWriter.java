@@ -52,6 +52,10 @@ public class MemoryProjectionWriter {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MemoryItemEntity upsert(ProjectionCommand command, float[] embedding) {
+        if (atlas.singleStore()) {
+            // with two stores the legacy row's unique key put two saves of one new source in order; here this does
+            itemRepository.lockSource(command.sourceKind(), command.sourceId());
+        }
         var existingSource = itemRepository.findSourceForUpdate(command.userId(), command.sourceKind(), command.sourceId());
         if (existingSource.stream().anyMatch(item -> item.getProvenance().userSuppressed())) {
             return existingSource.getFirst();
@@ -90,15 +94,8 @@ public class MemoryProjectionWriter {
                 .findByCreatedByAndSourceKindAndSourceIdAndChunkIndex(
                         command.userId(), command.sourceKind(), command.sourceId(), chunkIndex)
                 .orElseGet(MemoryItemEntity::new);
-        var currentVector = item.getId() == null ? null : vectorRepository
-                .findByOwnerItemAndVersionIncludingDeleted(
-                        command.userId(), item.getId(), properties.servingEmbeddingVersion())
-                .orElse(null);
-        if (contentHash.equals(item.getContentHash())
-                && currentVector != null
-                && contentHash.equals(currentVector.getEmbeddedContentHash())
-                && !currentVector.isDeleted()
-                && MemoryVectorEntity.STATUS_READY.equals(currentVector.getStatus())) {
+        var currentVector = servingVector(item);
+        if (current(item, currentVector, contentHash)) {
             return item;
         }
 
@@ -146,6 +143,56 @@ public class MemoryProjectionWriter {
         vector.setDeleted(false);
         vectorRepository.saveAndFlush(vector);
         return item;
+    }
+
+    private MemoryVectorEntity servingVector(MemoryItemEntity item) {
+        return item.getId() == null ? null : vectorRepository
+                .findByOwnerItemAndVersionIncludingDeleted(
+                        item.getCreatedBy(), item.getId(), properties.servingEmbeddingVersion())
+                .orElse(null);
+    }
+
+    /** One chunk needs no write: the same text, and a live ready vector of the serving generation made from it. */
+    private static boolean current(MemoryItemEntity item, MemoryVectorEntity vector, String contentHash) {
+        return contentHash.equals(item.getContentHash())
+                && vector != null
+                && contentHash.equals(vector.getEmbeddedContentHash())
+                && !vector.isDeleted()
+                && MemoryVectorEntity.STATUS_READY.equals(vector.getStatus());
+    }
+
+    /**
+     * Atlas 5.2b (single-store): would {@link #upsert} write anything for this source? The same rules, read-only:
+     * never for a source the owner suppressed or a forgotten turn; otherwise yes when a chunk is new, changed, has no
+     * live vector, or a chunk past the new end is still active. The note sweep charges its nightly budget by this
+     * answer, so an unchanged note costs nothing.
+     */
+    @Transactional(readOnly = true)
+    public boolean needsWrite(ProjectionCommand command) {
+        var existing = itemRepository.findByCreatedByAndSourceKindAndSourceIdOrderByChunkIndex(
+                command.userId(), command.sourceKind(), command.sourceId());
+        if (existing.stream().anyMatch(item -> item.getProvenance().userSuppressed())) {
+            return false;
+        }
+        if (atlas.forgetV2() && "chat_turn".equals(command.sourceKind())
+                && sourceQuery.chatTurnHidden(command.userId(), command.sourceId())) {
+            return false;
+        }
+        int max = companionProperties.embedding().embedMaxChars();
+        int chunkIndex = 0;
+        for (int offset = 0; offset < command.content().length(); chunkIndex++) {
+            int end = MemoryChunkText.end(command.content(), offset, max);
+            String contentHash = sha256(command.content().substring(offset, end));
+            offset = end;
+            int index = chunkIndex;
+            var item = existing.stream().filter(candidate -> candidate.getChunkIndex() == index).findFirst();
+            if (item.isEmpty() || !current(item.get(), servingVector(item.get()), contentHash)) {
+                return true;
+            }
+        }
+        int chunks = chunkIndex;
+        return existing.stream().anyMatch(item -> item.getChunkIndex() >= chunks
+                && !MemoryItemEntity.STATE_SUPPRESSED.equals(item.getState()));
     }
 
     /** Atlas 1.3 (forget-v2): the after-commit re-check of a chat_turn projection. A forget that commits while the

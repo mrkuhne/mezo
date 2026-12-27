@@ -61,6 +61,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         return SWITCH_SET;
     }
 
+    /** A row whose switch must not move any number names the row it has to EQUAL (the baseline check alone is a
+     *  ratchet: it only refuses a worse value). Null: no such claim. */
+    protected String mustEqualRow() {
+        return null;
+    }
+
     protected AtlasMemoryProperties expectedSwitches() {
         return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, 0.65, false, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
                 AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
@@ -117,6 +123,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         // Atlas 4.4: how much graph the suite holds at all — a graph on/off comparison says nothing without links
         counts.put("graphNodes", jdbc.queryForObject("select count(*) from knowledge_node", Long.class));
         counts.put("graphEdges", jdbc.queryForObject("select count(*) from knowledge_edge", Long.class));
+        // Atlas 5.2b: every scenario writes its memories through the real pipeline, so the legacy table's row count
+        // says which write path ran: rows with two stores, none at all with single-store
+        long legacyRows = jdbc.queryForObject("select count(*) from memory_embedding", Long.class);
+        counts.put("legacyRows", legacyRows);
+        assertThat(legacyRows == 0).as("memory_embedding rows written by the suite: " + legacyRows)
+                .isEqualTo(switches.singleStore());
         AtlasBaseline.write(report, switchSet, counts, Path.of("target", "atlas-eval", switchSet));
         AtlasBaseline.writeObservations(observations, Path.of("target", "atlas-eval", switchSet));
 
@@ -124,6 +136,10 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         assertThat(committed).as("baseline.json row " + switchSet).isNotEmpty();
         assertThat(AtlasBaseline.regressions(report, committed)).as("Atlas ratchet vs baseline.json").isEmpty();
         assertThat(llm.maxRelationCallsPerTurn()).as("relation calls per turn").isLessThanOrEqualTo(1);
+        if (mustEqualRow() != null) {
+            assertThat(AtlasBaseline.directional(report)).as("row " + switchSet + " equals row " + mustEqualRow())
+                    .isEqualTo(AtlasBaseline.load().get(mustEqualRow()));
+        }
     }
 
     @TestConfiguration

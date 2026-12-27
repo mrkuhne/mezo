@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.config;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.ConstructorBinding;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
@@ -74,7 +75,34 @@ public record AtlasMemoryProperties(
         /** 3.3 — the bounds of the „Nemrég változott” lines (read only with change-history). */
         @DefaultValue HistoryBudget historyBudget,
         /** 4.1 — the request's budgets (read only with context-budget). */
-        @DefaultValue ContextLimits contextLimits) {
+        @DefaultValue ContextLimits contextLimits,
+        /** 5.2b — a memory is written straight to {@code memory_item} + {@code memory_vector}; the legacy table
+         *  {@code memory_embedding} gets no new row. Last component on purpose: see the second constructor. */
+        boolean singleStore) {
+
+    @ConstructorBinding
+    public AtlasMemoryProperties {
+    }
+
+    /**
+     * The shape before {@code single-store} (5.2b), with the switch off: every caller written before it keeps
+     * compiling and keeps meaning what it meant. Goes with the switch in 5.2c.
+     */
+    public AtlasMemoryProperties(
+            boolean currentRule, boolean supersedeOnCorrection, boolean forgetV2, boolean trustFence,
+            boolean userOnlyEvidence, boolean toolParity, boolean structuredExtraction, boolean decisionEngine,
+            boolean durableJobs, boolean autoLearn, boolean explicitRemember, boolean userModel,
+            boolean backgroundSynthesis, boolean changeHistory, boolean contextBudget, boolean queryIntent,
+            boolean sensitivityGate, boolean fastRecall, double forgetVetoSimilarity, double decisionSameSimilarity,
+            double decisionAmbiguousSimilarity, double vetoNearSimilarity, boolean vetoConflictGuard,
+            UserModelBudget userModelBudget, SynthesisBudget synthesisBudget, HistoryBudget historyBudget,
+            ContextLimits contextLimits) {
+        this(currentRule, supersedeOnCorrection, forgetV2, trustFence, userOnlyEvidence, toolParity,
+                structuredExtraction, decisionEngine, durableJobs, autoLearn, explicitRemember, userModel,
+                backgroundSynthesis, changeHistory, contextBudget, queryIntent, sensitivityGate, fastRecall,
+                forgetVetoSimilarity, decisionSameSimilarity, decisionAmbiguousSimilarity, vetoNearSimilarity,
+                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false);
+    }
 
     /**
      * 4.1 budgets, in characters (about 3 per token). An ordinary question gets at most {@code recallItems} memories,
