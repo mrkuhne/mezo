@@ -52,9 +52,9 @@ struct PAccountSheet: View {
             }
             PCTray {
                 PCSwitchRow("Új kinézet",
-                            line: newLook ? "Az új arculat látszik. Ami még nincs átépítve, a régi alakjában nyílik."
-                                          : "Az Atlas készülő új arculata. Bármikor visszakapcsolhatod.",
-                            hint: "Az Atlas új arculata. Kikapcsolva minden a megszokott.",
+                            line: newLook ? "Ez az Atlas végleges arculata."
+                                          : "A régi kinézet látszik. Hamarosan megszűnik.",
+                            hint: "Az Atlas végleges arculata. Kikapcsolva a régi kinézet látszik.",
                             isOn: Binding(get: { newLook }, set: { PCLook.set($0) }))
             }
             HStack {

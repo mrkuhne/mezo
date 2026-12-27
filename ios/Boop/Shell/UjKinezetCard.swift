@@ -14,9 +14,9 @@ struct UjKinezetCard: View {
                     Text("Új kinézet").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
                 }
                 .tint(VK.alvas)
-                .accessibilityHint("Az Atlas új arculata. Kikapcsolva minden a megszokott.")
-                Text(stored ? "Az új arculat látszik. Ami még nincs átépítve, a régi alakjában nyílik."
-                            : "Az Atlas készülő új arculata. Bármikor visszakapcsolhatod.")
+                .accessibilityHint("Az Atlas végleges arculata. Kikapcsolva a régi kinézet látszik.")
+                Text(stored ? "Ez az Atlas végleges arculata."
+                            : "A régi kinézet látszik. Hamarosan megszűnik.")
                     .font(.footnote).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true)
             }
         }

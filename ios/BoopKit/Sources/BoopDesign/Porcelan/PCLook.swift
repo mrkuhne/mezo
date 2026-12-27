@@ -1,9 +1,10 @@
 import Foundation
 
-/// **The switch of the Atlas · Porcelán look** (owner, 2026-12-18, #264: „Kapcsolóval"). A stored setting, off by
-/// default: off is the shipping app exactly, on shows the Porcelán shell, its rebuilt pages, the clay icons and the
-/// character wherever they were placed. One row in Settings flips it (`UjKinezetCard`); `-porcelan YES` as a launch
-/// argument does the same for a still or a test.
+/// **The switch of the Atlas · Porcelán look** (owner, 2026-12-18, #264: „Kapcsolóval"). A stored setting: on shows
+/// the Porcelán shell, its rebuilt pages, the clay icons and the character wherever they were placed; off is the old
+/// look. **On by default since the Zárás** (owner, 2026-12-27: „mehet az alap az új egyből"): `adoptDefault` stores
+/// on once at the first launch, and the row in Settings still flips it back until the old look is removed.
+/// `-porcelan YES|NO` as a launch argument wins over the stored value, for a still or a test.
 ///
 /// Everything that belongs to the new look asks here, the kit's own pieces included (`PCIconSet`, `PCFigure`, the
 /// `scene:` of the old frames), so a screen that is not rebuilt yet needs no branch of its own.
@@ -12,8 +13,21 @@ public enum PCLook {
     /// Read on every body pass of every icon, so it is cached; `set` is the only writer and runs on the main actor.
     nonisolated(unsafe) public private(set) static var on = read(.standard)
 
-    /// The stored choice; nothing stored = off (the shipping look).
+    /// The stored choice; nothing stored = off (`adoptDefault` stores on before anything reads it).
     public static func read(_ defaults: UserDefaults) -> Bool { defaults.bool(forKey: key) }
+
+    /// Marks that the new look was made the default on this install.
+    public static let adoptedKey = "porcelanDefaultOn"
+
+    /// Zárás Z6 (`mezo-r36n9.421.76`): the new look becomes the default, once per install. Whatever was stored
+    /// before (nothing, or an old „off"), the next launch shows the new look; a switch-off after that sticks,
+    /// because the marker is already there. Call it before anything reads `on`.
+    public static func adoptDefault(_ defaults: UserDefaults = .standard) {
+        guard !defaults.bool(forKey: adoptedKey) else { return }
+        defaults.set(true, forKey: adoptedKey)
+        defaults.set(true, forKey: key)
+        if defaults === UserDefaults.standard { on = read(.standard) }
+    }
 
     /// Stores the choice and applies it at once. The shell rebuilds itself from the stored value (`ShellFace`).
     /// The cached value is read back, never assumed: under a `-porcelan` launch argument (which wins over the stored

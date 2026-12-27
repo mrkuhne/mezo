@@ -269,12 +269,17 @@ struct PorcelanShell: View {
             NapView(initialRoom: entry.hue, onHome: pop)
                 .environment(\.roomEntry, entry)
                 .environment(\.closeRoom, pop)
+                // no path shows the old four-tab Edzés page: a training room that is pushed wears the tab's face
+                .environment(\.edzesVilagos, entry.hue == .mozgas)
         }
     }
 
     /// A room a page asks for. The plain food room is the Étel main page here.
     private func openRoom(_ e: RoomEntry) {
-        if e.hue == .fuel, e.sub == nil, e.tab == nil { select(.etel) } else { open(.room(e, over: nil)) }
+        switch PorcelanRoomRoute.target(e) {
+        case .tab(let t): select(t)
+        case .push: open(.room(e, over: nil))
+        }
     }
 
     /// The screen one of the chat's cards points to (the server's closed list of names).

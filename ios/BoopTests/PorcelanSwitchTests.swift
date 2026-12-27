@@ -6,13 +6,48 @@ import BoopDesign
 /// The „Új kinézet" switch (owner 2026-12-18, #264): off is the shipping app exactly. These pin the three doors the
 /// new look's pictures come through; the look is passed in, so no test flips the app-wide value under another one.
 struct PorcelanSwitchTests {
-    @Test func nothingStoredMeansTheShippingLook() throws {
+    /// What is really stored under a key. The test host runs with `-porcelan NO` (the scheme's test arguments keep the
+    /// old screens' tests on the old look), and a launch argument answers `bool(forKey:)` for every suite.
+    private func stored(_ name: String, _ key: String = PCLook.key) -> Bool? {
+        UserDefaults.standard.persistentDomain(forName: name)?[key] as? Bool
+    }
+    private func scratch() throws -> (UserDefaults, String) {
         let name = "porcelan-switch-\(UUID().uuidString)"
-        let fresh = try #require(UserDefaults(suiteName: name))
+        return (try #require(UserDefaults(suiteName: name)), name)
+    }
+
+    @Test func nothingIsStoredUntilSomethingWritesIt() throws {
+        let (fresh, name) = try scratch()
         defer { fresh.removePersistentDomain(forName: name) }
-        #expect(PCLook.read(fresh) == false)
+        #expect(stored(name) == nil)
         fresh.set(true, forKey: PCLook.key)
-        #expect(PCLook.read(fresh))
+        #expect(stored(name) == true)
+    }
+
+    // Zárás Z6: the new look is the default, once per install; the row still switches back and that sticks.
+    @Test func aCleanInstallOpensInTheNewLook() throws {
+        let (fresh, name) = try scratch()
+        defer { fresh.removePersistentDomain(forName: name) }
+        PCLook.adoptDefault(fresh)
+        #expect(stored(name) == true)
+        #expect(stored(name, PCLook.adoptedKey) == true)
+    }
+
+    @Test func anOldStoredOffIsTurnedOnOnce() throws {
+        let (old, name) = try scratch()
+        defer { old.removePersistentDomain(forName: name) }
+        old.set(false, forKey: PCLook.key)   // he tried the new look before the Zárás and switched back
+        PCLook.adoptDefault(old)
+        #expect(stored(name) == true)
+    }
+
+    @Test func aSwitchOffAfterTheDefaultSticks() throws {
+        let (d, name) = try scratch()
+        defer { d.removePersistentDomain(forName: name) }
+        PCLook.adoptDefault(d)
+        d.set(false, forKey: PCLook.key)     // the row in Settings
+        PCLook.adoptDefault(d)               // the next launch
+        #expect(stored(name) == false)
     }
 
     @Test func theClayIconsShowOnlyWithTheNewLook() {
