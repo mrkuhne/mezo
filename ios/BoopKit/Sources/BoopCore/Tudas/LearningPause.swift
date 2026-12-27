@@ -90,14 +90,18 @@ public final class LearningPauseStore {
     }
     /// Bumped when a timed pause runs out, so views reading `isPaused` re-render (the clock alone is not observed).
     public private(set) var expiredTick = 0
-    @ObservationIgnored private var expiryTask: Task<Void, Never>?
+    /// The pending wait for a timed pause's end; readable inside the module so a test can await the expiry handling.
+    @ObservationIgnored private(set) var expiryTask: Task<Void, Never>?
     public private(set) var busy = false
     public private(set) var error: String?
     @ObservationIgnored private let client: LearningPauseClient?
     @ObservationIgnored private let clock: @Sendable () -> Date
 
-    public init(client: LearningPauseClient?, clock: @escaping @Sendable () -> Date = { Date() }) {
-        self.client = client; self.clock = clock
+    @ObservationIgnored private let sleep: @Sendable (Duration) async throws -> Void
+
+    public init(client: LearningPauseClient?, clock: @escaping @Sendable () -> Date = { Date() },
+                sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }) {
+        self.client = client; self.clock = clock; self.sleep = sleep
     }
 
     public var isPaused: Bool { _ = expiredTick; return state.isPaused(now: clock()) }
@@ -108,8 +112,8 @@ public final class LearningPauseStore {
         guard state.paused, let end = state.plannedEndAt else { return }
         let wait = end.timeIntervalSince(clock())
         guard wait > 0 else { return }
-        expiryTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(wait + 1))
+        expiryTask = Task { [weak self, sleep] in
+            try? await sleep(.seconds(wait + 1))
             guard !Task.isCancelled, let self else { return }
             self.expiredTick += 1
             await self.load()
