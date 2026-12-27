@@ -7,6 +7,7 @@ struct BoopApp: App {
     @State private var session = Session()
     @UIApplicationDelegateAdaptor(BoopAppDelegate.self) private var appDelegate
     init() {
+        PCLook.adoptDefault()           // the new look is the default (Zárás Z6); before anything reads the switch
         Lagy.registerFonts()
         ReminderPresenter.install()     // the bedtime reminder also shows while Boop is open
         KeyboardDismiss.install()       // a tap outside the text closes the keyboard, on every screen

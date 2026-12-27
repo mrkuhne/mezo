@@ -2,7 +2,8 @@
 
 > bd `mezo-r36n9.421.76` (preparation) · epic `mezo-r36n9.421` · skill `/atepites` §10 · map row **Z**.
 > **For agentic workers:** run inline (`superpowers:executing-plans`), step by step, one bd child issue per step.
-> **Status: waiting for the owner's own typed OK in the preparing session.** Until then nothing in the app changes.
+> **Status: approved by the owner on 2026-12-27**, in his own typed words in the preparing session: „jóváhagyom. mehet
+> az alap az új egyből, régit töröljük most tuti nem kell, a régi kinézettel mehetnek az ajánlások”. Running.
 
 **Goal.** Atlas · Porcelán becomes the default look, then the only look: the old faces of the 41 rebuilt areas and the
 old-kit parts nothing uses any more are deleted, so a change lands in one screen again instead of two.
@@ -62,15 +63,18 @@ What the steps' own tests do not exercise and is most likely to bite him:
 5. **Test and review launches** (`-porcelan NO`, `-preview…` arguments in `ios/scripts/` and in the stills scripts)
    that ask for a page that was deleted. Each area step greps the scripts for the arguments it removes.
 
-## Decisions this plan waits for
+## The owner's decisions (2026-12-27)
 
-| # | Decision | Options | Plan as written |
+| # | Decision | Options | His choice |
 |---|---|---|---|
-| a | When the new look becomes the default | right after the gap fixes · later, on his word | right after the gap fixes |
-| b | When the old look is removed | at once · after a trial period he names | after 7 days of daily use, on one word from him |
-| c | The old Új blokk page and the other pages that open only with the Rutin off | removed with the old look · kept without a door · rebuilt | removed with the old look |
+| a | When the new look becomes the default | right after the gap fixes · later, on his word | **at once** („mehet az alap az új egyből") |
+| b | When the old look is removed | at once · after a trial period he names | **at once, no trial period** („régit töröljük most tuti nem kell") |
+| c | The old Új blokk page and the other pages that open only with the Rutin off | removed with the old look · kept without a door · rebuilt | **removed with the old look** („a régi kinézettel mehetnek") |
 
-Variant notes are marked **(b)** and **(c)** in the steps.
+The steps below still carry the variant notes **(b)** and **(c)** as they were written before his answer; the rows
+above say which variant runs. **Order as run:** because he asked for the default at once, Z1 (the routing bug) and
+Z6 (the default) go first, in one merge, then Z2–Z5, then the lock and the areas. The widget run (row 31) and the
+Emlékeztetők run (row 32) were both merged before the execution began, so Z21b and Z22 do not wait for anything.
 
 ## Phase A — close the gaps (behind the switch; switch off stays today's app)
 
