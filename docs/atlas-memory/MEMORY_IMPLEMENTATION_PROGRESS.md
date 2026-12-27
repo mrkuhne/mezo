@@ -986,7 +986,10 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     budget on the slower runner (`Memory retriever dense timed out`), so the turn carried no memory. Every chat test
     recalls through the unified path now, so the shared test settings give the retrievers 5 s; the one class that
     tests the deadline itself (`MemoryContextServiceIT`) keeps 200 ms. Production's budget is unchanged. Fixed in a
-    third small merge, within the hour.
+    third small merge (`38254356c6`). **That fix was mine and incomplete:** the next cloud run failed on
+    `EvalProductionArmTest`, the guard that every shared test setting is either undone or knowingly kept by the eval's
+    production arm; I had not rerun it. Fourth small merge: the production arm keeps the real 200 ms. Main was red
+    from 12:55 to the fix's green run; no production code involved.
   - From the review (one fresh pass, 0 critical / 1 important, handled): the SQL guard also sees JPQL by entity name
     and a schema prefix; the keeper list of the ArchUnit rule is two classes; a whole-turn test proves the facts
     appear exactly once when the recall fails; a false javadoc and stale comments corrected.

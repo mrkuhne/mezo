@@ -44,7 +44,9 @@ public final class EvalProductionArm {
         "mezo.feature.team-chat.enabled", "false",
         "mezo.proactive.advice-card.enabled", "false",
         "mezo.character.council-debate.cross-talk", "false",
-        "mezo.character.szakertok.min-covered-days", "4");
+        "mezo.character.szakertok.min-covered-days", "4",
+        // the ITs give the retrievers 5 s so a slow runner cannot time them out; the production arm keeps the real budget
+        "mezo.companion.memory-platform.execution.retriever-timeout-ms", "200");
 
     /** Deployment entries without a {@code ${NAME}} placeholder in {@code application.yml}, and the key each binds. */
     static final Map<String, String> BOUND_BY_NAME = Map.of(
