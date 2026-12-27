@@ -4,13 +4,18 @@ import io.mrkuhne.mezo.api.dto.MessageResponse;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.api.dto.StreamError;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
+import io.mrkuhne.mezo.feature.character.repository.CharacterClaimRepository;
 import io.mrkuhne.mezo.feature.companion.eval.AreaCases;
 import io.mrkuhne.mezo.feature.companion.eval.EvalCase;
 import io.mrkuhne.mezo.feature.companion.eval.ModelCompareItem;
+import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatStreamService;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
+import io.mrkuhne.mezo.feature.companion.service.FastPathClassifier;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
+import io.mrkuhne.mezo.support.populator.CharacterReplyPopulator;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -30,19 +35,35 @@ import org.springframework.http.codec.ServerSentEvent;
  * each into an item of its own from the same run.
  *
  * <p>Case input: {@code {"message": "...", "mustMention": ["a|b", ...]}}; {@code mustMention} is optional, each entry
- * a set of alternatives joined by {@code |}.
+ * a set of alternatives joined by {@code |}. {@code why} records the arithmetic behind the expectation, for checking.
+ *
+ * <p>Mutation {@code expertClaims}: each string of {@code input.claims} (at most three) becomes an active finding of an
+ * expert about the user. The personas have none, so without it the council attribution step never runs.
+ *
+ * <p>{@link #CLASSIFY} is also a function of its own: the labelled cases call
+ * {@link FastPathClassifier#effectiveMode} the way {@code ChatService#modeFor} does (no chosen mode, no attachment);
+ * the output is the resolved mode and {@code expected} is that mode's name.
  */
 public class ChatCases implements AreaCases {
 
     public static final String STREAM = "companion_chat/stream";
+    public static final String CLASSIFY = "chat_fast_path/classify";
 
     private final ChatStreamService stream;
     private final AiConversationPopulator conversations;
     private final AiMessageRepository messages;
     private final ContextSnapshotAssembler snapshot;
 
+    private final FastPathClassifier fastPath;
+    private final CharacterReplyPopulator character;
+    private final CharacterClaimRepository claims;
+
     public ChatCases(ChatStreamService stream, AiConversationPopulator conversations, AiMessageRepository messages,
-                     ContextSnapshotAssembler snapshot) {
+                     ContextSnapshotAssembler snapshot, FastPathClassifier fastPath, CharacterReplyPopulator character,
+                     CharacterClaimRepository claims) {
+        this.fastPath = fastPath;
+        this.character = character;
+        this.claims = claims;
         this.stream = stream;
         this.conversations = conversations;
         this.messages = messages;
@@ -56,18 +77,37 @@ public class ChatCases implements AreaCases {
 
     @Override
     public Set<String> features() {
-        return Set.of(STREAM);
+        return Set.of(STREAM, CLASSIFY);
     }
 
     @Override
     public Set<String> stages() {
         return Set.of("companion_chat/answer", "companion_chat/conversation_plan", "companion_chat/follow_ups",
-            "companion_chat/answer_attribution", "companion_chat/council_attribution", "chat_fast_path/classify");
+            "companion_chat/answer_attribution", "companion_chat/council_attribution", CLASSIFY);
+    }
+
+    @Override
+    public void prepare(EvalCase c, UUID user) {
+        if ("expertClaims".equals(c.input().get("mutation")) && c.input().get("claims") instanceof List<?> texts) {
+            for (Object text : texts) {
+                CharacterClaimEntity claim = character.claim(user);
+                claim.setText(String.valueOf(text));
+                claims.saveAndFlush(claim);
+            }
+        }
+    }
+
+    @Override
+    public Boolean right(EvalCase c, Object output) {
+        return CLASSIFY.equals(c.feature()) && c.expected() != null ? c.expected().asString().equals(output) : null;
     }
 
     @Override
     public Object run(EvalCase c, UUID user) {
         String message = String.valueOf(c.input().get("message"));
+        if (CLASSIFY.equals(c.feature())) {
+            return fastPath.effectiveMode(message, AnswerMode.ADAPTIVE).name();
+        }
         UUID conversation = conversations.conversation(user).getId();
         // mode left unset: the classifier and the adaptive path decide, exactly like the phone's turn
         List<ServerSentEvent<Object>> events = stream
