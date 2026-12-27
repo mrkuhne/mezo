@@ -532,10 +532,6 @@ struct BoopTabView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func streaming(_ text: String) -> some View {
-        ChatRichText(text: text, cursor: true)
-    }
-
     // MARK: - Asking
 
     private var micAvailable: Bool { ritmus.map { $0.voiceInputAvailable($0.recorder) } ?? false }

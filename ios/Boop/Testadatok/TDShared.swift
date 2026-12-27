@@ -47,22 +47,6 @@ func tdTempo(of draft: EvadDraft) -> TDTempo? {
     return TDTempo.allCases.first { t in t.rate(trajectory: draft.trajectory).map { abs($0 - rate) < 0.001 } ?? false }
 }
 
-/// The steps of the guided setup in order: from `first` (1, or 4 for a new user after onboarding), without Tempó for
-/// Tartás. Back is possible to any earlier step on the path, never before `first`.
-struct TDWizardPath: Equatable {
-    let first: Int
-    let maintain: Bool
-    var steps: [Int] { (first...8).filter { !(maintain && $0 == 6) } }
-    func next(after s: Int) -> Int? { steps.first { $0 > s } }
-    func back(from s: Int) -> Int? { steps.last { $0 < s } }
-    /// 1-based position on the path and the path's length (the progress dots).
-    func position(of s: Int) -> (index: Int, count: Int) {
-        ((steps.firstIndex(of: s) ?? 0) + 1, steps.count)
-    }
-    /// A step that is not on the path (Tempó after switching to Tartás) lands on the next one.
-    func landing(_ s: Int) -> Int { steps.contains(s) ? s : (next(after: s) ?? steps.last ?? 8) }
-}
-
 /// The once-only nudge for an existing user without a goal or an activity level: shown until he answers it, per account.
 enum TDNudge {
     static func key(_ user: UUID) -> String { "testadatok.nudge.done.\(user.uuidString)" }
@@ -186,41 +170,7 @@ extension TDDayKind {
     }
 }
 
-func tdStatusColor(_ status: String) -> Color {
-    switch status {
-    case "updated": VK.regen
-    case "stable": VK.regen2
-    case "holding": VK.terheles
-    default: VK.ink3
-    }
-}
-
 // MARK: - Shared pieces
-
-/// A sub-page's top: back, title, the eyebrow.
-struct TDPageHead: View {
-    let title: String
-    var eyebrow: String? = nil
-    let onBack: () -> Void
-    var body: some View { VKPageHead(title, line: eyebrow) }
-}
-
-/// A small status capsule: icon + word in ink on the status colour's wash.
-struct TDPill: View {
-    let text: String
-    let color: Color
-    var icon: String? = nil
-    var body: some View {
-        HStack(spacing: 5) {
-            if let icon { PCSymbol(icon).font(.caption2.weight(.bold)).accessibilityHidden(true) }
-            Text(text).font(.footnote.weight(.semibold))
-        }
-        .foregroundStyle(VK.ink)
-        .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Capsule().fill(color.opacity(0.2)))
-        .overlay(Capsule().strokeBorder(color.opacity(0.45), lineWidth: 1))
-    }
-}
 
 /// „Ehhez internet kell" / the age of what is shown — one quiet line.
 struct TDOfflineLine: View {
@@ -247,115 +197,6 @@ struct TDErrorLine: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A thin line chart with the last point lit — the 12-week base.
-struct TDSpark: View {
-    let values: [Double]
-    let hue: Color
-    var body: some View {
-        Canvas { ctx, size in
-            guard values.count > 1, let lo = values.min(), let hi = values.max() else { return }
-            let span = max(hi - lo, 1)
-            let pts = values.enumerated().map { i, v in
-                CGPoint(x: size.width * CGFloat(i) / CGFloat(values.count - 1),
-                        y: 6 + (size.height - 12) * CGFloat(1 - (v - lo) / span))
-            }
-            var fill = vkSmoothPath(pts)
-            fill.addLine(to: CGPoint(x: size.width, y: size.height)); fill.addLine(to: CGPoint(x: 0, y: size.height)); fill.closeSubpath()
-            ctx.fill(fill, with: .linearGradient(Gradient(colors: [hue.opacity(0.28), hue.opacity(0)]),
-                                                 startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-            ctx.stroke(vkSmoothPath(pts), with: .color(hue), style: StrokeStyle(lineWidth: 2.2, lineCap: .round))
-            if let last = pts.last {
-                var glow = ctx; glow.addFilter(.blur(radius: 4))
-                glow.fill(Path(ellipseIn: CGRect(x: last.x - 6, y: last.y - 6, width: 12, height: 12)), with: .color(hue))
-                ctx.fill(Path(ellipseIn: CGRect(x: last.x - 4, y: last.y - 4, width: 8, height: 8)), with: .color(VK.fg))
-            }
-        }
-        .accessibilityHidden(true)
-    }
-}
-
-/// The goal's course: start → now → target on one line, the walked part lit.
-struct TDCourse: View {
-    let start: Double
-    let now: Double
-    let target: Double
-    let hue: Color
-    var body: some View {
-        let total = max(abs(start - target), 0.1)
-        let toward = (target - start) * (now - start) >= 0
-        let done = toward ? min(1, max(0, abs(start - now) / total)) : 0
-        VStack(spacing: 6) {
-            GeometryReader { g in
-                let w = g.size.width
-                ZStack(alignment: .leading) {
-                    Capsule().fill(VK.track).frame(height: 6)
-                    Capsule().fill(LinearGradient(colors: [hue.opacity(0.6), hue], startPoint: .leading, endPoint: .trailing))
-                        .frame(width: max(6, w * done), height: 6)
-                        .shadow(color: hue.opacity(0.6), radius: 5)
-                    Circle().fill(VK.fg).frame(width: 14, height: 14)
-                        .overlay(Circle().strokeBorder(hue, lineWidth: 3))
-                        .offset(x: max(0, w * done - 7))
-                    PCSymbol("flag.fill").font(.caption.weight(.bold)).foregroundStyle(hue)
-                        .offset(x: w - 10, y: -12)
-                }
-                .frame(height: 20)
-            }
-            .frame(height: 20)
-            ViewThatFits(in: .horizontal) {
-                HStack { labels(spaced: true) }
-                VStack(alignment: .leading, spacing: 2) { labels(spaced: false) }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Kezdés \(tdKg(start)) kiló, most \(tdKg(now)), cél \(tdKg(target)) kiló")
-    }
-    @ViewBuilder private func labels(spaced: Bool) -> some View {
-        Text("Kezdés \(tdKg(start))").font(.caption2).foregroundStyle(VK.ink3)
-        if spaced { Spacer() }
-        Text("Most \(tdKg(now))").font(.caption2.weight(.semibold)).foregroundStyle(VK.ink2)
-        if spaced { Spacer() }
-        Text("Cél \(tdKg(target))").font(.caption2).foregroundStyle(VK.ink3)
-    }
-}
-
-/// A plain card row: label left, value right, an optional chevron.
-struct TDRow: View {
-    let label: String
-    let value: String
-    var note: String? = nil
-    var chevron = true
-    var action: (() -> Void)? = nil
-    @Environment(\.dynamicTypeSize) private var typeSize
-    var body: some View {
-        Button { action?() } label: {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 10))
-            HStack(spacing: 8) {
-                layout {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(label).font(.subheadline).foregroundStyle(VK.ink2)
-                        if let note { Text(note).font(.caption).foregroundStyle(VK.ink3).fixedSize(horizontal: false, vertical: true) }
-                    }
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    Text(value).font(.body.weight(.semibold)).foregroundStyle(VK.ink)
-                        .multilineTextAlignment(typeSize.isAccessibilitySize ? .leading : .trailing)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if typeSize.isAccessibilitySize { Spacer(minLength: 0) }
-                if chevron && action != nil {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink3).accessibilityHidden(true)
-                }
-            }
-            .padding(.vertical, 10)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .allowsHitTesting(action != nil)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(action != nil ? .isButton : [])
     }
 }
 
@@ -450,69 +291,6 @@ struct TDBigNumber: View {
     }
 }
 
-/// Before → after, the new number lit.
-struct TDBeforeAfter: View {
-    let before: Int
-    let after: Int
-    let unit: String
-    var note: String? = nil
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: 12) {
-                numbers
-                Spacer(minLength: 4)
-                tail(alignment: .trailing)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .center, spacing: 12) { numbers }
-                tail(alignment: .leading)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background { VKGlass(radius: 18) }
-        .vkTint(VK.regen, at: .leading, strength: 0.14, radius: 18)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Eddig \(before), új \(after) \(unit)" + (note.map { ", \($0)" } ?? ""))
-    }
-    @ViewBuilder private var numbers: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Eddig").font(.caption).foregroundStyle(VK.ink3)
-            Text(tdKcal(before)).font(.system(.title3, design: .rounded).weight(.semibold)).foregroundStyle(VK.ink2)
-        }
-        Image(systemName: "arrow.right").foregroundStyle(VK.ink3).accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-            Text("Új").font(.caption).foregroundStyle(VK.ink3)
-            Text(tdKcal(after)).font(.system(.title2, design: .rounded).weight(.bold)).foregroundStyle(VK.ink)
-                .contentTransition(.numericText())
-        }
-    }
-    private func tail(alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 2) {
-            Text(unit).font(.caption).foregroundStyle(VK.ink3)
-            if let note { Text(note).font(.caption.weight(.semibold)).foregroundStyle(VK.ink2) }
-        }
-    }
-}
-
-/// The guided setup's dots: done ones filled, the current one a long capsule.
-struct TDProgressDots: View {
-    let index: Int
-    let count: Int
-    var body: some View {
-        HStack(spacing: 6) {
-            ForEach(1...max(count, 1), id: \.self) { i in
-                Capsule().fill(i <= index ? VK.fg : VK.fg.opacity(0.18))
-                    .frame(width: i == index ? 22 : 7, height: 7)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .animation(.smooth, value: index)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(index). lépés a \(count)-ból")
-    }
-}
-
 /// The night as a lit span on an evening-to-morning axis (20:00 → 10:00).
 struct TDNightBar: View {
     let bed: Date
@@ -544,21 +322,6 @@ struct TDNightBar: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// A loading stand-in card (the page's skeleton).
-struct TDSkeletonCard: View {
-    var height: CGFloat = 120
-    var body: some View {
-        VKSkeleton("Betöltés") {
-            VKSkeletonCard {
-                VStack(alignment: .leading, spacing: 14) {
-                    VKBone(120); VKBone(170, height: 30); VKBone(); VKBone(200, height: 12)
-                }
-                .frame(minHeight: height - 36, alignment: .topLeading)
-            }
-        }
     }
 }
 

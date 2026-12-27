@@ -61,8 +61,8 @@ struct TestTab: View {
             .fullScreenCover(isPresented: $wizard) {
                 if let rutin {
                     RutinWizardCover(launch: rutin.startLaunch(), hub: rutin) { Task { await testadatok?.load() } }
-                } else if let testadatok {
-                    TDWizard(store: testadatok, suly: suly, first: 1, onClose: { wizard = false })
+                } else {
+                    Color.clear.onAppear { wizard = false }   // no Rutin yet (signing in): nothing to open
                 }
             }
             .task(id: suly != nil) { await suly?.load() }

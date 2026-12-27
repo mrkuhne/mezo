@@ -63,8 +63,6 @@ extension WireCatalogItem {
         return CatalogExercise(id: uuid, slug: "", name: name, muscle: muscle ?? "", type: ExerciseType(wire: type), stim: 0, fatigue: 0)
     }
 
-    var coarse: String { coarseMuscle(muscle ?? "") }
-
     func isOn(_ taken: Set<String>) -> Bool { taken.contains(id.lowercased()) || taken.contains(name.lowercased()) }
 }
 

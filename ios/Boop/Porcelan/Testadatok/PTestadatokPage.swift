@@ -11,19 +11,20 @@ import BoopDesign
 
 /// Which sheet the page has open.
 private enum PTDSheet: Identifiable {
-    case edit(TDEditor), goal, diet, rhythm
+    case edit(TDEditor), diet, rhythm
     var id: String {
         switch self {
         case .edit(let e): "edit-\(e.rawValue)"
-        case .goal: "goal"
         case .diet: "diet"
         case .rhythm: "rhythm"
         }
     }
 }
 
-/// The layer for the `.page` start: the page, the Heti tanulás page pushed over it, the wizard / Rutin as a cover.
+/// The Testadatok layer: the page, the Heti tanulás page pushed over it (or alone, for the `.het` start), the Rutin
+/// as a cover (at once for the `.wizard` start).
 struct PTestadatokRoot: View {
+    var start: TDLayerStart = .page
     let onClose: () -> Void
     @Environment(TestadatokStore.self) private var store: TestadatokStore?
     @Environment(SulyStore.self) private var suly: SulyStore?
@@ -39,7 +40,9 @@ struct PTestadatokRoot: View {
 
     var body: some View {
         Group {
-            if let store {
+            if let store, start == .het {
+                HetiTanulasPage(store: store, suly: suly, onClose: onClose)
+            } else if let store {
                 PTestadatokPage(store: store, suly: suly, onClose: onClose, onHeti: { heti = true }, onWizard: { wizard = true })
             } else {
                 PCPage(tab: .test, lean: nil) { header } content: {
@@ -54,10 +57,11 @@ struct PTestadatokRoot: View {
         .fullScreenCover(isPresented: $wizard) {
             if let rutin {
                 RutinWizardCover(launch: rutinLaunch(rutin), hub: rutin) { Task { await store?.load() } }
-            } else if let store {
-                TDWizard(store: store, suly: suly, first: 1, onClose: { wizard = false })
+            } else {
+                Color.clear.onAppear { wizard = false }   // no Rutin yet (signing in): nothing to open
             }
         }
+        .onAppear { if start == .wizard { wizard = true } }
         .task {
             await store?.load()
             await suly?.load()
@@ -160,7 +164,6 @@ struct PTestadatokPage: View {
             guard let s = UserDefaults.standard.string(forKey: "tdSheet") else { return }
             try? await Task.sleep(for: .milliseconds(900))
             switch s {
-            case "goal": sheet = .goal
             case "diet": sheet = .diet
             case "rhythm": sheet = .rhythm
             default: if let e = TDEditor(rawValue: s) { sheet = .edit(e) }
@@ -179,21 +182,12 @@ struct PTestadatokPage: View {
 
     @ViewBuilder private func sheetView(_ s: PTDSheet) -> some View {
         switch s {
-        case .edit(.anchor):
-            // reached only with the Rutin off (it owns the sleep time): today's sheet
-            TDEditSheet(editor: .anchor, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
-                Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
-            })
-            .vkSheetStyle([.large])
         case .edit(let e):
             PTDEditSheet(editor: e, store: store, healthFat: healthFat, onSaved: { toast = $0 }, onWizard: {
                 Task { try? await Task.sleep(for: .milliseconds(500)); onWizard() }
             })
             // a short editor opens at half height; the date wheel needs the room
             .pcSheetStyle(e == .birth || e == .activity ? [.large] : [.medium, .large])
-        case .goal:
-            TDGoalSheet(store: store, weight: weight) { toast = $0 }
-                .vkSheetStyle([.large])
         case .diet:
             // the two food-setting sheets in Porcelán (row 16, `mezo-r36n9.421.62`): this page is their only door
             PDietSheet(food: food) { text in toast = text; Task { await loadFood(); await store.load() } }
@@ -260,12 +254,9 @@ struct PTestadatokPage: View {
 
     // MARK: - Cél
 
-    /// The Rutin owns the goal and the sleep when it is on: the round button opens it; off, the same button edits.
-    private func ownerButton(edit: PTDSheet, hint: String) -> some View {
-        PCRoundButton("arrow.right",
-                      label: "A Rutinban módosítod") {
-            onWizard()
-        }
+    /// The Rutin owns the goal and the sleep: the round button opens it.
+    private var ownerButton: some View {
+        PCRoundButton("arrow.right", label: "A Rutinban módosítod") { onWizard() }
     }
 
     private var goalCard: some View {
@@ -300,7 +291,7 @@ struct PTestadatokPage: View {
                         Text("Még nincs célod").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
                     }
                     Spacer(minLength: 0)
-                    ownerButton(edit: .goal, hint: g == nil ? "Cél beállítása" : "Cél szerkesztése")
+                    ownerButton
                 }
                 // Owner, 2026-12-21: „nem értem … mi a saját, mi a 0,4 mi a febr 1." — the tempo name, the pace and the
                 // date become one plain sentence under a bare progress bar; the tempo name is spoken only.
@@ -424,7 +415,7 @@ struct PTestadatokPage: View {
                     Text(need.map(tdNeedText) ?? "–").font(PCFont.number(34, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .lineLimit(1).minimumScaleFactor(0.6)
                     Spacer(minLength: 0)
-                    ownerButton(edit: .edit(.anchor), hint: "Ébredési idő szerkesztése")
+                    ownerButton
                 }
                 if let bed, let up {
                     HStack(spacing: 8) {

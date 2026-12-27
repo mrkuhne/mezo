@@ -434,26 +434,6 @@ struct EdzesRoom: View {
         }
     }
 
-    /// The running one's card, for an action on it. Loaded on demand when the list has not arrived yet; offline the
-    /// toast says why nothing happens.
-    private func withRunning(_ act: @escaping (MezoCard) -> Void) {
-        Task {
-            if mezo?.groups.running == nil { await mezo?.load() }
-            if let reason = mezoOfflineReason { toast = reason; return }
-            if let running = mezo?.groups.running { act(running) }
-            else { toast = mezo?.lastError ?? "A futó mezociklusodat most nem érem el." }
-        }
-    }
-
-    private var mezoOfflineReason: String? {
-        mezo?.offline == true ? "Most nem érem el a szervert — net nélkül nem tudod újraindítani vagy lezárni." : nil
-    }
-
-    /// The Következik card: only for a plan just read from the server, and only while it names a next block.
-    @ViewBuilder private var kovetkezik: some View {
-        // The Rutin drops the year plan (owner R2): one Rutin = one block, so nothing „comes next" here.
-    }
-
     /// Opens the Éves terv: the map, or the empty state that leads to creating one. A fresh model each time, so the map
     /// never opens on a stale plan from an earlier visit (the model falls back to the cached copy with its age).
     private func openBuild() {
@@ -718,18 +698,6 @@ struct EdzesRoom: View {
 
     // MARK: - Ma
 
-    /// The Ma tab in the redesign's rank (spec 2026-11-27 §5.3, mezo-r36n9.197.3; order #129): the day's hero, the
-    /// Következik card under it, then one glass card per unit — today's exercises, where he is in the block, the
-    /// area's doors — and the ask row.
-    @ViewBuilder private var ma: some View {
-        maHero
-        kovetkezik
-        exercises
-        timeline
-        NKSectionCard("Az Edzés terület", hue: hue) { menu }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a mai edzésről") { openDestination(.chat) }
-    }
-
     /// Which day the hero talks about — the old card's branch order, now a tested decision.
     private var maKind: MaHeroKind {
         let another: Bool = {
@@ -744,46 +712,10 @@ struct EdzesRoom: View {
                                   doneToday: store?.doneToday ?? false)
     }
 
-    /// **A mai edzés** — page 1 is the day (label, title, time, three numbers, the one button, the quiet links),
-    /// page 2 the day's load on the body. Rest and „no plan" days have one page.
-    private var maHero: some View {
-        let kind = maKind
-        if let boop = boopToday {
-            // Boop's workout for today, saved in the chat and not started yet (mezo-r36n9.449): it leads the page
-            return AnyView(NKPagedHero(pages: [AnyView(boopFront(boop))], height: maFrontHeight))
-        }
-        let load = maLoadPage
-        let pages = [AnyView(maFront(kind))] + (kind.pages(hasLoad: load != nil) > 1 ? [load!] : [])
-        // Page 1 is measured, so a day without a running workout has no empty band under its links (spike glitch).
-        let height = pages.count > 1 ? max(maFrontHeight, maLoadMinHeight) : maFrontHeight
-        return AnyView(NKPagedHero(pages: pages, height: height))
-    }
-
     /// The chat-made workout to show on top: none while a workout runs, or once he chose the planned one.
     private var boopToday: ChatAction? {
         guard let b = boopWorkout, store?.session == nil, b.id != boopSetAside else { return nil }
         return b
-    }
-
-    private func boopFront(_ card: ChatAction) -> some View {
-        let t = ChatActionText(card, now: Date())
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("MA · BOOP").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glowText)
-            maTitle(card.payload["name"]?.text ?? "Egyedi edzés")
-            maLine(t?.workoutPlanLine ?? "Boop rakta össze mára")
-            maLine(t?.workoutStatsLine ?? "")
-            NKCardActions(primary: NKCardAction("Indítás", glyph: "bolt.fill") {
-                if let id = t?.workoutId { startOwnWorkout(id) }
-            }, primaryStyle: .hue(hue))
-            if t?.besideWorkout != nil {
-                maLink("Inkább a tervezettet csinálom") { withAnimation(VKMotion.change) { boopSetAside = card.id } }
-            }
-        }
-        .padding(.horizontal, 18)
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { maFrontHeight = $0 }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .contain)
     }
 
     /// Reads Boop's workout for today (a quiet miss keeps the last answer: never a wrong „nincs").
@@ -803,105 +735,6 @@ struct EdzesRoom: View {
         do { boopWorkout = try await plan.boopWorkoutToday() } catch { /* offline: the last answer stays */ }
     }
 
-    private func maFront(_ kind: MaHeroKind) -> some View {
-        let primary = MaHeroPrimary.resolve(kind, running: running, hasResult: store?.finishedToday != nil)
-        return VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 8) {
-                Text(maLabel(kind).uppercased())
-                    .nkFont(10, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(hue.glowText)
-                if runningProgress != nil {
-                    Text("FUT").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(VK.onHue)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Capsule().fill(hue.glow))
-                }
-                Spacer(minLength: 0)
-                let taken = max(0, (store?.missions.count ?? 0) - released.count)
-                if taken > 0, kind == .today || kind == .potlas {
-                    HStack(spacing: 4) {
-                        NKGlyph("star-sun", NK.gold, size: 12)
-                        Text("\(taken) küldetés").nkFont(10, .medium, design: .monospaced).foregroundStyle(NK.gold)
-                    }
-                }
-            }
-            maBody(kind)
-            if let progress = runningProgress {
-                VStack(alignment: .leading, spacing: 5) {
-                    NKLevelBar(level: progress, hue: hue)
-                    Text("\(Int((progress * 100).rounded()))% megvan")
-                        .nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.5))
-                }
-            }
-            switch primary {
-            case .start, .resume:
-                NKCardActions(primary: NKCardAction(primary == .resume ? "Folytatom" : "Indítás", glyph: "bolt.fill") {
-                    startOrResume()
-                }, primaryStyle: .hue(hue))
-            case .result:
-                NKCardActions(primary: NKCardAction("Megnézem a mai eredményt", glyph: "medal.fill") { phase = .result })
-            case .none:
-                EmptyView()
-            }
-            if kind == .potlas, store?.session == nil, store?.pickedDay != nil {
-                maLink("Mégis a mai napot csinálom") {
-                    released = []
-                    Task { _ = await store?.pick(nil) }
-                }
-            }
-            // A done day offers no other day, whichever side (the brief or the history) knew it first.
-            if canPickOtherDay, kind != .done {
-                maLink("Másik napot csinálok ma") { showOtherDays = true }
-            }
-        }
-        .padding(.horizontal, 18)
-        .fixedSize(horizontal: false, vertical: true)
-        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { maFrontHeight = $0 }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private func maLabel(_ kind: MaHeroKind) -> String {
-        switch kind {
-        case .potlas: "pótlás"
-        case .done: "megvolt"
-        case .today, .rest, .none: "ma"
-        }
-    }
-
-    /// Title, the time line and the three numbers — or the rest day's / the brief's own words.
-    @ViewBuilder private func maBody(_ kind: MaHeroKind) -> some View {
-        switch kind {
-        case .rest where sportDayLine != nil, .none where sportDayLine != nil:
-            // S6 (`mezo-r36n9.206`): a sport-only day is never „pihenőnap" — the sport is named, with a door to it
-            maTitle("Ma sport van")
-            maLine(sportDayLine ?? "")
-            maLink("Sport megnyitása") { openDestination(.room(RoomEntry(.sport))) }
-        case .today, .potlas, .done:
-            let own = brief?.day.session?.title ?? workout?.title ?? ""
-            let title = kind == .potlas ? (workout?.title ?? own) : kind == .done ? doneTitle(own) : own
-            maTitle(title)
-            if let line = maTimeLine(kind) { maLine(line) }
-            maStats(edzesSummary(workout, brief: kind == .potlas ? nil : brief))
-        case .rest:
-            maTitle("Pihenőnap")
-            maLine(store?.todayIndex.flatMap { maNextSessionLine(days: block?.days ?? [], todayIndex: $0) }
-                   ?? "A mezociklusod szerint ma nincs edzés.")
-        case .none:
-            if let c = brief.map({ maiCopy($0, .mozgas) }) {
-                maTitle(c.headline)
-                maLine(c.sentence)
-            } else if store?.problem != nil {
-                NKNoFreshData("A mai edzésterved most nem érem el")
-            } else if store?.today == nil {
-                // The first answer has not come yet: a calm line, never a verdict.
-                maLine("Betöltöm a mai edzésedet…")
-            } else {
-                maTitle("Ma nincs edzés")
-                maLine("Nincs futó mezociklusod, ami mára edzést tervezne.")
-            }
-        }
-    }
-
     /// Today's sport from the brief (S6), when there is any — „Röpi 18:00".
     private var sportDayLine: String? { brief.flatMap { edzesSportDayLine($0.day.sport) } }
 
@@ -912,54 +745,6 @@ struct EdzesRoom: View {
             return "\(other) nap, ma pótolod"
         }
         return brief?.day.session?.time ?? brief?.day.session?.plannedTime ?? workout?.dayLabel
-    }
-
-    private func maTitle(_ text: String) -> some View {
-        Text(text).nkFont(27, design: .serif).foregroundStyle(VK.fg)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private func maLine(_ text: String) -> some View {
-        Text(text).nkFont(13, design: .monospaced).foregroundStyle(VK.fg.opacity(0.6))
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// perc · gyakorlat · éles sorozat — side by side, one under the other at the accessibility sizes, so no word is
-    /// cut („gyakorl", „éles" in the spike at XXXL).
-    @ViewBuilder private func maStats(_ s: EdzesSummary) -> some View {
-        let items: [(String, String)] = [(s.minutes.map { "\($0)" } ?? "–", "perc"),
-                                         (s.exercises.map { "\($0)" } ?? "–", "gyakorlat"),
-                                         (s.workingSets.map { "\($0)" } ?? "–", "éles sorozat")]
-        let stat = { (item: (String, String)) in
-            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(item.0).font(.nkNumber(26)).foregroundStyle(VK.fg).monospacedDigit()
-                Text(item.1).nkFont(12).foregroundStyle(VK.fg.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
-            }
-            .accessibilityElement(children: .combine)
-        }
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) { ForEach(items, id: \.1) { stat($0) } }
-        } else {
-            HStack(alignment: .top, spacing: 16) {
-                ForEach(items, id: \.1) { stat($0).frame(maxWidth: .infinity, alignment: .leading) }
-            }
-            .padding(.vertical, 2)
-        }
-    }
-
-    /// A quiet text link inside the hero (#129: „Másik napot csinálok ma" under the button, no second glass).
-    private func maLink(_ text: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 4) {
-                Text(text).nkFont(14, .medium).foregroundStyle(VK.fg.opacity(0.75))
-                    .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
-                Image(systemName: "chevron.right").font(.system(size: 11, weight: .semibold))
-                    .foregroundStyle(VK.fg.opacity(0.4))
-            }
-            .frame(maxWidth: .infinity, minHeight: 40)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     /// On a done day the card names what was done: another weekday's workout done today says its own title
@@ -996,62 +781,6 @@ struct EdzesRoom: View {
         var queued: [WorkoutAsPlannedPayload] = []
         if let ritmus { queued = asPlannedBookings(in: await ritmus.outbox.queue) }
         await store?.loadWeek(queued: queued)
-    }
-
-    /// **A mai terhelés** — the hero's page 2: which muscles today's session works, on the body, and each muscle with
-    /// the working sets it gets. The heat is today's working sets, read against the hardest-worked muscle. nil when
-    /// the day has no muscles to show.
-    private var maLoadPage: AnyView? {
-        let heat = edzesBodyHeat(workout)
-        guard !heat.isEmpty else { return nil }
-        return AnyView(VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                Text("A MAI TERHELÉS").nkFont(10, .medium, design: .monospaced).tracking(1.4).foregroundStyle(hue.glowText)
-                Spacer(minLength: 0)
-                if let age = store?.ageText {
-                    Text(age).nkFont(11, design: .monospaced).foregroundStyle(VK.fg.opacity(0.45))
-                }
-            }
-            // At the accessibility sizes the rows go under the body, full width, so a name never breaks mid-word.
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
-                                                      : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
-            layout {
-                NKBodyMap(heat, hue: hue).frame(maxHeight: 200)
-                VStack(spacing: 10) {
-                    ForEach(muscleLoadRows, id: \.muscle) { row in
-                        HStack(spacing: 10) {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text(row.muscle.capitalizedFirst).nkFont(13).foregroundStyle(VK.fg.opacity(0.85))
-                                    .lineLimit(1).minimumScaleFactor(0.6)
-                                NKLevelBar(level: row.level, hue: hue)
-                            }
-                            Text("\(row.sets)").nkFont(15, .medium, design: .monospaced)
-                                .foregroundStyle(VK.fg.opacity(0.7)).fixedSize()
-                        }
-                    }
-                    Spacer(minLength: 0)
-                }
-                .frame(maxWidth: .infinity)
-            }
-        }
-        .padding(.horizontal, 18)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading))
-    }
-
-    /// Today's muscles with the working sets each one gets, hardest first — grouped by **the name he reads**,
-    /// not by the database key. The catalog splits a muscle into parts (`back-wide`, `back-mid`), and a list
-    /// that says „Hát 4 / Hát 3" reads as a bug, which it was.
-    private var muscleLoadRows: [(muscle: String, sets: Int, level: Double)] {
-        guard let w = workout else { return [] }
-        var sets: [String: Int] = [:]
-        for e in w.exercises {
-            let working = e.sets.filter { $0.kind == .working }.count
-            sets[muscleName(e.muscle), default: 0] += working > 0 ? working : e.workingCount
-        }
-        guard let top = sets.values.max(), top > 0 else { return [] }
-        return sets.sorted { ($0.value, $1.key) > ($1.value, $0.key) }
-            .prefix(5)
-            .map { (muscle: $0.key, sets: $0.value, level: Double($0.value) / Double(top)) }
     }
 
     /// **Hol tartasz** — the block's weeks as the small arc (the Mezociklus hero's graphic), the week he is in lit;
@@ -1317,145 +1046,6 @@ struct EdzesRoom: View {
         return sets.contains { $0.exerciseId == e.id && !$0.skipped }
     }
 
-    /// The area's menu. „Blokk" is gone from it — it is one tap away in the bar below (owner,
-    /// 2026-11-17). The old „Egyedi edzés — hamarosan" item went in mezo-r36n9.372: the Edzés tab builds one.
-    private var menu: some View {
-        NKMenuGrid([
-            NKMenuItem(glyph: "bolt-sun", name: running ? "Folytatom" : (store?.doneToday == true ? "Megvolt" : "Indítás"),
-                       sub: running ? "Az edzés fut" : (store?.doneToday == true ? "A mai eredmény" : "Sorozatról sorozatra")) {
-                if !running, store?.doneToday == true, store?.finishedToday != nil { phase = .result } else { startOrResume() }
-            },
-            NKMenuItem(glyph: "dumbbell-ink", name: "Gyakorlatok", sub: "A saját súlyaiddal") { selected = EdzesTab.gyakorlatok.rawValue },
-            NKMenuItem(glyph: "book-sage", name: "Előzmények", sub: "Minden eddigi edzés") { selected = EdzesTab.elozmenyek.rawValue },
-        ],
-        hue: hue)
-    }
-
-    // MARK: - Blokk
-
-    /// The Mezociklus tab in the redesign's rank (spec 2026-11-27 §5.2, mezo-r36n9.197.2): the hero, the week's
-    /// review entrance, then one glass card per unit — the week, the muscles — the two tiles and the ask row.
-    @ViewBuilder private var blokk: some View {
-        MezoHero(state: mezoHeroState, hue: hue, offlineReason: mezoOfflineReason,
-                 canCreate: plan != nil,
-                 onEdit: { page = .builder },
-                 onRestart: { withRunning { mezoFlow.sheet = .restart($0) } },
-                 onClose: { withRunning { mezoFlow.sheet = .close($0) } },
-                 onSaveTemplate: { withRunning { mezoFlow.saveRunning = $0 } },
-                 onNew: { openNewBlock() },
-                 onOpenPlanned: { mezoFlow.cover = .detail($0) })
-        if let b = block {
-            if let weekReview, plan != nil {
-                WeekReviewEntrance(model: weekReview, hue: hue, openReview: { page = .review })
-            }
-            weekCarousel(b)
-            musclesCard(b)
-        }
-        mezoTiles
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot az edzéstervedről") { openDestination(.chat) }
-    }
-
-    private var mezoHeroState: MezoHeroState {
-        MezoHeroState.resolve(block: block, firstAnswerArrived: store?.blockAnswered ?? true,
-                              failure: store?.blockProblem == nil ? nil : "A mezociklusodat most nem érem el",
-                              planned: mezo?.groups.upcoming.first)
-    }
-
-    /// Mezociklusaim · Éves terv — always there, whatever state the running one is in.
-    @ViewBuilder private var mezoTiles: some View {
-        if plan != nil {
-            MezoTiles(hue: hue, groups: mezo?.groups ?? .empty, year: yearPlanValue,
-                      showYear: false,
-                      onAll: { mezoFlow.cover = .list }, onYear: { openYearPlan() })
-        }
-    }
-
-    private var yearPlanValue: WireYearPlan? {
-        if case .ready(let p, _) = year?.phase { p } else { nil }
-    }
-
-    /// **Izmok ezen a héten** — this week's top muscles as slim bars; the whole card opens the page that breaks the
-    /// block down muscle by muscle.
-    private func musclesCard(_ b: BlockPlan) -> some View {
-        let bands = muscleBands(b)
-        let total = "\(blockWeekSummary(bands).total) szett"
-        // At the largest text sizes the total moves under the head, so the card's name is not cut short.
-        let big = typeSize.isAccessibilitySize
-        let trailing: NKCardTrailing = b.muscles.isEmpty || big ? .chevron : .text(total)
-        return NKSectionCard("Izmok ezen a héten", hue: hue, trailing: trailing, onOpen: { page = .blockLoad }) {
-            if big, !b.muscles.isEmpty {
-                Text("\(total) ezen a héten").nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
-            }
-            if b.muscles.isEmpty {
-                Text("Az izomcsoportok bontása még nem érkezett meg.").nkFont(13).foregroundStyle(VK.fg.opacity(0.6))
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                EdzesMuscleBars(bands: bands, hue: hue)
-            }
-        }
-        .accessibilityHint("Izomcsoportonkénti bontás")
-    }
-
-    /// **A heted** — the week's days as a carousel: pick a day, see what it asks for. It moved
-    /// here from Ma (owner, 2026-11-17): Ma is today, the week is the block's business.
-    private func weekCarousel(_ b: BlockPlan) -> some View {
-        // Bare, not a card: a carousel is never inside a card (owner, 2026-11-28).
-        NKBare("A heted", hue: hue, trailing: store?.blockAgeText) {
-            if b.days.isEmpty {
-                NKNoFreshData("A mezociklus napjai még nem érkeztek meg")
-            } else {
-                NKCarousel(b.days, hue: hue, height: min(dayCardHeight, 330)) { day in
-                    DayCard(day: day, hue: hue, done: isDayDone(day), today: day.isCurrent)
-                }
-            }
-        }
-    }
-
-    /// A day counts as done when this week has a finished session **of that template day**, whatever day it was
-    /// done on (a Tuesday done on Wednesday ticks Tuesday, mezo-r36n9.163). Before the week's history answered,
-    /// the dates the server marked done stand in.
-    private func isDayDone(_ day: BlockDay) -> Bool {
-        if let done = store?.weekDone, let id = day.id { return done.contains(id) }
-        guard let done = workout?.weekDoneDates, !done.isEmpty, let b = brief else { return false }
-        let names = ["Hét", "Ke", "Sze", "Csü", "Pé", "Szo", "Vas"]
-        guard let index = names.firstIndex(where: { day.day.hasPrefix($0) }),
-              let dates = weekDates(of: b.date), index < dates.count else { return false }
-        return done.contains(dates[index])
-    }
-
-    /// The seven `yyyy-MM-dd` of the Monday–Sunday week `ymd` is in, in the device's calendar.
-    private func weekDates(of ymd: String) -> [String]? {
-        var cal = Calendar(identifier: .gregorian)
-        cal.timeZone = .autoupdatingCurrent
-        cal.firstWeekday = 2
-        let f = DateFormatter()
-        f.calendar = cal; f.timeZone = cal.timeZone; f.locale = Locale(identifier: "en_US_POSIX")
-        f.dateFormat = "yyyy-MM-dd"
-        guard let date = f.date(from: ymd),
-              let monday = cal.dateInterval(of: .weekOfYear, for: date)?.start else { return nil }
-        return (0..<7).compactMap { cal.date(byAdding: .day, value: $0, to: monday).map(f.string(from:)) }
-    }
-
-    // MARK: - The two tabs their own stages fill
-
-    @ViewBuilder private var gyakorlatok: some View {
-        // §5.7 of the 2026-11-27 redesign: the message sits in a section card, nothing else.
-        NKSectionCard("Gyakorlatok", hue: hue) {
-            NKNotLiveYet(hue: hue, title: "A gyakorlataid",
-                         line: "A súlyaid, a rekordjaid és minden gyakorlat egy helyen. Az edzés-szakasz hozza, a Watch-appal együtt.",
-                         glass: false)
-        }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot egy gyakorlatról") { openDestination(.chat) }
-    }
-
-    @ViewBuilder private var elozmenyek: some View {
-        NKSectionCard("Előzmények", hue: hue) {
-            NKNotLiveYet(hue: hue, title: "Az eddigi edzéseid",
-                         line: "A telefon ma csak a mai napot látja az edzésekből. A teljes előzmény az edzés-szakasszal érkezik.",
-                         glass: false)
-        }
-        NKAskRow(hue: hue, text: "Kérdezd meg Boopot a fejlődésedről") { openDestination(.chat) }
-    }
 }
 
 // MARK: - The cards
@@ -1494,54 +1084,6 @@ private struct ExerciseCard: View {
         .nkInnerCard()
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(exercise.name), \(SubMuscles.name(exercise.muscle))\(done ? ", megvan" : "")")
-    }
-}
-
-/// One day of the block's week: what it is, what it works, and whether it is behind you.
-private struct DayCard: View {
-    let day: BlockDay
-    let hue: Hue
-    let done: Bool
-    let today: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(day.day.uppercased())
-                    .nkFont(11, .medium, design: .monospaced).tracking(1.4)
-                    .foregroundStyle(today ? hue.glowText : VK.fg.opacity(0.5))
-                if today {
-                    Text("MA").nkFont(9, .semibold, design: .monospaced).tracking(1.2)
-                        .foregroundStyle(VK.onHue)
-                        .padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Capsule().fill(hue.glow))
-                }
-                Spacer(minLength: 0)
-                if done { NKDoneTick(hue: hue) }
-            }
-            Text(day.type)
-                .nkFont(19, design: .serif)
-                .foregroundStyle(VK.fg)
-                .lineLimit(2)
-            Text(day.muscle).nkFont(13).foregroundStyle(VK.fg.opacity(0.62)).lineLimit(2)
-            Spacer(minLength: 0)
-            Text("\(day.exerciseCount) gyakorlat")
-                .nkFont(12, design: .monospaced)
-                .foregroundStyle(VK.fg.opacity(0.5))
-            if let note = day.note, !note.isEmpty {
-                Text(note).nkFont(12).foregroundStyle(VK.fg.opacity(0.5)).lineLimit(1)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        // Inside the „A heted" card: the inner treatment, never a second glass; today's day ringed.
-        .nkInnerCard()
-        .overlay {
-            if today {
-                RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(hue.glow.opacity(0.7), lineWidth: 1.5)
-            }
-        }
-        .accessibilityElement(children: .combine)
     }
 }
 
