@@ -9,6 +9,7 @@ public struct PCToast: ViewModifier {
     var action: String?
     var onAction: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     public init(text: Binding<String?>, action: String? = nil, onAction: @escaping () -> Void = {}) {
         _text = text; self.action = action; self.onAction = onAction
@@ -21,25 +22,29 @@ public struct PCToast: ViewModifier {
         content
             .overlay(alignment: .top) {
                 if let t = text {
-                    HStack(spacing: 8) {
-                        Image(systemName: "checkmark.circle.fill").font(.subheadline).foregroundStyle(PC.better)
-                            .accessibilityHidden(true)
-                        Text(t).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(3).minimumScaleFactor(0.8)
-                            .fixedSize(horizontal: false, vertical: true)
+                    let stacked = typeSize.isAccessibilitySize && action != nil
+                    let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
+                    layout {
+                        HStack(spacing: 8) {
+                            Image(systemName: "checkmark.circle.fill").font(.subheadline).foregroundStyle(PC.better)
+                                .accessibilityHidden(true)
+                            Text(t).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(stacked ? 4 : 3).minimumScaleFactor(0.8)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if let action {
                             Button {
                                 onAction()
                                 withAnimation(.easeInOut) { text = nil }
                             } label: {
                                 Text(action).font(.system(.subheadline, design: .rounded).weight(.bold))
-                                    .foregroundStyle(PC.onAction).lineLimit(1)
+                                    .foregroundStyle(PC.onAction).lineLimit(1).minimumScaleFactor(0.7)
                                     .padding(.horizontal, 14).frame(minHeight: 44)
                                     .background(Capsule().fill(PC.action))
                             }
                             .buttonStyle(PCPress(tick: false))
                         }
                     }
-                    .padding(.leading, 16).padding(.trailing, action == nil ? 16 : 6).padding(.vertical, 6)
+                    .padding(.leading, 16).padding(.trailing, action == nil || stacked ? 16 : 6).padding(.vertical, stacked ? 12 : 6)
                     .frame(minHeight: 48)
                     // the surface is a background that takes no touches, so the action gets its taps
                     .background { PCRaised(radius: 26, floating: true).allowsHitTesting(false) }

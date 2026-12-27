@@ -10,7 +10,7 @@ import Foundation
 /// `scene:` of the old frames), so a screen that is not rebuilt yet needs no branch of its own.
 public enum PCLook {
     public static let key = "porcelan"
-    /// Read on every body pass of every icon, so it is cached; `set` is the only writer and runs on the main actor.
+    /// Read on every body pass of every icon, so it is cached; `set` and `adoptDefault` (at launch) are its writers.
     nonisolated(unsafe) public private(set) static var on = read(.standard)
 
     /// The stored choice; nothing stored = off (`adoptDefault` stores on before anything reads it).

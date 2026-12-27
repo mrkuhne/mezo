@@ -120,7 +120,7 @@ struct ShellView: View {
     }
 
     /// The same sheets in Porcelán: each wears the hue of the main page its data lives on. The sport log is the Sport
-    /// room's own sheet (map row 23) and stays as it is until that run.
+    /// room's own sheet (map row 23), in the Porcelán sheet style since the Zárás (Z5).
     @ViewBuilder private func pQuickSheet(_ kind: QuickLog) -> some View {
         let done: (String?) -> Void = { text in quick = nil; if let text { toast = text } }
         switch kind {

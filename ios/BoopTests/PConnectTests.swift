@@ -1,3 +1,4 @@
+import SwiftUI
 import Testing
 import BoopCore
 @testable import Boop
@@ -26,6 +27,13 @@ struct PConnectTests {
     @Test func aRefusedCalendarIsSaidInWords() {
         #expect(PPermissionsStep.calendarLine(.denied).contains("nincs engedély"))
         #expect(!PPermissionsStep.calendarLine(.granted).contains("nincs engedély"))
+    }
+
+    @Test func onlyTheNothingIsMissingStatesWearTheTick() {
+        #expect(PRoomWaiting<EmptyView>.done(napCopy(.ready)))
+        #expect(PRoomWaiting<EmptyView>.done(napCopy(.noCalendar)))
+        #expect(!PRoomWaiting<EmptyView>.done(napCopy(.notConnected)))
+        #expect(!PRoomWaiting<EmptyView>.done(loadingCopy))
     }
 
     @Test func theHealthRowNamesItsAction() {

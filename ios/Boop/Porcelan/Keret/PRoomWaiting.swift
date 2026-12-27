@@ -23,6 +23,9 @@ struct PRoomWaiting<Extra: View>: View {
         self.onAction = onAction; self.extra = extra()
     }
 
+    /// The state whose mark is the tick: nothing is missing, only the morning.
+    static func done(_ copy: NapCopy) -> Bool { copy.orb == "✓" }
+
     var body: some View {
         PCPage(tab: tab, lean: .pale) {
             HStack(spacing: 8) {
@@ -34,11 +37,12 @@ struct PRoomWaiting<Extra: View>: View {
             .frame(height: 48)
         } content: {
             VStack(spacing: 14) {
-                PCDial(value: progress.map { $0 * 100 }, max: 100, hue: .neutral, size: 150,
-                       valueText: copy.orb == "–" ? nil : copy.orb, unit: copy.orbCaption,
+                // „✓" (everything is there) is a full ring with the tick; a state without a number is told by the words
+                PCDial(value: Self.done(copy) ? 100 : progress.map { $0 * 100 }, max: 100, hue: .neutral, size: 150,
+                       valueText: copy.orb == "–" || copy.orb.isEmpty ? nil : copy.orb, unit: copy.orbCaption,
                        accessibilityName: copy.orbCaption ?? "Állapot")
                     .opacity(offline ? 0.6 : 1)
-                    .accessibilityHidden(copy.orb == "–")
+                    .accessibilityHidden(progress == nil)
                 Text(vkSentence(copy.caps)).pcLabel(PC.ink2)
                 Text(copy.title).font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -66,11 +70,31 @@ struct PConnectRow: View {
     var body: some View {
         Button { if link.connected { Task { await link.syncNow() } } else { onConnect() } } label: {
             PCTile(padding: 0) {
-                PCShelfRow(symbol: "heart.fill", hue: .load, title: Self.title(connected: link.connected),
-                           line: ConnectCard.tags(link).map(\.text).joined(separator: " · "), opens: !link.connected)
+                HStack(spacing: 12) {
+                    PCGlyphSeat("heart.fill", hue: .load, size: 38)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(Self.title(connected: link.connected)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                            .fixedSize(horizontal: false, vertical: true)
+                        // one line per fact: a problem is said in words and in the warning ink
+                        ForEach(ConnectCard.tags(link), id: \.self) { tag in
+                            Text(tag.text).font(PCFont.footnote).foregroundStyle(tag.warn ? PC.worseText : PC.ink3)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    Spacer(minLength: 8)
+                    if !link.connected {
+                        Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3)
+                            .accessibilityHidden(true)
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 10)
+                .frame(minHeight: 56)
+                .contentShape(Rectangle())
             }
         }
         .buttonStyle(PCPress(tick: false))
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isButton)
         .accessibilityHint(link.connected ? "Most frissítem" : "")
     }
 

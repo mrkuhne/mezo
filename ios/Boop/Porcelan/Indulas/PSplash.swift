@@ -31,7 +31,7 @@ struct POffline: View {
                     if PCFigure.shows("nincsnet", sex: sex, typeSize: typeSize) {
                         PCCheckinFigure("nincsnet", height: 250) { mark }
                     } else {
-                        mark.padding(.top, 60)
+                        mark.padding(.top, typeSize.isAccessibilitySize ? 0 : 60)
                     }
                     Text("Nem érem el a szervert.").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
                         .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
@@ -48,7 +48,7 @@ struct POffline: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, PC.margin + 8)
-                .padding(.top, 120)
+                .padding(.top, typeSize.isAccessibilitySize ? 24 : 120)   // at the largest text the action stays near
             }
             .scrollBounceBehavior(.basedOnSize)
         }

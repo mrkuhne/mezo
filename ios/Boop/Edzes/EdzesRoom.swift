@@ -545,13 +545,13 @@ struct EdzesRoom: View {
             }
         }
         .sheet(isPresented: $fulSportLog) {
-            SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
+            let log = SportLogSheet(tonight: sportStore?.week?.tonight, lastRpe: sportStore?.lastRpe ?? 6, withWhen: true) { payload in
                 sportStore?.noteLogged(payload)
                 fulSportLog = false
                 Task { if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r } }
                 toast = "\(SportKind(wire: payload.sport).name) · \(payload.durationMinutes) perc rögzítve"
             }
-            .vkSheetStyle([.large])
+            if PorcelanLook.on { log.environment(\.pcSkin, .edzes).pcSheetStyle([.large]) } else { log.vkSheetStyle([.large]) }
         }
         .task {
             if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }

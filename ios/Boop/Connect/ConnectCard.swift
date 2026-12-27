@@ -55,7 +55,10 @@ extension View {
     /// Presents the connect flow full screen; attach at page level.
     func connectCover(_ link: HealthLink?, isPresented: Binding<Bool>) -> some View {
         fullScreenCover(isPresented: isPresented) {
-            if let link { ConnectFlow(link: link, showsBack: true) { isPresented.wrappedValue = false } }
+            if let link {
+                ConnectFlow(link: link, showsBack: true) { isPresented.wrappedValue = false }
+                    .environment(\.pcSkin, .ma)   // a flow wears no page's hue (#274)
+            }
         }
     }
 }
