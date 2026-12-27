@@ -6,7 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { blindItem, parseVerdict, shouldStop, costOf, rng, CRITERIA, claudeVerdictSchema, claudeCostOf, judgeRoute,
   subscriptionArgs, parseSubscriptionResult, JUDGE_PRICES, DEFAULT_JUDGE_MODEL, judgeWithRetry, defaultVia,
-  runJudge, itemRandom } from './model-compare-judge.mjs';
+  runJudge, itemRandom, judgedLine } from './model-compare-judge.mjs';
 
 const rubric = JSON.parse(fs.readFileSync(new URL('./model-compare-rubrics.json', import.meta.url), 'utf8'));
 const item = (arm, model, output, error = null) => ({ arm, model, feature: 'chat_deep', itemId: 'q1', personaId: 'p1',
@@ -345,4 +345,14 @@ test('a paid judge of a round needs a cap and books every call on the ledger', a
   const more = measureRoot({ m1: [caseLine('c5', 'five')] });
   const stopped = await runJudge({ ...paid, root: more, cap: '5', ledger }, { log: quiet, call });
   assert.deepEqual([stopped.calls, stopped.exitCode], [0, 3]);
+});
+
+test('functions whose output the app rebuilds are judged on the model\'s own answer', () => {
+  const calls = [{ feature: 'recipe_workshop', operation: 'turn', response: '{"reply":"nyers"}' },
+    { feature: 'other', operation: 'x', response: 'more' }];
+  const line = { itemId: 'c', output: 'app draft', modelCalls: calls };
+  assert.equal(judgedLine(line, 'recipe_workshop/turn').output, '{"reply":"nyers"}');
+  assert.equal(judgedLine(line, 'recipe_workshop/turn').recorded, 'app draft');
+  assert.equal(judgedLine(line, 'recipe_breakdown/prose'), line);
+  assert.equal(judgedLine({ ...line, modelCalls: [] }, 'recipe_workshop/turn').output, 'app draft');
 });

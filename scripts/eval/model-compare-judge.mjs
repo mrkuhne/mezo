@@ -111,13 +111,28 @@ export function loadRubric(dir = new URL('.', import.meta.url)) {
   return rubric;
 }
 
+/**
+ * Functions whose recorded output is what the app built from the answer (renamed foods, default servings, dropped
+ * exercises). The judge scores the model, so it gets the model's own answer instead; the verdict keeps the hash of the
+ * recorded output, which the report looks for.
+ */
+const JUDGE_MODEL_ANSWER = new Set(['recipe_cooked/extract', 'recipe_workshop/turn', 'train_meso_plan/generate']);
+
+const recordedHash = (it) => outputHash('recorded' in it ? { ...it, output: it.recorded } : it);
+
+export function judgedLine(line, feature) {
+  if (!JUDGE_MODEL_ANSWER.has(feature)) return line;
+  const answer = (line.modelCalls ?? []).filter((c) => `${c.feature}/${c.operation}` === feature && c.response).at(-1);
+  return answer ? { ...line, output: answer.response, recorded: line.output } : line;
+}
+
 /** itemId -> round -> item of one function in the full-measure layout; in a round the last line of a case wins. */
 export function readRounds(root, rounds, feature) {
   const byId = {};
   for (const round of rounds) {
     const file = path.join(root, 'raw', round, 'PC', `${feature.replaceAll('/', '__')}.jsonl`);
     if (!fs.existsSync(file)) throw new Error(`no results for round ${round}: ${file}`);
-    for (const line of readLines(file)) (byId[line.itemId] ??= {})[round] = { ...line, arm: round };
+    for (const line of readLines(file)) (byId[line.itemId] ??= {})[round] = { ...judgedLine(line, feature), arm: round };
   }
   return byId;
 }
@@ -602,7 +617,7 @@ export async function runJudge(a, { call, log = console.log } = {}) {
   const groups = rounds ? { [a.feature]: readRounds(root, rounds, a.feature) } : groupItems(items);
   // ... and the hash of the judged output: a case that was run again has a new output and is judged again. A line
   // from before the hash existed ("*") counts for whatever the case holds now.
-  const keyOf = (feature, itemId, pass, round, hash = outputHash(groups[feature][itemId][round])) => (rounds
+  const keyOf = (feature, itemId, pass, round, hash = recordedHash(groups[feature][itemId][round])) => (rounds
     ? `${feature}|${itemId}|${pass}|${model}|${round}|${hash}` : `${feature}|${itemId}|${pass}`);
   const done = new Set(previous.map((v) => (rounds
     ? `${v.feature}|${v.itemId}|${v.pass}|${v.judgeModel}|${v.round}|${v.outputHash ?? '*'}`
@@ -671,7 +686,7 @@ export async function runJudge(a, { call, log = console.log } = {}) {
       ? rounds.filter((round) => scores[round]).map((round) => ({ feature, itemId, round, pass,
         ...Object.fromEntries(CRITERIA.map((c) => [c, scores[round][c]])), note: scores[round].note,
         judgeModel: model, judgeCostUsd: judgeCostUsd / blind.labels.length,
-        outputHash: outputHash(groups[feature][itemId][round]) }))
+        outputHash: recordedHash(groups[feature][itemId][round]) }))
       : [{ feature, itemId, pass, order: blind.labels.map((l) => blind.labelToArm[l]), scores, judgeModel: model,
         judgeVia: route, judgeEffort: effort, judgeCostUsd }];
     // one append per case, so an interrupted run never leaves half of a paired verdict
