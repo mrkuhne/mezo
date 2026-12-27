@@ -72,12 +72,13 @@ struct PMaEtelTile: View {
     let points: Int?
     let onOpen: () -> Void
 
+    /// The narrow form: the eaten amount keeps its unit, the goal stands under it as its own line.
     private var eaten: some View {
-        Text(maThousands(day.kcalSoFar)).font(PCFont.number(24, .semibold, relativeTo: .title2))
-            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
+        Text("\(Text(maThousands(day.kcalSoFar)).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)) \(Text("kcal").font(PCFont.body).foregroundStyle(PC.ink2))")
+            .lineLimit(1).minimumScaleFactor(0.8).contentTransition(.numericText())
     }
     private var goal: some View {
-        Text("/ \(maThousands(day.kcalTarget)) kcal").font(PCFont.body).foregroundStyle(PC.ink2)
+        Text("cél: \(maThousands(day.kcalTarget)) kcal").font(PCFont.body).foregroundStyle(PC.ink2)
             .lineLimit(1).minimumScaleFactor(0.8)
     }
 
@@ -85,7 +86,7 @@ struct PMaEtelTile: View {
         PMaDoorTile(icon: "pc-obj-etel", fallback: "fork.knife", hue: .food, name: "Étel",
                     spoken: "Étel: \(day.kcalSoFar) a \(day.kcalTarget) kilokalóriából. Szénhidrát \(day.carbsG) gramm, fehérje \(day.proteinG) gramm, zsír \(day.fatG) gramm\(points.map { ". \($0) pont" } ?? "")",
                     hint: "Megnyitja az Étel oldalt", onOpen: onOpen) {
-            // eaten against the goal, one unit; on two lines when the tile is narrow
+            // eaten against the goal, one unit; when the tile is narrow: „1 520 kcal” over „cél: 2 400 kcal”
             ViewThatFits(in: .horizontal) {
                 Text("\(Text(maThousands(day.kcalSoFar)).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)) \(Text("/ \(maThousands(day.kcalTarget)) kcal").font(PCFont.body).foregroundStyle(PC.ink2))")
                     .fixedSize().contentTransition(.numericText())
@@ -275,7 +276,7 @@ struct PMaSzokasokTile: View {
                 .accessibilityLabel("\(n.title), \(n.accessibilityState)")
                 .accessibilityHint("Koppints a pipáláshoz")
             } else if let target = SzLogTarget.of(metric: n.metric) {
-                PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", filled: true, size: 48) {
+                PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", size: 48) {
                     onOpenLog(target)
                 }
             }

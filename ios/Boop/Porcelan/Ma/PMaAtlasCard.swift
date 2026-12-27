@@ -8,7 +8,7 @@ import BoopDesign
 
 struct PMaAtlasCard: View {
     let headline: String
-    /// The brief's one-sentence summary, the quiet second line; hidden at accessibility sizes.
+    /// The brief's one-sentence summary, the quiet second line. It stays at every text size: only the figure may go.
     var sentence: String? = nil
     /// What the card says aloud (whose message, the headline, the summary and its time).
     let spoken: String
@@ -20,7 +20,7 @@ struct PMaAtlasCard: View {
 
     /// The summary only when it is short enough to sit in about two lines; a longer one is never cut.
     private var second: String? {
-        guard !typeSize.isAccessibilitySize, let sentence, !sentence.isEmpty, sentence.count <= 100 else { return nil }
+        guard let sentence, !sentence.isEmpty, sentence.count <= 100 else { return nil }
         return sentence
     }
 
