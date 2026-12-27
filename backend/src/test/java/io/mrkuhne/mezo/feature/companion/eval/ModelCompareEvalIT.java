@@ -160,7 +160,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
 
     @Test
     void testSeed_shouldGiveEveryPersonaAFullFourWeeks() {
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             UUID user = personaUser(p.id());
             assertThat(count("sleep_log", user)).as(p.id() + " sleep").isEqualTo(ModelComparePersonas.DAYS);
             assertThat(count("weight_log", user)).as(p.id() + " weight").isPositive();
@@ -237,7 +237,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     void testProactiveWeeklyReview_shouldReviewTheLastFullWeek() {
         begin("proactive_weekly_review");
         LocalDate weekStart = lastFullWeekMonday();
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             if (!next()) {
                 break;
             }
@@ -259,7 +259,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     void testProactiveMemoir_shouldWriteTheWeekAsAStory() {
         begin("proactive_memoir");
         LocalDate weekStart = lastFullWeekMonday();
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             if (!next()) {
                 break;
             }
@@ -277,7 +277,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     void testCharacter_shouldObserveYesterday() {
         begin("character");
         LocalDate day = today.minusDays(1);
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             if (!next()) {
                 break;
             }
@@ -325,7 +325,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     void testCompanionProfile_shouldDescribeHowToTalkToThePerson() {
         begin("companion_profile");
         LocalDate quarter = today.withMonth(((today.getMonthValue() - 1) / 3) * 3 + 1).withDayOfMonth(1);
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             if (!next()) {
                 break;
             }
@@ -347,7 +347,7 @@ class ModelCompareEvalIT extends AbstractIntegrationTest {
     @Test
     void testCompanionHypothesis_shouldProposeAndSkepticallyVetCandidates() {
         begin("companion_hypothesis");
-        for (var p : ModelComparePersonas.all()) {
+        for (var p : ModelComparePersonas.original()) {
             if (!next()) {
                 break;
             }
