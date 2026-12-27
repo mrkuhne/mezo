@@ -2,7 +2,7 @@
 title: Language (Hungarian + English)
 type: feature-platform
 status: mixed
-updated: 2026-12-18
+updated: 2026-12-27
 tags: [platform, frontend, backend, auth, ai, boop, b4-etel]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/auth/service/UserLanguage.java
@@ -308,11 +308,11 @@ The five rules:
 
 ### The LLM directive
 
-`OutputLanguageDirective.apply(prompt, language, slug)` (`feature/companion/llm`), called through `SpringAiCompanionLlm.withLanguage(...)`:
+`OutputLanguageDirective.apply(prompt, language, slug)` (`feature/companion/llm`), called through `SpringAiCompanionLlm.withAdditions(...)`:
 
 - **Hungarian → nothing.** The method returns the same instance, so every prompt is byte-identical: golden prompt tests, the fake LLM's `startsWith` dispatch and the OpenAI prompt-cache prefix are untouched.
 - **English → a `[OUTPUT LANGUAGE]` block appended to the end** (never prepended): the instructions and data above are Hungarian; write every sentence a person reads in natural English; keep JSON keys, enum values, tool names, ids and fixed options exactly as specified; do not translate names or quoted user text.
-- **Where it rides.** When the call has a turn context (the volatile second system message), the directive goes on the *turn context* so the cacheable system prefix stays untouched; otherwise on the system prompt. It is applied exactly once per call, on the caller's thread, at the entry point that first receives the prompt — the result is both what is sent and what the audit row stores — and never by an overload that merely delegates (the 5-arg overloads, the OpenAI → Gemini media hand-off).
+- **Where it rides.** When the call has a turn context (the volatile second system message), the directive goes on the *turn context* so the cacheable system prefix stays untouched; otherwise on the system prompt. A provider's per-function instruction block (`feature-styles`, mezo-r36n9.534) is appended at the same point, just before the directive. It is applied exactly once per call, on the caller's thread, at the entry point that first receives the prompt — the result is both what is sent and what the audit row stores — and never by an overload that merely delegates (the 5-arg overloads, the OpenAI → Gemini media hand-off).
 - **Exempt** by feature slug (`LlmCallContextHolder`): `embed_memory` (embeddings), `companion_recall` (the recall query embedding, rewriter and reranker, internal, never shown) and `admin_replay` (the admin dry-run replay re-runs the recall rewriter / reranker under its own slug with the *inspected user* as actor; without the exemption a replay for an English account would send a prompt production never sends and stop being a replay). The audio transcription overload (`complete(..., InlineAudio)`) is exempt by overload: a transcript is the user's own words. The slugs are the shared constants `LlmCallContext.FEATURE_EMBED_MEMORY` / `FEATURE_COMPANION_RECALL` / `FEATURE_ADMIN_REPLAY`, used by every call site and by `OutputLanguageDirective.EXEMPT_SLUGS`, so a renamed slug cannot silently drop out of the set. A call with no slug (null) is simply not exempt.
 - **Known limit until N3:** prompts and the context fed to the model are Hungarian, so an English answer can drift back to Hungarian, especially in long chats with Hungarian history. N1 does not translate prompts.
 
