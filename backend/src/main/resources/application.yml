@@ -1447,6 +1447,10 @@ mezo:
       # 4.4: rank-first memory search, the question's embedding in parallel with the turn's other reads, a warm
       # embedding connection, no graph and no reranker in the chat recall.
       fast-recall: ${MEZO_ATLAS_FAST_RECALL:false}
+      # 5.2b: a memory is written straight to memory_item + memory_vector and the legacy table memory_embedding gets no
+      # new row (a forget still clears both). Off = both stores are written, as before. Production: off until the owner
+      # says so; the table itself goes in 5.2c, after the soak.
+      single-store: ${MEZO_ATLAS_SINGLE_STORE:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.
       decision-same-similarity: ${MEZO_ATLAS_DECISION_SAME_SIMILARITY:0.93}
