@@ -11,6 +11,10 @@ if [ "$1 $2" = "issue list" ]; then
   [ -n "${GH_LIST_FAILS:-}" ] && exit 1
   printf '%s\n' ${GH_OPEN_ISSUE:-}
 fi
+if [ "$1 $2" = "issue view" ]; then
+  [ -n "${GH_VIEW_FAILS:-}" ] && exit 1
+  printf '%s\n' "${GH_ISSUE_TOUCHED:-0}"   # what the script's -q would print: epoch seconds of updatedAt
+fi
 exit 0
 STUB
 cat > "$TMP/bin/curl" <<'STUB'
@@ -49,6 +53,12 @@ assert_eq "$(grep -c '^issue create' "$GH_LOG")" "1" "red answer opens an issue"
 assert_eq "$RC" "1" "red answer exits 1"
 run DRY_RUN=0 GH_OPEN_ISSUE=7
 assert_eq "$(grep -c '^issue comment' "$GH_LOG")/$(grep -c '^issue create' "$GH_LOG")" "1/0" "an open alert gets a comment, not a second issue"
+run DRY_RUN=0 GH_OPEN_ISSUE=7 GH_ISSUE_TOUCHED="$(( $(date -u +%s) - 3600 ))"
+assert_eq "$(writes)/$RC" "0/1" "an alert updated an hour ago gets no second comment, the run stays red"
+run DRY_RUN=0 GH_OPEN_ISSUE=7 GH_ISSUE_TOUCHED="$(( $(date -u +%s) - 7 * 3600 ))"
+assert_eq "$(grep -c '^issue comment' "$GH_LOG")" "1" "an alert untouched for seven hours is reminded"
+run DRY_RUN=0 GH_OPEN_ISSUE=7 GH_VIEW_FAILS=1
+assert_eq "$(grep -c '^issue comment' "$GH_LOG")" "1" "an unreadable alert age reminds rather than stays silent"
 export CURL_BODY='{"status":"yellow","checkedAt":"'"$(now_iso)"'","red":[],"yellow":["used_share"]}'
 run DRY_RUN=0 GH_OPEN_ISSUE=7
 assert_eq "$(grep -c '^issue close' "$GH_LOG")/$RC" "1/0" "yellow counts as recovered and closes the alert"
