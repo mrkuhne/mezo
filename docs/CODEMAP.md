@@ -394,8 +394,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-27, shipped) ·
   [docs/features/companion.md](features/companion.md) (updated 2026-12-27, mixed) ·
-  [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done) ·
+  [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-12-27, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
@@ -725,7 +725,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### credit
 
-*BE + API* · read next: [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress)
+*BE + API* · read next: [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/credit`
   - **entities→tables:** `CreditAccountEntity`→`credit_account`, `CreditLedgerEntity`→`credit_ledger`,
@@ -749,7 +749,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### dayclose
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-27, in-progress) ·
-  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-12, done)
+  [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/dayclose`
   - **entities→tables:** `DayCloseEntity`→`day_close`, `DayCloseLineCacheEntity`→`day_close_line_cache`
@@ -974,7 +974,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### llmlog
 
 *BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-27, mixed) ·
-  [docs/features/credit.md](features/credit.md) (updated 2026-12-19, in-progress)
+  [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
