@@ -14,6 +14,8 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `MeWeekService`'s workout count and `MetricSeriesService`'s `TRAINING_RPE` leave out logged walks: a walk is movement, not training. See [`train.md`](train.md) top entry.
+
 > **Claude provider (`mezo-wx6vq`, [ADR 0061](../decisions/0061-central-claude-provider-evaluation.md)).**
 > The server can select `claude` for all companion generation through `mezo.companion.llm.provider`.
 > `ClaudeCompanionLlm` shares the chat, streaming, tools and image paths with the existing adapters;

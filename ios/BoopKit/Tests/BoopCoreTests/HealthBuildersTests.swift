@@ -85,6 +85,7 @@ struct HealthBuildersTests {
         func w(_ a: String) -> WorkoutSample { WorkoutSample(uuid: UUID(), activity: a, start: at(9, 18, 0), end: at(9, 19, 0), kcal: 480, avgHr: 128, source: "Huawei Health") }
         #expect(mapWorkout(w("traditionalStrengthTraining")).activityType == "strength")
         #expect(mapWorkout(w("running")).activityType == "running")
+        for name in ["swimming", "hiking", "soccer", "basketball", "tennis"] { #expect(mapWorkout(w(name)).activityType == name) }
         #expect(mapWorkout(w("archery")).activityType == "other")
         #expect(mapWorkout(w("running")).externalId.hasPrefix("hk-"))
     }

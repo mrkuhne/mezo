@@ -33,6 +33,11 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
             }
             .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
         }
+        #if DEBUG
+        // review stills: `-pcSheetScrollY 0.5` opens the sheet scrolled to that fraction of its content
+        .defaultScrollAnchor(UserDefaults.standard.object(forKey: "pcSheetScrollY") == nil ? nil
+                             : UnitPoint(x: 0.5, y: UserDefaults.standard.double(forKey: "pcSheetScrollY")))
+        #endif
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .pcNarrow()   // a sheet floats inside the screen's edge itself: its cards keep the margin (`PCWide`)
@@ -238,18 +243,33 @@ public struct PCStepper: View {
     let value: String
     let onDown: () -> Void
     let onUp: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     public init(label: String, value: String, onDown: @escaping () -> Void, onUp: @escaping () -> Void) {
         self.label = label; self.value = value; self.onDown = onDown; self.onUp = onUp
     }
     public var body: some View {
-        HStack(spacing: 10) {
-            Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
-            Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                .frame(minWidth: 40)
-                .contentTransition(.numericText())
-            PCRoundButton("plus", label: "Több", size: 40, action: onUp)
+        // at the accessibility sizes the label stands above, so neither it nor the value breaks mid-word
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    name
+                    HStack(spacing: 10) {
+                        minus
+                        // one word (a time, a length) shrinks a little instead of breaking; more words may wrap
+                        number.lineLimit(value.count <= 8 ? 1 : 3).minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity)
+                        plus
+                    }
+                }
+            } else {
+                HStack(spacing: 10) {
+                    name
+                    Spacer(minLength: 8)
+                    minus
+                    number
+                    plus
+                }
+            }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background { PCRaised() }
@@ -263,6 +283,17 @@ public struct PCStepper: View {
             }
         }
     }
+
+    private var name: some View {
+        Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+    private var number: some View {
+        Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+            .frame(minWidth: 40)
+            .contentTransition(.numericText())
+    }
+    private var minus: some View { PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown) }
+    private var plus: some View { PCRoundButton("plus", label: "Több", size: 40, action: onUp) }
 }
 
 // MARK: - Settings rows

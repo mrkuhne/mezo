@@ -42,7 +42,7 @@ import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -257,7 +257,8 @@ public class MetricSeriesService {
         Map<LocalDate, List<Double>> perDay = new HashMap<>();
         sportSessionRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from)
                 .forEach(s -> {
-                    if (!s.getDate().isAfter(to) && s.getRpe() != null) {
+                    // a walk is no training: its low effort would only dilute a hard day (mezo-r36n9.547)
+                    if (!s.getDate().isAfter(to) && s.getRpe() != null && !SportWorkoutKinds.isWalk(s.getSport())) {
                         perDay.computeIfAbsent(s.getDate(), d -> new ArrayList<>())
                                 .add(s.getRpe().doubleValue());
                     }

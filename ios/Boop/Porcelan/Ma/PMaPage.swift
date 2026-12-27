@@ -49,6 +49,13 @@ struct PMaPage: View {
     @State private var calendarOpen = false
     @State private var yesterdayOpen: DayReview?
     @State private var messageOpen = false
+    // „Mozgást észleltem" (mezo-r36n9.547)
+    @Environment(MovementStore.self) private var mozgas: MovementStore?
+    @Environment(\.workoutFolder) private var workoutFolder
+    @State private var movementOpen: DetectedMovement?
+    @State private var dismissedMovement: DetectedMovement?
+    @State private var movementToast: String?
+    @AppStorage("mozgas.eszleles") private var noticeMovement = true
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -71,6 +78,10 @@ struct PMaPage: View {
                 problemLead(note)
             } else if pastDay == nil {
                 emptyTile(Self.previewLearning ?? napEmptyState(link))
+            }
+            if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
+                PMaMozgasCard(movement: movement, onAnswer: { movementOpen = movement }, onDismiss: dismissMovement)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
             readings
             if brief != nil || waiting { section(.problem) }
@@ -160,6 +171,28 @@ struct PMaPage: View {
             if UserDefaults.standard.string(forKey: "pMaOpen") == "tegnap", let review = yesterdayReview { yesterdayOpen = review }
             #endif
         }
+        .task(id: movementKey) { await lookForMovement() }
+        #if DEBUG
+        .task(id: mozgas?.movement != nil) {
+            // stills: `-pMaOpen mozgas` opens its sheet
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "mozgas", let m = mozgas?.movement {
+                try? await Task.sleep(for: .seconds(0.6)); movementOpen = m
+            }
+        }
+        #endif
+        .sheet(item: $movementOpen) { m in
+            SportLogSheet(detected: m) { payload in
+                movementOpen = nil
+                dismissedMovement = nil
+                withAnimation(reduceMotion ? nil : PCMotion.component) { mozgas?.close(m) }
+                movementToast = "Elmentve, \(sportArticle(SportKind(wire: payload.sport).inSentence)) bekerült a napodba"
+            }
+            .pcSheetStyle([.large])
+        }
+        .vkToast($movementToast, action: dismissedMovement == nil ? nil : "Visszavonom") {
+            if let back = dismissedMovement { withAnimation(reduceMotion ? nil : PCMotion.component) { mozgas?.reopen(back) } }
+            dismissedMovement = nil
+        }
         .sheet(isPresented: $calendarOpen) {
             PCCalendarSheet(selected: pastDay ?? Date(), hue: .recovery, latest: Date()) { picked in
                 calendarOpen = false
@@ -205,6 +238,46 @@ struct PMaPage: View {
         guard let rec = rings.first(where: { $0.kind == .regeneracio })?.percent else { return .balanced }
         let load = rings.first(where: { $0.kind == .terheles })?.percent ?? 50
         return .live(0.5 + Double(min(load, 120) - rec) / 180)
+    }
+
+    /// What makes a new look at the movements worth it: the day's brief, a finished sync, a return to the app, the switch,
+    /// a sport or workout logged anywhere.
+    private struct MovementKey: Equatable {
+        var on: Bool, active: Bool, syncing: Bool, day: String?, resting: Bool, pulses: [Int?]?, logged: Int, workouts: Int
+    }
+    private var movementKey: MovementKey {
+        let day = morning?.brief?.day
+        var syncing = false
+        if case .running? = link?.sync.phase { syncing = true }
+        return MovementKey(on: noticeMovement, active: scenePhase == .active, syncing: syncing, day: morning?.brief?.date,
+                           resting: day?.recovery != nil, pulses: day?.restingHrWeek,
+                           logged: ritmus?.sportTick ?? 0, workouts: ritmus?.edzesTick ?? 0)
+    }
+
+    /// Reads Health for a movement to ask about; never while kímélő mód is on, the switch is off or a sync is running.
+    private func lookForMovement() async {
+        guard let mozgas else { return }
+        let key = movementKey
+        guard key.active, !key.syncing else { return }
+        guard key.on, let day = morning?.brief?.day, day.recovery == nil else { return await mozgas.refresh(nil) }
+        await testadatok?.loadProfile()
+        let queue = await ritmus?.outbox.queue ?? []
+        let body = MovementDetector.Body(birthDate: testadatok?.profile?.birthDate, pulses: day.restingHrWeek, on: BoopClock.now(),
+                                         calendar: Calendar(identifier: .gregorian))
+        let context = MovementStore.Context(body: body, busy: MovementStore.Context.queued(queue) + EdzesStore.workoutSpans(in: workoutFolder))
+        #if DEBUG
+        // `-mozgasSzamlalo YES`: how often it would have asked in two weeks, counts only, on the console
+        if UserDefaults.standard.bool(forKey: "mozgasSzamlalo") { print("MOZGAS", (try? await mozgas.calibration(context)) ?? "failed") }
+        #endif
+        await mozgas.refresh(context)
+    }
+
+    /// „Nem edzés volt": the card leaves at once, the toast brings it back for a few seconds.
+    private func dismissMovement() {
+        guard let movement = mozgas?.movement else { return }
+        dismissedMovement = movement
+        withAnimation(reduceMotion ? nil : PCMotion.component) { mozgas?.close(movement) }
+        movementToast = "Rendben, erre nem kérdezek rá újra"
     }
 
     // MARK: - The three readings

@@ -30,7 +30,9 @@ public final class SportMuscleTable {
             "biceps-long", 0.4)),
         // mezo-r36n9.500: the trunk holds every pose; shoulders and triceps carry the planks, the legs the standing work.
         Map.entry("yoga", Map.of("core", 0.8, "shoulder-front", 0.5, "glute", 0.5, "ham", 0.5, "quad", 0.5,
-            "back-lower", 0.4, "triceps-long", 0.3)));
+            "back-lower", 0.4, "triceps-long", 0.3)),
+        // mezo-r36n9.547: a walk is easy on the legs — the hike's muscles at a fraction of its weight.
+        Map.entry("walking", Map.of("calf", 0.3, "quad", 0.2, "glute", 0.2, "ham", 0.1)));
 
     private SportMuscleTable() {
     }

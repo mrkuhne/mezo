@@ -19,6 +19,7 @@ import io.mrkuhne.mezo.feature.train.repository.SportEventRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -227,7 +228,10 @@ public class WorkoutWindowQueryService {
         List<PlannedSport> unmatched = plannedSportPool(date, dow, sportSlots, dayEvents, skips);
         List<SportSessionEntity> sessions = byTimeNullsLast(daySessions);
         for (SportSessionEntity session : sessions) {
-            PlannedSport plan = nearestPlan(unmatched, session.getTime());
+            PlannedSport plan = planFor(unmatched, session);
+            if (plan == null && SportWorkoutKinds.isWalk(session.getSport())) {
+                continue; // an unplanned walk is not a workout (mezo-r36n9.547)
+            }
             unmatched.remove(plan);
             String time = session.getTime() != null ? session.getTime()
                 : (plan == null ? null : plan.time());
@@ -456,10 +460,17 @@ public class WorkoutWindowQueryService {
         List<PlannedSport> unmatchedSport = plannedSportPool(date, dow, sportSlots, dayEvents, skips);
         long runsAsSport = 0;
         for (SportSessionEntity session : byTimeNullsLast(daySessions)) {
-            PlannedSport plan = nearestPlan(unmatchedSport, session.getTime());
+            PlannedSport plan = planFor(unmatchedSport, session);
             if (plan != null) {
                 unmatchedSport.remove(plan);
-            } else if ("running".equals(session.getSport())) {
+            }
+            if (SportWorkoutKinds.isWalk(session.getSport())) {
+                // It ticks a planned walk, but raises no food budget: its energy is in the day's burned kcal
+                // (mezo-r36n9.547).
+                plannedDone |= plan != null && !plan.oneOffEvent();
+                continue;
+            }
+            if (plan == null && "running".equals(session.getSport())) {
                 runsAsSport++;
             }
             if (plan != null && !plan.oneOffEvent()) {
@@ -502,6 +513,9 @@ public class WorkoutWindowQueryService {
                 replacedKcal += (int) Math.min(gymLeft, doneInstances.size() - plannedGymCount) * gymEach;
             }
             for (PlannedSport left : unmatchedSport) {
+                if (SportWorkoutKinds.isWalk(left.sport())) {
+                    continue; // a planned walk raises no budget either
+                }
                 int minutes = left.durationMin() != null ? left.durationMin() : props.gymDefaultMinutes();
                 pendingKcal += activityEnergyModel
                     .netKcal(left.sport(), null, minutes, restKcalPerHour.get()).orElse(0);
@@ -581,6 +595,16 @@ public class WorkoutWindowQueryService {
     }
 
     /** The planned occurrence closest in time to {@code time} (the first when the session carries no time). */
+    /**
+     * The plan a logged session fulfils. Matching goes by clock time, not by kind — except for a walk
+     * (mezo-r36n9.547): it only fulfils a planned walk, and nothing else fulfils one.
+     */
+    private static PlannedSport planFor(List<PlannedSport> pool, SportSessionEntity session) {
+        boolean walk = SportWorkoutKinds.isWalk(session.getSport());
+        return nearestPlan(pool.stream().filter(p -> SportWorkoutKinds.isWalk(p.sport()) == walk).toList(),
+            session.getTime());
+    }
+
     private static PlannedSport nearestPlan(List<PlannedSport> plans, String time) {
         if (plans.isEmpty()) {
             return null;

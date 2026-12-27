@@ -174,6 +174,19 @@ class AdherenceServiceIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aWalkDoesNotTickThePlannedSport() {
+        // mezo-r36n9.547: Tuesday plans gym and volleyball; a logged walk is neither
+        UUID owner = fixture.owner("adherence-walk@test.local");
+        LocalDate tuesday = lastBefore(today, 1);
+        trainPopulator.createSportSession(owner, tuesday, "walking", null, null, "3");
+
+        Result r = adherence.range(owner, tuesday, tuesday);
+
+        assertThat(r.days().get(0).sessions()).extracting(DaySession::done).containsExactly(false, false);
+        assertThat(r.summary().sportDone()).isZero();
+    }
+
+    @Test
     void twoSessionDayWithOnlyTheSportDoneIsOneOfTwo() {
         UUID owner = fixture.owner("adherence-half@test.local");
         LocalDate tuesday = lastBefore(today, 1);

@@ -507,7 +507,8 @@ public class BoopDayAssembler {
         for (LoggedSession s : logged) {
             int minutes = s.minutes() > 0 ? s.minutes() : lentMinutes.getOrDefault(s.id(), 0);
             int kcal = s.kcal() != null ? s.kcal() : lentKcal.getOrDefault(s.id(), 0);
-            String kind = s.kind() == LoggedSession.Kind.GYM ? "gym" : "sport";
+            String kind = s.kind() == LoggedSession.Kind.GYM ? "gym"
+                : SportWorkoutKinds.isWalk(s.sport()) ? "walk" : "sport"; // a logged walk scores like a recorded one
             out.add(new Load(new BoopDay.LoadItem(kind, minutes, s.rpe(), s.sets(), kcal > 0 ? kcal : null), kcal));
         }
         return out;

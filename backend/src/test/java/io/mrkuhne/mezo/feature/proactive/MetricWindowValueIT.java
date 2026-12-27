@@ -72,6 +72,7 @@ class MetricWindowValueIT extends AbstractIntegrationTest {
         trainPopulator.createSportSession(u, MON.plusDays(1));
         trainPopulator.createWorkoutInstance(u, template, MON.plusDays(2), "completed");
         trainPopulator.createSportSession(u, MON.plusDays(2));
+        trainPopulator.createSportSession(u, MON.plusDays(4), "walking", null, null, "3"); // a walk is no workout
         trainPopulator.createSportSession(u, MON.plusDays(9));   // next week: outside the window
         assertThat(evaluator.windowValue(u, "training_volume", MON, MON.plusDays(6))).isEqualByComparingTo("3");
     }

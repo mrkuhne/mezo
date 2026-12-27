@@ -147,7 +147,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### boop
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-27, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-24, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/boop`
   - **sub-features:** `port`
@@ -174,7 +174,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### capacity
 
-*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-24, done)
+*BE + API* · read next: [docs/features/capacity.md](features/capacity.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/capacity`
   - **sub-features:** `port`
@@ -811,9 +811,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### goal
 
-*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
+*BE + API* · read next: [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-27, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-23, mixed) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress)
+  [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/goal`
   - **sub-features:** `engine`
@@ -1328,7 +1328,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### proactive
 
 *BE + API* · read next: [docs/features/contextual-feed-evaluation.md](features/contextual-feed-evaluation.md) (updated 2026-09-24, complete) ·
-  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-23, complete)
+  [docs/features/proactive.md](features/proactive.md) (updated 2026-12-27, complete)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/proactive`
   - **entities→tables:** `ChallengeEntity`→`challenge`, `CompanionMessageEntity`→`companion_message`,
@@ -1473,7 +1473,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### season
 
-*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress)
+*BE + API* · read next: [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/season`
   - **sub-features:** `port`
@@ -1524,9 +1524,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### train
 
 *BE + API* · read next: [docs/features/fuel.md](features/fuel.md) (updated 2026-12-27, done) ·
-  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-10, done) ·
-  [docs/features/season.md](features/season.md) (updated 2026-12-24, in-progress) ·
-  [docs/features/train.md](features/train.md) (updated 2026-12-18, done)
+  [docs/features/goal-engine.md](features/goal-engine.md) (updated 2026-12-27, done) ·
+  [docs/features/season.md](features/season.md) (updated 2026-12-27, in-progress) ·
+  [docs/features/train.md](features/train.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/train`
   - **sub-features:** `port`
@@ -1705,7 +1705,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### wearable
 
 *BE + API* · read next: [docs/features/boop-ios.md](features/boop-ios.md) (updated 2026-12-27, in-progress) ·
-  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-24, done)
+  [docs/features/capacity.md](features/capacity.md) (updated 2026-12-27, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/wearable`
   - **entities→tables:** `CalendarEventEntity`→`calendar_event`, `DailyMetricEntity`→`daily_metric`,

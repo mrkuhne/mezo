@@ -389,4 +389,20 @@ class SportServiceIT extends AbstractIntegrationTest {
 
         assertThat(sportService.getSchedule(b)).hasSize(1);
     }
+
+    @Test
+    void testLogSportSession_shouldStoreAWalkWithItsOwnEstimate_whenWalking() {
+        // mezo-r36n9.547: the thirteenth kind, with its own MET row.
+        UUID owner = databasePopulator.populateUser("sportwalk@test.local");
+        seedBody(owner, "80.00");
+
+        SportSessionResponse res = sportService.logSportSession(owner, SportSessionCreateRequest.builder()
+            .sport("walking").date(LocalDate.parse("2026-06-01")).duration(60)
+            .rpe(new BigDecimal("3")).build());
+        entityManager.flush(); // ck_sport_session_sport must accept the row
+        entityManager.clear();
+
+        assertThat(sportSessionRepository.findById(res.getId()).orElseThrow().getSport()).isEqualTo("walking");
+        assertThat(res.getKcal()).isEqualTo(netKcal(bmrFor("80.00"), 2.8, 60));
+    }
 }

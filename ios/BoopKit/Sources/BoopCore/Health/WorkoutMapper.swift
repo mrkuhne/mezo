@@ -6,6 +6,7 @@ private let activityTypes: [String: String] = [
     "traditionalStrengthTraining": "strength", "functionalStrengthTraining": "strength",
     "running": "running", "walking": "walking", "cycling": "cycling", "volleyball": "volleyball",
     "highIntensityIntervalTraining": "hiit", "yoga": "yoga",
+    "swimming": "swimming", "hiking": "hiking", "soccer": "soccer", "basketball": "basketball", "tennis": "tennis",
 ]
 
 /// The server key of a Health workout (also what a deletion sends).

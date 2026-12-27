@@ -55,7 +55,10 @@ public final class SportStore {
     /// The week with what the phone knows on top: a queued log turns today's sport DONE at once.
     public var week: SportOverview? {
         guard var o = overview else { return nil }
-        guard let log = pending.last(where: { $0.date == o.today }) else { return o }
+        // A walk fulfils only a planned walk (mezo-r36n9.547); any other one waits for the server's read.
+        guard let log = pending.last(where: {
+            $0.date == o.today && ($0.sport != SportKind.walking.rawValue || o.tonight?.sport == $0.sport)
+        }) else { return o }
         if o.tonight?.moment == "DONE" { return o }
         let load = Int((log.rpe * Double(log.durationMinutes)).rounded())
         let session = SportLoggedSession(id: "pending", sport: log.sport, durationMin: log.durationMinutes, rpe: log.rpe,

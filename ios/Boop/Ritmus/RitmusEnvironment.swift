@@ -316,10 +316,14 @@ final class RitmusEnvironment {
         sendSoon()
     }
 
+    /// Moves on with every sport session put on the phone, wherever he logged it: Ma then asks no more about that time.
+    private(set) var sportTick = 0
+
     /// A sport session outside the plan (the training client's own write).
     func captureSport(_ payload: SportSessionPayload) async throws {
         try await outbox.enqueue(OutboxItem(kind: .sportSession, date: payload.date, capturedAt: clock(),
                                             payload: TrainPayloadCodec.encode(payload)), rollbackOnFailure: true)
+        sportTick += 1
         sendSoon()
     }
 

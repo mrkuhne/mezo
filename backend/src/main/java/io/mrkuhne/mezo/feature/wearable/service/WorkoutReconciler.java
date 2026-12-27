@@ -17,8 +17,9 @@ import org.springframework.stereotype.Component;
  * Read-time matcher between a Health workout and the sessions the owner logged in train (Boop B1,
  * mezo-r36n9.11). Pure: no I/O, so a session logged after the sync still matches. A candidate
  * matches when its time fits (overlap of at least {@code reconcileMinOverlapRatio} of the SHORTER
- * interval, or starts at most {@code reconcileMaxStartGapMinutes} apart) AND the activity fits;
- * among several the largest overlap wins (ties: the closer start). A candidate without a start
+ * interval, or starts at most {@code reconcileMaxStartGapMinutes} apart) AND the activity fits, or when it is a
+ * logged sport over nearly the same window (80 % of the LONGER one), whatever its kind;
+ * among several a fitting activity wins, then the largest overlap (ties: the closer start). A candidate without a start
  * (sport with no clock time) never matches; one without an end matches on the start gap only.
  */
 @Component
@@ -52,8 +53,10 @@ public class WorkoutReconciler {
             return Optional.empty();
         }
         return sessions.stream()
-            .filter(s -> s.start() != null && activityFits(workout.activityType(), s) && timeFits(workout, s))
-            .max(Comparator.<LoggedSession>comparingLong(s -> overlapMillis(workout, s))
+            .filter(s -> s.start() != null
+                && (activityFits(workout.activityType(), s) && timeFits(workout, s) || sameWindow(workout, s)))
+            .max(Comparator.<LoggedSession, Boolean>comparing(s -> activityFits(workout.activityType(), s))
+                .thenComparingLong(s -> overlapMillis(workout, s))
                 .thenComparing(Comparator.<LoggedSession>comparingLong(s -> startGapMillis(workout, s)).reversed()));
     }
 
@@ -67,6 +70,15 @@ public class WorkoutReconciler {
         long shorter = Math.min(Duration.between(w.start(), w.end()).toMillis(),
             Duration.between(s.start(), s.end()).toMillis());
         return shorter > 0 && overlapMillis(w, s) >= minOverlapRatio * shorter;
+    }
+
+    /**
+     * A logged sport over (nearly) the same window is this workout whatever the kind (mezo-r36n9.547): he may have
+     * named an imported „strength” workout „Röplabda”. A session whose kind fits still wins over it.
+     */
+    private static boolean sameWindow(HealthWorkout w, LoggedSession s) {
+        return s.kind() == LoggedSession.Kind.SPORT && s.end() != null
+            && SportWorkoutKinds.sameWindow(w.start(), w.end(), s.start(), s.end());
     }
 
     private static long overlapMillis(HealthWorkout w, LoggedSession s) {

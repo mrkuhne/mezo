@@ -26,6 +26,7 @@ import io.mrkuhne.mezo.feature.train.service.MesoTemplateService;
 import io.mrkuhne.mezo.feature.train.service.SportService;
 import io.mrkuhne.mezo.feature.train.service.WeeklyScheduledActivityService;
 import io.mrkuhne.mezo.feature.train.service.WeeklyScheduledActivityService.DraftSlot;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -247,9 +248,15 @@ public class SeasonTrainAdapter implements SeasonTrainPort {
 
     @Override
     public Map<LocalDate, Set<SessionKind>> doneSessions(UUID owner, LocalDate from, LocalDate to) {
+        // a walk ticks no planned sport, only a planned walk (mezo-r36n9.547)
+        Set<Integer> walkDays = new HashSet<>();
+        sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).stream()
+            .filter(x -> SportWorkoutKinds.isWalk(x.getSport())).forEach(x -> walkDays.add(x.getDayOfWeek()));
         Map<LocalDate, Set<SessionKind>> days = new HashMap<>();
         workoutSessionRepository.findDoneInstanceDates(owner, from, to).forEach(d -> add(days, d, SessionKind.GYM));
         sportSessionRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from, to)
+            .stream().filter(x -> !SportWorkoutKinds.isWalk(x.getSport())
+                || walkDays.contains(x.getDate().getDayOfWeek().getValue() - 1))
             .forEach(x -> add(days, x.getDate(), SessionKind.SPORT));
         runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from, to)
             .forEach(x -> add(days, x.getDate(), SessionKind.RUN));

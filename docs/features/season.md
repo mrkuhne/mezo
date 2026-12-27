@@ -2,7 +2,7 @@
 title: Évad — the season (Boop B6)
 type: feature-domain
 status: in-progress
-updated: 2026-12-24
+updated: 2026-12-27
 tags: [backend, boop, season, goal, train, sleep, fuel, companion, b6-evad]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/season
@@ -14,6 +14,8 @@ key_files:
   - ios/BoopKit/Sources/BoopCore/Evad
 related: [boop-ios, goal-engine, train, fuel, companion, _platform-api-backend]
 ---
+
+> **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** The slot contract (`season.yml`) accepts `walking`; in the adherence read (`SeasonTrainAdapter`) a logged walk fulfils only a planned walk, never another sport's day. See [`train.md`](train.md) top entry.
 
 > **2026-12-24 — what the overview still waits for (`mezo-r36n9.526`).** Two optional fields on `GET /api/seasons/overview`, in the shared shape `WaitProgress {state: collecting | noFinding, counts: [{have, need, unit}]}` (schemas in `api/common/common-schemas.yml`; server type `common/wait/Waiting`, whose `Count` keeps `have` inside `0..need`), absent when the result is ready. `weight.paceWait`: weigh-in days in the last `NO_DATA_WINDOW_DAYS` = 21 days of the `NO_DATA_MIN_WEIGH_INS` = 4 the head status needs (`SeasonOverviewService.paceWait`; a `no_data` status with four weigh-ins and no trend rate carries none). `shortNightWait`: while no `short_night_intake` link exists, the judged short nights (`shortNight`, of `EffectLinkCalculator.MIN_SUBJECT_DAYS` = 5) and other nights (`otherNight`, of `MIN_COMPLEMENT_DAYS` = 10) of the last 60 days; `noFinding` once both are met and the difference is negligible or zero (`SeasonInsights.ShortNight.waiting`). Tests: `SeasonOverviewIT`, `SeasonInsightsIT`. **Phone:** `EvadWeight.paceWait` and `EvadOverview.shortNightWait` (`BoopCore/Evad/EvadWire.swift`, read leniently and kept in the page cache); Rutin · Súly draws the pace's count under the pace word in „Az utad”, Rutin · Alvás draws the „Alvás és étel” waiting tile where the note will land (`PRutinLines.shortNightWait`), and the note wears the „új” mark the first time after a seen wait (see [boop-ios.md](boop-ios.md), top entry).
 

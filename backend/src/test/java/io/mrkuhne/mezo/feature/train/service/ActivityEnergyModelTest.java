@@ -24,6 +24,7 @@ class ActivityEnergyModelTest {
             Map.entry("hike", new TrainProperties.MetBand(5.3, 6.0, 7.8)),
             Map.entry("run", new TrainProperties.MetBand(7.5, 9.3, 10.5)),
             Map.entry("yoga", new TrainProperties.MetBand(2.3, 2.7, 4.0)),
+            Map.entry("walking", new TrainProperties.MetBand(2.8, 3.8, 4.8)),
             Map.entry("other", new TrainProperties.MetBand(3.0, 4.0, 6.0)));
         return new TrainProperties(new TrainProperties.Energy(met), 60, 45, 400);
     }

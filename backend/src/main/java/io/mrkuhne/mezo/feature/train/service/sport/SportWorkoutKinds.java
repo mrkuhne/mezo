@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.train.service.sport;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -44,13 +46,39 @@ public final class SportWorkoutKinds {
         return SPORT.getOrDefault(k, Set.of(k)).contains(a);
     }
 
+    /** The sport kind a walk is logged as (mezo-r36n9.547). */
+    public static final String WALKING = "walking";
+
+    /**
+     * True for a logged walk. A walk is movement, not training: it raises no food budget, fulfils no other sport's
+     * plan and is not a training day.
+     */
+    public static boolean isWalk(String sport) {
+        return WALKING.equalsIgnoreCase(sport);
+    }
+
+    /** The share of the longer interval two windows must share to be the same session regardless of kind. */
+    private static final double SAME_WINDOW_SHARE = 0.8;
+
+    /**
+     * True when a Health workout and a logged sport cover (nearly) the same time, so they are one session whatever each
+     * calls it (mezo-r36n9.547): he may have named a recorded „cycling" „Futás".
+     */
+    public static boolean sameWindow(Instant aStart, Instant aEnd, Instant bStart, Instant bEnd) {
+        long longer = Math.max(Duration.between(aStart, aEnd).toMillis(), Duration.between(bStart, bEnd).toMillis());
+        long shared = Duration.between(aStart.isAfter(bStart) ? aStart : bStart,
+            aEnd.isBefore(bEnd) ? aEnd : bEnd).toMillis();
+        return longer > 0 && shared >= SAME_WINDOW_SHARE * longer;
+    }
+
     /** Single-kind sports a Health workout names unambiguously (cross / TRX share one Health type → not here). */
     private static final java.util.List<String> NAMED = java.util.List.of("volleyball", "running", "bike", "hike",
         "swim", "football", "basketball", "tennis", "yoga");
 
     /**
      * The sport kind a Health workout is, or {@code null} when it names none (a strength workout, {@code other}, an
-     * interval workout that could be cross or TRX). Boop Sport S2 (mezo-r36n9.202): an unplanned Watch workout.
+     * interval workout that could be cross or TRX) or a
+     * walk (never offered as the evening's unplanned sport; the phone asks about it, mezo-r36n9.547). Boop Sport S2 (mezo-r36n9.202): an unplanned Watch workout.
      */
     public static String sportOf(String activityType) {
         for (String kind : NAMED) {

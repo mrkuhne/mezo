@@ -128,8 +128,12 @@ public class SportReadService {
             .movementMinutes(gymMinutes + sportMinutes).gymSessions(d.gym.size()).sportSessions(d.sessions.size());
 
         int planned = d.slots.size() + d.events.size();
-        SportWeekCount count = planned == 0 && d.sessions.isEmpty() ? null
-            : new SportWeekCount().done(d.sessions.size()).planned(planned);
+        // A walk fulfils only a planned walk, never another sport's place in the week (mezo-r36n9.547).
+        long plannedWalks = d.slots.stream().filter(s -> SportWorkoutKinds.isWalk(s.getSport())).count()
+            + d.events.stream().filter(e -> SportWorkoutKinds.isWalk(e.getSport())).count();
+        long walks = d.sessions.stream().filter(s -> SportWorkoutKinds.isWalk(s.getSport())).count();
+        int done = (int) (d.sessions.size() - walks + Math.min(walks, plannedWalks));
+        SportWeekCount count = planned == 0 && done == 0 ? null : new SportWeekCount().done(done).planned(planned);
 
         return new SportOverviewResponse().weekStart(week.start()).weekEnd(week.end()).today(today)
             .days(days).totals(totals).weekCount(count)
@@ -448,6 +452,7 @@ public class SportReadService {
             if (today.equals(s.getDate()) && s.getTime() != null) {
                 match(d.todayWorkouts, today, LocalTime.parse(s.getTime()), s.getDurationMin(), s.getSport(), zone,
                     claimed).ifPresent(claimed::add);
+                claimSameWindow(d.todayWorkouts, today, s, zone, claimed);
             }
         }
         Optional<Window> pending = pending(sport, now.atZone(zone).toLocalTime());
@@ -564,6 +569,17 @@ public class SportReadService {
             .filter(h -> !taken.contains(h) && SportWorkoutKinds.fitsSport(h.activityType(), sport)
                 && h.minutes() >= MIN_MATCH_MINUTES && h.start().isBefore(to) && h.end().isAfter(from))
             .max(Comparator.comparingInt(HealthWorkout::minutes));
+    }
+
+    /** A workout he logged as another kind is explained too, when the two cover the same time (mezo-r36n9.547). */
+    private static void claimSameWindow(List<HealthWorkout> workouts, LocalDate date, SportSessionEntity s, ZoneId zone,
+                                        Set<HealthWorkout> claimed) {
+        if (s.getDurationMin() == null || s.getDurationMin() <= 0) {
+            return;
+        }
+        Instant from = date.atTime(LocalTime.parse(s.getTime())).atZone(zone).toInstant();
+        Instant to = from.plus(Duration.ofMinutes(s.getDurationMin()));
+        workouts.stream().filter(h -> SportWorkoutKinds.sameWindow(h.start(), h.end(), from, to)).forEach(claimed::add);
     }
 
     private static SportHealthWorkout healthDto(HealthWorkout h) {

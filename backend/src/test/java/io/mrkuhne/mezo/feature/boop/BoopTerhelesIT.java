@@ -91,6 +91,22 @@ class BoopTerhelesIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aLoggedWalkIsMovementAndItsHealthCopyCountsOnce() {
+        // mezo-r36n9.547: „Séta” answered on an imported walk — one walk, not a training session
+        UUID user = databasePopulator.populateUser("terheles-walk@test.local");
+        var walk = train.createSportSessionAt(user, DAY, "12:00", 40);
+        walk.setSport("walking");
+        walk.setRpe(new BigDecimal("3.0"));
+        sportSessions.saveAndFlush(walk);
+        workoutPopulator.createWorkout(user, "hk-w1", DAY, "walking", local(12, 0), local(12, 40));
+
+        assertThat(assembler.assemble(user, DAY).todayLoad()).singleElement().satisfies(i -> {
+            assertThat(i.kind()).isEqualTo("walk");
+            assertThat(i.minutes()).isEqualTo(40);
+        });
+    }
+
+    @Test
     void timelessSportLogAndItsWatchWorkoutCountOnce() {
         UUID user = databasePopulator.populateUser("terheles-timeless@test.local");
         var volley = train.createSportSessionNoTime(user, DAY, 120);

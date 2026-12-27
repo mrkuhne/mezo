@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 class WeeklyScheduledActivityServiceIT extends AbstractIntegrationTest {
 
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository sportSlots;
     @Autowired private WeeklyScheduledActivityService service;
     @Autowired private TrainProperties props;
     @Autowired private DatabasePopulator databasePopulator;
@@ -43,6 +44,17 @@ class WeeklyScheduledActivityServiceIT extends AbstractIntegrationTest {
         double volleyballExpected = (4.0 - 1) * 80 * 2 * 2;
         double expected = (gymExpected + volleyballExpected) / 7.0;
         assertThat(service.scheduledWeeklyEatKcalPerDay(user, REST).doubleValue()).isCloseTo(expected, within(0.5));
+    }
+
+    /** A walk is movement, not training: planning one adds no food and no training day (mezo-r36n9.547). */
+    @Test
+    void testScheduledWeeklyEat_shouldIgnoreAWalk_whenItIsPlanned() {
+        UUID user = databasePopulator.populateUser("wsa-walk@test.local");
+        var slot = trainPopulator.createScheduleSlot(user, 1, "18:00", 60, "training");
+        slot.setSport("walking");
+        sportSlots.saveAndFlush(slot);
+        assertThat(service.scheduledWeeklyEatKcalPerDay(user, REST).doubleValue()).isZero();
+        assertThat(service.scheduledTrainingDayOfWeeks(user)).isEmpty();
     }
 
     @Test

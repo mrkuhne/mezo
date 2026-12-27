@@ -6,6 +6,7 @@ import io.mrkuhne.mezo.feature.train.entity.SportScheduleSlotEntity;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.List;
@@ -105,6 +106,7 @@ public class WeeklyScheduledActivityService {
         gymRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(userId)
             .forEach(g -> days.add(g.getDayOfWeek()));
         sportRepo.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(userId)
+            .stream().filter(s -> !SportWorkoutKinds.isWalk(s.getSport())) // a walk is no training day
             .forEach(s -> days.add(s.getDayOfWeek()));
         return days;
     }
@@ -119,8 +121,14 @@ public class WeeklyScheduledActivityService {
             .divide(BigDecimal.valueOf(DAYS_PER_WEEK), SCALE, RoundingMode.HALF_UP);
     }
 
-    /** Net kcal of one planned block at the moderate band (a plan carries no felt effort). 0 when rest energy is unknown. */
+    /**
+     * Net kcal of one planned block at the moderate band (a plan carries no felt effort). 0 when rest energy is unknown,
+     * and for a walk: it raises no food budget (mezo-r36n9.547).
+     */
     public BigDecimal blockKcal(String kind, int durationMin, BigDecimal restKcalPerHour) {
+        if (SportWorkoutKinds.isWalk(kind)) {
+            return BigDecimal.ZERO;
+        }
         return BigDecimal.valueOf(activityEnergyModel.netKcal(kind, null, durationMin, restKcalPerHour).orElse(0));
     }
 }

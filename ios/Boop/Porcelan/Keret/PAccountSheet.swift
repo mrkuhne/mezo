@@ -11,6 +11,8 @@ struct PAccountSheet: View {
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
     @AppStorage(VKAppearance.storageKey) private var appearance = VKAppearance.fallback.rawValue
+    /// „Mozgást észleltem" on Ma (mezo-r36n9.547); off = Atlas never asks.
+    @AppStorage("mozgas.eszleles") private var noticeMovement = true
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
@@ -36,6 +38,11 @@ struct PAccountSheet: View {
                     PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                 }
                 .buttonStyle(PCPress(tick: false))
+            }
+            PCTray {
+                PCSwitchRow("Mozgás észlelése",
+                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél.",
+                            symbol: "figure.walk", isOn: $noticeMovement)
             }
             VStack(alignment: .leading, spacing: 12) {
                 PCGroupHead("Kinézet")

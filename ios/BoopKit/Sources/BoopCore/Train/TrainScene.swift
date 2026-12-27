@@ -42,6 +42,7 @@ public enum TrainScene {
         case .basketball: "kosar"
         case .tennis: "tenisz"
         case .hike: "tura"
+        case .walking: "seta"
         case .yoga: "joga"
         case .other: anySport
         }

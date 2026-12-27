@@ -7,7 +7,13 @@ import io.mrkuhne.mezo.feature.biometrics.profile.entity.BiometricProfileEntity;
 import io.mrkuhne.mezo.feature.goal.engine.service.TdeeBootstrapService;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.RunningBlockStructure;
+import io.mrkuhne.mezo.feature.train.entity.SportEventEntity;
+import io.mrkuhne.mezo.feature.train.entity.SportScheduleSlotEntity;
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
+import io.mrkuhne.mezo.feature.train.repository.SportEventRepository;
+import io.mrkuhne.mezo.feature.train.repository.SportScheduleSlotRepository;
+import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.BiometricProfilePopulator;
@@ -39,6 +45,9 @@ class WorkoutWindowQueryServiceIT extends AbstractIntegrationTest {
     @Autowired private OwnerProperties ownerProperties;
     @Autowired private SportSlotSkipPopulator skips;
     @Autowired private PlannedSkipPopulator plannedSkips;
+    @Autowired private SportSessionRepository sportSessionRepository;
+    @Autowired private SportEventRepository sportEventRepository;
+    @Autowired private SportScheduleSlotRepository sportScheduleSlotRepository;
 
     private UUID owner() {
         return databasePopulator.populateUser(ownerProperties.ownerEmail());
@@ -851,5 +860,63 @@ class WorkoutWindowQueryServiceIT extends AbstractIntegrationTest {
             assertThat(m.plannedDone()).isTrue();
             assertThat(m.plannedKcal()).isZero();
         }
+    }
+
+    // --- a walk (mezo-r36n9.547): movement, not a workout — no food budget, no planned slot ---
+
+    @Test
+    void testMovementOn_shouldIgnoreAWalk_whenNothingElseWasLogged() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        withKcal(train.createSportSession(owner, wed, "walking", null, null, "3"), 180);
+
+        assertThat(service.movementOn(owner, wed)).isEqualTo(WorkoutWindowQueryService.DayMovement.NONE);
+        assertThat(service.windowsFor(owner, wed)).isEmpty();
+    }
+
+    @Test
+    void testMovementOn_shouldLeaveThePlannedSlotOpen_whenOnlyAWalkWasLoggedAtItsTime() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        train.createScheduleSlot(owner, 2, "18:00", 90, "training");
+        withKcal(train.createSportSession(owner, wed, "walking", null, null, "3"), 180);
+
+        assertThat(service.movementOn(owner, wed)).isEqualTo(WorkoutWindowQueryService.DayMovement.NONE);
+        assertThat(service.windowsFor(owner, wed)).singleElement().satisfies(w -> {
+            assertThat(w.label()).isEqualTo("volleyball");
+            assertThat(w.done()).isFalse();
+        });
+    }
+
+    @Test
+    void testMovementOn_shouldTickButNotFeedAWalk_whenAWeeklyWalkIsPlanned() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        SportScheduleSlotEntity slot = train.createScheduleSlot(owner, 2, "18:00", 60, "training");
+        slot.setSport("walking");
+        sportScheduleSlotRepository.saveAndFlush(slot);
+        withKcal(train.createSportSession(owner, wed, "walking", null, null, "3"), 180);
+
+        assertThat(service.movementOn(owner, wed).plannedDone()).isTrue();
+        assertThat(service.movementOn(owner, wed).movementKcal()).isZero();
+        assertThat(service.windowsFor(owner, wed)).singleElement().satisfies(w -> assertThat(w.done()).isTrue());
+    }
+
+    @Test
+    void testMovementOn_shouldNotRaiseTheBudget_whenAOneOffWalkIsPlannedOrDone() {
+        UUID owner = owner();
+        LocalDate day = LocalDate.now().plusDays(1);
+        SportEventEntity event = train.createSportEvent(owner, day, "18:00", 60);
+        event.setSport("walking");
+        sportEventRepository.saveAndFlush(event);
+        assertThat(service.movementOn(owner, day).pendingKcal()).isZero();
+
+        withKcal(train.createSportSession(owner, day, "walking", null, null, "3"), 180);
+        assertThat(service.movementOn(owner, day).movementKcal()).isZero();
+    }
+
+    private void withKcal(SportSessionEntity s, int kcal) {
+        s.setKcal(kcal);
+        sportSessionRepository.saveAndFlush(s);
     }
 }

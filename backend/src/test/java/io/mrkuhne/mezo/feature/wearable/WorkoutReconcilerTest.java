@@ -59,7 +59,7 @@ class WorkoutReconcilerTest {
     void activityMismatchNeverMatches() {
         assertThat(reconciler.match(health("running", 0, 60), List.of(gym(0, 60)))).isEmpty();
         assertThat(reconciler.match(health("volleyball", 0, 60), List.of(gym(0, 60)))).isEmpty();
-        assertThat(reconciler.match(health("strength", 0, 60),
+        assertThat(reconciler.match(health("strength", 15, 60),
             List.of(sport("volleyball", 0, 60)))).isEmpty();
     }
 
@@ -92,7 +92,7 @@ class WorkoutReconcilerTest {
     void crossAndTrxSportsFitStrengthActivities() {
         LoggedSession c = sport("cross", 0, 45);
         assertThat(reconciler.match(health("hiit", 0, 45), List.of(c))).contains(c);
-        assertThat(reconciler.match(health("volleyball", 0, 45), List.of(c))).isEmpty();
+        assertThat(reconciler.match(health("volleyball", 15, 45), List.of(c))).isEmpty();
     }
 
     @Test
@@ -100,10 +100,10 @@ class WorkoutReconcilerTest {
         // Boop Sport S2 (mezo-r36n9.202): before, every non-volleyball sport fell to the strength set
         LoggedSession run = sport("running", 0, 45);
         assertThat(reconciler.match(health("running", 0, 45), List.of(run))).contains(run);
-        assertThat(reconciler.match(health("strength", 0, 45), List.of(run))).isEmpty();
+        assertThat(reconciler.match(health("strength", 15, 45), List.of(run))).isEmpty();
         LoggedSession bike = sport("bike", 0, 60);
         assertThat(reconciler.match(health("cycling", 0, 60), List.of(bike))).contains(bike);
-        assertThat(reconciler.match(health("strength", 0, 60), List.of(sport("swim", 0, 60)))).isEmpty();
+        assertThat(reconciler.match(health("strength", 15, 60), List.of(sport("swim", 0, 60)))).isEmpty();
     }
 
     @Test
@@ -129,9 +129,29 @@ class WorkoutReconcilerTest {
         LoggedSession v = sport("volleyball", 0, 60);
         assertThat(reconciler.match(health("volleyball", 0, 60), List.of(v))).contains(v);
         assertThat(reconciler.match(health("other", 0, 60), List.of(v))).contains(v);
-        assertThat(reconciler.match(health("strength", 0, 60), List.of(v))).isEmpty();
+        assertThat(reconciler.match(health("strength", 15, 60), List.of(v))).isEmpty();
         LoggedSession trx = sport("trx", 0, 60);
         assertThat(reconciler.match(health("strength", 0, 60), List.of(trx))).contains(trx);
         assertThat(reconciler.match(health("hiit", 0, 60), List.of(trx))).contains(trx);
+    }
+
+    @Test
+    void aLoggedSportOverTheSameWindowMatchesWhateverTheKind() {
+        // mezo-r36n9.547: he answered an imported „strength” workout with „Röplabda” — one session, not two.
+        LoggedSession v = sport("volleyball", 0, 60);
+        assertThat(reconciler.match(health("strength", 0, 60), List.of(v))).contains(v);
+        assertThat(reconciler.match(health("strength", 12, 60), List.of(v))).contains(v); // 48 of 60 = 80 %
+        assertThat(reconciler.match(health("strength", 13, 60), List.of(v))).isEmpty();   // 78 %
+        assertThat(reconciler.match(health("strength", 0, 76), List.of(v))).isEmpty();    // 60 of the longer 76
+        // a gym session never takes a sport's workout this way
+        assertThat(reconciler.match(health("volleyball", 0, 60), List.of(gym(0, 60)))).isEmpty();
+    }
+
+    @Test
+    void aFittingKindWinsOverTheSameWindowRule() {
+        LoggedSession g = gym(5, 55);
+        LoggedSession walk = sport("walking", 0, 60);
+        assertThat(reconciler.match(health("strength", 0, 60), List.of(walk, g))).contains(g);
+        assertThat(reconciler.match(health("walking", 0, 60), List.of(g, walk))).contains(walk);
     }
 }

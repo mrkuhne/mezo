@@ -50,6 +50,7 @@ struct RootView: View {
     @State private var kapacitas: KapacitasClient?
     /// The season's load-vs-recovery read for the Évad page (B7 K2).
     @State private var kapacitasStore: KapacitasStore?
+    @State private var mozgas: MovementStore?
 
     var body: some View {
         Group {
@@ -152,6 +153,7 @@ struct RootView: View {
         .environment(sport)
         .environment(\.kapacitasClient, kapacitas)
         .environment(kapacitasStore)
+        .environment(mozgas)
         .environment(vitals)
         .onChange(of: session.state, initial: true) { _, state in updateLink(state) }
         .background { if let link, case .ready = session.state { SyncTriggers(link: link) } }
@@ -199,7 +201,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil
+            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; mozgas = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -261,6 +263,7 @@ struct RootView: View {
                 kapacitas = KapacitasClient(raw: KapacitasPreview.raw)
                 let previewKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
                 kapacitasStore = previewKap
+                mozgas = MozgasPreview.store
                 Task { await previewKap.load() }
                 let previewFolder = RitmusEnvironment.directories(for: me.id).outbox
                 // A review launch starts the day over. The workout in progress is written to the user's own
@@ -321,6 +324,9 @@ struct RootView: View {
             kapacitas = KapacitasClient(raw: session.raw)
             let liveKap = KapacitasStore(client: kapacitas, cache: cache, outbox: ritmus?.outbox)
             kapacitasStore = liveKap
+            mozgas = MovementStore(health: HealthKitReader(), answers: MovementAnswers(userId: me.id), clock: BoopClock.now) { day in
+                try await liveTrain.dayMovement(date: day).blocks
+            }
             Task { await liveKap.load() }
             workoutFolder = RitmusEnvironment.directories(for: me.id).outbox
             BackgroundSyncHost.ritmus = ritmus

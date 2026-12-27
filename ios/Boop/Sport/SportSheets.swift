@@ -18,7 +18,7 @@ struct SportLogSheet: View {
     @State var confirmDelete = false
     @Environment(\.dismiss) var dismiss
     @Environment(RitmusEnvironment.self) private var ritmus: RitmusEnvironment?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dynamicTypeSize) var typeSize
     @State var kind: SportKind
     @State var minutes: Int
     @State var rpe: Int
@@ -31,6 +31,20 @@ struct SportLogSheet: View {
     /// Watch workout fills the time in.
     var withWhen = false
     @State var when: WhenChoice = .previewDefault
+    /// The movement Atlas noticed and he now names (`mezo-r36n9.547`): its own start and length, both his to correct.
+    var detected: DetectedMovement?
+    @State var startedAt = Date()
+    /// His own pick; until then the suggested effort follows the kind.
+    @State var effortPicked = false
+
+    init(detected: DetectedMovement, saved: @escaping (SportSessionPayload) -> Void) {
+        tonight = nil; self.saved = saved; editing = nil; update = nil; remove = nil
+        self.detected = detected
+        _kind = State(initialValue: detected.guess)
+        _minutes = State(initialValue: detected.loggedMinutes)
+        _startedAt = State(initialValue: detected.start)
+        _rpe = State(initialValue: DetectedMovement.effort(for: detected.guess))
+    }
 
     init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, saved: @escaping (SportSessionPayload) -> Void) {
         self.tonight = tonight; self.saved = saved; editing = nil; update = nil; remove = nil
@@ -61,6 +75,7 @@ struct SportLogSheet: View {
 
     var title: String {
         if editing != nil { return "Alkalom javítása" }
+        if detected != nil { return "Mi volt ez?" }
         guard let h = health else { return "Mit sportoltál?" }
         return "\(kind.name) · ma\(sportStartClock(h).map { " \($0)" } ?? "")"
     }
@@ -90,7 +105,10 @@ struct SportLogSheet: View {
             shoulderStrain: kind.hasSetsAndShoulder ? shoulder : nil,
             notes: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note,
             kcalOverride: h?.kcal)
-        if withWhen, h == nil {
+        if let detected {
+            payload.kcalOverride = detected.kcal(for: minutes)
+            payload = Self.dated(payload, day: ritmus.day(of: startedAt), moment: startedAt)
+        } else if withWhen, h == nil {
             let moment = whenResolved(when, now: now, calendar: .current)
             payload = Self.dated(payload, day: ritmus.day(of: moment), moment: moment)
         }
