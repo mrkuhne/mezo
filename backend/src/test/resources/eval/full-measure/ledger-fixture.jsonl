@@ -1,0 +1,7 @@
+{"type":"begin","id":"00000000-0000-0000-0000-000000000001","phase":"SMOKE","feature":"day_review/narrate","itemId":"d1","estimateUsd":0.05,"at":"2026-12-26T10:00:00Z"}
+{"type":"settle","id":"00000000-0000-0000-0000-000000000001","claudeUsd":0.012345,"openaiUsd":0.000002,"at":"2026-12-26T10:00:09Z"}
+{"type":"begin","id":"00000000-0000-0000-0000-000000000002","phase":"MEASURE","feature":"proactive_memoir/generate","itemId":"m1","estimateUsd":0.30,"at":"2026-12-26T11:00:00Z"}
+{"type":"settle","id":"00000000-0000-0000-0000-000000000002","claudeUsd":0.1875,"openaiUsd":0,"at":"2026-12-26T11:01:00Z"}
+{"type":"begin","id":"00000000-0000-0000-0000-000000000003","phase":"MEASURE","feature":"proactive_memoir/generate","itemId":"m2","estimateUsd":0.1875,"at":"2026-12-26T11:02:00Z"}
+{"type":"begin","id":"00000000-0000-0000-0000-000000000004","phase":"MEASURE","feature":"day_review/narrate","itemId":"d2","estimateUsd":0.012345,"at":"2026-12-26T11:03:00Z"}
+{"type":"settle","id":"00000000-0000-0000-0000-000000000004","claudeUsd":null,"openaiUsd":0.1,"at":"2026-12-26T11:03:05Z"}

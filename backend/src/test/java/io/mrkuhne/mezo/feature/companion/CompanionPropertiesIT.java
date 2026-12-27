@@ -35,6 +35,9 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.llm().openai().plannerStyle()).isNull();
         assertThat(properties.llm().gemini().chatStyle()).isNull();
         assertThat(properties.llm().gemini().plannerStyle()).isNull();
+        // mezo-r36n9.534: the per-function instruction map is Claude's alone, now and after tuning
+        assertThat(properties.llm().openai().featureStyles()).isEmpty();
+        assertThat(properties.llm().gemini().featureStyles()).isEmpty();
         assertThat(properties.llm().openai().featureModels()).doesNotContainKey("companion_chat/conversation_plan");
         assertThat(properties.llm().claude().chatStyle()).startsWith("[Válaszforma adatkérdésnél]").contains("{{NÉV}}");
         assertThat(properties.llm().claude().plannerStyle()).startsWith("[Időablak a lekérésnél]");

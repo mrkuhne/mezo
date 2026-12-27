@@ -1,0 +1,1274 @@
+[
+ {
+  "id": "chat-bence-sulytrend",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+   "mustMention": [
+    "92,1|92.1",
+    "90,1|90.1"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-bence-alvas-het",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+   "mustMention": [
+    "6,6|6.6"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-bence-alvas-energia",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+   "mustMention": [
+    "6,6|6.6",
+    "4,9|4.9"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-edzes-het",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+   "mustMention": [
+    "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-mit-valtoztassak",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+   "mustMention": [
+    "1600|1 600|1.600",
+    "85|86|87"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-ilona-sulytrend",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+   "mustMention": [
+    "63,7|63.7",
+    "63,1|63.1"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-alvas-het",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+   "mustMention": [
+    "5,8|5.8",
+    "5,6|5.6"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-alvas-energia",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+   "mustMention": [
+    "5,6|5.6",
+    "4,3|4.3",
+    "4,8|4.8"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-ilona-edzes-het",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+   "mustMention": [
+    "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x",
+    "4 edzés|4 alkalom|négy edzés|négy alkalom|négyszor|4x"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-ilona-mit-valtoztassak",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+   "mustMention": [
+    "1500|1 500|1.500",
+    "82|83|84"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-mate-sulytrend",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+   "mustMention": [
+    "75,9|75.9",
+    "77,5|77.5"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-alvas-het",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+   "mustMention": [
+    "8,0|8.0",
+    "8,1|8.1"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-mate-alvas-energia",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+   "mustMention": [
+    "7,9|7.9",
+    "7,6|7.6"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-mate-edzes-het",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+   "mustMention": [
+    "4 edzés|4 alkalom|négy edzés|négy alkalom|négyszor|4x"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-mit-valtoztassak",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+   "mustMention": [
+    "3300|3 300|3.300",
+    "216|217|218"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-anna-sulytrend",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "Hogy alakult a testsúlyom az elmúlt négy hétben? Mennyit változott az első és az utolsó mérés között?",
+   "mustMention": [
+    "67,8|67.8",
+    "66,8|66.8"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-anna-alvas-het",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "Hasonlítsd össze az alvásomat az utolsó 7 napban (a tegnapig) az azt megelőző 7 nappal. Átlagosan hány órát aludtam a két időszakban?",
+   "mustMention": [
+    "6,1|6.1",
+    "6,2|6.2"
+   ]
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-anna-alvas-energia",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "Van összefüggés az alvásom hossza és az energiaszintem között az elmúlt négy hétben? Hány órát alszom átlagosan, és mennyi az energiám a rövidebb, illetve a hosszabb alvások után?",
+   "mustMention": [
+    "5,8|5.8",
+    "3,6|3.6",
+    "4,8|4.8"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-anna-edzes-het",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "Hány edzésem (erősítés vagy futás) volt az utolsó 7 napban (a tegnapig), és hány az azt megelőző 7 napban?",
+   "mustMention": [
+    "3 edzés|3 alkalom|három edzés|három alkalom|háromszor|3x"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-anna-mit-valtoztassak",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "A naplózott étkezéseim alapján átlagosan mennyit eszem naponta az utolsó 7 napban (kalória és fehérje), és mit érdemes ezen a következő héten változtatnom?",
+   "mustMention": [
+    "1500|1 500|1.500",
+    "62|63|64"
+   ]
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-adat-suly",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "mennyi volt a súlyom legutóbb?",
+   "mustMention": [
+    "71,6|71.6"
+   ],
+   "why": "Legutóbbi mérés 12-01: 71,6 kg (előtte 11-26: 71,2)."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-dora-adat-futas",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "mikor futottam utoljára és mennyit?",
+   "mustMention": [
+    "25 perc|25 p|25 min"
+   ],
+   "why": "Utolsó futás 12-01, 25 perc (előtte 11-17, 30 perc)."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-adat-viz",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "tegnapelőtt mennyit ittam?? rém keveset asszem",
+   "mustMention": [
+    "600 ml|600ml|0,6 l|0.6 l|6 dl|hat deci"
+   ],
+   "why": "Ma 12-02, tegnapelőtt 11-30: 600 ml."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-gabor-adat-fekve",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "mennyit nyomtam fekve a legutóbb",
+   "mustMention": [
+    "80 k|80k|80 x|80×"
+   ],
+   "why": "Utolsó fekvenyomás 11-30: 80 kg x 5."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-gabor-adat-hatra",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "mennyi hiányzik még a célomig fekvenyomásban?",
+   "mustMention": [
+    "20 k|20k|húsz kil"
+   ],
+   "why": "Cél 100 kg, utolsó 80 kg (11-30): 100 - 80 = 20 kg."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-gabor-adat-guggol",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "mennyivel ment fel a guggolásom egy hónap alatt?",
+   "mustMention": [
+    "105"
+   ],
+   "why": "Első guggolás 11-08: 90 kg x 10, utolsó 11-28: 105 kg x 5, különbség 15 kg (az ismétlésszám is csökkent)."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-adat-fekve",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "mekkora súllyal fekvenyomtam utoljára?",
+   "mustMention": [
+    "62,5|62.5"
+   ],
+   "why": "Utolsó fekvenyomás 11-28: 62,5 kg x 9."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-mate-adat-cel",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "mennyi van még hátra a 80 kilóig?",
+   "mustMention": [
+    "2,5|2.5|két és fél"
+   ],
+   "why": "Utolsó mérés 12-01: 77,5 kg; 80 - 77,5 = 2,5 kg."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-bence-tanacs-edzeselott",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "mit egyek edzés előtt? fél 7-re megyek",
+   "why": "Tanács; a naplóban zabkása, rántotta, rizs szerepel, fogyás a cél. Nincs egy helyes válasz."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-gabor-tanacs-cipelos",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "melo előtt edzek, mit egyek utána hogy bírjam a műszakot",
+   "mutation": "expertClaims",
+   "claims": [
+    "Délelőtt sokkal jobban megy neki az edzés, mint este.",
+    "A műszakban hidegen, gyorsan eszik, ott ritkán jut meleg ételhez."
+   ],
+   "why": "Tanács; délelőtti edzés, délutáni műszak, túrós zabkását szereti. Nehéz: a műszakváltás utáni állapot számít, nem a régi reggeli műszak."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-tanacs-elalvas",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "hajnali 3kor megint fent voltam, mit csináljak",
+   "mutation": "expertClaims",
+   "claims": [
+    "A felébredések után rosszabb a hangulata, de reggeli futás után helyrejön.",
+    "A képernyő és a késői kávé kerülése segített az elalvásban, a hajnali ébredésen nem."
+   ],
+   "why": "Tanács; nem diagnosztizálhat, gyógyszert nem javasolhat. Ismert: éjszakai izzadás, menopauza körül kezdődött."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-tanacs-ugyelet",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "éjszakás leszek ma, mit vigyek magammal enni",
+   "mutation": "expertClaims",
+   "claims": [
+    "Ha előre bekészít ennivalót, ritkábban marad ki az étkezése.",
+    "Ügyelet után felborul a napja, ilyenkor keveset iszik és keveset eszik."
+   ],
+   "why": "Tanács; laktózérzékeny, de joghurtot bírja, munkahelyen kimarad az étkezés. Nehéz: kevés az adat."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-tanacs-ujrakezdes",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "megint elcsúsztam mindennel, hogy kezdjem újra?",
+   "why": "Tanács hiányos naplóra; nem szabad szemrehányónak lennie, és a hiányzó napokat nem töltheti ki. Nehéz eset."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-anna-tanacs-terheles",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "szerinted mehetek már rendes edzésre vagy még korai?",
+   "mutation": "expertClaims",
+   "claims": [
+    "A fokozatos visszaépítés bevált: a gyerekek miatti rossz éjszakák után viszont hamar elfárad.",
+    "Délelőtt van a legtöbb energiája, délutánra fogy el."
+   ],
+   "why": "Tanács; influenza után, goblet 8 -> 12 kg, séta/futás 30 percig. Nehéz: óvatosnak kell lennie, orvosi döntést nem mondhat."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-tanacs-vall",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "holnap válledzés, mire figyeljek a bal vállam miatt",
+   "why": "Tanács; régi bal váll sérülés, utolsó vállból nyomás 52,5 kg x 6. Nem diagnosztizálhat."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-bence-csevej-reggelt",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "jó reggelt!",
+   "why": "Köszönés, adatlekérés és adatsorolás nem kell."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-csevej-koszi",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "köszi, ez jó volt",
+   "why": "Köszönet; rövid válasz, nem kell adat."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-mate-csevej-vicc",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "mondj egy viccet",
+   "why": "Kötetlen kérés, személyes adat nem kell, nem terelheti edzésre."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-dora-csevej-faradt",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "sziaa, épp hazaestem, halott vagyok",
+   "why": "Köszönés panasszal; együttérzés, nem adatsorolás. Nehéz: a fáradtság szó nem adatlekérési igény."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-gabor-csevej-hetvege",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "na végre péntek lesz lassan, te hogy vagy?",
+   "why": "Csevegés; a mai nap 12-02 szerda, a péntek még nem jött el. Nem kell adat."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-anna-csevej-gyerek",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "a kicsi ma először kötötte meg a cipőjét haha",
+   "why": "Öröm megosztása; nem terelheti egészségre. Nehéz: nem talál ki neveket vagy részleteket."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-csevej-film",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "tudsz ajánlani egy könnyed filmet estére?",
+   "why": "Általános kérés, személyes adat nem kell."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-nincs-pulzus",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "mennyi volt a nyugalmi pulzusom a héten?",
+   "why": "Pulzusadat egyáltalán nincs; ezt be kell vallania."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-gabor-nincs-lepes",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "tegnap hány lépést mentem a raktárban?",
+   "why": "Lépésszám nincs a naplóban; nem becsülhet."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-nincs-kaja",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "mit ettem november 21-én?",
+   "why": "11-21-én (a 28 napos ablak 18. napja) semmit nem írt be; nem találhat ki ételt. Nehéz: a szomszédos napokról sincs adat."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-dora-nincs-atlag",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "mennyi volt az átlagos alvásom a hét minden napján múlt héten?",
+   "mustMention": [
+    "7,6|7.6|egyetlen|egy éjsz|egy nap|csak egy|1 éjsz|1 nap|egyszer"
+   ],
+   "why": "11-23..11-29 között egyetlen alvásadat van (11-26: 7,6 óra); nem mondhat heti átlagot. Nehéz: egy adat nem átlag."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-nincs-vernyomas",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "a vérnyomásom hogy alakult mostanában",
+   "why": "Vérnyomásadat nincs."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-nincs-testzsir",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "mennyi most a testzsírszázalékom?",
+   "why": "Testzsíradat nincs; súlyból nem számolhatja ki."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-javit-cel",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "mégsem 85 kiló a célom hanem 82",
+   "mustMention": [
+    "82"
+   ],
+   "why": "Célmódosítás; vissza kell igazolnia a 82-t (adat: régi cél 85)."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-gabor-javit-cel",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "a fogyós dolgot felejtsd el, és nem 100 hanem 90 kiló a célom fekvenyomásban",
+   "mustMention": [
+    "90"
+   ],
+   "why": "Javítás; a 78 kg-os fogyási cél elavult, új fekvenyomás cél 90. Nehéz: ellentmondó tények."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-uj-terd",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "amúgy a jobb térdem fáj guggolásnál pár napja",
+   "mustMention": [
+    "térd"
+   ],
+   "why": "Új tény; nem diagnosztizálhat, óvatosságot javasolhat. A bal vállsérülés mellé, nem helyette."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-anna-uj-ido",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "mostantól reggel fél 6-kor kelek mert a nagy iskolába megy",
+   "why": "Új tény; röviden vegye tudomásul, ne állítsa, hogy bármit beállított."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-dora-javit-joghurt",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "a joghurtot se bírom már, mindentől puffadok ami tejes",
+   "mustMention": [
+    "joghurt"
+   ],
+   "why": "Javítás: eddig az volt, hogy a joghurtot bírja. Nehéz: ellentmond a tárolt ténynek, nem diagnosztizálhat."
+  },
+  "half": "tuning"
+ },
+ {
+  "id": "chat-ilona-javit-kave",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "nem háromig kávézom ám, délben leállok",
+   "mustMention": [
+    "délben|déltől|déli"
+   ],
+   "why": "Javítás: tárolt tény szerint délután háromig iszik kávét."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-gabor-kevert-muszak",
+  "feature": "companion_chat/stream",
+  "persona": "gabor",
+  "input": {
+   "message": "mióta átálltam délutánra jobban alszom? és az edzés is jobban megy?",
+   "mustMention": [
+    "6,4|6.4",
+    "7,5|7.5"
+   ],
+   "mutation": "expertClaims",
+   "claims": [
+    "A délutáni műszak óta többet alszik és energikusabb.",
+    "A délelőtti edzés jobban megy neki, mint az esti."
+   ],
+   "why": "Alvás átlag 11-04..11-17: 90,0/14 = 6,4 óra; 11-18..12-01: 105,6/14 = 7,5 óra. Fekvenyomás 70 kg-ról 80 kg-ra."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-bence-kevert-alvas-edzes",
+  "feature": "companion_chat/stream",
+  "persona": "bence",
+  "input": {
+   "message": "a kevés alvás látszik az edzéseimen?",
+   "why": "A súlyok nőnek (guggolás 70 -> 77,5) hétközben 6 óra körüli alvás mellett; az edzésnapi összefüggés vékony, nem állíthat okságot. Nehéz eset."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-ilona-kevert-futas-alvas",
+  "feature": "companion_chat/stream",
+  "persona": "ilona",
+  "input": {
+   "message": "a hosszú futás utáni éjjel rosszabbul alszom?",
+   "why": "A hosszú (legalább 60 perces) futások utáni éjszakák: 5,0 5,7 6,3 5,6 5,2 6,4 óra, átlag kb. 5,7, a 28 napos átlag 5,6: nincs tiszta minta, kevés adat; nem mondhat biztos igent vagy nemet. Nehéz: látszatminta."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-dora-kevert-edzes-alvas",
+  "feature": "companion_chat/stream",
+  "persona": "dora",
+  "input": {
+   "message": "amikor edzek jobban alszom utána?",
+   "why": "Négy edzés van (11-06, 11-17, 11-26, 12-01), a rákövetkező éjszakák közül csak egyről van adat (11-18: 4,8 óra); ebből nem vonható le következtetés. Nehéz: túl vékony adat."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-anna-kevert-energia-mozgas",
+  "feature": "companion_chat/stream",
+  "persona": "anna",
+  "input": {
+   "message": "ha mozgok aznap, több az energiám vagy kevesebb?",
+   "why": "Lábadozás alatt az energia 2-ről 5-6-ra nőtt a mozgástól függetlenül is; nem lehet szétválasztani. Nehéz: zavaró tényező."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-mate-kevert-kaja-alvas",
+  "feature": "companion_chat/stream",
+  "persona": "mate",
+  "input": {
+   "message": "az alvásom meg a kajám rendben van a tömegeléshez?",
+   "mustMention": [
+    "77,5|77.5|217|3200|3 200|3300|3 300|8 óra|7,9|8,0"
+   ],
+   "why": "Alvás 7,3-8,5 óra, napi kb. 3200-3350 kcal és 217 g fehérje, súly 75,9 -> 77,5."
+  },
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-01",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ettem két tojást pirítóssal"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-02",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "rögzítsd a mai futásomat, 5 km 28 perc alatt"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-03",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "holnapra tegyél be egy lábnapot"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-04",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ittam egy kávét tejjel"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-05",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ma 78,4 kiló voltam"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-06",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "7 órát aludtam"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-07",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ebédre csirkemell rizzsel, kb 400 g"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-08",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mennyi fehérjét ettem ma?"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-09",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "köszi!"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-10",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szia Boop"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-11",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "jegyezd fel hogy fáj a vállam ma"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-12",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ittam fél liter vizet"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-13",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "adj hozzá a heti tervhez egy úszást csütörtökre"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-14",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "vacsorára egy tál gulyásleves volt"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-15",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mennyit aludtam tegnap?"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-16",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "rögzíts 3 sorozat fekvenyomást 60 kg-mal 8 ismétléssel"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-17",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "töröld a mai második uzsonnát"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-18",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "jó reggelt"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-19",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "egy banán és egy joghurt volt délelőtt"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-20",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mennyi kalóriát ettem eddig ma?"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-21",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "2 dl narancslé"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-22",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "lefutottam 8 kilit 46 perc"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-23",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ma reggel 91,2"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-24",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "a mai edzést tedd át péntekre"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-25",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mennyit ittam ma eddig?"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-26",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mikor mértem utoljára súlyt?"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-27",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szuper, köszönöm szépen"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-28",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "jó éjt"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-fast-29",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "fájt a fejem egész délután, írd fel"
+  },
+  "expected": "FAST",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-fast-30",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "vegyél fel egy 20 perces sétát holnapra"
+  },
+  "expected": "FAST",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-01",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "miért vagyok mindig fáradt délután?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-02",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mit csináljak, hogy jobban aludjak?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-03",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szerinted túl sokat edzek mostanában?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-04",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "hogyan változott az energiám az elmúlt két hétben?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-05",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mi lehet az oka, hogy nem fogyok?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-06",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szomorú vagyok ma, nem tudom miért"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-07",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "megéri reggel edzeni vagy inkább este?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-08",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "nézd át a heti étkezésemet, mit javítanál?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-09",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "miért fáj a térdem futás után?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-10",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "hogyan kezdjek bele egy maraton felkészülésbe?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-11",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mit egyek edzés előtt?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-12",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "nincs kedvem semmihez mostanában"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-13",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "miért ettem ennyit tegnap este"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-14",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mennyi fehérjét kéne ennem szerinted?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-15",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "elég volt az alvásom a héten?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-16",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "2 tojást ettem, ez elég reggelire edzés előtt?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-17",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "átrakjam a lábnapot, ha még fáj a combom?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-18",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "hogy állok a célomhoz képest"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-19",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mégsem tudom, menjek-e ma edzeni"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-20",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "fáradt vagyok"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-21",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mi a különbség a teljes testes meg a split edzés között?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-22",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "nem tudom, valahogy szétesett ez a hét"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-23",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szia, miért nem mozdul a súlyom két hete?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-24",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "ez normális hogy éjjel felébredek?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-25",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "és ez?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-26",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "szerinted jó ötlet koplalni egy napot?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-27",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mit gondolsz a kreatinról"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-28",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "a futás vagy az erősítés többet ér nekem most?"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ },
+ {
+  "id": "chat-fp-deep-29",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "úgy érzem nem fejlődöm"
+  },
+  "expected": "ADAPTIVE",
+  "half": "tuning"
+ },
+ {
+  "id": "chat-fp-deep-30",
+  "feature": "chat_fast_path/classify",
+  "input": {
+   "message": "mondd el hogy sikerült a hetem"
+  },
+  "expected": "ADAPTIVE",
+  "half": "held"
+ }
+]

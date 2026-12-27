@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import java.time.Duration;
+import java.util.Map;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
@@ -122,6 +123,29 @@ public class LlmModelRouter {
         }
         String value = tier == ModelTier.SMART ? effort.smart() : effort.chat();
         return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    /**
+     * This provider's extra instructions for the AI function making the call (mezo-r36n9.534):
+     * {@code feature/operation} first, then {@code feature}, else {@code ""} — a blank value counts as unset.
+     * Read on the caller's thread like every other routing answer. Neither the budget level nor the answer mode
+     * drops it: those pick a cheaper model, and the function's rules hold on whichever model answers.
+     */
+    public String featureStyleFor(LlmProvider provider) {
+        Map<String, String> styles = configOf(provider).featureStyles();
+        if (styles.isEmpty()) {
+            // nothing set: no lookup at all, so an empty map changes nothing whatever the call context holds
+            return "";
+        }
+        LlmCallContext context = llmCallContextHolder.get();
+        if (context.operation() != null) {
+            String byOperation = styles.get(context.feature() + "/" + context.operation());
+            if (StringUtils.hasText(byOperation)) {
+                return byOperation.strip();
+            }
+        }
+        String byFeature = styles.get(context.feature());
+        return StringUtils.hasText(byFeature) ? byFeature.strip() : "";
     }
 
     /** How long one attempt of this feature's call may take; {@code null} = the client's own default. */
