@@ -9044,3 +9044,5 @@
 {"type":"begin","id":"75003ed2-2645-4ffb-81ae-06d29a7fe46d","at":"2026-12-27T19:17:15.350Z","phase":"TUNE","feature":"proactive_feed/advice","itemId":"other-advice-13","estimateUsd":0.038823}
 {"type":"settle","id":"7b8b4a21-0685-46c7-a74d-5d50da6bc69c","at":"2026-12-27T19:17:21.699Z","claudeUsd":0.000525,"openaiUsd":0.000000}
 {"type":"begin","id":"925b6f5b-b6a3-4428-a04a-8691348f1aad","at":"2026-12-27T19:17:21.719Z","phase":"TUNE","feature":"companion_reflection/quick_notice","itemId":"decision-notice-16","estimateUsd":0.000876}
+{"type":"settle","id":"75003ed2-2645-4ffb-81ae-06d29a7fe46d","at":"2026-12-27T19:17:24.788Z","claudeUsd":0.010081,"openaiUsd":0.000001}
+{"type":"begin","id":"e6a443cf-4df7-4ee9-be87-ab08883e1d83","at":"2026-12-27T19:17:24.813Z","phase":"TUNE","feature":"proactive_feed/advice","itemId":"other-advice-15","estimateUsd":0.038823}
