@@ -12,9 +12,10 @@ struct CaptureSheetTests {
     }
 
     /// The redesign trimmed the sheet (`mezo-r36n9.288.3`, spec §5.1): the hidden areas' doors stay in code only.
+    /// Emlékeztetők came back (`mezo-r36n9.421.78`), so its door is on the sheet again; the cash expense is not.
     @Test func theTrimmedSheetShowsNoHiddenDoor() {
         #expect(CaptureSheet.doors.map(\.title) == ["Víz", "Kiegészítők", "Edzés indítása", "Sport", "Súly", "Check-in",
-                                                    "Napló", "Alvás"])
+                                                    "Napló", "Alvás", "Emlékeztető"])
         // recipes and pantry are back (mezo-r36n9.288.8): only the weekly menu stays hidden
         #expect(CaptureSheet.foodChips.map(\.title) == ["Fotó", "Szöveg", "Vonalkód", "Recept", "Kamra", "Ital"])
     }

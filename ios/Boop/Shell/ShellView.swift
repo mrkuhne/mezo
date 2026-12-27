@@ -264,13 +264,12 @@ struct ShellView: View {
         .fullScreenCover(isPresented: Binding(get: { [r = router.reminders] in r == .page && !HiddenAreas.isHidden(.emlekeztetok) },
                                               set: { if !$0 { router.reminders = nil } }),
                          onDismiss: openCoverAfterSheet) {
-            EmlekeztetokPage { router.reminders = nil }
+            EmlekeztetokDoor.page { router.reminders = nil }   // the switch picks the face (`mezo-r36n9.421.78`)
         }
         .sheet(isPresented: Binding(get: { [r = router.reminders] in r == .new && !HiddenAreas.isHidden(.emlekeztetok) },
                                     set: { if !$0 { router.reminders = nil } })) {
             if let store = ReminderHub.store {
-                ReminderEditSheet(draft: ReminderDraft(), store: store) { router.reminders = nil }
-                    .vkSheetStyle([.large])
+                EmlekeztetokDoor.newSheet(store: store) { router.reminders = nil }
             }
         }
         // The Sunday weekly review (`mezo-r36n9.196`): its notification, the Ma wall card, Évad › Most / Hét.
@@ -298,7 +297,8 @@ struct ShellView: View {
                 router.cover = nil
                 capturing = false
                 account = false
-            } else if router.review {
+            } else if router.review || router.reminders == .page {
+                // the Emlékeztetők page is a cover too: the asked one opens when it closes
                 coverAfterCapture = asked
                 router.cover = nil
             }
@@ -321,11 +321,17 @@ struct ShellView: View {
         }
         .onChange(of: router.reminders) { _, asked in
             if asked != nil, HiddenAreas.isHidden(.emlekeztetok) { router.reminders = nil; return }
-            guard asked == .page, capturing || account else { return }
-            router.reminders = nil
-            capturing = false
-            account = false
-            reminderPageAfterSheet = true
+            guard asked == .page else { return }
+            if capturing || account {
+                router.reminders = nil
+                capturing = false
+                account = false
+                reminderPageAfterSheet = true
+            } else if router.cover != nil || router.review {
+                // another cover is up (a check-in, the evening close, the weekly review): the page waits for it
+                router.reminders = nil
+                reminderPageAfterSheet = true
+            }
         }
         .onAppear {
             // An old stored place (before the barless home) opens its room once; then the ring is the start again.
