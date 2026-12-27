@@ -36,7 +36,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `MEZO_ATLAS_SINGLE_STORE`, off in production).** With the switch on, `MemoryEmbeddingWriter` keeps its guards
 > (learning pause, forgotten turn, blank text) and hands every source to `SingleStoreMemoryWriter`, which only
 > publishes the projection event: the source lands in `memory_item` + `memory_vector` and **no `memory_embedding` row
-> is read or written**. Idempotency, edit detection, revive and delete key on `(source_kind, source_id, chunk_index)`
+> is written or refreshed**. Idempotency, edit detection, revive and delete key on `(source_kind, source_id, chunk_index)`
 > and the content hash (`MemoryProjectionWriter`; its read-only twin `needsWrite` tells the nightly note sweep whether
 > a call would be spent). The self-heals read the same store: `findUnembeddedTurnIds` (a turn with no item in any
 > state) and `NoteEmbeddingCatchUp` (first chunk of the active item against the live note). A removal still covers

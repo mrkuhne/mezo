@@ -49,8 +49,9 @@ import java.util.stream.Collectors;
  *
  * <p><b>Atlas 5.2b ({@code mezo.companion.atlas.single-store}).</b> With the switch on, every method keeps its
  * guards (learning pause, forgotten turn, blank text) and then hands the source to {@link SingleStoreMemoryWriter}:
- * no {@code memory_embedding} row is read or written. With the switch off nothing here changes. The legacy half goes
- * in 5.2c, with the table.
+ * no {@code memory_embedding} row is written or refreshed. The one thing still done to that table is removal: a row
+ * from before the switch goes with its source (deleted, replaced, retired), so no text outlives its source there.
+ * With the switch off nothing here changes. The legacy half goes in 5.2c, with the table.
  */
 @Slf4j
 @Component
