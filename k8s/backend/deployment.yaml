@@ -226,6 +226,11 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_FAST_RECALL
               value: "true"
+            # Atlas 5.2b (mezo-r36n9.485.39, decision #330, the owner's OK of 2026-12-27): memories are written only to
+            # memory_item + memory_vector; no memory_embedding row is written. Rollback: "false"
+            # (docs/atlas-memory/MEMORY_MIGRATION_AND_ROLLOUT.md, row 5.2b).
+            - name: MEZO_ATLAS_SINGLE_STORE
+              value: "true"
             # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
             # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the
             # memory. The token is what .github/workflows/memory-watch.yml sends; optional, so a missing secret closes
