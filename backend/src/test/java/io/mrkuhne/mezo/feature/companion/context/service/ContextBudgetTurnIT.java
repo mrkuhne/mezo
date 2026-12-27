@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ContextManifestEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService;
 import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.repository.ContextManifestRepository;
 import io.mrkuhne.mezo.feature.companion.service.ChatService;
@@ -19,6 +20,7 @@ import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
 import io.mrkuhne.mezo.support.populator.CompanionPreferencesPopulator;
+import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.MemoryItemPopulator;
 import java.time.Duration;
@@ -64,6 +66,8 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
     @Autowired private AiMessagePopulator messages;
     @Autowired private KnowledgeFactPopulator facts;
     @Autowired private MemoryItemPopulator memories;
+    @Autowired private JournalPopulator journal;
+    @Autowired private MemorySourceRepairService sourceRepair;
     @Autowired private CompanionPreferencesPopulator preferences;
     @Autowired private DatabasePopulator users;
     @Autowired private JdbcTemplate jdbc;
@@ -186,8 +190,10 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
     void testManifest_shouldLoseTheForgottenFactAtOnce_andTheSuppressedMemoryWithTheRepair() {
         UUID user = users.populateUser("ctx-forget@example.com");
         KnowledgeFactEntity fact = facts.fact(user, FACT, "life", 3, true, KnowledgeFactEntity.SOURCE_MANUAL);
-        MemoryItemEntity note = note(user, "Kajaktúrára a sógorától kér térképet.");
-        MemoryItemEntity kept = note(user, "Kajaktúrára reggel hatkor indul.");
+        // these two need a live source row: the forget's after-commit propagation (@Async) suppresses every item whose
+        // source is gone, and on an unsourced "kept" note it did so at whatever point of this test it got to
+        MemoryItemEntity note = sourcedNote(user, "Kajaktúrára a sógorától kér térképet.");
+        MemoryItemEntity kept = sourcedNote(user, "Kajaktúrára reggel hatkor indul.");
         UUID conversation = conversations.conversation(user).getId();
         UUID answer = chat.sendMessage(user, conversation, request(NARROW + NO_DATA)).getId();
         assertThat(raw(answer)).contains(fact.getId().toString(), note.getId().toString(), kept.getId().toString());
@@ -195,6 +201,10 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
 
         forget.forgetFact(user, fact.getId());
         assertThat(raw(answer)).doesNotContain(fact.getId().toString()).contains(note.getId().toString());
+        // the propagation's orphan step, run here as well, so the outcome does not depend on when the @Async one runs
+        sourceRepair.suppressOrphans(user, 100);
+        assertThat(jdbc.queryForList("select state from memory_item where id in (?, ?)", String.class,
+                note.getId(), kept.getId())).containsExactly("active", "active");
 
         jdbc.update("update memory_item set state = 'suppressed' where id = ?", note.getId());
         manifests.removeGone(user);
@@ -242,6 +252,12 @@ class ContextBudgetTurnIT extends AbstractIntegrationTest {
 
     private MemoryItemEntity note(UUID user, String text) {
         return memories.item(user, "journal_entry", UUID.randomUUID(), text, LocalDate.now().minusDays(20));
+    }
+
+    private MemoryItemEntity sourcedNote(UUID user, String text) {
+        LocalDate day = LocalDate.now().minusDays(20);
+        UUID source = journal.createEntry(user, day, text, "quickinput").getId();
+        return memories.item(user, "journal_entry", source, text, day);
     }
 
     private static SendMessageRequest request(String text) {
