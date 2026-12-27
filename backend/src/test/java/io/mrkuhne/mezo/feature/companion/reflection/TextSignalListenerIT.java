@@ -60,7 +60,7 @@ class TextSignalListenerIT extends AbstractIntegrationTest {
             TextSignalEntity signal = textSignalRepository
                     .findFirstByCreatedByAndSourceKindAndSourceIdAndDeletedFalseOrderByVersionDesc(
                             owner, TextSignalEntity.SOURCE_JOURNAL, entryId)
-                    .orElseThrow();
+                    .orElseThrow(() -> new AssertionError("no text signal written yet"));
             assertThat(signal.getMood()).isEqualTo(4);
             assertThat(signal.getEnergy()).isEqualTo(3);
             assertThat(signal.getStress()).isEqualTo(2);

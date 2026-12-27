@@ -64,6 +64,15 @@ class EventScoringBackgroundIT extends AbstractIntegrationTest {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
+    /**
+     * A list, never {@code queryForObject}: a row the background run has not written yet must read as "not yet". The
+     * exception {@code queryForObject} throws on no row is not an AssertionError, so it would end the wait at once.
+     */
+    private List<String> storedSources(UUID owner, String externalId) {
+        return jdbc.queryForList("select s.source from calendar_event_score s join calendar_event e on e.id = s.event_id "
+            + "where e.created_by = ? and e.external_id = ?", String.class, owner, externalId);
+    }
+
     @Test
     void dayReadNeverWaitsForTheModelAndTheBackgroundRunUpgradesTheScore() {
         UUID owner = databasePopulator.populateUser("cap-bg1@test.local");
@@ -103,14 +112,11 @@ class EventScoringBackgroundIT extends AbstractIntegrationTest {
 
         calendarSnapshot.replace(owner, List.of(new CalendarDayIn().date(d).events(List.of(in, allDay))));
 
-        await().atMost(20, SECONDS).untilAsserted(() -> assertThat(jdbc.queryForObject(
-            "select s.source from calendar_event_score s join calendar_event e on e.id = s.event_id "
-                + "where e.created_by = ? and e.external_id = 'ek-bg2'", String.class, owner)).isEqualTo("llm"));
+        await().atMost(20, SECONDS).untilAsserted(() -> assertThat(storedSources(owner, "ek-bg2")).containsExactly("llm"));
         assertThat(fakeLlm.capacityScoreCallCount()).isEqualTo(before + 1);
         // an all-day event never goes to the model: its stored score is the rule's
-        await().atMost(5, SECONDS).untilAsserted(() -> assertThat(jdbc.queryForObject(
-            "select s.source from calendar_event_score s join calendar_event e on e.id = s.event_id "
-                + "where e.created_by = ? and e.external_id = 'ek-bg2-allday'", String.class, owner)).isEqualTo("rule"));
+        await().atMost(5, SECONDS)
+            .untilAsserted(() -> assertThat(storedSources(owner, "ek-bg2-allday")).containsExactly("rule"));
     }
 
     @Test
