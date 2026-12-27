@@ -11503,3 +11503,13 @@
 {"type":"begin","id":"50a5b473-de9e-4991-ba01-d011dcc17547","at":"2026-12-27T20:36:58.790Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-31","estimateUsd":0.054650}
 {"type":"settle","id":"50a5b473-de9e-4991-ba01-d011dcc17547","at":"2026-12-27T20:37:12.553Z","claudeUsd":0.023476,"openaiUsd":0.000004}
 {"type":"begin","id":"2839b0db-c8e3-447d-957a-22c422b7a747","at":"2026-12-27T20:37:12.597Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-33","estimateUsd":0.054650}
+{"type":"settle","id":"2839b0db-c8e3-447d-957a-22c422b7a747","at":"2026-12-27T20:37:28.209Z","claudeUsd":0.018325,"openaiUsd":0.000004}
+{"type":"begin","id":"a8b9c4ea-17c9-4c46-90d8-c25202a37d47","at":"2026-12-27T20:37:28.249Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-35","estimateUsd":0.054650}
+{"type":"settle","id":"a8b9c4ea-17c9-4c46-90d8-c25202a37d47","at":"2026-12-27T20:37:42.896Z","claudeUsd":0.017577,"openaiUsd":0.000004}
+{"type":"begin","id":"12b6f464-039e-4775-90e3-57101211e70b","at":"2026-12-27T20:37:42.924Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-37","estimateUsd":0.054650}
+{"type":"settle","id":"12b6f464-039e-4775-90e3-57101211e70b","at":"2026-12-27T20:38:08.618Z","claudeUsd":0.032194,"openaiUsd":0.000004}
+{"type":"begin","id":"0f481da8-c4ba-42f1-a2b2-0a8bbbfd6200","at":"2026-12-27T20:38:08.672Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-39","estimateUsd":0.054650}
+{"type":"settle","id":"0f481da8-c4ba-42f1-a2b2-0a8bbbfd6200","at":"2026-12-27T20:38:26.564Z","claudeUsd":0.018569,"openaiUsd":0.000004}
+{"type":"begin","id":"da97d747-7bee-4f4a-a4f6-a07f022aa5ac","at":"2026-12-27T20:38:26.597Z","phase":"TUNE","feature":"proactive_feed/sleep","itemId":"other-sleep-02","estimateUsd":0.052956}
+{"type":"settle","id":"da97d747-7bee-4f4a-a4f6-a07f022aa5ac","at":"2026-12-27T20:38:43.550Z","claudeUsd":0.048030,"openaiUsd":0.000004}
+{"type":"begin","id":"18f01e63-bbf0-4545-9237-702b1794f430","at":"2026-12-27T20:38:43.585Z","phase":"TUNE","feature":"proactive_feed/sleep","itemId":"other-sleep-04","estimateUsd":0.052956}
