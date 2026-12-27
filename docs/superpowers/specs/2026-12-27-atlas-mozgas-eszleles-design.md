@@ -1,6 +1,6 @@
 # Atlas: „Mozgást észleltem” — brief, design and plan
 
-Date: 2026-12-27 · Epic: `mezo-r36n9` · Issue: **to be created** (written in a cloud session without `bd`) · Decision:
+Date: 2026-12-27 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.547` · Decision:
 #TBD · Size: medium (one feature). OKs: the content list (**given 2026-12-27**), then the look together with the plan
 (§7), which is the go. Nothing is built yet.
 
