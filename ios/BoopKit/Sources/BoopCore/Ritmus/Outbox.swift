@@ -151,6 +151,9 @@ public actor Outbox {
     /// The item whose request is out right now (nil between sends): a capture must not move it mid-send.
     public private(set) var inFlight: UUID?
 
+    /// A flush is running: a new one would wait for it. For a caller that must not be held up by what is already going out.
+    public var isFlushing: Bool { flushing }
+
     /// Every queued item (pending and failed), in order.
     public var queue: [OutboxItem] { items }
 
