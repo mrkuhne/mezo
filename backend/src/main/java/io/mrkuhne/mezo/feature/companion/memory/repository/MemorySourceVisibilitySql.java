@@ -12,6 +12,14 @@ public final class MemorySourceVisibilitySql {
     }
 
     /**
+     * The same rule for every owner at once (read-only reports such as the memory health check): the owner is a
+     * column of the calling query, e.g. {@code m.created_by}. An internal SQL identifier, never a user value.
+     */
+    public static String predicateForOwnerColumn(String itemAlias, String ownerColumn) {
+        return SQL.replace("{item}", itemAlias).replace("{owner}", ownerColumn);
+    }
+
+    /**
      * mezo-tdabt ("ezt ne jegyezd meg" really forgets): a boolean SQL expression, true when the chat
      * turn of the ASSISTANT row {@code assistantAlias} is forgotten — its paired user message is
      * {@code extraction_blocked}. The pairing is exactly {@link MemorySourceRepairQuery}'s chat_turn

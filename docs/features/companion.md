@@ -2,13 +2,14 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
   - backend/src/main/java/io/mrkuhne/mezo/feature/llmlog
   - api/feature/companion/companion.yml
   - api/feature/memory-retrieval/memory-retrieval.yml
+  - api/feature/memory-health/memory-health.yml
   - docs/decisions/0008-companion-llm-spring-ai-2-gemini.md
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
@@ -30,6 +31,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > personas; the measured report is under `docs/superpowers/research/claude-compare/` (the council's final ruling,
 > Sonnet against Opus on 16 real councils: [council-chair](../superpowers/research/claude-compare/council-chair.md)).
 
+
+> **2026-12-25 — Atlas 5.1: the memory health check (`mezo-r36n9.485.16`, switch `mezo.companion.memory-health.enabled` / `MEZO_ATLAS_MEMORY_HEALTH`).** Hourly (`MemoryHealthJob`, cron `mezo.companion.memory-health.cron`), `MemoryHealthService.check` reads what the tables already record (`MemoryHealthSignalQuery`: counts, ages and timings over the whole installation, no text column), sends one real embedding of a fixed neutral sentence and one nearest-neighbour query (`EmbeddingCanary`, logged as `memory_health/canary_embed`; it writes no memory, vector or retrieval run), lets `MemoryHealthRules` judge and stores the verdict in `memory_health_check` (`MemoryHealthCheckStore`; keys, levels and numbers, 90 days). **Signals** (`MemoryHealthSignal`): red `embed_canary` (two failed canaries in a row), `embed_errors` (3+ failed embedding calls in 24 h, none succeeded since), `vectors_missing` (an active memory older than 2 h without a ready vector of the served generation), `writes_lost` (a chat turn or daily summary older than 26 h without a `memory_item`; turns marked „ne jegyezd meg” or inside a learning pause do not count), `jobs_dead` (a `memory_job` abandoned in 7 days or unfinished after 3 h), `background_silent` (no `memory_synthesis_state` trace for 48 h while `background-synthesis` is on), `generation_mismatch` (served vector generation ≠ `measured-embedding-version`); yellow `retrieval_partial`, `retrieval_fallback`, `recall_embed_slow`, `used_share`, `attribution_failed`, `unlabelled`, `long_conversation` (60 messages or 70 000 characters: the trigger of the deferred compaction slice); info `quiet`. Every share has a minimum sample, so a quiet week cannot raise an alert. **Readers of the one stored verdict:** `GET /api/companion/memory/health/status` (`MemoryHealthController`, own security chain `MemoryHealthSecurityConfig`, shared secret in `X-Memory-Health-Token`, everything else is 404) for `.github/workflows/memory-watch.yml`, which opens one deduplicated `memory-health` issue on red, a stale check or no answer and closes it on recovery; the morning report (`scripts/napi-jelentes`, part 8); the gauges `mezo_memory_health_status`, `mezo_memory_health_signal{signal}`, `mezo_memory_health_last_check_seconds` (rules `MemoryHealthRed`, `MemoryHealthSilent`). `RecallFallbackCounter` counts chat recalls that fell back to facts (always on; `ChatMemoryContextAdapter`), drained into each check. Off = no bean, no row, no meter, endpoint 404. What each signal means and what to do: [`runbook.md`](../infrastructure/runbook.md) §Memory health. Tests: `MemoryHealthRulesTest`, `MemoryHealthServiceIT`, `MemoryHealthOffIT`.
 
 > **2026-12-24 — Atlas 4.5: thresholds on real vectors (`mezo-r36n9.485.22`, production values unchanged).** The free eval suite can replay recorded vectors of the production embedder (`AtlasVectorFixture`, `AtlasRecordedEmbedding`; recorder `AtlasVectorRecorderIT`, opt-in and paid). Two new settings: `mezo.companion.atlas.veto-near-similarity` (`MEZO_ATLAS_VETO_NEAR_SIMILARITY`, 0.65, the former constant of `AutoLearnPolicy`) and `veto-conflict-guard` (`MEZO_ATLAS_VETO_CONFLICT_GUARD`, off): `ForgetVetoVectors.checkSaid`, used by `FactExtractionService` for the owner's own statements, treats a veto hit with a differing number or negation as near instead of a restatement. `relearnsAboutPerson` (`PersonFactExtractionService`) keeps a veto of at least 0.88, because person facts are stored without a yes. Measured values waiting for the owner: veto 0.86, near 0.55, guard on, `decision-ambiguous-similarity` 0.55. Tables: [`MEMORY_EVALUATION_BASELINE.md`](../atlas-memory/MEMORY_EVALUATION_BASELINE.md) §Real vectors and the thresholds. Tests: `AtlasThresholdsTest`, `AtlasVetoTuningIT`, eval rows `real-vectors`, `real-vectors-tuned`.
 

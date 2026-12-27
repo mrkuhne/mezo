@@ -1,0 +1,46 @@
+name: memory-watch
+# Asks the server every six hours whether Atlas's memory is healthy and turns a bad answer into ONE
+# `memory-health` issue (mezo-r36n9.485.16). It lives outside the cluster on purpose: the cluster's own alert
+# manager delivers nowhere, and a watcher inside the thing it watches goes down with it. Details, and why only
+# signal keys may ever be printed here (the repository is public): .github/scripts/memory-watch.sh.
+#
+# Manual run, also how the alert path is rehearsed without a real fault:
+#   gh workflow run memory-watch.yml -f dry_run=true -f simulate=red
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Print the actions instead of performing them'
+        type: boolean
+        default: true
+      simulate:
+        description: 'Skip the call and pretend the server answered this'
+        type: choice
+        options: ['', green, red, stale, unreachable]
+        default: ''
+
+permissions:
+  contents: read
+  issues: write       # the single deduplicated alert issue
+
+concurrency:
+  group: memory-watch
+  cancel-in-progress: false   # never drop an alert to a newer run
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Ask the server and alert if the memory is not healthy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          STATUS_URL: https://46.225.112.172.sslip.io/api/companion/memory/health/status
+          MEMORY_HEALTH_TOKEN: ${{ secrets.MEMORY_HEALTH_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
+          SIMULATE: ${{ inputs.simulate }}
+        run: bash .github/scripts/memory-watch.sh

@@ -21,6 +21,11 @@ def base_data():
                  priciest=[], slowest=[], errors=[], empty=[], unpriced=[]),
         memory=dict(totals=[dict(state="active", n=10)], new=[], retired=[], facts=[], merges=[], vectors=[],
                     dupes=[], stale_unused=0),
+        health=dict(checks=24, red=0, yellow=0, canary_failed=0, fallbacks=0,
+                    latest=dict(at="12-10 08:07", status="green", canary_ok=True, canary_ms=212, fallbacks=0, age_h=0.9,
+                                signals=[dict(key="embed_canary", level="red", fired=False, value=0, limit=0),
+                                         dict(key="used_share", level="yellow", fired=False, value=0.103, limit=0.05),
+                                         dict(key="quiet", level="info", fired=False, value=6, limit=None)])),
         retrieval=dict(by_policy=[dict(policy="CHAT_AMBIENT", runs=10, partial=0, avg_ms=1, avg_selected=3,
                                        no_hit=0)], retrievers=[], chats=[]),
         quality=dict(drafts=[], feedback=[], predictions=[], hit=[], experiments=[]),
@@ -88,6 +93,44 @@ class SignalTest(unittest.TestCase):
         d = base_data()
         d["llm"]["days"][-1]["usd"] = 1.5
         self.assertEqual(render.headline(render.signals(d))[0], "yellow")
+
+    def test_memory_health_red_is_red_and_says_what_in_plain_words(self):
+        d = base_data()
+        d["health"]["latest"]["status"] = "red"
+        d["health"]["latest"]["signals"][0]["fired"] = True
+        sig = render.signals(d)
+        self.assertEqual(render.headline(sig)[0], "red")
+        self.assertTrue(any("próbahívás" in text for _, _, text in sig))
+
+    def test_memory_health_yellow_is_yellow(self):
+        d = base_data()
+        d["health"]["latest"]["status"] = "yellow"
+        d["health"]["latest"]["signals"][1]["fired"] = True
+        self.assertEqual(render.headline(render.signals(d))[0], "yellow")
+
+    def test_no_memory_health_check_in_a_day_is_red(self):
+        d = base_data()
+        d["health"] = dict(checks=0, red=0, yellow=0, canary_failed=0, fallbacks=0, latest=None)
+        self.assertEqual(render.headline(render.signals(d))[0], "red")
+        self.assertIn("egyetlen önellenőrzés sem futott", render.render(d)[3])
+
+    def test_memory_health_recovered_during_the_day_is_yellow(self):
+        d = base_data()
+        d["health"]["red"] = 2
+        self.assertEqual(render.headline(render.signals(d))[0], "yellow")
+
+    def test_report_without_the_health_source_still_renders(self):
+        d = base_data()
+        del d["health"]
+        self.assertEqual(render.headline(render.signals(d))[0], "green")
+        self.assertIn("még nincs ilyen adat", render.render(d)[3])
+
+    def test_memory_health_section_lists_every_signal_and_passes_the_privacy_check(self):
+        page = render.render(base_data())[3]
+        self.assertIn("A memória egészsége", page)
+        self.assertIn("A válaszok a megmutatott emlékek kis részét használják", page)
+        self.assertIn("0.10", page)
+        self.assertEqual(check_privacy.check(page)[1], [])
 
     def test_renders_html_with_summary(self):
         page = render.render(base_data(), "Első bekezdés.\n\nMásodik.")[3]

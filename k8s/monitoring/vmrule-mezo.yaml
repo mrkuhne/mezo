@@ -1,4 +1,5 @@
-# mezo alert rules (mezo-ibxy) — evaluated by the chart's vmalert, routed to Telegram.
+# mezo alert rules (mezo-ibxy) — evaluated by the chart's vmalert. Delivery: none yet (alertmanager seals a
+# blackhole receiver until a Telegram token exists; docs/infrastructure/runbook.md §Alerting).
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
@@ -78,6 +79,18 @@ spec:
           for: 0m
           labels: { severity: warning }
           annotations: { summary: "the Boop Levél mirror mailbox refuses its app password; enter it again on the Fiókok screen" }
+        # Atlas 5.1 (mezo-r36n9.485.16). These reach nobody until alertmanager has a real receiver; the alert that
+        # does leave today is .github/workflows/memory-watch.yml. Runbook: §Memory health.
+        - alert: MemoryHealthRed
+          expr: max(mezo_memory_health_status) == 2
+          for: 0m
+          labels: { severity: critical }
+          annotations: { summary: "the Atlas memory health check is RED; mezo_memory_health_signal == 1 names the signal" }
+        - alert: MemoryHealthSilent
+          expr: max(mezo_memory_health_last_check_seconds) > 0 and time() - max(mezo_memory_health_last_check_seconds) > 10800
+          for: 0m
+          labels: { severity: warning }
+          annotations: { summary: "the hourly Atlas memory health check has not run for 3+ hours" }
     - name: mezo.traffic
       interval: 60s
       rules:
