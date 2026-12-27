@@ -205,14 +205,16 @@ struct MorningClientTests {
 
     @Test func movingIsTrueOnlyWhileAMoveIsInFlight() async {
         stub.on("getBoopBrief", .json(200, briefJSON()))
-        stub.on("setSessionTime", .json(200, #"{"date":"2026-11-10","time":"19:00","plannedTime":"17:30"}"#))
+        let gate = StubGate()
+        stub.on("setSessionTime", .gatedJson(200, #"{"date":"2026-11-10","time":"19:00","plannedTime":"17:30"}"#, gate: gate))
         stub.on("getBoopBrief", .json(200, briefJSON()))
         let s = store()
         await s.load(date: day(2026, 11, 10))
         #expect(!s.moving)
         let t = Task { await s.moveSession(to: "19:00") }
-        await Task.yield()
+        await gate.reached()   // the move is on the wire and its answer is held
         #expect(s.moving)
+        gate.open()
         await t.value
         #expect(!s.moving)
     }
@@ -343,14 +345,16 @@ struct MorningClientTests {
     }
 
     @Test func olderLoadNeverOverwritesNewer() async {
-        stub.on("getBoopBrief", .slowJson(200, briefJSON(date: "2026-11-09"), ms: 300))
+        let gate = StubGate()
+        stub.on("getBoopBrief", .gatedJson(200, briefJSON(date: "2026-11-09"), gate: gate))
         stub.on("getBoopBrief", .json(200, briefJSON(date: "2026-11-10")))
         let s = store()
         let first = Task { await s.load(date: day(2026, 11, 9)) }
-        while stub.sent.isEmpty { await Task.yield() }
+        await gate.reached()   // the older call has taken the older reply and is held there
         await s.load(date: day(2026, 11, 10))
         #expect(s.brief?.date == "2026-11-10")
         #expect(s.loading == true)   // the older call is still in flight
+        gate.open()                  // only now does the older answer arrive, after the newer one
         await first.value
         #expect(s.brief?.date == "2026-11-10")
         #expect(s.loading == false)
