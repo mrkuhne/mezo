@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- launchd agent that starts the outside memory watcher every hour (mezo-r36n9.485.45, runbook §Memory health).
+     GitHub's own scheduler does not start this repository's schedules reliably, so this Mac dispatches
+     .github/workflows/memory-watch.yml; the check itself still runs on GitHub.
+     TEMPLATE: the two placeholders in ProgramArguments are filled at install.
+     Install (once per Mac, again when memory-watch-dispatch.sh changes):
+       scripts/install-memory-watch-agent.sh
+     Fires every hour at :37; the script exits at once when a run started in the last 50 minutes.
+     If the Mac is asleep at :37, launchd runs the job on the next wake.
+     Remove: launchctl bootout gui/$(id -u)/com.mezo.memory-watch && rm ~/Library/LaunchAgents/com.mezo.memory-watch.plist -->
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.mezo.memory-watch</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>-lc</string>
+    <string>"__DISPATCH_SCRIPT__" "__REPO__"</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Minute</key>
+    <integer>37</integer>
+  </dict>
+  <key>StandardOutPath</key>
+  <string>/tmp/com.mezo.memory-watch.log</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/com.mezo.memory-watch.log</string>
+</dict>
+</plist>
