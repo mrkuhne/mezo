@@ -44,7 +44,7 @@ model is only told what happened.
 | Chat phrase („ezt ne jegyezd meg”, "Forget that.") | the immediately preceding user message | row `extraction_blocked`; its candidates rejected (text veto), person facts undone, accepted facts forgotten, mentions removed | English phrases, only as a request that opens a clause ("I don't remember that", "did you forget that?" never forget); quoted, reported, translated and hypothetical words never forget (Review Focus 2); the forget runs before the turn's history is read, so the answer never sees the forgotten turn |
 | „felejtsd el mindent” / "forget everything" | — | (v1: forgets the preceding message) | forgets **nothing**; Boop asks which scope (previous message / this conversation / everything learned), answered without recalled memories |
 | Drawer „Elfelejt és töröl” (no body, F04) | every user message of the conversation | the same per message; no message receives a copy of the forgotten list | — |
-| Tudás „Elfelejtem” (fact / observation) | the fact (and its source pattern) | soft delete + text veto + supersession release | — |
+| Tudás „Elfelejtem” (fact / observation) | the fact (and its source pattern) | soft delete + text veto + supersession release | a „Rólam is” copy takes its origin with it: the person fact is retired (its inactive row is its veto) and the turn it was captured from is hidden, as the chat forget does from the other side (`.485.47`). Taking it off „Rólam is” stays the mild way: copy gone, person fact kept |
 
 `forget-v2` then runs, after the forget commits (`ForgetPropagationListener`, fail-open per step, healed nightly; one
 owner's propagations run one at a time under a Postgres advisory lock, so two quick forgets never rewrite each other's text back):
@@ -66,6 +66,8 @@ owner's propagations run one at a time under a Postgres advisory lock, so two qu
    (0.88) to a veto vector is dropped silently; when a fact candidate trips it, its message is forgotten as a turn
    (hidden, mentions removed) while the candidates judged new stay proposed. A word-for-word restatement of a
    *forgotten* text does the same (its veto has a vector); a restated *rejected proposal* only stays unproposed.
+   The hiding runs inside the write transaction that marks the turn's `memory_job` written (`.485.47`): when it
+   fails, the mark rolls back and the job is retried, so a restating message never stays readable behind a done job.
    From `veto-near-similarity` (0.65) up to the veto the turn learns nothing without a yes. With `veto-conflict-guard`
    (4.5, off) something the owner just said whose numbers or negation differ from the forgotten text is only near it,
    never dropped: a proposal waits for his yes, and the message stays recallable like any other near one. Texts Atlas

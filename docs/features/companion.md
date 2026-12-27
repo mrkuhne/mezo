@@ -48,6 +48,15 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > per-source advisory lock (`MemoryItemRepository.lockSource`, taken in `MemoryProjectionWriter.upsert`), the part the
 > legacy row's unique key used to play. Off = two stores, unchanged. The table goes in 5.2c, after the soak.
 
+> **2026-12-27 — Four trust fixes from the whole-programme review (`mezo-r36n9.485.47`, no new switch).** (1) Tudás
+> „Elfelejtem” on a „Rólam is” copy also retires its person fact and hides the turn it came from (`ForgetService.forgetOrigin`,
+> inside `forget-v2`). (2) Free-text notes read out by tools follow the sensitivity gate (`SensitivityGate.note`;
+> `PersonalRecordService` gates every source; `BiometricsTools`, `TrainTools`, `PracticeTools`). (3) A person fact is
+> retired by a chat correction only on the user's own words: an explicit `asserted` label and a quote found in the
+> message (`PersonFactExtractionService.retiringOnlyOnHisWords`, inside `structured-extraction`); without them the new
+> text is still stored and the old fact stays. (4) Hiding a message that restates forgotten knowledge runs inside the
+> extraction's write transaction, so a failure retries the turn's job (`FactExtractionService.forgetRestating`).
+
 > **2026-12-27 — Atlas 5.2a: one read path (`mezo-r36n9.485.17`, no switch).** The legacy chat recall is
 > gone: the OLD/SHADOW/NEW `serving-mode`, `MemoryShadowRunner`, `PromptMemoryAssembler`,
 > `MemoryEmbeddingAnnQuery` and `ambient-recall.*`. `ChatMemoryContextAdapter` has one path (the unified

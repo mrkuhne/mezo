@@ -1125,3 +1125,21 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **`single-store` proven live:** the nightly run (02:30 UTC) wrote two memories to `memory_item` (325 → 327);
   `memory_embedding` stayed at 301 rows, last written 2026-12-26 01:20 UTC. 13 hourly checks since the switch-on:
   none red, 0 fallbacks.
+
+### 2026-12-27 · Whole-programme review + four trust fixes · (mezo-r36n9.485.46, mezo-r36n9.485.47)
+
+- **Review (owner request 2026-12-25):** two fresh-context reviewers over phases 1–4, full suite 9 126 tests green at
+  `126d7c1163`, production read-only check. 14 new findings at the programme's edges (older proactive, people and
+  domain-tool code the new rules had not reached): `.485.46`. Main non-code risk: about 16 chat messages since the
+  programme began, so auto-learning, change history and the weekly merge have no real rows yet.
+- **Fixed now (owner: „A négy fontosat most”), each with a failing test first:** A1 forgetting a „Rólam is” copy reaches
+  its person fact and source turn · A3 free-text notes through tools follow the sensitivity gate · B1 a person fact is
+  retired only on the user's quoted words · B2 hiding a restating message is inside the job's write transaction.
+- **Eltérések:** A1 was decided as „forget = copy + origin” (mirror of the chat forget), not asked again · A3 covers the
+  gate only, the fence on tool results stays in `.485.46` · B1 covers the evidence only: a notice and a way back for a
+  retired person fact are a visible change and stay in `.485.46` · B2 has no switch (the normal flow is identical, only
+  the failure mode changes).
+- **Switches:** none added, none flipped; the fixes sit inside `forget-v2`, `sensitivity-gate` and
+  `structured-extraction`, all on in production, so they are live with the deploy.
+- **Follow-ups:** the other ten findings (A2, A4–A6, B3–B8) stay in `.485.46` for 5.3. The real-model check of B1 (does
+  the model quote on a retraction) belongs to the third paid run.
