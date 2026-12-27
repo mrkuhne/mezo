@@ -4,11 +4,12 @@
 # owner's subscription (cost 0).
 #
 #   scripts/eval/full-measure-round.sh --phase MEASURE --round m1 --half tuning [--judge-rounds m1] \
-#       [--areas chat,day,memory,decision,long,pattern,character,other] [--limit N] [--overrides <file>] [--no-judge]
+#       [--areas chat,day,memory,decision,long,pattern,character,other] [--limit N] [--overrides <file> [--changed-only]] [--no-judge]
 #
 # --areas a,b/c,d/e runs the groups side by side, each in its own copy of the checkout (two Maven runs must not share
 # one target folder). The ledger is locked per write and shared, and no two areas write the same result file.
-# --overrides <file> adds a tuning round's settings to every area.
+# --overrides <file> adds a tuning round's settings to every area; --changed-only then runs only the functions whose own
+# key is in that file (a stage's block needs its parent function's key there too).
 # --judge-rounds m1,m2 scores two rounds side by side under blind labels (only cases present in both).
 # Functions that are switched off in production (rules/switched-off-features.properties) are run in their own pass
 # with their switch on, so every other function is measured with production's switches.
@@ -22,7 +23,7 @@ OFF_FILE="$ROOT/rules/switched-off-features.properties"
 OFF_FEATURES="team_chat/open,team_chat/resolve,character_edition/voice"
 CASES="$REPO/backend/src/test/resources/eval/full-measure/cases"
 
-phase="" round="" half="" judge_rounds="" areas="chat,day,memory,decision,long,pattern,character,other" limit="" overrides="" judge=true
+phase="" round="" half="" judge_rounds="" areas="chat,day,memory,decision,long,pattern,character,other" limit="" overrides="" changed_only=false judge=true
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --phase) phase="$2"; shift 2 ;;
@@ -32,10 +33,12 @@ while [[ $# -gt 0 ]]; do
     --areas) areas="$2"; shift 2 ;;
     --limit) limit="$2"; shift 2 ;;
     --overrides) overrides="$2"; shift 2 ;;
+    --changed-only) changed_only=true; shift ;;
     --no-judge) judge=false; shift ;;
     *) echo "unknown argument $1" >&2; exit 2 ;;
   esac
 done
+[[ "$changed_only" == false || -n "$overrides" ]] || { echo "--changed-only needs --overrides" >&2; exit 2; }
 [[ -n "$phase" && -n "$round" && -n "$half" ]] || { echo "needs --phase, --round and --half" >&2; exit 2; }
 judge_rounds="${judge_rounds:-$round}"
 LOGS="$ROOT/raw/$round/logs"
@@ -106,11 +109,23 @@ if [[ -n "$overrides" ]]; then
   { cat "$OFF_FILE"; echo; cat "$overrides"; } >"$off_overrides"
 fi
 
+# The area's functions that have a setting of their own in the overrides file, comma separated.
+changed_in() {
+  node -e '
+    const fs = require("fs");
+    const keys = new Set([...fs.readFileSync(process.argv[2], "utf8").matchAll(/^[^#\n]*?\[([^\]]+)\]=/gm)].map((m) => m[1]));
+    const cases = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+    console.log([...new Set(cases.map((c) => c.feature))].filter((f) => keys.has(f)).join(","));' "$CASES/$1.json" "$overrides"
+}
+
 run_areas() {  # one group of areas, one after the other; returns the number of failed passes
 local failed=0 area area_list on
 IFS=',' read -r -a area_list <<<"$1"
 for area in "${area_list[@]}"; do
-  if [[ "$area" == other ]]; then
+  if [[ "$changed_only" == true ]]; then
+    on="$(changed_in "$area")"
+    [[ -z "$on" ]] || run_pass "$area" "$area" --feature "$on" || failed=$((failed + 1))
+  elif [[ "$area" == other ]]; then
     # production's switches for everything they allow, then the switched-off functions in their own pass
     on="$(node -e '
       const off = new Set(process.argv[2].split(","));
