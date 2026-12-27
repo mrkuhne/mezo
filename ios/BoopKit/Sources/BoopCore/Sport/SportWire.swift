@@ -5,7 +5,7 @@ import Foundation
 
 /// The sports the server knows (`SportSessionCreateRequest.sport`). Unknown kinds fall back to `.other`.
 public enum SportKind: String, CaseIterable, Codable, Sendable {
-    case volleyball, running, cross, trx, bike, swim, football, basketball, tennis, hike, yoga, other
+    case volleyball, running, cross, trx, bike, swim, football, basketball, tennis, hike, walking, yoga, other
 
     public init(wire: String?) { self = SportKind(rawValue: wire?.lowercased() ?? "") ?? .other }
 
@@ -22,6 +22,7 @@ public enum SportKind: String, CaseIterable, Codable, Sendable {
         case .basketball: "Kosár"
         case .tennis: "Tenisz"
         case .hike: "Túra"
+        case .walking: "Séta"
         case .yoga: "Jóga"
         case .other: "Sport"
         }
@@ -43,7 +44,7 @@ public enum SportKind: String, CaseIterable, Codable, Sendable {
     public var hasSetsAndShoulder: Bool { self == .volleyball }
 
     /// The log sheet's chips, in the spike's order, then the rest.
-    public static let chips: [SportKind] = [.volleyball, .running, .cross, .trx, .bike, .swim, .football, .basketball,
+    public static let chips: [SportKind] = [.volleyball, .running, .walking, .cross, .trx, .bike, .swim, .football, .basketball,
                                             .tennis, .hike, .yoga, .other]
 }
 

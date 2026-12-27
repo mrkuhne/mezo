@@ -29,17 +29,23 @@ extension SportLogSheet {
                     }
                 }
             } else {
-                PSportKindPicker(selected: kind) { kind = $0 }
-                PCStepper(label: "Mennyi ideig?", value: sportClock(minutes),
-                          onDown: { minutes = max(15, minutes - 15) }, onUp: { minutes = min(300, minutes + 15) })
+                // a detected movement's title already asks what it was
+                PSportKindPicker(selected: kind, headed: detected == nil) { kind = $0 }
+                if let detected { PSportDetected(movement: detected, start: $startedAt, minutes: $minutes) } else {
+                    PCStepper(label: "Mennyi ideig?", value: sportClock(minutes),
+                              onDown: { minutes = max(15, minutes - 15) }, onUp: { minutes = min(300, minutes + 15) })
+                }
             }
             if withWhen, health == nil {
                 PWhenPicker(title: "Mikor sportoltál", withTime: true, choice: $when)
             }
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .firstTextBaseline) {
+                let big = typeSize.isAccessibilitySize
+                (big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+                     : AnyLayout(HStackLayout(alignment: .firstTextBaseline))) {
                     Text("Milyen nehéz volt?").font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                    Spacer(minLength: 8)
+                        .fixedSize(horizontal: false, vertical: true)
+                    if !big { Spacer(minLength: 8) }
                     Text(sportEffortWord(rpe)).font(PCFont.bodyStrong).foregroundStyle(PCHue.load.text)
                 }
                 .padding(.horizontal, 4)
@@ -58,7 +64,7 @@ extension SportLogSheet {
                         .accessibilityHidden(true)
                 }
             }
-            PSportField(title: "Jegyzet", prompt: "például: sok ütés a hálónál", text: $note, multiline: true)
+            PSportField(title: "Jegyzet", prompt: detected == nil ? "például: sok ütés a hálónál" : "", text: $note, multiline: true)
             if editing != nil {
                 PCSecondaryButton("Alkalom törlése", symbol: "trash", destructive: true) { confirmDelete = true }
                     .disabled(busy)
@@ -253,14 +259,55 @@ struct PSportWhyPage: View {
 
 // MARK: - Form parts of the Sport sheets
 
+/// The noticed stretch, his to correct in five-minute steps, and what the body did in it as one quiet sentence.
+struct PSportDetected: View {
+    let movement: DetectedMovement
+    @Binding var start: Date
+    @Binding var minutes: Int
+
+    var body: some View {
+        PCStepper(label: movement.isToday(now: BoopClock.now()) ? "Kezdés" : "Kezdés tegnap", value: clockLabel(start),
+                  onDown: { shift(-5) }, onUp: { shift(5) })
+        PCStepper(label: "Hossz", value: sportLength(minutes),
+                  onDown: { minutes = max(5, minutes - 5) }, onUp: { minutes = min(300, minutes + 5) })
+        if let line {
+            Text(line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+        }
+    }
+
+    /// Stays on its own day and never ends in the future.
+    private func shift(_ m: Int) {
+        let next = start.addingTimeInterval(Double(m) * 60)
+        guard Calendar.current.isDate(next, inSameDayAs: movement.start),
+              next.addingTimeInterval(Double(minutes) * 60) <= BoopClock.now() || m < 0 else { return }
+        start = next
+    }
+
+    /// The energy follows the length he sets.
+    private var line: String? {
+        let kcal = movement.kcal.map { Int((Double($0) * Double(minutes) / Double(movement.minutes) / 10).rounded()) * 10 }
+        switch (movement.avgHr, kcal) {
+        case let (hr?, k?): return "Az átlagpulzusod \(hr) volt, és nagyjából \(k)\u{00A0}kcal fogyott."
+        case let (hr?, nil): return "Az átlagpulzusod \(hr) volt."
+        case let (nil, k?): return "Nagyjából \(k)\u{00A0}kcal fogyott."
+        default: return nil
+        }
+    }
+}
+
 /// „Milyen sport?": the twelve kinds as chips that wrap whole words; the chosen one in the action colour.
 struct PSportKindPicker: View {
     let selected: SportKind
+    /// false = the sheet's own title asks the question; the row then says it only aloud.
+    var headed = true
     let pick: (SportKind) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Milyen sport?").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).padding(.horizontal, 4)
-                .accessibilityAddTraits(.isHeader)
+            if headed {
+                Text("Milyen sport?").font(PCFont.bodyStrong).foregroundStyle(PC.ink2).padding(.horizontal, 4)
+                    .accessibilityAddTraits(.isHeader)
+            }
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
                     PCChip(k.name, selected: k == selected) { pick(k) }

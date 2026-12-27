@@ -49,6 +49,11 @@ struct PMaPage: View {
     @State private var calendarOpen = false
     @State private var yesterdayOpen: DayReview?
     @State private var messageOpen = false
+    // SPIKE (mezo-r36n9.547): the noticed movement on invented data
+    @State private var movement: DetectedMovement?
+    @State private var movementOpen: DetectedMovement?
+    @State private var dismissedMovement: DetectedMovement?
+    @State private var movementToast: String?
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -71,6 +76,10 @@ struct PMaPage: View {
                 problemLead(note)
             } else if pastDay == nil {
                 emptyTile(Self.previewLearning ?? napEmptyState(link))
+            }
+            if pastDay == nil, let movement {
+                PMaMozgasCard(movement: movement, onAnswer: { movementOpen = movement }, onDismiss: dismissMovement)
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
             readings
             if brief != nil || waiting { section(.problem) }
@@ -160,6 +169,26 @@ struct PMaPage: View {
             if UserDefaults.standard.string(forKey: "pMaOpen") == "tegnap", let review = yesterdayReview { yesterdayOpen = review }
             #endif
         }
+        #if DEBUG
+        .task {
+            movement = MozgasPreview.movement
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "mozgas" {
+                try? await Task.sleep(for: .seconds(1.2)); movementOpen = movement
+            }
+        }
+        #endif
+        .sheet(item: $movementOpen) { m in
+            SportLogSheet(detected: m) { _ in
+                movementOpen = nil
+                dismissedMovement = nil
+                withAnimation(reduceMotion ? nil : PCMotion.component) { movement = nil }
+            }
+            .pcSheetStyle([.large])
+        }
+        .pcToast($movementToast, action: "Visszavonom") {
+            withAnimation(reduceMotion ? nil : PCMotion.component) { movement = dismissedMovement }
+            dismissedMovement = nil
+        }
         .sheet(isPresented: $calendarOpen) {
             PCCalendarSheet(selected: pastDay ?? Date(), hue: .recovery, latest: Date()) { picked in
                 calendarOpen = false
@@ -205,6 +234,13 @@ struct PMaPage: View {
         guard let rec = rings.first(where: { $0.kind == .regeneracio })?.percent else { return .balanced }
         let load = rings.first(where: { $0.kind == .terheles })?.percent ?? 50
         return .live(0.5 + Double(min(load, 120) - rec) / 180)
+    }
+
+    /// „Nem edzés volt": the card leaves at once, the toast brings it back for a few seconds.
+    private func dismissMovement() {
+        dismissedMovement = movement
+        withAnimation(reduceMotion ? nil : PCMotion.component) { movement = nil }
+        movementToast = "Rendben, nem kérdezem újra"
     }
 
     // MARK: - The three readings

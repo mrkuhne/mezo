@@ -33,6 +33,11 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
             }
             .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
         }
+        #if DEBUG
+        // review stills: `-pcSheetScrollY 0.5` opens the sheet scrolled to that fraction of its content
+        .defaultScrollAnchor(UserDefaults.standard.object(forKey: "pcSheetScrollY") == nil ? nil
+                             : UnitPoint(x: 0.5, y: UserDefaults.standard.double(forKey: "pcSheetScrollY")))
+        #endif
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .pcNarrow()   // a sheet floats inside the screen's edge itself: its cards keep the margin (`PCWide`)
@@ -238,18 +243,25 @@ public struct PCStepper: View {
     let value: String
     let onDown: () -> Void
     let onUp: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
     public init(label: String, value: String, onDown: @escaping () -> Void, onUp: @escaping () -> Void) {
         self.label = label; self.value = value; self.onDown = onDown; self.onUp = onUp
     }
     public var body: some View {
-        HStack(spacing: 10) {
+        // at the accessibility sizes the label stands above, so neither it nor the value breaks mid-word
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+        layout {
             Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 8)
-            PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
-            Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                .frame(minWidth: 40)
-                .contentTransition(.numericText())
-            PCRoundButton("plus", label: "Több", size: 40, action: onUp)
+            HStack(spacing: 10) {
+                if !big { Spacer(minLength: 8) }
+                PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
+                Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                    .frame(minWidth: 40, maxWidth: big ? .infinity : nil)
+                    .contentTransition(.numericText())
+                PCRoundButton("plus", label: "Több", size: 40, action: onUp)
+            }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .background { PCRaised() }

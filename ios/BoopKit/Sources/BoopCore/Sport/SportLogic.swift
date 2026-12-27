@@ -193,6 +193,7 @@ public func sportAccusative(_ kind: SportKind) -> String {
     case .basketball: "kosarat"
     case .tennis: "teniszt"
     case .hike: "túrát"
+    case .walking: "sétát"
     case .yoga: "jógát"
     case .other: "sportot"
     }
