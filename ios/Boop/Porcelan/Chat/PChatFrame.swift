@@ -47,8 +47,14 @@ struct PChatTopBar: View {
         .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
         // the conversation fades out under the head instead of running into its buttons
         .background {
+            Group { if PCGlass.mode >= 1 {
+                Rectangle().fill(.ultraThinMaterial).opacity(0.9)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
+                                                 .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            } else {
             LinearGradient(stops: [.init(color: PC.ground, location: 0), .init(color: PC.ground, location: 0.7),
                                    .init(color: PC.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+            } }
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }
