@@ -122,6 +122,8 @@ also without a screen, and stops for the OK.
 A request that goes to a session of its own takes its brief along (owner, 2026-12-17: „Igen, építsd be”). The gate asks for
 the full brief, the shown summary and the line `/flow átadva: <brief>` in the new session's prompt; that line arms the new
 session with the same brief, and the first session is no longer watched for it. Cloud and other machines are out of reach.
+A new request one session passes to another without a brief (2026-12-27): a session cannot type `/flow`, so the starter
+puts one line `/flow <his words>` into the prompt; the gate notes the hand-over and arms `/flow` in the new session.
 
 Sessions without `/flow` are never touched. Brief, memory and scratch files are exempt. Any internal error → silent
 pass, so a fault cannot block work. Briefs: `~/Applications/Personal/feladatlapok/<project>/<date>-<session>.md` (not under
