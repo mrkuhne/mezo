@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 /// „Mozgást észleltem" on Ma (mezo-r36n9.547): Atlas noticed a stretch of movement and asks once. White and quiet, the
-/// doors' skeleton (clay icon, name, one line) with the two answers under it; the page's filled button stays the lead's.
+/// doors' skeleton (clay icon, name, its three numbers) with the two answers under it; the page's filled button stays the lead's.
 struct PMaMozgasCard: View {
     let movement: DetectedMovement
     let onAnswer: () -> Void
@@ -19,14 +19,14 @@ struct PMaMozgasCard: View {
             VStack(alignment: .leading, spacing: 14) {
                 head {
                     PCObject("pc-ico-run", fallback: "figure.walk", hue: .load, size: 56, plinth: false).accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 4) {
+                    VStack(alignment: .leading, spacing: 8) {
                         Text("Mozgást észleltem").font(PCFont.tile).foregroundStyle(PC.ink)
-                        Text(movement.when(now: now)).font(PCFont.body).foregroundStyle(PC.ink2)
+                            .fixedSize(horizontal: false, vertical: true)
+                        PMaMozgasFacts(movement: movement)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Mozgást észleltem, \(movement.spokenWhen(now: now))")
+                .accessibilityLabel("Mozgást észleltem, \(movement.spokenWhen(now: now)), \(movement.spokenFacts)")
                 answers {
                     PCSecondaryButton("Mi volt ez?", action: onAnswer)
                         .accessibilityHint("Megadod, mit mozogtál")
@@ -38,5 +38,34 @@ struct PMaMozgasCard: View {
             }
         }
         .accessibilityElement(children: .contain)
+    }
+}
+
+/// Length, average pulse and energy as three small pressed-in pills, each in its own colour (owner, 2026-12-27); what was
+/// not measured has no pill. The clock times are spoken here and shown on the sheet.
+private struct PMaMozgasFacts: View {
+    let movement: DetectedMovement
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 6) { pills }
+            VStack(alignment: .leading, spacing: 6) { pills }
+        }
+    }
+
+    @ViewBuilder private var pills: some View {
+        pill("\(movement.minutes) perc", hue: .sleep)
+        if let hr = movement.avgHr { pill("\(hr)", icon: "pc-ico-heart", hue: .load) }
+        if let kcal = movement.kcal { pill("\(kcal) kcal", hue: .food) }
+    }
+
+    private func pill(_ text: String, icon: String? = nil, hue: PCHue) -> some View {
+        HStack(spacing: 4) {
+            if let icon { PCObject(icon, fallback: "heart.fill", hue: hue, size: 18, plinth: false) }
+            Text(text).font(PCFont.number(15, .semibold, relativeTo: .subheadline)).foregroundStyle(hue.text)
+        }
+        .lineLimit(1).fixedSize()
+        .padding(.horizontal, 10).frame(minHeight: 30)
+        .background { PCPressed(radius: 15, tint: hue) }
     }
 }

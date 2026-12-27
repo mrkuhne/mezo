@@ -21,13 +21,15 @@ struct DetectedMovement: Equatable, Identifiable {
     /// The effort the sheet suggests until he picks one.
     static func effort(for kind: SportKind) -> Int { kind == .walking ? 3 : 6 }
 
-    /// „Ma 17:10 és 17:52 között": no suffix on the number, so it is right for every clock time.
-    func when(now: Date, calendar: Calendar = .current) -> String {
-        "\(day(now: now, calendar: calendar)) \(clockLabel(start)) és \(clockLabel(end)) között"
-    }
-
+    /// „ma 17 óra 10 és 17 óra 52 között", for VoiceOver.
     func spokenWhen(now: Date, calendar: Calendar = .current) -> String {
         "\(day(now: now, calendar: calendar).lowercased()) \(Self.spoken(start, calendar)) és \(Self.spoken(end, calendar)) között"
+    }
+
+    /// The card's three pills in words.
+    var spokenFacts: String {
+        ([ "\(minutes) perc" ] + [avgHr.map { "átlagpulzus \($0)" }, kcal.map { "\($0) kilokalória" }].compactMap { $0 })
+            .joined(separator: ", ")
     }
 
     func isToday(now: Date, calendar: Calendar = .current) -> Bool { calendar.isDate(start, inSameDayAs: now) }
