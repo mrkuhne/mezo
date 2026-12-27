@@ -2,7 +2,7 @@
 title: Capacity (day load vs. what the owner can carry)
 type: feature-domain
 status: done
-updated: 2026-12-24
+updated: 2026-12-27
 tags: [capacity, boop, b7-kapacitas, backend, ai, calendar, energy-curve, wearable]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/capacity
@@ -15,6 +15,8 @@ key_files:
   - ios/Boop/Nap/DayCapacity.swift
 related: [boop-ios, companion, _platform-language, train]
 ---
+
+> **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** A logged walk scores as a walk in the day's load (`BoopDayAssembler`), like a recorded one, and a Health workout logged as another sport over the same window (≥ 80 % of the longer) is one session (`WorkoutReconciler`). See [`train.md`](train.md) top entry.
 
 > **2026-12-24 — after the final review of `mezo-r36n9.526`.** The reason line names the pulse the factor was judged by (`CapacityReasonFacts`: „magas éjszakai pulzus” on a ring-only day, from the factor's own label). `CapacityWaits.patterns` returns nothing (no wait, the phone keeps its old line) while the reference day still learns with both counts complete, so „nem látok összefüggést” is said only once the base is really learned. Tests: `CapacityReasonFactsTest`, `CapacityWaitsTest`. Left for the capacity pages' rebuild (`mezo-r36n9.528`): the second count's word („lezárt nap”, while a checked-in day counts too) and which day's state a past or future week shows.
 

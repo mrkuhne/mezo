@@ -2,7 +2,7 @@
 title: Goal Engine (G5–G6)
 type: feature-domain
 status: done
-updated: 2026-12-10
+updated: 2026-12-27
 tags: [goal, engine, season, backend, tdee, projection, guards, adaptive]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/goal
@@ -12,6 +12,8 @@ related: [season, me, fuel, lifegoal, _platform-api-backend, _platform-data-laye
 ---
 
 # Goal Engine (G5–G6) — Feature Documentation
+
+> **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `WeeklyScheduledActivityService` prices a planned walk at 0 kcal and does not count its weekday as a training day, so a walk never raises the weekly base or the day target. See [`train.md`](train.md) top entry.
 
 > **2026-12-10 — Macro styles (`mezo-r36n9.339`).** Split presets are now `balanced`, `high_protein`, `high_carb` (Sportolói), `low_carb`, `keto` and `custom` (an older `low_fat` reads as custom); `diet_settings.protein_gkg_x10` (nullable) holds the style's or the custom protein g/kg. Order of the maths, same on the iOS mirror (`BoopCore/Rutin/MacroMath.swift`): protein floor 1.6 g/kg → fat floor (`diet.fatFloorGPerKg` **0.5 → 0.6**, which changes everyone's targets) → protein (the style's g/kg, `high_protein` +0.3; custom 1.6–2.6) → fat share (custom: max(20 %, floor share) to 45 %) → carbohydrate as the remainder, never below 0; `keto` caps carbs at 50 g every day. A „szűk” (squeezed) flag is raised when carbs are pinched. Written by the Rutin approve: [`season.md`](season.md).
 

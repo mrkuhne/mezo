@@ -2,7 +2,7 @@
 
 Date: 2026-12-27 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.547` · Decision:
 #TBD · Size: medium (one feature). OKs: the content list (**given 2026-12-27**), then the look together with the plan
-(§7), which is the go. Nothing is built yet.
+(§7), which is the go (**given 2026-12-27**, with the three pills). Built; what differs is in §8.
 
 ## 1. Feladatlap (`/flow` fields)
 
@@ -62,7 +62,7 @@ the imported question replaces the detected one for the same time.
 
 ```
 [clay figure]  Mozgást észleltem
-               Ma 17:10-től 17:52-ig
+               (42 perc) (♥ 118) (210 kcal)        ← three pills, his change of 2026-12-27
 [ Mi volt ez? ]        [ Nem edzés volt ]
 ```
 
@@ -73,10 +73,10 @@ clock time. The sets, shoulder and note fields behave as today. Example values a
 | Rule | How it is met | Risk to check on the still |
 |---|---|---|
 | 1 One hero | Ma keeps its lead card; this one is white, both buttons are quiet (`PCSecondaryButton`) | two buttons may outweigh the lead |
-| 2 No filler | title + time, nothing else | — |
-| 3 Nothing twice | no length beside from–to; pulse and kcal only in the sheet | the sheet's title must not repeat the start field |
+| 2 No filler | title + the three measured facts as pills, nothing else | — |
+| 3 Nothing twice | the clock time is only in the sheet and in the VoiceOver label | the sheet's title must not repeat the start field |
 | 4 No unexplained label | whole words, no „HR”, no confidence percent | — |
-| 5 One unit | clock time on the card | — |
+| 5 One unit | three different facts, each once, each in its own pill; no progress measure | — |
 | 6 Distinct sections | same skeleton as its sibling cards | must not read as part of the lead card |
 
 **States:** nothing to ask → no card, no gap · dismissed → the card leaves with „Visszavonom” for a few seconds · saved →
@@ -110,7 +110,7 @@ out to be a problem), learning from corrections, the Watch app, Aznapi mozgás a
   kind and length controls are hidden, and `save()` uses today's date; the new entry must show both and send its own
   date and time.
 - Ma: `Porcelan/Ma/PMaPage.swift`, `Ma/MaSections.swift`. Today's evening card can offer the same workout
-  (`SportReadService.tonight()`, `RECORDED`): when it does, the new card stays away.
+  (`SportReadService.tonight()`, `RECORDED`): see §8.
 - Server: `WorkoutReconciler`, `WorkoutOverlap` (ring and watch copies count once), `RecoveryPeriodService` (kímélő mód).
 - Traps: phone-local day vs. the server's `Europe/Budapest`; a ring user has a night pulse, not a resting one
   (`PulseBasis`); the threshold must use the one he has.
@@ -158,3 +158,13 @@ Oura, WHOOP and the Oura export are from **search summaries**; their sites were 
 ### Amire most adsz engedélyt (at the look OK)
 Merge to main, server deploy (a database rule extended with „séta”; no existing row changes), phone install, the 14-day
 calibration on the phone. He unlocks the phone for the install. No cost.
+
+## 8. Built differently from the plan
+
+- The card shows length, average pulse and energy as three pills instead of the from–to line (owner, 2026-12-27).
+- The question does **not** stay away when Sport offers the same workout: Ma shows no such offer. Instead an answer under
+  any name claims that workout, so Sport stops offering it, and a log made anywhere refreshes the question.
+- A logged session without a clock time silences its whole day.
+- A **planned** walk raises no budget either (weekly base, day target, pending preview), fills no other sport's place in the
+  weekly count and makes no training day.
+- The calibration is a console line (`-mozgasSzamlalo YES`), not a screen.

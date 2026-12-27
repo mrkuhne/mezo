@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-18
+updated: 2026-12-27
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -15,6 +15,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
+
+> **2026-12-27 — Walking, the thirteenth sport kind (`mezo-r36n9.547`, decision #TBD).** `walking` („Séta”) joins the sport vocabulary (`1.1.0/script/202612271900_mezo-r36n9.547_sport_kind_walking.sql` widens the three `ck_*_sport` CHECKs; MET row; contract patterns). **A walk is movement, not training** (`SportWorkoutKinds.isWalk`): logged or planned it adds nothing to `plannedKcal`, `extraKcal`, `pendingKcal` or the weekly base (`WeeklyScheduledActivityService.blockKcal`), makes no training day, fulfils only a planned walk (`planFor`, `weekCount`), and stays out of the training-effort metric and the weekly review's workout count. Its energy is in the day's burned kcal. **One session is one session:** `SportWorkoutKinds.sameWindow` (≥ 80 % of the longer interval) matches a Health workout to a logged sport whatever its kind, both in `WorkoutReconciler` and in `SportReadService.tonight`, so a recorded „cycling” he logged as „Futás” counts once and is not offered again.
 
 > **2026-12-12 — Sport from the chat (`mezo-r36n9.417`).** `SportService` gained `estimateKcal`, `onDay`, `find` and `restoreSportSession` (a soft-deleted session comes back under its id). See [`companion.md`](companion.md) §Everyday cards.
 
@@ -1161,7 +1163,7 @@ A custom (meso-less) workout template is an ordinary `workout_session` TEMPLATE 
 - **Progression (`mezo-lmox`):** **`POST /api/train/sport-sessions` now returns an optional `levelUp`** (mirrors the gym finish + run log): `SportService.logSportSession` runs `SportSignalCalculator.compute` (train-side, `feature/train/signal/`) → `ProgressionService.applySport` → `LevelUpResultMapper.toDto` inside its `@Transactional`, **only when `mezo.feature.progression.enabled` is on** (the shared `ProgressionGate` bean, injected via `ObjectProvider`); idempotent on the saved session id; the GET list never carries it. Per-kind athletic XP (volleyball→vertical_jump/agility/coordination/explosiveness/aerobic_capacity from `setsPlayed`+rpe+min; cross→anaerobic_capacity/strength_endurance/explosiveness/core_stability from `rounds`+rpe; trx→core_stability/strength_endurance/anaerobic_capacity/mobility from `rounds`+rpe+min) is config-driven (`mezo.progression.sport`). See the progression backend doc (`_platform-api-backend.md` §4e); the FE now **captures** this `levelUp` and presents it via the shared `LevelUpProvider` host + `LevelUpScreen` overlay (P5, §2 active-workout COMPLETE phase + the sport/run log flows).
 - 🟣 `jumpCount` exists in the DB/DTO but the log sheet never captures it (volleyball scores off `setsPlayed`, not jumpCount); `intensity` is never written by the log path; `team`/`season`/`weeklyHours` have no DB home. **The cross/TRX log-sheet UI shipped in P5** (`mezo-te8k`): `SportLogSheet` now has a `Röpi | Cross | TRX` kind selector (de-hardcoded from volleyball) — volleyball sends `{sport:'volleyball', setsPlayed, shoulderStrain}`, cross/TRX send `{sport:'cross'|'trx', rounds}` (only `duration`+`rpe` are always required); the volleyball-only shoulder field hides for cross/TRX; the canned Mezo-observation copy is removed from every branch.
 
-- **Twelve kinds since 2026-12-18** (`mezo-r36n9.500`): `yoga` added to all three CHECKs, the API patterns, the MET
+- **Thirteen kinds since 2026-12-27** (`walking`, `mezo-r36n9.547`; it raises no food budget, see the top entry); **twelve since 2026-12-18** (`mezo-r36n9.500`): `yoga` added to all three CHECKs, the API patterns, the MET
   table, `SportMuscleTable`, `SportWorkoutKinds.NAMED` and the chat vocabulary — see the dated note at the top.
 - **Eleven kinds, gym and sport two layers (Boop Sport S1, `mezo-r36n9.201`, 2026-11-27).** One vocabulary on
   `sport_session`, `sport_schedule_slot` and `sport_event`: the log's ten + **`running`** (journal + schedule only,
@@ -1184,7 +1186,7 @@ A custom (meso-less) workout template is an ordinary `workout_session` TEMPLATE 
   - `GET /api/train/sport/overview?week=` — `days[]` with two lanes (`gym[]`, `sport[]`; `SportItemState`
     PLANNED / DONE / SKIPPED / MISSED, per-item `load`, `skipId`), `totals` (gym / sport / movement minutes),
     `weekCount {done, planned}` (**null when the week has no sport rhythm** — no slot, event or log; planned = slot +
-    event occurrences, skipped ones included; done = logged sessions), `tonight` (current week only: BEFORE with
+    event occurrences, skipped ones included; done = logged sessions, a walk only up to the number of planned walks), `tonight` (current week only: BEFORE with
     `startsInMinutes`, **RECORDED** = a Health workout of that sport exists today and no log yet → `health` is the
     pre-fill, DONE with the session and its matched workout, SKIPPED with the skip's reason and free-pass flag) and
     `hints[]`. `skipId` / `tonight.skip` are set only for a USER skip (the one `DELETE /api/train/skips/{id}` can
