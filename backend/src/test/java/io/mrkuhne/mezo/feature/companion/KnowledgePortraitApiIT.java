@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.auth.repository.AppUserRepository;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgePortraitRepository;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import org.junit.jupiter.api.BeforeEach;
@@ -15,12 +17,16 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doAnswer;
 
 /** "Mit tud rólam Boop" — the stored portrait read model over HTTP (mezo-r36n9.319). */
 @ActiveProfiles("companion-fake")
@@ -29,10 +35,11 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
     private static final String PORTRAIT = "/api/companion/portrait";
 
     @Autowired private KnowledgeFactPopulator facts;
-    @Autowired private FakeCompanionLlm fakeLlm;
+    @MockitoSpyBean private FakeCompanionLlm fakeLlm;
     @Autowired private KnowledgePortraitRepository portraits;
     @Autowired private AppUserRepository users;
     @Autowired private OwnerProperties ownerProperties;
+    @Autowired private LlmCallContextHolder contextHolder;
 
     private UUID owner;
 
@@ -96,6 +103,20 @@ class KnowledgePortraitApiIT extends ApiIntegrationTest {
             assertThat(row.getInputDigest()).hasSize(3);
             assertThat(row.getFingerprint()).hasSize(64);
         });
+    }
+
+    @Test
+    void testPortrait_shouldLogUnderItsOwnFeature_whenGenerated() {
+        threeFacts();
+        AtomicReference<LlmCallContext> captured = new AtomicReference<>();
+        doAnswer(invocation -> {
+            captured.set(contextHolder.get());
+            return invocation.callRealMethod();
+        }).when(fakeLlm).complete(anyString(), anyString());
+
+        read();
+
+        assertThat(captured.get()).isEqualTo(new LlmCallContext("companion_portrait", "generate", null, null));
     }
 
     @Test

@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgePortraitEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PortraitGroup;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgePortraitRepository;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
 import io.mrkuhne.mezo.feature.people.repository.PersonRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -44,12 +46,14 @@ public class KnowledgePortraitService {
     /** Below this many usable facts there is nothing honest to say. */
     static final int MIN_FACTS = 3;
     static final int MAX_FACTS = 40;
+    private static final LlmCallContext CONTEXT = new LlmCallContext("companion_portrait", "generate", null, null);
 
     private final KnowledgeFactRepository factRepository;
     private final CurrentFactRule currentFactRule;
     private final KnowledgePortraitRepository portraitRepository;
     private final PersonRepository personRepository;
     private final CompanionLlm companionLlm;
+    private final LlmCallContextHolder llmCallContextHolder;
 
     public KnowledgePortraitResponse get(UUID userId) {
         PortraitInput input = input(userId);
@@ -105,7 +109,8 @@ public class KnowledgePortraitService {
     private PortraitParser.Parsed generate(PortraitInput input) {
         Set<UUID> known = input.facts().stream().map(PortraitInput.FactLine::id).collect(Collectors.toSet());
         try {
-            String raw = companionLlm.complete(PortraitPrompt.system(), PortraitPrompt.user(input));
+            String raw = llmCallContextHolder.runWith(CONTEXT,
+                    () -> companionLlm.complete(PortraitPrompt.system(), PortraitPrompt.user(input)));
             return PortraitParser.parse(raw, known);
         } catch (RuntimeException e) {
             log.warn("portrait generation failed, serving the stored one: {}", e.toString());
