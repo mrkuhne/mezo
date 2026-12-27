@@ -30,7 +30,10 @@ extension SportLogSheet {
                 }
             } else {
                 // a detected movement's title already asks what it was
-                PSportKindPicker(selected: kind, headed: detected == nil) { kind = $0 }
+                PSportKindPicker(selected: kind, headed: detected == nil) {
+                    kind = $0
+                    if detected != nil, !effortPicked { rpe = DetectedMovement.effort(for: $0) }
+                }
                 if let detected { PSportDetected(movement: detected, start: $startedAt, minutes: $minutes) } else {
                     PCStepper(label: "Mennyi ideig?", value: sportClock(minutes),
                               onDown: { minutes = max(15, minutes - 15) }, onUp: { minutes = min(300, minutes + 15) })
@@ -50,7 +53,7 @@ extension SportLogSheet {
                 }
                 .padding(.horizontal, 4)
                 .accessibilityElement(children: .combine)
-                PSportEffort(rpe: rpe) { rpe = $0 }
+                PSportEffort(rpe: rpe) { rpe = $0; effortPicked = true }
             }
             if kind.hasSetsAndShoulder {
                 PCStepper(label: "Hány szettet játszottál?", value: "\(sets)",
@@ -269,11 +272,17 @@ struct PSportDetected: View {
         PCStepper(label: movement.isToday(now: BoopClock.now()) ? "Kezdés" : "Kezdés tegnap", value: clockLabel(start),
                   onDown: { shift(-5) }, onUp: { shift(5) })
         PCStepper(label: "Hossz", value: sportLength(minutes),
-                  onDown: { minutes = max(5, minutes - 5) }, onUp: { minutes = min(300, minutes + 5) })
+                  onDown: { minutes = max(5, minutes - 5) }, onUp: longer)
         if let line {
             Text(line).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 4)
         }
+    }
+
+    /// Never ends in the future, never longer than ten hours (the server's limit).
+    private func longer() {
+        let untilNow = Int(BoopClock.now().timeIntervalSince(start) / 60)
+        minutes = max(minutes, min(600, untilNow, minutes + 5))
     }
 
     /// Stays on its own day and never ends in the future.
@@ -286,8 +295,7 @@ struct PSportDetected: View {
 
     /// The energy follows the length he sets.
     private var line: String? {
-        let kcal = movement.kcal.map { Int((Double($0) * Double(minutes) / Double(movement.minutes) / 10).rounded()) * 10 }
-        switch (movement.avgHr, kcal) {
+        switch (movement.avgHr, movement.kcal(for: minutes)) {
         case let (hr?, k?): return "Az átlagpulzusod \(hr) volt, és nagyjából \(k)\u{00A0}kcal fogyott."
         case let (hr?, nil): return "Az átlagpulzusod \(hr) volt."
         case let (nil, k?): return "Nagyjából \(k)\u{00A0}kcal fogyott."
@@ -310,8 +318,10 @@ struct PSportKindPicker: View {
             }
             NKFlowRow {
                 ForEach(SportKind.chips, id: \.self) { k in
-                    PCChip(k.name, selected: k == selected) { pick(k) }
-                        .accessibilityLabel(k.name)
+                    // „Mi volt ez?" is answered by „Egyéb", not by „Sport"
+                    let name = !headed && k == .other ? "Egyéb" : k.name
+                    PCChip(name, selected: k == selected) { pick(k) }
+                        .accessibilityLabel(name)
                 }
             }
         }

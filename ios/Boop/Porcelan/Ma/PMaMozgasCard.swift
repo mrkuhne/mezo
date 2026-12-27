@@ -18,7 +18,7 @@ struct PMaMozgasCard: View {
         PCTile {
             VStack(alignment: .leading, spacing: 14) {
                 head {
-                    PCObject("pc-ico-walk", fallback: "figure.walk", hue: .load, size: 56, plinth: false).accessibilityHidden(true)
+                    PCObject("pc-ico-run", fallback: "figure.walk", hue: .load, size: 56, plinth: false).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Mozgást észleltem").font(PCFont.tile).foregroundStyle(PC.ink)
                         Text(movement.when(now: now)).font(PCFont.body).foregroundStyle(PC.ink2)

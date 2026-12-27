@@ -41,7 +41,7 @@ struct PAccountSheet: View {
             }
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
-                            line: "Rákérdezek, ha a pulzusod és a lépéseid mozgásra utalnak.",
+                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél.",
                             symbol: "figure.walk", isOn: $noticeMovement)
             }
             VStack(alignment: .leading, spacing: 12) {

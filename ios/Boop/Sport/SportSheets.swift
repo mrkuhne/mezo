@@ -34,6 +34,8 @@ struct SportLogSheet: View {
     /// The movement Atlas noticed and he now names (`mezo-r36n9.547`): its own start and length, both his to correct.
     var detected: DetectedMovement?
     @State var startedAt = Date()
+    /// His own pick; until then the suggested effort follows the kind.
+    @State var effortPicked = false
 
     init(detected: DetectedMovement, saved: @escaping (SportSessionPayload) -> Void) {
         tonight = nil; self.saved = saved; editing = nil; update = nil; remove = nil
@@ -41,7 +43,7 @@ struct SportLogSheet: View {
         _kind = State(initialValue: detected.guess)
         _minutes = State(initialValue: detected.minutes)
         _startedAt = State(initialValue: detected.start)
-        _rpe = State(initialValue: detected.guess == .walking ? 3 : 6)
+        _rpe = State(initialValue: DetectedMovement.effort(for: detected.guess))
     }
 
     init(tonight: SportTonight?, lastRpe: Int, withWhen: Bool = false, saved: @escaping (SportSessionPayload) -> Void) {
@@ -103,7 +105,8 @@ struct SportLogSheet: View {
             shoulderStrain: kind.hasSetsAndShoulder ? shoulder : nil,
             notes: note.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : note,
             kcalOverride: h?.kcal)
-        if detected != nil {
+        if let detected {
+            payload.kcalOverride = detected.kcal(for: minutes)
             payload = Self.dated(payload, day: ritmus.day(of: startedAt), moment: startedAt)
         } else if withWhen, h == nil {
             let moment = whenResolved(when, now: now, calendar: .current)

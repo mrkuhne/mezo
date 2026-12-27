@@ -249,18 +249,26 @@ public struct PCStepper: View {
     }
     public var body: some View {
         // at the accessibility sizes the label stands above, so neither it nor the value breaks mid-word
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
-        layout {
-            Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: 10) {
-                if !big { Spacer(minLength: 8) }
-                PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown)
-                Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .frame(minWidth: 40, maxWidth: big ? .infinity : nil)
-                    .contentTransition(.numericText())
-                PCRoundButton("plus", label: "Több", size: 40, action: onUp)
+        Group {
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    name
+                    HStack(spacing: 10) {
+                        minus
+                        // one word (a time, a length) shrinks a little instead of breaking; more words may wrap
+                        number.lineLimit(value.count <= 8 ? 1 : 3).minimumScaleFactor(0.6)
+                            .frame(maxWidth: .infinity)
+                        plus
+                    }
+                }
+            } else {
+                HStack(spacing: 10) {
+                    name
+                    Spacer(minLength: 8)
+                    minus
+                    number
+                    plus
+                }
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -275,6 +283,17 @@ public struct PCStepper: View {
             }
         }
     }
+
+    private var name: some View {
+        Text(label).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+    }
+    private var number: some View {
+        Text(value).font(PCFont.number(24, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+            .frame(minWidth: 40)
+            .contentTransition(.numericText())
+    }
+    private var minus: some View { PCRoundButton("minus", label: "Kevesebb", size: 40, action: onDown) }
+    private var plus: some View { PCRoundButton("plus", label: "Több", size: 40, action: onUp) }
 }
 
 // MARK: - Settings rows

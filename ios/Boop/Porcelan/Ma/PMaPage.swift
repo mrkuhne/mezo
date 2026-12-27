@@ -54,6 +54,7 @@ struct PMaPage: View {
     @State private var movementOpen: DetectedMovement?
     @State private var dismissedMovement: DetectedMovement?
     @State private var movementToast: String?
+    @AppStorage("mozgas.eszleles") private var noticeMovement = true
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -77,7 +78,7 @@ struct PMaPage: View {
             } else if pastDay == nil {
                 emptyTile(Self.previewLearning ?? napEmptyState(link))
             }
-            if pastDay == nil, let movement {
+            if pastDay == nil, noticeMovement, let movement {
                 PMaMozgasCard(movement: movement, onAnswer: { movementOpen = movement }, onDismiss: dismissMovement)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
@@ -178,14 +179,15 @@ struct PMaPage: View {
         }
         #endif
         .sheet(item: $movementOpen) { m in
-            SportLogSheet(detected: m) { _ in
+            SportLogSheet(detected: m) { payload in
                 movementOpen = nil
                 dismissedMovement = nil
                 withAnimation(reduceMotion ? nil : PCMotion.component) { movement = nil }
+                movementToast = "Elmentve, \(sportArticle(SportKind(wire: payload.sport).inSentence)) bekerült a napodba"
             }
             .pcSheetStyle([.large])
         }
-        .pcToast($movementToast, action: "Visszavonom") {
+        .pcToast($movementToast, action: dismissedMovement == nil ? nil : "Visszavonom") {
             withAnimation(reduceMotion ? nil : PCMotion.component) { movement = dismissedMovement }
             dismissedMovement = nil
         }
@@ -240,7 +242,7 @@ struct PMaPage: View {
     private func dismissMovement() {
         dismissedMovement = movement
         withAnimation(reduceMotion ? nil : PCMotion.component) { movement = nil }
-        movementToast = "Rendben, nem kérdezem újra"
+        movementToast = "Rendben, erre nem kérdezek rá újra"
     }
 
     // MARK: - The three readings

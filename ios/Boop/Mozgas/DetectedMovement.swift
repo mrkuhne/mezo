@@ -13,6 +13,14 @@ struct DetectedMovement: Equatable, Identifiable {
 
     var minutes: Int { max(1, Int((end.timeIntervalSince(start) / 60).rounded())) }
 
+    /// The measured energy, scaled to the length he sets: what the sheet says is what gets saved.
+    func kcal(for minutes: Int) -> Int? {
+        kcal.map { Int((Double($0) * Double(minutes) / Double(self.minutes) / 10).rounded()) * 10 }
+    }
+
+    /// The effort the sheet suggests until he picks one.
+    static func effort(for kind: SportKind) -> Int { kind == .walking ? 3 : 6 }
+
     /// „Ma 17:10 és 17:52 között": no suffix on the number, so it is right for every clock time.
     func when(now: Date, calendar: Calendar = .current) -> String {
         "\(day(now: now, calendar: calendar)) \(clockLabel(start)) és \(clockLabel(end)) között"
