@@ -61,6 +61,12 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         return SWITCH_SET;
     }
 
+    /** A row whose switch must not move any number names the row it has to EQUAL (the baseline check alone is a
+     *  ratchet: it only refuses a worse value). Null: no such claim. */
+    protected String mustEqualRow() {
+        return null;
+    }
+
     protected AtlasMemoryProperties expectedSwitches() {
         return new AtlasMemoryProperties(false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, 0.88, 0.93, 0.80, 0.65, false, AtlasMemoryProperties.UserModelBudget.DEFAULTS, AtlasMemoryProperties.SynthesisBudget.DEFAULTS,
                 AtlasMemoryProperties.HistoryBudget.DEFAULTS, AtlasMemoryProperties.ContextLimits.DEFAULTS);
@@ -130,6 +136,10 @@ class AtlasMemoryScenarioEvalIT extends AbstractIntegrationTest {
         assertThat(committed).as("baseline.json row " + switchSet).isNotEmpty();
         assertThat(AtlasBaseline.regressions(report, committed)).as("Atlas ratchet vs baseline.json").isEmpty();
         assertThat(llm.maxRelationCallsPerTurn()).as("relation calls per turn").isLessThanOrEqualTo(1);
+        if (mustEqualRow() != null) {
+            assertThat(AtlasBaseline.directional(report)).as("row " + switchSet + " equals row " + mustEqualRow())
+                    .isEqualTo(AtlasBaseline.load().get(mustEqualRow()));
+        }
     }
 
     @TestConfiguration

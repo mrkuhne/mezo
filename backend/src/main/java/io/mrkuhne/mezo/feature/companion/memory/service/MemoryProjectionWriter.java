@@ -52,6 +52,10 @@ public class MemoryProjectionWriter {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public MemoryItemEntity upsert(ProjectionCommand command, float[] embedding) {
+        if (atlas.singleStore()) {
+            // with two stores the legacy row's unique key put two saves of one new source in order; here this does
+            itemRepository.lockSource(command.sourceKind(), command.sourceId());
+        }
         var existingSource = itemRepository.findSourceForUpdate(command.userId(), command.sourceKind(), command.sourceId());
         if (existingSource.stream().anyMatch(item -> item.getProvenance().userSuppressed())) {
             return existingSource.getFirst();

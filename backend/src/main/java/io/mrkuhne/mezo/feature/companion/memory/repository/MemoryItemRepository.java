@@ -85,6 +85,15 @@ public interface MemoryItemRepository extends JpaRepository<MemoryItemEntity, UU
     boolean sourceEverWritten(@Param("createdBy") UUID createdBy, @Param("sourceKind") String sourceKind,
             @Param("sourceId") UUID sourceId);
 
+    /**
+     * Atlas 5.2b (single-store): one writer at a time per source, until the calling transaction ends. Two saves of a
+     * source that has no item yet have no row to lock, so the second would lose on {@code uq_memory_item_owner_source}
+     * and its text would be dropped; with this lock it waits and then updates the first one's item.
+     */
+    @Query(value = "select pg_advisory_xact_lock(hashtextextended('memory_source:' || :sourceKind || ':'"
+            + " || cast(:sourceId as text), 0))", nativeQuery = true)
+    void lockSource(@Param("sourceKind") String sourceKind, @Param("sourceId") UUID sourceId);
+
     /** Atlas 5.2b: the sources of a kind that are active on one day (the daily summary's replace-by-day). */
     @Query("select distinct i.sourceId from MemoryItemEntity i where i.createdBy = :createdBy"
             + " and i.sourceKind = :sourceKind and i.occurredOn = :occurredOn and i.state = 'active'")

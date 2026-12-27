@@ -34,8 +34,10 @@ import org.springframework.test.context.TestPropertySource;
 /**
  * Atlas 5.2b (mezo-r36n9.485.39): a forget with {@code single-store} on. The forgotten turn, its day's summary and
  * the week above it were all written BEFORE the switch, so each has a row in the legacy table as well as a memory.
- * After the forget neither store holds the forgotten text, and what is written again (the day and the week, from what
- * remains) goes to the memory store only. Not transactional: the propagation runs after commit.
+ * After the forget nothing of them can be recalled, their legacy rows are deleted for good, and what is written again
+ * (the day, from what remains) goes to the memory store only. As since forget-v2, a suppressed {@code memory_item} row
+ * itself stays in the database, hidden from every reader, until the account is deleted
+ * ({@code MEMORY_SECURITY_AND_PRIVACY.md} §retention). Not transactional: the propagation runs after commit.
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
@@ -58,7 +60,7 @@ class SingleStoreForgetIT extends AbstractIntegrationTest {
     @Autowired private JdbcTemplate jdbc;
 
     @Test
-    void testForget_shouldLeaveTheForgottenTextInNeitherStore_andRewriteOnlyTheMemoryStore() {
+    void testForget_shouldLeaveNothingRecallable_dropTheLegacyRows_andRewriteOnlyTheMemoryStore() {
         UUID user = users.populateUser("atlas52b-forget@test.local");
         LocalDate day = ownerToday.today().minusDays(3);
         LocalDate week = day.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
@@ -95,9 +97,9 @@ class SingleStoreForgetIT extends AbstractIntegrationTest {
                     + " and source_kind = 'daily_summary' and source_id <> ?", Integer.class, user, oldDaily.getId()))
                     .as("the rewritten day is a memory").isEqualTo(1);
         });
-        assertThat(jdbc.queryForObject("select count(*) from memory_embedding where created_by = ? and ref_id in (?, ?)",
-                Integer.class, user, reply.getId(), oldWeek.getId()))
-                .as("the forgotten turn and the stale week are removed from the legacy table for good").isZero();
+        assertThat(jdbc.queryForObject("select count(*) from memory_embedding where created_by = ? and ref_id in (?, ?, ?)",
+                Integer.class, user, reply.getId(), oldDaily.getId(), oldWeek.getId()))
+                .as("the forgotten turn, its day and the stale week are removed from the legacy table for good").isZero();
         for (UUID source : new UUID[] {reply.getId(), oldDaily.getId(), oldWeek.getId()}) {
             assertThat(jdbc.queryForObject("select count(*) from memory_item i where i.created_by = ? and i.source_id = ?"
                     + " and (i.state = 'active' or exists (select 1 from memory_vector v where v.memory_item_id = i.id"

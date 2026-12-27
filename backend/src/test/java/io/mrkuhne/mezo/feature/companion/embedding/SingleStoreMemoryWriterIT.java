@@ -108,6 +108,7 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
     @Autowired private NoteEmbeddingCatchUp catchUp;
     @Autowired private CheckInPopulator checkIns;
     @Autowired private CheckInRepository checkInRepository;
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemoryProjectionWriter projection;
 
     @BeforeEach
     void resetCounter() {
@@ -419,6 +420,42 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
         assertThat(String.join("", chunks.stream().map(MemoryItemEntity::getContent).toList())).isEqualTo(text);
         assertThat(embedding.documents).hasValue(chunks.size());
         assertThat(legacyRows()).isZero();
+    }
+
+    /** Review finding: with two stores the legacy row's unique key put two saves of one NEW source in order. With one
+     *  store there is no row to lock yet, so without the per-source lock the second save fails on the item's unique
+     *  key and its text is dropped until the nightly repair. */
+    @Test
+    void testTwoSavesOfOneNewSource_shouldBothLand_inOrder_notCollide() throws Exception {
+        UUID owner = users.createUser().getId();
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            for (int round = 0; round < 12; round++) {
+                UUID sourceId = UUID.randomUUID();
+                var start = new java.util.concurrent.CountDownLatch(1);
+                List<java.util.concurrent.Future<?>> saves = new java.util.ArrayList<>();
+                for (String text : List.of("első mentés " + round, "második mentés " + round)) {
+                    saves.add(pool.submit(() -> {
+                        start.await();
+                        return projection.upsert(new io.mrkuhne.mezo.feature.companion.memory.service
+                                .MemoryProjectionWriter.ProjectionCommand(owner, "journal_entry", sourceId, null, text,
+                                DAY, List.of(), List.of(), 0.5,
+                                io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope.empty()), null);
+                    }));
+                }
+                start.countDown();
+                for (var save : saves) {
+                    save.get(20, java.util.concurrent.TimeUnit.SECONDS); // a collision would surface here
+                }
+                List<MemoryItemEntity> stored = items.findByCreatedByAndSourceKindAndSourceIdOrderByChunkIndex(
+                        owner, "journal_entry", sourceId);
+                assertThat(stored).hasSize(1);
+                assertThat(stored.getFirst().getContent()).isIn("első mentés " + round, "második mentés " + round);
+                active(owner, "journal_entry", sourceId, stored.getFirst().getContent());
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────────

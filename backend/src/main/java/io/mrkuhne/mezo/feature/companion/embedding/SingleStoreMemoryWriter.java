@@ -32,8 +32,10 @@ import org.springframework.stereotype.Component;
  *
  * <p>A write that fails after the commit (provider outage, a lost race between two saves of one new source) is
  * logged by the projection listener and repaired by the nightly passes that already look at {@code memory_item}:
- * {@code MemorySourceRepairService} for every narrative kind, {@link MemoryEmbeddingWriter#findUnembeddedTurnIds} for
- * turns, and the hourly health check reports a turn or summary that stayed without a memory.
+ * {@code MemorySourceRepairService} for the kinds it lists (every one but the character reply),
+ * {@link MemoryEmbeddingWriter#findUnembeddedTurnIds} for turns, {@link NoteEmbeddingCatchUp} for the note kinds (the
+ * character reply among them), and the hourly health check reports a turn or summary that stayed without a memory.
+ * Two saves of one new source are put in order by {@code MemoryItemRepository.lockSource} in the projection.
  */
 @Component
 @RequiredArgsConstructor

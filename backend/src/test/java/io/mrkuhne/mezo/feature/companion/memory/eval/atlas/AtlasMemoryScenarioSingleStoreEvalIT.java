@@ -7,7 +7,8 @@ import org.springframework.test.context.TestPropertySource;
 /**
  * Atlas 5.2b (mezo-r36n9.485.39): the row {@code single-store} — {@code phase-4} plus the switch that stops writing
  * the legacy table. The switch changes where a memory is written, never what is stored or found, so every metric of
- * this row must equal {@code phase-4}: its baseline row is a copy of that one, and stays one.
+ * this row must equal {@code phase-4}: its baseline row is a copy of that one, and the run itself is compared with
+ * the {@code phase-4} row for equality ({@link #mustEqualRow}).
  */
 @Import(AtlasMemoryScenarioEvalIT.Configuration.class)
 @TestPropertySource(properties = {
@@ -36,6 +37,11 @@ class AtlasMemoryScenarioSingleStoreEvalIT extends AtlasMemoryScenarioEvalIT {
     @Override
     protected String switchSet() {
         return "single-store";
+    }
+
+    @Override
+    protected String mustEqualRow() {
+        return "phase-4";
     }
 
     @Override

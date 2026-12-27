@@ -322,7 +322,9 @@ public class MemoryEmbeddingWriter {
      * {@code @SQLRestriction} to revive it (the mezo-b3pp.2 trap).
      *
      * @return true iff an embedding call was spent — a first write or a drift re-embed. The sweep
-     *         uses this to charge its per-run budget, so an unchanged note costs nothing.
+     *         uses this to charge its per-run budget, so an unchanged note costs nothing. Single store
+     *         (5.2b): true iff the note was handed to the projection; the call is made after the commit,
+     *         so a failed one is still charged tonight and offered again tomorrow.
      */
     @Transactional
     public boolean syncNote(String kind, NarrativeNoteSource.Note note) {
