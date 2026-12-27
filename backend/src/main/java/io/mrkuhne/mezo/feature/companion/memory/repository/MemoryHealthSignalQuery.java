@@ -7,8 +7,9 @@ import java.sql.Timestamp;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
-import lombok.RequiredArgsConstructor;
+import javax.sql.DataSource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -23,7 +24,6 @@ import org.springframework.stereotype.Repository;
  * whole retry ladder is 156 minutes).
  */
 @Repository
-@RequiredArgsConstructor
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class MemoryHealthSignalQuery {
 
@@ -47,23 +47,18 @@ public class MemoryHealthSignalQuery {
         """;
 
     /**
-     * A turn the rules never remember is not lost: the question was marked „ne jegyezd meg”, or it fell into a
-     * learning pause (ten minutes of slack before the answer, for the question it belongs to).
+     * A turn the rules never remember is not lost. „Never remembered” is the writer's own rule, not a copy of it
+     * ({@link MemorySourceVisibilitySql}: a deleted conversation, „ne jegyezd meg”, a learning pause, an empty
+     * answer), so the check and {@code MemoryProjectionWriter} cannot drift apart: a turn the writer refuses to
+     * project for good would otherwise be RED for two weeks.
      */
     private static final String TURNS_LOST = """
         select count(*) from ai_message m
+        cross join lateral (select cast('chat_turn' as varchar) as source_kind, m.id as source_id) src
         where m.role = 'assistant' and m.is_deleted = false
           and m.created_at < :before26h and m.created_at > :since14d
           and not exists (select 1 from memory_item i where i.source_kind = 'chat_turn' and i.source_id = m.id)
-          and not coalesce((select u.extraction_blocked from ai_message u
-                            where u.conversation_id = m.conversation_id and u.role = 'user'
-                              and u.created_at <= m.created_at
-                            order by u.created_at desc limit 1), false)
-          and not exists (select 1 from learning_pause p
-                          where p.created_by = m.created_by and p.is_deleted = false
-                            and p.started_at <= m.created_at
-                            and coalesce(p.ended_at, 'infinity'::timestamptz) >= m.created_at - interval '10 minutes')
-        """;
+          and""" + " " + MemorySourceVisibilitySql.predicateForOwnerColumn("src", "m.created_by");
 
     private static final String SUMMARIES_LOST = """
         select count(*) from daily_summary d
@@ -81,7 +76,7 @@ public class MemoryHealthSignalQuery {
 
     private static final String RECALLS = """
         select count(*) as runs, count(*) filter (where error_code is not null) as partial
-        from memory_retrieval_run where created_at > :since7d
+        from memory_retrieval_run where created_at > :since7d and query_mode <> 'NONE'
         """;
 
     private static final String STORED_FALLBACKS =
@@ -130,7 +125,16 @@ public class MemoryHealthSignalQuery {
     private static final String LAST_QUESTION =
             "select max(created_at) as at from ai_message where role = 'user' and is_deleted = false";
 
+    /** A hung query must cost one scheduler thread ten seconds, not for ever (the watcher then reports „stale”). */
+    private static final int QUERY_TIMEOUT_SECONDS = 10;
+
     private final NamedParameterJdbcTemplate jdbc;
+
+    public MemoryHealthSignalQuery(DataSource dataSource) {
+        JdbcTemplate bounded = new JdbcTemplate(dataSource);
+        bounded.setQueryTimeout(QUERY_TIMEOUT_SECONDS);
+        this.jdbc = new NamedParameterJdbcTemplate(bounded);
+    }
 
     /** What the tables say at {@code now} about the vector generation {@code servedVersion}. */
     public Numbers read(Instant now, String servedVersion) {
@@ -147,11 +151,13 @@ public class MemoryHealthSignalQuery {
                 .addValue("since30d", at(now.minus(Duration.ofDays(30))));
         long[] embed = new long[1];
         boolean[] recovered = new boolean[1];
+        Instant[] lastEmbedFailure = new Instant[1];
         jdbc.query(EMBED_CALLS, p, rs -> {
             embed[0] = rs.getLong("failures");
             Instant lastFailure = instant(rs, "last_failure");
             Instant lastSuccess = instant(rs, "last_success");
             recovered[0] = lastFailure != null && lastSuccess != null && lastSuccess.isAfter(lastFailure);
+            lastEmbedFailure[0] = lastFailure;
         });
         long[] recalls = new long[2];
         jdbc.query(RECALLS, p, rs -> {
@@ -180,7 +186,7 @@ public class MemoryHealthSignalQuery {
             longest[0] = rs.getLong("messages");
             longest[1] = rs.getLong("chars");
         });
-        return new Numbers(embed[0], recovered[0],
+        return new Numbers(embed[0], recovered[0], lastEmbedFailure[0],
                 count(VECTORS_MISSING, p), count(TURNS_LOST, p) + count(SUMMARIES_LOST, p), count(JOBS_DEAD, p),
                 when(SYNTHESIS_LAST), recalls[0], recalls[1], count(STORED_FALLBACKS, p),
                 cold[0], coldP50[0], attribution[0], attribution[1], used[0], used[1],
@@ -206,7 +212,8 @@ public class MemoryHealthSignalQuery {
     }
 
     /** The table-side half of {@code MemoryHealthFacts}; {@code storedFallbacks} excludes the running check's own. */
-    public record Numbers(long embedFailures, boolean embedRecovered, long vectorsMissing, long writesLost,
+    public record Numbers(long embedFailures, boolean embedRecovered, Instant embedLastFailureAt,
+            long vectorsMissing, long writesLost,
             long jobsDead, Instant synthesisLastDone, long recalls, long recallsPartial, long storedFallbacks,
             long coldEmbedSamples, Double coldEmbedP50Ms, long attributed, long attributionFailed, long shown, long used,
             long unlabelled, long longestMessages, long longestChars, Instant lastQuestionAt) {

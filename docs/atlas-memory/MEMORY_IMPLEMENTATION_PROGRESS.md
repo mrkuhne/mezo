@@ -8,11 +8,11 @@
 
 | | |
 |---|---|
-| Current phase | **4 — Keret, sebesség, relevancia: closed.** 4.1 (2026-12-23), 4.2, 4.4 and 4.5 (2026-12-24) merged; its four switches and four thresholds are **on since 2026-12-25** („Kapcsold be”, decision #322). 4.3 deferred. Next phase: 5 |
-| Next slice | **Phase 5 plan written 2026-12-25, waits for the owner's OK** ([`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md)): 5.1 (`.485.16`, branch `feat/atlas-5-1`) → 5.2a (`.485.17`) → 5.2b (`.485.39`) + phase review → 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). On the OK: record it and build 5.1 |
-| Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (pending OK; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | **The phase-5 plan OK** (asked 2026-12-25). Allergy and injury stay on the 4.2 rule (with every training, food, sleep and health question) unless he asks for every answer |
-| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`), **all 18 on**; env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 |
+| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #TBD). 5.1 (memory health check) merged and switched on 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
+| Next slice | **5.2a — One read path** (`.485.17`): remove the OLD/SHADOW serving modes and the legacy recall, no switch. Then 5.2b (`.485.39`, write path behind `single-store`) + phase review → 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues |
+| Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
+| Waits on the owner | Nothing now. Asked later, each with fresh numbers and a backup: switching on `single-store` (5.2b), deleting the 202 redundant Gemini vectors (phase review), dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
+| Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`), **all 18 on**; env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -891,10 +891,11 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Follow-ups:** after the first chat questions, the p50 of `recall_embed` after a pause over 5 minutes (goal ≤ 500 ms), the
   share of shown memories that an answer uses (10 % before), and the manifests of the first answers. Then the phase-5 plan.
 
-### 2026-12-25 · phase-5 plan written, waits for the OK · (mezo-r36n9.485.16)
+### 2026-12-25 · phase-5 plan written and approved · (mezo-r36n9.485.16)
 
 - Plan `docs/superpowers/plans/2026-12-25-atlas-phase-5.md` (recon: investigator + researcher on sonnet; production
-  counts and timings, no content). Asked the owner; **no OK yet**, nothing built.
+  counts and timings, no content). Asked the owner; **approved the same day: „Igen, mehet”** (decision #TBD), with the
+  permission list and the recommended alert channel (a GitHub notification).
 - **Eltérések a 2026-12-14 tervtől:**
   - 5.1 cannot lean on the cluster's alerting: its receiver is a „blackhole”, no alert has ever left the cluster, and
     the iPhone has no registered device for push. The alert is a GitHub issue opened by a scheduled watcher outside the
@@ -908,3 +909,41 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
     removal (a named OK at the phase review).
   - New slice 5.3 (`.485.40`) for the residual issues, during the soak; `.485.30` leaves the programme.
 - **Live numbers of phases 3 and 4:** still none, no chat question since 2026-12-19.
+
+### 2026-12-27 · 5.1 Memória-egészség · merge MERGE_SHA (mezo-r36n9.485.16)
+
+- **What changed.** The server checks its own memory every hour (`MemoryHealthService`, :07): one probe embedding
+  plus an index query (`EmbeddingCanary`), then a read-only pass over the existing tables
+  (`MemoryHealthSignalQuery`) → 15 signals (`MemoryHealthRules`: 7 red, 7 yellow, 1 info) → one row in the new table
+  `memory_health_check` (keys and numbers, 90 days) → gauges `mezo_memory_health_*` → the token-protected
+  `GET /api/companion/memory/health/status`. Outside the cluster `.github/workflows/memory-watch.yml` asks it every
+  6 hours and keeps one deduplicated `memory-health` issue open while the answer is red, stale (> 3 h) or missing;
+  recovery closes it. The morning report has section 8 „A memória egészsége”. VMRules `MemoryHealthRed` /
+  `MemoryHealthSilent` are in place for a later receiver (the cluster's alert manager still delivers nowhere).
+- **Eltérések a tervtől:**
+  - Settings live in their own block `mezo.companion.memory-health` (not under `atlas.*`: `AtlasMemoryProperties` is a
+    positional record with many test constructors); classes sit in the layer packages, not in `memory/health`.
+  - Time limits follow the repair mechanisms: `writes_lost` after 26 h (the nightly self-heal has had its turn),
+    `jobs_dead` after 3 h (the retry ladder is 1 + 5 + 30 + 120 minutes) or abandoned within 7 days.
+  - `background_silent` watches the nightly synthesis trace only; the other jobs are covered by their outcome
+    (`vectors_missing`, `jobs_dead`). `unlabelled` fires from 5 and only with the sensitivity gate on.
+  - A fallback is counted in memory and stored with the hourly check, not as a run row (a total failure is already
+    audited as `MEMORY_RETRIEVAL_ALL_FAILED_FALLBACK_OLD`); a restart loses at most one hour's count.
+  - The status endpoint answers 404 (not 401) to everything but a valid token; the token is its own SealedSecret
+    `mezo-memory-health`.
+  - From the review (one fresh pass, 0 critical / 6 important, all handled): „never remembered” is now the writer's own
+    rule (`MemorySourceVisibilitySql.predicateForOwnerColumn`), so a turn of a deleted conversation is not a false
+    red; `embed_errors` ends on a quiet day once the probe answered twice and the last failure is over 2 h old; the
+    watcher does nothing when it cannot list the issues and closes every open alert on recovery; three test gaps
+    closed (`MemoryHealthWiringIT`: the public path over real HTTP, every query against seeded rows, the fallback line
+    in the chat path); queries carry a 10 s timeout; a no-memory run is not a recall.
+  - **Incident, mine:** a local trial of the watcher with `DRY_RUN=true` (the script only understood `1`) opened two
+    false-alarm issues on GitHub (#698, #699) and one comment. Closed within minutes as „not planned” with a note; the
+    script now treats a simulated verdict as print-only and understands `true`, and `memory-watch.test.sh` (in the
+    cheap gates) holds both.
+- **Numbers.** Switch off: no bean, no row, no gauge, 404 (`MemoryHealthOffIT`); eval rows unchanged (no retrieval or
+  prompt code touched). Tests: TESTS_LINE. First production checks: LIVE_LINE.
+- **Switch:** `MEZO_ATLAS_MEMORY_HEALTH=true` in production since the merge (permission list item 2). Rollback: unset
+  it and `gh workflow disable memory-watch.yml`; `drop table memory_health_check` if the table should go too.
+- **Follow-ups:** 5.2a next (`.485.17`). The yellow signals are the phase-3/4 live numbers from now on (`used_share`,
+  `recall_embed_slow`, `attribution_failed`): read them from the morning report instead of asking for chat questions.

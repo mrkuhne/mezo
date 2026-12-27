@@ -92,10 +92,12 @@ public class MemoryHealthService {
         try {
             boolean previousCanaryOk = store.latest().map(MemoryHealthReport::canaryOk).orElse(true);
             EmbeddingCanary.Result probe = canary.probe();
-            int fellBack = fallbacks.drain();
             MemoryHealthSignalQuery.Numbers n = query.read(now, platform.servingEmbeddingVersion());
+            // Drained after the read: a failing query must not swallow the hour's count.
+            int fellBack = fallbacks.drain();
             MemoryHealthFacts facts = new MemoryHealthFacts(
-                    probe.ok(), previousCanaryOk, n.embedFailures(), n.embedRecovered(), n.vectorsMissing(),
+                    probe.ok(), previousCanaryOk, n.embedFailures(), n.embedRecovered(), n.embedLastFailureAt(),
+                    n.vectorsMissing(),
                     n.writesLost(), n.jobsDead(), atlas.backgroundSynthesis(), n.synthesisLastDone(),
                     platform.servingEmbeddingVersion(), properties.measuredEmbeddingVersion(),
                     n.recalls(), n.recallsPartial(), n.storedFallbacks() + fellBack,

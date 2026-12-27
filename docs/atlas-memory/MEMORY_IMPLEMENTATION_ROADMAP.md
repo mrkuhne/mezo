@@ -43,7 +43,7 @@ the truth it writes into. 4.1 needs 3.1 (one user model replaces the facts-alway
 | 4.2 Szándék és dátum | .485.13 | R25, R26 | C06 3→4, C17 →4 | none |
 | 4.3 Tömörítés | .485.14 | R28 | C14, S12 | occasional summary call |
 | 4.4 Gyorsítás + reranker | .485.15 | R29 | C19 2→3, C05 | reranker only if eval proves gain |
-| 5.1 Megfigyelés | .485.16 | R30 | C19, C21 | none |
+| 5.1 Megfigyelés | .485.16 | R30 | C19, C21 | under 1 cent a month (one probe embedding an hour) — **merged and on 2026-12-27** |
 | 5.2 Legacy kivezetés | .485.17 | R31 | C21 3→4 | lower storage |
 
 Targets are honest (owner report §6): capability average ≈ 3.9, 5/5 only for testability.
@@ -60,4 +60,4 @@ close-out. Narrowed set, ≤ 3 USD hard cap per run. Every other slice and phase
 | 2 Intelligens tanulás | `docs/superpowers/plans/2026-12-17-atlas-phase-2.md` | **done 2026-12-18**, all five switches on in production since 2026-12-19; order was 2.1 → 2.2 → 2.4 → 2.3 |
 | 3 Élő felhasználómodell | `docs/superpowers/plans/2026-12-19-atlas-phase-3.md` | **approved 2026-12-19**; 3.1 and 3.2 merged 2026-12-19; order 3.1 → 3.2 → 3.3; the picture is code-built (no LLM, no stored copy); 3.2 is digest-driven (ledger), 3.3 adds a revision table + the history look from the spike |
 | 4 Kontextus-intelligencia | `docs/superpowers/plans/2026-12-23-atlas-phase-4.md` | **approved 2026-12-23**; order 4.1 → 4.2 → 4.4 → 4.5 (`.485.22`); 4.3 deferred until a conversation passes 60 messages / 70 000 characters |
-| 5 Éles működés | `docs/superpowers/plans/2026-12-25-atlas-phase-5.md` | **written 2026-12-25, waits for the owner's OK**; order 5.1 → 5.2a (`.485.17`) → 5.2b (`.485.39`) + phase review → 5.3 (`.485.40`, residual fixes during the soak) → 5.2c + close-out (`.485.41`); the legacy path leaves in three releases (reads, writes, data) |
+| 5 Éles működés | `docs/superpowers/plans/2026-12-25-atlas-phase-5.md` | **approved 2026-12-25 („Igen, mehet”); 5.1 merged 2026-12-27**; order 5.1 → 5.2a (`.485.17`) → 5.2b (`.485.39`) + phase review → 5.3 (`.485.40`, residual fixes during the soak) → 5.2c + close-out (`.485.41`); the legacy path leaves in three releases (reads, writes, data) |

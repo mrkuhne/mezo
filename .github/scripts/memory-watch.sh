@@ -108,17 +108,24 @@ main() {
   echo "memory health: ${verdict}${detail:+ (${detail})}"
 
   run_or_echo() { if [ "$dry" = "1" ]; then echo "DRY-RUN: $*"; else "$@"; fi; }
-  existing=$(gh issue list -R "$REPO" --label "$ALERT_LABEL" --state open --json number -q '.[0].number' 2>/dev/null || true)
+  # A failed list call is NOT "no open alert": acting on it would open a second issue or skip a close.
+  if ! existing=$(gh issue list -R "$REPO" --label "$ALERT_LABEL" --state open --json number -q '.[].number' 2>/dev/null); then
+    echo "could not list the alert issues — nothing opened or closed; the next run decides."
+    return 1
+  fi
+  existing=$(echo "$existing" | grep -E '^[0-9]+$' || true)
 
   if [ "$verdict" = "ok" ]; then
-    if [ -n "$existing" ]; then
-      echo "recovered — closing alert issue #${existing}."
-      run_or_echo gh issue close "$existing" -R "$REPO" --comment "Helyreállt: a memória-figyelő újra rendben találta."
-    fi
+    local number
+    for number in $existing; do
+      echo "recovered — closing alert issue #${number}."
+      run_or_echo gh issue close "$number" -R "$REPO" --comment "Helyreállt: a memória-figyelő újra rendben találta."
+    done
     return 0
   fi
 
   if [ -n "$existing" ]; then
+    existing=$(echo "$existing" | head -1)
     echo "alert issue #${existing} is already open — commenting instead of opening a second one."
     run_or_echo gh issue comment "$existing" -R "$REPO" --body "$(alert_body "$verdict" "$detail")"
   else

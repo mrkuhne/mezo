@@ -7,7 +7,10 @@ mkdir -p "$TMP/bin"
 cat > "$TMP/bin/gh" <<'STUB'
 #!/usr/bin/env bash
 echo "$1 $2" >> "$GH_LOG"
-[ "$1 $2" = "issue list" ] && echo "${GH_OPEN_ISSUE:-}"
+if [ "$1 $2" = "issue list" ]; then
+  [ -n "${GH_LIST_FAILS:-}" ] && exit 1
+  printf '%s\n' ${GH_OPEN_ISSUE:-}
+fi
 exit 0
 STUB
 cat > "$TMP/bin/curl" <<'STUB'
@@ -51,6 +54,17 @@ run DRY_RUN=0 GH_OPEN_ISSUE=7
 assert_eq "$(grep -c '^issue close' "$GH_LOG")/$RC" "1/0" "yellow counts as recovered and closes the alert"
 run DRY_RUN=0
 assert_eq "$(writes)/$RC" "0/0" "yellow with no open alert does nothing"
+
+run DRY_RUN=0 GH_OPEN_ISSUE="7 9"
+assert_eq "$(grep -c '^issue close' "$GH_LOG")" "2" "recovery closes every open alert"
+
+# ── A failed list call is not "no open alert": nothing is opened or closed, and the run is red. ──
+export CURL_BODY='{"status":"red","checkedAt":"'"$(now_iso)"'","red":["embed_canary"],"yellow":[]}'
+run DRY_RUN=0 GH_LIST_FAILS=1
+assert_eq "$(writes)/$RC" "0/1" "red answer + failed list call opens nothing"
+export CURL_BODY='{"status":"green","checkedAt":"'"$(now_iso)"'","red":[],"yellow":[]}'
+run DRY_RUN=0 GH_LIST_FAILS=1
+assert_eq "$(writes)/$RC" "0/1" "green answer + failed list call closes nothing"
 
 # ── Stale, unreachable, and a hostile body. ──
 export CURL_BODY='{"status":"green","checkedAt":"2020-01-01T00:00:00Z","red":[],"yellow":[]}'

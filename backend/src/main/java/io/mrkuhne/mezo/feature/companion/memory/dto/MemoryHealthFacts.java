@@ -10,6 +10,7 @@ import java.time.Instant;
  * @param previousCanaryOk      it did in the check before ({@code true} when there was none)
  * @param embedFailures         failed real embedding calls in 24 hours
  * @param embedRecovered        a real embedding call succeeded after the last failed one
+ * @param embedLastFailureAt    the newest failed real embedding call in 24 hours, {@code null} when there is none
  * @param vectorsMissing        active memories older than 2 hours without a ready vector of the served generation
  * @param writesLost            chat turns and daily summaries older than 26 hours without a memory row
  * @param jobsDead              durable jobs given up in 7 days, or unfinished for more than 3 hours
@@ -34,7 +35,7 @@ import java.time.Instant;
  */
 public record MemoryHealthFacts(
         boolean canaryOk, boolean previousCanaryOk,
-        long embedFailures, boolean embedRecovered,
+        long embedFailures, boolean embedRecovered, Instant embedLastFailureAt,
         long vectorsMissing, long writesLost, long jobsDead,
         boolean synthesisOn, Instant synthesisLastDone,
         String servedVersion, String measuredVersion,

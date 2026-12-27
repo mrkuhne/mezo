@@ -50,6 +50,16 @@ class MemoryHealthRulesTest {
     }
 
     @Test
+    void embedErrorsEndOnAQuietDayOnceTheProbeAnsweredTwiceAndTheLastFailureIsOld() {
+        Duration old = Duration.ofHours(3);
+        assertThat(firedOf(healthy().embed(3, false).lastEmbedFailure(old))).isEmpty();
+        assertThat(firedOf(healthy().embed(3, false).lastEmbedFailure(Duration.ofMinutes(90))))
+                .as("too fresh: the next hour decides").containsExactly(MemoryHealthSignal.EMBED_ERRORS);
+        assertThat(firedOf(healthy().embed(3, false).lastEmbedFailure(old).canary(true, false)))
+                .as("one good probe is not a recovery").containsExactly(MemoryHealthSignal.EMBED_ERRORS);
+    }
+
+    @Test
     void lostWorkIsRedFromTheFirstRow() {
         assertThat(firedOf(healthy().vectorsMissing(1))).containsExactly(MemoryHealthSignal.VECTORS_MISSING);
         assertThat(firedOf(healthy().writesLost(1))).containsExactly(MemoryHealthSignal.WRITES_LOST);
@@ -163,6 +173,7 @@ class MemoryHealthRulesTest {
         private boolean previousCanaryOk = true;
         private long embedFailures;
         private boolean embedRecovered;
+        private Instant embedLastFailureAt;
         private long vectorsMissing;
         private long writesLost;
         private long jobsDead;
@@ -185,7 +196,12 @@ class MemoryHealthRulesTest {
         private Instant lastQuestionAt = NOW.minus(Duration.ofHours(3));
 
         Facts canary(boolean now, boolean before) { canaryOk = now; previousCanaryOk = before; return this; }
-        Facts embed(long failures, boolean recovered) { embedFailures = failures; embedRecovered = recovered; return this; }
+        Facts embed(long failures, boolean recovered) {
+            embedFailures = failures; embedRecovered = recovered;
+            embedLastFailureAt = failures == 0 ? null : NOW.minus(Duration.ofMinutes(30));
+            return this;
+        }
+        Facts lastEmbedFailure(Duration ago) { embedLastFailureAt = NOW.minus(ago); return this; }
         Facts vectorsMissing(long n) { vectorsMissing = n; return this; }
         Facts writesLost(long n) { writesLost = n; return this; }
         Facts jobsDead(long n) { jobsDead = n; return this; }
@@ -202,7 +218,8 @@ class MemoryHealthRulesTest {
         Facts lastQuestion(Instant at) { lastQuestionAt = at; return this; }
 
         MemoryHealthFacts build() {
-            return new MemoryHealthFacts(canaryOk, previousCanaryOk, embedFailures, embedRecovered, vectorsMissing,
+            return new MemoryHealthFacts(canaryOk, previousCanaryOk, embedFailures, embedRecovered, embedLastFailureAt,
+                    vectorsMissing,
                     writesLost, jobsDead, synthesisOn, synthesisLastDone, served, V, recalls, recallsPartial, fallbacks,
                     coldSamples, coldP50, attributed, attributionFailed, shown, used, labelsOn, unlabelled,
                     longestMessages, longestChars, lastQuestionAt);

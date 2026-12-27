@@ -27,6 +27,7 @@ public final class MemoryHealthRules {
     static final double USED_SHARE = 0.05;
     static final long ATTRIBUTION_MIN_ANSWERS = 10;
     static final double ATTRIBUTION_FAILED_SHARE = 0.20;
+    static final Duration EMBED_QUIET = Duration.ofHours(2);
     static final long UNLABELLED = 5;
     static final long LONG_MESSAGES = 60;
     static final long LONG_CHARS = 70_000;
@@ -39,8 +40,14 @@ public final class MemoryHealthRules {
         List<MemoryHealthFinding> out = new ArrayList<>();
         out.add(MemoryHealthFinding.of(MemoryHealthSignal.EMBED_CANARY,
                 !f.canaryOk() && !f.previousCanaryOk(), f.canaryOk() ? 0 : 1, 0));
+        // Recovered = a real call succeeded since, or (a quiet day has no real call) the probe answered twice in a
+        // row and the last failure is over two hours old. What those failures lost is still RED on its own signal
+        // (vectors_missing, writes_lost), so this only stops a one-minute outage from alarming for 24 hours.
+        boolean probeRecovered = f.canaryOk() && f.previousCanaryOk() && f.embedLastFailureAt() != null
+                && f.embedLastFailureAt().isBefore(now.minus(EMBED_QUIET));
         out.add(MemoryHealthFinding.of(MemoryHealthSignal.EMBED_ERRORS,
-                f.embedFailures() >= EMBED_FAILURES && !f.embedRecovered(), f.embedFailures(), EMBED_FAILURES));
+                f.embedFailures() >= EMBED_FAILURES && !f.embedRecovered() && !probeRecovered,
+                f.embedFailures(), EMBED_FAILURES));
         out.add(count(MemoryHealthSignal.VECTORS_MISSING, f.vectorsMissing(), 1));
         out.add(count(MemoryHealthSignal.WRITES_LOST, f.writesLost(), 1));
         out.add(count(MemoryHealthSignal.JOBS_DEAD, f.jobsDead(), 1));
