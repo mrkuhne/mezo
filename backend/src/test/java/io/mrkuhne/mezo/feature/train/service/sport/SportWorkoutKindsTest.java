@@ -60,4 +60,15 @@ class SportWorkoutKindsTest {
         assertThat(SportWorkoutKinds.sportOf("other")).isNull();
         assertThat(SportWorkoutKinds.sportOf(null)).isNull();
     }
+
+    @Test
+    void aWalkIsAKindButNoUnplannedSport() {
+        // mezo-r36n9.547: a logged walk pairs with the Health walk; the evening never offers one as a sport.
+        assertThat(SportWorkoutKinds.fitsSport("walking", "walking")).isTrue();
+        assertThat(SportWorkoutKinds.fitsSport("walking", "hike")).isFalse();
+        assertThat(SportWorkoutKinds.sportOf("walking")).isNull();
+        assertThat(SportWorkoutKinds.isWalk("walking")).isTrue();
+        assertThat(SportWorkoutKinds.isWalk("running")).isFalse();
+        assertThat(SportWorkoutKinds.isWalk(null)).isFalse();
+    }
 }

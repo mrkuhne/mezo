@@ -35,7 +35,7 @@ class SportMuscleTableTest {
     @Test
     void everyMappedKindUsesCatalogueTokensAndWeightsInRange() {
         for (String kind : List.of("volleyball", "basketball", "football", "tennis", "running", "bike", "swim",
-                "hike", "cross", "trx", "yoga")) {
+                "hike", "cross", "trx", "yoga", "walking")) {
             assertThat(SportMuscleTable.weights(kind)).as(kind).isNotEmpty().allSatisfy((muscle, w) -> {
                 assertThat(ExerciseCatalogLoader.MUSCLES).as(kind + " " + muscle).contains(muscle);
                 assertThat(w).isBetween(0.0, 1.0);

@@ -24740,7 +24740,7 @@ components:
       properties:
         sport:
           type: string
-          description: 'One of the twelve sport kinds (volleyball, running, …)'
+          description: 'One of the thirteen sport kinds (volleyball, running, …)'
         time:
           type: string
           description: 'HH:mm — the log''s clock time when logged, else the slot / event''s'
@@ -26056,7 +26056,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other)$
           description: >-
             Modality discriminator; defaults to volleyball server-side when
             omitted.
@@ -26134,7 +26134,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other)$
           description: >-
             Sport discriminator; defaults to volleyball server-side when
             omitted.
@@ -26170,8 +26170,8 @@ components:
         sport:
           type: string
           description: >-
-            One of the twelve sport kinds (the log's ten + running,
-            mezo-r36n9.201; + yoga, mezo-r36n9.500)
+            One of the thirteen sport kinds (the log's ten + running,
+            mezo-r36n9.201; + yoga, mezo-r36n9.500; + walking, mezo-r36n9.547)
     SportEventCreateRequest:
       type: object
       description: A dated one-off sport event outside the weekly rhythm
@@ -26197,7 +26197,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other)$
           description: >-
             Sport discriminator; defaults to volleyball server-side when
             omitted.
@@ -26236,8 +26236,8 @@ components:
         sport:
           type: string
           description: >-
-            One of the twelve sport kinds (the log's ten + running,
-            mezo-r36n9.201; + yoga, mezo-r36n9.500)
+            One of the thirteen sport kinds (the log's ten + running,
+            mezo-r36n9.201; + yoga, mezo-r36n9.500; + walking, mezo-r36n9.547)
         location:
           type: string
         intensityLabel:
@@ -26312,7 +26312,7 @@ components:
           type: string
           description: >-
             Modality discriminator
-            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other).
+            (volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other).
         date:
           type: string
           format: date
@@ -46351,7 +46351,7 @@ components:
         sport:
           type: string
           pattern: >-
-            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|other)$
+            ^(volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other)$
     SeasonSleepAnchor:
       type: object
       required:

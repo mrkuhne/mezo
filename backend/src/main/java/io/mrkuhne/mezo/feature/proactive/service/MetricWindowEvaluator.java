@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.proactive.entity.PredictionEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -83,12 +84,13 @@ public class MetricWindowEvaluator {
     }
 
     /**
-     * mezo-r36n9.461 (owner 2026-12-14): the days with a done gym workout OR a logged sport session — a day counts
+     * mezo-r36n9.461 (owner 2026-12-14): the days with a done gym workout OR a logged sport session (a walk is neither) — a day counts
      * once, so the weekly number stays 0..7 ({@link WeeklyPredictionGuard}).
      */
     private Set<LocalDate> workoutDays(UUID userId, LocalDate from, LocalDate to) {
         Set<LocalDate> days = new HashSet<>(workoutSessionRepository.findDoneInstanceDates(userId, from, to));
         sportSessionRepository.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to).stream()
+                .filter(s -> !SportWorkoutKinds.isWalk(s.getSport()))
                 .map(SportSessionEntity::getDate).forEach(days::add);
         return days;
     }

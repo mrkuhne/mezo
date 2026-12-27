@@ -44,13 +44,25 @@ public final class SportWorkoutKinds {
         return SPORT.getOrDefault(k, Set.of(k)).contains(a);
     }
 
+    /** The sport kind a walk is logged as (mezo-r36n9.547). */
+    public static final String WALKING = "walking";
+
+    /**
+     * True for a logged walk. A walk is movement, not training: it raises no food budget, fulfils no other sport's
+     * plan and is not a training day.
+     */
+    public static boolean isWalk(String sport) {
+        return WALKING.equalsIgnoreCase(sport);
+    }
+
     /** Single-kind sports a Health workout names unambiguously (cross / TRX share one Health type → not here). */
     private static final java.util.List<String> NAMED = java.util.List.of("volleyball", "running", "bike", "hike",
         "swim", "football", "basketball", "tennis", "yoga");
 
     /**
      * The sport kind a Health workout is, or {@code null} when it names none (a strength workout, {@code other}, an
-     * interval workout that could be cross or TRX). Boop Sport S2 (mezo-r36n9.202): an unplanned Watch workout.
+     * interval workout that could be cross or TRX) or a
+     * walk (never offered as the evening's unplanned sport; the phone asks about it, mezo-r36n9.547). Boop Sport S2 (mezo-r36n9.202): an unplanned Watch workout.
      */
     public static String sportOf(String activityType) {
         for (String kind : NAMED) {
