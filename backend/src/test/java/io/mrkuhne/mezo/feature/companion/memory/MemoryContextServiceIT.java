@@ -53,7 +53,9 @@ import org.springframework.test.context.TestPropertySource;
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
     "mezo.feature.companion.enabled=true",
-    "mezo.feature.knowledge-graph.enabled=true"
+    "mezo.feature.knowledge-graph.enabled=true",
+    // the deadline tests below race production's own budget; the shared test default is far longer
+    "mezo.companion.memory-platform.execution.retriever-timeout-ms=200"
 })
 class MemoryContextServiceIT extends AbstractIntegrationTest {
 
