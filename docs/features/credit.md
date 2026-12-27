@@ -2,7 +2,7 @@
 title: Credit — paid tiers (Free/Plus/Pro) and Boop's own credit
 type: feature-domain
 status: in-progress
-updated: 2026-12-19
+updated: 2026-12-27
 tags: [backend, boop, credit, tier, allowance, llm, cost, ios]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/credit
@@ -17,6 +17,8 @@ related: [companion, boop-ios, proactive, character, mail, fuel, _platform-api-b
 ---
 
 # Credit — paid tiers and Boop's own credit — Feature Documentation
+
+> **Change 2026-12-27 (mezo-r36n9.421.76):** the old Keretem, tier chooser and unlock sheet were removed with the old look; the Porcelán screens below are the only ones, and there is no switch any more. Prices, meters and rules did not change.
 
 > **Change 2026-12-19 (mezo-r36n9.421.24):** Keretem, the tier chooser, the pack and the unlock sheet have Porcelán twins (`ios/Boop/Porcelan/Kredit/`) behind the „Új kinézet” switch, chosen at two doors (`Kredit/KreditDoors.swift`: `KeretemSheet`, `CreditUnlockDoor`). The money-facing rules both looks read (title and monthly price, meters, units, extra and pack prices, the 80 % note, product ids, tier price, renewal text) live in `Kredit/KeretemRules.swift`, moved unchanged out of `KeretemPage` / `SzintValaszto`; tests `KeretemRulesTests`. No server or price change.
 

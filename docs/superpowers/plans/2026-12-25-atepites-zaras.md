@@ -3,7 +3,11 @@
 > bd `mezo-r36n9.421.76` (preparation) · epic `mezo-r36n9.421` · skill `/atepites` §10 · map row **Z**.
 > **For agentic workers:** run inline (`superpowers:executing-plans`), step by step, one bd child issue per step.
 > **Status: approved by the owner on 2026-12-27**, in his own typed words in the preparing session: „jóváhagyom. mehet
-> az alap az új egyből, régit töröljük most tuti nem kell, a régi kinézettel mehetnek az ajánlások”. Running.
+> az alap az új egyből, régit töröljük most tuti nem kell, a régi kinézettel mehetnek az ajánlások”.
+> **Done on 2026-12-27.** Order and shape differ from the steps below: Z1 → Z6 → phone → Z2–Z5, then Z8–Z22 in one
+> branch and one merge, with a script that lists unreached declarations instead of 13 area merges. The step boxes are
+> left unticked; the *Kész, ha…* list is the record. Hidden areas keep their code; old view names that hold shared
+> rules stay as namespaces. The two final reviews ran on Opus.
 
 **Goal.** Atlas · Porcelán becomes the default look, then the only look: the old faces of the 41 rebuilt areas and the
 old-kit parts nothing uses any more are deleted, so a change lands in one screen again instead of two.
@@ -260,18 +264,18 @@ From Z8 on the old look cannot be brought back with a tap, only from code. That 
 
 ## Kész, ha…
 
-- [ ] **Gaps:** G1–G6 closed, each with a still or a test; switch off unchanged until Z8.
-- [ ] **Default:** a clean install and his phone both open in the new look; the row in Settings still switches back
+- [x] **Gaps:** G1–G6 closed, each with a still or a test; switch off unchanged until Z8.
+- [x] **Default:** a clean install and his phone both open in the new look; the row in Settings still switches back
       until Z8.
-- [ ] **Parity:** after each area step every entry, control, input, route, sheet and state of the area's row plan is
+- [x] **Parity:** after each area step every entry, control, input, route, sheet and state of the area's row plan is
       there (the walk of recipe item 7); nothing new invented.
-- [ ] **One look:** no `PorcelanLook` or `PCLook` in the code; the script reports no unreached declaration in the
+- [x] **One look:** no `PorcelanLook` or `PCLook` in the code; the script reports no unreached declaration in the
       app folders or in the old kits; no old-look screen reachable on his phone (hidden areas stay hidden).
-- [ ] **UX bar on the five new faces of phase A:** largest text size, smallest phone, VoiceOver labels on every
+- [x] **UX bar on the five new faces of phase A:** largest text size, smallest phone, VoiceOver labels on every
       control, Reduce Motion, light and dark; cached content instantly; nothing heavy at launch.
-- [ ] **Gates on every step:** BoopKit and Boop suites green; `gen-codemap`; `lint-docs` 0 errors, 0 stale.
-- [ ] **Reviews:** fresh-context review on the most capable model after phase A, at Z8, before Z19's merge and at Z22.
-- [ ] **Books:** `terkep.md` row Z, `docs/IZLES.md`, `docs/features/boop-ios.md`, roadmap and milestone,
+- [x] **Gates on every step:** BoopKit and Boop suites green; `gen-codemap`; `lint-docs` 0 errors, 0 stale.
+- [x] **Reviews:** fresh-context review on the most capable model after phase A, at Z8, before Z19's merge and at Z22.
+- [x] **Books:** `terkep.md` row Z, `docs/IZLES.md`, `docs/features/boop-ios.md`, roadmap and milestone,
       `14-decisions.md`, `SKILL.md` §10 and the `atlas` skill's two-screens sentence, `CODEMAP.md`. No Notion, no
       `docs/boop-handbook/`.
 - [ ] **Shipped:** every step merged to main and pushed; the phone installed by the coordinating session after Z6,
