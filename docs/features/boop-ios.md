@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-25
+updated: 2026-12-27
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -3027,6 +3027,31 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
   the drawn symbol stays. Controls (arrows, ticks, plus, close) are not in the table. Every symbol drawn from a variable and every
   literal one in the table goes through it (app and `BoopDesign`; not widgets, not `Label(systemImage:)`). DEBUG `-pcIcons NO`
   turns the pictures off. New icon: add it to `prompts/icons.json`, generate, cut, copy the symbols into `PCIconSet.keys`.
+- **Test-health round (2026-12-27, `mezo-zlo4j`): six behaviour fixes found by bug hunts, each pinned by a test that was red before the fix.**
+  - **`Outbox.flush` waits for a running flush** (`BoopCore/Ritmus/Outbox.swift`). Before, a caller that met a running flush got
+    `flushAgain = true` and returned at once, so `deliver()` could answer "not delivered" although the phone was online (the evening
+    close and the check-in note briefly said offline; `EsteFlowTests` failed ~4 in 10 and crashed the test host on `sent[0]`). Now the
+    newcomer asks for another pass and waits on a continuation until the drain loop ends. A flush asked from inside a drain (task-local
+    mark) still returns at once; `ignoringBackoff` of the newcomer clears the backoff of the item on the wire; a cancelled waiter leaves
+    alone. Consequence: deliver, "Újra" and a redo take as long as what is already being sent. `CheckinFlow.addNote` therefore delivers
+    in the background when a flush is running (`Outbox.isFlushing`), so a note never waits behind a voice upload.
+  - **Yesterday's habit rows are bound to their day** (`BoopCore/Szokasok/HabitStore.swift`, `yesterdayDay`): rows read for another day
+    are dropped, and a tap after midnight only reloads the new yesterday and writes nothing.
+  - **A restored workout keeps a skipped exercise skipped** (`BoopCore/Train/WorkoutSession.swift`): the server's skip marker row is no
+    longer appended as a logged set with 0 reps.
+  - **A queued workout write never lands on a later workout** (`BoopCore/Train/TrainClient.swift`, `workoutId(for:writtenOn:)`): after a
+    relaunch the ref-to-id memo is empty, and the fallback no longer accepts a workout dated after the queued write (yesterday's finish
+    cannot close today's workout). Open gap: such writes now wait and end as "Újra" rows; delivering them needs the memo on disk.
+  - **The bell re-reads the weigh-ins when one is logged elsewhere** (`Boop/Csengo/CsengoModel.swift`; `ritmus.weightTick` is part of
+    `bellKey` in both shells).
+  - **A heted recovers after a decision found no net** (`BoopCore/AHeted/AHetedStore.swift`): the offline branch clears `askedAt[week]`,
+    so reopening with the net back reads again at once.
+- **Timing tests wait on a gate, not on the clock (2026-12-27, `mezo-zlo4j`).** `StubTransport.Reply.gatedJson` + `StubGate`
+  (`Tests/BoopCoreTests/StubTransport.swift`): `gate.reached()` returns once the request is parked, `gate.open()` releases it. Use it
+  for every "while the call is in flight" assertion; never `Task.sleep`, a single `Task.yield()` or `.slowJson` as a timing device.
+  `LearningPauseStore` takes `clock` and `sleep` from outside (defaults: the real ones) for the same reason. Still sleep-based and
+  flaky under full-suite load: VoiceJournal, BlockBuilderBudget, PlanClient, `KapacitasStoreTests.visszaWhileSendingWaits`, and the
+  dormant `ios/Rpg*` copies of the fixed tests.
 
 ## 10. Key files
 
