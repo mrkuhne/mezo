@@ -5,12 +5,12 @@
 > Elutasításnál új sor, ugyanabban a munkában. Ellenőrizve: 2026-12-21.
 
 ## Így néz ki most az app (a fő ágon)
-- **Név:** Atlas (2026-12-17). A telefonon is ez a neve 2026-12-23 óta (ikon, widgetek, engedélykérések; #315). Csak a régi kinézet feliratai mondanak még Boopot, a csere jegye `mezo-r36n9.421`.
-- **Alsó sáv:** Ma · Napló · Edzés · Test, külön „+”, felette a kérdező sáv; görgetéskor egy sorba csukódik (`VilagosShell.swift`).
-- **Kinézet:** a „Világos” készlet (`BoopKit/Sources/BoopDesign/Vilagos/`, `VK…`): alapból sötét (#202), kapcsolható világosra (#205), párnás kártyák, körgyűrűk saját színnel: Terhelés narancs, Regeneráció zöld, Alvás lila.
-- **Oldalritmus:** teljes szélességű jelenetek és lapozható sorok; kártya csak ott, ahol sok az adat (#219). A jelenetek széle beleolvad az oldalba (#220).
-- **Öt közös elem:** oldalfej rögzített vissza gombbal, egyféle átmenet, váz betöltéskor, egyféle gomb, egyféle lap (#239, [leírás](superpowers/specs/2026-12-12-boop-egyseges-design.md)).
+- **Név:** Atlas (2026-12-17); a telefonon is ez a neve 2026-12-23 óta (ikon, widgetek, engedélykérések; #315).
+- **Egy kinézet van: Atlas · Porcelán** (2026-12-27, #328: „mehet az alap az új egyből, régit töröljük most tuti nem kell”). A régi kinézet és a kapcsolója kikerült; a szabályok lent (*A végleges arculat*) és a [`kanon.md`](../.claude/skills/atepites/kanon.md) lapján.
+- **Alsó sáv:** Ma · Étel · Napló · Edzés · Test, külön „+”, felette a „Kérdezz Atlastól” sáv (`PorcelanShell.swift`).
+- **Sötét és világos:** alapból sötét (#202), a beállításokban világosra vagy a telefonéra állítható (#205).
 - **Átmenet:** kártyából kinyílik, sorból és gombból oldalra nyílik, mindenhonnan vissza lehet húzni (#232).
+- **Oldalfej** rögzített vissza gombbal, váz betöltéskor, egyféle gomb és egyféle lap (#239).
 
 ## Az első változat tíz visszatérő hibája (2026-12-21, #292)
 Az átépítés első változatai ezekkel indultak, és újra meg újra ki kellett javíttatnia („vannak visszatérő elemek, amiket rendszeresen megcsinál magától … és nekem nem tetszenek”). Az első változat ezért **válogat** („Mehet, A”): mi marad elöl, mi megy ajtó mögé, mit javasol elhagyni; funkció nem vész el. Minden látható változásra érvényes, nem csak az átépítésre. Az önellenőrzés: [`elso-valtozat.md`](../.claude/skills/atepites/elso-valtozat.md).
@@ -59,7 +59,7 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 
 ## A végleges arculat: Atlas · Porcelán (2026-12-18, #263)
 - **Eldőlt:** „megvan az elfogadott prototípus. a mostni Atlas Porcelán, ez lesz a végleges UI megoldás”. Az öt főoldal, a színek, a karakter, a rajzok, az ikonvilág és a szövegelrendezés végleges; a szabályai: [`kanon.md`](../.claude/skills/atepites/kanon.md). A többi terv (Kavics, Zúzmara, Harmat és társaik) lezárva.
-- **Átállás:** területenként, az `/atepites` paranccsal, egy kapcsoló mögött („Kapcsolóval”, #264). Amíg egy terület nincs átépítve, ott a fenti kinézet érvényes, és a kettőt egy képernyőn nem keverjük. Hol tart: [`terkep.md`](../.claude/skills/atepites/terkep.md).
+- **Átállás:** kész (2026-12-18 – 12-27, #328). Csak a rejtett területek (Évad, Pénz, Levél, Kapacitás) viselik még a régi készletet; mielőtt bármelyik visszajön, át kell építeni. Térkép: [`terkep.md`](../.claude/skills/atepites/terkep.md).
 - **Nincs heti napválasztó sor a főoldalak tetején** (2026-12-18, #267: „felesleges mindegyik oldalon a hétváltó sor a tetején. úgyis ott a naptár … nem fogok ilyen sűrűn ugrálni a napok között”). Napot a fejléc naptárában vált; ott a kiválasztott nap benyomódik az oldal színében, ahogy korábban a heti soron. Az új kinézetben ne hozzuk vissza.
 - **A Naplón nincs edzés** (2026-12-19, #276: „az egész edzés blokkot vedd ki a naplóból”); utólagos edzésrögzítés az Edzés fülön lesz.
 - **Napválasztás: kis naptár ikon, ami lenyit egy naptárt**, nem „Más nap” címke (2026-12-19, #276: „a másik nap gomb béna”).

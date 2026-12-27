@@ -25,11 +25,11 @@ Five files drive it, all in this folder:
 - **Porcelán is the final look** (owner, 2026-12-18, #263). The five main pages, colours, character, graphics, icon
   world, text layout and design principles in `kanon.md` §1–§8 are settled. Do not propose another direction, a sixth
   hue, a different character or another header. The 14 earlier look experiments are closed; their branches stay.
-- **Behind a switch** (owner, 2026-12-18, #264: „Kapcsolóval"). The new look ships inside the app behind a setting he
-  can flip on his phone. Switch off = today's look, untouched. A rebuilt page that links to a page not rebuilt yet
-  opens the old one. The old look is removed only in the closing run, on his word. **One honest exception:** between
-  A1 and its own Alap run a main page shows the prototype's version, which lacks what main gained since 2026-12-13;
-  the A1 report lists that per page, and the map marks those rows `előzetes` until their run.
+- **One look since 2026-12-27** (owner, #328: „mehet az alap az új egyből, régit töröljük most tuti nem kell”). The switch,
+  the old screens and most of the old kits are gone; the last state with both is the tag `atlas-regi-kinezet-utolso`.
+  Where this file still speaks of the switch or the old screen, it describes the rebuild rounds of 2026-12-18 – 12-27. A
+  rebuild from now on (an area still hidden or on the old kit: `Napkelte/LEGACY.md`, `Vilagos/LEGACY.md` in
+  `ios/BoopKit/Sources/BoopDesign/`) replaces the page on its own branch: the first cut lives on the branch until his OK.
 - **Function is the truth, the prototype is the look.** The prototype was cut from the code of 2026-12-13 and covers
   five main pages. Where today's app has more, less or different content, **today's app wins**; the prototype only
   says how it looks. Never rebuild from the prototype's screens or from memory of them.
@@ -202,8 +202,7 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 
 - [ ] **Parity:** every row of the parity list is reachable (*elöl* or *ajtó mögött*) with a still or a test as
       evidence, or was dropped by the owner at the look OK (named in the plan); nothing new invented.
-- [ ] **Switch off:** the old look and behaviour of the area are unchanged (app tests pass; one still).
-- [ ] **Entries:** every entry of the area lands on the new screen with the switch on.
+- [ ] **Entries:** every entry of the area lands on the new screen.
 - [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, the empty / loading /
       error / offline states, Reduce Motion; a past day where the area has one.
 - [ ] **VoiceOver:** every control labelled, every moved or replaced text carried by a label (a row the owner dropped
@@ -217,7 +216,7 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 - [ ] **Books:** `terkep.md` row, `kanon.md` §10 for new patterns, `docs/features/boop-ios.md`, the roadmap row and
       milestone entry (`docs/milestones/roadmap.md`), an owner decision in `14-decisions.md`. No Notion and no
       `docs/boop-handbook/` edits: the mirror is frozen (CLAUDE.md, `mezo-r36n9.504`).
-- [ ] **Shipped:** merged to main, installed on the phone, walked through with the switch on and off.
+- [ ] **Shipped:** merged to main, installed on the phone, walked through.
 
 One full verification round, then only what a fix touched (`munkamenet` §Verification). The fresh-context review on
 the most capable model runs **before the look OK** (§5, owner 2026-12-25, `mezo-r36n9.533`); before the merge only what
@@ -229,7 +228,7 @@ changed since is reviewed (his corrections, new pictures, later steps), with the
   issue and merge; rows for what was split off; the next recommended area.
 - `kanon.md` §10: each pattern he approved in this run, in two lines. `docs/IZLES.md`: a dated line for anything he
   rejected for good. `elso-valtozat.md`: a new check when his correction is a new kind of miss (its §6).
-- Report in Hungarian: what he can now see with the switch on, what was checked and what was not, „Eltérések a
+- Report in Hungarian: what he can now see, what was checked and what was not, „Eltérések a
   tervtől", the map's progress (x of y), your pick for the next area, and the *záró blokk*.
 
 ## 10. The Alap runs and the closing run
@@ -261,5 +260,4 @@ screens and the old kit are removed. That removal is its own approved plan; neve
 Before anything is removed, re-check parity per row: `git log --since=<the row's merge date>` on the old screen's
 paths shows what was added there after the rebuild and must exist in the new screen first.
 
-**Until Zárás both screens of a `kész` area live.** Any later change to such an area (a new feature, a fix, a text)
-lands in the old screen and its `P…` screen in the same change; the `atlas` skill says the same.
+**Zárás is done (2026-12-27, `mezo-r36n9.421.76`).** A change to any area lands in its `P…` screen only; the `atlas` skill says the same.
