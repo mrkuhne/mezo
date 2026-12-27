@@ -99,9 +99,7 @@ struct ReminderEditSheet: View {
     private func modeChip(_ title: String, _ mode: ReminderDraft.Mode) -> some View {
         let on = draft.mode == mode
         return Button {
-            draft.mode = mode
-            if mode == .weekdays, draft.days.count == 7 { draft.days = [1, 2, 3, 4, 5] }
-            if mode == .daily { draft.days = Set(1...7) }
+            draft.pick(mode: mode)
         } label: {
             Text(title).nkFont(14, .semibold).lineLimit(1).minimumScaleFactor(0.7)
                 .foregroundStyle(on ? NK.ground : VK.fg)
@@ -204,12 +202,7 @@ struct ReminderEditSheet: View {
     }
 
     private func save() {
-        guard draft.canSave else { return }
-        var reminder = draft.reminder(calendar: calendar)
-        if case .supplement = reminder.link, let kept = store.file.reminders.first(where: { $0.id == reminder.id }) {
-            reminder.title = kept.title   // a linked reminder's title is its group's
-        }
-        store.upsert(reminder)   // the scheduler re-arms on the change, and asks for the permission the first time
+        guard draft.save(to: store, calendar: calendar) else { return }
         onDone()
     }
 }

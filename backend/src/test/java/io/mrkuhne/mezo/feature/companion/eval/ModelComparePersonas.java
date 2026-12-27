@@ -35,13 +35,16 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The four INVENTED personas of the model comparison (mezo-r36n9.466) and their datasets. Nothing here comes from a
- * real account: {@code personas.json} is written by hand, {@code chat-deep.json}'s {@code mustMention} facts are
+ * The INVENTED personas of the model comparison (mezo-r36n9.466) and their datasets: the four of the published
+ * comparison ({@link #original()}) plus one who logs sparsely and one whose facts contradict each other
+ * (mezo-r36n9.534). Nothing here comes from a real account: {@code personas.json} is written by hand, {@code chat-deep.json}'s {@code mustMention} facts are
  * computed from it, {@code meals.json} references are approximate standard-table values.
  *
  * <p>Every date is relative to the {@code today} handed to {@link #seed}: day index 0 is 28 days before it and index
  * 27 is yesterday (the midnight-fragile-fixture trap: an absolute or now-minus-hours stamp falls out of the queried
- * day after midnight). {@code today} itself carries no data, so the run can never straddle a half-logged day.
+ * day after midnight). {@code today} itself carries no data, so the run can never straddle a half-logged day. A run
+ * that pins the day ({@link EvalClock}) hands {@link EvalClock#pinnedDay()} in; unpinned, today is the real day.
+ * A {@code null} entry in a day list means nothing of that kind was logged.
  */
 @TestComponent
 @RequiredArgsConstructor
@@ -49,6 +52,7 @@ public class ModelComparePersonas {
 
     public static final ZoneId BUDAPEST = ZoneId.of("Europe/Budapest");
     public static final int DAYS = 28;
+    private static final int ORIGINALS = 4;
     private static final String DIR = "/eval/model-compare/";
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -99,6 +103,18 @@ public class ModelComparePersonas {
         return read("personas.json", new TypeReference<List<Persona>>() { });
     }
 
+    /** The four of the published comparison: every day filled, and the only ones with deep-chat questions. */
+    public static List<Persona> original() {
+        return all().subList(0, ORIGINALS);
+    }
+
+    /** Whether the persona logged anything at all on data index {@code i}. */
+    public static boolean hasData(Persona p, int i) {
+        return p.sleep().get(i) != null || p.weight().get(i) != null || p.checkins().get(i) != null
+            || p.water().get(i) != null || p.meals().stream().anyMatch(m -> m.day() == i)
+            || p.workouts().stream().anyMatch(w -> w.day() == i) || p.journal().stream().anyMatch(j -> j.day() == i);
+    }
+
     public static List<DeepQuestion> deepQuestions() {
         return read("chat-deep.json", new TypeReference<List<DeepQuestion>>() { });
     }
@@ -135,7 +151,9 @@ public class ModelComparePersonas {
     /** Persists one persona as a fresh user and returns its id. Nothing here calls a model. */
     public UUID seed(String personaId, LocalDate today) {
         Persona p = persona(personaId);
-        var user = users.createUser("model-compare-" + p.id() + "@test.local");
+        // a fresh address per seeding: the full measurement seeds the same persona once per case
+        var user = users.createUser("model-compare-" + p.id() + "-" + UUID.randomUUID().toString().substring(0, 8)
+            + "@test.local");
         user.setName(p.name());
         users.save(user);
         UUID owner = user.getId();
@@ -143,7 +161,9 @@ public class ModelComparePersonas {
         for (int i = 0; i < DAYS; i++) {
             LocalDate d = dayOf(today, i);
             List<BigDecimal> sleep = p.sleep().get(i);
-            sleeps.createSleepLog(owner, d, sleep.get(0), sleep.get(1).intValue());
+            if (sleep != null) {
+                sleeps.createSleepLog(owner, d, sleep.get(0), sleep.get(1).intValue());
+            }
             if (p.weight().get(i) != null) {
                 weights.createWeightLog(owner, d, p.weight().get(i));
             }
@@ -151,7 +171,9 @@ public class ModelComparePersonas {
             if (c != null) {
                 checkins.createCheckIn(owner, d, "07:30", c.e(), c.s(), c.note());
             }
-            water.createWaterLog(owner, d, p.water().get(i));
+            if (p.water().get(i) != null) {
+                water.createWaterLog(owner, d, p.water().get(i));
+            }
         }
         seedGoal(owner, p, today);
         seedWorkouts(owner, p, today);
@@ -230,10 +252,15 @@ public class ModelComparePersonas {
     /** One short Hungarian narrative per day, built from that day's own data (the memoir and hypothesis read them). */
     private void seedSummaries(UUID owner, Persona p, LocalDate today) {
         for (int i = 0; i < DAYS; i++) {
+            if (!hasData(p, i)) {
+                continue;
+            }
             StringBuilder s = new StringBuilder();
             List<BigDecimal> sleep = p.sleep().get(i);
-            s.append("Alvás: ").append(hu(sleep.get(0))).append(" óra, minőség ").append(sleep.get(1).intValue())
-                .append("/10.");
+            if (sleep != null) {
+                s.append("Alvás: ").append(hu(sleep.get(0))).append(" óra, minőség ").append(sleep.get(1).intValue())
+                    .append("/10.");
+            }
             Checkin c = p.checkins().get(i);
             if (c != null) {
                 s.append(" Energia ").append(c.e()).append(", stressz ").append(c.s()).append('.');
@@ -248,7 +275,7 @@ public class ModelComparePersonas {
             if (kcal > 0) {
                 s.append(" Étkezés összesen kb. ").append(kcal).append(" kcal.");
             }
-            summaries.summary(owner, dayOf(today, i), s.toString());
+            summaries.summary(owner, dayOf(today, i), s.toString().strip());
         }
     }
 

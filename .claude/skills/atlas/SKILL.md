@@ -72,8 +72,11 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
   a throwaway simulator spike and the owner's OK before it is built.
 - Google Calendar via the iPhone's calendar (EventKit), **read-only**. Action buttons move things in Boop's plans,
   never the calendar. One repo — Boop lives in `ios/` next to the backend.
-- After the owner OKs a plan he does not want another visual round: build → gates → review → merge → deploy (if
-  backend) → install → live check → Hungarian report.
+- A **new** screen or feature gets its content list agreed before the spike, and every first cut is reviewed by a
+  separate agent before he sees it (owner, 2026-12-25, `mezo-r36n9.533`; CLAUDE.md §Owner gates 1a and 2,
+  `munkamenet` §Review before the look).
+- After the owner OKs a plan he does not want another visual round: build → gates → review of what the look review
+  did not see → merge → deploy (if backend) → install → live check → Hungarian report.
 
 ## 3. Parallel sessions — the rules
 
@@ -93,6 +96,14 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
 - **Phone install is exclusive**: only the session that ships installs (`ios/scripts/install-on-phone.sh`); say so
   before running it. On the free team: 3 sideloaded apps and 10 App IDs a week — never create new bundle ids. After
   B1 moves to the paid team, bundle ids are re-registered there once (B1 owns that).
+- **A merge coordinator only when the owner asks for one** (owner, 2026-12-25, `mezo-r36n9.533`: „beolvasztó csak
+  kérésre”). The default stays: each session merges and installs its own work, one after the other, as below. When he
+  names a coordinator session („te vagy a beolvasztó”), the others stop at *tested, reviewed, approved* and neither
+  merge nor install. The coordinator lists the ready branches, proposes an order from the files they share, waits
+  for his OK once, then merges one at a time (affected tests after each), gives out the decision numbers, installs
+  **one** combined build, and ends with a table: merged · deployed · installed.
+- **A decision gets its number at the merge, not before**: `#TBD` on the branch, the next free number after the last
+  fetch (CLAUDE.md §Parallel sessions and merging). With a coordinator, the coordinator gives the numbers out.
 - **Merging is sequential**: `git fetch && git rebase origin/main` right before the local `--no-ff` merge (detached
   HEAD, `git push origin HEAD:main`), regenerate `docs/CODEMAP.md` after the merge, re-run the tests you own. If
   main moved under you, rebase again — never force-push main.
@@ -138,7 +149,8 @@ Hungarian, business language** (CLAUDE.md §Communication) — no file names, no
 - Backend changes follow `docs/features/_platform-api-backend.md` §7 (contract first, Liquibase in `1.1.0/`,
   ArchUnit, ResetDatabase + populator) and the focused-IT command with `-Dmezo.test.use-testcontainers=true` plus
   `ArchitectureTest`.
-- Final fresh-context review on the most capable model, fix Critical/Important with failing tests first, file minors
+- Fresh-context review on the most capable model (before the look OK where there is one, `munkamenet` §Review before
+  the look; otherwise before the merge), fix Critical/Important with failing tests first, file minors
   under the epic, update `docs/features/boop-ios.md`, the feature index row, the roadmap row + milestone entry, and
   the §6 block below.
 - **No Notion work** (frozen 2026-12-18, CLAUDE.md §Notion): no `_jegyek.json` rows, no handbook pages, no sync.

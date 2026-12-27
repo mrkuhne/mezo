@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- launchd agent for the daily offsite mezo DB pull (mezo-osj, runbook §6).
-     Install:
-       cp scripts/com.mezo.db-backup.plist ~/Library/LaunchAgents/
-       launchctl load ~/Library/LaunchAgents/com.mezo.db-backup.plist
-     If the Mac is asleep at 09:15, launchd runs the job on the next wake. -->
+     TEMPLATE: the placeholder in ProgramArguments becomes this machine's absolute path at install.
+     Install (once per Mac, again when the repository moves; mezo-m3kd5):
+       scripts/install-db-backup-agent.sh
+     Fires every hour at :15; the script exits at once when today's dump exists, so a
+     failed attempt (no network, Mac asleep) is retried the next hour (mezo-b4s1y).
+     If the Mac is asleep at :15, launchd runs the job on the next wake. -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -13,12 +15,10 @@
   <array>
     <string>/bin/bash</string>
     <string>-lc</string>
-    <string>"$HOME/MrKuhne/mezo/scripts/backup-live-db.sh"</string>
+    <string>"__BACKUP_SCRIPT__" --if-missing-today</string>
   </array>
   <key>StartCalendarInterval</key>
   <dict>
-    <key>Hour</key>
-    <integer>9</integer>
     <key>Minute</key>
     <integer>15</integer>
   </dict>

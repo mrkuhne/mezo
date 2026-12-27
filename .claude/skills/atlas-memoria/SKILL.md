@@ -60,8 +60,11 @@ phase (the phase plan). Everything here was set by him on 2026-12-14; do not re-
 | | 4.2 Szándék és dátum | `.485.13` | HU/EN relative dates, current vs historical intent, sensitivity gate, topic boost |
 | | 4.3 Tömörítés | `.485.14` | compaction beyond the 80-message window |
 | | 4.4 Gyorsítás + reranker | `.485.15` | lexical timeout fix, adaptive depth, reranker only if eval proves gain |
-| 5 Éles működés | 5.1 Megfigyelés | `.485.16` | memory-quality metrics + alerts |
-| | 5.2 Legacy kivezetés | `.485.17` | one store, one vector space |
+| 5 Éles működés | 5.1 Megfigyelés | `.485.16` | hourly memory health check, status endpoint, outside watcher (done 2026-12-27) |
+| | 5.2a Egy olvasási út | `.485.17` | remove OLD/SHADOW serving and the legacy recall, no switch |
+| | 5.2b Egy írási út | `.485.39` | writes behind `single-store`; then the phase review |
+| | 5.3 Rendrakás | `.485.40` | residual fixes during the soak |
+| | 5.2c + zárás | `.485.41` | drop `memory_embedding` after the soak, paid run 3, final report |
 
 The bd issues are chained in this order (`bd dep`). The **authority is bd, not this table**: slices may be split,
 merged, reordered or dropped by a phase plan; the progress log says why.
@@ -214,4 +217,14 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 - `FactNeighbourLookup.conflictCue` is live in the decision engine: a wider cue changes production without a switch.
   `saidDiffers` is the guard's own (4.5).
 - `PersonFactExtractionService` stores without a yes: a „near, ask him” outcome does not exist there (4.5).
+- **Start of every phase-5 session:** the newest rows of `memory_health_check` and the open `memory-health` issues
+  (runbook „Memory health”). A red one outranks the slice.
+- JSON is Jackson 3 (`tools.jackson.*`); `com.fasterxml.jackson.databind.ObjectMapper` is not a bean and kills every
+  IT context (5.1).
+- A table without `created_by` is not emptied by the user delete: add it to the `TRUNCATE` list in `ResetDatabase` (5.1).
+- A new test file makes `docs/CODEMAP.md` stale too: regenerate before every push (5.1).
+- When other sessions overload the machine the full suite never ends locally: open a PR, let `ci` run the whole suite
+  in the cloud, then merge locally as usual (5.1: 11 998 tests in about 40 minutes).
+- A script that can post to GitHub is tried with a stubbed `gh` on `PATH`, never against the real repository: a local
+  trial with the wrong dry-run value opened two false-alarm issues (5.1).
 - Add new traps here (short, one line each) when a slice pays for one.

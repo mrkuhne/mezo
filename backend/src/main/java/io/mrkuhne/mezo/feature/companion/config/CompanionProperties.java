@@ -143,14 +143,22 @@ public record CompanionProperties(
              * Extra rules for the chat's look-up planner when THIS provider plans (mezo-r36n9.503); blank = none.
              * The cheap Claude model plans at a twentieth of the price but asks for a day too few without them.
              */
-            String plannerStyle
+            String plannerStyle,
+            /**
+             * {@code LlmCallContext.feature()}, or {@code feature/operation} -> extra instructions for that ONE AI
+             * function when THIS provider answers (mezo-r36n9.534); the operation key wins. Bracket-quote the key in
+             * YAML. The adapter appends the block, never prepends it; unmatched or blank = the prompt is byte for byte
+             * the shared one. Per provider, because an instruction that lifts one model family's accuracy is not
+             * measured for another.
+             */
+            Map<String, String> featureStyles
         ) {
-            /** Without provider-specific chat style rules. */
+            /** Without any provider-specific rules. */
             public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
                         Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
                         Map<String, Duration> requestTimeouts) {
                 this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
-                    requestTimeouts, null, null);
+                    requestTimeouts, null, null, null);
             }
 
             /**
@@ -167,6 +175,7 @@ public record CompanionProperties(
                 featureModels = featureModels == null ? Map.of() : featureModels;
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
                 requestTimeouts = requestTimeouts == null ? Map.of() : requestTimeouts;
+                featureStyles = featureStyles == null ? Map.of() : featureStyles;
                 reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 

@@ -132,7 +132,10 @@ page): show both in the look round with your pick.
 
 Build the first cut of the real screens behind the switch on the run's branch and open it in **your own simulator**,
 light and dark, with real-looking sample content. **Before he sees anything, tick the checks of
-`elso-valtozat.md` §3 on every screen and fix the misses.** Leave the simulator panel open on the screen he should
+`elso-valtozat.md` §3 on every screen and fix the misses, then have a separate agent review the first cut on the
+most capable model** (`munkamenet` §Review before the look: the diff, the parity list and the checklist; logic,
+navigation and swipe-back, empty and error states, accessibility, the smallest iPhone at the largest text size) **and
+fix its Critical and Important findings.** Say in two or three lines what the review changed. Leave the simulator panel open on the screen he should
 look at, show stills, say what to tap, and give the sorting table's result (what is in front, what went behind a
 door, what you would drop and why). **No paid picture call before
 the OK:** the first cut uses the nearest existing picture as a stand-in and says so; new pictures are made after the
@@ -216,8 +219,9 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
       `docs/boop-handbook/` edits: the mirror is frozen (CLAUDE.md, `mezo-r36n9.504`).
 - [ ] **Shipped:** merged to main, installed on the phone, walked through with the switch on and off.
 
-One full verification round, then only what a fix touched (`munkamenet` §Verification). A fresh-context review on the
-most capable model before the merge, with the parity list and the diff.
+One full verification round, then only what a fix touched (`munkamenet` §Verification). The fresh-context review on
+the most capable model runs **before the look OK** (§5, owner 2026-12-25, `mezo-r36n9.533`); before the merge only what
+changed since is reviewed (his corrections, new pictures, later steps), with the parity list and that diff.
 
 ## 9. End of a run
 

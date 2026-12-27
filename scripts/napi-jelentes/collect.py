@@ -179,6 +179,21 @@ def memory_section(D):
                 dupes=dupes, stale_unused=stale[0]["n"] if stale else None)
 
 
+def health_section(D):
+    """Atlas 5.1 (mezo-r36n9.485.16): the server's own hourly memory health checks. Keys and numbers only: the
+    table holds no text. An empty day is itself a finding (the check did not run)."""
+    rows = sql("""SELECT to_char(checked_at at time zone 'Europe/Budapest','MM-DD HH24:MI') AS at, status,
+                         canary_ok, canary_ms, fallbacks, signals,
+                         round((extract(epoch from now() - checked_at) / 3600.0)::numeric, 1) AS age_h
+                  FROM memory_health_check WHERE checked_at > now() - interval '26 hours'
+                  ORDER BY checked_at DESC""")
+    return dict(checks=len(rows), latest=rows[0] if rows else None,
+                red=sum(1 for r in rows if r["status"] == "red"),
+                yellow=sum(1 for r in rows if r["status"] == "yellow"),
+                canary_failed=sum(1 for r in rows if not r["canary_ok"]),
+                fallbacks=sum(int(r["fallbacks"] or 0) for r in rows))
+
+
 def retrieval_section(D):
     bud = "(r.created_at at time zone 'Europe/Budapest')::date"
     by_policy = sql(f"""
@@ -387,7 +402,8 @@ def main():
     a = ap.parse_args()
     D = a.day or (dt.datetime.now(TZ).date() - dt.timedelta(days=1)).isoformat()
     data = dict(day=D, generated_at=dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M"))
-    for name, fn in (("llm", llm_section), ("memory", memory_section), ("retrieval", retrieval_section),
+    for name, fn in (("llm", llm_section), ("memory", memory_section), ("health", health_section),
+                     ("retrieval", retrieval_section),
                      ("quality", quality_section), ("jobs", jobs_section), ("logs", logs_section),
                      ("other", other_section)):
         data[name] = safe(name, lambda fn=fn: fn(D))

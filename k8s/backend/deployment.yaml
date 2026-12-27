@@ -28,7 +28,7 @@ spec:
         - name: ghcr-pull
       containers:
         - name: backend
-          image: ghcr.io/mrkuhne/mezo-backend:3.154.0
+          image: ghcr.io/mrkuhne/mezo-backend:3.156.0
           ports:
             - name: http
               containerPort: 8090
@@ -249,6 +249,18 @@ spec:
               value: "true"
             - name: MEZO_ATLAS_FAST_RECALL
               value: "true"
+            # Atlas 5.1 (mezo-r36n9.485.16, decision in docs/atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md): the hourly
+            # memory health check. It only watches: nothing in Atlas's answers changes and nothing is written into the
+            # memory. The token is what .github/workflows/memory-watch.yml sends; optional, so a missing secret closes
+            # the status endpoint instead of stopping the pod.
+            - name: MEZO_ATLAS_MEMORY_HEALTH
+              value: "true"
+            - name: MEZO_MEMORY_HEALTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: mezo-memory-health
+                  key: MEZO_MEMORY_HEALTH_TOKEN
+                  optional: true
             - name: MEZO_ATLAS_FORGET_VETO_SIMILARITY
               value: "0.86"
             - name: MEZO_ATLAS_VETO_NEAR_SIMILARITY

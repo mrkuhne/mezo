@@ -96,7 +96,8 @@ to hand off at 250k tokens or 24 h. Measured 2026-11-28 → 12-01, that hardly s
 - **Záró blokk** only when the work is done or the session waits for the owner.
 - **Subagents on the cheap model by default.** Pass `model: "sonnet"` for implementers, spec checks, lookups
   and recon (`researcher`/`investigator` are pinned to sonnet). Use the most capable model only for the
-  final fresh-context review and genuinely design-heavy work. Prefer doing a handful of reads yourself over a subagent.
+  fresh-context review (before the look OK where there is one, otherwise before the merge) and genuinely
+  design-heavy work. Prefer doing a handful of reads yourself over a subagent.
 - **Read narrowly.** `sed -n`/`grep` the lines you need; don't cat large files or logs; pipe long build/test output
   through `tail`/`grep`. Persistent bd memories are no longer injected at start — search them with
   `bd memories <keyword>` before working on an area.
@@ -202,17 +203,27 @@ How many OKs depends on the size (owner, 2026-12-17, `mezo-0jznu`; the same tabl
 |---|---|
 | Question, review | 0 |
 | Small change or bug | 0: the request is the go, through to shipping |
-| One screen or feature | 1: the look (simulator spike, if visible) together with the short plan |
+| One screen or feature | 1: the look (simulator spike, if visible) together with the short plan; a **new** screen first gets a short yes to its content list (step 1a) |
 | Several screens, days of work, new data or money | 2: what we build (spec) · the look together with the plan |
 
 1. **What we build:** `superpowers:brainstorming` with `brainstorm-recon` for large work; questions one at a time, only
    about real gaps, in Hungarian business language (§Communication). Specs land in `docs/superpowers/specs/`.
+   **1a. The content list, for a new screen or feature** (owner, 2026-12-25, `mezo-r36n9.533`): before any spike, list
+   every piece of information and every action the screen will hold and mark each *kiemelt* (the one lead) · *elöl* ·
+   *ajtó mögött* (an info button or its own page) · *elhagynám*, with one plain sentence each; name duplicates and
+   unclear labels. He answers once, then the spike is built from the agreed list. For large work the list is part of
+   the spec, so it adds no stop. The Porcelán rebuild keeps its own sorting, shown with the first cut (`/atepites`).
 2. **The look:** a simulator spike, checked against `docs/IZLES.md` first, the only place for visual iteration.
+   **A separate agent reviews it before he sees it** (owner, 2026-12-25, `mezo-r36n9.533`): logic, navigation and
+   swipe-back, empty / loading / error states, accessibility, the smallest iPhone at the largest text size. Fix every
+   Critical and Important finding first; the stills come with a short note of what the review changed. His OK then
+   covers a reviewed version (`munkamenet` §Review before the look).
 3. **The plan:** `superpowers:writing-plans`, in `docs/superpowers/plans/`, with the *Kész, ha…* checklist below; for a
    medium change a short plan in the brief is enough.
 
 **The last OK (the request itself for small work) is the go for everything in it — run to the end without questions** (owner rule 2026-12-01,
-mezo-kmhhp; the owner works during the day and cannot watch): build → gates → review → merge → push → deploy
+mezo-kmhhp; the owner works during the day and cannot watch): build → gates → review of what the look review did not
+see → merge → push → deploy
 (backend) → install on the phone → live check → Hungarian report + notification. No "mehet?", click, card
 or button between steps. Ask every question before the plan OK; the plan lists „Amire most adsz engedélyt” (merge,
 deploy, install, each exact production data change, files another issue owns). Decide small and medium deviations

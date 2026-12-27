@@ -117,26 +117,35 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
 
     /**
-     * The acting account's output-language directive appended to {@code prompt} (mezo-n4wf5.11), or
-     * {@code prompt} itself for Hungarian, an unknown actor and the exempt slugs. Called exactly
-     * once per call, on the CALLER's thread, at the entry point that first receives the prompt —
-     * the result is both what is sent and what is audited. Never applied by a method that merely
-     * delegates to another entry point (the 5-arg overloads, the OpenAI media hand-off to Gemini).
+     * Everything the adapter itself appends to {@code prompt}: this provider's instructions for the
+     * calling function (mezo-r36n9.534), then the acting account's output-language directive
+     * (mezo-n4wf5.11), so the directive stays the very last thing the model reads. {@code prompt}
+     * itself when neither applies. Called exactly once per call, on the CALLER's thread, at the entry
+     * point that first receives the prompt — the result is both what is sent and what is audited.
+     * Never applied by a method that merely delegates to another entry point (the 5-arg overloads,
+     * the media hand-off to Gemini), and never by transcription.
      */
-    private String withLanguage(String prompt) {
-        return OutputLanguageDirective.apply(prompt, userLanguage.current(), llmCallContextHolder.get().feature());
+    private String withAdditions(String prompt) {
+        return OutputLanguageDirective.apply(withFeatureStyle(prompt), userLanguage.current(),
+            llmCallContextHolder.get().feature());
+    }
+
+    /** Appended, never prepended: the fake LLM dispatches on the start of the prompt and the cache keys on it. */
+    private String withFeatureStyle(String prompt) {
+        String style = llmModelRouter.featureStyleFor(provider);
+        return prompt == null || style.isEmpty() ? prompt : prompt + "\n" + style + "\n";
     }
 
     /**
-     * The two instruction halves with the directive on the very end of what the model reads: on the
+     * The two instruction halves with the additions on the very end of what the model reads: on the
      * turn context when there is one (it is the later of the two system messages and the cacheable
      * system prefix stays untouched), else on the system prompt.
      */
-    private Instructions withLanguage(String systemPrompt, String turnContext) {
+    private Instructions withAdditions(String systemPrompt, String turnContext) {
         if (turnContext == null || turnContext.isBlank()) {
-            return new Instructions(withLanguage(systemPrompt), turnContext);
+            return new Instructions(withAdditions(systemPrompt), turnContext);
         }
-        return new Instructions(systemPrompt, withLanguage(turnContext));
+        return new Instructions(systemPrompt, withAdditions(turnContext));
     }
 
     private record Instructions(String systemPrompt, String turnContext) {
@@ -157,7 +166,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
      */
     @Override
     public String completeSmart(String basePrompt, String userMessage) {
-        String systemPrompt = withLanguage(basePrompt);
+        String systemPrompt = withAdditions(basePrompt);
         String model = route(ModelTier.SMART, CallKind.SMART);
         CallSpec spec = CallSpec.of(CallKind.SMART, model, systemPrompt, userMessage);
         LlmRoundUsage tally = new LlmRoundUsage();
@@ -176,7 +185,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
     @Override
     public String completeSmart(String basePrompt, String baseContext, List<Turn> history,
                                 String userMessage) {
-        Instructions in = withLanguage(basePrompt, baseContext);
+        Instructions in = withAdditions(basePrompt, baseContext);
         String systemPrompt = in.systemPrompt();
         String turnContext = in.turnContext();
         String model = route(ModelTier.SMART, CallKind.SMART);
@@ -195,7 +204,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
     public Flux<String> streamSmart(String basePrompt, String baseContext, List<Turn> history,
                                     String userMessage) {
         // Resolved HERE, on the submitting thread: the stream itself runs on a pool thread.
-        Instructions in = withLanguage(basePrompt, baseContext);
+        Instructions in = withAdditions(basePrompt, baseContext);
         String systemPrompt = in.systemPrompt();
         String turnContext = in.turnContext();
         String model = route(ModelTier.SMART, CallKind.SMART);
@@ -215,7 +224,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
     @Override
     public String complete(String basePrompt, String baseContext, List<Turn> history, String userMessage,
                            List<ToolCallback> tools, Map<String, Object> toolContext) {
-        Instructions in = withLanguage(basePrompt, baseContext);
+        Instructions in = withAdditions(basePrompt, baseContext);
         String systemPrompt = in.systemPrompt();
         String turnContext = in.turnContext();
         // TOOL vs CHAT is the only kind distinction observable at call time; the executed round
@@ -234,7 +243,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String basePrompt, String userMessage, List<InlineImage> images) {
-        String systemPrompt = withLanguage(basePrompt);
+        String systemPrompt = withAdditions(basePrompt);
         // Image MARKERS only — the bytes are ephemeral by contract and must never reach the log.
         String model = route(ModelTier.CHEAP, CallKind.VISION);
         CallSpec spec = new CallSpec(CallKind.VISION, model, systemPrompt, userMessage, null,
@@ -259,8 +268,9 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, InlineAudio audio) {
-        // No output-language directive here: a transcript is the user's own words, verbatim
-        // (mezo-n4wf5.11). The call site's slug is the generic "companion", so the exemption is the overload itself.
+        // Nothing is appended here, neither a function's instructions nor the output-language directive: a
+        // transcript is the user's own words, verbatim (mezo-n4wf5.11). The call site's slug is the generic
+        // "companion", so the exemption is the overload itself.
         // Audio MARKERS only — like the vision path, the bytes are ephemeral and never logged.
         // They ride the same image_* columns (count/bytes/mime), which are the generic media block.
         String model = route(ModelTier.CHEAP, CallKind.TRANSCRIBE);
@@ -292,7 +302,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
     public Flux<String> stream(String basePrompt, String baseContext, List<Turn> history, String userMessage,
                                List<ToolCallback> tools, Map<String, Object> toolContext) {
         // Resolved HERE, on the submitting thread: the stream itself runs on a pool thread.
-        Instructions in = withLanguage(basePrompt, baseContext);
+        Instructions in = withAdditions(basePrompt, baseContext);
         String systemPrompt = in.systemPrompt();
         String turnContext = in.turnContext();
         // Both the context and the routing decision are read HERE, on the caller's thread: a

@@ -116,6 +116,46 @@ class LlmModelRouterTest {
         assertThat(effortFor(router, "day_review", "narrate")).isEqualTo("high");
     }
 
+    // mezo-r36n9.534: the per-function instruction map
+    @Test
+    void featureStyleFor_shouldPreferTheOperation_whenBothAreSet() {
+        LlmModelRouter router = styledRouter(Map.of("day_review", "whole feature", "day_review/narrate", " one call "));
+
+        assertThat(styleFor(router, "day_review", "narrate")).isEqualTo("one call");
+    }
+
+    @Test
+    void featureStyleFor_shouldFallBackToTheFeature() {
+        LlmModelRouter router = styledRouter(
+            Map.of("day_review", "whole feature", "day_review/narrate", "  ", "day_review/verdict", "one call"));
+
+        assertThat(styleFor(router, "day_review", "narrate")).isEqualTo("whole feature");
+        assertThat(styleFor(router, "day_review", "other")).isEqualTo("whole feature");
+        assertThat(styleFor(router, "day_review", null)).isEqualTo("whole feature");
+    }
+
+    @Test
+    void featureStyleFor_shouldBeEmpty_whenNothingIsSetOrThereIsNoContext() {
+        LlmModelRouter router = styledRouter(Map.of("day_review", "whole feature", "blank_one", "  "));
+
+        assertThat(styleFor(router, "meal_coach", "verdict")).isEmpty();
+        assertThat(styleFor(router, "blank_one", null)).isEmpty();
+        assertThat(router.featureStyleFor(LlmProvider.CLAUDE)).isEmpty();
+        // the map belongs to one provider: the same feature asked of another one carries nothing
+        assertThat(contextHolder.runWith(new LlmCallContext("day_review", null, null, null),
+            () -> router.featureStyleFor(LlmProvider.OPENAI))).isEmpty();
+    }
+
+    private String styleFor(LlmModelRouter router, String feature, String operation) {
+        return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
+            () -> router.featureStyleFor(LlmProvider.CLAUDE));
+    }
+
+    private LlmModelRouter styledRouter(Map<String, String> claudeStyles) {
+        Tier claude = new Tier("haiku", "sonnet", null, Map.of(), Map.of(), null, null, null, null, claudeStyles);
+        return new LlmModelRouter(gemini(), tier(Map.of(), Map.of()), claude, contextHolder);
+    }
+
     private String effortFor(LlmModelRouter router, String feature, String operation) {
         return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
             () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));

@@ -1,0 +1,16 @@
+{
+  "claudeUsd": 0.39969,
+  "openaiUsd": 0.100002,
+  "phases": {
+    "SMOKE": { "claudeUsd": 0.012345, "openaiUsd": 0.000002 },
+    "MEASURE": { "claudeUsd": 0.387345, "openaiUsd": 0.1 },
+    "REMEASURE": { "claudeUsd": 0, "openaiUsd": 0 },
+    "TUNE": { "claudeUsd": 0, "openaiUsd": 0 },
+    "CONFIRM": { "claudeUsd": 0, "openaiUsd": 0 },
+    "RESERVE": { "claudeUsd": 0, "openaiUsd": 0 }
+  },
+  "features": {
+    "day_review/narrate": { "claudeUsd": 0.02469, "openaiUsd": 0.100002, "cases": 2, "unsettled": 0 },
+    "proactive_memoir/generate": { "claudeUsd": 0.375, "openaiUsd": 0, "cases": 2, "unsettled": 1 }
+  }
+}

@@ -247,7 +247,8 @@ struct PMaPage: View {
         let all = maSections(isToday: pastDay == nil, hasBrief: brief != nil, hasTanulasCard: testadatok?.card != nil || aHeted?.cardOpen == true,
                    rutin: rutinState, hasProblem: problemNote != nil,
                    hasSzakertok: szakertok?.rowAvailable ?? false,
-                   hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil)
+                   hasSzokasok: SzokasokFeature.enabled && szokasok?.snapshot != nil,
+                   hasReminders: PMaEmlekeztetokCard.visible(now: BoopClock.now()))
         // Atlas's card always sits right under the readings (owner, 2026-12-17)
         return all.filter { $0 == .boop } + all.filter { $0 != .boop }
     }
@@ -270,6 +271,9 @@ struct PMaPage: View {
             if let brief { atlasNote(brief) }
         case .szakertok:
             if let szakertok { PMaSzakertokRow(store: szakertok) }
+        case .emlekeztetok:
+            // today's reminders with their ticks; the card opens the Emlékeztetők page (`mezo-r36n9.421.78`)
+            PMaEmlekeztetokCard(now: BoopClock.now()) { RitmusRouter.shared.openReminders() }
         case .szokasok:
             if let szokasok {
                 PMaSzokasokCard(store: szokasok, onOpenRoom: { szokasokRoom = true },

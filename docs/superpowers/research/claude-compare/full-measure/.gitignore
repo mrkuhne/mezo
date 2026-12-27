@@ -1,0 +1,3 @@
+# Uncut results are large (every call with its full instructions). They are kept per round as raw/<round>.tar.gz;
+# the unpacked folders stay local.
+raw/*/
