@@ -1073,9 +1073,10 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   `counts.legacyRows`, asserted in every row: rows with two stores, none with one). `SingleStoreMemoryWriterIT` 17
   cases: every source kind written, written again (no call), edited (one call), removed, revived; the nightly note
   sweep; a long text in chunks (one call per chunk); two saves of one new source at the same moment (12 rounds,
-  none collides). `SingleStoreForgetIT`: a forget of a turn whose turn, day and
+  none collides; it fails without the lock, checked by removing it once). `SingleStoreForgetIT`: a forget of a turn whose turn, day and
   week were written before the switch leaves no live legacy row and no recallable memory; it fails without the new
-  forget step (checked by removing it once). Full suite: __SUITE__.
+  forget step (checked by removing it once). Full suite: 12 046 tests, 0 failures, 3 skipped
+  (on the code before the review fixes; the tests the fixes touch were run again after them).
 - **Switch:** `single-store` off in production; nothing flipped. Rollback of the slice: leave the switch off (or
   revert the merge; no schema change).
 - **Follow-ups:** `.485.45` (install the watcher agent, the owner's one command). Next: the owner's answer to the
