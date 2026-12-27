@@ -11499,3 +11499,7 @@
 {"type":"begin","id":"f891d12e-9c82-43cc-96ed-9d2aa54c638e","at":"2026-12-27T20:36:30.713Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-27","estimateUsd":0.054650}
 {"type":"settle","id":"f891d12e-9c82-43cc-96ed-9d2aa54c638e","at":"2026-12-27T20:36:46.343Z","claudeUsd":0.017289,"openaiUsd":0.000002}
 {"type":"begin","id":"c7b8c110-4f72-4416-9cc0-958a6ce6ac9b","at":"2026-12-27T20:36:46.382Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-29","estimateUsd":0.054650}
+{"type":"settle","id":"c7b8c110-4f72-4416-9cc0-958a6ce6ac9b","at":"2026-12-27T20:36:58.750Z","claudeUsd":0.013565,"openaiUsd":0.000004}
+{"type":"begin","id":"50a5b473-de9e-4991-ba01-d011dcc17547","at":"2026-12-27T20:36:58.790Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-31","estimateUsd":0.054650}
+{"type":"settle","id":"50a5b473-de9e-4991-ba01-d011dcc17547","at":"2026-12-27T20:37:12.553Z","claudeUsd":0.023476,"openaiUsd":0.000004}
+{"type":"begin","id":"2839b0db-c8e3-447d-957a-22c422b7a747","at":"2026-12-27T20:37:12.597Z","phase":"TUNE","feature":"proactive_feed/evening","itemId":"other-evening-33","estimateUsd":0.054650}
