@@ -167,6 +167,11 @@ struct EtelGroup {
 struct EtelGround: View {
     @Environment(\.nkRoomLook) private var look
     var body: some View {
-        LinearGradient(colors: look.ground ?? [NK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+        // Zárás Z5: behind a sheet of the new look stands the Porcelán ground, never the old food gradient
+        if PorcelanLook.on {
+            PC.ground.ignoresSafeArea()
+        } else {
+            LinearGradient(colors: look.ground ?? [NK.ground], startPoint: .top, endPoint: .bottom).ignoresSafeArea()
+        }
     }
 }

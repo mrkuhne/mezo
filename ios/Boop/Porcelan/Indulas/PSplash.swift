@@ -15,20 +15,46 @@ struct PSplash: View {
     }
 }
 
-/// Signed in, but the server does not answer: the same words and the same one action as the old page.
+/// Signed in, but the server does not answer: the same words and the same one action as the old page. The character
+/// stands in when the person's profile is known; otherwise the Atlas mark, dimmed.
 struct POffline: View {
     @Environment(Session.self) private var session
+    @Environment(\.pcFigureSex) private var sex
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var busy = false
+
     var body: some View {
-        PCStepPage("Nem érem el a szervert.", why: "A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.",
-                   scene: "nincsnet") {
-            EmptyView()
-        } foot: {
-            PCStepFoot("Újra próbálom", busy: busy) {
-                guard !busy else { return }
-                busy = true
-                Task { await session.retry(); busy = false }
+        ZStack {
+            PCGround(lean: .pale).ignoresSafeArea()
+            ScrollView {
+                VStack(spacing: 14) {
+                    if PCFigure.shows("nincsnet", sex: sex, typeSize: typeSize) {
+                        PCCheckinFigure("nincsnet", height: 250) { mark }
+                    } else {
+                        mark.padding(.top, 60)
+                    }
+                    Text("Nem érem el a szervert.").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)
+                        .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, 10).accessibilityAddTraits(.isHeader)
+                    Text("A belépésed megvan, csak most nem jön válasz. Nézd meg a netet, és próbáld újra.")
+                        .font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                    PCPrimaryButton(busy ? "Pillanat…" : "Újra próbálom") {
+                        guard !busy else { return }
+                        busy = true
+                        Task { await session.retry(); busy = false }
+                    }
+                    .padding(.top, 14)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, PC.margin + 8)
+                .padding(.top, 120)
             }
+            .scrollBounceBehavior(.basedOnSize)
         }
+    }
+
+    private var mark: some View {
+        PCAtlasMark(size: 70).saturation(0.3).opacity(0.8).accessibilityHidden(true)
     }
 }

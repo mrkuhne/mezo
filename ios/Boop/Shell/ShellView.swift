@@ -129,7 +129,7 @@ struct ShellView: View {
         case .weight: PWeightSheet(onDone: done).environment(\.pcSkin, .test).pcSheetStyle([.large])
         case .sleep: PSleepSheet(onDone: done).environment(\.pcSkin, .test).pcSheetStyle([.large])
         case .journal: PNaploJournalSheet(onDone: done).environment(\.pcSkin, .naplo).vkScheme()
-        case .sport: quickSheet(kind).vkSheetStyle([.large])
+        case .sport: quickSheet(kind).environment(\.pcSkin, .edzes).pcSheetStyle([.large])
         }
     }
 
