@@ -13,7 +13,6 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.dto.PreparedMemoryQuery;
 import io.mrkuhne.mezo.feature.companion.memory.dto.QueryMode;
 import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalInput;
-import io.mrkuhne.mezo.feature.companion.memory.dto.RetrievalServingMode;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryRetrievalAuditWriter.AuditCommand;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryRetrievalAuditWriter.AuditResult;
@@ -72,16 +71,14 @@ public class MemoryContextService {
      *                   {@code memory_retrieval_*} row is written. Deliberately a skip rather than
      *                   a new {@code serving_mode}/{@code consumer_policy} value: both columns carry
      *                   CHECK constraints, and a dry run has no business widening them (D1).
-     * @param servingMode the mode the audit row would record; a dry run passes NEW explicitly.
      * @param reranker   ALLOW the LLM reranker. False short-circuits {@code shouldRerank}; true
      *                   restores production behaviour — it does not FORCE a rerank.
      * @param rewrite    ALLOW the LLM query rewrite (same allowance semantics).
      */
-    public record RetrieveOptions(
-            boolean audit, RetrievalServingMode servingMode, boolean reranker, boolean rewrite) {
+    public record RetrieveOptions(boolean audit, boolean reranker, boolean rewrite) {
 
-        public static RetrieveOptions audited(RetrievalServingMode servingMode) {
-            return new RetrieveOptions(true, servingMode, true, true);
+        public static RetrieveOptions audited() {
+            return new RetrieveOptions(true, true, true);
         }
     }
 
@@ -132,11 +129,7 @@ public class MemoryContextService {
     }
 
     public MemoryContext retrieve(MemoryRequest request) {
-        return retrieve(request, RetrievalServingMode.NEW);
-    }
-
-    public MemoryContext retrieve(MemoryRequest request, RetrievalServingMode servingMode) {
-        return execute(request, RetrieveOptions.audited(servingMode), false).context();
+        return execute(request, RetrieveOptions.audited(), false).context();
     }
 
     /**
@@ -150,7 +143,7 @@ public class MemoryContextService {
      */
     public MemoryContext retrieveOrFail(MemoryRequest request) {
         RetrievalOutcome outcome =
-                execute(request, RetrieveOptions.audited(RetrievalServingMode.NEW), false);
+                execute(request, RetrieveOptions.audited(), false);
         if (outcome.errorCode() != null && outcome.errorCode().startsWith(ALL_RETRIEVERS_FAILED)) {
             throw new SystemRuntimeErrorException(
                     SystemMessage.error("MEMORY_RETRIEVAL_UNAVAILABLE")
@@ -161,9 +154,9 @@ public class MemoryContextService {
         return outcome.context();
     }
 
-    /** NEW chat serving variant: an audited total retriever outage signals the legacy fallback. */
+    /** The chat turn's variant: an audited total retriever outage is thrown, and the turn answers from the facts. */
     public MemoryContext retrieveForServing(MemoryRequest request) {
-        return execute(request, RetrieveOptions.audited(RetrievalServingMode.NEW), true).context();
+        return execute(request, RetrieveOptions.audited(), true).context();
     }
 
     /** mezo-4qyt: the full-trace variant every other entry point now delegates to. */
@@ -173,7 +166,6 @@ public class MemoryContextService {
 
     private RetrievalOutcome execute(
             MemoryRequest request, RetrieveOptions options, boolean fallbackOnTotalFailure) {
-        RetrievalServingMode servingMode = options.servingMode();
         long started = System.nanoTime();
         boolean readsIntent = scope != null && scope.readsIntent(request);
         QueryIntent intent = readsIntent ? scope.intent(request) : QueryIntent.NONE;
@@ -182,7 +174,7 @@ public class MemoryContextService {
                 : queryPreparer.prepare(request, options.rewrite())), intent);
         if (query.mode() == QueryMode.NO_MEMORY_NEEDED) {
             AuditResult audit = writeAudit(options, new AuditCommand(
-                    request, query, properties.servingEmbeddingVersion(), null, servingMode,
+                    request, query, properties.servingEmbeddingVersion(), null,
                     elapsedMillis(started), Map.of(), null, List.of(), List.of(), false));
             MemoryContext empty =
                     new MemoryContext(List.of(), "", List.of(), audit.runId(), audit.traceId());
@@ -248,7 +240,7 @@ public class MemoryContextService {
                 .toList();
         long durationMs = elapsedMillis(started);
         AuditResult audit = writeAudit(options, new AuditCommand(
-                request, query, properties.servingEmbeddingVersion(), null, servingMode,
+                request, query, properties.servingEmbeddingVersion(), null,
                 durationMs, batch.trace(), errorCode, ranked, selectedIds, reranked));
         if (totalFailure && fallbackOnTotalFailure) {
             throw new SystemRuntimeErrorException(

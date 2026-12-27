@@ -36,7 +36,6 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(properties = {
     "mezo.feature.companion.enabled=true",
     "mezo.feature.knowledge-graph.enabled=true",
-    "mezo.companion.memory-platform.serving-mode=NEW"
 })
 class ChatMemoryRolloutIT extends AbstractIntegrationTest {
 

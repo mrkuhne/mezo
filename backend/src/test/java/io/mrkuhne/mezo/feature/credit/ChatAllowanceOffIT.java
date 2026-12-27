@@ -22,7 +22,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /** mezo-r36n9.458 rollout §4.7: with gating off a Free account's chat answers exactly as today. */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = {"mezo.companion.memory-platform.serving-mode=OLD", "mezo.credit.default-tier=FREE"})
+@TestPropertySource(properties = {"mezo.credit.default-tier=FREE"})
 class ChatAllowanceOffIT extends AbstractIntegrationTest {
 
     @Autowired private ChatService chatService;

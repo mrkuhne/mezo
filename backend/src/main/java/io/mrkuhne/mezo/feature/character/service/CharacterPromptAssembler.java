@@ -288,7 +288,7 @@ public class CharacterPromptAssembler implements CharacterPromptSource {
 
     /** Flattens model-authored text to one line (all whitespace runs, including embedded
      *  newlines, collapsed to a single space) and caps it — the same treatment
-     *  {@code PromptMemoryAssembler.oneLine} gives recalled memory content — so a claim or
+     *  recalled memory content gets — so a claim or
      *  portrait sentence can never forge an extra bullet or a fake dimension header inside the
      *  block (I2, mezo-1gim.8 final review). */
     private static String oneLine(String text, int maxChars) {

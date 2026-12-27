@@ -79,10 +79,9 @@ public final class EvalProductionArm {
                 }
             }
         }
-        if (!properties.containsKey("MEZO_MEMORY_SERVING_MODE")) {
-            throw new IllegalStateException("No MEZO_MEMORY_SERVING_MODE in " + deploymentYaml + ": wrong file?");
+        if (!properties.containsKey("MEZO_COMPANION_LLM_PROVIDER")) {
+            throw new IllegalStateException("No MEZO_COMPANION_LLM_PROVIDER in " + deploymentYaml + ": wrong file?");
         }
-        properties.put("mezo.companion.memory-platform.serving-mode", properties.get("MEZO_MEMORY_SERVING_MODE"));
         BOUND_BY_NAME.forEach((name, key) -> {
             if (properties.containsKey(name)) {
                 properties.put(key, properties.get(name));

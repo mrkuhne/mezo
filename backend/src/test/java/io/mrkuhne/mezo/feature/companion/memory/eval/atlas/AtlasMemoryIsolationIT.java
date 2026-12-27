@@ -49,7 +49,6 @@ import org.springframework.test.context.TestPropertySource;
     "mezo.companion.conversation.enabled=true",
     "mezo.companion.extraction.enabled=true",
     "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000",
-    "mezo.companion.memory-platform.serving-mode=NEW"
 })
 class AtlasMemoryIsolationIT extends AbstractIntegrationTest {
 

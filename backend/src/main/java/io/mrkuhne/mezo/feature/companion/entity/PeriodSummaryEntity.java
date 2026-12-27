@@ -27,8 +27,8 @@ import java.util.UUID;
  * week and the first of the month for a month, so a period can never be summarized twice.
  *
  * <p>The ladder SHADOWS the fine-grained memory in ambient recall, it never deletes it: the daily
- * rows and their vectors stay in the store untouched (spec §12), and {@code PromptMemoryAssembler}
- * simply stops asking for daily hits older than the coverage cutoff.
+ * rows and their vectors stay in the store untouched (spec §12), and the recall
+ * prefers the rung that covers an old stretch.
  */
 @Getter
 @Setter

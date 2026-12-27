@@ -33,8 +33,7 @@ import org.springframework.test.context.TestPropertySource;
 
 /** mezo-r36n9.458 spec §4.6 Deep vs quick: the month's deep answers first, then a quick one with „Mélyebben”. */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = {"mezo.companion.memory-platform.serving-mode=OLD",
-        "mezo.credit.gating-enabled=true", "mezo.credit.default-tier=FREE"})
+@TestPropertySource(properties = {"mezo.credit.gating-enabled=true", "mezo.credit.default-tier=FREE"})
 class ChatAllowanceIT extends AbstractIntegrationTest {
 
     private static final String DEEP_QUESTION = "Miért voltam fáradt az edzésen tegnap, és mit csináljak ma másképp?";

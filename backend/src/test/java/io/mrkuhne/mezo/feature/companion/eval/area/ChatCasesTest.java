@@ -39,7 +39,6 @@ import org.springframework.test.context.TestPropertySource;
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
-    "mezo.companion.memory-platform.serving-mode=OLD",
     // as production and the measuring arm run the turn: the fast-path verdict and the conversation-first planner
     "mezo.companion.conversation.enabled=true",
     "mezo.companion.conversation.fast-path.enabled=true"

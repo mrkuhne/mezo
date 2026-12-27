@@ -35,8 +35,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
  * gate (without it the labeller sweep does nothing) as in production.
  */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = {"mezo.companion.memory-platform.serving-mode=NEW",
-    "mezo.companion.atlas.sensitivity-gate=true"})
+@TestPropertySource(properties = {"mezo.companion.atlas.sensitivity-gate=true"})
 @Import({MemoryCases.class, ModelComparePersonas.class})
 class MemoryCasesTest extends AbstractIntegrationTest {
 

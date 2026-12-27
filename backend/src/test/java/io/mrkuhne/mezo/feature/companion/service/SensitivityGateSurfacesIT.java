@@ -44,7 +44,6 @@ import org.springframework.test.context.TestPropertySource;
 @TestPropertySource(properties = {
     "mezo.feature.companion.enabled=true",
     "mezo.companion.conversation.enabled=true",
-    "mezo.companion.memory-platform.serving-mode=NEW",
     "mezo.companion.memory-platform.execution.retriever-timeout-ms=5000",
     "mezo.companion.atlas.current-rule=true",
     "mezo.companion.atlas.user-model=true",

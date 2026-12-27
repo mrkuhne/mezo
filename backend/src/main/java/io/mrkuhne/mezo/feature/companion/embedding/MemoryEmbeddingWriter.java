@@ -128,7 +128,7 @@ public class MemoryEmbeddingWriter {
                         assistant.getCreatedAt());
         // mezo-tdabt: a forgotten turn ("ezt ne jegyezd meg" → the user row is extraction_blocked)
         // is never embedded — on the live listener path nor on the nightly catch-up. A vector
-        // written before the forget is hidden by the recall queries (MemoryEmbeddingAnnQuery).
+        // written before the forget is hidden by the recall's source-visibility rule.
         if (user.map(AiMessageEntity::isExtractionBlocked).orElse(false)) {
             return;
         }

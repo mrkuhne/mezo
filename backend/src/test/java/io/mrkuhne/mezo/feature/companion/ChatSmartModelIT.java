@@ -30,7 +30,6 @@ import org.springframework.test.context.TestPropertySource;
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
-        "mezo.companion.memory-platform.serving-mode=OLD",
         "mezo.llm-log.budget.enabled=true",
         "mezo.llm-log.budget.hard-cap-usd=1.00",
         "mezo.llm-log.budget.cycle-days=30",

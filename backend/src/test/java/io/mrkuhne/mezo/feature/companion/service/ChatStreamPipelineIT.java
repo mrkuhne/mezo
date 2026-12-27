@@ -25,7 +25,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.codec.ServerSentEvent;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.TestPropertySource;
 
 /**
  * The LIVE pipeline on the STREAMED path (mezo-rj214.7 Task 6): {@link ChatStreamService}'s
@@ -41,7 +40,6 @@ import org.springframework.test.context.TestPropertySource;
  * streamed assembly site that memory-platform fixture depends on.
  */
 @ActiveProfiles("companion-fake")
-@TestPropertySource(properties = "mezo.companion.memory-platform.serving-mode=OLD")
 class ChatStreamPipelineIT extends AbstractIntegrationTest {
 
     @Autowired private ChatStreamService chatStreamService;

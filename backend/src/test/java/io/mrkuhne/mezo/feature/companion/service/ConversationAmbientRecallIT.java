@@ -27,8 +27,7 @@ import org.springframework.test.context.TestPropertySource;
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
-        "mezo.companion.conversation.enabled=true",
-        "mezo.companion.memory-platform.serving-mode=OLD"})
+        "mezo.companion.conversation.enabled=true"})
 class ConversationAmbientRecallIT extends AbstractIntegrationTest {
 
     @Autowired private ChatService chatService;

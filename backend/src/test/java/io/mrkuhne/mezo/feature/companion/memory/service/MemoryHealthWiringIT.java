@@ -45,7 +45,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
     "mezo.companion.memory-health.token=it-watch-token",
     "mezo.companion.memory-health.measured-embedding-version=it-768-v1",
     "mezo.companion.memory-platform.serving-embedding-version=it-768-v1",
-    "mezo.companion.memory-platform.serving-mode=NEW"
 })
 class MemoryHealthWiringIT extends ApiIntegrationTest {
 

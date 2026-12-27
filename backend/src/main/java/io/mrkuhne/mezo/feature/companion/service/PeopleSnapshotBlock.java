@@ -40,7 +40,7 @@ import org.springframework.stereotype.Service;
  * {@code @Transactional(readOnly = true)}, tehát csatlakozik a körülvevő tranzakcióhoz: egy onnan
  * érkező {@link org.springframework.dao.DataAccessException} rollback-only-ra állítja a Hibernate
  * sessiont, és ezt a catch NEM oldja fel — a turn a commit-nál akkor is elhal, a log-üzenet
- * ellenére. Ugyanaz a veszély, amit a {@code MemoryEmbeddingAnnQuery} kerül el. A catch-only minta
+ * ellenére. Ugyanaz a veszély, amit a savepointos olvasások kerülnek el. A catch-only minta
  * bevett precedens ({@code GraphPromptAssembler}) — szándékosan NEM bővítjük savepoint-tal itt;
  * csak a dokumentált állítást igazítjuk a valósághoz.
  * A cap ({@code snapshot.people-max-persons}) a fogyasztó döntése; {@code 0} → a blokk teljesen
@@ -145,7 +145,7 @@ public class PeopleSnapshotBlock {
      * capped but NOT newline-stripped on the way in ({@code PeopleService.applyEditableFields} only
      * {@code strip()}s the ends) — an embedded {@code \n} would otherwise render as a second
      * [Emberek] line, indistinguishable from a real snapshot block. Same shape as
-     * {@code PromptMemoryAssembler.oneLine} (strip + length cap), but collapses embedded control /
+     * the one-line gist of a recalled memory (strip + length cap), but collapses embedded control /
      * vertical whitespace to a single space rather than truncating at the first line — here the
      * WHOLE value is a single rendered field, not a multi-line gist.
      */
