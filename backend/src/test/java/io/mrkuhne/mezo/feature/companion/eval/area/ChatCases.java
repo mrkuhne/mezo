@@ -116,6 +116,7 @@ public class ChatCases implements AreaCases {
         }
         UUID conversation = conversations.conversation(user).getId();
         // mode left unset: the classifier and the adaptive path decide, exactly like the phone's turn
+        // gear-audited: the message is the eval case's own input; which gear it lands in is part of what is measured.
         List<ServerSentEvent<Object>> events = stream
             .streamMessage(user, conversation, SendMessageRequest.builder().content(message).build())
             .collectList().block(Duration.ofMinutes(6));
