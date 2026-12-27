@@ -166,6 +166,36 @@ class SportReadContractIT extends ApiIntegrationTest {
         });
     }
 
+    /** He named the watch's cycling something else: the same window is that session (mezo-r36n9.547). */
+    @Test
+    void testGetSportOverview_shouldNotOfferTheWorkoutAgain_whenItWasLoggedAsAnotherKind() {
+        RegisteredUser user = registerUser("Sport Other Kind");
+        LocalDate today = today();
+        var start = today.atTime(10, 0).atZone(zone()).toInstant();
+        wearable.createWorkout(user.id(), "hk-bike-1", today, "cycling", start, start.plusSeconds(45 * 60));
+        assertThat(overview(user).getTonight().getMoment()).isEqualTo(SportTonight.MomentEnum.RECORDED);
+
+        SportSessionEntity log = train.createSportSessionAt(user.id(), today, "10:00", 45);
+        log.setSport("walking");
+        sportSessions.saveAndFlush(log);
+
+        SportTonight t = overview(user).getTonight();
+        assertThat(t == null || t.getMoment() != SportTonight.MomentEnum.RECORDED).isTrue();
+    }
+
+    @Test
+    void testGetSportOverview_shouldNotCountAWalkAsThePlannedSport_whenOnlyVolleyballIsPlanned() {
+        RegisteredUser user = registerUser("Sport Walk Count");
+        LocalDate today = today();
+        train.createScheduleSlot(user.id(), dow(today), "18:00", 90, "training");
+        SportSessionEntity log = train.createSportSessionAt(user.id(), today, "10:00", 45);
+        log.setSport("walking");
+        sportSessions.saveAndFlush(log);
+
+        assertThat(overview(user).getWeekCount().getDone()).isZero();
+        assertThat(overview(user).getWeekCount().getPlanned()).isEqualTo(1);
+    }
+
     @Test
     void testGetSportOverview_shouldNotPreFill_whenOnlyAStrengthWorkoutExists() {
         RegisteredUser user = registerUser("Sport No Prefill");

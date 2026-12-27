@@ -78,6 +78,14 @@ struct MovementDetectorTests {
         #expect(open(run(at(17, 0), 20, hr: 118, steps: 100, kcal: 0))?.kcal == nil)
     }
 
+    /// What the server accepts: 1–5000 kcal, at most 600 minutes. A refused answer would be lost for good.
+    @Test func theSavedNumbersStayWithinWhatTheServerTakes() {
+        let small = DetectedMovement(start: at(17, 0), end: at(17, 40), guess: .walking, kcal: 20)
+        #expect(small.kcal(for: 5) == nil && small.kcal(for: 40) == 20)
+        let long = DetectedMovement(start: at(6, 0), end: at(18, 0), guess: .hike, kcal: 6000)
+        #expect(long.loggedMinutes == 600 && long.kcal(for: 720) == 5000)
+    }
+
     // MARK: - When it stays silent
 
     @Test func itWaitsTwentyMinutesAfterTheEnd() {
@@ -199,6 +207,17 @@ struct MovementStoreTests {
         let restarted = make(now: at(21, 0))
         await restarted.refresh(ready)
         #expect(restarted.movement == nil)
+    }
+
+    @Test func aRefreshCutOffMidwayKeepsTheQuestion() async {
+        walk()
+        let store = make()
+        await store.refresh(ready)
+        health.fails = true
+        let cut = Task { await store.refresh(ready) }
+        cut.cancel()
+        await cut.value
+        #expect(store.movement != nil)
     }
 
     @Test func undoBringsItBack() async throws {

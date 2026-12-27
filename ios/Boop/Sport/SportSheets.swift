@@ -41,7 +41,7 @@ struct SportLogSheet: View {
         tonight = nil; self.saved = saved; editing = nil; update = nil; remove = nil
         self.detected = detected
         _kind = State(initialValue: detected.guess)
-        _minutes = State(initialValue: detected.minutes)
+        _minutes = State(initialValue: detected.loggedMinutes)
         _startedAt = State(initialValue: detected.start)
         _rpe = State(initialValue: DetectedMovement.effort(for: detected.guess))
     }

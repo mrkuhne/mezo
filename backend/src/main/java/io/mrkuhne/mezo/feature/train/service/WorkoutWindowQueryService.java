@@ -461,12 +461,16 @@ public class WorkoutWindowQueryService {
         long runsAsSport = 0;
         for (SportSessionEntity session : byTimeNullsLast(daySessions)) {
             PlannedSport plan = planFor(unmatchedSport, session);
-            if (plan == null && SportWorkoutKinds.isWalk(session.getSport())) {
-                continue; // its energy is in the day's burned kcal; it raises no food budget (mezo-r36n9.547)
-            }
             if (plan != null) {
                 unmatchedSport.remove(plan);
-            } else if ("running".equals(session.getSport())) {
+            }
+            if (SportWorkoutKinds.isWalk(session.getSport())) {
+                // It ticks a planned walk, but raises no food budget: its energy is in the day's burned kcal
+                // (mezo-r36n9.547).
+                plannedDone |= plan != null && !plan.oneOffEvent();
+                continue;
+            }
+            if (plan == null && "running".equals(session.getSport())) {
                 runsAsSport++;
             }
             if (plan != null && !plan.oneOffEvent()) {
@@ -509,6 +513,9 @@ public class WorkoutWindowQueryService {
                 replacedKcal += (int) Math.min(gymLeft, doneInstances.size() - plannedGymCount) * gymEach;
             }
             for (PlannedSport left : unmatchedSport) {
+                if (SportWorkoutKinds.isWalk(left.sport())) {
+                    continue; // a planned walk raises no budget either
+                }
                 int minutes = left.durationMin() != null ? left.durationMin() : props.gymDefaultMinutes();
                 pendingKcal += activityEnergyModel
                     .netKcal(left.sport(), null, minutes, restKcalPerHour.get()).orElse(0);

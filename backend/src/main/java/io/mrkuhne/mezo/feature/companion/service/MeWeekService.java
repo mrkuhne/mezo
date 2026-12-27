@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -93,7 +94,10 @@ public class MeWeekService {
                 WeightByDateSupport.latestWeightByDate(weightLogRepository, userId, start, end);
         Map<LocalDate, Long> gymCounts = countByDate(
                 workoutSessionRepository.findDoneInstancesBetween(userId, start, end), WorkoutSessionEntity::getDate);
-        Map<LocalDate, Long> sportCounts = countByDate(sportSessionsInWindow(userId, start, end), SportSessionEntity::getDate);
+        Map<LocalDate, Long> sportCounts = countByDate(
+                sportSessionsInWindow(userId, start, end).stream()
+                        .filter(s -> !SportWorkoutKinds.isWalk(s.getSport())).toList(), // a walk is no workout
+                SportSessionEntity::getDate);
         Map<LocalDate, Long> runCounts = countByDate(runSessionsInWindow(userId, start, end), RunSessionLogEntity::getDate);
         Map<LocalDate, Double> xpSeries = metricSeriesService.series(userId, MetricKey.DAILY_XP, start, end);
 

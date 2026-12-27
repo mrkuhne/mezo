@@ -240,16 +240,18 @@ struct PMaPage: View {
         return .live(0.5 + Double(min(load, 120) - rec) / 180)
     }
 
-    /// What makes a new look at the movements worth it: the day's brief, a finished sync, a return to the app, the switch.
+    /// What makes a new look at the movements worth it: the day's brief, a finished sync, a return to the app, the switch,
+    /// a sport or workout logged anywhere.
     private struct MovementKey: Equatable {
-        var on: Bool, active: Bool, syncing: Bool, day: String?, resting: Bool, pulses: [Int?]?
+        var on: Bool, active: Bool, syncing: Bool, day: String?, resting: Bool, pulses: [Int?]?, logged: Int, workouts: Int
     }
     private var movementKey: MovementKey {
         let day = morning?.brief?.day
         var syncing = false
         if case .running? = link?.sync.phase { syncing = true }
         return MovementKey(on: noticeMovement, active: scenePhase == .active, syncing: syncing, day: morning?.brief?.date,
-                           resting: day?.recovery != nil, pulses: day?.restingHrWeek)
+                           resting: day?.recovery != nil, pulses: day?.restingHrWeek,
+                           logged: ritmus?.sportTick ?? 0, workouts: ritmus?.edzesTick ?? 0)
     }
 
     /// Reads Health for a movement to ask about; never while kímélő mód is on, the switch is off or a sync is running.

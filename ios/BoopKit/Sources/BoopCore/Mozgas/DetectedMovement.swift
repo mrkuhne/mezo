@@ -17,9 +17,15 @@ public struct DetectedMovement: Equatable, Identifiable, Sendable {
 
     public var minutes: Int { max(1, Int((end.timeIntervalSince(start) / 60).rounded())) }
 
-    /// The measured energy, scaled to the length he sets: what the sheet says is what gets saved.
+    /// The length the sheet starts from: the server takes at most ten hours.
+    public var loggedMinutes: Int { min(minutes, 600) }
+
+    /// The measured energy, scaled to the length he sets: what the sheet says is what gets saved. Within what the server
+    /// takes (1…5000): a refused answer would be lost.
     public func kcal(for minutes: Int) -> Int? {
-        kcal.map { Int((Double($0) * Double(minutes) / Double(self.minutes) / 10).rounded()) * 10 }
+        guard let kcal else { return nil }
+        let scaled = Int((Double(kcal) * Double(minutes) / Double(self.minutes) / 10).rounded()) * 10
+        return scaled < 1 ? nil : min(scaled, 5000)
     }
 
     /// The effort the sheet suggests until he picks one.

@@ -247,6 +247,17 @@ struct SportStoreTests {
         #expect(sportMoment(store.week!) == .done)            // still shown until the server has it
     }
 
+    /// A walk is no volleyball: tonight's plan stays open (mezo-r36n9.547).
+    @Test func aQueuedWalkLeavesThePlannedSportOpen() async throws {
+        let stub = StubTransport()
+        stub.on("getSportOverview", .json(200, SportFixtures.week()))
+        let store = SportStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: ServerCache(directory: Self.tempDir()))
+        await store.load()
+        let before = store.week
+        store.noteLogged(SportSessionPayload(sport: "walking", date: "2026-11-25", time: "10:00", durationMinutes: 40, rpe: 3))
+        #expect(store.week == before)
+    }
+
     @Test func skipThenUndoReadsTheWeekAgain() async throws {
         let stub = StubTransport()
         stub.on("getSportOverview", .json(200, SportFixtures.week()))

@@ -1144,6 +1144,9 @@ databaseChangeLog:
       rollback:
         - sql:
             sql: >-
+              update sport_session set sport = 'other' where sport = 'walking';
+              update sport_schedule_slot set sport = 'other' where sport = 'walking';
+              update sport_event set sport = 'other' where sport = 'walking';
               alter table sport_session drop constraint ck_sport_session_sport;
               alter table sport_session add constraint ck_sport_session_sport check (sport in
               ('volleyball','cross','trx','bike','swim','football','basketball','tennis','hike','running','yoga','other'));

@@ -31,9 +31,6 @@ public class WorkoutReconciler {
     private static final String OTHER = "other";
     private static final Set<String> STRENGTH_LIKE_SPORTS = Set.of("cross", "trx");
 
-    /** The share of the longer interval two windows must share to be the same session regardless of kind. */
-    private static final double SAME_WINDOW_SHARE = 0.8;
-
     private final double minOverlapRatio;
     private final long maxStartGapMinutes;
 
@@ -80,12 +77,8 @@ public class WorkoutReconciler {
      * named an imported „strength” workout „Röplabda”. A session whose kind fits still wins over it.
      */
     private static boolean sameWindow(HealthWorkout w, LoggedSession s) {
-        if (s.kind() != LoggedSession.Kind.SPORT || s.end() == null) {
-            return false;
-        }
-        long longer = Math.max(Duration.between(w.start(), w.end()).toMillis(),
-            Duration.between(s.start(), s.end()).toMillis());
-        return overlapMillis(w, s) >= SAME_WINDOW_SHARE * longer;
+        return s.kind() == LoggedSession.Kind.SPORT && s.end() != null
+            && SportWorkoutKinds.sameWindow(w.start(), w.end(), s.start(), s.end());
     }
 
     private static long overlapMillis(HealthWorkout w, LoggedSession s) {

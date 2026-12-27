@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.train.service.sport;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -53,6 +55,20 @@ public final class SportWorkoutKinds {
      */
     public static boolean isWalk(String sport) {
         return WALKING.equalsIgnoreCase(sport);
+    }
+
+    /** The share of the longer interval two windows must share to be the same session regardless of kind. */
+    private static final double SAME_WINDOW_SHARE = 0.8;
+
+    /**
+     * True when a Health workout and a logged sport cover (nearly) the same time, so they are one session whatever each
+     * calls it (mezo-r36n9.547): he may have named a recorded „cycling" „Futás".
+     */
+    public static boolean sameWindow(Instant aStart, Instant aEnd, Instant bStart, Instant bEnd) {
+        long longer = Math.max(Duration.between(aStart, aEnd).toMillis(), Duration.between(bStart, bEnd).toMillis());
+        long shared = Duration.between(aStart.isAfter(bStart) ? aStart : bStart,
+            aEnd.isBefore(bEnd) ? aEnd : bEnd).toMillis();
+        return longer > 0 && shared >= SAME_WINDOW_SHARE * longer;
     }
 
     /** Single-kind sports a Health workout names unambiguously (cross / TRX share one Health type → not here). */

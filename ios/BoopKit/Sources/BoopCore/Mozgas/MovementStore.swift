@@ -86,7 +86,7 @@ public final class MovementStore {
             sleep = s.filter { $0.stage != .inBed && $0.stage != .awake && $0.end > $0.start }
                 .map { DateInterval(start: $0.start, end: $0.end) }
         }
-        guard mine == generation else { return }
+        guard mine == generation, !Task.isCancelled else { return }   // a cut-off read looks like an empty day
         movement = MovementDetector.open(minutes: minutes, body: context.body, blocks: known.blocks,
                                          busy: context.busy + known.untimed, sleep: sleep,
                                          answered: answers.intervals(now: now), now: now, calendar: calendar)
