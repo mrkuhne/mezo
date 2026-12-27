@@ -201,4 +201,10 @@ public protocol HealthReader: Sendable {
     /// The raw samples of one metric whose start lies in [from, to], oldest first. Heart rate and the quantity metrics
     /// only (anything else answers empty) — the watch snapshot's heart-rate mean and HRV median read from here.
     func readSamples(_ metric: HealthMetric, from: Date, to: Date) async throws -> [HealthSampleValue]
+    /// Steps, pulse and active energy minute by minute, oldest first; minutes without any reading are left out.
+    func movementMinutes(from: Date, to: Date) async throws -> [MovementMinute]
+}
+
+extension HealthReader {
+    public func movementMinutes(from: Date, to: Date) async throws -> [MovementMinute] { [] }
 }

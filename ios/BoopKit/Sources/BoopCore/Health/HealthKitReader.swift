@@ -181,6 +181,26 @@ public final class HealthKitReader: HealthReader, @unchecked Sendable {
         return out
     }
 
+    public func movementMinutes(from: Date, to: Date) async throws -> [MovementMinute] {
+        func read(_ id: HKQuantityTypeIdentifier, _ options: HKStatisticsOptions,
+                  _ value: @escaping (HKStatistics) -> Double?) async throws -> [Date: Double] {
+            let query = HKStatisticsCollectionQueryDescriptor(
+                predicate: .quantitySample(type: HKQuantityType(id), predicate: HKQuery.predicateForSamples(withStart: from, end: to)),
+                options: options, anchorDate: Calendar.current.startOfDay(for: from), intervalComponents: DateComponents(minute: 1))
+            var out: [Date: Double] = [:]
+            for s in try await query.result(for: store).statistics() { if let v = value(s) { out[s.startDate] = v } }
+            return out
+        }
+        let pm = Self.perMinute
+        async let s = read(.stepCount, .cumulativeSum) { $0.sumQuantity()?.doubleValue(for: .count()) }
+        async let h = read(.heartRate, .discreteAverage) { $0.averageQuantity()?.doubleValue(for: pm) }
+        async let k = read(.activeEnergyBurned, .cumulativeSum) { $0.sumQuantity()?.doubleValue(for: .kilocalorie()) }
+        let (steps, pulse, kcal) = try await (s, h, k)
+        return Set(steps.keys).union(pulse.keys).union(kcal.keys).sorted().map {
+            MovementMinute(start: $0, steps: steps[$0] ?? 0, hr: pulse[$0], kcal: kcal[$0] ?? 0)
+        }
+    }
+
     public func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? {
         guard !intervals.isEmpty else { return nil }
         let parts = intervals.map { HKQuery.predicateForSamples(withStart: $0.start, end: $0.end) }
@@ -234,6 +254,11 @@ public final class HealthKitReader: HealthReader, @unchecked Sendable {
         case .volleyball: "volleyball"
         case .highIntensityIntervalTraining: "highIntensityIntervalTraining"
         case .yoga: "yoga"
+        case .swimming: "swimming"
+        case .hiking: "hiking"
+        case .soccer: "soccer"
+        case .basketball: "basketball"
+        case .tennis: "tennis"
         default: "other"
         }
     }

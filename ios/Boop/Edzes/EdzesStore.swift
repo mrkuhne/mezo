@@ -422,6 +422,14 @@ final class EdzesStore {
         }
     }
 
+    /// When the workout on this phone was: the running one and the last finished one. The server may not know them yet, so
+    /// „Mozgást észleltem" never asks about that time. A workout nobody closed counts for four hours, not forever.
+    static func workoutSpans(in folder: URL?) -> [DateInterval] {
+        let running = readSession(folder).map { DateInterval(start: $0.startedAt, duration: 4 * 3600) }
+        let done = readFinished(folder).map { DateInterval(start: $0.session.startedAt, end: max($0.session.startedAt, $0.finishedAt)) }
+        return [running, done].compactMap { $0 }
+    }
+
     private static func readFinished(_ folder: URL?) -> FinishedWorkout? {
         guard let url = folder?.appendingPathComponent("workout-finished.json"),
               let data = try? Data(contentsOf: url) else { return nil }
