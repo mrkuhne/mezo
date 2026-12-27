@@ -414,6 +414,24 @@ final class OutboxTests {
         #expect(await box.pending.isEmpty)
     }
 
+    /// The food room reads right after its flush, so a send already on the wire must not hold it (a photo analysis
+    /// can take a minute). `flush` now waits for a running flush; the room asks through `flushUnlessBusy` instead.
+    /// The time limit only turns a wait behind the held send into a failure.
+    @Test(.timeLimit(.minutes(1))) func theFoodRoomsFlushNeverWaitsBehindASendOnTheWire() async throws {
+        let gate = StubGate()
+        let c = time
+        let box = Outbox(directory: dir, sender: GatedSender(gate), clock: { c.now }, calendar: budapest)
+        let food = FoodOutbox(outbox: box, directory: dir, calendar: budapest)
+        try await box.enqueue(item(.goal))
+        let running = Task { await box.flush() }
+        await gate.reached()                       // a send is on the wire and held there
+        await food.flushUnlessBusy()               // comes back although nothing has been answered yet
+        #expect(await box.pending.count == 1)
+        gate.open()
+        await running.value
+        #expect(await box.pending.isEmpty)
+    }
+
     /// A sender (or a delivery listener) that asks for a flush is inside the running one: it must not wait for it.
     @Test func aFlushAskedFromInsideAFlushReturns() async throws {
         final class Ref: @unchecked Sendable { var box: Outbox? }

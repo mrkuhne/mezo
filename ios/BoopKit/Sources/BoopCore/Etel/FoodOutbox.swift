@@ -133,6 +133,18 @@ public struct FoodOutbox: Sendable {
 
     public func flush() async { await outbox.flush(ignoringBackoff: true) }
 
+    /// For a caller that reads right after: what waited goes out now, but a send already on the wire (a photo
+    /// analysis, a voice upload) must not hold it. A running flush is asked for one more pass in the background
+    /// and this returns at once; with nothing running it flushes and waits, as `flush()` does.
+    public func flushUnlessBusy() async {
+        if await outbox.isFlushing {
+            let outbox = outbox
+            Task { await outbox.flush(ignoringBackoff: true) }
+        } else {
+            await outbox.flush(ignoringBackoff: true)
+        }
+    }
+
     /// Every capture still in the owner's hands, oldest first: waiting, failed with its values, or ready for a tap.
     public func pendingDrafts() async -> [PendingDraft] {
         var cards: [UUID: PendingDraft] = [:]

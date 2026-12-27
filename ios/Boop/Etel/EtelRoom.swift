@@ -1358,8 +1358,9 @@ struct EtelRoom: View {
 
     private func reload() async {
         guard let food else { return }
-        // Pull to refresh is also "the net is here": what waited on the phone goes out now.
-        await ritmus?.food.flush()
+        // Pull to refresh is also "the net is here": what waited on the phone goes out now. A send already on the
+        // wire (a photo analysis can take a minute) must not hold the room back, so this never waits behind it.
+        await ritmus?.food.flushUnlessBusy()
         await store.refreshPending(ritmus?.food)
         await store.load(food: food, now: BoopClock.now())
         if store.recipesLoaded || tab == .receptek { await store.loadRecipes(food: food) }
