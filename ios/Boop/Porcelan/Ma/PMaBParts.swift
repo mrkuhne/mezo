@@ -26,8 +26,8 @@ private struct PMaDoorTile<Value: View>: View {
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        let pictures = HStack(spacing: 10) {
-            PCObject(icon, fallback: fallback, hue: hue, size: 44, plinth: false)
+        let pictures = HStack(spacing: 12) {
+            PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false)
             if let graphic { graphic }
         }
         let words = VStack(alignment: .leading, spacing: 4) {
@@ -36,7 +36,8 @@ private struct PMaDoorTile<Value: View>: View {
         }
         let mark = Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
         Button(action: onOpen) {
-            PCTile(padding: 14) {
+            // a roomy card: the words get air around them (owner, 2026-12-27)
+            PCTile {
                 Group {
                     if big {
                         // the largest text sizes: pictures on top, the words under them at full width
@@ -45,13 +46,14 @@ private struct PMaDoorTile<Value: View>: View {
                             words
                         }
                     } else {
-                        HStack(alignment: .center, spacing: 12) {
+                        HStack(alignment: .center, spacing: 14) {
                             pictures
                             words
                             Spacer(minLength: 0)
                             if done { mark }
                         }
                         .padding(.trailing, trailingRoom)
+                        .frame(minHeight: 72)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -105,14 +107,15 @@ struct PMaEgeszsegTile: View {
         // the ring stands right beside the heart; the line says in words what the ring counts
         let ring = summary.map { s in
             AnyView(PCDial(value: Double(s.normal), max: Double(max(s.checked, 1)), hue: s.normal >= s.checked ? .recovery : .load,
-                           size: 44, valueText: "", accessibilityName: "Egészség"))
+                           size: 64, valueText: "\(s.normal)/\(s.checked)", accessibilityName: "Egészség"))
         }
+        // the ring holds the count; the line names what is off, or says that nothing is
         let line = summary.map { s in
-            s.normal >= s.checked ? "Mind \([1, 5].contains(s.checked) ? "az" : "a") \(s.checked) mért értéked a szokásos sávodban"
-                                  : "\(s.checked) mért értékből \(s.normal) a szokásos sávodban"
+            s.off.isEmpty ? "Minden mért értéked a szokásos sávodban" : bodySummaryText(s).headline
         }
         PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",
-                    spoken: line.map { "Egészség. \($0)" } ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
+                    spoken: summary.flatMap { s in line.map { "Egészség. \(s.checked) mért értékből \(s.normal) a szokásos sávodban. \($0)" } }
+                        ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
                     graphic: ring, onOpen: onOpen) {
             if let line {
                 pmaValue(line)
@@ -161,7 +164,31 @@ struct PMaEgeszsegTile: View {
 
 // MARK: - Szokások
 
-/// The next habit to tick, with its round check at the end of the row. Counts, streaks and the week are in the room.
+/// A row of small beads: lit ones in the hue, a forgiven day as a ring, a missed one red, the rest a quiet groove.
+private struct PMaBeads: View {
+    enum Bead { case done, ring, missed, quiet }
+    let beads: [Bead]
+    var hue: PCHue
+    var size: CGFloat = 9
+    var body: some View {
+        HStack(spacing: size * 0.55) {
+            ForEach(Array(beads.enumerated()), id: \.offset) { _, b in
+                switch b {
+                case .done: Circle().fill(hue.strong).frame(width: size, height: size)
+                case .ring: Circle().strokeBorder(hue.strong, lineWidth: 1.5).frame(width: size, height: size)
+                case .missed: Circle().fill(PC.worse.opacity(0.55)).frame(width: size, height: size)
+                case .quiet: Circle().fill(PC.ink3.opacity(0.22)).frame(width: size, height: size)
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// The streak card of the chain this time of day belongs to (owner, 2026-12-27): the morning habits until the evening
+/// switch (18:00, or the evening reminder when that is earlier), then the evening ones. The ring counts done habits, the
+/// flame the days in a row, the beads the week; under them the next habit with its one tap. The other chain, the best
+/// streak and every habit are in the room.
 struct PMaSzokasokTile: View {
     let store: HabitStore
     let onOpenRoom: () -> Void
@@ -170,7 +197,7 @@ struct PMaSzokasokTile: View {
     var now: () -> Date = { Date() }
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// stills: `-pMaNapszak este` shows the row as it is in the evening
+    /// stills: `-pMaNapszak este` shows the card as it is in the evening
     private var moment: Date {
         #if DEBUG
         if UserDefaults.standard.string(forKey: "pMaNapszak") == "este" {
@@ -180,85 +207,151 @@ struct PMaSzokasokTile: View {
         return now()
     }
 
+    private func hue(_ h: SzHue) -> PCHue { h == .evening ? .sleep : .load }
+
     var body: some View {
         let chains = store.chains.filter(\.isActive)
-        let empty = chains.allSatisfy { $0.habits.isEmpty }
-        // the morning habits until the evening switch (18:00 or the evening reminder, whichever is earlier), then the
-        // evening ones: the row's name and its count follow the time of day (owner, 2026-12-27)
-        let lead = empty ? nil : HabitChains.active(chains, now: moment, eveningFrom: store.eveningLead)
-        let next = lead.flatMap { HabitChains.next(in: $0, after: store.lastTicked) }
-        let left = lead.map { $0.total - $0.done } ?? 0
-        let line: String = if empty {
-            "Építsd fel a reggeli láncod"
-        } else if let lead, lead.isComplete {
-            lead.hue.perfect
-        } else if next != nil {
-            "Még \(left) van hátra"
-        } else {
-            "Mostanra kész, \(left) később dől el"
+        if chains.allSatisfy({ $0.habits.isEmpty }) {
+            empty
+        } else if let lead = HabitChains.active(chains, now: moment, eveningFrom: store.eveningLead) {
+            filled(lead)
         }
-        let name = lead.map { $0.hue == .evening ? "Esti szokások" : "Reggeli szokások" } ?? "Szokások"
-        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: name,
-                    spoken: spoken(chains, empty: empty, lead: lead, next: next),
-                    hint: empty ? "Elindítja a lánc felépítését" : "Megnyitja a Szokások szobát",
-                    done: !empty && next == nil && lead?.isComplete == true,
-                    trailingRoom: empty || next != nil ? 52 : 0,
-                    onOpen: empty ? onOpenWizard : onOpenRoom) {
-            pmaValue(line)
-            if let next { pmaValue("Most jön: \(next.title)") }
-            if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
-            if let error = store.errorLine { pmaValue(error) }
-        }
-        .accessibilitySortPriority(1)
-        .overlay(alignment: typeSize.isAccessibilitySize ? .topTrailing : .trailing) {
-            corner(empty: empty, next: next).padding(12).accessibilitySortPriority(0)
-        }
-        .accessibilityElement(children: .contain)
-        .sensoryFeedback(.success, trigger: lead?.isComplete == true)
     }
 
-    @ViewBuilder private func corner(empty: Bool, next: SzHabitView?) -> some View {
-        if empty {
-            // quiet: the page's one filled button is the lead card's „Következik"
-            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
-        } else if let n = next {
-            if !n.derived {
-                Button { Task { await store.tick(n.key) } } label: {
-                    Circle().strokeBorder(PC.ink3, lineWidth: 2.5).frame(width: 34, height: 34)
-                        .frame(width: 48, height: 48).contentShape(Circle())
+    private func filled(_ c: SzChainView) -> some View {
+        PCTile {
+            VStack(alignment: .leading, spacing: 14) {
+                Button(action: onOpenRoom) { head(c).contentShape(Rectangle()) }
+                    .buttonStyle(PCPress())
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(spoken(c))
+                    .accessibilityHint("Megnyitja a Szokások szobát")
+                    .accessibilityAddTraits(.isButton)
+                if let n = HabitChains.next(in: c, after: store.lastTicked) {
+                    nextRow(n)
+                } else {
+                    stateRow(c)
                 }
-                .buttonStyle(PCPress())
-                .accessibilityLabel("\(n.title), \(n.accessibilityState)")
-                .accessibilityHint("Koppints a pipáláshoz")
-            } else if let target = SzLogTarget.of(metric: n.metric) {
-                PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", size: 48) {
-                    onOpenLog(target)
+                if let line = store.errorLine { pmaValue(line) }
+            }
+        }
+        .sensoryFeedback(.success, trigger: c.isComplete)
+    }
+
+    /// The clay icon, the ring of done habits, then the chain's name over its streak and week.
+    private func head(_ c: SzChainView) -> some View {
+        let h = hue(c.hue)
+        let days = c.streak?.streakDays ?? 0
+        let restart = days == 0 && (c.streak?.bestStreakDays ?? 0) > 0
+        let week = c.streak?.week.map(\.state) ?? []
+        let beads: [PMaBeads.Bead] = (week.count == 7 ? week : Array(repeating: SzWeekState.ahead, count: 7)).map {
+            switch $0 {
+            case .done: .done
+            case .forgiven: .ring
+            case .missed: .missed
+            case .skipped, .ahead: .quiet
+            }
+        }
+        let big = typeSize.isAccessibilitySize
+        let pictures = HStack(spacing: 12) {
+            PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false)
+            PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
+                   accessibilityName: c.title)
+        }
+        let streak = HStack(spacing: 5) {
+            PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))
+                .foregroundStyle(restart ? PC.ink3 : h.strong)
+            if !restart { Text("\(days)").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink) }
+        }
+        let words = VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Text(c.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
+            }
+            // the flame and the week: next to each other when they fit, else under each other
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
+                VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
+            }
+        }
+        return Group {
+            if big {
+                VStack(alignment: .leading, spacing: 10) { pictures; words }
+            } else {
+                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0) }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The next habit and its one tap: a tick for a habit he ticks, a plus for one that is recorded.
+    private func nextRow(_ n: SzHabitView) -> some View {
+        let big = typeSize.isAccessibilitySize
+        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+        let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
+        return PCWell(padding: 12) {
+            layout {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Most jön").font(PCFont.body).foregroundStyle(PC.ink2)
+                    Text(n.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? ""))
+                // quiet: the page's one filled button is the lead card's „Következik"
+                if !n.derived {
+                    PCRoundButton("checkmark", label: "Megvan, \(n.title), \(n.accessibilityState), koppints a pipáláshoz", size: 48) {
+                        Task { await store.tick(n.key) }
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                } else if let target = SzLogTarget.of(metric: n.metric) {
+                    PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", size: 48) {
+                        onOpenLog(target)
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
             }
         }
     }
 
-    private func spoken(_ chains: [SzChainView], empty: Bool, lead: SzChainView?, next: SzHabitView?) -> String {
-        if empty { return "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc." }
-        var parts = [lead.map { $0.hue == .evening ? "Esti szokások" : "Reggeli szokások" } ?? "Szokások"]
-        if let lead, next != nil { parts.append("Még \(lead.total - lead.done) van hátra") }
-        if let next {
-            let sub = (next.anchorCopy?.isEmpty == false ? next.anchorCopy : nil) ?? next.sourceLine
-            parts.append("Most jön: \(next.title)" + (sub.map { ", \($0)" } ?? ""))
-        } else if let lead, lead.isComplete {
-            let cheer = lead.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
-            parts.append("\(lead.hue.perfect). Ünneplésül: \(cheer)")
-        } else {
-            parts.append("Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból")
+    /// Nothing to tap now: the chain is whole, or what is left decides itself later.
+    private func stateRow(_ c: SzChainView) -> some View {
+        let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
+        return PCWell(padding: 12) {
+            HStack(spacing: 12) {
+                PCGlyphSeat(c.isComplete ? "checkmark" : "hourglass", hue: hue(c.hue), size: 36)
+                Text(c.isComplete ? c.hue.perfect : "Mostanra kész").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
         }
-        for c in chains {
-            let days = c.streak?.streakDays ?? 0
-            var chain = "\(c.title): \(c.done) kész, összesen \(c.total), " + (days == 0 ? "még nincs sorozat" : "\(days) napos sorozat")
-            if c.streak?.forgivenThisWeek == true { chain += ", egy kihagyást ezen a héten elengedtünk" }
-            parts.append(chain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(c.isComplete ? "\(c.hue.perfect). Ünneplésül: \(cheer)"
+                                         : "Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból.")
+    }
+
+    private var empty: some View {
+        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások",
+                    spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
+                    hint: "Elindítja a lánc felépítését", trailingRoom: 52, onOpen: onOpenWizard) {
+            pmaValue("Építsd fel a reggeli láncod")
+            if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
+            if let error = store.errorLine { pmaValue(error) }
         }
+        .accessibilitySortPriority(1)
+        .overlay(alignment: typeSize.isAccessibilitySize ? .topTrailing : .trailing) {
+            // quiet: the page's one filled button is the lead card's „Következik"
+            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
+                .padding(12).accessibilitySortPriority(0)
+        }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func spoken(_ c: SzChainView) -> String {
+        let days = c.streak?.streakDays ?? 0
+        var parts = ["\(c.title): \(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }
-        if let error = store.errorLine { parts.append(error) }
         return parts.joined(separator: ". ")
     }
 }
