@@ -21,57 +21,6 @@ struct RestEndSheet: View {
         porcelainFace.pcSheetStyle([.large]).environment(\.pcSkin, .edzes)
     }
 
-    private var classicFace: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: "Edzés · beállítások", title: "Pihenő vége", scene: "szunet") {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Mi szóljon, ha lezárt telefonnál lejár a pihenő?")
-                    .font(.subheadline).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                // One card holding both choices.
-                VKGlassCard(padding: 6) {
-                    VStack(spacing: 0) {
-                        card(.vibrate, "Rezgés és rövid hang", "Alapból ez. Némított telefonon csak rezeg.")
-                        Rectangle().fill(VK.hairline).frame(height: 1).padding(.horizontal, 12)
-                        card(.alarm, "Ébresztő", "Mint egy időzítő: egész képernyő, némításon is szól. Zsebben is észreveszed.")
-                    }
-                }
-                if denied {
-                    Text("Az ébresztő nincs engedélyezve — a Beállításokban kapcsolhatod be.")
-                        .font(.footnote).foregroundStyle(VK.terheles2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text("Ha nyitva van az edzés a képernyőn, nem szól semmi — ott látod a számlálót.")
-                    .font(.footnote).foregroundStyle(VK.ink2)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 4)
-            }
-        }
-        .vkSheetStyle([.large])
-    }
-
-    private func card(_ m: RestEndMode, _ title: String, _ sub: String) -> some View {
-        let on = mode == m
-        return Button { choose(m) } label: {
-            HStack(alignment: .top, spacing: 14) {
-                ZStack {
-                    Circle().strokeBorder(on ? VK.terheles : VK.ink3, lineWidth: 2).frame(width: 28, height: 28)
-                    if on { Circle().fill(VK.terheles).frame(width: 14, height: 14) }
-                }
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline).foregroundStyle(VK.ink)
-                    Text(sub).font(.subheadline).foregroundStyle(VK.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .frameProbe("restend.\(title)")
-    }
-
     func choose(_ m: RestEndMode) {
         guard m != mode else { return }
         guard m == .alarm else { denied = false; commit(.vibrate); return }

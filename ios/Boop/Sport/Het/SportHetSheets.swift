@@ -31,46 +31,6 @@ struct SportSlotSheet: View {
         porcelain
     }
 
-    private var classic: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: isNew ? "Új rendszeres alkalom" : "Rendszeres alkalom",
-                     title: isNew ? "Mikor sportolsz?" : sportSlotTitle(slot), scene: TrainScene.sport(SportKind(wire: slot.sport), label: slot.sport)) {
-            SportKindCard(title: "Milyen sport?", selected: SportKind(wire: slot.sport)) { slot.sport = $0.rawValue }
-            SportFormCard("Melyik nap?") {
-                HStack(spacing: 6) {
-                    ForEach(0..<7, id: \.self) { d in
-                        SportDayTile(text: sportDayTiles[d], on: d == slot.dayOfWeek, label: sportDayNames[d]) { slot.dayOfWeek = d }
-                    }
-                }
-            }
-            timeRows
-            SportFormCard("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { slot.isMatch }, set: { slot.kind = $0 ? "match" : "training" })) }
-            SportTextCard(title: "Hol?", prompt: "például: Sportcsarnok", text: $place)
-            let effect = sportSlotEffect(edited, others: others, week: week)
-            SportEffectCard(text: effect.text, clash: effect.clash)
-            if let problem { SportProblemLine(text: problem) }
-            VKButton(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : isNew ? "Felveszem" : "Mentés") {
-                Task { await run { try await save(edited) } }
-            }
-            .disabled(busy)
-            .padding(.top, 4)
-            if !isNew {
-                SportDestructiveLine(title: "Alkalom törlése") { Task { await run { try await delete(slot) } } }
-                    .disabled(busy)
-            }
-        }
-        #if DEBUG
-        // Simulator review: `-sportAutoSave YES` presses the save button once (with `-sportSaveFail YES`: the failed state).
-        .task { if UserDefaults.standard.bool(forKey: "sportAutoSave") { await run { try await save(edited) } } }
-        #endif
-    }
-
-    @ViewBuilder private var timeRows: some View {
-        SportStepperCard(label: "Kezdés", value: slot.time, less: "Korábban", more: "Később",
-                         down: { slot.time = sportShiftTime(slot.time, by: -15) }, up: { slot.time = sportShiftTime(slot.time, by: 15) })
-        SportStepperCard(label: "Hossz", value: sportLength(slot.durationMin), less: "Rövidebb", more: "Hosszabb",
-                         down: { slot.durationMin = max(15, slot.durationMin - 15) }, up: { slot.durationMin = min(360, slot.durationMin + 15) })
-    }
-
     func run(_ op: () async throws -> Void) async {
         busy = true
         defer { busy = false }
@@ -108,56 +68,6 @@ struct SportEventSheet: View {
         porcelain
     }
 
-    private var classic: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: existing == nil ? "Új esemény" : "Egyszeri esemény",
-                     title: existing.map(sportEventTitle) ?? "Mikor lesz?", scene: "naptar") {
-            if let e = existing { shown(e) } else { form }
-            if let problem { SportProblemLine(text: problem) }
-            if let e = existing {
-                SportDestructiveLine(title: busy ? "Törlöm…" : problem != nil ? "Újra próbálom a törlést" : "Esemény törlése") {
-                    Task { await run { try await delete(e) } }
-                }
-                .disabled(busy)
-            } else {
-                VKButton(busy ? "Mentem…" : problem != nil ? "Újra próbálom" : "Felveszem") {
-                    var d = draft
-                    d.location = place
-                    Task { await run { try await create(d) } }
-                }
-                .disabled(busy)
-                .padding(.top, 4)
-            }
-        }
-    }
-
-    private func shown(_ e: SportEvent) -> some View {
-        VKTintCard(hue: sportBlue, padding: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text("\(sportEventDateLabel(e.date)) · \(sportEventLine(e))").font(.body).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(sportEventEffect).font(.subheadline).foregroundStyle(sportBlueLight).fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    @ViewBuilder private var form: some View {
-        SportKindCard(title: "Milyen sport?", selected: SportKind(wire: draft.sport)) { draft.sport = $0.rawValue }
-        SportStepperCard(label: "Melyik nap?", value: sportEventDateLabel(draft.date), less: "Egy nappal korábban", more: "Egy nappal később",
-                         down: { if draft.date > today { draft.date = sportAddDays(draft.date, -1) } },
-                         up: { if draft.date < sportAddDays(today, 365) { draft.date = sportAddDays(draft.date, 1) } })
-        timeRows
-        SportFormCard("Edzés vagy meccs?") { SportMatchToggle(match: Binding(get: { draft.kind == "match" }, set: { draft.kind = $0 ? "match" : "training" })) }
-        SportTextCard(title: "Hol?", prompt: "például: Sportcsarnok", text: $place)
-        SportEffectCard(text: "\(sportEventDateLabel(draft.date).prefix(1).uppercased() + sportEventDateLabel(draft.date).dropFirst()) \(draft.time)-kor \(draft.sportKind.name.lowercased()), \(sportLength(draft.durationMin)). \(sportEventEffect)")
-    }
-
-    @ViewBuilder private var timeRows: some View {
-        SportStepperCard(label: "Kezdés", value: draft.time, less: "Korábban", more: "Később",
-                         down: { draft.time = sportShiftTime(draft.time, by: -15) }, up: { draft.time = sportShiftTime(draft.time, by: 15) })
-        SportStepperCard(label: "Hossz", value: sportLength(draft.durationMin), less: "Rövidebb", more: "Hosszabb",
-                         down: { draft.durationMin = max(15, draft.durationMin - 15) }, up: { draft.durationMin = min(360, draft.durationMin + 15) })
-    }
-
     func run(_ op: () async throws -> Void) async {
         busy = true
         defer { busy = false }
@@ -177,30 +87,3 @@ func sportSaveProblem(_ error: Error) -> String {
         : "Most nem sikerült elmenteni. Amit beírtál, itt marad; próbáld újra."
 }
 
-// MARK: - Shared form bits
-
-private struct SportDayTile: View {
-    let text: String
-    let on: Bool
-    let label: String
-    let action: () -> Void
-    var body: some View {
-        Button(action: action) {
-            Text(text).font(.subheadline.weight(on ? .bold : .regular))
-                .foregroundStyle(on ? VK.ground : VK.ink)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(on ? VK.fg : VK.fg.opacity(0.08)))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-        .accessibilityAddTraits(on ? .isSelected : [])
-    }
-}
-
-private struct SportMatchToggle: View {
-    @Binding var match: Bool
-    var body: some View {
-        VKSegments(["Edzés", "Meccs"], selected: Binding(get: { match ? "Meccs" : "Edzés" }, set: { match = $0 == "Meccs" }))
-    }
-}

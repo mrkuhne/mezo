@@ -64,13 +64,6 @@ func kimeloBanner(reason: String, day: Int) -> String {
     return r.isEmpty ? "Kímélő mód · \(day). nap" : "Kímélő mód · \(day). nap · \(r)"
 }
 
-/// The Nap sky for the mood: kímélő's calm outranks the evening's dusk (the Pulzus sky); nil = the selected orb's own.
-func maiSky(evening: Bool, recovery: Bool) -> NKSky? {
-    if recovery { return .calm }
-    if evening { return .hue(.pulzus) }
-    return nil
-}
-
 /// The bedtime the reminder counts back from: the brief's target; in kímélő mód without one, the early 22:00 the path shows.
 /// What re-runs the bedtime reminder's refresh: the target, and its on/off and lead from the built-in settings — a change on
 /// the Emlékeztetők page (a full-screen cover over Ma) re-arms or cancels it at once.

@@ -53,7 +53,6 @@ struct ReviewLine: Identifiable, Equatable {
         if !isMatched { return .unmatched }
         return line.state == .confirm || line.amountDoubt || line.needsReview || line.confidence <= Self.doubtful ? .lowConfidence : .none
     }
-    var isMarked: Bool { mark != .none }
     /// A row with a food but no amount: nothing was stated, and the server refuses a zero. It must be typed.
     var needsAmount: Bool { isMatched && !(line.amount > 0) }
     /// A doubtful row that nobody has looked at yet, or one still without an amount — the only kinds that hold the save back.
@@ -99,8 +98,6 @@ struct RecipeReview: Equatable {
 
     // MARK: what the screen shows
 
-    /// Rows carrying a mark (doubtful or unmatched), whatever the owner decided about them.
-    var markedCount: Int { lines.filter { $0.isMarked && !$0.removed }.count }
     /// Rows still waiting for the owner's look — what the header counts; it reaches zero as he goes. An unmatched row
     /// needs no look (it is left out and says so).
     var toReviewCount: Int { pendingConfirmation.count }
@@ -654,107 +651,9 @@ struct RecipeImportSheet: View {
         PRecipeImport(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog)
     }
 
-    private var napkelte: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: model.eyebrow, title: title, scene: "recept") {
-            switch model.stage {
-            case .input: input
-            case .working: working
-            case .review: ReviewBody(model: model, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog)
-            case .empty:
-                notice("Nem találtam ebben receptet.", "Nem hozzávalók és lépések vannak rajta, vagy nem tudtam elolvasni. Próbálj másik oldalt, másold be a szöveget, vagy fotózd le.",
-                       action: "Másik forrás") { model.back() }
-            case .failed(let line):
-                notice("Nem sikerült beolvasni.", line, action: "Vissza") { model.back() }
-            }
-        }
-        .reviewFoodForm(model, profile: profile)
-        .scrollDismissesKeyboard(.interactively)
-        .mealPhotoLibrary(isPresented: $showLibrary) { data in
-            guard let data, let jpeg = MealPhoto.jpeg(from: data) else { return }
-            Task { await model.read(.photo(jpeg)) }
-        }
-        .fullScreenCover(isPresented: $showCamera) {
-            CameraPicker(onPick: { data in
-                showCamera = false
-                if let jpeg = MealPhoto.jpeg(from: data) { Task { await model.read(.photo(jpeg)) } }
-            }, onCancel: { showCamera = false }).ignoresSafeArea()
-        }
-        #if DEBUG
-        .task {
-            // `-etelImportRun YES`: read the sample link straight away (the preview server answers a draft).
-            guard UserDefaults.standard.bool(forKey: "etelImportRun"), model.stage == .input else { return }
-            model.link = "https://pelda.hu/gorog-csirkesalata"
-            await model.read()
-        }
-        #endif
-        .onAppear { if model.mode == .photo, model.stage == .input { if PhotoCapture.cameraAvailable { showCamera = true } else { showLibrary = true } } }
-    }
-
     private var title: String {
         if let r = model.review, model.stage == .review { return r.name.isEmpty ? "Új recept" : r.name }
         return model.mode == .photo ? "Lefotózom a receptet" : "Új recept"
     }
 
-    // MARK: input
-
-    @ViewBuilder private var input: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 8) {
-                modeChip("Link", .link); modeChip("Szöveg", .text); modeChip("Fotó", .photo)
-            }
-            switch model.mode {
-            case .link:
-                HStack(spacing: 10) {
-                    NKGlyph("link-deep", VK.fg.opacity(0.6), size: 16)
-                    TextField("", text: $model.link, prompt: Text("https://…").foregroundStyle(VK.fg.opacity(0.7)))
-                        .nkFont(14).foregroundStyle(VK.fg).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                        .focused($typing).submitLabel(.go).onSubmit { Task { await model.read() } }
-                        .accessibilityLabel("A receptoldal címe")
-                }
-                .padding(.horizontal, 16).frame(minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.08)))
-                Text("Ha az oldal gépileg olvasható receptet ad, azt veszem át; ha nem, Boop elolvassa az oldalt. Semmi nem mentődik, amíg nem mented.")
-                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
-                NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
-            case .text:
-                TextEditor(text: $model.pasted).scrollContentBackground(.hidden).focused($typing)
-                    .nkFont(14).foregroundStyle(VK.fg).frame(minHeight: 150).padding(10)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.08)))
-                    .accessibilityLabel("A recept szövege")
-                NKPill("Kiolvasom") { typing = false; Task { await model.read() } }.disabled(!model.canRead).opacity(model.canRead ? 1 : 0.4)
-            case .photo:
-                Text("Fotózz le egy könyvoldalt vagy egy képernyőt. A fotót csak elolvasom, nem őrzöm meg.")
-                    .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
-                if PhotoCapture.cameraAvailable { NKPill("Fotózok", glyph: "camera-ink") { showCamera = true } }
-                NKPill("Kiválasztok egyet", primary: !PhotoCapture.cameraAvailable) { showLibrary = true }
-            }
-        }
-        .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-    }
-
-    private func modeChip(_ label: String, _ mode: RecipeImportModel.Mode) -> some View {
-        let on = model.mode == mode
-        return Button { model.mode = mode } label: {
-            Text(label).nkFont(14, on ? .semibold : .regular).foregroundStyle(on ? NK.ground : VK.fg.opacity(0.85))
-                .padding(.horizontal, 15).padding(.vertical, 8).background(Capsule().fill(on ? VK.fg.opacity(0.95) : VK.fg.opacity(0.1)))
-        }
-        .buttonStyle(.plain).accessibilityAddTraits(on ? .isSelected : [])
-    }
-
-    private var working: some View {
-        HStack(spacing: 12) {
-            ProgressView().tint(VK.fg)
-            Text("Olvasom a receptet…").nkFont(15).foregroundStyle(VK.fg.opacity(0.8))
-        }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-        .accessibilityElement(children: .combine)
-    }
-
-    private func notice(_ head: String, _ body: String, action: String, onTap: @escaping () -> Void) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(head).nkFont(17, .medium).foregroundStyle(VK.fg)
-            Text(body).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
-            NKPill(action, primary: false, wide: false, action: onTap)
-        }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-    }
 }

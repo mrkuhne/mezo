@@ -46,15 +46,6 @@ struct ServingConfirmation: Equatable {
     var proteinG: Double { (facts.proteinG ?? 0) * factor }
     var carbsG: Double { (facts.carbsG ?? 0) * factor }
     var fatG: Double { (facts.fatG ?? 0) * factor }
-    /// "73 kcal · F 9 g · Sz 4 g · Zs 2 g" for the chosen amount; a macro the label does not give reads "nincs adat",
-    /// never a made-up zero.
-    var macroSummary: String {
-        func part(_ label: String, _ per: Double?) -> String {
-            per.map { "\(label) \(Int(($0 * factor).rounded())) g" } ?? "\(label) nincs adat"
-        }
-        let kcalPart = facts.kcal.map { "\(Int(($0 * factor).rounded())) kcal" } ?? "kcal nincs adat"
-        return [kcalPart, part("F", facts.proteinG), part("Sz", facts.carbsG), part("Zs", facts.fatG)].joined(separator: " · ")
-    }
 
     /// A product with no calorie figure at all cannot be counted; the line says so ("nézd át") instead of faking a zero.
     var hasNutrition: Bool { facts.kcal != nil }
@@ -111,64 +102,3 @@ func scanSensitivityLine(_ item: LookupItem, profile: SensitivityProfile?) -> St
     return lines.isEmpty ? nil : lines.joined(separator: " ")
 }
 
-struct ServingConfirm: View {
-    let onConfirm: (DraftItem) -> Void
-    let onBack: () -> Void
-    @State private var state: ServingConfirmation
-
-    init(facts: LookupItem, onConfirm: @escaping (DraftItem) -> Void, onBack: @escaping () -> Void) {
-        _state = State(initialValue: ServingConfirmation(facts: facts))
-        self.onConfirm = onConfirm; self.onBack = onBack
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            HStack(spacing: 12) {
-                NKThumb(image: nil, glyph: "bowl-cream", size: 44)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(state.facts.name).nkFont(15.5, .medium).foregroundStyle(VK.fg).lineLimit(2)
-                    if let brand = state.facts.brand, !brand.isEmpty { Text(brand).nkFont(12.5).foregroundStyle(.etelSoft) }
-                }
-                Spacer(minLength: 0)
-            }
-            VStack(alignment: .leading, spacing: 16) {
-                Picker("Mennyiség", selection: $state.mode) {
-                    ForEach(state.modes, id: \.self) { Text(state.label($0)).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                if state.mode == .grams {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("\(huAmount(state.grams)) \(state.facts.unit)").nkFont(32, .light).foregroundStyle(VK.fg)
-                            .minimumScaleFactor(0.6).lineLimit(1)
-                        Slider(value: $state.grams, in: 5...max(1000, state.grams), step: 5).tint(VK.fg.opacity(0.8))
-                            .accessibilityLabel("Mennyiség")
-                    }
-                } else {
-                    Text(state.mode == .basis ? "\(huAmount(state.facts.per)) \(state.facts.unit)" : state.servingNote)
-                        .nkFont(state.mode == .basis ? 32 : 18, .light).foregroundStyle(VK.fg)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                if state.hasNutrition {
-                    Text(state.macroSummary)
-                        .nkFont(13.5, design: .monospaced).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
-                } else {
-                    Text("Ehhez a termékhez nincs tápérték-adat, ezért a kalóriát nem tudom számolni — a vázlatban kézzel javíthatod.")
-                        .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).fixedSize(horizontal: false, vertical: true)
-                }
-                Text("A nyilvános adatbázis adagadata gyakran a teljes dobozra vonatkozik, ezért mindig megkérdezem.")
-                    .nkFont(12.5).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
-                Button { onConfirm(state.line()) } label: {
-                    Text("Hozzáadom").nkFont(16, .semibold).foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 50)
-                        .background(Capsule().fill(VK.fg.opacity(state.canConfirm ? 0.95 : 0.3)))
-                }
-                .buttonStyle(.plain).disabled(!state.canConfirm)
-            }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-            Button(action: onBack) {
-                Text("Vissza").nkFont(15).foregroundStyle(VK.fg.opacity(0.85)).frame(maxWidth: .infinity).frame(height: 46)
-                    .background(Capsule().fill(VK.fg.opacity(0.1)))
-            }
-            .buttonStyle(.plain)
-        }
-    }
-}

@@ -36,14 +36,3 @@ struct MezoPageHero<Content: View>: View {
     }
 }
 
-/// A hero's title: wraps between words, shrinks a little before it would break inside one, stops growing past the
-/// first accessibility size (spike glitch „Hypertrop / hy").
-struct MezoHeroTitle: View {
-    let text: String
-    var body: some View {
-        Text(text).font(.title.weight(.bold)).foregroundStyle(VK.ink)
-            .lineLimit(3).minimumScaleFactor(0.8)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-}

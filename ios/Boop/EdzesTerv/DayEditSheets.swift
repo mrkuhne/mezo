@@ -25,21 +25,6 @@ final class DayEditUI {
     func structuralEdit(day: Int) { if deleted?.day == day { deleted = nil } }
 }
 
-/// While a ⋯ menu is open, a tap here closes it instead of acting.
-struct DayEditMenuBackdrop: ViewModifier {
-    let ui: DayEditUI
-    var active = true
-    func body(content: Content) -> some View {
-        content.overlay {
-            if active, ui.menuRow != nil {
-                Color.clear.contentShape(Rectangle())
-                    .onTapGesture { withAnimation(.snappy(duration: 0.2)) { ui.menuRow = nil } }
-                    .accessibilityHidden(true)
-            }
-        }
-    }
-}
-
 enum DayEditSheet: Identifiable, Equatable {
     case settings(String)
     /// The small editors a row's ismétlés / tartalék cell opens (mezo-r36n9.138).
@@ -59,14 +44,6 @@ enum DayEditSheet: Identifiable, Equatable {
         }
     }
 
-    /// The small editors' fixed height; nil = a full-height sheet.
-    var compactHeight: CGFloat? {
-        switch self {
-        case .reps: 580
-        case .reserve: 520
-        default: nil
-        }
-    }
 }
 
 extension BlockDraft {
@@ -89,123 +66,6 @@ extension WireCatalogItem {
     var coarse: String { coarseMuscle(muscle ?? "") }
 
     func isOn(_ taken: Set<String>) -> Bool { taken.contains(id.lowercased()) || taken.contains(name.lowercased()) }
-}
-
-/// „ezen a héten…" style reserve: 0 is „bukásig".
-func dayEditReserve(_ n: Int) -> String { n == 0 ? "bukásig" : "\(n)" }
-
-// MARK: - The small editor of one value (mezo-r36n9.138)
-
-/// What a row's ismétlés or tartalék cell opens: the value big, its steppers (ismétlés 1–30 as min–max, min ≤ max;
-/// tartalék 0–4, 0 = bukásig), the own-value line with „Visszaállítom az edzésmódra" (only this field's key; the
-/// settings sheet keeps its reset-all) and „Kész". Every tap goes through the draft's edit API.
-struct DayEditValueSheet: View {
-    enum Field { case reps, reserve }
-
-    let model: BlockBuilderModel
-    let rowId: String
-    let field: Field
-    @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        if let draft = model.draft, let at = draft.locate(rowId) {
-            let row = draft.days[at.day].exercises[at.index]
-            let reps = field == .reps
-            let key = reps ? "repRange" : "targetRir"
-            let own = row.overrides.contains(key)
-            VKSheetFrame(tone: .terheles, eyebrow: reps ? "Ismétlés" : "Tartalék", title: row.name) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(reps ? "\(row.repMin)–\(row.repMax)" : "\(row.targetRIR)")
-                        .planFont(48, .medium).foregroundStyle(!reps && row.targetRIR == 0 ? PlanInk.warn : VK.fg)
-                        .contentTransition(.numericText())
-                    Text(reps ? "ismétlés" : (row.targetRIR == 0 ? "bukásig" : "tartalék"))
-                        .planFont(15).foregroundStyle(VK.ink2)
-                }
-                .frame(maxWidth: .infinity)
-                .accessibilityElement(children: .combine)
-                VStack(spacing: 0) {
-                    if reps {
-                        line("Legalább", "\(row.repMin)", label: "Legkevesebb ismétlés",
-                             down: { if row.repMin > 1 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin - 1, max: row.repMax) } } },
-                             up: { if row.repMin < 30 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin + 1, max: max(row.repMax, row.repMin + 1)) } } })
-                        Rectangle().fill(VK.fg.opacity(0.08)).frame(height: 0.5)
-                        line("Legfeljebb", "\(row.repMax)", label: "Legtöbb ismétlés",
-                             down: { if row.repMax > 1 { edit { $0.setRepRange(day: at.day, at: at.index, min: min(row.repMin, row.repMax - 1), max: row.repMax - 1) } } },
-                             up: { if row.repMax < 30 { edit { $0.setRepRange(day: at.day, at: at.index, min: row.repMin, max: row.repMax + 1) } } })
-                    } else {
-                        line("Tartalék ismétlés", "\(row.targetRIR)", label: "Tartalék",
-                             down: { if row.targetRIR > 0 { edit { $0.setReserve(day: at.day, at: at.index, row.targetRIR - 1) } } },
-                             up: { if row.targetRIR < 4 { edit { $0.setReserve(day: at.day, at: at.index, row.targetRIR + 1) } } })
-                        Text("0 = bukásig").planFont(12).foregroundStyle(VK.ink3)
-                            .frame(maxWidth: .infinity, alignment: .leading).padding(.bottom, 8)
-                    }
-                }
-                .padding(.horizontal, 14)
-                .background { VKGlass(radius: 18) }
-                if own {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .top, spacing: 6) {
-                            Circle().fill(PlanInk.accent).frame(width: 6, height: 6).padding(.top, 6)
-                            Text("Ezt te állítottad; az edzésmód nem írja felül.").planFont(13).foregroundStyle(VK.ink2)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Button { edit { $0.resetToStyle(day: at.day, at: at.index, key: key) } } label: {
-                            Text("Visszaállítom az edzésmódra").planFont(14, .semibold).foregroundStyle(VK.ink).underline()
-                                .frame(minHeight: 44).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
-                VKButton("Kész") { dismiss() }
-            }
-        }
-    }
-
-    private func edit(_ change: (inout BlockDraft) -> Void) {
-        guard var d = model.draft else { return }
-        change(&d)
-        withAnimation(reduceMotion ? nil : .snappy) { model.draft = d }
-    }
-
-    private func line(_ title: String, _ text: String, label: String, down: @escaping () -> Void, up: @escaping () -> Void) -> some View {
-        HStack {
-            Text(title).planFont(15, .medium).foregroundStyle(VK.ink2)
-            Spacer()
-            DayEditStepper(text: text, label: label, down: down, up: up)
-        }
-        .frame(minHeight: 60)
-    }
-}
-
-/// The builder's round stepper with any text in the middle.
-struct DayEditStepper: View {
-    let text: String
-    let label: String
-    let down: () -> Void
-    let up: () -> Void
-
-    var body: some View {
-        HStack(spacing: 8) {
-            round("−", down)
-            Text(text).planFont(19, .medium).foregroundStyle(VK.ink).lineLimit(1).fixedSize()
-                .frame(minWidth: 30).contentTransition(.numericText())
-            round("+", up)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(label): \(text)")
-        .accessibilityAdjustableAction { $0 == .increment ? up() : down() }
-    }
-
-    private func round(_ symbol: String, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(symbol).planFont(19, .medium).foregroundStyle(VK.ink2)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(VK.fg.opacity(0.11)))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-    }
 }
 
 // MARK: - Add and swap: the shared exercise finder (mezo-r36n9.372)

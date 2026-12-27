@@ -13,40 +13,6 @@ import BoopDesign
 enum WorkoutCardTone { case card, quiet, hero }
 
 extension View {
-    /// A card behind this group, `h` / `v` points past its frame — never a layout change.
-    /// Anything inside that had its own glass switches to `nkInnerCard` (no glass on glass).
-    func workoutCard(_ tone: WorkoutCardTone = .card, h: CGFloat = 10, v: CGFloat = 8, hue: Hue? = nil) -> some View {
-        background {
-            WorkoutCardShape(tone: tone, hue: hue)
-                .padding(.horizontal, -h).padding(.vertical, -v)
-                .accessibilityHidden(true)
-        }
-    }
-}
-
-private struct WorkoutCardShape: View {
-    let tone: WorkoutCardTone
-    let hue: Hue?
-
-    var body: some View {
-        let radius: CGFloat = tone == .hero ? 28 : 24
-        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        switch tone {
-        case .card, .hero:
-            // The kit's glass (`nkGlass`), with the hero's faint hue wash from the top.
-            shape.fill(VK.fg.opacity(0.07))
-                .overlay {
-                    if tone == .hero, let hue {
-                        shape.fill(LinearGradient(colors: [hue.glow.opacity(0.14), .clear],
-                                                  startPoint: .top, endPoint: .center))
-                    }
-                }
-                .overlay(shape.stroke(LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.03)],
-                                                     startPoint: .top, endPoint: .bottom), lineWidth: 1))
-        case .quiet:
-            shape.fill(VK.fg.opacity(0.035)).overlay(shape.stroke(VK.fg.opacity(0.07)))
-        }
-    }
 }
 
 // MARK: - The frame dump (DEBUG review only)

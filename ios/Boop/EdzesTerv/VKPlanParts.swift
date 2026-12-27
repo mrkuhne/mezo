@@ -76,23 +76,3 @@ struct PlanCard<Content: View>: View {
     }
 }
 
-/// The quiet „nothing here" line — replaces `NKNoFreshData`.
-struct PlanNoData: View {
-    let line: String
-    init(_ line: String) { self.line = line }
-    var body: some View {
-        Text(line).font(.footnote).foregroundStyle(VK.ink3)
-            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6)
-    }
-}
-
-/// A small sentence-case label above a group inside a sheet or card.
-struct PlanLabel: View {
-    let text: String
-    var color: Color = VK.ink2
-    init(_ text: String, color: Color = VK.ink2) { self.text = text; self.color = color }
-    var body: some View {
-        Text(text).font(.footnote.weight(.semibold)).foregroundStyle(color)
-            .accessibilityAddTraits(.isHeader)
-    }
-}

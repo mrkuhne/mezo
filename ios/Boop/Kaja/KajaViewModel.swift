@@ -234,11 +234,6 @@ struct KVModel {
         } else { nowHour = nil }
     }
 
-    var goalsMet: (Int, Int) {
-        let known = (goalsEnergy + goalsTarget + goalsLimit).compactMap(\.met)
-        return (known.filter { $0 }.count, known.count)
-    }
-
     /// The dial's one word.
     var dayWord: String? {
         guard let score, !locked else { return nil }

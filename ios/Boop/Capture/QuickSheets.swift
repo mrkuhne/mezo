@@ -33,36 +33,9 @@ func sleepHoursText(_ hours: Double) -> String {
     return "\(m / 60) ó \(m % 60) p"
 }
 
-/// The one button of a quick sheet, riding above the keyboard, with the sheet's problem line over it.
-struct QuickFoot: View {
-    let title: String
-    var busy = false
-    var disabled = false
-    var error: String?
-    let action: () -> Void
-
-    var body: some View {
-        VStack(spacing: 6) {
-            if let error {
-                Text(error).nkFont(13.5).foregroundStyle(VK.fg.opacity(0.8)).frame(maxWidth: .infinity, alignment: .leading)
-            }
-            NKPill(busy ? "Rögzítem…" : title, glyph: "plus-ink", action: action)
-                .disabled(busy || disabled)
-                .opacity(disabled ? 0.5 : 1)
-        }
-        .padding(.horizontal, 16).padding(.vertical, 10)
-        .background(NK.ground.opacity(0.92))
-    }
-}
-
 @MainActor private func quickHint(_ text: String) -> some View {
     Text(text).font(.footnote).foregroundStyle(VK.ink3).frame(maxWidth: .infinity, alignment: .leading)
         .fixedSize(horizontal: false, vertical: true).padding(.horizontal, 4)
-}
-
-@MainActor private func quickLabel(_ text: String) -> some View {
-    Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2).frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 4)
 }
 
 @MainActor private func quickProblem(_ text: String) -> some View {

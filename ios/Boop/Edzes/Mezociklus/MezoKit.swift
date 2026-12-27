@@ -8,22 +8,6 @@ import BoopDesign
 
 // MARK: - Graphics
 
-/// The weeks of a mezociklus as `NKBlockTimeline` reads them: past / current / future from where it stands.
-func mezoTimeline(_ m: MezoCard) -> [NKBlockWeek] {
-    m.loads.enumerated().map { i, load in
-        let w = i + 1
-        let state: NKBlockWeek.State = switch m.kind {
-        case .closed: .past
-        case .running: w < m.currentWeek ? .past : (w == m.currentWeek ? .current : .future)
-        case .paused:
-            w < (m.pausedWeek ?? m.currentWeek) ? .past : (w == (m.pausedWeek ?? m.currentWeek) ? .current : .future)
-        case .planned, .template: .future
-        }
-        let phase = m.phases.indices.contains(i) ? m.phases[i] : ""
-        return NKBlockWeek(week: w, load: load, phase: phase, state: state, isDeload: phase == "Pihenőhét")
-    }
-}
-
 /// The weeks as little bars — the shape of a mezociklus at a glance. A rest week is a dashed outline.
 struct MezoMiniCurve: View {
     let loads: [Double]
@@ -48,46 +32,9 @@ struct MezoMiniCurve: View {
     }
 }
 
-/// A ring for „how much of it got done". No value: an empty ring with a dash, never a made-up 0 %.
-struct MezoRing: View {
-    let value: Double?
-    let hue: Hue
-    let size: CGFloat
-
-    var body: some View {
-        // the app's one dial (owner 2026-12-07, `.288.16`): the share done on a 0–100 scale
-        let pct = value.map { Int((max(0, min(1, $0)) * 100).rounded()) }
-        VKDialRing(value: pct.map(Double.init), word: nil, hue: .terheles, state: pct == nil ? .nodata : .normal,
-                   size: size, endLabels: size >= 100, accessibilityName: "Teljesítés")
-        .frame(width: size, height: size)
-        .accessibilityElement()
-        .accessibilityLabel(value.map { "\(Int(($0 * 100).rounded())) százalék kész" } ?? "Nincs adat a teljesítésről")
-    }
-}
-
-struct MezoTag: View {
-    let text: String
-    var lit = false
-    let hue: Hue
-
-    var body: some View {
-        Text(text).font(.caption.weight(.semibold)).foregroundStyle(lit ? VK.onHue : VK.ink2).lineLimit(1)
-            .padding(.horizontal, 9).padding(.vertical, 4)
-            .background(Capsule().fill(lit ? AnyShapeStyle(VK.terheles) : AnyShapeStyle(VK.ink.opacity(0.1))))
-    }
-}
-
 /// The body-map heat of a card.
 func mezoHeat(_ m: MezoCard) -> [NKBodyHeat] {
     m.heat.map { NKBodyHeat(muscle: $0.key, level: $0.value) }.sorted { $0.muscle < $1.muscle }
-}
-
-/// The three most-worked muscle groups, sub-muscles folded into their group („hát", „bicepsz"), hottest first.
-func mezoTopGroups(_ m: MezoCard, limit: Int = 3) -> [(name: String, level: Double)] {
-    var groups: [String: Double] = [:]
-    for (key, level) in m.heat { groups[muscleName(key), default: 0] = max(groups[muscleName(key)] ?? 0, level) }
-    return groups.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value > $1.value }
-        .prefix(limit).map { (name: $0.key.prefix(1).uppercased() + $0.key.dropFirst(), level: $0.value) }
 }
 
 /// „6 hét · felső-alsó".

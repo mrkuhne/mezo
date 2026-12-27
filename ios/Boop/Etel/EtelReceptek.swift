@@ -10,12 +10,6 @@ import BoopCore
 
 // MARK: - The library
 
-/// The one line under a recipe's name: per serving, in full (owner, 2026-11-13: a row, never a card that cuts the numbers).
-func recipeRowFacts(_ r: Recipe) -> String {
-    let s = r.perServing
-    return "\(huInt(Int(s.kcal.rounded()))) kcal · \(Int(s.p.rounded())) g fehérje · \(r.servings) adag"
-}
-
 private func folded(_ text: String) -> String {
     text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "hu_HU"))
         .trimmingCharacters(in: .whitespacesAndNewlines)
@@ -44,28 +38,6 @@ func recipeBadges(_ r: Recipe, profile: SensitivityProfile?) -> [DraftBadge] {
     }
     return out
 }
-
-/// What the detail page says about the owner's allergen rules and this recipe, one sentence. An allergen the recipe's
-/// rollup does not carry is "nincs adat" — never "mentes". nil = the owner has no allergen rules.
-func recipeAllergenLine(_ r: Recipe, profile: SensitivityProfile?) -> String? {
-    guard let profile else { return nil }
-    let items = profile.items.filter(\.isStructured)
-    guard !items.isEmpty else { return nil }
-    var hits: [String] = [], silent: [String] = []
-    for item in items {
-        let key = item.key.lowercased()
-        switch r.allergens[key] {
-        case .contains?: hits.append("\(allergenName(key)): tartalmazza")
-        case .traces?: hits.append("\(allergenName(key)): nyomokban")
-        case .unknown?, nil: silent.append(allergenName(key))
-        }
-    }
-    var parts: [String] = []
-    if !hits.isEmpty { parts.append(hits.joined(separator: " · ")) }
-    if !silent.isEmpty { parts.append("\(silent.joined(separator: ", ")): nincs adat") }
-    return parts.joined(separator: " · ")
-}
-
 
 // MARK: - What the library is, in numbers
 
@@ -217,7 +189,6 @@ struct EtelReceptek: View {
 
     private var seasonId: String? { evad?.overview?.season.id }
     private var menuAllowed: Set<String> { evad?.menu.allowedIds ?? [] }
-
 
     /// A glass card: the small-caps head on the card, the block's own loading and failed states inside (as on Ma, Hét).
     private func card<C: View>(_ label: String, trailing: String? = nil, state: NKBlockState = .ready,
@@ -458,18 +429,6 @@ struct EtelReceptek: View {
         }
         // The flow row wraps to any width, so it must not decide which layout fits.
         .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
-    }
-}
-
-/// A sensitivity badge as a small capsule: the one thing on a row the owner must see before he eats it.
-struct RecipeBadgeView: View {
-    let badge: DraftBadge
-    var body: some View {
-        Text(badge.text).nkFont(10.5, .semibold)
-            .foregroundStyle(badge.tone == .stop ? NK.ground : VK.fg.opacity(0.9))
-            .padding(.horizontal, 8).padding(.vertical, 3).fixedSize(horizontal: false, vertical: true)
-            .background(Capsule().fill(badge.tone == .stop ? VK.fg.opacity(0.92) : VK.fg.opacity(badge.tone == .warn ? 0.22 : 0.1)))
-            .overlay(Capsule().stroke(VK.fg.opacity(badge.tone == .processed ? 0.35 : 0), lineWidth: 1))
     }
 }
 

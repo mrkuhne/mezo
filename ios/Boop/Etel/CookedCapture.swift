@@ -75,31 +75,6 @@ struct CookedCaptureSheet: View {
         #endif
     }
 
-    private var napkelte: some View {
-        NKSheetFrame(hue: .fuel, eyebrow: "EZT FŐZTEM", title: title, closable: !(capture.stage == .working || review?.saving == true), scene: "fozes") {
-            switch capture.stage {
-            case .input: input
-            case .working:
-                MealScanView(image: capture.photos.first.flatMap(UIImage.init(data:)), reduceMotion: reduceMotion,
-                             phrases: capture.photos.isEmpty
-                                ? ["Olvasom, amit mondtál…", "Összevetem a kamráddal…", "Kiszámolom a mennyiségeket…"]
-                                : ["Megnézem a képeket…", "Kiolvasom a hozzávalókat…", "Összevetem a kamráddal…"],
-                             footnote: "A fotókat csak elolvasom, nem őrzöm meg. Semmi nem mentődik, amíg át nem nézted.")
-            case .review:
-                if let review {
-                    backLink
-                    ReviewBody(model: review, profile: profile, onSaved: onSaved, onSavedLog: onSavedLog)
-                }
-            case .empty:
-                notice("Ebből nem tudtam hozzávalókat kiolvasni.",
-                       "Írd le egyszerűbben, mit és mennyit használtál — például: „fél kiló csirkemell, 30 deka rizs” —, vagy fotózd le a csomagolást.",
-                       action: "Újra próbálom")
-            case .failed(let line):
-                notice("Nem sikerült elolvasni.", line, action: "Vissza")
-            }
-        }
-    }
-
     private func add(_ data: Data) async {
         guard let jpeg = await Task.detached(operation: { MealPhoto.jpeg(from: data) }).value else { return }
         capture.addPhoto(jpeg)
@@ -233,24 +208,4 @@ struct CookedCaptureSheet: View {
         }
     }
 
-    private var backLink: some View {
-        Button { capture.back(); review = nil } label: {
-            HStack(spacing: 6) { Image(systemName: "chevron.left"); Text("Vissza a leíráshoz") }
-                .nkFont(14).foregroundStyle(VK.fg.opacity(0.8)).frame(minHeight: 40)
-        }
-        .buttonStyle(.plain).frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private func notice(_ head: String, _ body: String, action: String) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(head).nkFont(19, design: .serif).foregroundStyle(VK.fg).fixedSize(horizontal: false, vertical: true)
-            Text(body).nkFont(14).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
-            NKFlowRow(spacing: 6, rowSpacing: 6) {
-                if !capture.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { EtelPill(text: "a szöveged megmaradt", tone: .plain) }
-                if !capture.photos.isEmpty { EtelPill(text: "\(capture.photos.count) fotó megmaradt", tone: .plain) }
-            }
-            EtelSecondaryButton(title: action) { capture.back() }
-        }
-        .padding(20).frame(maxWidth: .infinity, alignment: .leading).nkGlass()
-    }
 }

@@ -10,7 +10,6 @@ import BoopDesign
 let planHue = Hue.mozgas
 /// Still read by the Mezociklus and Éves terv pages outside this step; same colours as `PlanInk`.
 let planWarn = VK.terheles2
-let planGood = VK.better
 
 /// The ground behind a full-screen page: the dark ground with a faint training glow at the top.
 struct PlanSky: View {
@@ -33,29 +32,6 @@ struct PlanCloseButton: View {
     }
 }
 
-struct PlanPill: View {
-    let text: String
-    var mono = false
-    var color: Color = VK.ink2
-    var mark: PlanMark.Kind? = nil
-    init(_ text: String, mono: Bool = false, color: Color = VK.ink2, mark: PlanMark.Kind? = nil) {
-        self.text = text; self.mono = mono; self.color = color; self.mark = mark
-    }
-
-    var body: some View {
-        HStack(spacing: 5) {
-            if let mark { PlanMark(mark, color: color, size: mono ? 12 : 14) }
-            Text(text)
-                .font(.footnote.weight(mono ? .semibold : .medium))
-                .foregroundStyle(color)
-                .lineLimit(1).fixedSize()
-        }
-        .padding(.horizontal, 10).padding(.vertical, 5)
-        .background(Capsule().fill(VK.fg.opacity(0.09)))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-    }
-}
-
 struct PlanTierPill: View {
     let tier: MuscleTier
     var body: some View {
@@ -72,102 +48,6 @@ func planTierColor(_ tier: MuscleTier) -> Color {
     case .emphasize: PlanInk.accent
     case .grow: VK.regen2
     case .maintain: VK.ink2
-    }
-}
-
-struct PlanSetStepper: View {
-    let value: Int
-    let name: String
-    let down: () -> Void
-    let up: () -> Void
-
-    var body: some View {
-        HStack(spacing: 10) {
-            round("−", "Egy sorozattal kevesebb", down)
-            Text("\(value)").planFont(21, .medium).foregroundStyle(VK.ink)
-                .frame(minWidth: 24).contentTransition(.numericText())
-            round("+", "Egy sorozattal több", up)
-        }
-        .sensoryFeedback(.impact(weight: .light), trigger: value)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(name), \(value) sorozat")
-        .accessibilityAdjustableAction { direction in
-            switch direction {
-            case .increment: up()
-            case .decrement: down()
-            @unknown default: break
-            }
-        }
-    }
-
-    private func round(_ symbol: String, _ label: String, _ action: @escaping () -> Void) -> some View {
-        Button { withAnimation(.snappy) { action() } } label: {
-            Text(symbol).planFont(19, .medium).foregroundStyle(VK.ink2)
-                .frame(width: 44, height: 44)
-                .background(Circle().fill(VK.fg.opacity(0.11)))
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(label)
-    }
-}
-
-/// A half dial: the whole scale as the track, the tier's band lit on it, his number as the bead.
-struct PlanArcGauge: View {
-    let value: Int
-    let band: WireBand
-    let inside: Bool
-
-    var body: some View {
-        let top = Double(max(band.limit, value) + 2)
-        GeometryReader { geo in
-            let radius = min(geo.size.width / 2 - 14, geo.size.height - 14)
-            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height - 4)
-            ZStack {
-                PlanArc(from: 0, to: 1, radius: radius, center: center)
-                    .stroke(VK.fg.opacity(0.09), style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                PlanArc(from: Double(band.low) / top, to: Double(band.high) / top, radius: radius, center: center)
-                    .stroke(LinearGradient(colors: [PlanInk.accent.opacity(0.55), PlanInk.accent], startPoint: .leading, endPoint: .trailing),
-                            style: StrokeStyle(lineWidth: 12, lineCap: .round))
-                    .shadow(color: PlanInk.accent.opacity(0.45), radius: 8)
-                Text("\(band.low)").planFont(10, .medium, design: .monospaced).foregroundStyle(VK.ink2)
-                    .position(point(Double(band.low) / top, radius + 20, center))
-                Text("\(band.high)").planFont(10, .medium, design: .monospaced).foregroundStyle(VK.ink2)
-                    .position(point(Double(band.high) / top, radius + 20, center))
-                Circle().fill(inside ? VK.fg : PlanInk.warn)
-                    .frame(width: 20, height: 20)
-                    .overlay(Circle().stroke(VK.ground.opacity(0.6), lineWidth: 3))
-                    .shadow(color: (inside ? VK.fg : PlanInk.warn).opacity(0.6), radius: 7)
-                    .position(point(Double(value) / top, radius, center))
-            }
-        }
-        .animation(.snappy(duration: 0.45), value: value)
-        .animation(.snappy(duration: 0.45), value: band)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Heti \(value) sorozat, a sáv \(band.low)–\(band.high)")
-    }
-
-    private func point(_ fraction: Double, _ radius: CGFloat, _ center: CGPoint) -> CGPoint {
-        let angle = Double.pi + Double.pi * max(0, min(1, fraction))
-        return CGPoint(x: center.x + radius * CGFloat(cos(angle)), y: center.y + radius * CGFloat(sin(angle)))
-    }
-}
-
-private struct PlanArc: Shape {
-    var from: Double
-    var to: Double
-    let radius: CGFloat
-    let center: CGPoint
-
-    var animatableData: AnimatablePair<Double, Double> {
-        get { AnimatablePair(from, to) }
-        set { from = newValue.first; to = newValue.second }
-    }
-
-    func path(in rect: CGRect) -> Path {
-        var path = Path()
-        path.addArc(center: center, radius: radius, startAngle: .degrees(180 + 180 * from), endAngle: .degrees(180 + 180 * to), clockwise: false)
-        return path
     }
 }
 
@@ -305,22 +185,6 @@ struct PlanMark: View {
     enum Kind {
         case sets, weight, reps, calendar, check, keep, spark, target, feather, shield, flame, drop, myo, partials, flag, timer
 
-        /// The mark a reason pill wears, by its reason code.
-        static func forReason(_ code: String) -> Kind {
-            switch code {
-            case "deficit_pace", "deficit_allowance", "joint_pain": .shield
-            case "felt_easy": .feather
-            case "reserve_left", "room_in_band", "top_of_rep_range", "above_band", "at_ceiling", "no_slot", "emphasis": .target
-            case "next_plate": .weight
-            case "grind", "too_much", "soreness", "soreness_cleared", "stalled": .flame
-            case "tier_maintain", "deload", "deload_restore": .keep
-            case "technique_week": .drop
-            case "challenge": .flag
-            case "sport_day": .calendar
-            case "ai_suggested", "tier_change": .spark
-            default: .check
-            }
-        }
     }
 
     /// The SF Symbol of a mark.

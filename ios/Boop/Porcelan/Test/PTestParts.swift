@@ -23,12 +23,6 @@ func ptMetricHue(_ id: String) -> PCHue {
     }
 }
 
-/// A status word as a soft capsule.
-struct PTStatusPill: View {
-    let status: TestStatus
-    var body: some View { PCStatusPill(status.text, hue: ptHue(status)) }
-}
-
 /// A status as a small tinted glyph — the colour and the shape carry it, the words go to VoiceOver.
 struct PTStatusIcon: View {
     let status: TestStatus

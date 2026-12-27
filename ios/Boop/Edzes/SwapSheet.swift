@@ -108,24 +108,6 @@ struct SwapSheet: View {
 
     // MARK: The two chips
 
-    @ViewBuilder private func chips(_ out: CatalogExercise) -> some View {
-        let edit = missingEdit(for: out)
-        let lacking = actions.gym().lacks(out)
-        let sore = discomfortPending ?? actions.discomforted(exerciseId)
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { chipButtons(out, edit: edit, lacking: lacking, sore: sore) }
-            VStack(alignment: .leading, spacing: 8) { chipButtons(out, edit: edit, lacking: lacking, sore: sore) }
-        }
-    }
-
-    @ViewBuilder private func chipButtons(_ out: CatalogExercise, edit: MissingEdit?, lacking: Bool, sore: Bool) -> some View {
-        // Bodyweight only: there is no kit to switch off.
-        if edit != nil || lacking {
-            chip("ehhez nincs eszközöm", on: lacking || asking != nil) { guarded { await toggleEquipment(out) } }
-        }
-        chip("nem esik jól", on: sore) { guarded { await toggleDiscomfort(!sore) } }
-    }
-
     /// One server conversation at a time; a tap while one runs is dropped.
     func guarded(_ work: @escaping @MainActor () async -> Void) {
         guard !busy else { return }
@@ -189,95 +171,6 @@ struct SwapSheet: View {
         await refresh()
     }
 
-    /// Without suggestions a chip would change nothing he can see (spec §6.2): disabled and dimmed then.
-    private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
-        let off = failed || swapping
-        return Button(action: action) {
-            Text(title).font(.footnote.weight(.medium)).lineLimit(1).minimumScaleFactor(0.8)
-                .foregroundStyle(on ? VK.ground : VK.fg)
-                .padding(.horizontal, 14).frame(minHeight: 38)
-                .background(Capsule().fill(on ? VK.fg : VK.fg.opacity(0.1)))
-                .overlay(Capsule().strokeBorder(VK.fg.opacity(on ? 0 : 0.18), lineWidth: 0.5))
-        }
-        .buttonStyle(.plain)
-        .disabled(off || busy)
-        .opacity(off ? 0.4 : 1)
-        .accessibilityAddTraits(on ? .isSelected : [])
-        .frameProbe("swap.chip.\(title)")
-    }
-
-    /// The exercise needs several portable kinds: which one is missing? The bench, which rarely is, comes last.
-    private func askPick(_ kinds: [EquipmentKind]) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Text("Melyik hiányzik a termedből?").font(.footnote).foregroundStyle(VK.ink2)
-            ForEach(kinds, id: \.self) { k in
-                Button {
-                    if let out = outRow { guarded { await apply(.kind(k), out) } }
-                } label: {
-                    HStack {
-                        Text(k.label).font(.subheadline).foregroundStyle(VK.ink)
-                        Spacer(minLength: 8)
-                        Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
-                            .foregroundStyle(VK.ink3)
-                    }
-                    .padding(.horizontal, 14).frame(minHeight: 44)
-                    .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
-                    .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                .buttonStyle(.plain)
-                .disabled(busy || failed)
-            }
-        }
-    }
-
-    /// The line and its *visszavonom* side by side; a long kind name („Húzódzkodó és tolódzkodó állvány") puts
-    /// the undo under the line instead of squeezing the sentence.
-    private func noteLine(_ text: String) -> some View {
-        let line = Text(text).font(.caption).foregroundStyle(VK.ink2)
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { line.fixedSize(); undoButton }
-            VStack(alignment: .leading, spacing: 2) {
-                line.fixedSize(horizontal: false, vertical: true)
-                undoButton
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    @ViewBuilder private var undoButton: some View {
-        if let undo {
-            Button("visszavonom") {
-                guarded {
-                    if let problem = await undo() {
-                        // Not undone: say so, and leave *visszavonom* to try again.
-                        note = problem
-                        return
-                    }
-                    note = nil; self.undo = nil
-                    await refresh()
-                }
-            }
-            .disabled(busy)
-            .buttonStyle(.plain).font(.system(size: 12, weight: .semibold))
-            .foregroundStyle(VK.ink).underline()
-            .frame(minHeight: 28)
-        }
-    }
-
-    /// „60 kg × 10"; a bodyweight set (no weight) is „12 ismétlés" — never „0 kg".
-    static func lastText(kg: Double?, reps: Int) -> String {
-        guard let kg else { return "\(reps) ismétlés" }
-        return "\(nkKg(kg)) × \(reps)"
-    }
-
-    static func typeName(_ t: ExerciseType) -> String {
-        switch t {
-        case .compound: "összetett"
-        case .isolation: "izolált"
-        case .plyo: "robbanékony"
-        }
-    }
-
     // MARK: Loading
 
     func refresh() async {
@@ -285,51 +178,3 @@ struct SwapSheet: View {
     }
 }
 
-// MARK: - Shared by every exercise picker (the player's swap, the builder's add and swap — mezo-r36n9.127)
-
-/// „hát · középső · összetett": the fine muscle (`SubMuscles`) and the movement type, under the exercise's name.
-func exerciseRoleLine(muscle: String, type: ExerciseType) -> String {
-    "\(SubMuscles.name(muscle).lowercased()) · \(SwapSheet.typeName(type))"
-}
-
-/// An AJÁNLOM card (approved spike `spike/boop-izomreszek`): the catalogue picture on the left (a quiet tile without
-/// one), the name, the sub-muscle line under it, the server's reason, the last top set.
-struct ExercisePickCard: View {
-    let name: String
-    let image: URL?
-    let role: String
-    let reason: String
-    let last: String?
-    let first: Bool
-    let hue: Hue
-    /// Replaces the last-top-set line (the block builder's coverage hint: „csütörtök · 3 × 10–15").
-    var footnote: String? = nil
-
-    var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            NKRemoteThumb(image, size: 44, corner: 12)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(name).font(.body.weight(.medium)).foregroundStyle(VK.ink).lineLimit(2).minimumScaleFactor(0.8)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(role).font(.caption).foregroundStyle(VK.ink2).lineLimit(1)
-                Text(reason).font(.subheadline).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true).padding(.top, 2)
-                if let footnote {
-                    Text(footnote).font(.caption.weight(.medium)).foregroundStyle(VK.terheles2)
-                } else if let last {
-                    Text("Legutóbb: \(last)").font(.caption.weight(.medium)).foregroundStyle(VK.terheles2)
-                } else {
-                    Text("Ezt még nem csináltad").font(.caption.weight(.medium)).foregroundStyle(VK.ink3)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(14)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(VK.fg.opacity(first ? 0.11 : 0.06)))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
-            .strokeBorder(VK.fg.opacity(first ? 0.22 : 0), lineWidth: 0.5))
-        .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .accessibilityElement(children: .combine)
-    }
-}

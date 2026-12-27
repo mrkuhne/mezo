@@ -65,32 +65,6 @@ struct EdzesFulCustomLayer: View {
         }
     }
 
-    private var classicFace: some View {
-        ZStack(alignment: .bottom) {
-            EdzesFulCustomPage(workouts: (workouts ?? []).map(EdzesFulBuild.customWorkout), onBack: onBack,
-                               onStart: { onStart($0.id) },
-                               onEdit: { w in editing = Editing(workout: workouts?.first { $0.id == w.id }) },
-                               onNew: { editing = Editing(workout: nil) })
-            if workouts == nil || problem != nil {
-                VStack(spacing: 10) {
-                    if let problem {
-                        Text(problem).font(.subheadline).foregroundStyle(VK.ink2).multilineTextAlignment(.center)
-                        Button("Újra") { Task { await load() } }.buttonStyle(.bordered).tint(VKHue.terheles.strong)
-                    } else {
-                        VKSkeleton("Töltöm az edzéseidet") {
-                            VStack(alignment: .leading, spacing: 12) { VKBone(160); VKBone(height: 12); VKBone(height: 46) }.vkShimmer()
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(20)
-                .background { VKGlass() }
-                .padding(.horizontal, 16)
-                .padding(.bottom, 240)
-            }
-        }
-    }
-
     func load() async {
         guard let plan else { problem = "A saját edzéseidet most nem érem el."; return }
         do { workouts = try await plan.customWorkouts(); problem = nil }
@@ -99,21 +73,3 @@ struct EdzesFulCustomLayer: View {
     }
 }
 
-/// A short confirmation at the bottom of a sub-page that fades by itself.
-struct EdzesFulToast: View {
-    @Binding var text: String?
-    var body: some View {
-        if let text {
-            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                .padding(.horizontal, 18).padding(.vertical, 12)
-                .background(Capsule().fill(VK.scrim(0.75)))
-                .padding(.bottom, 40)
-                .transition(.opacity)
-                .task(id: text) {
-                    try? await Task.sleep(for: .seconds(2.4))
-                    withAnimation { self.text = nil }
-                }
-                .accessibilityAddTraits(.isStaticText)
-        }
-    }
-}

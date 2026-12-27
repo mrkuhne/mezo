@@ -49,32 +49,6 @@ struct VKMezoHead<Trailing: View>: View {
     }
 }
 
-/// Cards swiped sideways, on the ground — a carousel is never inside a card.
-struct VKMezoCarousel<Item: Identifiable, Card: View>: View {
-    let items: [Item]
-    let height: CGFloat
-    let widthFraction: CGFloat
-    @ViewBuilder let card: (Item) -> Card
-
-    var body: some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 12) {
-                ForEach(items) { item in
-                    card(item)
-                        .containerRelativeFrame(.horizontal) { w, _ in max(140, (w - 32) * widthFraction) }
-                        .frame(height: height)
-                }
-            }
-            .scrollTargetLayout()
-            .padding(.horizontal, 16)
-        }
-        .scrollTargetBehavior(.viewAligned)
-        .scrollIndicators(.hidden)
-        // full-bleed: the page pads its content by 16, so the row pulls itself back out
-        .padding(.horizontal, -16)
-    }
-}
-
 /// A small colour key under a chart.
 struct VKMezoLegend: View {
     let items: [(Color, String)]

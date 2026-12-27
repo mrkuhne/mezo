@@ -5,12 +5,6 @@ import BoopDesign
 // ATLAS · Porcelán, the final and only look (owner 2026-12-18, #263; locked on 2026-12-27, #328): the five-tab shell.
 // Creative direction: docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md.
 
-/// The look as the app's screens ask it: always on since the Zárás lock; the old halves that still ask are removed
-/// area by area, and this name goes with the last of them.
-enum PorcelanLook {
-    static var on: Bool { PCLook.on }
-}
-
 /// The shell `ShellView` hosts.
 struct ShellFace: View {
     var body: some View {
@@ -458,9 +452,6 @@ struct PorcelanShell: View {
     }
     #endif
 }
-
-/// „Dec. 13., Vasárnap" — the header's date line on every page.
-func pcDateLine(_ date: Date) -> String { maHeadDate(date) }
 
 /// „yyyy-MM-dd" → a date at noon in the device's zone (nil for a malformed day).
 func pcDate(_ ymd: String) -> Date? {

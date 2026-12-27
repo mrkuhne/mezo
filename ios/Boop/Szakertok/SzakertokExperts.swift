@@ -118,16 +118,3 @@ extension SzExpertKey {
     }
 }
 
-/// The expert's small orb: its sky in a circle with its glossy object.
-struct SzExpertOrb: View {
-    let expert: SzExpertKey
-    let size: CGFloat
-    var body: some View {
-        Circle()
-            .fill(LinearGradient(colors: [expert.sky[2], expert.sky[6]], startPoint: .topTrailing, endPoint: .bottomLeading))
-            .overlay(Circle().strokeBorder(expert.light.opacity(0.35), lineWidth: 1))
-            .overlay(Image(expert.art).resizable().scaledToFit().frame(width: size * 0.66, height: size * 0.66))
-            .frame(width: size, height: size)
-            .accessibilityHidden(true)
-    }
-}

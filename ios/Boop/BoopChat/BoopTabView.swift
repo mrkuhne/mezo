@@ -2,59 +2,6 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// How one server chip reads in the "Boop látja · most" strip: a glyph, a headline and a quiet second line. Every word
-/// of the server's chip shows — the label always leads; a short value joins it in the headline ("Alvás 6ó 10p"), a
-/// phrase goes to the second line before the sub ("Naptár" / "még 2 esemény · következő 14:00").
-struct ChipFace: Equatable {
-    let glyph: String, title: String, sub: String
-
-    /// The new look's SF Symbol for the glyph (S6).
-    var symbol: String {
-        switch glyph {
-        case "moon-cream": "moon.fill"
-        case "ball-sun": "sportscourt.fill"
-        case "dumbbell-ink": "dumbbell.fill"
-        case "pen-sun": "checkmark.bubble.fill"
-        case "bowl-cream": "fork.knife"
-        case "star-sun": "star.fill"
-        case "clock-ink": "calendar"
-        default: "sparkles"
-        }
-    }
-
-    /// The chip's own hue (§12.2 tint + the drawn icon's colour): the score or area it is about.
-    var hue: Color {
-        switch glyph {
-        case "moon-cream": VK.alvas2
-        case "ball-sun", "dumbbell-ink": VK.terheles
-        case "bowl-cream": VKHue.kaja.strong
-        case "pen-sun": VK.regen
-        case "star-sun": VK.terheles2
-        default: VK.ink2
-        }
-    }
-
-    init(glyph: String, title: String, sub: String) { self.glyph = glyph; self.title = title; self.sub = sub }
-
-    init(_ chip: DayChip) {
-        glyph = switch chip.key {
-        case "sleep": "moon-cream"
-        case "session": chip.label.hasPrefix("Röpi") ? "ball-sun" : "dumbbell-ink"
-        case "checkins": "pen-sun"
-        case "fuel": "bowl-cream"
-        case "goal": "star-sun"
-        case "calendar": "clock-ink"
-        default: "spark-cream"
-        }
-        switch chip.key {
-        case "checkins", "goal", "calendar":
-            title = chip.label; sub = [chip.value, chip.sub].compactMap { $0 }.joined(separator: " · ")
-        default:
-            title = "\(chip.label) \(chip.value)"; sub = chip.sub ?? ""
-        }
-    }
-}
-
 /// Boop's chat (mezo-r36n9.18, "Az egy AI" slice 1, spike round 3): the day's own conversation by default, separate
 /// threads from the list, Napszem beside the conversation's name, answers streaming in word by word with what Boop
 /// looked up, remembered and knows about him, his reaction, suggested next questions above the composer, the answer
@@ -340,38 +287,6 @@ struct BoopTabView: View {
 
     // MARK: - Top bar
 
-    private var topBar: some View {
-        HStack(spacing: 8) {
-            if let onBack { round("chevron.left", "Vissza") { onBack() } }
-            round("line.3.horizontal", "Beszélgetések") {
-                withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true }
-            }
-            Spacer()
-            HStack(spacing: 9) {
-                VKBoopFace(size: 28, thinking: chat?.answering == true)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink).lineLimit(1)
-                    Text(subtitle).font(.caption2).foregroundStyle(VK.ink3).lineLimit(1)
-                }
-            }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
-            Spacer()
-            round("square.and.pencil", "Új beszélgetés") { chat?.newThread() }
-                .disabled(chat?.answering == true).opacity(chat?.answering == true ? 0.4 : 1)
-            if onBack != nil { Color.clear.frame(width: 44, height: 44) }
-        }
-        .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
-        // the conversation fades out under the bar instead of running into its buttons
-        .background {
-            LinearGradient(stops: [.init(color: VK.ground, location: 0), .init(color: VK.ground, location: 0.7),
-                                   .init(color: VK.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea(edges: .top)
-                .allowsHitTesting(false)
-        }
-    }
-
     private var porcelainTopBar: some View {
         PChatTopBar(title: title, thinking: chat?.answering == true, onBack: onBack.map { back in { back() } },
                     onThreads: { withAnimation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.9)) { drawer = true } },
@@ -383,16 +298,6 @@ struct BoopTabView: View {
         if chat.draftingThread { return "Új beszélgetés" }
         guard let t = chat.thread else { return "Ma" }
         return ChatStore2Title.shown(t)
-    }
-
-    private var subtitle: String { chat?.answering == true ? "Boop gondolkodik…" : ChatStore2Title.todayLong }
-
-    private func round(_ symbol: String, _ label: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            PCSymbol(symbol).font(.system(size: 16, weight: .semibold)).foregroundStyle(VK.fg)
-                .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
-        }
-        .buttonStyle(.plain).accessibilityLabel(label)
     }
 
     // MARK: - Empty
@@ -602,8 +507,7 @@ struct BoopTabView: View {
             if !m.photos.isEmpty {
                 HStack {
                     Spacer(minLength: 50)
-                    ChatBubblePhotos(ids: m.photos, cache: chat.photos, onOpen: { shown, i in viewer = PhotoViewing(photos: shown, index: i) },
-                                     porcelain: true)
+                    ChatBubblePhotos(ids: m.photos, cache: chat.photos, onOpen: { shown, i in viewer = PhotoViewing(photos: shown, index: i) })
                 }
             }
             if !m.text.isEmpty { PChatMine(text: m.text) }
@@ -740,7 +644,6 @@ enum ChatStore2Title {
         return f.string(from: Date())
     }
 }
-
 
 /// The photos open full screen, and which one.
 struct PhotoViewing: Identifiable {

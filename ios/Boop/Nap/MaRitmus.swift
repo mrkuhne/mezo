@@ -60,14 +60,6 @@ func ritmusTap(_ st: PathStation, day: DayLedger, now: Date, calendar: Calendar 
     return !st.done && slot == CheckInMoment.moment(at: now, calendar: calendar).slotId ? .open(.checkin) : nil
 }
 
-/// The hero pill with what the phone knows: once the current moment's check-in is on the phone, the Forma pill stops
-/// offering *Kitöltöm* at once (nil = *Boop elmondja*), without waiting for the brief to learn it.
-func heroAction(_ action: LensAction?, day: DayLedger?, now: Date, calendar: Calendar = .current) -> LensAction? {
-    guard let action, action.kind == .checkin, let day else { return action }
-    let current = CheckInMoment.moment(at: now, calendar: calendar).slotId
-    return day.checkIns.contains { $0.slot == current } ? nil : action
-}
-
 /// The day's check-ins among its three moments (the evening close's 20:00 is not one of them).
 func filledCount(_ day: DayLedger) -> Int {
     Set(day.checkIns.map(\.slot)).intersection(CheckInMoment.allCases.map(\.slotId)).count

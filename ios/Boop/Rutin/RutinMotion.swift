@@ -45,10 +45,6 @@ struct RutinPreviewRoot: View {
 }
 #endif
 
-// MARK: - Pages
-
-// MARK: - The wizard
-
 // MARK: - Motion kit
 
 /// A staggered entrance: rises and fades in, `order` × 70 ms after the page appears.
@@ -192,16 +188,6 @@ struct RTProgress: View {
 }
 
 // MARK: Shared bits
-
-struct RTCard<C: View>: View {
-    var tint: Color = VK.regen
-    @ViewBuilder var content: C
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) { content }
-            .padding(18).frame(maxWidth: .infinity, alignment: .leading)
-            .background { VKGlass() }.vkTint(tint, strength: 0.14)
-    }
-}
 
 struct RTPills: View {
     let items: [String]
@@ -518,55 +504,6 @@ struct RTGrowBar: View {
     }
 }
 
-struct RTFillLine: View {
-    let fraction: Double, color: Color, delay: Double
-    @State private var on = false
-    var body: some View {
-        GeometryReader { g in
-            ZStack(alignment: .leading) {
-                Capsule().fill(VK.track)
-                Capsule().fill(color).frame(width: on ? g.size.width * fraction : 0)
-            }
-        }
-        .frame(height: 6)
-        .onAppear { withAnimation(.spring(duration: 0.9).delay(delay)) { on = true } }
-    }
-}
-
-struct RTHopChip: View {
-    let text: String, hopping: Bool, delay: Double
-    @State private var up = false
-    var body: some View {
-        Text(text).font(.caption.weight(.semibold)).padding(.horizontal, 10).padding(.vertical, 6).foregroundStyle(VK.onHue)
-            .background(Capsule().fill(VKHue.kaja.strong))
-            .offset(y: up ? -6 : 0)
-            .onChange(of: hopping) { _, h in
-                if h { withAnimation(.easeInOut(duration: 0.35).repeatForever().delay(delay)) { up = true } }
-                else { withAnimation(.spring) { up = false } }
-            }
-    }
-}
-
-struct RTMuscleBars: View {
-    let split: Int
-    let names = ["Mell", "Hát", "Váll", "Kar", "Comb", "Far", "Vádli"]
-    var values: [Double] { [[2, 2, 2, 2, 2, 2, 2], [2, 2, 2, 2, 1, 1, 1], [4, 4, 3, 3, 4, 4, 3]][split] }
-    var body: some View {
-        HStack(alignment: .bottom, spacing: 8) {
-            ForEach(0..<7, id: \.self) { i in
-                VStack(spacing: 4) {
-                    Text("\(Int(values[i]))×").font(.caption2.weight(.bold)).foregroundStyle(VK.ink).contentTransition(.numericText(value: values[i]))
-                    RoundedRectangle(cornerRadius: 6).fill(LinearGradient(colors: [VK.terheles2, VK.terheles], startPoint: .top, endPoint: .bottom))
-                        .frame(height: values[i] * 20)
-                    Text(names[i]).font(.caption2).foregroundStyle(VK.ink2)
-                }
-                .frame(maxWidth: .infinity)
-                .animation(.spring(duration: 0.6, bounce: 0.35).delay(Double(i) * 0.04), value: split)
-            }
-        }
-    }
-}
-
 /// A row of bars that light up to the intensity, a wave running through them.
 struct RTIntensity: View {
     let level: Int
@@ -583,26 +520,6 @@ struct RTIntensity: View {
             }
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// Boop "types" its recommendation.
-struct RTTyping: View {
-    let text: String
-    @State private var n = 0
-    var body: some View {
-        RTCard(tint: VK.alvas) {
-            HStack(alignment: .top, spacing: 10) {
-                RTOrb(size: 22, sparks: n < text.count).frame(width: 34, height: 34)
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Boop ajánlása").font(.caption.weight(.semibold)).foregroundStyle(VK.alvas2)
-                    Text(String(text.prefix(n))).font(.footnote).foregroundStyle(VK.ink).fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            Text("A ciklus a teljesítményt és a kitartást segíti — nem fogyaszt jobban, mint az egyenletes.").font(.caption).foregroundStyle(VK.ink2).opacity(n == text.count ? 1 : 0)
-        }
-        .task { try? await Task.sleep(for: .milliseconds(900)); for i in 1...text.count { try? await Task.sleep(for: .milliseconds(16)); n = i } }
-        .accessibilityElement(children: .combine)
     }
 }
 

@@ -66,7 +66,6 @@ struct TestadatokRoot: View {
         .onAppear { if start == .wizard { wizard = true } }
         .vkScheme()
     }
-    private var anim: Animation { reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3) }
 }
 
 /// Which sheet the page has open.

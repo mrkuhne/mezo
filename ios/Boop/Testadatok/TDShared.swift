@@ -186,15 +186,6 @@ extension TDDayKind {
     }
 }
 
-func tdStatusLine(_ status: String) -> String {
-    switch status {
-    case "learning": "Még gyűjtöm a napokat"
-    case "updated": "Elég jó nap volt, frissítettem"
-    case "stable": "A napjaid megerősítették"
-    case "holding": "Kevés jó nap volt, a régi alap marad"
-    default: ""
-    }
-}
 func tdStatusColor(_ status: String) -> Color {
     switch status {
     case "updated": VK.regen
@@ -573,6 +564,4 @@ struct TDSkeletonCard: View {
 
 /// The hue's text colour for a learned-base delta chip.
 extension VK {
-    /// A quiet grey for the explainer's stand-in icon.
-    static var neutralIcon: Color { VKHue.neutral.strong }
 }

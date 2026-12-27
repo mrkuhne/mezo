@@ -59,91 +59,10 @@ struct SportLogSheet: View {
         porcelain
     }
 
-    private var classic: some View {
-        VKSheetFrame(tone: .terheles,
-                     eyebrow: editing.map { ([sportMonthDay($0.date), $0.time].compactMap { $0 }).joined(separator: " · ") }
-                         ?? "Sport rögzítése",
-                     title: title, scene: TrainScene.sport(kind)) {
-            if let h = health {
-                VKTintCard(hue: sportBlue, padding: 16) {
-                    VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 6) {
-                            PCSymbol("applewatch").font(.subheadline).foregroundStyle(VK.ink3).accessibilityHidden(true)
-                            Text("Az órádról").font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink2)
-                        }
-                        ViewThatFits(in: .horizontal) {
-                            HStack(alignment: .top, spacing: 22) { watchFigures(h) }
-                            VStack(alignment: .leading, spacing: 10) { watchFigures(h) }
-                        }
-                    }
-                }
-            } else {
-                SportKindCard(title: "Milyen sport?", selected: kind) { kind = $0 }
-                SportStepperCard(label: "Mennyi ideig?", value: sportClock(minutes), less: "Rövidebb", more: "Hosszabb",
-                                 down: { minutes = max(15, minutes - 15) }, up: { minutes = min(300, minutes + 15) })
-            }
-            if withWhen, health == nil {
-                VWhenRow(title: "Mikor sportoltál", hue: sportBlueLight, withTime: true, choice: $when)
-            }
-            SportFormCard("Milyen nehéz volt?", sub: sportEffortWord(rpe)) { effortRow }
-            if kind.hasSetsAndShoulder {
-                SportStepperCard(label: "Hány szettet játszottál?", value: "\(sets)", less: "Kevesebb szett", more: "Több szett",
-                                 down: { sets = max(0, sets - 1) }, up: { sets = min(50, sets + 1) })
-                SportStepperCard(label: "Hogy bírta a vállad?", value: "\(shoulder)", less: "Kevesebb", more: "Több",
-                                 down: { shoulder = max(1, shoulder - 1) }, up: { shoulder = min(10, shoulder + 1) },
-                                 sub: shoulder >= 7 ? "erősen terhelt" : "rendben")
-            }
-            SportTextCard(title: "Jegyzet", prompt: "például: sok ütés a hálónál", text: $note, multiline: true)
-            if let problem { SportProblemLine(text: problem) }
-            VKButton(busy ? "Mentem…" : "Mentés") { Task { await save() } }
-                .disabled(busy)
-                .padding(.top, 6)
-            if editing != nil {
-                SportDestructiveLine(title: "Alkalom törlése") { confirmDelete = true }
-                    .disabled(busy)
-                    .confirmationDialog("Törlöd ezt az alkalmat?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                        Button("Törlés", role: .destructive) { Task { await delete() } }
-                        Button("Mégse", role: .cancel) {}
-                    } message: {
-                        Text("Kikerül a naplóból és a heti számból is. Ezt nem lehet visszavonni.")
-                    }
-            }
-        }
-    }
-
     var title: String {
         if editing != nil { return "Alkalom javítása" }
         guard let h = health else { return "Mit sportoltál?" }
         return "\(kind.name) · ma\(sportStartClock(h).map { " \($0)" } ?? "")"
-    }
-
-    @ViewBuilder private func watchFigures(_ h: SportHealthWorkout) -> some View {
-        SportBigNumber(SportFigure(sportClock(h.minutes), sportRange(h) ?? "az órádról"))
-        if let kcal = h.kcal { SportBigNumber(SportFigure("\(kcal)", "kcal", lit: true)) }
-        if let hr = h.avgHr { SportBigNumber(SportFigure("\(hr)", "átlagpulzus")) }
-    }
-
-    /// One to ten; two rows of five at the accessibility sizes.
-    private var effortRow: some View {
-        let rows: [ClosedRange<Int>] = typeSize.isAccessibilitySize ? [1...5, 6...10] : [1...10]
-        return VStack(spacing: 6) {
-            ForEach(rows, id: \.lowerBound) { r in
-                HStack(spacing: 4) {
-                    ForEach(Array(r), id: \.self) { n in
-                        Button { rpe = n } label: {
-                            Text("\(n)").font(.subheadline.weight(n == rpe ? .bold : .regular)).monospacedDigit()
-                                .foregroundStyle(n == rpe ? VK.ground : VK.ink)
-                                .frame(maxWidth: .infinity, minHeight: 44)
-                                .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(n == rpe ? VK.fg : VK.fg.opacity(0.08)))
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("Megterhelés \(n)")
-                        .accessibilityAddTraits(n == rpe ? .isSelected : [])
-                    }
-                }
-            }
-        }
     }
 
     func save() async {
@@ -220,32 +139,7 @@ struct SportSkipSheet: View {
         porcelain
     }
 
-    private var classic: some View {
-        VKSheetFrame(tone: .terheles, eyebrow: eyebrow, title: "Kihagyod a mai \(sportAccusative(kind))?", scene: "kihagy") {
-            Text("Az ok nem kötelező, de segít: betegségnél nem számít kihagyásnak, és a kondit is ehhez igazítom.")
-                .font(.subheadline).foregroundStyle(VK.ink2).fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 4)
-            VKTintCard(hue: sportBlue, padding: 16) {
-                NKFlowRow {
-                    ForEach(SportSkipReason.allCases, id: \.self) { r in
-                        VKChip(r.label, on: r == reason) { reason = r }
-                            .frame(minHeight: 44)
-                            .accessibilityLabel(r.label)
-                    }
-                }
-            }
-            if let problem { SportProblemLine(text: problem) }
-            VKButton(busy ? "Küldöm…" : "Kihagyom") { Task { await send() } }
-                .disabled(busy)
-                .padding(.top, 6)
-        }
-    }
-
     var kind: SportKind { tonight?.sportKind ?? .other }
-    private var eyebrow: String {
-        let part = tonight?.time.map { "Ma · \($0)" } ?? "Ma"
-        return "\(part) · \(kind.name)"
-    }
 
     func send() async {
         busy = true

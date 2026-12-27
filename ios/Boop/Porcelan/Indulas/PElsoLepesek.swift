@@ -105,59 +105,6 @@ func indulasGoalChange(_ plan: IndulasWaitingPlan) -> (EvadDraft) -> EvadDraft {
     }
 }
 
-/// The card: a short head with the count drawn, then one row a step.
-struct PMaElsoLepesek: View {
-    let state: ElsoLepesek
-    let onOpen: (ElsoLepesek.Step) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                Text("Az első lépéseid").font(PCFont.group).foregroundStyle(PC.ink).accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 8)
-                HStack(spacing: 5) {
-                    ForEach(Array(state.steps.enumerated()), id: \.offset) { _, s in
-                        Capsule().fill(state.done.contains(s) ? PC.action : PC.well).frame(width: 18, height: 6)
-                    }
-                }
-                .accessibilityElement()
-                .accessibilityLabel("\(state.count) kész a \(state.steps.count)-ből")
-            }
-            .padding(.horizontal, 18).padding(.top, 16).padding(.bottom, 8)
-            ForEach(Array(state.steps.enumerated()), id: \.offset) { i, step in
-                if i > 0 { PCRule(inset: 70) }
-                row(step)
-            }
-        }
-        .padding(.bottom, 6)
-        .background { PCRaised(radius: PC.tileRadius) }
-    }
-
-    private func row(_ step: ElsoLepesek.Step) -> some View {
-        let done = state.done.contains(step)
-        return Button { onOpen(step) } label: {
-            HStack(spacing: 12) {
-                PCGlyphSeat(step.symbol, hue: done ? .action : .neutral, size: 40)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(step.title).font(PCFont.bodyStrong).foregroundStyle(done ? PC.ink2 : PC.ink)
-                    if !done { Text(step.line).font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true) }
-                }
-                Spacer(minLength: 8)
-                if done {
-                    Image(systemName: "checkmark").font(.caption.weight(.bold)).foregroundStyle(PC.onAction)
-                        .frame(width: 24, height: 24).background(Circle().fill(PC.action)).accessibilityHidden(true)
-                } else {
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
-                }
-            }
-            .padding(.horizontal, 18).padding(.vertical, 8).frame(minHeight: 58).contentShape(Rectangle())
-        }
-        .buttonStyle(PCPress(tick: false))
-        .disabled(done)
-        .accessibilityLabel(done ? "\(step.title), kész" : step.title)
-    }
-}
-
 /// The learning line of the empty Ma card: the nights seen so far and what is being watched. No target number: nothing
 /// happens at a fixed night, so none is promised (mezo-r36n9.526). A count shows only when a real rule is counting
 /// (`wait`, the check-in's own hypothesis).

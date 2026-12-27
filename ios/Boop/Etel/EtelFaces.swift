@@ -94,64 +94,6 @@ extension EtelPill {
     }
 }
 
-// MARK: - Macros
-
-/// Energy and the three macros as four tiles, each with its drawn icon (`VKMacroTile`, shared with the reward sheet).
-struct EtelMacroTiles: View {
-    let kcal: Double?, p: Double?, c: Double?, f: Double?
-
-    /// Four across; 2 × 2 at accessibility sizes, where four would cut the numbers.
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: typeSize.isAccessibilitySize ? 2 : 4), spacing: 8) {
-            VKMacroTile(macro: .kcal, value: kcal.map { huInt(Int($0.rounded())) })
-            VKMacroTile(macro: .protein, value: p.map(grams))
-            VKMacroTile(macro: .carbs, value: c.map(grams))
-            VKMacroTile(macro: .fat, value: f.map(grams))
-        }
-    }
-
-    private func grams(_ v: Double) -> String {
-        v >= 10 || v == v.rounded() ? "\(Int(v.rounded()))" : String(format: "%.1f", v).replacingOccurrences(of: ".", with: ",")
-    }
-}
-
-// MARK: - NOVA
-
-/// The four NOVA levels as a scale with the food's own lit, and the level in words. nil = never classified.
-struct EtelNovaScale: View {
-    let nova: Int?
-    /// The owner's own limit, when he set one: levels above it read as over.
-    var limit: Int? = nil
-    private static let words = [1: "Feldolgozatlan", 2: "Kevéssé feldolgozott", 3: "Feldolgozott", 4: "Ultra-feldolgozott"]
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 5) {
-                ForEach(1...4, id: \.self) { level in
-                    VStack(spacing: 5) {
-                        Capsule().fill(color(level)).frame(height: 6)
-                        Text("\(level)").nkFont(10.5, design: .monospaced).fontWeight(level == nova ? .bold : .regular).foregroundStyle(VK.fg.opacity(level == nova ? 1 : 0.85))
-                    }
-                }
-            }
-            HStack(spacing: 8) {
-                Text(nova.flatMap { Self.words[$0] } ?? "Nincs besorolás").nkFont(15, .medium)
-                    .foregroundStyle(VK.fg.opacity(0.95))
-                if let nova, let limit, nova > limit { EtelPill(text: "a határod fölött", tone: .warn) }
-            }
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(nova.map { "NOVA \($0), \(Self.words[$0] ?? "")" } ?? "NOVA nincs besorolás")
-    }
-
-    private func color(_ level: Int) -> Color {
-        guard let nova, level <= nova else { return VK.fg.opacity(0.16) }
-        return etelNovaTone(nova)
-    }
-}
-
 // MARK: - Sensitivity
 
 /// What a food or recipe says about one allergen the owner watches.
@@ -176,47 +118,7 @@ func etelAllergenFacts(_ allergens: [String: AllergenState], profile: Sensitivit
     }
 }
 
-/// The watched allergens as rows: the name on the left, its state as a pill on the right.
-struct EtelAllergenRows: View {
-    let facts: [EtelAllergenFact]
-
-    var body: some View {
-        VStack(spacing: 0) {
-            ForEach(Array(facts.enumerated()), id: \.element.id) { k, f in
-                if k > 0 { Rectangle().fill(VK.fg.opacity(0.07)).frame(height: 0.5) }
-                HStack(spacing: 10) {
-                    NKGlyph("leaf-sage", VK.fg.opacity(f.state == .noData ? 0.4 : 0.85), size: 15)
-                    Text(f.name).nkFont(14.5).foregroundStyle(VK.fg.opacity(0.9))
-                    Spacer(minLength: 8)
-                    switch f.state {
-                    case .contains: EtelPill(text: "tartalmazza", tone: .stop)
-                    case .traces: EtelPill(text: "nyomokban", tone: .warn)
-                    case .noData: EtelPill(text: "nincs adat", tone: .muted)
-                    }
-                }
-                .padding(.vertical, 9)
-                .accessibilityElement(children: .combine)
-            }
-        }
-    }
-}
-
 // MARK: - Glyphs
-
-/// The mark a pantry category wears (the kit's own glyph family; anything unknown gets the plate).
-func etelCategoryGlyph(_ key: String?) -> String {
-    switch key {
-    case "vegetables", "fruits", "legumes": "leaf-sage"
-    case "meat": "flame-peach"
-    case "fish": "fish-peach"
-    case "eggs": "sun-sun"
-    case "dairy", "cheese", "beverages", "oils_fats": "drop-sky"
-    case "grains", "pasta", "bakery": "bowl-cream"
-    case "nuts_seeds", "condiments": "spark-cream"
-    case "snacks": "honey-sun"
-    default: "plate-deep"
-    }
-}
 
 /// A glyph on a soft disc — the medallion of a row whose thing has no photo.
 struct EtelMedallion: View {

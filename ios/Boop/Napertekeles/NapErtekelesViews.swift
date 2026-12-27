@@ -5,39 +5,6 @@ import BoopDesign
 // „Boop a napról” (`mezo-r36n9.327`, spike A, decision #218): the sheet behind the Ma row and the card on a past
 // Napló day. Same text in both: the day's chips, what went well, the one thing for the next day. No score.
 
-/// The Ma row's sheet: chips, „Ami jól ment”, „Ma erre figyelj”, and a question to Boop at the bottom.
-struct NapErtekelesSheet: View {
-    let review: DayReview
-    let eyebrow: String
-    let onAsk: () -> Void
-
-    var body: some View {
-        VKSheetFrame(tone: .ma, eyebrow: eyebrow, title: "Boop a tegnapodról", scene: "kave") {
-            VStack(spacing: VK.gap) {
-                if !review.chips.isEmpty { NapErtekelesChips(chips: review.chips) }
-                part(review.next == nil ? "A napod" : "Ami jól ment", review.good, hue: VK.better, strength: 0.16,
-                     weight: .regular)
-                if let next = review.next {
-                    part("Ma erre figyelj", next, hue: VK.terheles, strength: 0.2, weight: .medium)
-                }
-                VKButton("Kérdezem Boopot róla", primary: false, action: onAsk).padding(.top, 6)
-            }
-        }
-    }
-
-    private func part(_ label: String, _ text: String, hue: Color, strength: Double, weight: Font.Weight) -> some View {
-        VKTintCard(hue: hue, strength: strength, padding: 20) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text(label).font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2).accessibilityAddTraits(.isHeader)
-                Text(text).font(.body.weight(weight)).lineSpacing(3).foregroundStyle(VK.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// A past Napló day: the same text as one card on top.
 struct NapErtekelesCard: View {
     let review: DayReview

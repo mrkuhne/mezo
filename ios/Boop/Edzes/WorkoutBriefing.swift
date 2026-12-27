@@ -37,51 +37,6 @@ struct WorkoutBriefing: View {
         porcelainFace
     }
 
-    var classicFace: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                // The day's name and what it asks, on the lit head panel (the page's own tone is the training one).
-                VStack(alignment: .leading, spacing: 18) {
-                    header.padding(.horizontal, -8)
-                    HStack(alignment: .bottom, spacing: 8) {
-                        title.padding(.bottom, 24)
-                        PCHeadFigure(scene, height: 172, maxWidth: 158)
-                    }
-                }
-                .padding(.horizontal, 22).padding(.top, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background { VKHeroPanel(tone: .terheles) }
-                VStack(alignment: .leading, spacing: 16) {
-                    if let minutes = workout.durationEst { VKTimeRange(minutes: minutes) }
-                    numbers
-                    if let warning { warningCard(warning) }
-                    if !missions.isEmpty { missionSection }
-                    lineUp
-                    if let sentence { boopCard(sentence) }
-                    startButton
-                }
-                .padding(.horizontal, 16)
-                .padding(.top, 16)
-                .padding(.bottom, 44)
-            }
-        }
-        .scrollIndicators(.hidden)
-        .background(VK.ground.ignoresSafeArea())
-        .vkScheme()
-        .sheet(item: $why) { mission in
-            VKSheetFrame(tone: .terheles, eyebrow: mission.exerciseName, title: mission.kind.hungarian, scene: "rekord") {
-                VKGlassCard {
-                    VStack(alignment: .leading, spacing: 14) {
-                        Text(mission.why).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
-                        Text("Ezt a mondatot az edzésmotor írta, nem Boop fogalmazta újra.")
-                            .font(.footnote).foregroundStyle(VK.ink3)
-                    }
-                }
-            }
-            .vkSheetStyle([.medium])
-        }
-    }
-
     // MARK: Head
 
     var header: some View {
@@ -169,130 +124,19 @@ struct WorkoutBriefing: View {
         return nil
     }
 
-    func warningCard(_ w: (title: String, line: String)) -> some View {
-        VKGlassCard(padding: 14) {
-            HStack(alignment: .top, spacing: 11) {
-                VKWGlyph("bolt-peach", VK.terheles2, size: 19)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(w.title).font(.subheadline.weight(.semibold)).foregroundStyle(VK.ink)
-                    Text(w.line).font(.footnote).foregroundStyle(VK.ink2)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
     // MARK: Missions
-
-    var missionSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Mit vállalsz ma?").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                Text("passzolni ér").font(.footnote).foregroundStyle(VK.ink3)
-            }
-            .padding(.horizontal, 4)
-            NKCarousel(missions, hue: hue, height: 290, widthFraction: 0.74) { m in
-                VKMissionCard(kicker: m.kind.hungarian, glyph: m.kind.glyph, exercise: m.exerciseName,
-                              target: targetText(m), from: fromText(m),
-                              taken: !released.contains(m.exerciseId),
-                              photo: { NKRemoteBanner(BoopConfig.mediaURL(m.photo), hue: hue, height: 118) },
-                              onWhy: { why = m },
-                              onToggle: {
-                                  guard !running else { return }
-                                  if released.contains(m.exerciseId) { released.remove(m.exerciseId) }
-                                  else { released.insert(m.exerciseId) }
-                              })
-            }
-            .frameProbe("brief.carousel")
-            Text(running ? "Az edzés már fut, ezek a döntések megvannak — a súlyokat a lejátszóban írod át."
-                         : "Amit elengedsz, a legutóbbi számaival megy — a gyakorlat marad.")
-                .font(.footnote).foregroundStyle(VK.ink3)
-        }
-    }
 
     func targetText(_ m: TrainMission) -> String {
         [m.targetKg.map { nkKg($0) }, m.targetReps.map { "\($0)" }]
             .compactMap { $0 }.joined(separator: " × ")
     }
 
-    func fromText(_ m: TrainMission) -> String? {
-        guard let kg = m.fromKg, let reps = m.fromReps else { return nil }
-        return "legutóbb \(nkKg(kg)) × \(reps)"
-    }
-
-    // MARK: The line-up
-
-    var lineUp: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("A mai sor").font(.title3.weight(.bold)).foregroundStyle(VK.ink)
-                    .accessibilityAddTraits(.isHeader)
-                if workingSets > 0 {
-                    Text("\(workingSets) sorozat").font(.footnote).foregroundStyle(VK.ink3)
-                }
-            }
-            .padding(.horizontal, 4)
-            VKGlassCard(padding: 6) {
-                VStack(spacing: 0) {
-                    ForEach(Array(workout.exercises.enumerated()), id: \.element.id) { i, e in
-                        if i > 0 { Rectangle().fill(VK.hairline).frame(height: 1).padding(.leading, 52) }
-                        lineUpRow(i + 1, e)
-                    }
-                }
-            }
-        }
-    }
-
-    func lineUpRow(_ number: Int, _ e: PlannedExercise) -> some View {
-        HStack(spacing: 12) {
-            Text(String(format: "%02d", number))
-                .font(.footnote.weight(.semibold)).monospacedDigit().foregroundStyle(VK.ink3)
-            NKRemoteThumb(BoopConfig.mediaURL(e.imageStartURL), size: 46)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(vkSentence(SubMuscles.name(e.muscle)))
-                    .font(.caption.weight(.semibold)).foregroundStyle(VK.terheles2)
-                Text(e.name).font(.subheadline.weight(.medium)).foregroundStyle(VK.ink).lineLimit(2)
-            }
-            Spacer(minLength: 0)
-            if missions.contains(where: { $0.exerciseId == e.id && !released.contains($0.exerciseId) }) {
-                VKWGlyph("star-sun", vkGold, size: 15)
-            }
-        }
-        .padding(.horizontal, 10).padding(.vertical, 9)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
-    }
-
-    // MARK: Boop
+// MARK: Boop
 
     /// Boop's one line before the first set — **the engine's own sentence about the first mission**, not a new
     /// one written here. With no mission at all there is nothing to say and the card does not appear.
     var sentence: String? {
         taken.first?.why ?? workout.exercises.compactMap { $0.rationale }.first
-    }
-
-    func boopCard(_ text: String) -> some View {
-        VKGlassCard(padding: 14) {
-            HStack(alignment: .top, spacing: 11) {
-                VKBoopDot(size: 26)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text("Boop").font(.footnote.weight(.semibold)).foregroundStyle(VK.ink2)
-                    Text(text).font(.subheadline).foregroundStyle(VK.ink).lineSpacing(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-            }
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    var startButton: some View {
-        VKButton(startLabel, icon: "bolt.fill", height: 58, action: onStart)
-            .padding(.top, 4)
-            .frameProbe("brief.start")
     }
 
     var startLabel: String {

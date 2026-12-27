@@ -220,9 +220,3 @@ extension EnvironmentValues {
     }
 }
 
-/// The bell for a tab's head: the count from the model, the opener from the environment.
-struct CsengoBell: View {
-    @Environment(\.openBell) private var openBell
-    @Environment(CsengoModel.self) private var model: CsengoModel?
-    var body: some View { VKBellButton(count: model?.count ?? 0) { openBell() } }
-}

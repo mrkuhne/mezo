@@ -2,13 +2,6 @@ import Foundation
 import OSLog
 import BoopCore
 
-/// Which cover a notification's `route` opens (no URL scheme: the route name travels in the notification's userInfo).
-enum RitmusNotificationRoute {
-    static func cover(for userInfo: [AnyHashable: Any]) -> RitmusCover? {
-        (userInfo["route"] as? String).flatMap(RitmusCover.init(route:))
-    }
-}
-
 /// The daily loop's local reminders (spec §7.8): a check-in nudge at 07:30 / 12:30 / 16:00 for each moment not done yet,
 /// and the close at the bedtime target − 75 minutes (21:30 without a target) while the day is open. They are one-time
 /// notifications on a rolling seven-day horizon (a repeating clock time cannot skip a done day, and a one-shot per day
@@ -143,14 +136,6 @@ final class RitmusReminders {
     private func dayString(_ day: Date) -> String {
         let c = calendar.dateComponents([.year, .month, .day], from: day)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
-    }
-
-    static func checkInTime(_ moment: CheckInMoment) -> (hour: Int, minute: Int) {
-        switch moment {
-        case .reggel: (7, 30)
-        case .delben: (12, 30)
-        case .delutan: (16, 0)
-        }
     }
 
     static func slot(_ moment: CheckInMoment, in settings: BoopReminderSettings) -> BoopReminderSettings.Slot {

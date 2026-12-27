@@ -9,17 +9,6 @@ import BoopDesign
 // place of the old ones. The chat has no main page, so it wears no area hue (`kanon.md` §9, #274): the shared ground,
 // white raised things, the action colour only. Atlas's answers (row 3a) live in `PChatAnswer.swift` / `PChatCards.swift`.
 
-/// Whether the chat shows its Porcelán frame: the new look is on and the frame's door is open.
-enum PChatDoor {
-    /// Opened with row 3a („Beszélgetés · válaszok", `mezo-r36n9.421.19`, owner „Mehet"): frame and answers together.
-    static let opened = true
-    /// DEBUG / stills: `-pcChat YES` (kept for older still scripts; the door is open anyway).
-    private static let preview = UserDefaults.standard.bool(forKey: "pcChat")
-    static var open: Bool { isOpen(look: PorcelanLook.on) }
-    /// The new look must be on; then the door is open once row 3 lands, or for a still.
-    static func isOpen(look: Bool, opened: Bool = opened, preview: Bool = preview) -> Bool { look && (opened || preview) }
-}
-
 /// The chat's head: back, the thread list, the conversation's name with the Atlas mark, a new conversation.
 struct PChatTopBar: View {
     let title: String

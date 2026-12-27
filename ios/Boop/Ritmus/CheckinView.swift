@@ -37,20 +37,6 @@ struct CheckinView: View {
         }
     }
 
-    // MARK: - The question
-
-    private var question: some View {
-        CheckinQuestionScreen(
-            questions: flow.questions, index: flow.index, value: flow.value, painGate: flow.painStage == .gate,
-            picked: flow.picked, canGoBack: flow.canGoBack, canQuickExit: flow.canQuickExit && !flow.isCatchUp,
-            saving: flow.saving, isLast: flow.isLast, trailingLabel: flow.momentLabel,
-            subtitle: flow.isCatchUp ? "Ahogy akkor voltál." : nil,
-            notice: flow.index == 0 ? flow.overwriteNotice : nil, problem: flow.saveProblem,
-            onClose: onClose, onBack: { flow.back() }, onSetValue: { flow.setValue($0) },
-            onNext: { Task { await flow.next() } }, onSkip: { Task { await flow.skip() } },
-            onPain: { yes in Task { await flow.answerPain(yes) } }, onToggle: { flow.toggleOption($0) },
-            onQuickExit: { Task { await flow.quickExit() } })
-    }
 }
 
 /// Lays chips out in rows, wrapping to the width, each row centred.

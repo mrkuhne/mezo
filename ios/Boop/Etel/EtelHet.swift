@@ -60,8 +60,6 @@ struct HetWeek: Equatable {
     var isEmpty: Bool { days.isEmpty }
     var kcalValues: [Double?] { days.map { $0.kcal.map(Double.init) } }
     var proteinValues: [Double?] { days.map { $0.proteinG.map(Double.init) } }
-    /// The bars drawn hollow: a kímélő day is never read as a miss.
-    var markedIndices: [Int] { days.indices.filter { days[$0].kimelo } }
     var labels: [String] { days.map(\.label) }
     /// Today falls in this week (the current week; a past week has no "még tart").
     var containsToday: Bool { days.contains(where: \.isToday) }
@@ -86,11 +84,6 @@ struct HetWeek: Equatable {
         scoreGaps == 0 ? nil : "\(scoreGaps) nap pontszáma most nem jött meg — az átlag csak a többiből van"
     }
 
-    /// What the line under the chart says it is.
-    var waterlineLine: String {
-        guard let waterline else { return "Ehhez a héthez nincs cél-adat." }
-        return "A vonal \(targetsVary ? "az átlagos" : "a") napi célod: \(huInt(waterline)) kcal."
-    }
 }
 
 private let hetGreg: Calendar = {
