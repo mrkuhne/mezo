@@ -35,7 +35,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 
 > **2026-12-27 — Atlas 5.2b: one write path (`mezo-r36n9.485.39`, switch `mezo.companion.atlas.single-store` /
-> `MEZO_ATLAS_SINGLE_STORE`, off in production).** With the switch on, `MemoryEmbeddingWriter` keeps its guards
+> `MEZO_ATLAS_SINGLE_STORE`, on in production since 2026-12-27, decision #330).** With the switch on, `MemoryEmbeddingWriter` keeps its guards
 > (learning pause, forgotten turn, blank text) and hands every source to `SingleStoreMemoryWriter`, which only
 > publishes the projection event: the source lands in `memory_item` + `memory_vector` and **no `memory_embedding` row
 > is written or refreshed**. Idempotency, edit detection, revive and delete key on `(source_kind, source_id, chunk_index)`

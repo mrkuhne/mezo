@@ -62,7 +62,7 @@ phase (the phase plan). Everything here was set by him on 2026-12-14; do not re-
 | | 4.4 Gyorsítás + reranker | `.485.15` | lexical timeout fix, adaptive depth, reranker only if eval proves gain |
 | 5 Éles működés | 5.1 Megfigyelés | `.485.16` | hourly memory health check, status endpoint, outside watcher (done 2026-12-27) |
 | | 5.2a Egy olvasási út | `.485.17` | remove OLD/SHADOW serving and the legacy recall, no switch (done 2026-12-27) |
-| | 5.2b Egy írási út | `.485.39` | writes behind `single-store` (merged 2026-12-27, off in production until the owner's OK at the phase review) |
+| | 5.2b Egy írási út | `.485.39` | writes behind `single-store` (merged and switched on 2026-12-27, decision #330; the soak for 5.2c runs from there) |
 | | 5.3 Rendrakás | `.485.40` | residual fixes during the soak |
 | | 5.2c + zárás | `.485.41` | drop `memory_embedding` after the soak, paid run 3, final report |
 

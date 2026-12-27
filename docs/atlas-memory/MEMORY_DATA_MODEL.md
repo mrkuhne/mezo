@@ -32,7 +32,7 @@ unknown” = current. No backfill in phase 1.
 `memory_retrieval_run.serving_mode` keeps its column and check (`OLD` / `SHADOW` / `NEW`); the writer now always writes
 `NEW`, old rows keep their value.
 
-**With `single-store` on (5.2b, `mezo-r36n9.485.39`, 2026-12-27; off in production):**
+**With `single-store` on (5.2b, `mezo-r36n9.485.39`, 2026-12-27; on in production since the same day):**
 
 | Table | Written | Read |
 |---|---|---|
