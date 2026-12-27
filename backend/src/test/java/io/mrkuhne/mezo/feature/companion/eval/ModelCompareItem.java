@@ -65,6 +65,10 @@ public record ModelCompareItem(String arm, String model, String feature, String 
         }
         Map<String, Integer> seen = new java.util.HashMap<>();
         List<ModelCompareItem> stages = new java.util.ArrayList<>();
+        Map<String, Object> check = new java.util.LinkedHashMap<>(Map.of("stageOf", c.feature()));
+        if (measured.check() != null && measured.check().get("config") != null) {
+            check.put("config", measured.check().get("config")); // a round refuses results of other settings
+        }
         for (ModelCall call : measured.modelCalls()) {
             String key = call.operation() == null ? call.feature() : call.feature() + "/" + call.operation();
             if (key.equals(c.feature()) || !stageKeys.contains(key)) {
@@ -75,7 +79,7 @@ public record ModelCompareItem(String arm, String model, String feature, String 
                 c.input(), null);
             stages.add(measured(measured.arm(), call.model(), stage, measured.input(), call.response(),
                 "SUCCESS".equals(call.status()) ? null : "call " + call.status(), call.latencyMs(), null, 1, null,
-                Map.of("stageOf", c.feature()), null, null, List.of(call)));
+                check, null, null, List.of(call)));
         }
         return stages;
     }
