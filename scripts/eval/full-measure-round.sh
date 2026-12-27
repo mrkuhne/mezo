@@ -106,6 +106,11 @@ for area in "${area_list[@]}"; do
   else
     run_pass "$area" "$area" || failed=$((failed + 1))
   fi
+  # the provider's own limit is reached (production shares the account): nothing else may start
+  if grep -qs "the provider refuses every call" "$LOGS"/run-"$area"*.log; then
+    echo "$(stamp) the provider refuses every call: stopping the runs"
+    break
+  fi
   # the ledger says no: nothing else may start
   if ! "$FM" ledger >/dev/null 2>&1; then
     echo "$(stamp) the ledger is over a limit: stopping the runs"
