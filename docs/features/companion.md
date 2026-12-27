@@ -50,8 +50,9 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 > **2026-12-27 — Four trust fixes from the whole-programme review (`mezo-r36n9.485.47`, no new switch).** (1) Tudás
 > „Elfelejtem” on a „Rólam is” copy also retires its person fact and hides the turn it came from (`ForgetService.forgetOrigin`,
-> inside `forget-v2`). (2) Free-text notes read out by tools follow the sensitivity gate (`SensitivityGate.note`;
-> `PersonalRecordService` gates every source; `BiometricsTools`, `TrainTools`, `PracticeTools`). (3) A person fact is
+> inside `forget-v2`). (2) Free-text notes printed next to measurements follow the sensitivity gate, with health left open
+> (`SensitivityGate.note` / `measurements`; the note fields of `PersonalRecordService`'s measurement sources;
+> `BiometricsTools`, `TrainTools`, `PracticeTools`; the day snapshot of `ContextSnapshotAssembler`). (3) A person fact is
 > retired by a chat correction only on the user's own words: an explicit `asserted` label and a quote found in the
 > message (`PersonFactExtractionService.retiringOnlyOnHisWords`, inside `structured-extraction`); without them the new
 > text is still stored and the old fact stays. (4) Hiding a message that restates forgotten knowledge runs inside the

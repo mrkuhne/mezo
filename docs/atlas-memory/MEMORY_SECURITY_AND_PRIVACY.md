@@ -131,10 +131,15 @@ its area. Decided in code from the user's own messages (`SensitivityGate`, `Open
 - **The same on every surface:** recall (closed memories are left out before the ranking, so the audit never sees them
   either), the picture and its detail, the facts block, the character dossier, the people block, the background,
   `search_personal_memory` and the record and context tools (a tool's own query can open an area; what was left out is
-  said, without its content), similar days, answer attribution. Since `.485.47` also the free-text notes a tool reads
-  out next to measurements (`SensitivityGate.note`): the check-in, weight and sleep notes, a workout's set and closing
-  notes, sport and run notes, the evening reflection, and every source of the record tool (only sentences are looked
-  at; numbers and one-word values pass). The same words were already gated as memory items in the recall.
+  said, without its content), similar days, answer attribution.
+- **Notes next to measurements** (`.485.47`, `SensitivityGate.note` + `measurements`): the check-in, weight and sleep
+  notes, a workout's set and closing notes, sport and run notes and the evening reflection, wherever they are printed:
+  the domain tools (`get_recovery`, the weight, training and practice tools), the record tool's measurement sources
+  (only their `note` / `notes` / `closing_note` / `text` fields: a title such as „Családi pizza” is no secret) and the
+  day snapshot (chat prompt, `get_personal_context` scope `today`, the messages Atlas starts). **Health stays open
+  there**: it is those rows' own subject, and an injury note belongs next to the pain score; a quarrel or a belief in
+  the same note is left out unless the conversation opened it, with the marker in its place. The same words were
+  already gated as memory items in the recall.
 - **Messages Atlas starts** (morning, feed, suggestions, reviews, predictions, challenges, experiments, advice) never
   carry `relationship` or `special`. The weekly memoir does: it is about the user's whole week. A notification that would
   show a closed area becomes „Nyisd meg az appot a részletekért.”.

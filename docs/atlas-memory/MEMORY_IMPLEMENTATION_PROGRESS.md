@@ -1133,12 +1133,17 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   domain-tool code the new rules had not reached): `.485.46`. Main non-code risk: about 16 chat messages since the
   programme began, so auto-learning, change history and the weekly merge have no real rows yet.
 - **Fixed now (owner: „A négy fontosat most”), each with a failing test first:** A1 forgetting a „Rólam is” copy reaches
-  its person fact and source turn · A3 free-text notes through tools follow the sensitivity gate · B1 a person fact is
+  its person fact and source turn · A3 free-text notes next to measurements (tools, the record tool's note fields, the day snapshot) follow the
+  sensitivity gate, health left open · B1 a person fact is
   retired only on the user's quoted words · B2 hiding a restating message is inside the job's write transaction.
 - **Eltérések:** A1 was decided as „forget = copy + origin” (mirror of the chat forget), not asked again · A3 covers the
   gate only, the fence on tool results stays in `.485.46` · B1 covers the evidence only: a notice and a way back for a
   retired person fact are a visible change and stay in `.485.46` · B2 has no switch (the normal flow is identical, only
   the failure mode changes).
+- **Review of the fix (fresh context):** no Critical; three Important on A3, all fixed before the merge: the record
+  tool closed ordinary titles (now note fields only), the health tools hid an injury note (health is open for
+  measurement notes), and the day snapshot printed the same note ungated (now covered). Residual of B1 (a true quote
+  that is not about the retired fact) is noted in `.485.46`.
 - **Switches:** none added, none flipped; the fixes sit inside `forget-v2`, `sensitivity-gate` and
   `structured-extraction`, all on in production, so they are live with the deploy.
 - **Follow-ups:** the other ten findings (A2, A4–A6, B3–B8) stay in `.485.46` for 5.3. The real-model check of B1 (does
