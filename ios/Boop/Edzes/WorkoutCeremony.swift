@@ -32,20 +32,15 @@ struct WorkoutCeremony: View {
     @Binding var noteOpen: Bool
     let onDone: () -> Void
 
-    enum Focus { case stars, verdict }
-
     @Environment(\.accessibilityReduceMotion) var reduceMotion
     /// The first ones, from when the cover opened, are kept: a later redraw of the room changes nothing here.
     @State var facts: WorkoutCeremonyFacts
     @State var pass: CeremonyPass
-    @State var details: Bool
     /// The note sheet's own flag. Only the sheet follows it, so closing the sheet can't close the ceremony, which
     /// would end the workout.
     @State var editingNote = false
-    /// When „Részletek" was pressed; `nil` when the page opened on step two.
+    /// When the opening moment ended; `nil` while it runs.
     @State var steppedAt: ContinuousClock.Instant?
-    @State var eyebrowHeight: CGFloat = 14
-    @AccessibilityFocusState var focus: Focus?
 
     init(session: WorkoutSession, hue: Hue, energy: WorkoutEnergy?, closedAt: Date, review: Bool,
          notes: ClosingNotes?, noteOpen: Binding<Bool> = .constant(false), onDone: @escaping () -> Void) {
@@ -55,7 +50,6 @@ struct WorkoutCeremony: View {
         let facts = WorkoutCeremonyFacts(session: session, closedAt: closedAt, review: review)
         let onDetails = CeremonyPreview.step == 2
         _facts = State(initialValue: facts)
-        _details = State(initialValue: onDetails)
         _pass = State(initialValue: CeremonyPass(
             total: CeremonyClock.workoutTotal, hapticAt: facts.lastStarLights,
             still: review || onDetails || UIAccessibility.isReduceMotionEnabled,
@@ -93,39 +87,13 @@ struct WorkoutCeremony: View {
         .onChange(of: editingNote, initial: true) { noteOpen = editingNote }
     }
 
-    func go(toDetails: Bool) {
-        // VoiceOver can press the button while the pass still runs: leaving the page finishes it.
-        pass.skip()
-        steppedAt = toDetails ? .now : nil
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.9)) { details = toDetails }
-    }
-
-    /// At large text the way out appears right where „Részletek" was: the second half of a quick double tap must not
-    /// end the workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
+    /// The way out arrives just as the opening moment ends: the second half of a quick double tap must not end the
+    /// workout, and with it the chance to write the note. A clock, so nothing can leave the way out blocked.
     func leave() {
+        // VoiceOver reaches the button while the moment still runs: that press only finishes the moment, as a tap does.
+        guard pass.settled else { pass.skip(); return }
         if let steppedAt, ContinuousClock.now - steppedAt < .milliseconds(600) { return }
         onDone()
-    }
-
-    // MARK: - Step one
-
-    var verdict: some View {
-        VStack(spacing: 6) {
-            Text(facts.result.verdict)
-                .font(.largeTitle.weight(.bold)).foregroundStyle(VK.ink)
-                .multilineTextAlignment(.center)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityFocused($focus, equals: .verdict)
-            if let subtitle = facts.subtitle {
-                Text(subtitle)
-                    .font(.callout).foregroundStyle(VK.ink)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .modifier(CeremonyArrival(pass: pass, from: CeremonyClock.verdict, length: 0.45, rise: 14, grow: 0.06))
     }
 }
 
