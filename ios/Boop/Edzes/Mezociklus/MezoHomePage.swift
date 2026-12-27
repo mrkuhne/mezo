@@ -200,22 +200,6 @@ struct MezoHomePage: View {
         }
     }
 
-    /// Indítás ma of the planned run; the running or paused one closes first, so he is told.
-    func askStart(_ c: MezoCard) {
-        let message: String
-        if let r = model.groups.running {
-            message = "A most \(r.kind == .paused ? "szünetelő" : "futó") „\(r.title)” lezárul, és megmarad a lezártak között."
-        } else {
-            message = "Ma az 1. héttel kezdődik."
-        }
-        confirm = Confirm(title: "Elindítod: \(c.title)?", message: message, button: "Indítás ma") {
-            Task {
-                if let b = await model.activate(planned: c) { onStarted("Elindult: \(b.title) · 1. hét") }
-                else { show(model.lastError ?? MezociklusokModel.message(.server)) }
-            }
-        }
-    }
-
     func openEditor(_ c: MezoCard) {
         openingEditor = true
         Task {

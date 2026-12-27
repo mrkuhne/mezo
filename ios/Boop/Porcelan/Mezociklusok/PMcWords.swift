@@ -73,7 +73,4 @@ enum PMcWords {
         return [load, days].filter { !$0.isEmpty }.joined(separator: " ")
     }
 
-    /// „Atlas javasol egy újat" and „Éves terv" are doors only while the Rutin is off: with it on a block starts there and
-    /// the year plan is dropped (owner, 2026-12-23).
-    static func newBlockDoors(canCreate: Bool, rutin: Bool) -> Bool { canCreate && !rutin }
 }

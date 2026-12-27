@@ -52,7 +52,7 @@ struct PTestadatokRoot: View {
             if let store { HetiTanulasPage(store: store, suly: suly, onClose: { heti = false }).vkPage() }
         }
         .fullScreenCover(isPresented: $wizard) {
-            if RutinFeature.enabled, let rutin {
+            if let rutin {
                 RutinWizardCover(launch: rutinLaunch(rutin), hub: rutin) { Task { await store?.load() } }
             } else if let store {
                 TDWizard(store: store, suly: suly, first: 1, onClose: { wizard = false })
@@ -61,7 +61,7 @@ struct PTestadatokRoot: View {
         .task {
             await store?.load()
             await suly?.load()
-            if RutinFeature.enabled { await evad?.load() }
+            await evad?.load()
         }
     }
 
@@ -144,11 +144,6 @@ struct PTestadatokPage: View {
                 kajaTray
                 // With the Rutin on, the goal and sleep cards' round buttons open it (#292: one route, one place);
                 // off, this button is the only door to the guided setup.
-                if !RutinFeature.enabled {
-                    PCPrimaryButton("Beállítás", symbol: "arrow.triangle.2.circlepath", action: onWizard)
-                        .accessibilityLabel("Végigmegyek a beállításon")
-                        .accessibilityHint("Lépésről lépésre újra átnézed az adataidat és a célodat. Bármikor kiléphetsz.")
-                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -206,7 +201,7 @@ struct PTestadatokPage: View {
         case .rhythm:
             PRhythmSheet(food: food) { text in toast = text; Task { await loadFood() } }
                 // the time alone needs less than a full page
-                .pcSheetStyle(RutinFeature.enabled ? [.height(600), .large] : [.large]).environment(\.pcSkin, .etel)
+                .pcSheetStyle([.height(600), .large]).environment(\.pcSkin, .etel)
         }
     }
 
@@ -267,9 +262,9 @@ struct PTestadatokPage: View {
 
     /// The Rutin owns the goal and the sleep when it is on: the round button opens it; off, the same button edits.
     private func ownerButton(edit: PTDSheet, hint: String) -> some View {
-        PCRoundButton(RutinFeature.enabled ? "arrow.right" : "pencil",
-                      label: RutinFeature.enabled ? "A Rutinban módosítod" : hint) {
-            if RutinFeature.enabled { onWizard() } else { sheet = edit }
+        PCRoundButton("arrow.right",
+                      label: "A Rutinban módosítod") {
+            onWizard()
         }
     }
 
@@ -285,8 +280,7 @@ struct PTestadatokPage: View {
                 if let d = g.targetDate { spoken += ", várható: \(tdDateText(d))" }
             }
         } else {
-            spoken += ": még nincs célod. " + (RutinFeature.enabled ? "A célodat a Rutinban állítod be, abból jön a napi kereted."
-                                              : "Merre szeretnél menni a súlyoddal, és milyen tempóban? Ebből jön a napi kereted.")
+            spoken += ": még nincs célod. " + ("A célodat a Rutinban állítod be, abból jön a napi kereted.")
         }
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
@@ -420,8 +414,8 @@ struct PTestadatokPage: View {
         let other = anchor.flatMap { a in need.flatMap { Calendar.current.date(byAdding: .minute, value: wake ? -$0 : $0, to: a) } }
         let bed = wake ? other : anchor
         let up = wake ? anchor : other
-        let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\(RutinFeature.enabled ? "a Rutinodból" : "az edzésedből számolva")). "
-            + "\(wake ? "Ébredés" : "Lefekvés")\(RutinFeature.enabled ? "" : ", te adod meg"): \(anchor.map(tdTime) ?? "nincs megadva")"
+        let spoken = "Alvás. Alvásigény: \(need.map(tdNeedText) ?? "–") (\("a Rutinodból")). "
+            + "\(wake ? "Ébredés" : "Lefekvés")\(""): \(anchor.map(tdTime) ?? "nincs megadva")"
             + (other.map { ", \(wake ? "lefekvés" : "ébredés") \(tdTime($0))" } ?? "")
         return PCTile {
             VStack(alignment: .leading, spacing: 12) {
@@ -464,14 +458,8 @@ struct PTestadatokPage: View {
             PTDRow(symbol: "fork.knife", hue: .food, label: "Kaja beállítások", value: dietLine,
                    spoken: "Kaja beállítások: " + (diet == nil ? "Makró-arány, fehérje-szint" : dietLine)) { sheet = .diet }
             PCRule()
-            if RutinFeature.enabled {
-                PTDRow(symbol: "mug.fill", hue: .food, label: "Koffein-stop", value: fuel.map { $0.caffeineCutoff },
-                       spoken: fuel.map { "Koffein-stop: az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Koffein-stop: az utolsó koffein ideje") { sheet = .rhythm }
-            } else {
-                PTDRow(symbol: "clock", hue: .food, label: "Napi ritmus",
-                       value: fuel.map { "\($0.mealsPerDay) · \($0.caffeineCutoff)" },
-                       spoken: fuel.map { "Napi ritmus: napi \($0.mealsPerDay) étkezés, koffein \($0.caffeineCutoff)-ig" } ?? "Napi ritmus: étkezések száma, koffein-stop") { sheet = .rhythm }
-            }
+            PTDRow(symbol: "mug.fill", hue: .food, label: "Koffein-stop", value: fuel.map { $0.caffeineCutoff },
+                   spoken: fuel.map { "Koffein-stop: az utolsó koffein \($0.caffeineCutoff)-kor" } ?? "Koffein-stop: az utolsó koffein ideje") { sheet = .rhythm }
         }
     }
 }

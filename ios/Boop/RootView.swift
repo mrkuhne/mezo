@@ -239,7 +239,7 @@ struct RootView: View {
                 level = LevelStore(client: LevelPreview.client, cache: cache)
                 Task { await LevelPreview.primeCache(previewCache) }
                 evad = EvadStore(client: EvadPreviewFixtures.client, cache: cache)
-                // the Rutin on review launches (`-rutinEnabled YES`): demo wizard, fixture season, a scratch draft folder
+                // the Rutin on review launches: demo wizard, fixture season, a scratch draft folder
                 let previewDrafts = RutinDraftStore(directory: FileManager.default.temporaryDirectory.appendingPathComponent("rutin-preview"))
                 if UserDefaults.standard.string(forKey: "rutinDraft") != "half" { previewDrafts.clear() }
                 rutin = RutinHub(drafts: previewDrafts, evad: EvadPreviewFixtures.client) { draft in

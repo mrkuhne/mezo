@@ -44,22 +44,21 @@ struct PEdzesBlock: View {
 
     /// No running mezociklus: the card that opens the one place to build a new one or start one he has.
     private var build: some View {
-        let rutin = RutinFeature.enabled
-        return PCTile {
+        PCTile {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(alignment: .top, spacing: 14) {
                     PCGlyphSeat("calendar.badge.plus", hue: PEdzes.gym, size: 46)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(rutin ? "Építsd fel a Rutinod" : "Mezociklus építése / indítása")
+                        Text("Építsd fel a Rutinod")
                             .font(PCFont.display(22, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 if hasPrimary {
-                    PCRoundButton("plus", label: rutin ? "Rutin építése" : "Építés vagy indítás", action: onBuild)
+                    PCRoundButton("plus", label: "Rutin építése", action: onBuild)
                         .accessibilityHint(hint)
                 } else {
-                    PCPrimaryButton(rutin ? "Rutin építése" : "Építés vagy indítás", symbol: "plus", action: onBuild)
+                    PCPrimaryButton("Rutin építése", symbol: "plus", action: onBuild)
                         .accessibilityHint(hint)
                 }
             }
@@ -68,8 +67,7 @@ struct PEdzesBlock: View {
 
     /// Today's sentence under the build card, kept for VoiceOver (the text diet cut it from the screen).
     private var hint: String {
-        RutinFeature.enabled ? "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
-            : "Most nincs futó mezociklusod. Építs újat a Rutin edzésnapjaira, vagy indíts el egyet a sablonjaid közül."
+        "Most nincs futó mezociklusod. Az edzésblokk a Rutinnal indul: cél, edzés, étel és alvás egyben."
     }
 }
 

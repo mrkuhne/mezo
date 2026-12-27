@@ -6,16 +6,9 @@ import BoopDesign
 // explaining sheet that replaces the six small stat sheets (`MezoStatSheet`).
 
 extension MezoLibrarySheet {
-    private var pDoors: Bool { PMcWords.newBlockDoors(canCreate: canCreate, rutin: RutinFeature.enabled) }
 
     var porcelainFace: some View {
-        PCSheetPage(pDoors ? "Új és korábbi mezociklusok" : "Sablonok és korábbiak", onClose: { dismiss() }) {
-            if pDoors {
-                VStack(alignment: .leading, spacing: 10) {
-                    PCTray { PMcRow(symbol: "sparkles", title: "Atlas javasol egy újat", line: "Két-három kész terv a heteidre és az idődre.", opens: true, action: onSuggest) }
-                    if groups.running != nil { PMcNote(text: "Ha most indítasz újat, a futó lezárul.") }
-                }
-            }
+        PCSheetPage("Sablonok és korábbiak", onClose: { dismiss() }) {
             if !groups.upcoming.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
                     PCGroupHead("Tervezett")
@@ -41,9 +34,6 @@ extension MezoLibrarySheet {
                 ForEach(items) { m in
                     PMcLibraryCard(card: m, report: m.blockId.flatMap { reports[$0] }) { onOpen(m) }
                 }
-            }
-            if pDoors {
-                PCTray { PMcRow(symbol: "calendar", title: "Éves terv", line: "A mezociklusok sorrendje az évben.", opens: true, action: onYear) }
             }
         } foot: { EmptyView() }
         .environment(\.pcSkin, .edzes)

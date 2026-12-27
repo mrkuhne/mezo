@@ -32,17 +32,6 @@ struct PlanCloseButton: View {
     }
 }
 
-struct PlanTierPill: View {
-    let tier: MuscleTier
-    var body: some View {
-        Text(tier.hungarian)
-            .font(.footnote.weight(.semibold))
-            .foregroundStyle(planTierColor(tier))
-            .padding(.horizontal, 10).padding(.vertical, 4)
-            .background(Capsule().fill(planTierColor(tier).opacity(0.16)))
-    }
-}
-
 func planTierColor(_ tier: MuscleTier) -> Color {
     switch tier {
     case .emphasize: PlanInk.accent

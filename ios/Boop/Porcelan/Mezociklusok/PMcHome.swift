@@ -12,7 +12,7 @@ enum PMcReviewPlace { case waiting, above, below }
 extension MezoHomePage {
     var porcelainFace: some View {
         PMcPage(onBack: onBack) {
-            PCRoundButton("square.stack.fill", label: PMcWords.newBlockDoors(canCreate: canCreate, rutin: RutinFeature.enabled) ? "Könyvtár és új mezociklus" : "Sablonok és korábbiak", size: 44) { library = true }
+            PCRoundButton("square.stack.fill", label: "Sablonok és korábbiak", size: 44) { library = true }
         } content: {
             pNotes
             switch model.phase {
@@ -186,43 +186,23 @@ extension MezoHomePage {
                     PMcRow(symbol: "pause.fill", title: "Szünet", line: "A heted megáll, és ott folytatod, ahol abbahagytad.") { pause(c) }
                     PCRule()
                     PMcRow(symbol: "square.and.arrow.down", title: "Mentés sablonba", line: "A mostani állapot kerül a sablonba.") { saveRunning = c }
-                    if !RutinFeature.enabled { pRestartClose(c) }
                 case .paused:
                     PMcRow(symbol: "slider.horizontal.3", title: "Szerkesztés", line: "Szünet alatt is átírhatod.") { openEditor(c) }
-                    if !RutinFeature.enabled { pRestartClose(c) }
                 case .plannedOnly:
-                    if !RutinFeature.enabled {
-                        PMcRow(symbol: "play.fill", title: "Indítás ma", line: "Nem várja meg a kezdőnapot.") { askStart(c) }
-                        PCRule()
-                    }
                     PMcRow(symbol: "slider.horizontal.3", title: "Szerkesztés", line: "Indulás előtt még átírhatod.") { openEditor(c) }
                 case .empty:
                     EmptyView()
                 }
-                if !RutinFeature.enabled {
-                    PCRule()
-                    PMcRow(symbol: "trash", title: "Törlés", line: c.kind == .planned ? "A tervezett mezociklus eltűnik."
-                           : "A terv eltűnik, az edzéseid megmaradnak.", destructive: true) { deleting = MezoDeleteRequest(card: c) }
-                }
             }
             .disabled(locked)
-            if RutinFeature.enabled {
-                PMcNote(text: "A blokk a Rutinnal indul és ér véget: indítani, lezárni vagy újat kezdeni a Ma oldal Rutin-kártyáján tudsz.")
-            }
+            PMcNote(text: "A blokk a Rutinnal indul és ér véget: indítani, lezárni vagy újat kezdeni a Ma oldal Rutin-kártyáján tudsz.")
         }
-    }
-
-    @ViewBuilder private func pRestartClose(_ c: MezoCard) -> some View {
-        PCRule()
-        PMcRow(symbol: "arrow.counterclockwise", title: "Újraindítás", line: "Ma, az 1. héttől.") { sheet = .restart(c) }
-        PCRule()
-        PMcRow(symbol: "flag.checkered", title: "Lezárás", line: "Zárójelentéssel.") { sheet = .close(c) }
     }
 
     // MARK: no block
 
     @ViewBuilder private var pEmpty: some View {
-        let viaRutin = RutinFeature.enabled && rutin != nil
+        let viaRutin = rutin != nil
         PCSceneCard(hue: PMc.hue, scene: "tervez", object: "pc-obj-edzes", fallback: "dumbbell.fill", height: 178) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Nincs futó mezociklusod").font(PCFont.display(28, .semibold, relativeTo: .title)).foregroundStyle(PC.ink)

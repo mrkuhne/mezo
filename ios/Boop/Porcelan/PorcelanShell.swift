@@ -188,7 +188,7 @@ struct PorcelanShell: View {
 
     /// The bell reads the menu and the weigh-ins from any page: if Ma has not loaded them yet, load them (cached first).
     private func loadForBell() async {
-        if RutinFeature.enabled, evad?.overview == nil { await evad?.load() }
+        if evad?.overview == nil { await evad?.load() }
         if suly?.snapshot == nil { await suly?.load() }
     }
 

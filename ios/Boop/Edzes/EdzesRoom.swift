@@ -473,17 +473,12 @@ struct EdzesRoom: View {
     /// The Következik card: only for a plan just read from the server, and only while it names a next block.
     @ViewBuilder private var kovetkezik: some View {
         // The Rutin drops the year plan (owner R2): one Rutin = one block, so nothing „comes next" here.
-        if !RutinFeature.enabled, let year, let fresh = year.freshPlan, let content = KovetkezikContent(plan: fresh, today: kovetkezikToday()) {
-            KovetkezikCard(content: content, hue: hue,
-                           onStart: { openNewBlock(prefill: year.prefill(for: content.block, today: Date())) },
-                           onYear: { openYearPlan() })
-        }
     }
 
     /// Opens the Éves terv: the map, or the empty state that leads to creating one. A fresh model each time, so the map
     /// never opens on a stale plan from an earlier visit (the model falls back to the cached copy with its age).
     private func openBuild() {
-        if RutinFeature.enabled, let rutinHub { rutinLaunch = rutinHub.startLaunch() } else { mezoFlow.cover = .list }
+        if let rutinHub { rutinLaunch = rutinHub.startLaunch() } else { mezoFlow.cover = .list }
     }
 
     private func openYearPlan() {
@@ -1369,7 +1364,7 @@ struct EdzesRoom: View {
             },
             NKMenuItem(glyph: "dumbbell-ink", name: "Gyakorlatok", sub: "A saját súlyaiddal") { selected = EdzesTab.gyakorlatok.rawValue },
             NKMenuItem(glyph: "book-sage", name: "Előzmények", sub: "Minden eddigi edzés") { selected = EdzesTab.elozmenyek.rawValue },
-        ] + (plan != nil && !RutinFeature.enabled ? [NKMenuItem(glyph: "sun-ink", name: "Éves terv", sub: "Az év mezociklusai, előre") { openYearPlan() }] : []),
+        ],
         hue: hue)
     }
 
@@ -1407,7 +1402,7 @@ struct EdzesRoom: View {
     @ViewBuilder private var mezoTiles: some View {
         if plan != nil {
             MezoTiles(hue: hue, groups: mezo?.groups ?? .empty, year: yearPlanValue,
-                      showYear: !RutinFeature.enabled,
+                      showYear: false,
                       onAll: { mezoFlow.cover = .list }, onYear: { openYearPlan() })
         }
     }

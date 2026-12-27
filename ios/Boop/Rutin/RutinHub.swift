@@ -2,16 +2,6 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-/// The Rutin release switch (spec §8): everything new hides behind it until the release flips `defaultOn`.
-/// `-rutinEnabled YES|NO` overrides it on a test launch.
-enum RutinFeature {
-    static let defaultOn = true
-    static var enabled: Bool {
-        let d = UserDefaults.standard
-        return d.object(forKey: "rutinEnabled") == nil ? defaultOn : d.bool(forKey: "rutinEnabled")
-    }
-}
-
 /// One wizard launch: a fresh, a half-done or a modify draft.
 struct RutinLaunch: Identifiable {
     let id = UUID()

@@ -97,7 +97,7 @@ struct DietSettingsSheet: View {
     @State private var rutinLaunch: RutinLaunch?
 
     /// With the Rutin on, the split is set only there (mezo-r36n9.339): this sheet shows it and opens the Rutin's step.
-    private var splitInRutin: Bool { RutinFeature.enabled && rutin != nil }
+    private var splitInRutin: Bool { rutin != nil }
 
     private func aranyLaunch(_ hub: RutinHub) -> RutinLaunch {
         let season: EvadSeason? = evad?.overview?.season
