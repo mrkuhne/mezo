@@ -118,13 +118,6 @@ spec:
             # mezo-7cmi2 / ADR 0063. Review before the December 30 credit expiry.
             - name: MEZO_COMPANION_LLM_PROVIDER
               value: "claude"
-            # Atlas 5.2a (mezo-r36n9.485.17): the code no longer reads this. It stays for ONE release only:
-            # the env change of a push lands on the old image minutes before the new image does, and the
-            # old image falls back to its SHADOW default without it. Removed in the follow-up commit once
-            # the 5.2a image is live. History of the choice: mezo-i7x5v, mezo-6dii.9,
-            # docs/research/raw/measurements/2026-09-17-memory-retrieval-gemini-eval.md.
-            - name: MEZO_MEMORY_SERVING_MODE
-              value: "NEW"
             - name: MEZO_FEATURE_COMPANION_ENABLED
               value: "true"
             # mezo-r36n9.458 (plan Task 9, owner OK 2026-12-14): the paid-tier gates go on — every account is comped

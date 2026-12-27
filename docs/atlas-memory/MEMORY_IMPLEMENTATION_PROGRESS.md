@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
-| Next slice | **5.2a — One read path** (`.485.17`): remove the OLD/SHADOW serving modes and the legacy recall, no switch. Then 5.2b (`.485.39`, write path behind `single-store`) + phase review → 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues |
+| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
+| Next slice | **5.2b — One write path** (`.485.39`): the legacy table stops being written, behind `single-store` (off until the owner says so, with fresh numbers and a backup) + phase review. Then 5.3 (`.485.40`) → 5.2c + close-out (`.485.41`). First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | Nothing now. Asked later, each with fresh numbers and a backup: switching on `single-store` (5.2b), deleting the 202 redundant Gemini vectors (phase review), dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
 | Switches in production | 18 Atlas switches (`mezo.companion.atlas.*`), **all 18 on**; env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
@@ -947,3 +947,50 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   it and `gh workflow disable memory-watch.yml`; `drop table memory_health_check` if the table should go too.
 - **Follow-ups:** 5.2a next (`.485.17`). The yellow signals are the phase-3/4 live numbers from now on (`used_share`,
   `recall_embed_slow`, `attribution_failed`): read them from the morning report instead of asking for chat questions.
+
+### 2026-12-27 · 5.2a Egy olvasási út · merge 183cea3a1b (mezo-r36n9.485.17)
+
+- **What changed.** Chat recall has one path. `ChatMemoryContextAdapter` calls the unified recall
+  (`MemoryContextService` over `memory_item` + `memory_vector`) and nothing else; the serving modes
+  (`RetrievalServingMode` OLD / SHADOW / NEW), `MemoryShadowRunner`, the legacy `PromptMemoryAssembler` with its
+  nearest-neighbour query (`MemoryEmbeddingAnnQuery`, `MemoryEmbeddingRepository.findNearest`), the setting
+  `memory-platform.serving-mode` and the whole `ambient-recall` block are deleted. When the unified recall throws, the
+  turn answers from the confirmed facts alone (by the areas the question opens; all of them with the sensitivity gate
+  off) and the health check counts one fallback (`retrieval_fallback`). `memory_embedding` is still written (5.2b
+  ends that behind `single-store`) and still read by the forget cascade and the note catch-up; nothing reads it for
+  recall. Two guards hold that: the ArchUnit rule `legacy_memory_table_is_not_read_for_recall` (who may depend on the
+  repository or the entity) and `LegacyMemoryTableSqlGuardTest` (no `from` / `join` on the table or the entity in
+  SQL or JPQL outside two named files).
+- **Eltérések a tervtől:**
+  - **The outside watcher never ran on schedule** (the 5.1 follow-up, checked first): GitHub starts this repository's
+    schedules hours late, so the first six-hourly slot never came. Separate small merge `92b6111d74`: the watcher is
+    scheduled hourly and an open alert gets a new comment at most every six hours. A scheduled run had still not
+    appeared by 12:05 UTC, two and a half hours after that merge: GitHub ran this repository's weekly job 7 to 15
+    hours late in each of the last five weeks, so the first one is expected in the evening. **Not verified yet**; the
+    next session checks it first, and if there is still none, the trigger moves off GitHub's scheduler (`.485.45`).
+  - The enum is deleted outright, not reduced to NEW. The audit column `memory_retrieval_run.serving_mode` and its
+    check constraint stay; the writer always stores `NEW`.
+  - `MEZO_MEMORY_SERVING_MODE` left the deployment in a second push, after the new image was live: the environment
+    lands on the old image minutes before the new one, and the old image would have fallen back to SHADOW.
+  - **Found by the test port:** on the classic chat path (conversation switch off, the rollback path) the confirmed
+    facts came from the legacy recall's payload. `ChatService` now renders them itself, so they do not vanish there.
+  - Source references on the classic path are now the unified ones (`journal_entry` + id instead of `Memory` + date).
+  - `recall.candidate-pool` removed (dead after the legacy query went). `GraphPromptAssembler` and the graph block of
+    the payload have no production caller left: not deleted here, see the follow-ups.
+  - **Thirteen action-card tests failed and passed on main:** the scripted test model looked for the tool-digest
+    header anywhere in the planner's context; the unified recall brings the earlier scripted answer (which echoes its
+    whole prompt) into the next turn, so a first planning round passed for a second one and no card was proposed.
+    Fixed in the scripted model (it reads the digest that closes the context). No production difference: a real
+    answer never carries that header.
+  - From the review (one fresh pass, 0 critical / 1 important, handled): the SQL guard also sees JPQL by entity name
+    and a schema prefix; the keeper list of the ArchUnit rule is two classes; a whole-turn test proves the facts
+    appear exactly once when the recall fails; a false javadoc and stale comments corrected.
+- **Numbers.** Eval: 18 baseline rows, 740 committed numbers, **0 moved** (measured on the full run, and again on the
+  memory rows after the scripted-model fix). Tests: local full suite, 12 018 tests; the 14 failures were the thirteen
+  action-card tests above (fixed, 34 of 34 green) and one fixture guard that main had already repaired (green after
+  the rebase). 12 legacy-only test classes deleted, 9 ported to unified seeding, 3 new fallback tests.
+- **Switches:** none added, none flipped. Rollback of this slice is a revert of the merge (the table and its rows are
+  untouched).
+- **Follow-ups:** `.485.42` orphaned graph block · `.485.43` transactional chat tests run the recall's fallback ·
+  `.485.44` no filtered-search test past the index frontier on `memory_vector` (all three for 5.3). Next slice:
+  5.2b (`.485.39`).
