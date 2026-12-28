@@ -64,4 +64,24 @@ struct PCWovenTests {
         #expect(ring.first == 0.4)
         #expect(ring.second == 0.1)
     }
+
+    /// One hue steps from light to dark, band by band, so the bands part (owner, 2026-12-28).
+    @Test(arguments: [PCHue.recovery, .load, .food, .sky, .lavender])
+    func everyBandIsDarkerThanTheOneBefore(_ hue: PCHue) {
+        var dark = EnvironmentValues()
+        dark.colorScheme = .dark
+        func light(_ c: Color) -> Double {
+            let r = c.resolve(in: dark)
+            return 0.2126 * Double(r.linearRed) + 0.7152 * Double(r.linearGreen) + 0.0722 * Double(r.linearBlue)
+        }
+        for n in 1...PCWoven.mostCounted {
+            let l = PCWoven.tones(hue, n).map(light)
+            #expect(l.count == n)
+            // neighbours of the mark's cut are clearly apart; ten thin ones still step the same way
+            for (a, b) in zip(l, l.dropFirst()) { #expect((a + 0.05) / (b + 0.05) > (n <= 5 ? 1.25 : 1.1), "\(n) bands") }
+            // the darkest still stands out of the dark card
+            #expect(((l.last ?? 0) + 0.05) / (light(PC.tile) + 0.05) > 2.5, "\(n) bands")
+        }
+        #expect(PCWoven.share(hue).map(\.color) == PCWoven.tones(hue, 5))
+    }
 }
