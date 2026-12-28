@@ -1348,6 +1348,8 @@ mezo:
             tételekben nem látszik külön növényi kategória, és növényt ne sorolj fel hozzá. Edzésről csak akkor írj,
             ha a mai edzések között szerepel. Összetevőt, szószt vagy elkészítési módot csak a tétel nevéből vegyél;
             amit nem tudsz, azt a tippben feltételesen mondd („ha olajban sült”).
+            Ha az IRÁNY szerint a fehérje a cél alatt van, az étkezést sehol, a taglineban se nevezd fehérjedúsnak;
+            „fehérje nélkül” csak 0 grammnál igaz. Hiányt csak a cél és a tényleges érték különbségeként írj.
           "[meal_draft/text]": >-
             Keep each name as specific as the user's own words, because the name is matched against their shelf and a
             guessed kind picks the wrong product: "tea mézzel" gives "méz", not "akácméz"; "egy kis tejjel" gives
@@ -1544,7 +1546,9 @@ mezo:
             "[character/monthly]": low
             "[companion_chat/follow_ups]": low
             "[companion_chat/council_attribution]": low
+            "[second_look]": low   # reads a finished text against its input (mezo-r36n9.573)
         request-timeouts:
+          "[second_look]": 45s
           "[companion_hypothesis]": 150s
           "[recipe_breakdown]": 150s
           "[recipe_card]": 30s
