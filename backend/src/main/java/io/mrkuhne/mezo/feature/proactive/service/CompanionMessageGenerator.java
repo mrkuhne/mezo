@@ -675,6 +675,7 @@ public class CompanionMessageGenerator {
      */
     String hydrationBlock(UUID userId, LocalDate date, LocalTime now) {
         return hydrationShortfallProbe.evaluate(userId, date, now)
+                .filter(s -> s.loggedMl() > 0) // nothing logged is not nothing drunk (mezo-r36n9.574)
                 .map(s -> "\n\nHIDRATÁCIÓ (edzésnap, tény — ne szidj, csak tedd láthatóvá):\n"
                         + "- ma eddig naplózva: " + s.loggedMl() + " ml (napi cél: "
                         + s.dailyTargetMl() + " ml)\n"

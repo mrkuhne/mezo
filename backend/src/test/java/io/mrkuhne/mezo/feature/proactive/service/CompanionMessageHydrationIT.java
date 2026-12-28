@@ -63,6 +63,15 @@ class CompanionMessageHydrationIT extends AbstractIntegrationTest {
         assertThat(companionMessageGenerator.hydrationBlock(owner, day, AT_15)).isEmpty();
     }
 
+    /** Nothing logged is not nothing drunk: the note must not bring up the missing log (mezo-r36n9.574). */
+    @Test
+    void testHydrationBlock_shouldBeEmpty_whenNothingWasLogged() {
+        LocalDate day = LocalDate.now();
+        UUID owner = trainingUser(day);
+
+        assertThat(companionMessageGenerator.hydrationBlock(owner, day, AT_15)).isEmpty();
+    }
+
     /** Rest day: the block never appears, however little water was logged. */
     @Test
     void testHydrationBlock_shouldBeEmpty_whenItIsNotATrainingDay() {

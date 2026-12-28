@@ -17,6 +17,7 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > - **Never paid twice.** `companion_message_attempt` (one row per user, day and kind) is claimed and committed before the model call: at most `max-attempts` (2) a day, `retry-minutes` (15) apart, across the job, the listener and a second server. An account without base AI in its tier (`AiCreditGate.allowsBackground`) gets none. A day with nothing logged and no brief makes nothing and claims nothing (`hasSomethingToSay`).
 > - **No tool list.** The three work from the context they get (`FeedGenerationService.system`): the read catalogue was 45 % of each prompt and in a replayed week none of the 21 messages asked for a read. The other feed kinds keep it.
 > - **Nor what is missing.** `WithoutGaps` takes the empty food, water, check-in and training lines out of the snapshot: told not to, the model still asked for logs in most messages of a replayed week. `contextual-feed.daily-history-messages` (4) earlier messages, none of today's (they stand in `AlreadySaid`).
+> - **The hour is in the prompt.** The first line says `most: HH:mm` and that whatever stands earlier in today's plan is no longer ahead of him: the first live evening message (23:40) called an 18:00 training still to come. The `HIDRATÁCIÓ` block (§5.14) stays out while no water is logged.
 > - **Price:** Sonnet 5.5 with `reasoning-effort` low for the three, about 8,900 prompt and 1,100 answer tokens each on a cold cache, about 0.09 USD a day. Measured before the trimming: 0.25 USD a day. Haiku mixed up the days and asked for logs; Opus in the evening (#336) would add about 0.8 USD a month, so the evening is back on Sonnet.
 > - **Nothing twice.** `AlreadySaid` puts the day's `boop_brief` lines, the reviews of yesterday and today and the day's earlier messages into the context under „MÁR OLVASTA AZ APPBAN — ezeket ne mondd el újra”; the `DAILY` prompt suffix gives each message its own job.
 > - **`lead`**, a new optional field of the envelope: the one sentence on Ma's card, at most 100 characters, left out when longer.
@@ -2613,7 +2614,7 @@ water cannot be caught up at 22:00 — so it is allowed to speak from an incompl
   `LogFreshnessProbe` idiom: deterministic, separately tested, rendered by others) answers "is this
   user behind on water right now". Channel 1: `CompanionMessageGenerator.hydrationBlock` appends a
   `HIDRATÁCIÓ` FACT block to the midday/evening window payload (the `missedWorkoutsBlock` shape),
-  plus one `WINDOW_PROMPT` rule line capping it at a single factual sentence. Channel 2: the
+  plus one `WINDOW_PROMPT` rule line capping it at a single factual sentence. Left out when nothing was logged. Channel 2: the
   `hydration` message kind — a ~15:00 checkpoint written by `generateHydrationCheckpoint`.
 - **The checkpoint is DETERMINISTIC config text, never LLM prose** (the `intervention`/`setup`
   precedent): three numbers and one sentence from `mezo.proactive.hydration.checkpoint-template`.

@@ -25,6 +25,9 @@ import io.mrkuhne.mezo.feature.proactive.entity.FeedGenerationTrace;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.ZoneId;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -190,6 +193,13 @@ public class FeedGenerationService {
         return new CompanionMessageEnvelope.Ref(kind, label);
     }
 
+    /** The first live evening message (made at 23:40) called the 18:00 volleyball still ahead (mezo-r36n9.574). */
+    private static String clock(String kind, Instant asOf) {
+        return CompanionMessageEntity.DAILY_KINDS.contains(kind)
+            ? "; most: " + LocalTime.ofInstant(asOf, ZoneId.systemDefault()).truncatedTo(ChronoUnit.MINUTES)
+                + " (a mai terv ennél korábbi pontjai elmúltak: a „lead” is múlt időben szól róluk, sosem „még ott van” vagy „még vár”)" : "";
+    }
+
     /** Null is an explicit failure, so each caller retains its existing skip/fallback policy. */
     public GeneratedFeedMessage generate(UUID userId, LocalDate date, String kind, String taskFacts) {
         return generate(userId, date, kind, taskFacts, read -> { });
@@ -210,7 +220,7 @@ public class FeedGenerationService {
             toolContext.put(FeedContextTools.OPERATION, kind);
             toolContext.put(ToolContexts.STARTED_BY_ATLAS, true);
             String readable = gate.startedByAtlas(assembled.text());
-            String prompt = "Üzenettípus: " + kind + "; " + FeedDays.header(date) + "\n" + readable
+            String prompt = "Üzenettípus: " + kind + "; " + FeedDays.header(date) + clock(kind, asOf) + "\n" + readable
                     + "\n[Elérhető források]\n" + mapper.writeValueAsString(eventRefs) + "\n" + mapper.writeValueAsString(assembled.refs());
             var reply = reasonedReply(prompt, kind, audit, toolContext);
             if (reply == null) return null;
