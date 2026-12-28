@@ -14,6 +14,8 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-28 — two functions run one model up on Claude (`mezo-r36n9.570`, decision #336).** `claude.feature-models`: `day_review/narrate` on Sonnet 5.5, `proactive_feed/evening` on Opus 5.5 (held-out facts 4.50 → 4.87 and 3.55 → 4.10, about 2 USD a month together). The meal tip and the skeptic stay on Haiku; OpenAI and Gemini are unchanged. Numbers: [`below4.md`](../superpowers/research/claude-compare/full-measure/below4.md).
+
 > **2026-12-28 — clearer model input for the weakest functions (`mezo-r36n9.573`; no schema or API change, no new switch).** The pattern is one: code states the verdict, names the day and the window, and the model only words it.
 > - **Two providers, two wordings:** data and labels are shared; an instruction tuned on Claude lives in `claude.feature-styles`. Where it contradicts the measured shared text (day review, follow-ups, monthly summary) the service keeps both and asks `CompanionProperties.Llm.claudeAnswers()`, so switching back to OpenAI restores the measured instructions.
 > - **Model JSON:** `techcore/json/ModelJson` reads answers strictly first and repairs only known slips (text around the JSON, an unmatched closer, a plain `"` closing a „ quotation, padded keys). It never adds a bracket, key or value, so a truncated answer still fails.
