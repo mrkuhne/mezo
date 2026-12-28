@@ -11,8 +11,8 @@
   "companion_reflection/signal_chat_day": "r2", "companion_reflection/signal_gratitude": "r2", "companion_reflection/signal_journal_entry": "r2",
   "day_review/narrate": "r3", "meal_coach/verdict": "r3", "meal_draft/text": "r2", "meso_review/generate": "r2",
   "people_extraction/enrich_and_candidates": "r1", "proactive_challenge/generate": "r3",
-  "proactive_feed/advice": "r1", "proactive_feed/evening": "?", "proactive_feed/hydration": "r2", "proactive_feed/midday": "r2",
-  "proactive_feed/morning": "?", "proactive_feed/people": "r1", "proactive_feed/sleep": "?", "proactive_feed/weight": "?",
+  "proactive_feed/advice": "r1", "proactive_feed/evening": "r2", "proactive_feed/hydration": "r2", "proactive_feed/midday": "r2",
+  "proactive_feed/morning": "r3", "proactive_feed/people": "r1", "proactive_feed/sleep": "r3", "proactive_feed/weight": "r3",
   "proactive_memoir/generate": "r2", "proactive_prediction/generate": "r3", "proactive_weekly/generate": "r2",
   "proactive_weekly_review/generate": "r2", "recipe_breakdown/prose": "r2", "recipe_cooked/extract": "r1", "recipe_cooked/match": "r1",
   "recipe_workshop/turn": "r2", "team_chat/open": "r2", "team_chat/resolve": "r3", "train_meso_plan/generate": "r1"
