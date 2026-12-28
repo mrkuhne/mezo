@@ -2,7 +2,7 @@
 title: Karakter (user character dossier)
 type: feature-domain
 status: shipped
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [character, karakter, ai, llm, backend, frontend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/character
@@ -14,6 +14,13 @@ key_files:
   - backend/src/main/resources/db/changelog/1.1.0/script/202609262200_mezo-a9bo7.11_character_maturity_week.sql
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
+
+> **2026-12-28 — clearer input for the council, the team chat and the Szakértők (`mezo-r36n9.573`, no schema or API change).**
+> - **Judges see the source lines:** `KonziliumProposalRound.Result` carries the lines each expert was given, and `KonziliumVerdictRound` appends them (bounded: 12 lines per expert, 900 chars a line, 9000 in all; claim ids stripped) for the Szkeptikus and the chair, plus a hint of which record sources carry the topic. The self-audit wording is added only when a self-audit proposal is in the round, and a missing source or failed read is said not to refute the observation.
+> - **Direction is checked:** a `DOWN` proposal that does not lower (or `UP` that does not raise) the current confidence is dropped; a chair number moving the wrong way is ignored, so the lifecycle's own step applies. The chair's reason is shown unless it is a bare agreement.
+> - **Reads:** the council gets compact record pages (`CharacterCouncilEvidenceTools` sets `compactRecords`), and a read refused over budget is recorded so the integrator sees it never ran.
+> - **Team chat:** a `RESOLVE` line is voiced from `FlagTraceCopy.voiceText` (whole counts, named window; the template the user reads stays `clearText`), an opening with a guest gets no `tudás` block, and `EditionVoiceGuard` does not count a trailing emoji as a sentence.
+> - **Szakértők:** a nightly prediction question must end with „tegnap?". Model JSON is read through `ModelJson`.
 
 > **2026-12-23 — Atlas 4.2 sensitivity gate (`mezo-r36n9.485.13`, switch `sensitivity-gate`, off).** With it on, `CharacterPromptAssembler` renders only the claims whose area the conversation opened: the always-allowed part stays in the cached half, the opened part joins the turn's half; the councils' and team chat's own messages never carry relationship or special claims. The claims themselves, their evidence and the dossier page are untouched. Rule: [`MEMORY_SECURITY_AND_PRIVACY.md`](../atlas-memory/MEMORY_SECURITY_AND_PRIVACY.md) §Sensitive memories.
 
@@ -104,7 +111,7 @@ related: [companion, proactive, insights, me, _platform-api-backend]
 
 > **2026-11-11 — Nightly pass + council quota repair (Boop B0, `mezo-r36n9.10` / `mezo-o8tcu`).** The nightly observation pass FAILED 49 nights running (2026-09-23 → 11-10) for the main account: `CharacterSignalReads.gatherChatToolCalls` dereferenced the lazy conversation of a message whose conversation had been **soft-deleted** (`@SQLRestriction` hides it) → `EntityNotFoundException` → rollback-only → `UnexpectedRollbackException`; the daily council failed the same way, since it heals the nightly pass first. The read now uses `AiMessageRepository.findLiveConversationRowsInWindow` (fetch-join on live conversations). Separately, the Szkeptikus call hit `CHARACTER_COUNCIL_QUOTA_EXHAUSTED` 17× because cross-talk kept a flat reserve of 2 while its evidence reads — charged to the same per-cycle cap — ate it; cross-talk now reserves `Session.verdictReserve()` = 2 + remaining tool calls, and `council-budget.cycle-calls` went 14 → 20 (daily caps unchanged). `proactive_advice` being silent since 2026-09-23 is intended (`mezo.proactive.advice-card.enabled=false`, `mezo-a9bo7.25`).
 
-> **2026-12-10 — Soft read-budget refusal (`mezo-r36n9.323`).** The Szkeptikus call failed 28 of 42 times in ten days (cross-talk 5 of 213) with `CHARACTER_COUNCIL_TOOL_BUDGET_EXHAUSTED`: once cross-talk had spent the shared `council-debate.max-tool-calls` (8) evidence reads, the next read **threw** out of the tool callback, aborting the whole LLM call and refusing the cycle quota. `CharacterCouncilEvidenceTools` now answers an over-budget read with `RecordingToolCallback.BUDGET_EXHAUSTED` ("answer from what you already read"), like the chat tools, without recording a read or touching the cycle quota. The message key stays for old log rows.
+> **2026-12-10 — Soft read-budget refusal (`mezo-r36n9.323`).** The Szkeptikus call failed 28 of 42 times in ten days (cross-talk 5 of 213) with `CHARACTER_COUNCIL_TOOL_BUDGET_EXHAUSTED`: once cross-talk had spent the shared `council-debate.max-tool-calls` (8) evidence reads, the next read **threw** out of the tool callback, aborting the whole LLM call and refusing the cycle quota. `CharacterCouncilEvidenceTools` now answers an over-budget read with `RecordingToolCallback.BUDGET_EXHAUSTED` ("answer from what you already read"), like the chat tools, without recording a read or touching the cycle quota (since `mezo-r36n9.573` the refusal is put on the audit record, so the integrator sees the read never ran). The message key stays for old log rows.
 
 > **2026-11-10 — `mezo-r36n9.7` (no character change).** The 1.1.0 changelog gained `boop_brief` and `workout_time_override` (Boop S3, owned by [`boop-ios.md`](boop-ios.md)) and `fix(api): name the boop_brief CHECK constraint` named its CHECK `ck_boop_brief_regen_count`. No character table, job or read changed.
 
@@ -498,7 +505,7 @@ successful retry could never join it (one edition per day). From `mezo.character
   **after** `council.run` returns, so it opens its OWN cycle and never eats the council's calls.
 - **Tény-őr:** `EditionVoiceGuard.check` (pure) qualifies every post — every number in the body
   must appear in the candidate's `facts[]`/`recordText` (decimal comma normalised to a dot), 2–4
-  sentences, emoji only from the character's own set (none for the Szkeptikus), and no jargon
+  sentences (a part with no letter or digit, such as a closing emoji, does not count), emoji only from the character's own set (none for the Szkeptikus), and no jargon
   (`intake`, `korreláció`, `p-érték`, `±`, `baseline`, …; "deficit" deliberately excluded). A model
   title rides the same content rules without the sentence count (`checkTitle`). Any failure — a
   rejected post, an unparseable answer, an LLM error, an exhausted budget — falls that post (or the
@@ -633,7 +640,8 @@ in Mezo's own bullet — this subsection is the chat engine itself.
   (`EditionVoiceGuard.check`) rejects sends the **whole** event back to the template, with no guest
   or Szkeptikus line beside it; a rejected guest/Szkeptikus line alone is just dropped. Never
   throws — no budget room, an LLM error, or an unparseable answer all fall back to the raw
-  template text (the library's `textHu` on open, `FlagTraceCopy.clearText` on resolve) with
+  template text (the library's `textHu` on open, `FlagTraceCopy.clearText` on resolve; the model's own
+  task sentence on resolve is `FlagTraceCopy.voiceText`) with
   `voiced=false` (ADR 0049: dry beats invented).
 - **Catch-up sweep (`TeamChatExpiryJob.runCatchUp` → `TeamChatService.catchUp`, hourly, Task 11
   `mezo-a9bo7.23`):** a safety net for a raise/clear the async listener missed (e.g. an app

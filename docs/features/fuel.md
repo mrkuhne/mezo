@@ -2,7 +2,7 @@
 title: Fuel (Nutrition)
 type: feature-domain
 status: done
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [fuel, kaja, kaja-score, frontend, data-layer, boop, b4-etel, day-plan, meal-photos, client-ref]
 key_files:
   - api/feature/fuel/fuel.yml
@@ -14,6 +14,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train/service/ActivityEnergyModel.java
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
+
+> **2026-12-28 — the meal coach is told what the numbers can carry (`mezo-r36n9.573`).** `MealCoachPrompt` states this meal's and the day's share of the targets, the macro direction (`nutrition/service/MacroDirection`, shared with recipe prose), „nincs adat" for an unmeasured dimension, „unknown" plant diversity when only some items have a category, and that a one-item meal has no breakdown. The answer is read through `techcore/json/ModelJson`. Stored scores and the UI are unchanged.
 
 > **2026-12-24 — reviewed after `mezo-r36n9.526` (one workout once).** `KajaDayService` reads the day's wearable workouts through `wearable/service/WorkoutOverlap.distinct`, so a session written to Apple Health by both a watch and a ring app adds its burned energy once (the watch's row wins). No other fuel behaviour changed.
 

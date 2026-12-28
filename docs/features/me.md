@@ -2,7 +2,7 @@
 title: Me Area
 type: feature-domain
 status: mixed
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [me, biometrics, progression, frontend, backend, data-layer, notification]
 key_files:
   - api/feature/goal/goal.yml
@@ -13,6 +13,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/people
 related: [dayclose, _platform-data-layer, _platform-design-system, _platform-notifications, today, insights, journal, companion, proactive, lifegoal, goal-engine]
 ---
+
+> **2026-12-28 — the check-in line states its scale direction (`mezo-r36n9.573`).** `CheckInText` renders the `body` item as „testi frissesség N/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt)" instead of „testi érzés", because the item runs backwards from its old name. Stored data and screens are unchanged.
 
 > **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no Me change).** `application.yml` gained the two memory switches and the labeller's limits.
 
