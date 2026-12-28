@@ -1144,6 +1144,8 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   tool closed ordinary titles (now note fields only), the health tools hid an injury note (health is open for
   measurement notes), and the day snapshot printed the same note ungated (now covered). Residual of B1 (a true quote
   that is not about the retired fact) is noted in `.485.46`.
+- **Numbers:** full suite on the rebased code (2026-12-28, five parallel Testcontainers forks): 12 075 tests, 0 failures,
+  2 skipped, the Atlas eval rows and every switch-off IT included. Each of the four fixes has a test that failed before it.
 - **Switches:** none added, none flipped; the fixes sit inside `forget-v2`, `sensitivity-gate` and
   `structured-extraction`, all on in production, so they are live with the deploy.
 - **Follow-ups:** the other ten findings (A2, A4–A6, B3–B8) stay in `.485.46` for 5.3. The real-model check of B1 (does
