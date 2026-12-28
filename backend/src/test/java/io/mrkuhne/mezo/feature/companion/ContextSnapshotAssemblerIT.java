@@ -240,6 +240,8 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String block = assembler.render(owner, today);
 
         assertThat(block).contains("[Cél] Nyári cut (fogyás): 84,2 → 80,0 kg");
+        // 4,2 kg over the 57 days of the goal: the pace the model must not guess (mezo-r36n9.573)
+        assertThat(block).contains(" (egyenletes haladással ez heti -0,52 kg)");
         assertThat(block).contains("3. hét");
         assertThat(block).contains("e heti recept: 2100 kcal, 180 g fehérje, alvás 7,5 h, pihenőnap: Szo, V");
         // The day anchor now comes from the sleep goal, not the retired goal wake/bed columns

@@ -338,6 +338,14 @@ public class ContextSnapshotAssembler {
                 .append(ToolText.huWeight(goal.getStartWeightKg())).append(" → ")
                 .append(ToolText.huWeight(goal.getTargetWeightKg()))
                 .append(" kg, ").append(goal.getStartDate()).append(" → ").append(goal.getTargetDate());
+        long goalDays = goal.getTargetDate() == null ? 0 : ChronoUnit.DAYS.between(goal.getStartDate(), goal.getTargetDate());
+        if (goalDays > 0 && goal.getStartWeightKg() != null && goal.getTargetWeightKg() != null
+                && goal.getStartWeightKg().compareTo(goal.getTargetWeightKg()) != 0) {
+            // without the planned pace "a terv szerint halad" was the model's own verdict (mezo-r36n9.573)
+            b.append(" (egyenletes haladással ez heti ").append(ToolText.huRate(goal.getTargetWeightKg()
+                    .subtract(goal.getStartWeightKg()).multiply(BigDecimal.valueOf(7))
+                    .divide(BigDecimal.valueOf(goalDays), 2, java.math.RoundingMode.HALF_UP))).append(" kg)");
+        }
         long week = ChronoUnit.DAYS.between(goal.getStartDate(), today) / 7 + 1;
         b.append(", ").append(week).append(". hét");
         GoalPrescriptionJson.Segment seg = GoalPrescriptionJson.currentSegment(goal.getPrescription(), week);

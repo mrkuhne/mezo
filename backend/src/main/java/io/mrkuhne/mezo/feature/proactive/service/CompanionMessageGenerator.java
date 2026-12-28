@@ -711,6 +711,7 @@ public class CompanionMessageGenerator {
                             + "%) utólag, nem aznap került be\n"
                             + "- ma eddig " + b.mealsLoggedToday() + " étkezés van beírva\n"
                             + "- a felhasználó utólag szokta beírni az étkezéseit (ezt ő teszi, nem te); "
+                            + "vízre, check-inre és edzésre ebből ne következtess; "
                             + "a mai hiányos napló nem jelent kihagyott evést\n"
                             + "- ha egyáltalán szóba hozod, EGY semleges mondat legyen, szemrehányás és "
                             + "felszólítás nélkül\n")
