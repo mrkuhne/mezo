@@ -433,7 +433,7 @@ public class DayReviewService {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(date).append(" (")
             .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
-            .append(", lezárt nap: „aznap”, ne „tegnap”)\n");
+            .append(", lezárt nap: „aznap”, ne „ma” vagy „tegnap”)\n");
         sb.append("Összpontszám (base, determinisztikus): ")
             .append(evaluation.base() == null ? "nincs" : evaluation.base()).append('\n');
         sb.append("\nDimenziók:\n");

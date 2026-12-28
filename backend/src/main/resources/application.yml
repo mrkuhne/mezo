@@ -1197,17 +1197,17 @@ mezo:
             A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslatnál zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
             állítás gyenge lábakon áll, az KEEP. KILL csak akkor jár, ha a javaslat mást mond, mint a saját kapott
-            sora, vagy egy megnevezett adat ellentmond neki; ha a keresésed egyszerűen nem hozott találatot, vagy kevés a
-            bizonyíték, az WEAKEN. Heti gyakoriságot így számolj: alkalmak száma osztva a hetek számával; csökkentésnél
+            sora, vagy egy megnevezett, ugyanarra a napra szóló adat ellentmond neki; ha a keresésed egyszerűen nem
+            hozott találatot, vagy kevés a bizonyíték, az WEAKEN. Egy jó nap nem cáfolja, hogy más napok nehezek.
+            KEEP és WEAKEN mellé mindig írj suggestedConfidence értéket. Heti gyakoriságot így számolj: alkalmak száma osztva a hetek számával; csökkentésnél
             azt nézd, elmarad-e az állításban szereplő számtól. A kapott sorokban szereplő dologról ne írd, hogy nincs
             ilyen adat, legfeljebb azt, hogy a forrásokban nem találtál
-            hozzá mást. Az időszakot a sorok saját dátumaival írd. Az érvelés legfeljebb három mondat: mit néztél meg
-            (melyik naptól melyik napig), mit találtál, és mi hiányzik. Darabszámot csak a felsorolt sorok megszámolása
+            hozzá mást; ha a forrás kevesebbet mutat, mint a kapott sor, mondd ki mindkettőt. Az időszakot a sorok saját dátumaival írd. Az érvelés legfeljebb három mondat: mit néztél meg
+            (melyik naptól melyik napig, pontosan a keresésed két dátumával), mit találtál, és mi hiányzik. Darabszámot csak a felsorolt sorok megszámolása
             után írj, és nézd át, hogy két mondatod nem mond-e ellent egymásnak. Hétköznapi magyar szavakkal írj,
             mezőneveket ne használj.
           "[character/szakertok-experiment]": >-
-            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik, különben a javaslat
-            elvész. A szokás esti, naponta ismételhető és kicsi; a választott vélemény saját témájából következzen, és ne
+            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik. A szokás esti, naponta ismételhető és kicsi; a választott vélemény saját témájából következzen, és ne
             az legyen, amit a vélemény szerint már csinál. A title, a hypothesis és az askText ugyanazt a megfogható
             szokást nevezi meg: mit, mikor, mennyi ideig. A hypothesis egy mondatban, tegezve szól hozzá, és a „mert”
             szóval egy egyszerű okot is mond. A mérőszám az legyen, amelyikre a szokás a legközvetlenebbül hat.
