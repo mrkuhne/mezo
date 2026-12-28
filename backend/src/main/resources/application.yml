@@ -1109,6 +1109,10 @@ mezo:
           # 3.55 -> 4.10, about 2 USD a month together (full-measure/below4.md). Not the meal tip and the skeptic.
           "[day_review/narrate]": claude-sonnet-5-5
           "[proactive_feed/evening]": claude-opus-5-5
+          # mezo-r36n9.574: with Opus in the evening, these two keep the three daily messages near the agreed
+          # 2.5 USD a month; on Sonnet the three cost about 5.
+          "[proactive_feed/morning]": claude-haiku-5-5
+          "[proactive_feed/midday]": claude-haiku-5-5
         call-kind-models: {}
         # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
         # claude-compare/chat-deep-tuning/). The shared chat voice was tuned on OpenAI models; Claude follows its
