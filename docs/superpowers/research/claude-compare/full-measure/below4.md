@@ -60,8 +60,8 @@ Egy olcsó modell a kész szöveget még egyszer összeveti a bemenettel. Külö
 
 ³ A később visszavont bemeneten.
 
-Ajánlás: a nap értékelése és az esti kártya kapja meg, az étkezési tipp és a szkeptikus ne. A modellek változatlanok, amíg a tulajdonos
-nem dönt. Az erősebb modell az esti kártyánál nem bizonyított, csak valószínű.
+Ajánlás: a nap értékelése és az esti kártya kapja meg, az étkezési tipp és a szkeptikus ne. **A tulajdonos döntése (2026-12-28):
+„Mindenképp kapjon igen.”** A két funkció az erősebb modellen fut, a többi változatlan. Az erősebb modell az esti kártyánál nem bizonyított, csak valószínű.
 
 ## Adatok
 

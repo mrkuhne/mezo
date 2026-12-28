@@ -24,4 +24,4 @@ decided after those fixes, on the repaired input. Production models are unchange
 | meal_coach/verdict (input since reverted) | Haiku → Sonnet | not measured | 3.60 → 3.90 | 0.21 → 4.27 |
 
 Recommendation: the stronger model for the day review and the evening card, not for the meal verdict or the skeptic. The
-owner decides; nothing is switched. Details: [below4.md](below4.md).
+owner agreed on 2026-12-28 („Mindenképp kapjon igen.”); both are switched. Details: [below4.md](below4.md).

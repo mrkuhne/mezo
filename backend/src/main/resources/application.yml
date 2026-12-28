@@ -1095,6 +1095,10 @@ mezo:
           # mezo-r36n9.503: the chat's look-up planner costs a twentieth on Haiku (a 21k-token prompt, re-written to
           # the cache after every 5 quiet minutes); with planner-style below it asks for the right window.
           "[companion_chat/conversation_plan]": claude-haiku-5-5
+          # mezo-r36n9.570 (owner, 2026-12-28): one model up where it paid on held-out cases, facts 4.50 -> 4.87 and
+          # 3.55 -> 4.10, about 2 USD a month together (full-measure/below4.md). Not the meal tip and the skeptic.
+          "[day_review/narrate]": claude-sonnet-5-5
+          "[proactive_feed/evening]": claude-opus-5-5
         call-kind-models: {}
         # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
         # claude-compare/chat-deep-tuning/). The shared chat voice was tuned on OpenAI models; Claude follows its
