@@ -239,7 +239,7 @@ public class MemoryCases implements AreaCases {
         for (Map<String, Object> row : rows(c.input().get("add"))) {
             switch ((String) row.get("kind")) {
                 case "checkin" -> checkIns.createCheckIn(user, day, (String) row.getOrDefault("time", "20:00"),
-                    integer(row.get("e")), integer(row.get("s")), (String) row.get("note"));
+                    integer(row.get("e")), integer(row.get("s")), null, null, (String) row.get("note"));
                 case "sleep" -> sleeps.createSleepLog(user, day, decimal(row.get("hours")), integer(row.get("quality")));
                 case "weight" -> weights.createWeightLog(user, day, decimal(row.get("kg")));
                 case "meal" -> meals.createMealWithItems(user, day, (String) row.get("slot"),

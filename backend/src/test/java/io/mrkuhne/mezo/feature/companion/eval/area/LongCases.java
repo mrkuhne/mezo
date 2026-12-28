@@ -372,7 +372,7 @@ public class LongCases implements AreaCases {
             int stress = number(k, "stress", 5);
             String note = (String) k.get("note");
             delete(user, "checkins", d);
-            checkins.createCheckIn(user, d, "07:30", energy, stress, note);
+            checkins.createCheckIn(user, d, "07:30", energy, stress, null, null, note);
             rewriteSummary(user, d, old -> SUMMARY_PARTS.get("checkins").matcher(old).replaceAll("").strip()
                 + " Energia " + energy + ", stressz " + stress + "." + (note == null ? "" : " Megjegyzés: " + note));
         }
