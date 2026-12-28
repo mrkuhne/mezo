@@ -1163,4 +1163,45 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(morning).doesNotContain("[Emberek]").doesNotContain("Anna");
     }
+
+    @Test
+    void testRender_shouldDateSportAndRunsAndCompareTodaysRun_whenLogged() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        var block = runningPopulator.createBlock(owner, "Alap blokk", "archived");
+        runningPopulator.createRunLog(owner, block.getId(), 1, "a", today.minusDays(3), 6, 8, null, null, 75);
+        runningPopulator.createRunLog(owner, block.getId(), 1, "b", today, 6, 8, null, null, 65);
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("; futásra nincs heti terv")
+            .contains("sport és futás napra: " + today.minusDays(3))
+            .contains("futás 75 perc")
+            .contains("a mai futás 65 perc, a korábbiak 75 perc: a mai mindegyiknél rövidebb");
+    }
+
+    @Test
+    void testRender_shouldSayTheUsualSlotIsNoPlan_whenTodayIsAPlannedRestDay() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        trainPopulator.createGymSlot(owner, today.getDayOfWeek().getValue() - 1, "17:30");
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("17:30 (szokásos idősáv; ma a terv szerint pihenőnap)")
+            .contains("gym: a heti terv 1 alkalom, az elmúlt 7 napban elvégzett: 0");
+    }
+
+    @Test
+    void testRender_shouldMarkOldReadingsAsNotFresh_whenOlderThanYesterday() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        sleepLogPopulator.createSleepLog(owner, today.minusDays(3), new BigDecimal("7.0"), 7);
+        checkInPopulator.createCheckIn(owner, today.minusDays(2), "06:30", 4, 2, null);
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("(3 napja, nem friss)").contains("(2 napja, nem friss)")
+            .contains("; ma még nincs étel beírva");
+    }
 }
