@@ -82,4 +82,18 @@ class FeedContextAssemblerIT extends AbstractIntegrationTest {
                 .doesNotContain("MEGERŐSÍTETT TÉNYEK", "Mai gondolat.", "Súlyos előzmény.", "[Mai üzemanyag]",
                         "[Gyógyszer]");
     }
+
+    @Test
+    void testAssemble_shouldCarryOnlyTheHealthLimits_whenKindIsAdvice() {
+        var user = users.populateUser("context-advice-health@test.local");
+        knowledgeFacts.fact(user, "Laktózérzékeny, tejet nem ihat.", "health", 3);
+        knowledgeFacts.fact(user, "Szereti a jazz zenét.", "life", 3);
+
+        var result = assembler.assemble(user, LocalDate.of(2026, 9, 23), Instant.parse("2026-09-23T10:00:00Z"),
+                "advice", "TÉNYEK: rövid alvás");
+
+        assertThat(result.text()).contains("[Egészségi korlátok: ehhez igazodjon a tanács; másra ne használd, "
+                        + "okot ne vonj le belőlük]\n- Laktózérzékeny, tejet nem ihat.")
+                .doesNotContain("jazz", "MEGERŐSÍTETT TÉNYEK");
+    }
 }

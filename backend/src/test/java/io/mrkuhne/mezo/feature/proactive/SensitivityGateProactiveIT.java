@@ -194,6 +194,19 @@ class SensitivityGateProactiveIT extends AbstractIntegrationTest {
         assertClosed(llm.lastUserMessage()).contains("Alvásadósság");
     }
 
+    /** The advice card keeps what restricts it: the health mark counts, the gate still holds (mezo-r36n9.573). */
+    @Test
+    void testAdvice_shouldCarryTheHealthLimitsTheGateLetsThrough() {
+        String withKin = "Zselyke szerint a térde miatt nem guggolhat.";
+        fact(withKin, "health", "relationship");
+        String template = "Ma este told előre a villanyoltást fél órával.";
+
+        advice.writeContextual(user, TODAY, AdviceCandidate.fromFlag("sleep_debt", "sleep_recover_tonight", "Mezo · észrevétel",
+                List.of("Alvásadósság: 1,6 óra"), List.of(template), template));
+
+        assertClosed(llm.lastUserMessage()).contains("[Egészségi korlátok:", ALLERGY).doesNotContain(withKin);
+    }
+
     @Test
     void testMemoir_shouldKeepHisWholeWeek() {
         days.summary(user, WEEK.minusWeeks(1), DAY);

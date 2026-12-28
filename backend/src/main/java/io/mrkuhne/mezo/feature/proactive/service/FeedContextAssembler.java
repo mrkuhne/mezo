@@ -79,7 +79,7 @@ public class FeedContextAssembler {
     /**
      * The advice card personalises ONE picked suggestion. With the whole profile, every knowledge fact and the recall in
      * front of it the model linked unrelated things into health claims (mezo-r36n9.573): it now gets the facts and
-     * suggestions, the snapshot lines of their own area, his preferences and the earlier advice.
+     * suggestions, the health limits, the snapshot lines of their own area, his preferences and the earlier advice.
      */
     private FeedContext advice(UUID userId, LocalDate date, Instant asOf, String evidence) {
         var prior = continuity.render(userId, date, asOf, "advice", true);
@@ -94,8 +94,19 @@ public class FeedContextAssembler {
         String current = snapshot.render(userId, date).lines()
                 .filter(line -> heads.stream().anyMatch(line::startsWith))
                 .collect(Collectors.joining("\n"));
-        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date) + "\n" + current,
+        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date) + "\n" + healthLimitsBlock(userId) + current,
                 prior.priorMessageIds(), List.of(), new ArrayList<>(prior.refs()));
+    }
+
+    private String healthLimitsBlock(UUID userId) {
+        try {
+            return Optional.ofNullable(knowledgeFacts.getIfAvailable())
+                    .map(s -> s.renderHealthLimitsBlock(userId))
+                    .orElse("");
+        } catch (RuntimeException e) {
+            log.warn("Health-limit block failed for user {} — continuing without it", userId, e);
+            return "";
+        }
     }
 
     /** H2 (mezo-r36n9.573): what he wrote today, behind the gate of every message Atlas starts. */
