@@ -213,13 +213,14 @@ class CharacterConferenceServiceIT extends ApiIntegrationTest {
                 + "\"rulings\":[{\"index\":0,\"accept\":false,\"confidence\":0.1,\"reason\":\"elutasítva\"}],"
                 + "\"chapters\":[{\"title\":\"Uj Fejezet\",\"rationale\":\"tényleg önálló téma\"}]"
                 + "}]";
+        // (escaped brackets keep the copy in the judges' source lines from matching the fake's sentinel)
         // the integrator sentinel rides in the proposal's rationale field, exactly as
         // KonziliumVerdictRoundIT plants it — the numbered-proposals block the integrator sees
         // always includes each proposal's rationale text
         seedObservation(owner, "drill", WEEK_START.plusDays(1),
                 "Jel. [fake-char-proposals:["
                 + "{\"kind\":\"NEW\",\"dimensionKey\":\"discipline\",\"text\":\"Javaslat.\","
-                + "\"confidence\":0.5,\"sensitive\":false,\"rationale\":\"" + escape(integratorSentinel) + "\"}"
+                + "\"confidence\":0.5,\"sensitive\":false,\"rationale\":\"" + escape(integratorSentinel).replace("[", "\\u005B").replace("]", "\\u005D") + "\"} "
                 + "]]", (short) 4);
 
         CharacterConferenceEntity conference = conferenceService.runWeekly(owner, WEEK_START);
