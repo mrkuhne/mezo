@@ -43,7 +43,7 @@ subscription for judging.
 - [x] OpenAI/Gemini pin test green, extended to `featureStyles`. — `CompanionPropertiesIT` 20/20
 - [x] Backend focused ITs + `ArchitectureTest` green with `-Dmezo.test.use-testcontainers=true`; `node --test scripts/eval/*.test.mjs` green. — 400 tests, 0 failures; 56 script tests
 - [x] `docs/CODEMAP.md` current; `node scripts/lint-docs.mjs` 0 errors / 0 stale. — 0 errors; the one stale doc (`boop-ios.md`) comes from `mezo-r36n9.547` on main, not from this work
-- [ ] Each shipped area deployed (pod image = release version) and live-checked, outputs in the bd issue.
+- [x] Each shipped area deployed (pod image = release version) and live-checked, outputs in the bd issue. — all areas together in 3.161.0; 0 error lines; one live generation call seen by close-out (`boop_brief/verdicts`, success, 24.8 s, late words stored)
 - [x] No owner data in the repo (fixtures, raw results, docs). — independent review 2026-12-28 and a search of the archives
 - [x] The state of the photo functions stated in every result page and the final report. — not measured, state unknown
 
@@ -466,7 +466,7 @@ Coordination: before touching `application.yml`'s `claude` block, companion or c
 branches of `mezo-r36n9.485`, `.453` and `.486`.
 
 ### Task 24: Close-out
-- [ ] Tick §Kész, ha… with evidence. Update both result pages with before / after.
-- [ ] `node scripts/check-beads-backup.mjs --fix`, commit, `bd dolt push`, push.
-- [ ] Final report in Hungarian: what reached 4.9, what did not and its options, money spent of 70, new monthly cost per function, photo functions,
+- [x] Tick §Kész, ha… with evidence. Update both result pages with before / after.
+- [x] `node scripts/check-beads-backup.mjs --fix`, commit, `bd dolt push`, push.
+- [x] Final report in Hungarian: what reached 4.9, what did not and its options, money spent of 70, new monthly cost per function, photo functions,
   deviations. New work becomes bd issues.
