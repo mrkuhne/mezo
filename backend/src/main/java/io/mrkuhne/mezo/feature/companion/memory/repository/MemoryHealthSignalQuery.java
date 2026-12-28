@@ -82,7 +82,8 @@ public class MemoryHealthSignalQuery {
     private static final String STORED_FALLBACKS =
             "select coalesce(sum(fallbacks), 0) from memory_health_check where checked_at > :since7d";
 
-    /** A question's embedding is „cold” when no embedding of any kind left in the five minutes before it. */
+    /** A question's embedding is „cold” when no embedding of any kind left in the five minutes before it. Only where
+     *  someone waits: a nightly recall logs {@code recall_embed_background}, which no warm-up serves. */
     private static final String COLD_EMBED = """
         with calls as (
             select created_at, latency_ms, operation, status,

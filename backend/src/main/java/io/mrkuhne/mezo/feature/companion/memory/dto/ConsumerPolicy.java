@@ -31,6 +31,15 @@ public enum ConsumerPolicy {
     }
 
     /**
+     * Whether a person waits for this recall: the chat turn, and the similar days (a page and a chat tool). Everything
+     * else precedes a model call that takes seconds, nearly always in a job, so a complete recall is worth more than a
+     * fast one (mezo-r36n9.485.49).
+     */
+    public boolean someoneWaits() {
+        return this == CHAT_AMBIENT || this == SIMILAR_DAYS;
+    }
+
+    /**
      * The single {@code memory_item.source_kind} this policy is allowed to retrieve, or
      * {@code null} for an unscoped policy (mezo-eq85.10 fix round 1, FIX 1).
      *

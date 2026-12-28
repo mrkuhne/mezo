@@ -110,6 +110,8 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
         embedCall("EMBED_QUERY", "companion_recall", "recall_embed", "SUCCESS", 100,
                 Duration.ofHours(72).minusMinutes(1));
         embedCall("EMBED_QUERY", "companion_recall", "recall_embed", "SUCCESS", 700, Duration.ofHours(48));
+        // a nightly recall after a pause: nobody waited for it, so it is no slow question (mezo-r36n9.485.49)
+        embedCall("EMBED_QUERY", "companion_recall", "recall_embed_background", "SUCCESS", 5000, Duration.ofHours(24));
         // recalls: one clean, one partial, one that needed no memory (not a recall)
         recallRun("RAW", null);
         recallRun("RAW", "MEMORY_RETRIEVAL_PARTIAL");

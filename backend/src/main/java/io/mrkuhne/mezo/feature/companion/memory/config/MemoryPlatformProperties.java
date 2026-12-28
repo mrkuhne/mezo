@@ -151,7 +151,7 @@ public record MemoryPlatformProperties(
     }
 
     public record Execution(
-            /** Independent timeout applied to each retriever future. */
+            /** Independent timeout applied to each retriever future where someone waits for the answer. */
             @Min(1) @Max(10000) int retrieverTimeoutMs,
             /**
              * Separate budget for the ONE query-embedding hop, which happens before the fan-out
@@ -164,7 +164,16 @@ public record MemoryPlatformProperties(
              * starts. {@link #retrieverTimeoutMs} is measured from the task's start, so a queued
              * retriever is no longer killed by its own run budget before it runs.
              */
-            @Min(10) @Max(30000) int retrieverQueueWaitMs) {
+            @Min(10) @Max(30000) int retrieverQueueWaitMs,
+            /**
+             * mezo-r36n9.485.49: the same timeout for a recall nobody waits for. The word search grows with the number
+             * of memories and had outgrown the interactive budget in the nightly jobs.
+             */
+            @Min(1) @Max(10000) int backgroundRetrieverTimeoutMs) {
+
+        public int retrieverTimeoutMsFor(ConsumerPolicy policy) {
+            return policy.someoneWaits() ? retrieverTimeoutMs : backgroundRetrieverTimeoutMs;
+        }
     }
 
     public record Reranker(

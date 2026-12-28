@@ -313,6 +313,16 @@ class LlmCallContextTaggingIT extends AbstractIntegrationTest {
         assertThat(captured.operation()).isEqualTo("recall_embed");
     }
 
+    @Test
+    void testEmbedInBackground_shouldStayInTheRecallFeatureUnderItsOwnOperation() {
+        memoryQueryEmbedder.embedInBackground("Mennyit aludtam a héten?");
+
+        LlmCallContext captured = capturingEmbeddingPort.captured();
+        assertThat(captured).isNotNull();
+        assertThat(captured.feature()).isEqualTo("companion_recall");
+        assertThat(captured.operation()).isEqualTo("recall_embed_background");
+    }
+
     /**
      * The invariant {@code LlmMemoryQueryRewriter} already protects, now also for the embed: a chat
      * turn's ambient {@code companion_chat} is live on this thread, and inheriting it would move

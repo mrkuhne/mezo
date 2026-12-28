@@ -1986,8 +1986,12 @@ mezo:
         # submission, so queued retrievers in the dawn burst timed out before running: lexical
         # TIMEOUT in 186 of 194 production runs).
         retriever-timeout-ms: 200
+        # mezo-r36n9.485.49: the same budget where nobody waits (every policy but CHAT_AMBIENT and SIMILAR_DAYS). The word
+        # search takes 90-220 ms over ~310 memories and grows with them; 200 ms cut it out of every nightly extraction,
+        # weekly memoir and prediction. 200 here restores the old behaviour.
+        background-retriever-timeout-ms: ${MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS:2000}
         # Separate cap on the time a retriever may wait in the shared executor's queue before it
-        # starts. Worst case for a caller = this + retriever-timeout-ms.
+        # starts. Worst case for a caller = this + its retriever timeout above.
         retriever-queue-wait-ms: 2000
         # The one query-embedding hop, taken ONCE before the fan-out. Sized off measured provider
         # latency (p50 ~270 ms, p95 ~675 ms, slowest observed success 1430 ms) with headroom, so it
