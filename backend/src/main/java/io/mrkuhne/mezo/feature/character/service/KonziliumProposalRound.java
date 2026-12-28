@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
 import io.mrkuhne.mezo.feature.character.entity.CharacterDimensionEntity;
@@ -482,7 +483,7 @@ public class KonziliumProposalRound {
     private List<Draft> parse(String raw, UUID owner, String expertKey, String periodLabel) {
         String cleaned = stripFences(raw);
         try {
-            return objectMapper.readValue(cleaned, new TypeReference<List<Draft>>() {});
+            return ModelJson.readValue(objectMapper, cleaned, new TypeReference<List<Draft>>() {});
         } catch (Exception e) {
             log.warn("Proposal answer was not parseable JSON for owner {} expert {} period {} — dropping: {}",
                     owner, expertKey, periodLabel, AnswerLog.describe(raw, e));

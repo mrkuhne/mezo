@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.meal.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.FuelDayResponse;
 import io.mrkuhne.mezo.api.dto.MealCoachVerdict;
 import io.mrkuhne.mezo.api.dto.MealGlucoseTip;
@@ -293,7 +294,7 @@ public class MealCoachService {
                 new LlmCallContext("meal_coach", "verdict", "meal", subject),
                 () -> port.complete(systemPrompt, userMessage));
             String json = answer.substring(answer.indexOf('{'), answer.lastIndexOf('}') + 1);
-            ExtractedAnswer parsed = objectMapper.readValue(json, ExtractedAnswer.class);
+            ExtractedAnswer parsed = ModelJson.readValue(objectMapper, json, ExtractedAnswer.class);
             return persist(userId, parsed, blocks.keySet());
         } catch (Exception e) {
             log.warn("Meal coach failed for {} on {} — serving the deterministic envelopes",

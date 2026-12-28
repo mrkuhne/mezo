@@ -386,7 +386,7 @@ public class PatternCases implements AreaCases {
         if (d.sleep != null) {
             BigDecimal hours = BigDecimal.valueOf(d.sleep).setScale(1, RoundingMode.HALF_UP);
             sleeps.createSleepLog(user, date, hours, d.quality);
-            text.append("Alvás: ").append(hours.toPlainString().replace('.', ',')).append(" óra, minőség ")
+            text.append("Előző éjszakai alvás: ").append(hours.toPlainString().replace('.', ',')).append(" óra, minőség ")
                 .append(d.quality).append("/10.");
         }
         if (d.energy != null) {

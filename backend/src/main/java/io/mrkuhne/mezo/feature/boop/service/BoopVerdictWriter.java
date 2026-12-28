@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
@@ -215,7 +216,7 @@ public class BoopVerdictWriter {
             return null;
         }
         try {
-            JsonNode node = objectMapper.readTree(raw.substring(start, end + 1));
+            JsonNode node = ModelJson.readTree(objectMapper, raw.substring(start, end + 1));
             return node != null && node.isObject() ? node : null;
         } catch (Exception e) {
             log.warn("Boop brief answer unparseable, using rule verdicts: {}", AnswerLog.failure(e));

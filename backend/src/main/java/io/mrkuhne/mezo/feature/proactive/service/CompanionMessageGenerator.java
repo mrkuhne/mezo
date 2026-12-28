@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -1003,7 +1004,7 @@ public class CompanionMessageGenerator {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), ParsedMessage.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ParsedMessage.class);
         } catch (Exception e) {
             log.warn("{}-message answer failed to parse: {}", kind, AnswerLog.failure(e));
             return null;

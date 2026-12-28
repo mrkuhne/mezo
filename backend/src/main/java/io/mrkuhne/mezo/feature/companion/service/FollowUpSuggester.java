@@ -7,8 +7,11 @@ import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
+import io.mrkuhne.mezo.techcore.text.DigitGuard;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -23,7 +26,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Up to three suggested next questions after an answer (mezo-r36n9.18), in the user's own voice — what the chat
+ * Up to two suggested next questions after an answer (mezo-r36n9.18), in the user's own voice — what the chat
  * shows stacked above the composer. One cheap call that runs AFTER the answer is committed, in the background
  * ({@link #suggestLater}): the answer never waits for it (live, a 2 s in-turn box never fit a 2–10 s call). It is
  * stopped after {@link #TIME_BOX_MS}; a slow or failing call (or the preference off, or fast mode) just means none.
@@ -34,18 +37,26 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FollowUpSuggester {
 
-    public static final String MARKER = "BOOP_FOLLOW_UPS_V1";
-    public static final int MAX = 3;
-    public static final int MAX_CHARS = 80;
+    public static final String MARKER = "BOOP_FOLLOW_UPS_V2";
+    public static final int MAX = 2;
+    public static final int MAX_CHARS = 60;
     static final long TIME_BOX_MS = 15_000;
 
     private static final String PROMPT = MARKER + """
 
-            Egy egészség- és életmód-coach (Boop) épp válaszolt a felhasználónak. Írj legfeljebb három rövid
-            kérdést, amit a felhasználó KÖVETKEZŐNEK kérdezhetne Boopot, az ő hangján, egyes szám első személyben,
-            magyarul, egyenként legfeljebb 60 karakter. Soronként egy kérdés, semmi más: se számozás, se idézőjel,
-            se magyarázat. Ne ismételd meg az eredeti kérdést. Ha nincs értelmes folytatás, ne írj semmit.
+            Egy egészség- és életmód-coach (Boop) épp válaszolt a felhasználónak. Ha a válasz hagy nyitott
+            dolgot, írj legfeljebb két rövid kérdést, amit a felhasználó KÖVETKEZŐNEK kérdezhetne Boopot, az ő
+            hangján, egyes szám első személyben, magyarul, egyenként legfeljebb 60 karakter. Soronként egy
+            kérdés, semmi más: se számozás, se idézőjel, se magyarázat. Ne ismételd meg az eredeti kérdést.
+            Ha nincs nyitott dolog, ne írj semmit.
             """;
+
+    /** Words that presume a problem or a time the turn never named (mezo-r36n9.573). */
+    private static final List<String> LOADED =
+            List.of("javít", "kevés", "rossz", "lassú", "hétvég", "hétköznap");
+    /** Boop's voice asking the user — a chip is the user's own question. */
+    private static final Pattern COACH_VOICE = Pattern.compile(
+            "(?<!\\p{L})(aludtál|érzed|érzel|szeretnéd|szeretnél|akarod|akarsz|voltál|ettél|edzettél)(?!\\p{L})");
 
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder callContext;
@@ -106,7 +117,7 @@ public class FollowUpSuggester {
         String userMessage = "Kérdés: " + question + "\n\nVálasz: " + answer;
         try {
             return parse(callContext.runWith(new LlmCallContext("companion_chat", "follow_ups", "conversation",
-                    conversationId), () -> companionLlm.complete(PROMPT, userMessage)), question);
+                    conversationId), () -> companionLlm.complete(PROMPT, userMessage)), question, answer);
         } catch (RuntimeException e) {
             log.info("Follow-up suggestions skipped for conversation {}: {}", conversationId, e.toString());
             return List.of();
@@ -126,8 +137,12 @@ public class FollowUpSuggester {
         }
     }
 
-    /** One question per line; numbering, bullets and quotes stripped; too long, empty or repeated lines dropped. */
-    static List<String> parse(String raw, String question) {
+    /**
+     * One question per line; numbering, bullets and quotes stripped; too long, empty or repeated lines dropped, and
+     * those that bring a number or a presumption the turn never had, or speak in Boop's voice.
+     */
+    static List<String> parse(String raw, String question, String answer) {
+        String turn = (question == null ? "" : question) + "\n" + (answer == null ? "" : answer);
         List<String> out = new ArrayList<>();
         if (raw == null) {
             return out;
@@ -135,7 +150,7 @@ public class FollowUpSuggester {
         for (String line : raw.split("\\R")) {
             String q = line.strip().replaceFirst("^(\\d+[.)]|[-*•])\\s*", "").replaceAll("^[\"„“']+|[\"”']+$", "").strip();
             if (q.isEmpty() || q.length() > MAX_CHARS || q.equalsIgnoreCase(question == null ? "" : question.strip())
-                    || out.contains(q)) {
+                    || out.contains(q) || presumes(q, turn)) {
                 continue;
             }
             out.add(q);
@@ -144,5 +159,12 @@ public class FollowUpSuggester {
             }
         }
         return List.copyOf(out);
+    }
+
+    private static boolean presumes(String chip, String turn) {
+        String lower = chip.toLowerCase(Locale.ROOT);
+        String said = turn.toLowerCase(Locale.ROOT);
+        return !DigitGuard.onlyKnownDigits(chip, turn) || COACH_VOICE.matcher(lower).find()
+                || LOADED.stream().anyMatch(word -> lower.contains(word) && !said.contains(word));
     }
 }

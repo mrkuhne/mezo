@@ -156,7 +156,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         DailySummaryEntity summary = dailySummaryService.generate(owner, DAY);
 
-        assertThat(summary.getNarrative()).contains("Alvás: 7,2 óra").doesNotContain("minőség");
+        assertThat(summary.getNarrative()).contains("Előző éjszakai alvás: 7,2 óra").doesNotContain("minőség");
     }
 
     /**
@@ -290,7 +290,7 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
         assertThat(summary.getNarrative())
                 // mezo-a64t: the weight and the sleep hours are Hungarian-decimal now, and the
                 // fake echoes the digest verbatim — so the narrative carries them exactly
-                .contains("Súly: 104,5 kg").contains("Alvás: 7,2 óra")
+                .contains("Súly: 104,5 kg").contains("Előző éjszakai alvás: 7,2 óra")
                 .contains("minőség 4/10").contains(DAY.toString());
         assertThat(dailySummaryRepository.findByCreatedByAndSummaryDate(owner, DAY)).isPresent();
         assertThat(appNotificationRepository.findByCreatedByAndReadAtIsNullAndDeletedFalse(owner))

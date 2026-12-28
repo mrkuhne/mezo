@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -125,7 +126,7 @@ public class FeedGenerationService {
                     + (finalOnly || audit.budgetExhausted() ? "\n[Feed: csak végső válasz] Több olvasás nem engedélyezett; a meglévő bizonyítékból válaszolj." : "");
             String raw = calls.runWith(new LlmCallContext("proactive_feed", kind, null, null),
                     () -> llm.completeSmart(system, "", List.of(), current));
-            var json = mapper.readTree(stripJsonFence(raw));
+            var json = ModelJson.readTree(mapper, stripJsonFence(raw));
             if (!json.has("steps")) return new Reply(json, degraded, ToolOutcomeDigest.render(outcomes.reversed(),
                     companionProperties.turn().answerer().outcomeMaxCharsPerResult(),
                     companionProperties.turn().answerer().outcomeMaxCharsTotal()));

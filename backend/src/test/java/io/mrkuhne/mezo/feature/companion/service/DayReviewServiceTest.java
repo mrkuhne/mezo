@@ -830,7 +830,7 @@ class DayReviewServiceTest {
         service.assemble(USER, DAY);
 
         assertThat(fakeLlm.lastUserMessage)
-            .contains("Nap: 2026-06-15 (egy korábbi, lezárt nap")
+            .contains("Nap: 2026-06-15 (hétfő, lezárt nap: „aznap”, ne „tegnap”)")
             .contains("kcal: 2600 kcal, a cél 2600 kcal (pont a cél)")
             .contains("szénhidrát 300 g · zsír 80 g")
             .contains("bejelentkezés: ")

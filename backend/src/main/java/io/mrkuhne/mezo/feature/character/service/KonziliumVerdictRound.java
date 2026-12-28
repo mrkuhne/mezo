@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.CharacterProperties;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
@@ -499,7 +500,7 @@ public class KonziliumVerdictRound {
         }
         List<SkepticVerdictDraft> drafts;
         try {
-            drafts = objectMapper.readValue(stripArrayFences(raw), new TypeReference<List<SkepticVerdictDraft>>() {});
+            drafts = ModelJson.readValue(objectMapper, stripArrayFences(raw), new TypeReference<List<SkepticVerdictDraft>>() {});
         } catch (Exception e) {
             log.warn("Szkeptikus answer was not parseable JSON for owner {} week {} — {}",
                     owner, weekStart, AnswerLog.describe(raw, e));
@@ -607,7 +608,7 @@ public class KonziliumVerdictRound {
             return new IntegratorResult(new IntegratorAnswer(List.of(), List.of()), false);
         }
         try {
-            IntegratorAnswer answer = objectMapper.readValue(stripObjectFences(raw), IntegratorAnswer.class);
+            IntegratorAnswer answer = ModelJson.readValue(objectMapper, stripObjectFences(raw), IntegratorAnswer.class);
             return new IntegratorResult(answer, true);
         } catch (Exception e) {
             log.warn("Integrátor answer was not parseable JSON for owner {} week {} — {}",
