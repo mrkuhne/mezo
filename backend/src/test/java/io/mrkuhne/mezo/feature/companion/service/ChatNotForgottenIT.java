@@ -14,10 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Atlas memória review A3b ({@code forget-v2}): a forget-sounding message that forgot nothing says so in the prompt. */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {"mezo.companion.conversation.enabled=true", "mezo.companion.atlas.forget-v2=true"})
 class ChatNotForgottenIT extends AbstractIntegrationTest {

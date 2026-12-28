@@ -15,7 +15,6 @@ import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -28,7 +27,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * a {@code [Heti adatok]} week/day block on EVERY turn's system prompt and gets a server-generated
  * Mezo opening message. A plain (no-body / no-context) create stays exactly as before.
  */
-@Transactional
 @ActiveProfiles("companion-fake")
 class AnchoredConversationIT extends AbstractIntegrationTest {
 

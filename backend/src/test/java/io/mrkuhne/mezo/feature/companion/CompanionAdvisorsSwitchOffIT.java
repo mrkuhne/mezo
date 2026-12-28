@@ -14,14 +14,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 /** Advisors off ⇒ the chain beans do not exist and a scripted violation changes nothing (V1.2 behavior). */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.advisors.enabled=false")
 class CompanionAdvisorsSwitchOffIT extends AbstractIntegrationTest {

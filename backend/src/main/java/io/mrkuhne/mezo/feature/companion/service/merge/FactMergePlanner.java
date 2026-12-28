@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service.merge;
 import io.mrkuhne.mezo.feature.companion.entity.FactMergeLedgerEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.service.merge.FactMergeJudge.JudgedGroup;
+import io.mrkuhne.mezo.feature.companion.service.FactNeighbourLookup;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -52,6 +53,15 @@ public final class FactMergePlanner {
 
     /** facts = the list the judge saw (indexes are 1-based into it); blocked = ledger keys already used. */
     public static List<Plan> plan(List<KnowledgeFactEntity> facts, List<JudgedGroup> groups, Set<String> blocked) {
+        return plan(facts, groups, blocked, false);
+    }
+
+    /**
+     * {@code keepDifferences} ({@code decision-engine}): facts whose numbers or negation differ are not "the same"
+     * however the judge answers — folding them would silently drop a value (the chat-time engine's own rule).
+     */
+    public static List<Plan> plan(List<KnowledgeFactEntity> facts, List<JudgedGroup> groups, Set<String> blocked,
+            boolean keepDifferences) {
         List<Plan> plans = new ArrayList<>();
         Set<UUID> used = new HashSet<>();
         for (JudgedGroup group : groups) {
@@ -64,7 +74,7 @@ public final class FactMergePlanner {
                 continue;
             }
             Plan resolved = VERDICT_SAME.equals(group.verdict())
-                    ? planSame(members, memberKey)
+                    ? (keepDifferences && differ(members) ? null : planSame(members, memberKey))
                     : planCombine(members, group.sentence(), memberKey);
             if (resolved == null) {
                 continue;
@@ -97,6 +107,11 @@ public final class FactMergePlanner {
 
     private static List<UUID> memberIds(List<KnowledgeFactEntity> members) {
         return members.stream().map(KnowledgeFactEntity::getId).toList();
+    }
+
+    private static boolean differ(List<KnowledgeFactEntity> members) {
+        String first = members.get(0).getFactText();
+        return members.stream().anyMatch(f -> FactNeighbourLookup.conflictCue(first, f.getFactText()));
     }
 
     private static Plan planSame(List<KnowledgeFactEntity> members, String memberKey) {

@@ -14,7 +14,6 @@ import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
@@ -36,7 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
  * see the comment above {@code testSendMessage_shouldShipDegraded_whenAChatTurnSuggestsADoseChange}
  * below for what moved and why.
  */
-@Transactional
 @ActiveProfiles("companion-fake")
 class CompanionAdvisorChainIT extends AbstractIntegrationTest {
 

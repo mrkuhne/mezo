@@ -125,6 +125,26 @@ class AtlasFactBookkeepingIT extends AbstractIntegrationTest {
         assertThat(reload(a).getValidTo()).isEqualTo(planned);
     }
 
+    /** .485.46 B4: the undo of a merge takes this fact's share out of the merged one. */
+    @Test
+    void testUnmute_shouldTakeItsReinforcementOutOfTheMergedFact() {
+        UUID user = users.populateUser("atlas53-merged-count@test.local");
+        KnowledgeFactEntity a = fact(user, "Januárban húsmentesen étkezik.", ownerToday.today().minusDays(3), null);
+        KnowledgeFactEntity b = fact(user, "Januárban nem eszik húst.", ownerToday.today().minusDays(3), null);
+        jdbc.update("update knowledge_fact set reinforcement_count = 2 where id = ?", a.getId());
+        jdbc.update("update knowledge_fact set reinforcement_count = 3 where id = ?", b.getId());
+        LearnedFactEntity merge = candidatePopulator.mergeCandidate(user, "Januárban húsmentes.", "fuel",
+                List.of(a.getId(), b.getId()));
+        candidates.decide(user, merge.getId(), decision(FactDecisionRequest.DecisionEnum.ACCEPT));
+        UUID merged = reload(a).getSupersededBy();
+        int folded = jdbc.queryForObject("select reinforcement_count from knowledge_fact where id = ?", Integer.class, merged);
+
+        facts.update(user, a.getId(), UpdateFactRequest.builder().includeInPrompt(true).build());
+
+        assertThat(jdbc.queryForObject("select reinforcement_count from knowledge_fact where id = ?", Integer.class, merged))
+                .isEqualTo(folded - 2);
+    }
+
     @Test
     void testAcceptCorrection_shouldMoveTheStartBack_whenItEndsBeforeTheFactBegan() {
         UUID user = users.populateUser("atlas53-clamp@test.local");

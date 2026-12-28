@@ -34,14 +34,12 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Boop B3 (mezo-r36n9.13, spec §7.6): a {@code channel = boop} conversation carries the deterministic "Ma"
  * block on every turn, sees only today's turns as history and speaks as Boop; a web conversation is
  * unchanged. Runs the shipped conversation-first path ({@code mezo.companion.conversation.enabled=true}).
  */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.conversation.enabled=true")
 @Import(BoopChannelChatIT.OwnerClockConfig.class)

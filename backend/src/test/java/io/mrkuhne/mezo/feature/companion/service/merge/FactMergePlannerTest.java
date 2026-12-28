@@ -94,6 +94,20 @@ class FactMergePlannerTest {
         assertThat(merge.losers()).containsExactly(chatFact);
     }
 
+    @Test
+    void sameWithADifferentNumberOrNegationIsNotFolded() {
+        KnowledgeFactEntity three = chat("train", 1, Instant.now());
+        KnowledgeFactEntity five = chat("train", 1, Instant.now());
+        three.setFactText("Hetente 3-szor fut.");
+        five.setFactText("Hetente 5-ször fut.");
+
+        assertThat(FactMergePlanner.plan(List.of(three, five), List.of(same(1, 2)), Set.of(), true)).isEmpty();
+        assertThat(FactMergePlanner.plan(List.of(three, five), List.of(same(1, 2)), Set.of(), false)).hasSize(1);
+
+        five.setFactText("Hetente 3-szor fut este.");
+        assertThat(FactMergePlanner.plan(List.of(three, five), List.of(same(1, 2)), Set.of(), true)).hasSize(1);
+    }
+
     // --- 3: same, two pattern facts -> skipped (a pattern would be a loser) ---
 
     @Test

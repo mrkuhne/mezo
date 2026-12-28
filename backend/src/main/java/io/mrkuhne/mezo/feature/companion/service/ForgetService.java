@@ -213,6 +213,7 @@ public class ForgetService {
         if (textKey != null) {
             notifications.forgetQuoted(userId, textKey, MemoryForgetVetoEntity::factTextVetoKey);
         }
+        eventPublisher.publishEvent(new ForgottenTextEvent(userId, refIds, textKey));
     }
 
     /**

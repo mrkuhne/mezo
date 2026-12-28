@@ -176,7 +176,7 @@ public final class RelativeDates {
         past(rules, "\\b" + HU_NUM + " (nap|het|honap|ev)(?:ja|e)\\b",
                 (m, t) -> around(back(t, number(m.group(1)), m.group(2)), m.group(2)));
         // weeks
-        always(rules, "\\b(?:mult|elozo) hetvege\\w*|\\blast weekend\\b", (m, t) -> lastWeekend(t));
+        always(rules, "\\b(?:mult|elozo) hetvege\\w*|\\blast weekend\\b", (m, t) -> weekendBefore(t));
         always(rules, "\\b(?:mult|elozo) het(?:en|i|rol|et|ben)?\\b|\\blast week\\b", (m, t) -> {
             LocalDate monday = monday(t).minusWeeks(1);
             return new DateWindow(monday, monday.plusDays(6), true);
@@ -319,6 +319,11 @@ public final class RelativeDates {
     private static DateWindow lastWeekend(LocalDate today) {
         LocalDate saturday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.SATURDAY));
         return new DateWindow(saturday, saturday.plusDays(1), true);
+    }
+
+    /** „múlt hétvégén”: asked on a Saturday or Sunday it is the weekend before the running one. */
+    private static DateWindow weekendBefore(LocalDate today) {
+        return lastWeekend(today.getDayOfWeek().getValue() >= DayOfWeek.SATURDAY.getValue() ? today.minusWeeks(1) : today);
     }
 
     private static DateWindow season(String name, int year) {

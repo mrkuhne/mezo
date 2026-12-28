@@ -114,7 +114,7 @@ public class FactMergeService {
             } else {
                 verdicts = judge.judge(userId, chunk);
             }
-            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, verdicts, blocked)) {
+            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, verdicts, blocked, atlas.decisionEngine())) {
                 try {
                     if (applyInOwnTx(userId, plan, stamps)) {
                         if (plan instanceof FactMergePlanner.AutoMerge) {

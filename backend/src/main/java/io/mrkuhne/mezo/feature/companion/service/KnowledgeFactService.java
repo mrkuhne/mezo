@@ -214,6 +214,7 @@ public class KnowledgeFactService {
             boolean include = request.getIncludeInPrompt();
             if (include && !fact.isIncludeInPrompt()) {
                 rememberMergeUndo(userId, fact);
+                returnReinforcement(userId, fact);
                 fact.unmute();
             } else if (!include && fact.isIncludeInPrompt()) {
                 // S6 (mezo-d6ivw.6): the user's own toggle — "te hallgattattad el". An already
@@ -267,6 +268,19 @@ public class KnowledgeFactService {
         undo.setMemberKey(memberKey);
         undo.setKind(FactMergeLedgerEntity.KIND_AUTO);
         mergeLedgerRepository.save(undo);
+    }
+
+    /** The merge folded this fact's reinforcement into its successor; the undo takes it out again (never below one). */
+    private void returnReinforcement(UUID userId, KnowledgeFactEntity fact) {
+        if (!atlas.decisionEngine() || !KnowledgeFactEntity.MUTED_MERGED.equals(fact.getMutedReason())
+                || fact.getSupersededBy() == null) {
+            return;
+        }
+        repository.findByIdAndCreatedByAndDeletedFalse(fact.getSupersededBy(), userId).ifPresent(successor -> {
+            successor.setReinforcementCount(
+                    Math.max(1, successor.getReinforcementCount() - fact.getReinforcementCount()));
+            repository.save(successor);
+        });
     }
 
     /**
