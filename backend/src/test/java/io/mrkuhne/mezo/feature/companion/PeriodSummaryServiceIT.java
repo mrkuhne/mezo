@@ -101,6 +101,20 @@ class PeriodSummaryServiceIT extends AbstractIntegrationTest {
         assertThat(month.getSummaryText()).isEqualTo("Augusztus íve.");
     }
 
+    /** mezo-r36n9.573: the week label is shared; the cut closing sentence is Claude's alone (ClaudeWordingIT). */
+    @Test
+    void testGenerateMonth_shouldKeepTheAnswerAsWritten_whenAnotherProviderAnswers() {
+        UUID owner = userPopulator.createUser().getId();
+        String answer = "Az augusztus 3-i héten úsztál. Mindkét héten figyeltél magadra.";
+        periodSummaryPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_WEEK, LocalDate.of(2026, 8, 3),
+                "Úsztál. [fake-period:" + answer + "]");
+
+        PeriodSummaryEntity month = periodSummaryService.generateMonth(owner, MONTH);
+
+        assertThat(periodSummaryService.monthPayload(owner, MONTH)).contains("- augusztus 3-i hét: Úsztál.");
+        assertThat(month.getSummaryText()).isEqualTo(answer);
+    }
+
     @Test
     void testGenerateMonth_shouldWriteNoRow_whenTheMonthHasNoWeekRungs() {
         UUID owner = userPopulator.createUser().getId();

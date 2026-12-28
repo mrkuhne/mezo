@@ -82,6 +82,14 @@ public record CompanionProperties(
             return block(active().plannerStyle());
         }
 
+        /**
+         * Does Claude answer? Where an instruction tuned for Claude contradicts the measured shared one, the service
+         * keeps both and asks this (mezo-r36n9.573); additions alone live in {@code claude.feature-styles}.
+         */
+        public boolean claudeAnswers() {
+            return provider == LlmProvider.CLAUDE;
+        }
+
         private Tier active() {
             return switch (provider) {
                 case GEMINI -> gemini;
@@ -150,14 +158,30 @@ public record CompanionProperties(
              * the shared one. Per provider, because an instruction that lifts one model family's accuracy is not
              * measured for another.
              */
-            Map<String, String> featureStyles
+            Map<String, String> featureStyles,
+            /**
+             * {@code LlmCallContext.feature()} or {@code feature/operation} -> the model that reads THIS provider's
+             * finished text once more against its own input and takes out what the input does not say
+             * (mezo-r36n9.573); the operation key wins. Each entry costs one more call per answer; blank or empty =
+             * no second look. Its effort and timeout are those of the feature {@code second_look}.
+             */
+            Map<String, String> secondLook
         ) {
+            /** Without a second look. */
+            public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
+                        Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
+                        Map<String, Duration> requestTimeouts, String chatStyle, String plannerStyle,
+                        Map<String, String> featureStyles) {
+                this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
+                    requestTimeouts, chatStyle, plannerStyle, featureStyles, null);
+            }
+
             /** Without any provider-specific rules. */
             public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
                         Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
                         Map<String, Duration> requestTimeouts) {
                 this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
-                    requestTimeouts, null, null, null);
+                    requestTimeouts, null, null, null, null);
             }
 
             /**
@@ -175,6 +199,7 @@ public record CompanionProperties(
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
                 requestTimeouts = requestTimeouts == null ? Map.of() : requestTimeouts;
                 featureStyles = featureStyles == null ? Map.of() : featureStyles;
+                secondLook = secondLook == null ? Map.of() : secondLook;
                 reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 

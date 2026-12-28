@@ -69,7 +69,10 @@ public final class CheckInText {
         rating(parts, "energia", c.getEnergy());
         rating(parts, "hangulat", c.getMood());
         rating(parts, "stressz", c.getStress());
-        rating(parts, "testi érzés", c.getBody());
+        // mezo-r36n9.573: the item runs backwards from its old name, so the line states its direction
+        if (c.getBody() != null) {
+            parts.add("testi frissesség " + rating(c.getBody()) + " (1 = nagyon fáradt, 10 = egyáltalán nem fáradt)");
+        }
         rating(parts, "fejtisztaság", c.getMental());
         rating(parts, "kipihentség", c.getRested());
         rating(parts, "izomláz", c.getSoreness());

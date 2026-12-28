@@ -53,6 +53,26 @@ class EditionVoiceGuardTest {
                 .contains("sentences");
     }
 
+    /** mezo-r36n9.553: an ordinal's dot is not the end of a sentence; a number that closes one still is. */
+    @Test
+    void ordinalDot_isNotASentenceBreak() {
+        List<String> facts = List.of("9. nap");
+        assertThat(EditionVoiceGuard.checkGuest(TeamCharacter.SZUNYA, "A 9. napon jobb lett. Kettő.", facts, RECORD))
+                .isEmpty();
+        assertThat(EditionVoiceGuard.checkGuest(TeamCharacter.SZUNYA, "Ez volt a 9. Kettő. Három.", facts, RECORD))
+                .contains("sentences");
+    }
+
+    /** mezo-r36n9.573: the emoji after the last full stop was counted as a fifth sentence. */
+    @Test
+    void trailingEmoji_isNotASentence() {
+        assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA, "Egy. Kettő. Három. Négy. 🌙", FACTS, RECORD))
+                .isEmpty();
+        assertThat(EditionVoiceGuard.checkGuest(TeamCharacter.SZUNYA, "Egy. Kettő. 🌙", FACTS, RECORD)).isEmpty();
+        assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA, "Csak egyetlen mondat. 🌙", FACTS, RECORD))
+                .contains("sentences");
+    }
+
     @Test
     void foreignEmoji_isRejected() {
         assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA,

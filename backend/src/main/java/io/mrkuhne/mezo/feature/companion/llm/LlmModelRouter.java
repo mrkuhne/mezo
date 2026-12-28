@@ -148,6 +148,23 @@ public class LlmModelRouter {
         return StringUtils.hasText(byFeature) ? byFeature.strip() : "";
     }
 
+    /**
+     * The model that reads the calling function's finished text once more against its input (mezo-r36n9.573);
+     * {@code null} = no second look. Skipped too once the budget is tight: it improves an answer that already exists.
+     */
+    public String secondLookModelFor(LlmProvider provider) {
+        Map<String, String> listed = configOf(provider).secondLook();
+        if (listed.isEmpty() || llmCallContextHolder.budgetLevel().atLeast(LlmBudgetLevel.DEGRADED)) {
+            return null;
+        }
+        LlmCallContext context = llmCallContextHolder.get();
+        String model = context.operation() == null ? null : listed.get(context.feature() + "/" + context.operation());
+        if (!StringUtils.hasText(model)) {
+            model = listed.get(context.feature());
+        }
+        return StringUtils.hasText(model) ? model.trim() : null;
+    }
+
     /** How long one attempt of this feature's call may take; {@code null} = the client's own default. */
     public Duration requestTimeoutFor(LlmProvider provider) {
         String feature = llmCallContextHolder.get().feature();

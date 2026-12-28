@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import tools.jackson.databind.ObjectMapper;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
@@ -29,6 +30,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -67,6 +69,9 @@ public class SzakertokProposer {
     static final int TOTAL_DAYS = 14;
     static final int MAX_TITLE = 80;
     static final int MAX_ASK = 60;
+    /** The nightly question is about yesterday; without that word it asks the wrong day (mezo-r36n9.573). */
+    private static final Pattern ASKS_YESTERDAY =
+            Pattern.compile("(?iu)(?<!\\p{L})tegnap(?!\\p{L}).*\\?$");
     private static final int MAX_OPINIONS = 30;
 
     private static final LlmCallContext CONTEXT = new LlmCallContext("character", "szakertok-experiment", "expert", null);
@@ -267,7 +272,7 @@ public class SzakertokProposer {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), ParsedPrediction.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ParsedPrediction.class);
         } catch (Exception e) {
             log.warn("Szakértők prediction answer failed to parse: {}", AnswerLog.failure(e));
             return null;
@@ -356,6 +361,7 @@ public class SzakertokProposer {
         if (claim.isEmpty() || !claim.get().getProposedBy().equals(p.expertKey())
                 || blank(p.title()) || p.title().strip().length() > MAX_TITLE
                 || blank(p.hypothesis()) || blank(p.askText()) || p.askText().strip().length() > MAX_ASK
+                || !ASKS_YESTERDAY.matcher(p.askText().strip()).find()
                 || !coverage.containsKey(p.metricKey())
                 || !("up".equals(p.expectedDirection()) || "down".equals(p.expectedDirection()))) {
             return Optional.empty();
@@ -386,7 +392,7 @@ public class SzakertokProposer {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), Parsed.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), Parsed.class);
         } catch (Exception e) {
             log.warn("Szakértők experiment answer failed to parse: {}", AnswerLog.failure(e));
             return null;

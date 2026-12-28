@@ -105,7 +105,7 @@ public record PersonalRecordSource(String name, String domain, String columns, S
     );
     private static final Map<String, PersonalRecordSource> BY_NAME = ALL.stream()
             .collect(Collectors.toUnmodifiableMap(PersonalRecordSource::name, Function.identity()));
-    public static PersonalRecordSource named(String name) { return BY_NAME.get(name); }
+    public static PersonalRecordSource named(String name) { return name == null ? null : BY_NAME.get(name); }
     public List<String> fields() { return Arrays.asList(columns.split(",")); }
     public boolean shared() { return name.equals("pantry_catalog") || name.equals("exercise_catalog"); }
 }

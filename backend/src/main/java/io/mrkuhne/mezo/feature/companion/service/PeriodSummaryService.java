@@ -1,7 +1,11 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
+import java.util.regex.Pattern;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
@@ -60,11 +64,29 @@ public class PeriodSummaryService {
             + "ne találj ki; a hónap ívét és a heteken átnyúló mintákat emeld ki. Közvetlen, "
             + "társ-hangú fogalmazás.";
 
+    /** As tuned on Claude (mezo-r36n9.573): week by week; {@link #monthlyPrompt} fills the {@code %d}s from the rows. */
+    private static final String CLAUDE_MONTHLY_PROMPT = MONTHLY_MARKER + "\n"
+            + "Foglald össze az alábbi heti sorokat magyarul, múlt időben, tegezve, {{NÉV}} saját hónapjáról. "
+            + "Csak a megadott szövegekre támaszkodj, semmit ne találj ki. Minden hétről a sorok sorrendjében "
+            + "írj, a hét dátumával kezdve. Heti sorok száma: %d, ezért legfeljebb %d mondatot írj%s. "
+            + "Bevezető és összegző mondat ne legyen.";
+
+    private static final Locale HU = Locale.forLanguageTag("hu");
+    private static final DateTimeFormatter MONTH_NAME = DateTimeFormatter.ofPattern("MMMM", HU);
+    private static final Pattern WEEK_ROW = Pattern.compile("(?m)^- \\p{L}+ \\d{1,2}-(?:i|jei) hét: ");
+    /** A row this long on average is a real weekly paragraph, worth two sentences. */
+    private static final int LONG_ROW_CHARS = 250;
+    private static final Pattern SENTENCE_BREAK = Pattern.compile("(?<=[.!?…])\\s+(?=[\\p{Lu}„])");
+    private static final Pattern CLOSING = Pattern.compile(
+            "végig|egész hónap|mindkét|a hónap (?:így|során)|összességében");
+    private static final Pattern NAMES_A_DATE = Pattern.compile("\\d{1,2}-(?:i|jei|án|én)|(?:következő|utolsó|azon a|ezen a|múlt|első|második|harmadik|negyedik) héten");
+
     private final PeriodSummaryRepository periodSummaryRepository;
     private final DailySummaryRepository dailySummaryRepository;
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
+    private final CompanionProperties properties;
     private final LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     private final org.springframework.beans.factory.ObjectProvider<
@@ -168,15 +190,72 @@ public class PeriodSummaryService {
                 .findByCreatedByAndGranularityAndPeriodStartBetweenOrderByPeriodStartAsc(
                         userId, PeriodSummaryEntity.GRANULARITY_WEEK, monthStart, monthEnd)
                 .stream()
-                .map(week -> "- " + week.getPeriodStart() + " hete: " + week.getSummaryText())
+                .map(week -> "- " + weekLabel(week.getPeriodStart()) + ": " + week.getSummaryText())
                 .toList();
         return lines.isEmpty() ? null : "Hónap: " + monthStart + " – " + monthEnd + "\n" + String.join("\n", lines);
     }
 
     private String complete(UUID userId, String prompt, String payload, String operation) {
-        return llmCallContextHolder.runWith(
+        boolean weekByWeek = MONTHLY_PROMPT.equals(prompt) && properties.llm().claudeAnswers();
+        String instructions = weekByWeek ? monthlyPrompt(payload) : prompt;
+        String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("companion_consolidation", operation, null, null),
-                () -> companionLlm.complete(promptPersona.render(userId, prompt), payload));
+                () -> companionLlm.complete(promptPersona.render(userId, instructions), payload));
+        return weekByWeek ? dropClosingSummary(answer, payload) : answer;
+    }
+
+    /** "november 9-i hét": the model read a week number and a wrong date out of the ISO form. */
+    static String weekLabel(LocalDate monday) {
+        int day = monday.getDayOfMonth();
+        return monday.format(MONTH_NAME) + " " + day + (day == 1 ? "-jei" : "-i") + " hét";
+    }
+
+    static String monthlyPrompt(String payload) {
+        int rows = rows(payload);
+        boolean longRows = longRows(payload, rows);
+        return String.format(HU, CLAUDE_MONTHLY_PROMPT, rows, maxSentences(payload),
+                longRows ? " (egy hétről legfeljebb kettőt)" : "");
+    }
+
+    private static int rows(String payload) {
+        return Math.max(1, (int) WEEK_ROW.matcher(payload).results().count());
+    }
+
+    private static boolean longRows(String payload, int rows) {
+        return payload.length() / rows > LONG_ROW_CHARS;
+    }
+
+    private static int maxSentences(String payload) {
+        int rows = rows(payload);
+        return longRows(payload, rows) ? rows * 2 : rows;
+    }
+
+    /**
+     * Drops an added closing sentence: the last one, when it names no week and either sums the month up in words the
+     * rows never used, or is one more than the rows allow. Nothing else is touched.
+     */
+    static String dropClosingSummary(String answer, String payload) {
+        if (answer == null) {
+            return null;
+        }
+        String text = answer.strip();
+        int count = 1;
+        int cut = -1;
+        int lastStart = 0;
+        for (var breaks = SENTENCE_BREAK.matcher(text); breaks.find(); count++) {
+            cut = breaks.start();
+            lastStart = breaks.end();
+        }
+        if (cut < 0) {
+            return text;
+        }
+        String last = text.substring(lastStart).toLowerCase(HU);
+        if (NAMES_A_DATE.matcher(last).find()) {
+            return text;
+        }
+        var closing = CLOSING.matcher(last);
+        boolean summary = closing.find() && !payload.toLowerCase(HU).contains(closing.group());
+        return summary || count > maxSentences(payload) ? text.substring(0, cut) : text;
     }
 
     /** No row for a blank answer — an empty rung would shadow real memory with nothing. */

@@ -56,6 +56,7 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
     @Autowired private CharacterDimensionRepository dimensionRepository;
     @Autowired private CharacterClaimRepository claimRepository;
     @Autowired private CharacterProperties characterProperties;
+    @Autowired private io.mrkuhne.mezo.feature.character.service.CharacterCouncilEvidenceTools evidenceTools;
 
     private UUID ownerId() {
         return databasePopulator.populateUser(ownerProperties.ownerEmail());
@@ -1430,5 +1431,48 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
         claimLifecycle.apply(owner, UUID.randomUUID(), result.rulings());
         CharacterClaimEntity updated = claimRepository.findById(claim.getId()).orElseThrow();
         assertThat(updated.getConfidence()).isEqualByComparingTo(new BigDecimal("0.40")); // 0.50 - 0.10 step
+    }
+
+    /** mezo-r36n9.573: both judges read the lines the proposer was given; a case without a self-audit
+     *  proposal carries no self-audit instruction. */
+    @Test
+    void testRun_shouldShowSourceLinesToBothJudges_whenExpertEvidenceIsGiven() {
+        UUID owner = ownerId();
+        int before = fakeCompanionLlm.userMessages().size();
+
+        verdictRound.run(owner, WEEK_START, List.of(new ClaimProposal("edzo", "NEW", "athletic",
+                        null, "Hetente úszik.", new BigDecimal("0.50"), false, "Egy megfigyelés.")),
+                List.of(), evidenceTools.open(owner), List.of(new io.mrkuhne.mezo.feature.character.service.ExpertEvidence(
+                        "edzo", List.of("2026-08-24 (súly 3): Úszni volt este.", "2026-08-25 (súly 4): FELHASZNÁLÓ VÁLASZA — ["
+                                + owner + "] Kétszer úszom."), List.of())));
+
+        assertThat(fakeCompanionLlm.userMessages().stream().skip(before))
+                .hasSize(2)
+                .allSatisfy(message -> assertThat(message)
+                        .contains("P0 forrása:", "• 2026-08-24 (súly 3): Úszni volt este.",
+                                "• 2026-08-25 (súly 4): FELHASZNÁLÓ VÁLASZA — Kétszer úszom.",
+                                "saját becslése a biztonságra, nem mért adat: 0.50")
+                        .doesNotContain("önvizsgálati", owner.toString()));
+        // the shorter instruction and the source hint are Claude's; here the measured text goes out unchanged
+        assertThat(fakeCompanionLlm.systemPrompts().stream().skip(before).toList())
+                .noneSatisfy(prompt -> assertThat(prompt).contains("témájához tartozó források"))
+                .first().asString().contains("\"self-audit\" dimenzió", "A saját önvizsgálati javaslatod");
+    }
+
+    @Test
+    void testRun_shouldShowChairReason_whenItSaysSomethingOfSubstance() {
+        UUID owner = ownerId();
+        ClaimProposal proposal = new ClaimProposal("doki", "NEW", "physical", null,
+                "Rekompozíció zajlik. [fake-char-skeptic:[{\"index\":0,\"verdict\":\"KEEP\","
+                        + "\"argument\":\"Elfogadható.\",\"suggestedConfidence\":0.6}]] "
+                        + "[fake-char-integrator:{\"rulings\":[{\"index\":0,\"accept\":true,\"confidence\":0.6,"
+                        + "\"reason\":\"A dosszié szerint csak két mérés látszik, ezért ez még nem trend.\"}],"
+                        + "\"chapters\":[]}]",
+                new BigDecimal("0.60"), false, "Mérés.");
+
+        KonziliumVerdictRound.Result result = verdictRound.run(owner, WEEK_START, List.of(proposal), List.of());
+
+        assertThat(result.turns()).filteredOn(turn -> turn.persona().equals("mezo")).singleElement()
+                .satisfies(turn -> assertThat(turn.text()).contains("csak két mérés látszik"));
     }
 }

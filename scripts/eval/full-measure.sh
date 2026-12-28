@@ -2,7 +2,8 @@
 # The full measurement of every AI function on Claude (mezo-r36n9.534). `run` makes real, paid model calls.
 #
 #   scripts/eval/full-measure.sh run --phase MEASURE --area day --round m1 --half tuning \
-#       [--feature <key>] [--limit 3] [--overrides <file>] [--day 2026-12-02] [--dry-run]
+#       [--feature <key>] [--limit 3] [--overrides <file>] [--day 2026-12-02] [--dry-run] \
+#       [--via subscription]   (plain calls through the local claude CLI: free, for comparing versions while tuning)
 #   scripts/eval/full-measure.sh judge  --rounds m1 --half tuning --feature <key> [judge flags]
 #   scripts/eval/full-measure.sh report --rounds m1,m2 [report flags]
 #   scripts/eval/full-measure.sh ledger [--json]
@@ -55,7 +56,7 @@ ledger_record() {
 }
 
 run() {
-  local phase="" area="" round="" half="" feature="" limit="" overrides="" day=2026-12-02 dry=false
+  local phase="" area="" round="" half="" feature="" limit="" overrides="" via="" day=2026-12-02 dry=false
   while [[ $# -gt 0 ]]; do
     if [[ "$1" == --dry-run ]]; then dry=true; shift; continue; fi
     [[ $# -ge 2 && -n "$2" ]] || die "$1 needs a value"
@@ -67,6 +68,7 @@ run() {
       --feature) feature="$2" ;;
       --limit) limit="$2" ;;
       --overrides) overrides="$2" ;;
+      --via) via="$2" ;;
       --day) day="$2" ;;
       *) die "unknown argument $1" ;;
     esac
@@ -82,6 +84,8 @@ run() {
     -Dmezo.eval.resume-dir="$ROOT/raw/$round/PC")
   [[ -z "$feature" ]] || cmd+=(-Dmezo.eval.feature="$feature")
   [[ -z "$limit" ]] || cmd+=(-Dmezo.eval.limit="$limit")
+  [[ -z "$via" || "$via" == subscription ]] || die "--via takes only subscription"
+  [[ -z "$via" ]] || cmd+=(-Dmezo.eval.via="$via")
   if [[ -n "$overrides" ]]; then
     [[ -f "$overrides" ]] || die "no overrides file at $overrides"
     # Maven runs from backend/, so the path must not be relative

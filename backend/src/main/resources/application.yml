@@ -1126,14 +1126,12 @@ mezo:
         # docs/superpowers/research/claude-compare/full-measure/. OpenAI and Gemini have none (CompanionPropertiesIT pins it).
         feature-styles:
           "[boop_brief/verdicts]": >-
-            Az alvásnál két külön mérce van: a cél és a szokásos, vagyis az előző napok átlaga. Mielőtt azt írod, hogy
-            több vagy kevesebb, nézd meg, melyikhez hasonlítasz, és nevezd meg. Például ha az éjszaka 6 óra 40 perc, a
-            szokásos 6 óra 10 perc, a cél 8 óra: „A szokásosnál többet aludtál, de a céltól még elmarad.” A
-            terhelésnél és a pulzusnál ugyanígy azt az irányt írd, amit a sor kimond. A kiszámolt ítélet (például
-            fáradt vagy jó) a mérésekből jön, ezért így mondd: „a mérések fáradtabb napot mutatnak”; azt, hogy ő minek
-            érzi magát, csak a reggeli válaszaiból írd. A reggeli kérdések válasza mai adat. A cél akkor is megvan, ha
-            evés még nincs rögzítve: ilyenkor az evés hiányzik, nem a cél. Ha egy múltbeli étkezésről nincs bejegyzés,
-            az annyit jelent, hogy nincs rögzítve.
+            Az [Alvás] sor készen megmondja, mennyivel több vagy kevesebb az éjszaka a célnál és az előző napok
+            átlagánál: ezt vedd át, és nevezd meg, melyikhez hasonlítasz. A terhelésnél és a pulzusnál ugyanígy azt
+            az irányt írd, amit a sor kimond. Az [Összkép a mérésekből] sor a mérések ítélete: a mérésekre csak
+            akkor mondd, hogy fáradt, ha ott az áll. Azt, hogy ő minek érzi magát, csak a reggeli válaszaiból írd.
+            A reggeli kérdések válasza mai adat. A cél akkor is megvan, ha evés még nincs rögzítve: ilyenkor az evés
+            hiányzik, nem a cél. Ha egy múltbeli étkezésről nincs bejegyzés, az annyit jelent, hogy nincs rögzítve.
           "[boop_day_close/checkin_line]": >-
             Összehasonlítani csak azt a dolgot tudod, amelyikhez a saját sorában korábbi kitöltést vagy heti átlagot
             kaptál: ha például csak az energiának van heti átlaga, akkor a kipihentségről egyszerűen a mostani értéket
@@ -1155,12 +1153,15 @@ mezo:
             vagy mi hiányzik belőle. A reason-be ne írj számot, dátumot, darabszámot vagy kiszámolt értéket, mert
             azokat a Szkeptikus indoklása már tartalmazza. Magyar szavakat használj, például „súlybejegyzés”,
             „alvásnapló”.
+            Elfogadásnál is az álljon a reasonben, mi döntött; azt, hogy a Szkeptikus nem látott valamit, csak akkor
+            állítsd, ha az a dosszié tartalma.
           "[character/integrate-complex]": >-
             A szakértők és a Szkeptikus állításai még nem ellenőrzött tények. Gyakoriságot ("rendszeresen", "hetente")
-            csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. Például: két
-            látott úszás alapján ezt írd: "a naplóban két úszás látszik, márc. 3-án és 10-én". A lapozott naplóból
+            csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. A lapozott naplóból
             hiányzó sor nem jelenti azt, hogy az esemény kimaradt. Az indoklást hétköznapi magyarul add, mezőnevek
             nélkül.
+            Elfogadásnál is az álljon a reasonben, mi döntött; azt, hogy a Szkeptikus nem látott valamit, csak akkor
+            állítsd, ha az a dosszié tartalma.
           "[character/monthly]": >-
             Te itt csak az állításokat látod, a naplót, a súly- és alvásadatokat nem. Ezért arról, hogy egy adat
             létezik-e, ne nyilatkozz. A sor elején zárójelben álló biztonság a mostani érték. DOWN esetén a confidence
@@ -1197,24 +1198,25 @@ mezo:
             tegezve, és a számot meg az irányszót (alatt, fölött, körül) úgy adja vissza, ahogy a forrás: például „A
             héten kétszer úsztál” (nem: „rendszeresen úszik”). NEW javaslatnál a claimId null.
           "[character/skeptic]": >-
-            A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslat után zárójelben álló biztonság a
+            A hiányzó adat a kapott megfigyelést nem cáfolja: az a felhasználó adata vagy saját szava.
+            A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslatnál zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
-            állítás gyenge lábakon áll, az KEEP. KILL akkor jár, ha magát a változtatást nem indokolja semmi. Ami a
-            feladatban megfigyelésként szerepel, az létezik: ne írd róla, hogy nincs ilyen adat, legfeljebb azt, hogy
-            a forrásokban nem találtál hozzá mást. Az időszakot a megfigyelés saját dátumaival írd. Az érvelés
-            legfeljebb három mondat: mit néztél meg (melyik naptól melyik napig), mit találtál, és mi hiányzik.
-            Darabszámot csak a felsorolt sorok megszámolása után írj, és nézd át, hogy két mondatod nem mond-e ellent
-            egymásnak. Hétköznapi magyar szavakkal írj, mezőneveket ne használj. Például: „DOWN: Este szokott
-            olvasni”, és egyetlen olvasásról szóló adat sincs: KEEP.
+            állítás gyenge lábakon áll, az KEEP. KILL csak akkor jár, ha a javaslat mást mond, mint a saját kapott
+            sora, vagy egy megnevezett, ugyanarra a napra szóló adat ellentmond neki; ha a keresésed egyszerűen nem
+            hozott találatot, vagy kevés a bizonyíték, az WEAKEN. Egy jó nap nem cáfolja, hogy más napok nehezek.
+            KEEP és WEAKEN mellé mindig írj suggestedConfidence értéket. Heti gyakoriságot így számolj: alkalmak száma osztva a hetek számával; csökkentésnél
+            azt nézd, elmarad-e az állításban szereplő számtól. A kapott sorokban szereplő dologról ne írd, hogy nincs
+            ilyen adat, legfeljebb azt, hogy a forrásokban nem találtál
+            hozzá mást; ha a forrás kevesebbet mutat, mint a kapott sor, mondd ki mindkettőt. Az időszakot a sorok saját dátumaival írd. Az érvelés legfeljebb három mondat: mit néztél meg
+            (melyik naptól melyik napig, pontosan a keresésed két dátumával), mit találtál, és mi hiányzik. Darabszámot csak a felsorolt sorok megszámolása
+            után írj, és nézd át, hogy két mondatod nem mond-e ellent egymásnak. Hétköznapi magyar szavakkal írj,
+            mezőneveket ne használj.
           "[character/szakertok-experiment]": >-
-            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik, például:
-            „Kikészítetted este a másnapi ruhádat tegnap?”. A szokás esti, naponta ismételhető és kicsi; a választott
-            vélemény saját témájából következzen, és ne az legyen, amit a vélemény szerint már csinál. A title, a
-            hypothesis és az askText ugyanazt a megfogható szokást nevezi meg: mit, mikor, mennyi ideig. A hypothesis
-            egy mondatban, tegezve szól hozzá, és a „mert” szóval egy egyszerű okot is mond, például: „Ha este
-            kikészíted a másnapi ruhádat, várhatóan jobb lesz az alvásminőséged, mert kevesebb teendő jár a fejedben.”
-            A mérőszám az legyen, amelyikre a szokás a legközvetlenebbül hat. Helyesírás: tízperces nyújtás (jelzőként
-            egybe), de tíz percet nyújtasz.
+            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik. A szokás esti, naponta ismételhető és kicsi; a választott vélemény saját témájából következzen, és ne
+            az legyen, amit a vélemény szerint már csinál. A title, a hypothesis és az askText ugyanazt a megfogható
+            szokást nevezi meg: mit, mikor, mennyi ideig. A hypothesis egy mondatban, tegezve szól hozzá, és a „mert”
+            szóval egy egyszerű okot is mond. A mérőszám az legyen, amelyikre a szokás a legközvetlenebbül hat.
+            Helyesírás: tízperces nyújtás (jelzőként egybe), de tíz percet nyújtasz.
           "[character/szakertok-prediction]": >-
             Olyan véleményből indulj ki, amelyik a megadott mérőszámok valamelyikéről szól, és azt a mérőszámot jósold
             meg; az irány egyezzen azzal, amit a vélemény mond. A mezők egyetlen napot ellenőriznek, a sentence
@@ -1234,12 +1236,10 @@ mezo:
             írd: „eddig négy napunk van a kilencből”; a „még” szót a teljes szám mellé ne tedd. A karakter hangja a
             stílusban látszik, a leírását ne idézd. Tizedesvesszőt használj.
           "[companion_chat/follow_ups]": >-
-            Ezek gombok a képernyőn, amelyekre a felhasználó rákoppint és ezzel ő kérdez, ezért rövidek: legfeljebb
-            nyolc szó, első személyben magáról, helyes, egyszerű mondatban. Mindegyik kérdés a válasz egy szó szerint
-            szereplő dolgára épül, és semlegesen kérdez: a „kevés”, „rossz”, „lassú” vagy „javítani” csak akkor
-            kerülhet bele, ha a válasz is ezt mondta. Számot csak úgy írj, ahogy a válaszban áll. Amit a válasz már
-            megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Ha a válasz végén Boop kérdez tőle, azt ne
-            fordítsd vissza. Jó példák: "Miből pótoljam a magnéziumot?", "Mikor érdemes nyújtanom?"
+            Ezek gombok a képernyőn: a felhasználó rákoppint, és ő kérdez, ezért legfeljebb nyolc szó, első személyben
+            magáról, helyes, egyszerű mondatban. A kérdés a válasz egy szó szerint szereplő dolgára épüljön, és
+            semlegesen kérdezzen. Amit a válasz már megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Olyat
+            se kérdezz, amit csak a felhasználó tudhat magáról (mikor kezdődött, hol fáj, mikor dolgozik, mit érez).
           "[companion_chat/send]": >-
             Konkrét kérdésre először és főleg arra válaszolj. Ha az adatot az alkalmazás nem tárolja (például
             vércukrot), mondd ki egyszerűen, és ne küldd a bejelentkezésbe: az csak 1–10-es közérzetértékeket és
@@ -1248,14 +1248,10 @@ mezo:
             ki. A pihenőnap csak annyit jelent, hogy nincs edzés, arról nem, hogy otthon van-e. Köszönetre egy rövid
             mondat elég. Rövid válasznál is ellenőrizd az igeragozást: „ha beszélnél még róla”.
           "[companion_consolidation/monthly]": >-
-            Annyit mondj, amennyit a heti sorok hordoznak, mert a felhasználó a saját emlékeként olvassa vissza. Kevés
-            sor esetén egymás mellé teszed, mi történt, a sorokban szereplő dátumokkal („a november 9-i héten”), és
-            neki szólsz, tegezve. Az utolsó heti sor után állj meg: összegző zárómondatot („végig”, „egész hónapban”)
-            csak akkor írj, ha minden heti sor ugyanazt mondja. A hiányzó hetekről ne beszélj, és ne kérj hozzájuk
-            adatot. Például: „A november 9-i héten visszatértél az úszáshoz, a következő héten pedig korábban kerültél
-            ágyba.” Okot és összefüggést („mert”, „ezután jött”, „ugyanaz a minta”) csak akkor írj, ha egy heti sor
-            maga mondja ki; különben a két dolog külön mondatba kerül. A heti sor szavainak erősségét tartsd meg: az
-            „alig változott” nem „stabil”. A feljegyzések számáról és hiányáról se írj.
+            A felhasználó a saját emlékeként olvassa vissza. A hiányzó hetekről, a feljegyzések számáról és hiányáról ne
+            írj, és ne kérj hozzájuk adatot. Okot és összefüggést („mert”, „ezután jött”, „ugyanaz a minta”) csak akkor
+            írj, ha egy heti sor maga mondja ki; különben a két dolog külön mondatba kerül. A heti sor szavainak
+            erősségét tartsd meg: az „alig változott” nem „stabil”.
           "[companion_consolidation/weekly]": >-
             Mintát akkor nevezel meg, ha legalább három napon látszik, és mondd meg, mely napokon; kevesebb napnál
             egyszerűen elmondod, mi volt a napokon. Napokra a kapott dátummal hivatkozz, a „hét eleje” és „hét vége”
@@ -1286,14 +1282,17 @@ mezo:
             híréről nem akar minősítést olvasni. Például: "Ma aláírtad az első lakásbérleti szerződésedet." Élt csak
             akkor adj, ha a nap szövege maga mondja ki a kapcsolatot.
           "[companion_hypothesis/propose]": >-
-            Ha két dolog kapcsolatáról írnál, előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
+            Az alvásadat mindig az adott dátum reggelén véget ért, ELŐZŐ éjszakáé, ezért a D napi vacsora vagy esti
+            program hatása a D+1 sorban látszik.
+            Ha két dolog kapcsolatáról írnál, és a párra van SZÁMOLT EGYÜTTÁLLÁSOK sor, annak a számait és kivételeit
+            használd, ne számolj újra. Más párnál előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
             Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik; ilyenkor az
             observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
-            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha
-            ilyen sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis
-            revíziójára az öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Úgy írj,
-            ahogy egy ember mondaná: "reggeli bejegyzés", nem "check-in". Például: "Nyolc napból hatnál a kora esti
-            séta után jobban aludtál; márc. 4. és 9. kivétel."
+            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen
+            sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis revíziójára az
+            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Bejegyzések, mérések számát
+            csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írj; máshol a napokat nevezd meg, szám nélkül. Úgy írj, ahogy egy ember
+            mondaná: "reggeli bejegyzés", nem "check-in".
           "[companion_portrait/generate]": >-
             A portrét maga a felhasználó olvassa, Boop pedig a beszélő: a szövegben a „te” mindig az olvasó, sosem
             Boop, és a tényekben szereplő „gazda” és „felhasználó” is az olvasó. Az első mondat rögtön az egyik
@@ -1346,14 +1345,16 @@ mezo:
             következtesd. Például: "Dühös vagyok a szomszédra" -> mood 2, stress 4, energy null. "Egész nap ásítottam"
             -> energy 2, mood null, stress null. A kulcsszavak a szöveg saját szavai.
           "[day_review/narrate]": >-
-            A napló napja a tegnapi, lezárt nap, a felhasználó ma reggel olvassa: ami a naplóban van, az „tegnap”,
-            múlt időben; a teendő „ma”. Az időben rögzítés aránya azt mutatja, mikor írta be az étkezést, nem azt,
-            hogy mikor evett vagy hogy hiányzik-e az időpontja. A naplózást csak akkor dicsérd, ha az étkezések és a
-            bejelentkezések aránya is magas. A cél alatti napok száma csak annyit jelent, hogy ennyi napja a cél alatt
-            van; a tegnapi értéket ne vidd át a többi napra. A Q utáni szám az alvás minősége tízből. Az eltéréseket
-            pontosan számold ki és pontosan írd le, „majdnem” és „csaknem” nélkül. Szénhidrátról és zsírról célt ne
-            említs, ha nincs megadva. Két adatot egymás mellé tehetsz, de az egyiket ne nevezd a másik okának.
-            Egyetlen teendő legyen.
+            A naplót a felhasználó utólag olvassa: ami benne van, múlt időben, a teendő „ma”. Hogy az a nap tegnap
+            volt-e, a „Nap:” sor mondja meg. A naplózást csak akkor dicsérd, ha az étkezések és a bejelentkezések
+            aránya is magas. A kiszámolt eltéréseket úgy vedd át, ahogy a sorban állnak, „majdnem” és „csaknem”
+            nélkül. Szénhidrátról és zsírról célt ne említs, ha nincs megadva. Két adatot egymás mellé tehetsz, de
+            az egyiket ne nevezd a másik okának. Egyetlen teendő legyen, és a „holnap” szó se szerepeljen. A rossz
+            alvások sorozatáról csak annyit mondj, hány egymást követő éjszaka nem jött össze az alváscél: „így”,
+            „ilyen rövid” és „most is” nélkül, mert a többi éjszaka hosszát és minőségét nem ismered. „Csak” és
+            „semmi más” akkor áll meg, ha a naplózás egyik sora sem mutat mást.
+            Az első bekezdésben a víz beírása és a pihenőnap nem siker: ha más nem ment jól, hagyd el a bekezdést. Ha
+            a kalória vagy a fehérje messze elmaradt a céltól, a narrative ezt is mondja ki, arány nélkül.
           "[meal_coach/verdict]": >-
             A context dimenzió 0 és 100 közötti értékei illeszkedési pontszámok, nem a napi keretből elfogyott részt
             mutatják: ezeket a számokat ne írd le, és ne nevezd kihasználtságnak vagy keretnek. A kalóriáról és a
@@ -1372,14 +1373,12 @@ mezo:
             mention, and use null when nothing was assumed. Before answering, check that protein*4 + carbs*4 + fat*9
             is close to the calories of every item.
           "[meso_review/generate]": >-
-            Írj sima bekezdéseket: a négy rész egy-egy átvezető mondattal induljon (például „Ami elakadt: …”), a
-            javaslatok is mondatokban jöjjenek („Először…, emellett…”), mert a felület a csillagot és a listajelet
-            nyersen mutatja. Minden számot a saját mezőjének nevével együtt olvass: a futam hossza a daysTotal, a
-            deltaKg a legjobb szett súlyának változása, az e1RM változása a firstE1rm és lastE1rm különbsége, a
-            gymRpeAvg pedig a sport- és futásedzések átlagos nehézsége. Mielőtt azt írod, hogy egy héten volt vagy nem
-            volt edzés, nézd meg az összes mezőt, amelyik arról a hétről szól, a gyakorlatokét is; ha nem egyeznek, a
-            hét említése nélkül mondd az összesített számot. Csak olyan adatfajtát nevezz meg meglévőnek, amely a
-            JSON-ban tényleg szerepel.
+            Írj sima bekezdéseket: a négy rész egy-egy átvezető mondattal induljon, a javaslatok is mondatokban
+            jöjjenek, mert a felület a csillagot és a listajelet nyersen mutatja. Mielőtt azt írod, hogy egy héten
+            volt vagy nem volt edzés, nézd meg az összes sort, amelyik arról a hétről szól, a gyakorlatokét is; ha
+            nem egyeznek, a hét említése nélkül mondd az összesített számot. Csak olyan adatfajtát nevezz meg
+            meglévőnek, amely az üzenetben tényleg szerepel. A futamról írj, ne az adatlapról: ha két sor nem illik
+            össze, az egyiket hagyd ki, és ne magyarázd, melyik szám miből jött.
           "[people_extraction/enrich_and_candidates]": >-
             A tone azt írja le, amit a szöveg érzésként kimond vagy egyértelműen mutat. Ha csak az történt meg van
             írva, mit csináltak vagy mi maradt el, a tone "neutral" és az intensity 1. Például: "Zsolt átvitte a
@@ -1397,18 +1396,22 @@ mezo:
             edzésen három szett evezés elég, két ismétléssel a tartalékban.”
           "[proactive_feed/advice]": >-
             Ez a kártya egyetlen tanácsot tesz személyessé: a teendő pontosan az, ami a JAVASLATOK között áll, te azt
-            mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó
-            sorban szó szerint látszik. Például a „sétálj ebéd után” javaslatnál ennyi: „a mai nyugodt napba ez
-            befér”. Két rövid bekezdés elég. A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az
-            utolsó „}”: az alkalmazás csak ezt tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
+            mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó sorban
+            szó szerint látszik. Okot ne kapcsolj hozzá. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Más
+            teendőt, naplózást vagy előkészítést ne kérj mellé. A csendes nap azt jelenti, hogy nem volt gond, nem azt,
+            hogy nem írt be semmit. „A héten” csak a mai naptári hét napjaira igaz, korábbi edzést a saját napjával
+            említs. Két rövid bekezdés elég. A
+            válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
           "[proactive_feed/evening]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni. A nap fő eseményét nevezd meg a saját nevén és hosszával (például „65 perces futás”),
-            utána egy dolgot kérdezz vagy javasolj; két-három rövid bekezdés elég. A korábbi napokból legfeljebb két
-            értéket idézz, mindegyiket a saját dátuma napjával. Az időszak neve „az elmúlt hét nap”; hogy valami a hét
-            elején, reggel vagy este volt, azt csak akkor írd, ha a sor kimondja. Okot ne állíts és ne is zárj ki:
-            „fáradtnak jelölted magad, mi vette ki ma az erőt?”. Az étkezések naplózásáról legfeljebb fél mondat
-            szóljon.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni. A nap fő eseményét nevezd meg a saját nevén és hosszával, utána egy dolgot kérdezz vagy javasolj;
+            két-három rövid bekezdés elég. A korábbi napokból legfeljebb két értéket idézz, mindegyiket a saját dátuma
+            napjával. Az időszak neve „az elmúlt hét nap”; hogy valami a hét elején, reggel vagy este volt, azt csak
+            akkor írd, ha a sor kimondja. Okot ne állíts és ne is zárj ki, hanem kérdezz. A mai bejegyzést a saját
+            szavaival add vissza, és ne egészítsd ki (melyik oldal, milyen terep, mikor); régi sérülést ne kapcsolj
+            hozzá. A naplóból hiányzó étkezés lehet megevett étkezés: ne kérd, hogy pótolja. Az étkezések naplózásáról
+            legfeljebb fél mondat szóljon.
           "[proactive_feed/hydration]": >-
             A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
             tudja beolvasni. Egyetlen rövid bekezdés, két-három mondat: mennyi víz van eddig beírva a célból, és egy
@@ -1416,22 +1419,24 @@ mezo:
             Kávé, étkezés vagy edzés csak akkor történt meg, ha ma be van írva; a szokás és a terv csak szokás és
             terv. Azt, hogy a szervezetnek mitől kell több vagy kevesebb víz, ne magyarázd.
           "[proactive_feed/midday]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni. Az első mondat arról szóljon, ami ma már történt: ha ma fájdalmat vagy panaszt írt,
-            arról, különben a mai étkezésről vagy mozgásról. Utána egy dolgot tegyél hozzá, ami a délutánjában segít,
-            és itt meg is állhatsz: két rövid bekezdés elég. A múltból legfeljebb egy számot idézz, a konkrét értékkel
-            („7,7 óra”), a „fölött”, „alatt”, „egymás után” fordulat helyett. Ami ma már be van írva (például az
-            ebéd), azt ne javasold újra. Mielőtt holnapról vagy egy napnévről írsz, nézd meg a mai dátum napját. Okot
-            ne állíts, hanem kérdezz.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni. Az első mondat arról szóljon, ami ma már történt: ha ma fájdalmat vagy panaszt írt, arról,
+            különben a mai étkezésről vagy mozgásról. Utána egy dolgot tegyél hozzá, ami a délutánjában segít, és itt
+            meg is állhatsz: két rövid bekezdés elég. A múltból legfeljebb egy számot idézz, a konkrét értékkel, a
+            „fölött”, „alatt”, „egymás után” fordulat helyett. Ami ma már be van írva (például az ebéd), azt ne javasold
+            újra. Okot ne állíts, hanem kérdezz. A mai bejegyzést a saját szavaival add vissza, és ne egészítsd ki
+            (melyik oldal, milyen terep, mikor). A naplóból hiányzó étkezés lehet megevett étkezés: fehérjehiányról,
+            éhségről vagy „első étkezésről” ne írj. Következő edzést csak a terv sorából mondj.
           "[proactive_feed/morning]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt
-            idézz, egyenként, a sor dátumával és saját értékével, például „április 12-én 6,9 órát aludtál”. Több napot
-            közösen ne jellemezz: tartomány („X és Y között”), „végig”, „a többi”, „a leghosszabb” és „már a harmadik”
-            ne szerepeljen, mert ezekbe könnyen becsúszik egy kivétel. A tegnapnál régebbi napot dátummal nevezd meg,
-            napnév nélkül. Ami nincs naplózva, az számodra ismeretlen: „tegnapról nincs bejegyzés”. A „naptár nélkül”
-            azt jelenti, hogy a naptárat nem látod, ezért a naptárról ne írj. A mai állapot okaként csak azt nevezd
-            meg, ami a kapacitás sorában zárójelben áll.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt idézz,
+            egyenként, a sor dátumával és saját értékével. Több napot közösen ne jellemezz: tartomány („X és Y között”),
+            „végig”, „a többi”, „a leghosszabb” és „már a harmadik” ne szerepeljen, mert ezekbe könnyen becsúszik egy
+            kivétel. A napot úgy nevezd meg, ahogy a sorban áll: „tegnap”, napnév vagy dátum. Ami nincs naplózva, az
+            számodra ismeretlen. A mai állapot okaként csak azt nevezd meg, ami a kapacitás sorában zárójelben áll. A
+            pihenőnap a terv része: ne kösd fájdalomhoz vagy fáradtsághoz, és arról se nyugtasd meg, hogy egy panasz
+            nem veszélyes. Hogy hogyan ébredt vagy érzi magát, azt csak a mai bejelentkezéséből tudhatod. Ha a héten
+            futott vagy sportolt, az is mozgás volt. Két rövid bekezdés elég, összesen legfeljebb négy számmal.
           "[proactive_feed/people]": >-
             Annyit mondj a hétről, amennyit a sorok mutatnak: ki hányszor került elő, és egy kérdés róla. A
             módszertani fenntartásokat tartsd meg magadnak. Például: „Vilma háromszor került szóba. Mi volt vele a
@@ -1439,22 +1444,21 @@ mezo:
             karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja beolvasni, minden elé írt gondolatmenet miatt a
             kártya elvész.
           "[proactive_feed/sleep]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt
-            idézz, egyenként, a sor dátumával és saját értékével, például „április 12-én 6,9 órát aludtál”. Több napot
-            közösen ne jellemezz: tartomány („X és Y között”), „végig”, „a többi”, „a leghosszabb” és „már a harmadik”
-            ne szerepeljen, mert ezekbe könnyen becsúszik egy kivétel. A tegnapnál régebbi napot dátummal nevezd meg,
-            napnév nélkül. Két rövid bekezdés elég: az elsőben a friss éjszaka a konkrét értékeivel, a másodikban egy
-            dolog, ami ma segít. Mielőtt két éjszakát összehasonlítasz, tedd egymás mellé a két számot, és csak azt
-            írd le, amelyik tényleg nagyobb. Ami nincs naplózva, az ismeretlen: a mai üres étkezésnapló a kamráról
-            semmit nem mond.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt idézz,
+            egyenként, a sor dátumával és saját értékével. Több napot közösen ne jellemezz: tartomány („X és Y között”),
+            „végig”, „a többi”, „a leghosszabb” és „már a harmadik” ne szerepeljen, mert ezekbe könnyen becsúszik egy
+            kivétel. A napot úgy nevezd meg, ahogy a sorban áll. Két rövid bekezdés elég: az elsőben a friss éjszaka a
+            konkrét értékeivel, a másodikban egy dolog, ami ma segít. Éjszakákat csak az „Összevetés” sor alapján
+            hasonlíts össze. Ami nincs naplózva, az ismeretlen: a mai üres étkezésnapló a kamráról semmit nem mond.
           "[proactive_feed/weight]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. Ez akkor is így van, ha a friss mérés
-            meglepő: a kételyt a body egy mondatában mondd el, például „ez nagy ugrás egy nap alatt, mérd meg holnap
-            is”. Súlyból legfeljebb három számot írj: a mai mérést, az előzőt és a simított értéket, pontosan úgy,
-            ahogy a sorban állnak, kerekítés és önjavítás nélkül. A korábbi hetekről szám nélkül, egy hétköznapi
-            félmondatot mondj, például „hetek óta lassan lefelé tart”.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. Ez akkor is így van, ha a friss mérés
+            meglepő: a kételyt a body egy mondatában mondd el. Súlyból legfeljebb három számot írj: a mai mérést, az
+            előzőt és a simított értéket, pontosan úgy, ahogy a sorban állnak, kerekítés és önjavítás nélkül. A korábbi
+            hetekről szám nélkül, egy hétköznapi félmondatot mondj. „A héten” csak a mai naptári hét napjaira igaz:
+            korábbi futást, edzést a saját napjával említs, vagy azt írd, „az elmúlt hét napban”. Napszakot csak akkor
+            írj, ha a sor kimondja.
           "[proactive_memoir/generate]": >-
             Az adatok napra pontosak, a napon belüli időt és sorrendet nem tartalmazzák, ezért a történet a napok
             sorrendjében halad: egy napon belül egymás mellé teszed a mozzanatokat. Napszakot akkor írj, ha a szöveg
@@ -1474,14 +1478,15 @@ mezo:
             szavait hagyd ki; helyesen: „ezen a héten”. A mai napra vonatkozó jelzésből (laza nap, pihenőnap) a hétre
             ne következtess.
           "[proactive_weekly/generate]": >-
-            A múlt hétről szóló számokat és állításokat az ELŐZŐ HÉT NAPJAI sorokból vedd, mert az a lezárt hét; a
-            pillanatkép a mai napot írja le. A check-in értékéhez azt a napot mondd, amelyiken készült: ha nem a mai,
-            akkor nem „ma”. Mielőtt dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott
-            áll; napszakot vagy szokást (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata
-            tartalmazza. Amit ő régebben mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap
-            még nem minta. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan
-            két vagy három javaslatot, a hétre. Például: „A múlt heti sorokban két úszás szerepel, a héten tartsd meg
-            ugyanezt a kettőt.”
+            A lezárt hét napjaira és összesítésére építs, és a javaslatok a következő hétre szóljanak.
+            A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
+            dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
+            (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben
+            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A [Profil] heti
+            súlyüteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
+            hogy nem történt meg. Rossz alvás vagy gyenge hét okát csak akkor nevezd meg, ha a hét egyik sora
+            kimondja. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
+            hétre.
           "[proactive_weekly_review/generate]": >-
             A napi pontszám változását úgy magyarázd, hogy a szögletes zárójel részeit a két nap között összeveted, és
             azt a részt nevezed meg, amelyik tényleg elmozdult; a „–” azt jelenti, hogy aznap az a rész nem kapott
@@ -1495,10 +1500,11 @@ mezo:
             Küldés előtt nézd át ezt az ötöt. A tagline pontosan egy erősséget nevez meg az ERŐS sorból, és mellé a
             LEGGYENGÉBBET, hétköznapi szavakkal, és egyezik az IRÁNY sorral. A summary legfeljebb három mondat, minden
             details érték kettő vagy három mondat. Hozzávalót csak annál a tápanyagnál nevezz meg okként, amelyiknek a
-            FORRÁSOK sorában szerepel, és ha a forrás 100%, írd azt, hogy az egész onnan jön; több tápanyagot egy
+            FORRÁSOK sorában szerepel, és az arányt a zárójeles szavakkal egyezően mondd; több tápanyagot egy
             hozzávalóhoz ne vonj össze. Ami a kereten belül van, azt ne nevezd lehúzó oknak. A tipp a recept névadó
             hozzávalóját megtartja, és azt a hozzávalót módosítja, amelyik a gyenge pont legnagyobb forrása; a
-            magyarázatokba javaslatot ne írj. A helyes alak „jól laktat”, a pontozás szabályait hagyd ki.
+            magyarázatokba javaslatot ne írj. A pontozás szabályait hagyd ki. Hogy mennyire laktató, azt a LAKTATÓSSÁG
+            sor mondja meg.
           "[recipe_cooked/extract]": >-
             Keep the cook's measure word in "ingredient" when it is on the unit list: "3 szelet sonka" stays "3 szelet
             sonka", not "3 db". A can is "doboz". For a measure word that is not on the list (a handful, a scoop, a
@@ -1520,19 +1526,22 @@ mezo:
             A „most kapcsolt be” azt jelenti, hogy most jelzett valami a felhasználónál: kezdd rögtön magával a
             dologgal, hétköznapi szavakkal. Csak azt állítsd, ami a „tények:” és a „teendő:” sorban áll, és a teendőt
             a saját mértékével add vissza (ha tíz perc, akkor tíz perc szövegesen). A háttér a hangnemhez segít,
-            ok-okozatot vagy a közérzetéről szóló megfigyelést ne építs rá. A vendég egyetlen mondatban egy apró, a
-            teendőhöz és a felhasználó céljához is illő ötletet ad a saját területéről, például „én egy pohár vizet
-            tennék mellé”. A karakterleírás a hangodat adja meg, a szavait ne idézd. Az emoji előtt is tedd ki a
-            mondatvégi írásjelet, és magyar szavakat használj.
+            ok-okozatot vagy a közérzetéről szóló megfigyelést ne építs rá. Ha a tények és a
+            teendő eltérő napszámot mond, a tényeké az igaz. A vendég egyetlen mondatban egy apró, a teendőhöz illő
+            ötletet ad, és szigorúan a neve mellett álló területnél marad: aki az alvásért felel, nem beszél ételről, aki
+            a közérzetért, az sem. A vendég a felhasználóról semmit nem állít, és hatást sem ígér. A karakterleírás a hangodat adja
+            meg, a szavait ne idézd. Az emoji előtt is tedd ki a mondatvégi írásjelet, és magyar szavakat használj.
           "[team_chat/resolve]": >-
             A „rendeződött” itt csak annyit jelent, hogy a jelzés feltétele most nem teljesül. Két mondat elég a
-            gazdától: mit mutat most a mérés, és egyszer kimondva, hogy ezt a témát lezárod, például: „Ez most nem éri
-            el a jelzés szintjét. Leveszem a napirendről.” A hiányzó naplózást csak akkor említsd, ha a tények között
-            hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet vagy a felhasználó érdemét csak akkor említsd,
-            ha a tények kimondják. A vendég mondata csak elköszönés a témától, például „Akkor én is visszaülök a
-            helyemre.”: a felhasználó napjáról, ételeiről, környezetéről vagy állapotáról semmit ne mondjon, tanácsot
-            és kérést se. Ha a tények szerint ma nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat
-            használj: „bejelentkezés”, „fogyás”.
+            gazdától: az első a tény a saját számával, a második egyszer kimondja, hogy ezt a témát lezárod, például:
+            „Az utolsó öt napból egy napon fájt ugyanott, a jelzéshez három kellene. Leveszem a napirendről.” Ennél
+            többet ne tegyél hozzá: se teendőt, se biztatást, se ígéretet arra, hogy később visszatértek rá. A hiányzó
+            naplózást csak akkor említsd, ha a tények között hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet
+            vagy a felhasználó érdemét csak akkor említsd, ha a tények kimondják. A vendég mondata csak elköszönés a
+            témától, például „Akkor én is visszaülök a helyemre.”: a felhasználó napjáról, ételeiről, környezetéről
+            vagy állapotáról semmit ne mondjon, általános igazságot, tanácsot és kérést se. Ha a tények szerint ma
+            nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat használj: „bejelentkezés”, „fogyás”, „hát”
+            (nem „back”).
           "[train_meso_plan/generate]": >-
             Az alkalmazás naponta izomcsoportonként 1 gyakorlatot tart meg, és csak 6 vagy több szettnél 2-t; a többit
             eldobja. A back-mid és back-wide egy csoport (ahogy a mell és a váll zónái is), ezért 6 szett alatt egyet
@@ -1553,7 +1562,9 @@ mezo:
             "[character/monthly]": low
             "[companion_chat/follow_ups]": low
             "[companion_chat/council_attribution]": low
+            "[second_look]": low   # reads a finished text against its input (mezo-r36n9.573)
         request-timeouts:
+          "[second_look]": 45s
           "[companion_hypothesis]": 150s
           "[recipe_breakdown]": 150s
           "[recipe_card]": 30s
@@ -1578,6 +1589,8 @@ mezo:
     personal-records:
       # Maximum full-source rows per page; character budget can reduce this.
       page-size: 5
+      # mezo-r36n9.573: rows per page for the council's judges (compact rows), within the same character budget.
+      compact-page-size: 40
       # Bound literal substring searches over allowlisted personal projections.
       query-max-chars: 400
     conversation:
@@ -2515,7 +2528,7 @@ mezo:
       - key: protocol_lapse_resume
         flag: protocol_lapse
         channel: feed
-        text-hu: "Az egyik kiegészítőd két egymás utáni tervezett napon kimaradt — pedig előtte hetekig stabilan ment. A sorozat nem veszett el: vedd be ma, és onnantól ott folytatod, ahol abbahagytad. Ha viszont szándékosan hagytad el, nyugodtan vedd ki a stackből, és nem szólok érte többet."
+        text-hu: "Az egyik kiegészítőd egymás után több tervezett napon is kimaradt — pedig előtte hetekig stabilan ment. A sorozat nem veszett el: vedd be ma, és onnantól ott folytatod, ahol abbahagytad. Ha viszont szándékosan hagytad el, nyugodtan vedd ki a kiegészítőid közül, és nem szólok érte többet."
         cooldown-hours: 24
         quiet-hours-exempt: false
       # Round 2 S4 (mezo-d58h.7.4, spec 2026-09-05 §(13)): a terv és a valóság szétcsúszott. A

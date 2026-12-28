@@ -31,8 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * W1 weekly plan-suggestion generator (spec §5): PURE-CODE gather (prior-week daily summaries
- * strictly BEFORE week_start + facts block + pattern list — the HypothesisPipelineService
- * idiom — plus the V0.3 snapshot for the current state) → ONE SMART-tier call → plain
+ * strictly BEFORE week_start + week totals + facts block + pattern list — the HypothesisPipelineService
+ * idiom — plus the standing state: profile, goal, season, mesocycle, kímélő mód, medication) → ONE SMART-tier call → plain
  * Hungarian prose. Empty prior week or blank answer ⇒ NO row (honest absence). Existing row ⇒
  * returned untouched (idempotent; no weekly staleness machinery by decision).
  */
@@ -65,6 +65,7 @@ public class WeeklySuggestionGenerator {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
+    private final ClosedWeekTotals closedWeekTotals;
     /** Memória mindenhol S8 (mezo-eq85.8): same lazy idiom as the [Karakter] dossier's
      *  {@code ObjectProvider} in the other two generators — see {@code MemoirGenerator
      *  #memoryContextBlock}'s javadoc for the rationale. This generator has NO candidate/anchor
@@ -120,9 +121,12 @@ public class WeeklySuggestionGenerator {
         if (priorWeek.isEmpty()) {
             return null;
         }
-        String narratives = priorWeek.stream()
-                .map(s -> "- " + s.getSummaryDate() + ": " + gate.startedByAtlas(userId, s))
+        // oldest first with day names: newest first without a range, "the last two days" meant the first two
+        String narratives = priorWeek.reversed().stream()
+                .map(s -> "- " + FeedDays.head(s.getSummaryDate(), weekStart.plusDays(7)) + gate.startedByAtlas(userId, s))
                 .collect(Collectors.joining("\n"));
+        LocalDate from = weekStart.minusDays(7);
+        LocalDate to = weekStart.minusDays(1);
         String facts = knowledgeFactService.renderPromptBlock(userId);
         // Memória mindenhol S8 (mezo-eq85.8): the same prior-week narratives that just built
         // `narratives` above ARE the memory query — the MemoirGenerator/WeeklyReviewGenerator
@@ -144,10 +148,14 @@ public class WeeklySuggestionGenerator {
         // They therefore always agree on which week we are in; a default-zone `weekStart` against a
         // Budapest snapshot day put the snapshot OUTSIDE the selected week across Sunday->Monday.
         LocalDate ownerToday = LocalDate.now(MedicationCycleService.MEDICATION_ZONE);
-        return contextSnapshotAssembler.render(userId, ownerToday)
+        // no today blocks: today's empty diary and plan read as the week's pattern (mezo-r36n9.573)
+        return contextSnapshotAssembler.renderStanding(userId, ownerToday)
                 + facts
                 + mem.block()
-                + "\n\nELŐZŐ HÉT NAPJAI (legfrissebb elöl):\n" + narratives
+                + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
+                + FeedDays.weekday(to) + "), időrendben:\n" + narratives
+                + "\n\n" + closedWeekTotals.render(userId, from, to)
+                + "A [Cél] és az [Edzés] sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
                 + (patterns.isBlank() ? "" : "\n\nMINTÁK:\n" + patterns);
     }
 

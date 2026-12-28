@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.entity.CharacterClaimEntity;
 import io.mrkuhne.mezo.feature.character.entity.CharacterDimensionEntity;
@@ -107,7 +108,7 @@ public class KonziliumProposalRound {
      *  and every input observation's id (the conference consumes them all — including a failed
      *  expert's — so a broken expert never replays forever). */
     public record Result(List<ClaimProposal> proposals, List<ConferenceTranscriptEnvelope.Turn> turns,
-                         List<UUID> observationIds) {}
+                         List<UUID> observationIds, List<ExpertEvidence> evidence) {}
 
     @Transactional
     public Result run(UUID owner, LocalDate weekStart, List<CharacterObservationEntity> weekObservations) {
@@ -160,7 +161,7 @@ public class KonziliumProposalRound {
                     text = USER_FEEDBACK_PREFIX + (claimId == null ? "" : "[" + claimId + "] ")
                             + ObservationText.stripClaimIdPrefix(text);
                 }
-                lines.add(observation.getDay() + " (súly " + observation.getSalience() + "): " + text);
+                lines.add(observation.getDay() + " (fontosság " + observation.getSalience() + "): " + text);
                 refIds.add(observation.getId().toString());
             }
             evidence.add(new ExpertEvidence(entry.getKey(), lines, refIds));
@@ -183,7 +184,7 @@ public class KonziliumProposalRound {
                 runOnEvidence(owner, periodLabel, PROPOSAL_MARKER, "propose", evidence, true, evidencePhrase);
 
         List<UUID> observationIds = weekObservations.stream().map(CharacterObservationEntity::getId).toList();
-        return new Result(evidenceResult.proposals(), evidenceResult.turns(), observationIds);
+        return new Result(evidenceResult.proposals(), evidenceResult.turns(), observationIds, evidence);
     }
 
     /**
@@ -230,9 +231,9 @@ public class KonziliumProposalRound {
             dimensionsById.put(dimension.getId(), dimension);
         }
         List<CharacterClaimEntity> activeClaims = claimRepository.findByCreatedByAndStatusOrderByConfidenceDesc(owner, ACTIVE);
-        Set<UUID> activeClaimIds = new HashSet<>();
+        Map<UUID, BigDecimal> activeConfidences = new java.util.HashMap<>();
         for (CharacterClaimEntity claim : activeClaims) {
-            activeClaimIds.add(claim.getId());
+            activeConfidences.put(claim.getId(), claim.getConfidence());
         }
 
         List<ClaimProposal> proposals = new ArrayList<>();
@@ -240,7 +241,7 @@ public class KonziliumProposalRound {
 
         for (ExpertEvidence block : evidence) {
             ExpertOutcome outcome = runExpert(owner, periodLabel, marker, auditOp, block, knownDimensionKeys,
-                    activeClaims, dimensionsById, activeClaimIds, includeActiveClaimsTrailer, evidencePhraseTemplate);
+                    activeClaims, dimensionsById, activeConfidences, includeActiveClaimsTrailer, evidencePhraseTemplate);
             if (outcome == null) {
                 continue;
             }
@@ -248,7 +249,7 @@ public class KonziliumProposalRound {
             turns.add(outcome.turn());
         }
 
-        return new Result(proposals, turns, List.of());
+        return new Result(proposals, turns, List.of(), evidence);
     }
 
     /** One expert's outcome from {@link #runExpert} — null-returned (not this record) on skip. */
@@ -261,7 +262,8 @@ public class KonziliumProposalRound {
     private ExpertOutcome runExpert(UUID owner, String periodLabel, String marker, String auditOp,
                                      ExpertEvidence evidence, Set<String> knownDimensionKeys,
                                      List<CharacterClaimEntity> activeClaims,
-                                     Map<UUID, CharacterDimensionEntity> dimensionsById, Set<UUID> activeClaimIds,
+                                     Map<UUID, CharacterDimensionEntity> dimensionsById,
+                                     Map<UUID, BigDecimal> activeConfidences,
                                      boolean includeActiveClaimsTrailer, String evidencePhraseTemplate) {
         String expertKey = evidence.expertKey();
         CharacterExpertCatalog.Expert expert;
@@ -301,7 +303,7 @@ public class KonziliumProposalRound {
             if (expertProposals.size() >= MAX_PROPOSALS_PER_EXPERT) {
                 break;
             }
-            ClaimProposal proposal = validate(draft, expertKey, knownDimensionKeys, activeClaimIds);
+            ClaimProposal proposal = validate(draft, expertKey, knownDimensionKeys, activeConfidences);
             if (proposal != null) {
                 expertProposals.add(proposal);
             }
@@ -353,7 +355,7 @@ public class KonziliumProposalRound {
     }
 
     private static ClaimProposal validate(Draft draft, String expertKey, Set<String> knownDimensionKeys,
-                                           Set<UUID> activeClaimIds) {
+                                           Map<UUID, BigDecimal> activeConfidences) {
         if ((draft.observedFrom() != null && draft.observedTo() != null && draft.observedFrom().isAfter(draft.observedTo()))
                 || (draft.validFrom() != null && draft.validTo() != null && draft.validFrom().isAfter(draft.validTo()))) return null;
         if (draft.text() == null || draft.text().isBlank()) {
@@ -372,7 +374,14 @@ public class KonziliumProposalRound {
                     confidence, sensitive, draft.rationale(), draft.observedFrom(), draft.observedTo(), draft.validFrom(), draft.validTo());
         }
         UUID claimId = parseUuid(draft.claimId());
-        if (claimId == null || !activeClaimIds.contains(claimId)) {
+        if (claimId == null || !activeConfidences.containsKey(claimId)) {
+            return null;
+        }
+        // mezo-r36n9.573: a DOWN that does not lower (or an UP that does not raise) the current value contradicts itself.
+        BigDecimal current = activeConfidences.get(claimId);
+        if (draft.confidence() != null && current != null
+                && (("DOWN".equals(draft.kind()) && confidence.compareTo(current) >= 0)
+                || ("UP".equals(draft.kind()) && confidence.compareTo(current) <= 0))) {
             return null;
         }
         if ("MOVE".equals(draft.kind())
@@ -474,7 +483,7 @@ public class KonziliumProposalRound {
     private List<Draft> parse(String raw, UUID owner, String expertKey, String periodLabel) {
         String cleaned = stripFences(raw);
         try {
-            return objectMapper.readValue(cleaned, new TypeReference<List<Draft>>() {});
+            return ModelJson.readValue(objectMapper, cleaned, new TypeReference<List<Draft>>() {});
         } catch (Exception e) {
             log.warn("Proposal answer was not parseable JSON for owner {} expert {} period {} — dropping: {}",
                     owner, expertKey, periodLabel, AnswerLog.describe(raw, e));

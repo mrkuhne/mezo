@@ -205,7 +205,8 @@ function lookupSection(items) {
  * distinct input once, in a label-free order, so the grounding does not tell which answer it belongs to.
  */
 function callGrounding(items) {
-  const inputs = items.flatMap((it) => it.modelCalls ?? []).map((c) => [
+  // the second look reads the first draft: showing it would score the answer next to its own earlier version
+  const inputs = items.flatMap((it) => it.modelCalls ?? []).filter((c) => !c.operation?.endsWith('second_look')).map((c) => [
     `${c.feature}/${c.operation}`,
     `SYSTEM:\n${c.system ?? ''}`,
     ...(c.history?.length ? [`HISTORY:\n${typeof c.history === 'string' ? c.history : JSON.stringify(c.history)}`] : []),

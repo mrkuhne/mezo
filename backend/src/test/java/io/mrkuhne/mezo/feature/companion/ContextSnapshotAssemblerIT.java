@@ -63,6 +63,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
     @Autowired private SportSlotSkipPopulator sportSlotSkipPopulator;
     @Autowired private PlannedSkipPopulator plannedSkipPopulator;
     @Autowired private RunningPopulator runningPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository runningBlockRepository;
     @Autowired private PantryItemPopulator pantryItemPopulator;
     @Autowired private MealPopulator mealPopulator;
     @Autowired private WaterLogPopulator waterLogPopulator;
@@ -147,7 +148,8 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(block).contains("[Profil] ").doesNotContain("[Profil] nincs adat");
         assertThat(block).contains(" cm").contains(" év");
-        assertThat(block).contains("súlytrend: ").contains(" kg");
+        assertThat(block).contains("súlytrend: ").contains(" kg")
+            .contains(" kg (az összes eddigi mérésből számolt átlagos ütem");
         assertThat(block).doesNotContain("súlytrend: nincs adat");
     }
 
@@ -239,6 +241,8 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String block = assembler.render(owner, today);
 
         assertThat(block).contains("[Cél] Nyári cut (fogyás): 84,2 → 80,0 kg");
+        // 4,2 kg over the 57 days of the goal: the pace the model must not guess (mezo-r36n9.573)
+        assertThat(block).contains(" (egyenletes haladással ez heti -0,52 kg)");
         assertThat(block).contains("3. hét");
         assertThat(block).contains("e heti recept: 2100 kcal, 180 g fehérje, alvás 7,5 h, pihenőnap: Szo, V");
         // The day anchor now comes from the sleep goal, not the retired goal wake/bed columns
@@ -926,7 +930,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(snapshot).contains("alvás (" + today.minusDays(1) + "): 7,2 h, minőség 4/10");
         assertThat(snapshot).contains(
-            "check-in (" + today + " 08:00): energia 4/10, stressz 2/10, testi érzés 3/10, "
+            "check-in (" + today + " 08:00): energia 4/10, stressz 2/10, testi frissesség 3/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), "
                 + "fejtisztaság 3/10, megjegyzés: \"fáradtan ébredtem\"");
     }
 
@@ -1055,7 +1059,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         // mezo-xrhd: the block rendered the latest check-in EVER, dated but with no today-status,
         // so a day without one read as "nothing to say" and the midday note silently skipped it.
         assertThat(snapshot).contains("check-in: MA MÉG NINCS (utolsó: " + today.minusDays(1)
-            + " 08:00 — energia 4/10, stressz 2/10, testi érzés 3/10, fejtisztaság 3/10, "
+            + " 08:00 — energia 4/10, stressz 2/10, testi frissesség 3/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 3/10, "
             + "megjegyzés: \"tegnapi\")");
     }
 
@@ -1162,5 +1166,63 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String morning = assembler.renderWithoutBiometrics(owner, LocalDate.now());
 
         assertThat(morning).doesNotContain("[Emberek]").doesNotContain("Anna");
+    }
+
+    @Test
+    void testRender_shouldDateSportAndRunsAndCompareTodaysRun_whenLogged() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        var block = runningPopulator.createBlock(owner, "Alap blokk", "archived");
+        runningPopulator.createRunLog(owner, block.getId(), 1, "a", today.minusDays(3), 6, 8, null, null, 75);
+        runningPopulator.createRunLog(owner, block.getId(), 1, "b", today, 6, 8, null, null, 65);
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("; futásra nincs heti terv")
+            .contains("sport és futás napra: " + today.minusDays(3))
+            .contains("futás 75 perc")
+            .contains("a mai futás 65 perc, a korábbiak 75 perc: a mai mindegyiknél rövidebb");
+    }
+
+    @Test
+    void testRender_shouldSayTheUsualSlotIsNoPlan_whenTodayIsAPlannedRestDay() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        trainPopulator.createGymSlot(owner, today.getDayOfWeek().getValue() - 1, "17:30");
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("17:30 (szokásos idősáv; mára nincs gym-edzés a tervben)")
+            .contains("gym ezen a naptári héten (hétfőtől): 0 elvégzett edzés (a futás és a sport nem ide számít), a terv heti 1 alkalom");
+    }
+
+    @Test
+    void testRender_shouldMarkOldReadingsAsNotFresh_whenOlderThanYesterday() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate today = LocalDate.now();
+        sleepLogPopulator.createSleepLog(owner, today.minusDays(3), new BigDecimal("7.0"), 7);
+        checkInPopulator.createCheckIn(owner, today.minusDays(2), "06:30", 4, 2, null);
+
+        String snapshot = assembler.render(owner, today);
+
+        assertThat(snapshot).contains("(3 napja, nem friss)").contains("(2 napja, nem friss)")
+            .contains("; ma még nincs étel beírva");
+    }
+
+    @Test
+    void testRestOfWeek_shouldUseTheBlockWeekOfEachDay_whenTheBlockTurnsOverMidweek() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate wednesday = LocalDate.of(2026, 9, 23);
+        var block = runningPopulator.createBlockWithSessions(owner, "Blokk", "active", 2, 7);
+        block.setStartDate(LocalDate.of(2026, 9, 17)); // Thursday: week 2 begins the day after `wednesday`
+        block.setStructure(new io.mrkuhne.mezo.feature.train.entity.RunningBlockStructure(
+            block.getStructure().weeks().stream().filter(w -> w.weekNumber() == 1).toList()));
+        runningBlockRepository.saveAndFlush(block);
+
+        String snapshot = assembler.render(owner, wednesday);
+
+        String maSegment = snapshot.substring(snapshot.indexOf("Ma (terv):"), snapshot.indexOf("Holnap (terv):"));
+        assertThat(maSegment).contains("futás:");
+        assertThat(snapshot.substring(snapshot.indexOf("Holnap (terv):"))).doesNotContain("futás: ");
     }
 }

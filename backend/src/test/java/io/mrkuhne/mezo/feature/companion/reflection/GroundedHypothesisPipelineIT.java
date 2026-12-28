@@ -287,6 +287,23 @@ class GroundedHypothesisPipelineIT extends AbstractIntegrationTest {
         });
     }
 
+    /** mezo-r36n9.573: an answer without the three verdict keys is asked once more before it is dropped. */
+    @Test
+    void testPreviewCritique_shouldRetryOnce_whenTheVerdictKeysAreMissing() {
+        UUID owner = users.createUser().getId();
+        var journal = journals.createEntry(owner, LocalDate.now().minusDays(2), "Munka után kimerültem.", "quickinput");
+        String keyless = mapper.writeValueAsString(Map.of("statistical", .1, "confounders", .2,
+                "l3align", .4, "actionability", .8, "reasoning", "Hiányos válasz."));
+        summaries.summary(owner, LocalDate.now().minusDays(1), "Nap. [fake-hypotheses:"
+                + proposal("journal_entry:" + journal.getId(), false,
+                        Map.of("title", "Munka és energia [fake-critique:" + keyless + "]")) + "]");
+        int before = fakeLlm.completeCallCount();
+
+        assertThat(pipeline.run(owner, null)).isZero();
+
+        assertThat(fakeLlm.completeCallCount() - before).isEqualTo(3); // propose + critique + one retry
+    }
+
     private void seed(UUID owner, String ref, boolean contradicted) {
         summaries.summary(owner, LocalDate.now().minusDays(1), "Nap. [fake-hypotheses:" + proposal(ref, contradicted, Map.of()) + "]");
     }

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.tools.ToolContexts;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -98,7 +99,7 @@ public class FeedGenerationService {
     private final PlanExecutor executor;
     private final CompanionProperties companionProperties;
 
-    private record Reply(tools.jackson.databind.JsonNode json, String degradedReason) { }
+    private record Reply(tools.jackson.databind.JsonNode json, String degradedReason, String readText) { }
     private record ReadKey(String tool, java.util.Map<String, Object> args) { }
     private static final String READ_PROTOCOL = """
             [Válasz vagy adatlekérés]
@@ -125,8 +126,10 @@ public class FeedGenerationService {
                     + (finalOnly || audit.budgetExhausted() ? "\n[Feed: csak végső válasz] Több olvasás nem engedélyezett; a meglévő bizonyítékból válaszolj." : "");
             String raw = calls.runWith(new LlmCallContext("proactive_feed", kind, null, null),
                     () -> llm.completeSmart(system, "", List.of(), current));
-            var json = mapper.readTree(stripJsonFence(raw));
-            if (!json.has("steps")) return new Reply(json, degraded);
+            var json = ModelJson.readTree(mapper, stripJsonFence(raw));
+            if (!json.has("steps")) return new Reply(json, degraded, ToolOutcomeDigest.render(outcomes.reversed(),
+                    companionProperties.turn().answerer().outcomeMaxCharsPerResult(),
+                    companionProperties.turn().answerer().outcomeMaxCharsTotal()));
             if (finalOnly || round == properties.maxToolCalls()) return null;
             var requested = mapper.treeToValue(json, TurnPlan.class);
             if (requested.steps() == null || requested.steps().stream().anyMatch(step -> step == null
@@ -166,6 +169,13 @@ public class FeedGenerationService {
 
     /** Null is an explicit failure, so each caller retains its existing skip/fallback policy. */
     public GeneratedFeedMessage generate(UUID userId, LocalDate date, String kind, String taskFacts) {
+        return generate(userId, date, kind, taskFacts, read -> { });
+    }
+
+    /** {@code readSink} receives what the model was given to read (context and tool results, without the source ids), so
+     *  a caller can check the answer's numbers against all of it (mezo-r36n9.573). */
+    public GeneratedFeedMessage generate(UUID userId, LocalDate date, String kind, String taskFacts,
+            java.util.function.Consumer<String> readSink) {
         try {
             Instant asOf = Instant.now();
             var assembled = context.assemble(userId, date, asOf, kind,
@@ -176,10 +186,12 @@ public class FeedGenerationService {
             toolContext.put(FeedContextTools.AS_OF_DATE, date);
             toolContext.put(FeedContextTools.OPERATION, kind);
             toolContext.put(ToolContexts.STARTED_BY_ATLAS, true);
-            String prompt = "Üzenettípus: " + kind + "; mai dátum: " + date + "\n" + gate.startedByAtlas(assembled.text())
+            String readable = gate.startedByAtlas(assembled.text());
+            String prompt = "Üzenettípus: " + kind + "; " + FeedDays.header(date) + "\n" + readable
                     + "\n[Elérhető források]\n" + mapper.writeValueAsString(eventRefs) + "\n" + mapper.writeValueAsString(assembled.refs());
             var reply = reasonedReply(prompt, kind, audit, toolContext);
             if (reply == null) return null;
+            readSink.accept(readable + "\n" + reply.readText());
             var json = reply.json();
             if (!json.path("eyebrow").isString() || json.path("eyebrow").asText().isBlank()
                     || !json.path("body").isArray() || json.path("body").isEmpty()) return null;

@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.eval;
 
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
+import io.mrkuhne.mezo.feature.companion.tools.RecordingToolCallback;
+import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -79,7 +81,7 @@ public record ModelCompareItem(String arm, String model, String feature, String 
                 c.input(), null);
             stages.add(measured(measured.arm(), call.model(), stage, measured.input(), call.response(),
                 "SUCCESS".equals(call.status()) ? null : "call " + call.status(), call.latencyMs(), null, 1, null,
-                check, null, null, List.of(call)));
+                check, null, measured.lookups(), List.of(call)));
         }
         return stages;
     }
@@ -153,6 +155,13 @@ public record ModelCompareItem(String arm, String model, String feature, String 
         var outcomes = message.getToolOutcomes().outcomes();
         return IntStream.range(0, outcomes.size()).mapToObj(i -> new Lookup(outcomes.get(i).name(),
             calls.get(i).args(), outcomes.get(i).text(), outcomes.get(i).failed())).toList();
+    }
+
+    /** What the council's tools returned; a refused or never finished read is marked as failed. */
+    public static List<Lookup> lookupsOf(List<ToolCallAudit> audits) {
+        return audits.stream().flatMap(audit -> audit.toolOutcomes().stream())
+            .map(o -> new Lookup(o.name(), o.args(), o.result(),
+                o.result() == null || o.result().equals(RecordingToolCallback.BUDGET_EXHAUSTED))).toList();
     }
 
     private static final JsonMapper JSON = JsonMapper.builder().build();

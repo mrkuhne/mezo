@@ -110,7 +110,7 @@ class RecipeBreakdownProseServiceTest {
 
         String msg = service.userMessage(recipe(MealRole.STANDARD), envelopeWith(dim("macro"), who), List.of(), List.of());
 
-        assertThat(msg).contains("FORRÁSOK who (EGY adagra): Feta 1.2 g só (63%)");
+        assertThat(msg).contains("FORRÁSOK who (EGY adagra): Feta 1.2 g só (63%, a nagyobb része)");
     }
 
     @Test
@@ -196,5 +196,20 @@ class RecipeBreakdownProseServiceTest {
     void testParse_shouldReturnNull_whenThereIsNoReadableJson() {
         assertThat(RecipeBreakdownProseService.parse(JSON, "Sajnos nem tudok segíteni.")).isNull();
         assertThat(RecipeBreakdownProseService.parse(JSON, "{\"summary\": \"félbe")).isNull();
+    }
+
+
+    /** mezo-r36n9.573: the share is given in words, so 98% is never read as "all". */
+    @Test
+    void testUserMessage_shouldPutSharesInWords() {
+        var micro = dim("micro").withContributors(List.of(
+            new MealBreakdownJson.Contributor("Dió", "fiber", new BigDecimal("1.1"), "g", new BigDecimal("0.98")),
+            new MealBreakdownJson.Contributor("Zab", "fiber", new BigDecimal("2"), "g", new BigDecimal("1.0")),
+            new MealBreakdownJson.Contributor("Alma", "fiber", new BigDecimal("1"), "g", new BigDecimal("0.6"))));
+
+        String msg = service.userMessage(recipe(MealRole.STANDARD), envelopeWith(micro), List.of(), List.of());
+
+        assertThat(msg).contains("Dió 1.1 g rost (98%, szinte az egész), Zab 2 g rost (az egész), "
+            + "Alma 1 g rost (60%, a nagyobb része)");
     }
 }

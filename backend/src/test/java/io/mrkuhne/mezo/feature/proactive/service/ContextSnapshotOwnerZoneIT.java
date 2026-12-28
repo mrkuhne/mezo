@@ -231,10 +231,10 @@ class ContextSnapshotOwnerZoneIT extends AbstractIntegrationTest {
 
         String payload = weeklySuggestionGenerator.gather(user, weekStart);
 
-        assertThat(payload).isNotNull();
-        assertOwnerLocalSnapshot(payload, ownerToday);
-        // ONE derivation: weekStart and the snapshot day are both the ISO week of the owner-local
-        // today, so the snapshot can never describe a day outside the week it is suggesting for.
+        // the standing state keeps the owner-local medication day, but no today blocks (mezo-r36n9.573)
+        assertThat(payload).contains("A LEZÁRT HÉT: " + weekStart.minusDays(7))
+                .contains("ciklus " + EXPECTED_OWNER_CYCLE_DAY + ". nap")
+                .doesNotContain("pillanatkép");
         assertThat(ownerToday).isBetween(weekStart, weekStart.plusDays(6));
     }
 }

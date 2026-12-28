@@ -136,13 +136,12 @@ class MesoReviewGeneratorIT extends AbstractIntegrationTest {
     }
 
     /**
-     * The metric legend must travel WITH the data (fix round 1): three context fields measure less than
-     * their names promise, so the payload spells the caveats out before the JSON blocks and the system
-     * prompt tells the model to qualify accordingly. Asserted on the real prompt, echoed back verbatim
-     * by the fake.
+     * Three context fields measure less than their names promise, so each Hungarian line carries its own caveat
+     * (mezo-r36n9.573: raw field names leaked into the review). Asserted on the real prompt, echoed back by the
+     * fake.
      */
     @Test
-    void testGenerate_shouldPrependMetricLegend_whenAssemblingThePayload() {
+    void testGenerate_shouldSendLabelledHungarianLines_whenAssemblingThePayload() {
         UUID owner = databasePopulator.populateUser("meso-review-f@test.local");
         MesocycleEntity run = titled(twoWeekRunWithLifestyleData(owner),
             "Legenda-futam " + FakeCompanionLlm.MESO_REVIEW_ECHO);
@@ -152,21 +151,14 @@ class MesoReviewGeneratorIT extends AbstractIntegrationTest {
 
         // the echo channel returns the assembled USER PAYLOAD, so ai_eval IS the prompt the model saw
         String prompt = reportRow(owner, run.getId()).getAiEval();
-        assertThat(prompt).contains("JELMAGYARÁZAT");
-        // (a) gymRpeAvg is sport+run RPE and carries NO gym data
-        assertThat(prompt).contains("gymRpeAvg").contains("NEM a gym-edzésekéé");
-        // (b) the weight fields are sums of consecutive-MEASURED-day deltas, not a run-long change
-        assertThat(prompt).contains("weightDeltaKg / weightChangeKg")
-            .contains("KÖVETŐ MÉRT napok")
-            .contains("NEM a futam teljes súlyváltozása");
-        // (c) averages carry no coverage denominator — the row counts are the only coverage signal
-        assertThat(prompt).contains("KIZÁRÓLAG az adattal rendelkező napokra")
-            .contains("mealCoverageDays");
-        // (d) the late-close bucket caveat
-        assertThat(prompt).contains("HOSSZABB időszakot is fedhet");
-        // and it PRECEDES the data it qualifies — a legend after the JSON is a legend the model skipped
-        assertThat(prompt.indexOf("JELMAGYARÁZAT"))
-            .isLessThan(prompt.indexOf("ÉLETMÓD-KONTEXTUS"));
+        assertThat(prompt).contains("A futam 14 napig tartott.");
+        // the caveats travel with the line they qualify, in Hungarian, never as field names
+        assertThat(prompt).contains("sport- és futásedzések átlagos nehézsége")
+            .contains("konditermi edzés nincs benne")
+            .contains("nem a teljes súlyváltozás")
+            .contains("hangulatról nincs adat");
+        assertThat(prompt).doesNotContain("gymRpeAvg").doesNotContain("mealCoverageDays")
+            .doesNotContain("weightDeltaKg").doesNotContain("null").doesNotContain("{\"");
     }
 
     /**
@@ -304,5 +296,18 @@ class MesoReviewGeneratorIT extends AbstractIntegrationTest {
     private MesocycleReportEntity reportRow(UUID owner, UUID mesoId) {
         return reportRepository.findByMesocycleIdAndCreatedByAndDeletedFalse(mesoId, owner)
             .orElseThrow();
+    }
+
+
+    @Test
+    void testPlainText_shouldStripMarkdownMarkers_butKeepNumbers() {
+        assertThat(MesoReviewGenerator.plainText("## Mi sikerült\n- **Guggolás** +5 kg\n1. Több alvás.\n2. héten "
+            + "-2 kg volt.")).isEqualTo("Mi sikerült\nGuggolás +5 kg\nTöbb alvás.\n2. héten -2 kg volt.");
+    }
+
+    @Test
+    void testPlainText_shouldKeepTheBlankLineBetweenParagraphs() {
+        assertThat(MesoReviewGenerator.plainText("Első rész.\n\n## Mi jön\n\n- Pihenés."))
+            .isEqualTo("Első rész.\n\nMi jön\n\nPihenés.");
     }
 }

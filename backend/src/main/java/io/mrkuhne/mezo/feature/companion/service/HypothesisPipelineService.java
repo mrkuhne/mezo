@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.PatternMonitorResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -138,6 +139,11 @@ public class HypothesisPipelineService {
 
     private static final Set<String> CATEGORIES = Set.of("physiology", "trigger", "response");
 
+    /** Metrics of the night that ENDED on the column's morning, labelled so in the table (mezo-r36n9.573). */
+    private static final Set<MetricKey> PREVIOUS_NIGHT = Set.of(MetricKey.SLEEP_QUALITY,
+            MetricKey.SLEEP_DURATION_H, MetricKey.BEDTIME_HOUR, MetricKey.WAKEUP_HOUR, MetricKey.SLEEP_AWAKENINGS);
+    private static final int PAIR_DAYS = 28;
+
     private final CompanionLlm companionLlm;
     private final DailySummaryRepository dailySummaryRepository;
     private final KnowledgeFactService knowledgeFactService;
@@ -255,7 +261,7 @@ public class HypothesisPipelineService {
             log.info("Grounded hypothesis discarded for user {}: missing question, topic or verified sources", userId);
             return Optional.empty();
         }
-        Critique critique = critique(context, h, strict);
+        Critique critique = critique(context, h, strict, true);
         if (!Boolean.TRUE.equals(critique.grounded())
                 || !Boolean.FALSE.equals(critique.contradicted())
                 || !Boolean.TRUE.equals(critique.actionable())) {
@@ -553,6 +559,7 @@ public class HypothesisPipelineService {
                 + (statistical.isBlank() ? "" : "\n\nSTATISZTIKAI MINTÁK:\n" + statistical)
                 + "\n\nHETI METRIKA-TÁBLA (sor = metrika, oszlop = nap, – = nincs adat):\n"
                 + metricTable(userId)
+                + pairCounts(userId)
                 + gateDiagnostics(userId);
     }
 
@@ -571,12 +578,34 @@ public class HypothesisPipelineService {
             }
             Map<LocalDate, Double> series = metricSeriesService.series(userId, metric, from, to);
             table.append('\n').append(metric.labelHu());
+            if (PREVIOUS_NIGHT.contains(metric)) {
+                table.append(" (az ELŐZŐ éjszaka)");
+            }
             for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
                 Double value = series.get(day);
-                table.append(" | ").append(value == null ? "–" : compact(value));
+                table.append(" | ").append(value == null ? "–"
+                        : metric.valueKind() == MetricValueKind.CLOCK_HOUR ? clock(value) : compact(value));
             }
         }
         return table.toString();
+    }
+
+    /** The last {@value #PAIR_DAYS} closed days' counted pairs, "" when no pair has enough days. */
+    private String pairCounts(UUID userId) {
+        LocalDate to = LocalDate.now().minusDays(1);
+        LocalDate from = to.minusDays(PAIR_DAYS - 1L);
+        String block = PairCounts.render(
+                metricSeriesService.series(userId, MetricKey.LATE_MEAL_HOUR, from, to),
+                metricSeriesService.series(userId, MetricKey.SLEEP_DURATION_H, from, to),
+                metricSeriesService.series(userId, MetricKey.CHECKIN_ENERGY, from, to),
+                metricSeriesService.series(userId, MetricKey.CHECKIN_STRESS, from, to), from, to);
+        return block.isEmpty() ? "" : "\n\n" + block;
+    }
+
+    /** A clock-hour value as the user reads it (22.25 is "22:15"; past midnight is stored above 24). */
+    static String clock(double hour) {
+        long minutes = Math.round(hour * 60) % (24 * 60);
+        return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
     private static String compact(double value) {
@@ -650,7 +679,8 @@ public class HypothesisPipelineService {
         }
         List<Hypothesis> parsed;
         try {
-            parsed = objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
+            parsed = ModelJson.readValue(objectMapper, raw.substring(start, end + 1),
+                    new TypeReference<List<Hypothesis>>() {});
         } catch (Exception e) {
             log.warn("Hypothesis proposal was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             if (strict) throw previewFailure();
@@ -694,10 +724,34 @@ public class HypothesisPipelineService {
     }
 
     private Critique critique(String context, Hypothesis hypothesis) {
-        return critique(context, hypothesis, false);
+        return critique(context, hypothesis, false, false);
     }
 
-    private Critique critique(String context, Hypothesis hypothesis, boolean strict) {
+    /** {@code needsVerdict}: the caller reads grounded / contradicted / actionable, not only the scores. */
+    private Critique critique(String context, Hypothesis hypothesis, boolean strict, boolean needsVerdict) {
+        Critique parsed = askCritique(context, hypothesis, strict);
+        if (!answered(parsed, needsVerdict)) {
+            // mezo-r36n9.573: an answer without its keys is our loss, not a rejection — ask once more
+            Critique again = askCritique(context, hypothesis, strict);
+            parsed = again != null ? again : parsed;
+        }
+        if (strict && (!answered(parsed, true) || !validScore(parsed.statistical())
+                || !validScore(parsed.confounders()) || !validScore(parsed.l3align())
+                || !validScore(parsed.actionability()))) throw previewFailure();
+        // a broken critique is a ZERO critique — an unjudgeable hypothesis never survives
+        return parsed != null ? parsed : new Critique(0.0, 0.0, 0.0, 0.0, null, false, true, false);
+    }
+
+    private static boolean answered(Critique critique, boolean needsVerdict) {
+        if (critique == null || critique.statistical() == null || critique.confounders() == null
+                || critique.l3align() == null || critique.actionability() == null) {
+            return false;
+        }
+        return !needsVerdict || (critique.grounded() != null && critique.contradicted() != null
+                && critique.actionable() != null);
+    }
+
+    private Critique askCritique(String context, Hypothesis hypothesis, boolean strict) {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
@@ -708,13 +762,7 @@ public class HypothesisPipelineService {
             if (strict) throw previewFailure();
             throw failure;
         }
-        Critique parsed = parseObject(raw, new TypeReference<Critique>() {});
-        if (strict && (parsed == null || parsed.grounded() == null || parsed.contradicted() == null
-                || parsed.actionable() == null || !validScore(parsed.statistical())
-                || !validScore(parsed.confounders()) || !validScore(parsed.l3align())
-                || !validScore(parsed.actionability()))) throw previewFailure();
-        // a broken critique is a ZERO critique — an unjudgeable hypothesis never survives
-        return parsed != null ? parsed : new Critique(0.0, 0.0, 0.0, 0.0, null, false, true, false);
+        return parseObject(raw, new TypeReference<Critique>() {});
     }
 
     private Hypothesis revise(String context, Hypothesis hypothesis, Critique critique) {
@@ -744,7 +792,7 @@ public class HypothesisPipelineService {
             return null;
         }
         try {
-            return objectMapper.readValue(raw.substring(start, end + 1), type);
+            return ModelJson.readValue(objectMapper, raw.substring(start, end + 1), type);
         } catch (Exception e) {
             log.warn("Hypothesis-stage answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return null;

@@ -136,6 +136,39 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
         assertThat(council(owner)).isEmpty();
     }
 
+    // mezo-r36n9.573: a good offer was lost because „tegnap” stood at the front of the question
+    @Test
+    void testPropose_shouldSave_whenYesterdayStandsAtTheFrontOfTheQuestion() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scripted(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"szomnologus\",\"title\":\"Cím\",\"hypothesis\":\"H\","
+                + "\"askText\":\"Tegnap három órával lefekvés előtt vacsoráztál?\",\"metricKey\":\"sleep_avg\","
+                + "\"expectedDirection\":\"up\"}");
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isPresent();
+    }
+
+    @Test
+    void testPropose_shouldDiscard_whenTheQuestionIsAboutTheDayBeforeYesterday() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scripted(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"szomnologus\",\"title\":\"Cím\",\"hypothesis\":\"H\","
+                + "\"askText\":\"Megcsináltad tegnapelőtt?\",\"metricKey\":\"sleep_avg\",\"expectedDirection\":\"up\"}");
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
+    }
+
+    @Test
+    void testPropose_shouldDiscard_whenAskTextDoesNotAskAboutYesterday() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scripted(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"szomnologus\",\"title\":\"Cím\",\"hypothesis\":\"H\","
+                + "\"askText\":\"Megcsinálod ma este?\",\"metricKey\":\"sleep_avg\",\"expectedDirection\":\"up\"}");
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
+        assertThat(council(owner)).isEmpty();
+    }
+
     @Test
     void testPropose_shouldDiscard_whenExpertIsNotTheClaimsOwn() {
         UUID owner = owner();

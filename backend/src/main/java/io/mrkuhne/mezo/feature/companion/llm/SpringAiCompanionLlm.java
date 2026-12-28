@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecord;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecorder;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
@@ -63,6 +64,7 @@ import java.util.function.Supplier;
  * checks whether logging is on: with the switch off the injected {@link LlmCallRecorder} is the
  * no-op, so the audit trail can never fail (or slow) a user's call.
  */
+@Slf4j
 public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     private final ChatClient chatClient;
@@ -170,11 +172,12 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
         String model = route(ModelTier.SMART, CallKind.SMART);
         CallSpec spec = CallSpec.of(CallKind.SMART, model, systemPrompt, userMessage);
         LlmRoundUsage tally = new LlmRoundUsage();
-        return recorded(spec, tally,
+        String text = recorded(spec, tally,
             () -> chatClient.prompt().system(systemPrompt).user(userMessage)
                 .options(optionsFor(model, ModelTier.SMART, false))
                 .advisors(a -> a.param(LlmRoundUsage.CONTEXT_KEY, tally))
                 .call().chatResponse());
+        return secondLook(text, spec, ModelTier.SMART);
     }
 
     /**
@@ -235,10 +238,54 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
             in.joined(), userMessage,
             ChatHistory.render(history), null, null, null, false);
         LlmRoundUsage tally = new LlmRoundUsage();
-        return recorded(spec, tally,
+        String text = recorded(spec, tally,
             () -> request(systemPrompt, turnContext, history, userMessage, tools, toolContext, model,
                 ModelTier.CHEAP, tally)
                 .call().chatResponse());
+        // what a tool returned or an earlier turn said is not in this call's own input, so it cannot be checked
+        return tools.isEmpty() && history.isEmpty() ? secondLook(text, spec, ModelTier.CHEAP) : text;
+    }
+
+    /**
+     * The finished text read once more against its own input (mezo-r36n9.573), by the model the provider's
+     * {@code second-look} names for the function. It can only take out or correct a passage, and it can never cost
+     * the caller the answer: any failure hands back the text as it was. Audited as its own row, on the caller's
+     * feature with the operation marked, so its price stays visible.
+     */
+    private String secondLook(String text, CallSpec checked, ModelTier tier) {
+        String model = llmModelRouter.secondLookModelFor(provider);
+        if (model == null || text == null || text.isBlank()) {
+            return text;
+        }
+        String question = SecondLook.question(checked.systemPrompt(), checked.userMessage(), text);
+        CallSpec spec = CallSpec.of(checked.kind(), model, SecondLook.PROMPT, question);
+        LlmRoundUsage tally = new LlmRoundUsage();
+        LlmCallContext caller = llmCallContextHolder.get();
+        LlmCallContext context = new LlmCallContext(caller.feature(),
+            (caller.operation() == null ? "" : caller.operation() + "+") + SecondLook.FEATURE,
+            caller.entityKind(), caller.entityId());
+        try {
+            ChatOptions.Builder<?> options = checkerOptions(model, tier, caller);
+            return SecondLook.apply(text, recorded(spec, tally, context,
+                () -> chatClient.prompt().system(SecondLook.PROMPT).user(question)
+                    .options(options)
+                    .advisors(a -> a.param(LlmRoundUsage.CONTEXT_KEY, tally))
+                    .call().chatResponse()));
+        } catch (RuntimeException ex) {
+            log.warn("Second look failed for {}, keeping the text as written: {}", context.feature(),
+                ex.getClass().getSimpleName());
+            return text;
+        }
+    }
+
+    /** The checker's own effort and timeout, not the writer's: both are read off the bound feature. */
+    private ChatOptions.Builder<?> checkerOptions(String model, ModelTier tier, LlmCallContext caller) {
+        llmCallContextHolder.set(new LlmCallContext(SecondLook.FEATURE, null, null, null));
+        try {
+            return optionsFor(model, tier, false);
+        } finally {
+            llmCallContextHolder.set(caller);
+        }
     }
 
     @Override
@@ -389,8 +436,11 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     /** Times one blocking call, reports it either way, and hands the caller exactly what it had before. */
     private String recorded(CallSpec spec, LlmRoundUsage tally, Supplier<ChatResponse> call) {
+        return recorded(spec, tally, llmCallContextHolder.get(), call);
+    }
+
+    private String recorded(CallSpec spec, LlmRoundUsage tally, LlmCallContext context, Supplier<ChatResponse> call) {
         long startedAt = System.nanoTime();
-        LlmCallContext context = llmCallContextHolder.get();
         try {
             ChatResponse response = call.get();
             String text = textOf(response);

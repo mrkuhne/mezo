@@ -299,7 +299,7 @@ public class OtherCases implements AreaCases {
                 case "weight" -> weights.createWeightLog(user, day, decimal(e, "kg"));
                 case "water" -> water.createWaterLog(user, day, integer(e, "ml"));
                 case "checkin" -> checkIns.createCheckIn(user, day, str(e, "slot"), integer(e, "energy"),
-                    integer(e, "stress"), str(e, "note"));
+                    integer(e, "stress"), null, null, str(e, "note"));
                 case "journal" -> journal.createEntry(user, day, str(e, "text"), "quickinput");
                 case "meal" -> meal(user, day, e);
                 case "sport" -> sports.logSportSession(user, SportSessionCreateRequest.builder()

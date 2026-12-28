@@ -256,7 +256,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         // default window: 7 days
 
         assertThat(out).startsWith("Bejelentkezések (utolsó 7 nap):")
-                .contains(LocalDate.now().minusDays(1) + " 08:00: energia 7/10, stressz 3/10, testi érzés 3/10, fejtisztaság 3/10")
+                .contains(LocalDate.now().minusDays(1) + " 08:00: energia 7/10, stressz 3/10, testi frissesség 3/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 3/10")
                 .contains("Délután fejfájás")
                 .doesNotContain(LocalDate.now().minusDays(40).toString());
         assertThat(audit.toRefsEnvelope().refs())

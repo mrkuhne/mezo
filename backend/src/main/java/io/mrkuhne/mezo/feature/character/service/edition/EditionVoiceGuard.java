@@ -43,8 +43,9 @@ public final class EditionVoiceGuard {
     private static final Pattern NUMBERS = Pattern.compile("\\d+(?:[.,]\\d+)?");
 
     /** Mondathatár: mondatvégi írásjel(ek), amit szóköz vagy a szöveg vége követ — a tizedespont
-     *  („7.5") így nem vág mondatot. */
-    private static final Pattern SENTENCE_BREAK = Pattern.compile("[.!?…]+(?=\\s|$)");
+     *  („7.5") és a sorszám pontja („a 9. napon") így nem vág mondatot. */
+    private static final Pattern SENTENCE_BREAK =
+        Pattern.compile("(?!(?<=\\d)\\.\\s+\\p{Ll})[.!?…]+(?=\\s|$)");
 
     /** Emoji-grafém: piktografikus kódpont vagy egyéb szimbólum. A variációs szelektort (U+FE0F)
      *  és a ZWJ-t (U+200D) előbb leválasztjuk, így a „🍽️" a bázis „🍽"-ként mérkőzik a készlettel. */
@@ -162,7 +163,7 @@ public final class EditionVoiceGuard {
     }
 
     private static int sentenceCount(String body) {
-        return (int) SENTENCE_BREAK.splitAsStream(body).filter(part -> !part.isBlank()).count();
+        return (int) SENTENCE_BREAK.splitAsStream(body).filter(part -> part.codePoints().anyMatch(Character::isLetterOrDigit)).count();
     }
 
     private static String stripJoiners(String body) {

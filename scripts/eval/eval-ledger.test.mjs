@@ -47,8 +47,8 @@ test('prints phases, providers and features', () => {
 });
 
 test('exit code 1 when a phase share is passed, 0 when exactly spent', () => {
-  assert.equal(cli('--file', ledgerWith('SMOKE', 3.01)).status, 1);
-  assert.equal(cli('--file', ledgerWith('SMOKE', 3)).status, 0);
+  assert.equal(cli('--file', ledgerWith('SMOKE', 1.41)).status, 1);
+  assert.equal(cli('--file', ledgerWith('SMOKE', 1.4)).status, 0);
 });
 
 test('exit code 1 when the Claude total is passed', () => {

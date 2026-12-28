@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.config.CharacterCouncilDebateProperties;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -187,7 +188,7 @@ public class KonziliumCrossTalkRound {
 
         List<Draft> drafts;
         try {
-            drafts = objectMapper.readValue(stripArrayFences(raw), new TypeReference<List<Draft>>() {});
+            drafts = ModelJson.readValue(objectMapper, stripArrayFences(raw), new TypeReference<List<Draft>>() {});
         } catch (Exception e) {
             log.warn("Cross-talk answer was not parseable JSON for owner {} expert {} — {}",
                     owner, expertKey, AnswerLog.describe(raw, e));

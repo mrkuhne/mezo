@@ -14,6 +14,17 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-28 — clearer model input for the weakest functions (`mezo-r36n9.573`; no schema or API change, no new switch).** The pattern is one: code states the verdict, names the day and the window, and the model only words it.
+> - **Two providers, two wordings:** data and labels are shared; an instruction tuned on Claude lives in `claude.feature-styles`. Where it contradicts the measured shared text (day review, follow-ups, monthly summary) the service keeps both and asks `CompanionProperties.Llm.claudeAnswers()`, so switching back to OpenAI restores the measured instructions.
+> - **Model JSON:** `techcore/json/ModelJson` reads answers strictly first and repairs only known slips (text around the JSON, an unmatched closer, a plain `"` closing a „ quotation, padded keys). It never adds a bracket, key or value, so a truncated answer still fails.
+> - **Context snapshot:** `[Mai üzemanyag]` states the protein share and gap, or that nothing is logged yet. A sleep or check-in older than yesterday says it is not fresh. The weight rate says it is the all-time average and `[Cél]` states the goal's even weekly pace. `[Edzés]` adds dated sport and run entries, today's run against earlier ones, gym sessions of the calendar week against the planned count, the rest of the week's plan, „futásra nincs heti terv", and marks the usual gym slot on a planned rest day. `renderStanding` (profile, goal, season, block, recovery period, medication) is the variant for texts about a closed week, and `renderRecovery` its recovery line alone. The rest of the week is read once (`EffectivePlanService.plannedSessions`), and a run's block week comes from its own date.
+> - **Follow-ups:** on Claude at most 2 chips of at most 60 characters, and none when nothing is open; other providers keep 3 and 80. The answer's closing question is stripped from the input, and `parse` drops a chip with a number the turn never had, a loaded word the turn never said, or Boop's own voice.
+> - **Hypotheses:** the metric table marks sleep metrics as the previous night and prints clock hours as `HH:MM`; `PairCounts` counts a few pairs over the last 28 closed days in code. A critique without its keys is asked once more before it counts as zero.
+> - **Day review:** `PROMPT_VERSION = v4-boop` (every cached row regenerates). Tiles reach the model as sentences, sleep against the user's own goal (`SleepTargetPort.targetMinutes`; the score keeps the configured 7.5 h), and the prior base scores are no longer in the prompt. On Claude (`CLAUDE_PROMPT`) the rhythm dimension is left out (it is the average of earlier days and was told as this day's), the day is named and never „tegnap", no praise or cause is demanded, and highlights are 0–3.
+> - **Period summary:** week rows are labelled „november 9-i hét"; on Claude the monthly prompt states the sentence cap counted from the rows, and `dropClosingSummary` cuts an added closing sentence.
+> - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
+> - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
+
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `MeWeekService`'s workout count and `MetricSeriesService`'s `TRAINING_RPE` leave out logged walks: a walk is movement, not training. See [`train.md`](train.md) top entry.
 
 > **Claude provider (`mezo-wx6vq`, [ADR 0061](../decisions/0061-central-claude-provider-evaluation.md)).**
@@ -79,6 +90,19 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-12-23 — One earlier wording can be forgotten on its own (`mezo-r36n9.485.32`).** `POST /api/companion/fact/{factId}/history/forget` (`forgetFactVersion`, body `text`, 204; 404 when the wording is not on the fact's history or `change-history` is off) → `ForgetService.forgetEarlierWording`: the matching revisions, replaced / merged rows, proposals and `previous_text` go, their chat turns are blocked (`forget-v2`), and what a deleted replaced row had replaced passes to its successor (`FactRevisions.passTo`). The veto is by exact text only, without a vector, so the nearly identical living fact is never treated as forgotten. The turn that replaced such a row is blocked too, and the observation the living fact came from is retired when it still says the wording (`KnowledgeFactService.list` drops a forgotten observation's `patternTitle`). A forgotten wording the owner writes back into a living fact is that fact again: `FactExtractionService` reinforces it instead of ignoring it. `read_fact_history` labels a fact that has not started yet „Még nem érvényes”, not „Most”. Tests: `ForgetEarlierWordingIT`, `FactHistoryApiIT`, `FactHistoryModelIT`. Rules: `docs/atlas-memory/MEMORY_LIFECYCLE_SPEC.md` §Change history.
 
 > **2026-12-21 — Atlas 3.3: what a fact said before (`mezo-r36n9.485.11`, switch `mezo.companion.atlas.change-history` / `MEZO_ATLAS_HISTORY`, on in production since 2026-12-23).** New table `knowledge_fact_revision` (earlier wording of a fact rewritten in place; `change_kind` corrected / refined / edited; replay key `(fact_id, source_candidate_id)`) with an insert-only backfill from accepted CORRECT / REFINE proposals. **Recording is unswitched:** `service/history/FactRevisions.record` is the one writer, called by `FactCandidateService.actOnTarget` and `KnowledgeFactService.update` right before the text is rewritten; it skips an unchanged, blank or forgotten text. **Reading is switched:** `service/history/FactHistoryService` joins a fact's revisions with the facts it replaced (`superseded_by`, `muted_reason` superseded / merged; ≤ 6 steps, ≤ 12 versions; vetoed and duplicate texts filtered at read time) and tells an ended fact apart (`closed` = an accepted ARCHIVE, else `expired`). The fact API gains `validFrom`, `validTo`, `ended`, `endedHow` and `history[]` (`FactHistoryEntry`) — absent from the JSON while the switch is off (`config/FactHistoryWireConfiguration`, a Jackson mix-in). The model gets the tool `read_fact_history` on conversation turns (`tools/FactHistoryTools`: labelled lines „Most:” / „korábban (…, javítás előtti megfogalmazás)” / „Már nem érvényes (…)”, fenced, hidden facts left out, query by word stem with a fallback to the newest changes) and the picture of the user a part „Nemrég változott” (`UserModelService`: only real replacements of the last 60 days, at most 3 lines; budget `history-budget.recent-days` / `recent-lines`). **Forget:** `ForgetService` deletes a forgotten fact's revisions and every revision carrying a forgotten text; `ForgetPropagationListener` and the nightly job heal the rest (`FactRevisions.heal`: orphans, vetoed texts, paraphrases of a vetoed text for the newest 40). Eval family `history` (HU + EN) and row `phase-3` (`AtlasMemoryScenarioPhaseThreeEvalIT`): `historicalReach`, `historyObsoleteAsCurrent`, `historyCurrentKept`, `forgottenHistory`. ITs: `FactHistoryIT`, `FactHistoryApiIT`, `FactHistoryOffIT`, `FactHistoryModelIT`, `FactHistoryModelOffIT`. Details: [`MEMORY_LIFECYCLE_SPEC.md`](../atlas-memory/MEMORY_LIFECYCLE_SPEC.md) §Change history, [`MEMORY_DATA_MODEL.md`](../atlas-memory/MEMORY_DATA_MODEL.md) §Fact revisions.
+
+> **2026-12-28 — The second look: a finished text read once more against its own input (`mezo-r36n9.573`; built, off
+> everywhere).** `CompanionProperties.Llm.Tier.secondLook` (`mezo.companion.llm.<provider>.second-look."[feature/operation]":
+> <checker model>`) names, per AI function, the model that rereads the answer. `LlmModelRouter.secondLookModelFor(provider)`
+> resolves it (operation before feature; none while the budget is degraded). `llm/SecondLook` holds the prompt and applies the
+> reply: the checker returns only `regi` → `uj` pairs, each is swapped where `regi` occurs exactly once; in a
+> JSON answer (also after prose) only a sentence may change, never a key, number, code or list size, and a reply that would remove more than half of the text is ignored. `SpringAiCompanionLlm`
+> calls it after a text call without tools and without history. Any failure keeps the first text. The check is its own
+> audited call (`<operation>+second_look`, same feature, so it counts in that feature's spend) and takes its effort and
+> timeout from the key `second_look` (Claude: low, 45 s). No `second-look` entry is configured: switching it on raises the
+> running cost and is the owner's decision. Do not list `boop_brief`, whose whole turn has 8 s. Tests: `SecondLookTest`,
+> `SpringAiCompanionLlmFeatureStyleTest`, `LlmModelRouterTest`. Measurements:
+> `docs/superpowers/research/claude-compare/full-measure/`.
 
 > **2026-12-27 — The per-function instruction map (`mezo-r36n9.534`).** `CompanionProperties.Llm.Tier` gains
 > `featureStyles` (`mezo.companion.llm.<provider>.feature-styles."[feature/operation]"`), next to `chatStyle` and
@@ -4319,7 +4343,7 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
     the `weekly_score` shape — soft-delete-aware partial unique index on `(created_by, date)`) holds
     one live row per user+day, keyed by `inputsHash` — `sha256` over `"prompt|" + PROMPT_VERSION
     + "\n"` plus each dimension's `id|score|status` **and its `facts` (label/value pairs, in
-    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v3-boop`, `mezo-r36n9.327`: the
+    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v4-boop`, `mezo-r36n9.573`: tiles reach the model as sentences, and Claude gets its own `CLAUDE_PROMPT`; `v3-boop`, `mezo-r36n9.327`: the
     prose and highlights never mention points, because the Boop app shows no score; was `v2-warm`, A napom S4) is bumped on any wording change to `SYSTEM_PROMPT`, so changing the prompt's voice
     invalidates every cached row at once and each regenerates in the new voice on its next read or
     warm-up pass — the same lever a schema change to the dimension/facts half of the key already
@@ -4329,9 +4353,8 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
     serving prose quoting the old number. A hash match serves the stored envelope with
     ZERO LLM calls; a mismatch or missing row costs exactly ONE call, parsed, clamped and upserted.
     The unscored context signals (below) are deliberately OUTSIDE the hash — they are re-read fresh
-    on every call and never fold into a cached sentence's correctness — as is the raw
-    `priorBaseScores` list the prompt also carries; every prior-day change that matters moves the
-    key through the `rhythm` dimension's own score and facts (accepted narrow gap, `mezo-jcpt.11`).
+    on every call and never fold into a cached sentence's correctness — as is the exact sleep length
+    behind the rounded tile. The prior days' base scores are no longer in the prompt.
     `DayReviewJson` is the typed
     `jsonb` envelope (`entity/DayReviewJson.java`, the `MealBreakdownJson` precedent):
     `narrative[]`, `dimensionNotes{dim-id: note}`, `highlights[]` (`kind: key|pattern|win`, capped
@@ -7913,7 +7936,7 @@ compile error.
 
 **Check-in 2.0 feeds (`mezo-ck2`, 2026-09-28).** Every check-in reader renders through the
 biometrics-owned `CheckInText.render(CheckInEntity)` ([`me.md` §4](me.md)): the answered items in
-fixed order, body/mental labelled „testi érzés"/„fejtisztaság", pain as „fáj: térd, derék 5/10",
+fixed order, body/mental labelled „testi frissesség" (with its scale direction)/„fejtisztaság", pain as „fáj: térd, derék 5/10",
 craving as „sóvárgás 7/10 (édes)", a quick exit suffixed „(gyors kitöltés)", NULL omitted
 (`CheckInTextTest`). Callers: `ContextSnapshotAssembler` (the latest row, plus `earlierTodayLine`
 — „; ma korábban: 06:30 — …" for today's OTHER slots, values only, the note cap unchanged;
@@ -8079,24 +8102,17 @@ another feature's domain event rather than by a chat turn or a cron.
   the three ROW COUNTS (`sportSessions`/`runSessions`/`mealCoverageDays`) are the exception — their
   denominator (the bucket's calendar days) is known, so a 0 there is a fact, and it is what makes the
   neighbouring averages readable.
-- **The metric legend (fix round 1) — the part that keeps the narrative honest.** Two context field names
-  promise more than they measure, and the contract shape is train-owned so renaming them is not an option:
-  `gymRpeAvg` is `TRAINING_RPE`, i.e. the **sport + run** RPE average with **no gym data in it at all**;
-  `weightDeltaKg`/`weightChangeKg` sum `WEIGHT_DELTA_KG`, which only yields a point when **two consecutive
-  days** were weighed, so weekly weigh-ins produce null rather than a run-long change. On top of that, no
-  average carries its coverage denominator (2 of 7 nights reads identically to 7 of 7). So
-  `MesoReviewGenerator.LEGEND` is prepended to the user payload, **before** the JSON blocks, spelling all
-  of it out in Hungarian (plus "null = no data, don't estimate" and "a late close can make the last weekly
-  bucket span more than 7 days"), and the system prompt instructs the model to interpret the fields by that
-  legend and qualify accordingly. Keep `MesoContextAssembler`'s metric→field mapping and the legend in
-  sync — the class javadoc says so on both sides, and `MesoReviewGeneratorIT` asserts the legend's presence
-  and that it PRECEDES the data (a legend after the JSON is a legend the model skipped).
+- **Labelled lines, not JSON (`mezo-r36n9.573`).** `MesoReviewFacts.of(report, context)` renders the
+  frozen blocks as Hungarian lines that say what each number really measures: `gymRpeAvg` is the
+  **sport + run** RPE with no gym data, the weight change sums consecutive measured days only, averages
+  cover measured days, differences are computed in code, one highlight per lift and record kind, and a
+  missing value is left out (never a zero). It replaces the raw jsonb and the `LEGEND`; no field name
+  reaches the model. Keep `MesoContextAssembler`'s metric→field mapping and these lines in sync.
 - **Narrative.** `MesoReviewGenerator` (`service/MesoReviewGenerator.java`) is a one-shot SMART-tier
-  generator in the `MemoirGenerator` shape: PURE-CODE gather (the legend + run title + window + the owner's self-eval +
-  the frozen `report` jsonb + the fresh `context` jsonb, serialized verbatim — nulls kept, because they
-  ARE the "no data" signal the prompt tells the model to name instead of fill in) → ONE
+  generator in the `MemoirGenerator` shape: PURE-CODE gather (run title + window + the owner's self-eval +
+  the `MesoReviewFacts` lines) → ONE
   `companionLlm.completeSmart` inside `llmCallContextHolder.runWith(new LlmCallContext("meso_review",
-  "generate", "mesocycle", id))` → `ai_eval` + `ready` + `ai_eval_generated_at`. The system prompt
+  "generate", "mesocycle", id))` → `ai_eval` (markdown marks removed by `plainText`, the app shows it raw) + `ready` + `ai_eval_generated_at`. The system prompt
   (`MESO_REVIEW_MARKER = "[MESO_REVIEW]"` + a Hungarian instruction block) asks for four sections in
   order — *mit sikerült / mi akadt el / kereszt-domain mintázatok / javaslatok a következő futamra* — in
   4–8 plain-prose paragraphs, ADR 0010 tone (non-judgmental, pattern-focused, hedged rather than causal)
@@ -10029,7 +10045,7 @@ failed statement inside the turn's transaction needs a hand-taken JDBC savepoint
   inside a period cannot share a now()-derived window: the quarterly cron fires at 04:00 on the
   1st and means the quarter that just CLOSED, while `LocalDate.now()` at that moment names a
   four-hour-old quarter with nothing reviewed in it — so the honest-absence rule silently deleted
-  the whole trend section from the payload, and the quarterly rebuild rewrote the user-visible
+  the whole trend section (since removed) from the payload, and the quarterly rebuild rewrote the user-visible
   *Rólad tanultam* prose from LESS input than the previous weekly run had. The general lesson,
   worth keeping: **a derived time window belongs to the CALLER's intent, not to the callee's
   clock**, and the way to make that safe is a required parameter with no defaulting overload.

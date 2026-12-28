@@ -15,12 +15,12 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
+import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
-import tools.jackson.databind.ObjectMapper;
 
 /**
  * The AI half of the end-of-mesocycle report (mezo-meyc.3, S3): PURE-CODE gather (the frozen
@@ -68,13 +68,12 @@ public class MesoReviewGenerator {
     private static final String SYSTEM_PROMPT = MESO_REVIEW_MARKER + "\n"
         + "{{NÉV}} edzés-társa vagy, és egy most lezárt mezociklus (futam) VÉGÉRTÉKELÉSÉT írod meg "
         + "magyarul, kizárólag a megadott adatokból. Számot, rekordot vagy trendet kitalálni tilos; "
-        + "ahol az adat hiányzik (null), ott mondd ki, hogy nincs róla adat, és ne pótold "
+        + "ahol az adat hiányzik, ott mondd ki, hogy nincs róla adat, és ne pótold "
         + "becsléssel. Diagnózist, gyógyszeres vagy klinikai javaslatot SOHA ne adj, és ne "
         + "minősítsd őt — a hangvétel ítélkezésmentes és mintázat-fókuszú.\n\n"
-        + "A felhasználói üzenet JELMAGYARÁZAT blokkja megadja, mit mér PONTOSAN az egyes mező. "
-        + "Kötelező eszerint értelmezni őket: ha egy mező kevesebbet mér, mint amit a neve sugall, "
-        + "akkor a szövegben is szűkebben, minősítve fogalmazz róla — sose állíts többet, mint amit "
-        + "az adat alátámaszt.\n\n"
+        + "A felhasználói üzenet minden sora megnevezi, mit mér PONTOSAN az adat; a zárójeles "
+        + "megszorítást a szövegben is tartsd meg, és sose állíts többet, mint amit az adat "
+        + "alátámaszt.\n\n"
         + "Négy szakaszban, ebben a sorrendben, sima folyó szövegként (nincs JSON, nincs "
         + "felsorolás-jelölő, nincs markdown címsor), összesen 4–8 bekezdésben:\n"
         + "1. Mit sikerült — mit vitt végig a futamban, konkrét számmal alátámasztva.\n"
@@ -90,7 +89,6 @@ public class MesoReviewGenerator {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectProvider<MesoReviewGate> reviewGate;
-    private final ObjectMapper objectMapper;
     private final PromptPersona promptPersona;
 
     /**
@@ -138,7 +136,7 @@ public class MesoReviewGenerator {
                 markFailed(mesocycleId, userId);
                 return;
             }
-            markReady(mesocycleId, userId, answer.strip());
+            markReady(mesocycleId, userId, plainText(answer));
         } catch (Exception e) {
             log.warn("Meso review generation failed for run {}", mesocycleId, e);
             markFailed(mesocycleId, userId);
@@ -184,55 +182,25 @@ public class MesoReviewGenerator {
     }
 
     /**
-     * What the context's field NAMES do not say. Several of them measure less than they promise, and a
-     * model handed the raw jsonb would confidently overstate all three: {@code gymRpeAvg} is
-     * {@code TRAINING_RPE}, which reads sport + run RPE and NO gym data at all; the weight fields are
-     * sums of consecutive-MEASURED-day deltas, so weekly weigh-ins yield null and partial coverage
-     * would read as the whole run's change; and every average is over the days that have a datapoint,
-     * with no denominator attached (2 of 7 nights looks identical to 7 of 7). Shipping the legend beside
-     * the data is what turns those into qualified statements instead of confident wrong ones.
-     */
-    private static final String LEGEND = "JELMAGYARÁZAT (a mezők PONTOS jelentése — kötelező eszerint "
-        + "értelmezni és minősítve fogalmazni):\n"
-        + "- gymRpeAvg = a SPORT- és FUTÁS-edzések RPE-átlaga, NEM a gym-edzésekéé (gym-RPE-adat "
-        + "egyáltalán nincs benne);\n"
-        + "- weightDeltaKg / weightChangeKg = az egymást KÖVETŐ MÉRT napok változásainak összege — heti "
-        + "(nem napi) mérlegelésnél hiányos vagy null, tehát NEM a futam teljes súlyváltozása;\n"
-        + "- minden átlag KIZÁRÓLAG az adattal rendelkező napokra vonatkozik, a nap-számot nem "
-        + "tartalmazza (2 mért éjszaka átlaga ugyanúgy néz ki, mint 7-é) — a mealCoverageDays / "
-        + "sportSessions / runSessions darabszámok az egyetlen lefedettség-jelzők;\n"
-        + "- a null azt jelenti: nincs adat. Ne pótold becsléssel, és ne olvasd nullának;\n"
-        + "- késői zárásnál az utolsó heti vödör 7 napnál HOSSZABB időszakot is fedhet.";
-
-    /**
-     * PURE-CODE payload: the metric legend above, then the run's identity + window, the owner's own
-     * close-time note, and the two frozen jsonb blocks verbatim. Nulls are serialized as {@code null}
-     * on purpose — they ARE the "no data" signal the prompt tells the model to name rather than fill in.
-     *
-     * <p>The title is part of the payload because the review is about a specific named run (and it
-     * is the channel {@code MesoReviewGeneratorIT} plants its fake-LLM sentinels through).
+     * PURE-CODE payload: the run, the owner's close-time note and the two frozen blocks as labelled Hungarian lines
+     * ({@link MesoReviewFacts}; mezo-r36n9.573: raw JSON field names were misread and leaked into the review).
      */
     private String payload(MesocycleEntity run, LocalDate windowEnd, MesocycleReportEntity row) {
         String selfEval = row.getSelfEval() == null || row.getSelfEval().isBlank()
             ? "nincs" : row.getSelfEval();
-        return LEGEND + "\n\n"
-            + "FUTAM: " + run.getTitle()
+        return "FUTAM: " + run.getTitle()
             + " (" + run.getStartDate() + " – " + windowEnd + ", " + run.getWeeks() + " hét)\n"
             + "ÖNÉRTÉKELÉS: " + selfEval + "\n\n"
-            + "EREDMÉNYEK (JSON):\n" + json(row.getReport()) + "\n\n"
-            + "ÉLETMÓD-KONTEXTUS, HETI BONTÁS (JSON):\n" + json(row.getContext());
+            + MesoReviewFacts.of(row.getReport(), row.getContext());
     }
 
-    private String json(Object value) {
-        if (value == null) {
-            return "nincs adat";
-        }
-        try {
-            return objectMapper.writeValueAsString(value);
-        } catch (Exception e) {
-            log.warn("Meso review payload block failed to serialize", e);
-            return "nincs adat";
-        }
+    private static final Pattern HEADING = Pattern.compile("(?m)^[ \\t]*#{1,6}[ \\t]+");
+    private static final Pattern BULLET = Pattern.compile("(?m)^[ \\t]*(?:[-*•]|\\d+\\.(?=[ \\t]+\\p{Lu}))[ \\t]+");
+
+    /** The app shows the narrative raw, so markdown marks are removed before saving (mezo-r36n9.573). */
+    public static String plainText(String answer) {
+        String noHeadings = HEADING.matcher(answer).replaceAll("");
+        return BULLET.matcher(noHeadings).replaceAll("").replace("**", "").replace("__", "").strip();
     }
 
     /**

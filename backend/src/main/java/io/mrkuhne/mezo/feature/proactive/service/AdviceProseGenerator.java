@@ -78,6 +78,10 @@ public class AdviceProseGenerator {
             + "|[Öö]n(?:ök)?(?:nek|nél|nel|ről|re|ben|be|ből|től|höz|ig|éi|é|et|kel))"
             + "(?![\\p{L}\\p{M}-])");
 
+    /** A source id is digits and letters: it must not vouch for a number. */
+    private static final Pattern UUIDS =
+            Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+
     private final CompanionLlm companionLlm;
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
@@ -89,10 +93,13 @@ public class AdviceProseGenerator {
 
     public GeneratedFeedMessage writeContextual(UUID userId, java.time.LocalDate date, AdviceCandidate candidate) {
         String grounding = renderGrounding(candidate);
-        var generated = contextualFeed.getObject().generate(userId, date, "advice", grounding);
+        // the numbers may come from anything the model was given, not only the card's own facts (mezo-r36n9.573)
+        var read = new StringBuilder(grounding);
+        var generated = contextualFeed.getObject().generate(userId, date, "advice", grounding,
+                text -> read.append('\n').append(UUIDS.matcher(text).replaceAll("")));
         if (generated != null) {
             String prose = String.join("\n\n", generated.body());
-            if (ProseNumberGuard.grounded(prose, grounding) && !FORMAL_ADDRESS.matcher(prose).find()) return generated;
+            if (ProseNumberGuard.grounded(prose, read.toString()) && !FORMAL_ADDRESS.matcher(prose).find()) return generated;
         }
         return new GeneratedFeedMessage(candidate.eyebrow(), java.util.List.of(candidate.fallbackProse()),
                 java.util.List.of(), new io.mrkuhne.mezo.feature.proactive.entity.FeedGenerationTrace(

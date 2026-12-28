@@ -30,11 +30,15 @@ public class SleepAnchorResolver implements SleepAnchorPort, SleepTargetPort {
 
     @Override
     public BigDecimal targetHours(UUID userId) {
-        int minutes = repository.findByCreatedByAndDeletedFalse(userId)
+        return BigDecimal.valueOf(targetMinutes(userId))
+            .divide(BigDecimal.valueOf(60), 1, RoundingMode.HALF_UP);
+    }
+
+    @Override
+    public int targetMinutes(UUID userId) {
+        return repository.findByCreatedByAndDeletedFalse(userId)
             .map(SleepGoalEntity::getTargetMinutes)
             .orElse(properties.defaultTargetMin());
-        return BigDecimal.valueOf(minutes)
-            .divide(BigDecimal.valueOf(60), 1, RoundingMode.HALF_UP);
     }
 
     /** WAKE fixed -> bed = wake − target; BED fixed -> wake = bed + target (LocalTime wraps mod 24h). */

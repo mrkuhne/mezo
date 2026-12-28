@@ -1,7 +1,7 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.Dimension;
-import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.MacroDetail;
+import io.mrkuhne.mezo.feature.nutrition.service.MacroDirection;
 import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
@@ -19,9 +19,9 @@ final class RecipeProseHints {
 
     /** At or above this a dimension is fine: a strength, never a tip target. */
     private static final BigDecimal STRONG = new BigDecimal("0.85");
+    /** At or below this the energy density reads as a heavy dish. */
+    private static final BigDecimal DENSE = new BigDecimal("0.35");
     private static final int TOP = 3;
-    private static final int MACRO_TOLERANCE = 2;
-    private static final Pattern NUMBER = Pattern.compile("\\d+");
     private static final Pattern PERCENT = Pattern.compile("(\\d+)%");
     private static final Map<String, String> LABELS = Map.of("vegetables", "zöldség", "fruits", "gyümölcs",
         "grains", "gabona", "legumes", "hüvelyes", "nuts_seeds", "olajos mag");
@@ -38,8 +38,12 @@ final class RecipeProseHints {
             .filter(d -> d.weight() != null && d.weight().signum() > 0 && d.score() != null).toList();
         StringBuilder sb = new StringBuilder();
         for (Dimension d : live) {
-            if ("macro".equals(d.id()) && d.macro() != null) {
-                appendMacro(sb, d.macro());
+            String direction = "macro".equals(d.id()) ? MacroDirection.of(d.macro()) : null;
+            if (direction != null) {
+                sb.append("IRÁNY macro: ").append(direction).append('\n');
+            }
+            if ("energy_density".equals(d.id())) {
+                sb.append("LAKTATÓSSÁG: ").append(filling(d.score())).append('\n');
             }
             if ("plant_diversity".equals(d.id())) {
                 sb.append("KATEGÓRIÁK: megvan: ")
@@ -63,27 +67,9 @@ final class RecipeProseHints {
         return sb.toString();
     }
 
-    private static void appendMacro(StringBuilder sb, MacroDetail m) {
-        String p = direction(m.ratioP(), m.targetP());
-        String c = direction(m.ratioC(), m.targetC());
-        String f = direction(m.ratioF(), m.targetF());
-        if (p != null && c != null && f != null) {
-            sb.append("IRÁNY macro: fehérje ").append(p).append(" · szénhidrát ").append(c)
-                .append(" · zsír ").append(f).append('\n');
-        }
-    }
-
-    /** {@code target} is the display string ("~27%"); null when either side is unreadable. */
-    private static String direction(BigDecimal ratio, String target) {
-        Matcher m = target == null ? null : NUMBER.matcher(target);
-        if (ratio == null || m == null || !m.find()) {
-            return null;
-        }
-        int diff = ratio.intValue() - Integer.parseInt(m.group());
-        if (Math.abs(diff) <= MACRO_TOLERANCE) {
-            return "a célon";
-        }
-        return diff < 0 ? "a cél alatt" : "a cél felett";
+    /** How filling the dish is, from the energy-density score (mezo-r36n9.573). */
+    private static String filling(BigDecimal score) {
+        return score.compareTo(STRONG) >= 0 ? "laktató" : score.compareTo(DENSE) <= 0 ? "tömény" : "közepes";
     }
 
     private static String target(Dimension d) {

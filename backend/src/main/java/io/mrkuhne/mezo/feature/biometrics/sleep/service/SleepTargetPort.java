@@ -11,4 +11,7 @@ import java.util.UUID;
 public interface SleepTargetPort {
 
     BigDecimal targetHours(UUID userId);
+
+    /** The target in minutes, for a text: the hours are rounded to a tenth, so 7:45 would read as 7:48. */
+    int targetMinutes(UUID userId);
 }

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -302,7 +303,8 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
-                    .map(p -> p.getSummaryDate() + ": " + gate.startedByAtlas(userId, p)).collect(Collectors.joining("\n"));
+                    .map(p -> FeedDays.head(p.getSummaryDate(), date) + gate.startedByAtlas(userId, p))
+                    .collect(Collectors.joining("\n"));
             var digest = reflectionDigest(userId, date);
             CompanionMessageEntity generated = generateContextual(userId, date, "morning",
                     facts + missedWorkoutsBlock(userId, date) + apropo.map(ProactiveMemoryBlock.Apropo::block).orElse("")
@@ -333,7 +335,7 @@ public class CompanionMessageGenerator {
             if (narrative.isBlank()) {
                 continue; // Atlas 4.2: nothing of that day belongs in a message Atlas starts
             }
-            payload.append("- ").append(summary.getSummaryDate()).append(": ")
+            payload.append("- ").append(FeedDays.head(summary.getSummaryDate(), date))
                     .append(narrative).append('\n');
             candidates.add(new CompanionMessageEnvelope.Ref(
                     "Memory", summary.getSummaryDate().toString()));
@@ -597,7 +599,8 @@ public class CompanionMessageGenerator {
         if (contextualFeed.getIfAvailable() != null) {
             if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
-                    .map(p -> p.getSummaryDate() + ": " + gate.startedByAtlas(userId, p)).collect(Collectors.joining("\n"));
+                    .map(p -> FeedDays.head(p.getSummaryDate(), date) + gate.startedByAtlas(userId, p))
+                    .collect(Collectors.joining("\n"));
             CompanionMessageEntity generated = generateContextual(userId, date, kind,
                     facts + hydrationBlock(userId, date, LocalTime.now()) + batchLoggerBlock(userId, date)
                             + apropo.map(ProactiveMemoryBlock.Apropo::block).orElse(""));
@@ -619,7 +622,8 @@ public class CompanionMessageGenerator {
                 userId, date, firstChars(latest.getNarrative(), 300), kind, null);
         String payload = contextSnapshotAssembler.render(userId, date)
                 + knowledgeFactService.renderPromptBlock(userId)
-                + "\n\nUTOLSÓ NAPI ÖSSZEFOGLALÓ:\n- " + latest.getSummaryDate() + ": " + gate.startedByAtlas(userId, latest)
+                + "\n\nUTOLSÓ NAPI ÖSSZEFOGLALÓ:\n- " + FeedDays.head(latest.getSummaryDate(), date)
+                + gate.startedByAtlas(userId, latest)
                 + earlierMessagesBlock(userId, date)
                 + hydrationBlock(userId, date, LocalTime.now())
                 + batchLoggerBlock(userId, date)
@@ -702,15 +706,15 @@ public class CompanionMessageGenerator {
     String batchLoggerBlock(UUID userId, LocalDate date) {
         try {
             return retroLoggingProbe.evaluate(userId, date)
-                    .map(b -> "\n\nNAPLÓZÁSI SZOKÁS (tény — NE olvasd ki belőle, hogy ma nem evett):\n"
+                    .map(b -> "\n\nNAPLÓZÁSI SZOKÁS (a beírásról szól, nem az evésről):\n"
                             + "- az elmúlt " + b.windowDays() + " nap " + b.totalMeals()
                             + " étkezéséből " + b.retroMeals() + " (" + b.retroPct()
                             + "%) utólag, nem aznap került be\n"
-                            + "- ma eddig " + b.mealsLoggedToday()
-                            + " étkezés van rögzítve — ez a RÖGZÍTÉS állapota, nem az evésé\n"
-                            + "- a hiányzó mai naplót tehát NE vedd kimaradt étkezésnek vagy "
-                            + "elmaradt tevékenységnek; ha egyáltalán szóba hozod, EGY semleges "
-                            + "mondat legyen (amit naplózol, azt beszámolom), szemrehányás és "
+                            + "- ma eddig " + b.mealsLoggedToday() + " étkezés van beírva\n"
+                            + "- a felhasználó utólag szokta beírni az étkezéseit (ezt ő teszi, nem te); "
+                            + "vízre, check-inre és edzésre ebből ne következtess; "
+                            + "a mai hiányos napló nem jelent kihagyott evést\n"
+                            + "- ha egyáltalán szóba hozod, EGY semleges mondat legyen, szemrehányás és "
                             + "felszólítás nélkül\n")
                     .orElse("");
         } catch (Exception e) {
@@ -1000,7 +1004,7 @@ public class CompanionMessageGenerator {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), ParsedMessage.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ParsedMessage.class);
         } catch (Exception e) {
             log.warn("{}-message answer failed to parse: {}", kind, AnswerLog.failure(e));
             return null;

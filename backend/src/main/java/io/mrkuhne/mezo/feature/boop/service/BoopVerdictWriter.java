@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.boop.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.boop.config.BoopProperties;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
@@ -13,6 +14,7 @@ import java.time.Duration;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -20,6 +22,7 @@ import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -170,19 +173,20 @@ public class BoopVerdictWriter {
     }
 
     private Verdicts merge(JsonNode answer, Verdicts fallback, Scores s) {
-        Verdict forma = verdict(answer.get("forma"), fallback.forma());
+        boolean tired = "tired".equals(s.state());
+        Verdict forma = verdict(answer.get("forma"), fallback.forma(), tired);
         if ("learning".equals(s.state())) {
             forma = new Verdict(RuleVerdicts.NO_DATA_HEADLINE, forma.sentence());
         }
         return new Verdicts(
             forma,
-            verdict(answer.get("alvas"), fallback.alvas()),
-            verdict(answer.get("mozgas"), fallback.mozgas()),
-            verdict(answer.get("fuel"), fallback.fuel()),
-            verdict(answer.get("pulzus"), fallback.pulzus()),
-            brief(answer.get("brief"), fallback.brief()),
-            text(answer.get("tonightTip"), fallback.tonightTip()),
-            text(answer.get("nextMealTip"), fallback.nextMealTip()),
+            verdict(answer.get("alvas"), fallback.alvas(), tired),
+            verdict(answer.get("mozgas"), fallback.mozgas(), tired),
+            verdict(answer.get("fuel"), fallback.fuel(), tired),
+            verdict(answer.get("pulzus"), fallback.pulzus(), tired),
+            brief(answer.get("brief"), fallback.brief(), tired),
+            text(answer.get("tonightTip"), fallback.tonightTip(), tired),
+            text(answer.get("nextMealTip"), fallback.nextMealTip(), tired),
             fallback.conflict(),
             acceptReason(str(answer.get("capacityReason")), fallback.capacityReason()));
     }
@@ -212,7 +216,7 @@ public class BoopVerdictWriter {
             return null;
         }
         try {
-            JsonNode node = objectMapper.readTree(raw.substring(start, end + 1));
+            JsonNode node = ModelJson.readTree(objectMapper, raw.substring(start, end + 1));
             return node != null && node.isObject() ? node : null;
         } catch (Exception e) {
             log.warn("Boop brief answer unparseable, using rule verdicts: {}", AnswerLog.failure(e));
@@ -220,23 +224,34 @@ public class BoopVerdictWriter {
         }
     }
 
-    private static Verdict verdict(JsonNode node, Verdict fallback) {
+    /** "Tegnap" and "lépés" in one clause: the model only ever gets today's steps. */
+    private static final Pattern YESTERDAY_STEPS =
+        Pattern.compile("\\btegnap(?!i)[^.,;!?]*lépés|lépés[^.,;!?]*\\btegnap(?!i)",
+            Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CHARACTER_CLASS);
+
+    /** A reading the day's data cannot carry (mezo-r36n9.573): the field falls back to the rule words. */
+    private static boolean misread(String s, boolean tired) {
+        return (!tired && s.toLowerCase(Locale.ROOT).contains("fáradtabb")) || YESTERDAY_STEPS.matcher(s).find();
+    }
+
+    private static Verdict verdict(JsonNode node, Verdict fallback, boolean tired) {
         if (node == null || !node.isObject()) {
             return fallback;
         }
         String headline = str(node.get("headline"));
         String sentence = str(node.get("sentence"));
-        return headline == null || sentence == null ? fallback : new Verdict(headline, sentence);
+        return headline == null || sentence == null || misread(headline, tired) || misread(sentence, tired)
+            ? fallback : new Verdict(headline, sentence);
     }
 
-    private static List<BriefLine> brief(JsonNode node, List<BriefLine> fallback) {
+    private static List<BriefLine> brief(JsonNode node, List<BriefLine> fallback, boolean tired) {
         if (node == null || !node.isArray()) {
             return fallback;
         }
         List<BriefLine> lines = new ArrayList<>();
         for (JsonNode item : node) {
             String text = item == null ? null : str(item.get("text"));
-            if (text == null) {
+            if (text == null || misread(text, tired)) {
                 continue;
             }
             String link = str(item.get("link"));
@@ -245,9 +260,9 @@ public class BoopVerdictWriter {
         return lines.isEmpty() ? fallback : List.copyOf(lines);
     }
 
-    private static String text(JsonNode node, String fallback) {
+    private static String text(JsonNode node, String fallback, boolean tired) {
         String s = str(node);
-        return s == null ? fallback : s;
+        return s == null || misread(s, tired) ? fallback : s;
     }
 
     /** Non-blank trimmed string value, else null. */

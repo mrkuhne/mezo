@@ -156,6 +156,29 @@ class LlmModelRouterTest {
         return new LlmModelRouter(gemini(), tier(Map.of(), Map.of()), claude, contextHolder);
     }
 
+    // mezo-r36n9.573
+    @Test
+    void testSecondLookModelFor_shouldPreferTheOperation_andStopWhenTheBudgetIsTight() {
+        Tier claude = new Tier("haiku", "sonnet", null, Map.of(), Map.of(), null, null, null, null, Map.of(),
+            Map.of("day_review", "opus", "day_review/narrate", "checker", "meal_coach", " "));
+        LlmModelRouter router = new LlmModelRouter(gemini(), tier(Map.of(), Map.of()), claude, contextHolder);
+
+        assertThat(checkerFor(router, contextHolder, "day_review", "narrate")).isEqualTo("checker");
+        assertThat(checkerFor(router, contextHolder, "day_review", null)).isEqualTo("opus");
+        assertThat(checkerFor(router, contextHolder, "meal_coach", "verdict")).isNull();
+        assertThat(contextHolder.runWith(new LlmCallContext("day_review", "narrate", null, null),
+            () -> router.secondLookModelFor(LlmProvider.OPENAI))).isNull();
+
+        LlmCallContextHolder tight = holderAt(LlmBudgetLevel.DEGRADED);
+        LlmModelRouter degraded = new LlmModelRouter(gemini(), tier(Map.of(), Map.of()), claude, tight);
+        assertThat(checkerFor(degraded, tight, "day_review", "narrate")).isNull();
+    }
+
+    private static String checkerFor(LlmModelRouter router, LlmCallContextHolder holder, String feature, String op) {
+        return holder.runWith(new LlmCallContext(feature, op, null, null),
+            () -> router.secondLookModelFor(LlmProvider.CLAUDE));
+    }
+
     private String effortFor(LlmModelRouter router, String feature, String operation) {
         return contextHolder.runWith(new LlmCallContext(feature, operation, null, null),
             () -> router.reasoningEffortFor(LlmProvider.OPENAI, ModelTier.CHEAP));

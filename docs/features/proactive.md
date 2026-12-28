@@ -2,7 +2,7 @@
 title: Proactive layer (companion feed, weekly prose, predictions, experiments, workout challenges)
 type: feature-domain
 status: complete
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [proactive, companion-feed, ai, llm, backend, phase-4]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/proactive
@@ -11,6 +11,14 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 ---
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
+
+> **2026-12-28 — the feed and weekly prompts read labelled, computed input (`mezo-r36n9.573`).**
+> - **Days are named:** `FeedDays` puts weekday and „ma/tegnap" on the feed header and every dated row.
+> - **Verdicts in code:** `FeedEvidenceAssembler` compares last night with yesterday and the window, and sizes the latest one-day weight change against the usual swing.
+> - **Contextual feed:** today's journal entries (at most 3, behind the sensitivity gate) join the context. The **advice** card gets a narrow context instead: facts and suggestions, earlier advice only, the personal block, the health-category or health-marked knowledge facts (`renderHealthLimitsBlock`) the snapshot lines of its own area, and always the open recovery period. Its number guard accepts figures from anything the model read.
+> - **Weekly suggestion:** only the closed week, oldest first, with `ClosedWeekTotals` (training counts, every weigh-in of the week with its weekday, sleep and nutrition averages over logged days) and `renderStanding` instead of today's snapshot; 2–3 suggestions.
+> - **Logging habit block:** says late meal logging implies nothing about water, check-ins or training.
+> - All these answers are parsed with `techcore/json/ModelJson`.
 
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `MetricWindowEvaluator` leaves logged walks out of its sport sessions: a walk is movement, not training. See [`train.md`](train.md) top entry.
 
@@ -1024,7 +1032,8 @@ unified so `challenges` drives both modes). See [train.md §Active workout](trai
 
 `FeedEvidenceAssembler.render(userId, date, kind)` provides a mandatory 28-day raw weight
 window, per-day averages, latest raw measurement and difference from the previous measured
-calendar day's last entry. It separately labels the existing EWMA whole-history rate and
+calendar day's last entry (with a computed one-day verdict against the usual swing when there are
+at least five day-to-day pairs; one measurement is never given a cause). It separately labels the existing EWMA whole-history rate and
 trailing-28-day rate with the actual observed date ranges; neither is called the last week's
 change. A single observed day has no direction. Existing goal-engine calculations are unchanged.
 The active goal's dates and target accompany the series. If stored trend data extends beyond
@@ -1032,7 +1041,8 @@ the requested date, that non-historical trend is omitted rather than passed off 
 
 Sleep evidence spans seven calendar days, keeps recorded durations/quality/notes, counts
 missing nights without interpreting them as sleeplessness, and includes the snapshot's current
-sleep target and planned-versus-completed training block. Other kinds return no event-specific
+sleep target and planned-versus-completed training block, plus a computed comparison of last
+night with yesterday and the window. Other kinds return no event-specific
 block. `FeedGenerationService` consumes it for the live contextual generation (the `mezo-7nron`
 integration slices shipped; switch and rollback: [ADR 0050](../decisions/0050-contextual-mezo-feed.md)).
 
@@ -1433,16 +1443,17 @@ generate(userId, weekStart)                             WeeklySuggestionGenerato
   2. gather(userId, weekStart)                           WeeklySuggestionGenerator.java:84  PURE CODE, LLM-free
        priorWeek = daily_summary with summaryDate in [weekStart-7, weekStart)   (STRICTLY before week_start)
        priorWeek.isEmpty() ⇒ return null                 ── THE EMPTINESS GATE (§9 gotcha d)
-       payload = ContextSnapshotAssembler.render(now)     (V0.3 current state — six HU blocks)
+       payload = ContextSnapshotAssembler.renderProfileAndGoal (profile + goal only, nothing of today)
                + KnowledgeFactService.renderPromptBlock   (V1.1 top-N confirmed facts)
-               + "ELŐZŐ HÉT NAPJAI" prior-week narratives (newest first)
+               + "A LEZÁRT HÉT" prior-week narratives (oldest first, day names)
+               + ClosedWeekTotals                         (the closed week counted and averaged in code)
                + "MINTÁK" confirmed/monitored pattern titles + status (omitted when none)
   3. companionLlm.completeSmart(PROMPT, payload)          ── ONE SMART-tier call (WEEKLY_SUGGESTION_MARKER prompt, Gemini Pro)
   4. prose null / blank ⇒ return null                     ── unusable answer, NO row (§9 gotcha d)
   5. saveAndFlush WeeklySuggestionEntity{prose=strip(), generatedAt=now truncated-to-µs}
 ```
 
-The prompt (`WEEKLY_SUGGESTION_MARKER "HETI-TERVJAVASLAT"` + HU rules: 3-5 sentences, 2-3 actionable
+The prompt (`WEEKLY_SUGGESTION_MARKER "HETI-TERVJAVASLAT"` + HU rules: 3-5 sentences, exactly 2 or 3 actionable
 suggestions, plain prose no markdown, invent-no-numbers, never suggest a medication-dose change)
 mirrors the briefing guardrails at the smart tier. The gather composes patterns via the companion
 `PatternRepository` (the V3.1/V3.2 Inbox rows) — a fourth companion read on top of the briefing's three.
@@ -1841,7 +1852,7 @@ as `interventionKey` (one flag can be served by several library entries). `facts
 a placeholder). **`suggestions` is DISPLAY, not grounding, and since bd `mezo-wtl0` it is EMPTY on
 every card whose body the model wrote.** The candidate's config text (the library entry's `textHu`,
 or the setup check's own text) is still the ONLY facts/suggestions `AdviceProseGenerator` is allowed
-to lean on — but a generated body is a paraphrase of exactly that text, so writing it into the
+to lean on for the advice itself (the narrow context above only personalises it) — but a generated body is a paraphrase of exactly that text, so writing it into the
 envelope as well printed the same advice twice, in two registers. It is written ONLY for a
 `verbatim` candidate, where the two strings are the once-ever question's one-tap ANSWERS rather than
 advice (§3 "One card per day" for the seam, §5.16 for the question card). The record's
