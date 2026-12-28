@@ -1380,7 +1380,10 @@ mezo:
           "[proactive_feed/advice]": >-
             Ez a kártya egyetlen tanácsot tesz személyessé: a teendő pontosan az, ami a JAVASLATOK között áll, te azt
             mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó sorban
-            szó szerint látszik. Okot ne kapcsolj hozzá. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Két rövid bekezdés elég. A
+            szó szerint látszik. Okot ne kapcsolj hozzá. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Más
+            teendőt, naplózást vagy előkészítést ne kérj mellé. A csendes nap azt jelenti, hogy nem volt gond, nem azt,
+            hogy nem írt be semmit. „A héten” csak a mai naptári hét napjaira igaz, korábbi edzést a saját napjával
+            említs. Két rövid bekezdés elég. A
             válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
             beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
           "[proactive_feed/evening]": >-
