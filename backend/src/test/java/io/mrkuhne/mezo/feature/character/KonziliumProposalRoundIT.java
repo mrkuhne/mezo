@@ -68,6 +68,25 @@ class KonziliumProposalRoundIT extends ApiIntegrationTest {
         assertThat(result.proposals().get(1).dimensionKey()).isEqualTo("discipline");
     }
 
+    @Test
+    void testRun_shouldDropDownAndUp_whenNumberContradictsTheCurrentValue() {
+        UUID owner = ownerId();
+        var claim = characterPopulator.claim(owner);
+        BigDecimal now = claim.getConfidence();
+        String id = claim.getId().toString();
+        String scripted = "[fake-char-proposals:["
+                + "{\"kind\":\"DOWN\",\"claimId\":\"" + id + "\",\"text\":\"Rossz le.\",\"confidence\":" + now + "},"
+                + "{\"kind\":\"UP\",\"claimId\":\"" + id + "\",\"text\":\"Rossz fel.\",\"confidence\":0.01},"
+                + "{\"kind\":\"DOWN\",\"claimId\":\"" + id + "\",\"text\":\"Jó le.\",\"confidence\":0.31}]]";
+        seedObservation(owner, "drill", WEEK_START.plusDays(1), scripted, (short) 4);
+        var result = proposalRound.run(owner, WEEK_START,
+                observationRepository.findByCreatedByAndDayBetweenAndConsumedByConferenceIdIsNullOrderByDayAscCreatedAtAsc(
+                        owner, WEEK_START, WEEK_START.plusDays(6)));
+        assertThat(result.proposals()).extracting(ClaimProposal::text).containsExactly("Jó le.");
+        assertThat(result.evidence()).singleElement()
+                .satisfies(e -> assertThat(e.expertKey()).isEqualTo("drill"));
+    }
+
     private UUID ownerId() {
         return databasePopulator.populateUser(ownerProperties.ownerEmail());
     }

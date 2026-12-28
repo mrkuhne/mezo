@@ -95,7 +95,8 @@ public class CharacterCouncilService {
                     .min(LocalDate::compareTo).orElse(day) + " – "
                     + input.stream().map(CharacterObservationEntity::getDay).max(LocalDate::compareTo).orElse(day);
             var discussed = discussion.runForPeriod(owner, period, selected, session);
-            var result = verdicts.runForPeriod(owner, period, selected, discussed.reactions(), session);
+            var result = verdicts.runForPeriod(owner, period, selected, discussed.reactions(), session,
+                    proposed.evidence());
             if (result.shownRulings().isEmpty()) { processing.failed(lease); return; }
             var turns = new ArrayList<>(proposed.turns()); turns.addAll(result.turns());
             var deliberation = DeliberationAssembler.assemble(selected, discussed.reactions(), result.verdicts(),

@@ -150,7 +150,7 @@ public class CharacterBootstrapService {
         var evidenceSession = evidenceTools.open(owner);
         var discussion = crossTalkRound.run(owner, null, proposalResult.proposals(), evidenceSession);
         KonziliumVerdictRound.Result verdictResult = verdictRound.run(owner, null, proposalResult.proposals(),
-                discussion.reactions(), evidenceSession);
+                discussion.reactions(), evidenceSession, proposalResult.evidence());
 
         List<ConferenceTranscriptEnvelope.Turn> transcriptTurns = new ArrayList<>(proposalResult.turns());
         transcriptTurns.addAll(verdictResult.turns());

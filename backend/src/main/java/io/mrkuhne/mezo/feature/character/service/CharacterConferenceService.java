@@ -123,7 +123,8 @@ public class CharacterConferenceService {
         KonziliumCrossTalkRound.Result crossTalkResult =
                 crossTalkRound.run(owner, weekStart, proposalResult.proposals(), evidenceSession);
         KonziliumVerdictRound.Result verdictResult =
-                verdictRound.run(owner, weekStart, proposalResult.proposals(), crossTalkResult.reactions(), evidenceSession);
+                verdictRound.run(owner, weekStart, proposalResult.proposals(), crossTalkResult.reactions(), evidenceSession,
+                        proposalResult.evidence());
 
         if (proposalResult.turns().isEmpty() || (!proposalResult.proposals().isEmpty()
                 && (!verdictResult.chairParsed() || verdictResult.verdicts().size() < proposalResult.proposals().size()))) {
