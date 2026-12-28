@@ -6,7 +6,6 @@ import io.mrkuhne.mezo.feature.proactive.entity.WeeklySuggestionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.WeeklySuggestionRepository;
 import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
-import io.mrkuhne.mezo.support.populator.CheckInPopulator;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -23,7 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * W1 generation flow over the fake LLM: gather = prior-week summaries + facts + patterns +
- * snapshot; the [fake-weekly:…] sentinel (planted via a check-in note → snapshot) scripts the
+ * profile/goal; the [fake-weekly:…] sentinel (planted in a prior-week summary) scripts the
  * prose; empty prior week or blank answer ⇒ NO row (honest absence). The smart tier is used —
  * the fake's completeSmart default delegates to complete, so the marker dispatch covers both.
  *
@@ -46,7 +45,6 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Autowired private WeeklySuggestionPopulator weeklySuggestionPopulator;
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private KnowledgeFactPopulator knowledgeFactPopulator;
-    @Autowired private CheckInPopulator checkInPopulator;
     @Autowired private UserPopulator userPopulator;
 
     @Test
@@ -62,7 +60,23 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
                 .contains("Előző héten kemény edzés volt.")
                 .doesNotContain("E heti nap — nem tartozik bele.")   // strictly BEFORE week_start
                 .contains("Laktózérzékeny")
-                .contains("AKTUÁLIS ÁLLAPOT");
+                .contains("A LEZÁRT HÉT: " + WEEK_START.minusDays(7) + " (hétfő) – " + WEEK_START.minusDays(1)
+                        + " (vasárnap), időrendben:")
+                .contains("A HÉT ÖSSZESÍTVE", "gym-edzés: 0; futás: 0", "alvás: nincs adat", "étkezés: nincs beírt nap")
+                .contains("[Profil]", "[Cél]")
+                .doesNotContain("AKTUÁLIS ÁLLAPOT", "[Mai üzemanyag]", "[Regeneráció]", "Ma (terv)");
+    }
+
+    @Test
+    void testGather_shouldListTheDaysOldestFirst_whenSeveralExist() {
+        UUID user = userPopulator.createUser("ws-order@test.local").getId();
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(2), "Szombati úszás.");
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(6), "Keddi futás.");
+
+        String payload = generator.gather(user, WEEK_START);
+
+        assertThat(payload).contains("[kedd] " + WEEK_START.minusDays(6) + ": Keddi futás.");
+        assertThat(payload.indexOf("Keddi futás.")).isLessThan(payload.indexOf("Szombati úszás."));
     }
 
     @Test
@@ -76,8 +90,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Test
     void testGenerate_shouldPersistScriptedProse_whenSentinelPlanted() {
         UUID user = userPopulator.createUser("ws-gen@test.local").getId();
-        dailySummaryPopulator.summary(user, WEEK_START.minusDays(1), "Tegnap pihenő volt.");
-        checkInPopulator.createCheckIn(user, LocalDate.now(), "06:30", 4, 2,
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(1),
                 "[fake-weekly:Fókuszálj az alvásra és a fehérjére ezen a héten.]");
 
         WeeklySuggestionEntity suggestion = generator.generate(user, WEEK_START);
@@ -100,8 +113,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Test
     void testGenerate_shouldReturnNull_whenAnswerBlank() {
         UUID user = userPopulator.createUser("ws-blank@test.local").getId();
-        dailySummaryPopulator.summary(user, WEEK_START.minusDays(1), "Tegnap futás volt.");
-        checkInPopulator.createCheckIn(user, LocalDate.now(), "06:30", 4, 2, "[fake-weekly: ]");
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(1), "[fake-weekly: ]");
 
         assertThat(generator.generate(user, WEEK_START)).isNull();
         assertThat(repository.count()).isZero();
