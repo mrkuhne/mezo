@@ -1156,22 +1156,21 @@ mezo:
             azokat a Szkeptikus indoklása már tartalmazza. Magyar szavakat használj, például „súlybejegyzés”,
             „alvásnapló”.
           "[character/integrate-complex]": >-
-            A szakértők és a Szkeptikus állításai még nem ellenőrzött tények. Mielőtt egy DOWN javaslatot elfogadsz,
-            vesd össze a javasolt biztonságot a mostanival: ha nem kisebb nála, az valójában emelés, ezért utasítsd
-            el. Gyakoriságot ("rendszeresen", "hetente") csak akkor írj, ha legalább három külön napot látsz hozzá,
-            különben nevezd meg a napokat. Például: két látott úszás alapján ezt írd: "a naplóban két úszás látszik,
-            márc. 3-án és 10-én". A lapozott naplóból hiányzó sor nem jelenti azt, hogy az esemény kimaradt. Az
-            indoklást hétköznapi magyarul add, mezőnevek nélkül.
+            A szakértők és a Szkeptikus állításai még nem ellenőrzött tények. Gyakoriságot ("rendszeresen", "hetente")
+            csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. Például: két
+            látott úszás alapján ezt írd: "a naplóban két úszás látszik, márc. 3-án és 10-én". A lapozott naplóból
+            hiányzó sor nem jelenti azt, hogy az esemény kimaradt. Az indoklást hétköznapi magyarul add, mezőnevek
+            nélkül.
           "[character/monthly]": >-
             Te itt csak az állításokat látod, a naplót, a súly- és alvásadatokat nem. Ezért arról, hogy egy adat
             létezik-e, ne nyilatkozz. A sor elején zárójelben álló biztonság a mostani érték. DOWN esetén a confidence
             az új érték, és mindig kisebb ennél, nagyjából 0,15-dal: ha a sorban 0,50 áll, a confidence 0,35; ha 0,30
             áll, akkor 0,15. Mielőtt elküldöd, minden DOWN számát vesd össze a saját sorával. Az állítás kora és az,
-            hogy régóta nem módosult, csak annyit jelent, hogy érdemes ellenőrizni: ha az utolsó mozgása legalább 30
-            napja volt, DOWN javaslatot tegyél, és írd meg, milyen adat döntené el; a frissebb állítást hagyd békén,
-            és ha mind friss, a válasz []. RETIRE-t akkor javasolj, ha a kapott sorok közt van olyan, ami ellentmond
-            neki. Például: „Heti kétszer úszik” mellett egy „a válla miatt abbahagyta az úszást” sor indokolja a
-            RETIRE-t, a puszta 60 napos csend nem.
+            hogy régóta nem módosult, csak annyit jelent, hogy érdemes ellenőrizni; attól, hogy régi, még nem
+            gyengébb. DOWN javaslatot akkor tegyél, ha a kapott sorok közt van olyan, ami gyengíti az állítást, és írd
+            meg, melyik az. Ha nincs ilyen sor, a válasz []. RETIRE-t akkor javasolj, ha a kapott sorok közt van
+            olyan, ami ellentmond neki. Például: „Heti kétszer úszik” mellett egy „a válla miatt abbahagyta az úszást”
+            sor indokolja a RETIRE-t, a puszta 60 napos csend nem.
           "[character/observe]": >-
             A [] teljes értékű válasz, és akkor ez a helyes, ha a jel semleges, egyszeri apróság, vagy csak annyit
             mond, hogy nincs eltérés. Ha a jelben érzés, testi panasz vagy fordulat van, arról írj egy megfigyelést.
@@ -1181,21 +1180,22 @@ mezo:
             már írhatsz egy megfigyelést, a cipőről és a könnyebbségről, másról nem.
           "[character/portrait]": >-
             Minden sor elején azt látod, mennyire biztos az állítás, és a mondatod ugyanennyire legyen biztos. A
-            "biztos" kimondható egyszerűen. A "valószínű" mellé tedd oda, hogy úgy tűnik. A "figyeljük" még csak
-            sejtés, ezért kérdésként írd. Például: "figyeljük: Pénteken későn fekszik" így hangzik: "Lehet, hogy a
-            péntek estéid hosszabbra nyúlnak, te is így látod?" Az állítás tartalmát a saját szavaival add vissza:
-            gyakoriságot, fokozó szót vagy következtetést ne tegyél hozzá. Két-öt mondat legyen; egyetlen állításnál a
-            második mondat egy hozzá tartozó kérdés. A korábbi portré csak a hangnemhez segítség, tényt abból ne
-            vegyél át. Neki írj, magadról, a portréról és a feladatról ne.
+            "biztos" kimondható egyszerűen, kivéve az érzékeny állítást: az mindig tükör vagy kérdés. A "valószínű"
+            mellé tedd oda, hogy úgy tűnik. A "figyeljük" még csak sejtés, ezért kérdésként írd. Például: "figyeljük:
+            Pénteken későn fekszik" így hangzik: "Lehet, hogy a péntek estéid hosszabbra nyúlnak, te is így látod?" Az
+            állítás tartalmát a saját szavaival add vissza: gyakoriságot, fokozó szót vagy következtetést ne tegyél
+            hozzá. Két-öt mondat legyen; egyetlen állításnál a második mondat egy hozzá tartozó kérdés. A korábbi
+            portré csak a hangnemhez segítség, tényt abból ne vegyél át. Neki írj, magadról, a portréról és a
+            feladatról ne.
           "[character/propose]": >-
             Az üres tömb [] teljes értékű válasz: akkor ez a helyes, ha a jel egyszeri apróság vagy csak egy mért
             érték ismétlése. A megfigyelés elején álló dátum a feljegyzés napja, nem az eseményé, ezért a textbe ne
             írj dátumot, hónapot vagy „múlt” kezdetű időszót: az időt csak a megfigyelés saját szavával add vissza („a
             héten”, „kétszer”), és ha nincs ilyen szava, hagyd ki. Ami a forrásban több külön alkalom, az a textben is
-            több alkalom marad. A confidence a bizonyíték mennyiségét mutatja: egy megfigyelésre legfeljebb 0,4; DOWN
-            esetén kisebb az állítás mostani értékénél. A text neki szól, tegezve, és a számot meg az irányszót
-            (alatt, fölött, körül) úgy adja vissza, ahogy a forrás: például „A héten kétszer úsztál” (nem:
-            „rendszeresen úszik”). NEW javaslatnál a claimId null.
+            több alkalom marad. A confidence a bizonyíték mennyiségét mutatja: NEW javaslatnál egy megfigyelésre
+            legfeljebb 0,4; UP esetén nagyobb, DOWN esetén kisebb az állítás mostani értékénél. A text neki szól,
+            tegezve, és a számot meg az irányszót (alatt, fölött, körül) úgy adja vissza, ahogy a forrás: például „A
+            héten kétszer úsztál” (nem: „rendszeresen úszik”). NEW javaslatnál a claimId null.
           "[character/skeptic]": >-
             A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslat után zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
@@ -1285,22 +1285,15 @@ mezo:
             következményeit ne magyarázd: az, hogy eseményként felvetted, már ezt jelzi, és a felhasználó a saját
             híréről nem akar minősítést olvasni. Például: "Ma aláírtad az első lakásbérleti szerződésedet." Élt csak
             akkor adj, ha a nap szövege maga mondja ki a kapcsolatot.
-          "[companion_hypothesis/critique]": >-
-            A válasz egyetlen JSON objektum, amelyben a szövegeken belül idézőjel nem állhat, mert az alkalmazás akkor
-            az egész választ eldobja: ha a hipotézis egy szavát említed, írd idézőjel nélkül, például: a kialszik
-            állítás nem látszik. A statistical pontnak rögzített mércéje van: ha nem tudsz r és n értéket idézni a
-            statisztikai mintákból, legfeljebb 0.3, akkor is, ha a példanapok meggyőzőek. A grounded és a kérdés
-            megtartása ettől független. Minden mindig, egyik sem, csak, kivétel és tól-ig állítást vess össze
-            soronként az adatokkal, és ha egy ellenpéldát találsz, írd le a napját. A saját szövegedben darabszámot és
-            dátumot csak akkor írj, ha a sorokon végigszámoltad. Más magyarázatot csak akkor hozz fel, ha megnevezed a
-            mellette és az ellene szóló napokat. A reasoning legfeljebb négy rövid mondat.
           "[companion_hypothesis/propose]": >-
-            Mielőtt írnál, gyűjtsd össze az összes napot, amelyre mindkét dologról van adat. Sejtést akkor adj, ha
-            legalább öt ilyen nap van, és a minta a nagy többségükön látszik; különben a [] a jó válasz, mert egy
-            véletlenre épült sejtés rontja a bizalmat. Az observation mondja meg, hány napból hányon látszott, és
-            nevezd meg az összes kivételt. A title kérdés vagy feltételes mondat legyen. Úgy írj, ahogy egy ember
-            mondaná: "reggeli bejegyzés", nem "check-in". Például: "Nyolc napból hatnál a kora esti séta után jobban
-            aludtál; márc. 4. és 9. kivétel."
+            Ha két dolog kapcsolatáról írnál, előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
+            Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik; ilyenkor az
+            observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
+            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha
+            ilyen sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis
+            revíziójára az öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Úgy írj,
+            ahogy egy ember mondaná: "reggeli bejegyzés", nem "check-in". Például: "Nyolc napból hatnál a kora esti
+            séta után jobban aludtál; márc. 4. és 9. kivétel."
           "[companion_portrait/generate]": >-
             A portrét maga a felhasználó olvassa, Boop pedig a beszélő: a szövegben a „te” mindig az olvasó, sosem
             Boop, és a tényekben szereplő „gazda” és „felhasználó” is az olvasó. Az első mondat rögtön az egyik
@@ -1565,7 +1558,7 @@ mezo:
           "[recipe_breakdown]": 150s
           "[recipe_card]": 30s
           "[meal_draft]": 45s
-          "[meal_coach]": 120s   # high effort takes up to 55 s (mezo-r36n9.534); written in the background
+          "[meal_coach]": 75s   # high effort takes up to 56 s (mezo-r36n9.534); per attempt, the client retries twice
       # Per-CallKind exceptions to `provider`, honoured by OpenAI and Claude.
       # Audio stays on Gemini through the existing transcription path; vision uses the active
       # generation provider unless explicitly overridden. An absent key = the active provider.

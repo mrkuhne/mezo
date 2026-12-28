@@ -74,7 +74,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > `featureStyles` (`mezo.companion.llm.<provider>.feature-styles."[feature/operation]"`), next to `chatStyle` and
 > `plannerStyle` but keyed by the AI function. `LlmModelRouter.featureStyleFor(provider)` reads the ambient
 > `LlmCallContext`: `feature/operation` first, then `feature`, else nothing; a blank value counts as unset. OpenAI and
-> Gemini have no entry, so their requests are byte for byte what they were; Claude has 54 (next note). The shared adapter (`SpringAiCompanionLlm.withAdditions`) appends the block once per call,
+> Gemini have no entry, so their requests are byte for byte what they were; Claude has 53 (next note). The shared adapter (`SpringAiCompanionLlm.withAdditions`) appends the block once per call,
 > before the output-language directive and on the turn context when there is one, so the system head is unchanged;
 > it covers plain, turn-context, streamed, tool-round, smart-tier and vision calls, never transcription.
 > Tests `LlmModelRouterTest`, `CompanionPropertiesChatStyleTest`, `CompanionPropertiesIT`,
@@ -82,9 +82,9 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 
 > **2026-12-28 — Claude measured and tuned function by function (`mezo-r36n9.534`, decision #TBD).** Every AI function
 > that could be measured was run on invented cases in its production Claude setup and scored for facts, 1 to 5. The
-> `claude` block of `application.yml` now carries 54 `feature-styles` entries, each kept only because it beat the
+> `claude` block of `application.yml` now carries 53 `feature-styles` entries, each kept only because it beat the
 > untouched prompt side by side on the tuning half. Three day texts also run on effort `high` (`boop_brief/verdicts`,
-> `meal_coach/verdict`, `day_review/narrate`), and `meal_coach` has a 120 s request timeout. The models did not change.
+> `meal_coach/verdict`, `day_review/narrate`), and `meal_coach` has a 75 s request timeout. The models did not change.
 > With `high` the day review takes a median 17.7 s and up to 32 s (it was 7.8 / 10.6 s): the phone gives up at 20 s,
 > keeps what it had, and asks again on the next visit, when the stored text is ready. The numbers, the functions still
 > below 4.9 and the ones that could not be measured:
@@ -7145,7 +7145,7 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   appended. Ships for `claude` only (see the 2026-12-18 note).
 - `mezo.companion.llm.<provider>.feature-styles` = unset (`Map<String, String>`, mezo-r36n9.534) — extra instructions
   for ONE AI function, keyed `feature/operation` or `feature` (bracket-quote the key in YAML); the operation key wins.
-  `claude` ships 54 entries (see the 2026-12-28 note), the other providers none.
+  `claude` ships 53 entries (see the 2026-12-28 note), the other providers none.
 - `mezo.companion.llm.<provider>.reasoning-effort.features` = unset (`Map<String, String>`, mezo-r36n9.225) —
   `LlmCallContext.feature()` → effort, or `feature/operation` → effort, which wins over the bare feature
   (mezo-r36n9.486); wins over the tier value, blank/unmatched falls back to it, tool calls still

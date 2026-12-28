@@ -38,7 +38,7 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         // mezo-r36n9.534: the per-function instruction map is Claude's alone, now and after tuning
         assertThat(properties.llm().openai().featureStyles()).isEmpty();
         assertThat(properties.llm().gemini().featureStyles()).isEmpty();
-        assertThat(properties.llm().claude().featureStyles()).hasSize(54)
+        assertThat(properties.llm().claude().featureStyles()).hasSize(53)
             .containsKeys("day_review/narrate", "meal_coach/verdict", "companion_profile/assemble")
             // measured without a gain: these run on the shared prompt alone
             .doesNotContainKeys("companion_chat/stream", "chat_fast_path/classify", "pantry_quick_add/estimate")
@@ -58,7 +58,7 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
             assertThat(properties.llm().openai().reasoningEffort().features()).containsEntry(key, "low");
         }
         assertThat(properties.llm().claude().requestTimeouts())
-            .containsEntry("meal_coach", java.time.Duration.ofSeconds(120));
+            .containsEntry("meal_coach", java.time.Duration.ofSeconds(75));
         assertThat(properties.llm().openai().requestTimeouts()).doesNotContainKey("meal_coach");
     }
 
