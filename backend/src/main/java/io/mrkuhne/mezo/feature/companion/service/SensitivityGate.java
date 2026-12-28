@@ -120,6 +120,21 @@ public class SensitivityGate {
         return rest == null ? "" : rest;
     }
 
+    /** One of his own free texts in a message Atlas starts, by its stored label too; „” when nothing may stand there. */
+    public String startedByAtlas(UUID userId, String sourceKind, UUID sourceId, String text) {
+        if (!on()) {
+            return text;
+        }
+        String label = Sensitivity.NONE;
+        try {
+            label = query.sourceLabel(userId, sourceKind, sourceId);
+        } catch (RuntimeException e) {
+            log.warn("Atlas sensitivity gate: a note's label could not be read — its words alone decide", e);
+        }
+        String rest = OpenAreas.PROACTIVE.allowedPart(label, text);
+        return rest == null ? "" : rest;
+    }
+
     /** A message Atlas starts by itself. */
     public OpenAreas proactive() {
         return on() ? OpenAreas.PROACTIVE : OpenAreas.ALL;

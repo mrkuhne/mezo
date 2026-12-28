@@ -54,7 +54,7 @@ class CompanionMessageRetroLoggingIT extends AbstractIntegrationTest {
         assertThat(block).contains("NAPLÓZÁSI SZOKÁS")
                 .contains("14 nap 10 étkezéséből 6 (60%)")
                 .contains("ma eddig 1 étkezés")
-                .contains("NE vedd kimaradt étkezésnek");
+                .contains("utólag szokta beírni", "nem jelent kihagyott evést");
     }
 
     /** A user who writes the day as it happens gets no block at all. */

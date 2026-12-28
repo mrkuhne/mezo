@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import io.mrkuhne.mezo.feature.biometrics.weight.entity.WeightLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
+import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
@@ -58,6 +59,31 @@ public class FeedEvidenceAssembler {
         return List.copyOf(refs);
     }
 
+    /** Today's night against yesterday's and the window's, worked out here (mezo-r36n9.573). */
+    private static String nightVerdict(List<SleepLogEntity> rows, LocalDate date) {
+        var hours = new TreeMap<LocalDate, BigDecimal>();
+        rows.stream().filter(r -> r.getDurationH() != null)
+                .forEach(r -> hours.putIfAbsent(r.getDate(), r.getDurationH()));
+        BigDecimal today = hours.get(date);
+        if (today == null || hours.size() < 2) {
+            return "";
+        }
+        var parts = new ArrayList<String>();
+        BigDecimal yesterday = hours.get(date.minusDays(1));
+        if (yesterday != null) {
+            BigDecimal diff = today.subtract(yesterday);
+            parts.add(diff.signum() == 0 ? "ma ugyanannyi alvás, mint tegnap"
+                    : "ma " + ToolText.huHours(diff.abs()) + " órával " + (diff.signum() > 0 ? "több" : "kevesebb")
+                            + " alvás, mint tegnap");
+        }
+        var others = hours.entrySet().stream().filter(e -> !e.getKey().equals(date)).map(Map.Entry::getValue).toList();
+        String rank = others.stream().allMatch(o -> today.compareTo(o) > 0) ? "a leghosszabb"
+                : others.stream().allMatch(o -> today.compareTo(o) < 0) ? "a legrövidebb"
+                : "se nem a leghosszabb, se nem a legrövidebb egyedül";
+        parts.add("a " + hours.size() + " beírt éjszaka közül a mai " + rank);
+        return "Összevetés: " + String.join("; ", parts) + ".\n";
+    }
+
     private String weight(UUID userId, LocalDate date) {
         LocalDate from = date.minusDays(properties.weightDays() - 1L);
         var rows = weights.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateAscCreatedAtAsc(userId, from, date);
@@ -100,6 +126,7 @@ public class FeedEvidenceAssembler {
                     text.append("Változás az előző mért nap utolsó méréséhez: ")
                             .append(ToolText.huWeight(latest.getWeightKg().subtract(previous.getWeightKg())))
                             .append(" kg; előző nap: ").append(previous.getDate()).append('\n'));
+            text.append(changeVerdict(rows, days.keySet()));
         }
         if (days.size() < 2) text.append("irány: nincs elég mérési nap ebben az ablakban\n");
         var trend = trends.computeTrend(userId);
@@ -125,17 +152,46 @@ public class FeedEvidenceAssembler {
         return text.toString();
     }
 
+    /** How big the last change is against his usual day-to-day swing, decided here (mezo-r36n9.573). */
+    private static String changeVerdict(List<WeightLogEntity> rows, java.util.Set<LocalDate> days) {
+        var last = new TreeMap<LocalDate, BigDecimal>();
+        rows.forEach(r -> last.put(r.getDate(), r.getWeightKg()));
+        LocalDate latest = last.lastKey();
+        LocalDate before = last.lowerKey(latest);
+        if (before == null) {
+            return "";
+        }
+        BigDecimal change = last.get(latest).subtract(last.get(before));
+        var swings = new ArrayList<BigDecimal>();
+        for (LocalDate day : days) {
+            BigDecimal previous = last.get(day.minusDays(1));
+            if (previous != null && !day.equals(latest)) {
+                swings.add(last.get(day).subtract(previous).abs());
+            }
+        }
+        String cause = " Egy mérésből az ok nem állapítható meg.\n";
+        if (!latest.minusDays(1).equals(before) || swings.size() < 5) {
+            return "Értékelés:" + cause;
+        }
+        swings.sort(null);
+        BigDecimal usual = swings.get(swings.size() / 2);
+        String size = change.abs().compareTo(usual) > 0 ? "nagyobb a szokásosnál" : "a szokásos ingadozáson belül van";
+        return "Egynapos változás: " + ToolText.huWeight(change) + " kg; a szokásos napi ingadozás ±"
+                + ToolText.huWeight(usual) + " kg, a mostani változás " + size + "." + cause;
+    }
+
     private String sleep(UUID userId, LocalDate date) {
         var from = date.minusDays(properties.sleepDays() - 1L);
         var rows = sleeps.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, date);
         var text = new StringBuilder("[FRISS ALVÁSADATOK — ").append(from).append(" – ").append(date).append("]\n");
         for (var row : rows) {
-            text.append(row.getDate()).append("; időtartam: ").append(ToolText.huHours(row.getDurationH()))
+            text.append(FeedDays.of(row.getDate(), date)).append("; időtartam: ").append(ToolText.huHours(row.getDurationH()))
                     .append(" h; minőség: ").append(ToolText.sleepQuality(row.getQuality()))
                     .append("; ébredések: ").append(row.getAwakenings() == null ? "nincs adat" : row.getAwakenings())
                     .append(" [source=sleep_log;id=").append(row.getId()).append("]\n");
             if (row.getNotes() != null) text.append("Megjegyzés: ").append(row.getNotes()).append('\n');
         }
+        text.append(nightVerdict(rows, date));
         long nights = rows.stream().map(r -> r.getDate()).distinct().count();
         text.append("hiányzó éjszakák: ").append(properties.sleepDays() - nights)
                 .append("; hiányzó napló nem jelent alvás nélkül töltött éjszakát.\n");

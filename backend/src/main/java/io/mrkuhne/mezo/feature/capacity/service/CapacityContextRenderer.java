@@ -15,7 +15,7 @@ public class CapacityContextRenderer {
 
     static final String PREFIX = "[Kapacitás] ";
 
-    /** {@code [Kapacitás] ma: szoros (rövid éjszaka, 4 megbeszélés délelőtt) · tanuló}; {@code ""} for no day. */
+    /** {@code [Kapacitás] ma: szoros (rövid éjszaka · 4 megbeszélés délelőtt)}; {@code ""} for no day. */
     public String today(CapacityDay day) {
         return day == null ? "" : PREFIX + "ma: " + body(day);
     }
@@ -32,13 +32,9 @@ public class CapacityContextRenderer {
     private static String body(CapacityDay d) {
         StringBuilder b = new StringBuilder(d.verdict());
         if (d.reasonFacts() != null && !d.reasonFacts().isBlank()) {
-            b.append(" (").append(d.reasonFacts()).append(')');
-        }
-        if (!d.calendarKnown()) {
-            b.append(" · naptár nélkül");
-        }
-        if (d.tanulo()) {
-            b.append(" · tanuló");
+            // the on-screen "why" stays as it is; the model read "kevés evés" as eating too little (mezo-r36n9.573)
+            b.append(" (").append(d.reasonFacts()
+                .replace("kevés evés tegnap", "tegnap a tervnél kevesebb étel van beírva")).append(')');
         }
         return b.toString();
     }

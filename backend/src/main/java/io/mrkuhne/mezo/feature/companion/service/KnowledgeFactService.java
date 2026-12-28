@@ -314,6 +314,22 @@ public class KnowledgeFactService {
         return block.toString();
     }
 
+    private static final String LIMITS_HEADER =
+            "[Egészségi korlátok: ehhez igazodjon a tanács; másra ne használd, okot ne vonj le belőlük]\n";
+
+    /**
+     * Only the facts that restrict what may be advised (health category or health mark), from the same source and gate
+     * as {@link #renderPromptBlock}: the advice card must not speak against an allergy or an injury (mezo-r36n9.573).
+     */
+    public String renderHealthLimitsBlock(UUID userId) {
+        String lines = topFactsForPrompt(userId).stream()
+                .filter(gate.proactive()::allows)
+                .filter(f -> "health".equals(f.getCategory()) || Sensitivity.HEALTH.equals(f.getSensitivity()))
+                .map(f -> "- " + f.getFactText() + "\n")
+                .collect(java.util.stream.Collectors.joining());
+        return lines.isEmpty() ? "" : LIMITS_HEADER + lines;
+    }
+
     private static final String OPENED_HEADER = "\n\n[Tények a kérdés területéhez]\n";
 
     /** Who the fact came from, as Boop should weigh it. */

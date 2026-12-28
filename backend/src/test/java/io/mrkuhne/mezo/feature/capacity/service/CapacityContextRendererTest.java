@@ -19,15 +19,15 @@ class CapacityContextRendererTest {
         CapacityDay d = day(LocalDate.of(2026, 11, 23), "szoros", true, true, "rövid éjszaka · 4 megbeszélés délelőtt");
 
         assertThat(renderer.today(d))
-            .isEqualTo("[Kapacitás] ma: szoros (rövid éjszaka · 4 megbeszélés délelőtt) · tanuló");
+            .isEqualTo("[Kapacitás] ma: szoros (rövid éjszaka · 4 megbeszélés délelőtt)");
         assertThat(renderer.today(day(LocalDate.of(2026, 11, 23), "laza", false, true, "")))
             .isEqualTo("[Kapacitás] ma: laza");
     }
 
     @Test
-    void saysWhenTheCalendarIsMissing() {
-        assertThat(renderer.today(day(LocalDate.of(2026, 11, 23), "rendben", false, false, "")))
-            .isEqualTo("[Kapacitás] ma: rendben · naptár nélkül");
+    void leavesJargonOutAndWordsTheFuelReason() {
+        assertThat(renderer.today(day(LocalDate.of(2026, 11, 23), "rendben", true, false, "kevés evés tegnap")))
+            .isEqualTo("[Kapacitás] ma: rendben (tegnap a tervnél kevesebb étel van beírva)");
     }
 
     @Test

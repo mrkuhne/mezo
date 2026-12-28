@@ -58,7 +58,7 @@ class CapacityToolsIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser("cap-tool@test.local");
 
         String today = tools.getCapacity(null, ctx(owner));
-        assertThat(today).startsWith("[Kapacitás] ma: ").contains("tanuló");
+        assertThat(today).startsWith("[Kapacitás] ma: ").doesNotContain("tanuló", "naptár nélkül");
 
         LocalDate d = LocalDate.now();
         String week = d.get(IsoFields.WEEK_BASED_YEAR) + "-W" + String.format("%02d", d.get(IsoFields.WEEK_OF_WEEK_BASED_YEAR));
@@ -73,6 +73,11 @@ class CapacityToolsIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser("cap-tool-zone@test.local");
         calendarPopulator.createEvent(owner, OWNER_DAY, "Tervezés",
             Instant.parse("2026-11-22T07:00:00Z"), Instant.parse("2026-11-22T11:00:00Z"));
+        // enough meetings that the day's own line differs from the empty day before it
+        calendarPopulator.createEvent(owner, OWNER_DAY, "Egyeztetés",
+            Instant.parse("2026-11-22T11:00:00Z"), Instant.parse("2026-11-22T15:00:00Z"));
+        calendarPopulator.createEvent(owner, OWNER_DAY, "Workshop",
+            Instant.parse("2026-11-22T15:00:00Z"), Instant.parse("2026-11-22T19:00:00Z"));
 
         String out = tools.getCapacity(null, ctx(owner));
 

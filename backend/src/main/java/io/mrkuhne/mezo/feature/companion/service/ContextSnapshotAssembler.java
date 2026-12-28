@@ -60,6 +60,11 @@ import io.mrkuhne.mezo.feature.train.service.WorkoutService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.regex.Pattern;
+import java.util.Comparator;
+import java.util.Collections;
+import java.time.temporal.TemporalAdjusters;
+import java.time.DayOfWeek;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -247,6 +252,11 @@ public class ContextSnapshotAssembler {
                 + medicationBlock(userId, today) + '\n';
     }
 
+    /** Profile and goal only, for a text about a closed week: nothing of today (mezo-r36n9.573). */
+    public String renderProfileAndGoal(UUID userId, LocalDate today) {
+        return profileBlock(userId, today, true) + '\n' + goalBlock(userId, today) + '\n';
+    }
+
     /** „[Edzés] mezociklus: X — 3/8. hét (split)” — shared by {@link #trainBlock} and the Boop background. */
     private void mesoLine(StringBuilder b, UUID userId, LocalDate today) {
         b.append("[Edzés] mezociklus: ");
@@ -370,11 +380,23 @@ public class ContextSnapshotAssembler {
         b.append("; gym-rend: ").append(gym.isEmpty() ? NO_DATA : gym.stream()
                 .map(s -> huDay(s.getDayOfWeek()) + " " + s.getTime())
                 .collect(Collectors.joining(", ")));
+        boolean gymSlotToday = gym.stream()
+                .anyMatch(s -> s.getDayOfWeek() != null && s.getDayOfWeek() == today.getDayOfWeek().getValue() - 1);
+        if (gymSlotToday && !gymPlanned(userId, today)) {
+            // the usual slot read as today's plan on a planned rest day (mezo-r36n9.573)
+            b.append(" (szokásos idősáv; ma a terv szerint pihenőnap)");
+        }
         b.append("; sport-rend: ").append(sport.isEmpty() ? NO_DATA : sport.stream()
                 .map(s -> huDay(s.getDayOfWeek()) + " " + s.getTime()
                         + (s.getKind() != null ? " " + s.getKind().getValue() : "")
                         + (s.getDurationMin() != null ? " (" + s.getDurationMin() + " perc)" : ""))
                 .collect(Collectors.joining(", ")));
+        boolean runPlan = runningBlockRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active")
+                .stream().findFirst().isPresent();
+        if (!runPlan) {
+            b.append("; futásra nincs heti terv");
+        }
+        restOfWeekLine(b, userId, today, sport);
         int digestDays = properties.snapshot().digestDays();
         LocalDate from = today.minusDays(digestDays - 1L);
         // Entities, not dates (mezo-d20.13): the digest now carries each session's closing note —
@@ -387,8 +409,9 @@ public class ContextSnapshotAssembler {
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from);
         int sportRuns = (int) sportDone.stream().filter(s -> TrainTools.SPORT_RUNNING.equals(s.getSport())).count();
         int sportCount = sportDone.size() - sportRuns;
-        int runCount = sportRuns + runSessionLogRepository
-                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from).size();
+        var runLogs = runSessionLogRepository
+                .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from);
+        int runCount = sportRuns + runLogs.size();
         // mezo-f1x1: the window is TRAILING (from = today - digestDays + 1), and an unlabelled
         // "elmúlt 7 nap" was re-attributed by the model to the calendar week: on a TUESDAY the
         // morning card said "a héten eddig egy gym edzést zártál és három sportalkalmad volt", while
@@ -405,7 +428,94 @@ public class ContextSnapshotAssembler {
                     .collect(Collectors.joining(", "))).append(')');
         }
         b.append(", ").append(sportCount).append(" sportalkalom, ").append(runCount).append(" futás");
+        // counts alone made the model guess when and how long (mezo-r36n9.573)
+        List<Activity> done = new ArrayList<>();
+        sportDone.forEach(s -> done.add(new Activity(s.getDate(),
+                TrainTools.SPORT_RUNNING.equals(s.getSport()) ? "futás" : s.getSport(), s.getDurationMin())));
+        runLogs.forEach(r -> done.add(new Activity(r.getDate(), "futás", r.getDurationMin())));
+        done.removeIf(a -> a.date().isAfter(today));
+        done.sort(Comparator.comparing(Activity::date));
+        if (!done.isEmpty()) {
+            b.append("; sport és futás napra: ").append(done.stream()
+                    .map(a -> a.date() + " " + huDay(a.date().getDayOfWeek().getValue() - 1) + " " + a.what()
+                            + (a.minutes() == null ? "" : " " + a.minutes() + " perc"))
+                    .collect(Collectors.joining(", ")));
+        }
+        todayRunComparison(b, done, today);
+        weeklyGymPlan(userId, gym).ifPresent(planned -> b.append("; gym: a heti terv ").append(planned)
+                .append(" alkalom, az elmúlt ").append(digestDays).append(" napban elvégzett: ").append(gymDone.size()));
         return b.toString();
+    }
+
+    private record Activity(LocalDate date, String what, Integer minutes) {
+    }
+
+    private static final Pattern SPLIT_PER_WEEK = Pattern.compile("(?<![\\d–-])(\\d+)×/hét");
+
+    /** The sessions a week his plan means: the mesocycle's own "N×/hét", else the gym days of the weekly schedule. */
+    private Optional<Integer> weeklyGymPlan(UUID userId, List<GymScheduleSlotResponse> gym) {
+        Optional<Integer> split = mesocycleRepository.findByCreatedByAndStatusAndDeletedFalse(userId, "active")
+                .stream().findFirst().map(MesocycleEntity::getSplit)
+                .map(SPLIT_PER_WEEK::matcher).filter(java.util.regex.Matcher::find)
+                .map(m -> Integer.parseInt(m.group(1)));
+        if (split.isPresent()) {
+            return split;
+        }
+        int days = (int) gym.stream().map(GymScheduleSlotResponse::getDayOfWeek).distinct().count();
+        return days == 0 ? Optional.empty() : Optional.of(days);
+    }
+
+    /** Today's run against the earlier ones, stated — the model compared the minutes the wrong way round. */
+    private static void todayRunComparison(StringBuilder b, List<Activity> done, LocalDate today) {
+        List<Integer> todays = done.stream().filter(a -> "futás".equals(a.what()) && a.minutes() != null
+                && today.equals(a.date())).map(Activity::minutes).toList();
+        List<Integer> earlier = done.stream().filter(a -> "futás".equals(a.what()) && a.minutes() != null
+                && a.date().isBefore(today)).map(Activity::minutes).toList();
+        if (todays.size() != 1 || earlier.isEmpty()) {
+            return;
+        }
+        int now = todays.getFirst();
+        int min = Collections.min(earlier);
+        int max = Collections.max(earlier);
+        String verdict = now > max ? "a mai mindegyiknél hosszabb"
+                : now < min ? "a mai mindegyiknél rövidebb"
+                : min == max ? "ugyanolyan hosszú" : "a mai a kettő között van";
+        b.append("; a mai futás ").append(now).append(" perc, a korábbiak ")
+                .append(min == max ? String.valueOf(min) : min + "–" + max).append(" perc: ").append(verdict);
+    }
+
+    /** What the plan still holds between tomorrow and Sunday; said when there is nothing, so none is invented. */
+    private void restOfWeekLine(StringBuilder b, UUID userId, LocalDate today, List<SportScheduleSlotResponse> sport) {
+        LocalDate sunday = today.with(TemporalAdjusters.nextOrSame(DayOfWeek.SUNDAY));
+        if (!sunday.isAfter(today)) {
+            return;
+        }
+        RunningBlockEntity block = runningBlockRepository
+                .findByCreatedByAndStatusAndDeletedFalse(userId, "active").stream().findFirst().orElse(null);
+        List<String> days = new ArrayList<>();
+        for (LocalDate date = today.plusDays(1); !date.isAfter(sunday); date = date.plusDays(1)) {
+            int dow = date.getDayOfWeek().getValue() - 1;
+            List<String> parts = new ArrayList<>();
+            effectivePlan.plannedSession(userId, date).filter(p -> !p.exercises().isEmpty())
+                    .ifPresent(p -> parts.add("gym (" + p.label() + ")"));
+            LocalDate day = date;
+            sport.stream()
+                    .filter(s -> s.getDayOfWeek() != null && s.getDayOfWeek() == dow)
+                    .filter(s -> !sportSlotSkipService.isSkipped(userId, dow, s.getTime(), day))
+                    .forEach(s -> parts.add("sport: " + s.getSport()));
+            if (block != null) {
+                runPart(userId, block, today, date, dow).ifPresent(parts::add);
+            }
+            if (!parts.isEmpty()) {
+                days.add(huDay(dow) + " " + String.join(" + ", parts));
+            }
+        }
+        b.append("; a hét hátralévő terve (holnaptól vasárnapig): ")
+                .append(days.isEmpty() ? "nincs rögzítve" : String.join(", ", days));
+    }
+
+    private boolean gymPlanned(UUID userId, LocalDate date) {
+        return effectivePlan.plannedSession(userId, date).filter(p -> !p.exercises().isEmpty()).isPresent();
     }
 
     /**
@@ -624,7 +734,8 @@ public class ContextSnapshotAssembler {
                     .append(ToolText.num(c.getC())).append('/').append(ToolText.num(t.getC())).append(" g, zsír ")
                     .append(ToolText.num(c.getF())).append('/').append(ToolText.num(t.getF())).append(" g, víz ")
                     .append(ToolText.num(c.getWater())).append('/').append(ToolText.num(t.getWater())).append(" ml")
-                    .append(FuelModeText.suffix(day));
+                    .append(FuelModeText.suffix(day))
+                    .append(fuelGap(c, t));
         }
         ProtocolResponse active = protocolService.getView(userId).getActive();
         // mezo-padz: the protocol has NO name — the contract (api/feature/fuel/fuel.yml,
@@ -639,6 +750,20 @@ public class ContextSnapshotAssembler {
             b.append(FuelModeText.skips(plannedSkipService.mealSkipsOn(userId, today)));
         }
         return b.toString();
+    }
+
+    /** The protein gap worked out here: the model called a snack enough with 200 g still missing (mezo-r36n9.573). */
+    private static String fuelGap(MacroSet consumed, MacroSet target) {
+        if (consumed.getKcal() == null || consumed.getKcal().signum() == 0) {
+            return "; ma még nincs étel beírva (ez a naplóról szól)";
+        }
+        if (consumed.getP() == null || target.getP() == null || target.getP().signum() <= 0
+                || consumed.getP().compareTo(target.getP()) >= 0) {
+            return "";
+        }
+        long share = Math.round(consumed.getP().doubleValue() * 100 / target.getP().doubleValue());
+        return "; a fehérjecélnak eddig " + share + "%-a van beírva, még hiányzik "
+                + ToolText.num(target.getP().subtract(consumed.getP())) + " g";
     }
 
     private String medicationBlock(UUID userId, LocalDate today) {
@@ -673,6 +798,7 @@ public class ContextSnapshotAssembler {
                 if (quality != null) {
                     b.append(", minőség ").append(quality);
                 }
+                b.append(staleness(sleep.getDate(), today));
             }
             b.append(";");
         }
@@ -687,13 +813,19 @@ public class ContextSnapshotAssembler {
             // last check-in's values and note stay in the payload: they are still real context.
             b.append(": MA MÉG NINCS (utolsó: ").append(checkIn.getDate()).append(' ')
                     .append(checkIn.getSlotTime()).append(" — ").append(checkInValues(checkIn, notes))
-                    .append(')');
+                    .append(')').append(staleness(checkIn.getDate(), today));
         } else {
             b.append(" (").append(checkIn.getDate()).append(' ').append(checkIn.getSlotTime()).append("): ")
                     .append(checkInValues(checkIn, notes));
             b.append(earlierTodayLine(userId, today, checkIn));
         }
         return b.toString();
+    }
+
+    /** " (3 napja, nem friss)" for a reading older than yesterday; a stale night was told as last night's. */
+    private static String staleness(LocalDate date, LocalDate today) {
+        long days = ChronoUnit.DAYS.between(date, today);
+        return days > 1 ? " (" + days + " napja, nem friss)" : "";
     }
 
     /**

@@ -28,10 +28,16 @@ public class FeedContinuityService {
     private final ContextualFeedProperties properties;
 
     public FeedContext render(UUID userId, LocalDate date, Instant asOf, String kind) {
+        return render(userId, date, asOf, kind, false);
+    }
+
+    /** {@code sameKindOnly}: the narrow advice context carries its own earlier advice and nothing else. */
+    public FeedContext render(UUID userId, LocalDate date, Instant asOf, String kind, boolean sameKindOnly) {
         var from = date.minusDays(properties.historyDays() - 1L);
         var page = PageRequest.of(0, properties.historyMaxMessages());
         var same = repository.findContinuity(userId, from, date, asOf, kind, true, page);
-        var other = repository.findContinuity(userId, from, date, asOf, kind, false, page);
+        var other = sameKindOnly ? java.util.List.<CompanionMessageEntity>of()
+                : repository.findContinuity(userId, from, date, asOf, kind, false, page);
         var chosen = new LinkedHashMap<UUID, CompanionMessageEntity>();
         same.stream().limit(properties.sameKindReserved()).forEach(m -> chosen.put(m.getId(), m));
         for (var row : other) {
