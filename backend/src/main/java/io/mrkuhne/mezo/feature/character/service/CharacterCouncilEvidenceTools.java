@@ -62,7 +62,8 @@ public class CharacterCouncilEvidenceTools {
         var audit = new ToolCallAudit(properties.maxToolCalls(), properties.maxRefs());
         var callbacks = Arrays.stream(ToolCallbacks.from(records, periods))
                 .map(callback -> bounded(callback, audit)).toList();
-        return new Session(callbacks, Map.of(ToolContexts.USER_ID, owner, ToolContexts.AUDIT, audit), audit);
+        return new Session(callbacks, Map.of(ToolContexts.USER_ID, owner, ToolContexts.AUDIT, audit,
+                ToolContexts.COMPACT_RECORDS, true), audit);
     }
     private ToolCallback bounded(ToolCallback delegate, ToolCallAudit audit) {
         var recording = new RecordingToolCallback(delegate, audit);
@@ -78,7 +79,14 @@ public class CharacterCouncilEvidenceTools {
                     // LLM call (the Szkeptikus failed 28 of 42 times once cross-talk had spent the
                     // shared reads) and refused the cycle quota for the integrator too. The model
                     // now gets the "answer from what you already read" result instead.
-                    if (audit.budgetExhausted()) return RecordingToolCallback.BUDGET_EXHAUSTED;
+                    if (audit.budgetExhausted()) {
+                        // mezo-r36n9.573: on record, so the integrator sees that the read never ran.
+                        if (audit.callCount() < 2 * properties.maxToolCalls()) {
+                            audit.recordResult(audit.recordCall(getToolDefinition().name(), input),
+                                    RecordingToolCallback.BUDGET_EXHAUSTED);
+                        }
+                        return RecordingToolCallback.BUDGET_EXHAUSTED;
+                    }
                     if (quota != null) quota.charge(false);
                     return recording.call(input, context);
                 }

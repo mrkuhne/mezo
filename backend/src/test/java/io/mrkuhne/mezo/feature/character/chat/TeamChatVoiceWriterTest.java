@@ -293,4 +293,20 @@ class TeamChatVoiceWriterTest {
                 FlagPayloadEnvelope.missedWorkouts(new FlagPayloadEnvelope.MissedWorkouts(
                         7, 2, 3, List.of("2026-09-20"), List.of("2026-09-20"))))).isFalse();
     }
+
+    @Test
+    void testOpen_shouldLeaveOutBackgroundKnowledge_whenAGuestLineIsAsked() {
+        TeamChatContext context = mock(TeamChatContext.class);
+        PromptPersona persona = mock(PromptPersona.class);
+        when(persona.render(any(), anyString())).thenAnswer(inv -> inv.getArgument(1));
+        when(context.build(any(), any(), any()))
+                .thenReturn(new TeamChatContextBlock(List.of(), List.of(), List.of(), List.of("Szereti a kertet.")));
+        var guarded = new TeamChatVoiceWriter(llm, new LlmCallContextHolder(), persona, budget, context,
+                JsonMapper.builder().build());
+        answer("{}");
+
+        guarded.write(OWNER, thread("mocor", "falat"), "OPEN", FACTS, "A modellnek szóló teendő.", TEMPLATE, false);
+
+        assertThat(userMessage()).contains("teendő: A modellnek szóló teendő.").doesNotContain("Szereti a kertet.");
+    }
 }

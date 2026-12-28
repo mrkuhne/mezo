@@ -114,4 +114,14 @@ class FlagTraceCopyTest {
             .isNotBlank().doesNotContain("_");
         assertThat(FlagTraceCopy.unavailableText("something_new")).isNotBlank();
     }
+
+    @Test
+    void testVoiceText_shouldUseWholeCountsAndTheWindow_whenMetricCountsDays() {
+        assertThat(FlagTraceCopy.voiceText(new ClearEvidence("pain_region_days", 1.0, 3.0, null), 7))
+                .isEqualTo("Az utolsó 7 napból 1 napon fájt ugyanott; a jelzéshez 3 nap kellene.");
+        assertThat(FlagTraceCopy.voiceText(new ClearEvidence("bad_checkins", 0.0, 2.0, null), null))
+                .doesNotContain(",0");
+        assertThat(FlagTraceCopy.voiceText(new ClearEvidence("deficit_hours", 0.4, 1.0, null), null))
+                .contains("0,4", "1,0");
+    }
 }

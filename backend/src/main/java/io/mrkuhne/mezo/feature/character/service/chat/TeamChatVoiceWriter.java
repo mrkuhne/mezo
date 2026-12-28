@@ -91,6 +91,13 @@ public class TeamChatVoiceWriter {
      */
     public TeamChatLines write(UUID owner, TeamChatThreadEntity thread, String kind, List<String> facts,
             String templateText, boolean skepticEligible) {
+        return write(owner, thread, kind, facts, templateText, templateText, skepticEligible);
+    }
+
+    /** As above, with the {@code teendő:} line worded for the model ({@code taskText}); the fallback stays
+     *  {@code templateText}, which is what the user reads (mezo-r36n9.573). */
+    public TeamChatLines write(UUID owner, TeamChatThreadEntity thread, String kind, List<String> facts,
+            String taskText, String templateText, boolean skepticEligible) {
         TeamChatLines fallback = TeamChatLines.template(templateText);
         TeamCharacter ownerCharacter = character(thread.getOwnerCharacter());
         if (ownerCharacter == null) {
@@ -108,7 +115,7 @@ public class TeamChatVoiceWriter {
             Instant at = thread.getClosedAt() != null ? thread.getClosedAt() : thread.getOpenedAt();
             TeamChatContextBlock background = context.build(owner, thread, at);
             String system = promptPersona.render(owner, SYSTEM_PROMPT);
-            String user = userMessage(ownerCharacter, guest, open, facts, templateText, background, askSkeptic);
+            String user = userMessage(ownerCharacter, guest, open, facts, taskText, background, askSkeptic);
             String raw = llmCallContextHolder.runWith(
                     new LlmCallContext(TeamChatBudget.FEATURE, kind.toLowerCase(Locale.ROOT), "team_chat_thread",
                             thread.getId()),
@@ -122,15 +129,15 @@ public class TeamChatVoiceWriter {
             return fallback;
         }
         String ownerBody = draft.owner().strip();
-        Optional<String> rejected = EditionVoiceGuard.check(ownerCharacter, ownerBody, facts, templateText);
+        Optional<String> rejected = EditionVoiceGuard.check(ownerCharacter, ownerBody, facts, taskText);
         if (rejected.isPresent()) {
             log.info("Team chat owner line rejected on ügy {} ({}) — template line, no guest", thread.getId(),
                     rejected.get());
             return fallback;
         }
-        Optional<String> guestBody = guest.flatMap(g -> side(g, draft.guest(), facts, templateText, thread));
+        Optional<String> guestBody = guest.flatMap(g -> side(g, draft.guest(), facts, taskText, thread));
         Optional<String> skepticBody = askSkeptic
-                ? side(TeamCharacter.SZKEPTIKUS, draft.skeptic(), facts, templateText, thread)
+                ? side(TeamCharacter.SZKEPTIKUS, draft.skeptic(), facts, taskText, thread)
                 : Optional.empty();
         return new TeamChatLines(ownerBody, true, guestBody, skepticBody);
     }
@@ -243,7 +250,10 @@ public class TeamChatVoiceWriter {
         section(sb, "ma eddig", background.todayLines());
         section(sb, "korábbi esetek", background.pastEpisodes());
         section(sb, "reakciók", background.reactions());
-        section(sb, "tudás", background.knowledge());
+        // mezo-r36n9.573: asked for a guest line, the model filled it from this block instead of the event.
+        if (!(open && guest.isPresent())) {
+            section(sb, "tudás", background.knowledge());
+        }
         guest.ifPresent(g -> sb.append("vendég: ").append(g.displayName()).append(" (").append(describe(g))
                 .append(") egy mondattal hozzáteszi a saját területéről\n"));
         if (askSkeptic) {

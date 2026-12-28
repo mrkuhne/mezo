@@ -16,7 +16,8 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 public class PersonalRecordQuery {
-    public record Row(UUID id, String content) {}
+    /** {@code day}: the row's own day as ISO text, null for undated sources. */
+    public record Row(UUID id, String content, String day) {}
     private final NamedParameterJdbcTemplate jdbc;
 
     public List<Row> read(UUID user, PersonalRecordSource source, UUID id, UUID parent,
@@ -62,7 +63,8 @@ public class PersonalRecordQuery {
             where += " and (" + date + ")::date <= :to";
             parameters.addValue("to", to);
         }
-        String fields = source.fields().stream().map(f -> "t." + f).collect(Collectors.joining(","));
+        String fields = source.fields().stream().map(f -> "t." + f).collect(Collectors.joining(","))
+                + exerciseNames(source);
         if (parity) {
             boolean history = id != null || from != null || to != null || currentAsOf == null;
             if (source.name().equals("knowledge_fact")) {
@@ -96,11 +98,46 @@ public class PersonalRecordQuery {
             where += " and strpos(lower(" + projection + "), lower(:query)) > 0";
             parameters.addValue("query", query);
         }
-        String sql = "select t.id, " + projection + " as content from " + source.name()
-                + " t where " + where + " order by " + date + " desc nulls last, t.id"
-                + " limit :limit offset :offset";
+        String sql = "select t.id, " + projection + " as content, ((" + date + ")::date)::text as day from "
+                + source.name() + " t where " + where + " order by " + date + " desc nulls last, "
+                + withinDay(source) + "t.id limit :limit offset :offset";
         return jdbc.query(sql, parameters,
-                (rs, row) -> new Row(rs.getObject("id", UUID.class), rs.getString("content")));
+                (rs, row) -> new Row(rs.getObject("id", UUID.class), rs.getString("content"), rs.getString("day")));
+    }
+
+    private static final List<String> TIME_COLUMNS = List.of("logged_at", "administered_at", "taken_at",
+            "done_at", "slot_time", "ts", "occurred_at", "time");
+
+    /** Rows of one day in a stable, readable order, so a page boundary never scatters a day (mezo-r36n9.573). */
+    private static String withinDay(PersonalRecordSource source) {
+        StringBuilder order = new StringBuilder();
+        if (source.dateColumn().contains(".")) {
+            order.append("t.").append(source.parentColumn()).append(", ");
+        }
+        TIME_COLUMNS.stream().filter(source.fields()::contains).findFirst()
+                .ifPresent(column -> order.append("t.").append(column).append(" desc nulls last, "));
+        for (String column : List.of("exercise_id", "set_index", "line_order")) {
+            if (source.fields().contains(column)) {
+                order.append("t.").append(column).append(", ");
+            }
+        }
+        if (source.fields().contains("created_at")) {
+            order.append("t.created_at desc, ");
+        }
+        return order.toString();
+    }
+
+    /** Sets, feedback and workouts name their exercises, under the exercise source's own visibility rules. */
+    private String exerciseNames(PersonalRecordSource source) {
+        boolean one = source.name().equals("exercise_set") || source.name().equals("exercise_feedback");
+        if (!one && !source.name().equals("workout_session")) {
+            return "";
+        }
+        String where = visible(PersonalRecordSource.named("exercise"), "x", 5);
+        return one
+                ? ",(select x.name from exercise x where x.id = t.exercise_id and " + where + ") as exercise_name"
+                : ",(select string_agg(x.name, ', ' order by x.order_index) from exercise x"
+                        + " where x.workout_session_id = t.id and " + where + ") as exercise_names";
     }
 
     /** Atlas 1.4: not muted by the owner — a superseded fact is muted by the drift convention and stays history. */

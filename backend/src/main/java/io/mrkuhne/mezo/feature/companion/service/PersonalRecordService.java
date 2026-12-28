@@ -30,6 +30,8 @@ public class PersonalRecordService {
      */
     private static final java.util.Set<String> NOTE_FIELDS = java.util.Set.of("note", "notes", "closing_note", "text");
     static final String CLOSED_PART = SensitivityGate.CLOSED_PART;
+    private static final java.util.Set<String> BOOKKEEPING_FIELDS = java.util.Set.of("created_at", "updated_at",
+            "saved_at", "computed_at", "done_at", "exercise_id", "catalog_id");
 
     private final PersonalRecordQuery records;
     private final PersonalRecordProperties properties;
@@ -51,7 +53,9 @@ public class PersonalRecordService {
             key = "domains";
             values = all.stream().map(PersonalRecordSource::domain).distinct().toList();
         } else {
-            var selected = all.stream().filter(s -> domain.equals("all") || s.domain().equals(domain)).toList();
+            // mezo-r36n9.573: water sits with the meals, but it is looked for under nutrition too
+            var selected = all.stream().filter(s -> domain.equals("all") || s.domain().equals(domain)
+                    || (domain.equals("nutrition") && s.name().equals("water_log"))).toList();
             if (selected.isEmpty()) return error("Ismeretlen domain; kérd le paraméter nélkül a domaineket.");
             key = "sources";
             values = domain.equals("all") ? selected.stream().map(PersonalRecordSource::name).toList()
@@ -75,6 +79,14 @@ public class PersonalRecordService {
 
     public String read(UUID user, String sourceName, String idText, String parentText, String fromText,
             String toText, String query, Integer offsetValue, Integer contentOffsetValue, OpenAreas areas) {
+        return read(user, sourceName, idText, parentText, fromText, toText, query, offsetValue, contentOffsetValue,
+                areas, false);
+    }
+
+    /** {@code compact}: whole rows without bookkeeping fields, as many as fit (mezo-r36n9.573). */
+    public String read(UUID user, String sourceName, String idText, String parentText, String fromText,
+            String toText, String query, Integer offsetValue, Integer contentOffsetValue, OpenAreas areas,
+            boolean compact) {
         var source = PersonalRecordSource.named(sourceName);
         if (source == null) return error("Ismeretlen forrás. list_personal_sources adja az engedélyezett neveket.");
         int offset = offsetValue == null ? 0 : offsetValue;
@@ -98,23 +110,34 @@ public class PersonalRecordService {
         if ((from != null || to != null) && source.dateColumn().isEmpty()) return error("Ehhez a katalógushoz nincs dátumszűrő.");
         if (contentOffset > 0 && id == null) return error("Szövegfolytatáshoz ugyanazt a rekord id-t add meg.");
         int budget = budget();
-        int pageSize = id != null ? 1 : Math.min(properties.pageSize(), Math.max(1, (budget - 300) / 300));
+        int pageSize = id != null ? 1
+                : compact ? properties.compactPageSize()
+                        : Math.min(properties.pageSize(), Math.max(1, (budget - 300) / 300));
         boolean parity = atlas.toolParity();
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
                 currentFactRule.asOfIfOn().orElse(null), parity); // Atlas 1.2 + 1.4 (parity follows current-rule)
         if (!areas.all() && MEMORY_DOMAINS.contains(source.domain())) {
             Map<UUID, SensitivityQuery.Label> labels = labels(user, source.name(), rows);
             rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(),
-                    allowed(row.content(), labels.getOrDefault(row.id(), SensitivityQuery.Label.NONE), areas))).toList();
+                    allowed(row.content(), labels.getOrDefault(row.id(), SensitivityQuery.Label.NONE), areas),
+                    row.day())).toList();
         } else if (!areas.all()) {
             // a measurement source: only its notes, and health is the row's own subject (review 2026-12-27, A3)
             OpenAreas notes = SensitivityGate.measurements(areas);
-            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(), notesAllowed(row.content(), notes)))
-                    .toList();
+            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(), notesAllowed(row.content(), notes),
+                    row.day())).toList();
         }
         int count = Math.min(pageSize, rows.size());
         if (count > 0 && contentOffset > rows.getFirst().content().length()) return error("A contentOffset a rekord vége után van.");
-        int sliceSize = Math.max(1, (budget - 250 - count * 100) / Math.max(1, count * 2));
+        if (compact && id == null) {
+            for (int fits = count; fits > 0; fits--) {
+                String rendered = json.writeValueAsString(compactPage(source, rows, fits, offset));
+                if (rendered.length() <= budget) return rendered;
+            }
+            count = Math.min(count, 1); // one row larger than the budget: the sliced form below continues it
+        }
+        int overhead = midDayNote(rows, count, offset).map(note -> note.length() + 270).orElse(250);
+        int sliceSize = Math.max(1, (budget - overhead - count * 100) / Math.max(1, count * 2));
         while (true) {
             var output = page(sourceName, rows, count, offset, contentOffset, sliceSize);
             String rendered = json.writeValueAsString(output);
@@ -146,9 +169,44 @@ public class PersonalRecordService {
         page.put("offset", offset);
         page.put("nextOffset", rows.size() > count ? offset + count : null);
         page.put("hasMore", rows.size() > count);
+        midDayNote(rows, count, offset).ifPresent(note -> page.put("note", note));
         page.put("records", parts);
         page.put("continuation", "nextOffset: lista; nextContentOffset: id + contentOffset, offset=0; content: JSON-részlet.");
         return page;
+    }
+
+    private Map<String, Object> compactPage(PersonalRecordSource source, List<PersonalRecordQuery.Row> rows,
+            int count, int offset) {
+        boolean parent = PersonalRecordSource.ALL.stream().anyMatch(s -> s.parentSource().equals(source.name()));
+        var records = new ArrayList<Map<String, Object>>();
+        for (var row : rows.subList(0, count)) {
+            var record = new LinkedHashMap<String, Object>();
+            if (source.dateColumn().contains(".") && row.day() != null) record.put("date", row.day());
+            ((Map<?, ?>) json.readValue(row.content(), Object.class)).forEach((name, value) -> {
+                String field = String.valueOf(name);
+                boolean bookkeeping = BOOKKEEPING_FIELDS.contains(field) && !field.equals(source.dateColumn())
+                        || field.equals("id") && !parent;
+                if (value != null && !bookkeeping) record.put(field, value);
+            });
+            records.add(record);
+        }
+        var page = new LinkedHashMap<String, Object>();
+        page.put("source", source.name());
+        page.put("offset", offset);
+        page.put("nextOffset", rows.size() > count ? offset + count : null);
+        page.put("hasMore", rows.size() > count);
+        midDayNote(rows, count, offset).ifPresent(note -> page.put("note", note));
+        page.put("records", records);
+        return page;
+    }
+
+    /** Said when the page stops inside a day, so a missing row of that day is not read as a missing event. */
+    private java.util.Optional<String> midDayNote(List<PersonalRecordQuery.Row> rows, int count, int offset) {
+        if (count == 0 || rows.size() <= count) return java.util.Optional.empty();
+        String day = rows.get(count - 1).day();
+        if (day == null || !day.equals(rows.get(count).day())) return java.util.Optional.empty();
+        return java.util.Optional.of("A lap a " + day + ". nap közepén ér véget: ennek a napnak további sorai is "
+                + "vannak (offset=" + (offset + count) + ").");
     }
 
     /**

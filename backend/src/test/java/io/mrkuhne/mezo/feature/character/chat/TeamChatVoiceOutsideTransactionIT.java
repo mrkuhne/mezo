@@ -79,7 +79,7 @@ class TeamChatVoiceOutsideTransactionIT extends AbstractIntegrationTest {
             txActiveAtVoiceCall.add(TransactionSynchronizationManager.isActualTransactionActive());
             return invocation.callRealMethod();
         }).when(voiceWriter).write(any(UUID.class), any(TeamChatThreadEntity.class), anyString(), anyList(),
-                anyString(), anyBoolean());
+                anyString(), anyString(), anyBoolean());
         txActiveAtTeamChatEmit.clear();
         doAnswer(invocation -> {
             if (invocation.getArgument(1) == AppNotificationKind.TEAM_CHAT) {
