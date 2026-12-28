@@ -18,7 +18,7 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
-> **2026-12-28 — Atlas · Porcelán in glass, always dark (`mezo-r36n9.548`, decision #TBD).** Every Porcelán surface is glass now and the light look is gone, with its setting („Kinézet” left the account sheet), its stored choice and the `-appearance` / `-boop.appearance` arguments. How it is built: §9 *The glass*. The older notes below about light mode are history.
+> **2026-12-28 — Atlas · Porcelán in glass, always dark (`mezo-r36n9.548`, decision #333).** Every Porcelán surface is glass now and the light look is gone, with its setting („Kinézet” left the account sheet), its stored choice and the `-appearance` / `-boop.appearance` arguments. How it is built: §9 *The glass*. The older notes below about light mode are history.
 
 > **2026-12-27 — One look: the Zárás (`mezo-r36n9.421.76`, decision #328, plan [`2026-12-25-atepites-zaras`](../superpowers/plans/2026-12-25-atepites-zaras.md)).** Atlas · Porcelán is the only look. The „Új kinézet” switch, the old shell, every old screen and most of the two old kits are gone (about 51,000 lines, 460 files); the last state with both looks is the tag `atlas-regi-kinezet-utolso`. Removed with the old look, on the owner's word: Új blokk, Éves terv and the pages only a switched-off Rutin showed; the Rutin is always on. Stores, models, clients and server calls did not change. The hidden areas (Pénz, Levél, Évad, Energia, Forma room, Kapacitás) keep their code and still draw with the rest of the old kits: who uses what is in `ios/BoopKit/Sources/BoopDesign/{Napkelte,Vilagos}/LEGACY.md` (`mezo-r36n9.559`). Some old view names stay as namespaces for shared rules (`RTJovahagy`, `UjBlokkDayBars`, …). One behaviour change: an early press of the exit button on the workout closing page finishes the opening animation instead of being ignored; a press after that leaves. Known gaps from before the removal: no door to a supplement group's edit sheet with its „Emlékeztess” switch, nor to the food sensitivity editor (`mezo-r36n9.558`).
 
@@ -2171,7 +2171,7 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
   (`.pcWide()`), because a zoom source clips to its own frame.
   Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) turns the rule off.
-- **The glass** (owner, 2026-12-28, #TBD; `BoopDesign/Porcelan/PCGlass.swift`, `kanon.md` §1a). Two materials. `PCGlassFloat` is the
+- **The glass** (owner, 2026-12-28, #333; `BoopDesign/Porcelan/PCGlass.swift`, `kanon.md` §1a). Two materials. `PCGlassFloat` is the
   system's `glassEffect`, only for what content scrolls under (`PCRaised(floating: true)` or under the environment value
   `pcGlassFloat`: header buttons, bottom bar, toasts, the chat's head). `PCGlassPane` / `PCGlassWell` are drawn (gradients and a 0.6 pt
   masked edge, no blur) and sit behind every card and pressed-in reading; `PCGlassLights` in `PCGround` gives them colour to show.

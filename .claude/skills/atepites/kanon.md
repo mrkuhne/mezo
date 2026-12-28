@@ -13,7 +13,7 @@ The body's data as cared-for objects behind dark glass (§1a). One dark ground f
 one character who is the user's mirror. Visible name **ATLAS**, the companion is "Atlas"; never "Boop", "Mezo" or an
 emoji in a visible string.
 
-## 1a. The material: glass, always dark (owner, 2026-12-28, #TBD, `mezo-r36n9.548`)
+## 1a. The material: glass, always dark (owner, 2026-12-28, #333, `mezo-r36n9.548`)
 
 This section wins over every older line here that speaks of white cards, a light look or „no blur".
 
