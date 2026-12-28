@@ -305,6 +305,13 @@ test('grounds on every captured call', () => {
   for (const leak of ['TITOK-VÁLASZ', 'claude-', 'm1', 'm2', 'NYERS PERSONA']) assert.ok(!(b.system + b.user).includes(leak), leak);
 });
 
+test('does not show the second look, which carries the first draft', () => {
+  const calls = [call('első kérdés'), call('SZÖVEG első vázlat', { operation: 'verdicts+second_look' })];
+  const b = blindItem({ m1: { arm: 'm1', feature: KEY, itemId: 'c1', output: 'ok', modelCalls: calls } },
+    { feature: KEY, rubric, personaSummary: '', random: rng(1) });
+  assert.ok(b.user.includes('első kérdés') && !b.user.includes('első vázlat'));
+});
+
 test('judges an empty output as a decision', async () => {
   const root = measureRoot({ m1: [caseLine('c1', '', { empty: true })] });
   let request;
