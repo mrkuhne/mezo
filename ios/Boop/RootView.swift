@@ -61,8 +61,6 @@ struct RootView: View {
                 TudasPreviewRoot(state: t)
             } else if UserDefaults.standard.string(forKey: "previewRutin") != nil {
                 RutinPreviewRoot()
-            } else if UserDefaults.standard.bool(forKey: "previewRings") {
-                PRingSpike()
             } else if let page = UserDefaults.standard.string(forKey: "previewWidgets") {
                 // Every widget face and workout card state on one page (rebuild row 31): `home`, `states`, `live`, `lock`.
                 PWidgetGallery(page: page)

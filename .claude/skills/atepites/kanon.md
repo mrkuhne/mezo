@@ -106,6 +106,11 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 1. Cut a text when a visual already says it or when it repeats something on screen (a headline restating the big
    number, an eyebrow restating the day, a subline restating the title).
 2. Value, direction and scale are **drawn**: a dial with its band, bars, colour by direction, a small arrow.
+   **Every ring that measures is the woven ring of the mark** (#TBD, `mezo-r36n9.565`): `PCDial`, or `PCWovenRing` /
+   `PCShareRing` for a seal or a share; never a trimmed `Circle`, a gradient arc or a bead at its head. The area's own hue
+   in two close tones; the five colours together only with `hue: .action` (Atlas's own). Counting a few things: pass
+   `parts:` (one band each, up to ten). Over the limit the last band is `PC.worse`. A dial in a `PCWell` gets
+   `.environment(\.pcGroove, PC.grooveInWell)`, or its empty part disappears.
 3. Secondary actions are `PCRoundButton` icons (`checkmark`, `pencil`, `plus`, `arrow.right`, `play.fill`,
    `arrow.left.arrow.right`, `arrow.uturn.backward`); the page's one primary action may keep one short word.
 4. **Nothing is lost for VoiceOver**: every removed text moves into the label / value / hint of the element that now

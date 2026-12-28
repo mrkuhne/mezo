@@ -37,9 +37,8 @@ public struct PCDial: View {
     public static let bandRoom: CGFloat = 7
     private var line: CGFloat { Swift.max(8, ring * 0.145) }
     private var bands: [PCWovenBand] {
-        // SPIKE: -pcRing hue (default) | areas
-        let all = hue == .action || UserDefaults.standard.string(forKey: "pcRing") == "areas"
-        var b = PCWoven.bands(PCWoven.count(parts: parts), colors: all ? PCWoven.areas : PCWoven.tones(hue))
+        // the area's own hue; the five colours together belong to Atlas itself (owner, 2026-12-28)
+        var b = PCWoven.bands(PCWoven.count(parts: parts), colors: hue == .action ? PCWoven.areas : PCWoven.tones(hue))
         if over, let last = b.popLast() { b.append(PCWovenBand(from: last.from, to: last.to, color: PC.worse)) }
         return b
     }
