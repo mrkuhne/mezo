@@ -14,6 +14,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 ---
 
 
+> **2026-12-28 — `GET /api/proactive/daily-messages` (`mezo-r36n9.574`, additive).** Three switch constants: `FEED_JOB_SWITCH` now stands for Atlas's three messages of the day only and is on; the hydration card and the people sentence got `mezo.techcore.cron.{hydration-checkpoint-job,people-observation-job}.enabled`, both off ([`proactive.md`](proactive.md)).
+
 > **2026-12-28 — reviewed after the twice-weekly pattern search (`mezo-r36n9.576`).** One new method on the techcore port `AiCreditGate`: `allowsNightUpkeep(userId, day)`, whether the nightly upkeep around the insight search runs that day (the tier's upkeep nights, and every night the search itself may run). No contract change.
 
 > **2026-12-28 — `techcore/json/ModelJson` (`mezo-r36n9.573`, no contract change).** The shared tolerant reader for model-written JSON: strict parse first, then only known slips are repaired (surrounding text, an unmatched closer, a plain quote closing a „ quotation, padded keys); it never adds content, and the answer text is never logged.

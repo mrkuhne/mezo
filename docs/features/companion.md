@@ -14,6 +14,8 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-28 — the chat knows Atlas's own messages of the day (`mezo-r36n9.574`).** On the `boop` channel `ChatService.dayBlock` adds today's morning, midday and evening messages through the port `DailyMessagesSource` (implemented by `feature/proactive/DailyMessagesService`, optional bean). Test: `BoopChannelChatIT`.
+
 > **2026-12-28 — new patterns are searched twice a week (`mezo-r36n9.576`, decision #338; no schema or API change).** On PRO the costly step of `ReflectionJob` (`propose`: idea, critique, revision) runs only on `mezo.credit.tiers.PRO.night-search-days` = Thursday and Sunday, or on a bought night. Signals, chat day, evaluation and effects still run every night (`night-upkeep-days`; absent = the search nights, so PLUS keeps its Sunday-only pass).
 > - **No day is lost:** the search reads the text signals of the last `reflection.propose.signal-days` (4) finished days, each line dated, under „AZ UTÓBBI NAPOK JELZÉSEI” (before: only yesterday's); a day with paused learning stays out.
 > - **A bought night is the next dawn's run:** `CreditGate` looks for the NIGHT_SEARCH extra on the day before, because the job runs at 03:40 and the app sells „Ma éjjel lesz egy plusz”.
