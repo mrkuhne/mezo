@@ -15,7 +15,7 @@ public enum PCWoven {
     /// The mark's own number of bands.
     public static let whole = 5
     /// More things than this no longer read as separate bands: the ring is cut like the mark instead.
-    public static let mostCounted = 8
+    public static let mostCounted = 10
 
     /// How many bands a measure has: one for each thing when it counts a few, else the mark's five.
     public static func count(parts: Int?) -> Int {
@@ -31,6 +31,11 @@ public enum PCWoven {
     /// The part of the bands a value has reached.
     static func reached(_ bands: [PCWovenBand], _ shown: Double) -> [PCWovenBand] {
         bands.compactMap { $0.from < shown - 0.0005 ? PCWovenBand(from: $0.from, to: min($0.to, shown), color: $0.color) : nil }
+    }
+
+    /// The furthest an unfinished ring goes, its round ends included.
+    static func mostOpen(line: CGFloat, radius: CGFloat) -> Double {
+        radius > 0 ? max(0, 1 - Double(line * 1.25 / (2 * .pi * radius))) : 1
     }
 
     /// The mark's five area colours, for what belongs to the whole day or to Atlas itself.
@@ -55,10 +60,11 @@ public struct PCWovenRing: View, Animatable {
 
     public var body: some View {
         Canvas { ctx, size in
-            let list = PCWoven.reached(bands, shown)
-            guard let last = list.last else { return }
             let s = min(size.width, size.height), c = CGPoint(x: size.width / 2, y: size.height / 2), r = (s - line) / 2
             let closed = shown >= 0.999
+            // only a full measure closes the ring: just below it the two round ends keep a sliver of groove between them
+            let list = PCWoven.reached(bands, closed ? 1 : min(shown, PCWoven.mostOpen(line: line, radius: r)))
+            guard let last = list.last else { return }
             var ring = Path(ellipseIn: CGRect(x: c.x - s / 2, y: c.y - s / 2, width: s, height: s))
             ring.addEllipse(in: CGRect(x: c.x - s / 2 + line, y: c.y - s / 2 + line, width: s - 2 * line, height: s - 2 * line))
             ctx.clip(to: ring, style: FillStyle(eoFill: true))

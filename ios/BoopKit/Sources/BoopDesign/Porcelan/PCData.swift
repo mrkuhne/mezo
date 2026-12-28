@@ -31,7 +31,11 @@ public struct PCDial: View {
         self.valueText = valueText; self.unit = unit; self.over = over; self.parts = parts; self.accessibilityName = accessibilityName
     }
 
-    private var line: CGFloat { Swift.max(8, size * 0.145) }
+    /// The ring itself: a target band stands outside it, in the frame's edge.
+    private var ring: CGFloat { band == nil ? size : size - 2 * Self.bandRoom }
+    /// What a target band takes on each side; a dial without one beside it adds this much padding to match.
+    public static let bandRoom: CGFloat = 7
+    private var line: CGFloat { Swift.max(8, ring * 0.145) }
     private var bands: [PCWovenBand] {
         // SPIKE: -pcRing hue (default) | areas
         let all = hue == .action || UserDefaults.standard.string(forKey: "pcRing") == "areas"
@@ -63,19 +67,19 @@ public struct PCDial: View {
             // the reading
             VStack(spacing: -2) {
                 Text(value == nil ? "–" : (valueText ?? "\(Int((value ?? 0).rounded()))"))
-                    .font(PCFont.number(size * 0.28, .semibold, relativeTo: .title))
+                    .font(PCFont.number(ring * 0.28, .semibold, relativeTo: .title))
                     .foregroundStyle(value == nil ? PC.ink3 : PC.ink)
                     .contentTransition(.numericText())
-                    .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: size * 0.72)
+                    .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: ring * 0.66)
                 if let unit, value != nil {
-                    Text(unit).font(.system(size: Swift.max(10, size * 0.10), weight: .semibold, design: .rounded))
+                    Text(unit).font(.system(size: Swift.max(10, ring * 0.10), weight: .semibold, design: .rounded))
                         .foregroundStyle(PC.ink3)
                 }
             }
             // small dials (a tile's corner) keep room for two digits
-            .padding(Swift.min(line + 4, size * 0.16))
+            .padding(Swift.min(line + 4, ring * 0.16))
         }
-        .padding(line / 2 + (band == nil ? 0 : 7))
+        .padding(line / 2 + (band == nil ? 0 : Self.bandRoom))
         .frame(width: size, height: size)
         .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.86), value: shown)
         .animation(reduceMotion ? nil : PCMotion.component, value: valueText)
