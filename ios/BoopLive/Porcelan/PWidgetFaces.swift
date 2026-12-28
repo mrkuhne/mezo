@@ -175,7 +175,7 @@ struct PDayFace: View {
                 Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(PC.onAction)
             } else {
                 PCRaised(radius: 14)
-                Circle().strokeBorder(PC.shade(0.14), lineWidth: 1)   // an empty tick must read as one on the pale ground
+                Circle().strokeBorder(PC.ink.opacity(0.4), lineWidth: 1)   // an empty tick must read as one on the dark ground
             }
         }
         .frame(width: 28, height: 28)
