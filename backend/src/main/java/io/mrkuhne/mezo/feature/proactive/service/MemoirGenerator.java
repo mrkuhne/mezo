@@ -30,6 +30,7 @@ import io.mrkuhne.mezo.feature.proactive.repository.PredictionRepository;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.ExerciseRecordService;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import java.time.Instant;
@@ -152,6 +153,7 @@ public class MemoirGenerator {
     private final WeeklyReviewContextSources contextSources;
     private final KnowledgeFactService knowledgeFactService;
     private final CompanionLlm companionLlm;
+    private final LoggedMovements loggedMovements;
     private final LlmCallContextHolder llmCallContextHolder;
     private final ObjectMapper objectMapper;
     private final AppNotificationEmitter appNotificationEmitter;
@@ -275,6 +277,10 @@ public class MemoirGenerator {
             }
         }
 
+        String movements = loggedMovements.days(userId, weekStart, weekEnd);
+        if (!movements.isEmpty()) {
+            payload.append("\nELVÉGZETT SPORT ÉS MOZGÁS:\n").append(movements);
+        }
         appendWeekPrs(payload, candidates, userId, weekStart, weekEnd);
         appendWorkoutNotes(payload, candidates, userId, weekStart, weekEnd);
 

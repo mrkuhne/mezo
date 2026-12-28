@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.api.dto.FuelDayResponse;
 import io.mrkuhne.mezo.api.dto.IntentionFocusResponse;
 import io.mrkuhne.mezo.api.dto.MacroSet;
@@ -24,6 +25,7 @@ import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.goal.repository.GoalRepository;
 import io.mrkuhne.mezo.feature.intention.service.IntentionService;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.feature.train.service.SportService;
 import io.mrkuhne.mezo.feature.train.service.SportSlotSkipService;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
@@ -116,6 +118,8 @@ public class BoopDayContext {
     // voltam edzeni”) — read-only, like the rest of the block
     private final WorkoutSessionRepository workoutSessions;
     private final SportSessionRepository sportSessions;
+    private final RunSessionLogRepository runLogs;
+    private final LoggedMovements loggedMovements;
     private final WeightLogRepository weightLogs;
     private final MealRepository meals;
 
@@ -146,8 +150,7 @@ public class BoopDayContext {
         }
         for (SportSessionEntity s : sportSessions.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(owner, from,
                 date.minusDays(1))) {
-            String line = sportLabel(s.getSport(), null) + (s.getDurationMin() == null ? "" : " " + s.getDurationMin() + " perc");
-            byDay.computeIfAbsent(s.getDate(), k -> new ArrayList<>()).add(line);
+            byDay.computeIfAbsent(s.getDate(), k -> new ArrayList<>()).add(LoggedMovements.line(s));
         }
         b.append("Edzés és sport az előző ").append(RECENT_DAYS).append(" napban: ");
         List<String> days = new ArrayList<>();
@@ -186,6 +189,16 @@ public class BoopDayContext {
             .append(last.isEmpty() ? "nincs az elmúlt " + LAST_VALUE_MAX_DAYS + " napból" : String.join("; ", last))
             .append(".\n");
         return b.toString();
+    }
+
+    /** What he did today: the finished gym sessions, then the logged runs, sport and movement. */
+    private List<String> doneToday(UUID owner, LocalDate date) {
+        List<String> done = new ArrayList<>();
+        workoutSessions.findDoneInstancesBetween(owner, date, date).forEach(w -> done.add(gymLine(w)));
+        runLogs.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(owner, date).stream()
+            .filter(r -> date.equals(r.getDate())).forEach(r -> done.add("futás"));
+        done.addAll(loggedMovements.day(owner, date));
+        return done;
     }
 
     private String gymLine(WorkoutSessionEntity w) {
@@ -248,6 +261,7 @@ public class BoopDayContext {
                            Integer restingHr, Double restingUsual, Integer hrvMs, Double hrvUsual, Integer steps,
                            List<CheckIn> checkIns, List<String> goals,
                            List<Session> today, List<Session> upcomingToday, List<Session> tomorrow,
+                           List<String> movements,
                            int mealCount, int kcalEaten, int kcalTarget, int proteinEaten, int proteinTarget,
                            List<CalendarBlock> calendarRemaining, int calendarAllDay,
                            LocalTime bedtimeTarget, WeightGoal weightGoal) {}
@@ -308,6 +322,7 @@ public class BoopDayContext {
             todayMetric == null ? null : todayMetric.getSteps(),
             checkIns(owner, date), goals(owner, date),
             today, upcoming, sessions(owner, date.plusDays(1)),
+            doneToday(owner, date),
             fuel.getMeals() == null ? 0 : fuel.getMeals().size(),
             DayFigures.roundOrZero(consumed == null ? null : consumed.getKcal()),
             DayFigures.roundOrZero(targets == null ? null : targets.getKcal()),
@@ -366,6 +381,8 @@ public class BoopDayContext {
 
         b.append("Edzés ma: ").append(sessionsLine(d.today()))
             .append(". Holnap: ").append(sessionsLine(d.tomorrow())).append(".\n");
+        b.append("Elvégzett edzés, sport és mozgás ma: ")
+            .append(d.movements().isEmpty() ? "nincs beírva" : String.join("; ", d.movements())).append(".\n");
 
         b.append("Étkezés eddig: ").append(d.mealCount()).append(" étkezés, ").append(grouped(d.kcalEaten())).append(" kcal");
         if (d.kcalTarget() > 0) {

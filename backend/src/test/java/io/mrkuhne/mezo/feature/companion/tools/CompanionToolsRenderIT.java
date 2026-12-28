@@ -409,7 +409,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         String out = trainTools.getTrainingLog("sport", 7, ctx(owner));
 
         assertThat(out).startsWith("Sportalkalmak (utolsó 7 nap):")
-                .contains(LocalDate.now().minusDays(1) + ": volleyball 60 perc, RPE 6.5, 5 szett");
+                .contains(LocalDate.now().minusDays(1) + ": röplabda 60 perc, intenzitás 6,5/10, 5 szett");
         assertThat(audit.toRefsEnvelope().refs())
                 .containsExactly(new RefsEnvelope.Ref("Sport", LocalDate.now().minusDays(1).toString()));
     }
@@ -468,7 +468,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         trainPopulator.createSportSession(owner, LocalDate.now().minusDays(1), "running", null, null, "5.5");
 
         assertThat(trainTools.getTrainingLog("sport", 7, ctx(owner)))
-                .contains(LocalDate.now().minusDays(1) + ": running 60 perc").contains("ne számold kétszer");
+                .contains(LocalDate.now().minusDays(1) + ": futás 60 perc").contains("ne számold kétszer");
     }
 
     @Test

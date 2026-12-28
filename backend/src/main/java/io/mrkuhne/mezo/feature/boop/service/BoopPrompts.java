@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.boop.service;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Conflict;
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
@@ -155,7 +156,10 @@ final class BoopPrompts {
             return NO_DATA;
         }
         int minutes = d.yesterdayLoad().minutes();
-        return minutes <= 0 ? "nincs rögzített edzés" : minutes + " perc edzés";
+        if (minutes <= 0) {
+            return d.movements().yesterday().isEmpty() ? "nincs rögzített edzés" : "nem volt edzésnek számító mozgás";
+        }
+        return minutes + (d.movements().yesterday().isEmpty() ? " perc edzés" : " perc edzés összesen, a sporttal együtt");
     }
 
     String context(BoopDay d, Scores s, LocalTime now, Conflict conflict) {
@@ -214,6 +218,22 @@ final class BoopPrompts {
                 + (session.done() ? " (megvolt" + (session.doneMinutes() == null ? "" : ", " + session.doneMinutes()
                     + " perc") + ")" : ""))
             .append('\n');
+        // a sport done by a log stands below with its details; one only the watch saw is told here
+        String planned = d.sport().stream()
+            .filter(sp -> !sp.done() || d.movements().today().stream()
+                .noneMatch(m -> m.startsWith(SportKindNames.of(sp.sport()))))
+            .map(sp -> SportKindNames.of(sp.sport()) + (sp.time() == null ? "" : " " + RuleVerdicts.hhmm(sp.time()))
+                + (sp.done() ? " (megvolt)" : ""))
+            .collect(Collectors.joining(", "));
+        if (!planned.isEmpty()) {
+            b.append("[Sport] ma tervezett: ").append(planned).append('\n');
+        }
+        if (!d.movements().today().isEmpty()) {
+            b.append("[Elvégzett mozgás ma] ").append(String.join("; ", d.movements().today())).append('\n');
+        }
+        if (!d.movements().yesterday().isEmpty()) {
+            b.append("[Elvégzett mozgás tegnap] ").append(String.join("; ", d.movements().yesterday())).append('\n');
+        }
         b.append("[Naptár] ").append(calendar(d)).append('\n');
         if (conflict != null) {
             b.append("[Ütközés] ").append(conflict.text()).append('\n');

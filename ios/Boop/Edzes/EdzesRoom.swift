@@ -268,6 +268,14 @@ struct EdzesRoom: View {
                 await loadWeek(); await morning?.load(date: Date()); await loadBoopWorkout()
             }
         }
+        // A logged sport reached the server (`mezo-r36n9.581`): the muscles' rest and the calendar's marks; the week, the
+        // load and the body are the sport store's (RootView).
+        .onChange(of: ritmus?.sportSavedTick) {
+            Task {
+                if let plan, let r = try? await plan.sportRecovery() { fulRecovery = r }
+                await loadMovementDays()
+            }
+        }
         .sheet(isPresented: $showOtherDays) {
             OtherDaySheet(choices: otherDays, hue: hue) { id in
                 showOtherDays = false

@@ -223,8 +223,8 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
     /**
      * mezo-b6zt sibling: sport intensity is 1..10 (the DB's own {@code ck_sport_session_intensity}),
      * and "/5" halved its ceiling in the day's PERSISTED narrative — where later prompts read it
-     * back as history, so the false figure outlived the message. The populator's default intensity
-     * is 7, impossible on the old denominator.
+     * back as history, so the false figure outlived the message. The populator's default effort
+     * is 6.8, impossible on the old denominator.
      */
     @Test
     void testGenerate_shouldWriteSportIntensityAgainstTen_whenRatedAboveFive() {
@@ -233,8 +233,19 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
 
         String narrative = dailySummaryService.generate(owner, DAY).getNarrative();
 
-        assertThat(narrative).contains("intenzitás 7/" + ToolText.RATING_MAX)
-                .doesNotContain("intenzitás 7/5");
+        assertThat(narrative).contains("intenzitás 6,8/" + ToolText.RATING_MAX)
+                .doesNotContain("/5");
+    }
+
+    /** mezo-r36n9.581: the change stamp keeps its older short form, so the new wording rewrites no stored sport day. */
+    @Test
+    void testInputDigest_shouldKeepItsForm_forASportDay() {
+        UUID owner = userPopulator.createUser().getId();
+        trainPopulator.createSportSession(owner, DAY);
+
+        assertThat(dailySummaryService.inputDigest(owner, DAY))
+                .isEqualTo(io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(
+                        "Dátum: " + DAY + "\nSport: volleyball, 90 perc, intenzitás 7/10"));
     }
 
     /** An unrated sport session omits the fragment entirely (the column is nullable). */

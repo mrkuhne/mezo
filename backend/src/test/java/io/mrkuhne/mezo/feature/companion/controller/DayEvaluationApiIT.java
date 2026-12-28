@@ -173,6 +173,9 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
         assertThat(thin.getReviewId()).isNull();
     }
 
+    /** The day's logged sport is in the key too (mezo-r36n9.581); this is seedDenseDay's own. */
+    private static final String MOVEMENTS = "\nmovements|röplabda 18:15, 90 perc, intenzitás 6,8/10";
+
     /** Mirrors {@code DayReviewService#inputsHash} exactly, over the PUBLIC wire response —
      *  dimension order and fact order are preserved end to end, so this is a faithful black-box
      *  reconstruction, not a guess. The {@code prompt|<version>} prefix mirrors
@@ -190,6 +193,7 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
             }
         }
         sb.append("base|").append(response.getBase() == null ? "" : response.getBase());
+        sb.append(MOVEMENTS);
         byte[] digest = MessageDigest.getInstance("SHA-256")
             .digest(sb.toString().getBytes(StandardCharsets.UTF_8));
         StringBuilder hex = new StringBuilder(digest.length * 2);

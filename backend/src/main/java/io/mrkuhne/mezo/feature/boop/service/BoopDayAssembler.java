@@ -28,6 +28,7 @@ import io.mrkuhne.mezo.feature.nutrition.service.dayplan.WindowState;
 import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.feature.train.service.LoggedSession;
 import io.mrkuhne.mezo.feature.train.service.LoggedSessionReadPort;
 import io.mrkuhne.mezo.feature.train.service.RecoveryPeriodService;
@@ -123,6 +124,7 @@ public class BoopDayAssembler {
     private final EffectivePlanService effectivePlan;
     /** Boop Sport S1 (mezo-r36n9.201): the one resolver of the day's sport (slots + events − skips, log = done). */
     private final WorkoutWindowQueryService workoutWindows;
+    private final LoggedMovements loggedMovements;
 
     public BoopDay assemble(UUID user, LocalDate date) {
         ZoneId zone = ZoneId.of(wearableProperties.zone());
@@ -213,7 +215,8 @@ public class BoopDayAssembler {
             training.sport(),
             loadItems(loads, date),
             loadHistory(loads, metricByDate, date),
-            regen);
+            regen,
+            new BoopDay.Movements(loggedMovements.day(user, date), loggedMovements.day(user, date.minusDays(1))));
     }
 
     // ------------------------------------------------------------------ sleep

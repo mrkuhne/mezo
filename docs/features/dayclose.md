@@ -31,6 +31,8 @@ related: [boop-ios, ritual, intention, journal, companion, today]
 
 # Day close — the Boop evening close record — Feature Documentation
 
+> **2026-12-28 — The evening and check-in sentences know the logged movements (`mezo-r36n9.581`).** `dayPrompt` gets the day's movements, `checkInPrompt` only those already over at the slot (`LoggedMovements.dayUntil`). They are in the prompt and so in the hash: a movement logged later asks for a new sentence; a day without one keeps its stored one.
+
 > **Change 2026-12-14 (`mezo-r36n9.476`):** the supplement tick sender in `RitmusClient` treats the new `FoodFetchError.needsCredit` like a rejection (400); nothing else changed here.
 
 > **2026-12-09 — reviewed after Boop chat slice 1 (`mezo-r36n9.18`, no dayclose change).** `RitmusClient`'s outbox sender for `chatQuestion` now creates a titled thread when the payload has a `title` and sends the answer `mode`; the day-close path is untouched.

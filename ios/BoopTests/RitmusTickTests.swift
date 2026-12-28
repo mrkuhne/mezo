@@ -68,4 +68,22 @@ struct RitmusTickTests {
         env.retire()
         try? FileManager.default.removeItem(at: root)
     }
+
+    /// A logged sport shows on Ma, Napló, Edzés and Étel once the server has it (`mezo-r36n9.581`): only the delivery
+    /// bumps the tick those pages re-read on, never the queueing.
+    @MainActor @Test func deliveredSportLogBumpsTheSportSavedTick() async throws {
+        let sender = KeepingSender()
+        let at = Date(timeIntervalSince1970: 1_795_089_600)
+        let env = RitmusEnvironment(ledgerDirectory: root.appendingPathComponent("ledger"),
+                                    outboxDirectory: root.appendingPathComponent("outbox"),
+                                    sender: sender, line: { _, _ in "" }, snapshot: { _ in CheckInSnapshotValue() }, plans: nil,
+                                    clock: { at }, calendar: .current)
+        #expect(env.sportSavedTick == 0)
+        try await env.captureSport(SportSessionPayload(sport: "skiing", date: "2026-11-18", time: "12:25", durationMinutes: 70, rpe: 6))
+        for _ in 0..<30 where env.sportSavedTick == 0 { try await Task.sleep(for: .milliseconds(100)) }
+        #expect(await sender.sent.map(\.kind) == [.sportSession])
+        #expect(env.sportSavedTick == 1)
+        env.retire()
+        try? FileManager.default.removeItem(at: root)
+    }
 }

@@ -1343,9 +1343,13 @@ struct EtelRoom: View {
             }
         }
         .task(id: ritmus?.mealDraftsTick) { await store.refreshPending(ritmus?.food) }
-        // A meal from the global „+" (the shell's composer, not this room's): read the day again (`mezo-r36n9.239`).
-        .onChange(of: ritmus?.shellMealTick) { Task { await reload() } }
+        // A meal from the global „+" (the shell's composer, not this room's), or a logged sport that reached the server
+        // and raised the day's goal: read the day again (`mezo-r36n9.239`, `.581`).
+        .onChange(of: outsideTick) { Task { await reload() } }
     }
+
+    /// Moves when something outside this room changed its day.
+    private var outsideTick: Int { (ritmus?.shellMealTick ?? 0) + (ritmus?.sportSavedTick ?? 0) }
 
     // MARK: Deleting a meal (mezo-r36n9.184)
 

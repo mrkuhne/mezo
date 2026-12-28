@@ -101,6 +101,8 @@ related: [companion, proactive, insights, me, _platform-api-backend]
 
 # Karakter (user character dossier) — Feature Documentation
 
+> **2026-12-28 — Sport names in the edition (`mezo-r36n9.581`).** `EditionCandidateCollector` names a sport in Hungarian (`SportKindNames`), not by its stored kind.
+
 > **Change 2026-12-14 (paid tiers + credit, `mezo-r36n9.458`):** councils, conferences, observations, monthly runs and the Szakértők daily job run through `forEachUserAllowed(COUNCIL)` (Plus Wed+Sun, Pro daily, a bought extra opens one day); the feed's premium check is gone. See [credit](credit.md).
 
 > **2026-11-19 — reviewed after Boop Pénz L4 (`mezo-r36n9.102`, no dossier change).** A new changelog script (`202611191400_mezo-r36n9.102_penz.sql`, nine `penz_*` tables) landed in the shared script folder; no Karakter table, detector or signal reads money yet.

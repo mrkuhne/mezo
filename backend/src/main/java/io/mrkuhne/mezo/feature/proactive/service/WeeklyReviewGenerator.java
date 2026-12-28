@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
@@ -136,6 +137,7 @@ public class WeeklyReviewGenerator {
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
     private final MeWeekService meWeekService;
+    private final LoggedMovements loggedMovements;
     private final PatternEventRepository patternEventRepository;
     private final PatternRepository patternRepository;
     private final KnowledgeFactRepository knowledgeFactRepository;
@@ -288,6 +290,11 @@ public class WeeklyReviewGenerator {
             String line = MeWeekService.renderDayLine(day);
             payload.append(line).append('\n');
             weekFacts.append(line).append('\n');
+        }
+        String movements = loggedMovements.days(userId, weekStart, weekEnd);
+        if (!movements.isEmpty()) {
+            payload.append("\nELVÉGZETT SPORT ÉS MOZGÁS:\n").append(movements);
+            weekFacts.append(movements);
         }
 
         Instant since = WeeklyReviewWeekWindow.since(weekStart);

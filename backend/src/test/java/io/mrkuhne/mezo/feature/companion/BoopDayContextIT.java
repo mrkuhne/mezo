@@ -97,7 +97,7 @@ class BoopDayContextIT extends AbstractIntegrationTest {
 
         assertThat(recent).contains("[Elmúlt napok — Boop látja]")
             .contains("tegnap (nov. 11.): Pull nap 62 perc")
-            .contains("tegnapelőtt (nov. 10.): Röpi 90 perc")
+            .contains("tegnapelőtt (nov. 10.): röplabda 18:15, 90 perc")
             .contains("nov. 9. (hétfő): nem volt")
             .contains("alvás tegnapelőtt (nov. 10.) éjjel 7ó 30p")
             .contains("súly 82,4 kg, tegnap (nov. 11.)")
@@ -353,5 +353,17 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     /** 0=Hét .. 6=Vas (schedule-slot convention). */
     private static int dow(LocalDate day) {
         return day.getDayOfWeek().getValue() - 1;
+    }
+
+    /** mezo-r36n9.581: a finished workout is told as done, never „nincs beírva” beside it. */
+    @Test
+    void testRender_shouldTellTodaysFinishedWorkoutAsDone() {
+        UUID owner = databasePopulator.populateUser("boop-day-done@test.local");
+        var meso = train.createMesocycle(owner, "Blokk", "active");
+        var template = train.createWorkoutSession(owner, meso.getId(), "Pull nap", "upper", 0, "planned");
+        train.createWorkoutInstance(owner, template, DAY, "completed");
+
+        assertThat(context.render(context.assemble(owner, DAY, NOON)))
+            .contains("Elvégzett edzés, sport és mozgás ma: Pull nap");
     }
 }

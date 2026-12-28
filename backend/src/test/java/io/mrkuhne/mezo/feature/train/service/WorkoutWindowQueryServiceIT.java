@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.train.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
 
 import io.mrkuhne.mezo.feature.auth.OwnerProperties;
 import io.mrkuhne.mezo.feature.biometrics.profile.entity.BiometricProfileEntity;
@@ -913,6 +914,64 @@ class WorkoutWindowQueryServiceIT extends AbstractIntegrationTest {
 
         withKcal(train.createSportSession(owner, day, "walking", null, null, "3"), 180);
         assertThat(service.movementOn(owner, day).movementKcal()).isZero();
+    }
+
+    // --- another sport (mezo-r36n9.581): it stands for the plan only when it was played around the plan's time ---
+
+    @Test
+    void testWindowsFor_shouldKeepTheEveningPlanOpen_whenAnotherSportWasLoggedHoursEarlier() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        train.createScheduleSlot(owner, 2, "18:00", 120, "training");
+        withKcal(at(train.createSportSession(owner, wed, "skiing", null, null, "6"), "12:25"), 500);
+
+        assertThat(service.windowsFor(owner, wed)).extracting(WorkoutWindowQueryService.Window::label,
+                WorkoutWindowQueryService.Window::done)
+            .containsExactlyInAnyOrder(tuple("skiing", true), tuple("volleyball", false));
+        WorkoutWindowQueryService.DayMovement m = service.movementOn(owner, wed);
+        assertThat(m.plannedDone()).isFalse();
+        assertThat(m.extraKcal()).isEqualTo(500);   // on top of the week's plan: it raises the day's food target
+        assertThat(m.plannedKcal()).isZero();
+    }
+
+    @Test
+    void testWindowsFor_shouldFulfilThePlan_whenAnotherSportWasPlayedAroundItsTime() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        train.createScheduleSlot(owner, 2, "18:00", 90, "training");
+        withKcal(at(train.createSportSession(owner, wed, "running", null, null, "6"), "19:30"), 400);
+
+        assertThat(service.windowsFor(owner, wed)).singleElement().satisfies(w -> assertThat(w.done()).isTrue());
+        assertThat(service.movementOn(owner, wed).plannedDone()).isTrue();
+    }
+
+    @Test
+    void testWindowsFor_shouldFulfilThePlan_whenTheSameSportWasPlayedHoursAway() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        train.createScheduleSlot(owner, 2, "18:00", 90, "training");
+        at(train.createSportSession(owner, wed), "10:00");
+
+        assertThat(service.windowsFor(owner, wed)).singleElement().satisfies(w -> assertThat(w.done()).isTrue());
+    }
+
+    @Test
+    void testWindowsFor_shouldLeaveThePlanToItsOwnSport_whenAnotherWasPlayedJustBefore() {
+        UUID owner = owner();
+        LocalDate wed = LocalDate.of(2026, 6, 24);
+        train.createScheduleSlot(owner, 2, "18:00", 90, "training");
+        withKcal(at(train.createSportSession(owner, wed, "skiing", null, null, "6"), "16:30"), 500);
+        withKcal(at(train.createSportSession(owner, wed), "18:15"), 700);
+
+        assertThat(service.windowsFor(owner, wed)).hasSize(2).allMatch(WorkoutWindowQueryService.Window::done);
+        WorkoutWindowQueryService.DayMovement m = service.movementOn(owner, wed);
+        assertThat(m.plannedKcal()).isEqualTo(700);
+        assertThat(m.extraKcal()).isEqualTo(500);
+    }
+
+    private SportSessionEntity at(SportSessionEntity s, String time) {
+        s.setTime(time);
+        return sportSessionRepository.saveAndFlush(s);
     }
 
     private void withKcal(SportSessionEntity s, int kcal) {

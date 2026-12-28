@@ -61,6 +61,8 @@ struct PNaploPage: View {
         .onChange(of: chrome?.day) { syncFromChrome() }
         .onChange(of: scenePhase) { _, p in if p == .active { Task { await refresh() } } }
         .onChange(of: env?.mealDraftsTick) { Task { await loadFood() } }
+        // a logged sport reached the server: a past day's brief again, and the food goal it raised (`mezo-r36n9.581`)
+        .onChange(of: env?.sportSavedTick) { Task { await loadFood(); await loadPastBrief() } }
         // no `.animation(value: selected)` here: it would morph every text and icon of the page while the week's seat slides
         .fullScreenCover(item: $catchUpCover) { c in
             Group {
@@ -171,7 +173,7 @@ struct PNaploPage: View {
     private func loadPastBrief() async {
         guard let env, let morning, let d = selected, d != env.today else { return }
         let b = try? await morning.brief(for: d)
-        if selected == d { pastBrief = b }
+        if selected == d, let b { pastBrief = b }   // a failed re-read keeps the day on screen
     }
 
     // MARK: - Placeholder
@@ -231,18 +233,19 @@ struct PNaploPage: View {
 
         if let aHeted { PNaploHetedDoor(store: aHeted, onOpen: onHeted) }   // right under the day's check-ins
 
-        manualRows(env, day: d, isToday: isToday)
+        manualRows(env, day: d, isToday: isToday, brief: brief?.date == d ? brief : nil)
 
         autoRows(env, day: d, brief: brief?.date == d ? brief : nil)
     }
 
     // MARK: - Manual rows
 
-    @ViewBuilder private func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool) -> some View {
+    @ViewBuilder private func manualRows(_ env: RitmusEnvironment, day d: String, isToday: Bool, brief: Brief?) -> some View {
         let _ = env.marksTick   // redraw on every tap and server read
         let counts = env.dayMarks.counts(day: d)
         let water = etel.day.map { (ml: Int($0.consumed.water.rounded()), target: Int($0.targets.water.rounded())) }
         let canWrite = NaploPage.markWritable(d, today: env.today)
+        let sports = NaploNumbers.sportNames(brief?.day.sport ?? []).joined(separator: ", ")
 
         PCTray {
             PNaploRow(symbol: "drop.fill", hue: .fat, title: "Víz",
@@ -274,10 +277,10 @@ struct PNaploPage: View {
             }
             PCRule(inset: 66)
             Button { openPick(.quick(.sport)) } label: {
-                PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport", value: nil, opens: true)
+                PNaploRow(symbol: "figure.run", hue: .recovery, title: "Sport", value: sports.isEmpty ? nil : sports, opens: true)
             }
             .buttonStyle(PCPress())
-            .accessibilityLabel("Sport rögzítése")
+            .accessibilityLabel(sports.isEmpty ? "Sport rögzítése" : "Sport: \(sports). Újabb sport rögzítése")
         }
         if let markNote {
             Text(markNote).font(PCFont.footnote).foregroundStyle(PC.ink3)

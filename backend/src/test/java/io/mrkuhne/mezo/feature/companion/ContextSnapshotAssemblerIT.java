@@ -574,7 +574,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String snapshot = assembler.render(owner, today);
 
         assertThat(snapshot).contains(
-            "Ma eddig naplózva: gym: elvégezve; sport: 1 alkalom; futás: 0 alkalom");
+            "Ma eddig naplózva: gym: elvégezve; sport: 1 alkalom (röplabda 18:15, 90 perc, intenzitás 6,8/10); futás: 0 alkalom");
     }
 
     @Test

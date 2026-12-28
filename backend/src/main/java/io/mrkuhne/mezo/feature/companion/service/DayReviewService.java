@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
@@ -208,6 +209,7 @@ public class DayReviewService {
     private final ObjectProvider<DayReviewLlm> llm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
+    private final LoggedMovements loggedMovements;
     /** mezo-r36n9.458: the tier gate — Free gets the numbers only; setter-injected (null = no gate). */
     private io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
 
@@ -371,7 +373,8 @@ public class DayReviewService {
     private ProseResult prose(UUID userId, LocalDate date, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, DayInputs inputs) {
         try {
-            String hash = inputsHash(evaluation);
+            List<String> movements = loggedMovements.day(userId, date);
+            String hash = inputsHash(evaluation, movements);
             Optional<DayReviewEntity> cached =
                 dayReviewRepository.findByCreatedByAndDate(userId, date);
             if (cached.isPresent() && hash.equals(cached.get().getInputsHash())) {
@@ -388,7 +391,7 @@ public class DayReviewService {
             }
             boolean claude = port.claudeAnswers();
             String userMessage = userMessage(date, evaluation, signals, inputs,
-                sleepTarget.targetMinutes(userId), claude);
+                sleepTarget.targetMinutes(userId), claude, movements);
             String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("day_review", "narrate", "day", null),
                 () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
@@ -419,13 +422,17 @@ public class DayReviewService {
      * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call), the exact
      * sleep length behind the rounded tile, and his sleep goal (a changed goal does not rewrite past days).
      *
+     * <p>The day's logged sport and movement is in the key too, only when there is any (mezo-r36n9.581): a session
+     * logged days later rewrites that day's words, and a day without one keeps its stored text.
+     *
      * <p>The key also carries {@link #PROMPT_VERSION} (mezo-yjzhw.2): the prompt's wording is not
      * itself hashed, so a voice change alone would otherwise leave every existing key untouched and
      * keep serving the old-voice prose forever. Folding the version in moves every key exactly once
      * per wording change, and each stale row regenerates lazily on its next read.
      */
-    static String inputsHash(DayEvaluation evaluation) throws NoSuchAlgorithmException {
-        return sha256Hex("prompt|" + PROMPT_VERSION + "\n" + hashBody(evaluation));
+    static String inputsHash(DayEvaluation evaluation, List<String> movements) throws NoSuchAlgorithmException {
+        return sha256Hex("prompt|" + PROMPT_VERSION + "\n" + hashBody(evaluation)
+            + (movements.isEmpty() ? "" : "\nmovements|" + String.join("|", movements)));
     }
 
     /** Test-only: the pre-v2 key (no prompt version) — proves the voice change invalidates the
@@ -470,7 +477,8 @@ public class DayReviewService {
      * here only (mezo-r36n9.573: "étkezés időben: 0%" and "napok: 7 / 7" were misread); the app shows them untouched.
      */
     private static String userMessage(LocalDate date, DayEvaluation evaluation,
-        List<DayReviewJson.ContextSignal> signals, DayInputs inputs, int targetMin, boolean claude) {
+        List<DayReviewJson.ContextSignal> signals, DayInputs inputs, int targetMin, boolean claude,
+        List<String> movements) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(date).append(" (")
             .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
@@ -499,6 +507,10 @@ public class DayReviewService {
                     }
                 }
             }
+        }
+        if (!movements.isEmpty()) {
+            sb.append("\nElvégzett sport és mozgás ezen a napon (ezek lehetnek ugyanazok az alkalmak, mint a fenti edzések, ne add össze őket):\n");
+            movements.forEach(m -> sb.append("- ").append(m).append('\n'));
         }
         sb.append("\nNem pontozott kontextus-jelek (determinisztikus, NE találj ki továbbiakat):\n");
         if (signals.isEmpty()) {

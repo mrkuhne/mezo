@@ -205,8 +205,8 @@ public class WorkoutWindowQueryService {
      * The date's sport windows. A LOGGED session is the primary source (spec §3.1): it carries the
      * clock time the sport was actually played plus its duration, and its existence IS the done
      * signal. The plan pool holds the weekday-matched recurring slots AND the date's one-off
-     * events (mezo-e1sp) alike; each session consumes the planned occurrence nearest to it in
-     * time, so on a multi-slot day only the one that was actually played reads done; the ones
+     * events (mezo-e1sp) alike; each session consumes the planned occurrence {@link #planFor}
+     * gives it, so on a multi-slot day only the one that was actually played reads done; the ones
      * left over still yield windows (pre-workout fuel looks forward at a plan) but not-done. A
      * session with no time and no matchable plan has no resolvable clock time → no window at
      * all, never a fabricated one.
@@ -215,7 +215,7 @@ public class WorkoutWindowQueryService {
      * {@code daySessions} is sorted here by clock time — {@code
      * findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc} only orders by date, not by
      * time within a date, unlike the single-date finder it replaced. That sort order is
-     * load-bearing (mezo-jcpt.6 F2): it decides which session {@link #nearestPlan} hands the
+     * load-bearing (mezo-jcpt.6 F2): it decides which session {@link #planFor} hands the
      * unmatched plan to, which in turn decides {@code done}/label per window. A null clock time
      * (nullable column; no writer sets it today, but nothing stops a legacy/seeded row) must sort
      * LAST, matching Postgres's default {@code ORDER BY time ASC} = {@code NULLS LAST} that the
@@ -228,7 +228,7 @@ public class WorkoutWindowQueryService {
         List<PlannedSport> unmatched = plannedSportPool(date, dow, sportSlots, dayEvents, skips);
         List<SportSessionEntity> sessions = byTimeNullsLast(daySessions);
         for (SportSessionEntity session : sessions) {
-            PlannedSport plan = planFor(unmatched, session);
+            PlannedSport plan = planFor(unmatched, session, sessions);
             if (plan == null && SportWorkoutKinds.isWalk(session.getSport())) {
                 continue; // an unplanned walk is not a workout (mezo-r36n9.547)
             }
@@ -323,7 +323,7 @@ public class WorkoutWindowQueryService {
      * other completed instance (custom origin, no slot that weekday, or beyond the slot count) is
      * EXTRA, estimated via {@link ActivityEnergyModel#netKcal}. Sport: the planned pool is built
      * exactly as {@link #addSportWindowsForDay} does (weekday slots minus skips, plus the date's
-     * one-off events); each session consumes the {@link #nearestPlan}; a match to a RECURRING slot is
+     * one-off events); each session consumes its {@link #planFor}; a match to a RECURRING slot is
      * planned, while a miss OR a match to a one-off event is extra at its own persisted (never
      * invented) kcal — the weekly base only sums recurring slots, so an event's energy was never
      * priced in (D2/D3). Events still consume their nearest match so they can't steal a slot. Run: the active block's prescribed
@@ -456,11 +456,11 @@ public class WorkoutWindowQueryService {
                 .netKcal("gym", null, gymMinutes(instance), restKcalPerHour.get()).orElse(0);
         }
 
-        // Sport — the same planned pool + nearest-match consumption as addSportWindowsForDay.
+        // Sport — the same planned pool + planFor consumption as addSportWindowsForDay.
         List<PlannedSport> unmatchedSport = plannedSportPool(date, dow, sportSlots, dayEvents, skips);
         long runsAsSport = 0;
         for (SportSessionEntity session : byTimeNullsLast(daySessions)) {
-            PlannedSport plan = planFor(unmatchedSport, session);
+            PlannedSport plan = planFor(unmatchedSport, session, daySessions);
             if (plan != null) {
                 unmatchedSport.remove(plan);
             }
@@ -594,17 +594,35 @@ public class WorkoutWindowQueryService {
     private record PlannedSport(String time, Integer durationMin, String sport, boolean oneOffEvent) {
     }
 
-    /** The planned occurrence closest in time to {@code time} (the first when the session carries no time). */
+    /** How far from a plan's start another sport may start and still be what was played instead of it. */
+    private static final Duration INSTEAD_SLACK = Duration.ofHours(2);
+
     /**
-     * The plan a logged session fulfils. Matching goes by clock time, not by kind — except for a walk
-     * (mezo-r36n9.547): it only fulfils a planned walk, and nothing else fulfils one.
+     * The plan a logged session fulfils: the nearest one of its own sport, whatever the hour; without one, the nearest
+     * other sport's plan it was played instead of, which means it started around that plan's time and the plan's own
+     * sport was not logged that day (mezo-r36n9.581: skiing at noon is not the evening's volleyball). A walk
+     * (mezo-r36n9.547) only fulfils a planned walk, and nothing else fulfils one.
      */
-    private static PlannedSport planFor(List<PlannedSport> pool, SportSessionEntity session) {
-        boolean walk = SportWorkoutKinds.isWalk(session.getSport());
-        return nearestPlan(pool.stream().filter(p -> SportWorkoutKinds.isWalk(p.sport()) == walk).toList(),
-            session.getTime());
+    private static PlannedSport planFor(List<PlannedSport> pool, SportSessionEntity session,
+            List<SportSessionEntity> daySessions) {
+        PlannedSport own = nearestPlan(pool.stream()
+            .filter(p -> sameSport(p.sport(), session.getSport())).toList(), session.getTime());
+        if (own != null || SportWorkoutKinds.isWalk(session.getSport())) {
+            return own;
+        }
+        return nearestPlan(pool.stream()
+            .filter(p -> !SportWorkoutKinds.isWalk(p.sport()))
+            .filter(p -> daySessions.stream().noneMatch(s -> sameSport(p.sport(), s.getSport())))
+            .filter(p -> session.getTime() == null || Duration.between(LocalTime.parse(session.getTime()),
+                LocalTime.parse(p.time())).abs().compareTo(INSTEAD_SLACK) <= 0)
+            .toList(), session.getTime());
     }
 
+    private static boolean sameSport(String a, String b) {
+        return a != null && a.equalsIgnoreCase(b);
+    }
+
+    /** The planned occurrence closest in time to {@code time} (the first when the session carries no time). */
     private static PlannedSport nearestPlan(List<PlannedSport> plans, String time) {
         if (plans.isEmpty()) {
             return null;

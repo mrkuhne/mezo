@@ -16,6 +16,8 @@ key_files:
 related: [boop-ios, companion, _platform-language, train]
 ---
 
+> **2026-12-28 — reviewed after `mezo-r36n9.581` (no capacity change).** The `boop` package's morning brief is told the logged movements ([`boop-ios.md`](boop-ios.md)).
+
 > **2026-12-28 — the model's `[Kapacitás]` line (`mezo-r36n9.573`).** `CapacityContextRenderer` words „kevés evés tegnap" as „tegnap a tervnél kevesebb étel van beírva"; an unknown calendar is said („a naptárról nincs adat"); the on-screen reason is unchanged. The `boop` package change in the same work only reshapes the morning brief's model input ([`boop-ios.md`](boop-ios.md)).
 
 > **2026-12-28 — reviewed after `mezo-r36n9.571` (skiing, the fourteenth sport kind; wording only).** The `boop.yml` `sport` description says fourteen kinds. No capacity behaviour changed.

@@ -67,7 +67,19 @@ public record BoopDay(
          *  every day present (a day nothing is known about carries no items and null movement); empty when unread. */
         List<DayLoad> loadHistory,
         /** Boop Regeneráció v2 (mezo-r36n9.288.21): what the recovery score reads beyond the day itself; never null. */
-        RegenInputs regen) {
+        RegenInputs regen,
+        /** What he logged as sport or movement, written out (mezo-r36n9.581); never null. */
+        Movements movements) {
+
+    /** The logged sport and movement of today and yesterday, one line each, walks and unplanned ones too. */
+    public record Movements(List<String> today, List<String> yesterday) {
+        public static final Movements NONE = new Movements(List.of(), List.of());
+
+        public Movements {
+            today = List.copyOf(today);
+            yesterday = List.copyOf(yesterday);
+        }
+    }
 
     /** 28 days of personal basis before the last 7 (which include today). */
     public static final int LOAD_HISTORY_DAYS = 34;
@@ -77,6 +89,22 @@ public record BoopDay(
         todayLoad = todayLoad == null ? List.of() : List.copyOf(todayLoad);
         loadHistory = loadHistory == null ? List.of() : List.copyOf(loadHistory);
         regen = regen == null ? RegenInputs.EMPTY : regen;
+        movements = movements == null ? Movements.NONE : movements;
+    }
+
+    /** Without the logged movements. */
+    public BoopDay(LocalDate date, Sleep sleep, int sleepTargetMin, LocalTime bedtimeTarget, int nightsKnown,
+                   List<Integer> deepSleepWeek, List<Integer> restingHrWeek, Double baselineRestingHr,
+                   Double baselineDeepMin, Integer restingHr, HrToday hrToday, Integer steps, Integer activeKcal,
+                   Session session, WorkoutLoad yesterdayLoad, List<Meal> meals, int kcalSoFar, int kcalTarget,
+                   int proteinG, int proteinTarget, int carbsG, int fatG, List<Checkin> checkins, Intention intention,
+                   List<Observation> observations, Calendar calendar, Weight weight, Recovery recovery,
+                   String seasonRules, List<Sport> sport, List<LoadItem> todayLoad, List<DayLoad> loadHistory,
+                   RegenInputs regen) {
+        this(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek, baselineRestingHr,
+            baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals, kcalSoFar,
+            kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar, weight,
+            recovery, seasonRules, sport, todayLoad, loadHistory, regen, Movements.NONE);
     }
 
     /** Without the recovery inputs — no earlier nights, no pulse history, no morning answers. */
@@ -153,7 +181,7 @@ public record BoopDay(
         return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
             baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
             kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
-            weight, recovery, rules == null ? "" : rules, sport, todayLoad, loadHistory, regen);
+            weight, recovery, rules == null ? "" : rules, sport, todayLoad, loadHistory, regen, movements);
     }
 
     /** The same day with the recovery inputs. */
@@ -161,7 +189,15 @@ public record BoopDay(
         return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
             baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
             kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
-            weight, recovery, seasonRules, sport, todayLoad, loadHistory, inputs);
+            weight, recovery, seasonRules, sport, todayLoad, loadHistory, inputs, movements);
+    }
+
+    /** The same day with what he logged as sport and movement. */
+    public BoopDay withMovements(Movements logged) {
+        return new BoopDay(date, sleep, sleepTargetMin, bedtimeTarget, nightsKnown, deepSleepWeek, restingHrWeek,
+            baselineRestingHr, baselineDeepMin, restingHr, hrToday, steps, activeKcal, session, yesterdayLoad, meals,
+            kcalSoFar, kcalTarget, proteinG, proteinTarget, carbsG, fatG, checkins, intention, observations, calendar,
+            weight, recovery, seasonRules, sport, todayLoad, loadHistory, regen, logged);
     }
 
     /** Number of quarter-hour busy slots covering 06:00–24:00. */
