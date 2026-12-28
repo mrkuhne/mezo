@@ -1039,6 +1039,7 @@ public class FakeCompanionLlm implements CompanionLlm {
      *  {@link #lastUserMessage}, which the next call overwrites. Same channel, same intent: no
      *  per-detail sentinel. */
     private final List<String> userMessages = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private final List<String> systemPrompts = new java.util.concurrent.CopyOnWriteArrayList<>();
     private final List<String> recoveryProposalPrompts = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     /** Scripted recovery integration tests can verify each provider request's actual cap. */
@@ -1095,6 +1096,11 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     public UUID lastAdvisorRetryActor() {
         return lastAdvisorRetryActor;
+    }
+
+    /** The instructions of the same calls as {@link #userMessages()}, in the same order. */
+    public List<String> systemPrompts() {
+        return List.copyOf(systemPrompts);
     }
 
     public List<String> userMessages() {
@@ -1210,6 +1216,7 @@ public class FakeCompanionLlm implements CompanionLlm {
         completeCallCount.incrementAndGet();
         lastUserMessage = userMessage;
         userMessages.add(userMessage);
+        systemPrompts.add(systemPrompt);
         // see lastAdvisorRetryActor's own javadoc: this IS the chain's corrective-retry call
         // whenever the joined prompt (the 6-arg default forwards turnContext joined in here)
         // carries the retry header.

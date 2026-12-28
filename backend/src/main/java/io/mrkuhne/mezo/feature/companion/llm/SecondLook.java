@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.techcore.json.ModelJson;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
@@ -43,6 +44,8 @@ final class SecondLook {
     private SecondLook() {
     }
 
+    private static final Pattern LOOKS_LIKE_JSON = Pattern.compile("^\\s*(?:```|[{\\[])|\\{\\s*\"");
+
     static String question(String systemPrompt, String userMessage, String text) {
         return "FORRÁS\n" + systemPrompt + "\n---\n" + userMessage + "\n\nSZÖVEG\n" + text;
     }
@@ -55,6 +58,9 @@ final class SecondLook {
     static String apply(String text, String answer) {
         String head = text.strip();
         JsonNode json = jsonIn(text);
+        if (json == null && LOOKS_LIKE_JSON.matcher(text).find()) {
+            return text;   // damaged JSON is the caller's to repair; a swap could only make it worse
+        }
         String out = text;
         for (JsonNode swap : ModelJson.readTree(MAPPER, answer).path("cserek")) {
             String old = swap.path("regi").asString("");

@@ -62,4 +62,14 @@ class SecondLookTest {
         assertThat(SecondLook.apply(text, swap("delta", "valtozas"))).isEqualTo(text);
         assertThat(SecondLook.apply(text, swap("2", "5"))).isEqualTo(text);
     }
+
+    /** A damaged JSON is repaired by its caller; swapping in it unguarded could lose the whole answer. */
+    @Test
+    void testApply_shouldLeaveDamagedJsonAlone() {
+        String text = "{\"summary\":\"Sok benne a cukor. Jó reggeli.\",\"code\":\"sugar\"";
+        String answer = "{\"cserek\":[{\"regi\":\"Sok benne a cukor.\",\"uj\":\"Kevés benne a \\\"cukor\\\".\"}]}";
+
+        assertThat(SecondLook.apply(text, answer)).isEqualTo(text);
+        assertThat(SecondLook.apply("```json\n" + text, answer)).isEqualTo("```json\n" + text);
+    }
 }

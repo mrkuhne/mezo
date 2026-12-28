@@ -353,7 +353,7 @@ public class DayReviewService {
         int streak = 0;
         for (LocalDate day = date; !day.isBefore(from); day = day.minusDays(1)) {
             Double hours = series.get(day);
-            if (hours == null || hours * 60 >= target) {
+            if (hours == null || Math.round(hours * 60) >= target) {
                 break;
             }
             streak++;
@@ -416,8 +416,8 @@ public class DayReviewService {
      * serving a narrative quoting the old number (review round 2, Minor).
      *
      * <p><b>What the prompt sees and the key does not (mezo-jcpt.11).</b> {@link #userMessage} is handed further
-     * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call) and the exact
-     * sleep length behind the rounded tile.
+     * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call), the exact
+     * sleep length behind the rounded tile, and his sleep goal (a changed goal does not rewrite past days).
      *
      * <p>The key also carries {@link #PROMPT_VERSION} (mezo-yjzhw.2): the prompt's wording is not
      * itself hashed, so a voice change alone would otherwise leave every existing key untouched and

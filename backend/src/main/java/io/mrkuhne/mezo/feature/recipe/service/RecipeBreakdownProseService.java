@@ -59,7 +59,7 @@ public class RecipeBreakdownProseService {
         - nova: a kalóriák feldolgozottsági eloszlása. Alig feldolgozottnak csak akkor nevezd, ha a nova nincs a JAVÍTANDÓ sorban. Ultra-feldolgozottnak csak azt nevezd, amit a FORRÁSOK nova sor felsorol.
         - plant_diversity: melyik növényi kategória van meg, melyik hozzávaló adja, és melyik hiányzik. A KATEGÓRIÁK sor
           és a hozzávalók utáni [kategória] az egyetlen forrás. Azonos kategóriájú hozzávalók EGYNEK számítanak.
-        - energy_density: kcal/100 g; alacsonyabb = laktatóbb. Hogy mennyire laktató, azt a LAKTATÓSSÁG sor mondja meg.
+        - energy_density: kcal/100 g; alacsonyabb = laktatóbb.
         - portion: egy adag kalóriája az étkezés keretéhez képest. Teljes pontnál sose írd, hogy túl nagy vagy túl kicsi.
 
         SZÁMOK

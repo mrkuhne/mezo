@@ -1453,6 +1453,10 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
                                 "• 2026-08-25 (súly 4): FELHASZNÁLÓ VÁLASZA — Kétszer úszom.",
                                 "saját becslése a biztonságra, nem mért adat: 0.50")
                         .doesNotContain("önvizsgálati", owner.toString()));
+        // the shorter instruction and the source hint are Claude's; here the measured text goes out unchanged
+        assertThat(fakeCompanionLlm.systemPrompts().stream().skip(before).toList())
+                .noneSatisfy(prompt -> assertThat(prompt).contains("témájához tartozó források"))
+                .first().asString().contains("\"self-audit\" dimenzió", "A saját önvizsgálati javaslatod");
     }
 
     @Test

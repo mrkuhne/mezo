@@ -719,7 +719,7 @@ class DayReviewServiceTest {
     void testAssemble_shouldCarryDeterministicContextSignals_intoResponseAndPrompt() {
         Map<LocalDate, Double> energy = new HashMap<>(Map.of(DAY, 6.5));
         Map<LocalDate, Double> sleepSeries = new HashMap<>(Map.of(
-            DAY, 6.0, DAY.minusDays(1), 6.5, DAY.minusDays(2), 8.0));
+            DAY, 6.0, DAY.minusDays(1), 6.5, DAY.minusDays(2), 7.995)); // the goal, stored as rounded hours
         when(metricSeriesService.series(USER, MetricKey.CHECKIN_ENERGY, DAY, DAY))
             .thenReturn(energy);
         when(metricSeriesService.series(eq(USER), eq(MetricKey.SLEEP_DURATION_H), any(), any()))
