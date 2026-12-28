@@ -132,6 +132,7 @@ class FeedGenerationServiceIT extends AbstractIntegrationTest {
 
         assertThat(fake.lastUserMessage()).contains(
                 "Üzenettípus: morning; ma: 2026-12-02, szerda (a hét még tart); tegnap: 2026-12-01, kedd");
+        assertThat(fake.lastUserMessage()).containsPattern("kedd; most: \\d\\d:\\d\\d \\(a mai terv ennél korábbi pontjai elmúltak");
         assertThat(read.toString()).contains("Mai feljegyzés").doesNotContain("[Elérhető források]");
     }
 }
