@@ -42,7 +42,7 @@ subscription for judging.
 - [x] Ledger total ≤ 70 USD Claude and ≤ 3 USD OpenAI (`eval-ledger.mjs` output). — 61.96 USD Claude, 0.62 USD OpenAI
 - [x] OpenAI/Gemini pin test green, extended to `featureStyles`. — `CompanionPropertiesIT` 20/20
 - [x] Backend focused ITs + `ArchitectureTest` green with `-Dmezo.test.use-testcontainers=true`; `node --test scripts/eval/*.test.mjs` green. — 400 tests, 0 failures; 56 script tests
-- [ ] `docs/CODEMAP.md` current; `node scripts/lint-docs.mjs` 0 errors / 0 stale.
+- [x] `docs/CODEMAP.md` current; `node scripts/lint-docs.mjs` 0 errors / 0 stale. — 0 errors; the one stale doc (`boop-ios.md`) comes from `mezo-r36n9.547` on main, not from this work
 - [ ] Each shipped area deployed (pod image = release version) and live-checked, outputs in the bd issue.
 - [x] No owner data in the repo (fixtures, raw results, docs). — independent review 2026-12-28 and a search of the archives
 - [x] The state of the photo functions stated in every result page and the final report. — not measured, state unknown
