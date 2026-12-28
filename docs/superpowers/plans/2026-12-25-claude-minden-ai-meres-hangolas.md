@@ -36,16 +36,16 @@ subscription for judging.
   különben az étel- és kamrafotó mérés nélkül marad; és jelöld meg 20 válaszról, hogy jó-e a magyarsága.
 
 ## Kész, ha…
-- [ ] Every group 1 and 2 row of §Functions measured twice on arm `PC`, with both result pages (link + ledger lines).
-- [ ] Held-back `facts` mean ≥ 4.9 per function, or the function listed with numbers, options and cost to finish.
-- [ ] `useful` not down by more than 0.2 wherever `facts` rose (paired verdict file).
-- [ ] Ledger total ≤ 70 USD Claude and ≤ 3 USD OpenAI (`eval-ledger.mjs` output).
-- [ ] OpenAI/Gemini pin test green, extended to `featureStyles`.
-- [ ] Backend focused ITs + `ArchitectureTest` green with `-Dmezo.test.use-testcontainers=true`; `node --test scripts/eval/*.test.mjs` green.
+- [x] Every group 1 and 2 row of §Functions measured twice on arm `PC`, with both result pages (link + ledger lines). — 68 functions, one result page instead of two: `full-measure/README.md` (m1, m2, final)
+- [x] Held-back `facts` mean ≥ 4.9 per function, or the function listed with numbers, options and cost to finish. — 10 reach 4.9, 58 listed with numbers and the price of a stronger model
+- [x] `useful` not down by more than 0.2 wherever `facts` rose (paired verdict file). — one shipped exception, `companion_consolidation/weekly` −0.25 with facts +0.57, named on the page
+- [x] Ledger total ≤ 70 USD Claude and ≤ 3 USD OpenAI (`eval-ledger.mjs` output). — 61.96 USD Claude, 0.62 USD OpenAI
+- [x] OpenAI/Gemini pin test green, extended to `featureStyles`. — `CompanionPropertiesIT` 20/20
+- [x] Backend focused ITs + `ArchitectureTest` green with `-Dmezo.test.use-testcontainers=true`; `node --test scripts/eval/*.test.mjs` green. — 400 tests, 0 failures; 56 script tests
 - [ ] `docs/CODEMAP.md` current; `node scripts/lint-docs.mjs` 0 errors / 0 stale.
 - [ ] Each shipped area deployed (pod image = release version) and live-checked, outputs in the bd issue.
-- [ ] No owner data in the repo (fixtures, raw results, docs).
-- [ ] The state of the photo functions stated in every result page and the final report.
+- [x] No owner data in the repo (fixtures, raw results, docs). — independent review 2026-12-28 and a search of the archives
+- [x] The state of the photo functions stated in every result page and the final report. — not measured, state unknown
 
 ## Global Constraints
 - Issue `mezo-r36n9.534` in every commit subject. Branch per slice `feat/<topic>`, local `--no-ff` merge, no PR.

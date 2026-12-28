@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -80,10 +80,11 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > Tests `LlmModelRouterTest`, `CompanionPropertiesChatStyleTest`, `CompanionPropertiesIT`,
 > `SpringAiCompanionLlmFeatureStyleTest`.
 
-> **2026-12-28 — Claude measured and tuned function by function (`mezo-r36n9.534`, decision #TBD).** Every AI function
+> **2026-12-28 — Claude measured and tuned function by function (`mezo-r36n9.534`, decision #331).** Every AI function
 > that could be measured was run on invented cases in its production Claude setup and scored for facts, 1 to 5. The
-> `claude` block of `application.yml` now carries 53 `feature-styles` entries, each kept only because it beat the
-> untouched prompt side by side on the tuning half. Three day texts also run on effort `high` (`boop_brief/verdicts`,
+> `claude` block of `application.yml` now carries 53 `feature-styles` entries, each kept because it beat the
+> untouched prompt side by side on the tuning half (five were reworded after the review and only the final run saw that
+> wording). Three day texts also run on effort `high` (`boop_brief/verdicts`,
 > `meal_coach/verdict`, `day_review/narrate`), and `meal_coach` has a 75 s request timeout. The models did not change.
 > With `high` the day review takes a median 17.7 s and up to 32 s (it was 7.8 / 10.6 s): the phone gives up at 20 s,
 > keeps what it had, and asks again on the next visit, when the stored text is ready. The numbers, the functions still
