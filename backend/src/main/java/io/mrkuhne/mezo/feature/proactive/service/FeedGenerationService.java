@@ -158,7 +158,7 @@ public class FeedGenerationService {
         return raw.strip().replaceFirst("(?i)^```(?:json)?\\s*", "").replaceFirst("\\s*```$", "");
     }
 
-    private static String lead(tools.jackson.databind.JsonNode json) {
+    static String lead(tools.jackson.databind.JsonNode json) {
         String lead = json.path("lead").isString() ? json.path("lead").asText().strip() : "";
         return lead.isEmpty() || lead.length() > LEAD_MAX_CHARS ? null : lead;
     }

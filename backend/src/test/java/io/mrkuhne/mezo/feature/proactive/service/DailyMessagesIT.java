@@ -168,16 +168,12 @@ class DailyMessagesIT extends AbstractIntegrationTest {
     }
 
     @Test
-    void lead_shouldBeLeftOut_whenItIsTooLongForTheCard() {
-        UUID user = activeUser();
-        script(user, "{\"eyebrow\":\"Dél\",\"lead\":\"" + "hosszu ".repeat(15) + "\",\"body\":[\"Szöveg.\"],\"sourceRefs\":[]}");
-
-        maker.makeDue(user, today.atTime(12, 30));
-
-        assertThat(repository.findByCreatedByAndMessageDateAndKind(user, today, "midday"))
-            .hasValueSatisfying(m -> {
-                assertThat(m.getContent().lead()).isNull();
-                assertThat(m.getContent().body()).containsExactly("Szöveg.");
-            });
+    void lead_shouldBeLeftOut_whenItDoesNotFitTheCard() {
+        var mapper = new tools.jackson.databind.ObjectMapper();
+        assertThat(FeedGenerationService.lead(mapper.readTree("{\"lead\":\" " + "x".repeat(100) + " \"}"))).hasSize(100);
+        assertThat(FeedGenerationService.lead(mapper.readTree("{\"lead\":\"" + "x".repeat(101) + "\"}"))).isNull();
+        assertThat(FeedGenerationService.lead(mapper.readTree("{\"lead\":\"  \"}"))).isNull();
+        assertThat(FeedGenerationService.lead(mapper.readTree("{\"lead\":7}"))).isNull();
+        assertThat(FeedGenerationService.lead(mapper.readTree("{}"))).isNull();
     }
 }
