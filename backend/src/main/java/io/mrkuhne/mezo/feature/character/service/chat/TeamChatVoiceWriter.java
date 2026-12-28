@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.chat;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.character.entity.TeamChatThreadEntity;
@@ -113,7 +114,7 @@ public class TeamChatVoiceWriter {
                     new LlmCallContext(TeamChatBudget.FEATURE, kind.toLowerCase(Locale.ROOT), "team_chat_thread",
                             thread.getId()),
                     () -> companionLlm.complete(system, user));
-            draft = objectMapper.readValue(stripFences(raw), Draft.class);
+            draft = ModelJson.readValue(objectMapper, stripFences(raw), Draft.class);
         } catch (RuntimeException e) {
             log.warn("Team chat voice call failed for user {} ügy {} — template line", owner, thread.getId(), e);
             return fallback;

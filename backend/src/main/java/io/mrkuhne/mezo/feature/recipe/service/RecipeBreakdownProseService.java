@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.recipe.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.nutrition.config.MealScoringProperties;
@@ -299,7 +300,12 @@ public class RecipeBreakdownProseService {
                 // try once more with one more closing brace
             }
         }
-        return null;
+        try { // mezo-r36n9.573: stray closers and quotes, after the brace-only repair
+            JsonNode node = ModelJson.readTree(mapper, json);
+            return node.isObject() ? node : null;
+        } catch (tools.jackson.core.JacksonException e) {
+            return null;
+        }
     }
 
     private static String text(JsonNode node, String field) {

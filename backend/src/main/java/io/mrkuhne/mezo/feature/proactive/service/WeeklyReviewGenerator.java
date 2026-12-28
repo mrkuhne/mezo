@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.MeWeekDay;
@@ -452,7 +453,7 @@ public class WeeklyReviewGenerator {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), ParsedReview.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ParsedReview.class);
         } catch (Exception e) {
             log.warn("Weekly review answer failed to parse: {}", AnswerLog.failure(e));
             return null;

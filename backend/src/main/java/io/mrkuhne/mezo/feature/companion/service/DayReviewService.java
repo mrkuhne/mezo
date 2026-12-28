@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponseAdjustment;
@@ -475,7 +476,7 @@ public class DayReviewService {
             return null;
         }
         ExtractedReview parsed =
-            objectMapper.readValue(answer.substring(start, end + 1), ExtractedReview.class);
+            ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ExtractedReview.class);
         List<String> narrative = narrative(parsed);
         if (narrative.isEmpty()) {
             return null;   // prose-less "prose" is not worth a row

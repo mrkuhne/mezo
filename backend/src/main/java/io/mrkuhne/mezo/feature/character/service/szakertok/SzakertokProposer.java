@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.szakertok;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.techcore.logging.AnswerLog;
 import tools.jackson.databind.ObjectMapper;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
@@ -267,7 +268,7 @@ public class SzakertokProposer {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), ParsedPrediction.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), ParsedPrediction.class);
         } catch (Exception e) {
             log.warn("Szakértők prediction answer failed to parse: {}", AnswerLog.failure(e));
             return null;
@@ -386,7 +387,7 @@ public class SzakertokProposer {
             return null;
         }
         try {
-            return objectMapper.readValue(answer.substring(start, end + 1), Parsed.class);
+            return ModelJson.readValue(objectMapper, answer.substring(start, end + 1), Parsed.class);
         } catch (Exception e) {
             log.warn("Szakértők experiment answer failed to parse: {}", AnswerLog.failure(e));
             return null;

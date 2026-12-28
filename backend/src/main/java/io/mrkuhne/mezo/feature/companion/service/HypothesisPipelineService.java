@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.PatternMonitorResponse;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -650,7 +651,8 @@ public class HypothesisPipelineService {
         }
         List<Hypothesis> parsed;
         try {
-            parsed = objectMapper.readValue(raw.substring(start, end + 1), new TypeReference<>() {});
+            parsed = ModelJson.readValue(objectMapper, raw.substring(start, end + 1),
+                    new TypeReference<List<Hypothesis>>() {});
         } catch (Exception e) {
             log.warn("Hypothesis proposal was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             if (strict) throw previewFailure();
@@ -744,7 +746,7 @@ public class HypothesisPipelineService {
             return null;
         }
         try {
-            return objectMapper.readValue(raw.substring(start, end + 1), type);
+            return ModelJson.readValue(objectMapper, raw.substring(start, end + 1), type);
         } catch (Exception e) {
             log.warn("Hypothesis-stage answer was not parseable JSON — dropping: {}", AnswerLog.describe(raw, e));
             return null;
