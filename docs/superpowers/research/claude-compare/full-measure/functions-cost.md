@@ -6,7 +6,7 @@ A tulajdonos kérése (2026-12-28): „kérek egy listát közben arról, hogy m
 válaszok száma. A hívásszám az elmúlt 30 nap élő naplójából van, minden felhasználóval együtt. **A havi költség becslés:** hívásszám × a
 Claude tényleges hívásonkénti ára; ahol élőben legfeljebb egy Claude-hívás volt, ott a méréskori ár. Az idő ugyanígy: élő középérték, vagy a mérésé.
 
-- `*` a javítás utáni, félretett eseteken mért szám ([below4.md](below4.md)). A többi a [záró mérésé](README.md); a két feladatsor
+- `*` a javítás utáni, félretett eseteken mért szám ([below4.md](below4.md)). Az étkezési tippnél és a profilnál a javítást visszavontuk, ott az élő, eredeti változat száma áll. A többi a [záró mérésé](README.md); a két feladatsor
   nem azonos, ezért két funkció pontszáma csak nagyjából vethető össze.
 - `**` ugyanez, már az erősebb modellel; a hasznosság és a magyarság a korábbi modellé.
 - Nap értékelése: az ára és az ideje egyetlen élő hívásból van. Esti kártya: a próbából, az erősebb modellel.
