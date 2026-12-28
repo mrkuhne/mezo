@@ -2282,7 +2282,8 @@ by `maSections`, the order is the page's own.
 ### Porcelán Ma: the noticed movement (`mezo-r36n9.547`, decision #329, 2026-12-27)
 
 - **The rule** is pure (`BoopCore/Mozgas/MovementDetector.swift`) and runs on the phone. A question comes from (1) a Health
-  workout of ≥ 10 min no logged session explains, or (2) ≥ 10 min with the pulse at or above `rest + 40 % × (220 − age −
+  workout of ≥ 10 min no logged session explains (a walk or one without a sport's name only with an average pulse at that
+  same bar, because a ring files every calm stroll as a workout; `isStroll`), or (2) ≥ 10 min with the pulse at or above `rest + 40 % × (220 − age −
   rest)` (`raisedPercent`) **and** ≥ 40 steps a minute; gaps up to 3 min are bridged, one pulse reading holds 5 min to each
   side (a ring reads rarely). ≥ 140 steps a minute guesses „Futás”, else „Séta”. Only today and yesterday, only 20 min
   after the end, the newest one, never over a workout, a logged / queued / running session, sleep or an earlier answer. No

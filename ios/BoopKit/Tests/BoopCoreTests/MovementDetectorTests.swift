@@ -130,6 +130,26 @@ struct MovementDetectorTests {
         #expect(open([], workouts: [block(.sport, at(7, 5), 45, activity: "cycling")]) == nil)
     }
 
+    /// A ring files every short stroll as a workout by itself: without a sport's name it asks only with a raised pulse.
+    @Test func aRingsOwnStrollAsksOnlyWithARaisedPulse() {
+        func asks(_ activity: String?, _ hr: Int?, body: MovementDetector.Body? = nil) -> Bool {
+            open([], body: body, workouts: [block(.health, at(17, 0), 25, activity: activity, avgHr: hr)]) != nil
+        }
+        for name in ["walking", "other", nil] {
+            #expect(!asks(name, 107))
+            #expect(asks(name, 108))
+            #expect(asks(name, nil))    // nothing measured: not a reason to stay silent
+            #expect(asks(name, 90, body: .init(age: nil, restingHr: 60)))
+        }
+        #expect(asks("cycling", 90))    // a named sport is a sport at any pulse
+        #expect(asks("yoga", 70))
+    }
+
+    @Test func aSilentStrollIsNotNoticedASecondTimeFromItsSteps() {
+        let stroll = block(.health, at(17, 0), 40, activity: "walking", avgHr: 100)
+        #expect(open(run(at(17, 0), 15, hr: 118, steps: 100), workouts: [stroll]) == nil)
+    }
+
     @Test func theImportedOneReplacesTheDetectedOneForTheSameTime() {
         let m = open(run(at(17, 0), 40, hr: 118, steps: 100),
                      workouts: [block(.health, at(17, 3), 41, activity: "hiking")])
