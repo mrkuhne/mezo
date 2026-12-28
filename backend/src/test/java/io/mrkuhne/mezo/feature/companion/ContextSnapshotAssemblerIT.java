@@ -926,7 +926,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(snapshot).contains("alvás (" + today.minusDays(1) + "): 7,2 h, minőség 4/10");
         assertThat(snapshot).contains(
-            "check-in (" + today + " 08:00): energia 4/10, stressz 2/10, testi érzés 3/10, "
+            "check-in (" + today + " 08:00): energia 4/10, stressz 2/10, testi frissesség 3/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), "
                 + "fejtisztaság 3/10, megjegyzés: \"fáradtan ébredtem\"");
     }
 
@@ -1055,7 +1055,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         // mezo-xrhd: the block rendered the latest check-in EVER, dated but with no today-status,
         // so a day without one read as "nothing to say" and the midday note silently skipped it.
         assertThat(snapshot).contains("check-in: MA MÉG NINCS (utolsó: " + today.minusDays(1)
-            + " 08:00 — energia 4/10, stressz 2/10, testi érzés 3/10, fejtisztaság 3/10, "
+            + " 08:00 — energia 4/10, stressz 2/10, testi frissesség 3/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 3/10, "
             + "megjegyzés: \"tegnapi\")");
     }
 

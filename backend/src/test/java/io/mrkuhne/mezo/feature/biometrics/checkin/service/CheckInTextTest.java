@@ -37,7 +37,7 @@ class CheckInTextTest {
     @Test
     void testRender_shouldRenderEveryAnsweredItemInFixedOrder_whenAllAnswered() {
         assertThat(CheckInText.render(full())).isEqualTo(
-            "energia 7/10, hangulat 8/10, stressz 3/10, testi érzés 6/10, fejtisztaság 7/10, "
+            "energia 7/10, hangulat 8/10, stressz 3/10, testi frissesség 6/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 7/10, "
                 + "kipihentség 6/10, izomláz 5/10, fáj: térd, derék 5/10, motiváció 8/10, éhség 5/10, "
                 + "sóvárgás 7/10 (édes), emésztés 4/10, kapcsolódás 8/10, a nap: 7/10");
     }
