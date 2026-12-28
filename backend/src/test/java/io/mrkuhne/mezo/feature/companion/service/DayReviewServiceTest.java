@@ -738,7 +738,7 @@ class DayReviewServiceTest {
             org.assertj.core.groups.Tuple.tuple("alvás cél alatt", "2 napja"));
         // the model is TOLD the signals — it never invents them
         assertThat(fakeLlm.lastUserMessage).contains("energia").contains("súlytrend")
-            .contains("egymást követő napon a cél (8 óra) alatt volt");
+            .contains("aznappal együtt 2 egymást követő éjszaka nem jött össze az alváscél (8 óra)");
     }
 
     @Test
@@ -877,5 +877,6 @@ class DayReviewServiceTest {
         fakeLlm.claude = true;
         service.assemble(USER, DAY);
         assertThat(fakeLlm.lastSystemPrompt).contains("„aznap”-nak").contains("SOHA nem említ pontot");
+        assertThat(fakeLlm.lastUserMessage).doesNotContain("- rhythm");
     }
 }

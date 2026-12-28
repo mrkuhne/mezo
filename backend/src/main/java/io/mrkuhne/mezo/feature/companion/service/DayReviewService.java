@@ -236,7 +236,7 @@ public class DayReviewService {
         // Prose exists ONLY for a closed, scored day (the brief): an open, thin or empty day has
         // nothing stable to narrate, and asking anyway would burn a call per page view.
         ProseResult prose = STATE_SCORED.equals(state)
-            ? prose(userId, date, evaluation, signals, inputs.sleepH()) : null;
+            ? prose(userId, date, evaluation, signals, inputs) : null;
 
         return response(date, state, evaluation, signals, prose);
     }
@@ -369,7 +369,7 @@ public class DayReviewService {
      * is no prose to be had — which is always a legitimate outcome, not an error.
      */
     private ProseResult prose(UUID userId, LocalDate date, DayEvaluation evaluation,
-        List<DayReviewJson.ContextSignal> signals, Double sleepH) {
+        List<DayReviewJson.ContextSignal> signals, DayInputs inputs) {
         try {
             String hash = inputsHash(evaluation);
             Optional<DayReviewEntity> cached =
@@ -386,11 +386,12 @@ public class DayReviewService {
                     io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, date)) {
                 return null;   // mezo-r36n9.458: a tier without base AI — the numbers stand alone
             }
-            String userMessage = userMessage(date, evaluation, signals, sleepH,
-                sleepTarget.targetMinutes(userId));
+            boolean claude = port.claudeAnswers();
+            String userMessage = userMessage(date, evaluation, signals, inputs,
+                sleepTarget.targetMinutes(userId), claude);
             String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("day_review", "narrate", "day", null),
-                () -> port.complete(port.claudeAnswers() ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
+                () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
             DayReviewJson envelope = parse(answer, signals);
             if (envelope == null) {
                 log.warn("Day review for {} on {}: unusable answer — nothing persisted, the "
@@ -469,7 +470,7 @@ public class DayReviewService {
      * here only (mezo-r36n9.573: "étkezés időben: 0%" and "napok: 7 / 7" were misread); the app shows them untouched.
      */
     private static String userMessage(LocalDate date, DayEvaluation evaluation,
-        List<DayReviewJson.ContextSignal> signals, Double sleepH, int targetMin) {
+        List<DayReviewJson.ContextSignal> signals, DayInputs inputs, int targetMin, boolean claude) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(date).append(" (")
             .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
@@ -478,17 +479,21 @@ public class DayReviewService {
             .append(evaluation.base() == null ? "nincs" : evaluation.base()).append('\n');
         sb.append("\nDimenziók:\n");
         for (DayEvaluationEngine.DayDimension d : evaluation.dimensions()) {
+            if (claude && "rhythm".equals(d.id())) {
+                continue;   // the average of EARLIER days: Claude told it as this day's rhythm (mezo-r36n9.573)
+            }
             sb.append("- ").append(d.id()).append(" (").append(d.label()).append("): ")
                 .append(d.score() == null ? "nincs pont" : d.score())
                 .append(" · státusz ").append(d.status())
                 .append(" · súly ").append(String.format(Locale.ROOT, "%.2f", d.weight()))
                 .append('\n');
             if ("nutrition".equals(d.id()) && "NO_DATA".equals(d.status())) {
-                sb.append("    erre a napra nincs rögzített étkezés vagy nincs cél\n");
+                sb.append(inputs.kcal() == null ? "    erre a napra nincs beírt étkezés\n"
+                    : "    van beírt étkezés, de nincs napi cél, ezért nincs pontja\n");
             }
             if (d.facts() != null) {
                 for (DimFact f : d.facts()) {
-                    String line = factLine(d.id(), f, sleepH, targetMin);
+                    String line = factLine(d.id(), f, inputs.sleepH(), targetMin);
                     if (line != null) {
                         sb.append("    ").append(line).append('\n');
                     }
@@ -574,8 +579,9 @@ public class DayReviewService {
     private static String signalLine(DayReviewJson.ContextSignal s, int targetMin) {
         return switch (s.label()) {
             case "súlytrend" -> "súlytrend (heti átlagos változás, nem egy nap adata): " + s.value();
-            case "alvás cél alatt" -> "az alvás " + s.value().replace(" napja", "") + " egymást követő napon a cél ("
-                + hm(targetMin) + ") alatt volt (a napok értékei eltérhetnek)";
+            case "alvás cél alatt" -> "aznappal együtt " + s.value().replace(" napja", "")
+                + " egymást követő éjszaka nem jött össze az alváscél (" + hm(targetMin)
+                + "); a többi éjszaka hossza és minősége itt nem ismert";
             default -> s.label() + ": " + s.value();
         };
     }

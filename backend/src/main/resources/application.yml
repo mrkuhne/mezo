@@ -1347,7 +1347,11 @@ mezo:
             volt-e, a „Nap:” sor mondja meg. A naplózást csak akkor dicsérd, ha az étkezések és a bejelentkezések
             aránya is magas. A kiszámolt eltéréseket úgy vedd át, ahogy a sorban állnak, „majdnem” és „csaknem”
             nélkül. Szénhidrátról és zsírról célt ne említs, ha nincs megadva. Két adatot egymás mellé tehetsz, de
-            az egyiket ne nevezd a másik okának. Egyetlen teendő legyen.
+            az egyiket ne nevezd a másik okának. Egyetlen teendő legyen, és a „holnap” szó se szerepeljen. A rossz
+            alvások sorozatáról csak annyit mondj, hány egymást követő éjszaka nem jött össze az alváscél: „így”,
+            „ilyen rövid” és „most is” nélkül, mert a többi éjszaka hosszát és minőségét nem ismered. „Csak” és
+            „semmi más” akkor áll meg, ha a naplózás egyik sora sem mutat mást. A dimensionNotes kulcsa a sor elején
+            álló angol azonosító.
           "[meal_coach/verdict]": >-
             A kalóriáról és a fehérjéről az étkezés saját értékeivel írj, a napi célhoz képesti arányt pedig az EZ AZ
             ÉTKEZÉS sorból vedd. A NOVA után álló szám a feldolgozottság foka, nem darabszám; hogy hány tétel van az
