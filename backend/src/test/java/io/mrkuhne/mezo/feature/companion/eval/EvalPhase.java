@@ -8,12 +8,12 @@ import java.util.Arrays;
  * there is no default, so the reserve is only ever spent by someone who wrote its name.
  */
 public enum EvalPhase {
-    SMOKE(3), MEASURE(15), REMEASURE(9), TUNE(25), CONFIRM(17), RESERVE(1);
+    SMOKE("1.4"), MEASURE("15"), REMEASURE("8.1"), TUNE("24.6"), CONFIRM("20.9"), RESERVE("0");
 
     private final BigDecimal shareUsd;
 
-    EvalPhase(int shareUsd) {
-        this.shareUsd = BigDecimal.valueOf(shareUsd);
+    EvalPhase(String shareUsd) {
+        this.shareUsd = new BigDecimal(shareUsd);
     }
 
     public BigDecimal shareUsd() {
