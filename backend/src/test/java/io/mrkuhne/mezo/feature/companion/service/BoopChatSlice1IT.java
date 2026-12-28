@@ -80,7 +80,7 @@ class BoopChatSlice1IT extends AbstractIntegrationTest {
         assertThat(lastRow(conversation, user).getAnswerMode()).isEqualTo("thinking");
         // the after-commit write is covered by BoopFollowUpsAfterCommitIT (this class rolls back, nothing commits)
         assertThat(followUpSuggester.suggest(user, conversation, AnswerMode.THINKING, "Hogy aludtam?", answer.getContent()))
-                .containsExactly("Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?");
+                .containsExactly("Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet");
         // the stored answer reads back with its mode (history / offline delivery)
         assertThat(conversationService.listMessages(user, conversation).getLast().getMode())
                 .isEqualTo(MessageResponse.ModeEnum.THINKING);
