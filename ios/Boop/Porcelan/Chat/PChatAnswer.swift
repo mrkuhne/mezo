@@ -52,7 +52,7 @@ struct PChatAnswer: View {
                     Text("Utánanéztem: " + message.sources.map(\.title).joined(separator: ", "))
                         .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                 }
-                if let learned, !learned.isEmpty { 
+                if let learned, !learned.isEmpty {
                     PChatTurnMemory(memory: learned, problem: learnedProblem, onDecide: onDecide, onUndo: onUndo)
                 }
             }
