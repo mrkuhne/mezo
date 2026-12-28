@@ -1,7 +1,7 @@
 import SwiftUI
 
 // ATLAS · Porcelán — data on the porcelain: the dial, bars, a spark line, a stat, the free carousel.
-// Marks are native vector, glazed: a pressed-in groove, a filled arc with a bright bead at its head.
+// Marks are native vector, glazed: a pressed-in groove, the woven bands of the mark.
 
 /// The Porcelán dial: a groove pressed into the tile and the woven band of the Atlas mark filling it. `value == nil` is "no data"
 /// (a dash, never a zero). The arc draws itself in on appear and follows every change.
@@ -16,7 +16,7 @@ public struct PCDial: View {
     var size: CGFloat
     var valueText: String?
     var unit: String?
-    /// The value ran past `max`: the last band turns coral.
+    /// The value ran past `max`: the last band turns to the over-the-limit red.
     var over: Bool
     /// The things it counts („3/5"): one band for each. `nil` = a share or a score, cut like the mark.
     var parts: Int?
@@ -40,7 +40,7 @@ public struct PCDial: View {
         // SPIKE: -pcRing hue (default) | areas
         let all = hue == .action || UserDefaults.standard.string(forKey: "pcRing") == "areas"
         var b = PCWoven.bands(PCWoven.count(parts: parts), colors: all ? PCWoven.areas : PCWoven.tones(hue))
-        if over, let last = b.popLast() { b.append(PCWovenBand(from: last.from, to: last.to, color: PC.coral)) }
+        if over, let last = b.popLast() { b.append(PCWovenBand(from: last.from, to: last.to, color: PC.worse)) }
         return b
     }
     private var fraction: Double {

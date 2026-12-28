@@ -87,6 +87,7 @@ struct PAHetedRewardPage: View {
         return stack {
             PCDial(value: show ? Double(n) : 0, max: Double(max(of, 1)), hue: hue, size: big ? 64 : 86, valueText: "\(n)/\(of)",
                    parts: of, accessibilityName: label)
+                .environment(\.pcGroove, PC.grooveInWell)
             VStack(alignment: big ? .leading : .center, spacing: 4) {
                 Text(label).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(2)
                 Text(sub).font(.caption).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)

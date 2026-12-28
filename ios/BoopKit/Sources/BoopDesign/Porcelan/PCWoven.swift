@@ -30,7 +30,7 @@ public enum PCWoven {
 
     /// The part of the bands a value has reached.
     static func reached(_ bands: [PCWovenBand], _ shown: Double) -> [PCWovenBand] {
-        bands.compactMap { $0.from < shown - 0.0005 ? PCWovenBand(from: $0.from, to: min($0.to, shown), color: $0.color) : nil }
+        bands.compactMap { $0.to > $0.from && $0.from < shown - 0.0005 ? PCWovenBand(from: $0.from, to: min($0.to, shown), color: $0.color) : nil }
     }
 
     /// The furthest an unfinished ring goes, its round ends included.
@@ -73,9 +73,9 @@ public struct PCWovenRing: View, Animatable {
                 let a = at * 2 * .pi - .pi / 2
                 return Path(ellipseIn: CGRect(x: c.x + cos(a) * r - line / 2, y: c.y + sin(a) * r - line / 2, width: line, height: line))
             }
-            func draw(_ b: PCWovenBand, from: Double) {
+            func draw(_ b: PCWovenBand, in ctx: GraphicsContext) {
                 var arc = Path()
-                arc.addArc(center: c, radius: r, startAngle: .degrees(from * 360 - 90), endAngle: .degrees(b.to * 360 - 90), clockwise: false)
+                arc.addArc(center: c, radius: r, startAngle: .degrees(b.from * 360 - 90), endAngle: .degrees(b.to * 360 - 90), clockwise: false)
                 ctx.drawLayer { layer in
                     layer.addFilter(.shadow(color: PC.shade(0.30), radius: line * 0.16))
                     layer.fill(dot(b.to), with: .color(b.color))
@@ -84,10 +84,36 @@ public struct PCWovenRing: View, Animatable {
                 ctx.fill(dot(b.to), with: .color(b.color))
             }
             if !closed { ctx.fill(dot(list[0].from), with: .color(list[0].color)) }
-            for b in list.reversed() { draw(b, from: b.from) }
-            // a full turn: the front half of the last band again, so the overlap runs all the way round
-            if closed { draw(last, from: (last.from + last.to) / 2) }
+            for b in list.reversed() { draw(b, in: ctx) }
+            // a full turn: the last head again past 12 o'clock, over the first band, so the overlap runs all the way round
+            if closed {
+                var past = ctx
+                past.clip(to: Path(CGRect(x: c.x, y: c.y - s / 2, width: s / 2, height: s / 2)))
+                draw(last, in: past)
+            }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// A whole cut into three shares (the macros of a day): the cuts glide when the shares change.
+public struct PCShareRing: View, Animatable {
+    var first: Double
+    var second: Double
+    let colors: [Color]
+    let line: CGFloat
+    public init(first: Double, second: Double, colors: [Color], line: CGFloat) {
+        self.first = first; self.second = second; self.colors = colors; self.line = line
+    }
+
+    public nonisolated var animatableData: AnimatablePair<Double, Double> {
+        get { AnimatablePair(first, second) }
+        set { first = newValue.first; second = newValue.second }
+    }
+
+    public var body: some View {
+        let cut = first + second
+        PCWovenRing(bands: [PCWovenBand(from: 0, to: first, color: colors[0]), PCWovenBand(from: first, to: cut, color: colors[1]),
+                            PCWovenBand(from: cut, to: 1, color: colors[2])], line: line)
     }
 }

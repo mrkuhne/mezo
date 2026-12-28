@@ -14,6 +14,7 @@ struct PRingSpike: View {
                 row { ForEach([1, 2, 7, 8], id: \.self) { PCDial(value: Double($0 - $0 / 3), max: Double($0), hue: .sky, size: 80, valueText: "\($0 - $0 / 3)/\($0)", parts: $0) } }
                 row {
                     PCDial(value: nil, hue: .load, size: 80); PCDial(value: 130, hue: .load, over: true)
+                    PCShareRing(first: 0.97, second: 0, colors: [PC.sleep, PC.carbs, PC.fat], line: 11).frame(width: 80, height: 80)
                     PCDial(value: 72, hue: .load, band: 55...85, size: 100)
                 }
                 row { PCDial(value: 3, max: 4, hue: .recovery, size: 40, valueText: "", parts: 4); PCDial(value: 4, max: 6, hue: .sky, size: 44, valueText: "4/6", parts: 6)

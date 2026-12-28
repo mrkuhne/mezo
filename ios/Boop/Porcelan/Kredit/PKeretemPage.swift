@@ -106,6 +106,7 @@ struct PKeretemPage: View {
                                ? Double(o.balanceTenths)...Double(min(ceiling, o.balanceTenths + o.nextGrantTenths)) : nil,
                            size: 124, valueText: "\(share) %",
                            accessibilityName: "Az egyenleg a plafonból")
+                        .environment(\.pcGroove, PC.grooveInWell)
                     VStack(alignment: .leading, spacing: 6) {
                         Text(free ? "Gyűjtött kredit" : "Egyenleg").pcLabel()
                         PKreditAmount(tenths: o.balanceTenths, size: 38)

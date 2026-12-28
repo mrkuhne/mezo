@@ -80,7 +80,7 @@ public enum PC {
     }
 
     /// The empty part of a measure that stands in a well: the well's own colour would hide it.
-    public static let grooveInWell = pair(0xD9DFE6, 0x1E2836)
+    public static let grooveInWell = Color.white.opacity(0.11)
 
     // shape and spacing (4-pt grid)
     public static let tileRadius: CGFloat = 28

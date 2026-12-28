@@ -100,8 +100,7 @@ struct PRVMacroRing: View {
 
     private func ring(_ s: (c: Double, p: Double, f: Double)) -> some View {
         ZStack {
-            PCWovenRing(bands: [PCWovenBand(from: 0, to: s.c, color: PCHue.carbs.strong), PCWovenBand(from: s.c, to: s.c + s.p, color: PCHue.protein.strong),
-                                PCWovenBand(from: s.c + s.p, to: 1, color: PCHue.fat.strong)], line: 13)
+            PCShareRing(first: s.c, second: s.p, colors: [PCHue.carbs.strong, PCHue.protein.strong, PCHue.fat.strong], line: 13)
             VStack(spacing: -1) {
                 Text(rtNum(kcal)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .contentTransition(.numericText(value: kcal))
