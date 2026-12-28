@@ -3,14 +3,13 @@ import BoopCore
 import BoopDesign
 
 /// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): who is signed in, „Mit
-/// tud rólam Atlas", the look (Sötét · Világos · Rendszer szerint) and sign-out with its confirmation. Settings has
-/// no main page, so it wears no area hue (`kanon.md` §9): white tiles on the shared ground, the action colour only.
+/// tud rólam Atlas", the noticed movement's switch and sign-out with its confirmation. Settings has
+/// no main page, so it wears no area hue (`kanon.md` §9): clear glass on the shared ground, the action colour only.
 struct PAccountSheet: View {
     let me: Me
     @Environment(Session.self) private var session
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
-    @AppStorage(VKAppearance.storageKey) private var appearance = VKAppearance.fallback.rawValue
     /// „Mozgást észleltem" on Ma (mezo-r36n9.547); off = Atlas never asks.
     @AppStorage("mozgas.eszleles") private var noticeMovement = true
     @State private var askingSignOut = false
@@ -19,8 +18,6 @@ struct PAccountSheet: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     /// The first run again, on invented data, nothing saved (Átépítés 30 · Belépés és indulás, `mezo-r36n9.421.18`).
     static let replayRowTitle = "Indulás megnézése"
-
-    private var current: VKAppearance { VKAppearance(rawValue: appearance) ?? .fallback }
 
     var body: some View {
         PCSheetPage("A fiókod", scene: "profil", onClose: { dismiss() }) {
@@ -43,15 +40,6 @@ struct PAccountSheet: View {
                 PCSwitchRow("Mozgás észlelése",
                             line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél.",
                             symbol: "figure.walk", isOn: $noticeMovement)
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Kinézet")
-                PCChoiceTiles(VKAppearance.allCases, selected: current, name: \.label, hint: Self.hint,
-                              onPick: { appearance = $0.rawValue }) { option in
-                    AppearanceMiniPage(option: option)
-                        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                }
-                PCSheetNote(Self.footnote(current))
             }
             HStack {
                 Spacer()
@@ -85,22 +73,6 @@ struct PAccountSheet: View {
                 Spacer(minLength: 0)
             }
             .accessibilityElement(children: .combine)
-        }
-    }
-
-    static func footnote(_ a: VKAppearance) -> String {
-        switch a {
-        case .dark: "Az app mindig sötét."
-        case .light: "Az app mindig világos."
-        case .system: "Követi a telefonod beállítását: ha a telefon este sötétre vált, az app is."
-        }
-    }
-
-    static func hint(_ a: VKAppearance) -> String? {
-        switch a {
-        case .dark: "Az app mindig sötét."
-        case .light: "Az app mindig világos."
-        case .system: "Követi a telefonod beállítását."
         }
     }
 }

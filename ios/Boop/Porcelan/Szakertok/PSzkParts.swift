@@ -293,7 +293,7 @@ struct PSzkVerdict: View {
         }
         .foregroundStyle(hit ? PC.better : PC.ink2)
         .padding(.horizontal, 10).padding(.vertical, 4)
-        .background(Capsule().fill(hit ? PC.better.opacity(0.14) : PC.tile))
+        .background(Capsule().fill(hit ? PC.better.opacity(0.14) : PCGlass.chip))
         .accessibilityElement(children: .combine)
     }
 }

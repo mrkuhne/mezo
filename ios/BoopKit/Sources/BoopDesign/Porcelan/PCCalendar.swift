@@ -14,7 +14,6 @@ public struct PCCalendarSheet: View {
     @State private var month: Date
     @State private var forward = true
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static var cal: Calendar {
@@ -28,12 +27,6 @@ public struct PCCalendarSheet: View {
     public init(selected: Date, hue: PCHue, marks: Set<String> = [], latest: Date? = nil, onPick: @escaping (Date) -> Void) {
         self.selected = selected; self.hue = hue; self.marks = marks; self.latest = latest; self.onPick = onPick
         _month = State(initialValue: Self.firstDay(of: selected))
-    }
-
-    /// The dip's glaze. In light the ground is near white, so the tint is mixed a little deeper (as on the old strip).
-    private var seatHue: PCHue {
-        guard scheme == .light else { return hue }
-        return PCHue(strong: hue.strong, soft: hue.soft, text: hue.text, tint: hue.tint.mix(with: hue.strong, by: 0.15))
     }
 
     public var body: some View {
@@ -66,7 +59,7 @@ public struct PCCalendarSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 26)
-        .background(PC.ground.ignoresSafeArea())
+        .background { PCGround(lean: .pale) }
         .sensoryFeedback(.selection, trigger: month)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
@@ -116,7 +109,7 @@ public struct PCCalendarSheet: View {
             }
             .frame(maxWidth: .infinity, minHeight: 50)
             // the chosen day sinks into the ground in the page's hue, as the chosen page does in the bottom menu
-            .background { if picked { PCPressed(radius: 18, tint: seatHue).padding(.horizontal, 3) } }
+            .background { if picked { PCPressed(radius: 18, tint: hue).padding(.horizontal, 3) } }
             .contentShape(Rectangle())
         }
         .buttonStyle(PCPress(tick: false))
@@ -149,10 +142,10 @@ public struct PCCalendarSheet: View {
 }
 
 public extension View {
-    /// A Porcelán sheet's frame: the two detents, the porcelain ground, the app's own light or dark choice.
+    /// A Porcelán sheet's frame: the two detents, the page's ground, the app's dark look.
     func pcSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         presentationDetents(detents)
-            .presentationBackground(PC.ground)
+            .presentationBackground { PCGround(lean: .pale) }
             .presentationCornerRadius(34)
             .presentationDragIndicator(.visible)
             .pcNarrow()   // cards of a sheet keep the margin, whatever page presented it (`PCWide`)

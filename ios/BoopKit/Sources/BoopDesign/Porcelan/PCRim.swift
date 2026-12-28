@@ -23,13 +23,14 @@ public struct PCSeatDisc: View {
     let size: CGFloat
     @Environment(\.pcSeatLift) private var lift
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     public init(fill: Color, size: CGFloat) {
         self.fill = fill; self.size = size
     }
 
     public var body: some View {
         ZStack {
-            if lift { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
+            if lift && solid { Circle().fill(skin.tile) }   // on a pressed-in surface the seat keeps that surface's quieter tone
             Circle().fill(fill)
             Circle().fill(LinearGradient(colors: [Self.faceLight, .clear, Self.faceShade],
                                          startPoint: .topLeading, endPoint: .bottomTrailing)).opacity(PCRelief.k)

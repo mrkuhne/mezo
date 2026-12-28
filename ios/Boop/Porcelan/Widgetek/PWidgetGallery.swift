@@ -3,7 +3,7 @@ import BoopDesign
 import BoopShared
 import SwiftUI
 
-/// `-previewWidgets home|states|live|lock` (+ `-pcSex M|F`, `-boop.appearance light|dark`): every Porcelán widget face and workout card state on one page,
+/// `-previewWidgets home|states|live|lock` (+ `-pcSex M|F`): every Porcelán widget face and workout card state on one page,
 /// at the widgets' real sizes, for stills and the review (rebuild row 31, `mezo-r36n9.421.77`). The faces are the very
 /// views the widget extension draws (`ios/BoopLive/Porcelan`); only the frame around them is made here. Invented data.
 struct PWidgetGallery: View {

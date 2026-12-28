@@ -1,12 +1,14 @@
 import SwiftUI
 
 // ATLAS · Porcelán — the surfaces. The grammar (01-kreativ-irany.md §2): raised = tappable, pressed-in = read-only,
-// flat = text. Depth is physical — light from the top-left, teal-grey shadows — never blur.
+// flat = text. Drawn in glass (`PCGlass.swift`); the porcelain bodies here are
+// what Reduce Transparency shows.
 
-/// A page's ground: porcelain in the page's hue with its own wash from the top-left and a companion from the
-/// bottom-right. Two radial gradients, no blur: free to scroll over.
+/// A page's ground: deep ink with soft lights in the page's hue, its own wash from the top-left and a companion from the
+/// bottom-right. Radial gradients, no blur: free to scroll over.
 public struct PCGround: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var lean: PCLean
     public init(lean: PCLean = .balanced) { self.lean = lean }
     public var body: some View {
@@ -16,6 +18,7 @@ public struct PCGround: View {
             PCOwnWash(skin: skin, weight: w.cool)
             RadialGradient(colors: [skin.washB.opacity(w.warm), skin.washB.opacity(0)],
                            center: .init(x: 1.0, y: 0.78), startRadius: 0, endRadius: 560)
+            if !solid { PCGlassLights() }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -38,6 +41,8 @@ struct PCOwnWash: View {
 /// shade on the other — in the page's white or, with a `tint`, in a pastel.
 public struct PCRaised: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.pcGlassFloat) private var over
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var radius: CGFloat
     var floating: Bool
     var tint: PCHue?
@@ -45,6 +50,15 @@ public struct PCRaised: View {
         self.radius = radius; self.floating = floating; self.tint = tint
     }
     public var body: some View {
+        if !solid, floating || over {
+            PCGlassFloat(radius: radius, tint: tint?.strong.opacity(0.3))
+        } else if !solid {
+            PCGlassPane(radius: radius, tint: tint)
+        } else {
+            porcelain
+        }
+    }
+    @ViewBuilder private var porcelain: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         // a small control gets a small shadow: the relief scales with the piece
         let k = Swift.min(1, 0.45 + radius / 50) * PCRelief.reach
@@ -76,12 +90,16 @@ public struct PCRaised: View {
 /// The pressed-in surface: a shade gathering under the upper-left edge, a light catching the lower-right one.
 public struct PCPressed: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var radius: CGFloat
     var tint: PCHue?
     public init(radius: CGFloat = PC.wellRadius, tint: PCHue? = nil) { self.radius = radius; self.tint = tint }
     public var body: some View {
+        if !solid { PCGlassWell(radius: radius, tint: tint) } else { porcelain }
+    }
+    @ViewBuilder private var porcelain: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape.fill((tint?.tint ?? skin.well)
+        shape.fill((tint?.tint ?? PC.wellSolid)
                 .shadow(.inner(color: PC.shade(0.24 * PCRelief.k), radius: 4 * PCRelief.reach, x: 2.5 * PCRelief.reach, y: 2.5 * PCRelief.reach))
                 .shadow(.inner(color: PC.glow.opacity(PCRelief.k), radius: 2.5, x: -2 * PCRelief.reach, y: -2 * PCRelief.reach)))
             .accessibilityHidden(true)
@@ -406,6 +424,7 @@ public struct PCAtlasNote: View {
     var door: String?
     /// When set, the door is drawn as this icon (the door text becomes its spoken label) — the text-diet pages.
     var doorSymbol: String?
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var onOpen: (() -> Void)?
     public init(title: String? = nil, text: String, stamp: String? = nil, door: String? = nil, doorSymbol: String? = nil,
                 onOpen: (() -> Void)? = nil) {
@@ -443,11 +462,10 @@ public struct PCAtlasNote: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .pcCard(padding: 16) {
             let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-            shape.fill(LinearGradient(colors: [PC.coolSoft, PC.tile.opacity(0.7), PC.warmSoft],
+            shape.fill(LinearGradient(colors: [PC.coolSoft, solid ? PC.tile.opacity(0.7) : PCGlass.pane, PC.warmSoft],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-                .background(shape.fill(PC.tile))
+                .background(shape.fill(solid ? PC.tile : PCGlass.paneLow))
                 .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
-                .shadow(color: PC.shade(onOpen == nil ? 0.05 : 0.10), radius: onOpen == nil ? 8 : 16, x: 0, y: onOpen == nil ? 4 : 8)
         }
         if let onOpen {
             Button(action: onOpen) { body }.buttonStyle(PCPress())

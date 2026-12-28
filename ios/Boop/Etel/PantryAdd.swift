@@ -163,7 +163,7 @@ struct PantryAddSheet: View {
     var body: some View {
    // mezo-r36n9.421.64
         PKMAddDoor(route: route, profile: profile, prefillName: prefillName, replacing: replacing, onSaved: onSaved)
-            .environment(\.pcSkin, .etel).presentationBackground(PC.ground)
+            .environment(\.pcSkin, .etel).presentationBackground { PCGround(lean: .pale).environment(\.pcSkin, .etel) }
     }
 
 }

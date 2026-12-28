@@ -8,7 +8,7 @@
 - **Név:** Atlas (2026-12-17); a telefonon is ez a neve 2026-12-23 óta (ikon, widgetek, engedélykérések; #315).
 - **Egy kinézet van: Atlas · Porcelán** (2026-12-27, #328: „mehet az alap az új egyből, régit töröljük most tuti nem kell”). A régi kinézet és a kapcsolója kikerült; a szabályok lent (*A végleges arculat*) és a [`kanon.md`](../.claude/skills/atepites/kanon.md) lapján.
 - **Alsó sáv:** Ma · Étel · Napló · Edzés · Test, külön „+”, felette a „Kérdezz Atlastól” sáv (`PorcelanShell.swift`).
-- **Sötét és világos:** alapból sötét (#202), a beállításokban világosra vagy a telefonéra állítható (#205).
+- **Üveg, mindig sötétben** (2026-12-28, #333: „nagyon tetszik”, „nem lesz light mode”): a kártyák füstüvegből vannak, az oldal színes fényei átderengenek rajtuk; ami fölött görgetünk, az igazi üveg. Világos mód nincs, a widgetek is sötétek. **A kártya széle hajszálvékony**, vastag keretet ne kapjon („mindegyik nagyon bumbszli”).
 - **Átmenet:** kártyából kinyílik, sorból és gombból oldalra nyílik, mindenhonnan vissza lehet húzni (#232).
 - **Oldalfej** rögzített vissza gombbal, váz betöltéskor, egyféle gomb és egyféle lap (#239).
 

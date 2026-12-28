@@ -183,7 +183,6 @@ struct PRecipeReviewFoot: View {
                            onQuiet: onSavedLog.map { log in { save(log) } }) { save(onSaved) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility2)
-            .background { PCSkin.etel.ground.padding(.horizontal, -PC.margin).padding(.top, -10).padding(.bottom, -60) }
         }
     }
 

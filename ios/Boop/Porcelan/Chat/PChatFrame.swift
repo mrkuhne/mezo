@@ -17,6 +17,7 @@ struct PChatTopBar: View {
     let onThreads: () -> Void
     let onNew: () -> Void
     let newDisabled: Bool
+    @Environment(\.accessibilityReduceTransparency) private var solid
 
     var body: some View {
         HStack(spacing: 8) {
@@ -43,12 +44,19 @@ struct PChatTopBar: View {
                 .disabled(newDisabled).opacity(newDisabled ? 0.4 : 1)
             if onBack != nil { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
         }
+        .environment(\.pcGlassFloat, true)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
         // the conversation fades out under the head instead of running into its buttons
         .background {
+            Group { if !solid {
+                Rectangle().fill(.ultraThinMaterial).opacity(0.9)
+                    .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.7),
+                                                 .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            } else {
             LinearGradient(stops: [.init(color: PC.ground, location: 0), .init(color: PC.ground, location: 0.7),
                                    .init(color: PC.ground.opacity(0), location: 1)], startPoint: .top, endPoint: .bottom)
+            } }
                 .ignoresSafeArea(edges: .top)
                 .allowsHitTesting(false)
         }

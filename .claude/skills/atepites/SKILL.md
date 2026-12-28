@@ -127,7 +127,7 @@ page): show both in the look round with your pick.
 ## 5. The look, then one OK
 
 Build the first cut of the real screens on the run's branch and open it in **your own simulator**,
-light and dark, with real-looking sample content. **Before he sees anything, tick the checks of
+in the app's one dark look, with real-looking sample content. **Before he sees anything, tick the checks of
 `elso-valtozat.md` §3 on every screen and fix the misses, then have a separate agent review the first cut on the
 most capable model** (`munkamenet` §Review before the look: the diff, the parity list and the checklist; logic,
 navigation and swipe-back, empty and error states, accessibility, the smallest iPhone at the largest text size) **and
@@ -181,7 +181,7 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
    <key>` writes the batch, `A/scripts/cut-ico.sh <raw> <key>` cuts it; then the symbol names go into
    `PCIconSet.keys`. Judge a new icon next to five existing ones at tab size and at row size. The object family
    (`pc-obj-…`) is closed.
-   Check every face, hand and edge zoomed in, in light and dark, on the real card.
+   Check every face, hand and edge zoomed in, on the real card.
 4. **Money**: no paid call before the plan OK. The plan's „Amire most adsz engedélyt" names the run's picture budget,
    **at most 1 USD** unless the owner OKs more for that run, **and the running total** („eddig X, ezzel legfeljebb Y
    dollár"; X = what `A/manifest/ledger.json` has committed). The script enforces two limits, use both: give the run
@@ -199,7 +199,7 @@ Everything below lives in `A = docs/superpowers/research/atlas-porcelan/assets/`
 - [ ] **Parity:** every row of the parity list is reachable (*elöl* or *ajtó mögött*) with a still or a test as
       evidence, or was dropped by the owner at the look OK (named in the plan); nothing new invented.
 - [ ] **Entries:** every entry of the area lands on the new screen.
-- [ ] **Looks:** light and dark, the largest accessibility text size, the smallest iPhone, the empty / loading /
+- [ ] **Looks:** the largest accessibility text size, the smallest iPhone, the empty / loading /
       error / offline states, Reduce Motion; a past day where the area has one.
 - [ ] **VoiceOver:** every control labelled, every moved or replaced text carried by a label (a row the owner dropped
       is dropped here too), the figure hidden.

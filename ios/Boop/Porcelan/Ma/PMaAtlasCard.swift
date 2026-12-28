@@ -87,7 +87,7 @@ struct PMaAtlasCard: View {
                     }
                     .padding(.leading, 10).padding(.trailing, 14).padding(.vertical, 6)
                     .frame(minHeight: 44)
-                    .background(Capsule().fill(PC.tile))
+                    .background(Capsule().fill(PCGlass.chip))
                     .overlay(Capsule().strokeBorder(PC.hairline, lineWidth: 1))
                     .contentShape(Capsule())
                 }

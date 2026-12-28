@@ -120,6 +120,7 @@ struct PILatomPage: View {
 
 /// Atlas's surface (with the Atlas mark), as a card that carries a chart.
 struct PIInsightSurface<Content: View>: View {
+    @Environment(\.accessibilityReduceTransparency) private var solid
     @ViewBuilder var content: Content
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -134,10 +135,9 @@ struct PIInsightSurface<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
             let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-            shape.fill(LinearGradient(colors: [PC.coolSoft, PC.tile.opacity(0.7), PC.warmSoft], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .background(shape.fill(PC.tile))
+            shape.fill(LinearGradient(colors: [PC.coolSoft, solid ? PC.tile.opacity(0.7) : PCGlass.pane, PC.warmSoft], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .background(shape.fill(solid ? PC.tile : PCGlass.paneLow))
                 .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
-                .shadow(color: PC.shade(0.06), radius: 10, x: 0, y: 5)
         }
     }
 }

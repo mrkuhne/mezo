@@ -7,5 +7,8 @@
 	<string>Az Atlas az általad beállított ébresztőket így tudja megszólaltatni, akkor is, ha le van zárva a telefon.</string>
 	<key>NSSupportsLiveActivities</key>
 	<true/>
+	<!-- The app is always dark (owner, 2026-12-27): system panels, alerts and the launch screen too. -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>

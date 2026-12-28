@@ -350,6 +350,7 @@ public struct PCPage<Header: View, Content: View>: View {
         .safeAreaInset(edge: .top, spacing: 0) {
             header
                 .padding(.horizontal, PC.margin - 4)
+                .environment(\.pcGlassFloat, true)
                 .padding(.bottom, 4)
                 .background(alignment: .bottom) {
                     PCHeaderShelf(lean: lean ?? tab.lean).opacity(under ? 1 : 0).ignoresSafeArea(edges: .top)
@@ -369,15 +370,22 @@ public struct PCPage<Header: View, Content: View>: View {
     }
 }
 
-/// The shelf behind the pinned header once content runs under it: the page's own ground, opaque at the top and
-/// fading out at the bottom edge, with a faint teal-grey shadow line — no blur, no glass.
+/// The shelf behind the pinned header once content runs under it: frosted, tinted with the page's own ground, and
+/// fading out at the bottom edge.
 struct PCHeaderShelf: View {
     let lean: PCLean
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     var body: some View {
         ZStack {
-            skin.ground
-            PCOwnWash(skin: skin, weight: lean.weights.cool)
+            // what runs under the header blurs away instead of reading through the wordmark
+            if !solid {
+                Rectangle().fill(.ultraThinMaterial)
+                skin.ground.opacity(0.62)
+            } else {
+                skin.ground
+            }
+            PCOwnWash(skin: skin, weight: lean.weights.cool * (solid ? 1 : 0.5))
         }
         .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.78),
                                      .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
@@ -569,9 +577,10 @@ public struct PCBarFloor: View {
     let skin: PCSkin
     /// The bar is open: the Atlas row stands above the tray, so the floor reaches higher.
     let tall: Bool
+    @Environment(\.accessibilityReduceTransparency) private var solid
     public init(skin: PCSkin = .ma, tall: Bool = false) { self.skin = skin; self.tall = tall }
     public var body: some View {
-        LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(0.82), skin.ground.opacity(0.94)],
+        LinearGradient(colors: [skin.ground.opacity(0), skin.ground.opacity(solid ? 0.82 : 0.42), skin.ground.opacity(solid ? 0.94 : 0.74)],
                        startPoint: .top, endPoint: .init(x: 0.5, y: tall ? 0.5 : 0.7))
             .frame(height: tall ? 180 : 128)
             .ignoresSafeArea(edges: .bottom)

@@ -1,8 +1,8 @@
 import SwiftUI
 
 // ATLAS · Porcelán (design experiment mezo-r36n9.438) — the tokens. Creative direction:
-// docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md. Every colour answers in light and dark
-// ("éji porcelán": deep teal ink, never black). Nothing here is read by the shipping look.
+// docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md. The app is always dark
+// (mezo-r36n9.548): `Color.vk` answers with the dark half of every pair; the light halves are history.
 
 /// The Porcelán palette, shape and spacing.
 public enum PC {
@@ -21,14 +21,16 @@ public enum PC {
     // surfaces
     public static let tile = pair(0xFFFFFF, 0x1E2836)
     public static let tileLow = pair(0xFCFBFA, 0x19222F)
-    public static let well = pair(0xE9ECF0, 0x0C121B)
+    public static let well = Color.black.opacity(0.28)
+    /// The pressed-in surface where transparency is reduced.
+    static let wellSolid = hex(0x0C121B)
     public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x1B2A3A, 0.09))
     public static let rim = Color.vk(.white.opacity(0.14), light: .white)
 
     // ink
     public static let ink = pair(0x1B2A3A, 0xEAF0F6)
-    public static let ink2 = pair(0x4B5A6B, 0xA9B7C6)
-    public static let ink3 = pair(0x5E6C7C, 0x8C9AAB)
+    public static let ink2 = pair(0x4B5A6B, 0xD0DAE4)
+    public static let ink3 = pair(0x5E6C7C, 0xC1CBD7)
 
     // the one action colour
     public static let action = pair(0x0B857F, 0x2CC5B6)

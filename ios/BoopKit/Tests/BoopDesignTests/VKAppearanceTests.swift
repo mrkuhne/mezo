@@ -3,40 +3,8 @@ import SwiftUI
 import UIKit
 @testable import BoopDesign
 
-/// Light mode (mezo-r36n9.288.27, spec §13): the setting and the tokens' two answers.
+/// The app is always dark (mezo-r36n9.548): the inks' contrast on the dark pillow.
 struct VKAppearanceTests {
-    @Test func defaultIsDarkAndValuesAreStable() {
-        #expect(VKAppearance.fallback == .dark)
-        #expect(VKAppearance.storageKey == "boop.appearance")
-        #expect(VKAppearance.allCases.map(\.rawValue) == ["dark", "light", "system"])
-        #expect(VKAppearance.allCases.map(\.label) == ["Sötét", "Világos", "Rendszer szerint"])
-        #expect(VKAppearance.dark.scheme == .dark)
-        #expect(VKAppearance.light.scheme == .light)
-        #expect(VKAppearance.system.scheme == nil)
-    }
-
-    @Test func groundAnswersPerLook() {
-        let dark = rgba(VK.ground, .dark), light = rgba(VK.ground, .light)
-        #expect(abs(dark.r - 0.125) < 0.01 && abs(dark.b - 0.145) < 0.01)
-        #expect(abs(light.r - 0.941) < 0.01 && abs(light.b - 0.961) < 0.01)
-    }
-
-    /// WCAG AA (4.5 : 1) for every small-text ink and every hue's text shade, on the light ground and on the
-    /// pillow's lower fill; the dark inks keep their old ratios against the dark pillow (ink3 is a meta ink: ≥ 3 : 1
-    /// in dark, as before).
-    @Test func lightTextMeetsAA() {
-        let grounds: [(Double, Double, Double)] = [rgb(VK.ground, .light), (0.962, 0.962, 0.976), (1, 1, 1)]
-        let inks: [(String, Color)] = [("ink", VK.ink), ("ink2", VK.ink2), ("ink3", VK.ink3), ("fg", VK.fg),
-                                       ("terheles", VKHue.terheles.text), ("regen", VKHue.regeneracio.text),
-                                       ("alvas", VKHue.alvas.text), ("kaja", VKHue.kaja.text)]
-        for g in grounds {
-            for (name, ink) in inks {
-                let ratio = contrast(over(rgba(ink, .light), g), g)
-                #expect(ratio >= 4.5, "\(name) \(ratio)")
-            }
-        }
-    }
-
     @Test func darkInksKeepContrast() {
         let pillow = (0.160, 0.165, 0.182)
         #expect(contrast(over(rgba(VK.ink, .dark), pillow), pillow) >= 12)
@@ -44,9 +12,16 @@ struct VKAppearanceTests {
         #expect(contrast(over(rgba(VK.ink3, .dark), pillow), pillow) >= 2.5)
     }
 
-    @Test func fgIsWhiteInDarkAndInkInLight() {
+    @Test func fgIsWhite() {
         #expect(rgba(VK.fg, .dark).r > 0.99)
-        #expect(rgba(VK.fg, .light).r < 0.12)
+    }
+
+    /// The widgets run outside the app and follow the phone's setting: a token must not turn light there.
+    @Test func tokensStayDarkOnALightPhone() {
+        for c in [PC.ground, PC.tile, PC.ink, PC.ink2, PC.action, PCHue.food.text, PCHue.food.tint, VK.ink] {
+            #expect(rgba(c, .light) == rgba(c, .dark))
+        }
+        #expect(lum(over(rgba(PC.ground, .light), (0, 0, 0))) < 0.03)
     }
 
     // MARK: helpers
@@ -57,7 +32,6 @@ struct VKAppearanceTests {
         ui.getRed(&r, green: &g, blue: &b, alpha: &a)
         return (Double(r), Double(g), Double(b), Double(a))
     }
-    private func rgb(_ c: Color, _ s: UIUserInterfaceStyle) -> (Double, Double, Double) { let v = rgba(c, s); return (v.r, v.g, v.b) }
     private func over(_ fg: (r: Double, g: Double, b: Double, a: Double), _ bg: (Double, Double, Double)) -> (Double, Double, Double) {
         (fg.r * fg.a + bg.0 * (1 - fg.a), fg.g * fg.a + bg.1 * (1 - fg.a), fg.b * fg.a + bg.2 * (1 - fg.a))
     }

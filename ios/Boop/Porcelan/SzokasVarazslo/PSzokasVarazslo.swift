@@ -74,8 +74,8 @@ struct PSzokasVarazslo: View {
                           problem: last ? store.errorLine : nil) { go(1, from: shown) }
             // the page scrolls under the foot: its words may not show through a resting action or behind the failure line
             .background {
-                if last, store.errorLine != nil { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(PC.ground).padding(-10) }
-                else if !canGo, !vow.busy { Capsule().fill(PC.ground) }
+                if last, store.errorLine != nil { RoundedRectangle(cornerRadius: 28, style: .continuous).fill(PC.ground.opacity(0.8)).padding(-10) }
+                else if !canGo, !vow.busy { Capsule().fill(PC.ground.opacity(0.8)) }
             }
     }
 
