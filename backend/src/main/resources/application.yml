@@ -1505,12 +1505,15 @@ mezo:
             meg, a szavait ne idézd. Az emoji előtt is tedd ki a mondatvégi írásjelet, és magyar szavakat használj.
           "[team_chat/resolve]": >-
             A „rendeződött” itt csak annyit jelent, hogy a jelzés feltétele most nem teljesül. Két mondat elég a
-            gazdától: mit mutat most a mérés, és egyszer kimondva, hogy ezt a témát lezárod. A hiányzó naplózást csak
-            akkor említsd, ha a tények között hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet vagy a
-            felhasználó érdemét csak akkor említsd, ha a tények kimondják. A vendég mondata csak elköszönés a témától: a
-            felhasználó napjáról, ételeiről, környezetéről vagy állapotáról semmit ne mondjon, tanácsot és kérést se. Ha
-            a tények szerint ma nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat használj:
-            „bejelentkezés”, „fogyás”.
+            gazdától: az első a tény a saját számával, a második egyszer kimondja, hogy ezt a témát lezárod, például:
+            „Az utolsó öt napból egy napon fájt ugyanott, a jelzéshez három kellene. Leveszem a napirendről.” Ennél
+            többet ne tegyél hozzá: se teendőt, se biztatást, se ígéretet arra, hogy később visszatértek rá. A hiányzó
+            naplózást csak akkor említsd, ha a tények között hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet
+            vagy a felhasználó érdemét csak akkor említsd, ha a tények kimondják. A vendég mondata csak elköszönés a
+            témától, például „Akkor én is visszaülök a helyemre.”: a felhasználó napjáról, ételeiről, környezetéről
+            vagy állapotáról semmit ne mondjon, általános igazságot, tanácsot és kérést se. Ha a tények szerint ma
+            nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat használj: „bejelentkezés”, „fogyás”, „hát”
+            (nem „back”).
           "[train_meso_plan/generate]": >-
             Az alkalmazás naponta izomcsoportonként 1 gyakorlatot tart meg, és csak 6 vagy több szettnél 2-t; a többit
             eldobja. A back-mid és back-wide egy csoport (ahogy a mell és a váll zónái is), ezért 6 szett alatt egyet
