@@ -1,8 +1,8 @@
 import SwiftUI
 
 // ATLAS · Porcelán (design experiment mezo-r36n9.438) — the tokens. Creative direction:
-// docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md. Every colour answers in light and dark
-// ("éji porcelán": deep teal ink, never black). Nothing here is read by the shipping look.
+// docs/superpowers/research/atlas-porcelan/01-kreativ-irany.md. The app is always dark
+// (mezo-r36n9.548): `Color.vk` answers with the dark half of every pair; the light halves are history.
 
 /// The Porcelán palette, shape and spacing.
 public enum PC {
@@ -22,6 +22,8 @@ public enum PC {
     public static let tile = pair(0xFFFFFF, 0x1E2836)
     public static let tileLow = pair(0xFCFBFA, 0x19222F)
     public static let well = Color.black.opacity(0.28)
+    /// The pressed-in surface where transparency is reduced.
+    static let wellSolid = hex(0x0C121B)
     public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x1B2A3A, 0.09))
     public static let rim = Color.vk(.white.opacity(0.14), light: .white)
 

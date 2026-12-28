@@ -301,7 +301,7 @@ private struct PEdzesHeroSkeleton: View {
         }
         .padding(PC.tilePadding + 2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .pcCard(padding: PC.tilePadding + 2) { PCRaised(floating: true) }
+        .pcCard(padding: PC.tilePadding + 2) { PCRaised() }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Töltöm a mai edzésedet")
     }

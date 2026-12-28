@@ -147,7 +147,7 @@ struct PRecipesPage: View {
             }
         }
         .padding(.top, 4).padding(.bottom, 8)
-        .background { PCSkin.etel.ground.padding(.horizontal, -PC.margin).padding(.top, -80).opacity(pinned ? 1 : 0) }
+        .background { PCHeadFloor().padding(.horizontal, -PC.margin).padding(.top, -80).opacity(pinned ? 1 : 0).allowsHitTesting(pinned) }
         .onGeometryChange(for: Bool.self) { $0.frame(in: .scrollView(axis: .vertical)).minY < 2 } action: { pinned = $0 }
     }
 }

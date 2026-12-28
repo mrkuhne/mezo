@@ -111,7 +111,7 @@ private struct PTudasShelfPage: View {
         .padding(.horizontal, PC.margin - 4).padding(.bottom, 4)
         .frame(height: 52)
         .background(alignment: .bottom) {
-            PCHeadFloor().opacity(under ? 1 : 0).ignoresSafeArea(edges: .top)
+            PCHeadFloor().opacity(under ? 1 : 0).allowsHitTesting(under).ignoresSafeArea(edges: .top)
         }
     }
 

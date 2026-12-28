@@ -4,7 +4,7 @@ import BoopDesign
 
 /// **The account and settings sheet in Porcelán** (Átépítés 1 · Keret, `mezo-r36n9.421.10`): who is signed in, „Mit
 /// tud rólam Atlas", the noticed movement's switch and sign-out with its confirmation. Settings has
-/// no main page, so it wears no area hue (`kanon.md` §9): white tiles on the shared ground, the action colour only.
+/// no main page, so it wears no area hue (`kanon.md` §9): clear glass on the shared ground, the action colour only.
 struct PAccountSheet: View {
     let me: Me
     @Environment(Session.self) private var session

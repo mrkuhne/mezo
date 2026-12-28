@@ -70,39 +70,44 @@ struct PCGlassPane: View {
     }
 }
 
-/// Under the pinned buttons of a sheet: a frosted strip that melts in at its top.
+/// Under the pinned buttons of a sheet or a step: a frosted strip that melts in at its top. A tap beside a button stops
+/// here and never reaches the row scrolled under it; only the melting edge above the strip lets taps through.
 public struct PCFootFloor: View {
     @Environment(\.pcSkin) private var skin
     @Environment(\.accessibilityReduceTransparency) private var solid
     public init() {}
     public var body: some View {
-        if !solid {
-            Rectangle().fill(.ultraThinMaterial)
-                .padding(.top, -18)
-                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)], startPoint: .top, endPoint: .bottom)
-                    .padding(.top, -18))
-                .ignoresSafeArea(edges: .bottom)
-                .allowsHitTesting(false)
-                .accessibilityHidden(true)
-        } else {
-            skin.ground.opacity(0.92)
+        ZStack {
+            skin.ground.opacity(0.01)   // catches the taps
+            Group {
+                if solid {
+                    LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0), .init(color: skin.ground.opacity(0.94), location: 0.3),
+                                           .init(color: skin.ground.opacity(0.94), location: 1)], startPoint: .top, endPoint: .bottom)
+                } else {
+                    Rectangle().fill(.ultraThinMaterial)
+                        .padding(.top, -18)
+                        .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)], startPoint: .top, endPoint: .bottom)
+                            .padding(.top, -18))
+                }
+            }
+            .allowsHitTesting(false)
         }
+        .ignoresSafeArea(edges: .bottom)
+        .accessibilityHidden(true)
     }
 }
 
-/// Behind a head or a field pinned over a scrolling page: frosted, so what runs under it never reads through.
+/// Behind a head or a field pinned over a scrolling page: frosted, so what runs under it never reads through, and a tap
+/// on it never reaches the row below.
 public struct PCHeadFloor: View {
     @Environment(\.pcSkin) private var skin
     @Environment(\.accessibilityReduceTransparency) private var solid
     public init() {}
     public var body: some View {
         ZStack {
-            if solid { skin.ground.opacity(0.96) } else {
-                Rectangle().fill(.ultraThinMaterial)
-                skin.ground.opacity(0.5)
-            }
+            if !solid { Rectangle().fill(.ultraThinMaterial) }
+            skin.ground.opacity(solid ? 0.96 : 0.5)
         }
-        .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
 }

@@ -55,7 +55,7 @@ struct PRoomWaiting<Extra: View>: View {
             }
             .frame(maxWidth: .infinity)
             .padding(PC.tilePadding + 4)
-            .pcCard(padding: PC.tilePadding + 4) { PCRaised(floating: true) }
+            .pcCard(padding: PC.tilePadding + 4) { PCRaised() }
             extra
         }
     }

@@ -164,7 +164,7 @@ struct PExerciseFinder<Top: View>: View {
             }
         }
         .padding(.top, 4).padding(.bottom, 10)
-        .background { PCSkin.edzes.ground.padding(.horizontal, -PC.margin).padding(.top, -80).opacity(pinned ? 1 : 0) }
+        .background { PCHeadFloor().padding(.horizontal, -PC.margin).padding(.top, -80).opacity(pinned ? 1 : 0).allowsHitTesting(pinned) }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .scrollView(axis: .vertical)).minY } action: { y in
             let p = y < 2
             if p != pinned { pinned = p }

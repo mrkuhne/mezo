@@ -92,7 +92,7 @@ struct PSzkExperimentsPage: View {
                 }
                 .foregroundStyle(kept ? PC.better : PC.ink2)
                 .padding(.horizontal, 10).padding(.vertical, 4)
-                .background(Capsule().fill(kept ? PC.better.opacity(0.14) : PC.tile))
+                .background(Capsule().fill(kept ? PC.better.opacity(0.14) : PCGlass.chip))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

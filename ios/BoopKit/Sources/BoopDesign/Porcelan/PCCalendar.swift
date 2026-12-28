@@ -142,7 +142,7 @@ public struct PCCalendarSheet: View {
 }
 
 public extension View {
-    /// A Porcelán sheet's frame: the two detents, the porcelain ground, the app's own light or dark choice.
+    /// A Porcelán sheet's frame: the two detents, the page's ground, the app's dark look.
     func pcSheetStyle(_ detents: Set<PresentationDetent> = [.medium, .large]) -> some View {
         presentationDetents(detents)
             .presentationBackground { PCGround(lean: .pale) }

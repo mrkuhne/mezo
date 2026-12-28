@@ -11,7 +11,7 @@ struct WorkoutLiveActivity: Widget {
 
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkoutActivityAttributes.self) { context in
-            // `ios/BoopLive/Porcelan/PWorkoutCard.swift`: the porcelain ground, light or deep ink
+            // `ios/BoopLive/Porcelan/PWorkoutCard.swift`: the deep ink ground, dark on a light phone too
             PWorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
                 .padding(.horizontal, 16).padding(.vertical, 11)
                 .environment(\.colorScheme, .dark)
