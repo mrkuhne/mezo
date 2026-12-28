@@ -2539,11 +2539,9 @@ mezo:
         quiet-hours-exempt: false
     # W4.3 (mezo-b3pp.17): the pragmatic profile — "hogyan érdemes Daniellel beszélni"
     profile:
-      # Monday 03:45 — after the 03:10 feedback rollups and the 03:30 weekly consolidation rung,
-      # both of which are this job's inputs.
+      # Monday 03:45 — after the 03:10 feedback rollups, this job's input.
       cron: "0 45 3 * * MON"
       render-max-tokens: 400
-      max-decisions: 10
       max-graph-nodes: 12
     # W5.3 (mezo-b3pp.20, spec §9.3): the quarterly deep pass — season-over-season comparison.
     quarterly:

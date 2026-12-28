@@ -469,29 +469,29 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `MemoryProjectionEvent`, `MemoryProjectionListener`, `MemoryProjectionService`, `MemoryProjectionWriter`,
     `MemoryQueryAnalyzer`, `MemoryQueryEmbedder`, `MemoryQueryPreparer`, `MemoryQueryRewriter`, `MemoryReembeddingJob`,
     `MemoryReembeddingService`, `MemoryReranker`, `MemoryRetrievalAuditWriter`, `MemoryRetrievalRetentionJob`,
-    `MemoryRetriever`, `MemorySourceRepairService`, `MemoryTurnOutcome`, `MesoContextAssembler`, `MesoReviewGenerator`,
-    `MesoReviewListener`, `MessageExtractionGate`, `MessageFeedbackRecordedEvent`, `MessageFeedbackService`,
-    `MetricDomain`, `MetricKey`, `MetricSeriesService`, `MetricValueKind`, `NudgeSendPort`, `ObservationBudget`,
-    `ObservationContextService`, `ObservationFeedService`, `ObservationLead`, `ObservationOwnerLock`,
-    `ObservationRecoveryService`, `ObservationSourceIcon`, `OpenAreas`, `OwnerToday`, `PairCheckInNeedSource`,
-    `PastRecall`, `PatternConfirmedEvent`, `PatternDetectionJob`, `PatternDetectionService`, `PatternEventAppender`,
-    `PatternGate`, `PatternImpactSource`, `PatternMonitorService`, `PatternPairDetailService`, `PatternRetractedEvent`,
-    `PatternService`, `PatternWording`, `PatternWordingBackfillService`, `PearsonCorrelation`, `PeopleRecall`,
-    `PeopleSnapshotBlock`, `PeriodSummaryService`, `PersonExtractionResult`, `PersonExtractionService`,
-    `PersonFactExtractionListener`, `PersonFactExtractionService`, `PersonGraphEdgeAdapter`, `PersonalBaselineContext`,
-    `PersonalContextAssembler`, `PersonalMemorySearchService`, `PersonalRecordService`, `PhotoNoteWriter`,
-    `PlanExecutor`, `PlanValidator`, `PlannerContext`, `ProfileAssembler`, `ProfileAssemblerJob`,
-    `ProfilePromptAssembler`, `ProvenanceRetentionJob`, `QuarterlyReviewJob`, `QuarterlyReviewService`, `Quarters`,
-    `QuickNoticePreScreen`, `QuickNoticeService`, `RecallFallbackCounter`, `RecallScope`, `RecallWarmUp`,
-    `ReflectionDigestService`, `ReflectionJob`, `ReflectionMemoryGateway`, `ReflectionPromptBlock`,
-    `ReflectionReplyRecorder`, `ReflectionReplyService`, `RememberIntent`, `RetrieverDeadline`, `SeasonSuggestion`,
-    `Sensitivity`, `SensitivityGate`, `SimilarDaysRecall`, `StructuredFactGate`, `TeamChatInterventionKeySource`,
-    `TestPlanValidator`, `TextSignalCatchUpService`, `TextSignalExtractor`, `TextSignalListener`,
-    `TextSignalSeriesService`, `TextSignalService`, `ToolCatalogue`, `ToolEvidenceCutoff`, `ToolOutcomeDigest`,
-    `TraceDisposition`, `TranscriptionService`, `TurnAnswerer`, `TurnGear`, `TurnGearAnalyzer`, `TurnGearRouter`,
-    `TurnMemoryService`, `TurnPhase`, `TurnPlan`, `TurnPlanParser`, `TurnPlanner`, `TurnProvenance`,
-    `UnavailableReason`, `UserModelService`, `ValidatedPlan`, `WeekContextRenderer`, `WeeklyScoreService`,
-    `WeightByDateSupport`
+    `MemoryRetriever`, `MemorySourceRepairService`, `MemoryTurnOutcome`, `MesoContextAssembler`, `MesoReviewFacts`,
+    `MesoReviewGenerator`, `MesoReviewListener`, `MessageExtractionGate`, `MessageFeedbackRecordedEvent`,
+    `MessageFeedbackService`, `MetricDomain`, `MetricKey`, `MetricSeriesService`, `MetricValueKind`, `NudgeSendPort`,
+    `ObservationBudget`, `ObservationContextService`, `ObservationFeedService`, `ObservationLead`,
+    `ObservationOwnerLock`, `ObservationRecoveryService`, `ObservationSourceIcon`, `OpenAreas`, `OwnerToday`,
+    `PairCheckInNeedSource`, `PairCounts`, `PastRecall`, `PatternConfirmedEvent`, `PatternDetectionJob`,
+    `PatternDetectionService`, `PatternEventAppender`, `PatternGate`, `PatternImpactSource`, `PatternMonitorService`,
+    `PatternPairDetailService`, `PatternRetractedEvent`, `PatternService`, `PatternWording`,
+    `PatternWordingBackfillService`, `PearsonCorrelation`, `PeopleRecall`, `PeopleSnapshotBlock`,
+    `PeriodSummaryService`, `PersonExtractionResult`, `PersonExtractionService`, `PersonFactExtractionListener`,
+    `PersonFactExtractionService`, `PersonGraphEdgeAdapter`, `PersonalBaselineContext`, `PersonalContextAssembler`,
+    `PersonalMemorySearchService`, `PersonalRecordService`, `PhotoNoteWriter`, `PlanExecutor`, `PlanValidator`,
+    `PlannerContext`, `ProfileAssembler`, `ProfileAssemblerJob`, `ProfilePromptAssembler`, `ProvenanceRetentionJob`,
+    `QuarterlyReviewJob`, `QuarterlyReviewService`, `Quarters`, `QuickNoticePreScreen`, `QuickNoticeService`,
+    `RecallFallbackCounter`, `RecallScope`, `RecallWarmUp`, `ReflectionDigestService`, `ReflectionJob`,
+    `ReflectionMemoryGateway`, `ReflectionPromptBlock`, `ReflectionReplyRecorder`, `ReflectionReplyService`,
+    `RememberIntent`, `RetrieverDeadline`, `SeasonSuggestion`, `Sensitivity`, `SensitivityGate`, `SimilarDaysRecall`,
+    `StructuredFactGate`, `TeamChatInterventionKeySource`, `TestPlanValidator`, `TextSignalCatchUpService`,
+    `TextSignalExtractor`, `TextSignalListener`, `TextSignalSeriesService`, `TextSignalService`, `ToolCatalogue`,
+    `ToolEvidenceCutoff`, `ToolOutcomeDigest`, `TraceDisposition`, `TranscriptionService`, `TurnAnswerer`, `TurnGear`,
+    `TurnGearAnalyzer`, `TurnGearRouter`, `TurnMemoryService`, `TurnPhase`, `TurnPlan`, `TurnPlanParser`,
+    `TurnPlanner`, `TurnProvenance`, `UnavailableReason`, `UserModelService`, `ValidatedPlan`, `WeekContextRenderer`,
+    `WeeklyScoreService`, `WeightByDateSupport`
   - **controllers→contract:** `CompanionController`→`CompanionApi`,
     `CompanionDayContextController`→`CompanionDayContextApi`, `CompanionEffectsController`→`CompanionEffectsApi`,
     `CompanionFeedbackController`→`CompanionFeedbackApi`, `CompanionFlagTraceController`→`CompanionFlagsApi`,
@@ -596,7 +596,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 409 IT + 219 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 407 IT + 223 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasMemoryGuardsIT`,
     `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -695,20 +695,19 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PersonGraphEdgeAdapterIT`, `PersonalBaselineContextIT`, `PersonalContextAssemblerIT`,
     `PersonalContextConversationIT`, `PersonalRecordIT`, `PersonalRecordLimitsIT`, `PoorRestednessRuleIT`,
     `PostTurnActorIT`, `ProfileAssemblerIT`, `ProfileAssemblerJobIT`, `ProfileAssemblerJobSwitchOffIT`,
-    `ProfileAssemblerMemoryDisabledIT`, `ProfileAssemblerMemoryIT`, `ProfileAssemblerWindowHeaderIT`,
-    `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`, `ProfilePropertiesIT`, `ProfileSourceFindersIT`,
-    `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`, `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`,
-    `QuarterlyReviewJobIT`, `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`,
-    `QuarterlyReviewMemoryDisabledIT`, `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`,
-    `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`, `QuickNoticePushOffIT`, `QuickNoticeServiceIT`,
-    `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`, `ReflectionJobStepIsolationIT`,
-    `ReflectionJobSwitchOffIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`, `RememberFailedBlockIT`,
-    `SeasonToolsRenderIT`, `SensitivityGateOffIT`, `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`,
-    `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`, `TextSignalCatchUpIT`,
-    `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`,
-    `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
-    `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
-    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
+    `ProfileAssemblerWindowHeaderIT`, `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`,
+    `ProfilePropertiesIT`, `ProfileSourceFindersIT`, `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`,
+    `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`, `QuarterlyReviewJobIT`,
+    `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`, `QuarterlyReviewMemoryDisabledIT`,
+    `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`, `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`,
+    `QuickNoticePushOffIT`, `QuickNoticeServiceIT`, `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`,
+    `ReflectionJobStepIsolationIT`, `ReflectionJobSwitchOffIT`, `ReflectionMemoryGatewayIT`,
+    `ReflectionReplyServiceIT`, `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateOffIT`,
+    `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`,
+    `StreamActorAttributionIT`, `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`,
+    `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`,
+    `TrainingNoteMentionSweepIT`, `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`,
+    `TurnPipelineIT`, `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BiometricProfilePopulator`,
     `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`,
     `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,
@@ -1146,9 +1145,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   - **entities→tables:** `DietSettingsEntity`→`diet_settings`, `SensitivityProfileEntity`→`sensitivity_profile`
   - **repositories:** `DietSettingsRepository`, `SensitivityProfileRepository`
   - **services:** `AllergenKeys`, `AllergenState`, `DailyTargets`, `DayContext`, `DayTargetProjector`,
-    `DietPreferencesResolver`, `DietSettingsService`, `EnergyBase`, `MealRole`, `MealScoringService`, `MealWindow`,
-    `NovaRule`, `NutritionMode`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`, `SensitivityProfile`,
-    `SensitivityService`, `SensitivityVerdict`
+    `DietPreferencesResolver`, `DietSettingsService`, `EnergyBase`, `MacroDirection`, `MealRole`, `MealScoringService`,
+    `MealWindow`, `NovaRule`, `NutritionMode`, `PersonalNutritionFallback`, `Sensitivity`, `SensitivityLevel`,
+    `SensitivityProfile`, `SensitivityService`, `SensitivityVerdict`
   - **controllers→contract:** `DietSettingsController`→`DietSettingsApi`, `SensitivityController`→`SensitivityApi`
   - **mappers:** `BreakdownDtoMapper`
   - **config:** `DietSettingsProperties`, `MealScoringProperties`, `NutritionTargetsProperties`
@@ -1340,23 +1339,24 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ProactiveMemoryUseRepository`, `WeeklyReviewRepository`, `WeeklySuggestionRepository`
   - **services:** `AdviceActionCatalog`, `AdviceApplyService`, `AdviceCandidate`, `AdviceCardService`,
     `AdviceMutationPort`, `AdvicePick`, `AdvicePriority`, `AdviceProseGenerator`, `AdviceRankAdapter`, `AnchoredWeek`,
-    `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `CompanionMessageEventListener`,
-    `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`, `DailyMetricReader`, `DiagnosisGenerator`,
-    `DiagnosisRecipe`, `DiagnosisService`, `ExperimentJob`, `ExperimentOutcomeService`, `ExperimentProposalGenerator`,
-    `FatigueEvidenceCollector`, `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`,
-    `FeedContinuityService`, `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`,
-    `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`,
-    `HydrationShortfallProbe`, `InterventionEventListener`, `InterventionService`, `LightenTomorrowAdapter`,
-    `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`, `MetricWindowEvaluator`, `OneTimeQuestionService`,
-    `OverloadChallengeGenerator`, `PatternImpactService`, `PeopleMezoNoteAdapter`, `PlanFeasibilityCalculator`,
-    `PredictionGenerator`, `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`,
-    `ProactiveExperimentService`, `ProactiveFeedService`, `ProactiveMemoirService`, `ProactiveMemoryBlock`,
-    `ProactivePredictionService`, `ProactiveWeeklySuggestionService`, `ProseNumberGuard`, `QuestionAnswerListener`,
-    `QuestionAnswerService`, `RetroLoggingProbe`, `SetupCheckJob`, `SetupCheckService`, `SleepAnchorShiftAdapter`,
-    `SportSlotSkipAdapter`, `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`,
-    `WeeklyPredictionGuard`, `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewGenerator`,
-    `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewWeekWindow`, `WeeklySuggestionGenerator`,
-    `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`
+    `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `ClosedWeekTotals`,
+    `CompanionMessageEventListener`, `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`,
+    `DailyMetricReader`, `DiagnosisGenerator`, `DiagnosisRecipe`, `DiagnosisService`, `ExperimentJob`,
+    `ExperimentOutcomeService`, `ExperimentProposalGenerator`, `FatigueEvidenceCollector`,
+    `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`, `FeedContinuityService`, `FeedDays`,
+    `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`, `FeedMessagePrompts`,
+    `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`, `HydrationShortfallProbe`,
+    `InterventionEventListener`, `InterventionService`, `LightenTomorrowAdapter`, `LogFreshnessProbe`,
+    `MemoirGenerator`, `MemoirJob`, `MetricWindowEvaluator`, `OneTimeQuestionService`, `OverloadChallengeGenerator`,
+    `PatternImpactService`, `PeopleMezoNoteAdapter`, `PlanFeasibilityCalculator`, `PredictionGenerator`,
+    `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`, `ProactiveExperimentService`,
+    `ProactiveFeedService`, `ProactiveMemoirService`, `ProactiveMemoryBlock`, `ProactivePredictionService`,
+    `ProactiveWeeklySuggestionService`, `ProseNumberGuard`, `QuestionAnswerListener`, `QuestionAnswerService`,
+    `RetroLoggingProbe`, `SetupCheckJob`, `SetupCheckService`, `SleepAnchorShiftAdapter`, `SportSlotSkipAdapter`,
+    `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`, `WeeklyPredictionGuard`,
+    `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewGenerator`, `WeeklyReviewJob`,
+    `WeeklyReviewService`, `WeeklyReviewWeekWindow`, `WeeklySuggestionGenerator`, `WeeklySuggestionJob`,
+    `WeightDecomposition`, `WeightDecompositionInputsAssembler`
   - **controllers→contract:** `DiagnosisController`→`DiagnosisApi`, `ProactiveController`→`ProactiveApi`
   - **mappers:** `ChallengeDisplay`, `ProactiveMapper`
   - **config:** `ContextualFeedProperties`, `DiagnosisProperties`, `ProactiveProperties`, `QuestionProperties`,
@@ -1375,7 +1375,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 116 IT + 14 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 116 IT + 15 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`, `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`,
     `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`, `ChallengePersistenceIT`, `ChallengePregenerateJobIT`,
@@ -1735,6 +1735,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
   `MessageSourceConfiguration`, `PhotoEtagConfiguration`, `SchedulingConfiguration`
 - **credit:** `AiCreditGate`, `CreditDays`, `CreditDenial`, `CreditFeature`, `CreditRequiredException`, `Period`
 - **exception:** `GlobalExceptionHandler`, `Level`, `SystemMessage`, `SystemRuntimeErrorException`, `Type`
+- **json:** `ModelJson`
 - **logging:** `AnswerLog`, `AppFramesStackTracePrinter`
 - **message:** `UserMessages`
 - **persistence:** `OwnedEntity`, `OwnedRepository`, `OwnershipGuard`

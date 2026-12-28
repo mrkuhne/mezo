@@ -17,7 +17,6 @@ class ProfilePropertiesIT extends AbstractIntegrationTest {
     void ships_weekly_monday_defaults() {
         assertThat(properties.cron()).isEqualTo("0 45 3 * * MON");
         assertThat(properties.renderMaxTokens()).isEqualTo(400);
-        assertThat(properties.maxDecisions()).isEqualTo(10);
         assertThat(properties.maxGraphNodes()).isEqualTo(12);
     }
 }

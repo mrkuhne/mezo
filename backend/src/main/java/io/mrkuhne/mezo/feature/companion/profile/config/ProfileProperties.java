@@ -28,14 +28,12 @@ import org.springframework.validation.annotation.Validated;
  *                       headroom for a header that grows by even one clause. 200 leaves >150 tokens
  *                       of prose room after the header at the floor, still well under the 400
  *                       shipped default.
- * @param maxDecisions   how many reviewed decisions (newest first) enter the LLM payload.
- * @param maxGraphNodes  how many active PATTERN/PREFERENCE node titles enter the payload.
+ * @param maxGraphNodes  how many active PREFERENCE node titles enter the payload.
  */
 @Validated
 @ConfigurationProperties(prefix = "mezo.companion.profile")
 public record ProfileProperties(
         @NotBlank String cron,
         @Min(200) @Max(2000) int renderMaxTokens,
-        @Min(0) @Max(100) int maxDecisions,
         @Min(0) @Max(100) int maxGraphNodes) {
 }
