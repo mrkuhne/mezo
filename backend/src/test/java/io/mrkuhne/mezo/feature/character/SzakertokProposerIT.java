@@ -137,6 +137,17 @@ class SzakertokProposerIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testPropose_shouldDiscard_whenAskTextDoesNotAskAboutYesterday() {
+        UUID owner = owner();
+        sleepData(owner, 12);
+        scripted(owner, "{\"claimId\":\"CLAIM\",\"expertKey\":\"szomnologus\",\"title\":\"Cím\",\"hypothesis\":\"H\","
+                + "\"askText\":\"Megcsinálod ma este?\",\"metricKey\":\"sleep_avg\",\"expectedDirection\":\"up\"}");
+
+        assertThat(proposer.proposeExperiment(owner, TODAY)).isEmpty();
+        assertThat(council(owner)).isEmpty();
+    }
+
+    @Test
     void testPropose_shouldDiscard_whenExpertIsNotTheClaimsOwn() {
         UUID owner = owner();
         sleepData(owner, 12);

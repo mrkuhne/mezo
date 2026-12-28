@@ -67,6 +67,8 @@ public class SzakertokProposer {
     static final int TOTAL_DAYS = 14;
     static final int MAX_TITLE = 80;
     static final int MAX_ASK = 60;
+    /** The nightly question is about yesterday; any other ending asks the wrong day (mezo-r36n9.573). */
+    static final String ASK_ENDING = "tegnap?";
     private static final int MAX_OPINIONS = 30;
 
     private static final LlmCallContext CONTEXT = new LlmCallContext("character", "szakertok-experiment", "expert", null);
@@ -356,6 +358,7 @@ public class SzakertokProposer {
         if (claim.isEmpty() || !claim.get().getProposedBy().equals(p.expertKey())
                 || blank(p.title()) || p.title().strip().length() > MAX_TITLE
                 || blank(p.hypothesis()) || blank(p.askText()) || p.askText().strip().length() > MAX_ASK
+                || !p.askText().strip().endsWith(ASK_ENDING)
                 || !coverage.containsKey(p.metricKey())
                 || !("up".equals(p.expectedDirection()) || "down".equals(p.expectedDirection()))) {
             return Optional.empty();

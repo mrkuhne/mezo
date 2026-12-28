@@ -54,7 +54,7 @@ class TeamChatPushDecisionTest {
         // without Spring the "proxy" is the service itself.
         @SuppressWarnings("unchecked")
         ObjectProvider<TeamChatService> self = mock(ObjectProvider.class);
-        service = new TeamChatService(threads, null, properties, null, null, null, null, emitter, gate, null, null,
+        service = new TeamChatService(threads, null, properties, null, null, null, null, null, emitter, gate, null, null,
                 null, new TeamChatQuietHours(properties), self, null, null);
         when(self.getObject()).thenReturn(service);
         when(gate.notice(any(), any())).thenAnswer(call -> call.getArgument(0));

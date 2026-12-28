@@ -102,6 +102,7 @@ public class TeamChatService {
     private final TeamChatThreadRepository threads;
     private final TeamChatLineRepository lines;
     private final TeamChatProperties properties;
+    private final io.mrkuhne.mezo.feature.companion.flags.config.FlagProperties flags;
     private final InterventionService interventionService;
     private final AdviceActionCatalog actionCatalog;
     private final AdviceApplyService adviceApplyService;
@@ -308,10 +309,29 @@ public class TeamChatService {
         TeamChatThreadEntity thread = closed.get();
         List<String> facts = FlagTraceCopy.clearFacts(evidence);
         // Never a Szkeptikus on a resolution (spec §5.4); a guest only when the ügy had one.
-        TeamChatLines voiced = voice(thread, KIND_RESOLVE, facts, FlagTraceCopy.clearText(evidence), false);
+        // mezo-r36n9.573: the model gets its own wording; the stored rows and the template stay as the UI shows them.
+        String voiceFact = FlagTraceCopy.voiceText(evidence, clearWindowDays(evidence));
+        TeamChatLines voiced = voice(thread, KIND_RESOLVE, List.of(voiceFact), voiceFact,
+                FlagTraceCopy.clearText(evidence), false);
         TeamChatLineEntity line = self.getObject().writeResolveLines(thread, voiced, facts, at);
         log.info("Team chat ügy {} resolved for user {} flag {}", thread.getId(), userId, flagKey);
         return Optional.of(line);
+    }
+
+    /** The window the count of a clear verdict was taken over; null when the rule has none. */
+    private Integer clearWindowDays(ClearEvidence evidence) {
+        if (evidence == null || evidence.metric() == null) {
+            return null;
+        }
+        return switch (evidence.metric()) {
+            case "stress_days_over" -> flags.sustainedStress().windowDays();
+            case "pain_region_days" -> flags.persistentPain().windowDays();
+            case "low_rested_run" -> flags.poorRestedness().windowDays();
+            case "craving_kind_days" -> flags.cravingStreak().windowDays();
+            case "low_motivation_days" -> flags.motivationSlump().windowDays();
+            case "late_meal_days" -> flags.lateEating().windowDays();
+            default -> null;
+        };
     }
 
     /** Step 1 of {@link #resolve}: flips the open ügy to RESOLVED — empty when none is open, or when
@@ -521,6 +541,12 @@ public class TeamChatService {
     TeamChatLines voice(TeamChatThreadEntity thread, String kind, List<String> facts, String templateText,
             boolean skepticEligible) {
         return voiceWriter.write(thread.getCreatedBy(), thread, kind, facts, templateText, skepticEligible);
+    }
+
+    /** {@link #voice} where the model's task sentence differs from the template the user may see. */
+    private TeamChatLines voice(TeamChatThreadEntity thread, String kind, List<String> facts, String taskText,
+            String templateText, boolean skepticEligible) {
+        return voiceWriter.write(thread.getCreatedBy(), thread, kind, facts, taskText, templateText, skepticEligible);
     }
 
     /** The cross-talk guest's line — only on an ügy that has a guest, only when one was voiced. */
