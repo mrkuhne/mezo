@@ -83,8 +83,8 @@ public enum MovementDetector {
     /// A ring files every short, calm walk as a workout by itself. Without a sport's name it needs the same raised pulse as
     /// a detected one; an unknown pulse, age or resting pulse does not silence it.
     private static func isStroll(_ b: MovementBlock, body: Body, percent: Int) -> Bool {
-        let guess = kind(ofActivity: b.activity)
-        guard guess == .walking || guess == .other, let hr = b.avgHr else { return false }
+        // the name itself, not the kind it becomes: strength training has no kind here, but it is a sport
+        guard ["walking", "other", nil].contains(b.activity), let hr = b.avgHr else { return false }
         return body.raised(Double(hr), percent: percent) == false
     }
 

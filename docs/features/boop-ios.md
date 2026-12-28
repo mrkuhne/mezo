@@ -2301,7 +2301,7 @@ by `maSections`, the order is the page's own.
 - **Sheet:** `SportLogSheet(detected:)` with the kind preselected, start, length, effort. It sends its own date and time
   through the outbox; the measured kcal is scaled to the length and stays within 1–5000, the length within 600 min (the
   contract's limits: a refused answer would be lost).
-- **Tuning:** DEBUG `-mozgasSzamlalo YES` prints how many times the rule would have asked in 14 days at 30 / 40 / 50 / 60 %.
+- **Tuning:** DEBUG `-mozgasSzamlalo YES` prints how many times the rule would have asked in 14 days at 30 / 40 / 50 / 60 %, as `imported+detected`.
   Counts only, on the console. **Stills:** `-pMaMozgas detected|imported|tegnap`, `-pMaOpen mozgas`.
 - **Tests:** `BoopCoreTests/MovementDetectorTests.swift` (rule, store), `HealthBuildersTests`, `SportTests`.
 

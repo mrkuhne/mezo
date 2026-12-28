@@ -143,6 +143,10 @@ struct MovementDetectorTests {
         }
         #expect(asks("cycling", 90))    // a named sport is a sport at any pulse
         #expect(asks("yoga", 70))
+        // sports the app has no kind for are still named ones
+        for name in ["traditionalStrengthTraining", "functionalStrengthTraining", "highIntensityIntervalTraining"] {
+            #expect(asks(name, 90))
+        }
     }
 
     @Test func aSilentStrollIsNotNoticedASecondTimeFromItsSteps() {
@@ -319,7 +323,7 @@ struct MovementStoreTests {
         let ride = MovementBlock(id: "h", kind: .health, activity: "cycling", startAt: at(7, 0, day: 20), endAt: at(7, 45, day: 20), minutes: 45)
         let line = try await make(blocks: ["2026-12-20": [ride]]).calibration(ready)
         // the walk's 118 is 48 % of the way from 60 to 180
-        #expect(line == "days=14 body=true imported=1 untimedDays=0 stepMinutes=40 pulseMinutes=40 detected: 30%=1 40%=1 50%=0 60%=0")
+        #expect(line == "days=14 body=true untimedDays=0 stepMinutes=40 pulseMinutes=40 imported+detected: 30%=1+1 40%=1+1 50%=1+0 60%=1+0")
     }
 
     @Test func itReadsYesterdayAndTodayAndTheSleepBetween() async {
