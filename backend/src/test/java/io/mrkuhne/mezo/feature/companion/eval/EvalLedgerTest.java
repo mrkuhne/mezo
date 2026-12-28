@@ -50,7 +50,7 @@ class EvalLedgerTest {
 
     @Test
     void requireRoom_shouldCountUnsettledCasesAtTheirEstimate() {
-        EvalLedger.open(file(), EvalPhase.SMOKE).begin(CHEAP, "crashed", usd("2.90"));
+        EvalLedger.open(file(), EvalPhase.SMOKE).begin(CHEAP, "crashed", usd("1.30"));
 
         EvalLedger reopened = EvalLedger.open(file(), EvalPhase.SMOKE);
 
@@ -62,8 +62,8 @@ class EvalLedgerTest {
     void requireRoom_shouldThrow_whenThePhaseShareWouldBePassed() {
         EvalLedger ledger = EvalLedger.open(file(), EvalPhase.SMOKE);
 
-        ledger.requireRoom(DEAR, 10);
-        assertThatThrownBy(() -> ledger.requireRoom(DEAR, 11)).isInstanceOf(IllegalStateException.class)
+        ledger.requireRoom(DEAR, 4);
+        assertThatThrownBy(() -> ledger.requireRoom(DEAR, 5)).isInstanceOf(IllegalStateException.class)
             .hasMessageContaining("SMOKE");
     }
 

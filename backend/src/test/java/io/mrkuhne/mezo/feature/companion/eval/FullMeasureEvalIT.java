@@ -62,7 +62,8 @@ import tools.jackson.databind.ObjectMapper;
 @Tag("eval")
 @EnabledIfSystemProperty(named = EvalArm.ARM_PROPERTY, matches = "PC.*")
 @ExtendWith(EvalApiKeyCondition.class)
-@Import({ModelComparePersonas.class, CapturingLlmCallRecorder.Wiring.class, FullMeasureAreas.class})
+@Import({ModelComparePersonas.class, CapturingLlmCallRecorder.Wiring.class, SubscriptionChatModel.Wiring.class,
+    FullMeasureAreas.class})
 @Timeout(value = 480, unit = TimeUnit.MINUTES)
 class FullMeasureEvalIT extends AbstractIntegrationTest {
 
