@@ -247,7 +247,7 @@ public class TrainTools {
             if (s.getKcal() != null) b.append("; energia ").append(s.getKcal()).append(" kcal, becslés: ").append(s.getKcalIsEstimate());
         }
         if (sport.stream().anyMatch(s -> SPORT_RUNNING.equals(s.getSport()))) {
-            b.append("\nA futás (running) a scope=run listában is szerepel — ugyanaz az alkalom, ne számold kétszer.");
+            b.append("\nA futás a scope=run listában is szerepel — ugyanaz az alkalom, ne számold kétszer.");
         }
         sport.stream().limit(3).forEach(s ->
                 ToolContexts.audit(toolContext).addRef("Sport", s.getDate().toString()));

@@ -468,7 +468,7 @@ class CompanionToolsRenderIT extends AbstractIntegrationTest {
         trainPopulator.createSportSession(owner, LocalDate.now().minusDays(1), "running", null, null, "5.5");
 
         assertThat(trainTools.getTrainingLog("sport", 7, ctx(owner)))
-                .contains(LocalDate.now().minusDays(1) + ": running 60 perc").contains("ne számold kétszer");
+                .contains(LocalDate.now().minusDays(1) + ": futás 60 perc").contains("ne számold kétszer");
     }
 
     @Test

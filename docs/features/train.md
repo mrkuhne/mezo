@@ -16,7 +16,7 @@ key_files:
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
 
-> **2026-12-28 — A logged sport is one thing everywhere (`mezo-r36n9.581`).** `LoggedMovements` (`day`, `dayUntil`, `days`, `line`) is the one written form of a `sport_session` row for the AI texts („síelés 12:25, 70 perc, intenzitás 6/10, 480 kcal”; walks and unplanned sport too, planning rules do not apply) and `SportKindNames` the one Hungarian name map (the chat actions use it too). `WorkoutWindowQueryService`: a log closes a planned slot only when it is the plan's own sport, or another sport within two hours of it; a ski trip at noon no longer ticks the evening volleyball.
+> **2026-12-28 — A logged sport is one thing everywhere (`mezo-r36n9.581`).** `LoggedMovements` (`day`, `dayUntil`, `days`, `line`) is the one written form of a `sport_session` row for the AI texts („síelés 12:25, 70 perc, intenzitás 6/10, 480 kcal”; walks and unplanned sport too, planning rules do not apply) and `SportKindNames` the one Hungarian name map (the chat actions use it too); an estimated kcal is written as an estimate. `WorkoutWindowQueryService`: a log closes a planned slot only when it is the plan's own sport, or another sport within two hours of it; a ski trip at noon no longer ticks the evening volleyball.
 
 > **2026-12-28 — Planned sessions for a range (`mezo-r36n9.573`).** `EffectivePlanService.plannedSessions(owner, from, to)` returns the planned session of every date in the range, each table read once; `plannedSession` is the one-day case of it. The companion's snapshot uses it to set planned beside done workouts. No behaviour change on the screens.
 
