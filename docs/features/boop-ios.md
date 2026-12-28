@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-28 — Atlas · Porcelán in glass, always dark (`mezo-r36n9.548`, decision #TBD).** Every Porcelán surface is glass now and the light look is gone, with its setting („Kinézet” left the account sheet), its stored choice and the `-appearance` / `-boop.appearance` arguments. How it is built: §9 *The glass*. The older notes below about light mode are history.
 
 > **2026-12-27 — One look: the Zárás (`mezo-r36n9.421.76`, decision #328, plan [`2026-12-25-atepites-zaras`](../superpowers/plans/2026-12-25-atepites-zaras.md)).** Atlas · Porcelán is the only look. The „Új kinézet” switch, the old shell, every old screen and most of the two old kits are gone (about 51,000 lines, 460 files); the last state with both looks is the tag `atlas-regi-kinezet-utolso`. Removed with the old look, on the owner's word: Új blokk, Éves terv and the pages only a switched-off Rutin showed; the Rutin is always on. Stores, models, clients and server calls did not change. The hidden areas (Pénz, Levél, Évad, Energia, Forma room, Kapacitás) keep their code and still draw with the rest of the old kits: who uses what is in `ios/BoopKit/Sources/BoopDesign/{Napkelte,Vilagos}/LEGACY.md` (`mezo-r36n9.559`). Some old view names stay as namespaces for shared rules (`RTJovahagy`, `UjBlokkDayBars`, …). One behaviour change: an early press of the exit button on the workout closing page finishes the opening animation instead of being ignored; a press after that leaves. Known gaps from before the removal: no door to a supplement group's edit sheet with its „Emlékeztess” switch, nor to the food sensitivity editor (`mezo-r36n9.558`).
 
@@ -2169,7 +2171,17 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
   deck, meal logging, the exercise finder, catch-up covers, search fields). `VKZoomSource` runs full width with its card
   (`.pcWide()`), because a zoom source clips to its own frame.
   Tests: `BoopDesignTests/PCWideTests`. `-pcWide NO` (DEBUG) turns the rule off.
-- **The relief is at half strength** (owner, 2026-12-23, #312; `BoopDesign/Porcelan/PCRelief.swift`, `kanon.md` §2): `PCRelief.k` (0.5) scales the light and shade of `PCRaised`, `PCPressed` and `PCSeatDisc`; `PCRelief.reach` brings them a little closer to the surface. A debug build compares strengths with `-pcRelief 1` (the first relief).
+- **The glass** (owner, 2026-12-28, #TBD; `BoopDesign/Porcelan/PCGlass.swift`, `kanon.md` §1a). Two materials. `PCGlassFloat` is the
+  system's `glassEffect`, only for what content scrolls under (`PCRaised(floating: true)` or under the environment value
+  `pcGlassFloat`: header buttons, bottom bar, toasts, the chat's head). `PCGlassPane` / `PCGlassWell` are drawn (gradients and a 0.6 pt
+  masked edge, no blur) and sit behind every card and pressed-in reading; `PCGlassLights` in `PCGround` gives them colour to show.
+  `PCHeaderShelf`, the chat's head and `PCFootFloor` (under a sheet's pinned buttons) are frosted strips. With Reduce Transparency each of
+  these falls back to the solid porcelain surface or ground. `ink2` / `ink3` are lighter than before and a tinted pane carries more
+  smoke, so small text keeps its contrast. **Always dark:** `UIUserInterfaceStyle` = Dark in `Boop-Info.plist`, `vkAppearanceRoot()` at the
+  root, and `Color.vk` always answers its dark half, because the widgets run outside the app and follow the phone (`PWAlwaysDark`, the
+  live card's `colorScheme`). Tests: `VKAppearanceTests`. Trap: a hand-made fill in `PC.tile` or `PC.ground` on a card reads as a
+  solid patch; use the kit's surfaces or `PCGlass.chip`.
+- **The relief (now the Reduce Transparency fallback and the round icon seats) is at half strength** (owner, 2026-12-23, #312; `BoopDesign/Porcelan/PCRelief.swift`, `kanon.md` §2): `PCRelief.k` (0.5) scales the light and shade of `PCRaised`, `PCPressed` and `PCSeatDisc`; `PCRelief.reach` brings them a little closer to the surface. A debug build compares strengths with `-pcRelief 1` (the first relief).
 - **A day is chosen in the calendar, not on a week strip** (owner, 2026-12-18, #267). The five Porcelán pages have no strip
   under the header; the header's calendar button opens `PCCalendarSheet` (`BoopDesign/Porcelan/PCCalendar.swift`, frame
   `pcSheetStyle`): the chosen day pressed into the ground in the page's hue (`PCPressed`), today a thin ring, the page's marks as
@@ -2836,7 +2848,7 @@ Not a re-skin: the first run was redesigned after research on how leading apps o
   Both folders are file-system-synchronised groups, so the project file is untouched. On a tinted or clear Home Screen
   the seats and raised parts are not drawn and the pictures are desaturated (`widgetAccentedRenderingMode`).
 - **Tests:** `BoopTests/PWidgetTests.swift`, `BoopSharedTests/WidgetLookTests.swift`; `WorkoutLiveActivityTests`
-  unchanged. **Stills:** `-previewWidgets home|states|live|lock [-pcSex M|F] [-boop.appearance light|dark]`
+  unchanged. **Stills:** `-previewWidgets home|states|live|lock [-pcSex M|F]`
   (`PWidgetGallery`, DEBUG; every face and state at its real size with invented content).
 - **Dropped on the owner's word (#323):** nine labels, listed in [`2026-12-25-atepites-31-widgetek`](../superpowers/plans/2026-12-25-atepites-31-widgetek.md).
 
@@ -3015,7 +3027,7 @@ its label and allergen sheets), `PKMAdd` (`PKMAddFlow`: barcode, label photo, li
 - **Tests:** `BoopTests/EdzesAloldalakTests.swift`. **Stills:** `-preview shell -ptab edzes` with `-previewKereso
   kijelolve|nap|csere|adatlap|ures|rejtett|hibas`, or `-previewHome edzes` with `-previewEdzesGym YES`, `-previewEdzesRestEnd YES`,
   `-previewOtherDay sheet`, or `-previewEdzesPlayer YES -previewEdzesSheet records|technique|swapBlock` /
-  `-previewEdzesSwap YES`; `-boop.appearance light|dark` picks the appearance.
+  `-previewEdzesSwap YES`.
 
 ### The character pictures and the icon set (`mezo-r36n9.495`, 2026-12-17; on main with the switch since 2026-12-18)
 

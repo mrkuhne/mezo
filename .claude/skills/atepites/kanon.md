@@ -9,9 +9,25 @@ they exist only on the branch: `git show origin/spike/atlas-karakterkepek:docs/s
 
 ## 1. The idea
 
-The body's data as cared-for objects on a calm porcelain table. One light ground for the whole app, one hue per area,
+The body's data as cared-for objects behind dark glass (§1a). One dark ground for the whole app, one hue per area,
 one character who is the user's mirror. Visible name **ATLAS**, the companion is "Atlas"; never "Boop", "Mezo" or an
 emoji in a visible string.
+
+## 1a. The material: glass, always dark (owner, 2026-12-28, #TBD, `mezo-r36n9.548`)
+
+This section wins over every older line here that speaks of white cards, a light look or „no blur".
+
+- **Always dark.** No light look and no setting for one („nem lesz light mode"); the widgets and the live workout card are
+  dark on a light phone too. `Color.vk(dark, light:)` answers with the dark colour; new tokens need no light half.
+- **A card is drawn glass** (`PCGlassPane` through `PCRaised`): smoke, a slanting shine, the page's coloured lights coming
+  through (`PCGlassLights` in `PCGround`). It has no live blur, because nothing moves under it: that keeps scrolling cheap.
+- **Real Liquid Glass only where content scrolls under it**: header buttons, bottom bar, toasts (`PCRaised(floating:)` or
+  `.environment(\.pcGlassFloat, true)`). Frosted strips: the header's shelf, the chat's head, `PCFootFloor` under a sheet's
+  pinned buttons. Never a real glass or a material on a card in a scrolling page.
+- **The edge is a hairline** (0.6 pt, light top-left, fainter bottom-right). A thicker one was refused („nagyon bumbszli").
+- **Use the kit's surfaces**, never a hand-made `PC.tile` / `PC.ground` fill on a card: it reads as a solid patch in the
+  glass. A small pill on a card is `PCGlass.chip`.
+- **Reduce Transparency** falls back to the solid porcelain surfaces; the kit does it, a hand-made surface must too.
 
 ## 2. Grammar (binding)
 
@@ -23,7 +39,7 @@ emoji in a visible string.
    a piece stand out; shapes, colours and the drawn objects are not part of it.
 2. **One hero per page**: the scene card (or the page's gauge), at most one primary action. Everything else is quieter.
 3. **One coloured card per page**, in the page's hue: a tint counts only with `lead: true` or on a `PCSceneCard`. All
-   other cards are white (dark: deep blue); colour lives in rings, bars and icons.
+   other cards are clear glass; colour lives in rings, bars and icons.
 4. **Another area's data wears its own hue, on its mark only** (Regeneráció teal, Terhelés rose, Alvás violet;
    szénhidrát honey, zsír blue, fehérje rose). Green and red are only small good/bad marks.
 5. **Shelves over cards**: a list is open rows with hairlines on one tray, never a stack of small cards, never a card
@@ -34,8 +50,8 @@ emoji in a visible string.
 
 ## 3. Colours (`PCTokens.swift`)
 
-One ground on every page (`PCSkin`, one per main page; only the hue differs): light FAF9F7 with a faint blue top-left and a faint peach
-bottom-right; dark one deep ink 121A26. Five hues with the same OKLCH lightness and chroma (0.70 / 0.115, honey 0.76):
+One ground on every page (`PCSkin`, one per main page; only the hue differs): one deep ink 121A26 with soft lights in the page's
+hue, blue and rose. The light halves below are kept in the code but never shown (§1a). Five hues with the same OKLCH lightness and chroma (0.70 / 0.115, honey 0.76):
 
 | Area | Hue (`PCHue`) | Strong light / dark | Text light / dark | Tint light / dark |
 |---|---|---|---|---|
@@ -153,7 +169,7 @@ list with search, a chat bubble, a chart page, a picker, a destructive confirm. 
 3. A pattern that contradicts §1–§8 is not a new pattern, it is a change of the canon: only on the owner's explicit word.
 
 **Settled (Keret, `mezo-r36n9.421.10`, #274 „Mehet, semleges”):** a feature with no main page (the „+" panel, the bell,
-settings and account; later chat, sign-in and first run) wears **no area hue**: white tiles on the shared ground, the
+settings and account; later chat, sign-in and first run) wears **no area hue**: clear glass on the shared ground, the
 action colour only, wells for what is read. A row inside it that opens another area wears that area's hue on its mark.
 The rejected alternative was „the page it was opened from lends its hue".
 

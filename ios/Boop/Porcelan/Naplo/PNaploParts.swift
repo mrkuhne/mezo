@@ -610,7 +610,7 @@ struct PNaploJournalSheet: View {
             focused = true
         }
         .presentationDetents([.large])
-        .presentationBackground(skin.ground)
+        .presentationBackground { PCGround(lean: .pale).environment(\.pcSkin, skin) }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
     }

@@ -30,11 +30,4 @@ import BoopDesign
         #expect(PCsengoSheet.hue(.meres) == .lavender)
         for kind in CsengoKind.allCases { _ = PCsengoSheet.hue(kind) }
     }
-
-    /// The look choices keep the old sheet's words.
-    @Test func appearanceFootnotesMatchTheOldSheet() {
-        #expect(PAccountSheet.footnote(.dark) == "Az app mindig sötét.")
-        #expect(PAccountSheet.footnote(.light) == "Az app mindig világos.")
-        #expect(PAccountSheet.footnote(.system).hasPrefix("Követi a telefonod beállítását"))
-    }
 }

@@ -54,7 +54,7 @@ struct PMealMomentSheet: View {
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { if !told { settle() } })
         .presentationDetents(typeSize.isAccessibilitySize ? [.large] : [.height(moment.quiet.isEmpty ? 570 : 640), .large])
-        .presentationBackground(PC.ground)
+        .presentationBackground { PCGround(lean: .pale).environment(\.pcSkin, .etel) }
         .presentationCornerRadius(34)
         .presentationDragIndicator(.visible)
         .environment(\.pcSkin, .etel)

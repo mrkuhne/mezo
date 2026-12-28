@@ -149,13 +149,11 @@ struct PWFigure: View {
     }
 }
 
-/// Where the system takes the widget's ground away and puts it on black (StandBy, the night mode), the faces draw
-/// in their dark colours: the ink is then light, as the shipping faces' white text was.
-struct PWBareGround: ViewModifier {
-    @Environment(\.showsWidgetContainerBackground) private var hasGround
-    @Environment(\.colorScheme) private var scheme
+/// The faces are dark like the app, whatever the phone's own setting is, also where the system takes the ground away
+/// and puts them on black (StandBy, the night mode).
+struct PWAlwaysDark: ViewModifier {
     func body(content: Content) -> some View {
-        content.environment(\.colorScheme, hasGround ? scheme : .dark)
+        content.environment(\.colorScheme, .dark)
     }
 }
 

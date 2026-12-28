@@ -1,33 +1,23 @@
 import SwiftUI
 
-// ATLAS · Porcelán — SPIKE (mezo-r36n9.548): the same look in glass. Launch argument `-pcGlass 1|2`, nothing = today's look.
-// 1 = only what floats over the page (header buttons, bottom bar, toasts); 2 = every card and well too.
+// ATLAS · Porcelán in glass (mezo-r36n9.548, owner 2026-12-28): the material of every surface in the app.
 //
-// Two materials on purpose. What content really scrolls under is the system's own Liquid Glass. A card lies on the
-// page's still, blur-free ground, where a real blur would show the same picture for a far higher price on every
-// frame, so it is drawn: a see-through pane, a lit edge, a slanting shine.
+// Two materials on purpose. What content really scrolls under (header buttons, bottom bar, toasts) is the system's own
+// Liquid Glass. A card lies on the page's still, blur-free ground, where a real blur would show the same picture for a
+// far higher price on every frame, so it is drawn: a see-through pane, a hairline of light at the edge, a slanting
+// shine. With „Reduce Transparency" on, the surfaces fall back to solid porcelain (`PCSurfaces.swift`).
 public enum PCGlass {
-    public static let mode: Int = {
-        #if DEBUG
-        return UserDefaults.standard.integer(forKey: "pcGlass")
-        #else
-        return 0
-        #endif
-    }()
-    static var floats: Bool { mode >= 1 }
-    static var cards: Bool { mode >= 2 }
-
     // the dark pane is smoked glass: the ground's light comes through, the small grey words stay readable on it
-    static let smoke = Color.vk(PC.hex(0x131C2A, 0.50), light: .white.opacity(0.30))
-    static let pane = Color.vk(.white.opacity(0.12), light: .white.opacity(0.46))
-    static let paneLow = Color.vk(.white.opacity(0.02), light: .white.opacity(0.22))
+    static let smoke = PC.hex(0x131C2A, 0.50)
+    public static let pane: Color = .white.opacity(0.12)
+    public static let paneLow: Color = .white.opacity(0.02)
     /// A small pill drawn in the tile's colour, on a card.
-    public static var chip: Color { cards ? Color.vk(PC.hex(0x0C1420, 0.42), light: .white.opacity(0.62)) : PC.tile }
-    static let edgeLight = Color.vk(.white.opacity(0.62), light: .white)
-    static let edgeMid = Color.vk(.white.opacity(0.10), light: .white.opacity(0.45))
-    static let edgeLow = Color.vk(.white.opacity(0.28), light: PC.hex(0x26405C, 0.14))
-    static let shine = Color.vk(.white.opacity(0.13), light: .white.opacity(0.55))
-    static let well = Color.vk(.black.opacity(0.24), light: PC.hex(0x26405C, 0.075))
+    public static let chip = PC.hex(0x0C1420, 0.42)
+    static let edgeLight: Color = .white.opacity(0.62)
+    static let edgeMid: Color = .white.opacity(0.10)
+    static let edgeLow: Color = .white.opacity(0.28)
+    static let shine: Color = .white.opacity(0.13)
+    static let well: Color = .black.opacity(0.24)
 }
 
 private struct PCGlassFloatKey: EnvironmentKey { static let defaultValue = false }
@@ -42,7 +32,7 @@ struct PCGlassFloat: View {
     var tint: Color?
     var body: some View {
         #if os(iOS)
-        Color.clear.glassEffect(.regular.tint(tint ?? Color.vk(PC.hex(0x121A26, 0.34), light: .white.opacity(0.35))), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+        Color.clear.glassEffect(.regular.tint(tint ?? PC.hex(0x121A26, 0.34)), in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .accessibilityHidden(true)
         #else
         RoundedRectangle(cornerRadius: radius, style: .continuous).fill(.regularMaterial)
@@ -80,12 +70,13 @@ struct PCGlassPane: View {
     }
 }
 
-/// Under the pinned buttons of a sheet: the ground in today's look, in glass a frosted strip that melts in at its top.
+/// Under the pinned buttons of a sheet: a frosted strip that melts in at its top.
 public struct PCFootFloor: View {
     @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
     public init() {}
     public var body: some View {
-        if PCGlass.cards {
+        if !solid {
             Rectangle().fill(.ultraThinMaterial)
                 .padding(.top, -18)
                 .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.35)], startPoint: .top, endPoint: .bottom)
@@ -96,6 +87,23 @@ public struct PCFootFloor: View {
         } else {
             skin.ground.opacity(0.92)
         }
+    }
+}
+
+/// Behind a head or a field pinned over a scrolling page: frosted, so what runs under it never reads through.
+public struct PCHeadFloor: View {
+    @Environment(\.pcSkin) private var skin
+    @Environment(\.accessibilityReduceTransparency) private var solid
+    public init() {}
+    public var body: some View {
+        ZStack {
+            if solid { skin.ground.opacity(0.96) } else {
+                Rectangle().fill(.ultraThinMaterial)
+                skin.ground.opacity(0.5)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 
@@ -117,7 +125,7 @@ struct PCGlassWell: View {
 /// What the glass needs behind it to be seen as glass: soft lights in the page's own hue and the ground's two washes.
 struct PCGlassLights: View {
     @Environment(\.pcSkin) private var skin
-    private static let strength = Color.vk(.white.opacity(0.54), light: .white.opacity(0.42))
+    private static let strength: Color = .white.opacity(0.54)
     var body: some View {
         ZStack {
             light(skin.hue.strong, x: 0.95, y: 0.10, r: 380)

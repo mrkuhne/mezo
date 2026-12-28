@@ -167,6 +167,6 @@ struct EtelGroup {
 struct EtelGround: View {
     var body: some View {
         // Zárás Z5: behind a sheet stands the Porcelán ground
-        PC.ground.ignoresSafeArea()
+        PCGround(lean: .pale).environment(\.pcSkin, .etel)
     }
 }

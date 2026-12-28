@@ -21,14 +21,14 @@ public enum PC {
     // surfaces
     public static let tile = pair(0xFFFFFF, 0x1E2836)
     public static let tileLow = pair(0xFCFBFA, 0x19222F)
-    public static let well = PCGlass.cards ? Color.vk(.black.opacity(0.28), light: hex(0x26405C, 0.10)) : pair(0xE9ECF0, 0x0C121B)
+    public static let well = Color.black.opacity(0.28)
     public static let hairline = Color.vk(.white.opacity(0.08), light: hex(0x1B2A3A, 0.09))
     public static let rim = Color.vk(.white.opacity(0.14), light: .white)
 
     // ink
     public static let ink = pair(0x1B2A3A, 0xEAF0F6)
-    public static let ink2 = PCGlass.cards ? pair(0x3F4D5D, 0xD0DAE4) : pair(0x4B5A6B, 0xA9B7C6)
-    public static let ink3 = PCGlass.cards ? pair(0x4C5968, 0xC1CBD7) : pair(0x5E6C7C, 0x8C9AAB)
+    public static let ink2 = pair(0x4B5A6B, 0xD0DAE4)
+    public static let ink3 = pair(0x5E6C7C, 0xC1CBD7)
 
     // the one action colour
     public static let action = pair(0x0B857F, 0x2CC5B6)

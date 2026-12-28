@@ -334,7 +334,7 @@ struct PChatExpertFace: View {
             .font(PCFont.number(size * 0.42, .semibold)).foregroundStyle(hue.text)
             .frame(width: size, height: size)
             .background(Circle().fill(hue.soft))
-            .background(Circle().fill(PC.tile))
+            .background(Circle().fill(PCGlass.chip))
             .overlay(Circle().strokeBorder(PC.rim, lineWidth: 1.5))
             .accessibilityHidden(true)
     }

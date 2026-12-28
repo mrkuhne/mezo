@@ -356,12 +356,7 @@ struct PBlokkDots: View {
 
 /// The page fades out behind the foot: no band, no edge.
 struct PBlokkFootFade: View {
-    @Environment(\.pcSkin) private var skin
-    var body: some View {
-        LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0), .init(color: skin.ground.opacity(0.92), location: 0.3),
-                               .init(color: skin.ground.opacity(0.96), location: 1)], startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea(edges: .bottom)
-    }
+    var body: some View { PCFootFloor() }
 }
 
 /// The builder inside the Rutin wizard: the wizard's own step frame and head, the builder's part under it.

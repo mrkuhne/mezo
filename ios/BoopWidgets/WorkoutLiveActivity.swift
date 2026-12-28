@@ -14,6 +14,7 @@ struct WorkoutLiveActivity: Widget {
             // `ios/BoopLive/Porcelan/PWorkoutCard.swift`: the porcelain ground, light or deep ink
             PWorkoutCard(attributes: context.attributes, state: context.state, stale: context.isStale)
                 .padding(.horizontal, 16).padding(.vertical, 11)
+                .environment(\.colorScheme, .dark)
                 .activityBackgroundTint(PC.ground)
                 .activitySystemActionForegroundColor(PC.ink)
                 .widgetURL(Self.url)

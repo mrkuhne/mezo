@@ -85,7 +85,7 @@ struct PWaitGallery: View {
             }
             .padding(PC.gap)
         }
-        .background(PC.ground.ignoresSafeArea())
+        .background { PCGround(lean: .pale) }
     }
 }
 #endif

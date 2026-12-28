@@ -272,6 +272,6 @@ struct PFinderDetail: View {
             }
         }
         .padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 8)
-        .background(PCSkin.edzes.ground.opacity(0.96).ignoresSafeArea())
+        .background { PCFootFloor() }
     }
 }

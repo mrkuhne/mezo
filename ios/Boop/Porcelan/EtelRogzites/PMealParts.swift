@@ -188,7 +188,7 @@ struct PMealMacroTiles: View {
         .fixedSize(horizontal: !big && macro == .kcal, vertical: false)
         .background {
             let shape = RoundedRectangle(cornerRadius: big ? 18 : 12, style: .continuous)
-            if big || onLead { shape.fill(PCGlass.mode >= 2 ? PCGlass.chip : PC.ground) }
+            if big || onLead { shape.fill(PCGlass.chip) }
             shape.fill(hue.soft)
         }
     }

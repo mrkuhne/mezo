@@ -357,7 +357,7 @@ struct PExerciseFinder<Top: View>: View {
                 .accessibilityLabel("\(selection.count) gyakorlat hozzáadása")
         }
         .padding(.horizontal, PC.margin).padding(.top, 12).padding(.bottom, 8)
-        .background(PCSkin.edzes.ground.opacity(0.96).ignoresSafeArea())
+        .background { PCHeadFloor().ignoresSafeArea() }
     }
 
     private func noticeBar(_ text: String) -> some View {
@@ -365,7 +365,7 @@ struct PExerciseFinder<Top: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, PC.margin).padding(.vertical, 14)
-            .background(PCSkin.edzes.ground.opacity(0.96).ignoresSafeArea(edges: .bottom))
+            .background { PCHeadFloor().ignoresSafeArea(edges: .bottom) }
             .accessibilityAddTraits(.updatesFrequently)
     }
 

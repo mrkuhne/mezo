@@ -52,7 +52,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-preview shell` / `-preview onboarding` | signs in a local preview user; the brief and Health endpoints answer from `PreviewTransport` |
 | `-previewEdzesRestEnd YES` | the Edzés room opens on the „Pihenő vége” sheet (rest-end signal setting, mezo-r36n9.172); reach the room with `-previewDrill mozgas` (the Ma launch ignores it in some builds — tapping the Edzés orb works) |
 | `-previewLiveActivity set\|rest\|stale\|technique\|debrief` | puts a sample workout card (invented numbers) on the Lock Screen / Dynamic Island; combine with `-preview shell`, then lock the simulator. Its buttons act on no workout, and in this run no real card is started or ended (mezo-r36n9.172) |
-| `-previewWidgets home\|states\|live\|lock` | the Atlas · Porcelán widgets and workout card at their real sizes with invented content (`PWidgetGallery`, row 31, mezo-r36n9.421.77): the two Home Screen widgets, every state, the live card in each phase, the Lock Screen line and the island. Add `-pcSex M\|F` and `-boop.appearance light\|dark` |
+| `-previewWidgets home\|states\|live\|lock` | the Atlas · Porcelán widgets and workout card at their real sizes with invented content (`PWidgetGallery`, row 31, mezo-r36n9.421.77): the two Home Screen widgets, every state, the live card in each phase, the Lock Screen line and the island. Add `-pcSex M\|F` |
 | `-previewLaunch splash\|offline` | the launch moment and the „Nem érem el a szervert" page in Porcelán (`PSplash`, `POffline`, Zárás Z3, `mezo-r36n9.421.76`); no sign-in needed |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
@@ -81,7 +81,6 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewWhen tegnap` | the Súly / Alvás / Sport / Napló quick sheets and the Ital sheet open on yesterday (the Mikor row's Tegnap chip) |
 | `-previewOpen checkin -previewCatchup YES` | the check-in as yesterday's missed dél catch-up (PÓTLÁS · TEGNAP · DÉL) |
 | `-previewOpen drink` | the composer in drink mode (Ital · Mit ittál?, `mezo-r36n9.160`); `-previewHome etel -previewDrinks YES` puts two drinks on the preview day (the ITALOK group) |
-| `-appearance light\|dark\|system` | stores the Fiók sheet's **Kinézet** choice before the first view (DEBUG; it persists like a real pick, the app then follows it) (`mezo-r36n9.288.27`) |
 | `-previewMealMoment ot\|ketto\|foto` | with `-preview shell`: opens the meal result sheet through the shared presenter 1.5 s after launch, on an invented meal (5 stars · 2 stars · 4 stars with „a fotó még a telefonon vár”); any real save in preview mode also opens it (the preview save scores 0.68) (`mezo-r36n9.240`) |
 | `-previewOpen megvolt` | the Megvolt sheet for yesterday's preview template day (`mezo-r36n9.161`) |
 | `-previewOpen chatAnswer\|chatAsk\|chatQueued` | the Boop tab: one answered question / one asked at launch whose answer takes 8 s / one question waiting for the net (use with `-previewOffline YES`) |

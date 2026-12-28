@@ -47,7 +47,7 @@ struct PNextFace: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(spoken)
-        .modifier(PWBareGround())
+        .modifier(PWAlwaysDark())
     }
 
     private var crowded: Bool { day.next != nil && day.state == .stale }
@@ -99,7 +99,7 @@ struct PDayFace: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .modifier(PWBareGround())
+        .modifier(PWAlwaysDark())
     }
 
     @ViewBuilder private var left: some View {

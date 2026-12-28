@@ -16,6 +16,14 @@ struct VKAppearanceTests {
         #expect(rgba(VK.fg, .dark).r > 0.99)
     }
 
+    /// The widgets run outside the app and follow the phone's setting: a token must not turn light there.
+    @Test func tokensStayDarkOnALightPhone() {
+        for c in [PC.ground, PC.tile, PC.ink, PC.ink2, PC.action, PCHue.food.text, PCHue.food.tint, VK.ink] {
+            #expect(rgba(c, .light) == rgba(c, .dark))
+        }
+        #expect(lum(over(rgba(PC.ground, .light), (0, 0, 0))) < 0.03)
+    }
+
     // MARK: helpers
 
     private func rgba(_ c: Color, _ scheme: UIUserInterfaceStyle) -> (r: Double, g: Double, b: Double, a: Double) {

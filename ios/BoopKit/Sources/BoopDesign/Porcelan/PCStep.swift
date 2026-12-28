@@ -95,13 +95,7 @@ public struct PCStepPage<Content: View, Foot: View>: View {
                 foot
                     .padding(.horizontal, PC.margin).padding(.top, 18).padding(.bottom, 10)
                     // the page fades out behind the action: no band, no edge
-                    .background {
-                        LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0),
-                                               .init(color: skin.ground.opacity(0.9), location: 0.3),
-                                               .init(color: skin.ground.opacity(0.9), location: 1)],
-                                       startPoint: .top, endPoint: .bottom)
-                            .ignoresSafeArea(edges: .bottom)
-                    }
+                    .background { PCFootFloor() }
             }
         }
     }
@@ -395,13 +389,7 @@ public struct PCShowPage<Live: View, Foot: View>: View {
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
             foot.padding(.horizontal, PC.margin).padding(.top, 18).padding(.bottom, 10)
-                .background {
-                    LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0),
-                                           .init(color: skin.ground.opacity(0.9), location: 0.3),
-                                           .init(color: skin.ground.opacity(0.9), location: 1)],
-                                   startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea(edges: .bottom)
-                }
+                .background { PCFootFloor() }
         }
     }
 }

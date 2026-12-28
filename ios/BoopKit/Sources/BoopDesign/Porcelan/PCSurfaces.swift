@@ -17,7 +17,7 @@ public struct PCGround: View {
             PCOwnWash(skin: skin, weight: w.cool)
             RadialGradient(colors: [skin.washB.opacity(w.warm), skin.washB.opacity(0)],
                            center: .init(x: 1.0, y: 0.78), startRadius: 0, endRadius: 560)
-            if PCGlass.cards && !solid { PCGlassLights() }
+            if !solid { PCGlassLights() }
         }
         .ignoresSafeArea()
         .accessibilityHidden(true)
@@ -49,9 +49,9 @@ public struct PCRaised: View {
         self.radius = radius; self.floating = floating; self.tint = tint
     }
     public var body: some View {
-        if PCGlass.floats, !solid, floating || over {
+        if !solid, floating || over {
             PCGlassFloat(radius: radius, tint: tint?.strong.opacity(0.3))
-        } else if PCGlass.cards, !solid {
+        } else if !solid {
             PCGlassPane(radius: radius, tint: tint)
         } else {
             porcelain
@@ -94,7 +94,7 @@ public struct PCPressed: View {
     var tint: PCHue?
     public init(radius: CGFloat = PC.wellRadius, tint: PCHue? = nil) { self.radius = radius; self.tint = tint }
     public var body: some View {
-        if PCGlass.cards, !solid { PCGlassWell(radius: radius, tint: tint) } else { porcelain }
+        if !solid { PCGlassWell(radius: radius, tint: tint) } else { porcelain }
     }
     @ViewBuilder private var porcelain: some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
@@ -460,11 +460,10 @@ public struct PCAtlasNote: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .pcCard(padding: 16) {
             let shape = RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)
-            shape.fill(LinearGradient(colors: [PC.coolSoft, PCGlass.cards ? PCGlass.pane : PC.tile.opacity(0.7), PC.warmSoft],
+            shape.fill(LinearGradient(colors: [PC.coolSoft, PCGlass.pane, PC.warmSoft],
                                       startPoint: .topLeading, endPoint: .bottomTrailing))
-                .background(shape.fill(PCGlass.cards ? PCGlass.paneLow : PC.tile))
+                .background(shape.fill(PCGlass.paneLow))
                 .overlay(shape.strokeBorder(PC.rim, lineWidth: 1))
-                .shadow(color: PC.shade(PCGlass.cards ? 0 : onOpen == nil ? 0.05 : 0.10), radius: onOpen == nil ? 8 : 16, x: 0, y: onOpen == nil ? 4 : 8)
         }
         if let onOpen {
             Button(action: onOpen) { body }.buttonStyle(PCPress())

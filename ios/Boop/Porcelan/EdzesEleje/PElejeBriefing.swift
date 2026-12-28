@@ -204,14 +204,7 @@ enum PEleje {
 
 /// The ground under a pinned bottom action: the page fades out under it, never a hard band.
 struct PElejeFootFade: View {
-    @Environment(\.pcSkin) private var skin
-    var body: some View {
-        LinearGradient(stops: [.init(color: skin.ground.opacity(0), location: 0),
-                               .init(color: skin.ground.opacity(0.94), location: 0.35),
-                               .init(color: skin.ground, location: 0.6)],
-                       startPoint: .top, endPoint: .bottom)
-            .ignoresSafeArea()
-    }
+    var body: some View { PCFootFloor() }
 }
 
 /// „61–75 perc" against a 0–90 minute groove: the server's estimate, read-only, so pressed in.

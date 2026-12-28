@@ -1,7 +1,4 @@
 import SwiftUI
-#if canImport(UIKit)
-import UIKit
-#endif
 
 // The app is always dark (owner, 2026-12-27, mezo-r36n9.548; the light look and its setting are gone). What stays here:
 // the dark pin every sheet and cover wears, and the two-answer colour helper the kit's tokens are still written with.
@@ -31,13 +28,7 @@ private struct VKAppearanceRoot: ViewModifier {
 }
 
 extension Color {
-    /// One colour with a dark and a light answer, resolved by the view's own look.
-    public static func vk(_ dark: Color, light: Color) -> Color {
-        #if canImport(UIKit)
-        // resolved against the same traits, so a token built from another dynamic token never falls back to the phone's look
-        return Color(uiColor: UIColor { t in (t.userInterfaceStyle == .light ? UIColor(light) : UIColor(dark)).resolvedColor(with: t) })
-        #else
-        return dark
-        #endif
-    }
+    /// The kit's tokens are still written with a dark and a light answer; the app and its widgets are always dark, so the
+    /// dark one is the colour, also where the system draws in the phone's own light setting (the widgets' process).
+    public static func vk(_ dark: Color, light: Color) -> Color { dark }
 }
