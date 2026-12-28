@@ -162,7 +162,7 @@ public final class EditionVoiceGuard {
     }
 
     private static int sentenceCount(String body) {
-        return (int) SENTENCE_BREAK.splitAsStream(body).filter(part -> !part.isBlank()).count();
+        return (int) SENTENCE_BREAK.splitAsStream(body).filter(part -> part.codePoints().anyMatch(Character::isLetterOrDigit)).count();
     }
 
     private static String stripJoiners(String body) {

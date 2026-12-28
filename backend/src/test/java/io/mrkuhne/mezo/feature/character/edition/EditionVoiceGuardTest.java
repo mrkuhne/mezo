@@ -53,6 +53,16 @@ class EditionVoiceGuardTest {
                 .contains("sentences");
     }
 
+    /** mezo-r36n9.573: the emoji after the last full stop was counted as a fifth sentence. */
+    @Test
+    void trailingEmoji_isNotASentence() {
+        assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA, "Egy. Kettő. Három. Négy. 🌙", FACTS, RECORD))
+                .isEmpty();
+        assertThat(EditionVoiceGuard.checkGuest(TeamCharacter.SZUNYA, "Egy. Kettő. 🌙", FACTS, RECORD)).isEmpty();
+        assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA, "Csak egyetlen mondat. 🌙", FACTS, RECORD))
+                .contains("sentences");
+    }
+
     @Test
     void foreignEmoji_isRejected() {
         assertThat(EditionVoiceGuard.check(TeamCharacter.SZUNYA,
