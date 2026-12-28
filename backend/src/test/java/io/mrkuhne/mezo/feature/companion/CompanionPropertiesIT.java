@@ -38,11 +38,28 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         // mezo-r36n9.534: the per-function instruction map is Claude's alone, now and after tuning
         assertThat(properties.llm().openai().featureStyles()).isEmpty();
         assertThat(properties.llm().gemini().featureStyles()).isEmpty();
+        assertThat(properties.llm().claude().featureStyles()).hasSize(54)
+            .containsKeys("day_review/narrate", "meal_coach/verdict", "companion_profile/assemble")
+            // measured without a gain: these run on the shared prompt alone
+            .doesNotContainKeys("companion_chat/stream", "chat_fast_path/classify", "pantry_quick_add/estimate")
+            .allSatisfy((key, text) -> assertThat(text).as(key).isNotBlank().doesNotContain("\n"));
         assertThat(properties.llm().openai().featureModels()).doesNotContainKey("companion_chat/conversation_plan");
         assertThat(properties.llm().claude().chatStyle()).startsWith("[Válaszforma adatkérdésnél]").contains("{{NÉV}}");
         assertThat(properties.llm().claude().plannerStyle()).startsWith("[Időablak a lekérésnél]");
         assertThat(properties.llm().claude().featureModels())
             .containsEntry("companion_chat/conversation_plan", "claude-haiku-5-5");
+    }
+
+    /** mezo-r36n9.534: three Claude texts misread their own figures on low effort; OpenAI keeps the measured low. */
+    @Test
+    void testLlmConfig_shouldRaiseOnlyClaudesEffortForTheThreeDayTexts_whenContextStarts() {
+        for (String key : java.util.List.of("boop_brief/verdicts", "meal_coach/verdict", "day_review/narrate")) {
+            assertThat(properties.llm().claude().reasoningEffort().features()).containsEntry(key, "high");
+            assertThat(properties.llm().openai().reasoningEffort().features()).containsEntry(key, "low");
+        }
+        assertThat(properties.llm().claude().requestTimeouts())
+            .containsEntry("meal_coach", java.time.Duration.ofSeconds(120));
+        assertThat(properties.llm().openai().requestTimeouts()).doesNotContainKey("meal_coach");
     }
 
     /** mezo-r36n9.486: the bracketed "feature/operation" keys survive binding with their slash intact. */
