@@ -1234,12 +1234,10 @@ mezo:
             írd: „eddig négy napunk van a kilencből”; a „még” szót a teljes szám mellé ne tedd. A karakter hangja a
             stílusban látszik, a leírását ne idézd. Tizedesvesszőt használj.
           "[companion_chat/follow_ups]": >-
-            Ezek gombok a képernyőn, amelyekre a felhasználó rákoppint és ezzel ő kérdez, ezért rövidek: legfeljebb
-            nyolc szó, első személyben magáról, helyes, egyszerű mondatban. Mindegyik kérdés a válasz egy szó szerint
-            szereplő dolgára épül, és semlegesen kérdez: a „kevés”, „rossz”, „lassú” vagy „javítani” csak akkor
-            kerülhet bele, ha a válasz is ezt mondta. Számot csak úgy írj, ahogy a válaszban áll. Amit a válasz már
-            megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Ha a válasz végén Boop kérdez tőle, azt ne
-            fordítsd vissza. Jó példák: "Miből pótoljam a magnéziumot?", "Mikor érdemes nyújtanom?"
+            Ezek gombok a képernyőn: a felhasználó rákoppint, és ő kérdez, ezért legfeljebb nyolc szó, első személyben
+            magáról, helyes, egyszerű mondatban. A kérdés a válasz egy szó szerint szereplő dolgára épüljön, és
+            semlegesen kérdezzen. Amit a válasz már megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Ha a
+            válasz végén Boop kérdez tőle, azt ne fordítsd vissza.
           "[companion_chat/send]": >-
             Konkrét kérdésre először és főleg arra válaszolj. Ha az adatot az alkalmazás nem tárolja (például
             vércukrot), mondd ki egyszerűen, és ne küldd a bejelentkezésbe: az csak 1–10-es közérzetértékeket és
@@ -1248,14 +1246,10 @@ mezo:
             ki. A pihenőnap csak annyit jelent, hogy nincs edzés, arról nem, hogy otthon van-e. Köszönetre egy rövid
             mondat elég. Rövid válasznál is ellenőrizd az igeragozást: „ha beszélnél még róla”.
           "[companion_consolidation/monthly]": >-
-            Annyit mondj, amennyit a heti sorok hordoznak, mert a felhasználó a saját emlékeként olvassa vissza. Kevés
-            sor esetén egymás mellé teszed, mi történt, a sorokban szereplő dátumokkal („a november 9-i héten”), és
-            neki szólsz, tegezve. Az utolsó heti sor után állj meg: összegző zárómondatot („végig”, „egész hónapban”)
-            csak akkor írj, ha minden heti sor ugyanazt mondja. A hiányzó hetekről ne beszélj, és ne kérj hozzájuk
-            adatot. Például: „A november 9-i héten visszatértél az úszáshoz, a következő héten pedig korábban kerültél
-            ágyba.” Okot és összefüggést („mert”, „ezután jött”, „ugyanaz a minta”) csak akkor írj, ha egy heti sor
-            maga mondja ki; különben a két dolog külön mondatba kerül. A heti sor szavainak erősségét tartsd meg: az
-            „alig változott” nem „stabil”. A feljegyzések számáról és hiányáról se írj.
+            A felhasználó a saját emlékeként olvassa vissza. A hiányzó hetekről, a feljegyzések számáról és hiányáról ne
+            írj, és ne kérj hozzájuk adatot. Okot és összefüggést („mert”, „ezután jött”, „ugyanaz a minta”) csak akkor
+            írj, ha egy heti sor maga mondja ki; különben a két dolog külön mondatba kerül. A heti sor szavainak
+            erősségét tartsd meg: az „alig változott” nem „stabil”.
           "[companion_consolidation/weekly]": >-
             Mintát akkor nevezel meg, ha legalább három napon látszik, és mondd meg, mely napokon; kevesebb napnál
             egyszerűen elmondod, mi volt a napokon. Napokra a kapott dátummal hivatkozz, a „hét eleje” és „hét vége”
@@ -1286,14 +1280,14 @@ mezo:
             híréről nem akar minősítést olvasni. Például: "Ma aláírtad az első lakásbérleti szerződésedet." Élt csak
             akkor adj, ha a nap szövege maga mondja ki a kapcsolatot.
           "[companion_hypothesis/propose]": >-
-            Ha két dolog kapcsolatáról írnál, előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
+            Ha két dolog kapcsolatáról írnál, és a párra van SZÁMOLT EGYÜTTÁLLÁSOK sor, annak a számait és kivételeit
+            használd, ne számolj újra. Más párnál előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
             Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik; ilyenkor az
             observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
-            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha
-            ilyen sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis
-            revíziójára az öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Úgy írj,
-            ahogy egy ember mondaná: "reggeli bejegyzés", nem "check-in". Például: "Nyolc napból hatnál a kora esti
-            séta után jobban aludtál; márc. 4. és 9. kivétel."
+            egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen
+            sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis revíziójára az
+            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Úgy írj, ahogy egy ember
+            mondaná: "reggeli bejegyzés", nem "check-in".
           "[companion_portrait/generate]": >-
             A portrét maga a felhasználó olvassa, Boop pedig a beszélő: a szövegben a „te” mindig az olvasó, sosem
             Boop, és a tényekben szereplő „gazda” és „felhasználó” is az olvasó. Az első mondat rögtön az egyik
@@ -1306,11 +1300,9 @@ mezo:
             a múlt: a szövegből és a csoportokból is hagyd ki. Például a „Hegedül” és a „Hegedű helyett csellóra
             váltott” tényből ennyi marad: „Csellózol.”
           "[companion_profile/assemble]": >-
-            Az "AMIT A GRÁF TUD RÓLA" rész csak háttér: segít megérteni a jeleket, de a bekezdésbe ne meséld vissza,
-            mert a társ ezeket amúgy is látja. A bekezdés minden mondata a beszélgetés módjáról szóljon. Amit egyetlen
-            visszajelzés vagy értékelt döntés mutat, azt vagy hagyd ki, vagy mondd meg, hogy eddig egyszer látszott.
-            Például: "Egyszer a rövid reggeli emlékeztetőt fogadta jól, ez még kevés a mintához." Ha csak ennyi a jel,
-            két mondat is elég.
+            A bekezdés minden mondata a beszélgetés módjáról szóljon. Az "AMIT A BESZÉLGETÉSRŐL MONDOTT" soraiból vedd
+            át, ami erről szól, a többit hagyd ki. Ahol a jel kevés („nem vonható le minta”, egyetlen eset), azt hagyd
+            ki, vagy mondd meg, hogy eddig ennyi látszott. Ha csak ennyi a jel, két mondat is elég.
           "[companion_recall/query_rewrite]": >-
             A keresés a felhasználó saját emlékei és naplója között történik, nem az interneten. Ezért az ő kérdését
             tartsd meg, a saját szemszögéből és ragozásával, és csak az utaló szavakat ("az", "ő", "róla") cseréld
