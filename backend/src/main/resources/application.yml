@@ -1439,7 +1439,9 @@ mezo:
             beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. Ez akkor is így van, ha a friss mérés
             meglepő: a kételyt a body egy mondatában mondd el. Súlyból legfeljebb három számot írj: a mai mérést, az
             előzőt és a simított értéket, pontosan úgy, ahogy a sorban állnak, kerekítés és önjavítás nélkül. A korábbi
-            hetekről szám nélkül, egy hétköznapi félmondatot mondj.
+            hetekről szám nélkül, egy hétköznapi félmondatot mondj. „A héten” csak a mai naptári hét napjaira igaz:
+            korábbi futást, edzést a saját napjával említs, vagy azt írd, „az elmúlt hét napban”. Napszakot csak akkor
+            írj, ha a sor kimondja.
           "[proactive_memoir/generate]": >-
             Az adatok napra pontosak, a napon belüli időt és sorrendet nem tartalmazzák, ezért a történet a napok
             sorrendjében halad: egy napon belül egymás mellé teszed a mozzanatokat. Napszakot akkor írj, ha a szöveg
