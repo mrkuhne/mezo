@@ -80,7 +80,7 @@ struct PMaRutinCard: View {
             PCTile(tint: .recovery) {
                 HStack(spacing: 14) {
                     if let p = progress {
-                        PCDial(value: p.done, max: p.max, hue: .recovery, size: 64, valueText: p.text, accessibilityName: "Rutin")
+                        PCDial(value: p.done, max: p.max, hue: .recovery, size: 64, valueText: p.text, parts: Int(p.max), accessibilityName: "Rutin")
                     } else {
                         PCGlyphSeat(seat, hue: .recovery, size: 52)
                     }

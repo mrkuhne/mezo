@@ -1,9 +1,9 @@
 import SwiftUI
 
 // ATLAS · Porcelán — data on the porcelain: the dial, bars, a spark line, a stat, the free carousel.
-// Marks are native vector, glazed: a pressed-in groove, a filled arc with a bright bead at its head.
+// Marks are native vector, glazed: a pressed-in groove, the woven bands of the mark.
 
-/// The Porcelán dial: a groove pressed into the tile and a glazed arc filling it. `value == nil` is "no data"
+/// The Porcelán dial: a groove pressed into the tile and the woven band of the Atlas mark filling it. `value == nil` is "no data"
 /// (a dash, never a zero). The arc draws itself in on appear and follows every change.
 public struct PCDial: View {
     @Environment(\.pcSkin) private var skin
@@ -16,20 +16,32 @@ public struct PCDial: View {
     var size: CGFloat
     var valueText: String?
     var unit: String?
-    /// The value ran past `max`: the bead turns coral.
+    /// The value ran past `max`: the last band turns to the over-the-limit red.
     var over: Bool
+    /// The things it counts („3/5"): one band for each. `nil` = a share or a score, cut like the mark.
+    var parts: Int?
     var accessibilityName: String
 
     @State private var drawn = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     public init(value: Double?, max: Double = 100, hue: PCHue, band: ClosedRange<Double>? = nil, size: CGFloat = 120,
-                valueText: String? = nil, unit: String? = nil, over: Bool = false, accessibilityName: String = "Pontszám") {
+                valueText: String? = nil, unit: String? = nil, over: Bool = false, parts: Int? = nil, accessibilityName: String = "Pontszám") {
         self.value = value; self.max = max; self.hue = hue; self.band = band; self.size = size
-        self.valueText = valueText; self.unit = unit; self.over = over; self.accessibilityName = accessibilityName
+        self.valueText = valueText; self.unit = unit; self.over = over; self.parts = parts; self.accessibilityName = accessibilityName
     }
 
-    private var line: CGFloat { Swift.max(8, size * 0.105) }
+    /// The ring itself: a target band stands outside it, in the frame's edge.
+    private var ring: CGFloat { band == nil ? size : size - 2 * Self.bandRoom }
+    /// What a target band takes on each side; a dial without one beside it adds this much padding to match.
+    public static let bandRoom: CGFloat = 7
+    private var line: CGFloat { Swift.max(8, ring * 0.145) }
+    private var bands: [PCWovenBand] {
+        // the area's own hue; the five colours together belong to Atlas itself (owner, 2026-12-28)
+        var b = PCWoven.bands(PCWoven.count(parts: parts), colors: hue == .action ? PCWoven.areas : PCWoven.tones(hue))
+        if over, let last = b.popLast() { b.append(PCWovenBand(from: last.from, to: last.to, color: PC.worse)) }
+        return b
+    }
     private var fraction: Double {
         guard let value, max > 0 else { return 0 }
         return Swift.min(Swift.max(value / max, 0), 1)
@@ -49,40 +61,24 @@ public struct PCDial: View {
                     .rotationEffect(.degrees(-90))
                     .padding(-line / 2 - 5)
             }
-            // the glazed arc
-            if value != nil {
-                // (a gradient behind a moving mask, not a gradient stroke: see `PCRaised`)
-                AngularGradient(colors: [hue.strong.opacity(0.72), hue.strong], center: .center,
-                                startAngle: .degrees(0), endAngle: .degrees(360 * Swift.max(shown, 0.01)))
-                    .padding(-line / 2)
-                    .mask {
-                        Circle().trim(from: 0, to: shown).stroke(.black, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                    }
-                    .rotationEffect(.degrees(-90))
-                // the bead at the head
-                Circle().fill(over ? PC.coral : .white)
-                    .frame(width: line * 0.46, height: line * 0.46)
-                    .shadow(color: PC.shade(0.2), radius: 1.5, y: 1)
-                    .offset(y: -size / 2 + line / 2)
-                    .rotationEffect(.degrees(360 * shown))
-                    .opacity(shown > 0.02 ? 1 : 0)
-            }
+            // the woven bands, as far as the value
+            if value != nil { PCWovenRing(bands: bands, shown: shown, line: line).padding(-line / 2) }
             // the reading
             VStack(spacing: -2) {
                 Text(value == nil ? "–" : (valueText ?? "\(Int((value ?? 0).rounded()))"))
-                    .font(PCFont.number(size * 0.30, .semibold, relativeTo: .title))
+                    .font(PCFont.number(ring * 0.28, .semibold, relativeTo: .title))
                     .foregroundStyle(value == nil ? PC.ink3 : PC.ink)
                     .contentTransition(.numericText())
-                    .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: size * 0.72)
+                    .lineLimit(1).minimumScaleFactor(0.4).frame(maxWidth: ring * 0.66)
                 if let unit, value != nil {
-                    Text(unit).font(.system(size: Swift.max(10, size * 0.10), weight: .semibold, design: .rounded))
+                    Text(unit).font(.system(size: Swift.max(10, ring * 0.10), weight: .semibold, design: .rounded))
                         .foregroundStyle(PC.ink3)
                 }
             }
             // small dials (a tile's corner) keep room for two digits
-            .padding(Swift.min(line + 4, size * 0.16))
+            .padding(Swift.min(line + 4, ring * 0.16))
         }
-        .padding(line / 2 + (band == nil ? 0 : 7))
+        .padding(line / 2 + (band == nil ? 0 : Self.bandRoom))
         .frame(width: size, height: size)
         .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.86), value: shown)
         .animation(reduceMotion ? nil : PCMotion.component, value: valueText)

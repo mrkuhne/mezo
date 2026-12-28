@@ -100,7 +100,7 @@ struct PRVMacroRing: View {
 
     private func ring(_ s: (c: Double, p: Double, f: Double)) -> some View {
         ZStack {
-            arc(0, s.c, .carbs); arc(s.c, s.c + s.p, .protein); arc(s.c + s.p, 1, .fat)
+            PCShareRing(first: s.c, second: s.p, colors: [PCHue.carbs.strong, PCHue.protein.strong, PCHue.fat.strong], line: 13)
             VStack(spacing: -1) {
                 Text(rtNum(kcal)).font(PCFont.number(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
                     .contentTransition(.numericText(value: kcal))
@@ -109,11 +109,6 @@ struct PRVMacroRing: View {
             .dynamicTypeSize(...DynamicTypeSize.large)
         }
         .frame(width: 96, height: 96)
-    }
-
-    private func arc(_ a: Double, _ b: Double, _ hue: PCHue) -> some View {
-        Circle().inset(by: 6).trim(from: a + 0.006, to: max(b - 0.006, a + 0.007))
-            .stroke(hue.strong, style: StrokeStyle(lineWidth: 12, lineCap: .butt)).rotationEffect(.degrees(-90))
     }
 
     private func row(_ macro: DayMacro, _ name: String, _ grams: Double, _ share: Double, _ hue: PCHue) -> some View {

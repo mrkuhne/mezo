@@ -92,9 +92,10 @@ struct PEtelPage: View {
         Button { onOpen(page) } label: {
             VStack(spacing: 10) {
                 PCDial(value: value, hue: hue, size: 94, valueText: valueText, unit: unit, accessibilityName: title)
-                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.center)
+                    .lineLimit(title.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
             .padding(.vertical, 14).padding(.horizontal, 6)
             .environment(\.pcGroove, PC.shade(0.11))
             .background { PCRaised() }

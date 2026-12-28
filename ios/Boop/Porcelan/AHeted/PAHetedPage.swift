@@ -607,7 +607,7 @@ struct PAHetedDock: View {
 
     @ViewBuilder private var progress: some View {
         PCDial(value: Double(done), max: Double(max(total, 1)), hue: PAHeted.hue, size: 52, valueText: "\(done)/\(total)",
-               accessibilityName: "A heted")
+               parts: total, accessibilityName: "A heted")
             .accessibilityHidden(true)
         Text(all ? "Minden kész" : "Még \(total - done) lépés").font(PCFont.tile).foregroundStyle(PC.ink)
             .contentTransition(.numericText(value: Double(done)))

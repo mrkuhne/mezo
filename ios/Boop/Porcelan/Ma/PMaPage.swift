@@ -298,8 +298,11 @@ struct PMaPage: View {
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
         let big = typeSize.isAccessibilitySize
-        let dial = PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: big ? 84 : 62,
+        // the three rings are the same size, with or without a target band outside them
+        let size: CGFloat = (big ? 84 : 62) + (ring.pcBand == nil ? 0 : 2 * PCDial.bandRoom)
+        let dial = PCDial(value: ring.percent.map(Double.init), hue: ring.pcHue, band: ring.pcBand, size: size,
                           valueText: ring.percent.map { "\($0)" }, over: ring.over, accessibilityName: ring.kind.title)
+            .padding(ring.pcBand == nil ? PCDial.bandRoom : 0)
         let name = Text(ring.kind.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
         return scoreButton(ring) {
             Group {
@@ -311,7 +314,7 @@ struct PMaPage: View {
                         Spacer(minLength: 0)
                     }
                 } else {
-                    VStack(spacing: 6) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
+                    VStack(spacing: 0) { dial; name.lineLimit(1).minimumScaleFactor(0.8) }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)

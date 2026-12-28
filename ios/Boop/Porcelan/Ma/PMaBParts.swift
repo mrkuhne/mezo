@@ -113,7 +113,7 @@ struct PMaEgeszsegTile: View {
         // the ring stands right beside the heart; the line says in words what the ring counts
         let ring = summary.map { s in
             AnyView(PCDial(value: Double(s.normal), max: Double(max(s.checked, 1)), hue: s.normal >= s.checked ? .recovery : .load,
-                           size: 64, valueText: "\(s.normal)/\(s.checked)", accessibilityName: "Egészség"))
+                           size: 64, valueText: "\(s.normal)/\(s.checked)", parts: s.checked, accessibilityName: "Egészség"))
         }
         // the ring holds the count; the line names what is off, or says that nothing is
         let line = summary.map { s in
@@ -262,7 +262,7 @@ struct PMaSzokasokTile: View {
         let pictures = HStack(spacing: 12) {
             PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false)
             PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
-                   accessibilityName: c.title)
+                   parts: c.total, accessibilityName: c.title)
         }
         let streak = HStack(spacing: 5) {
             PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))

@@ -147,7 +147,7 @@ struct PTestPage: View {
     @ViewBuilder private func dial(_ h: TestState.Hero) -> some View {
         if let d = h.dial {
             PCDial(value: Double(d.normal), max: Double(max(d.checked, 1)), hue: (d.normal >= d.checked ? .recovery : .load), size: 88,
-                   valueText: "\(d.normal)/\(d.checked)", accessibilityName: "Egészségfigyelő")
+                   valueText: "\(d.normal)/\(d.checked)", parts: d.checked, accessibilityName: "Egészségfigyelő")
         }
     }
 

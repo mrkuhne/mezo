@@ -321,6 +321,7 @@ struct PNaploPage: View {
                 if let steps = n.steps {
                     PCDial(value: Double(steps), max: Double(max(n.stepsGoal, 1)), hue: .load, size: 40, valueText: "",
                            accessibilityName: "Lépés")
+                        .environment(\.pcGroove, PC.grooveInWell)
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -339,6 +340,7 @@ struct PNaploPage: View {
                       valueColor: n.kaja == nil ? PC.ink3 : PC.ink2) {
                 if let score = n.kaja {
                     PCDial(value: Double(score), max: 100, hue: .food, size: 40, valueText: "", accessibilityName: "Kaja-pontszám")
+                        .environment(\.pcGroove, PC.grooveInWell)
                 }
             }
             .accessibilityElement(children: .ignore)

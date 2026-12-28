@@ -136,7 +136,7 @@ struct PAHetedBelief: View {
     let hue: PCHue
     var body: some View {
         PCDial(value: Double(hits), max: Double(max(1, hits + misses)), hue: hue, size: 48, valueText: "\(hits)/\(hits + misses)",
-               accessibilityName: "Ennyiszer volt igaz")
+               parts: hits + misses, accessibilityName: "Ennyiszer volt igaz")
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(hits + misses) alkalomból \(hits)-szer igaz")
     }

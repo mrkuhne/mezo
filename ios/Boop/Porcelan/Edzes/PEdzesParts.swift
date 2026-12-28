@@ -197,6 +197,7 @@ struct PEdzesHeted: View {
             PCDial(value: Double(l.value), max: Double(max(1, l.top)), hue: cardio ? .protein : PEdzes.gym,
                    band: l.status == .calibrating ? nil : Double(l.low)...Double(l.high), size: 140, valueText: "\(l.value)",
                    accessibilityName: l.title)
+                .environment(\.pcGroove, PC.grooveInWell)   // the dial stands in a well: the empty part has to show
             Text(l.title).font(PCFont.tile).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.8)
             if l.status == .calibrating, let weeks = l.learnedWeeks {
                 // the count in the place of the „Tanulom" pill: the weeks there are of the three the band needs

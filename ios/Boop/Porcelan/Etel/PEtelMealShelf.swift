@@ -151,16 +151,14 @@ struct PEtelScoreSeal: View {
         guard let s = score else { return .neutral }
         return s >= 65 ? .recovery : (s >= 45 ? .food : .load)
     }
-    private var line: CGFloat { size * 0.085 }
+    private var line: CGFloat { size * 0.12 }
 
     var body: some View {
         ZStack {
             Circle().fill(hue.soft)
             if let score {
                 Circle().inset(by: line / 2).stroke(hue.text.opacity(0.16), lineWidth: line)
-                Circle().inset(by: line / 2).trim(from: 0, to: CGFloat(min(max(score, 0), 100)) / 100)
-                    .stroke(hue.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
+                PCWovenRing(bands: PCWoven.share(hue), shown: Double(min(max(score, 0), 100)) / 100, line: line)
             }
             Text(score.map(String.init) ?? "–").font(PCFont.number(size * 0.38, .semibold, relativeTo: .footnote))
                 .foregroundStyle(hue.text)

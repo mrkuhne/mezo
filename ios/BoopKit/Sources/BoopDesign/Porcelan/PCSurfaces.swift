@@ -479,7 +479,7 @@ public struct PCAtlasNote: View {
 /// centre. The app icon is the same drawing (`ios/tools/genatlasicon.swift`): change the two together.
 public struct PCAtlasMark: View {
     var size: CGFloat
-    static let bands = [PC.teal, PC.honey, PC.blue, PC.rose, PC.violet]
+    static let bands = PCWoven.areas
     public init(size: CGFloat = 32) { self.size = size }
     public var body: some View {
         Canvas { ctx, canvas in
