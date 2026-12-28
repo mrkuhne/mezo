@@ -80,7 +80,7 @@ struct PChatLookupPath: View {
     }
 }
 
-/// The share of each topic as one ring with small gaps, the total in the middle.
+/// The share of each topic as one woven ring, the total in the middle.
 struct PChatRing: View {
     let parts: [(Double, PCHue)]
     let total: Int
@@ -90,16 +90,12 @@ struct PChatRing: View {
     var body: some View {
         let sum = max(1, parts.reduce(0) { $0 + $1.0 })
         let line = size * 0.12
-        let gap = parts.count > 1 ? 0.008 : 0
         ZStack {
             Circle().inset(by: line / 2).stroke(PC.well, lineWidth: line)
-            ForEach(Array(parts.enumerated()), id: \.offset) { i, part in
+            PCWovenRing(bands: parts.indices.map { i in
                 let start = parts.prefix(i).reduce(0) { $0 + $1.0 } / sum
-                let end = start + part.0 / sum
-                Circle().inset(by: line / 2).trim(from: start + gap, to: max(start + gap, end - gap))
-                    .stroke(part.1.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-            }
+                return PCWovenBand(from: start, to: start + parts[i].0 / sum, color: parts[i].1.strong)
+            }, line: line)
             VStack(spacing: 0) {
                 Text("\(total)").font(PCFont.number(size * 0.3, .semibold)).foregroundStyle(PC.ink)
                 Text(unit).font(.system(size: size * 0.11, weight: .medium, design: .rounded)).foregroundStyle(PC.ink3)

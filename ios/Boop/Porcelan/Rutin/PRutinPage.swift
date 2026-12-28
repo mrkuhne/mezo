@@ -319,7 +319,7 @@ struct PRutinChainsTile: View {
         let days = c.streak?.streakDays ?? 0
         return HStack(spacing: 10) {
             PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 48, valueText: "\(c.done)/\(c.total)",
-                   accessibilityName: c.title)
+                   parts: c.total, accessibilityName: c.title)
             VStack(alignment: .leading, spacing: 4) {
                 Text(c.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.8)
                 HStack(spacing: 4) {

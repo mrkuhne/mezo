@@ -120,7 +120,7 @@ struct PSzokasokPage: View {
         let restart = days == 0 && (c.streak?.bestStreakDays ?? 0) > 0
         return VStack(spacing: 8) {
             PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 96, valueText: "\(c.done)/\(c.total)",
-                   accessibilityName: c.title)
+                   parts: c.total, accessibilityName: c.title)
             Text(c.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(2).multilineTextAlignment(.center)
             HStack(spacing: 4) {
                 PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))

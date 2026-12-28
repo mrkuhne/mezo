@@ -329,7 +329,7 @@ struct PSportMa: View {
                 Spacer(minLength: 6)
                 if ring.level != nil {
                     PCDial(value: ring.level, max: 1, hue: PSport.sport, size: 68, valueText: ring.display,
-                           accessibilityName: "Heti sport")
+                           parts: week.weekCount?.planned, accessibilityName: "Heti sport")
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(sportRingLabel(week.weekCount))
                 }

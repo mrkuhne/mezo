@@ -90,15 +90,13 @@ struct PMealScoreBig: View {
     var size: CGFloat = 132
 
     private var hue: PCHue { points >= 65 ? .recovery : (points >= 45 ? .food : .load) }
-    private var line: CGFloat { size * 0.075 }
+    private var line: CGFloat { size * 0.12 }
 
     var body: some View {
         ZStack {
             Circle().fill(hue.soft)
             Circle().inset(by: line / 2).stroke(hue.text.opacity(0.16), lineWidth: line)
-            Circle().inset(by: line / 2).trim(from: 0, to: CGFloat(min(max(points, 0), 100)) / 100 * fill)
-                .stroke(hue.strong, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.degrees(-90))
+            PCWovenRing(bands: PCWoven.share(hue), shown: Double(min(max(points, 0), 100)) / 100 * fill, line: line)
             VStack(spacing: -2) {
                 Text("\(points)").font(PCFont.number(size * 0.36, .semibold, relativeTo: .largeTitle))
                 Text(word).font(.system(size: size * 0.115, weight: .semibold, design: .rounded))

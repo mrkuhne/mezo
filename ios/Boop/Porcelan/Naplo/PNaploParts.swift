@@ -533,7 +533,7 @@ struct PNaploHetedDoor: View {
                 PNaploRow(symbol: "book.pages.fill", hue: PAHeted.hue, title: "A heted · " + store.range, value: nil, opens: true) {
                     if steps > 0 {
                         PCDial(value: Double(store.isDone ? steps : done), max: Double(steps), hue: PAHeted.hue, size: 44,
-                               valueText: store.isDone ? "kész" : "\(done)/\(steps)", accessibilityName: "A heted")
+                               valueText: store.isDone ? "kész" : "\(done)/\(steps)", parts: steps, accessibilityName: "A heted")
                     }
                 }
             }
