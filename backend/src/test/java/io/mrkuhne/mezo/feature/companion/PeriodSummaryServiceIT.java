@@ -101,6 +101,19 @@ class PeriodSummaryServiceIT extends AbstractIntegrationTest {
         assertThat(month.getSummaryText()).isEqualTo("Augusztus íve.");
     }
 
+    /** mezo-r36n9.573: the rows reach the model with a readable week label, and an added closing sentence is cut. */
+    @Test
+    void testGenerateMonth_shouldDropTheClosingSentence_whenTheModelAddsOne() {
+        UUID owner = userPopulator.createUser().getId();
+        periodSummaryPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_WEEK, LocalDate.of(2026, 8, 3),
+                "Úsztál. [fake-period:Az augusztus 3-i héten úsztál. Mindkét héten figyeltél magadra.]");
+
+        PeriodSummaryEntity month = periodSummaryService.generateMonth(owner, MONTH);
+
+        assertThat(periodSummaryService.monthPayload(owner, MONTH)).contains("- augusztus 3-i hét: Úsztál.");
+        assertThat(month.getSummaryText()).isEqualTo("Az augusztus 3-i héten úsztál.");
+    }
+
     @Test
     void testGenerateMonth_shouldWriteNoRow_whenTheMonthHasNoWeekRungs() {
         UUID owner = userPopulator.createUser().getId();
