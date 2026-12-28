@@ -2,7 +2,7 @@
 title: Journal — Free-Prose Notes + Narrative Memory Embedding
 type: feature-domain
 status: done
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [me, companion, backend, frontend, data-layer, phase-5]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/journal
@@ -75,9 +75,7 @@ Three things ship together (the first two from W1.1, the third added by W1.4):
 - **The `decision_entry` aggregate** (`feature/journal`, same package, `DecisionService`) — create
   (server-captures the context snapshot + defaults `reviewDue`), list (newest-first, no params),
   review (stamps the outcome, re-runnable). Own `DecisionEntrySavedEvent` → `DecisionEmbeddingListener`
-  → `MemoryEmbeddingWriter.writeDecision` seam, mirroring `journal_entry`'s exactly, plus a
-  `decision_review` push category ([`_platform-notifications.md`](_platform-notifications.md) §4) that
-  reminds Daniel on the decision's own `review_due` day.
+  → `MemoryEmbeddingWriter.writeDecision` seam, mirroring `journal_entry`'s exactly.
 
 Status per layer: **backend** ✅ (`feature/journal` — 2 tables, `JournalService`/`DecisionService`,
 one `JournalController` implementing both, switch-gated; companion's `JournalEmbeddingListener`/
@@ -352,7 +350,7 @@ DailySummaryJob.run()  (cron mezo.companion.summary.cron, COMPANION_SWITCH + DAI
   decides cheaply (via the stored-content comparison) whether that candidate actually costs an
   embed call. Later runs converge for the same reason: an unchanged note is free.
 - **Three tunables, three different jobs** (`mezo.companion.embedding.*`,
-  `CompanionProperties.Embedding`): `note-min-chars` (80) is the **retrieval-value gate** — „fáradt
+  `CompanionProperties.Embedding`): `note-min-chars` (1: every nonblank note) is the **retrieval-value gate** — „fáradt
   vagyok" is not a memory, and a null `check_in.note` fails the SQL `length()` predicate so no null
   branch is needed; `note-batch-size` (200) caps the **re-embed half of the whole run per user**
   across both sources — reaps never charge it — so a long history spreads over nights instead of
@@ -380,13 +378,11 @@ DailySummaryJob.run()  (cron mezo.companion.summary.cron, COMPANION_SWITCH + DAI
   continues. Same shape as the turn catch-up's log-and-continue loop.
 - **The note sources sit behind a companion-owned port, not behind repository imports** —
   `feature/companion/NarrativeNoteSource`. The rationale (and the ArchUnit failure that forced it)
-  is §9's port-inversion decision; the asymmetry that one adapter lives in `feature/activity` and
-  the other in `feature/companion` is documented there too.
-- **What is actually reachable today.** `activity_log` has **no edit and no delete surface**:
-  `ActivityController`/`ActivityService` expose only create, day, categorize and history, and
-  `categorize` never touches `text` — so neither drift nor a reap has a live trigger for
-  `activity_note` through the API today; the sweep covers the kind anyway, and needs no new wiring
-  the day an edit or delete surface lands. `check_in` has no delete, but `CheckInService.save`
+  is §9's port-inversion decision; why the check-in adapter lives in
+  `feature/companion` is documented there too.
+- **What is actually reachable today.** The `activity_note` source left with the XP world
+  (2026-11-19, `mezo-r36n9.97.5`): no adapter produces that kind any more, so its already-written
+  vectors are neither refreshed nor reaped by the sweep and stay in the memory. `check_in` has no delete, but `CheckInService.save`
   upserts on `(createdBy, date, slotTime)` and overwrites `note` in place — **that** is the live
   path that makes a stale `checkin_note` vector reachable today, and the one the reap/drift pass
   was actually built to close, including the edge case where the overwrite CLEARS the note to
@@ -432,9 +428,8 @@ Migration [`202608201200_mezo-b3pp.4_create_decision_entry.sql`](../../backend/s
 
 `DecisionEntryEntity` (`entity/DecisionEntryEntity.java`) `extends OwnedEntity`, `@SQLDelete`/
 `@SQLRestriction` soft delete, `@JdbcTypeCode(SqlTypes.JSON)` on `contextSnapshot`, `@Min(1)`/`@Max(5)`
-mirroring the DB CHECK. Repository (`repository/DecisionEntryRepository.java`) five finders: the
-owned-lookup-or-404 idiom, newest-first list, a `review_due` finder `AnchorResolver` reads
-directly (§5, [`_platform-notifications.md`](_platform-notifications.md) §4), and — **added W4.3
+mirroring the DB CHECK. Repository (`repository/DecisionEntryRepository.java`) finders: the
+owned-lookup-or-404 idiom, newest-first list, and — **added W4.3
 (`mezo-b3pp.17`)** — `findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(
 UUID, Limit)`: reviewed decisions (`reviewedAt != null`) newest-review-first, caller-capped via
 Spring Data `Limit` rather than a `Pageable`/manual `LIMIT` (no need for a total count or further
@@ -655,14 +650,8 @@ mock seed (`decisionMock.ts`) covers all three states — ripening, due, reviewe
   (types/hooks/API client for both aggregates) has its own `data/journal/` module — the same "hosted
   in Me, owned by its own data module" shape `growth.md` uses for the Growth page's history reads.
   See [`me.md`](me.md) §2 (`Napló` subsection) / §5.
-- **→ Push notifications (wired, one-way OUT — `decision_review`, W1.4 `mezo-b3pp.4`):**
-  `AnchorResolver` reads `DecisionEntryRepository` directly (a fourth backend-native anchor source,
-  alongside gym/medication/ritual) and fires a `decision_review` push for every unreviewed decision
-  whose `review_due` lands exactly on today (never `<=` — an overdue decision does not re-fire; it is
-  carried instead by the `/me/naplo` „Nézd vissza" chip, §2, so the push never nags every morning
-  after the due day passes). Full category shape (default ON, lead 0, dedup suffix) lives in
-  [`_platform-notifications.md`](_platform-notifications.md) §4 — this is the one seam in the domain
-  that is **not** the embed pipeline.
+- **Push notifications: none.** The `decision_review` web push was retired on 2026-11-19
+  (`mezo-r36n9.97.7`, §9); a due review is only visible where the decisions are listed.
 - **✅ W1.2 shipped the third consumer of this seam, from OUTSIDE `feature/journal` (`mezo-b3pp.2`).**
   The Napzárás evening reflection (`ritual_day.reflection_text`, [`ritual.md`](ritual.md)) embeds as
   `kind=reflection` through the new `MemoryEmbeddingWriter.writeReflection` + a
@@ -680,22 +669,19 @@ mock seed (`decisionMock.ts`) covers all three states — ripening, due, reviewe
   `kind=gratitude` (`KIND_GRATITUDE`), riding W1.2's shared `upsert`. No edit endpoint, so no
   create-then-edit race branch — only the create-then-delete liveness re-check.
 - **✅ W1.5 shipped the fourth consumer of this seam, and the first one with NO listener
-  (`mezo-b3pp.5`).** The narrative Daniel writes outside the journal — the QuickInput „Napló"
-  activity entry's `activity_log.text` ([`growth.md`](growth.md)) and `check_in.note`
-  ([`today.md`](today.md)) — becomes `kind=activity_note`/`checkin_note` through
+  (`mezo-b3pp.5`).** The narrative Daniel writes outside the journal — `check_in.note`
+  ([`today.md`](today.md)) — becomes `kind=checkin_note` through
   `MemoryEmbeddingWriter.syncNote(kind, note)`, driven ONLY by the nightly
   `DailySummaryJob` → `NoteEmbeddingCatchUp` pass (§3 above). **Contract crossing the seam:** the
   companion-owned port `feature/companion/NarrativeNoteSource` (`kind()` +
   `notesToEmbed(userId, through, minChars)` returning a flat `Note(id, createdBy, text, occurredOn)`
   record, plus — since `mezo-b3pp.26` — `liveNotes(userId, ids)`, deliberately not length-gated,
-  the lifecycle half) — not the owning features' entities. `ActivityNoteSourceAdapter`
-  (`feature/activity/service/`) implements it over `ActivityLogRepository.findNoteCandidates`/
-  `findByCreatedByAndIdIn`; `CheckInNoteSourceAdapter` lives in `feature/companion/embedding/` and
-  reads `CheckInRepository` directly — the asymmetry is deliberate and load-bearing, §9. **Both
-  adapters are deliberately UNGATED by their feature's own switch** (unlike every listener seam
-  above): history already logged must stay embeddable (and reapable) by the sweep even on a day
-  activity-capture or check-in capture is switched off — the sweep, not the capture path, owns
-  whether this backlog gets embedded. The adapters carry no `@ConditionalOnProperty` at all; the
+  the lifecycle half) — not the owning features' entities. The one implementation today,
+  `CheckInNoteSourceAdapter` lives in `feature/companion/embedding/` and
+  reads `CheckInRepository` directly, §9 (the activity-log one left with the XP world, 2026-11-19,
+  `mezo-r36n9.97.5`). **The adapter is deliberately UNGATED by its feature's own switch** (unlike every
+  listener seam above): the sweep, not the capture path, owns
+  whether this backlog gets embedded. It carries no `@ConditionalOnProperty` at all; the
   gates all sit on the consuming side — `mezo.companion.embedding.embed-notes` (checked inside the
   pass), `COMPANION_SWITCH` (removes `NoteEmbeddingCatchUp` itself), and `DAILY_SUMMARY_JOB_SWITCH`
   (`mezo.techcore.cron.daily-summary-job.enabled`), which removes the driving `DailySummaryJob`, so
@@ -836,13 +822,9 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
   - `DecisionEmbeddingEventIT` (`@ActiveProfiles("companion-fake")`, NOT `@Transactional`) — a
     committed create produces **exactly one** `memory_embedding(kind=decision)` row; a committed
     review re-embeds the SAME row with the outcome appended.
-  - `AnchorResolverDecisionIT` (`feature/notification/`) — the `decision_review` push anchor: fires on
-    the due day, suppressed once reviewed, suppressed once the due day has passed (never `<=`), two
-    decisions due the same day yield two anchors with distinct dedup suffixes. Full category detail:
-    [`_platform-notifications.md`](_platform-notifications.md) §4/§8.
 - **Backend ITs — the note catch-up (W1.5, `mezo-b3pp.5`)**, all under
   `feature/companion/embedding/`, all `@ActiveProfiles("companion-fake")`, data via
-  `ActivityPopulator`/`CheckInPopulator` (no journal populator involved — the sources are other
+  `CheckInPopulator` (no journal populator involved — the sources are other
   features' tables):
   - `NoteEmbeddingWriterIT` — the two `findNoteCandidates`/`liveNotes` queries through their
     adapters (`notesToEmbed` gates on length and on `through`, a null `check_in.note` is simply
@@ -867,7 +849,7 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
     vector on the SAME row (the `mezo-b3pp.2` trap — pins that revival goes through `upsert`, never
     the insert-only `write`); `deleteNoteEmbedding` soft-deletes an existing vector and no-ops on
     one that never existed. At the sweep level: a check-in's live overwrite-in-place re-embeds the
-    same row (the one reachable live path today); a soft-deleted activity row's vector is reaped;
+    same row (the one reachable live path today);
     an unchanged note run costs nothing; a live note edited below `note-min-chars` is neither
     reaped nor re-embedded (the deliberate residue, pinned by asserting the pre-edit content
     survives untouched); and one failing row does not abort the rest of the sweep.
@@ -993,10 +975,6 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
   `journal_entry`'s ranged `from`/`to` list, every non-deleted decision is returned, always — decision
   volume per user is expected to stay small (a handful a month, not a daily habit like notes), so a
   range concept would add API surface for no real benefit yet.
-- **Decision (W1.4) — the `decision_review` push fires on the `review_due` day ONLY, never `<=`.** An
-  overdue, unreviewed decision does not keep re-firing a push every day past its due date — that would
-  read as nagging. Instead, an overdue decision is carried by the persistent „Nézd vissza" chip on
-  `/me/naplo` (§2), which the user sees on their own schedule rather than being pushed at daily.
 - **Gotcha (W1.4) — `DecisionReviewSheet`'s prefill-from-already-reviewed path is currently
   unreachable, and that's intentional, not dead code.** `JournalPage`'s „Döntések" block only lists
   **unreviewed** decisions (`reviewedAt === null`, §2), so the sheet is never opened on an
@@ -1027,8 +1005,9 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
   instead. That makes zero note sources (no implementation on the classpath, or every one switched
   off) an actually-safe no-op today, and lets a future `@ConditionalOnProperty` on either adapter
   drop it to zero without risking the context.
-- **Gotcha (W1.5) — the two adapters live in DIFFERENT slices, and that asymmetry is deliberate.**
-  `ActivityNoteSourceAdapter` sits in `feature/activity/service/` (the inversion described above),
+- **Gotcha (W1.5) — the two adapters lived in DIFFERENT slices, and that asymmetry was deliberate**
+  (the activity one left with `feature/activity` on 2026-11-19, `mezo-r36n9.97.5`; the check-in one remains).
+  `ActivityNoteSourceAdapter` sat in `feature/activity/service/` (the inversion described above),
   but `CheckInNoteSourceAdapter` sits in `feature/companion/embedding/` and imports
   `CheckInRepository` directly. Reason: `feature/biometrics` has **no** edge into
   `feature/companion` today, so implementing the port from inside `biometrics/checkin/service` would
@@ -1095,10 +1074,7 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
   vectors on the next nightly run — a worse failure than one bounded, known-stale vector.
 - **What this closes and what stays out of reach.** Both gaps above are recorded as shipped seams,
   not silently patched over — and reachability was never symmetric between the two kinds.
-  `activity_log` has **no edit and no delete surface** today (`ActivityController`/`ActivityService`
-  expose only create, day, categorize and history; `categorize` never touches `text`), so neither
-  drift nor a reap has a live trigger for `activity_note` through the API — the sweep covers the
-  kind anyway and needs no new wiring the day such a surface lands. `check_in` has no delete
+  The `activity_note` source is gone since 2026-11-19 (`mezo-r36n9.97.5`). `check_in` has no delete
   either, but `CheckInService.save` upserts on `(createdBy, date, slotTime)` and overwrites `note`
   in place — that IS a live, reachable path today, and the one this lifecycle rework was actually
   built to close.
@@ -1165,19 +1141,13 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
 
 **Backend — the note catch-up + lifecycle (W1.5 `mezo-b3pp.5`, lifecycle `mezo-b3pp.26`; no listener, no migration, no FE)**
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/NarrativeNoteSource.java` — the companion-owned port (`kind()`, `notesToEmbed`, and — since `mezo-b3pp.26` — `liveNotes` (not length-gated), the flat `Note` record, the two kind constants); its javadoc carries the cycle rationale (§9).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/activity/service/ActivityNoteSourceAdapter.java` — the `activity_note` source, a plain `ActivityLogRepository` read (NOT `ActivityService` — that import would close a cycle of its own), ungated by `ACTIVITY_SWITCH`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/embedding/CheckInNoteSourceAdapter.java` — the `checkin_note` source; lives in companion, not in `biometrics/checkin/service`, for the reason in §9.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/embedding/NoteEmbeddingCatchUp.java` — the pass itself: toggle check, per-kind reap-then-re-embed (§3), run-wide re-embed budget, per-row try/catch, deliberately NOT `@Transactional`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/embedding/MemoryEmbeddingWriter.java` — `syncNote(kind, note)` (drift-aware, capped-text comparison, revive-capable `upsert`, mezo-b3pp.26) and `deleteNoteEmbedding(kind, refId)` (the reap half — §9's now-closed gaps).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/DailySummaryJob.java` — the wiring: the note pass runs per user inside the EXISTING nightly cron, after the summary + turn passes.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/activity/repository/ActivityLogRepository.java` — `findNoteCandidates(createdBy, through, minChars)` (JPQL, `@SQLRestriction` keeps soft-deleted rows out, oldest first) and `findByCreatedByAndIdIn` (the `liveNotes` finder).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics/checkin/repository/CheckInRepository.java` — `findNoteCandidates(...)` (a null note fails the `length()` predicate in SQL, so no null branch) and `findByCreatedByAndIdIn` (the `liveNotes` finder).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/repository/MemoryEmbeddingRepository.java` — `findRefContentByCreatedByAndKind` (the `RefContent` projection: `(refId, content)` per live vector, what the sweep's reap/drift compare against, without dragging a 768-float vector through).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/config/CompanionProperties.java` — `Embedding.embedNotes`/`noteMinChars`/`noteBatchSize`; `backend/src/main/resources/application.yml:396-402` — `mezo.companion.embedding.embed-notes` / `note-min-chars: 80` / `note-batch-size: 200`.
-
-**Backend — the `decision_review` push category (documented fully in [`_platform-notifications.md`](_platform-notifications.md) §4/§10)**
-- `backend/src/main/java/io/mrkuhne/mezo/feature/notification/domain/NotificationCategory.java` — `DECISION_REVIEW` enum entry.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/notification/service/AnchorResolver.java` — `decisionReviewAnchors(owner, date)`, reads `DecisionEntryRepository` directly.
 
 **Backend — migrations**
 - `backend/src/main/resources/db/changelog/1.0.0/script/202608181600_mezo-b3pp.1_create_journal_entry.sql`
@@ -1188,7 +1158,6 @@ const streak = gratitudeStreakDays(entries.map(e => e.occurredOn), localDateStri
 
 **Backend — tests**
 - `backend/src/test/java/io/mrkuhne/mezo/feature/journal/{JournalEntryPersistenceIT,JournalApiIT,JournalSwitchOffIT,JournalApiCompanionOffIT,JournalEmbeddingEventIT,DecisionEntryPersistenceIT,DecisionApiIT,DecisionApiCompanionOffIT,DecisionEmbeddingEventIT,GratitudeEntryPersistenceIT,GratitudeApiIT,GratitudeEmbeddingEventIT}.java`
-- `backend/src/test/java/io/mrkuhne/mezo/feature/notification/AnchorResolverDecisionIT.java` — the `decision_review` anchor (§8; full test lives with the notification suite since it's `AnchorResolver`'s code, not journal's).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/embedding/MemoryEmbeddingWriterIT.java` — journal + decision + gratitude cases (`testWriteJournal_*`/`testDeleteJournalEmbedding_*`, `testWriteDecision_*`, `testWriteGratitude_*`/`testDeleteGratitudeEmbedding_*`).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/embedding/{NoteEmbeddingWriterIT,NoteEmbeddingCatchUpIT,NoteEmbeddingBudgetIT,NoteEmbeddingSwitchOffIT}.java` — the W1.5 candidate/backfill/budget/toggle cases (§8).
 - `backend/src/test/java/io/mrkuhne/mezo/feature/companion/embedding/{NoteVectorLifecycleIT,NoteVectorLifecycleBudgetIT}.java` (`mezo-b3pp.26`) — the drift re-embed / reap lifecycle at both the writer and sweep level, and the reap-vs-budget interaction, §8.

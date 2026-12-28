@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-29, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -393,10 +393,10 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-28, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-29, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done) ·
-  [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done) ·
+  [docs/features/journal.md](features/journal.md) (updated 2026-12-29, done) ·
   [docs/features/lifegoal.md](features/lifegoal.md) (updated 2026-11-19, in-progress) ·
   [docs/features/mail.md](features/mail.md) (updated 2026-12-14, done) ·
   [docs/features/me.md](features/me.md) (updated 2026-12-28, mixed) ·
@@ -917,7 +917,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### journal
 
-*BE + API* · read next: [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done)
+*BE + API* · read next: [docs/features/journal.md](features/journal.md) (updated 2026-12-29, done)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/journal`
   - **entities→tables:** `DecisionEntryEntity`→`decision_entry`, `GratitudeEntryEntity`→`gratitude_entry`,
@@ -975,15 +975,14 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-29, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`
   - **sub-features:** `context`
   - **entities→tables:** `AiDraftOutcomeEntity`→`ai_draft_outcome`, `LlmLogEntity`→`llm_log_history`
-  - **repositories:** `AiDraftOutcomeFeatureRow`, `AiDraftOutcomeRepository`, `LlmCallRow`, `LlmDailyAggregate`,
-    `LlmFeatureDayRow`, `LlmFeatureErrorRow`, `LlmFeatureUserRow`, `LlmGroupRow`, `LlmLogRepository`,
-    `LlmModelGroupRow`, `LlmStatusRow`, `LlmUsageAggregate`, `LlmUserFeatureRow`, `LlmUserRow`
+  - **repositories:** `AiDraftOutcomeRepository`, `LlmCallRow`, `LlmDailyAggregate`, `LlmGroupRow`, `LlmLogRepository`,
+    `LlmModelGroupRow`, `LlmStatusRow`, `LlmUsageAggregate`, `LlmUserRow`
   - **services:** `ActorTierLookup`, `AiDraftOutcomeService`, `EmbedUsage`, `EventPublishingLlmCallRecorder`,
     `LlmActorResolver`, `LlmBudgetService`, `LlmCallRecord`, `LlmCallRecorder`, `LlmLogRetentionJob`, `LlmLogWriter`,
     `LlmPricingService`, `LlmUsageService`, `NoOpLlmCallRecorder`, `TokenUsage`, `UsagePeriod`

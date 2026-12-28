@@ -73,21 +73,6 @@ public interface LlmLogRepository extends JpaRepository<LlmLogEntity, UUID> {
     List<LlmDailyAggregate> aggregatePerDaySinceForUser(@Param("since") Instant since,
             @Param("zone") String zone, @Param("userId") UUID userId);
 
-    /** Daily usage for the whole installation (admin overview, mezo-d5iy). Excludes ERROR calls —
-     *  failed calls are not cost. */
-    @Query(value = """
-        select (l.created_at at time zone :zone)::date as "day",
-               count(*) as "calls",
-               coalesce(sum(l.prompt_tokens), 0) as "inputTokens",
-               coalesce(sum(coalesce(l.candidates_tokens, 0) + coalesce(l.thoughts_tokens, 0)), 0) as "outputTokens",
-               sum(l.cost_usd) as "costUsd"
-        from llm_log_history l
-        where l.created_at >= :since and l.status <> 'ERROR'
-        group by 1
-        order by 1
-        """, nativeQuery = true)
-    List<LlmDailyAggregate> aggregatePerDaySince(@Param("since") Instant since, @Param("zone") String zone);
-
     /**
      * Per-status slice of a period (mezo-uakh) — call count, cost sum, unpriced count and the
      * prompt/cached token sums (mezo-ozri.5) in ONE grouped pass. Deliberately NOT filtered by {@code created_by}: cron- and stream-written rows
@@ -114,23 +99,6 @@ public interface LlmLogRepository extends JpaRepository<LlmLogEntity, UUID> {
         group by l.feature
         """)
     List<LlmGroupRow> aggregateByFeatureSince(@Param("since") Instant since);
-
-    /**
-     * Per-feature rollup for ONE user (mezo-d5iy.5) — the admin user-detail cost breakdown.
-     * ERROR calls are excluded entirely (failed calls are not cost); a priced NULL among the
-     * remaining rows is counted into {@code unknownCalls} rather than folded into the sum as
-     * zero.
-     */
-    @Query("""
-        select new io.mrkuhne.mezo.feature.llmlog.repository.LlmUserFeatureRow(
-            l.createdBy, l.feature, count(l), sum(l.costUsd),
-            sum(case when l.costUsd is null then 1L else 0L end))
-        from LlmLogEntity l
-        where l.createdAt >= :since and l.createdBy = :userId and l.status <> :errorStatus
-        group by l.createdBy, l.feature
-        """)
-    List<LlmUserFeatureRow> aggregateByFeatureSinceForUser(@Param("since") Instant since, @Param("userId") UUID userId,
-            @Param("errorStatus") CallStatus errorStatus);
 
     /**
      * ONE user's priced spend inside the rolling budget window (mezo-ozri.6) — the only read the
@@ -172,65 +140,6 @@ public interface LlmLogRepository extends JpaRepository<LlmLogEntity, UUID> {
             @Param("since") Instant since);
 
     /**
-     * User x feature cost since {@code since}, excluding failed calls (admin cost matrix,
-     * mezo-d5iy.6). A null {@code createdBy} is real cost (cron/stream traffic) and becomes its
-     * own row — the "Háttér" bucket the service renders as a synthetic user with a null id.
-     */
-    @Query("""
-        select new io.mrkuhne.mezo.feature.llmlog.repository.LlmUserFeatureRow(
-            l.createdBy, l.feature, count(l), sum(l.costUsd),
-            sum(case when l.costUsd is null then 1L else 0L end))
-        from LlmLogEntity l
-        where l.createdAt >= :since and l.status <> :excluded
-        group by l.createdBy, l.feature
-        """)
-    List<LlmUserFeatureRow> aggregateByUserAndFeatureSince(@Param("since") Instant since,
-            @Param("excluded") CallStatus excluded);
-
-    /** Feature x day call counts since {@code since}, excluding failed calls (admin feature-usage
-     *  matrix, mezo-d5iy.6). */
-    @Query(value = """
-        select (l.created_at at time zone :zone)::date as "day",
-               l.feature as "feature",
-               count(*) as "calls"
-        from llm_log_history l
-        where l.created_at >= :since and l.status <> 'ERROR'
-        group by 1, 2
-        order by 1, 2
-        """, nativeQuery = true)
-    List<LlmFeatureDayRow> aggregateByFeatureAndDaySince(@Param("since") Instant since, @Param("zone") String zone);
-
-    /** Per-feature call/error counts over a window (owner alerts, mezo-kjwa) — the llm_errors
-     *  rule's primitive. Every status counts toward {@code total}; native to match this file's
-     *  other windowed aggregates ({@link #aggregatePerDaySince}). */
-    @Query(value = """
-        select l.feature as "feature",
-               count(*) as "total",
-               coalesce(sum(case when l.status = 'ERROR' then 1 else 0 end), 0) as "errors"
-        from llm_log_history l
-        where l.created_at >= :since
-        group by l.feature
-        """, nativeQuery = true)
-    List<LlmFeatureErrorRow> aggregateErrorRateByFeatureSince(@Param("since") Instant since);
-
-    /**
-     * Per (feature, user) usage rollup (Funkciók scorecard/detail, mezo-l096.3/.4) — the "who
-     * tried this feature, and when" primitive. ERROR-status calls are excluded (uses = non-ERROR
-     * calls); a null {@code createdBy} groups background/cron traffic into its own row, which the
-     * calling service must exclude from adoption/user counts (it is kept elsewhere for cost, but
-     * that is not this query's concern).
-     */
-    @Query("""
-        select new io.mrkuhne.mezo.feature.llmlog.repository.LlmFeatureUserRow(
-            l.feature, l.createdBy, count(l), min(l.createdAt), max(l.createdAt))
-        from LlmLogEntity l
-        where l.createdAt >= :since and l.status <> :errorStatus
-        group by l.feature, l.createdBy
-        """)
-    List<LlmFeatureUserRow> aggregateByFeatureAndUserSince(@Param("since") Instant since,
-            @Param("errorStatus") CallStatus errorStatus);
-
-    /**
      * Served-model rollup for the breakdown's model-mix table (mezo-pfdv adds the token sums). A
      * null {@code servedModel} (ERROR rows) forms its own group; null-token rows contribute 0 to
      * the sums (coalesced), unlike the cost sum which stays null when nothing is priced.
@@ -245,34 +154,6 @@ public interface LlmLogRepository extends JpaRepository<LlmLogEntity, UUID> {
         group by l.servedModel
         """)
     List<LlmModelGroupRow> aggregateByModelSince(@Param("since") Instant since);
-
-    /**
-     * Served-model rollup for ONE feature (Funkciók detail, mezo-l096.4) — the {@code costByModel}
-     * panel. ERROR-status calls are excluded (failed calls are not cost, same rule as every other
-     * cost aggregate over this table); a non-ERROR row always carries a served model, so unlike
-     * {@link #aggregateByModelSince} the group key is never null here.
-     */
-    @Query("""
-        select new io.mrkuhne.mezo.feature.llmlog.repository.LlmGroupRow(
-            l.servedModel, count(l), sum(l.costUsd))
-        from LlmLogEntity l
-        where l.createdAt >= :since and l.feature = :feature and l.status <> :errorStatus
-        group by l.servedModel
-        """)
-    List<LlmGroupRow> aggregateByModelForFeatureSince(@Param("since") Instant since, @Param("feature") String feature,
-            @Param("errorStatus") CallStatus errorStatus);
-
-    /**
-     * Whether ANY row for {@code feature} exists at or after {@code since} (Funkciók detail,
-     * mezo-l096.4) — the unknown-key 404 primitive for LLM-side features (domain feature-map keys
-     * never need this: they are known by config, not by having logged a row).
-     */
-    @Query("""
-        select case when count(l) > 0 then true else false end
-        from LlmLogEntity l
-        where l.feature = :feature and l.createdAt >= :since
-        """)
-    boolean existsByFeatureSince(@Param("feature") String feature, @Param("since") Instant since);
 
     /**
      * Per-account rollup (mezo-qw37.3). Ad-hoc left join onto {@code AppUserEntity} for the display

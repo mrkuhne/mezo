@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -1295,14 +1295,12 @@ migration** — the service composes existing data:
   `.superpowers/sdd/2026-09-06-reflection-self-discovered-patterns/task-10-codebase-notes.md` §1
   for the full reasoning. `MemoryRecallService` is removed (`mezo-7ahl8`); `properties.recall()` stays
   (`recall().maxK()`/`.renderMaxChars()` are still read by both call sites).
-- **`llm-usage`** — a new native daily rollup, `LlmLogRepository.aggregatePerDaySince` (+ the
+- **`llm-usage`** — a native daily rollup, `LlmLogRepository.aggregatePerDaySinceForUser` (+ the
   `LlmDailyAggregate` interface projection) over `llm_log_history` ([ADR
   0014](../decisions/0014-llm-call-audit-log.md)), wrapped by `LlmUsageService.perDay` — a sibling
   of the service's existing `summary()` day/week/month rollup, same calendar-day-in-report-zone
-  semantics. Reads the **whole table**, not a user-scoped slice — cron/async-written rows have a
-  null `created_by`, and an ownership filter would hide exactly the volume that costs the most (the
-  same reasoning `LlmUsageService.summary()` already documents; the app is single-user and the
-  endpoint sits behind JWT, so "all rows" IS "my rows"). **`enabled=false`** (the
+  semantics. Scoped to the caller's own rows since `mezo-qw37.7`; background rows with a null
+  `created_by` belong to nobody and are left out. **`enabled=false`** (the
   `mezo.feature.llm-log.enabled` switch off, detected via `auditEnabled()` — the recorder bean's
   presence IS the switch, no `@Value`) short-circuits **before the query runs** and returns
   `enabled:false` + an empty `perDay` + zeroed `totals` — the FE renders an honest "audit-log ki
@@ -9458,7 +9456,7 @@ reduced-motion branch) cover the FE surface — full detail: [`insights.md`](ins
 
 - **Boop in prompts, search on cleaned text (2026-12-11, `mezo-r36n9.324`, `.361`).** Prompt texts on the chat's paths say Boop (verdict check, life-goal and quick-notice voice, fact and person extraction transcripts, `ChatHistory` label, the reflection block header). Deliberately unchanged: the `\nMezo: ` label stored on chat-turn memory rows (`MemoryEmbeddingWriter`, `MemorySourceRepairQuery`, `PromptMemoryAssembler` gist) — changing it would split old and new rows and needs a data migration; the Konzílium summary and notification titles. `ChatSearchQuery` matches `lower(unaccent(regexp_replace(content, '[*`#>]', '', 'g')))`, the same characters `ChatSearchSnippet.clean` strips, so `**térd**em` is found by `térdem`; `ChatSearchService` uses `OwnerToday` for `asOf`.
 - **Image analysis uses OpenAI (2026-11-24, `mezo-h38eq`, [ADR 0059](../decisions/0059-route-vision-to-openai.md)).** Production's `provider: openai` now serves `VISION` through `OpenAiCompanionLlm` on the cheap `gpt-5.6-luna` tier; the shared switch covers meal, recipe, pantry-label and sleep images. `TRANSCRIBE` still delegates to Gemini; embeddings and the chat fallback also remain there. The change followed Gemini's `402 prepayment credits are depleted` on two meal-photo drafts. Image bytes remain ephemeral; the audit records metadata and the served OpenAI model.
-- **Admin readers gone (2026-11-19, `mezo-r36n9.97.4`).** The owner console's RAG memory explorer left with the web app; `MemoryProjectionService`, `MemoryHealthQuery`, `MemoryNeighborQuery`, `MemoryPromptTraceQuery` and `GraphStructureQuery` now have no production caller and stay for slice B8 to keep or cut. Likewise the llmlog aggregate queries the admin hub read (`AiDraftOutcomeRepository#aggregateByFeatureSince`, several `LlmLogRepository` rows).
+- **Admin readers gone (2026-11-19, `mezo-r36n9.97.4`).** The owner console's RAG memory explorer left with the web app; `MemoryProjectionService`, `MemoryHealthQuery`, `MemoryNeighborQuery`, `MemoryPromptTraceQuery` and `GraphStructureQuery` still have no production caller. The llmlog aggregate queries only the admin hub read were deleted on 2026-12-29.
 - **Web screens retired 2026-11-19 (#52, mezo-r36n9.97.3).** The web app was switched off; the frontend paths this doc used to list are in git history.
 
 **Check-in 2.0 (`mezo-ck2`, 2026-09-28) — decisions, deviations, follow-ups.** NULL is never a
@@ -10570,7 +10568,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/context/{LlmCallContext,LlmCallContextHolder}.java` — the thread-scoped caller tag (`runWith`); the exact count drifts with every slice, see `grep -rn '\.runWith(' backend/src/main/java` for the current one rather than trusting a number here.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/entity/{LlmLogEntity,CallKind,CallStatus,PricingSnapshot,ReasoningBilling}.java` — the INSERT-only entity (no `OwnedEntity`, no `is_deleted`) + the jsonb price snapshot; `LlmLogEntity.conversationHistory` (nullable text) since mezo-q71s; `ReasoningBilling` (`SEPARATE`/`INCLUDED_IN_OUTPUT`, mezo-ozri.1) frozen onto `PricingSnapshot`, last field before `pricedOn`.
 - `backend/src/main/resources/db/changelog/1.0.0/script/202608161200_mezo-q71s_llm_log_conversation_history.sql` — the `conversation_history` column (nullable, no backfill needed — every existing row predates the chat's multi-turn port).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/{event/LlmCallEvent,repository/LlmLogRepository}.java` — **`mezo-al1i`** `LlmLogRepository` grew `aggregatePerDaySince` (native daily rollup, report-zone calendar days) alongside the existing `aggregateSince`; new `repository/LlmDailyAggregate.java` projection (day/calls/inputTokens/outputTokens/costUsd).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/{event/LlmCallEvent,repository/LlmLogRepository}.java` — **`mezo-al1i`** `LlmLogRepository` grew the daily rollup, today `aggregatePerDaySinceForUser` (native daily rollup, report-zone calendar days) alongside the existing `aggregateSince`; new `repository/LlmDailyAggregate.java` projection (day/calls/inputTokens/outputTokens/costUsd).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/service/LlmUsageService.java` — **`mezo-al1i`** grew `perDay(days)` (a sibling of the existing `summary()` day/week/month rollup) + exposed `auditEnabled()` publicly for `MemoryObservatoryService`'s `enabled` short-circuit.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/config/{LlmLogAsyncConfig,LlmLogProperties,LlmPricingProperties,ModelPrice}.java` — the isolated `llmLogExecutor` (`defaultCandidate = false`, `DiscardPolicy`) + `mezo.llm-log.*` binding, incl. `LlmLogProperties.Retention` (`payloadDays`/`cron`, `mezo-1y3p`); `ModelPrice.reasoningBilling` (nullable, mezo-ozri.1) is the source `LlmPricingService.snapshot` defaults to `SEPARATE` when absent.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog/service/LlmLogRetentionJob.java` — **`mezo-1y3p`** the nightly scrub (`@Scheduled(cron = "${mezo.llm-log.retention.cron}")`, switch `mezo.techcore.cron.llm-log-retention-job.enabled`, deliberately independent of `mezo.feature.llm-log.enabled`): calls `LlmLogRepository.scrubPayloadsOlderThan` once per run.
