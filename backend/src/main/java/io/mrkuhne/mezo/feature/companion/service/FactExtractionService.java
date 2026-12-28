@@ -636,11 +636,16 @@ public class FactExtractionService {
             // an overlapping turn may have written the same sentence while this one was with the model: decided above on
             // an older picture, it would be stored a second time
             Set<String> bornMeanwhile = textsBornSince(userId, today, confirmed, pendingByText);
+            // … or he may have forgotten it meanwhile, somewhere else than in this conversation. Only the new ones: an
+            // older veto was judged above, with its exception for a wording he wrote back into a living fact.
+            Set<String> vetoedMeanwhile = new HashSet<>(vetoedFactTextKeys(userId));
+            vetoedMeanwhile.removeAll(vetoed);
             int written = 0;
             for (int k = 0; k < open.size(); k++) {
                 MemoryDecisionEngine.Decision d = decisions.get(k);
                 ExtractedFact fact = open.get(k).fact();
-                if (open.get(k).tombstone() != null) {
+                if (open.get(k).tombstone() != null
+                        || vetoedMeanwhile.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                     tally.dropped++; // forgotten before (word for word or paraphrased): nothing happens
                     continue;
                 }

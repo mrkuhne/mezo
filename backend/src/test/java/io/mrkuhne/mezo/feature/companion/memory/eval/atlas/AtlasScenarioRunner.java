@@ -111,7 +111,9 @@ final class AtlasScenarioRunner {
         d.llm().paraphrases(s);
         d.llm().relations(s);
         Map<String, String> actions = new HashMap<>();
+        eventOrder = 0;
         for (AtlasScenario.Event e : s.events()) {
+            eventOrder++;
             UUID user = persona(s, personas, e.persona());
             LocalDate day = s.anchor().plusDays(e.day());
             setDay(day);
@@ -451,7 +453,7 @@ final class AtlasScenarioRunner {
 
     private void backdateCreated(UUID user, Instant realStart, LocalDate day) {
         Timestamp start = Timestamp.from(realStart.minusMillis(5));
-        Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+        Timestamp target = scenarioTime(day);
         for (String table : List.of("daily_summary", "period_summary", "memory_item", "learned_fact")) {
             update("update " + table + " set created_at = ?::timestamptz + (created_at - ?::timestamptz)"
                     + " where created_by = ? and created_at >= ?", target, start, user, start);
@@ -648,10 +650,21 @@ final class AtlasScenarioRunner {
         d.clock().set(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
     }
 
+    /**
+     * Noon of the scenario day plus one second per event before it. Two turns of one day used to start at the same noon,
+     * so the second question could land before the first answer: whether a forgotten turn was still paired with its own
+     * question depended on the machine's speed (synthesisResurfacing 12 or 16, mezo-r36n9.485.21).
+     */
+    private Timestamp scenarioTime(LocalDate day) {
+        return Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant().plusSeconds(eventOrder));
+    }
+
+    private int eventOrder;
+
     /** Shifts every row this event wrote (real "now") to the scenario day, keeping their relative order. */
     private void backdate(UUID user, Instant realStart, LocalDate day) {
         Timestamp start = Timestamp.from(realStart.minusMillis(5));
-        Timestamp target = Timestamp.from(day.atTime(LocalTime.of(12, 0)).atZone(d.zone()).toInstant());
+        Timestamp target = scenarioTime(day);
         String shift = "created_at = ?::timestamptz + (created_at - ?::timestamptz)";
         // Atlas 2.3: a fact learned without a yes was promoted inside the turn, before this shift — its first day is the
         // real day it was minted; move it (and its stamp) to the scenario day like a tap-accepted one

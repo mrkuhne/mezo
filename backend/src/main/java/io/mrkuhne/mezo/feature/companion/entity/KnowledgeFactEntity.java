@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.type.SqlTypes;
@@ -27,6 +28,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
+// only the changed columns: a write that read the row before a forget must not put is_deleted back (mezo-r36n9.485.26)
+@DynamicUpdate
 @Table(name = "knowledge_fact")
 @SQLDelete(sql = "update knowledge_fact set is_deleted = true where id = ?")
 @SQLRestriction("is_deleted = false")

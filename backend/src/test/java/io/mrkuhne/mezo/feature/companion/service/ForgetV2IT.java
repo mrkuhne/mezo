@@ -174,6 +174,44 @@ class ForgetV2IT extends AbstractIntegrationTest {
         assertThat(notificationIds(user)).containsExactly(sameStart);
     }
 
+    /** Review of 5.3: a message cut right after the quotation began says nothing about whose sentence it was. */
+    @Test
+    void testForgetFact_shouldKeepANotificationCutBeforeItsQuotationSaysAnything() {
+        UUID user = users.populateUser("atlas53-bell-cut@test.local");
+        UUID fact = facts.fact(user, "Kvarcvágás: kedden kosarazik.", "life", 1).getId();
+        UUID cut = notifications.quoting(user, "fact_reinforced", "x", null).getId();
+        String body = "Két észrevételed is van. ".repeat(20).substring(0, 295) + " „Kv";
+        jdbc.update("update app_notification set body = ? where id = ?", body, cut);
+
+        forgetService.forgetFact(user, fact);
+
+        assertThat(notificationIds(user)).containsExactly(cut);
+    }
+
+    /** Review of 5.3: „felejtsd el” on a person fact cleans the messages about its „Rólam is” copy too. */
+    @Test
+    void testForgetLatest_shouldRemoveTheNotificationsAboutTheRolamIsCopy_ofAPersonFact() {
+        UUID user = users.populateUser("atlas53-bell-rolam@test.local");
+        UUID dori = people.createPerson(user, "Dóri").getId();
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Dórival keramikázunk.");
+        var origin = personFacts.capture(user, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN,
+                said.getId().toString(), List.of(new io.mrkuhne.mezo.feature.people.service.PersonFactService
+                        .PersonFactCapture(dori, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.KIND_PREFERENCE,
+                        "Kvarcpár: együtt keramikáztok", "high"))).getFirst();
+        UUID copy = aboutMe.add(user, origin.getId());
+        String copyText = jdbc.queryForObject("select fact_text from knowledge_fact where id = ?", String.class, copy);
+        assertThat(copyText).as("the copy leads with the name").isNotEqualTo("Kvarcpár: együtt keramikáztok");
+        notifications.quoting(user, "fact_reinforced", "Egy korábbi megfogalmazása", copy);
+        notifications.quoting(user, "observation_new", copyText, null);
+        notifications.quoting(user, "observation_new", "Kvarcpár: együtt keramikáztok", null);
+        UUID unrelated = notifications.quoting(user, "fact_reinforced", "Szerdánként teniszezik.", UUID.randomUUID()).getId();
+
+        assertThat(chatForget.forgetLatest(user, conversation.getId())).hasSize(1);
+
+        assertThat(notificationIds(user)).containsExactly(unrelated);
+    }
+
     /** mezo-r36n9.485.33: a forgotten observation takes the messages about it and about its drift question along. */
     @Test
     void testForgetObservation_shouldRemoveItsNotifications() {

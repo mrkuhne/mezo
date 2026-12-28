@@ -73,6 +73,23 @@ public class MemoryFence {
     }
 
     /**
+     * A JSON object inside the fence, still one JSON object: the markers are its first and last field. The tool layer
+     * passes valid JSON on as it is and would quote and escape anything else, and code reads the fields of a record page
+     * ({@code CharacterCouncilEvidenceTools}). Anything but a non-empty object is fenced as text.
+     */
+    public String wrapJson(String source, String json) {
+        if (!on() || json == null || json.isBlank()) {
+            return json;
+        }
+        String body = json.strip();
+        if (body.length() <= 2 || body.charAt(0) != '{' || body.charAt(body.length() - 1) != '}') {
+            return wrap(source, json);
+        }
+        return "{\"" + OPEN + " — " + neutralise(source) + "⟧\":\"" + NOTICE + "\","
+                + neutralise(body.substring(1, body.length() - 1)) + ",\"" + CLOSE + "\":\"\"}";
+    }
+
+    /**
      * A recalled chat turn ({@code "Felhasználó: …\nMezo: …"}) with Boop's half on ONE line under the {@link #BOOP_SAID}
      * label; the content unchanged when off or when it carries no assistant half.
      */

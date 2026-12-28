@@ -46,6 +46,7 @@ class AtlasToolFenceIT extends AbstractIntegrationTest {
     @Autowired private PersonalRecordTools recordTools;
     @Autowired private ConversationContextTools contextTools;
     @Autowired private CompanionToolRegistry registry;
+    @Autowired private io.mrkuhne.mezo.feature.character.service.CharacterCouncilEvidenceTools councilTools;
     @Autowired private DatabasePopulator users;
     @Autowired private MemoryItemPopulator memories;
     @Autowired private PeriodSummaryPopulator periodSummaries;
@@ -82,8 +83,32 @@ class AtlasToolFenceIT extends AbstractIntegrationTest {
         String out = recordTools.read("journal_entry", entry.getId().toString(), null, null, null, null, 0, 0,
                 ctx(owner, null));
 
-        assertFenced(out, "\"source\":\"journal_entry\"");
+        assertThat(out).contains("\"source\":\"journal_entry\"").containsOnlyOnce(MemoryFence.OPEN)
+                .containsOnlyOnce(MemoryFence.CLOSE);
+        assertThat(out).startsWith("{\"" + MemoryFence.OPEN).endsWith("\"" + MemoryFence.CLOSE + "\":\"\"}");
         assertThat(out.length()).isLessThanOrEqualTo(CAP);
+    }
+
+    /** Review of 5.3: through the real tool layer the fenced page stays one JSON object, so the council still sees which
+     *  source was read and the size it was cut to holds. */
+    @Test
+    void testStoredRecords_shouldStayReadableForTheCouncil_throughTheToolLayer() {
+        UUID owner = users.populateUser("fence-council@test.local");
+        journals.createEntry(owner, LocalDate.now(), HOSTILE + " \"idézet\"".repeat(80), "quickinput");
+        var session = councilTools.open(owner);
+        var read = session.callbacks().stream()
+                .filter(callback -> callback.getToolDefinition().name().equals("read_personal_records"))
+                .findFirst().orElseThrow();
+
+        String out = read.call("{\"source\":\"journal_entry\"}", new ToolContext(session.context()));
+
+        assertThat(session.successfulToolNames(0)).containsExactly("read_personal_records");
+        assertThat(out).containsOnlyOnce(MemoryFence.OPEN).containsOnlyOnce(MemoryFence.CLOSE)
+                .startsWith("{").contains("\"source\":\"journal_entry\"");
+        assertThat(out.length()).isLessThanOrEqualTo(CAP);
+
+        read.call("{\"source\":\"not_a_source\"}", new ToolContext(session.context()));
+        assertThat(session.successfulToolNames(1)).as("a refused read is not a source").isEmpty();
     }
 
     @Test

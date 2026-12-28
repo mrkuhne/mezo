@@ -183,6 +183,6 @@ public class CharacterReplyService {
     }
 
     static String flat(String s) {
-        return s == null ? "" : s.strip().replaceAll("\\s+", " ");
+        return s == null ? "" : s.replaceAll("\\s+", " ").trim(); // MemorySourceRepairQuery.flat says the same in SQL
     }
 }

@@ -22,6 +22,8 @@ public class AppNotificationForgetter {
 
     /** The outbox column width: a body of (about) this length was cut, so its quotation may have no end. */
     private static final int BODY_MAX = 300;
+    /** A cut quotation shorter than this says too little to tell whose sentence it was. */
+    private static final int MIN_CUT_QUOTE = 12;
     private static final char OPEN = '„';
     private static final char CLOSE = '”';
 
@@ -58,7 +60,7 @@ public class AppNotificationForgetter {
                 }
             }
             String rest = keyOf.apply(body.substring(open + 1));
-            if (body.length() >= BODY_MAX - 1 && !rest.isEmpty() && key.startsWith(rest)) {
+            if (body.length() >= BODY_MAX - 1 && rest.length() >= MIN_CUT_QUOTE && key.startsWith(rest)) {
                 return true;
             }
         }

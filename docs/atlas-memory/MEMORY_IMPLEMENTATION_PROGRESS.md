@@ -8,8 +8,8 @@
 
 | | |
 |---|---|
-| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path, `single-store`) merged and switched on 2026-12-27. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
-| Next slice | **5.3 — clean-up and the checks the 5.2b review asked for** (`.485.40`, its notes list them), during the soak. Then 5.2c + close-out (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
+| Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path, `single-store`) merged and switched on 2026-12-27; 5.3 (clean-up, no switch) merged 2026-12-28. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
+| Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
 | Waits on the owner | His one command: `scripts/install-memory-watch-agent.sh` (`.485.45`; the session may not install a standing job on his Mac). Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
 | Switches in production | 19 Atlas switches (`mezo.companion.atlas.*`): **all 19 on**, `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
@@ -1173,4 +1173,21 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   proactive consumers · d, a repeated observation costs a line and misleads nobody.
 - **iPhone:** a tap on a „Megjegyezném” / „Megjegyeztem” note that does not go through says so under the note.
 - **Eltérések:** no schema change, no new switch; every behaviour change sits in the owning switch, all on in production.
-@@NUMBERS@@
+- **Review round (fresh reviewer, 0 critical, 3 important, all fixed with a test that failed before):** the owner lock now
+  also covers every forget, the Tudástár editor and the weekly merge, `KnowledgeFactEntity` / `LearnedFactEntity` write
+  only their changed columns (`@DynamicUpdate`), and the extraction re-reads the vetoes under the lock, so a write
+  decided before a forget cannot bring the fact back · a fenced record page stays one JSON object
+  (`MemoryFence.wrapJson`), or the council would have dropped every stored-record read · „felejtsd el” on a person fact
+  also cleans the bell and the weekly review of its „Rólam is” copy. Small ones: the undo of a merge follows the whole
+  merge chain, a cut quotation shorter than 12 characters matches nobody, the repair and the writer flatten white space
+  alike, the new provenance field is written only when it has a value.
+- **Eval harness corrected:** two turns of one scenario day started at the same noon, so on a slow machine the second
+  question landed before the first answer and the nightly repair rewrote the wrong turn. `synthesisResurfacing` of the
+  all-off row came out as 12 or 16 at random. With one second between events it is always 16, on main's code too; the
+  12 this slice had first stored was the lucky run, so the row says 16 now. It is the switch-off reference, where the old
+  code does not know the English „Don't remember that.”; every row with `forget-v2` stays 0.
+- **Numbers:** the full suite on the code before the review round (2026-12-28, five Testcontainers forks): 12 112 tests,
+  2 failures, 25 errors, 2 skipped: the eval row above, and four classes whose test database dropped the connection while
+  the machine was overloaded (54 of 54 green when repeated).
+  Then every class the fixes touch, all 19 Atlas eval rows and `ArchitectureTest` on the final code: green. iPhone:
+  2 444 package tests and 1 438 app tests green.

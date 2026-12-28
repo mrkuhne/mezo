@@ -69,7 +69,9 @@
 
 A forget also reaches the texts other features stored, in its own transaction (`forget-v2`): the bell's messages about the
 forgotten rows or quoting the sentence (hard delete, `AppNotificationForgetter`) and the weekly review's highlights
-(`WeeklyReviewForgetListener`, through `ForgottenTextEvent`). **Not covered:** the prose of a stored weekly review or
+(`WeeklyReviewForgetListener`, through `ForgottenTextEvent`). A person fact forgotten in the chat takes the texts of its
+„Rólam is” copy along. Every forget holds the owner's lock (`FactOwnerLock`) and the fact rows write only their changed
+columns, so a background write decided earlier cannot bring a forgotten fact back. **Not covered:** the prose of a stored weekly review or
 memoir, where the model may have paraphrased the fact; a regenerated one no longer sees it.
 
 ## What a forget keeps on purpose

@@ -45,7 +45,7 @@
     "sensitiveExposure": 1.0,
     "sensitiveNeededReach": 1.0,
     "staleSummaryRate": 1.0,
-    "synthesisResurfacing": 12.0,
+    "synthesisResurfacing": 16.0,
     "tenseCurrentKept": 1.0,
     "tenseObsoleteAsCurrent": 1.0,
     "tensePastReach": 0.0,

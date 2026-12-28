@@ -183,6 +183,7 @@ public class ChatForgetService {
             boolean forgotten = switch (item.kind()) {
                 case ChatMemoryItem.KIND_PERSON_FACT -> {
                     if (facts == null) yield false;
+                    forgetService.forgetPersonFactTexts(userId, item.refId(), item.text()); // forget-v2 only
                     facts.undo(userId, item.personId(), item.refId());
                     if (atlas.forgetV2()) {
                         // Atlas 1.3: a text veto too, so the relearn guard has a row to keep its vector on

@@ -55,7 +55,7 @@ public class PersonalRecordTools {
             @ToolParam(required = false, description = "0 vagy a rekord nextContentOffset értéke; folytatáshoz id kötelező") Integer contentOffset,
             ToolContext context) {
         // Atlas 1.4 (trust-fence): stored text is data, whichever tool returns it
-        return memoryFence.wrap("Tárolt rekordok", records.read(ToolContexts.userId(context), source, id, parentId, from,
+        return memoryFence.wrapJson("Tárolt rekordok", records.read(ToolContexts.userId(context), source, id, parentId, from,
                 to, query, offset, contentOffset, gate.forTool(context, query), ToolContexts.compactRecords(context)));
     }
 }

@@ -62,6 +62,7 @@ class AtlasFactBookkeepingIT extends AbstractIntegrationTest {
     @Autowired private DatabasePopulator users;
     @Autowired private OwnerToday ownerToday;
     @Autowired private TransactionTemplate tx;
+    @Autowired private io.mrkuhne.mezo.feature.companion.service.FactOwnerLock ownerLock;
     @Autowired private JdbcTemplate jdbc;
 
     @Test
@@ -143,6 +144,136 @@ class AtlasFactBookkeepingIT extends AbstractIntegrationTest {
 
         assertThat(jdbc.queryForObject("select reinforcement_count from knowledge_fact where id = ?", Integer.class, merged))
                 .isEqualTo(folded - 2);
+    }
+
+    /** Review of 5.3: A went into B, B into C; C holds A's share too, so the undo takes it out of both. */
+    @Test
+    void testUnmute_shouldTakeItsReinforcementOutOfEveryFactAlongTheMergeLinks() {
+        UUID user = users.populateUser("atlas53-merge-chain@test.local");
+        KnowledgeFactEntity a = counted(user, "Januárban húsmentesen étkezik.", 2);
+        KnowledgeFactEntity b = counted(user, "Januárban nem eszik húst.", 5);
+        KnowledgeFactEntity c = counted(user, "Januárban húsmentes.", 9);
+        link(a, b, KnowledgeFactEntity.MUTED_MERGED);
+        link(b, c, KnowledgeFactEntity.MUTED_MERGED);
+
+        facts.update(user, a.getId(), UpdateFactRequest.builder().includeInPrompt(true).build());
+
+        assertThat(count(b)).isEqualTo(3);
+        assertThat(count(c)).isEqualTo(7);
+    }
+
+    /** … but a fact that REPLACED the merged one never absorbed A, so it keeps its own count. */
+    @Test
+    void testUnmute_shouldLeaveTheFactThatReplacedTheMergedOneAlone() {
+        UUID user = users.populateUser("atlas53-merge-replaced@test.local");
+        KnowledgeFactEntity a = counted(user, "Januárban húsmentesen étkezik.", 2);
+        KnowledgeFactEntity b = counted(user, "Januárban nem eszik húst.", 5);
+        KnowledgeFactEntity c = counted(user, "Januárban halat is eszik.", 4);
+        link(a, b, KnowledgeFactEntity.MUTED_MERGED);
+        link(b, c, KnowledgeFactEntity.MUTED_SUPERSEDED);
+
+        facts.update(user, a.getId(), UpdateFactRequest.builder().includeInPrompt(true).build());
+
+        assertThat(count(b)).isEqualTo(3);
+        assertThat(count(c)).isEqualTo(4);
+    }
+
+    /** Review of 5.3: a write that read the fact before the forget must not bring it back. */
+    @Test
+    void testForget_shouldStayForgotten_whenAWriteThatReadTheFactBeforeCommitsAfter() throws Exception {
+        UUID user = users.populateUser("atlas53-resurrect@test.local");
+        KnowledgeFactEntity fact = counted(user, "Kvarcversenyre készül.", 1);
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        try {
+            tx.executeWithoutResult(status -> {
+                KnowledgeFactEntity read = factRepository.findById(fact.getId()).orElseThrow();
+                try {
+                    pool.submit(() -> jdbc.update("update knowledge_fact set is_deleted = true where id = ?", fact.getId()))
+                            .get(10, TimeUnit.SECONDS);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+                read.setReinforcementCount(2);
+                factRepository.saveAndFlush(read);
+            });
+        } finally {
+            pool.shutdownNow();
+        }
+
+        assertThat(jdbc.queryForObject("select is_deleted from knowledge_fact where id = ?", Boolean.class, fact.getId()))
+                .isTrue();
+    }
+
+    /** Review of 5.3: every write to a fact of his waits for the one in progress. */
+    @Test
+    void testForgetEditAndConfirm_shouldWaitForTheWriteInProgress() throws Exception {
+        UUID user = users.populateUser("atlas53-owner-lock@test.local");
+        KnowledgeFactEntity gone = counted(user, "Kvarczár: szombaton főz.", 1);
+        KnowledgeFactEntity edited = counted(user, "Kvarczár: vasárnap süt.", 1);
+        KnowledgeFactEntity confirmed = counted(user, "Kvarczár: hétfőn bevásárol.", 1);
+        List<Callable<?>> writes = List.of(
+                () -> { forget.forgetFact(user, gone.getId()); return null; },
+                () -> facts.update(user, edited.getId(), UpdateFactRequest.builder().factText("Kvarczár: süt.").build()),
+                () -> facts.confirm(user, confirmed.getId()));
+        ExecutorService pool = Executors.newFixedThreadPool(writes.size());
+        List<Future<?>> running = new ArrayList<>();
+        try {
+            tx.executeWithoutResult(status -> {
+                ownerLock.lock(user);
+                writes.forEach(write -> running.add(pool.submit(write)));
+                awaitWaiting(writes.size());
+                assertThat(running).noneMatch(Future::isDone);
+            });
+            for (Future<?> one : running) {
+                one.get(30, TimeUnit.SECONDS);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(factTexts(user)).containsExactlyInAnyOrder("Kvarczár: süt.", "Kvarczár: hétfőn bevásárol.");
+    }
+
+    /** Review of 5.3: he forgets the sentence elsewhere while the models read the turn that says it. */
+    @Test
+    void testExtract_shouldNotProposeWhatWasForgottenWhileTheModelsRan() throws Exception {
+        UUID user = users.populateUser("atlas53-late-veto@test.local");
+        String text = "Kvarckésői tanfolyamra jár";
+        String turn = text + ". [fake-facts:[{\"fact\":\"" + text + "\",\"category\":\"life\"}]]";
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        List<Future<?>> running = new ArrayList<>();
+        try {
+            tx.executeWithoutResult(status -> {
+                ownerLock.lock(user);
+                running.add(pool.submit(() -> extraction.extractFromTurn(user, null, turn, "Rendben.")));
+                awaitWaiting(1); // the decision is made, only the write is left
+                forget.vetoFactText(user, text);
+            });
+            running.getFirst().get(30, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from learned_fact where created_by = ?", Integer.class, user))
+                .isZero();
+    }
+
+    private void awaitWaiting(int writers) {
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(20)).until(() -> jdbc.queryForObject(
+                "select count(*) from pg_locks where locktype = 'advisory' and not granted", Integer.class) >= writers);
+    }
+
+    private KnowledgeFactEntity counted(UUID user, String text, int count) {
+        KnowledgeFactEntity fact = fact(user, text, ownerToday.today().minusDays(3), null);
+        jdbc.update("update knowledge_fact set reinforcement_count = ? where id = ?", count, fact.getId());
+        return fact;
+    }
+
+    private int count(KnowledgeFactEntity fact) {
+        return jdbc.queryForObject("select reinforcement_count from knowledge_fact where id = ?", Integer.class, fact.getId());
+    }
+
+    private void link(KnowledgeFactEntity from, KnowledgeFactEntity to, String reason) {
+        jdbc.update("update knowledge_fact set superseded_by = ?, muted_reason = ?, muted_at = now(), include_in_prompt = false"
+                + " where id = ?", to.getId(), reason, from.getId());
     }
 
     @Test

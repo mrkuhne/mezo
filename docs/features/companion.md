@@ -52,9 +52,11 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > through `ForgottenTextEvent` handled in the same transaction, the stored weekly review's highlights
 > (`WeeklyReviewForgetListener`); inside `forget-v2`. (2) A fact keeps its own validity end when it is replaced
 > (`MemoryProvenanceEnvelope.ownValidTo`, `KnowledgeFactEntity.replaceBy` / `releaseSuccessor`). (3) One owner lock
-> (`FactOwnerLock`, taken before any row lock) puts the writers of an owner's facts in order. (4) `MemoryFence` also
+> (`FactOwnerLock`, taken before any row lock) puts the writers of an owner's facts in order: the extraction, the
+> decision, every forget, the Tudástár editor and the merge; the fact rows write only their changed columns
+> (`@DynamicUpdate`). (4) `MemoryFence` also
 > covers the background writers' memory, character and people blocks and the tools that quote stored text, and
-> neutralises look-alike markers. (5) The nightly `MemorySourceRepairService` knows every source kind and, with
+> neutralises look-alike markers; a page of stored records is fenced as one JSON object (`wrapJson`). (5) The nightly `MemorySourceRepairService` knows every source kind and, with
 > `single-store`, drops legacy rows by what happened to their source. (6) The weekly merge never folds facts whose
 > numbers or negation differ, and undoing a merge gives its reinforcement back (inside `decision-engine`). (7) The weekly
 > review lists only current, unmuted facts as new (inside `current-rule`). (8) „múlt hétvégén” asked on a Saturday or

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.entity;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.UUID;
@@ -17,7 +18,7 @@ public record MemoryProvenanceEnvelope(
         String suppressionReason,
         UUID patternId,
         String confirmSource,
-        LocalDate ownValidTo) {
+        @JsonInclude(JsonInclude.Include.NON_NULL) LocalDate ownValidTo) {
 
     public MemoryProvenanceEnvelope(String sourceTable, Instant sourceUpdatedAt, String projectorVersion, UUID conversationId,
             String suppressionReason, UUID patternId, String confirmSource) {

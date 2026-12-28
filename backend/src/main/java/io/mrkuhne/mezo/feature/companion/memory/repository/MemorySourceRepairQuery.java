@@ -115,9 +115,10 @@ public class MemorySourceRepairQuery {
         return Boolean.TRUE.equals(hidden);
     }
 
-    /** CharacterReplyService.flat in SQL, so an unchanged reply reads the same here as where it was written. */
+    /** CharacterReplyService.flat in SQL, so an unchanged reply reads the same here as where it was written: the
+     *  characters of Java's {@code \\s}, spelled out ({@code [[:space:]]} depends on the database's locale). */
     private static String flat(String column) {
-        return "btrim(regexp_replace(" + column + ", '[[:space:]]+', ' ', 'g'))";
+        return "btrim(regexp_replace(" + column + ", '[ \\t\\n\\v\\f\\r]+', ' ', 'g'))";
     }
 
     private static MapSqlParameterSource parameters(UUID owner, int limit) {
