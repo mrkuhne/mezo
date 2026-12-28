@@ -253,6 +253,7 @@ public class SeasonContextRenderer {
             case "volleyball" -> "röplabda";
             case "trx" -> "TRX";
             case "cross" -> "cross";
+            case "skiing" -> "síelés";
             default -> sport;
         };
     }

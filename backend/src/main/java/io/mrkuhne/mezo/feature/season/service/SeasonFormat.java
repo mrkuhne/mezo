@@ -32,6 +32,7 @@ final class SeasonFormat {
             case "volleyball" -> "röpi";
             case "trx" -> "TRX";
             case "cross" -> "cross";
+            case "skiing" -> "síelés";
             default -> "sport";
         };
     }

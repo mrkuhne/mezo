@@ -4009,6 +4009,7 @@ mezo:
         running:    { light: 7.5, moderate: 9.3, hard: 10.5 }  # the sport-log kind (mezo-r36n9.201) — same codes as run
         yoga:       { light: 2.3, moderate: 2.7, hard: 4.0 }   # the twelfth sport kind (mezo-r36n9.500): 02175 general / 02150 Hatha; 02185 Vinyasa; 02160 Power
         walking:    { light: 2.8, moderate: 3.8, hard: 4.8 }   # the thirteenth sport kind (mezo-r36n9.547): 17152 level, slow; 17200 brisk; 17220 very brisk
+        skiing:     { light: 2.4, moderate: 3.1, hard: 3.7 }   # the fourteenth sport kind (mezo-r36n9.571), for the WHOLE outing: one third downhill (19150 / 19160 / 19170 = 4.3 / 6.3 / 8.0, active time only) + two thirds lift and queue at 1.5; the split is our own estimate
         other:      { light: 3.0, moderate: 4.0, hard: 6.0 }   # fallback for unmapped kinds (e.g. kajak); mirrors volleyball's generic band
     # Training styles (mezo-r36n9.79, spec §6.2) — binds onto TrainStyleProperties. Stamped onto every
     # exercise of a styled block; working-sets null = keep the plan's, leg-reserve null = reserve.

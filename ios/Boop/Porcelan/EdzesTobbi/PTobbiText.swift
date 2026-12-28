@@ -134,6 +134,7 @@ enum PTobbiText {
         case "swimming", "swim": "figure.pool.swim"
         case "volleyball": "figure.volleyball"
         case "yoga": "figure.yoga"
+        case "skiing": "figure.skiing.downhill"
         default: "figure.mixed.cardio"
         }
     }

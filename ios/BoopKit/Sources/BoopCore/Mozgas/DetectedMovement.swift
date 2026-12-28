@@ -31,21 +31,40 @@ public struct DetectedMovement: Equatable, Identifiable, Sendable {
     /// The effort the sheet suggests until he picks one.
     public static func effort(for kind: SportKind) -> Int { kind == .walking ? 3 : 6 }
 
-    /// „Ma, 17:10–17:52", on the card.
-    public func shownWhen(now: Date, calendar: Calendar = .current) -> String {
+    /// „Tegnap, december 27." on the card; an older one (left on screen while offline) is only its date.
+    public func shownDay(now: Date, calendar: Calendar = .current) -> String {
+        let date = dateWords(calendar)
+        return dayWord(now: now, calendar: calendar).map { "\($0), \(date)" } ?? date.prefix(1).uppercased() + date.dropFirst()
+    }
+
+    private func dayWord(now: Date, calendar: Calendar) -> String? {
+        if isToday(now: now, calendar: calendar) { return "Ma" }
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: now) ?? now
+        return calendar.isDate(start, inSameDayAs: yesterday) ? "Tegnap" : nil
+    }
+
+    private func dateWords(_ calendar: Calendar) -> String {
+        let c = calendar.dateComponents([.month, .day], from: start)
+        let months = ["január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember",
+                      "október", "november", "december"]
+        return "\(months[(c.month ?? 1) - 1]) \(c.day ?? 1)."
+    }
+
+    /// „17:10–17:52", the card's clock times.
+    public func shownClock(calendar: Calendar = .current) -> String {
         func clock(_ d: Date) -> String {
             let c = calendar.dateComponents([.hour, .minute], from: d)
             return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
         }
-        return "\(isToday(now: now, calendar: calendar) ? "Ma" : "Tegnap"), \(clock(start))–\(clock(end))"
+        return "\(clock(start))–\(clock(end))"
     }
 
     /// „ma 17 óra 10 és 17 óra 52 között", for VoiceOver.
     public func spokenWhen(now: Date, calendar: Calendar = .current) -> String {
-        "\(isToday(now: now, calendar: calendar) ? "ma" : "tegnap") \(Self.spoken(start, calendar)) és \(Self.spoken(end, calendar)) között"
+        "\(dayWord(now: now, calendar: calendar)?.lowercased() ?? dateWords(calendar) + ",") \(Self.spoken(start, calendar)) és \(Self.spoken(end, calendar)) között"
     }
 
-    /// The card's three pills in words.
+    /// The card's three facts in words.
     public var spokenFacts: String {
         ([ "\(minutes) perc" ] + [avgHr.map { "átlagpulzus \($0)" }, kcal.map { "\($0) kilokalória" }].compactMap { $0 })
             .joined(separator: ", ")

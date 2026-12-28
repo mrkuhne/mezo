@@ -71,7 +71,7 @@ public class SportService {
             }
         }
         s.setCreatedBy(createdBy); // server-side ownership — never from the client
-        // thirteen ids: volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|other
+        // fourteen ids: volleyball|cross|trx|bike|swim|football|basketball|tennis|hike|running|yoga|walking|skiing|other
         s.setSport(req.getSport() != null ? req.getSport() : "volleyball");
         s.setDate(req.getDate() != null ? req.getDate() : LocalDate.now());
         s.setTime(req.getTime() != null ? req.getTime() : LocalTime.now().format(HH_MM));

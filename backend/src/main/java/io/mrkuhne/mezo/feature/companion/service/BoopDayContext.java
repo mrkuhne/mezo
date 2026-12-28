@@ -601,6 +601,7 @@ public class BoopDayContext {
             case "volleyball" -> match ? "Röpimeccs" : "Röpi";
             case "cross" -> match ? "Cross meccs" : "Cross edzés";
             case "trx" -> match ? "TRX meccs" : "TRX edzés";
+            case "skiing" -> match ? "Síverseny" : "Síelés";
             default -> match ? "Meccs" : "Sport";
         };
     }

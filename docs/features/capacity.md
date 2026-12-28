@@ -18,6 +18,8 @@ related: [boop-ios, companion, _platform-language, train]
 
 > **2026-12-28 — the model's `[Kapacitás]` line (`mezo-r36n9.573`).** `CapacityContextRenderer` words „kevés evés tegnap" as „tegnap a tervnél kevesebb étel van beírva"; an unknown calendar is said („a naptárról nincs adat"); the on-screen reason is unchanged. The `boop` package change in the same work only reshapes the morning brief's model input ([`boop-ios.md`](boop-ios.md)).
 
+> **2026-12-28 — reviewed after `mezo-r36n9.571` (skiing, the fourteenth sport kind; wording only).** The `boop.yml` `sport` description says fourteen kinds. No capacity behaviour changed.
+
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** A logged walk scores as a walk in the day's load (`BoopDayAssembler`), like a recorded one, and a Health workout logged as another sport over the same window (≥ 80 % of the longer) is one session (`WorkoutReconciler`). See [`train.md`](train.md) top entry.
 
 > **2026-12-24 — after the final review of `mezo-r36n9.526`.** The reason line names the pulse the factor was judged by (`CapacityReasonFacts`: „magas éjszakai pulzus” on a ring-only day, from the factor's own label). `CapacityWaits.patterns` returns nothing (no wait, the phone keeps its old line) while the reference day still learns with both counts complete, so „nem látok összefüggést” is said only once the base is really learned. Tests: `CapacityReasonFactsTest`, `CapacityWaitsTest`. Left for the capacity pages' rebuild (`mezo-r36n9.528`): the second count's word („lezárt nap”, while a checked-in day counts too) and which day's state a past or future week shows.
