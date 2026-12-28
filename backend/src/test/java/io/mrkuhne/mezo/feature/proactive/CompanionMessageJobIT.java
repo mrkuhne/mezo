@@ -5,10 +5,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.feature.proactive.service.CompanionMessageJob;
+import io.mrkuhne.mezo.feature.proactive.service.HydrationCheckpointJob;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.SleepGoalPopulator;
-import io.mrkuhne.mezo.support.populator.SleepLogPopulator;
 import io.mrkuhne.mezo.support.populator.TrainPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.support.populator.WaterLogPopulator;
@@ -21,107 +21,40 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 
 /**
- * Companion-feed crons (spec §3): three window methods (morning/midday/evening), one switch.
- * run*() invoked directly; NOT @Transactional so the job's own
- * transactions commit and ResetDatabase cleans up. runMorning generates the morning message
- * only — the sleep reaction is event-kind (mezo-qn3z), asserted absent here.
+ * The daily-message tick (mezo-r36n9.574) and the hydration checkpoint, each behind its own switch. Invoked directly;
+ * NOT @Transactional so the job's own transactions commit and ResetDatabase cleans up.
  */
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
     // mezo-c9k4: the shared test profile now disables this cron by default (kill-switch
     // completeness) — this IT drives the job directly, so it re-enables it on its own context.
-    "mezo.techcore.cron.feed-job.enabled=true"
+    "mezo.techcore.cron.feed-job.enabled=true",
+    "mezo.techcore.cron.hydration-checkpoint-job.enabled=true"
 })
 class CompanionMessageJobIT extends AbstractIntegrationTest {
 
     @Autowired private CompanionMessageJob companionMessageJob;
+    @Autowired private HydrationCheckpointJob hydrationCheckpointJob;
     @Autowired private CompanionMessageRepository companionMessageRepository;
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
-    @Autowired private SleepLogPopulator sleepLogPopulator;
     @Autowired private UserPopulator userPopulator;
     @Autowired private SleepGoalPopulator sleepGoalPopulator;
     @Autowired private TrainPopulator trainPopulator;
     @Autowired private WaterLogPopulator waterLogPopulator;
 
+    /** The windows themselves are {@code DailyMessagesIT}; here the real clock only has to reach every user safely. */
     @Test
-    void testRunMorning_shouldGenerateTodaysMorningMessage_whenUserHasNarrativeMemory() {
-        UUID user = userPopulator.createUser("feedjob-gen@test.local").getId();
+    void testTick_shouldNotGenerateTwice_whenTickedAgain() {
+        UUID user = userPopulator.createUser("feedjob-idem@test.local").getId();
         dailySummaryPopulator.summary(user, LocalDate.now().minusDays(1), "Tegnap edzés volt.");
 
-        companionMessageJob.runMorning();
+        companionMessageJob.tick();
+        int rows = companionMessageRepository.findByCreatedByAndMessageDateOrderByGeneratedAtAsc(user, LocalDate.now()).size();
+        companionMessageJob.tick();
 
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_MORNING))
-                .hasValueSatisfying(m -> assertThat(m.getContent().eyebrow()).isEqualTo("Fake reggeli"));
-    }
-
-    @Test
-    void testRunMorning_shouldBeIdempotent_whenMessageAlreadyExists() {
-        UUID user = userPopulator.createUser("feedjob-idem@test.local").getId();
-        dailySummaryPopulator.summary(user, LocalDate.now().minusDays(1), "Tegnap úszás volt.");
-
-        companionMessageJob.runMorning();
-        CompanionMessageEntity first = companionMessageRepository
-                .findByCreatedByAndMessageDateAndKind(user, LocalDate.now(), CompanionMessageEntity.KIND_MORNING)
-                .orElseThrow();
-        companionMessageJob.runMorning();
-
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_MORNING))
-                .hasValueSatisfying(m -> assertThat(m.getId()).isEqualTo(first.getId()));
-    }
-
-    @Test
-    void testRunMorning_shouldSkipUserWithoutMemory_andStillServeOthers() {
-        UUID bare = userPopulator.createUser("feedjob-bare@test.local").getId();
-        UUID rich = userPopulator.createUser("feedjob-rich@test.local").getId();
-        dailySummaryPopulator.summary(rich, LocalDate.now().minusDays(1), "Tegnap futás volt.");
-
-        companionMessageJob.runMorning();
-
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                bare, LocalDate.now(), CompanionMessageEntity.KIND_MORNING)).isEmpty();
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                rich, LocalDate.now(), CompanionMessageEntity.KIND_MORNING)).isPresent();
-    }
-
-    @Test
-    void testRunMorning_shouldNotGenerateSleepReaction_evenWhenFreshSleepLogExists() {
-        UUID user = userPopulator.createUser("feedjob-sleep@test.local").getId();
-        dailySummaryPopulator.summary(user, LocalDate.now().minusDays(1), "Tegnap pihenőnap volt.");
-        sleepLogPopulator.createSleepLog(user, LocalDate.now(), new BigDecimal("7.5"), 4);
-
-        companionMessageJob.runMorning();
-
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_MORNING))
-                .hasValueSatisfying(m -> assertThat(m.getContent().eyebrow()).isEqualTo("Fake reggeli"));
-        // Az alvás-reakció event-kind: a hajnali cron ekkor még csak a TEGNAPI éjszakát látná,
-        // és azt narrálná mai éjszakaként (mezo-qn3z). Csak a SleepLogSavedEvent szülheti.
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_SLEEP)).isEmpty();
-    }
-
-    @Test
-    void testRunMidday_shouldGenerateTodaysMiddayMessage_whenUserHasNarrativeMemory() {
-        UUID user = userPopulator.createUser("feedjob-midday@test.local").getId();
-        dailySummaryPopulator.summary(user, LocalDate.now().minusDays(1), "Tegnap pihenőnap volt.");
-
-        companionMessageJob.runMidday();
-
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_MIDDAY)).isPresent();
-    }
-
-    @Test
-    void testRunEvening_shouldGenerateTodaysEveningMessage_whenUserHasNarrativeMemory() {
-        UUID user = userPopulator.createUser("feedjob-evening@test.local").getId();
-        dailySummaryPopulator.summary(user, LocalDate.now().minusDays(1), "Tegnap pihenőnap volt.");
-
-        companionMessageJob.runEvening();
-
-        assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
-                user, LocalDate.now(), CompanionMessageEntity.KIND_EVENING)).isPresent();
+        assertThat(rows).isLessThanOrEqualTo(1);
+        assertThat(companionMessageRepository
+            .findByCreatedByAndMessageDateOrderByGeneratedAtAsc(user, LocalDate.now())).hasSize(rows);
     }
 
     /**
@@ -141,7 +74,7 @@ class CompanionMessageJobIT extends AbstractIntegrationTest {
         trainPopulator.createGymSlot(trainingDay, today.getDayOfWeek().getValue() - 1, "18:00");
         waterLogPopulator.createWaterLog(trainingDay, today, 100);
 
-        companionMessageJob.runHydrationCheckpoint();
+        hydrationCheckpointJob.run();
 
         assertThat(companionMessageRepository.findByCreatedByAndMessageDateAndKind(
                 restDay, today, CompanionMessageEntity.KIND_HYDRATION)).isEmpty();

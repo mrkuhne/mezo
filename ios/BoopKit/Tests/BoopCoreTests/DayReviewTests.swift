@@ -68,6 +68,13 @@ struct DayReviewTests {
         #expect(second.review(for: "2026-12-08")?.chips.count == 3)
     }
 
+    /// An old day keeps the text it was written with; the first ones still counted points.
+    @Test func aParagraphThatCountsPointsIsNotShown() {
+        let mixed = DayReviewWire(date: "2026-09-10", state: "scored", narrative: ["Jó nap volt, 82 pont.", "Feküdj le időben."])
+        #expect(DayReview(mixed)?.good == "Feküdj le időben.")
+        #expect(DayReview(DayReviewWire(date: "2026-09-10", state: "scored", narrative: ["A nap 82 pontot ért."])) == nil)
+    }
+
     @Test @MainActor func aDayThatLostItsTextIsCleared() async throws {
         let now = ISO8601DateFormatter().date(from: "2026-12-09T08:00:00Z")!
         var cal = Calendar(identifier: .gregorian); cal.timeZone = TimeZone(identifier: "UTC")!

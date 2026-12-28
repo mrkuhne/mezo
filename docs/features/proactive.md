@@ -12,6 +12,17 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
 
+> **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #340).** `feed-job` is on again.
+> - **Made on time, never by a read.** `CompanionMessageJob.tick` (`feed.tick-cron`, every ten minutes) asks `DailyMessageMaker.makeDue` for the one message due now: **morning** once the night's sleep arrived (from 05:00; at 11:00 without it), **midday** 12:30–17:00, **evening** 20:30–23:50. `NightArrivedListener` starts the morning one as soon as a sleep log of today is saved. Past its window a message is left out. `ProactiveFeedService` no longer generates anything (the lazy miss-recovery and `lazy-retry-minutes` are gone).
+> - **Never paid twice.** `companion_message_attempt` (one row per user, day and kind) is claimed and committed before the model call: at most `max-attempts` (2) a day, `retry-minutes` (15) apart, across the job, the listener and a second server. An account without base AI in its tier (`AiCreditGate.allowsBackground`) gets none. A day with nothing logged and no brief makes nothing and claims nothing (`hasSomethingToSay`).
+> - **No tool list.** The three work from the context they get (`FeedGenerationService.system`): the read catalogue was 45 % of each prompt and in a replayed week none of the 21 messages asked for a read. The other feed kinds keep it.
+> - **Nor what is missing.** `WithoutGaps` takes the empty food, water, check-in and training lines out of the snapshot: told not to, the model still asked for logs in most messages of a replayed week. `contextual-feed.daily-history-messages` (4) earlier messages, none of today's (they stand in `AlreadySaid`).
+> - **Price:** Sonnet 5.5 with `reasoning-effort` low for the three, about 8,900 prompt and 1,100 answer tokens each on a cold cache, about 0.09 USD a day. Measured before the trimming: 0.25 USD a day. Haiku mixed up the days and asked for logs; Opus in the evening (#336) would add about 0.8 USD a month, so the evening is back on Sonnet.
+> - **Nothing twice.** `AlreadySaid` puts the day's `boop_brief` lines, the reviews of yesterday and today and the day's earlier messages into the context under „MÁR OLVASTA AZ APPBAN — ezeket ne mondd el újra”; the `DAILY` prompt suffix gives each message its own job.
+> - **`lead`**, a new optional field of the envelope: the one sentence on Ma's card, at most 100 characters, left out when longer.
+> - **The app's read:** `GET /api/proactive/daily-messages?date=` → `{date, messages[{part, title, lead?, body, generatedAt}], days}` (`DailyMessagesService`); `days` are the days that have a message (today included). „Mezo” in a stored old message is shown as „Atlas”. The chat knows the day's messages through the port `companion/DailyMessagesSource`.
+> - **Split off:** the 15:00 hydration card (`HydrationCheckpointJob`) and the weekly people sentence (`PeopleObservationJob`) have their own switches, both off; nothing shows them.
+> - **Tests:** `DailyMessagesIT`, `NightArrivesIT`, `ProactiveApiDailyMessagesIT`, `CompanionMessageJobIT`, `WebOnlyGeneratorsOffIT`. `DailyMessageReplayEvalIT` (opt-in, paid) writes past days again on a local copy of a database.
 > **2026-12-28 — The weekly texts know the week's movements (`mezo-r36n9.581`).** `WeeklyReviewGenerator` (payload and `weekFacts`, so the number guard accepts the figures) and `MemoirGenerator` get an „ELVÉGZETT SPORT ÉS MOZGÁS” section, `ClosedWeekTotals` the kinds and minutes behind „egyéb sport”. These texts are written once: a session logged after the week's text was made does not rewrite it.
 
 > **2026-12-28 — Atlas 5.3: the weekly review follows the fact rules (`mezo-r36n9.485.46`, `.26`).** With `current-rule` on, `WeeklyReviewGenerator` lists only current, unmuted facts among the new ones of the week. With `forget-v2` on, a forgotten fact or pattern leaves the stored `weekly_review.highlights` in the forget's own transaction (`WeeklyReviewForgetListener` on `ForgottenTextEvent`, by `refId`, or by the fact's text for rows without one); the review's prose is not rewritten. With `trust-fence` on, the memory, character and people blocks of the feed, the messages, the memoir, the predictions and the review are fenced as data; so are today's journal entries and the health limits of the advice card (`mezo-r36n9.573`). Tests: `AtlasWeeklyReviewFactsIT`, `AtlasFeedFenceIT`.
@@ -77,9 +88,9 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > cooldowns/re-emit windows, but nothing writes either kind any more: `AdviceCardService` is now the
 > ONE writer of the coaching card, `InterventionService`/`SetupCheckService` only produce
 > candidates it may (or may not) turn into an `advice` row. A `CompanionMessageGenerator` with one method per kind, a
-> `CompanionMessageJob` (3 crons: dawn/midday/evening) + a `CompanionMessageEventListener`
+> `CompanionMessageJob` (since `mezo-r36n9.574` one ten-minute tick) + a `CompanionMessageEventListener`
 > (`@Async` `AFTER_COMMIT` on the sleep/weight log services' own events), and a unified
-> `GET /api/proactive/feed?date=` (lazy miss-recovery for the cron kinds, `200 []` honest empty —
+> `GET /api/proactive/feed?date=` (stored rows only since `mezo-r36n9.574`, `200 []` honest empty —
 > never 404, a list endpoint) replace the old `briefing`/`heartbeat` read paths end to end. The
 > **Today MezoChip thread now reads this feed** (`useCompanionFeed`, 60s poll in real mode) — the
 > companion's own words, zero demo copy except an honestly-labelled fallback when the day's
@@ -231,16 +242,13 @@ this redesign and remain as shipped.
     legacy + contextual, `generateWindow` legacy + contextual) fetch the apropó once, append its
     `block()`, and call `proactiveMemoryBlock.recordUse(...)` only after the message row actually
     persisted (never on a null/failed generation, so a dropped answer doesn't burn the cooldown).
-- **`CompanionMessageJob`** (`service/CompanionMessageJob.java`) — the old `BriefingJob` +
-  `HeartbeatJob` merged into one `@Scheduled`-methods-one-switch bean: `runMorning` (05:45,
-  `feed.morning-cron`) generates only the morning message (+ the people-observation branch); the
-  sleep reaction is deliberately left out (mezo-qn3z), because at 05:45 tonight's sleep is not
-  logged yet and it would narrate yesterday's as tonight's — the "cron előtt logolt alvás" case is
-  already covered by the `AFTER_COMMIT` listener at the moment of logging; `runMidday`/`runEvening`
-  (12:30/20:30) generate the window kinds. Gated on the usual dual switch **plus** a THIRD,
-  `FEED_JOB_SWITCH = mezo.techcore.cron.feed-job.enabled` (replaces the old
-  `briefing-job`/`heartbeat-job` switches — now ONE switch for all three crons). Today-only, no
-  backfill, idempotent, per-user failures isolated.
+- **`CompanionMessageJob`** (`service/CompanionMessageJob.java`) — one tick every ten minutes
+  (`feed.tick-cron`): per user `DailyMessageMaker.makeDue`, which knows the three windows, the claim and
+  the one make-up try (top entry, `mezo-r36n9.574`). Gated on the usual dual switch **plus**
+  `FEED_JOB_SWITCH = mezo.techcore.cron.feed-job.enabled`, which also gates `NightArrivedListener`.
+  Today-only, no backfill, idempotent, per-user failures isolated. The morning message never narrates
+  yesterday's sleep as tonight's: it waits for the night (or 11:00). The people observation and the
+  hydration card run in jobs of their own (`PeopleObservationJob`, `HydrationCheckpointJob`), off.
 - **`CompanionMessageEventListener`** (`service/CompanionMessageEventListener.java`) — the NEW
   trigger the old briefing/heartbeat model never had: `SleepLogService.log`/`WeightLogService.log`
   each publish a `SleepLogSavedEvent`/`WeightLogSavedEvent` (`ApplicationEventPublisher`, right
@@ -251,14 +259,9 @@ this redesign and remain as shipped.
   (backfilled logs never trigger).
 - **The unified read — `GET /api/proactive/feed?date=`** (`service/ProactiveFeedService.java`,
   replacing `GET …/briefing` + `GET …/heartbeat`): returns the day's `companion_message` rows in
-  `generated_at` order. For TODAY only, `ensureTodayCronKinds` lazily generates the cron kinds ahead
-  of the read (morning always; midday/evening once their fire-time — derived from the SAME cron
-  config via `CronExpression`, the old heartbeat idiom — has elapsed). A kind whose last lazy attempt left no row is re-attempted at most once per `mezo.proactive.feed.lazy-retry-minutes` (15; an in-memory per user/day/kind stamp in `ProactiveFeedService`, `mezo-7ahl8`) — the FE polls this endpoint every minute, and a failing generation would otherwise re-run its smart-tier tool loop on every poll. Tests set it to 0; `ProactiveFeedLazyRetryIT` pins the window. **Event kinds (sleep/weight)
-  are NEVER lazily generated here** — only their own events create them. **`200 []` is the honest
-  empty state, never a 404** (a list endpoint, the P1/experiment precedent — a change from the old
-  single-resource briefing/heartbeat reads, which 404'd). **Miss-recovery never costs the reader the
-  messages that already exist** (`mezo-y33b`): each generate is caught and logged, and `getFeed`
-  carries **no `@Transactional`** so the catch actually holds — see §9 gotcha *read-path isolation*.
+  `generated_at` order, stored rows only: since `mezo-r36n9.574` a read never generates. **`200 []` is
+  the honest empty state, never a 404** (a list endpoint). `getFeed` carries **no `@Transactional`**.
+  The iPhone app reads `GET /api/proactive/daily-messages` instead (top entry).
 - **The sleep-triggered "regen" mechanism is RETIRED, not ported.** The old
   `ProactiveBriefingService.refreshIfStale` (soft-delete + regenerate a stale briefing, capped
   `regen_count`) existed because the briefing was generated BEFORE sleep data existed and had to be
@@ -902,7 +905,7 @@ Design of record: `.superpowers/sdd/2026-08-27-weekly-review/`. Companion, not p
 |---|---|---|
 | Backend (table + envelope + generator + unified read) | 🟢 `mezo-gst9` | `companion_message` table (5 kinds); behind BOTH `mezo.feature.companion.enabled` AND `mezo.feature.proactive.enabled`; either off ⇒ the whole HTTP surface 404s. |
 | Companion-feed generation (morning/sleep/weight/midday/evening) | 🟢 `mezo-gst9` | `CompanionMessageGenerator`, one method per kind; pure-code gather + ONE cheap-tier `CompanionLlm.complete`; morning gather uses `renderWithoutBiometrics` (no sleep/weight leak); sleep/weight gated on a FRESH log existing; midday/evening ported from the retired heartbeat; empty-window/unusable ⇒ no row. |
-| Crons (dawn + midday + evening pre-generation) | 🟢 `mezo-gst9` | `CompanionMessageJob` — `runMorning` (05:45) generates the morning message only — the sleep reaction is event-kind (mezo-qn3z); `runMidday`/`runEvening` (12:30/20:30); today-only per user (NO backfill — the lazy GET is the miss-recovery); ONE third switch `feed-job.enabled` for all three (replaces the old `briefing-job`+`heartbeat-job` pair). |
+| Schedule (morning + midday + evening) | 🟢 `mezo-r36n9.574` | `CompanionMessageJob.tick` every ten minutes + `NightArrivedListener`, both through `DailyMessageMaker`; today-only per user (NO backfill, a read never generates); ONE third switch `feed-job.enabled` for all three (replaces the old `briefing-job`+`heartbeat-job` pair). |
 | Event triggers (sleep/weight log → reaction message) | 🟢 `mezo-gst9` | `CompanionMessageEventListener` — `@Async` `@TransactionalEventListener(AFTER_COMMIT)` on `SleepLogSavedEvent`/`WeightLogSavedEvent` (published by `SleepLogService`/`WeightLogService`); backfilled/old logs never trigger. **Replaces the retired sleep-triggered "regen" (`refreshIfStale`)** — see §9. |
 | Frontend (Today MezoChip thread) | 🟢 `mezo-gst9` | `useCompanionFeed()` (`['companionFeed', date]`, 60s poll real mode); `buildMezoMessages` maps the feed 1:1 to thread bubbles, prepending an honestly-labelled demo card only while no `morning` kind exists; the retired `CompanionNoteCard`/`useCompanionNote()` are gone. |
 | Weekly suggestion (table + generator + Monday cron + lazy read) | 🟢 W1 | `weekly_suggestion` table (ISO-Monday identity, partial unique); smart-tier `WeeklySuggestionGenerator` (gather = snapshot + facts + prior-week summaries + patterns → ONE `completeSmart` call, honest-null); Monday-06:00 `WeeklySuggestionJob` (three-switch, no backfill); `GET /api/proactive/weekly-suggestion` (lazy; 404 = empty prior week). |
@@ -1059,27 +1062,15 @@ GET /api/proactive/feed?date=YYYY-MM-DD        (date optional)
       currentUserId.get()  (JWT subject → UUID; techcore/security/CurrentUserId)
   → ProactiveFeedService.getFeed(userId, date)   service/ProactiveFeedService.java  (NO @Transactional — §9 read-path isolation)
       day = date != null ? date : LocalDate.now()          (FE sends its LOCAL date — check-in precedent)
-      if day == today: ensureTodayCronKinds(userId, day)   (below — cron-kind miss-recovery ONLY)
       findByCreatedByAndMessageDateOrderByGeneratedAtAsc(userId, day)
       → List<FeedMessageResponse>   (possibly empty — `200 []` is the honest state, NEVER 404)
-```
-
-```
-ensureTodayCronKinds(userId, day):                   service/ProactiveFeedService.java
-  generateQuietly(MORNING)                            ALWAYS attempted (its cron is dawn — always elapsed by any read)
-  if elapsed(feed.midday-cron, day):  generateQuietly(MIDDAY)
-  if elapsed(feed.evening-cron, day): generateQuietly(EVENING)
-  (generateQuietly = try/catch + warn — a failed generate must not cost the reader the rest)
-  (elapsed = CronExpression.parse(cron).next(dayStart) has passed "now" — the retired heartbeat's
-   window-fire-time idiom, one source of truth for the schedule)
 ```
 
 **Event kinds (`sleep`/`weight`) are NEVER generated by the read path** — only their own events
 create them (below). This is the one behavioral asymmetry vs the old briefing/heartbeat reads: those
 were single-resource 404-on-absence; the feed is a list, so absence is simply a shorter array.
 **The `advice` card (S4, bd `mezo-d58h.4`, successor to W5.2's `intervention`) follows the SAME
-precedent** — `ensureTodayCronKinds` above only ever attempts `morning`/`midday`/`evening`;
-`sleep`/`weight`/`advice` are all event-born and share zero code with the cron miss-recovery path.
+precedent**: `sleep`/`weight`/`advice` are all event-born and share no code with `DailyMessageMaker`.
 The trigger differs, though: a flag-sourced advice candidate is fired by
 `feature.companion.flags.service.FlagRaisedEvent` (a companion flag raise, §5.8 below), consumed by
 `feature.proactive.service.InterventionEventListener` — a SEPARATE listener from this section's
@@ -1105,7 +1096,7 @@ listener at all.** Every other kind above is fired either by the lazy feed read 
 cousin); a setup CHECK reacts to the user's own CONFIGURATION (a sleep goal that doesn't exist, a
 plan that no longer fits the week), and no write announces "the configuration changed" the way
 `SleepLogSavedEvent` announces a new log — so there is nothing to hang an on-write listener on, and
-`ProactiveFeedService.getFeed`/`ensureTodayCronKinds` never call `SetupCheckService`. The daily
+`ProactiveFeedService.getFeed` never calls `SetupCheckService`. The daily
 `SetupCheckJob` (`06:10`, `mezo.proactive.setup-checks.cron`, gated on `COMPANION_SWITCH` ∧
 `PROACTIVE_SWITCH` ∧ the new `SETUP_CHECK_JOB_SWITCH`) is the WHOLE delivery mechanism — it followed
 `FlagSweepJob` onto the S6 fan-out above (`userFanOut.forEachActiveUser`, own per-user try/catch
@@ -1244,21 +1235,15 @@ on the intervention switch would fail the Spring context whenever that switch is
 **The crons (`mezo-gst9` — `service/CompanionMessageJob.java`):**
 
 ```
-@Scheduled(cron = "${mezo.proactive.feed.morning-cron}")   05:45 server zone; three-switch bean
-  today = LocalDate.now()
-  userFanOut.forEachActiveUser("Companion-feed morning", user):   (ACTIVE + onboarded only; body under LlmActorContext.runAs)
-     try  companionMessageGenerator.generateMorning(user.id, today)   (TODAY only — no backfill)
-     catch → log.warn + continue                                      (per-user isolation)
-     try  companionMessageGenerator.generatePeopleObservation(user.id, today)   (Emberek S6,
-          mezo-06o0.8 — deliberately only here, not the lazy ensureTodayCronKinds path)
-     catch → log.warn + continue                                      (per-user isolation)
-     ── no sleep-reaction call here (mezo-qn3z): at 05:45 tonight's sleep isn't logged yet, so the
-        generator's >= today-1 freshness gate would pick up YESTERDAY's row and narrate it as
-        tonight's; the reaction is event-kind only, see below
+@Scheduled(cron = "${mezo.proactive.feed.tick-cron}")   every ten minutes, server zone; three-switch bean
+  now = LocalDateTime.now()
+  userFanOut.forEachActiveUser("Daily messages", user):  dailyMessageMaker.makeDue(user.id, now)
 
-@Scheduled(cron = "${mezo.proactive.feed.midday-cron}")   runWindow(MIDDAY)
-@Scheduled(cron = "${mezo.proactive.feed.evening-cron}")  runWindow(EVENING)
-  (same forEachActiveUser fan-out + per-user try/catch, TODAY only, idempotent)
+DailyMessageMaker.makeDue(user, now):                   (never throws; also called by NightArrivedListener)
+  kind = midday | evening inside its window; morning from 05:00 once the night arrived, or from 11:00; else none
+  stop if none · if the row exists · if there is nothing to say · if the claim is refused
+  claim = upsert into companion_message_attempt, committed BEFORE the model call (max-attempts, retry-minutes)
+  generateMorning / generateWindow
 ```
 
 Idempotent (an existing row is returned untouched, no LLM call), so a cron run overlapping the lazy
@@ -2192,12 +2177,11 @@ anything stale anywhere in the codebase (bd `mezo-hszs`).
   memory the morning/midday/evening gathers read — and doubles as the **emptiness gate** for those
   three kinds (zero summaries ⇒ no row; `sleep`/`weight` use their OWN fresh-log gate instead, not
   this one). Replaces `briefing.past-days`/the retired `heartbeat`'s shared use of it.
-- **`feed.morning-cron`** (`@NotBlank`, default `0 45 5 * * *`): the dawn `CompanionMessageJob.
-  runMorning` schedule (server zone), before the typical wake — replaces `briefing.cron`.
-- **`feed.midday-cron`** (`@NotBlank`, default **`0 30 12 * * *`**) + **`feed.evening-cron`**
-  (`@NotBlank`, default **`0 30 20 * * *`**): the two window schedules — replaces `heartbeat.midday-
-  cron`/`heartbeat.evening-cron`. The lazy GET derives the window fire-times from these SAME
-  expressions — one source of truth (unchanged idiom from the retired heartbeat).
+- **`feed.tick-cron`** (default `0 */10 * * * *`): how often the job looks whether a message is due.
+- **`feed.morning-from` 05:00 · `morning-latest` 11:00 · `midday-from` 12:30 · `midday-until` 17:00 ·
+  `evening-from` 20:30 · `evening-until` 23:50**: the windows. A message is never made after its window.
+- **`feed.max-attempts`** (2) and **`feed.retry-minutes`** (15): tries a day per message, and the pause between.
+- **`feed.people-cron`**: the weekly people sentence (`people-observation-job`, off).
 - **No successor to `briefing.regen-cap-per-day`.** The sleep-triggered regen mechanism it capped
   is retired outright (§9 decision retired-regen) — there is nothing left to cap.
 - **`weekly.cron`** (`@NotBlank`, default **`0 0 6 * * MON`** — Monday 06:00 server zone): the
@@ -2595,19 +2579,9 @@ companion message and `PersonDetailPage`'s own arc).
   rather than double-generating.
 - **Ref candidates are `Ref("Person", name)`** for every active person considered (mentioned or
   silent) — the `Person` `RefTag` this slice added to the FE vocabulary (§4 above).
-- **Trigger: the dawn cron only, deliberately NOT the feed's lazy miss-recovery.** `CompanionMessageJob.runMorning`
-  calls `generatePeopleObservation` right after the morning message, in its OWN try/catch (a
-  people-generation failure must never take down the morning message or any other cron work for
-  that user). `ProactiveFeedService.ensureTodayCronKinds` — the `GET /api/proactive/feed` miss-recovery
-  that lazily backfills `morning`/`midday`/`evening` when a cron tick was missed — was **deliberately
-  left without a `people` branch**: unlike the other cron kinds, adding it there would mean a plain
-  `GET /api/people` (via the Mezo band, which reads the SAME feed row through the port below) could
-  itself trigger a fresh LLM call on a cache miss, turning an idempotent read into a billable side
-  effect. The consequence, accepted on purpose: if the 05:45 cron tick is missed for a user, that
-  user's `people` message for the day simply never generates (unlike `morning`, which the feed read
-  still lazily recovers) — `PeopleService.derivedMezoNote`'s deterministic fallback (see
-  [me.md](me.md)) covers exactly this gap, so the Mezo band is never empty even when the cron
-  missed.
+- **Trigger: a cron of its own** (`PeopleObservationJob`, `feed.people-cron`, switch `people-observation-job`, off
+  since the web retirement; `mezo-r36n9.574` moved it out of `CompanionMessageJob`). Never a read: a plain
+  `GET /api/people` must not start a billable call.
 - **The `people` kind also surfaces in the Napi Mezo thread — intentional, not a leak.** `getFeed`
   is kind-agnostic (`findByCreatedByAndMessageDateOrderByGeneratedAtAsc` — every live kind for the
   day, in generation order); it was never taught to filter `people` out, and it should not be —
@@ -2666,7 +2640,7 @@ water cannot be caught up at 22:00 — so it is allowed to speak from an incompl
   a NEW slice cycle `ArchitectureTest.feature_slices_are_cycle_free` rejects (its freeze store
   holds only `biometrics ↔ goal`). A 4th cron on the existing job keeps the spec's real constraints
   (no new job class, nothing near the dawn cluster).
-- **No push, and no lazy GET miss-recovery.** `ensureTodayCronKinds` is deliberately not extended:
+- **No push, and never made by a read:**
   a checkpoint recovered at 22:00 would nag about a day that is over, and a plain feed `GET` must
   never manufacture one. A missed 15:00 run is simply silence.
 - **Five mirrors for the new kind** (all four beyond the constant fail only at runtime):
@@ -2911,10 +2885,9 @@ when generation ends. `ContextualFeedProperties` owns all history/evidence/tool 
   Today swap are the working templates. **To add a new event-triggered kind:** publish a
   `*SavedEvent` from the owning service's `@Transactional` write method (right before returning),
   add a listener method + a `generate*Reaction` method with its own freshness gate, add the kind to
-  the `ck_companion_message_kind` CHECK. **To add a new cron-triggered kind:** add a `*-cron`
-  property to `ProactiveProperties.Feed`, a `@Scheduled` method on `CompanionMessageJob`, and widen
-  `ensureTodayCronKinds`' elapsed-check in `ProactiveFeedService` for its lazy miss-recovery. **To
-  move a cron:** `mezo.proactive.feed.{morning,midday,evening}-cron` (never add a catch-up loop — a
+  the `ck_companion_message_kind` CHECK. **To add a new daily kind:** add its window to `ProactiveProperties.Feed` and to
+  `DailyMessageMaker.due`, and the kind to `CompanionMessageEntity.DAILY_KINDS` and to the app's `DayMessages`. **To move
+  a window:** `mezo.proactive.feed.{morning,midday,evening}-*` (never add a catch-up loop — a
   past day is never read; unchanged from the old briefing/heartbeat reasoning, §9 decision f).
   **There is no successor to `refreshIfStale`/`regen_count`** — do not resurrect a staleness-regen
   path; if a kind needs fresher data, make it event-triggered instead (§9 decision retired-regen).
@@ -3044,13 +3017,9 @@ Integration-first, over the fixed `mezo_test` DB (or Testcontainers); the fake L
   condition that actually runs, and a drift silently sends every feed IT down the fake's default
   branch); and in the four JSON-answering prompts the strict-JSON contract stays AFTER the register
   rule, with the window prompt (flat prose, no JSON) ending on the rule instead.
-- **`CompanionMessageJobIT` (6)** — `runMorning` generates today's morning message for a user with
-  narrative memory / is idempotent / skips a user without memory and still serves others (per-user
-  isolation) / does NOT generate the sleep reaction even when a fresh sleep log already exists
-  (mezo-qn3z — event-kind only); `runMidday`/`runEvening` each generate their window kind for a
-  user with memory.
-- **`CompanionMessageJobSwitchOffIT` (2)** — `mezo.techcore.cron.feed-job.enabled=false` ⇒ no
-  `CompanionMessageJob` bean (the third switch, now covering all three crons at once).
+- **`CompanionMessageJobIT`** — the tick makes nothing twice; the hydration job on its own.
+  **`DailyMessagesIT`** holds the windows, the claim, the tries, „already said” and `lead`; **`NightArrivesIT`** the listener.
+- **`CompanionMessageJobSwitchOffIT`** — `feed-job.enabled=false` ⇒ no `CompanionMessageJob` bean.
 - **`CompanionMessageGeneratorMemoryIT` (5, `mezo-eq85.7`)** — deliberately **not**
   `@Transactional` (the `MemoryContextServiceIT`/`ReflectionMemoryGatewayIT` rule: the memory
   retrievers run on pooled threads and must see committed fixtures). Per kind: a seeded
@@ -4058,9 +4027,9 @@ integration level), `frontend/src/app/router.weeklyRedirect.test.tsx` (the `/ins
 
 **Backend — controller / services / mapper**
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/controller/ProactiveController.java` — `implements ProactiveApi` (`getFeed` replaces `getBriefing`+`getHeartbeat`; …+ `getPredictions` + `getExperiments`/`proposeExperiments`/`decideExperiment` + **`getChallenges`/`decideChallenge`**), JWT ownership, dual-switch-gated.
-- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/ProactiveFeedService.java` — `mezo-gst9` the unified feed read path (persisted rows in `generatedAt` order · `ensureTodayCronKinds` lazy miss-recovery for morning/midday/evening only · `200 []` = honest, never 404); replaces `ProactiveBriefingService` + `ProactiveHeartbeatService` (both DELETED).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/ProactiveFeedService.java` — `mezo-gst9` the unified feed read path (persisted rows in `generatedAt` order, never generates · `200 []` = honest, never 404); replaces `ProactiveBriefingService` + `ProactiveHeartbeatService` (both DELETED).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/CompanionMessageGenerator.java` — `mezo-gst9` the spine: `generateMorning`/`generateSleepReaction`/`generateWeightReaction`/`generateWindow`, each pure-code `gather` + one `CompanionLlm.complete` + parse + ref resolution; `MORNING_MARKER`/`SLEEP_MARKER`/`WEIGHT_MARKER`/`WINDOW_MARKER` + their `*_PROMPT`s + `MORNING_CANDIDATES`/`SLEEP_CANDIDATES`/`WEIGHT_CANDIDATES` + `earlierMessagesBlock`; replaces `BriefingGenerator` + `HeartbeatGenerator` (both DELETED). **Emberek S6** (`mezo-06o0.8`) added `generatePeopleObservation` + `PEOPLE_MARKER`/`PEOPLE_PROMPT` alongside them (§5.13). **Memória mindenhol S7** (`mezo-eq85.7`) added `ObjectProvider<MemoryContextBlock>` + `memoryBlock`/`memoryRefCandidates`/`firstChars`/`planLine` helpers so all four gathers append a `[Hosszú távú memória]` block and its ref candidates (§1). **The 2026-09-08 morning-feed slice** made the five `*_PROMPT`s package-private and appended `PromptPersona.VOICE_HU` to each (`mezo-m4m0`, §5.2), and added `SNAPSHOT_PROBES` + `presentCandidates`/`rendered` — the fail-closed presence filter every hardcoded candidate list passes through (`mezo-4jux`, §3); the sleep line now renders quality via `ToolText.sleepQuality` (`mezo-b6zt`) and the weight line its three quoted figures via `ToolText.huWeight`/`huRate` — the precision bound to the quantity by name (`mezo-a64t`).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/CompanionMessageJob.java` — `mezo-gst9` `runMorning` (05:45, morning message only — the sleep reaction is event-kind, mezo-qn3z) + `runMidday`/`runEvening` (12:30/20:30), one THIRD switch (`FEED_JOB_SWITCH`) for all three; replaces `BriefingJob` + `HeartbeatJob` (both DELETED). **Emberek S6** (`mezo-06o0.8`) added a `generatePeopleObservation` call into `runMorning`, its own try/catch (§5.13).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/CompanionMessageJob.java` — `mezo-gst9` / `mezo-r36n9.574` one ten-minute tick over `DailyMessageMaker` (same folder, with `NightArrivedListener`, `AlreadySaid`, `DailyMessagesService`), one THIRD switch (`FEED_JOB_SWITCH`); replaces `BriefingJob` + `HeartbeatJob` (both DELETED).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/PeopleMezoNoteAdapter.java` — **Emberek S6** (`mezo-06o0.8`) implements `feature/people`'s `PeopleMezoNoteSource` port (§5.13): joins today's `people` message body into one line for `PeopleResponse.mezoNote`, `Optional.empty()` when blank/absent; `@ConditionalOnProperty` on COMPANION ∧ PROACTIVE.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/CompanionMessageEventListener.java` — `mezo-gst9` NEW: `@Async` `@TransactionalEventListener(AFTER_COMMIT)` on `SleepLogSavedEvent`/`WeightLogSavedEvent`, each gated on log freshness before calling the matching `generate*Reaction`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/service/ProactiveWeeklySuggestionService.java` — **W1** the weekly read path (ISO-Monday week · persisted row or lazy-generate; null ⇒ 404).
@@ -4099,10 +4068,10 @@ integration level), `frontend/src/app/router.weeklyRedirect.test.tsx` (the `/ins
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/repository/ExperimentRepository.java` — **P2** `findByIdAndCreatedByAndDeletedFalse` + `findByCreatedByAndStatusInOrderByGeneratedAtDesc` + `findByCreatedByAndStatusOrderByGeneratedAtDesc` + `countByCreatedByAndStatusIn` + **`findByCreatedByAndSourcePatternIdAndDeletedFalse`** (S2, `mezo-tk88.2`) (owner + soft-delete scoped).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/repository/ChallengeRepository.java` — **HBWI** `findByCreatedByAndTemplateSessionIdAndWorkoutDate…` (the session/day list) + `findByIdAndCreatedBy…` (decide) + the accepted-due finder for `evaluateDue` + **`findByCreatedByAndSourcePatternIdAndDeletedFalse`** (S2, `mezo-tk88.2`) (owner + soft-delete scoped).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics/weight/repository/WeightLogRepository.java` — **P1** added `findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc` (the validation window read; sleep already had the sibling).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/config/ProactiveProperties.java` — `mezo.proactive.{weekly.cron, memoir.cron, prediction.*, experiment.{propose-cron,outcome-cron,max-open,min-days,max-days}, challenge.{outcome-cron,max-per-workout}, feed.{morning-cron,midday-cron,evening-cron,past-days}}` (@Validated, nested records; the old `briefing`/`heartbeat` nested records are GONE).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/proactive/config/ProactiveProperties.java` — `mezo.proactive.{weekly.cron, memoir.cron, prediction.*, experiment.{propose-cron,outcome-cron,max-open,min-days,max-days}, challenge.{outcome-cron,max-per-workout}, feed.{tick-cron, the window times, max-attempts, retry-minutes, people-cron, past-days}}` (@Validated, nested records; the old `briefing`/`heartbeat` nested records are GONE).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics/sleep/service/SleepLogSavedEvent.java` + `backend/src/main/java/io/mrkuhne/mezo/feature/biometrics/weight/service/WeightLogSavedEvent.java` — `mezo-gst9` NEW: the `{userId, date}` events `SleepLogService.log`/`WeightLogService.log` publish (see [me.md §5.3](me.md)).
 - `backend/src/main/java/io/mrkuhne/mezo/techcore/configuration/FeaturesConfiguration.java` — `PROACTIVE_SWITCH` + the SIX job switches (`FEED`/`WEEKLY_SUGGESTION`/`MEMOIR`/`PREDICTION`/`EXPERIMENT`/**`CHALLENGE`**`_JOB_SWITCH` — `FEED_JOB_SWITCH = mezo.techcore.cron.feed-job.enabled` replaces the old `BRIEFING`+`HEARTBEAT` pair) (+ the companion `COMPANION_SWITCH` they pair with).
-- `backend/src/main/resources/application.yml` — `mezo.feature.proactive.enabled` + `mezo.proactive.{feed.{morning-cron: "0 45 5 * * *", midday-cron: "0 30 12 * * *", evening-cron: "0 30 20 * * *", past-days: 7}, …, experiment.*, challenge.{outcome-cron: "0 25 6 * * *", max-per-workout: 3}}` + `mezo.techcore.cron.{feed-job,…,experiment-job,challenge-job}.enabled`.
+- `backend/src/main/resources/application.yml` — `mezo.feature.proactive.enabled` + `mezo.proactive.{feed.{tick-cron: "0 */10 * * * *", …, past-days: 7}, …, experiment.*, challenge.{outcome-cron: "0 25 6 * * *", max-per-workout: 3}}` + `mezo.techcore.cron.{feed-job,…,experiment-job,challenge-job}.enabled`.
 - `backend/src/main/resources/messages.properties` — **P2** `PROACTIVE_EXPERIMENT_NOT_FOUND` (404) + `PROACTIVE_EXPERIMENT_NOT_PROPOSED` (409); **HBWI** `PROACTIVE_CHALLENGE_NOT_FOUND` (404) + `PROACTIVE_CHALLENGE_NOT_PROPOSED` (409).
 
 **Backend — LLM fake (companion side, additive)**

@@ -652,10 +652,17 @@ mezo:
       # off = the FactMergeJob bean does not exist (FactMergeService stays callable)
       fact-merge-job:
         enabled: true
-      # Companion-feed morning/midday/evening crons (schedules: mezo.proactive.feed.*-cron);
-      # off = the CompanionMessageJob bean does not exist (the lazy GET still serves)
-      # OFF since the web retirement (mezo-r36n9.97.8, spec 2026-11-19 §4.3): its output was shown only on the web; code kept for B8.
+      # Atlas's three messages of the day (CompanionMessageJob, schedule: mezo.proactive.feed.tick-cron, and
+      # NightArrivedListener); off = neither bean exists and nothing makes them, a read never does.
+      # ON again since mezo-r36n9.574 (owner OK 2026-12-28): the app shows them on Ma's lead card.
       feed-job:
+        enabled: true
+      # The 15:00 training-day hydration card (schedule: mezo.proactive.hydration.checkpoint-cron) and the weekly
+      # people sentence (schedule: mezo.proactive.feed.people-cron); off = the job beans do not exist.
+      # OFF since the web retirement (mezo-r36n9.97.8, spec 2026-11-19 §4.3): shown only on the web; code kept for B8.
+      hydration-checkpoint-job:
+        enabled: false
+      people-observation-job:
         enabled: false
       # S3 (mezo-d58h.3) daily setup-check pass (schedule: mezo.proactive.setup-checks.cron);
       # off = the SetupCheckJob bean does not exist (SetupCheckService itself is unaffected —
@@ -1100,8 +1107,8 @@ mezo:
           "[companion_chat/conversation_plan]": claude-haiku-5-5
           # mezo-r36n9.570 (owner, 2026-12-28): one model up where it paid on held-out cases, facts 4.50 -> 4.87 and
           # 3.55 -> 4.10, about 2 USD a month together (full-measure/below4.md). Not the meal tip and the skeptic.
+          # The second, the evening message, went back to Sonnet for its price with mezo-r36n9.574.
           "[day_review/narrate]": claude-sonnet-5-5
-          "[proactive_feed/evening]": claude-opus-5-5
         call-kind-models: {}
         # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
         # claude-compare/chat-deep-tuning/). The shared chat voice was tuned on OpenAI models; Claude follows its
@@ -1569,6 +1576,11 @@ mezo:
             "[character/monthly]": low
             "[companion_chat/follow_ups]": low
             "[companion_chat/council_attribution]": low
+            # mezo-r36n9.574: the three daily messages cost about 2.7 USD a month (2.5 agreed) on Sonnet with less
+            # thinking; Haiku asked for logs and mixed up the days in a replay, Opus in the evening is 0.7 more.
+            "[proactive_feed/morning]": low
+            "[proactive_feed/midday]": low
+            "[proactive_feed/evening]": low
             "[second_look]": low   # reads a finished text against its input (mezo-r36n9.573)
         request-timeouts:
           "[second_look]": 45s
@@ -3439,7 +3451,7 @@ mezo:
       # Sunday 20:00 — a plain Sunday cron; CharacterMonthlyJob#isDeepReadDay narrows it in code to
       # the month's FIRST Sunday only (Spring cron cannot AND day-of-month with day-of-week).
       # 20:00 slot free (checked against every other cron in this file, mezo-1gim.6): 19:30 SUN
-      # conference, 19:00 SUN memoir, 20:30 daily feed evening-cron all miss it.
+      # conference, 19:00 SUN memoir, 20:30 evening message all miss it.
       cron: "0 0 20 * * SUN"
       # A CHAPTER dimension with no ACTIVE claim left is retired once its updatedAt is this stale.
       stale-chapter-days: 90
@@ -3500,6 +3512,7 @@ mezo:
     contextual-feed:
       history-days: 14 # Inclusive calendar-day window.
       history-max-messages: 12 # Total selected prior messages.
+      daily-history-messages: 4 # For each of the three daily messages; today's own come on top.
       same-kind-reserved: 6 # Preserve longitudinal continuity for this event kind.
       history-max-chars: 8000 # Entire history block, including source labels.
       message-max-chars: 800 # Maximum body excerpt; full source remains readable.
@@ -3558,18 +3571,24 @@ mezo:
       outcome-cron: "0 25 6 * * *"
       max-per-workout: 3
     feed:
-      # Companion-feed (mezo-gst9) cron kinds — the lazy GET derives midday/evening fire-times
-      # from these SAME expressions (CronExpression)
-      morning-cron: "0 45 5 * * *"
-      midday-cron: "0 30 12 * * *"
-      evening-cron: "0 30 20 * * *"
+      # Atlas's three messages of the day (mezo-r36n9.574). The job looks every ten minutes whether one is due; the
+      # morning one also starts when the night's sleep arrives.
+      tick-cron: "0 */10 * * * *"
+      morning-from: "05:00"
+      morning-latest: "11:00"
+      midday-from: "12:30"
+      midday-until: "17:00"
+      evening-from: "20:30"
+      evening-until: "23:50"
+      night-delay-seconds: 20
+      # The cost cap: one try and one make-up per message and day, this many minutes apart.
+      max-attempts: 2
+      retry-minutes: 15
+      # The people sentence (PeopleObservationJob, its own switch).
+      people-cron: "0 45 5 * * *"
       # How many finished days of narrative memory (daily_summary) the feed gather reads;
       # doubles as the emptiness gate: zero summaries in the window -> no message
       past-days: 7
-      # The lazy GET re-attempts a missing cron kind at most once per this many minutes
-      # (mezo-7ahl8): the FE polls every 60 s, and a generation that keeps yielding nothing
-      # (unparseable answer, exhausted tool loop) would otherwise re-run on every poll.
-      lazy-retry-minutes: 15
     hydration:
       # Round 2 S2 (mezo-d58h.7.2, spec §12): training-day hydration. The 15:00 checkpoint is the
       # ONE intraday signal in round 2 — water cannot be caught up at 22:00 — and it speaks only

@@ -3,12 +3,15 @@ package io.mrkuhne.mezo.feature.proactive.repository;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 public interface CompanionMessageRepository extends JpaRepository<CompanionMessageEntity, UUID> {
 
@@ -72,6 +75,28 @@ public interface CompanionMessageRepository extends JpaRepository<CompanionMessa
     @Query(value = "select pg_advisory_xact_lock(hashtext(cast(:userId as text)))",
             nativeQuery = true)
     void lockForDelivery(@Param("userId") UUID userId);
+
+    /**
+     * Claims one paid try at a daily message (mezo-r36n9.574): 1 = go, 0 = the day's tries are used up, or the last one
+     * is too fresh. One atomic statement, committed before the model is called, so two callers can never both get it.
+     */
+    @Transactional
+    @Modifying
+    @Query(nativeQuery = true, value = """
+        insert into companion_message_attempt as a (created_by, message_date, kind, attempts, last_attempt_at)
+        values (:owner, :date, :kind, 1, :now)
+        on conflict (created_by, message_date, kind) do update
+        set attempts = a.attempts + 1, last_attempt_at = excluded.last_attempt_at
+        where a.attempts < :maxAttempts and a.last_attempt_at <= :retryBefore
+        """)
+    int claimAttempt(@Param("owner") UUID owner, @Param("date") LocalDate date, @Param("kind") String kind,
+                     @Param("now") Instant now, @Param("retryBefore") Instant retryBefore,
+                     @Param("maxAttempts") int maxAttempts);
+
+    /** The days that have a message of these kinds, oldest first: what the app can look back to. */
+    @Query("select distinct m.messageDate from CompanionMessageEntity m "
+        + "where m.createdBy = :owner and m.kind in :kinds order by m.messageDate")
+    List<LocalDate> findDaysWith(@Param("owner") UUID owner, @Param("kinds") Collection<String> kinds);
 
     Optional<CompanionMessageEntity> findByCreatedByAndMessageDateAndKind(
             UUID createdBy, LocalDate messageDate, String kind);

@@ -61,6 +61,21 @@ class FeedContinuityIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void testRender_shouldGiveADailyMessageFewEarlierOnesAndNoneOfToday() {
+        UUID user = users.populateUser("feed-daily@test.local");
+        messages.createMessage(user, DAY, "morning", "Ma", List.of("MA REGGEL"), NOW.minusSeconds(3600));
+        for (int day = 1; day <= 4; day++) {
+            for (String kind : List.of("morning", "midday", "evening")) {
+                messages.createMessage(user, DAY.minusDays(day), kind, "Cím", List.of(kind + day),
+                        NOW.minusSeconds(day * 86400L));
+            }
+        }
+        var result = service.render(user, DAY, NOW, "midday");
+        assertThat(result.priorMessageIds()).hasSize(4);
+        assertThat(result.text()).contains("midday1", "midday2").doesNotContain("MA REGGEL", "midday3");
+    }
+
+    @Test
     void testRender_shouldBeEmpty_whenNoHistoryExists() {
         var result = service.render(users.populateUser("feed-empty@test.local"), DAY, NOW, "sleep");
         assertThat(result.text()).isEmpty();

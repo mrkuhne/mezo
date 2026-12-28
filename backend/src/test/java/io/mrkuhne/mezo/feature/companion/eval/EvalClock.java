@@ -9,6 +9,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -73,8 +74,13 @@ public final class EvalClock {
 
     /** Now becomes 10:00 Europe/Budapest on {@code day}, and keeps running from there. */
     public static void at(LocalDate day) {
+        at(day.atTime(PINNED_TIME));
+    }
+
+    /** Now becomes {@code moment} in Europe/Budapest, and keeps running from there. */
+    static void at(LocalDateTime moment) {
         install();
-        Instant target = day.atTime(PINNED_TIME).atZone(ModelComparePersonas.BUDAPEST).toInstant();
+        Instant target = moment.atZone(ModelComparePersonas.BUDAPEST).toInstant();
         Instant real = Instant.ofEpochMilli(System.currentTimeMillis());
         System.setProperty(OFFSET_PROPERTY, Long.toString(Duration.between(real, target).toSeconds()));
     }

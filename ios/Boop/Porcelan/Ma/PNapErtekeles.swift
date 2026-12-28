@@ -3,59 +3,10 @@ import BoopCore
 import BoopDesign
 
 // ATLAS · Porcelán — „Atlas a napról" (`NapErtekelesCard`, `mezo-r36n9.327`), from the Ma aloldalai run
-// (`mezo-r36n9.421.12`): the day's marks, what went well, the one thing
-// off the Porcelán Napló on purpose (A4, owner round 6: no Atlas message there).
+// (`mezo-r36n9.421.12`): the parts of a finished day's review. They stand in the message sheet of Ma
+// (`PMaUzenetSheet`, since `mezo-r36n9.574`); off the Porcelán Napló on purpose (A4, owner round 6).
 
-/// The review of yesterday as a sheet: the scene card with the title, the marks as status pills, what went well as
-/// flat text, the one thing for today in a pressed-in well, and the round door into the chat.
-struct PNapErtekelesSheet: View {
-    let review: DayReview
-    /// `NaploDate.label` of the review's day („Tegnap · péntek · dec. 18.").
-    let dayLabel: String
-    let onAsk: () -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        let head = PNapErtekelesText.head(dayLabel)
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    PCAtlasMark(size: 30)
-                    Spacer(minLength: 8)
-                    PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
-                }
-                PCSceneCard(hue: .recovery, scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill", height: 168, zoom: 1.2) {
-                    VStack(alignment: .leading, spacing: 6) {
-                        if let eyebrow = head.eyebrow {
-                            Text(eyebrow).font(PCFont.label).foregroundStyle(PC.ink2)
-                        }
-                        Text(head.title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                }
-                PNapErtekelesMarks(chips: review.chips)
-                Text(review.good).font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
-                    .accessibilityLabel("\(PNapErtekelesText.goodLabel(review)). \(review.good)")
-                if let next = review.next {
-                    PNapErtekelesNext(label: "Ma erre figyelj", text: next)
-                }
-                HStack {
-                    Spacer(minLength: 0)
-                    PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Kérdezem Atlast róla", filled: true, size: 56,
-                                  action: onAsk)
-                }
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
-        }
-        .scrollIndicators(.hidden)
-        .environment(\.pcSkin, .ma)
-    }
-}
-
-/// The day's marks as status pills: good teal, to watch rose, the rest quiet (as on the Ma page's Atlas sheet).
+/// The day's marks as status pills: good teal, to watch rose, the rest quiet.
 struct PNapErtekelesMarks: View {
     let chips: [DayReview.Chip]
 
@@ -64,6 +15,7 @@ struct PNapErtekelesMarks: View {
             NapErtekelesFlow(spacing: 8) {
                 ForEach(chips, id: \.self) { c in PCStatusPill(c.label, hue: Self.hue(c.tone)) }
             }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility3)   // a mark is one line: no cut word on the small phone
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(chips.map(\.label).joined(separator: ", "))
@@ -102,14 +54,6 @@ struct PNapErtekelesNext: View {
 
 /// The review's words that the views compute (pure; `PNapErtekelesTextTests`).
 enum PNapErtekelesText {
-    /// The sheet's head: the old title with Atlas's name, the day under it without the „Tegnap · " that the title
-    /// already says („Tegnap · péntek · dec. 18." → „péntek · dec. 18." over „Atlas a tegnapodról").
-    static func head(_ label: String) -> (eyebrow: String?, title: String) {
-        let prefix = "Tegnap · "
-        let rest = label.hasPrefix(prefix) ? String(label.dropFirst(prefix.count)) : label
-        return (rest.isEmpty ? nil : rest, "Atlas a tegnapodról")
-    }
-
     /// What the old sheet wrote over the first text, now only spoken.
     static func goodLabel(_ review: DayReview) -> String { review.next == nil ? "A napod" : "Ami jól ment" }
 }

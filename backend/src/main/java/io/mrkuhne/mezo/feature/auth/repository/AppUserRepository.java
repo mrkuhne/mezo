@@ -27,6 +27,8 @@ public interface AppUserRepository extends JpaRepository<AppUserEntity, UUID> {
     /** The cron fan-out set (spec L1): ACTIVE and onboarded. Disabled or half-registered accounts get no jobs. */
     List<AppUserEntity> findByStatusAndOnboardedAtIsNotNull(AppUserEntity.UserStatus status);
 
+    boolean existsByIdAndStatusAndOnboardedAtIsNotNull(UUID id, AppUserEntity.UserStatus status);
+
     /** Cheap presence stamp — called by CurrentUser at most every 5 minutes per user. */
     @Modifying
     @Transactional

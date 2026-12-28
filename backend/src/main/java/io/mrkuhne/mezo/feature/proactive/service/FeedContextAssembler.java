@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
@@ -42,6 +43,7 @@ public class FeedContextAssembler {
     private final MemoryFence fence;
     private final JournalEntryRepository journal;
     private final SensitivityGate gate;
+    private final AlreadySaid alreadySaid;
 
     private static final int JOURNAL_ENTRIES = 3;
 
@@ -61,7 +63,8 @@ public class FeedContextAssembler {
             return advice(userId, date, asOf, eventEvidence == null ? "" : eventEvidence);
         }
         var prior = continuity.render(userId, date, asOf, kind);
-        String current = snapshot.render(userId, date);
+        String whole = snapshot.render(userId, date);
+        String current = CompanionMessageEntity.DAILY_KINDS.contains(kind) ? WithoutGaps.of(whole) : whole;
         String evidence = eventEvidence == null ? "" : eventEvidence;
         String query = kind + " " + SafeTruncate.truncate(evidence.isBlank() ? current : evidence,
                 properties.messageMaxChars());
@@ -73,7 +76,8 @@ public class FeedContextAssembler {
         refs.addAll(recalled.refs());
         return new FeedContext(evidence + "\n" + prior.text() + "\n" + fence.wrap("Személyes háttér", personal.render(userId, date))
                 + "\n" + fence.wrap("Megerősített tények", knowledgeFactsBlock(userId)) + "\n" + current + "\n"
-                + todaysJournal(userId, date) + recalled.block(),
+                + todaysJournal(userId, date) + recalled.block() + "\n"
+                + fenced("Már olvasta", alreadySaid.block(userId, date, kind)),
                 prior.priorMessageIds(),
                 recalled.retrievalRunId() == null ? List.of() : List.of(recalled.retrievalRunId()), refs);
     }

@@ -23,7 +23,7 @@ class ContextualFeedPropertiesIT extends AbstractIntegrationTest {
 
     @Test
     void testProperties_shouldRejectInvalidLimits_whenReservationExceedsTotal() {
-        var invalid = new ContextualFeedProperties(14, 2, 6, 8000, 800, 28, 7, 6, 12);
+        var invalid = new ContextualFeedProperties(14, 2, 6, 4, 8000, 800, 28, 7, 6, 12);
         assertThat(validator.validate(invalid)).isNotEmpty();
     }
 }

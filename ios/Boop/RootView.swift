@@ -33,6 +33,7 @@ struct RootView: View {
     @State private var rutin: RutinHub?
     /// „Boop a napról” texts by day (`mezo-r36n9.327`).
     @State private var dayReviews: DayReviewStore?
+    @State private var dayMessages: DayMessageStore?
     /// „Mit tud rólam Boop” (`mezo-r36n9.319`): facts, people, the portrait, use.
     @State private var tudas: TudasStore?
     @State private var aHeted: AHetedStore?
@@ -144,6 +145,7 @@ struct RootView: View {
         .environment(testadatok)
         .environment(rutin)
         .environment(dayReviews)
+        .environment(dayMessages)
         .environment(tudas)
         .environment(aHeted)
         .environment(csengo)
@@ -202,7 +204,7 @@ struct RootView: View {
             session.storePhotos(in: nil)
             Task { await WorkoutLiveActions.activities.endAll() }     // a workout card never outlives the account
             ritmus?.retire(); link = nil; morning = nil; ritmus = nil; food = nil; train = nil; cache = nil; workoutFolder = nil
-            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; mozgas = nil
+            penz = nil; credit = nil; CreditPay.setRefresher(nil); purchaser = nil; storeUpdates?.cancel(); storeUpdates = nil; level = nil; evad = nil; suly = nil; testadatok = nil; rutin = nil; dayReviews = nil; dayMessages = nil; tudas?.clear(); tudas = nil; learningPause = nil; szakertok?.clear(); szakertok = nil; szokasok?.clear(); szokasok = nil; aHeted = nil; if let c = csengo { Task { await c.signOut() } }; csengo = nil; sport = nil; kapacitas = nil; kapacitasStore = nil; vitals = nil; mozgas = nil
             BackgroundSyncHost.ritmus = nil; return
         }
         if link?.userId != me.id {
@@ -249,6 +251,8 @@ struct RootView: View {
                                           token: { "preview" })
                 testadatok = TestadatokStore(client: TestadatokClient(raw: tdRaw), evad: EvadPreviewFixtures.client, cache: cache)
                 dayReviews = DayReviewStore(client: DayReviewClient(raw: tdRaw), cache: cache)
+                // no phone copy: a review launch shows the state it asked for
+                dayMessages = DayMessageStore(client: DayMessageClient(raw: tdRaw), cache: nil)
                 tudas = TudasStore(client: TudasClient(raw: tdRaw), cache: cache)
                 szakertok = SzakertokStore(client: SzakertokClient(raw: tdRaw), cache: cache, outbox: ritmus?.outbox)
                 szokasok = HabitStore(client: nil, cache: cache,
@@ -304,6 +308,7 @@ struct RootView: View {
             suly = SulyStore(evad: EvadClient(raw: session.raw), client: SulyClient(raw: session.raw), health: HealthKitReader(), cache: cache)
             testadatok = TestadatokStore(client: TestadatokClient(raw: session.raw), evad: EvadClient(raw: session.raw), cache: cache)
             dayReviews = DayReviewStore(client: DayReviewClient(raw: session.raw), cache: cache)
+            dayMessages = DayMessageStore(client: DayMessageClient(raw: session.raw), cache: cache)
             tudas = TudasStore(client: TudasClient(raw: session.raw), cache: cache)
             szakertok = SzakertokStore(client: SzakertokClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox)
             szokasok = HabitStore(client: HabitClient(raw: session.raw), cache: cache, outbox: ritmus?.outbox,

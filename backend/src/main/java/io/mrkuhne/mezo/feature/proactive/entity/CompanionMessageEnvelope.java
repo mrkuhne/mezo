@@ -27,22 +27,38 @@ import java.util.Map;
  * {@code applied == null}, and it only ever gets set in place, once, when the user actually taps
  * a button — so a re-tap can be told apart from a first application. Both are trailing components
  * for the same jsonb-safety reason as the S4 fields: pre-S5 advice rows deserialize them to null.
+ *
+ * <p>{@code lead} (mezo-r36n9.574): the one sentence the app's lead card shows for a morning, midday or evening
+ * message; null when the model gave none that fits, and on every other or older row.
  */
 public record CompanionMessageEnvelope(String eyebrow, List<String> body, List<Ref> refs,
                                        String interventionKey, String setupKey,
                                        String adviceKey, List<String> facts,
                                        List<String> suggestions,
-                                       List<Action> actions, Applied applied, FeedGenerationTrace trace) {
+                                       List<Action> actions, Applied applied, FeedGenerationTrace trace,
+                                       String lead) {
 
     public CompanionMessageEnvelope(String eyebrow, List<String> body, List<Ref> refs,
             String interventionKey, String setupKey, String adviceKey, List<String> facts,
             List<String> suggestions, List<Action> actions, Applied applied) {
-        this(eyebrow, body, refs, interventionKey, setupKey, adviceKey, facts, suggestions, actions, applied, null);
+        this(eyebrow, body, refs, interventionKey, setupKey, adviceKey, facts, suggestions, actions, applied, null, null);
+    }
+
+    /** Without a lead: every card but the daily messages. */
+    public CompanionMessageEnvelope(String eyebrow, List<String> body, List<Ref> refs, String interventionKey,
+                                    String setupKey, String adviceKey, List<String> facts, List<String> suggestions,
+                                    List<Action> actions, Applied applied, FeedGenerationTrace trace) {
+        this(eyebrow, body, refs, interventionKey, setupKey, adviceKey, facts, suggestions, actions, applied, trace, null);
     }
 
     public CompanionMessageEnvelope withTrace(FeedGenerationTrace trace) {
         return new CompanionMessageEnvelope(eyebrow, body, refs, interventionKey, setupKey,
-                adviceKey, facts, suggestions, actions, applied, trace);
+                adviceKey, facts, suggestions, actions, applied, trace, lead);
+    }
+
+    public CompanionMessageEnvelope withLead(String lead) {
+        return new CompanionMessageEnvelope(eyebrow, body, refs, interventionKey, setupKey,
+                adviceKey, facts, suggestions, actions, applied, trace, lead);
     }
 
     /** The pre-W5.2 shape — every prose-kind writer stays on this. */

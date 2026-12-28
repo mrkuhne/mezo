@@ -84,6 +84,7 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.companion.service.AboutMeUndoListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.CalendarTodoWatcher", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener", neutral()),
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.NightArrivedListener", neutral()),
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.EventScoringRunner", neutral()),
             // credit: grants and pays credits from counts of what was logged; never turns content into knowledge
             Map.entry("io.mrkuhne.mezo.feature.credit.service.MonthlyGrantJob", neutral()),
@@ -148,6 +149,8 @@ class LearningPauseRegistryTest {
             Map.entry("io.mrkuhne.mezo.feature.goal.engine.service.AdaptiveReviewJob", neutral()),      // weekly expenditure/diet maths from weights + food
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.ChallengeJob", neutral()),           // workout challenges from planned sets + results
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.CompanionMessageJob", neutral()),    // feed messages are a reaction shown now, kept nowhere as knowledge
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.HydrationCheckpointJob", neutral()),    // same
+            Map.entry("io.mrkuhne.mezo.feature.proactive.service.PeopleObservationJob", neutral()),    // same
             Map.entry("io.mrkuhne.mezo.feature.proactive.service.ExperimentJob", neutral()),          // proactive experiments over metric series (switched off by spec)
             Map.entry("io.mrkuhne.mezo.feature.companion.service.MesoReviewListener", neutral()),     // review of a closed mesocycle report (numbers)
             Map.entry("io.mrkuhne.mezo.feature.capacity.service.OutcomeJob", neutral()),             // move-log outcomes from scored calendar events (numbers)

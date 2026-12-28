@@ -66,14 +66,14 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
 
     /** mezo-r36n9.570 (owner, 2026-12-28): two measured functions run one model up on Claude; the rest and OpenAI stay. */
     @Test
-    void testLlmConfig_shouldRunTheDayReviewAndTheEveningCardOneModelUp_whenContextStarts() {
+    void testLlmConfig_shouldRunTheDayReviewOneModelUp_whenContextStarts() {
         assertThat(properties.llm().claude().featureModels())
             .containsEntry("day_review/narrate", "claude-sonnet-5-5")
-            .containsEntry("proactive_feed/evening", "claude-opus-5-5")
             .containsEntry("proactive_feed", "claude-sonnet-5-5")
-            .doesNotContainKeys("day_review", "meal_coach/verdict", "character/skeptic");
+            // mezo-r36n9.574: the evening message is back on the feed's own model, for its price.
+            .doesNotContainKeys("proactive_feed/evening", "day_review", "meal_coach/verdict", "character/skeptic");
         assertThat(properties.llm().openai().featureModels())
-            .doesNotContainKeys("day_review/narrate", "proactive_feed/evening");
+            .doesNotContainKeys("day_review/narrate");
     }
 
     /** mezo-r36n9.486: the bracketed "feature/operation" keys survive binding with their slash intact. */

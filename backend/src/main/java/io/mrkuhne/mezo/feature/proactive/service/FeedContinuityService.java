@@ -33,19 +33,25 @@ public class FeedContinuityService {
 
     /** {@code sameKindOnly}: the narrow advice context carries its own earlier advice and nothing else. */
     public FeedContext render(UUID userId, LocalDate date, Instant asOf, String kind, boolean sameKindOnly) {
+        // Today's own messages stand in full in the „already read” block of the three daily messages (AlreadySaid).
+        boolean daily = CompanionMessageEntity.DAILY_KINDS.contains(kind);
+        int max = daily ? properties.dailyHistoryMessages() : properties.historyMaxMessages();
+        if (max == 0) return FeedContext.EMPTY;
+        int reserved = Math.min(properties.sameKindReserved(), daily ? (max + 1) / 2 : max);
+        LocalDate until = daily ? date.minusDays(1) : date;
         var from = date.minusDays(properties.historyDays() - 1L);
-        var page = PageRequest.of(0, properties.historyMaxMessages());
-        var same = repository.findContinuity(userId, from, date, asOf, kind, true, page);
+        var page = PageRequest.of(0, max);
+        var same = repository.findContinuity(userId, from, until, asOf, kind, true, page);
         var other = sameKindOnly ? java.util.List.<CompanionMessageEntity>of()
-                : repository.findContinuity(userId, from, date, asOf, kind, false, page);
+                : repository.findContinuity(userId, from, until, asOf, kind, false, page);
         var chosen = new LinkedHashMap<UUID, CompanionMessageEntity>();
-        same.stream().limit(properties.sameKindReserved()).forEach(m -> chosen.put(m.getId(), m));
+        same.stream().limit(reserved).forEach(m -> chosen.put(m.getId(), m));
         for (var row : other) {
-            if (chosen.size() >= properties.historyMaxMessages()) break;
+            if (chosen.size() >= max) break;
             chosen.put(row.getId(), row);
         }
         for (var row : same) {
-            if (chosen.size() >= properties.historyMaxMessages()) break;
+            if (chosen.size() >= max) break;
             chosen.putIfAbsent(row.getId(), row);
         }
         if (chosen.isEmpty()) return FeedContext.EMPTY;

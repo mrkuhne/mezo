@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +31,12 @@ public class UserFanOut {
     @Transactional(readOnly = true)
     public List<AppUserEntity> activeUsers() {
         return appUserRepository.findByStatusAndOnboardedAtIsNotNull(AppUserEntity.UserStatus.ACTIVE);
+    }
+
+    /** Whether the crons serve this account; an event-born job asks it for its one user. */
+    @Transactional(readOnly = true)
+    public boolean isActive(UUID userId) {
+        return appUserRepository.existsByIdAndStatusAndOnboardedAtIsNotNull(userId, AppUserEntity.UserStatus.ACTIVE);
     }
 
     public void forEachActiveUser(String jobName, Consumer<AppUserEntity> body) {

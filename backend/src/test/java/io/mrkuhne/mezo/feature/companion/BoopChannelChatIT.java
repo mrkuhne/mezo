@@ -76,6 +76,7 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
     @Autowired private DailyMetricPopulator metricPopulator;
     @Autowired private DailyMetricRepository metrics;
     @Autowired private OwnerToday ownerToday;
+    @Autowired private io.mrkuhne.mezo.support.populator.CompanionMessagePopulator dailyMessages;
     @Autowired private MutableClock clock;
 
     @AfterEach
@@ -92,6 +93,20 @@ class BoopChannelChatIT extends AbstractIntegrationTest {
         ConversationResponse created = conversationService.create(user,
             CreateConversationRequest.builder().channel(CreateConversationRequest.ChannelEnum.BOOP).build());
         return created.getId();
+    }
+
+    /** mezo-r36n9.574: „Beszéljük meg” on a message opens a conversation that knows what the message says. */
+    @Test
+    void boopChannelKnowsAtlassOwnMessages_whenHeOpensOne() {
+        UUID user = databasePopulator.populateUser("boop-chat-daily@test.local");
+        dailyMessages.createMessage(user, ownerToday.today(), "midday", "A délutánod", java.util.List.of("UZENET_SZOVEG"));
+        dailyMessages.createMessage(user, ownerToday.today().minusDays(1), "evening", "Este", java.util.List.of("TEGNAPI_SZOVEG"));
+        dailyMessages.createMessage(user, ownerToday.today(), "advice", "Tanács", java.util.List.of("MAS_KARTYA"));
+
+        MessageResponse answer = chatService.sendMessage(user, boopConversation(user), request("Miért írtad ezt?"));
+
+        assertThat(answer.getContent()).contains("[Az üzeneteid neki", "A délutánod: UZENET_SZOVEG", "TEGNAPI_SZOVEG")
+            .doesNotContain("MAS_KARTYA");
     }
 
     @Test
