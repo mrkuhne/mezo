@@ -1108,11 +1108,6 @@ mezo:
           # mezo-r36n9.570 (owner, 2026-12-28): one model up where it paid on held-out cases, facts 4.50 -> 4.87 and
           # 3.55 -> 4.10, about 2 USD a month together (full-measure/below4.md). Not the meal tip and the skeptic.
           "[day_review/narrate]": claude-sonnet-5-5
-          "[proactive_feed/evening]": claude-opus-5-5
-          # mezo-r36n9.574: with Opus in the evening, these two keep the three daily messages near the agreed
-          # 2.5 USD a month; on Sonnet the three cost about 5.
-          "[proactive_feed/morning]": claude-haiku-5-5
-          "[proactive_feed/midday]": claude-haiku-5-5
         call-kind-models: {}
         # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
         # claude-compare/chat-deep-tuning/). The shared chat voice was tuned on OpenAI models; Claude follows its
@@ -1580,6 +1575,11 @@ mezo:
             "[character/monthly]": low
             "[companion_chat/follow_ups]": low
             "[companion_chat/council_attribution]": low
+            # mezo-r36n9.574: the three daily messages stay near the agreed 2.5 USD a month on Sonnet with less
+            # thinking; Haiku asked for logs and mixed up the days in a replay, Opus in the evening is 0.7 more.
+            "[proactive_feed/morning]": low
+            "[proactive_feed/midday]": low
+            "[proactive_feed/evening]": low
             "[second_look]": low   # reads a finished text against its input (mezo-r36n9.573)
         request-timeouts:
           "[second_look]": 45s
@@ -3511,6 +3511,7 @@ mezo:
     contextual-feed:
       history-days: 14 # Inclusive calendar-day window.
       history-max-messages: 12 # Total selected prior messages.
+      daily-history-messages: 4 # For each of the three daily messages; today's own come on top.
       same-kind-reserved: 6 # Preserve longitudinal continuity for this event kind.
       history-max-chars: 8000 # Entire history block, including source labels.
       message-max-chars: 800 # Maximum body excerpt; full source remains readable.

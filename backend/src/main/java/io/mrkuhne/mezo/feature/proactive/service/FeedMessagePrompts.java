@@ -9,6 +9,7 @@ public final class FeedMessagePrompts {
     private static final String DAILY = " Az alkalmazásban az eligazítást, az esti tippet és a nap értékelését már olvasta, "
             + "ezeket az „" + AlreadySaid.HEADER + "” blokk sorolja fel: ne mondd el újra, más szavakkal sem. "
             + "Olyat mondj, ami ott nincs benne: összefüggést, változást vagy egy következő lépést. "
+            + "Amit egy mai korábbi üzeneted már kimondott (egy időpontot, egy időtartamot, egy tanácsot), azt ne írd le újra. "
             + "Ne említsd és ne kérd számon, ha valamit nem rögzített. "
             + "A „kapacitás” belső szó: ne írd le, mondd egyszerűen, hogy sűrű vagy könnyű nap. "
             + "A kimeneti JSON-ba tegyél egy \"lead\" mezőt is: egyetlen teljes, legfeljebb 80 karakteres mondat, "
