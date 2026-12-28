@@ -41,14 +41,14 @@ public struct DayMessages: Equatable, Sendable {
     /// What the lead card carries: the day's latest message; nil = none yet, the brief's own sentence stays.
     public func lead(on date: String) -> DayMessage? { messages(on: date).last }
 
-    /// The nearest earlier day that has a message: the way back never stops on an empty day, only on the one the sheet
-    /// was `opened` on.
-    public func day(before date: String, opened: String? = nil) -> String? { stops(opened).filter { $0 < date }.max() }
+    /// The nearest earlier day that has a message: the way back never stops on an empty day. `also`: the days
+    /// that have something else to read (the opening day, a day with a review).
+    public func day(before date: String, also: Set<String> = []) -> String? { stops(also).filter { $0 < date }.max() }
 
     /// The nearest later stop; the way forward always ends on today.
-    public func day(after date: String, today: String, opened: String? = nil) -> String? {
-        stops(opened).filter { $0 > date && $0 <= today }.min() ?? (date < today ? today : nil)
+    public func day(after date: String, today: String, also: Set<String> = []) -> String? {
+        stops(also).filter { $0 > date && $0 <= today }.min() ?? (date < today ? today : nil)
     }
 
-    private func stops(_ opened: String?) -> Set<String> { Set(byDay.keys).union(opened.map { [$0] } ?? []) }
+    private func stops(_ also: Set<String>) -> Set<String> { also.union(byDay.keys) }
 }

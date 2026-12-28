@@ -24,34 +24,45 @@ struct PMaUzenetSheet: View {
     let opened: String
     /// The brief's own words of the days the page knows: what stands there while a day has no message.
     let briefs: [DayMessage]
+    /// The reviews of finished days: a past day opens on its own, the messages stand beside it.
+    let reviews: DayReviewStore?
     /// `YYYY-MM-DD`, the live day.
     let today: String
     let onChat: () -> Void
+    /// The whole day's review is open instead of one part's message.
+    @State private var whole: Bool
     @State private var day: String
     @State private var part: DayMessage.Part?
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(messages: DayMessages, opened: String, briefs: [DayMessage], today: String, onChat: @escaping () -> Void) {
-        self.messages = messages; self.opened = opened; self.briefs = briefs; self.today = today; self.onChat = onChat
+    init(messages: DayMessages, opened: String, briefs: [DayMessage], reviews: DayReviewStore?, today: String, onChat: @escaping () -> Void) {
+        self.messages = messages; self.opened = opened; self.briefs = briefs; self.reviews = reviews; self.today = today; self.onChat = onChat
         _day = State(initialValue: opened)
+        _whole = State(initialValue: opened < today && reviews?.review(for: opened) != nil)
         // the part he opened stays: a message that arrives while he reads never takes its place
         _part = State(initialValue: messages.lead(on: opened)?.part)
         #if DEBUG
         if let p = UserDefaults.standard.string(forKey: "pMaUzenetPart").flatMap({ DayMessage.Part(rawValue: $0) }) {
-            _part = State(initialValue: p)
+            _part = State(initialValue: p); _whole = State(initialValue: false)
+        }
+        if UserDefaults.standard.string(forKey: "pMaUzenetNap") == "tegnap", let y = messages.day(before: opened) {
+            _day = State(initialValue: y); _whole = State(initialValue: true)
         }
         #endif
     }
 
     private var list: [DayMessage] { messages.messages(on: day) }
+    private var review: DayReview? { day < today ? reviews?.review(for: day) : nil }
+    /// With no message that day the review is all there is.
+    private var showsWhole: Bool { review != nil && (whole || list.isEmpty) }
     private var shown: DayMessage? { list.first { $0.part == part } ?? list.last ?? briefs.first { $0.date == day } }
 
     var body: some View {
         VStack(spacing: 0) {
             // the day and the close stay in reach however long the text is
             HStack(spacing: 8) {
-                if messages.isEmpty { PCAtlasMark(size: 30) } else { dayStepper }
+                dayStepper
                 Spacer(minLength: 0)
                 PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
             }
@@ -60,33 +71,35 @@ struct PMaUzenetSheet: View {
         }
         .background { PCGround() }
         .environment(\.pcSkin, .ma)
+        // the day before is read ahead, so a step back opens on its review at once
+        .task(id: day) {
+            await reviews?.load(day)
+            if let b = calendarDay(before: day) { await reviews?.load(b) }
+        }
     }
 
     private var text: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if let shown {
+                if showsWhole, let review {
+                    wholeDay(review)
+                } else if let shown {
                     PCSceneCard(hue: .recovery, scene: shown.part.scene, object: shown.part.object, fallback: shown.part.fallback,
                                 height: 168, zoom: 1.2) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(shown.title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
                                 .fixedSize(horizontal: false, vertical: true)
                             // a day's only message has no tray to say when it was written
-                            if list.count == 1 { Text(shown.part.word).font(PCFont.body).foregroundStyle(PC.ink2) }
+                            if list.count == 1, review == nil { Text(shown.part.word).font(PCFont.body).foregroundStyle(PC.ink2) }
                         }
                         .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                     }
-                    if list.count > 1 { parts(shown.part) }
+                    if list.count > 1 || (review != nil && !list.isEmpty) { parts(shown.part) }
                     ForEach(Array(shown.body.enumerated()), id: \.offset) { _, t in
                         Text(t).font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
                     }
                     if shown.body.isEmpty { waitingLine }
-                    HStack {
-                        Spacer(minLength: 0)
-                        PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", filled: true, size: 56,
-                                      action: onChat)
-                    }
-                    .padding(.top, 4)
+                    chatDoor
                 } else {
                     waitingLine
                 }
@@ -97,6 +110,35 @@ struct PMaUzenetSheet: View {
         .id(day)   // another day starts at its top
     }
 
+    /// The review of a finished day: its marks, what went well, the one thing for the day after.
+    @ViewBuilder private func wholeDay(_ review: DayReview) -> some View {
+        PCSceneCard(hue: .recovery, scene: "este", object: "pc-obj-tegnap", fallback: "sunset.fill", height: 168, zoom: 1.2) {
+            Text("Így telt a napod").font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+        }
+        if !list.isEmpty { parts(nil) }
+        PNapErtekelesMarks(chips: review.chips)
+        Text(review.good).font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel("\(PNapErtekelesText.goodLabel(review)). \(review.good)")
+        if let next = review.next {
+            PNapErtekelesNext(label: day == calendarDay(before: today) ? "Ma erre figyelj" : "Másnap erre figyelj", text: next)
+        }
+        chatDoor
+    }
+
+    private var chatDoor: some View {
+        HStack {
+            Spacer(minLength: 0)
+            PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", filled: true, size: 56, action: onChat)
+        }
+        .padding(.top, 4)
+    }
+
+    private func calendarDay(before d: String) -> String? {
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        return f.date(from: d).flatMap { f.calendar.date(byAdding: .day, value: -1, to: $0) }.map(f.string(from:))
+    }
+
     private var waitingLine: some View {
         Text("Még gyűjtöm a mai képet.").font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
     }
@@ -104,7 +146,8 @@ struct PMaUzenetSheet: View {
     // MARK: - ‹ day ›
 
     private var dayStepper: some View {
-        let before = messages.day(before: day, opened: opened), after = messages.day(after: day, today: today, opened: opened)
+        let also = Set(reviews?.reviews.keys.map { $0 } ?? []).union([opened])
+        let before = messages.day(before: day, also: also), after = messages.day(after: day, today: today, also: also)
         return HStack(spacing: 6) {
             PCRoundButton("chevron.left", label: "Korábbi nap üzenetei", size: 40) { go(before) }
                 .disabled(before == nil).opacity(before == nil ? 0.35 : 1)
@@ -120,36 +163,45 @@ struct PMaUzenetSheet: View {
     private func go(_ to: String?) {
         guard let to else { return }
         part = messages.lead(on: to)?.part
+        whole = to < today && reviews?.review(for: to) != nil
         day = to
     }
 
-    /// „Ma", then the short date („Tegnap" is the card's own door, to the review)
+    /// „Ma", „Tegnap", then the short date.
     static func dayWord(_ day: String, today: String) -> String {
         let label = NaploDate.label(day, today: today, calendar: .current)
         if label.hasPrefix("Ma · ") { return "Ma" }
+        if label.hasPrefix("Tegnap · ") { return "Tegnap" }
         return label.components(separatedBy: " · ").last ?? label
     }
 
     // MARK: - Reggel · Délben · Este
 
-    private func parts(_ on: DayMessage.Part) -> some View {
-        let layout = typeSize >= .accessibility3 ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
-        return layout { ForEach(list) { m in key(m.part, on: m.part == on) } }
+    /// `on` nil = the whole day's review is open.
+    private func parts(_ on: DayMessage.Part?) -> some View {
+        // a finished day can have four keys, which need the width sooner
+        let layout = typeSize >= (review == nil ? .accessibility3 : .accessibility1) ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 4))
+        return layout {
+            if review != nil { key("Egész nap", label: "Az egész nap értékelése", on: on == nil) { whole = true } }
+            ForEach(list) { m in
+                key(m.part.word, label: "\(m.part.word) írt üzenet", on: m.part == on) { part = m.part; whole = false }
+            }
+        }
             .padding(5)
             .background { PCRaised(radius: 25) }
             .sensoryFeedback(.selection, trigger: on)
     }
 
-    private func key(_ p: DayMessage.Part, on: Bool) -> some View {
-        Button { part = p } label: {
-            Text(p.word).font(.system(.subheadline, design: .rounded).weight(.semibold))
+    private func key(_ word: String, label: String, on: Bool, pick: @escaping () -> Void) -> some View {
+        Button(action: pick) {
+            Text(word).font(.system(.subheadline, design: .rounded).weight(.semibold))
                 .foregroundStyle(on ? PCHue.recovery.text : PC.ink2).lineLimit(1).minimumScaleFactor(0.75)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background { if on { PCPressed(radius: 20, tint: .recovery) } }
                 .contentShape(Capsule())
         }
         .buttonStyle(PCPress(tick: false))
-        .accessibilityLabel("\(p.word) írt üzenet")
+        .accessibilityLabel(label)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -168,6 +220,8 @@ enum PMaUzenetPreview {
             DayMessage(date: back(1), part: .morning, title: "Pihenőnap, nyugodt kezdés", body: [
                 "Ma nincs edzés a tervedben, és hét órát aludtál. Nincs mit behoznod, a nap mehet a saját tempójában.",
                 "Ha délután lesz fél órád, egy séta jól jön a holnapi edzés előtt."]),
+            DayMessage(date: back(1), part: .midday, title: "Csendes délelőtt, jó ebéd", body: [
+                "Az ebéded időben megvolt, és a délelőtt nyugodt maradt. A sétára négy után lesz a legtöbb időd."]),
             DayMessage(date: back(1), part: .evening, title: "Séta a hidegben, korai este", body: [
                 "Lett a sétából 45 perc, pedig reggel még csak talán volt. Estére azt írtad, hogy ellazultál.",
                 "Holnap váll- és hátedzés jön. Mi segítene ma, hogy fél tizenegykor már ágyban legyél?"]),

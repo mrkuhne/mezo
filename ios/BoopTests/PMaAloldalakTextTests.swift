@@ -25,14 +25,6 @@ import BoopCore
         #expect(regen.count >= 3)
     }
 
-    @Test func theReviewHeadSaysTheDayOnce() {
-        let y = PNapErtekelesText.head("Tegnap · péntek · dec. 18.")
-        #expect(y.title == "Atlas a tegnapodról")
-        #expect(y.eyebrow == "péntek · dec. 18.")
-        let older = PNapErtekelesText.head("szerda · dec. 16.")
-        #expect(older.eyebrow == "szerda · dec. 16.")
-    }
-
     @Test func theFirstTextKeepsItsOldLabelForVoiceOver() {
         let both = DayReview(DayReviewWire(date: "2026-12-18", state: "scored", narrative: ["Megvolt az edzés.", "Feküdj le időben."]))!
         #expect(PNapErtekelesText.goodLabel(both) == "Ami jól ment")
