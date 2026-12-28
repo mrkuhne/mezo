@@ -16,7 +16,7 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 > - **Days are named:** `FeedDays` puts weekday and „ma/tegnap" on the feed header and every dated row.
 > - **Verdicts in code:** `FeedEvidenceAssembler` compares last night with yesterday and the window, and sizes the latest one-day weight change against the usual swing.
 > - **Contextual feed:** today's journal entries (at most 3, behind the sensitivity gate) join the context. The **advice** card gets a narrow context instead: facts and suggestions, earlier advice only, the personal block, the health-category or health-marked knowledge facts (`renderHealthLimitsBlock`) the snapshot lines of its own area, and always the open recovery period. Its number guard accepts figures from anything the model read.
-> - **Weekly suggestion:** only the closed week, oldest first, with `ClosedWeekTotals` (training counts, the week's own weigh-ins, sleep and nutrition averages over logged days) and `renderStanding` instead of today's snapshot; 2–3 suggestions.
+> - **Weekly suggestion:** only the closed week, oldest first, with `ClosedWeekTotals` (training counts, every weigh-in of the week with its weekday, sleep and nutrition averages over logged days) and `renderStanding` instead of today's snapshot; 2–3 suggestions.
 > - **Logging habit block:** says late meal logging implies nothing about water, check-ins or training.
 > - All these answers are parsed with `techcore/json/ModelJson`.
 

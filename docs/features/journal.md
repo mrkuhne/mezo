@@ -14,8 +14,6 @@ related: [dayclose, day-markers, boop-ios, me, companion, ritual, _platform-data
 
 # Journal — Free-Prose Notes + Narrative Memory Embedding
 
-> **2026-12-28 — the pragmatic profile no longer reads decisions (`mezo-r36n9.573`).** `ProfileAssembler` dropped the reviewed decisions, the `DÖNTÉSI MINŐSÉG` trend and the `mezo.companion.profile.max-decisions` setting. The two `DecisionEntryRepository` finders built for it (§4) have no companion reader now. See [`companion.md`](companion.md) §4.
-
 > **2026-12-23 — reviewed after Atlas 4.2 (`mezo-r36n9.485.13`, no journal change).** Entries projected into `memory_item` can get a sensitivity and a topic label there; the entry itself is not touched.
 
 > **2026-12-12 — An entry from the chat (`mezo-r36n9.417`).** `JournalService.restore` brings a deleted entry back for the card undo; `findEntry` lets it see a changed text or day. See [`companion.md`](companion.md) §Everyday cards.
@@ -440,8 +438,9 @@ directly (§5, [`_platform-notifications.md`](_platform-notifications.md) §4), 
 (`mezo-b3pp.17`)** — `findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(
 UUID, Limit)`: reviewed decisions (`reviewedAt != null`) newest-review-first, caller-capped via
 Spring Data `Limit` rather than a `Pageable`/manual `LIMIT` (no need for a total count or further
-pages — the caller decides the cap up front). It was built for the W4.3 pragmatic-profile synthesis,
-which stopped reading decisions with `mezo-r36n9.573`.
+pages — the caller decides the cap up front). This is a companion read, not a journal one: the
+W4.3 pragmatic-profile synthesis (`companion/profile/service/ProfileAssembler.rebuild`) reads
+reviewed decision text + outcome rating as one of its inputs directly off this repository (§5).
 **A fifth finder, added W5.3 (`mezo-b3pp.20`)** —
 `findByCreatedByAndReviewedAtGreaterThanEqualAndReviewedAtLessThanAndOutcomeRatingIsNotNullAndDeletedFalse(
 UUID, Instant from, Instant to)`: reviewed decisions inside a **half-open** `[from, to)` instant
@@ -449,7 +448,9 @@ window. Deliberately not the entity's usual `Between` shape (inclusive at both e
 upper bound would put a decision reviewed at EXACTLY a calendar quarter's first instant into both
 that quarter's window and the previous quarter's (whose own inclusive upper bound is that same
 instant), double-counting one review into both means; found and fixed during this slice's review,
-then. Its profile reader left with `mezo-r36n9.573` (§5).
+pinned by
+`ProfileAssemblerIT.renderPayload_counts_a_decision_reviewed_at_the_exact_quarter_boundary_only_once`.
+Also a companion read, not a journal one (§5).
 
 ### Backend table — `gratitude_entry` (W1.3, `mezo-b3pp.3`)
 
@@ -607,10 +608,28 @@ mock seed (`decisionMock.ts`) covers all three states — ripening, due, reviewe
   there is no delete endpoint for decisions (§4), so there is no analogue of a racing delete to guard
   against; if a future slice ever adds decision deletion, this listener needs that guard added at
   that time.
-- **→ Companion profile: no read any more (`mezo-r36n9.573`).** Until then
-  `companion/profile/service/ProfileAssembler` read reviewed decisions and a quarter-over-quarter
-  decision-quality trend straight from `DecisionEntryRepository`. The model retold them as facts about
-  the user instead of how to talk to him, so the profile payload carries neither.
+- **→ Companion (direct repository read, wired, one-way OUT — W4.3 `mezo-b3pp.17`):** the
+  pragmatic-profile synthesis (`companion/profile/service/ProfileAssembler.rebuild`,
+  [`companion.md`](companion.md) §4) reads `DecisionEntryRepository
+  .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc` directly — reviewed
+  decisions feed the weekly profile prose alongside the W4.2 feedback rollups and active graph
+  nodes. Unlike every OTHER seam in this section, there is **no event, no listener, no port** —
+  `feature/companion` simply imports the journal repository and calls a finder, the same
+  `companion → journal` compile-time edge the two embed listeners above already establish (the
+  direction `feature_slices_are_cycle_free` allows); `feature/journal` has no knowledge of this
+  read and no dependency back. No new finder-shaped contract was needed because the read is
+  read-only and journal-internal state (`reviewedAt`, `outcomeRating`, `outcomeText`) is exactly
+  what the entity already exposes.
+  **A second, W5.3 (`mezo-b3pp.20`) read on the SAME repository, same one-way edge:** the same
+  `ProfileAssembler` now also calls the half-open-window finder above (§4) to build the
+  `DÖNTÉSI MINŐSÉG` payload section — the ANCHOR quarter's mean `outcome_rating` over reviewed
+  decisions against the previous quarter's, computed in pure code and appended to the weekly/
+  quarterly profile prose (the anchor is an explicit `ProfileAssembler.rebuild` argument: the
+  weekly job passes the quarter it is standing in, the quarterly job the one that just finished) (full mechanics, the two gates, and the cron:
+  [`companion.md`](companion.md) §4 "W5.3 quarterly deep pass"). **Honest absence carries over from
+  W4.3's own rule:** a quarter with nothing reviewed contributes no line, and with NOTHING reviewed
+  THIS quarter the whole section is omitted from the payload rather than rendering a bare `0,0/5` —
+  which would read to the model as terrible judgement, not as an absence of data.
 - **← Companion (context-snapshot read, wired, ADR 0029): the ONE place `feature/journal` needs
   something FROM the companion, kept one-way via a journal-owned port.** `DecisionService.create`
   needs the companion's rendered context-snapshot text at write time (§4's `context_snapshot`); a

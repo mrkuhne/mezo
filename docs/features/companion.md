@@ -23,7 +23,6 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Day review:** `PROMPT_VERSION = v4-boop` (every cached row regenerates). Tiles reach the model as sentences, sleep against the user's own goal (`SleepTargetPort.targetMinutes`; the score keeps the configured 7.5 h), and the prior base scores are no longer in the prompt. On Claude (`CLAUDE_PROMPT`) the rhythm dimension is left out (it is the average of earlier days and was told as this day's), the day is named and never „tegnap", no praise or cause is demanded, and highlights are 0–3.
 > - **Period summary:** week rows are labelled „november 9-i hét"; on Claude the monthly prompt states the sentence cap counted from the rows, and `dropClosingSummary` cuts an added closing sentence.
 > - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
-> - **Pragmatic profile:** reads feedback verdicts and PREFERENCE node titles only (§4).
 > - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
 
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `MeWeekService`'s workout count and `MetricSeriesService`'s `TRAINING_RPE` leave out logged walks: a walk is movement, not training. See [`train.md`](train.md) top entry.
@@ -905,6 +904,7 @@ beside their existing `knowledge_fact` block:
 | Surface | Policy | Query | Feature slug |
 |---|---|---|---|
 | `QuarterlyReviewService` | `CHARACTER_EVIDENCE` (deep) | the quarter's period-summary text | `companion_quarterly` |
+| `ProfileAssembler` | `CHARACTER_EVIDENCE` (deep) | the rollup digest + habit-node titles | `companion_profile` |
 | `LifeEventExtractionService` | `EXTRACTION` | the day's narrative | `companion_graph` |
 | `PersonExtractionService` | `EXTRACTION` | the day's narrative | `people_extraction` |
 
@@ -5608,8 +5608,8 @@ internal, driven by async event hooks and (from W2.5) a nightly reconciler.
     `active` but edge-less, and since `[Összefüggések]` renders purely from edges, contributes
     nothing to that block until something else rebuilds its edges.
   - **Residual window via the weekly profile snapshot (honest gap, out of scope).** A retracted
-    PREFERENCE node leaves `[Összefüggések]` immediately, but `ProfileAssembler` (W4.3 §
-    below) condenses active PREFERENCE titles into the `[Rólad tanultam]` block's
+    PATTERN/PREFERENCE node leaves `[Összefüggések]` immediately, but `ProfileAssembler` (W4.3 §
+    below) condenses active PATTERN/PREFERENCE titles into the `[Rólad tanultam]` block's
     `summary` only once a week — so content retracted mid-week can still be quoted inside
     `[Rólad tanultam]` until the next weekly regeneration. Self-healing (the next `rebuild` drops
     it), not fixed here.
@@ -6302,22 +6302,33 @@ worth talking to Daniel), injected into every turn as its own prompt block.
   rollup scopes for **only the currently configured feedback-learning window**
   (`FeedbackRollupRepository.findByCreatedByAndWindowDaysAndDeletedFalseOrderByScopeAsc(userId,
   feedbackLearningProperties.windowDays())` — fixed `mezo-b3pp.35`, item 3), the 👎-reason (style)
-  histogram off the `style` scope's `bySurface` map, and up to `maxGraphNodes` active PREFERENCE
-  node titles (`GraphService.listActive`, the profile node itself excluded — it must never eat its
-  own output). `renderPayload` states each scope's signal strength in code (under 3 verdicts it says
-  no pattern can be drawn) and Hungarian surface names. PATTERN nodes, reviewed decisions, the
-  decision-quality trend and the `[Hosszú távú memória]` block are **no longer fed**
-  (`mezo-r36n9.573`): the model retold them as facts about him instead of how to talk to him.
-  `anchorQuarter` is still passed by the callers but no longer shapes the payload. ONE smart-tier
+  histogram off the `style` scope's `bySurface` map, up to `maxDecisions`
+  reviewed `decision_entry` rows newest-review-first (`DecisionEntryRepository
+  .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc`), and up to
+  `maxGraphNodes` active PATTERN/PREFERENCE node titles (`GraphService.listActive`, the profile
+  node itself excluded — it must never eat its own output). **Since W5.3 (`mezo-b3pp.20`) a
+  fourth gather joined this list**: two more `DecisionEntryRepository` calls, one per quarter,
+  over the half-open `[quarterStart, quarterStart + 3 months)` window
+  (`decisionQuality`/`quarterLine`), folded into the payload as the `DÖNTÉSI MINŐSÉG` section
+  — full mechanics in the W5.3 subsection below (§4). Those two quarters are
+  `anchorQuarter` and `Quarters.previous(anchorQuarter)`: **the anchor is a required argument, not
+  derived from `LocalDate.now()`** (final-review fix F1 — the two callers legitimately want
+  different anchors, and there is no defaulting overload for a third to get wrong). Because of
+  this gather, `renderPayload` is "pure code" only in the NFR-M-4 sense — no model is consulted
+  anywhere in the arithmetic — and NOT a pure function of its arguments: it cannot be called
+  without a DB. ONE smart-tier
   `CompanionLlm.completeSmart` call, tagged `LlmCallContext("companion_profile", "assemble", null,
   null)`, prompt marker `ROLAD-TANULTAM` (`FakeCompanionLlm` dispatch key in tests).
 - **Spec interpretation (recorded explicitly, not a silent deviation):** §8.3 asks the assembler to
   distil "(+ RECOVERY-related graph nodes when W2 live)". There is **no `RECOVERY` node kind** in
   the shipped graph (kinds: `PATTERN`/`PREFERENCE`/`GOAL`/`LIFE_EVENT`/`SEASON`/`INSIGHT`/`PERSON`
   — W2.1; `PERSON` an active person's mirror in the graph, added later by `mezo-06o0.4`).
-  The reading now taken is narrower: only the stated likes and dislikes (PREFERENCE), profile node
-  excluded.
-- **Honest absence** — zero feedback signal AND zero preference nodes ⇒ no
+  The faithful reading taken here is "what the graph already knows about how he works" = the active
+  PATTERN and PREFERENCE node titles, profile node excluded. Reasoning: PATTERN/PREFERENCE are the
+  two kinds the graph promotes from repeated behavior and stated likes/dislikes — the closest thing
+  to "how he works" the shipped taxonomy has — while GOAL/LIFE_EVENT/SEASON describe WHAT is
+  happening to him, not HOW to talk to him, and INSIGHT is the profile's own kind.
+- **Honest absence** — zero feedback signal AND zero reviewed decisions AND zero graph nodes ⇒ no
   LLM call, no node write, any existing profile left untouched (`ProfileAssembler.rebuild` returns
   `Optional.empty()` before the payload is even rendered). A blank model answer is the same
   no-op — never a node overwritten with an invention.
@@ -6625,14 +6636,28 @@ compare it against.
 are separately try/caught, so a failed season pass for a user must not cost that same user their
 profile refresh, and vice versa (the `GraphMaintenanceJob` per-user-isolation idiom, one level
 deeper). **Why phase 2 runs at all is NOT that a season becomes profile input.**
-`ProfileAssembler.preferenceNodes` only ever reads ACTIVE `PREFERENCE` nodes — a freshly
-proposed `SEASON` candidate is not that kind nor ever active while it sits pending, so it
-is invisible to the profile in EVERY status. Phase 2 once kept the decision-quality trend current;
-since `mezo-r36n9.573` it only refreshes the profile.
+`ProfileAssembler.habitNodes` only ever reads ACTIVE `PATTERN`/`PREFERENCE` nodes — a freshly
+proposed `SEASON` candidate is neither of those kinds nor ever active while it sits pending, so it
+is invisible to the profile in EVERY status. Re-running the assembler right as the quarter turns
+over is what keeps the `DÖNTÉSI MINŐSÉG` trend (below) current — **and the anchor is what makes
+that true**.
 
-**The anchor quarter.** `ProfileAssembler.rebuild` still takes the anchor quarter as a required
-argument (`ProfileAssemblerJob` passes the current one, `QuarterlyReviewJob` the just-finished one).
-It fed the decision-quality trend, which is gone (below), so it no longer shapes the payload.
+**The anchor quarter (fixed in the final review, F1).** `ProfileAssembler.rebuild` takes the
+anchor quarter as a REQUIRED argument: the quarter its trend calls *"ez a negyedév"*, with
+*"előző negyedév"* always `Quarters.previous(anchor)`. `ProfileAssemblerJob` (weekly, mid-quarter)
+passes `Quarters.startOf(LocalDate.now())`; `QuarterlyReviewJob` passes the just-finished
+`quarter` it already computed for phase 1, so the quarterly profile compares the quarter that
+closed against the one before it. Before the fix, `decisionQuality` derived its own window from
+`LocalDate.now()`: at 04:00 on Jan 1 that is the four-hour-old NEW quarter, which has nothing
+reviewed in it, so the "a lone historical line is not a trend" rule dropped the ENTIRE `DÖNTÉSI
+MINŐSÉG` section and the quarterly rebuild regenerated the profile prose from strictly LESS input
+than the previous Monday's weekly run had — the user-visible *Rólad tanultam* node lost its
+decision-quality observation on precisely the one day of the year the "quarterly deep pass" was
+meant to sharpen it. No IT caught it because every IT runs mid-quarter; `ProfileAssemblerIT
+.renderPayload_windows_the_trend_on_the_anchor_quarter_not_on_todays_quarter` now seeds both
+quarters *around* the clock's quarter, so it fails on any day of the year if the window goes back
+to `now()`. **There is deliberately no no-anchor overload** — a defaulting overload is exactly how
+a future caller would re-acquire the bug by omission.
 
 **Phase 2 also honours `PROFILE_ASSEMBLER_JOB_SWITCH` (fixed in the final review, F2).**
 `mezo.techcore.cron.profile-assembler-job.enabled=false` is a documented kill switch for the
@@ -6651,8 +6676,23 @@ profile off must not silently switch the season reading off too.
 `QuarterlyReviewJobProfileSwitchOffIT` pins both halves (candidate written, no profile node; an
 archived profile still archived afterwards).
 
-**Decision-quality trend — removed (`mezo-r36n9.573`).** `ProfileAssembler` no longer computes or
-feeds a `DÖNTÉSI MINŐSÉG` section, so the anchor quarter above no longer changes the payload.
+**Decision-quality trend (`ProfileAssembler.decisionQuality`, folded into
+`ProfileAssembler.renderPayload`'s payload as a new `DÖNTÉSI MINŐSÉG` section — the LLM's
+INPUT, not the injected `[Rólad tanultam]` block, which carries only the model's output
+prose).** Pure code, no LLM anywhere in the arithmetic
+(NFR-M-4: the model gets the observation, never derives the number itself) — the ANCHOR quarter's
+mean `outcome_rating` over reviewed decisions against the previous quarter's, one line
+each: `"- ez a negyedév: 4,5/5 (2 értékelt döntés)"`. The Hungarian labels are relative to the
+anchor, never to the wall clock (see "The anchor quarter" above). **Honest absence, both halves**: a quarter
+with nothing reviewed contributes no line at all, and with NOTHING reviewed THIS quarter the
+WHOLE section stays out of the payload — a lone historical line is not a trend, and a bare
+`"0,0/5"` would read as terrible judgement rather than as no data. **Half-open window, fixed in
+review**: the finder is `reviewedAtGreaterThanEqual` + `reviewedAtLessThan` over
+`[quarterStart, quarterStart + 3 months)` — an earlier inclusive `BETWEEN` double-counted a
+decision reviewed at EXACTLY the boundary instant into BOTH quarters (the previous window's
+"inclusive" upper bound IS the current window's exact lower bound);
+`ProfileAssemblerIT.renderPayload_counts_a_decision_reviewed_at_the_exact_quarter_boundary_only_once`
+pins the fix.
 
 **The L2 inbox is shared — no new endpoint.** SEASON candidates surface in the SAME
 `GET /api/companion/graph/node/candidate` list W2.3's LIFE_EVENT candidates already use, and are
@@ -7335,8 +7375,10 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   is applied at STORE time to the prose alone (no header there), so the stored summary can be
   marginally longer than what a turn actually renders — Tudástár may show a little more than the
   model was given, never less.
+- `mezo.companion.profile.max-decisions` = **10** (`@Min(0) @Max(100)`) — how many reviewed
+  decisions (newest-review-first) enter the synthesis payload.
 - `mezo.companion.profile.max-graph-nodes` = **12** (`@Min(0) @Max(100)`) — how many active
-  PREFERENCE node titles enter the synthesis payload.
+  PATTERN/PREFERENCE node titles enter the synthesis payload.
 - `mezo.companion.interventions` (`@NotNull List<@Valid Intervention>`) — W5.2 (bd `mezo-b3pp.19`)
   the intervention library, one `{key, flag, channel, textHu, cooldownHours, quietHoursExempt}`
   entry per config-text card `InterventionService` can select; **ships with 6 entries** covering
@@ -9069,10 +9111,22 @@ delivery-chain note above) — these tests run against `FakeCompanionLlm`, never
   `ProfileAssemblerJob` bean asserted in the first test is not setup but the mechanism itself
   (bean presence IS the switch). Both tests seed the same reviewed decision `QuarterlyReviewJobIT`
   uses to OPEN the assembler's honest-absence gate, so the missing profile can only be the switch.
-- **`ProfileAssemblerIT`** — the singleton profile node (write, re-run, revival, hand-archive), no
-  signal means no LLM call, the token cap, the fake-LLM marker, real rollup lines in the payload,
-  `the_payload_states_the_signal_strength_and_carries_only_preferences`, the configured rollup
-  window only, and each verdict counted once.
+- **`profile/service/ProfileAssemblerIT`, extended** —
+  `renderPayload_compares_this_quarter_against_the_previous_one_when_both_have_reviewed_decisions`
+  (two ratings this quarter, mean 4.5, against one last quarter, 2.0 — the arithmetic AND the
+  quarter windowing are both genuinely per-quarter);
+  `renderPayload_omits_the_previous_quarter_line_when_it_has_no_reviewed_decisions` and
+  `renderPayload_omits_the_whole_section_when_nothing_is_reviewed_this_quarter` (both halves of
+  honest absence); **`renderPayload_counts_a_decision_reviewed_at_the_exact_quarter_boundary_only_once`**
+  — the review-fix regression guard: a decision reviewed at the EXACT quarter-start instant used
+  to double-count under an inclusive `BETWEEN`; this pins it counting once, in the current
+  quarter's line only. **`renderPayload_windows_the_trend_on_the_anchor_quarter_not_on_todays_quarter`**
+  (final-review fix F1) — everything is seeded in the ANCHOR quarter and the one before it, i.e.
+  nothing in the quarter the clock is standing in, so the old `LocalDate.now()`-derived window
+  would omit the whole `DÖNTÉSI MINŐSÉG` section on ANY day of the year, not just on a quarter
+  boundary; the assertion is that "ez a negyedév" names the anchor and "előző negyedév" the one
+  before it. The class's other tests pass the current quarter through a `currentQuarter()` helper,
+  so they keep pinning exactly what they pinned before the anchor became explicit.
 - **`tools/MemoryToolsRenderIT`, extended** — `testComparePeriods_shouldRenderBothQuarters_whenRungsExist`
   (a quarter really is assembled from ALL its month rungs, not just the one `Quarters.parse`
   itself would resolve to);
@@ -9946,13 +10000,13 @@ failed statement inside the turn's transaction needs a hand-taken JDBC savepoint
 **W5.3 quarterly deep pass decisions + gotchas (`mezo-b3pp.20`, spec §9.3):**
 
 - **A SEASON node is never profile input, in ANY status — not "not yet," never.**
-  `ProfileAssembler.preferenceNodes` filters strictly to ACTIVE `PREFERENCE` nodes; a `SEASON`
-  is not that kind, so a fresh candidate, an accepted active one, or a rejected
+  `ProfileAssembler.habitNodes` filters strictly to ACTIVE `PATTERN`/`PREFERENCE` nodes; a `SEASON`
+  is neither of those kinds, so a fresh candidate, an accepted active one, or a rejected
   soft-deleted one are all equally invisible to the profile synthesis. This is easy to misread
   from `QuarterlyReviewJob`'s own two-phase shape: phase 2 (`ProfileAssembler.rebuild`) runs
   right after phase 1 (the season proposal), which looks like "the season feeds the profile." It
   doesn't — phase 2 runs there because that is the moment the newly finished quarter becomes the
-  right time to refresh the profile, a purely
+  right ANCHOR for `DÖNTÉSI MINŐSÉG`'s quarter-over-quarter comparison (§4 above), a purely
   date-driven trigger that would fire identically even if phase 1 proposed zero candidates every
   single quarter.
 - **`compare_periods` deliberately excludes `feedback_rollup`, resolving an ambiguity in spec
@@ -10354,9 +10408,9 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - **FE side** (documented in [`insights.md` §10](insights.md)): `frontend/src/data/feedback/` (`feedbackTypes`/`feedbackApi`/`feedbackMock`/`feedbackHooks`, exported through the `@/data/hooks` barrel) + `frontend/src/features/insights/components/FeedbackChips.tsx`.
 
 **Backend — pragmatic profile (W4.3, `mezo-b3pp.17` — §4/§5, spec §8.3)**
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/config/ProfileProperties.java` — the three `mezo.companion.profile.*` knobs (`cron`, `renderMaxTokens`, `maxGraphNodes`), a feature-scoped record (`@ConfigurationPropertiesScan`) rather than another `CompanionProperties` nested component — the `FeedbackLearningProperties` precedent.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/config/ProfileProperties.java` — the four `mezo.companion.profile.*` knobs (`cron`, `renderMaxTokens`, `maxDecisions`, `maxGraphNodes`), a feature-scoped record (`@ConfigurationPropertiesScan`) rather than another `CompanionProperties` nested component — the `FeedbackLearningProperties` precedent.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/entity/ProfileMetaEnvelope.java` — the profile node's typed `meta.profile` payload (`generatedAt`/`feedbackSignals`/`reviewedDecisions`/`graphNodes`), hand-rolled under its own `META_KEY` (the `GraphProposedEdge` idiom).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/service/ProfileAssembler.java` — `rebuild(userId)`: pure-code gather (feedback rollups, style histogram, active PREFERENCE titles) → ONE smart-tier `completeSmart` call → `GraphService.upsertNode` into the singleton `(kind=INSIGHT, source_kind='profile', source_id=userId)` row, explicitly re-activated after the upsert. Honest absence: no signal ⇒ `Optional.empty()`, no LLM call, no write.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/service/ProfileAssembler.java` — `rebuild(userId)`: pure-code gather (feedback rollups, style histogram, reviewed decisions, active PATTERN/PREFERENCE titles) → ONE smart-tier `completeSmart` call → `GraphService.upsertNode` into the singleton `(kind=INSIGHT, source_kind='profile', source_id=userId)` row, explicitly re-activated after the upsert. Honest absence: no signal ⇒ `Optional.empty()`, no LLM call, no write.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/service/ProfileAssemblerJob.java` — the weekly sweep (Monday 03:45, after the 03:10 rollups and 03:30 consolidation rung), per-user try/catch, `PROFILE_ASSEMBLER_JOB_SWITCH`-gated. Calls `ProfileAssembler.rebuild(userId, Quarters.startOf(LocalDate.now()))` — the same method W5.3 (`mezo-b3pp.20`) reuses after the quarterly pass with a DIFFERENT anchor, and the bean whose presence W5.3 reads as this switch (§4).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/service/ProfilePromptAssembler.java` — the `[Rólad tanultam]` block: `render(userId)` reads the ACTIVE node, caps it again at render time, never throws (IDENT-3), `""` when the bean is absent or nothing is stored.
 - `backend/src/main/java/io/mrkuhne/mezo/techcore/configuration/FeaturesConfiguration.java` — `PROFILE_ASSEMBLER_JOB_SWITCH` (`mezo.techcore.cron.profile-assembler-job.enabled`).
@@ -10427,6 +10481,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/quarterly/service/QuarterlyReviewService.java` — `runFor(userId, quarterStart)`: the two spend gates, the season-over-season smart-tier call, and the self-injected-proxy `persistCandidates` transaction (§4 above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/quarterly/service/QuarterlyReviewJob.java` — the cron: per-user AND per-phase try/catch around `QuarterlyReviewService.runFor` then `ProfileAssembler.rebuild(userId, quarter)` — the just-finished quarter as the trend anchor, and phase 2 skipped entirely when `ObjectProvider<ProfileAssemblerJob>` resolves to nothing (§4 above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/graph/repository/GraphNodeRepository.java` — `countQuarterlyNodesOnQuarter`, the native per-quarter idempotence probe (the `countExtractorNodesOnDay` idiom one rung up; §4/§9).
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/profile/service/ProfileAssembler.java` — `decisionQuality`/`quarterLine`, the `DÖNTÉSI MINŐSÉG` payload section (§4/§9 above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/tools/MemoryTools.java` — `comparePeriods`, alongside the existing `findSimilarPastDays` (not a new file — the tool joins the existing V2.3 recall bean; §4 above).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — the `[Eszköz-útmutató]` routing hint's new `compare_periods` row (§4 above).
 - `backend/src/main/java/io/mrkuhne/mezo/techcore/configuration/FeaturesConfiguration.java` — `QUARTERLY_REVIEW_JOB_SWITCH` (`mezo.techcore.cron.quarterly-review-job.enabled`).

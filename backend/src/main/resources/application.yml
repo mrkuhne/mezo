@@ -1305,9 +1305,11 @@ mezo:
             a múlt: a szövegből és a csoportokból is hagyd ki. Például a „Hegedül” és a „Hegedű helyett csellóra
             váltott” tényből ennyi marad: „Csellózol.”
           "[companion_profile/assemble]": >-
-            A bekezdés minden mondata a beszélgetés módjáról szóljon. Az "AMIT A BESZÉLGETÉSRŐL MONDOTT" soraiból vedd
-            át, ami erről szól, a többit hagyd ki. Ahol a jel kevés („nem vonható le minta”, egyetlen eset), azt hagyd
-            ki, vagy mondd meg, hogy eddig ennyi látszott. Ha csak ennyi a jel, két mondat is elég.
+            Az "AMIT A GRÁF TUD RÓLA" rész csak háttér: segít megérteni a jeleket, de a bekezdésbe ne meséld vissza,
+            mert a társ ezeket amúgy is látja. A bekezdés minden mondata a beszélgetés módjáról szóljon. Amit egyetlen
+            visszajelzés vagy értékelt döntés mutat, azt vagy hagyd ki, vagy mondd meg, hogy eddig egyszer látszott.
+            Például: "Egyszer a rövid reggeli emlékeztetőt fogadta jól, ez még kevés a mintához." Ha csak ennyi a jel,
+            két mondat is elég.
           "[companion_recall/query_rewrite]": >-
             A keresés a felhasználó saját emlékei és naplója között történik, nem az interneten. Ezért az ő kérdését
             tartsd meg, a saját szemszögéből és ragozásával, és csak az utaló szavakat ("az", "ő", "róla") cseréld
@@ -2581,9 +2583,11 @@ mezo:
         quiet-hours-exempt: false
     # W4.3 (mezo-b3pp.17): the pragmatic profile — "hogyan érdemes Daniellel beszélni"
     profile:
-      # Monday 03:45 — after the 03:10 feedback rollups, this job's input.
+      # Monday 03:45 — after the 03:10 feedback rollups and the 03:30 weekly consolidation rung,
+      # both of which are this job's inputs.
       cron: "0 45 3 * * MON"
       render-max-tokens: 400
+      max-decisions: 10
       max-graph-nodes: 12
     # W5.3 (mezo-b3pp.20, spec §9.3): the quarterly deep pass — season-over-season comparison.
     quarterly:
