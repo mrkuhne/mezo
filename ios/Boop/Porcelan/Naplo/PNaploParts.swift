@@ -593,7 +593,7 @@ struct PNaploJournalSheet: View {
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
             .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
-            .background(skin.ground.opacity(0.92))
+            .background { PCFootFloor() }
         }
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {

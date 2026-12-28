@@ -27,8 +27,8 @@ public enum PC {
 
     // ink
     public static let ink = pair(0x1B2A3A, 0xEAF0F6)
-    public static let ink2 = PCGlass.cards ? pair(0x3F4D5D, 0xC6D1DC) : pair(0x4B5A6B, 0xA9B7C6)
-    public static let ink3 = PCGlass.cards ? pair(0x4C5968, 0xB4C0CD) : pair(0x5E6C7C, 0x8C9AAB)
+    public static let ink2 = PCGlass.cards ? pair(0x3F4D5D, 0xD0DAE4) : pair(0x4B5A6B, 0xA9B7C6)
+    public static let ink3 = PCGlass.cards ? pair(0x4C5968, 0xC1CBD7) : pair(0x5E6C7C, 0x8C9AAB)
 
     // the one action colour
     public static let action = pair(0x0B857F, 0x2CC5B6)

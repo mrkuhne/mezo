@@ -46,7 +46,7 @@ public struct PCSheetPage<Content: View, Foot: View>: View {
             if Foot.self != EmptyView.self {
                 foot
                     .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
-                    .background(skin.ground.opacity(0.92))
+                    .background { PCFootFloor() }
             }
         }
     }

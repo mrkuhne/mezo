@@ -559,12 +559,10 @@ private struct PCNavBarBody: View, Animatable {
                 .foregroundStyle(PC.onAction)
                 .frame(width: height, height: height)
                 .background {
-                    if PCGlass.floats { PCGlassFloat(radius: height / 2, tint: PC.action.opacity(0.85)) } else {
                     Circle().fill(LinearGradient(colors: [PC.actionGlow, PC.action], startPoint: .top, endPoint: .bottom))
                         .overlay(Circle().strokeBorder(LinearGradient(colors: [.white.opacity(0.5), .white.opacity(0)],
                                                                       startPoint: .top, endPoint: .center), lineWidth: 1))
                         .shadow(color: PC.action.opacity(0.36), radius: 12, x: 0, y: 7)
-                    }
                 }
                 .contentShape(Circle())
         }

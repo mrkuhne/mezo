@@ -43,6 +43,7 @@ struct PChatTopBar: View {
                 .disabled(newDisabled).opacity(newDisabled ? 0.4 : 1)
             if onBack != nil { Color.clear.frame(width: 44, height: 44).accessibilityHidden(true) }
         }
+        .environment(\.pcGlassFloat, true)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
         .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 14)
         // the conversation fades out under the head instead of running into its buttons

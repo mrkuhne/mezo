@@ -60,7 +60,7 @@ struct PMealStepPage<Content: View, Foot: View>: View {
             if Foot.self != EmptyView.self {
                 foot
                     .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 12)
-                    .background(skin.ground.opacity(0.92))
+                    .background { PCFootFloor() }
             }
         }
     }
@@ -188,7 +188,7 @@ struct PMealMacroTiles: View {
         .fixedSize(horizontal: !big && macro == .kcal, vertical: false)
         .background {
             let shape = RoundedRectangle(cornerRadius: big ? 18 : 12, style: .continuous)
-            if big || onLead { shape.fill(PC.ground) }
+            if big || onLead { shape.fill(PCGlass.mode >= 2 ? PCGlass.chip : PC.ground) }
             shape.fill(hue.soft)
         }
     }
