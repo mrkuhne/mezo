@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.ConversationProperties;
 import io.mrkuhne.mezo.feature.companion.config.PersonalRecordProperties;
@@ -40,6 +41,7 @@ public class PersonalRecordService {
     private final ObjectMapper json;
     private final SensitivityQuery sensitivity;
     private final CurrentFactRule currentFactRule;
+    private final MemoryFence memoryFence;
     /** Atlas 1.4 (tool-parity): the tool applies the prompt's visibility (the current rule only with current-rule on). */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
 
@@ -266,7 +268,8 @@ public class PersonalRecordService {
     }
 
     private int budget() {
-        return Math.min(conversation.resultMaxChars(), companion.turn().answerer().outcomeMaxCharsPerResult());
+        return memoryFence.room(
+                Math.min(conversation.resultMaxChars(), companion.turn().answerer().outcomeMaxCharsPerResult()));
     }
 
     private boolean blank(String text) { return text == null || text.isBlank(); }

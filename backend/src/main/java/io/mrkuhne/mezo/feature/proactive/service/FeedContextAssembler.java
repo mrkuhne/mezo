@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.service.ContextSnapshotAssembler;
@@ -38,6 +39,7 @@ public class FeedContextAssembler {
     /** COMPANION_SWITCH already gates this class, but the bean graph still resolves it lazily via
      *  a provider — the house pattern for garnish blocks (see {@code PeopleSnapshotBlock}). */
     private final ObjectProvider<KnowledgeFactService> knowledgeFacts;
+    private final MemoryFence fence;
     private final JournalEntryRepository journal;
     private final SensitivityGate gate;
 
@@ -69,9 +71,9 @@ public class FeedContextAssembler {
                         "proactive_feed", kind, null);
         var refs = new ArrayList<>(prior.refs());
         refs.addAll(recalled.refs());
-        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date)
-                + "\n" + knowledgeFactsBlock(userId) + "\n" + current + "\n" + todaysJournal(userId, date)
-                + recalled.block(),
+        return new FeedContext(evidence + "\n" + prior.text() + "\n" + fence.wrap("Személyes háttér", personal.render(userId, date))
+                + "\n" + fence.wrap("Megerősített tények", knowledgeFactsBlock(userId)) + "\n" + current + "\n"
+                + todaysJournal(userId, date) + recalled.block(),
                 prior.priorMessageIds(),
                 recalled.retrievalRunId() == null ? List.of() : List.of(recalled.retrievalRunId()), refs);
     }
@@ -98,8 +100,9 @@ public class FeedContextAssembler {
             String recovery = snapshot.renderRecovery(userId, date);
             current += recovery.isEmpty() ? "" : "\n" + recovery;
         }
-        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date) + "\n"
-                + healthLimitsBlock(userId) + current,
+        return new FeedContext(evidence + "\n" + prior.text() + "\n"
+                + fence.wrap("Személyes háttér", personal.render(userId, date)) + "\n"
+                + fenced("Egészségi korlátok", healthLimitsBlock(userId)) + current,
                 prior.priorMessageIds(), List.of(), new ArrayList<>(prior.refs()));
     }
 
@@ -124,7 +127,14 @@ public class FeedContextAssembler {
                 .filter(text -> !text.isEmpty())
                 .map(text -> "- " + SafeTruncate.truncate(text.replaceAll("\\s+", " "), properties.messageMaxChars()))
                 .collect(Collectors.joining("\n"));
-        return entries.isEmpty() ? "" : "[Mai naplóbejegyzések — ma írta, a saját szavai]\n" + entries + "\n";
+        return entries.isEmpty() ? ""
+                : fenced("Mai napló", "[Mai naplóbejegyzések — ma írta, a saját szavai]\n" + entries + "\n");
+    }
+
+    /** {@link MemoryFence#wrap} for a block that ends its own line: what follows still starts on a new one. */
+    private String fenced(String source, String block) {
+        String wrapped = fence.wrap(source, block);
+        return wrapped.isEmpty() || wrapped.endsWith("\n") ? wrapped : wrapped + "\n";
     }
 
     /**

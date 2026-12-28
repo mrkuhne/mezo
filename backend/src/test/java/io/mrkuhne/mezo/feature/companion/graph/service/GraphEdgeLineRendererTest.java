@@ -8,35 +8,24 @@ import org.junit.jupiter.api.Test;
 
 class GraphEdgeLineRendererTest {
 
-    @Test
-    void testRenderLine_shouldRenderCauseVerbEffectAndStrength() {
-        String line = GraphEdgeLineRenderer.renderLine(
-            GraphEdgeEntity.KIND_TRIGGERS, "Késői evés", "Rossz alvás", new BigDecimal("0.800"));
-
-        assertThat(line).isEqualTo("Késői evés → kiváltja → Rossz alvás · erős");
+    private static String line(String from, String to, String kind, String weight) {
+        return GraphEdgeLineRenderer.renderLine(kind, from, to, new BigDecimal(weight));
     }
 
     @Test
-    void testRenderLine_shouldSwapEndpoints_whenKindIsPrecededBy() {
-        // stored: Stressz PRECEDED_BY Költözés => Költözés happened first => it leads the line
-        String line = GraphEdgeLineRenderer.renderLine(
-            GraphEdgeEntity.KIND_PRECEDED_BY, "Stressz", "Költözés", new BigDecimal("0.800"));
-
-        assertThat(line).isEqualTo("Költözés → megelőzte → Stressz · erős");
+    void testRenderLine_shouldNameTheRelationAndItsStrength() {
+        assertThat(line("Késői evés", "Rossz alvás", GraphEdgeEntity.KIND_TRIGGERS, "0.800"))
+                .isEqualTo("Késői evés → kiváltja → Rossz alvás · erős");
+        assertThat(line("Rossz alvás", "Gyenge edzés", GraphEdgeEntity.KIND_SUPPORTS, "0.400"))
+                .isEqualTo("Rossz alvás → támogatja → Gyenge edzés · közepes");
+        assertThat(line("Esti séta", "Rossz alvás", GraphEdgeEntity.KIND_CONFLICTS, "0.100"))
+                .isEqualTo("Esti séta → ütközik vele → Rossz alvás · gyenge");
     }
 
+    /** W2.4 review fix: `from PRECEDED_BY to` means the TO-node happened FIRST, so it leads the line. */
     @Test
-    void testStrength_shouldBucketWeightIntoThreeHungarianWords() {
-        assertThat(GraphEdgeLineRenderer.strength(new BigDecimal("0.700"))).isEqualTo("erős");
-        assertThat(GraphEdgeLineRenderer.strength(new BigDecimal("0.350"))).isEqualTo("közepes");
-        assertThat(GraphEdgeLineRenderer.strength(new BigDecimal("0.100"))).isEqualTo("gyenge");
-        assertThat(GraphEdgeLineRenderer.strength(null)).isEqualTo("gyenge");
-    }
-
-    @Test
-    void testRenderLine_shouldFallBackToRawKind_whenKindUnknown() {
-        String line = GraphEdgeLineRenderer.renderLine("MADE_UP", "A", "B", new BigDecimal("0.500"));
-
-        assertThat(line).isEqualTo("A → MADE_UP → B · közepes");
+    void testRenderLine_shouldSwapEndpointsForPrecededBy_soTheLineReadsCauseFirst() {
+        assertThat(line("Stressz", "Költözés", GraphEdgeEntity.KIND_PRECEDED_BY, "0.800"))
+                .isEqualTo("Költözés → megelőzte → Stressz · erős");
     }
 }

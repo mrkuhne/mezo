@@ -71,6 +71,7 @@ public class FactMergeService {
     private final io.mrkuhne.mezo.feature.companion.repository.MemorySynthesisStateQuery synthesisState;
     private final io.mrkuhne.mezo.feature.companion.repository.FactStampQuery factStamps;
     private final io.mrkuhne.mezo.feature.companion.service.ForgetVetoVectors forgetVeto;
+    private final io.mrkuhne.mezo.feature.companion.service.FactOwnerLock ownerLock;
 
     /**
      * One weekly pass over ONE user's approved, plan-less, still-prompt-eligible facts.
@@ -114,7 +115,7 @@ public class FactMergeService {
             } else {
                 verdicts = judge.judge(userId, chunk);
             }
-            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, verdicts, blocked)) {
+            for (FactMergePlanner.Plan plan : FactMergePlanner.plan(chunk, verdicts, blocked, atlas.decisionEngine())) {
                 try {
                     if (applyInOwnTx(userId, plan, stamps)) {
                         if (plan instanceof FactMergePlanner.AutoMerge) {
@@ -222,6 +223,7 @@ public class FactMergeService {
             log.info("Fact merge proposal refused for user {} — its sentence may restate a forgotten fact", userId);
             return false;
         }
+        ownerLock.lock(userId); // after the embedding call above, before any row lock (see FactOwnerLock)
         if (!stamps.isEmpty() && !membersUnchanged(userId, plan, stamps)) {
             // Atlas 3.2 stale-input guard: the owner edited, muted, closed or forgot a member after the judge read
             // it — the verdict is about a text that no longer stands; nothing is written (and nothing is blocked:
@@ -291,7 +293,7 @@ public class FactMergeService {
                 maxReinforcedAt = loser.getLastReinforcedAt();
             }
             loser.mute(KnowledgeFactEntity.MUTED_MERGED, now);
-            loser.setSupersededBy(survivor.getId());
+            loser.replaceBy(survivor.getId());
         }
         survivor.setReinforcementCount(survivor.getReinforcementCount() + absorbedReinforcement);
         survivor.setLastReinforcedAt(maxReinforcedAt);

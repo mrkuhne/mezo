@@ -66,6 +66,8 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
     static class CountingPort implements EmbeddingPort {
         private final FakeEmbeddingAdapter fake;
         final AtomicInteger documents = new AtomicInteger();
+        /** What happens elsewhere while the provider is still working on the text (a delete, a forget, an outage). */
+        volatile Runnable meanwhile = () -> { };
 
         CountingPort(FakeEmbeddingAdapter fake) {
             this.fake = fake;
@@ -74,6 +76,7 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
         @Override
         public List<float[]> embedDocuments(List<String> texts) {
             documents.addAndGet(texts.size());
+            meanwhile.run();
             return fake.embedDocuments(texts);
         }
 
@@ -107,12 +110,16 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
     @Autowired private MemoryEmbeddingPopulator legacy;
     @Autowired private NoteEmbeddingCatchUp catchUp;
     @Autowired private CheckInPopulator checkIns;
+    @Autowired private JournalEmbeddingListener journalListener;
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService repair;
+    @Autowired private io.mrkuhne.mezo.support.populator.CharacterReplyPopulator characterReplies;
     @Autowired private CheckInRepository checkInRepository;
     @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemoryProjectionWriter projection;
 
     @BeforeEach
     void resetCounter() {
         embedding.documents.set(0);
+        embedding.meanwhile = () -> { };
     }
 
     // ── chat turn ──────────────────────────────────────────────────────────────────────────────────────────────────
@@ -456,6 +463,93 @@ class SingleStoreMemoryWriterIT extends AbstractIntegrationTest {
         } finally {
             pool.shutdownNow();
         }
+    }
+
+    // ── what goes wrong around a write (Atlas 5.3) ─────────────────────────────────────────────────────────────────
+
+    @Test
+    void testJournalListener_shouldLeaveNothingRecallable_whenTheEntryIsDeletedWhileItIsBeingEmbedded() {
+        UUID owner = users.createUser().getId();
+        JournalEntryEntity entry = journal.createEntry(owner, DAY, "Hosszú séta a tónál.", JournalEntryEntity.SOURCE_QUICKINPUT);
+        embedding.meanwhile = () -> jdbc.update("update journal_entry set is_deleted = true where id = ?", entry.getId());
+
+        journalListener.onJournalEntrySaved(new io.mrkuhne.mezo.feature.journal.service.JournalEntrySavedEvent(entry.getId()));
+
+        org.awaitility.Awaitility.await().atMost(java.time.Duration.ofSeconds(15))
+                .untilAsserted(() -> suppressed(owner, "journal_entry", entry.getId()));
+    }
+
+    @Test
+    void testProviderOutage_shouldBeHealedByTheNightlyRepair() {
+        UUID owner = users.createUser().getId();
+        JournalEntryEntity entry = journal.createEntry(owner, DAY, "Este korán lefeküdtem.", JournalEntryEntity.SOURCE_QUICKINPUT);
+        embedding.meanwhile = () -> {
+            throw new org.springframework.web.client.ResourceAccessException("provider down");
+        };
+        writer.writeJournal(entry); // the outage is logged, the save itself is not lost
+        assertThat(vectors.findAll()).filteredOn(v -> MemoryVectorEntity.STATUS_READY.equals(v.getStatus())).isEmpty();
+
+        embedding.meanwhile = () -> { };
+        repair.repair(owner, LocalDate.now(), 200);
+
+        active(owner, "journal_entry", entry.getId(), "Este korán lefeküdtem.");
+    }
+
+    @Test
+    void testForgetDuringAWrite_shouldNotStayInTheStore() {
+        UUID owner = users.createUser().getId();
+        AiMessageEntity assistant = turn(owner, "a titkos tervem a hajóút", "értem");
+        embedding.meanwhile = () -> jdbc.update("update ai_message set extraction_blocked = true where created_by = ?"
+                + " and role = 'user'", owner);
+
+        writer.embedTurnByMessageId(assistant.getId());
+        embedding.meanwhile = () -> { };
+        repair.suppressOrphans(owner, 200); // the forget's own step; it runs after the write that was in flight
+
+        suppressed(owner, "chat_turn", assistant.getId());
+        repair.repair(owner, LocalDate.now().plusDays(1), 200);
+        suppressed(owner, "chat_turn", assistant.getId());
+    }
+
+    @Test
+    void testActivityNoteAndCharacterReply_shouldBeWrittenFromTheirRealRows_andReapedWithThem() {
+        UUID owner = users.createUser().getId();
+        UUID activity = UUID.randomUUID();
+        jdbc.update("insert into activity_log (id, created_by, occurred_on, text) values (?, ?, ?, ?)",
+                activity, owner, DAY, "Két órát kertészkedtem a szomszéddal.");
+        var reply = characterReplies.savedReply(owner, characterReplies.claim(owner), "Csak hétköznap edzek.");
+        LocalDate through = LocalDate.now().plusDays(1);
+
+        repair.repair(owner, through, 200);
+
+        active(owner, "activity_note", activity, "Két órát kertészkedtem a szomszéddal.");
+        active(owner, "character_reply", reply.getId(),
+                io.mrkuhne.mezo.feature.character.service.CharacterReplyMemorySource.note(reply).text());
+        int spent = embedding.documents.get();
+        repair.repair(owner, through, 200);
+        assertThat(embedding.documents).as("an unchanged night costs nothing").hasValue(spent);
+
+        jdbc.update("update activity_log set is_deleted = true where id = ?", activity);
+        jdbc.update("update character_reply set is_deleted = true where id = ?", reply.getId());
+        repair.repair(owner, through, 200);
+        suppressed(owner, "activity_note", activity);
+        suppressed(owner, "character_reply", reply.getId());
+    }
+
+    /** The row goes by what happened to its SOURCE: this turn never had a memory item (its projection failed). */
+    @Test
+    void testNightlyRepair_shouldDropTheLegacyRowOfAForgottenTurnWithoutAMemory_andKeepALiveOne() {
+        UUID owner = users.createUser().getId();
+        AiMessageEntity kept = turn(owner, "k1", "v1");
+        AiMessageEntity forgotten = turn(owner, "titok", "értem");
+        jdbc.update("update ai_message set extraction_blocked = true where content = 'titok' and created_by = ?", owner);
+        legacy.embedding(owner, "chat_turn", kept.getId(), "régi", DAY, MemoryEmbeddingPopulator.axisVector(1));
+        legacy.embedding(owner, "chat_turn", forgotten.getId(), "titok", DAY, MemoryEmbeddingPopulator.axisVector(2));
+
+        repair.repair(owner, LocalDate.now().plusDays(1), 200);
+
+        assertThat(jdbc.queryForList("select ref_id from memory_embedding where created_by = ?", UUID.class, owner))
+                .containsExactly(kept.getId());
     }
 
     // ── helpers ────────────────────────────────────────────────────────────────────────────────────────────────────

@@ -43,6 +43,7 @@ public class FactCandidateService {
     private final OwnerToday ownerToday;
     private final FactSupersession factSupersession;
     private final CandidateReplacement candidateReplacement;
+    private final FactOwnerLock ownerLock;
     /** Atlas 3.3: keeps the wording a CORRECT / REFINE rewrites. */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
 
@@ -60,6 +61,7 @@ public class FactCandidateService {
 
     @Transactional
     public FactCandidateResponse decide(UUID userId, UUID candidateId, FactDecisionRequest request) {
+        ownerLock.lock(userId); // before the read: a second tap waits here and then finds the decision made
         LearnedFactEntity candidate = getOwned(userId, candidateId);
         if (candidate.getUserDecision() != null) {
             throw new SystemRuntimeErrorException(
@@ -177,7 +179,7 @@ public class FactCandidateService {
         Instant now = Instant.now();
         for (KnowledgeFactEntity member : liveMembers) {
             member.mute(KnowledgeFactEntity.MUTED_MERGED, now);
-            member.setSupersededBy(newFactId);
+            member.replaceBy(newFactId);
             knowledgeFactRepository.save(member);
             eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, member.getId()));
         }
@@ -255,6 +257,11 @@ public class FactCandidateService {
      */
     private static void carryLabels(LearnedFactEntity candidate, KnowledgeFactEntity target) {
         if (candidate.getValidTo() != null) {
+            if (target.getValidFrom() != null && candidate.getValidTo().isBefore(target.getValidFrom())) {
+                // the correction says it ended before the fact is said to have begun: the window moves back to that
+                // one day, as ARCHIVE does — valid_to may never precede valid_from (ck_knowledge_fact_validity)
+                target.setValidFrom(candidate.getValidTo());
+            }
             target.setValidTo(candidate.getValidTo());
         }
         if (candidate.getDuration() != null) {

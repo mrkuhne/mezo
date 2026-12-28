@@ -3,7 +3,8 @@ import Foundation
 import BoopCore
 
 /// The chat's simulator states (DEBUG, invented content): `-previewOpen chatEmpty|chatAnswer|chatAsk|chatStream|
-/// chatBroken|chatLearn|chatDrawer|chatSettings|chatMode`. No server: a scripted API and a scripted answer stream.
+/// chatBroken|chatLearn|chatLearnFail|chatDrawer|chatSettings|chatMode`. No server: a scripted API and a scripted
+/// answer stream. `chatLearnFail`: the memory notes of `chatLearn`, but no tap on them goes through.
 enum ChatPreview {
     static let today = ChatThread(id: "p-day", title: ChatStore2Title.today, daily: true, web: false, lastAt: Date())
     static let threads = [
@@ -78,23 +79,27 @@ enum ChatPreview {
     static func attributionUsed(_ used: Bool) -> Bool? { previewAttribution == "done" ? used : nil }
 
     static func api(_ open: String?) -> ChatAPI {
-        let answered = ["chatAnswer", "chatLearn", "chatDrawer", "chatSettings", "chatBroken"].contains(open ?? "")
+        let answered = ["chatAnswer", "chatLearn", "chatLearnFail", "chatDrawer", "chatSettings", "chatBroken"].contains(open ?? "")
         return ChatAPI(
             threads: { open == "chatEmpty" ? [] : threads },
             create: { title in ChatThread(id: "p-new", title: title ?? ChatStore2Title.today, daily: title == nil, web: false, lastAt: Date()) },
             messages: { id in
                 if open == "chatCards" { return id == today.id ? ChatCardPreview.messages : [] }
                 guard answered, id == today.id else { return [] }
-                return [ChatMessage(id: "p-q1", mine: true, text: question), answer]
+                var shown = answer
+                if open == "chatLearnFail" { shown.followUps = [] } // at the largest text the pills cover the notes
+                return [ChatMessage(id: "p-q1", mine: true, text: question), shown]
             },
             send: { _, _, _ in answer },
             turnMemory: { _, _ in
-                open == "chatLearn" ? TurnMemory(learned: [.init(id: "l1", text: "Anna: kedden úszik", personId: "p1")],
+                open?.hasPrefix("chatLearn") == true ? TurnMemory(learned: [.init(id: "l1", text: "Anna: kedden úszik", personId: "p1")],
                                                  proposed: [.init(id: "c1", text: "A megbeszélésekkel teli napokon gyengébb az esti edzésed."),
                                                             .init(id: "c2", text: "Kedden és csütörtökön edzel este.",
                                                                   replaces: "Hétfőn és szerdán edzel este.")])
                     : TurnMemory()
             },
+            decideCandidate: { _, _ in if open == "chatLearnFail" { throw PlanFetchError.server }; return nil },
+            undoLearned: { _ in if open == "chatLearnFail" { throw PlanFetchError.server } },
             preferences: { ChatPreferences(personality: .supportive, stepsOpen: false, followUps: true) })
             .withQuestions(["Hogyan aludtam a héten?", "Mennyire lesz nehéz a mai napom?", "Mit egyek edzés előtt?"])
             .withPreviewPhotos()

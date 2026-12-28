@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
 import io.mrkuhne.mezo.techcore.json.ModelJson;
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
+import io.mrkuhne.mezo.feature.companion.service.CurrentFactRule;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.api.dto.MeWeekDay;
@@ -127,6 +129,9 @@ public class WeeklyReviewGenerator {
             + "\"evidence\": \"mire épül\", \"owner\": \"szunya|mocor|falat|deru|mezo\"}], "
             + "\"wentWell\": \"egy rövid mondat\", \"watchOut\": \"egy rövid mondat\"}";
 
+    /** A fact highlight's label width; a longer sentence is cut there. */
+    static final int FACT_LABEL_MAX = 80;
+
     private final WeeklyReviewRepository weeklyReviewRepository;
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
@@ -151,6 +156,8 @@ public class WeeklyReviewGenerator {
     /** Memória mindenhol S8 (mezo-eq85.8): same lazy idiom as {@link #characterPromptSource} —
      *  see {@code MemoirGenerator#memoryContextBlock}'s javadoc for the rationale. */
     private final ObjectProvider<MemoryContextBlock> memoryContextBlock;
+    private final MemoryFence fence;
+    private final CurrentFactRule currentFactRule;
 
     /** mezo-eq85.8 fix round 2: this generator's own LLM-call feature/operation, used BOTH for the
      *  top-level {@code completeSmart} call in {@link #generate} AND (via {@link
@@ -307,11 +314,11 @@ public class WeeklyReviewGenerator {
         }
 
         List<KnowledgeFactEntity> facts =
-                WeeklyReviewWeekWindow.facts(knowledgeFactRepository, userId, since, until);
+                currentFacts(WeeklyReviewWeekWindow.facts(knowledgeFactRepository, userId, since, until));
         if (!facts.isEmpty()) {
             payload.append("\nÚJ TÉNYEK:\n");
             for (KnowledgeFactEntity fact : facts) {
-                String label = truncate(fact.getFactText(), 80);
+                String label = truncate(fact.getFactText(), FACT_LABEL_MAX);
                 payload.append("- ").append(label).append('\n');
                 weekFacts.append(label).append('\n');
                 candidates.add(new Highlight(Highlight.KIND_FACT, label, fact.getId()));
@@ -379,7 +386,7 @@ public class WeeklyReviewGenerator {
      *  switch off) or the dossier has nothing worth injecting. */
     private String characterBlock(UUID userId) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId, gate.proactive());
+        return source == null ? "" : fence.wrap("Karakter", source.render(userId, gate.proactive()));
     }
 
     /**
@@ -429,6 +436,12 @@ public class WeeklyReviewGenerator {
         return day.getKcal() != null || day.getSleepMin() != null
                 || (day.getCheckinCount() != null && day.getCheckinCount() > 0)
                 || (day.getWorkoutCount() != null && day.getWorkoutCount() > 0);
+    }
+
+    /** Atlas 1.1 ({@code current-rule}): a replaced, ended or muted fact is not one of the week's new facts. */
+    private List<KnowledgeFactEntity> currentFacts(List<KnowledgeFactEntity> facts) {
+        return currentFactRule.keepCurrent(facts).stream()
+                .filter(fact -> !currentFactRule.on() || fact.isIncludeInPrompt()).toList();
     }
 
     private static String truncate(String text, int maxLen) {

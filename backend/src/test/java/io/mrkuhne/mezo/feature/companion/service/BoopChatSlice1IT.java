@@ -28,13 +28,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * mezo-r36n9.18 (Boop "Az egy AI" slice 1): answer mode, suggested follow-ups, personality, threads vs the daily
  * conversation, and the neutral reaction — on the shipped conversation-first path.
  */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.conversation.enabled=true")
 class BoopChatSlice1IT extends AbstractIntegrationTest {

@@ -14,7 +14,8 @@ import org.springframework.stereotype.Component;
  * confirm (S6) and by an accepted correction candidate. The old fact stays (history is never deleted): muted with the
  * visible reason {@code superseded} (the Tudás hub's "felülírta egy újabb"), linked to its successor, and its
  * validity closed the day before the successor became true. A merge is NOT a supersession (duplicates are not
- * history): it keeps writing {@code superseded_by} + {@code merged} itself, without a validity end.
+ * history): it keeps writing {@code superseded_by} + {@code merged} itself, without a validity end. The reverse, for a
+ * released original, is {@link KnowledgeFactEntity#releaseSuccessor()}.
  */
 @Component
 @RequiredArgsConstructor
@@ -25,7 +26,7 @@ public class FactSupersession {
 
     /**
      * Supersedes {@code old} by {@code successorId}. {@code successorFrom} is the day the successor became true (null:
-     * no validity end is written). Idempotent: an already superseded fact is left exactly as it is.
+     * no validity end is written); an end the old fact already had is never moved forward. Idempotent: an already superseded fact is left exactly as it is.
      *
      * @return true when this call changed {@code old}
      */
@@ -35,25 +36,18 @@ public class FactSupersession {
             return false;
         }
         old.mute(KnowledgeFactEntity.MUTED_SUPERSEDED, Instant.now());
-        old.setSupersededBy(successorId);
+        LocalDate ownEnd = old.getValidTo();
+        old.replaceBy(successorId);
         if (successorFrom != null) {
             LocalDate end = successorFrom.minusDays(1);
+            if (ownEnd != null && ownEnd.isBefore(end)) {
+                end = ownEnd; // it had already ended on its own: being replaced later never makes it true for longer
+            }
             // a successor stated the same day as the original: the window cannot end before it began
             old.setValidTo(old.getValidFrom() != null && end.isBefore(old.getValidFrom()) ? old.getValidFrom() : end);
         }
         repository.save(old);
         eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, old.getId()));
         return true;
-    }
-
-    /**
-     * The reverse, for a released original (its successor was forgotten, or the owner re-enabled it): the validity end
-     * the supersession wrote is cleared with the link. Keyed on the link (a merge loser never got an end; a later
-     * refute or mute may have rewritten the reason), so call it BEFORE the caller clears {@code superseded_by}.
-     */
-    public static void clearSupersessionEnd(KnowledgeFactEntity fact) {
-        if (fact.getSupersededBy() != null) {
-            fact.setValidTo(null);
-        }
     }
 }

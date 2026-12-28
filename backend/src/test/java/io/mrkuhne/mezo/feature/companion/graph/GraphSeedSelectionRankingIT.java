@@ -18,8 +18,8 @@ import org.springframework.test.context.TestPropertySource;
  * mezo-b3pp.34: with {@code graph.max-seeds=1} (so the cap actually bites with only two
  * candidates), proves the rank ORDER used before truncation — a TITLE hit outranks a
  * summary-only hit, then more distinct matching tokens wins. Separate class from
- * {@link GraphSeedSelectionIT}/{@link GraphSeedSelectionCapIT} for the same
- * {@link TestPropertySource}-at-class-scope reason as {@link GraphPromptAssemblerRefsCapIT}.
+ * {@link GraphSeedSelectionIT}/{@link GraphSeedSelectionCapIT} because
+ * {@link TestPropertySource} works at class scope.
  */
 @TestPropertySource(properties = "mezo.companion.graph.max-seeds=1")
 class GraphSeedSelectionRankingIT extends AbstractIntegrationTest {

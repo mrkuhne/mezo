@@ -16,7 +16,12 @@ import org.springframework.test.context.ActiveProfiles;
 
 @ActiveProfiles("companion-fake")
 class MemorySourceRepairIT extends AbstractIntegrationTest {
+    private static final String VERSION = "gemini-embedding-001-768-v1";
+
     @Autowired private NoteEmbeddingCatchUp catchUp;
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemorySourceRepairService repair;
+    @Autowired private io.mrkuhne.mezo.support.populator.CharacterReplyPopulator characterReplies;
+    @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired private io.mrkuhne.mezo.support.populator.AiConversationPopulator conversations;
     @Autowired private io.mrkuhne.mezo.support.populator.AiMessagePopulator messages;
     @Autowired private io.mrkuhne.mezo.feature.companion.repository.AiConversationRepository conversationRepository;
@@ -65,5 +70,27 @@ class MemorySourceRepairIT extends AbstractIntegrationTest {
         assertThat(lexical.search(owner, "kajaktúra", LocalDate.now(), null, 30, null)).isEmpty();
         catchUp.run(owner, LocalDate.now());
         assertThat(lexical.search(owner, "kajaktúra", LocalDate.now(), null, 30, null)).isEmpty();
+    }
+
+    /** Atlas 5.3 (5.2b note c): a character reply is repaired like every other source, in the words it was written with. */
+    @Test
+    void testCatchUp_shouldRepairAndReapACharacterReply_andAgreeWithTheTextWrittenOnSave() {
+        var owner = users.createUser().getId();
+        var reply = characterReplies.savedReply(owner, characterReplies.claim(owner), "  Csak  kedden\n és\tpénteken edzek. ");
+        String written = io.mrkuhne.mezo.feature.character.service.CharacterReplyMemorySource.note(reply).text();
+
+        assertThat(repairQuery.changed(owner, LocalDate.now().plusDays(1), VERSION, 200)).singleElement().satisfies(source -> {
+            assertThat(source.kind()).isEqualTo("character_reply");
+            assertThat(source.content()).isEqualTo(written);
+        });
+        repair.repair(owner, LocalDate.now().plusDays(1), 200);
+        assertThat(repairQuery.changed(owner, LocalDate.now().plusDays(1), VERSION, 200)).isEmpty();
+        assertThat(items.findAll()).singleElement().satisfies(item -> assertThat(item.getState()).isEqualTo("active"));
+
+        jdbc.update("update character_reply set is_deleted = true where id = ?", reply.getId());
+        repair.repair(owner, LocalDate.now().plusDays(1), 200);
+
+        assertThat(items.findAll()).singleElement().satisfies(item -> assertThat(item.getState()).isEqualTo("suppressed"));
+        assertThat(vectors.findAll()).isEmpty();
     }
 }

@@ -16,10 +16,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 /** S8: the model may call "megjegyeztem" only what this block lists — and the block is capped. */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.conversation.enabled=true")
 class ChatMemoryBlocksIT extends AbstractIntegrationTest {

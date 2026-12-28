@@ -180,6 +180,8 @@ public class FactExtractionService {
     private final MemoryJobs memoryJobs;
     /** Atlas 2.3 (auto-learn / explicit-remember): persists a candidate the code accepted, inside the write transaction. */
     private final FactCandidateService factCandidates;
+    /** mezo-r36n9.485.26: two overlapping turns of one owner write one after the other. */
+    private final FactOwnerLock ownerLock;
 
     /**
      * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
@@ -382,6 +384,7 @@ public class FactExtractionService {
                           Map<ExtractedFact, StructuredFactGate.StructuredFact> labels,
                           Map<String, KnowledgeFactEntity> replaceable, Learning learning,
                           MemoryTurnOutcome.Tally tally) {
+        ownerLock.lock(userId); // before the gate's row lock and every read below (see FactOwnerLock)
         // S8 (mezo-d6ivw.12): the turn was forgotten while the LLM call ran — drop everything. The gate's row lock
         // belongs to this, the saving, transaction.
         if (extractionGate.isBlocked(userMessageId)) {
@@ -618,6 +621,7 @@ public class FactExtractionService {
 
         boolean anyRelearned = relearned;
         Integer persisted = transactionTemplate.execute(status -> {
+            ownerLock.lock(userId); // before the gate's row lock (see FactOwnerLock)
             // S8: the turn may have been forgotten while the model calls ran — the gate locks inside this transaction
             if (extractionGate.isBlocked(userMessageId)) {
                 log.info("Fact extraction for message {} dropped — the turn was forgotten", userMessageId);
@@ -629,12 +633,24 @@ public class FactExtractionService {
             if (!memoryJobs.firstWrite(MemoryJobs.FACT_EXTRACTION, userMessageId)) {
                 return BLOCKED;
             }
+            // an overlapping turn may have written the same sentence while this one was with the model: decided above on
+            // an older picture, it would be stored a second time
+            Set<String> bornMeanwhile = textsBornSince(userId, today, confirmed, pendingByText);
+            // … or he may have forgotten it meanwhile, somewhere else than in this conversation. Only the new ones: an
+            // older veto was judged above, with its exception for a wording he wrote back into a living fact.
+            Set<String> vetoedMeanwhile = new HashSet<>(vetoedFactTextKeys(userId));
+            vetoedMeanwhile.removeAll(vetoed);
             int written = 0;
             for (int k = 0; k < open.size(); k++) {
                 MemoryDecisionEngine.Decision d = decisions.get(k);
                 ExtractedFact fact = open.get(k).fact();
-                if (open.get(k).tombstone() != null) {
+                if (open.get(k).tombstone() != null
+                        || vetoedMeanwhile.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                     tally.dropped++; // forgotten before (word for word or paraphrased): nothing happens
+                    continue;
+                }
+                if (bornMeanwhile.contains(normalize(fact.fact()))) {
+                    tally.known++;
                     continue;
                 }
                 switch (d.action()) {
@@ -683,6 +699,23 @@ public class FactExtractionService {
             return new Outcome(0, false); // a forgotten turn hides nothing more: the forget already did
         }
         return new Outcome(persisted == null ? 0 : persisted, anyRelearned);
+    }
+
+    /** The normalized texts of current facts and open proposals that were not there when the decisions were made. */
+    private Set<String> textsBornSince(UUID userId, LocalDate today, Map<String, KnowledgeFactEntity> confirmedThen,
+                                       Map<String, UUID> pendingThen) {
+        Set<String> born = new HashSet<>();
+        confirmedByNormalizedText(userId, true, today).forEach((text, fact) -> {
+            if (CurrentFactRule.isCurrent(fact, today)) {
+                born.add(text);
+            }
+        });
+        learnedFactRepository.findByCreatedByAndUserDecisionIsNullAndDeletedFalseOrderByCreatedAtDesc(userId)
+                .forEach(c -> born.add(normalize(c.getCandidateText())));
+        born.removeAll(pendingThen.keySet());
+        born.removeIf(text -> confirmedThen.containsKey(text)
+                && CurrentFactRule.isCurrent(confirmedThen.get(text), today));
+        return born;
     }
 
     private static String textOf(MemoryDecisionEngine.Neighbour n, Map<UUID, KnowledgeFactEntity> live,

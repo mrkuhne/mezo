@@ -38,6 +38,10 @@ public class MemorySourceRepairQuery {
             from activity_log where created_by=:owner and not is_deleted and {NP_activity_log}
           union all select 'checkin_note', id, note, date
             from check_in where created_by=:owner and not is_deleted and {NP_check_in}
+          union all select 'character_reply', id,
+            'Karakter — felhasználói önbeszámoló. Téma: «' || {FLAT:source_text} || '». Válasz: ' || {FLAT:text},
+            cast(created_at at time zone 'UTC' as date)
+            from character_reply where created_by=:owner and not is_deleted and {NP_character_reply}
           union all select 'chat_turn', a.id,
             'Felhasználó: ' || coalesce((select u.content from ai_message u
               where u.created_by=:owner and u.conversation_id=a.conversation_id and not u.is_deleted
@@ -58,6 +62,9 @@ public class MemorySourceRepairQuery {
             .replace("{NP_decision_entry}", LearningPauseSql.notPaused("decision_entry", "decision_entry"))
             .replace("{NP_activity_log}", LearningPauseSql.notPaused("activity_log", "activity_log"))
             .replace("{NP_check_in}", LearningPauseSql.notPaused("check_in", "check_in"))
+            .replace("{NP_character_reply}", LearningPauseSql.notPaused("character_reply", "character_reply"))
+            .replace("{FLAT:source_text}", flat("source_text"))
+            .replace("{FLAT:text}", flat("text"))
             .replace("{NP_ritual}", "not " + LearningPauseSql.pausedOrTainted("ritual_day", "ritual_day", "ritual_day.closed_at"))
             .replace("{NP_a}", " not " + LearningPauseSql.turnPaused("a") + " ");
 
@@ -90,7 +97,7 @@ public class MemorySourceRepairQuery {
             select distinct i.source_kind as kind, i.source_id as id from memory_item i
             where i.created_by=:owner and not i.is_deleted and i.state='active'
               and i.source_kind in ('journal_entry','gratitude','decision','reflection','daily_summary',
-                'weekly_summary','monthly_summary','activity_note','checkin_note','chat_turn')
+                'weekly_summary','monthly_summary','activity_note','checkin_note','character_reply','chat_turn')
               and not exists (select 1 from live_sources s where s.kind=i.source_kind and s.id=i.source_id)
             order by kind, id limit :limit
             """;
@@ -106,6 +113,12 @@ public class MemorySourceRepairQuery {
         Boolean hidden = jdbc.queryForObject(sql,
                 new MapSqlParameterSource().addValue("owner", owner).addValue("id", messageId), Boolean.class);
         return Boolean.TRUE.equals(hidden);
+    }
+
+    /** CharacterReplyService.flat in SQL, so an unchanged reply reads the same here as where it was written: the
+     *  characters of Java's {@code \\s}, spelled out ({@code [[:space:]]} depends on the database's locale). */
+    private static String flat(String column) {
+        return "btrim(regexp_replace(" + column + ", '[ \\t\\n\\v\\f\\r]+', ' ', 'g'))";
     }
 
     private static MapSqlParameterSource parameters(UUID owner, int limit) {

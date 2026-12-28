@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class PersonalRecordTools {
     private final PersonalRecordService records;
     private final SensitivityGate gate;
+    private final MemoryFence memoryFence;
 
     @Tool(name = "list_personal_sources", description = "A részletes személyes adatforrások katalógusa. "
             + "domain nélkül a domainek; domain=all minden forrás neve; konkrét domain a forrásokat, "
@@ -52,7 +54,8 @@ public class PersonalRecordTools {
             @ToolParam(required = false, description = "0 vagy a kapott nextOffset") Integer offset,
             @ToolParam(required = false, description = "0 vagy a rekord nextContentOffset értéke; folytatáshoz id kötelező") Integer contentOffset,
             ToolContext context) {
-        return records.read(ToolContexts.userId(context), source, id, parentId, from, to, query, offset, contentOffset,
-                gate.forTool(context, query), ToolContexts.compactRecords(context));
+        // Atlas 1.4 (trust-fence): stored text is data, whichever tool returns it
+        return memoryFence.wrapJson("Tárolt rekordok", records.read(ToolContexts.userId(context), source, id, parentId, from,
+                to, query, offset, contentOffset, gate.forTool(context, query), ToolContexts.compactRecords(context)));
     }
 }

@@ -70,6 +70,7 @@ class ForgetEarlierWordingIT extends AbstractIntegrationTest {
     @Autowired private OwnerToday ownerToday;
     @Autowired private JdbcTemplate jdbc;
     @Autowired private TransactionTemplate tx;
+    @Autowired private io.mrkuhne.mezo.support.populator.AppNotificationPopulator notifications;
 
     @Test
     void testForget_shouldRemoveOnlyThatRewrite_andKeepTheFactAndItsOtherVersions() {
@@ -87,6 +88,21 @@ class ForgetEarlierWordingIT extends AbstractIntegrationTest {
         assertThat(living.isIncludeInPrompt()).isTrue();
         assertThat(jdbc.queryForObject("select count(*) from knowledge_fact_revision where fact_id = ? and text_before = ?",
                 Integer.class, fact.getId(), "Napi három teát iszik.")).isZero();
+    }
+
+    /** mezo-r36n9.485.33: the bell's messages quoting the forgotten wording go; those about the present one stay. */
+    @Test
+    void testForget_shouldRemoveTheNotificationsWithThatWording_andKeepTheLivingFactsOwn() {
+        UUID user = users.populateUser("atlas53-bell-wording@test.local");
+        KnowledgeFactEntity fact = knowledgeFacts.fact(user, "Napi három teát iszik.", "fuel", 2);
+        edit(user, fact, "Napi két teát iszik.");
+        notifications.quoting(user, "fact_reinforced", "Napi három teát iszik.", fact.getId());
+        UUID present = notifications.quoting(user, "fact_reinforced", "Napi két teát iszik.", fact.getId()).getId();
+
+        forget.forgetEarlierWording(user, fact.getId(), "Napi három teát iszik.");
+
+        assertThat(jdbc.queryForList("select id from app_notification where created_by = ?", UUID.class, user))
+                .containsExactly(present);
     }
 
     /** The exact-text rule: the present wording is nearly the forgotten one, so no veto vector may exist. */

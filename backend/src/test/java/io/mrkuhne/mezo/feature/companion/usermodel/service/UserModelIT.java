@@ -158,4 +158,33 @@ class UserModelIT extends AbstractIntegrationTest {
                 .anySatisfy(line -> assertThat(line.sources()).extracting(SourceRef::id).contains(twin.getId().toString()));
         assertThat(model.lines()).allSatisfy(line -> assertThat(line.sources()).isNotEmpty());
     }
+
+    /** mezo-r36n9.485.28: a merged sentence is the model's own; its originals decide whose words it stands under. */
+    @Test
+    void testPicture_shouldListAMergedFactAsAnObservation_unlessHeSaidEveryOriginal() {
+        UUID user = users.populateUser("um-merged@example.com");
+        KnowledgeFactEntity mixed = merged(user, "Este nyújt, és attól jobban alszik.",
+                said(user, "Este nyújt.", "health"), observed(user, "Nyújtás után jobban alszik.", "health", 1));
+        KnowledgeFactEntity own = merged(user, "Kávét csak reggel iszik, cukor nélkül.",
+                said(user, "Csak reggel kávézik.", "fuel"), said(user, "Cukor nélkül issza a kávét.", "fuel"));
+
+        String block = facts.renderPromptBlock(user);
+
+        int observations = block.indexOf("[Megfigyelések");
+        assertThat(observations).isPositive();
+        assertThat(block.indexOf(mixed.getFactText())).isGreaterThan(observations);
+        assertThat(block.indexOf(own.getFactText())).isBetween(block.indexOf("[Amit elmondott"), observations);
+    }
+
+    private KnowledgeFactEntity merged(UUID user, String text, KnowledgeFactEntity... originals) {
+        KnowledgeFactEntity merged = factPopulator.fact(user, text, originals[0].getCategory(), 0, true,
+                KnowledgeFactEntity.SOURCE_MERGE);
+        for (KnowledgeFactEntity original : originals) {
+            supersession.supersede(user, original, merged.getId(), ownerToday.today());
+            original.setIncludeInPrompt(false);
+            original.setMutedReason(KnowledgeFactEntity.MUTED_MERGED);
+            factRepository.saveAndFlush(original);
+        }
+        return merged;
+    }
 }

@@ -36,7 +36,7 @@ public class FeedContextTools {
         var audit = ToolContexts.audit(ctx);
         result.refs().forEach(r -> audit.addRef(r.kind(), r.id(), r.label()));
         audit.addRecalled(result.recalled());
-        String text = result.memoriesBlock() + result.graphBlock();
+        String text = result.memoriesBlock();
         // Legacy facts have no dates: leave them for explicit source reads instead of presenting them as current.
         return text.isBlank() ? ToolText.NO_DATA : memoryFence.wrap("Emlékek", text);
     }

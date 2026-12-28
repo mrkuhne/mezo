@@ -21,8 +21,7 @@ import org.springframework.test.context.ActiveProfiles;
  * bd mezo-b3pp.30: {@code knowledge_fact.include_in_prompt = false} is the user's explicit
  * opt-out of every prompt-injection channel — the V1.1 facts block, the V3.3 acknowledgment
  * block, and (this slice) the graph. An opted-out fact must never become, or stay, an active
- * node that {@code GraphPromptAssembler} can render into the {@code [Összefüggések]} block of
- * the SAME system prompt. Follows {@link GraphRetractionIT}'s harness exactly: same base class,
+ * node that the recall's graph retriever can offer to the SAME prompt. Follows {@link GraphRetractionIT}'s harness exactly: same base class,
  * same {@code @Autowired} set, same populator, same user setup, same assertion style (re-read
  * entities via {@code nodeRepository.findById}, never the returned instance alone).
  */

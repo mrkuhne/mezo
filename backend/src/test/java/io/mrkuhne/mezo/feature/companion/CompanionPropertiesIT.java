@@ -269,6 +269,5 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.graph().topK()).isEqualTo(8);
         assertThat(properties.graph().decayFactor()).isEqualTo(0.99);
         assertThat(properties.graph().pruneFloor()).isEqualTo(0.05);
-        assertThat(properties.graph().renderMaxTokens()).isEqualTo(800);
     }
 }

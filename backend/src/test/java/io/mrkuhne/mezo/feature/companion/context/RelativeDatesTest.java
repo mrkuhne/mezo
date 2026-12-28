@@ -97,6 +97,9 @@ class RelativeDatesTest {
             "2027-01-15|Mennyit futottam télen?|2026-12-01|2027-01-15",
             "2027-03-31|Mi volt múlt hónapban?|2027-02-01|2027-02-28",
             "2026-12-20|Mit csináltam a hétvégén?|2026-12-19|2026-12-20",
+            "2026-12-19|Mit csináltam múlt hétvégén?|2026-12-12|2026-12-13",
+            "2026-12-20|What did I do last weekend?|2026-12-12|2026-12-13",
+            "2026-12-21|Mit csináltam múlt hétvégén?|2026-12-19|2026-12-20",
             "2026-12-21|Mit edzettem vasárnap?|2026-12-20|2026-12-20"
     })
     void testFind_shouldCrossTheEdge_whenTheYearOrMonthTurns(LocalDate today, String question, LocalDate from, LocalDate to) {

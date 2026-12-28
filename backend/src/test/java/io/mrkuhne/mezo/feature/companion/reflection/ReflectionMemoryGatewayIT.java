@@ -48,6 +48,8 @@ class ReflectionMemoryGatewayIT extends AbstractIntegrationTest {
     @Autowired private MemoryPlatformProperties properties;
     @Autowired private LlmCallContextHolder llmCallContextHolder;
 
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
+
     @Test
     void testContextFor_shouldReturnPromptBlockAndAuditReflectionPolicy() {
         UUID owner = databasePopulator.populateUser("reflection-gateway-hit@test.local");
@@ -67,7 +69,7 @@ class ReflectionMemoryGatewayIT extends AbstractIntegrationTest {
     void testContextFor_shouldReturnEmptyAndNotThrow_whenRetrievalBlowsUp() {
         UUID owner = databasePopulator.populateUser("reflection-gateway-fail@test.local");
         ReflectionMemoryGateway failing = new ReflectionMemoryGateway(new MemoryContextBlock(
-                new ThrowingMemoryContextService(), properties, llmCallContextHolder));
+                new ThrowingMemoryContextService(), properties, llmCallContextHolder, memoryFence));
 
         assertThat(failing.contextFor(owner, "Anna és az alvás", false)).isEmpty();
     }

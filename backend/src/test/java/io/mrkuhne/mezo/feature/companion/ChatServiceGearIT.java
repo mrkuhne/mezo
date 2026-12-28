@@ -14,11 +14,9 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
-import org.springframework.transaction.annotation.Transactional;
 
 /** The gear branch against the deterministic fake — the fake echoes its inputs, so the assembled
  *  prompt is observable in the answer (same trick as ChatServiceIT). */
-@Transactional
 @ActiveProfiles("companion-fake")
 class ChatServiceGearIT extends AbstractIntegrationTest {
 

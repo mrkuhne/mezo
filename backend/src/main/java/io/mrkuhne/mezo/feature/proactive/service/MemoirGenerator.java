@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -164,6 +165,7 @@ public class MemoirGenerator {
      *  Absent ⇒ the memoir ships exactly as it did pre-S8, with no {@code [Hosszú távú memória]}
      *  block and no extra anchor candidates. */
     private final ObjectProvider<MemoryContextBlock> memoryContextBlock;
+    private final MemoryFence fence;
 
     public record MemoirGather(String payload, List<MemoirAnchorsEnvelope.Anchor> candidates) {
     }
@@ -314,7 +316,7 @@ public class MemoirGenerator {
      *  switch off) or the dossier has nothing worth injecting. */
     private String characterBlock(UUID userId) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId);
+        return source == null ? "" : fence.wrap("Karakter", source.render(userId));
     }
 
     /**

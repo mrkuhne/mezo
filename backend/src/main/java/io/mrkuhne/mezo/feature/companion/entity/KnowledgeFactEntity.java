@@ -15,6 +15,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.SQLRestriction;
 import org.hibernate.type.SqlTypes;
@@ -27,6 +28,8 @@ import java.util.UUID;
 @Getter
 @Setter
 @Entity
+// only the changed columns: a write that read the row before a forget must not put is_deleted back (mezo-r36n9.485.26)
+@DynamicUpdate
 @Table(name = "knowledge_fact")
 @SQLDelete(sql = "update knowledge_fact set is_deleted = true where id = ?")
 @SQLRestriction("is_deleted = false")
@@ -198,20 +201,49 @@ public class KnowledgeFactEntity extends OwnedEntity {
         this.mutedAt = at;
     }
 
+    /**
+     * mezo-r36n9.485.26: links this fact to the one that replaced it (a supersession or a merge) and remembers the
+     * validity end it had of its own, so {@link #releaseSuccessor} can give it back.
+     */
+    public void replaceBy(UUID successorId) {
+        if (supersededBy == null) {
+            provenance = envelope().withOwnValidTo(validTo);
+        }
+        supersededBy = successorId;
+    }
+
+    /**
+     * Drops the successor link (the successor was forgotten, or the owner revived this fact). The end the supersession
+     * wrote goes with it; an end the fact had of its own comes back. Keyed on the link, not the muted reason: a later
+     * refute or mute may have rewritten the reason. A row replaced before the own end was remembered: a merge never
+     * wrote an end, so there the end is its own; a supersession's is cleared, as before.
+     */
+    public void releaseSuccessor() {
+        if (supersededBy == null) {
+            return;
+        }
+        LocalDate own = envelope().ownValidTo();
+        if (own != null) {
+            validTo = own;
+            provenance = envelope().withOwnValidTo(null);
+        } else if (!MUTED_MERGED.equals(mutedReason)) {
+            validTo = null;
+        }
+        supersededBy = null;
+    }
+
+    private MemoryProvenanceEnvelope envelope() {
+        return provenance == null ? MemoryProvenanceEnvelope.empty() : provenance;
+    }
+
     /** S6: re-enable clears the reason, whatever it was (the user may revive a superseded fact).
      *  A revived superseded fact drops its successor link too — retrieval and the S7 owner read
      *  both skip rows with {@code superseded_by} set, so keeping it would re-enable in name only. */
     public void unmute() {
-        // Atlas 1.2 (mezo-r36n9.485.2): a revived superseded fact is current again — the validity end its
-        // supersession wrote goes with the link (only a supersession writes one on a knowledge fact; a merge loser
-        // never gets one). Keyed on the link, not the reason: a later refute/mute may have rewritten the reason.
-        if (this.supersededBy != null) {
-            this.validTo = null;
-        }
+        releaseSuccessor(); // Atlas 1.2: the supersession's validity end goes with the link (before the reason does)
         this.includeInPrompt = true;
         this.mutedReason = null;
         this.mutedAt = null;
-        this.supersededBy = null;
     }
 
     @PrePersist

@@ -35,7 +35,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /** ChatService against the deterministic fake LLM — asserts persistence AND prompt assembly (the fake echoes its inputs). */
-@Transactional
 @ActiveProfiles("companion-fake")
 class ChatServiceIT extends AbstractIntegrationTest {
 
@@ -302,16 +301,10 @@ class ChatServiceIT extends AbstractIntegrationTest {
                 .isInstanceOf(SystemRuntimeErrorException.class)
                 .hasMessageContaining("COMPANION_EMPTY_ANSWER");
 
-        // No assistant row: the blank answer never becomes history. (In production the throw also
-        // rolls the user row back — sendMessage is ONE transaction — but this IT is @Transactional,
-        // so the enclosing test transaction is merely marked rollback-only and the row stays
-        // visible here. The streamed path, which is what the app actually uses, is asserted
-        // end-to-end in ChatStreamServiceIT.)
+        // sendMessage is one transaction: the throw takes the user row with it, and a blank answer never becomes history
         assertThat(messageRepository
-                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(
-                        conversation.getId(), userId))
-                .extracting(AiMessageEntity::getRole)
-                .containsExactly(AiMessageEntity.ROLE_USER);
+                .findByConversationIdAndCreatedByAndDeletedFalseOrderByCreatedAtAsc(conversation.getId(), userId))
+                .isEmpty();
     }
 
     @Test

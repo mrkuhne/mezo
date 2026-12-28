@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
@@ -62,6 +63,7 @@ public class MemoryTools {
     private final PeriodSummaryRepository periodSummaryRepository;
     private final QuarterlyProperties quarterlyProperties;
     private final SensitivityGate gate;
+    private final MemoryFence memoryFence;
 
     @Tool(name = "find_similar_past_days", description = "Tematikusan hasonló KORÁBBI napok"
             + " felidézése a napi összefoglalók emlék-tárából. A description a keresett élmény/állapot"
@@ -105,7 +107,7 @@ public class MemoryTools {
                     : day.content();
             b.append('\n').append(day.occurredOn()).append(": ").append(content);
         }
-        return b.toString();
+        return memoryFence.wrap("Emlékek", b.toString()); // Atlas 1.4 (trust-fence)
     }
 
     @Tool(name = "compare_periods", description = "Két KORÁBBI IDŐSZAK összevetése a havi "
@@ -130,7 +132,7 @@ public class MemoryTools {
         StringBuilder b = new StringBuilder("Időszak-összehasonlítás:");
         renderPeriod(b, userId, periodA.strip(), startA, toolContext);
         renderPeriod(b, userId, periodB.strip(), startB, toolContext);
-        return b.toString();
+        return memoryFence.wrap("Emlékek", b.toString());
     }
 
     /**

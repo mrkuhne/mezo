@@ -230,7 +230,7 @@ class GeminiCompanionLlmPromptOrderTest {
                 new HabitSuggest(5),
                 new CompanionProperties.LifegoalPropose(5),
                 new Transcription(5_242_880, List.of("audio/wav")),
-                new Graph(2, 8, 0.99, 0.05, 800, 6, 0.4, "0 20 3 * * *", 30, 0.05, 8),
+                new Graph(2, 8, 0.99, 0.05, 0.4, "0 20 3 * * *", 30, 0.05, 8),
                 List.of(),
                 new CompanionProperties.Turn(true,
                         new CompanionProperties.Turn.Gear(true),

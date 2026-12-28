@@ -19,6 +19,7 @@ import io.mrkuhne.mezo.feature.companion.service.PersonalRecordService;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ConversationContextTools;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
+import io.mrkuhne.mezo.support.AsyncQuiet;
 import io.mrkuhne.mezo.support.DatabasePopulator;
 import io.mrkuhne.mezo.support.populator.AiConversationPopulator;
 import io.mrkuhne.mezo.support.populator.AiMessagePopulator;
@@ -327,8 +328,8 @@ class AtlasMemoryLiveEvalIT extends AbstractIntegrationTest {
     /** Money logged so far by this run (the test database holds nothing else), after async writes drained. */
     private BigDecimal spent() {
         long deadline = System.currentTimeMillis() + 30_000;
-        while ((llmLogExecutor.getActiveCount() > 0 || !llmLogExecutor.getThreadPoolExecutor().getQueue().isEmpty()
-                || executor.getActiveCount() > 0) && System.currentTimeMillis() < deadline) {
+        AsyncQuiet quiet = new AsyncQuiet(executor, llmLogExecutor);
+        while (!quiet.sample() && System.currentTimeMillis() < deadline) {
             try {
                 Thread.sleep(20);
             } catch (InterruptedException e) {

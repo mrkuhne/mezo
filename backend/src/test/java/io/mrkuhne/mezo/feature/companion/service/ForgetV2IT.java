@@ -69,6 +69,9 @@ class ForgetV2IT extends AbstractIntegrationTest {
     @Autowired private AboutMeService aboutMe;
     @Autowired private io.mrkuhne.mezo.feature.people.service.PersonFactService personFacts;
     @Autowired private io.mrkuhne.mezo.feature.people.repository.PersonFactRepository personFactRepository;
+    @Autowired private io.mrkuhne.mezo.support.populator.AppNotificationPopulator notifications;
+    @Autowired private io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator facts;
+    @Autowired private io.mrkuhne.mezo.support.populator.PatternPopulator patterns;
 
     @Test
     void testForgetLatest_shouldPurgeProposal_staleTheDaysSummaries_regenerate_andEmbedTheVeto() {
@@ -134,6 +137,97 @@ class ForgetV2IT extends AbstractIntegrationTest {
                 .doesNotContain("Kvarcforras").contains("Teniszezni");
         await().atMost(Duration.ofSeconds(20)).untilAsserted(() ->
                 assertThat(deleted("daily_summary", oldDaily)).as("the source turn's day is re-derived").isTrue());
+    }
+
+    /** mezo-r36n9.485.33: the bell kept the forgotten sentence („Megjegyeztem: …”) in its old messages. */
+    @Test
+    void testForgetFact_shouldRemoveTheNotificationsThatQuoteIt_ofThisOwnerOnly() {
+        UUID user = users.populateUser("atlas53-bell@test.local");
+        UUID other = users.populateUser("atlas53-bell-other@test.local");
+        String text = "Kvarccsengő: keddenként kerámiázik.";
+        UUID fact = facts.fact(user, text, "life", 2).getId();
+        LearnedFactEntity proposal = candidates.candidate(user, text, "life", null);
+        UUID byFactRef = notifications.quoting(user, "fact_reinforced", "Egy korábbi megfogalmazása", fact).getId();
+        UUID byProposalRef = notifications.quoting(user, "fact_candidate", "A javaslat szövege", proposal.getId()).getId();
+        UUID byText = notifications.quoting(user, "observation_new", "kvarccsengő:  KEDDENKÉNT kerámiázik.", null).getId();
+        UUID unrelated = notifications.quoting(user, "fact_reinforced", "Szerdánként teniszezik.", UUID.randomUUID()).getId();
+        UUID others = notifications.quoting(other, "fact_reinforced", text, UUID.randomUUID()).getId();
+
+        forgetService.forgetFact(user, fact);
+
+        assertThat(notificationIds(user)).containsExactly(unrelated).doesNotContain(byFactRef, byProposalRef, byText);
+        assertThat(notificationIds(other)).as("another owner's message stays").containsExactly(others);
+    }
+
+    /** mezo-r36n9.485.33: a stored message is cut at 300 characters, so a long sentence is quoted without its end. */
+    @Test
+    void testForgetFact_shouldRemoveANotificationThatHoldsOnlyTheBeginningOfALongText() {
+        UUID user = users.populateUser("atlas53-bell-long@test.local");
+        String text = "Kvarchosszú: " + "a kertben paradicsomot és paprikát ültet, ".repeat(9) + "és ősszel szed.";
+        assertThat(text.length()).isGreaterThan(300);
+        UUID fact = facts.fact(user, text, "life", 1).getId();
+        notifications.quoting(user, "fact_reinforced", text, null);
+        UUID sameStart = notifications.quoting(user, "fact_reinforced", "Kvarchosszú: a kertben", null).getId();
+
+        forgetService.forgetFact(user, fact);
+
+        assertThat(notificationIds(user)).containsExactly(sameStart);
+    }
+
+    /** Review of 5.3: a message cut right after the quotation began says nothing about whose sentence it was. */
+    @Test
+    void testForgetFact_shouldKeepANotificationCutBeforeItsQuotationSaysAnything() {
+        UUID user = users.populateUser("atlas53-bell-cut@test.local");
+        UUID fact = facts.fact(user, "Kvarcvágás: kedden kosarazik.", "life", 1).getId();
+        UUID cut = notifications.quoting(user, "fact_reinforced", "x", null).getId();
+        String body = "Két észrevételed is van. ".repeat(20).substring(0, 295) + " „Kv";
+        jdbc.update("update app_notification set body = ? where id = ?", body, cut);
+
+        forgetService.forgetFact(user, fact);
+
+        assertThat(notificationIds(user)).containsExactly(cut);
+    }
+
+    /** Review of 5.3: „felejtsd el” on a person fact cleans the messages about its „Rólam is” copy too. */
+    @Test
+    void testForgetLatest_shouldRemoveTheNotificationsAboutTheRolamIsCopy_ofAPersonFact() {
+        UUID user = users.populateUser("atlas53-bell-rolam@test.local");
+        UUID dori = people.createPerson(user, "Dóri").getId();
+        AiConversationEntity conversation = conversations.conversation(user);
+        AiMessageEntity said = messages.message(conversation, AiMessageEntity.ROLE_USER, "Dórival keramikázunk.");
+        var origin = personFacts.capture(user, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN,
+                said.getId().toString(), List.of(new io.mrkuhne.mezo.feature.people.service.PersonFactService
+                        .PersonFactCapture(dori, io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.KIND_PREFERENCE,
+                        "Kvarcpár: együtt keramikáztok", "high"))).getFirst();
+        UUID copy = aboutMe.add(user, origin.getId());
+        String copyText = jdbc.queryForObject("select fact_text from knowledge_fact where id = ?", String.class, copy);
+        assertThat(copyText).as("the copy leads with the name").isNotEqualTo("Kvarcpár: együtt keramikáztok");
+        notifications.quoting(user, "fact_reinforced", "Egy korábbi megfogalmazása", copy);
+        notifications.quoting(user, "observation_new", copyText, null);
+        notifications.quoting(user, "observation_new", "Kvarcpár: együtt keramikáztok", null);
+        UUID unrelated = notifications.quoting(user, "fact_reinforced", "Szerdánként teniszezik.", UUID.randomUUID()).getId();
+
+        assertThat(chatForget.forgetLatest(user, conversation.getId())).hasSize(1);
+
+        assertThat(notificationIds(user)).containsExactly(unrelated);
+    }
+
+    /** mezo-r36n9.485.33: a forgotten observation takes the messages about it and about its drift question along. */
+    @Test
+    void testForgetObservation_shouldRemoveItsNotifications() {
+        UUID user = users.populateUser("atlas53-bell-pattern@test.local");
+        var pattern = patterns.reflectionNoPlan(user, "monitoring");
+        var other = patterns.reflectionNoPlan(user, "monitoring");
+        notifications.quoting(user, "observation_new", "Kvarcminta egy másik mondattal", pattern.getId());
+        UUID kept = notifications.quoting(user, "observation_new", "Más észrevétel", other.getId()).getId();
+
+        forgetService.forgetObservation(user, pattern.getId());
+
+        assertThat(notificationIds(user)).containsExactly(kept);
+    }
+
+    private List<UUID> notificationIds(UUID owner) {
+        return jdbc.queryForList("select id from app_notification where created_by = ?", UUID.class, owner);
     }
 
     /** Final review: the blocked source turn's people mentions go too — the re-written day summary quotes their excerpts. */

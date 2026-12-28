@@ -36,6 +36,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -88,6 +89,7 @@ public class KnowledgeFactService {
     private final FactMergeLedgerRepository mergeLedgerRepository;
     private final OwnerToday ownerToday;
     private final CurrentFactRule currentFactRule;
+    private final FactOwnerLock ownerLock;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     /** Atlas 3.1: the picture that renders the facts while user-model is on — lazy, it reads this service's facts. */
     private final ObjectProvider<io.mrkuhne.mezo.feature.companion.usermodel.service.UserModelService> userModel;
@@ -185,6 +187,7 @@ public class KnowledgeFactService {
     /** Partial update — only the provided fields are applied (contract: UpdateFactRequest). */
     @Transactional
     public KnowledgeFactResponse update(UUID userId, UUID factId, UpdateFactRequest request) {
+        ownerLock.lock(userId); // before the read: a merge or a forget of the same fact finishes first
         KnowledgeFactEntity fact = getOwned(userId, factId);
         if (request.getFactText() != null) {
             // Atlas 3.3: the editor rewrites in place — the wording it had is kept as an earlier version (not
@@ -214,6 +217,7 @@ public class KnowledgeFactService {
             boolean include = request.getIncludeInPrompt();
             if (include && !fact.isIncludeInPrompt()) {
                 rememberMergeUndo(userId, fact);
+                returnReinforcement(userId, fact);
                 fact.unmute();
             } else if (!include && fact.isIncludeInPrompt()) {
                 // S6 (mezo-d6ivw.6): the user's own toggle — "te hallgattattad el". An already
@@ -222,8 +226,8 @@ public class KnowledgeFactService {
             }
         }
         // mezo-b3pp.30: include_in_prompt is the user's kill-switch for EVERY injection channel,
-        // and the knowledge graph is one of them — GraphPromptAssembler renders traversed nodes
-        // into the same system prompt this fact's own block writes into. Published on every
+        // and the knowledge graph is one of them — GraphMemoryRetriever offers
+        // the walked edges to the same recall. Published on every
         // update, unconditionally: the consumer re-derives whether the fact still qualifies, and
         // this service must not learn about the graph switch (with the graph off, no bean
         // consumes this).
@@ -239,6 +243,7 @@ public class KnowledgeFactService {
      */
     @Transactional
     public KnowledgeFactResponse confirm(UUID userId, UUID factId) {
+        ownerLock.lock(userId);
         KnowledgeFactEntity fact = getOwned(userId, factId);
         Instant now = Instant.now();
         fact.setReinforcementCount(fact.getReinforcementCount() + 1);
@@ -267,6 +272,26 @@ public class KnowledgeFactService {
         undo.setMemberKey(memberKey);
         undo.setKind(FactMergeLedgerEntity.KIND_AUTO);
         mergeLedgerRepository.save(undo);
+    }
+
+    /**
+     * The merge folded this fact's reinforcement into its successor; the undo takes it out again (never below one). A
+     * successor that was itself merged away handed the share on, so every fact along the merge links gives it back.
+     */
+    private void returnReinforcement(UUID userId, KnowledgeFactEntity fact) {
+        if (!atlas.decisionEngine()) {
+            return;
+        }
+        KnowledgeFactEntity link = fact;
+        Set<UUID> seen = new HashSet<>();
+        while (link != null && KnowledgeFactEntity.MUTED_MERGED.equals(link.getMutedReason())
+                && link.getSupersededBy() != null && seen.add(link.getSupersededBy())) {
+            link = repository.findByIdAndCreatedByAndDeletedFalse(link.getSupersededBy(), userId).orElse(null);
+            if (link != null) {
+                link.setReinforcementCount(Math.max(1, link.getReinforcementCount() - fact.getReinforcementCount()));
+                repository.save(link);
+            }
+        }
     }
 
     /**
@@ -365,6 +390,12 @@ public class KnowledgeFactService {
         return parts.isEmpty() ? "" : " (" + String.join(" · ", parts) + ")";
     }
 
+    /** The facts a weekly merge replaced with this one (they stay stored, muted, linked to it). */
+    public List<KnowledgeFactEntity> mergedInto(UUID userId, UUID factId) {
+        return repository.findByCreatedByAndSupersededByAndDeletedFalse(userId, factId).stream()
+                .filter(f -> KnowledgeFactEntity.MUTED_MERGED.equals(f.getMutedReason())).toList();
+    }
+
     /**
      * Facts-always (mezo-d6ivw.8): every enabled fact, strongest first; {@code promptCap} is a
      * safety brake, not a working limit — a trim is WARN-logged so the day the list outgrows the
@@ -443,7 +474,9 @@ public class KnowledgeFactService {
                 .thenComparing(Comparator.comparingInt(
                         (KnowledgeFactEntity fact) -> cited == null ? 0 : cited.getOrDefault(fact.getId(), 0)).reversed())
                 .thenComparing(Comparator.comparing(
-                        KnowledgeFactEntity::getCreatedAt, Comparator.reverseOrder()));
+                        KnowledgeFactEntity::getCreatedAt, Comparator.reverseOrder()))
+                // a full tie must not depend on the read order: the block would change between two turns
+                .thenComparing(KnowledgeFactEntity::getId);
         List<KnowledgeFactEntity> all = repository
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, Pageable.unpaged())

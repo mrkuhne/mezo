@@ -18,10 +18,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 /** S8 (mezo-d6ivw.12): code names the people, not the planner — block injected, envelope persisted. */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.conversation.enabled=true")
 class PeopleRecallIT extends AbstractIntegrationTest {

@@ -142,8 +142,7 @@ public class GraphService {
 
     /**
      * Active nodes plus each node's top-{@value #TOP_EDGES_PER_NODE} touching edges (both
-     * directions), rendered via {@link GraphEdgeLineRenderer} — the same renderer {@code
-     * GraphPromptAssembler} uses for the {@code [Összefüggések]} prompt block. An edge whose
+     * directions), rendered via {@link GraphEdgeLineRenderer}. An edge whose
      * OTHER endpoint is archived/candidate/deleted is dropped entirely: a line that names a node
      * no longer in "current knowledge" would confuse the surface, not inform it.
      */

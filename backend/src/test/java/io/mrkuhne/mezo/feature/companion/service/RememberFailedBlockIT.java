@@ -22,14 +22,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Atlas 2.3 follow-up (mezo-r36n9.485.29): the honest follow-up line. It shows on the very next turn only, and only
  * when the previous message asked to remember, its extraction finished with nothing stored / proposed / known, and no
  * person fact came from it. Invented examples only.
  */
-@Transactional
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = {
     "mezo.companion.conversation.enabled=true",

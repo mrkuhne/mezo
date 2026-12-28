@@ -205,6 +205,25 @@ class MemoryEmbeddingWriterIT extends AbstractIntegrationTest {
         assertThat(ids).containsExactly(missing.getId());
     }
 
+    /** Atlas 5.3: single-store switched back off. What was written meanwhile has a memory but no legacy row: the nightly
+     *  catch-up offers it, and writing it adds the legacy row without a second memory. */
+    @Test
+    void testFindUnembeddedTurnIds_shouldOfferATurnWrittenWhileSingleStoreWasOn() {
+        UUID owner = userPopulator.createUser().getId();
+        AiConversationEntity conversation = aiConversationPopulator.conversation(owner);
+        aiMessagePopulator.message(conversation, AiMessageEntity.ROLE_USER, "kérdés");
+        AiMessageEntity turn = aiMessagePopulator.message(conversation, AiMessageEntity.ROLE_ASSISTANT, "válasz");
+        memoryEmbeddingWriter.embedTurnByMessageId(turn.getId());
+        memoryEmbeddingRepository.deleteAllInBatch(); // = the store as single-store leaves it
+
+        assertThat(memoryEmbeddingWriter.findUnembeddedTurnIds(owner, Instant.now().minusSeconds(3600)))
+                .containsExactly(turn.getId());
+        memoryEmbeddingWriter.embedTurnByMessageId(turn.getId());
+
+        assertThat(memoryEmbeddingRepository.findAll()).hasSize(1);
+        assertThat(memoryItemRepository.findAll()).filteredOn(item -> turn.getId().equals(item.getSourceId())).hasSize(1);
+    }
+
     @Test
     void testWriteJournal_shouldPersistJournalUnit_whenNewEntry() {
         UUID owner = userPopulator.createUser().getId();

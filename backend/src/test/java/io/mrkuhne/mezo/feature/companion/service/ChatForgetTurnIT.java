@@ -24,10 +24,8 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
-import org.springframework.transaction.annotation.Transactional;
 
 /** S8 (mezo-d6ivw.12): a forget request inside a real chat turn — prompt, envelope, no-extract. */
-@Transactional
 @RecordApplicationEvents
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.companion.conversation.enabled=true")

@@ -122,7 +122,7 @@ public class ChatMemoryContextAdapter {
             List<RecalledMemoriesEnvelope.Item> items = context.items().stream()
                     .map(item -> disclosed(context.retrievalRunId(), item))
                     .toList();
-            return new ChatMemoryPayload("", context.promptBlock(), "", context.refs(),
+            return new ChatMemoryPayload("", context.promptBlock(), context.refs(),
                     RecalledMemoriesEnvelope.ofOrNull(items), context.shortened());
         } catch (RuntimeException exception) {
             log.warn("Memory retrieval failed for conversation {}; the turn answers from the facts alone",
@@ -135,13 +135,13 @@ public class ChatMemoryContextAdapter {
     /**
      * What is left when the recall fails as a whole: the facts the question's areas allow. With the sensitivity gate
      * off every area is open ({@link SensitivityGate#forQuestion}), so this is every fact meant for the prompt. No
-     * memories and no graph: nothing else reads them for a chat turn any more (Atlas 5.2a).
+     * memories: nothing else reads them for a chat turn any more (Atlas 5.2a).
      */
     private ChatMemoryPayload factsOnly(MemoryRequest request) {
         OpenAreas areas = request.areas() != null ? request.areas()
                 : gate.forQuestion(request.userId(), request.conversationId(), request.currentQuery());
         return new ChatMemoryPayload(
-                knowledgeFactService.renderPromptBlock(request.userId(), areas), "", "", List.of(), null);
+                knowledgeFactService.renderPromptBlock(request.userId(), areas), "", List.of(), null);
     }
 
     private static RecalledMemoriesEnvelope.Item disclosed(UUID retrievalRunId, MemoryContextItem item) {
@@ -154,20 +154,19 @@ public class ChatMemoryContextAdapter {
     public record ChatMemoryPayload(
             String factsBlock,
             String memoriesBlock,
-            String graphBlock,
             List<RefsEnvelope.Ref> refs,
             RecalledMemoriesEnvelope recalled,
             /** Atlas 4.1: indexes of the recalled items the block carries shortened. */
             java.util.Set<Integer> shortened) {
 
-        public ChatMemoryPayload(String factsBlock, String memoriesBlock, String graphBlock,
+        public ChatMemoryPayload(String factsBlock, String memoriesBlock,
                 List<RefsEnvelope.Ref> refs, RecalledMemoriesEnvelope recalled) {
-            this(factsBlock, memoriesBlock, graphBlock, refs, recalled, java.util.Set.of());
+            this(factsBlock, memoriesBlock, refs, recalled, java.util.Set.of());
         }
 
         /** Nothing was resolved — the turn deliberately skipped retrieval (spec 2026-09-16 §6.5). */
         public static ChatMemoryPayload empty() {
-            return new ChatMemoryPayload("", "", "", List.of(), null);
+            return new ChatMemoryPayload("", "", List.of(), null);
         }
     }
 }

@@ -179,7 +179,6 @@ class MemoryHealthWiringIT extends ApiIntegrationTest {
 
         assertThat(payload.factsBlock()).contains("Túrára mindig visz esőkabátot.");
         assertThat(payload.memoriesBlock()).as("no other recall stands behind the failed one").isEmpty();
-        assertThat(payload.graphBlock()).isEmpty();
         assertThat(payload.refs()).isEmpty();
         assertThat(payload.recalled()).isNull();
         assertThat(fallbacks.drain()).isEqualTo(1);

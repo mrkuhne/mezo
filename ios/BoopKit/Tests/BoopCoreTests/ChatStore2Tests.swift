@@ -461,6 +461,33 @@ struct ChatTurnMemoryTests {
         #expect(s.turnMemory["a"]?.forgotten.map(\.text) == ["Este edz"])
     }
 
+    /// mezo-r36n9.485.26: a failed undo used to put the note back without a word.
+    @Test func testTurnMemory_failedUndo_bringsTheNoteBackAndSaysWhy() async {
+        let item = TurnMemory.Item(id: "f1", text: "Este edz", factId: "f1")
+        let fails = FailSwitch()
+        let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
+                          send: { _, _, _ in throw PlanFetchError.server },
+                          turnMemory: { _, _ in TurnMemory(learned: [item]) },
+                          undoLearned: { _ in if let e = await fails.error { throw e } })
+        let s = ChatStore2(api: api, stream: nil, outbox: nil, directory: nil, sleep: { _ in })
+        await s.pollTurnMemory(threadId: "t", userMessageId: "u", answerId: "a")
+
+        await fails.set(.offline)
+        await s.undo(item, answerId: "a")
+        #expect(s.turnMemory["a"]?.learned == [item])
+        #expect(s.turnMemoryProblems["a"] == .offline)
+
+        await fails.set(nil)
+        await s.undo(item, answerId: "a")
+        #expect(s.turnMemory["a"]?.learned.isEmpty == true)
+        #expect(s.turnMemoryProblems["a"] == nil)
+    }
+
+    private actor FailSwitch {
+        private(set) var error: PlanFetchError?
+        func set(_ e: PlanFetchError?) { error = e }
+    }
+
     @Test func testPreferences_rollBackOnFailure() async {
         let api = ChatAPI(threads: { [] }, create: { _ in throw PlanFetchError.server }, messages: { _ in [] },
                           send: { _, _, _ in throw PlanFetchError.server },

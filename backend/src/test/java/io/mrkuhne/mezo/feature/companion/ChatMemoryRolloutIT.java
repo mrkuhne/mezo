@@ -8,7 +8,6 @@ import io.mrkuhne.mezo.api.dto.RecalledMemory;
 import io.mrkuhne.mezo.api.dto.SendMessageRequest;
 import io.mrkuhne.mezo.feature.companion.entity.AiConversationEntity;
 import io.mrkuhne.mezo.feature.companion.llm.FakeEmbeddingAdapter;
-import io.mrkuhne.mezo.feature.companion.graph.service.GraphPromptAssembler;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryItemEntity;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryProvenanceEnvelope;
 import io.mrkuhne.mezo.feature.companion.memory.entity.MemoryRetrievalRunEntity;
@@ -143,7 +142,7 @@ class ChatMemoryRolloutIT extends AbstractIntegrationTest {
         String system = echoed.substring(echoed.indexOf("system=["), echoed.indexOf("] history=["));
         assertThat(system).contains("[Hosszú távú memória]", memoryContent);
         // the graph block and the fact dump never join the unified context (these users have no facts)
-        assertThat(system).doesNotContain(GraphPromptAssembler.CONNECTIONS_HEADER, "MEGERŐSÍTETT TÉNYEK");
+        assertThat(system).doesNotContain("[Összefüggések]", "MEGERŐSÍTETT TÉNYEK");
     }
 
     private void assertStableDisclosure(MessageResponse response, UUID owner, MemoryItemEntity memory) {

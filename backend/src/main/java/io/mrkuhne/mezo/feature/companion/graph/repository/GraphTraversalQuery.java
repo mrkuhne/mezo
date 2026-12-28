@@ -37,7 +37,7 @@ import org.springframework.stereotype.Repository;
  * connection by construction ({@code DataSourceUtils} hands the transaction-bound one), savepoint
  * only when not in auto-commit. This is exactly why the seed read is HERE and not a JPA finder on
  * {@code GraphNodeRepository}: a Hibernate query failure would mark the turn's transaction
- * rollback-only, and {@code GraphPromptAssembler}'s catch → EMPTY could then no longer save the
+ * rollback-only, and a fail-open caller's catch (a memory retriever) could then no longer save the
  * turn. {@code seedNodeIds} must be non-empty ({@code in ()} is a SQL error) — the caller returns
  * early on no seeds.
  */
