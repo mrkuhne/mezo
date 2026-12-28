@@ -41,7 +41,9 @@ class CompanionPropertiesIT extends AbstractIntegrationTest {
         assertThat(properties.llm().claude().featureStyles()).hasSize(53)
             .containsKeys("day_review/narrate", "meal_coach/verdict", "companion_profile/assemble")
             // measured without a gain: these run on the shared prompt alone
-            .doesNotContainKeys("companion_chat/stream", "chat_fast_path/classify", "pantry_quick_add/estimate")
+            .doesNotContainKeys("companion_chat/stream", "chat_fast_path/classify", "pantry_quick_add/estimate",
+                // measured worse: more than half of its answers could not be read (mezo-r36n9.534)
+                "companion_hypothesis/critique")
             .allSatisfy((key, text) -> assertThat(text).as(key).isNotBlank().doesNotContain("\n"));
         assertThat(properties.llm().openai().featureModels()).doesNotContainKey("companion_chat/conversation_plan");
         assertThat(properties.llm().claude().chatStyle()).startsWith("[Válaszforma adatkérdésnél]").contains("{{NÉV}}");
