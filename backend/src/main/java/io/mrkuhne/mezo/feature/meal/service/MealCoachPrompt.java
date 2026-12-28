@@ -3,7 +3,6 @@ package io.mrkuhne.mezo.feature.meal.service;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson;
 import io.mrkuhne.mezo.feature.nutrition.entity.MealBreakdownJson.Dimension;
 import io.mrkuhne.mezo.feature.nutrition.service.DailyTargets;
-import io.mrkuhne.mezo.feature.nutrition.service.MacroDirection;
 import io.mrkuhne.mezo.feature.nutrition.service.MealRole;
 import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
 import io.mrkuhne.mezo.feature.nutrition.service.SensitivityLevel;
@@ -15,7 +14,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 /**
  * Pure prompt assembly for {@link MealCoachService} (mezo-mr4n) — no Spring, no DB, so the
@@ -319,7 +317,6 @@ final class MealCoachPrompt {
         }
         sb.append('\n');
 
-        appendShares(sb, targets, m, fuel);
         appendItems(sb, m.items());
         if (processedDominates(m.breakdown(), sensitivity)) {
             sb.append("FELDOLGOZOTTSÁG: ennél az étkezésnél a kalória nagyobb része NOVA 3-4 "
@@ -330,72 +327,10 @@ final class MealCoachPrompt {
         sb.append("DETERMINISZTIKUS BONTÁS (0-1, súlyozott) — érték ").append(b.value())
           .append(", megbízhatóság ").append(b.confidence()).append(":\n");
         for (Dimension d : b.dimensions()) {
-            appendDimension(sb, d);
+            sb.append("- ").append(d.id()).append(" (").append(d.label()).append("): score ")
+              .append(d.score()).append(", súly ").append(d.weight())
+              .append(" — ").append(d.detail()).append('\n');
         }
-        for (Dimension d : b.dimensions()) {
-            String direction = "macro".equals(d.id()) ? MacroDirection.of(d.macro()) : null;
-            if (direction != null) {
-                sb.append("IRÁNY macro: ").append(direction).append('\n');
-            }
-        }
-    }
-
-    /**
-     * One dimension line, saying what the numbers can carry (mezo-r36n9.573): an unmeasured dimension has no score,
-     * the context sub-scores give way to the facts behind them, and no plant category among only some of the items
-     * is unknown, not zero.
-     */
-    private static void appendDimension(StringBuilder sb, Dimension d) {
-        sb.append("- ").append(d.id()).append(" (").append(d.label()).append("): ");
-        if (d.weight() != null && d.weight().signum() == 0) {
-            sb.append("nincs adat — ").append(d.detail()).append('\n');
-            return;
-        }
-        if ("plant_diversity".equals(d.id()) && d.score() != null && d.score().signum() == 0
-            && d.coverage() != null && d.coverage().compareTo(BigDecimal.ONE) < 0) {
-            sb.append("nem tudni, van-e benne növény (a tételek egy részéről nincs kategória-adat)\n");
-            return;
-        }
-        sb.append("score ").append(d.score()).append(", súly ").append(d.weight()).append(" — ");
-        if ("context".equals(d.id()) && d.context() != null && !d.context().isEmpty()) {
-            sb.append(d.context().stream().map(r -> r.label() + ": " + r.value())
-                .collect(Collectors.joining("; ")));
-        } else {
-            sb.append(d.detail());
-        }
-        sb.append('\n');
-    }
-
-    /** This meal against the daily targets, computed here so no share is judged by eye (mezo-r36n9.573). */
-    private static void appendShares(StringBuilder sb, DailyTargets targets, MealBlock m, DayFuel fuel) {
-        List<MealCoachStore.ItemLine> items = m.items();
-        if (fuel.mode() == RecoveryFuelMode.GUIDANCE || items == null || items.isEmpty()
-            || targets.kcal() <= 0 || targets.p() <= 0
-            || items.stream().anyMatch(i -> i.kcal() == null || i.p() == null)) {
-            return;
-        }
-        double kcal = items.stream().mapToDouble(i -> i.kcal().doubleValue()).sum();
-        double p = items.stream().mapToDouble(i -> i.p().doubleValue()).sum();
-        sb.append("EZ AZ ÉTKEZÉS A NAPI CÉLBÓL: ").append(Math.round(kcal)).append(" kcal a napi ")
-          .append(targets.kcal()).append(" kcal-ból: ").append(share(kcal, targets.kcal()))
-          .append(" · fehérje ").append(Math.round(p)).append(" g a napi ").append(targets.p()).append(" g-ból: ")
-          .append(share(p, targets.p())).append('\n');
-        double dayKcal = kcal + val(m.kcalBefore());
-        double dayP = p + val(m.pBefore());
-        sb.append("A nap ezzel együtt: ").append(Math.round(dayKcal)).append(" kcal, a napi cél ")
-          .append(pct(dayKcal, targets.kcal())).append("%-a; fehérje ").append(Math.round(dayP))
-          .append(" g, a cél ").append(pct(dayP, targets.p())).append("%-a. Ezután marad: ")
-          .append(remaining(targets.kcal() - fuel.skippedKcal(), BigDecimal.valueOf(Math.round(dayKcal))))
-          .append(" kcal.\n");
-    }
-
-    private static long pct(double part, int whole) {
-        return Math.round(part * 100 / whole);
-    }
-
-    private static String share(double part, int whole) {
-        long pct = pct(part, whole);
-        return pct + "% (" + (pct < 25 ? "kis rész" : pct <= 45 ? "közepes rész" : "nagy rész") + ")";
     }
 
     /**

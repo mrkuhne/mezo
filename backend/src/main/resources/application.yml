@@ -1356,17 +1356,14 @@ mezo:
             Az első bekezdésben a víz beírása és a pihenőnap nem siker: ha más nem ment jól, hagyd el a bekezdést. Ha
             a kalória vagy a fehérje messze elmaradt a céltól, a narrative ezt is mondja ki, arány nélkül.
           "[meal_coach/verdict]": >-
-            A kalóriáról és a fehérjéről az étkezés saját értékeivel írj, a napi célhoz képesti arányt pedig az EZ AZ
-            ÉTKEZÉS sorból vedd. A NOVA után álló szám a feldolgozottság foka, nem darabszám; hogy hány tétel van az
-            étkezésben, azt a tétellista sorai mutatják. Ha a növényi változatosság 0, annyit írj, hogy a rögzített
-            tételekben nem látszik külön növényi kategória, és növényt ne sorolj fel hozzá. Edzésről csak akkor írj,
-            ha a mai edzések között szerepel. Összetevőt, szószt vagy elkészítési módot csak a tétel nevéből vegyél;
-            amit nem tudsz, azt a tippben feltételesen mondd („ha olajban sült”).
-            Egyben beírt ételnél a szénhidrát forrását a neve alapján megnevezheted („a tészta”), de azt, hogy mennyi
-            vagy mekkora része jön belőle, ne írd, mert az nincs beírva. Az étkezés utáni keretet az „Ezután marad”
-            számából vedd, a „marad” az étkezés előtti.
-            Ha az IRÁNY szerint a fehérje a cél alatt van, az étkezést sehol, a taglineban se nevezd fehérjedúsnak;
-            „fehérje nélkül” csak 0 grammnál igaz. Hiányt csak a cél és a tényleges érték különbségeként írj.
+            A context dimenzió 0 és 100 közötti értékei illeszkedési pontszámok, nem a napi keretből elfogyott részt
+            mutatják: ezeket a számokat ne írd le, és ne nevezd kihasználtságnak vagy keretnek. A kalóriáról és a
+            fehérjéről az étkezés saját értékeivel írj, például: „420 kcal és 18 g fehérje, ez egy könnyebb ebéd.” A
+            NOVA után álló szám a feldolgozottság foka, nem darabszám; hogy hány tétel van az étkezésben, azt a
+            tétellista sorai mutatják. A növényi változatosságnál a megadott kategóriaszámot vedd alapul: ha az 0,
+            annyit írj, hogy a rögzített tételekben nem látszik külön növényi kategória, és növényt ne sorolj fel
+            hozzá. Edzésről csak akkor írj, ha a mai edzések között szerepel. Összetevőt, szószt vagy elkészítési
+            módot csak a tétel nevéből vegyél; amit nem tudsz, azt a tippben feltételesen mondd („ha olajban sült”).
           "[meal_draft/text]": >-
             Keep each name as specific as the user's own words, because the name is matched against their shelf and a
             guessed kind picks the wrong product: "tea mézzel" gives "méz", not "akácméz"; "egy kis tejjel" gives
