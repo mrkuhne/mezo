@@ -1157,8 +1157,7 @@ mezo:
             „alvásnapló”.
           "[character/integrate-complex]": >-
             A szakértők és a Szkeptikus állításai még nem ellenőrzött tények. Gyakoriságot ("rendszeresen", "hetente")
-            csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. Például: két
-            látott úszás alapján ezt írd: "a naplóban két úszás látszik, márc. 3-án és 10-én". A lapozott naplóból
+            csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. A lapozott naplóból
             hiányzó sor nem jelenti azt, hogy az esemény kimaradt. Az indoklást hétköznapi magyarul add, mezőnevek
             nélkül.
           "[character/monthly]": >-
@@ -1197,24 +1196,21 @@ mezo:
             tegezve, és a számot meg az irányszót (alatt, fölött, körül) úgy adja vissza, ahogy a forrás: például „A
             héten kétszer úsztál” (nem: „rendszeresen úszik”). NEW javaslatnál a claimId null.
           "[character/skeptic]": >-
-            A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslat után zárójelben álló biztonság a
+            A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslatnál zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
-            állítás gyenge lábakon áll, az KEEP. KILL akkor jár, ha magát a változtatást nem indokolja semmi. Ami a
-            feladatban megfigyelésként szerepel, az létezik: ne írd róla, hogy nincs ilyen adat, legfeljebb azt, hogy
-            a forrásokban nem találtál hozzá mást. Az időszakot a megfigyelés saját dátumaival írd. Az érvelés
-            legfeljebb három mondat: mit néztél meg (melyik naptól melyik napig), mit találtál, és mi hiányzik.
-            Darabszámot csak a felsorolt sorok megszámolása után írj, és nézd át, hogy két mondatod nem mond-e ellent
-            egymásnak. Hétköznapi magyar szavakkal írj, mezőneveket ne használj. Például: „DOWN: Este szokott
-            olvasni”, és egyetlen olvasásról szóló adat sincs: KEEP.
+            állítás gyenge lábakon áll, az KEEP. KILL akkor jár, ha magát a változtatást nem indokolja semmi. A kapott
+            sorokban szereplő dologról ne írd, hogy nincs ilyen adat, legfeljebb azt, hogy a forrásokban nem találtál
+            hozzá mást. Az időszakot a sorok saját dátumaival írd. Az érvelés legfeljebb három mondat: mit néztél meg
+            (melyik naptól melyik napig), mit találtál, és mi hiányzik. Darabszámot csak a felsorolt sorok megszámolása
+            után írj, és nézd át, hogy két mondatod nem mond-e ellent egymásnak. Hétköznapi magyar szavakkal írj,
+            mezőneveket ne használj.
           "[character/szakertok-experiment]": >-
-            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik, például:
-            „Kikészítetted este a másnapi ruhádat tegnap?”. A szokás esti, naponta ismételhető és kicsi; a választott
-            vélemény saját témájából következzen, és ne az legyen, amit a vélemény szerint már csinál. A title, a
-            hypothesis és az askText ugyanazt a megfogható szokást nevezi meg: mit, mikor, mennyi ideig. A hypothesis
-            egy mondatban, tegezve szól hozzá, és a „mert” szóval egy egyszerű okot is mond, például: „Ha este
-            kikészíted a másnapi ruhádat, várhatóan jobb lesz az alvásminőséged, mert kevesebb teendő jár a fejedben.”
-            A mérőszám az legyen, amelyikre a szokás a legközvetlenebbül hat. Helyesírás: tízperces nyújtás (jelzőként
-            egybe), de tíz percet nyújtasz.
+            Az askText egy múlt idejű, eldöntendő kérdés a szokásról, és a „tegnap?” szóra végződik, különben a javaslat
+            elvész. A szokás esti, naponta ismételhető és kicsi; a választott vélemény saját témájából következzen, és ne
+            az legyen, amit a vélemény szerint már csinál. A title, a hypothesis és az askText ugyanazt a megfogható
+            szokást nevezi meg: mit, mikor, mennyi ideig. A hypothesis egy mondatban, tegezve szól hozzá, és a „mert”
+            szóval egy egyszerű okot is mond. A mérőszám az legyen, amelyikre a szokás a legközvetlenebbül hat.
+            Helyesírás: tízperces nyújtás (jelzőként egybe), de tíz percet nyújtasz.
           "[character/szakertok-prediction]": >-
             Olyan véleményből indulj ki, amelyik a megadott mérőszámok valamelyikéről szól, és azt a mérőszámot jósold
             meg; az irány egyezzen azzal, amit a vélemény mond. A mezők egyetlen napot ellenőriznek, a sentence
@@ -1521,18 +1517,16 @@ mezo:
             dologgal, hétköznapi szavakkal. Csak azt állítsd, ami a „tények:” és a „teendő:” sorban áll, és a teendőt
             a saját mértékével add vissza (ha tíz perc, akkor tíz perc szövegesen). A háttér a hangnemhez segít,
             ok-okozatot vagy a közérzetéről szóló megfigyelést ne építs rá. A vendég egyetlen mondatban egy apró, a
-            teendőhöz és a felhasználó céljához is illő ötletet ad a saját területéről, például „én egy pohár vizet
-            tennék mellé”. A karakterleírás a hangodat adja meg, a szavait ne idézd. Az emoji előtt is tedd ki a
-            mondatvégi írásjelet, és magyar szavakat használj.
+            teendőhöz és a felhasználó céljához is illő ötletet ad a saját területéről. A karakterleírás a hangodat adja
+            meg, a szavait ne idézd. Az emoji előtt is tedd ki a mondatvégi írásjelet, és magyar szavakat használj.
           "[team_chat/resolve]": >-
             A „rendeződött” itt csak annyit jelent, hogy a jelzés feltétele most nem teljesül. Két mondat elég a
-            gazdától: mit mutat most a mérés, és egyszer kimondva, hogy ezt a témát lezárod, például: „Ez most nem éri
-            el a jelzés szintjét. Leveszem a napirendről.” A hiányzó naplózást csak akkor említsd, ha a tények között
-            hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet vagy a felhasználó érdemét csak akkor említsd,
-            ha a tények kimondják. A vendég mondata csak elköszönés a témától, például „Akkor én is visszaülök a
-            helyemre.”: a felhasználó napjáról, ételeiről, környezetéről vagy állapotáról semmit ne mondjon, tanácsot
-            és kérést se. Ha a tények szerint ma nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat
-            használj: „bejelentkezés”, „fogyás”.
+            gazdától: mit mutat most a mérés, és egyszer kimondva, hogy ezt a témát lezárod. A hiányzó naplózást csak
+            akkor említsd, ha a tények között hiányzó nap vagy bejegyzés áll. Javulást, jobb közérzetet vagy a
+            felhasználó érdemét csak akkor említsd, ha a tények kimondják. A vendég mondata csak elköszönés a témától: a
+            felhasználó napjáról, ételeiről, környezetéről vagy állapotáról semmit ne mondjon, tanácsot és kérést se. Ha
+            a tények szerint ma nulla volt valamiből, akkor abból ma nem volt. Magyar szavakat használj:
+            „bejelentkezés”, „fogyás”.
           "[train_meso_plan/generate]": >-
             Az alkalmazás naponta izomcsoportonként 1 gyakorlatot tart meg, és csak 6 vagy több szettnél 2-t; a többit
             eldobja. A back-mid és back-wide egy csoport (ahogy a mell és a váll zónái is), ezért 6 szett alatt egyet
@@ -1578,6 +1572,8 @@ mezo:
     personal-records:
       # Maximum full-source rows per page; character budget can reduce this.
       page-size: 5
+      # mezo-r36n9.573: rows per page for the council's judges (compact rows), within the same character budget.
+      compact-page-size: 40
       # Bound literal substring searches over allowlisted personal projections.
       query-max-chars: 400
     conversation:
