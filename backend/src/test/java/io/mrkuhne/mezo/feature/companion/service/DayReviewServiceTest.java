@@ -716,7 +716,7 @@ class DayReviewServiceTest {
             org.assertj.core.groups.Tuple.tuple("alvás cél alatt", "2 napja"));
         // the model is TOLD the signals — it never invents them
         assertThat(fakeLlm.lastUserMessage).contains("energia").contains("súlytrend")
-            .contains("alvás cél alatt");
+            .contains("egymást követő napon a cél (7 óra 30 perc) alatt volt");
     }
 
     @Test
@@ -774,7 +774,7 @@ class DayReviewServiceTest {
         // Boop a napról (mezo-r36n9.327, decision #213): the app shows the prose without the score,
         // so the narrative and the highlights must never talk about points; the bump regenerates
         // every cached review once in the new wording
-        assertThat(DayReviewService.PROMPT_VERSION).isEqualTo("v3-boop");
+        assertThat(DayReviewService.PROMPT_VERSION).isEqualTo("v4-boop");
         assertThat(DayReviewService.SYSTEM_PROMPT)
             .contains("a narrative és a highlights SOHA nem említ pontot")
             .contains("1-3 rövid mondat")
@@ -818,5 +818,23 @@ class DayReviewServiceTest {
             .date(date).closed(false)
             .kcalTarget(2600.0).proteinTargetG(160.0).carbsTargetG(300.0).fatTargetG(80.0)
             .build();
+    }
+
+
+    /** mezo-r36n9.573: the tiles reach the model as sentences, with gaps already computed. */
+    @Test
+    void testAssemble_shouldTellTheModelTheTilesAsSentences() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Első."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+
+        service.assemble(USER, DAY);
+
+        assertThat(fakeLlm.lastUserMessage)
+            .contains("Nap: 2026-06-15 (egy korábbi, lezárt nap")
+            .contains("kcal: 2600 kcal, a cél 2600 kcal (pont a cél)")
+            .contains("szénhidrát 300 g · zsír 80 g")
+            .contains("bejelentkezés: ")
+            .doesNotContain("étkezés időben:").doesNotContain("✓").doesNotContain("base-pontjai")
+            .doesNotContain("napok: ");
     }
 }
