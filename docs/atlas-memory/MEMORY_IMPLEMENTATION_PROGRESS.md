@@ -1151,7 +1151,7 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - **Follow-ups:** the other ten findings (A2, A4–A6, B3–B8) stay in `.485.46` for 5.3. The real-model check of B1 (does
   the model quote on a retraction) belongs to the third paid run.
 
-### 2026-12-28 · slice 5.3 — clean-up · (mezo-r36n9.485.40)
+### 2026-12-28 · slice 5.3 — clean-up · merge 9940109be8, v3.164.1 (mezo-r36n9.485.40)
 
 - **Forget:** the bell's messages and the weekly review's highlights lose what was forgotten (`.33`, `.46` A2); the
   exact-text and look-alike fence gaps are closed and the background writers and quoting tools are fenced (`.26`).
@@ -1191,3 +1191,8 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   the machine was overloaded (54 of 54 green when repeated).
   Then every class the fixes touch, all 19 Atlas eval rows and `ArchitectureTest` on the final code: green. iPhone:
   2 444 package tests and 1 438 app tests green.
+- **Merge with `mezo-r36n9.573`** (landed on main the same day): its compact record page goes through the same fence, and
+  its two new stored blocks in the feed (today's journal, the advice card's health limits) are fenced too
+  (`AtlasFeedFenceIT`). On the merged code: every companion, memory, character, proactive, boop, meal and recipe test,
+  the 19 eval rows and the iPhone suites (2 470 package, 1 438 app) green. After the deploy: pod on 3.164.1, no ERROR,
+  health check yellow for the same two known signals as before (`recall_embed_slow`, `retrieval_partial`), 0 fallbacks.
