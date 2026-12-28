@@ -25,7 +25,7 @@ public class CompanionMessageJob {
 
     @Scheduled(cron = "${mezo.proactive.feed.tick-cron}")
     public void tick() {
-        LocalDateTime now = LocalDateTime.now();
-        userFanOut.forEachActiveUser("Daily messages", user -> maker.makeDue(user.getId(), now));
+        // the clock is read per user: a slow run must not start a message after its window
+        userFanOut.forEachActiveUser("Daily messages", user -> maker.makeDue(user.getId(), LocalDateTime.now()));
     }
 }

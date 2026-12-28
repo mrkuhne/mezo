@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogSavedEvent;
 import io.mrkuhne.mezo.feature.proactive.config.ProactiveProperties;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -28,18 +29,20 @@ import org.springframework.transaction.event.TransactionalEventListener;
 public class NightArrivedListener {
 
     private final DailyMessageMaker maker;
+    private final UserFanOut users;
     private final Executor afterTheBrief;
 
-    public NightArrivedListener(DailyMessageMaker maker, ProactiveProperties properties,
+    public NightArrivedListener(DailyMessageMaker maker, UserFanOut users, ProactiveProperties properties,
             @Qualifier("applicationTaskExecutor") Executor executor) {
         this.maker = maker;
+        this.users = users;
         this.afterTheBrief = CompletableFuture.delayedExecutor(
             properties.feed().nightDelaySeconds(), TimeUnit.SECONDS, executor);
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onNight(SleepLogSavedEvent event) {
-        if (event.date().equals(LocalDate.now())) {
+        if (event.date().equals(LocalDate.now()) && users.isActive(event.userId())) {
             afterTheBrief.execute(() -> LlmActorContext.runAs(event.userId(),
                 () -> maker.makeDue(event.userId(), LocalDateTime.now())));
         }

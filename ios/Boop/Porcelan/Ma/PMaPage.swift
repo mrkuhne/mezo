@@ -227,10 +227,11 @@ struct PMaPage: View {
         do {
             let b = try await morning.brief(for: ymd)
             if pastDay.map(maDayString) == ymd { pastBrief = b }
-            await dayReviews?.load(ymd)
         } catch {
             if !Task.isCancelled, pastDay.map(maDayString) == ymd { pastFailed = pastBrief == nil }
         }
+        // the day's review stands on its own: a brief that cannot be read does not hide it
+        await dayReviews?.load(ymd)
     }
 
     /// The ground follows the day: cooler when recovered, warmer when the load runs ahead of it.
@@ -453,7 +454,8 @@ struct PMaPage: View {
     }
 
     /// The day the page shows, for its messages (`mezo-r36n9.574`).
-    private var messageDay: String { pastDay.map(maDayString) ?? brief?.date ?? evadToday(BoopClock.now(), calendar: .current) }
+    /// Yesterday's brief can still be on the screen after midnight; its messages are not today's.
+    private var messageDay: String { pastDay.map(maDayString) ?? evadToday(BoopClock.now(), calendar: .current) }
     private var message: DayMessage? { dayMessages?.messages.lead(on: messageDay) }
 
     private struct MessageKey: Equatable { let day: String, active: Bool, ready: Bool }

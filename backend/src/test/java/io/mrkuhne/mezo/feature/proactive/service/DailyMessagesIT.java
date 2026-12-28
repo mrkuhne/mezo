@@ -16,11 +16,15 @@ import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Base64;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.function.Supplier;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -83,6 +87,17 @@ class DailyMessagesIT extends AbstractIntegrationTest {
         maker.makeDue(user, today.atTime(clock));
 
         assertThat(kinds(user)).isEqualTo(expected == null ? List.of() : List.of(expected));
+    }
+
+    @Test
+    void claimAttempt_shouldLetOnlyOneThrough_whenTwoServersAskAtOnce() {
+        UUID user = activeUser();
+        Instant at = Instant.now();
+        Supplier<Integer> claim = () -> repository.claimAttempt(user, today, "midday", at, at.minusSeconds(900), 2);
+
+        var claims = Stream.generate(() -> CompletableFuture.supplyAsync(claim)).limit(6).toList();
+
+        assertThat(claims.stream().mapToInt(CompletableFuture::join).sum()).isEqualTo(1);
     }
 
     @Test

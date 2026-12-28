@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
 import io.mrkuhne.mezo.feature.companion.config.DayEvaluationProperties;
+import io.mrkuhne.mezo.feature.companion.config.DayReviewWarmupProperties;
 import io.mrkuhne.mezo.feature.companion.entity.DayReviewEntity;
 import io.mrkuhne.mezo.feature.companion.repository.DayReviewRepository;
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayEvaluation;
@@ -69,7 +70,7 @@ class DayReviewServiceTest {
         }
     };
     /** Deliberately in the past so the day is CLOSED — prose exists only for closed, scored days. */
-    private static final LocalDate DAY = LocalDate.of(2026, 6, 15);
+    private static final LocalDate DAY = LocalDate.now().minusDays(2);
 
     @Mock private DayScoreService dayScoreService;
     @Mock private DayReviewRepository dayReviewRepository;
@@ -306,7 +307,8 @@ class DayReviewServiceTest {
         ObjectProvider<DayReviewLlm> provider = provider(fakeLlm);
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider, new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
+            provider, new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+                new DayReviewWarmupProperties("-", 3));
     }
 
     /** mezo-r36n9.581: a session logged later rewrites the day's words, and the model is told what it was. */
@@ -352,6 +354,22 @@ class DayReviewServiceTest {
             .containsExactly("nutrition", "quality", "training", "sleep", "logging", "rhythm");
         assertThat(second.getDimensions().getFirst().getNote()).isEqualTo("Szép fehérje.");
         // THE assertion of this test: the second read asked the model NOTHING.
+        assertThat(fakeLlm.calls).isEqualTo(1);
+    }
+
+    /** mezo-r36n9.574: looking back through the days costs nothing — an old day keeps its text, or has none. */
+    @Test
+    void testAssemble_shouldServeTheStoredTextAndNeverWrite_whenTheDayIsOlderThanTheCatchUp() {
+        fakeLlm.answer = answer("{\"narrative\":[\"Első.\"],\"dimensionNotes\":{},\"highlights\":[],\"adjustment\":null}");
+        service.assemble(USER, DAY);
+        stored.get().setInputsHash("an older wording's key");
+        LocalDate old = LocalDate.now().minusDays(5);
+        when(dayScoreService.inputsFor(eq(USER), eq(old), any())).thenAnswer(i -> inputs);
+        when(dayReviewRepository.findByCreatedByAndDate(USER, old)).thenAnswer(i -> Optional.ofNullable(stored.get()));
+
+        assertThat(service.assemble(USER, old).getNarrative()).containsExactly("Első.");
+        stored.set(null);
+        assertThat(service.assemble(USER, old).getNarrative()).isNullOrEmpty();
         assertThat(fakeLlm.calls).isEqualTo(1);
     }
 
@@ -451,7 +469,8 @@ class DayReviewServiceTest {
     void testAssemble_shouldHaveNoReviewId_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+                new DayReviewWarmupProperties("-", 3));
 
         assertThat(service.assemble(USER, DAY).getReviewId()).isNull();
     }
@@ -613,7 +632,8 @@ class DayReviewServiceTest {
     void testAssemble_shouldServeDeterministicWithEmptyNarrative_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements,
+                new DayReviewWarmupProperties("-", 3));
 
         DayEvaluationResponse response = service.assemble(USER, DAY);
 
@@ -874,7 +894,7 @@ class DayReviewServiceTest {
         service.assemble(USER, DAY);
 
         assertThat(fakeLlm.lastUserMessage)
-            .contains("Nap: 2026-06-15 (hétfő, lezárt nap: „aznap”, ne „ma” vagy „tegnap”)")
+            .contains("Nap: " + DAY + " (" + DAY.format(java.time.format.DateTimeFormatter.ofPattern("EEEE", java.util.Locale.of("hu"))) + ", lezárt nap: „aznap”, ne „ma” vagy „tegnap”)")
             .contains("kcal: 2600 kcal, a cél 2600 kcal (pont a cél)")
             .contains("szénhidrát 300 g · zsír 80 g")
             .contains("bejelentkezés: ")

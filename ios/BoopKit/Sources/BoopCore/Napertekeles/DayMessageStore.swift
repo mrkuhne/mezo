@@ -48,6 +48,8 @@ public final class DayMessageStore {
     /// phone starts with its own.
     private var readId: String?
     @ObservationIgnored private var askedAt: [String: Date] = [:]
+    /// The last question of each day: a slow answer to an earlier one never covers a newer message.
+    @ObservationIgnored private var asks: [String: Int] = [:]
     @ObservationIgnored private let client: DayMessageClient?
     @ObservationIgnored private let cache: ServerCache?
     @ObservationIgnored private let clock: @Sendable () -> Date
@@ -90,12 +92,16 @@ public final class DayMessageStore {
                state(of: date) != .ready { take(kept.value, on: date, fresh: false) }
         }
         guard let client else { return }
+        let ask = asks[date, default: 0] + 1
+        asks[date] = ask
         do {
             let wire = try await client.day(date)
+            guard asks[date] == ask else { return }
             take(wire, on: date, fresh: true)
             try? await cache?.put(wire, endpoint: Self.endpoint, date: date)
         } catch {
             // Offline or a failed read: what is shown stays, and the next visit asks again.
+            guard asks[date] == ask else { return }
             askedAt[date] = nil
             if state(of: date) != .ready, !Task.isCancelled { states[date] = .failed }
         }

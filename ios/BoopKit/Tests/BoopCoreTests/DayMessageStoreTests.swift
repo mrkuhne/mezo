@@ -98,6 +98,20 @@ import Testing
         #expect(stub.ops.count == 3)
     }
 
+    /// The answer to an earlier question comes last: the newer message stays.
+    @Test func aSlowOldAnswerDoesNotCoverANewerMessage() async {
+        let stub = StubTransport(), gate = StubGate()
+        stub.on("getDailyMessages", .gatedJson(200, Self.json("2026-12-28", ["morning"], days: ["2026-12-28"]), gate: gate))
+        stub.on("getDailyMessages", .json(200, Self.json("2026-12-28", ["morning", "midday"], days: ["2026-12-28"])))
+        let s = store(stub)
+        let slow = Task { await s.load("2026-12-28") }
+        await gate.reached()
+        await s.load("2026-12-28", force: true)
+        gate.open()
+        await slow.value
+        #expect(s.messages.lead(on: "2026-12-28")?.part == .midday)
+    }
+
     /// A kind the app does not know is left out, the rest stays readable.
     @Test func anUnknownPartIsSkipped() async {
         let stub = StubTransport()

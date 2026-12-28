@@ -5,6 +5,8 @@ import io.mrkuhne.mezo.feature.proactive.config.ProactiveProperties;
 import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.credit.AiCreditGate;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -37,6 +39,7 @@ public class DailyMessageMaker {
     private final CompanionMessageGenerator generator;
     private final SleepLogRepository sleeps;
     private final ProactiveProperties properties;
+    private final AiCreditGate creditGate;
 
     /** Never throws: a failed message is logged and gets its one make-up on a later call. */
     public void makeDue(UUID userId, LocalDateTime now) {
@@ -45,6 +48,7 @@ public class DailyMessageMaker {
         try {
             kind = due(userId, day, now.toLocalTime());
             if (kind == null || messages.findByCreatedByAndMessageDateAndKind(userId, day, kind).isPresent()
+                    || !creditGate.allowsBackground(userId, CreditFeature.BASE_AI, day)
                     || !generator.hasSomethingToSay(userId, day) || !claim(userId, day, kind, now)) {
                 return;
             }

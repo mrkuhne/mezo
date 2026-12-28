@@ -10,6 +10,7 @@ import io.mrkuhne.mezo.api.dto.DayEvaluationResponseHighlightsInner;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
 import io.mrkuhne.mezo.feature.companion.config.DayEvaluationProperties;
+import io.mrkuhne.mezo.feature.companion.config.DayReviewWarmupProperties;
 import io.mrkuhne.mezo.feature.companion.entity.DayReviewEntity;
 import io.mrkuhne.mezo.feature.companion.entity.DayReviewJson;
 import io.mrkuhne.mezo.feature.companion.repository.DayReviewRepository;
@@ -210,6 +211,7 @@ public class DayReviewService {
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
     private final LoggedMovements loggedMovements;
+    private final DayReviewWarmupProperties warmup;
     /** mezo-r36n9.458: the tier gate — Free gets the numbers only; setter-injected (null = no gate). */
     private io.mrkuhne.mezo.techcore.credit.AiCreditGate creditGate;
 
@@ -238,7 +240,7 @@ public class DayReviewService {
         // Prose exists ONLY for a closed, scored day (the brief): an open, thin or empty day has
         // nothing stable to narrate, and asking anyway would burn a call per page view.
         ProseResult prose = STATE_SCORED.equals(state)
-            ? prose(userId, date, evaluation, signals, inputs) : null;
+            ? prose(userId, date, today, evaluation, signals, inputs) : null;
 
         return response(date, state, evaluation, signals, prose);
     }
@@ -369,17 +371,24 @@ public class DayReviewService {
      * The cached envelope (plus its row's id, for the feedback chips) when {@link #inputsHash}
      * still matches the row; otherwise exactly ONE generation, upserted. {@code null} when there
      * is no prose to be had — which is always a legitimate outcome, not an error.
+     *
+     * <p>A day older than the nightly catch-up window is never written (again): its stored text is served whatever its
+     * key, or none. Looking back through the days must not start a paid call per day (mezo-r36n9.574).
      */
-    private ProseResult prose(UUID userId, LocalDate date, DayEvaluation evaluation,
+    private ProseResult prose(UUID userId, LocalDate date, LocalDate today, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, DayInputs inputs) {
         try {
             List<String> movements = loggedMovements.day(userId, date);
             String hash = inputsHash(evaluation, movements);
             Optional<DayReviewEntity> cached =
                 dayReviewRepository.findByCreatedByAndDate(userId, date);
-            if (cached.isPresent() && hash.equals(cached.get().getInputsHash())) {
+            boolean settled = date.isBefore(today.minusDays(warmup.catchUpDays()));
+            if (cached.isPresent() && (settled || hash.equals(cached.get().getInputsHash()))) {
                 DayReviewEntity row = cached.get();
                 return new ProseResult(row.getId(), row.getEnvelope());
+            }
+            if (settled) {
+                return null;
             }
             DayReviewLlm port = llm.getIfAvailable();
             if (port == null) {

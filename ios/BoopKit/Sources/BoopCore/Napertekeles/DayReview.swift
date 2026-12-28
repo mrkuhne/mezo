@@ -60,6 +60,8 @@ public struct DayReview: Codable, Equatable, Sendable, Identifiable {
     public init?(_ wire: DayReviewWire) {
         guard wire.state == "scored" else { return nil }
         let parts = wire.narrative.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }
+            // an old day keeps the text it was written with, and the first ones still counted points (#213)
+            .filter { !DayReview.mentionsPoints($0) }
         guard let first = parts.first else { return nil }
         date = wire.date
         good = first

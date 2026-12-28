@@ -2273,7 +2273,7 @@ Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section sh
 by `maSections`, the order is the page's own.
 
 - **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence, or his newest message of the day with the
-  „Új üzenet” / „Elolvasom” pill (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
+  „Új üzenet” / „Atlas üzenete” pill (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
   from `maNextEntry(dayTimeline(brief), now:)` (`PMaNext.swift`: the first planned entry at or after now, else the last
   overdue one that is not the bedtime) with the page's one filled button. `PMaNextAction` maps the entry to its door:
   workout or sport → the Edzés tab, meal → the Étel page, check-in → `RitmusRouter.open(.checkin)`, evening check-in
@@ -2304,7 +2304,7 @@ by `maSections`, the order is the page's own.
 
 - **What it is:** three messages the server writes (morning, midday, evening; [`proactive.md`](proactive.md) top entry). The
   newest one of the day leads Ma: its title, its one sentence (`lead`, missing → the title alone) and a pill with the
-  speech bubble, **„Új üzenet”** until it is opened, then **„Elolvasom”**. No message yet → the card shows the brief as before.
+  speech bubble, **„Új üzenet”** until it is opened, then **„Atlas üzenete”**. No message yet → the card shows the brief as before.
   A message leads even when the brief is loading or could not be read. The Atlas mark is not on the card (owner).
 - **Sheet** (`PMaUzenet.swift`, `PMaUzenetSheet`): the day changer on top (back to every earlier day with a message), the
   title beside Atlas's figure of that part of the day, one tray with Reggel · Délben · Este when there is more than one,
@@ -2363,9 +2363,10 @@ by `maSections`, the order is the page's own.
 - **Explainer** — `PScoreInfoSheet` (glyph in the score's
   hue, the same words from `ScoreInfoSheet.text(_:)` split into paragraphs by `PScoreInfoSheet.paragraphs`, the
   disclaimer on its own). It also serves the „i” of `PAlvasPage`.
-- **Yesterday's review** — the first page of yesterday in the message sheet (`PNapErtekeles.swift`, `mezo-r36n9.574`): scene card with the day and „Atlas a tegnapodról”, the chips as `PCStatusPill`s, the good text,
-  „Ma erre figyelj” well, „Kérdezem Atlast róla” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen uzenet -pMaUzenetNap tegnap` opens it.
-  A past day's review beyond yesterday is not shown (Napló keeps it off, A4). Tests:
+- **Yesterday's review** — the first page of yesterday in the message sheet (`PNapErtekeles.swift`, `mezo-r36n9.574`): scene card „Így telt a napod”, the chips as `PCStatusPill`s, the good text,
+  „Ma erre figyelj” (an older day: „Másnap erre figyelj”) well, „Beszéljük meg” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen uzenet -pMaUzenetNap tegnap` opens it.
+  Every earlier day's stored review is reachable the same way; the server writes none for a day older than its nightly
+  catch-up (3 days), and a paragraph that counts points (the oldest texts) is left out. Tests:
   `PMaAloldalakTextTests`.
 
 ### Porcelán Étel sub-pages and the shortened Étel page (row 12, `mezo-r36n9.421.17`, 2026-12-19)
