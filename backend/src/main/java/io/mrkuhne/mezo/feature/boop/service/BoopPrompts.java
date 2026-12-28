@@ -132,11 +132,9 @@ final class BoopPrompts {
         if (night <= 0) {
             return b.toString();
         }
-        String sep = ": ";
         if (d.sleepTargetMin() > 0) {
-            b.append(sep).append("a célnál (").append(RuleVerdicts.duration(d.sleepTargetMin())).append(") ")
+            b.append(": a célnál (").append(RuleVerdicts.duration(d.sleepTargetMin())).append(") ")
                 .append(versus(night - d.sleepTargetMin()));
-            sep = ", ";
         }
         d.regen().previousNights().stream().filter(m -> m > 0).mapToInt(Integer::intValue).average()
             .ifPresent(avg -> {
