@@ -7,6 +7,7 @@ import static org.mockito.Mockito.when;
 
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
 import io.mrkuhne.mezo.feature.biometrics.weight.service.WeightTrendService;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
 import io.mrkuhne.mezo.feature.companion.config.DayEvaluationProperties;
 import io.mrkuhne.mezo.feature.companion.entity.DayReviewEntity;
 import io.mrkuhne.mezo.feature.companion.repository.DayReviewRepository;
@@ -14,6 +15,7 @@ import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayEvaluati
 import io.mrkuhne.mezo.feature.companion.service.DayEvaluationEngine.DayInputs;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -53,6 +55,18 @@ import tools.jackson.databind.ObjectMapper;
 class DayReviewServiceTest {
 
     private static final UUID USER = UUID.randomUUID();
+    /** His own goal, 8 hours: the texts must use this, not the 7.5 of the scoring settings. */
+    private static final SleepTargetPort SLEEP_TARGET = new SleepTargetPort() {
+        @Override
+        public BigDecimal targetHours(UUID userId) {
+            return BigDecimal.valueOf(8);
+        }
+
+        @Override
+        public int targetMinutes(UUID userId) {
+            return 480;
+        }
+    };
     /** Deliberately in the past so the day is CLOSED — prose exists only for closed, scored days. */
     private static final LocalDate DAY = LocalDate.of(2026, 6, 15);
 
@@ -72,10 +86,18 @@ class DayReviewServiceTest {
         private String answer;
         private RuntimeException failure;
         private String lastUserMessage;
+        private String lastSystemPrompt;
+        private boolean claude;
+
+        @Override
+        public boolean claudeAnswers() {
+            return claude;
+        }
 
         @Override
         public String complete(String systemPrompt, String userMessage) {
             calls++;
+            lastSystemPrompt = systemPrompt;
             lastUserMessage = userMessage;
             if (failure != null) {
                 throw failure;
@@ -281,7 +303,7 @@ class DayReviewServiceTest {
 
         ObjectProvider<DayReviewLlm> provider = provider(fakeLlm);
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
-            dayReviewRepository, metricSeriesService, weightTrendService, props,
+            dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
             provider, new ObjectMapper(), new LlmCallContextHolder());
     }
 
@@ -406,7 +428,7 @@ class DayReviewServiceTest {
     @Test
     void testAssemble_shouldHaveNoReviewId_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
-            dayReviewRepository, metricSeriesService, weightTrendService, props,
+            dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
             provider(null), new ObjectMapper(), new LlmCallContextHolder());
 
         assertThat(service.assemble(USER, DAY).getReviewId()).isNull();
@@ -568,7 +590,7 @@ class DayReviewServiceTest {
     @Test
     void testAssemble_shouldServeDeterministicWithEmptyNarrative_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
-            dayReviewRepository, metricSeriesService, weightTrendService, props,
+            dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
             provider(null), new ObjectMapper(), new LlmCallContextHolder());
 
         DayEvaluationResponse response = service.assemble(USER, DAY);
@@ -716,7 +738,7 @@ class DayReviewServiceTest {
             org.assertj.core.groups.Tuple.tuple("alvás cél alatt", "2 napja"));
         // the model is TOLD the signals — it never invents them
         assertThat(fakeLlm.lastUserMessage).contains("energia").contains("súlytrend")
-            .contains("egymást követő napon a cél (7 óra 30 perc) alatt volt");
+            .contains("egymást követő napon a cél (8 óra) alatt volt");
     }
 
     @Test
@@ -836,5 +858,24 @@ class DayReviewServiceTest {
             .contains("bejelentkezés: ")
             .doesNotContain("étkezés időben:").doesNotContain("✓").doesNotContain("base-pontjai")
             .doesNotContain("napok: ");
+    }
+
+    @Test
+    void testAssemble_shouldSendTheMeasuredInstruction_whenAnotherProviderAnswers() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Rendben."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+        fakeLlm.claude = false;
+        service.assemble(USER, DAY);
+        assertThat(fakeLlm.lastSystemPrompt).isEqualTo(DayReviewService.SYSTEM_PROMPT)
+            .contains("a tegnapjáról").doesNotContain("„aznap”-nak");
+    }
+
+    @Test
+    void testAssemble_shouldSendTheTunedInstruction_whenClaudeAnswers() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Rendben."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
+        fakeLlm.claude = true;
+        service.assemble(USER, DAY);
+        assertThat(fakeLlm.lastSystemPrompt).contains("„aznap”-nak").contains("SOHA nem említ pontot");
     }
 }

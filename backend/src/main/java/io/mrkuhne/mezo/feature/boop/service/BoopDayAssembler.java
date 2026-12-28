@@ -137,8 +137,7 @@ public class BoopDayAssembler {
             .map(SleepLogEntity::getDeepMin).orElse(null));
         Double baselineDeep = baseline(date, d -> Optional.ofNullable(nightByDate.get(d))
             .map(SleepLogEntity::getDeepMin).orElse(null));
-        int sleepTargetMin = sleepTarget.targetHours(user).multiply(BigDecimal.valueOf(60))
-            .setScale(0, RoundingMode.HALF_UP).intValue();
+        int sleepTargetMin = sleepTarget.targetMinutes(user);
 
         // --- wearable day metrics: today, the 7-day resting-HR series and the 60-day baseline
         Map<LocalDate, DailyMetricEntity> metricByDate = dailyMetrics

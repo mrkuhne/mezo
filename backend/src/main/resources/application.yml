@@ -1153,11 +1153,15 @@ mezo:
             vagy mi hiányzik belőle. A reason-be ne írj számot, dátumot, darabszámot vagy kiszámolt értéket, mert
             azokat a Szkeptikus indoklása már tartalmazza. Magyar szavakat használj, például „súlybejegyzés”,
             „alvásnapló”.
+            Elfogadásnál is az álljon a reasonben, mi döntött; azt, hogy a Szkeptikus nem látott valamit, csak akkor
+            állítsd, ha az a dosszié tartalma.
           "[character/integrate-complex]": >-
             A szakértők és a Szkeptikus állításai még nem ellenőrzött tények. Gyakoriságot ("rendszeresen", "hetente")
             csak akkor írj, ha legalább három külön napot látsz hozzá, különben nevezd meg a napokat. A lapozott naplóból
             hiányzó sor nem jelenti azt, hogy az esemény kimaradt. Az indoklást hétköznapi magyarul add, mezőnevek
             nélkül.
+            Elfogadásnál is az álljon a reasonben, mi döntött; azt, hogy a Szkeptikus nem látott valamit, csak akkor
+            állítsd, ha az a dosszié tartalma.
           "[character/monthly]": >-
             Te itt csak az állításokat látod, a naplót, a súly- és alvásadatokat nem. Ezért arról, hogy egy adat
             létezik-e, ne nyilatkozz. A sor elején zárójelben álló biztonság a mostani érték. DOWN esetén a confidence
@@ -1194,6 +1198,7 @@ mezo:
             tegezve, és a számot meg az irányszót (alatt, fölött, körül) úgy adja vissza, ahogy a forrás: például „A
             héten kétszer úsztál” (nem: „rendszeresen úszik”). NEW javaslatnál a claimId null.
           "[character/skeptic]": >-
+            A hiányzó adat a kapott megfigyelést nem cáfolja: az a felhasználó adata vagy saját szava.
             A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslatnál zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
             állítás gyenge lábakon áll, az KEEP. KILL csak akkor jár, ha a javaslat mást mond, mint a saját kapott
@@ -1277,6 +1282,8 @@ mezo:
             híréről nem akar minősítést olvasni. Például: "Ma aláírtad az első lakásbérleti szerződésedet." Élt csak
             akkor adj, ha a nap szövege maga mondja ki a kapcsolatot.
           "[companion_hypothesis/propose]": >-
+            Az alvásadat mindig az adott dátum reggelén véget ért, ELŐZŐ éjszakáé, ezért a D napi vacsora vagy esti
+            program hatása a D+1 sorban látszik.
             Ha két dolog kapcsolatáról írnál, és a párra van SZÁMOLT EGYÜTTÁLLÁSOK sor, annak a számait és kivételeit
             használd, ne számolj újra. Más párnál előbb gyűjtsd össze az összes napot, amelyre mindkettőről van adat.
             Kapcsolatot akkor állíts, ha legalább öt ilyen nap van, és a minta a nagy többségükön látszik; ilyenkor az
@@ -1464,6 +1471,7 @@ mezo:
             szavait hagyd ki; helyesen: „ezen a héten”. A mai napra vonatkozó jelzésből (laza nap, pihenőnap) a hétre
             ne következtess.
           "[proactive_weekly/generate]": >-
+            A lezárt hét napjaira és összesítésére építs, és a javaslatok a következő hétre szóljanak.
             A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
             dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
             (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben

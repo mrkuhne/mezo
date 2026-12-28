@@ -97,9 +97,6 @@ public class HypothesisPipelineService {
             megadott eredeti forrásokra építs. Keresd a napló, szabad szöveg, check-in, munka,
             kapcsolatok, társas program, mozgás, hangulat, stressz és energia közötti aznapi vagy
             következő napi kapcsolatokat is; új témát részesíts előnyben a kaja/alvás ismétlése helyett.
-            Az alvásadat mindig az adott dátum reggelén véget ért, ELŐZŐ éjszakáé, ezért a D napi vacsora
-            vagy esti program hatása a D+1 sorban látszik. Ha a kontextusban van SZÁMOLT EGYÜTTÁLLÁSOK,
-            az ott szereplő párról darabszámot csak onnan idézz.
             Az observation óvatos megfigyelés, a question rövid, megválaszolható kérdés legyen.
             Az observation közvetlenül a megfigyeléssel induljon, meta-bevezető nélkül.
             evidenceRefs: kizárólag az eredeti forráscsomag [típus:azonosító] kulcsai, legalább egy.
@@ -127,9 +124,7 @@ public class HypothesisPipelineService {
             szerint (0..1): statistical (a megadott statisztikai minták mennyire támasztják alá —
             ha nem hivatkozhatsz konkrét r/n értékre, pontozz alacsonyra), confounders (mennyire
             kizárhatók a zavaró tényezők), l3align (mennyire illeszkedik a megerősített tényekhez),
-            actionability (mennyire fordítható konkrét lépésre). A reasoning egyetlen egyszerű,
-            hétköznapi magyar mondat: pontszámok, mezőnevek és szakkifejezések nélkül.
-            Válaszolj KIZÁRÓLAG JSON-nal:
+            actionability (mennyire fordítható konkrét lépésre). Válaszolj KIZÁRÓLAG JSON-nal:
             {"statistical":0.0,"confounders":0.0,"l3align":0.0,"actionability":0.0,"reasoning":"...","grounded":false,"contradicted":false,"actionable":false}
             grounded csak akkor igaz, ha a hivatkozott eredeti részletek ténylegesen alátámasztják
             a megfigyelést (nem elég a kulcs létezése). contradicted igaz, ha ellentmond a forrásnak,

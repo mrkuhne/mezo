@@ -36,6 +36,9 @@ public class CapacityContextRenderer {
             b.append(" (").append(d.reasonFacts()
                 .replace("kevés evés tegnap", "tegnap a tervnél kevesebb étel van beírva")).append(')');
         }
+        if (!d.calendarKnown()) {
+            b.append(" (a naptárról nincs adat)");
+        }
         return b.toString();
     }
 

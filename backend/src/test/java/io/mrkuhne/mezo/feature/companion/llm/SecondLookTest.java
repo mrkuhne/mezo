@@ -51,4 +51,15 @@ class SecondLookTest {
         assertThat(SecondLook.apply(json, swap("A bal vállad", "A \\\"rossz\\\" vállad"))).isEqualTo(json);
         assertThat(SecondLook.apply(json, swap("Este", ""))).isEqualTo(json);
     }
+
+    @Test
+    void testApply_shouldLeaveKeysCodesAndNumbers_whenTheJsonStandsAfterProse() {
+        String text = "Íme:\n{\"kind\":\"win\",\"delta\":2,\"body\":\"Két napja jól alszol, szép.\"}";
+
+        assertThat(SecondLook.apply(text, swap("Két napja jól", "Tegnap jól")))
+            .isEqualTo("Íme:\n{\"kind\":\"win\",\"delta\":2,\"body\":\"Tegnap jól alszol, szép.\"}");
+        assertThat(SecondLook.apply(text, swap("win", "key"))).isEqualTo(text);
+        assertThat(SecondLook.apply(text, swap("delta", "valtozas"))).isEqualTo(text);
+        assertThat(SecondLook.apply(text, swap("2", "5"))).isEqualTo(text);
+    }
 }

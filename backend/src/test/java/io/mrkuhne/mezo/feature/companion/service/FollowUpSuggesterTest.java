@@ -11,15 +11,15 @@ class FollowUpSuggesterTest {
     void testParse_shouldReturnAtMostTwoCleanQuestions() {
         String raw = "1. Mit egyek?\n- Mi a holnap?\n\n„Mutasd a keddet”\nMit egyek?";
 
-        assertThat(FollowUpSuggester.parse(raw, "eredeti", "válasz")).containsExactly("Mit egyek?", "Mi a holnap?");
+        assertThat(FollowUpSuggester.parse(raw, "eredeti", "válasz", 2, 60)).containsExactly("Mit egyek?", "Mi a holnap?");
     }
 
     @Test
     void testParse_shouldDropRepeatsOfTheQuestionAndTooLongLines() {
         String raw = "Hogy aludtam?\n" + "x".repeat(61) + "\nMi a holnap?";
 
-        assertThat(FollowUpSuggester.parse(raw, "Hogy aludtam?", "válasz")).containsExactly("Mi a holnap?");
-        assertThat(FollowUpSuggester.parse(null, "q", "a")).isEmpty();
+        assertThat(FollowUpSuggester.parse(raw, "Hogy aludtam?", "válasz", 2, 60)).containsExactly("Mi a holnap?");
+        assertThat(FollowUpSuggester.parse(null, "q", "a", 2, 60)).isEmpty();
     }
 
     @Test
@@ -27,7 +27,7 @@ class FollowUpSuggesterTest {
         String raw = "Hogyan javítsak az alvásomon?\nMit egyek hétvégén?\nElég a 9 óra?\nHogy aludtál?\n"
                 + "Mikor feküdjek le?";
 
-        assertThat(FollowUpSuggester.parse(raw, "Mennyit aludtam?", "Hét és fél órát."))
+        assertThat(FollowUpSuggester.parse(raw, "Mennyit aludtam?", "Hét és fél órát.", 2, 60))
                 .containsExactly("Mikor feküdjek le?");
     }
 
@@ -35,7 +35,7 @@ class FollowUpSuggesterTest {
     void testParse_shouldKeepThem_whenTheTurnSaidSo() {
         String raw = "Hogyan javítsak rajta?\nElég a 9 óra?";
 
-        assertThat(FollowUpSuggester.parse(raw, "Aludtam?", "Rosszul; 9 óra lenne jó, ezen javítani kell."))
+        assertThat(FollowUpSuggester.parse(raw, "Aludtam?", "Rosszul; 9 óra lenne jó, ezen javítani kell.", 2, 60))
                 .containsExactly("Hogyan javítsak rajta?", "Elég a 9 óra?");
     }
 

@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.train.service;
 
 import io.mrkuhne.mezo.feature.train.entity.ExerciseEntity;
+import io.mrkuhne.mezo.feature.train.entity.GymScheduleSlotEntity;
+import io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort.EffectiveSession;
@@ -14,7 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +37,7 @@ public class EffectivePlanService {
     private final GymScheduleSlotRepository gymSlots;
     private final WorkoutDayAdjustmentRepository dayAdjustments;
     private final TrainDayAdjustmentPort ledger;
+    private final PlannedSkipService plannedSkips;
 
     /**
      * One day's planned gym session, effective.
@@ -64,31 +69,59 @@ public class EffectivePlanService {
      * day (ToolText.gymLine's criterion).
      */
     public Optional<PlannedSession> plannedSession(UUID owner, LocalDate date) {
-        Optional<WorkoutSessionEntity> template = workoutService.findPlannedTemplateForDateUnlessSkipped(owner, date);
-        if (template.isEmpty()) {
-            return Optional.empty();
+        return Optional.ofNullable(plannedSessions(owner, date, date).get(date));
+    }
+
+    /** {@link #plannedSession} for every date of {@code from..to} that has one, each table read once for the range. */
+    public Map<LocalDate, PlannedSession> plannedSessions(UUID owner, LocalDate from, LocalDate to) {
+        List<WorkoutSessionEntity> mesoSessions = workoutService.activeMesoSessions(owner);
+        if (mesoSessions.isEmpty()) {
+            return Map.of();
         }
-        List<ExerciseEntity> planned = exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(
-            owner, List.of(template.get().getId()));
-        if (planned.isEmpty()) {
-            return Optional.empty();
+        Map<LocalDate, EffectiveSession> adjustments = ledger.effectiveSessions(owner, from, to);
+        Set<LocalDate> skipped = plannedSkips.skippedDates(owner, PlannedSkipEntity.Kind.GYM, from, to);
+        Map<LocalDate, WorkoutSessionEntity> templates = new TreeMap<>();
+        for (LocalDate d = from; !d.isAfter(to); d = d.plusDays(1)) {
+            LocalDate date = d;
+            if (!skipped.contains(date)) {
+                WorkoutService.effectiveTemplate(mesoSessions, date, adjustments.get(date))
+                    .ifPresent(t -> templates.put(date, t));
+            }
         }
-        EffectiveSession adjustment = ledger.effectiveSession(owner, date).orElse(null);
-        int delta = dayAdjustments.findByCreatedByAndDateAndDeletedFalse(owner, date)
-            .map(a -> (int) a.getSetDelta()).orElse(0);
+        if (templates.isEmpty()) {
+            return Map.of();
+        }
+        Map<UUID, List<ExerciseEntity>> planned = exercises.findByCreatedByAndWorkoutSessionIdInOrderByOrderIndexAsc(
+                owner, templates.values().stream().map(WorkoutSessionEntity::getId).distinct().toList()).stream()
+            .collect(Collectors.groupingBy(ExerciseEntity::getWorkoutSessionId));
+        Map<LocalDate, Integer> deltas = dayAdjustments.findByCreatedByAndDateBetweenAndDeletedFalse(owner, from, to)
+            .stream().collect(Collectors.toMap(a -> a.getDate(), a -> (int) a.getSetDelta(), (a, b) -> a));
+        List<GymScheduleSlotEntity> slots = gymSlots.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner);
+        Map<LocalDate, PlannedSession> out = new TreeMap<>();
+        templates.forEach((date, template) -> {
+            List<ExerciseEntity> own = planned.getOrDefault(template.getId(), List.of());
+            if (!own.isEmpty()) {
+                out.put(date, session(date, template, own, adjustments.get(date), deltas.getOrDefault(date, 0), slots));
+            }
+        });
+        return out;
+    }
+
+    private static PlannedSession session(LocalDate date, WorkoutSessionEntity template, List<ExerciseEntity> planned,
+            EffectiveSession adjustment, int delta, List<GymScheduleSlotEntity> slots) {
         LocalDate planDay = adjustment != null && adjustment.movedInPlanned() ? adjustment.movedInFrom() : date;
         int dow = planDay.getDayOfWeek().getValue() - 1; // 0=Hét..6=Vas (schedule-slot convention)
-        LocalTime plannedTime = gymSlots.findByCreatedByAndDeletedFalseOrderByDayOfWeekAscTimeAsc(owner).stream()
+        LocalTime plannedTime = slots.stream()
             .filter(s -> s.getDayOfWeek() != null && s.getDayOfWeek() == dow && s.getTime() != null)
             .map(s -> LocalTime.parse(s.getTime()))
             .sorted()
             .findFirst().orElse(null);
         Integer minutes = adjustment != null && adjustment.minutes() != null ? adjustment.minutes()
-            : template.get().getDurationEst();
+            : template.getDurationEst();
         String label = adjustment != null && adjustment.movedInPlanned()
-            ? WorkoutService.HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1) : template.get().getDayLabel();
-        return Optional.of(new PlannedSession(template.get(), label, planned, plannedTime,
-            adjustment == null ? null : adjustment.time(), minutes, delta, adjustment));
+            ? WorkoutService.HU_DAY_LABELS.get(date.getDayOfWeek().getValue() - 1) : template.getDayLabel();
+        return new PlannedSession(template, label, planned, plannedTime,
+            adjustment == null ? null : adjustment.time(), minutes, delta, adjustment);
     }
 
     /**

@@ -15,12 +15,13 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 ---
 
 > **2026-12-28 — clearer model input for the weakest functions (`mezo-r36n9.573`; no schema or API change, no new switch).** The pattern is one: code states the verdict, names the day and the window, and the model only words it.
+> - **Two providers, two wordings:** data and labels are shared; an instruction tuned on Claude lives in `claude.feature-styles`. Where it contradicts the measured shared text (day review, follow-ups, monthly summary) the service keeps both and asks `CompanionProperties.Llm.claudeAnswers()`, so switching back to OpenAI restores the measured instructions.
 > - **Model JSON:** `techcore/json/ModelJson` reads answers strictly first and repairs only known slips (text around the JSON, an unmatched closer, a plain `"` closing a „ quotation, padded keys). It never adds a bracket, key or value, so a truncated answer still fails.
-> - **Context snapshot:** `[Mai üzemanyag]` states the protein share and gap, or that nothing is logged yet. A sleep or check-in older than yesterday says it is not fresh. The weight rate says it is the all-time average and `[Cél]` states the goal's even weekly pace. `[Edzés]` adds dated sport and run entries, today's run against earlier ones, gym sessions of the calendar week against the planned count, the rest of the week's plan, „futásra nincs heti terv", and marks the usual gym slot on a planned rest day. `renderProfileAndGoal` is the two-block variant for texts about a closed week.
-> - **Follow-ups:** marker `BOOP_FOLLOW_UPS_V2`, at most 2 chips of at most 60 characters. The answer's closing question is stripped from the input, and `parse` drops a chip with a number the turn never had, a loaded word the turn never said, or Boop's own voice.
+> - **Context snapshot:** `[Mai üzemanyag]` states the protein share and gap, or that nothing is logged yet. A sleep or check-in older than yesterday says it is not fresh. The weight rate says it is the all-time average and `[Cél]` states the goal's even weekly pace. `[Edzés]` adds dated sport and run entries, today's run against earlier ones, gym sessions of the calendar week against the planned count, the rest of the week's plan, „futásra nincs heti terv", and marks the usual gym slot on a planned rest day. `renderStanding` (profile, goal, season, block, recovery period, medication) is the variant for texts about a closed week, and `renderRecovery` its recovery line alone. The rest of the week is read once (`EffectivePlanService.plannedSessions`), and a run's block week comes from its own date.
+> - **Follow-ups:** on Claude at most 2 chips of at most 60 characters, and none when nothing is open; other providers keep 3 and 80. The answer's closing question is stripped from the input, and `parse` drops a chip with a number the turn never had, a loaded word the turn never said, or Boop's own voice.
 > - **Hypotheses:** the metric table marks sleep metrics as the previous night and prints clock hours as `HH:MM`; `PairCounts` counts a few pairs over the last 28 closed days in code. A critique without its keys is asked once more before it counts as zero.
-> - **Day review:** `PROMPT_VERSION = v4-boop` (every cached row regenerates). Tiles reach the model as sentences with the day named and never „tegnap"; no praise or cause is demanded, highlights are 0–3, and the prior base scores are no longer in the prompt.
-> - **Period summary:** week rows are labelled „november 9-i hét"; the monthly prompt states the sentence cap counted from the rows, and `dropClosingSummary` cuts an added closing sentence.
+> - **Day review:** `PROMPT_VERSION = v4-boop` (every cached row regenerates). Tiles reach the model as sentences, sleep against the user's own goal (`SleepTargetPort.targetMinutes`; the score keeps the configured 7.5 h), and the prior base scores are no longer in the prompt. On Claude (`CLAUDE_PROMPT`) the day is named and never „tegnap", no praise or cause is demanded, and highlights are 0–3.
+> - **Period summary:** week rows are labelled „november 9-i hét"; on Claude the monthly prompt states the sentence cap counted from the rows, and `dropClosingSummary` cuts an added closing sentence.
 > - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
 > - **Pragmatic profile:** reads feedback verdicts and PREFERENCE node titles only (§4).
 > - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
@@ -95,8 +96,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > everywhere).** `CompanionProperties.Llm.Tier.secondLook` (`mezo.companion.llm.<provider>.second-look."[feature/operation]":
 > <checker model>`) names, per AI function, the model that rereads the answer. `LlmModelRouter.secondLookModelFor(provider)`
 > resolves it (operation before feature; none while the budget is degraded). `llm/SecondLook` holds the prompt and applies the
-> reply: the checker returns only `regi` → `uj` pairs, each is swapped where `regi` occurs exactly once, the result must
-> still be the same kind of JSON, and a reply that would remove more than half of the text is ignored. `SpringAiCompanionLlm`
+> reply: the checker returns only `regi` → `uj` pairs, each is swapped where `regi` occurs exactly once; in a
+> JSON answer (also after prose) only a sentence may change, never a key, number, code or list size, and a reply that would remove more than half of the text is ignored. `SpringAiCompanionLlm`
 > calls it after a text call without tools and without history. Any failure keeps the first text. The check is its own
 > audited call (`<operation>+second_look`, same feature, so it counts in that feature's spend) and takes its effort and
 > timeout from the key `second_look` (Claude: low, 45 s). No `second-look` entry is configured: switching it on raises the
@@ -4342,7 +4343,7 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
     the `weekly_score` shape — soft-delete-aware partial unique index on `(created_by, date)`) holds
     one live row per user+day, keyed by `inputsHash` — `sha256` over `"prompt|" + PROMPT_VERSION
     + "\n"` plus each dimension's `id|score|status` **and its `facts` (label/value pairs, in
-    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v4-boop`, `mezo-r36n9.573`: tiles reach the model as sentences, no demanded praise or cause, the day named and never „tegnap"; `v3-boop`, `mezo-r36n9.327`: the
+    emission order)** (fixed engine order) plus `base`. `PROMPT_VERSION` (currently `v4-boop`, `mezo-r36n9.573`: tiles reach the model as sentences, and Claude gets its own `CLAUDE_PROMPT`; `v3-boop`, `mezo-r36n9.327`: the
     prose and highlights never mention points, because the Boop app shows no score; was `v2-warm`, A napom S4) is bumped on any wording change to `SYSTEM_PROMPT`, so changing the prompt's voice
     invalidates every cached row at once and each regenerates in the new voice on its next read or
     warm-up pass — the same lever a schema change to the dimension/facts half of the key already

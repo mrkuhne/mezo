@@ -41,7 +41,7 @@ class BoopFollowUpsAfterCommitIT extends AbstractIntegrationTest {
         assertThat(answer.getFollowUps()).isEmpty();
         Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() ->
                 assertThat(messageRepository.findById(answer.getId()).orElseThrow().getFollowUps()).containsExactly(
-                        "Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?"));
+                        "Mit egyek ma edzés előtt?", "Hogyan néz ki a holnapi napom?", "Mutasd a múlt keddet"));
 
         MessageResponse fast = chatService.sendMessage(user, conversation, SendMessageRequest.builder()
                 .content("Gyorsan: mennyit aludtam?").mode(SendMessageRequest.ModeEnum.FAST).build());

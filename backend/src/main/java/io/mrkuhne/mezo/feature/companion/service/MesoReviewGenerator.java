@@ -194,8 +194,8 @@ public class MesoReviewGenerator {
             + MesoReviewFacts.of(row.getReport(), row.getContext());
     }
 
-    private static final Pattern HEADING = Pattern.compile("(?m)^\\s*#{1,6}\\s+");
-    private static final Pattern BULLET = Pattern.compile("(?m)^\\s*(?:[-*•]|\\d+\\.(?=\\s+\\p{Lu}))\\s+");
+    private static final Pattern HEADING = Pattern.compile("(?m)^[ \\t]*#{1,6}[ \\t]+");
+    private static final Pattern BULLET = Pattern.compile("(?m)^[ \\t]*(?:[-*•]|\\d+\\.(?=[ \\t]+\\p{Lu}))[ \\t]+");
 
     /** The app shows the narrative raw, so markdown marks are removed before saving (mezo-r36n9.573). */
     public static String plainText(String answer) {

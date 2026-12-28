@@ -304,4 +304,10 @@ class MesoReviewGeneratorIT extends AbstractIntegrationTest {
         assertThat(MesoReviewGenerator.plainText("## Mi sikerült\n- **Guggolás** +5 kg\n1. Több alvás.\n2. héten "
             + "-2 kg volt.")).isEqualTo("Mi sikerült\nGuggolás +5 kg\nTöbb alvás.\n2. héten -2 kg volt.");
     }
+
+    @Test
+    void testPlainText_shouldKeepTheBlankLineBetweenParagraphs() {
+        assertThat(MesoReviewGenerator.plainText("Első rész.\n\n## Mi jön\n\n- Pihenés."))
+            .isEqualTo("Első rész.\n\nMi jön\n\nPihenés.");
+    }
 }

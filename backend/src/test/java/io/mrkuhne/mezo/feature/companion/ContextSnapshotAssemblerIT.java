@@ -63,6 +63,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
     @Autowired private SportSlotSkipPopulator sportSlotSkipPopulator;
     @Autowired private PlannedSkipPopulator plannedSkipPopulator;
     @Autowired private RunningPopulator runningPopulator;
+    @Autowired private io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository runningBlockRepository;
     @Autowired private PantryItemPopulator pantryItemPopulator;
     @Autowired private MealPopulator mealPopulator;
     @Autowired private WaterLogPopulator waterLogPopulator;
@@ -1191,7 +1192,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         String snapshot = assembler.render(owner, today);
 
-        assertThat(snapshot).contains("17:30 (szokásos idősáv; ma a terv szerint pihenőnap)")
+        assertThat(snapshot).contains("17:30 (szokásos idősáv; mára nincs gym-edzés a tervben)")
             .contains("gym ezen a naptári héten (hétfőtől): 0 elvégzett edzés (a futás és a sport nem ide számít), a terv heti 1 alkalom");
     }
 
@@ -1206,5 +1207,22 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(snapshot).contains("(3 napja, nem friss)").contains("(2 napja, nem friss)")
             .contains("; ma még nincs étel beírva");
+    }
+
+    @Test
+    void testRestOfWeek_shouldUseTheBlockWeekOfEachDay_whenTheBlockTurnsOverMidweek() {
+        UUID owner = userPopulator.createUser().getId();
+        LocalDate wednesday = LocalDate.of(2026, 9, 23);
+        var block = runningPopulator.createBlockWithSessions(owner, "Blokk", "active", 2, 7);
+        block.setStartDate(LocalDate.of(2026, 9, 17)); // Thursday: week 2 begins the day after `wednesday`
+        block.setStructure(new io.mrkuhne.mezo.feature.train.entity.RunningBlockStructure(
+            block.getStructure().weeks().stream().filter(w -> w.weekNumber() == 1).toList()));
+        runningBlockRepository.saveAndFlush(block);
+
+        String snapshot = assembler.render(owner, wednesday);
+
+        String maSegment = snapshot.substring(snapshot.indexOf("Ma (terv):"), snapshot.indexOf("Holnap (terv):"));
+        assertThat(maSegment).contains("futás:");
+        assertThat(snapshot.substring(snapshot.indexOf("Holnap (terv):"))).doesNotContain("futás: ");
     }
 }

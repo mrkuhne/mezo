@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.service;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -26,7 +27,7 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
- * Up to two suggested next questions after an answer (mezo-r36n9.18), in the user's own voice — what the chat
+ * Up to three (two on Claude) suggested next questions after an answer (mezo-r36n9.18), in the user's own voice — what the chat
  * shows stacked above the composer. One cheap call that runs AFTER the answer is committed, in the background
  * ({@link #suggestLater}): the answer never waits for it (live, a 2 s in-turn box never fit a 2–10 s call). It is
  * stopped after {@link #TIME_BOX_MS}; a slow or failing call (or the preference off, or fast mode) just means none.
@@ -37,12 +38,22 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FollowUpSuggester {
 
-    public static final String MARKER = "BOOP_FOLLOW_UPS_V2";
-    public static final int MAX = 2;
-    public static final int MAX_CHARS = 60;
+    public static final String MARKER = "BOOP_FOLLOW_UPS_V1";
+    public static final int MAX = 3;
+    public static final int MAX_CHARS = 80;
+    static final int CLAUDE_MAX = 2;
+    static final int CLAUDE_MAX_CHARS = 60;
     static final long TIME_BOX_MS = 15_000;
 
     private static final String PROMPT = MARKER + """
+
+            Egy egészség- és életmód-coach (Boop) épp válaszolt a felhasználónak. Írj legfeljebb három rövid
+            kérdést, amit a felhasználó KÖVETKEZŐNEK kérdezhetne Boopot, az ő hangján, egyes szám első személyben,
+            magyarul, egyenként legfeljebb 60 karakter. Soronként egy kérdés, semmi más: se számozás, se idézőjel,
+            se magyarázat. Ne ismételd meg az eredeti kérdést. Ha nincs értelmes folytatás, ne írj semmit.
+            """;
+    /** As tuned on Claude (mezo-r36n9.573): two, and only when the answer leaves something open. */
+    private static final String CLAUDE_PROMPT = MARKER + """
 
             Egy egészség- és életmód-coach (Boop) épp válaszolt a felhasználónak. Ha a válasz hagy nyitott
             dolgot, írj legfeljebb két rövid kérdést, amit a felhasználó KÖVETKEZŐNEK kérdezhetne Boopot, az ő
@@ -61,6 +72,7 @@ public class FollowUpSuggester {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder callContext;
     private final CompanionPreferencesService preferences;
+    private final CompanionProperties properties;
 
     /** Its own small pool (not the common ForkJoinPool): at most four suggestion calls at once, daemon threads. */
     private static final ExecutorService POOL = Executors.newFixedThreadPool(4, r -> {
@@ -115,9 +127,11 @@ public class FollowUpSuggester {
     /** The call itself; any failure is "none". */
     private List<String> generate(UUID conversationId, String question, String answer) {
         String userMessage = "Kérdés: " + question + "\n\nVálasz: " + withoutClosingQuestion(answer);
+        boolean claude = properties.llm().claudeAnswers();
         try {
             return parse(callContext.runWith(new LlmCallContext("companion_chat", "follow_ups", "conversation",
-                    conversationId), () -> companionLlm.complete(PROMPT, userMessage)), question, answer);
+                    conversationId), () -> companionLlm.complete(claude ? CLAUDE_PROMPT : PROMPT, userMessage)),
+                    question, answer, claude ? CLAUDE_MAX : MAX, claude ? CLAUDE_MAX_CHARS : MAX_CHARS);
         } catch (RuntimeException e) {
             log.info("Follow-up suggestions skipped for conversation {}: {}", conversationId, e.toString());
             return List.of();
@@ -141,7 +155,7 @@ public class FollowUpSuggester {
      * One question per line; numbering, bullets and quotes stripped; too long, empty or repeated lines dropped, and
      * those that bring a number or a presumption the turn never had, or speak in Boop's voice.
      */
-    static List<String> parse(String raw, String question, String answer) {
+    static List<String> parse(String raw, String question, String answer, int max, int maxChars) {
         String turn = (question == null ? "" : question) + "\n" + (answer == null ? "" : answer);
         List<String> out = new ArrayList<>();
         if (raw == null) {
@@ -149,12 +163,12 @@ public class FollowUpSuggester {
         }
         for (String line : raw.split("\\R")) {
             String q = line.strip().replaceFirst("^(\\d+[.)]|[-*•])\\s*", "").replaceAll("^[\"„“']+|[\"”']+$", "").strip();
-            if (q.isEmpty() || q.length() > MAX_CHARS || q.equalsIgnoreCase(question == null ? "" : question.strip())
+            if (q.isEmpty() || q.length() > maxChars || q.equalsIgnoreCase(question == null ? "" : question.strip())
                     || out.contains(q) || presumes(q, turn)) {
                 continue;
             }
             out.add(q);
-            if (out.size() == MAX) {
+            if (out.size() == max) {
                 break;
             }
         }

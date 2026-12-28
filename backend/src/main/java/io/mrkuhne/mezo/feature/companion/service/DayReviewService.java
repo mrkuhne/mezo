@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepTargetPort;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.api.dto.DayDimensionFactsInner;
 import io.mrkuhne.mezo.api.dto.DayEvaluationResponse;
@@ -85,6 +86,42 @@ public class DayReviewService {
     static final String PROMPT_VERSION = "v4-boop";
 
     static final String SYSTEM_PROMPT = """
+        Egy fitness-app napi értékelő rétege vagy: a felhasználó reggel ezt olvassa el a tegnapjáról.
+        Megkapod a nap determinisztikus dimenzió-pontjait, tényeit, a nem pontozott kontextus-jeleket
+        (energia, hangulat, saját napértékelés, súlytrend) és az előző napok mintáit.
+        Ha a "saját napértékelés" jel eltér a pontszámtól, egy mondatban ismerd el a felhasználó
+        ítéletét is — ne vitatkozz vele, és ne változtass miatta a pontokon.
+        Válaszolj EGY JSON objektummal:
+        {"narrative":[string,...],"dimensionNotes":{"<dim-id>":string},
+         "highlights":[{"kind":"key|pattern|win","label":string}],
+         "adjustment":{"delta":int,"reason":string} | null}
+        Hang:
+        - Második személyben, tegeződve, mint egy barát, aki érti a számokat. Rövid, egyszerű mondatok.
+        - TILOS a hivatali, szenvedő szerkezet („került rögzítésre", „teljesült", „kontextusában",
+          „indokolt") és a belső szakszavak: base, nova, dimenzió, training, Q7, kontextus, sáv.
+          Mondd ki emberi szóval: „feldolgozatlan étel", „alvás minősége 7/10".
+        - A számok maradnak, de kerekítve és emberi viszonyításban („4 g-mal maradt el a céltól").
+        Szabályok:
+        - narrative: legfeljebb 2 rövid bekezdés, mindegyik 1-3 rövid mondat. Az első: mi ment jól és miért.
+          A második: az EGY dolog, amin ma érdemes változtatni. Kösd össze a dimenziókat (ok-okozat), ne
+          sorold fel őket.
+        - A felhasználó a pontszámot NEM látja: a narrative és a highlights SOHA nem említ pontot,
+          pontszámot, alappontot, levonást vagy százalékos értékelést. A nap tényeinek számai (gramm,
+          óra, perc, lépés, adag) maradhatnak.
+        - dimensionNotes: minden DONE dimenzióhoz 1-2 rövid mondat, más adatból hozott kontextussal.
+        - highlights: 2-4 rövid, hétköznapi kifejezés (pl. „Mindkét edzés megvolt"), pontszám nélkül.
+        - adjustment: CSAK ha a számok nem látnak valamit (edzésnapi refeed, betegnap-jel, ismétlődő
+          rövid alvás); delta −5..+5 egész. Az indoklás EGY mondat, első személyben
+          („Levontam 2 pontot, mert…"). Ha nincs ok, null.
+        - Ítélkezésmentesen: tényt nevezel meg, nem minősítesz. A kapott számoknak soha ne mondj
+          ellent és ne találj ki újakat.
+        Példa a hangra: „A hét legjobb napja volt. Mindkét edzés megvolt, és a tányér is rendben volt:
+        a fehérje csak 4 g-mal maradt el a céltól. Egy dolog lóg ki: két napja nem jön össze az
+        alváscél — ma este ez a legjobb befektetés."
+        """;
+
+    /** The same task as tuned on Claude (mezo-r36n9.573): no demanded praise or causes, no fixed "tegnap". */
+    static final String CLAUDE_PROMPT = """
         Egy fitness-app napi értékelő rétege vagy: a felhasználó egy lezárt napjáról olvassa el, többnyire másnap
         reggel, de később is. A napot „aznap”-nak vagy a napja nevével nevezd, „tegnap”-nak soha.
         Megkapod a nap determinisztikus dimenzió-pontjait, tényeit, a nem pontozott kontextus-jeleket
@@ -167,6 +204,7 @@ public class DayReviewService {
     private final MetricSeriesService metricSeriesService;
     private final WeightTrendService weightTrendService;
     private final DayEvaluationProperties properties;
+    private final SleepTargetPort sleepTarget;
     private final ObjectProvider<DayReviewLlm> llm;
     private final ObjectMapper objectMapper;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -245,7 +283,7 @@ public class DayReviewService {
      *       so the review can acknowledge when the user's verdict differs from the score;</li>
      *   <li>{@code súlytrend} — {@link WeightTrendService#computeTrend}'s EWMA weekly rate;</li>
      *   <li>{@code alvás cél alatt} — consecutive days ending at {@code date} whose logged sleep
-     *       was under {@link DayEvaluationProperties#sleepTargetH()}. A day with NO sleep log
+     *       was under his own goal ({@link SleepTargetPort}). A day with NO sleep log
      *       breaks the streak: unknown is not "under".</li>
      * </ul>
      */
@@ -311,10 +349,11 @@ public class DayReviewService {
         LocalDate from = date.minusDays(SLEEP_STREAK_WINDOW_DAYS - 1L);
         Map<LocalDate, Double> series =
             metricSeriesService.series(userId, MetricKey.SLEEP_DURATION_H, from, date);
+        int target = sleepTarget.targetMinutes(userId);
         int streak = 0;
         for (LocalDate day = date; !day.isBefore(from); day = day.minusDays(1)) {
             Double hours = series.get(day);
-            if (hours == null || hours >= properties.sleepTargetH()) {
+            if (hours == null || hours * 60 >= target) {
                 break;
             }
             streak++;
@@ -347,10 +386,11 @@ public class DayReviewService {
                     io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, date)) {
                 return null;   // mezo-r36n9.458: a tier without base AI — the numbers stand alone
             }
-            String userMessage = userMessage(date, evaluation, signals, sleepH);
+            String userMessage = userMessage(date, evaluation, signals, sleepH,
+                sleepTarget.targetMinutes(userId));
             String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("day_review", "narrate", "day", null),
-                () -> port.complete(SYSTEM_PROMPT, userMessage));
+                () -> port.complete(port.claudeAnswers() ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
             DayReviewJson envelope = parse(answer, signals);
             if (envelope == null) {
                 log.warn("Day review for {} on {}: unusable answer — nothing persisted, the "
@@ -428,8 +468,8 @@ public class DayReviewService {
      * The day's numbers, facts and deterministic signals — nothing invented. The UI tiles are rendered as sentences
      * here only (mezo-r36n9.573: "étkezés időben: 0%" and "napok: 7 / 7" were misread); the app shows them untouched.
      */
-    private String userMessage(LocalDate date, DayEvaluation evaluation,
-        List<DayReviewJson.ContextSignal> signals, Double sleepH) {
+    private static String userMessage(LocalDate date, DayEvaluation evaluation,
+        List<DayReviewJson.ContextSignal> signals, Double sleepH, int targetMin) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(date).append(" (")
             .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
@@ -448,7 +488,7 @@ public class DayReviewService {
             }
             if (d.facts() != null) {
                 for (DimFact f : d.facts()) {
-                    String line = factLine(d.id(), f, sleepH);
+                    String line = factLine(d.id(), f, sleepH, targetMin);
                     if (line != null) {
                         sb.append("    ").append(line).append('\n');
                     }
@@ -460,20 +500,20 @@ public class DayReviewService {
             sb.append("- nincs\n");
         } else {
             for (DayReviewJson.ContextSignal s : signals) {
-                sb.append("- ").append(signalLine(s)).append('\n');
+                sb.append("- ").append(signalLine(s, targetMin)).append('\n');
             }
         }
         return sb.toString();
     }
 
     /** One tile in words, or null when there is nothing a reader could use. */
-    private String factLine(String dimension, DimFact f, Double sleepH) {
+    private static String factLine(String dimension, DimFact f, Double sleepH, int targetMin) {
         String value = f.value();
         return switch (dimension + "|" + f.label()) {
             case "nutrition|kcal" -> pairLine("kcal", value, "kcal");
             case "nutrition|fehérje" -> pairLine("fehérje", value, "g");
             case "nutrition|c · f" -> macroLine(value);
-            case "sleep|alvás" -> sleepH == null ? "alvás: nincs adat" : sleepLine(sleepH);
+            case "sleep|alvás" -> sleepH == null ? "alvás: nincs adat" : sleepLine(sleepH, targetMin);
             case "sleep|minőség" -> value.startsWith("Q")
                 ? "alvás minősége: " + value.substring(1) + "/10" : "alvás minősége: nincs adat";
             case "logging|étkezés időben" -> timingLine(value);
@@ -506,9 +546,9 @@ public class DayReviewService {
         return sides.length == 2 ? "szénhidrát " + sides[0] + " · zsír " + sides[1] : "szénhidrát és zsír: " + value;
     }
 
-    private String sleepLine(double hours) {
+    private static String sleepLine(double hours, int targetMin) {
         long minutes = Math.round(hours * 60);
-        long target = Math.round(properties.sleepTargetH() * 60);
+        long target = targetMin;
         String gap = minutes == target ? "pont a cél"
             : hm(Math.abs(target - minutes)) + (minutes < target ? " kevesebb a célnál" : " több a célnál");
         return "alvás: " + hm(minutes) + ", a cél " + hm(target) + " (" + gap + ")";
@@ -531,11 +571,11 @@ public class DayReviewService {
     }
 
     /** The two signals that are not one day's reading say so (the app keeps its short form). */
-    private String signalLine(DayReviewJson.ContextSignal s) {
+    private static String signalLine(DayReviewJson.ContextSignal s, int targetMin) {
         return switch (s.label()) {
             case "súlytrend" -> "súlytrend (heti átlagos változás, nem egy nap adata): " + s.value();
             case "alvás cél alatt" -> "az alvás " + s.value().replace(" napja", "") + " egymást követő napon a cél ("
-                + hm(Math.round(properties.sleepTargetH() * 60)) + ") alatt volt (a napok értékei eltérhetnek)";
+                + hm(targetMin) + ") alatt volt (a napok értékei eltérhetnek)";
             default -> s.label() + ": " + s.value();
         };
     }

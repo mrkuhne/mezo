@@ -1,6 +1,8 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.techcore.json.ModelJson;
+import java.util.stream.IntStream;
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
@@ -52,16 +54,19 @@ final class SecondLook {
      */
     static String apply(String text, String answer) {
         String head = text.strip();
-        boolean json = head.startsWith("{") || head.startsWith("[") || head.startsWith("`");
+        JsonNode json = jsonIn(text);
         String out = text;
         for (JsonNode swap : ModelJson.readTree(MAPPER, answer).path("cserek")) {
             String old = swap.path("regi").asString("");
             String fresh = swap.path("uj").asString("");
             int at = old.isBlank() ? -1 : out.indexOf(old);
-            if (at < 0 || out.indexOf(old, at + 1) >= 0 || json && !safeInJson(out, at, old, fresh)) {
+            if (at < 0 || out.indexOf(old, at + 1) >= 0) {
                 continue;
             }
-            out = join(out.substring(0, at), fresh, out.substring(at + old.length()));
+            String next = join(out.substring(0, at), fresh, out.substring(at + old.length()));
+            if (json == null || plain(old) && plain(fresh) && onlyProseChanged(json, jsonIn(next))) {
+                out = next;
+            }
         }
         return out.strip().length() * 2 < head.length() ? text : out;
     }
@@ -73,12 +78,36 @@ final class SecondLook {
         return before + fresh + (doubled ? after.substring(1) : after);
     }
 
-    /** Neither side may touch the JSON's own marks, and a whole value may not become empty. */
-    private static boolean safeInJson(String text, int at, String old, String fresh) {
-        boolean wholeValue = at > 0 && text.charAt(at - 1) == '"' && text.startsWith("\"", at + old.length());
-        return plain(old) && plain(fresh) && !(wholeValue && fresh.isBlank());
+    /** The object or list in the answer, also when prose stands around it; {@code null} when the answer is plain text. */
+    private static JsonNode jsonIn(String text) {
+        try {
+            JsonNode node = ModelJson.readTree(MAPPER, text);
+            return node.isContainer() ? node : null;
+        } catch (JacksonException e) {
+            return null;
+        }
     }
 
+    /** Same keys, order, sizes, numbers and codes (a one-word value is a code); only a sentence may read differently. */
+    private static boolean onlyProseChanged(JsonNode was, JsonNode now) {
+        if (now == null || was.getNodeType() != now.getNodeType() || was.size() != now.size()) {
+            return false;
+        }
+        if (was.isString()) {
+            String before = was.asString();
+            return before.equals(now.asString()) || before.strip().contains(" ") && !now.asString().isBlank();
+        }
+        if (!was.isContainer()) {
+            return was.equals(now);
+        }
+        if (was.isObject()) {
+            return was.propertyNames().equals(now.propertyNames())
+                && was.propertyNames().stream().allMatch(key -> onlyProseChanged(was.get(key), now.get(key)));
+        }
+        return IntStream.range(0, was.size()).allMatch(i -> onlyProseChanged(was.get(i), now.get(i)));
+    }
+
+    /** Neither side may touch the JSON's own marks. */
     private static boolean plain(String part) {
         return part.chars().noneMatch(c -> c == '"' || c == '\\' || c < ' ');
     }

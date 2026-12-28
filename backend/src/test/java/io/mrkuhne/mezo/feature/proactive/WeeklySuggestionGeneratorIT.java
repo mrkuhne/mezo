@@ -48,6 +48,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private KnowledgeFactPopulator knowledgeFactPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator recoveryPeriodPopulator;
     @Autowired private WeightLogPopulator weightLogPopulator;
 
     @Test
@@ -139,5 +140,16 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
 
         assertThat(generator.generate(user, WEEK_START)).isNull();
         assertThat(repository.count()).isZero();
+    }
+
+    /** Without it the week's advice could ask an ill user for more training (mezo-r36n9.573). */
+    @Test
+    void testGather_shouldCarryTheOpenRecoveryPeriod_whenThereIsOne() {
+        UUID user = userPopulator.createUser("ws-recovery@test.local").getId();
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(2), "Betegen pihentél.");
+        recoveryPeriodPopulator.open(user, io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason.ILLNESS,
+                WEEK_START.minusDays(3), io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity.Estimate.UNKNOWN);
+
+        assertThat(generator.gather(user, WEEK_START)).contains("Kímélő mód");
     }
 }

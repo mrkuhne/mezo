@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.service.DayReviewLlm;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import lombok.RequiredArgsConstructor;
@@ -25,9 +26,15 @@ import org.springframework.stereotype.Component;
 public class DayReviewLlmAdapter implements DayReviewLlm {
 
     private final CompanionLlm companionLlm;
+    private final CompanionProperties properties;
 
     @Override
     public String complete(String systemPrompt, String userMessage) {
         return companionLlm.complete(systemPrompt, userMessage);
+    }
+
+    @Override
+    public boolean claudeAnswers() {
+        return properties.llm().claudeAnswers();
     }
 }

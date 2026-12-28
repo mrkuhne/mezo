@@ -82,6 +82,14 @@ public record CompanionProperties(
             return block(active().plannerStyle());
         }
 
+        /**
+         * Does Claude answer? Where an instruction tuned for Claude contradicts the measured shared one, the service
+         * keeps both and asks this (mezo-r36n9.573); additions alone live in {@code claude.feature-styles}.
+         */
+        public boolean claudeAnswers() {
+            return provider == LlmProvider.CLAUDE;
+        }
+
         private Tier active() {
             return switch (provider) {
                 case GEMINI -> gemini;

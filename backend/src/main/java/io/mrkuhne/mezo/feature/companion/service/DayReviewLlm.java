@@ -15,4 +15,9 @@ public interface DayReviewLlm {
 
     /** One cheap-tier completion: the day-review system prompt + the assembled day payload. */
     String complete(String systemPrompt, String userMessage);
+
+    /** Does Claude answer? Then the instruction tuned on it goes out. */
+    default boolean claudeAnswers() {
+        return false;
+    }
 }

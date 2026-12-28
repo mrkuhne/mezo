@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.regex.Pattern;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.entity.DailySummaryEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PeriodSummaryEntity;
@@ -57,8 +58,14 @@ public class PeriodSummaryService {
             + "találj ki; a visszatérő mintákat és a hét ívét emeld ki, a napi felsorolást ne "
             + "ismételd meg. Közvetlen, társ-hangú fogalmazás.";
 
-    /** {@code %d}s are filled by {@link #monthlyPrompt} from the rows themselves (mezo-r36n9.573). */
     private static final String MONTHLY_PROMPT = MONTHLY_MARKER + "\n"
+            + "Sűrítsd az alábbi heti összefoglalókat EGY rövid (4-6 mondatos), múlt idejű, magyar "
+            + "havi összefoglalóvá {{NÉV}} hónapjáról. Csak a megadott szövegekre támaszkodj, semmit "
+            + "ne találj ki; a hónap ívét és a heteken átnyúló mintákat emeld ki. Közvetlen, "
+            + "társ-hangú fogalmazás.";
+
+    /** As tuned on Claude (mezo-r36n9.573): week by week; {@link #monthlyPrompt} fills the {@code %d}s from the rows. */
+    private static final String CLAUDE_MONTHLY_PROMPT = MONTHLY_MARKER + "\n"
             + "Foglald össze az alábbi heti sorokat magyarul, múlt időben, tegezve, {{NÉV}} saját hónapjáról. "
             + "Csak a megadott szövegekre támaszkodj, semmit ne találj ki. Minden hétről a sorok sorrendjében "
             + "írj, a hét dátumával kezdve. Heti sorok száma: %d, ezért legfeljebb %d mondatot írj%s. "
@@ -79,6 +86,7 @@ public class PeriodSummaryService {
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
     private final PromptPersona promptPersona;
+    private final CompanionProperties properties;
     private final LearningPauseService learningPause;
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     private final org.springframework.beans.factory.ObjectProvider<
@@ -188,12 +196,12 @@ public class PeriodSummaryService {
     }
 
     private String complete(UUID userId, String prompt, String payload, String operation) {
-        boolean month = MONTHLY_PROMPT.equals(prompt);
-        String instructions = month ? monthlyPrompt(payload) : prompt;
+        boolean weekByWeek = MONTHLY_PROMPT.equals(prompt) && properties.llm().claudeAnswers();
+        String instructions = weekByWeek ? monthlyPrompt(payload) : prompt;
         String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("companion_consolidation", operation, null, null),
                 () -> companionLlm.complete(promptPersona.render(userId, instructions), payload));
-        return month ? dropClosingSummary(answer, payload) : answer;
+        return weekByWeek ? dropClosingSummary(answer, payload) : answer;
     }
 
     /** "november 9-i hét": the model read a week number and a wrong date out of the ISO form. */
@@ -205,7 +213,7 @@ public class PeriodSummaryService {
     static String monthlyPrompt(String payload) {
         int rows = rows(payload);
         boolean longRows = longRows(payload, rows);
-        return String.format(HU, MONTHLY_PROMPT, rows, maxSentences(payload),
+        return String.format(HU, CLAUDE_MONTHLY_PROMPT, rows, maxSentences(payload),
                 longRows ? " (egy hétről legfeljebb kettőt)" : "");
     }
 

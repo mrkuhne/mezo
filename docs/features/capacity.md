@@ -16,7 +16,7 @@ key_files:
 related: [boop-ios, companion, _platform-language, train]
 ---
 
-> **2026-12-28 — the model's `[Kapacitás]` line (`mezo-r36n9.573`).** `CapacityContextRenderer` words „kevés evés tegnap" as „tegnap a tervnél kevesebb étel van beírva"; the on-screen reason is unchanged. The `boop` package change in the same work only reshapes the morning brief's model input ([`boop-ios.md`](boop-ios.md)).
+> **2026-12-28 — the model's `[Kapacitás]` line (`mezo-r36n9.573`).** `CapacityContextRenderer` words „kevés evés tegnap" as „tegnap a tervnél kevesebb étel van beírva"; an unknown calendar is said („a naptárról nincs adat"); the on-screen reason is unchanged. The `boop` package change in the same work only reshapes the morning brief's model input ([`boop-ios.md`](boop-ios.md)).
 
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** A logged walk scores as a walk in the day's load (`BoopDayAssembler`), like a recorded one, and a Health workout logged as another sport over the same window (≥ 80 % of the longer) is one session (`WorkoutReconciler`). See [`train.md`](train.md) top entry.
 

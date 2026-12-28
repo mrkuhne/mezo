@@ -18,6 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 @ActiveProfiles("companion-fake")
 @TestPropertySource(properties = "mezo.feature.contextual-feed.enabled=true")
 class FeedContextAssemblerIT extends AbstractIntegrationTest {
+    @Autowired private io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator recoveryPeriodPopulator;
     @Autowired private FeedContextAssembler assembler;
     @Autowired private DatabasePopulator users;
     @Autowired private CompanionMessagePopulator messages;
@@ -95,5 +96,18 @@ class FeedContextAssemblerIT extends AbstractIntegrationTest {
         assertThat(result.text()).contains("[Egészségi korlátok: ehhez igazodjon a tanács; másra ne használd, "
                         + "okot ne vonj le belőlük]\n- Laktózérzékeny, tejet nem ihat.")
                 .doesNotContain("jazz", "MEGERŐSÍTETT TÉNYEK");
+    }
+
+    @Test
+    void testAssemble_shouldKeepTheRecoveryLine_whenTheAdviceIsNotAboutTraining() {
+        var user = users.populateUser("context-advice-recovery@test.local");
+        var today = LocalDate.of(2026, 9, 23);
+        recoveryPeriodPopulator.open(user, io.mrkuhne.mezo.feature.train.entity.PlannedSkipEntity.Reason.ILLNESS,
+                today.minusDays(1), io.mrkuhne.mezo.feature.train.entity.RecoveryPeriodEntity.Estimate.UNKNOWN);
+
+        var result = assembler.assemble(user, today, Instant.parse("2026-09-23T10:00:00Z"), "advice",
+                "TÉNYEK: rövid alvás");
+
+        assertThat(result.text()).contains("Kímélő mód");
     }
 }

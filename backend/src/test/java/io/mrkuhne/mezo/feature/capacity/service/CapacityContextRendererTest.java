@@ -27,7 +27,7 @@ class CapacityContextRendererTest {
     @Test
     void leavesJargonOutAndWordsTheFuelReason() {
         assertThat(renderer.today(day(LocalDate.of(2026, 11, 23), "rendben", true, false, "kevés evés tegnap")))
-            .isEqualTo("[Kapacitás] ma: rendben (tegnap a tervnél kevesebb étel van beírva)");
+            .isEqualTo("[Kapacitás] ma: rendben (tegnap a tervnél kevesebb étel van beírva) (a naptárról nincs adat)");
     }
 
     @Test

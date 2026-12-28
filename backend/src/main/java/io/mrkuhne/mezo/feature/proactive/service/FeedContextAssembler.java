@@ -94,7 +94,12 @@ public class FeedContextAssembler {
         String current = snapshot.render(userId, date).lines()
                 .filter(line -> heads.stream().anyMatch(line::startsWith))
                 .collect(Collectors.joining("\n"));
-        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date) + "\n" + healthLimitsBlock(userId) + current,
+        if (!heads.contains("[Edzés]")) { // the training line carries it; an advice about food or sleep needs it too
+            String recovery = snapshot.renderRecovery(userId, date);
+            current += recovery.isEmpty() ? "" : "\n" + recovery;
+        }
+        return new FeedContext(evidence + "\n" + prior.text() + "\n" + personal.render(userId, date) + "\n"
+                + healthLimitsBlock(userId) + current,
                 prior.priorMessageIds(), List.of(), new ArrayList<>(prior.refs()));
     }
 

@@ -797,7 +797,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     public static final String MAIL_SCORE_MARKER_MIRROR = "BOOP_MAIL_SCORE_V1";
     public static final String MAIL_SCREEN_MARKER_MIRROR = "BOOP_MAIL_SCREEN_V1";
     /** Mirrors {@code FollowUpSuggester.MARKER} (the fake must not depend on the service). */
-    public static final String FOLLOW_UPS_MARKER_MIRROR = "BOOP_FOLLOW_UPS_V2";
+    public static final String FOLLOW_UPS_MARKER_MIRROR = "BOOP_FOLLOW_UPS_V1";
     /** Mirrors {@code CouncilAttribution.MARKER}. */
     public static final String COUNCIL_MARKER_MIRROR = "BOOP_COUNCIL_ATTRIBUTION_V1";
     /** Mirrors {@code AnswerAttribution.MARKER}. */

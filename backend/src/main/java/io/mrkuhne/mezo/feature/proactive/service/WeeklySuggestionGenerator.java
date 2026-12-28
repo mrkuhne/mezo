@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * W1 weekly plan-suggestion generator (spec §5): PURE-CODE gather (prior-week daily summaries
  * strictly BEFORE week_start + week totals + facts block + pattern list — the HypothesisPipelineService
- * idiom — plus profile and goal) → ONE SMART-tier call → plain
+ * idiom — plus the standing state: profile, goal, season, mesocycle, kímélő mód, medication) → ONE SMART-tier call → plain
  * Hungarian prose. Empty prior week or blank answer ⇒ NO row (honest absence). Existing row ⇒
  * returned untouched (idempotent; no weekly staleness machinery by decision).
  */
@@ -49,9 +49,8 @@ public class WeeklySuggestionGenerator {
 
     private static final String PROMPT = WEEKLY_SUGGESTION_MARKER + "\n"
             + "Írj rövid (3-5 mondatos), magyar heti tervjavaslatot {{NÉV}} számára a most kezdődő "
-            + "hétre, kizárólag a megadott adatokból. Építs a lezárt hét napjaira és összesítésére, a "
-            + "megerősített tényekre és a mintákra; adj pontosan 2 vagy 3 konkrét, a hétre szóló, "
-            + "végrehajtható javaslatot, ennél többet ne. "
+            + "hétre, kizárólag a megadott adatokból. Építs az előző hét összefoglalóira, a "
+            + "megerősített tényekre és a mintákra; adj 2-3 konkrét, végrehajtható javaslatot. "
             + "Számot vagy adatot kitalálni tilos; gyógyszer adagolására "
             + "vonatkozó változtatást SOHA ne javasolj — az orvosi döntés. Sima folyószöveggel "
             + "válaszolj, markdown és felsorolás nélkül.";
@@ -150,7 +149,7 @@ public class WeeklySuggestionGenerator {
         // Budapest snapshot day put the snapshot OUTSIDE the selected week across Sunday->Monday.
         LocalDate ownerToday = LocalDate.now(MedicationCycleService.MEDICATION_ZONE);
         // no today blocks: today's empty diary and plan read as the week's pattern (mezo-r36n9.573)
-        return contextSnapshotAssembler.renderProfileAndGoal(userId, ownerToday)
+        return contextSnapshotAssembler.renderStanding(userId, ownerToday)
                 + facts
                 + mem.block()
                 + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
