@@ -65,6 +65,13 @@
 - Gate to switch `auto-learn` on in production: paid run 2 — ≥ 95 % of auto-learned facts genuine, 0 sensitive, 0
   third-party.
 
+## Stored copies outside the memory tables (5.3)
+
+A forget also reaches the texts other features stored, in its own transaction (`forget-v2`): the bell's messages about the
+forgotten rows or quoting the sentence (hard delete, `AppNotificationForgetter`) and the weekly review's highlights
+(`WeeklyReviewForgetListener`, through `ForgottenTextEvent`). **Not covered:** the prose of a stored weekly review or
+memoir, where the model may have paraphrased the fact; a regenerated one no longer sees it.
+
 ## What a forget keeps on purpose
 
 - The forget request's own `forgotten_memories` envelope (the user's receipt: "Elfelejtettem: …"), shown only to them.

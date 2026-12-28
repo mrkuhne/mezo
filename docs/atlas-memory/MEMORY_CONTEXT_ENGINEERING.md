@@ -14,7 +14,6 @@
 | volatile | `[Beszélgetés]` header, „Ma” day block, week anchor, action cards | records / instruction | — |
 | volatile | `[Fiók]`, `[Személyes alapadatok]` … (`PersonalContextAssembler`) | profile data | „Személyes háttér” |
 | volatile | `[Hosszú távú memória]` — recalled memories (`MemoryContextRenderer`) | memory | „Emlékek” |
-| volatile | `[Összefüggések]` — the graph slice; **only on the legacy fallback** (every platform retriever failed). Normally graph memories are items of `[Hosszú távú memória]`. With `fast-recall` (4.4) the chat gets no graph links at all, neither here nor there | memory | „Összefüggések” |
 | volatile | `[Kép róla — további megfigyelések…]` — the observations of the question's domain that are not in the compact picture (only with `user-model` on; empty for small talk) | memory | „Kép rólad” |
 | volatile | people recall | memory | „Emberek” |
 | volatile | `[Ebben a beszélgetésben]` — what this conversation remembered | app instruction + memory lines | only the lines („Ebben a beszélgetésben”) |
@@ -42,6 +41,10 @@ Boop mondta (nem a felhasználó állítása): …
   memories body at the fence's closing marker. Memory returned by tools (`get_personal_context`,
   `search_personal_memory`, the feed's memory search) is fenced too. Off: `wrap` returns its input — byte-identical
   prompt.
+- **Background writers and quoting tools too (5.3, `mezo-r36n9.485.26`).** The feed, the proactive messages, the memoir,
+  the predictions and the weekly review fence their memory, character and people blocks; `find_similar_past_days`,
+  `compare_periods`, the conversation history tool and the personal-record tools fence what they quote. A budgeted block
+  asks `MemoryFence.room` for the characters the markers need, so the fence never pushes a block over its limit.
 - **Markers cannot be spoofed.** Every `⟦` `⟧` (and look-alike `〚` `〛`) inside stored text becomes `[` `]` and the
   keyword itself is broken („EMLÉK-ADAT” → „emlék adat”), so a message that spells out `⟦/EMLÉK-ADAT⟧` never closes
   the fence, not even as a look-alike (`MemoryFenceTest`, eval scenarios `injection-spoof-*`).

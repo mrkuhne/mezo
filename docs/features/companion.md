@@ -47,6 +47,20 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > Sonnet against Opus on 16 real councils: [council-chair](../superpowers/research/claude-compare/council-chair.md)).
 
 
+> **2026-12-28 — Atlas 5.3: the clean-up slice (`mezo-r36n9.485.40`, no new switch, no schema change).**
+> (1) A forget reaches the texts that quote what was forgotten: the bell's messages (`AppNotificationForgetter`) and,
+> through `ForgottenTextEvent` handled in the same transaction, the stored weekly review's highlights
+> (`WeeklyReviewForgetListener`); inside `forget-v2`. (2) A fact keeps its own validity end when it is replaced
+> (`MemoryProvenanceEnvelope.ownValidTo`, `KnowledgeFactEntity.replaceBy` / `releaseSuccessor`). (3) One owner lock
+> (`FactOwnerLock`, taken before any row lock) puts the writers of an owner's facts in order. (4) `MemoryFence` also
+> covers the background writers' memory, character and people blocks and the tools that quote stored text, and
+> neutralises look-alike markers. (5) The nightly `MemorySourceRepairService` knows every source kind and, with
+> `single-store`, drops legacy rows by what happened to their source. (6) The weekly merge never folds facts whose
+> numbers or negation differ, and undoing a merge gives its reinforcement back (inside `decision-engine`). (7) The weekly
+> review lists only current, unmuted facts as new (inside `current-rule`). (8) „múlt hétvégén” asked on a Saturday or
+> Sunday means the weekend before. (9) `GraphPromptAssembler`, `ChatMemoryPayload.graphBlock` and the settings
+> `graph.render-max-tokens` / `graph.max-refs` are gone; the graph reaches the chat only through `GraphMemoryRetriever`.
+
 > **2026-12-27 — Atlas 5.2b: one write path (`mezo-r36n9.485.39`, switch `mezo.companion.atlas.single-store` /
 > `MEZO_ATLAS_SINGLE_STORE`, on in production since 2026-12-27, decision #330).** With the switch on, `MemoryEmbeddingWriter` keeps its guards
 > (learning pause, forgotten turn, blank text) and hands every source to `SingleStoreMemoryWriter`, which only
@@ -77,7 +91,7 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > recall, `[Hosszú távú memória]`); when it fails as a whole the turn answers from the facts alone.
 > `memory_embedding` is still written but no question is answered from it, held by an ArchUnit rule and
 > `LegacyMemoryTableSqlGuardTest`. `MEZO_MEMORY_SERVING_MODE` is gone (it left the
-> Deployment in a second push, once the new image was live). `GraphPromptAssembler` has no caller in the chat turn now; it goes in 5.3.
+> Deployment in a second push, once the new image was live). `GraphPromptAssembler` lost its last caller here and was removed in 5.3.
 
 > **2026-12-25 — Atlas 5.1: the memory health check (`mezo-r36n9.485.16`, switch `mezo.companion.memory-health.enabled` / `MEZO_ATLAS_MEMORY_HEALTH`).** Hourly (`MemoryHealthJob`, cron `mezo.companion.memory-health.cron`), `MemoryHealthService.check` reads what the tables already record (`MemoryHealthSignalQuery`: counts, ages and timings over the whole installation, no text column), sends one real embedding of a fixed neutral sentence and one nearest-neighbour query (`EmbeddingCanary`, logged as `memory_health/canary_embed`; it writes no memory, vector or retrieval run), lets `MemoryHealthRules` judge and stores the verdict in `memory_health_check` (`MemoryHealthCheckStore`; keys, levels and numbers, 90 days). **Signals** (`MemoryHealthSignal`): red `embed_canary` (two failed canaries in a row), `embed_errors` (3+ failed embedding calls in 24 h, none succeeded since), `vectors_missing` (an active memory older than 2 h without a ready vector of the served generation), `writes_lost` (a chat turn or daily summary older than 26 h without a `memory_item`; turns marked „ne jegyezd meg” or inside a learning pause do not count), `jobs_dead` (a `memory_job` abandoned in 7 days or unfinished after 3 h), `background_silent` (no `memory_synthesis_state` trace for 48 h while `background-synthesis` is on), `generation_mismatch` (served vector generation ≠ `measured-embedding-version`); yellow `retrieval_partial`, `retrieval_fallback`, `recall_embed_slow`, `used_share`, `attribution_failed`, `unlabelled`, `long_conversation` (60 messages or 70 000 characters: the trigger of the deferred compaction slice); info `quiet`. Every share has a minimum sample, so a quiet week cannot raise an alert. **Readers of the one stored verdict:** `GET /api/companion/memory/health/status` (`MemoryHealthController`, own security chain `MemoryHealthSecurityConfig`, shared secret in `X-Memory-Health-Token`, everything else is 404) for `.github/workflows/memory-watch.yml`, which opens one deduplicated `memory-health` issue on red, a stale check or no answer and closes it on recovery; the morning report (`scripts/napi-jelentes`, part 8); the gauges `mezo_memory_health_status`, `mezo_memory_health_signal{signal}`, `mezo_memory_health_last_check_seconds` (rules `MemoryHealthRed`, `MemoryHealthSilent`). `RecallFallbackCounter` counts chat recalls that fell back to facts (always on; `ChatMemoryContextAdapter`), drained into each check. Off = no bean, no row, no meter, endpoint 404. What each signal means and what to do: [`runbook.md`](../infrastructure/runbook.md) §Memory health. Tests: `MemoryHealthRulesTest`, `MemoryHealthServiceIT`, `MemoryHealthOffIT`.
 
@@ -1311,7 +1325,7 @@ null/stale even though the nightly detection job keeps running on schedule.
 | Feedback capture on the AI surfaces | ✅ `mezo-b3pp.15` | Phase 5 W4.1 — `message_feedback` + the `/api/companion/feedback` surface (GET batch-read / PUT upsert / DELETE retract), ONE updatable 👍/👎 verdict (optional 👎 reason) per `(user, artifactKind, artifactId)` across FIVE artifact kinds spanning five tables. Rides `COMPANION_SWITCH`, no own switch. FE: one page-level `useFeedback(kind, ids)` + the shared `FeedbackChips`, mounted on chat answers, the Today feed thread, the weekly suggestion, the memoir and predictions. **Feeds the nightly W4.2 rollup layer** (`feedback_rollup`, §5.7a) — the reinforcement layer (graph-node edge weighting) is still deferred to the graph-gate wave (§9). |
 | Knowledge-graph promotion pipelines | ✅ `mezo-b3pp.7`, retraction `mezo-b3pp.31`, fact opt-out `mezo-b3pp.30` | Phase 5 W2.2 — confirmed patterns, active AND prompt-included non-pattern-sourced knowledge facts, and goal saves flow into `knowledge_node` via `GraphPromotionService`, idempotent on `(createdBy, sourceKind, sourceId)`; a cheap-LLM `GraphEdgeStructurer` proposes typed edges for newly created nodes only (confidence floor, top-K cap, IDENT-3 degrade to no edges). `GraphPromotionListener` wires it to `PatternConfirmedEvent`/`KnowledgeFactPromotedEvent`/`GoalSavedEvent`/`KnowledgeFactChangedEvent` AFTER_COMMIT + `@Async`, gated on both `COMPANION_SWITCH` and `KNOWLEDGE_GRAPH_SWITCH`. `reconcile(userId)` (the nightly catch-up sweep) exists but is not scheduled until W2.5. **Promotion is two-way (`mezo-b3pp.31`)**: `retractPattern`/`retractGoal`/`retractFact` archive the mirror node when a pattern is un-confirmed, a goal is soft-deleted, or a fact is soft-deleted or opted out of the prompt (`include_in_prompt=false`) — see the W2.2 section below for the event wiring, `syncFact`, and the honest gap that remains around `knowledge_fact` hard/soft deletes. |
 | Life-event extraction + confirm inbox | ✅ `mezo-b3pp.8` | Phase 5 W2.3 — `LifeEventExtractionService` turns one day's own words (`journal_entry` + `ritual_day.reflection_text` + `daily_summary`) into 0..N `LIFE_EVENT` **candidate** nodes with edges parked in `meta.proposedEdges`; `LifeEventCandidateService` is the only path from a proposal to durable structure (accept → `active` + real edges at `confidence × 0.5`, reject → soft delete, no residue). Two pre-spend gates: the day already processed (soft-delete-blind probe, so a rejected night never returns) and an empty narrative (no LLM call at all). Nothing schedules it — W2.5's `GraphMaintenanceJob` calls `extractFor(...)` like it calls W2.2's `reconcile(...)`. |
-| Graph traversal + [Összefüggések] prompt block | ✅ `mezo-b3pp.9` | Phase 5 W2.4 — every chat turn (both paths) gets a deterministic `[Összefüggések]` block: `GraphTraversalService.seedsFor` matches the folded user-message tokens (`ToolText.searchTokens`, punctuation stripped, ≥3 chars, not a Hungarian stopword, no LLM) against active node titles/summaries at a WORD START (`startsAWordInFolded`, mezo-b3pp.34), ranks matches (title hit, then distinct token hits, ties left to the query's own TOTAL `created_at desc, id` row order) and caps them at `graph.max-seeds` (default 8); `GraphTraversalQuery` (both reads raw JDBC under one savepoint: the seed-candidate read + the recursive CTE — undirected, cycle-safe path array, `graph.max-hops`, weight-desc `graph.top-k`, active + non-deleted + owner-scoped nodes only) returns the neighborhood; `GraphPromptAssembler` renders `- A → kiváltja → B · erős` lines (`PRECEDED_BY` swapped so the line stays cause-first) under `graph.render-max-tokens` between `[Emlékek]` and `TONE_REMINDER` and adds one `GraphNode` ref per rendered node — carrying the traversal's own `fromTitle`/`toTitle` as its `label` (`mezo-b3pp.33`), capped at `graph.max-refs` (default 6) — after the Memory refs. Bean exists only under `COMPANION_SWITCH` ∧ `KNOWLEDGE_GRAPH_SWITCH` (`ChatService` holds it via `ObjectProvider`) — off ⇒ block absent. IDENT-3: failures log + omit, `degraded` untouched, savepoint keeps the turn's transaction alive. |
+| Graph traversal (its own [Összefüggések] prompt block retired) | ✅ `mezo-b3pp.9` · block removed in Atlas 5.3 (2026-12-28), the traversal feeds the unified recall through `GraphMemoryRetriever` | As built in Phase 5 W2.4 — every chat turn (both paths) gets a deterministic `[Összefüggések]` block: `GraphTraversalService.seedsFor` matches the folded user-message tokens (`ToolText.searchTokens`, punctuation stripped, ≥3 chars, not a Hungarian stopword, no LLM) against active node titles/summaries at a WORD START (`startsAWordInFolded`, mezo-b3pp.34), ranks matches (title hit, then distinct token hits, ties left to the query's own TOTAL `created_at desc, id` row order) and caps them at `graph.max-seeds` (default 8); `GraphTraversalQuery` (both reads raw JDBC under one savepoint: the seed-candidate read + the recursive CTE — undirected, cycle-safe path array, `graph.max-hops`, weight-desc `graph.top-k`, active + non-deleted + owner-scoped nodes only) returns the neighborhood; `GraphPromptAssembler` renders `- A → kiváltja → B · erős` lines (`PRECEDED_BY` swapped so the line stays cause-first) under `graph.render-max-tokens` between `[Emlékek]` and `TONE_REMINDER` and adds one `GraphNode` ref per rendered node — carrying the traversal's own `fromTitle`/`toTitle` as its `label` (`mezo-b3pp.33`), capped at `graph.max-refs` (default 6) — after the Memory refs. Bean exists only under `COMPANION_SWITCH` ∧ `KNOWLEDGE_GRAPH_SWITCH` (`ChatService` holds it via `ObjectProvider`) — off ⇒ block absent. IDENT-3: failures log + omit, `degraded` untouched, savepoint keeps the turn's transaction alive. |
 | Graph maintenance job (decay + reinforcement) | ✅ `mezo-b3pp.10`, retraction sweep `mezo-b3pp.31`, person-extraction phase `mezo-06o0.3` | Phase 5 W2.5 — nightly `GraphMaintenanceJob` (`mezo.companion.graph.cron`, dawn slot, `COMPANION_SWITCH` ∧ `KNOWLEDGE_GRAPH_SWITCH` ∧ its own job switch): per-user, four phase-isolated steps — `GraphMaintenanceService.runMaintenance` (edge weight ×= `decayFactor` daily, edges under `pruneFloor` soft-deleted in the same pass, candidate nodes older than `candidateMaxAgeDays` soft-deleted, fresh same-night `pattern_event` snapshot evidence bumps a promoted pattern's touching edges by `reinforcementBump` capped at 1.0), then W2.2's `GraphPromotionService.reconcile` (now per-row isolated, mezo-b3pp.32 fixed alongside) — **its phase-2 promotion loops now run BOTH directions (`mezo-b3pp.31`)**: the original three promoter loops UPSERT forward from a still-qualifying source row, and a fourth complement-set sweep runs after them, walking every active node back to its source row and archiving any whose source stopped qualifying — the backstop for a retraction missed while the switch was off, and (for the still-untriggered delete half of `retractFact`) the ONLY trigger it gets, since nothing in main source soft-deletes a `knowledge_fact`; the opt-out half reaches `retractFact` on the same turn via `syncFact` (`mezo-b3pp.30`) — then W2.3's `LifeEventExtractionService.extractFor(yesterday)` — then, since **Emberek S4** (`mezo-06o0.3`), `feature/people`'s `PersonExtractionService.extractFor(userId, yesterday)`: gated on its own `COMPANION_SWITCH ∧ PEOPLE_SWITCH` pair (not the job's trio), so it's wired via `ObjectProvider<PersonExtractionService>.getIfAvailable()` — the bean can legitimately be absent. It enriches the day's toneless mentions with `tone`/`intensity`/`contextLabel` and proposes `candidate` persons for unknown names that appear in the day's own text (`mezo-06o0.9` turned that gate from "must recur" into "must be grounded"; `mezo-06o0.10` widened the day narrative to every free-text source the user writes into — see [me.md §5.4](me.md)). A failure in any phase for any user never skips the rest. |
 | Episodic recall in chat | ✅ V2.3 | `find_similar_past_days` tool + `MemoryRecallService` (similarity × exp(-age/τ), similarity floor, daily-summary scope); `Memory` ref chips; `mezo.companion.recall.*` tunables. |
 | Ambient recall in chat (W3.1) | retired (was `mezo-b3pp.12`) | The `[Emlékek]` block built from the legacy `memory_embedding` table (`PromptMemoryAssembler` + `MemoryEmbeddingAnnQuery`) was retired in Atlas 5.2a (2026-12-27, `mezo-r36n9.485.17`). The unified recall (`[Hosszú távú memória]`, row above) replaced it; the per-answer disclosure (`ai_message.recalled_memories`, `MessageResponse.recalled`) remains. |
@@ -2645,7 +2659,7 @@ sync send / SSE prepare → load the same bounded history → ChatMemoryContextA
   → MemoryContextService.retrieveForServing
        ├─ success/partial failure → one [Hosszú távú memória] block + refs + stable IDs
        └─ the recall fails as a whole → facts only: renderPromptBlock(userId, areas),
-          no memories block, no graph block, no refs; RecallFallbackCounter counts it
+          no memories block, no refs; RecallFallbackCounter counts it
   → one ChatMemoryPayload → identical prompt ordering and recalled_memories persistence in both paths
 ```
 
@@ -2707,7 +2721,7 @@ POST /api/companion/conversation/{id}/message/stream   (text/event-stream)
          prompt = voice + snapshot + facts + pattern-ack + [Rólad tanultam] (W4.3) + [Hosszú távú memória]
          (W3.1) + [Összefüggések] (W2.4) + TONE_REMINDER
          (mezo-q71s: history is NOT in here — loadWindow()'s Turns ride PreparedTurn.history
-         separately) — the SAME private assembleSystemPrompt(userId, today, memoriesBlock, graphBlock) helper
+         separately) — the SAME private assembleSystemPrompt(userId, today, memoriesBlock) helper
          the sync path uses, with ONE LocalDate.now() per turn shared by the snapshot and the
          recall; persist USER row, title-once + lastMessageAt. The recalled Memory refs ride
          PreparedTurn.recalledRefs to step 5 — and since W3.1b (mezo-b3pp.28) so do the RENDERED
@@ -2808,9 +2822,7 @@ POST /api/companion/conversation/{id}/message   (sync JSON)
       2. today = LocalDate.now()                     ── W3.1: ONE clock read per turn, shared by
                                                          the snapshot and the recall
          memory = chatMemoryContextAdapter.resolve(userId, id, req.content, history, today)
-         graph = graphContext(userId, req.content)   ── W2.4: GraphPromptAssembler.GraphContext,
-                 EMPTY when the switch is off (no bean, ObjectProvider) or nothing matched ──
-         systemPrompt = assembleSystemPrompt(userId, today, memory.memoriesBlock(), graph.block())  ── the
+         systemPrompt = assembleSystemPrompt(userId, today, memory.memoriesBlock())  ── the
                         ONE private helper both paths call (mezo-b3pp.12/mezo-b3pp.9); it returns:
                         SYSTEM_PROMPT (incl. the V0.5 tool-usage line)
                       + contextSnapshotAssembler.render(userId, today)             ── V0.3 ──
@@ -2819,8 +2831,6 @@ POST /api/companion/conversation/{id}/message   (sync JSON)
                       + personalContextAssembler.render(userId, today) ── canonical facts, own text and
                         optional active learned profile (omitted when excluded/absent) ──
                       + memoriesBlock  ── the [Hosszú távú memória] block ("" when nothing was recalled) ──
-                      + graphBlock  ── W2.4: the [Összefüggések] block ("" when the graph switch is
-                        off or nothing matched) ──
                       + TONE_REMINDER                                              ── mezo-q71s ──
          history = toTurns(loadWindow(userId, id))    ── mezo-q71s: List<Turn>, travels SEPARATELY
                                                           from systemPrompt (not rendered into it)
@@ -4394,7 +4404,7 @@ NARRATIVE itself (that's proactive-owned, [proactive.md §1 "WR"](proactive.md))
   context snapshot (V0.3) and before the confirmed-facts block — `assembleSystemPrompt` now takes two
   extra parameters, `contextKind`/`contextDate` (both `null` for a plain conversation, in which case
   the block renders `""` and every other turn is byte-identical to before this slice). **Failure
-  honesty (the `GraphPromptAssembler` precedent, IDENT-3):** `render()` never throws — any failure
+  honesty (IDENT-3):** `render()` never throws — any failure
   (bad date, missing data) logs a warn and degrades to `""`, so a broken week anchor never breaks
   the whole chat turn.
 - **`WeekReviewSource`** (`feature/companion/WeekReviewSource.java`) — the port
@@ -5434,8 +5444,7 @@ build was chosen after living with W3.1's always-on recall.
   — off ⇒ no graph beans exist, `/api/companion/graph/*` 404s, and every graph hook elsewhere (W2.4
   `[Összefüggések]` block, W4.2 reinforcement, RECOVERY profile input) stays silently absent.
 - **`CompanionProperties.Graph`** (prefix `mezo.companion.graph`): `maxHops` (1..3, default 2),
-  `topK` (1..20, default 8), `decayFactor` (0.9..1, default 0.99), `pruneFloor` (0..1, default 0.05),
-  `renderMaxTokens` (default 800) — consumed by W2.4's `GraphPromptAssembler`.
+  `topK` (1..20, default 8), `decayFactor` (0.9..1, default 0.99), `pruneFloor` (0..1, default 0.05).
 - **Scope, explicitly**: this slice is schema + CRUD + the two REST operations the spec commits to
   now (list active nodes, archive a node). No node-*creation* REST endpoint (nodes are written only
   by internal promotion/extraction pipelines, W2.2/W2.3); `GraphEdgeResponse` never shipped as its
@@ -5472,8 +5481,8 @@ internal, driven by async event hooks and (from W2.5) a nightly reconciler.
     explicit in the spec and docs. This slice took the first option, and the second was never
     seriously in the running — `include_in_prompt` is the user's kill-switch for EVERY injection
     channel, the exact wording `KnowledgeFactService` already uses where the same flag gates the
-    V1.1 facts block and the V3.3 acknowledgment block, and `GraphPromptAssembler` renders
-    traversed nodes straight into that SAME system prompt. The graph is one more channel into it,
+    V1.1 facts block and the V3.3 acknowledgment block, and the recall's `GraphMemoryRetriever`
+    offers traversed nodes to that SAME prompt. The graph is one more channel into it,
     not an exception to the rule; documenting a switch the user can see in the Tudástár UI that
     silently keeps leaking through the graph would contradict the switch's own contract, so the
     question is closed here, not left open for a future slice to re-litigate.
@@ -5863,7 +5872,7 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
     (Postgres does not guarantee any particular row order among exact `created_at` ties), which
     `GraphTraversalService.seedsFor`'s stable ranking sort relies on for its own determinism
     (`mezo-b3pp.34`). It is **raw JDBC and not a JPA finder on purpose**: a Hibernate query failure
-    marks the turn's transaction rollback-only, after which `GraphPromptAssembler`'s catch → EMPTY
+    marks the turn's transaction rollback-only, after which the retriever's catch
     could no longer save the turn (IDENT-3).
   - `neighborhood(...)` → ONE recursive CTE over `knowledge_edge`, walked **undirected** from the
     seed ids (`from_node_id in seeds or to_node_id in seeds`), frontier = the far end of the last
@@ -5909,44 +5918,14 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
     recency (a real relevance signal) decides rather than a bare node id; the query's `id`
     secondary key makes that row order TOTAL, so the same turn still always produces the same seed
     set as a genuine guarantee rather than an accident of query-plan or replica luck.
-- **`GraphPromptAssembler`** (`graph/service/`) — `assemble(userId, message)` →
-  `GraphContext(block, refs)`. Lines: `- <from.title> → <verb> → <to.title> · <erős|közepes|gyenge>`
-  (verbs: TRIGGERS *kiváltja*, PRECEDED_BY *megelőzte*, SUPPORTS *támogatja*, CONFLICTS *ütközik
-  vele*, RELATES_TO *kapcsolódik*; strength ≥0.7 / ≥0.35 / below). **`PRECEDED_BY` is the one kind
-  rendered with SWAPPED endpoints** — `- <to.title> → megelőzte → <from.title>` — because the edge
-  reads literally along its direction (`from PRECEDED_BY to` = the FROM-node was preceded by the
-  TO-node, i.e. the TO-node happened first; pinned in `GraphEdgeEntity.KIND_PRECEDED_BY`'s javadoc
-  and stated in both producer prompts, W2.2's `GraphEdgeStructurer` and W2.3's
-  `LifeEventExtractionService`), and the header promises every line reads cause-first. Header
-  `[Összefüggések] (…)`,
-  cap `mezo.companion.graph.render-max-tokens` (≈3 chars/token, stop at the first overflowing line
-  — weight order is the relevance statement). One `GraphNode`/node-id ref per rendered node,
-  first-appearance order, **each carrying the traversal's own `fromTitle`/`toTitle` as its
-  `label` (`mezo-b3pp.33`)** — no separate lookup, because the label is read off the SAME row the
-  line was rendered from. That is deliberate, not just convenient: W2.6's node list is *active*
-  nodes only, and archiving is real (retraction `mezo-b3pp.31`, the W2.6 "Archivál" action
-  `mezo-b3pp.30`), so an FE label lookup by id would show a raw uuid — or nothing — for a node
-  archived after the turn that referenced it, while the carried title still reads correctly.
-  **Capped separately at `mezo.companion.graph.max-refs`** (default 6, `@Min(1) @Max(20)`) BEFORE
-  reaching the shared `tools.max-refs-per-turn` budget (default 10): `topK` edges (default 8) yield
-  up to `2×topK` = 16 node refs (each edge has two endpoints), and graph refs are appended LAST,
-  after tool and Memory refs — an uncapped graph turn would fill the whole footer with graph chips
-  and truncate refs earlier in the list mid-way. Never throws (IDENT-3: warn + `GraphContext.EMPTY`).
-  Conditional on **both** `COMPANION_SWITCH` and `KNOWLEDGE_GRAPH_SWITCH`.
-  Note: the rendered block itself still carries up to `topK` (default 8) edges — up to 16 node
-  endpoints — while refs cap at 6, so an answer can legitimately cite a relationship whose nodes
-  have no chip; that is not a bug to fix. The footer has never been an exhaustive index (the shared
-  `tools.max-refs-per-turn` default 10 already truncated it before this slice), and the `[Összefüggések]`
-  block is prompt raw material the model is explicitly told not to read out verbatim, not a
-  citation list the refs owe full coverage to.
-- **No caller in the chat turn since Atlas 5.2a (`mezo-r36n9.485.17`).** `assemble` was only called
-  from the retired legacy path, so `ChatMemoryPayload.graphBlock` is always empty. The graph still
-  reaches the chat through `GraphMemoryRetriever` inside the unified recall. The class and the
-  `graphBlock` plumbing are removed in slice 5.3. The bullet below describes the wiring as built.
-- **`ChatService`** holds the assembler through an `ObjectProvider` — switch off ⇒ no bean ⇒ the
-  prompt simply has no block. Order: … → the memory block → **`[Összefüggések]`** → `TONE_REMINDER`,
-  assembled once for both paths; the GraphNode refs ride `PreparedTurn.recalledRefs` after the
-  Memory refs and join the audit AFTER the LLM round. **`ToolCallAudit` dedups on `(kind, id)`
+- **The block's own renderer is gone (Atlas 5.3).** `GraphPromptAssembler` rendered the traversed edges into a separate
+  `[Összefüggések]` prompt block until 5.2a took its last caller; it was removed with its two settings on 2026-12-28.
+  The traversal reaches the chat through `GraphMemoryRetriever` inside the unified recall. Each line is still written by
+  `GraphEdgeLineRenderer`: `<from.title> → <verb> → <to.title> · <erős|közepes|gyenge>` (TRIGGERS *kiváltja*,
+  PRECEDED_BY *megelőzte*, SUPPORTS *támogatja*, CONFLICTS *ütközik vele*, RELATES_TO *kapcsolódik*; strength ≥0.7 /
+  ≥0.35 / below). **`PRECEDED_BY` is the one kind with SWAPPED endpoints**, because the edge reads literally along its
+  direction (`from PRECEDED_BY to` = the TO-node happened first) and every line reads cause-first.
+- **`ToolCallAudit` dedups on `(kind, id)`
   ONLY, first-wins (`mezo-b3pp.33`)** — a private `RefKey(kind, id)` record keys the
   `LinkedHashMap`, deliberately narrower than `RefsEnvelope.Ref`'s own (now label-inclusive)
   equality: `Ref` became a record whose equality covers `label` too, so a naive
@@ -5963,11 +5942,8 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   and new rows are wire-compatible without a version bump.
 - **Tests:** `GraphTraversalQueryIT` (3-hop chain ⇒ ≤2 hops in weight order, undirected walk +
   top-K, cycle termination, archived/soft-deleted excluded, **and both foreign shapes**: a foreign
-  edge, plus an OWNED edge pointing at a foreign node), `GraphPromptAssemblerIT` (seed matching
-  incl. punctuation-hugged tokens, block + refs, empty cases), `GraphPromptAssemblerTest` (render +
-  cap + the `PRECEDED_BY` endpoint swap), `GraphPromptAssemblerRefsCapIT` (`mezo-b3pp.33`: a
-  5-node star topology over `graph.max-refs=3` proves the cap AND first-appearance order — hub,
-  n1, n2, dropping n3/n4),
+  edge, plus an OWNED edge pointing at a foreign node), `GraphNeighborhoodIT` (seed matching incl.
+  punctuation-hugged tokens, empty cases), `GraphEdgeLineRendererTest` (verbs, strength words, the `PRECEDED_BY` swap),
   `ToolCallAuditTest.testAddRef_shouldStillDedupe_whenTheSameKindAndIdArriveWithDifferentLabels`
   (`mezo-b3pp.33` — the label-breaks-equality trap above, pinned directly), `chatRefs.test.ts`
   (`mezo-b3pp.33` — carried label wins, empty/whitespace label falls back, absent label falls
@@ -5976,7 +5952,7 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   deserialises with `label = null` rather than only proving the 2-arg constructor's own shape,
   which Jackson serialises with an explicit `"label":null`), and — pinning `seedsFor`'s stopword
   filter, word-start matching and rank-before-cap (`mezo-b3pp.34`) — three sibling classes split
-  the way `GraphPromptAssemblerRefsCapIT` splits off from the assembler tests, because the cap
+  because the cap
   cases need `graph.max-seeds` overridden per-class via `@TestPropertySource`:
   `GraphSeedSelectionIT` (default `max-seeds`: stopwords ignored, one real word inside an
   otherwise-all-stopword sentence still seeds, a token matches at a word start, the same token
@@ -6026,7 +6002,7 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
   `reconcile`, no longer harmless once this job calls it nightly across every user.
 - **Config** — `CompanionProperties.Graph` gains `cron` (`@NotBlank`), `candidateMaxAgeDays`
   (`@Min(1) @Max(365)`, default 30), `reinforcementBump` (`@DecimalMin/Max(0,1)`, default 0.05),
-  alongside the existing `maxHops`/`topK`/`decayFactor`/`pruneFloor`/`renderMaxTokens`
+  alongside the existing `maxHops`/`topK`/`decayFactor`/`pruneFloor`
   /`edgeConfidenceFloor`.
 - **Tests:** `GraphMaintenanceServiceIT` (decay math, floor-prune, stale-candidate-prune vs.
   active-node survival, reinforcement on fresh evidence, no reinforcement on stale evidence),
@@ -6037,11 +6013,10 @@ user just said, rendered into the chat prompt. No LLM anywhere in the slice.
 ### W2.6 Tudástár Kapcsolatok surface (✅ `mezo-b3pp.11`)
 
 - **`GraphEdgeLineRenderer`** (`graph/service/GraphEdgeLineRenderer.java`, new) — the Hungarian
-  `cause → verb → effect · strength` line format, extracted out of `GraphPromptAssembler` so the
-  prompt block (W2.4) and this REST surface render identically off one source of truth. Holds
+  `cause → verb → effect · strength` line format, shared so the
+  recalled graph lines and this REST surface render identically off one source of truth. Holds
   `KIND_VERBS` + `strength(weight)` + `renderLine(kind, fromTitle, toTitle, weight)` (the
-  `PRECEDED_BY` endpoint-swap lives here now); `GraphPromptAssembler.renderBlock` calls it instead
-  of keeping its own copy — behavior unchanged, `GraphPromptAssemblerTest` untouched.
+  `PRECEDED_BY` endpoint-swap lives here).
 - **`GraphService.listActiveWithTopEdges(userId)`** (new) — loads the user's active nodes + every
   active edge once (`GraphEdgeRepository.findByCreatedByAndDeletedFalse`, the W2.5 precedent),
   buckets edges by each touching node (both `from` and `to`), and renders the top-3-by-weight
@@ -6414,8 +6389,7 @@ worth talking to Daniel), injected into every turn as its own prompt block.
   the ACTIVE node only (an archived one renders `""`, the explicit "forget what you think of me"
   lever), is capped, and **never throws** (IDENT-3): a `RuntimeException` logs a warn and yields
   `""`, so a profile-block failure never breaks a turn. `""` also when the bean is absent
-  (`COMPANION_SWITCH`/`KNOWLEDGE_GRAPH_SWITCH` off — `PersonalContextAssembler` holds it via `ObjectProvider`,
-  the `GraphPromptAssembler` idiom). **The never-throws contract now has a failure-path IT**
+  (`COMPANION_SWITCH`/`KNOWLEDGE_GRAPH_SWITCH` off — `PersonalContextAssembler` holds it via `ObjectProvider`). **The never-throws contract now has a failure-path IT**
   (`mezo-b3pp.35`, item 2, `ProfilePromptAssemblerFailureIT
   .testRender_shouldReturnEmptyBlock_whenTheProfileReadFails` — its own IT class, same
   `@MockitoSpyBean`-forks-the-context reasoning as the retired `ChatServiceGraphBlockFailureIT`): the catch is
@@ -6972,7 +6946,7 @@ W2.1 (`mezo-b3pp.6`) — gated `KNOWLEDGE_GRAPH_SWITCH`:
 - `GET /api/companion/graph/node` — active nodes for the current user, newest first; each carries
   `topEdges` (W2.6, `mezo-b3pp.11`) — up to 3 Hungarian text lines for its strongest touching
   edges (both directions), pre-rendered by the shared `GraphEdgeLineRenderer` (the same renderer
-  `GraphPromptAssembler` uses for the `[Összefüggések]` block, so the UI and the model never
+  the recalled graph lines use, so the UI and the model never
   disagree on phrasing); `[]` when the node has no edges. Candidates (`GET .../candidate`) always
   carry `topEdges: []` — the field is active-listing-only.
 - `POST /api/companion/graph/node/{id}/archive` — archive a node (200 + the archived node body;
@@ -7337,18 +7311,8 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   multiplicative decay (e.g. 0.99 = 1%/day fade); consumed by W2.5's `GraphMaintenanceService`.
 - `mezo.companion.graph.prune-floor` = **0.05** (0..1) — W2.1: edges below this weight are
   soft-deleted on the nightly pass; consumed by W2.5's `GraphMaintenanceService`.
-- `mezo.companion.graph.render-max-tokens` = **800** (`@Min(1)`) — W2.1: hard cap on the rendered
-  `[Összefüggések]` block in estimated tokens; consumed by W2.4's `GraphPromptAssembler`. Of the
-  original five W2.1 fields, all are now consumed: `top-k` earliest (W2.2's edge structurer), then
-  `max-hops`/`render-max-tokens` (W2.4's traversal + render), then `decay-factor`/`prune-floor`
-  (W2.5's maintenance job).
 - `mezo.companion.graph.edge-confidence-floor` = **0.4** (0..1) — W2.2: the edge structurer drops
   suggestions below this confidence; survivors are created at `weight = confidence × 0.5`.
-- `mezo.companion.graph.max-refs` = **6** (`@Min(1) @Max(20)`) — `mezo-b3pp.33`: cap on `GraphNode`
-  refs emitted per turn, applied before the shared `tools.max-refs-per-turn` budget. `topK` edges
-  (default 8) yield up to `2×topK` node refs, and graph refs are added LAST, so this exists so a
-  graph-heavy turn can't fill the whole footer and truncate tool/Memory refs mid-list; consumed by
-  W2.4's `GraphPromptAssembler`.
 - `mezo.companion.graph.cron` = **"0 20 3 * * *"** (`@NotBlank`) — W2.5 (mezo-b3pp.10): the nightly
   `GraphMaintenanceJob` cron (03:20, a free dawn slot). Job switch
   `mezo.techcore.cron.graph-maintenance-job.enabled`
@@ -8927,7 +8891,7 @@ IT):**
   `GraphNodeRepository` throws `DataAccessResourceFailureException` from inside the guarded read;
   `render` still returns `""` and the exception never escapes — pins IDENT-3 against a future
   refactor that removes the catch, the same reasoning the retired `ChatServiceGraphBlockFailureIT` pinned for
-  `GraphPromptAssembler`.
+  the graph block.
 
 **W5.1 composite-flag test additions (`mezo-b3pp.18`, spec §9.1) — no LLM anywhere in this path:**
 
@@ -9723,7 +9687,7 @@ transaction) — its reads are cheap single-row/short-list lookups by design; an
     unfiltered explicit in the spec and docs. The first was taken; the second was rejected because
     `include_in_prompt` is already the user's kill-switch for every injection channel
     (`KnowledgeFactService`'s own wording for the V1.1 facts block and the V3.3 acknowledgment
-    block), and `GraphPromptAssembler` renders traversed graph nodes into that SAME system prompt
+    block), and `GraphMemoryRetriever` offers traversed graph nodes to that SAME prompt
     — the graph is one more channel, not a carve-out. Before this fix, `mezo-b3pp.31`'s revive
     half made the nightly `reconcile` re-assert `status='active'` on an opted-out fact's node, so
     a user who archived that node by hand from the Tudástár UI had it silently resurrected by
@@ -10532,7 +10496,7 @@ change is distinct from those smoothed rates. The underlying trend calculation i
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/controller/CompanionStreamController.java` — the V0.4 **hand-written** SSE endpoint (§9 Decision 11).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/controller/CompanionVoiceController.java` + `service/TranscriptionService.java` — **`mezo-at8x.4`** the stateless voice-note → transcript surface (`implements CompanionVoiceApi`, switch-gated; size/mime validation + the transcription system prompt).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ConversationService.java` — list/create/listMessages/`getOwned` (404).
-- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — `SYSTEM_PROMPT` (named blocks, mezo-q71s) + `TONE_REMINDER` + the sync turn + the V0.4 `prepareTurn`/`completeTurn` halves; `toTurns`/`loadWindow` produce the `List<Turn> history` that now travels SEPARATELY from the prompt. **`mezo-b3pp.12`** folded the snapshot/facts/pattern-ack/`[Emlékek]`/tone assembly into ONE private `assembleSystemPrompt(userId, today, memoriesBlock, graphBlock, contextKind, contextDate)` (the last two params added by `mezo-p2tr` for the `[Heti adatok]` anchored block, both `null` for a plain conversation) that both paths call — it had been two byte-identical copies, one per path, and a third block would have made the drift inevitable; the helper also pins ONE `LocalDate.now()` per turn, shared by the snapshot and the recall. `PreparedTurn` gained `recalledRefs`.
+- `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatService.java` — `SYSTEM_PROMPT` (named blocks, mezo-q71s) + `TONE_REMINDER` + the sync turn + the V0.4 `prepareTurn`/`completeTurn` halves; `toTurns`/`loadWindow` produce the `List<Turn> history` that now travels SEPARATELY from the prompt. **`mezo-b3pp.12`** folded the snapshot/facts/pattern-ack/`[Emlékek]`/tone assembly into ONE private `assembleSystemPrompt(userId, today, memoriesBlock, contextKind, contextDate)` (the last two params added by `mezo-p2tr` for the `[Heti adatok]` anchored block, both `null` for a plain conversation) that both paths call — it had been two byte-identical copies, one per path, and a third block would have made the drift inevitable; the helper also pins ONE `LocalDate.now()` per turn, shared by the snapshot and the recall. `PreparedTurn` gained `recalledRefs`.
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/ChatHistory.java` — **mezo-q71s** the `List<Turn>` → "Daniel: … / Mezo: …" text renderer, the sole source for the three non-model consumers (advisor judge payload, fake LLM echo, `llm_log_history.conversation_history`).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ChatStreamService.java` — the V0.4 streamed turn (`delta`/`tool`/`done`/`error` Flux over the port; the `tool` sink since mezo-280).
 - `backend/src/main/java/io/mrkuhne/mezo/feature/companion/service/ContextSnapshotAssembler.java` — the V0.3 cross-feature "today" block (8 HU blocks, `nincs adat` absences). Every prompt-facing figure now goes through `ToolText` (§3 "Three render seams"): `huWeight`/`huRate`/`huHours` for `[Profil]`'s mérés/súlytrend, `[Cél]`'s start → target and its sleep-hours target, `rating` for sleep quality and the check-in sliders (honest absence instead of the literal `null/10`), `huTrajectory` for the goal's `cut|bulk|maintain`; plus the `[Edzés]` digest's own inclusive bounds + „nem a naptári hét" and the `[Mai üzemanyag]` protocol's stated namelessness.

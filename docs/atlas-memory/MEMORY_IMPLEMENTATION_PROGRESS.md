@@ -1150,3 +1150,27 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   `structured-extraction`, all on in production, so they are live with the deploy.
 - **Follow-ups:** the other ten findings (A2, A4–A6, B3–B8) stay in `.485.46` for 5.3. The real-model check of B1 (does
   the model quote on a retraction) belongs to the third paid run.
+
+### 2026-12-28 · slice 5.3 — clean-up · (mezo-r36n9.485.40)
+
+- **Forget:** the bell's messages and the weekly review's highlights lose what was forgotten (`.33`, `.46` A2); the
+  exact-text and look-alike fence gaps are closed and the background writers and quoting tools are fenced (`.26`).
+- **Bookkeeping:** a replaced fact keeps its own end date; one owner lock orders the fact writers; full ties rank the
+  same way every time; a merged fact stands under his own words only when he said every original (`.26`, `.28` a, c).
+- **Storage (the 5.2b review's notes):** the nightly repair covers character replies and drops the legacy rows of
+  forgotten sources; tests pin a delete, a forget and an outage around the embedding call.
+- **Removed:** `GraphPromptAssembler`, the graph block of `ChatMemoryPayload`, two settings (`.42`).
+- **Review leftovers (`.46`):** A4 the weekly review lists only current, unmuted facts · A6 „múlt hétvégén” on a weekend
+  · B4 the weekly merge keeps facts whose numbers or negation differ, and its undo returns the reinforcement.
+- **Tests:** the filtered vector search past the index frontier is pinned on `memory_vector` (`.44`); 13 chat ITs left
+  `@Transactional` and now run the real recall instead of its fallback (`.43`); one shared "async is quiet" rule (`.21`).
+- **Left open, with the reason (`.46`):** A5 paraphrase guard of the weekly lessons (belongs to `.37`, decided by paid run
+  3) · B1 notice and way back for a retired person fact (a visible change, needs his look OK) · B3 a missing sensitivity
+  label counts as the strictest (fail-closed on purpose; loosening it is a privacy decision; 0 such rows in production)
+  · B5 the nightly refresh holds the owner's lock (releasing it would reopen the forget race) · B6 the total budget only
+  warns (nothing measured near it) · B7 a stopped medication rewrites 14 days (bounded by the nightly budget) · B8 speed only.
+- **Closed with a reason (`.28`):** b, the source guard `UserModelConsumersTest` plus the switch-point ITs cover the
+  proactive consumers · d, a repeated observation costs a line and misleads nobody.
+- **iPhone:** a tap on a „Megjegyezném” / „Megjegyeztem” note that does not go through says so under the note.
+- **Eltérések:** no schema change, no new switch; every behaviour change sits in the owning switch, all on in production.
+@@NUMBERS@@
