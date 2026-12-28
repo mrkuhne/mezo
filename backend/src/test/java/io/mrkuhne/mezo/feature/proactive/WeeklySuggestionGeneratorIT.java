@@ -82,12 +82,14 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
         UUID two = userPopulator.createUser("ws-weight-2@test.local").getId();
         dailySummaryPopulator.summary(two, WEEK_START.minusDays(2), "Szombati úszás.");
         weightLogPopulator.createWeightLog(two, WEEK_START.minusDays(7), new BigDecimal("76.5"));
+        weightLogPopulator.createWeightLog(two, WEEK_START.minusDays(4), new BigDecimal("76.9"));
         weightLogPopulator.createWeightLog(two, WEEK_START.minusDays(1), new BigDecimal("76.8"));
 
         assertThat(generator.gather(one, WEEK_START))
                 .contains("- súly: a héten egy mérés, 76,8 kg (a hét változása ebből nem derül ki)");
         assertThat(generator.gather(two, WEEK_START))
-                .contains("- súly: a hét első mérése 76,5 kg, az utolsó 76,8 kg (2 mérés)");
+                .contains("- súly (kg): hétfő 76,5, csütörtök 76,9, vasárnap 76,8; az első méréstől az utolsóig nőtt",
+                        "hétszám a most kezdődő hété");
     }
 
     @Test

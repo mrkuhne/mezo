@@ -17,6 +17,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -83,10 +84,16 @@ class ClosedWeekTotals {
             return "- súly: a héten nincs mérés\n";
         }
         String last = ToolText.huWeight(measured.getFirst().getWeightKg()) + " kg";
-        return measured.size() == 1
-                ? "- súly: a héten egy mérés, " + last + " (a hét változása ebből nem derül ki)\n"
-                : "- súly: a hét első mérése " + ToolText.huWeight(measured.getLast().getWeightKg()) + " kg, az utolsó "
-                        + last + " (" + measured.size() + " mérés)\n";
+        if (measured.size() == 1) {
+            return "- súly: a héten egy mérés, " + last + " (a hét változása ebből nem derül ki)\n";
+        }
+        // every value: with the first and the last alone the model filled in the ones between
+        String all = measured.reversed().stream()
+                .map(w -> FeedDays.weekday(w.getDate()) + " " + ToolText.huWeight(w.getWeightKg()))
+                .collect(Collectors.joining(", "));
+        int change = measured.getFirst().getWeightKg().compareTo(measured.getLast().getWeightKg());
+        return "- súly (kg): " + all + "; az első méréstől az utolsóig "
+                + (change == 0 ? "nem változott" : change > 0 ? "nőtt" : "csökkent") + "\n";
     }
 
     private static BigDecimal average(List<BigDecimal> values, int decimals) {

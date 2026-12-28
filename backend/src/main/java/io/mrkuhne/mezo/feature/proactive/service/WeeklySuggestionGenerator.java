@@ -155,6 +155,7 @@ public class WeeklySuggestionGenerator {
                 + "\n\nA LEZÁRT HÉT: " + from + " (" + FeedDays.weekday(from) + ") – " + to + " ("
                 + FeedDays.weekday(to) + "), időrendben:\n" + narratives
                 + "\n\n" + closedWeekTotals.render(userId, from, to)
+                + "A [Cél] és az [Edzés] sorában álló hétszám a most kezdődő hété, nem a lezárté.\n"
                 + (patterns.isBlank() ? "" : "\n\nMINTÁK:\n" + patterns);
     }
 
