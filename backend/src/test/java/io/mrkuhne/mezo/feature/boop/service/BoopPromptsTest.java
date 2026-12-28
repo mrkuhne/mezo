@@ -96,4 +96,35 @@ class BoopPromptsTest {
         assertThat(prompts.context(d, new BoopScores(9000).compute(d, LocalTime.of(8, 0)), LocalTime.of(8, 0), null))
             .contains("[Terhelés] könnyű nap").doesNotContain("15 %");
     }
+
+
+    /** mezo-r36n9.573: today's steps and yesterday's training must not be readable as one day. */
+    @Test
+    void movementLineSaysWhichDayEachNumberIsFrom() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
+
+        String prompt = prompts.context(d, SCORES, LocalTime.of(8, 0), null);
+
+        assertThat(prompt).contains("ma eddig 4000 lépés (mai cél 9000); tegnap: nincs rögzített edzés")
+            .doesNotContain("tegnapi edzés 0");
+    }
+
+    @Test
+    void sleepLineStatesHowTheNightStandsAgainstGoalAndUsual() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of())
+            .withRegen(new BoopDay.RegenInputs(List.of(360, 360), List.of(), null, null));
+
+        String prompt = prompts.context(d, SCORES, LocalTime.of(8, 0), null);
+
+        assertThat(prompt).contains("7 óra: a célnál (8 óra) 1 óra kevesebb, az előző napok átlagánál (6 óra) "
+            + "1 óra több");
+    }
+
+    @Test
+    void theOverallWordFromTheMeasurementsIsStated() {
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
+
+        assertThat(prompts.context(d, SCORES, LocalTime.of(8, 0), null))
+            .contains("[Összkép a mérésekből] átlagos: se nem fáradt, se nem kiemelkedő\n");
+    }
 }

@@ -54,4 +54,31 @@ class BoopVerdictWriterTimeoutTest {
         assertThat(tookMs).isLessThan(2_000);
         assertThat(v).isEqualTo(new RuleVerdicts(9000).write(d, s, LocalTime.of(8, 0)));
     }
+
+
+    /** mezo-r36n9.573: two readings the data never supports fall back to the rule words. */
+    @Test
+    void aTiredPhraseOnANotTiredDayAndYesterdaysStepsFallBackToTheRules() throws Exception {
+        CompanionLlm llm = mock(CompanionLlm.class);
+        when(llm.complete(anyString(), anyString())).thenReturn("""
+            {"forma":{"headline":"Fáradt nap","sentence":"A mérések fáradtabb napot mutatnak."},
+             "mozgas":{"headline":"Lépés","sentence":"Tegnap 4000 lépésig jutottál."},
+             "alvas":{"headline":"Rendben","sentence":"Tegnap edzettél, ma eddig 4000 lépés."},
+             "brief":[{"text":"Tegnapi lépéseid száma 4000 volt tegnap.","link":"day"},{"text":"Jó reggelt!","link":null}]}""");
+        ObjectProvider<CompanionLlm> provider = mock(ObjectProvider.class);
+        when(provider.getIfAvailable()).thenReturn(llm);
+        BoopVerdictWriter writer = new BoopVerdictWriter(provider, new LlmCallContextHolder(),
+            JsonMapper.builder().build(), new BoopProperties(9000, 3, java.time.Duration.ofSeconds(5), 1200, 300),
+            new SimpleAsyncTaskExecutor());
+        BoopDay d = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
+        Scores s = new Scores(70, 70, 40, 60, 70, 56, "okay");
+        Verdicts rules = writer.rules(d, s, LocalTime.of(8, 0));
+
+        Verdicts v = writer.write(d, s, LocalTime.of(8, 0));
+
+        assertThat(v.forma()).isEqualTo(rules.forma());
+        assertThat(v.mozgas()).isEqualTo(rules.mozgas());
+        assertThat(v.alvas().headline()).isEqualTo("Rendben");
+        assertThat(v.brief()).extracting(BoopVerdictWriter.BriefLine::text).containsExactly("Jó reggelt!");
+    }
 }

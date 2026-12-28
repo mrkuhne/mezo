@@ -1126,14 +1126,12 @@ mezo:
         # docs/superpowers/research/claude-compare/full-measure/. OpenAI and Gemini have none (CompanionPropertiesIT pins it).
         feature-styles:
           "[boop_brief/verdicts]": >-
-            Az alvásnál két külön mérce van: a cél és a szokásos, vagyis az előző napok átlaga. Mielőtt azt írod, hogy
-            több vagy kevesebb, nézd meg, melyikhez hasonlítasz, és nevezd meg. Például ha az éjszaka 6 óra 40 perc, a
-            szokásos 6 óra 10 perc, a cél 8 óra: „A szokásosnál többet aludtál, de a céltól még elmarad.” A
-            terhelésnél és a pulzusnál ugyanígy azt az irányt írd, amit a sor kimond. A kiszámolt ítélet (például
-            fáradt vagy jó) a mérésekből jön, ezért így mondd: „a mérések fáradtabb napot mutatnak”; azt, hogy ő minek
-            érzi magát, csak a reggeli válaszaiból írd. A reggeli kérdések válasza mai adat. A cél akkor is megvan, ha
-            evés még nincs rögzítve: ilyenkor az evés hiányzik, nem a cél. Ha egy múltbeli étkezésről nincs bejegyzés,
-            az annyit jelent, hogy nincs rögzítve.
+            Az [Alvás] sor készen megmondja, mennyivel több vagy kevesebb az éjszaka a célnál és az előző napok
+            átlagánál: ezt vedd át, és nevezd meg, melyikhez hasonlítasz. A terhelésnél és a pulzusnál ugyanígy azt
+            az irányt írd, amit a sor kimond. Az [Összkép a mérésekből] sor a mérések ítélete: a mérésekre csak
+            akkor mondd, hogy fáradt, ha ott az áll. Azt, hogy ő minek érzi magát, csak a reggeli válaszaiból írd.
+            A reggeli kérdések válasza mai adat. A cél akkor is megvan, ha evés még nincs rögzítve: ilyenkor az evés
+            hiányzik, nem a cél. Ha egy múltbeli étkezésről nincs bejegyzés, az annyit jelent, hogy nincs rögzítve.
           "[boop_day_close/checkin_line]": >-
             Összehasonlítani csak azt a dolgot tudod, amelyikhez a saját sorában korábbi kitöltést vagy heti átlagot
             kaptál: ha például csak az energiának van heti átlaga, akkor a kipihentségről egyszerűen a mostani értéket
@@ -1342,23 +1340,18 @@ mezo:
             következtesd. Például: "Dühös vagyok a szomszédra" -> mood 2, stress 4, energy null. "Egész nap ásítottam"
             -> energy 2, mood null, stress null. A kulcsszavak a szöveg saját szavai.
           "[day_review/narrate]": >-
-            A napló napja a tegnapi, lezárt nap, a felhasználó ma reggel olvassa: ami a naplóban van, az „tegnap”,
-            múlt időben; a teendő „ma”. Az időben rögzítés aránya azt mutatja, mikor írta be az étkezést, nem azt,
-            hogy mikor evett vagy hogy hiányzik-e az időpontja. A naplózást csak akkor dicsérd, ha az étkezések és a
-            bejelentkezések aránya is magas. A cél alatti napok száma csak annyit jelent, hogy ennyi napja a cél alatt
-            van; a tegnapi értéket ne vidd át a többi napra. A Q utáni szám az alvás minősége tízből. Az eltéréseket
-            pontosan számold ki és pontosan írd le, „majdnem” és „csaknem” nélkül. Szénhidrátról és zsírról célt ne
-            említs, ha nincs megadva. Két adatot egymás mellé tehetsz, de az egyiket ne nevezd a másik okának.
-            Egyetlen teendő legyen.
+            A naplót a felhasználó utólag olvassa: ami benne van, múlt időben, a teendő „ma”. Hogy az a nap tegnap
+            volt-e, a „Nap:” sor mondja meg. A naplózást csak akkor dicsérd, ha az étkezések és a bejelentkezések
+            aránya is magas. A kiszámolt eltéréseket úgy vedd át, ahogy a sorban állnak, „majdnem” és „csaknem”
+            nélkül. Szénhidrátról és zsírról célt ne említs, ha nincs megadva. Két adatot egymás mellé tehetsz, de
+            az egyiket ne nevezd a másik okának. Egyetlen teendő legyen.
           "[meal_coach/verdict]": >-
-            A context dimenzió 0 és 100 közötti értékei illeszkedési pontszámok, nem a napi keretből elfogyott részt
-            mutatják: ezeket a számokat ne írd le, és ne nevezd kihasználtságnak vagy keretnek. A kalóriáról és a
-            fehérjéről az étkezés saját értékeivel írj, például: „420 kcal és 18 g fehérje, ez egy könnyebb ebéd.” A
-            NOVA után álló szám a feldolgozottság foka, nem darabszám; hogy hány tétel van az étkezésben, azt a
-            tétellista sorai mutatják. A növényi változatosságnál a megadott kategóriaszámot vedd alapul: ha az 0,
-            annyit írj, hogy a rögzített tételekben nem látszik külön növényi kategória, és növényt ne sorolj fel
-            hozzá. Edzésről csak akkor írj, ha a mai edzések között szerepel. Összetevőt, szószt vagy elkészítési
-            módot csak a tétel nevéből vegyél; amit nem tudsz, azt a tippben feltételesen mondd („ha olajban sült”).
+            A kalóriáról és a fehérjéről az étkezés saját értékeivel írj, a napi célhoz képesti arányt pedig az EZ AZ
+            ÉTKEZÉS sorból vedd. A NOVA után álló szám a feldolgozottság foka, nem darabszám; hogy hány tétel van az
+            étkezésben, azt a tétellista sorai mutatják. Ha a növényi változatosság 0, annyit írj, hogy a rögzített
+            tételekben nem látszik külön növényi kategória, és növényt ne sorolj fel hozzá. Edzésről csak akkor írj,
+            ha a mai edzések között szerepel. Összetevőt, szószt vagy elkészítési módot csak a tétel nevéből vegyél;
+            amit nem tudsz, azt a tippben feltételesen mondd („ha olajban sült”).
           "[meal_draft/text]": >-
             Keep each name as specific as the user's own words, because the name is matched against their shelf and a
             guessed kind picks the wrong product: "tea mézzel" gives "méz", not "akácméz"; "egy kis tejjel" gives
@@ -1368,14 +1361,11 @@ mezo:
             mention, and use null when nothing was assumed. Before answering, check that protein*4 + carbs*4 + fat*9
             is close to the calories of every item.
           "[meso_review/generate]": >-
-            Írj sima bekezdéseket: a négy rész egy-egy átvezető mondattal induljon (például „Ami elakadt: …”), a
-            javaslatok is mondatokban jöjjenek („Először…, emellett…”), mert a felület a csillagot és a listajelet
-            nyersen mutatja. Minden számot a saját mezőjének nevével együtt olvass: a futam hossza a daysTotal, a
-            deltaKg a legjobb szett súlyának változása, az e1RM változása a firstE1rm és lastE1rm különbsége, a
-            gymRpeAvg pedig a sport- és futásedzések átlagos nehézsége. Mielőtt azt írod, hogy egy héten volt vagy nem
-            volt edzés, nézd meg az összes mezőt, amelyik arról a hétről szól, a gyakorlatokét is; ha nem egyeznek, a
-            hét említése nélkül mondd az összesített számot. Csak olyan adatfajtát nevezz meg meglévőnek, amely a
-            JSON-ban tényleg szerepel.
+            Írj sima bekezdéseket: a négy rész egy-egy átvezető mondattal induljon, a javaslatok is mondatokban
+            jöjjenek, mert a felület a csillagot és a listajelet nyersen mutatja. Mielőtt azt írod, hogy egy héten
+            volt vagy nem volt edzés, nézd meg az összes sort, amelyik arról a hétről szól, a gyakorlatokét is; ha
+            nem egyeznek, a hét említése nélkül mondd az összesített számot. Csak olyan adatfajtát nevezz meg
+            meglévőnek, amely az üzenetben tényleg szerepel.
           "[people_extraction/enrich_and_candidates]": >-
             A tone azt írja le, amit a szöveg érzésként kimond vagy egyértelműen mutat. Ha csak az történt meg van
             írva, mit csináltak vagy mi maradt el, a tone "neutral" és az intensity 1. Például: "Zsolt átvitte a
@@ -1482,10 +1472,10 @@ mezo:
             Küldés előtt nézd át ezt az ötöt. A tagline pontosan egy erősséget nevez meg az ERŐS sorból, és mellé a
             LEGGYENGÉBBET, hétköznapi szavakkal, és egyezik az IRÁNY sorral. A summary legfeljebb három mondat, minden
             details érték kettő vagy három mondat. Hozzávalót csak annál a tápanyagnál nevezz meg okként, amelyiknek a
-            FORRÁSOK sorában szerepel, és ha a forrás 100%, írd azt, hogy az egész onnan jön; több tápanyagot egy
+            FORRÁSOK sorában szerepel, és az arányt a zárójeles szavakkal egyezően mondd; több tápanyagot egy
             hozzávalóhoz ne vonj össze. Ami a kereten belül van, azt ne nevezd lehúzó oknak. A tipp a recept névadó
             hozzávalóját megtartja, és azt a hozzávalót módosítja, amelyik a gyenge pont legnagyobb forrása; a
-            magyarázatokba javaslatot ne írj. A helyes alak „jól laktat”, a pontozás szabályait hagyd ki.
+            magyarázatokba javaslatot ne írj. A pontozás szabályait hagyd ki.
           "[recipe_cooked/extract]": >-
             Keep the cook's measure word in "ingredient" when it is on the unit list: "3 szelet sonka" stays "3 szelet
             sonka", not "3 db". A can is "doboz". For a measure word that is not on the list (a handful, a scoop, a

@@ -200,7 +200,7 @@ class MealCoachPromptTest {
             .contains("ülőmunka").contains("fogyás").contains("muscle")
             .contains("5.5 óra").contains("minőség 4/10").contains("Metformin")
             // the 06:15 meal sees the 05:30 check-in, never the evening one
-            .contains("05:30 · energia 3/10, stressz 8/10, testi érzés 5/10, fejtisztaság 4/10")
+            .contains("05:30 · energia 3/10, stressz 8/10, testi frissesség 5/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 4/10")
             .doesNotContain("20:00");
     }
 
@@ -293,5 +293,44 @@ class MealCoachPromptTest {
         c.setBody(body);
         c.setMental(mental);
         return MealCoachContextReader.CheckIn.of(c);
+    }
+
+
+    /** mezo-r36n9.573: the conclusions the model used to draw wrongly are stated. */
+    @Test
+    void testUserMessage_shouldStateMacroDirectionShareOfTheDayAndTheSingleItem() {
+        var macro = new MealBreakdownJson.MacroDetail(new BigDecimal("17"), new BigDecimal("71"),
+            new BigDecimal("11"), "~27%", "~47%", "~26%", new BigDecimal("20"), null, null);
+        var b = new MealBreakdownJson(new BigDecimal("0.62"), new BigDecimal("0.80"), null, null,
+            List.of(new MealBreakdownJson.Dimension("macro", "Kcal & makró", new BigDecimal("0.22"),
+                    new BigDecimal("0.50"), BigDecimal.ONE, "P/C/F", macro, null, null, null, null, null),
+                new MealBreakdownJson.Dimension("context", "Időzítés", new BigDecimal("0.12"),
+                    new BigDecimal("0.66"), BigDecimal.ONE, "Időzítés 100% · kcal-keret 37%", null, null, null,
+                    List.of(new MealBreakdownJson.ContextRow("Fehérje", "23 g / 40 g")), null, null),
+                new MealBreakdownJson.Dimension("plant_diversity", "Növényi", new BigDecimal("0.08"),
+                    BigDecimal.ZERO, new BigDecimal("0.50"), "0 különböző növényi kategória", null, null, null,
+                    null, null, null),
+                new MealBreakdownJson.Dimension("who", "WHO", BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO,
+                    "Nincs cukor- és só-adat.", null, null, null, null, null, null)),
+            List.of(), List.of(), MealScoringService.FORMULA_VERSION);
+        var item = new MealCoachStore.ItemLine("Rakott krumpli", new BigDecimal("1"), "adag",
+            new BigDecimal("60"), null, null, new BigDecimal("15"), new BigDecimal("20"),
+            new BigDecimal("300"), null, null, null);
+        var meal = new MealCoachPrompt.MealBlock(UUID.randomUUID(), "Ebéd", "lunch", LocalTime.of(12, 0), 2, b,
+            MealRole.STANDARD, new BigDecimal("450"), new BigDecimal("30"), BigDecimal.ZERO, BigDecimal.ZERO,
+            List.of(item));
+
+        String msg = MealCoachPrompt.userMessage(DATE, TARGETS, List.of(), List.of(meal));
+
+        assertThat(msg)
+            .contains("IRÁNY macro: fehérje a cél alatt · szénhidrát a cél felett · zsír a cél alatt\n")
+            .contains("EZ AZ ÉTKEZÉS A NAPI CÉLBÓL: 300 kcal a napi 1500 kcal-ból: 20% (kis rész) · fehérje 15 g a napi 150 g-ból: "
+                + "10% (kis rész)")
+            .contains("A nap ezzel együtt: 750 kcal, a napi cél 50%-a; fehérje 45 g, a cél 30%-a.")
+            .contains("Ez EGY rögzített tétel, bontás nincs")
+            .contains("Fehérje: 23 g / 40 g").doesNotContain("kcal-keret 37%")
+            .contains("plant_diversity (Növényi): nem tudni")
+            .contains("who (WHO): nincs adat")
+            .doesNotContain("0 különböző");
     }
 }
