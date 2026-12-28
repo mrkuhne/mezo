@@ -64,4 +64,15 @@ class RecipeProseHintsTest {
     private static BigDecimal bd(String v) {
         return new BigDecimal(v);
     }
+
+
+    @Test
+    void testOf_shouldNameHowFillingTheDishIs() {
+        assertThat(RecipeProseHints.of(List.of(dim("energy_density", "1.00", "0.06", "x", null)), List.of(), PLANTS))
+            .contains("LAKTATÓSSÁG: laktató");
+        assertThat(RecipeProseHints.of(List.of(dim("energy_density", "0.63", "0.06", "x", null)), List.of(), PLANTS))
+            .contains("LAKTATÓSSÁG: közepes");
+        assertThat(RecipeProseHints.of(List.of(dim("energy_density", "0.10", "0.06", "x", null)), List.of(), PLANTS))
+            .contains("LAKTATÓSSÁG: tömény");
+    }
 }

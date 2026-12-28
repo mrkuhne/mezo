@@ -58,7 +58,7 @@ public class RecipeBreakdownProseService {
         - nova: a kalóriák feldolgozottsági eloszlása. Alig feldolgozottnak csak akkor nevezd, ha a nova nincs a JAVÍTANDÓ sorban. Ultra-feldolgozottnak csak azt nevezd, amit a FORRÁSOK nova sor felsorol.
         - plant_diversity: melyik növényi kategória van meg, melyik hozzávaló adja, és melyik hiányzik. A KATEGÓRIÁK sor
           és a hozzávalók utáni [kategória] az egyetlen forrás. Azonos kategóriájú hozzávalók EGYNEK számítanak.
-        - energy_density: kcal/100 g; alacsonyabb = laktatóbb.
+        - energy_density: kcal/100 g; alacsonyabb = laktatóbb. Hogy mennyire laktató, azt a LAKTATÓSSÁG sor mondja meg.
         - portion: egy adag kalóriája az étkezés keretéhez képest. Teljes pontnál sose írd, hogy túl nagy vagy túl kicsi.
 
         SZÁMOK
@@ -174,8 +174,8 @@ public class RecipeBreakdownProseService {
     /** The prompt generation stamped on every enriched envelope; bump it whenever the prompt changes
      *  so {@code RecipeBreakdownService.matches()} re-narrates old cached prose lazily (mezo-r36n9.199).
      *  1 = the pre-stamp prompt (stored as null), 2 = tagline + food-specific details + improve.dimension,
-     *  3 = engine hints + suggestions only in improve + plain Hungarian. */
-    public static final int PROSE_VERSION = 3;
+     *  3 = engine hints + suggestions only in improve + plain Hungarian, 4 = shares in words + filling word. */
+    public static final int PROSE_VERSION = 4;
 
     /** A successful enrichment: the prose-merged envelope + the (capped) fitsFor labels. */
     public record Enriched(MealBreakdownJson envelope, List<String> fitsFor) {
@@ -364,8 +364,7 @@ public class RecipeBreakdownProseService {
                 sb.append(sep).append(c.name()).append(' ')
                   .append(c.amount().stripTrailingZeros().toPlainString()).append(' ').append(c.unit())
                   .append(nutrientLabel(c.nutrient()))
-                  .append(" (").append(c.share().movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP))
-                  .append("%)");
+                  .append(" (").append(share(c.share())).append(')');
                 sep = ", ";
             }
             sb.append('\n');
@@ -374,6 +373,13 @@ public class RecipeBreakdownProseService {
         sb.append("VÉGSŐ ÉRTÉK: ").append(det.value())
           .append(" | megbízhatóság: ").append(det.confidence()).append('\n');
         return sb.toString();
+    }
+
+    /** The share with the words that go with it (mezo-r36n9.573): 98% was retold as "all of it". */
+    private static String share(java.math.BigDecimal share) {
+        int pct = share.movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP).intValue();
+        return pct >= 100 ? "az egész" : pct >= 90 ? pct + "%, szinte az egész"
+            : pct >= 50 ? pct + "%, a nagyobb része" : pct + "%";
     }
 
     private static String nutrientLabel(String nutrient) {
