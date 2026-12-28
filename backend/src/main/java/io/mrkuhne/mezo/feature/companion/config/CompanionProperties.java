@@ -20,7 +20,6 @@ import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 /** Companion tuning (mezo.companion). LLM model tiers per ADR 0008 — config, never code. */
 @Validated
@@ -153,11 +152,12 @@ public record CompanionProperties(
              */
             Map<String, String> featureStyles,
             /**
-             * {@code LlmCallContext.feature()} or {@code feature/operation} entries whose finished text THIS
-             * provider reads once more against its own input, taking out what the input does not say
-             * (mezo-r36n9.573). Each entry costs one more call per answer; empty = no second look anywhere.
+             * {@code LlmCallContext.feature()} or {@code feature/operation} -> the model that reads THIS provider's
+             * finished text once more against its own input and takes out what the input does not say
+             * (mezo-r36n9.573); the operation key wins. Each entry costs one more call per answer; blank or empty =
+             * no second look. Its effort and timeout are those of the feature {@code second_look}.
              */
-            Set<String> secondLook
+            Map<String, String> secondLook
         ) {
             /** Without a second look. */
             public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
@@ -191,7 +191,7 @@ public record CompanionProperties(
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
                 requestTimeouts = requestTimeouts == null ? Map.of() : requestTimeouts;
                 featureStyles = featureStyles == null ? Map.of() : featureStyles;
-                secondLook = secondLook == null ? Set.of() : secondLook;
+                secondLook = secondLook == null ? Map.of() : secondLook;
                 reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 

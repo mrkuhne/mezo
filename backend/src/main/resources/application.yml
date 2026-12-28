@@ -1283,7 +1283,8 @@ mezo:
             observation mondja meg, hány napból hányon látszott, és nevezze meg az összes kivételt. Ha ez nincs meg,
             egyetlen konkrét, a forrásban leírt megfigyelésről akkor is kérdezhetsz, kapcsolat állítása nélkül. Ha ilyen
             sincs, a [] a jó válasz, mert egy véletlenre épült sejtés rontja a bizalmat. Nyitott hipotézis revíziójára az
-            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Úgy írj, ahogy egy ember
+            öt nap szabálya nem vonatkozik. A title kérdés vagy feltételes mondat legyen. Bejegyzések, mérések számát
+            csak a SZÁMOLT EGYÜTTÁLLÁSOK sorából írj; máshol a napokat nevezd meg, szám nélkül. Úgy írj, ahogy egy ember
             mondaná: "reggeli bejegyzés", nem "check-in".
           "[companion_portrait/generate]": >-
             A portrét maga a felhasználó olvassa, Boop pedig a beszélő: a szövegben a „te” mindig az olvasó, sosem

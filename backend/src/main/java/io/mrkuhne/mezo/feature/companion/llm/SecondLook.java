@@ -12,6 +12,9 @@ import tools.jackson.databind.json.JsonMapper;
  */
 final class SecondLook {
 
+    /** The settings key of the checker's effort and timeout, and the mark on its audit row. */
+    static final String FEATURE = "second_look";
+
     static final String PROMPT = """
         Egy magyar egészségnapló-alkalmazás rövid szövegét ellenőrzöd, mielőtt a felhasználó megkapja. Megkapod a \
         FORRÁST (minden, amit a szöveg írója tudhatott, benne az utasításaival) és a SZÖVEGET.

@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -65,7 +64,7 @@ class SpringAiCompanionLlmFeatureStyleTest {
     /** Scripted answers in order; "ok" once they run out. */
     private final Deque<String> answers = new ArrayDeque<>();
     private static final String FAIL = "<hiba>";
-    private Set<String> secondLook = Set.of();
+    private Map<String, String> secondLook = Map.of();
 
     @Test
     void testComplete_shouldSendTheSameBytes_whenNoStyleIsSet() {
@@ -175,7 +174,7 @@ class SpringAiCompanionLlmFeatureStyleTest {
 
     @Test
     void testSecondLook_shouldSwapThePassage_andBeAuditedAsItsOwnCall() {
-        secondLook = Set.of("day_review/narrate");
+        secondLook = Map.of("day_review/narrate", "checker");
         answers.addAll(List.of("A bal vállad fájt. Pihenj.",
             "{\"cserek\":[{\"regi\":\"A bal vállad\",\"uj\":\"A vállad\"}]}"));
 
@@ -190,16 +189,16 @@ class SpringAiCompanionLlmFeatureStyleTest {
 
     @Test
     void testSecondLook_shouldRunOnTheSmartTierToo() {
-        secondLook = Set.of("day_review");
+        secondLook = Map.of("day_review", "checker");
         answers.addAll(List.of("Jó nap volt.", "{\"cserek\":[]}"));
 
         assertThat(inNarrate(() -> adapter(LlmProvider.CLAUDE, Map.of()).completeSmart(SYS, Q))).isEqualTo("Jó nap volt.");
-        assertThat(records).extracting(LlmCallRecord::requestedModel).containsExactly("smart", "smart");
+        assertThat(records).extracting(LlmCallRecord::requestedModel).containsExactly("smart", "checker");
     }
 
     @Test
     void testSecondLook_shouldKeepTheText_whenTheCheckFails() {
-        secondLook = Set.of("day_review/narrate");
+        secondLook = Map.of("day_review/narrate", "checker");
         CompanionLlm llm = adapter(LlmProvider.CLAUDE, Map.of());
 
         answers.addAll(List.of("Jó nap volt.", "nem JSON"));
@@ -210,7 +209,7 @@ class SpringAiCompanionLlmFeatureStyleTest {
 
     @Test
     void testSecondLook_shouldNotRun_whenTheInputIsNotTheWholeSource_orTheProviderHasNone() {
-        secondLook = Set.of("day_review/narrate");
+        secondLook = Map.of("day_review/narrate", "checker");
         CompanionLlm llm = adapter(LlmProvider.CLAUDE, Map.of());
 
         inNarrate(() -> {
@@ -327,10 +326,11 @@ class SpringAiCompanionLlmFeatureStyleTest {
     }
 
     private static CompanionProperties.Llm.Tier tier(Map<String, String> featureStyles) {
-        return tier(featureStyles, Set.of());
+        return tier(featureStyles, Map.of());
     }
 
-    private static CompanionProperties.Llm.Tier tier(Map<String, String> featureStyles, Set<String> secondLook) {
+    private static CompanionProperties.Llm.Tier tier(Map<String, String> featureStyles,
+                                                     Map<String, String> secondLook) {
         return new CompanionProperties.Llm.Tier("cheap", "smart", null, Map.of(), Map.of(), null, null, null, null,
             featureStyles, secondLook);
     }
