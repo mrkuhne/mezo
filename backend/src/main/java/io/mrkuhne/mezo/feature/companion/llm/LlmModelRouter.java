@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import java.time.Duration;
 import java.util.Map;
+import java.util.Set;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.config.LlmProvider;
 import io.mrkuhne.mezo.feature.companion.config.ModelTier;
@@ -146,6 +147,17 @@ public class LlmModelRouter {
         }
         String byFeature = styles.get(context.feature());
         return StringUtils.hasText(byFeature) ? byFeature.strip() : "";
+    }
+
+    /** Whether this provider reads the calling function's finished text once more against its input (mezo-r36n9.573). */
+    public boolean secondLookFor(LlmProvider provider) {
+        Set<String> listed = configOf(provider).secondLook();
+        if (listed.isEmpty()) {
+            return false;
+        }
+        LlmCallContext context = llmCallContextHolder.get();
+        return listed.contains(context.feature())
+            || context.operation() != null && listed.contains(context.feature() + "/" + context.operation());
     }
 
     /** How long one attempt of this feature's call may take; {@code null} = the client's own default. */

@@ -20,6 +20,7 @@ import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /** Companion tuning (mezo.companion). LLM model tiers per ADR 0008 — config, never code. */
 @Validated
@@ -150,14 +151,29 @@ public record CompanionProperties(
              * the shared one. Per provider, because an instruction that lifts one model family's accuracy is not
              * measured for another.
              */
-            Map<String, String> featureStyles
+            Map<String, String> featureStyles,
+            /**
+             * {@code LlmCallContext.feature()} or {@code feature/operation} entries whose finished text THIS
+             * provider reads once more against its own input, taking out what the input does not say
+             * (mezo-r36n9.573). Each entry costs one more call per answer; empty = no second look anywhere.
+             */
+            Set<String> secondLook
         ) {
+            /** Without a second look. */
+            public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
+                        Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
+                        Map<String, Duration> requestTimeouts, String chatStyle, String plannerStyle,
+                        Map<String, String> featureStyles) {
+                this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
+                    requestTimeouts, chatStyle, plannerStyle, featureStyles, null);
+            }
+
             /** Without any provider-specific rules. */
             public Tier(String chatModel, String smartModel, String degradeModel, Map<String, String> featureModels,
                         Map<CallKind, String> callKindModels, ReasoningEffort reasoningEffort,
                         Map<String, Duration> requestTimeouts) {
                 this(chatModel, smartModel, degradeModel, featureModels, callKindModels, reasoningEffort,
-                    requestTimeouts, null, null, null);
+                    requestTimeouts, null, null, null, null);
             }
 
             /**
@@ -175,6 +191,7 @@ public record CompanionProperties(
                 callKindModels = callKindModels == null ? Map.of() : callKindModels;
                 requestTimeouts = requestTimeouts == null ? Map.of() : requestTimeouts;
                 featureStyles = featureStyles == null ? Map.of() : featureStyles;
+                secondLook = secondLook == null ? Set.of() : secondLook;
                 reasoningEffort = reasoningEffort == null ? new ReasoningEffort(null, null, null) : reasoningEffort;
             }
 

@@ -13,9 +13,12 @@ import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecord;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
@@ -59,6 +62,10 @@ class SpringAiCompanionLlmFeatureStyleTest {
     private final LlmCallContextHolder contextHolder = new LlmCallContextHolder();
     /** When true the fake model asks for one tool before answering — a two-round turn. */
     private boolean askForTool;
+    /** Scripted answers in order; "ok" once they run out. */
+    private final Deque<String> answers = new ArrayDeque<>();
+    private static final String FAIL = "<hiba>";
+    private Set<String> secondLook = Set.of();
 
     @Test
     void testComplete_shouldSendTheSameBytes_whenNoStyleIsSet() {
@@ -164,6 +171,61 @@ class SpringAiCompanionLlmFeatureStyleTest {
         });
     }
 
+    // ── the second look (mezo-r36n9.573) ────────────────────────────────────────
+
+    @Test
+    void testSecondLook_shouldSwapThePassage_andBeAuditedAsItsOwnCall() {
+        secondLook = Set.of("day_review/narrate");
+        answers.addAll(List.of("A bal vállad fájt. Pihenj.",
+            "{\"cserek\":[{\"regi\":\"A bal vállad\",\"uj\":\"A vállad\"}]}"));
+
+        String text = inNarrate(() -> adapter(LlmProvider.CLAUDE, STYLED).complete(SYS, Q));
+
+        assertThat(text).isEqualTo("A vállad fájt. Pihenj.");
+        assertThat(systemTexts()).containsExactly(SYS + BLOCK, SecondLook.PROMPT);
+        assertThat(prompts.get(1).getContents()).contains(SYS, STYLE, Q, "A bal vállad fájt.");
+        assertThat(records).extracting(r -> r.context().operation()).containsExactly("narrate", "narrate+second_look");
+        assertThat(records).extracting(r -> r.context().feature()).containsOnly("day_review");
+    }
+
+    @Test
+    void testSecondLook_shouldRunOnTheSmartTierToo() {
+        secondLook = Set.of("day_review");
+        answers.addAll(List.of("Jó nap volt.", "{\"cserek\":[]}"));
+
+        assertThat(inNarrate(() -> adapter(LlmProvider.CLAUDE, Map.of()).completeSmart(SYS, Q))).isEqualTo("Jó nap volt.");
+        assertThat(records).extracting(LlmCallRecord::requestedModel).containsExactly("smart", "smart");
+    }
+
+    @Test
+    void testSecondLook_shouldKeepTheText_whenTheCheckFails() {
+        secondLook = Set.of("day_review/narrate");
+        CompanionLlm llm = adapter(LlmProvider.CLAUDE, Map.of());
+
+        answers.addAll(List.of("Jó nap volt.", "nem JSON"));
+        assertThat(inNarrate(() -> llm.complete(SYS, Q))).isEqualTo("Jó nap volt.");
+        answers.addAll(List.of("Jó nap volt.", FAIL));
+        assertThat(inNarrate(() -> llm.complete(SYS, Q))).isEqualTo("Jó nap volt.");
+    }
+
+    @Test
+    void testSecondLook_shouldNotRun_whenTheInputIsNotTheWholeSource_orTheProviderHasNone() {
+        secondLook = Set.of("day_review/narrate");
+        CompanionLlm llm = adapter(LlmProvider.CLAUDE, Map.of());
+
+        inNarrate(() -> {
+            assertSent(() -> llm.complete(SYS, HISTORY, Q, List.of(), Map.of()), SYS);
+            assertSent(() -> llm.complete(SYS, null, List.of(), Q, List.of(pingTool()), Map.of()), SYS);
+            assertSent(() -> llm.stream(SYS, Q).collectList().block(), SYS);
+            assertSent(() -> adapter(LlmProvider.OPENAI, Map.of()).complete(SYS, Q), SYS);
+            return null;
+        });
+        contextHolder.runWith(new LlmCallContext("day_review", "other", null, null), () -> {
+            assertSent(() -> llm.complete(SYS, Q), SYS);
+            return null;
+        });
+    }
+
     // ── fixtures ────────────────────────────────────────────────────────────────
 
     /** Runs one call and compares every system message it sent, byte for byte. */
@@ -229,7 +291,10 @@ class SpringAiCompanionLlmFeatureStyleTest {
                         .content("")
                         .toolCalls(List.of(new AssistantMessage.ToolCall("t1", "function", "ping", "{}")))
                         .build()
-                    : new AssistantMessage("ok");
+                    : new AssistantMessage(answers.isEmpty() ? "ok" : answers.poll());
+                if (FAIL.equals(answer.getText())) {
+                    throw new IllegalStateException("provider down");
+                }
                 return new ChatResponse(List.of(new Generation(answer)));
             }
 
@@ -250,7 +315,8 @@ class SpringAiCompanionLlmFeatureStyleTest {
                 return EN_USER.equals(userId) ? "en" : DEFAULT;
             }
         };
-        LlmModelRouter router = new LlmModelRouter(tier(Map.of()), tier(Map.of()), tier(claudeStyles), contextHolder);
+        LlmModelRouter router = new LlmModelRouter(tier(Map.of()), tier(Map.of()),
+            tier(claudeStyles, secondLook), contextHolder);
         return new SpringAiCompanionLlm(model, new GoogleGenAiUsageExtractor(), router, provider, records::add,
             contextHolder, language) {
             @Override
@@ -261,7 +327,11 @@ class SpringAiCompanionLlmFeatureStyleTest {
     }
 
     private static CompanionProperties.Llm.Tier tier(Map<String, String> featureStyles) {
+        return tier(featureStyles, Set.of());
+    }
+
+    private static CompanionProperties.Llm.Tier tier(Map<String, String> featureStyles, Set<String> secondLook) {
         return new CompanionProperties.Llm.Tier("cheap", "smart", null, Map.of(), Map.of(), null, null, null, null,
-            featureStyles);
+            featureStyles, secondLook);
     }
 }
