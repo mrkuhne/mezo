@@ -97,6 +97,9 @@ public class HypothesisPipelineService {
             megadott eredeti forrásokra építs. Keresd a napló, szabad szöveg, check-in, munka,
             kapcsolatok, társas program, mozgás, hangulat, stressz és energia közötti aznapi vagy
             következő napi kapcsolatokat is; új témát részesíts előnyben a kaja/alvás ismétlése helyett.
+            Az alvásadat mindig az adott dátum reggelén véget ért, ELŐZŐ éjszakáé, ezért a D napi vacsora
+            vagy esti program hatása a D+1 sorban látszik. Ha a kontextusban van SZÁMOLT EGYÜTTÁLLÁSOK,
+            az ott szereplő párról darabszámot csak onnan idézz.
             Az observation óvatos megfigyelés, a question rövid, megválaszolható kérdés legyen.
             Az observation közvetlenül a megfigyeléssel induljon, meta-bevezető nélkül.
             evidenceRefs: kizárólag az eredeti forráscsomag [típus:azonosító] kulcsai, legalább egy.
@@ -124,7 +127,9 @@ public class HypothesisPipelineService {
             szerint (0..1): statistical (a megadott statisztikai minták mennyire támasztják alá —
             ha nem hivatkozhatsz konkrét r/n értékre, pontozz alacsonyra), confounders (mennyire
             kizárhatók a zavaró tényezők), l3align (mennyire illeszkedik a megerősített tényekhez),
-            actionability (mennyire fordítható konkrét lépésre). Válaszolj KIZÁRÓLAG JSON-nal:
+            actionability (mennyire fordítható konkrét lépésre). A reasoning egyetlen egyszerű,
+            hétköznapi magyar mondat: pontszámok, mezőnevek és szakkifejezések nélkül.
+            Válaszolj KIZÁRÓLAG JSON-nal:
             {"statistical":0.0,"confounders":0.0,"l3align":0.0,"actionability":0.0,"reasoning":"...","grounded":false,"contradicted":false,"actionable":false}
             grounded csak akkor igaz, ha a hivatkozott eredeti részletek ténylegesen alátámasztják
             a megfigyelést (nem elég a kulcs létezése). contradicted igaz, ha ellentmond a forrásnak,
@@ -138,6 +143,11 @@ public class HypothesisPipelineService {
             {"title":"...","mechanism":"...","category":"physiology|trigger|response"}""";
 
     private static final Set<String> CATEGORIES = Set.of("physiology", "trigger", "response");
+
+    /** Metrics of the night that ENDED on the column's morning, labelled so in the table (mezo-r36n9.573). */
+    private static final Set<MetricKey> PREVIOUS_NIGHT = Set.of(MetricKey.SLEEP_QUALITY,
+            MetricKey.SLEEP_DURATION_H, MetricKey.BEDTIME_HOUR, MetricKey.WAKEUP_HOUR, MetricKey.SLEEP_AWAKENINGS);
+    private static final int PAIR_DAYS = 28;
 
     private final CompanionLlm companionLlm;
     private final DailySummaryRepository dailySummaryRepository;
@@ -256,7 +266,7 @@ public class HypothesisPipelineService {
             log.info("Grounded hypothesis discarded for user {}: missing question, topic or verified sources", userId);
             return Optional.empty();
         }
-        Critique critique = critique(context, h, strict);
+        Critique critique = critique(context, h, strict, true);
         if (!Boolean.TRUE.equals(critique.grounded())
                 || !Boolean.FALSE.equals(critique.contradicted())
                 || !Boolean.TRUE.equals(critique.actionable())) {
@@ -554,6 +564,7 @@ public class HypothesisPipelineService {
                 + (statistical.isBlank() ? "" : "\n\nSTATISZTIKAI MINTÁK:\n" + statistical)
                 + "\n\nHETI METRIKA-TÁBLA (sor = metrika, oszlop = nap, – = nincs adat):\n"
                 + metricTable(userId)
+                + pairCounts(userId)
                 + gateDiagnostics(userId);
     }
 
@@ -572,12 +583,34 @@ public class HypothesisPipelineService {
             }
             Map<LocalDate, Double> series = metricSeriesService.series(userId, metric, from, to);
             table.append('\n').append(metric.labelHu());
+            if (PREVIOUS_NIGHT.contains(metric)) {
+                table.append(" (az ELŐZŐ éjszaka)");
+            }
             for (LocalDate day = from; !day.isAfter(to); day = day.plusDays(1)) {
                 Double value = series.get(day);
-                table.append(" | ").append(value == null ? "–" : compact(value));
+                table.append(" | ").append(value == null ? "–"
+                        : metric.valueKind() == MetricValueKind.CLOCK_HOUR ? clock(value) : compact(value));
             }
         }
         return table.toString();
+    }
+
+    /** The last {@value #PAIR_DAYS} closed days' counted pairs, "" when no pair has enough days. */
+    private String pairCounts(UUID userId) {
+        LocalDate to = LocalDate.now().minusDays(1);
+        LocalDate from = to.minusDays(PAIR_DAYS - 1L);
+        String block = PairCounts.render(
+                metricSeriesService.series(userId, MetricKey.LATE_MEAL_HOUR, from, to),
+                metricSeriesService.series(userId, MetricKey.SLEEP_DURATION_H, from, to),
+                metricSeriesService.series(userId, MetricKey.CHECKIN_ENERGY, from, to),
+                metricSeriesService.series(userId, MetricKey.CHECKIN_STRESS, from, to), from, to);
+        return block.isEmpty() ? "" : "\n\n" + block;
+    }
+
+    /** A clock-hour value as the user reads it (22.25 is "22:15"; past midnight is stored above 24). */
+    static String clock(double hour) {
+        long minutes = Math.round(hour * 60) % (24 * 60);
+        return String.format(Locale.ROOT, "%02d:%02d", minutes / 60, minutes % 60);
     }
 
     private static String compact(double value) {
@@ -696,10 +729,34 @@ public class HypothesisPipelineService {
     }
 
     private Critique critique(String context, Hypothesis hypothesis) {
-        return critique(context, hypothesis, false);
+        return critique(context, hypothesis, false, false);
     }
 
-    private Critique critique(String context, Hypothesis hypothesis, boolean strict) {
+    /** {@code needsVerdict}: the caller reads grounded / contradicted / actionable, not only the scores. */
+    private Critique critique(String context, Hypothesis hypothesis, boolean strict, boolean needsVerdict) {
+        Critique parsed = askCritique(context, hypothesis, strict);
+        if (!answered(parsed, needsVerdict)) {
+            // mezo-r36n9.573: an answer without its keys is our loss, not a rejection — ask once more
+            Critique again = askCritique(context, hypothesis, strict);
+            parsed = again != null ? again : parsed;
+        }
+        if (strict && (!answered(parsed, true) || !validScore(parsed.statistical())
+                || !validScore(parsed.confounders()) || !validScore(parsed.l3align())
+                || !validScore(parsed.actionability()))) throw previewFailure();
+        // a broken critique is a ZERO critique — an unjudgeable hypothesis never survives
+        return parsed != null ? parsed : new Critique(0.0, 0.0, 0.0, 0.0, null, false, true, false);
+    }
+
+    private static boolean answered(Critique critique, boolean needsVerdict) {
+        if (critique == null || critique.statistical() == null || critique.confounders() == null
+                || critique.l3align() == null || critique.actionability() == null) {
+            return false;
+        }
+        return !needsVerdict || (critique.grounded() != null && critique.contradicted() != null
+                && critique.actionable() != null);
+    }
+
+    private Critique askCritique(String context, Hypothesis hypothesis, boolean strict) {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
@@ -710,13 +767,7 @@ public class HypothesisPipelineService {
             if (strict) throw previewFailure();
             throw failure;
         }
-        Critique parsed = parseObject(raw, new TypeReference<Critique>() {});
-        if (strict && (parsed == null || parsed.grounded() == null || parsed.contradicted() == null
-                || parsed.actionable() == null || !validScore(parsed.statistical())
-                || !validScore(parsed.confounders()) || !validScore(parsed.l3align())
-                || !validScore(parsed.actionability()))) throw previewFailure();
-        // a broken critique is a ZERO critique — an unjudgeable hypothesis never survives
-        return parsed != null ? parsed : new Critique(0.0, 0.0, 0.0, 0.0, null, false, true, false);
+        return parseObject(raw, new TypeReference<Critique>() {});
     }
 
     private Hypothesis revise(String context, Hypothesis hypothesis, Critique critique) {

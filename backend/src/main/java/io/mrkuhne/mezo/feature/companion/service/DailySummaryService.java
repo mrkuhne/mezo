@@ -250,7 +250,8 @@ public class DailySummaryService {
                     // this line hardcoded "/5", so an 8 was written into the day's memory as "8/5".
                     // The fragment is null when unrated, which keeps the old "omit entirely" branch.
                     String quality = ToolText.sleepQuality(s.getQuality());
-                    blocks.add("Alvás: " + ToolText.huHours(s.getDurationH()) + " óra"
+                    // mezo-r36n9.573: the night ended this morning, so the day's dinner cannot have caused it
+                    blocks.add("Előző éjszakai alvás: " + ToolText.huHours(s.getDurationH()) + " óra"
                             + (quality != null ? ", minőség " + quality : "")
                             + (s.getAwakenings() != null && s.getAwakenings() > 0
                                     ? ", " + s.getAwakenings() + " ébredés" : "")
