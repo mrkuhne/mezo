@@ -13,6 +13,7 @@ public final class SportScheduleStore {
     public private(set) var problem: PlanFetchError?
     public private(set) var offline = false
     public private(set) var loading = false
+    @ObservationIgnored private var reloadAgain = false
     /// The slot just deleted, so the list can offer to bring it back.
     public private(set) var removed: SportSlot?
 
@@ -41,9 +42,21 @@ public final class SportScheduleStore {
     public func load(force: Bool = false) async {
         guard let client else { problem = .unauthorized; return }
         await primeFromCache()
-        guard force || !fresh || offline || problem != nil, !loading else { return }
+        guard force || !fresh || offline || problem != nil else { return }
+        if loading {
+            if force { reloadAgain = true }
+            return
+        }
         loading = true
-        defer { loading = false }
+        // A forced read that arrived meanwhile runs after this one: its data may be newer than this answer.
+        repeat {
+            reloadAgain = false
+            await read(client)
+        } while reloadAgain
+        loading = false
+    }
+
+    private func read(_ client: SportClient) async {
         let from = today()
         async let s = Self.attempt { () async throws(PlanFetchError) -> [SportSlot] in try await client.schedule() }
         async let e = Self.attempt { () async throws(PlanFetchError) -> [SportEvent] in try await client.events(from: from) }

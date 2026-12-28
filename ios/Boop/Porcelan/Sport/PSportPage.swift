@@ -186,7 +186,7 @@ struct PSportPage: View {
     @ViewBuilder private func roomSheetView(_ s: SportRoomSheet) -> some View {
         switch s {
         case .log:
-            SportLogSheet(tonight: store?.week?.tonight, lastRpe: store?.lastRpe ?? 6) { payload in
+            SportLogSheet(tonight: store?.week?.tonight, lastRpe: store?.lastRpe ?? 6, withWhen: true) { payload in
                 store?.noteLogged(payload)
                 sheet = nil
                 toast = "Elmentve — \(sportArticle(SportKind(wire: payload.sport).inSentence)) bekerült a napodba"

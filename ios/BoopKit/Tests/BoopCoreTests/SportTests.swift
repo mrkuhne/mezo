@@ -291,6 +291,36 @@ struct SportStoreTests {
         #expect(store.week?.tonight?.moment == "DONE" && store.week?.todayDay?.sport.count == 1)
     }
 
+    /// Skiing within two hours of the evening's volleyball, and the volleyball itself: each keeps its own row.
+    @Test func thePlansOwnSportTakesThePlanInAnyOrder() async throws {
+        let stub = StubTransport()
+        stub.on("getSportOverview", .json(200, SportFixtures.week()))
+        let store = SportStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: ServerCache(directory: Self.tempDir()))
+        await store.load()
+        let plan = try #require(store.week?.tonight?.time)
+        let hour = try #require(plan.split(separator: ":").first.flatMap { Int($0) })
+        store.noteLogged(SportSessionPayload(sport: "skiing", date: "2026-11-25", time: "\(hour - 1):30", durationMinutes: 70, rpe: 6))
+        store.noteLogged(SportSessionPayload(sport: "volleyball", date: "2026-11-25", time: plan, durationMinutes: 90, rpe: 7))
+        #expect(store.week?.todayDay?.sport.map(\.sport) == ["skiing", "volleyball"])
+        #expect(store.week?.todayDay?.sport.allSatisfy(\.done) == true)
+    }
+
+    /// Two logs delivered back to back: the second's forced read must not be lost in the first one's.
+    @Test func aForcedReadDuringAReadRunsAfterIt() async throws {
+        let stub = StubTransport()
+        let gate = StubGate()
+        stub.on("getSportBody", .gatedJson(200, #"{"weekStart":"2026-11-23","muscles":[],"sharedMuscles":0,"sportUnknown":0}"#, gate: gate))
+        stub.on("getSportBody", .json(200, #"{"weekStart":"2026-11-23","muscles":[],"sharedMuscles":0,"sportUnknown":0}"#))
+        for op in ["getSportShoulder", "getSportGaps", "getSportShoulder", "getSportGaps"] { stub.on(op, .status(500)) }
+        let store = SportStore(client: SportClient(raw: SportFixtures.raw(stub)), cache: ServerCache(directory: Self.tempDir()))
+        let first = Task { await store.bodyWeek.load(force: true) }
+        await gate.reached()
+        await store.bodyWeek.load(force: true)
+        gate.open()
+        await first.value
+        #expect(stub.ops.filter { $0 == "getSportBody" }.count == 2)
+    }
+
     /// The log reached the server: the week is read again and the phone's own copy goes, so nothing shows twice.
     @Test func aDeliveredLogReadsTheWeekAgainAndShowsOnce() async throws {
         let stub = StubTransport()

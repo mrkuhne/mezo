@@ -1525,11 +1525,13 @@ struct PreviewTransport: ClientTransport {
             : #"{"key":"alvas","score":78,"display":"7ó 12p","caption":"mély 1ó 28p","headline":"Nyugodt éjszaka","sentence":"A mély alvásod a heti átlag fölött volt."}"#
         let steps = evening ? 9200 : 3240
         let sessionTime = evening ? "18:30" : time
-        // S6 (`mezo-r36n9.206`): `-previewDaySport both|done|sportonly` puts tonight's volleyball on the brief's day —
+        // S6 (`mezo-r36n9.206`): `-previewDaySport both|done|sportonly|sieles` puts tonight's volleyball on the brief's day —
         // next to the gym (both), logged (done), or on a day without a gym session (sportonly)
         let daySport = UserDefaults.standard.string(forKey: "previewDaySport")
         let sportJSON = daySport.map { m in
-            m == "done" ? #","sport":[{"sport":"volleyball","time":"19:00","minutes":90,"done":true,"doneMinutes":95,"avgHr":131}]"#
+            // skiing and a walk logged from the Ma card, the evening's volleyball still ahead (`mezo-r36n9.581`)
+            m == "sieles" ? #","sport":[{"sport":"walking","time":"09:10","minutes":38,"done":true,"doneMinutes":38},{"sport":"skiing","time":"12:25","minutes":70,"done":true,"doneMinutes":70,"avgHr":124},{"sport":"volleyball","time":"19:00","minutes":90,"done":false}]"#
+                : m == "done" ? #","sport":[{"sport":"volleyball","time":"19:00","minutes":90,"done":true,"doneMinutes":95,"avgHr":131}]"#
                         : #","sport":[{"sport":"volleyball","time":"19:00","minutes":90,"done":false}]"#
         } ?? ""
         let session = recovering || daySport == "sportonly"

@@ -11,6 +11,7 @@ public final class SportJournalStore {
     public private(set) var problem: PlanFetchError?
     public private(set) var offline = false
     public private(set) var loading = false
+    @ObservationIgnored private var reloadAgain = false
     public private(set) var age: TimeInterval?
 
     /// How far back the tab reads.
@@ -36,9 +37,21 @@ public final class SportJournalStore {
     public func load(force: Bool = false) async {
         guard let client else { if sessions == nil { problem = .unauthorized }; return }
         await primeFromCache()
-        guard force || !fresh || offline || problem != nil, !loading else { return }
+        guard force || !fresh || offline || problem != nil else { return }
+        if loading {
+            if force { reloadAgain = true }
+            return
+        }
         loading = true
-        defer { loading = false }
+        // A forced read that arrived meanwhile runs after this one: its data may be newer than this answer.
+        repeat {
+            reloadAgain = false
+            await read(client)
+        } while reloadAgain
+        loading = false
+    }
+
+    private func read(_ client: SportClient) async {
         let to = today()
         do throws(PlanFetchError) {
             let list = try await client.sessions(from: sportAddDays(to, -(Self.days - 1)), to: to)

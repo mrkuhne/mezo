@@ -56,18 +56,24 @@ public final class SportStore {
     /// fulfils or as a row of its own.
     public var week: SportOverview? {
         guard var o = overview else { return nil }
-        for log in pending where log.date == o.today && !Self.shows(log, in: o) { Self.add(log, to: &o) }
+        let mine = pending.filter { $0.date == o.today && !Self.shows($0, in: o) }
+        // A plan whose own sport was logged that day is that log's, whatever order they were queued in.
+        let logged = Set(pending.filter { $0.date == o.today }.map { $0.sport.lowercased() })
+        for log in mine { Self.add(log, logged: logged, to: &o) }
         return o
     }
 
     /// The plan a log stands for, by the server's rule (`mezo-r36n9.581`): its own sport's, or another's it was played
     /// instead of, so within two hours of its start. A walk fulfils only a planned walk (`mezo-r36n9.547`).
-    private static func fulfils(_ log: SportSessionPayload, sport: String?, time: String?) -> Bool {
-        if log.sport == sport { return true }
-        if log.sport == SportKind.walking.rawValue || sport == SportKind.walking.rawValue { return false }
+    private static func fulfils(_ log: SportSessionPayload, sport: String?, time: String?, logged: Set<String>) -> Bool {
+        if sameSport(log.sport, sport) { return true }
+        if let sport, logged.contains(sport.lowercased()) { return false }
+        if sameSport(log.sport, SportKind.walking.rawValue) || sameSport(sport, SportKind.walking.rawValue) { return false }
         guard let a = minuteOfDay(log.time), let b = minuteOfDay(time) else { return true }
         return abs(a - b) <= 120
     }
+
+    private static func sameSport(_ a: String?, _ b: String?) -> Bool { a?.lowercased() == b?.lowercased() }
 
     private static func minuteOfDay(_ clock: String?) -> Int? {
         let p = (clock ?? "").split(separator: ":").compactMap { Int($0) }
@@ -77,13 +83,13 @@ public final class SportStore {
     /// The server's week already holds this very log.
     private static func shows(_ log: SportSessionPayload, in o: SportOverview) -> Bool {
         let day = o.days.first { $0.date == log.date }
-        return day?.sport.contains { $0.done && $0.sport == log.sport && minuteOfDay($0.time) == minuteOfDay(log.time) } == true
+        return day?.sport.contains { $0.done && sameSport($0.sport, log.sport) && minuteOfDay($0.time) == minuteOfDay(log.time) } == true
     }
 
-    private static func add(_ log: SportSessionPayload, to o: inout SportOverview) {
+    private static func add(_ log: SportSessionPayload, logged: Set<String>, to o: inout SportOverview) {
         let load = Int((log.rpe * Double(log.durationMinutes)).rounded())
         let tonight = o.tonight
-        let standsForTonight = tonight.map { $0.moment != "DONE" && fulfils(log, sport: $0.sport, time: $0.time) }
+        let standsForTonight = tonight.map { $0.moment != "DONE" && fulfils(log, sport: $0.sport, time: $0.time, logged: logged) }
             ?? (log.sport != SportKind.walking.rawValue)
         // An unplanned walk is no training: it waits for the server's read.
         guard standsForTonight || log.sport != SportKind.walking.rawValue else { return }
@@ -98,7 +104,7 @@ public final class SportStore {
             o.tonight = t
         }
         if let i = o.days.firstIndex(where: { $0.date == o.today }) {
-            if let j = o.days[i].sport.firstIndex(where: { !$0.done && fulfils(log, sport: $0.sport, time: $0.time) }) {
+            if let j = o.days[i].sport.firstIndex(where: { !$0.done && fulfils(log, sport: $0.sport, time: $0.time, logged: logged) }) {
                 o.days[i].sport[j].state = "DONE"; o.days[i].sport[j].load = load; o.days[i].sport[j].skipId = nil
             } else {
                 o.days[i].sport.append(SportLaneItem(layer: "SPORT", sport: log.sport, time: log.time,
