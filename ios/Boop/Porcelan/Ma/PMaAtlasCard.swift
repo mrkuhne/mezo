@@ -7,6 +7,8 @@ import BoopDesign
 // one, is the round button in the corner.
 
 struct PMaAtlasCard: View {
+    /// The part of the day whose message leads; the morning's scene also stands with the brief's own sentence.
+    var part: DayMessage.Part = .morning
     let headline: String
     /// The brief's one-sentence summary, the quiet second line. It stays at every text size: only the figure may go.
     var sentence: String? = nil
@@ -37,7 +39,7 @@ struct PMaAtlasCard: View {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack(alignment: .bottom, spacing: 8) {
                         if !big {
-                            PCFigureView("reggel", object: "pc-obj-reggel", fallback: "sun.max.fill", hue: .recovery, height: 184, zoom: 1.2)
+                            PCFigureView(part.scene, object: part.object, fallback: part.fallback, hue: .recovery, height: 184, zoom: 1.2)
                                 .frame(width: 128)
                                 // the figure melts into the card instead of ending on a line
                                 .mask(LinearGradient(stops: [.init(color: .black, location: 0.8), .init(color: .clear, location: 1)],
@@ -123,63 +125,5 @@ struct PMaAtlasCard: View {
             }
         }
         .padding(.horizontal, PC.tilePadding).padding(.vertical, 12)
-    }
-}
-
-/// What a half opens — Atlas's whole morning message, or the review of yesterday with its marks — and one button on
-/// into the chat.
-struct PMaAtlasSheet: View {
-    var scene = "reggel"
-    var object = "pc-obj-reggel"
-    var fallback = "sun.max.fill"
-    let headline: String
-    var chips: [DayReview.Chip] = []
-    let texts: [String]
-    let onChat: () -> Void
-    @Environment(\.dismiss) private var dismiss
-
-    private var marks: some View {
-        ForEach(chips, id: \.self) { c in
-            PCStatusPill(c.label, hue: c.tone == .good ? .recovery : (c.tone == .watch ? .load : .neutral))
-        }
-    }
-
-    private var paragraphs: [String] { texts.map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty } }
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 18) {
-                HStack {
-                    PCAtlasMark(size: 30)
-                    Spacer(minLength: 8)
-                    PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
-                }
-                PCSceneCard(hue: .recovery, scene: scene, object: object, fallback: fallback, height: 168, zoom: 1.2) {
-                    Text(headline.isEmpty ? "Atlas üzenete" : headline).font(PCFont.display(25, .semibold, relativeTo: .title2))
-                        .foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
-                }
-                if !chips.isEmpty {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: 8) { marks }
-                        VStack(alignment: .leading, spacing: 8) { marks }
-                    }
-                }
-                if paragraphs.isEmpty {
-                    Text("Még gyűjtöm a mai képet.").font(.body).foregroundStyle(PC.ink2)
-                }
-                ForEach(Array(paragraphs.enumerated()), id: \.offset) { _, t in
-                    Text(t).font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
-                }
-                HStack {
-                    Spacer(minLength: 0)
-                    PCRoundButton("bubble.left.and.text.bubble.right.fill", label: "Beszéljük meg", filled: true, size: 56, action: onChat)
-                }
-                .padding(.top, 4)
-            }
-            .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
-        }
-        .scrollIndicators(.hidden)
-        .background { PCGround() }
-        .environment(\.pcSkin, .ma)
     }
 }

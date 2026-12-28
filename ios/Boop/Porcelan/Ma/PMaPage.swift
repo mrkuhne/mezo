@@ -128,6 +128,7 @@ struct PMaPage: View {
             rutin?.reload(); await evadStore?.load()
             #if DEBUG
             // stills: `-pMaOpen rutin` opens the Rutin page (row 27)
+            if UserDefaults.standard.string(forKey: "pMaOpen") == "uzenet" { try? await Task.sleep(for: .seconds(1.5)); messageOpen = true }
             if UserDefaults.standard.string(forKey: "pMaOpen") == "rutin", rutin != nil { try? await Task.sleep(for: .seconds(1.2)); rutinPage = true }
             // `-pMaOpen szokasok` opens the Szokások page (row 29b's stills, with `-pSzOpen wizard|edit|javasol`)
             if UserDefaults.standard.string(forKey: "pMaOpen") == "szokasok" {
@@ -156,10 +157,13 @@ struct PMaPage: View {
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
         .sheet(isPresented: $messageOpen) {
             if let brief {
-                PMaAtlasSheet(headline: maiCopy(brief, .forma).headline, texts: brief.brief.map(\.text),
-                              onChat: { messageOpen = false; onChat() })
+                PMaUzenetSheet(messages: uzenetek ?? DayMessages(),
+                               brief: DayMessage(date: brief.date, part: .morning, title: maiCopy(brief, .forma).headline,
+                                                 body: brief.brief.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }),
+                               today: evadToday(BoopClock.now(), calendar: .current),
+                               onChat: { messageOpen = false; onChat() })
                     .pcNarrow()
-                    .vkSheetStyle([.medium, .large])
+                    .vkSheetStyle([.large])   // a text to read: it opens whole, also on the smallest phone
             }
         }
         .sheet(item: $yesterdayOpen) { review in
@@ -415,10 +419,12 @@ struct PMaPage: View {
     // MARK: - Atlas's verdict
 
     private func atlasNote(_ brief: Brief) -> some View {
-        let head = maiCopy(brief, .forma).headline
+        // the day's latest message leads; until the first one the brief's own sentence does
+        let message = uzenetek?.lead(on: brief.date)
+        let head = message?.title ?? maiCopy(brief, .forma).headline
         let review = yesterdayReview
         let whose = pastDay.map { "Atlas aznapi üzenete, \(Self.dayWord($0))" } ?? "Atlas mai üzenete"
-        let sentence = maiCopy(brief, .forma).sentence
+        let sentence = message.map { $0.lead ?? "" } ?? maiCopy(brief, .forma).sentence
         // today only: the next planned thing and the door it already has
         let closed = ritmus?.ledger.ledger(for: localDay(.now)).close != nil
             || brief.day.checkins.contains { $0.slot == .evening && $0.done }
@@ -426,7 +432,7 @@ struct PMaPage: View {
         let moment = CheckInMoment.moment(at: BoopClock.now())
         let next = pastDay == nil
             ? maNextEntry(dayTimeline(brief), now: maClock(BoopClock.now()), moment: moment, dayClosed: closed) : nil
-        return PMaAtlasCard(headline: head, sentence: sentence,
+        return PMaAtlasCard(part: message?.part ?? .morning, headline: head, sentence: sentence,
                             spoken: "\(whose). \(head). \(sentence.isEmpty ? "" : sentence + " ")\(maClock(brief.generatedAt))",
                             hasYesterday: review != nil,
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review },
@@ -443,6 +449,15 @@ struct PMaPage: View {
 
     private static func dayWord(_ d: Date) -> String {
         d.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "hu_HU")))
+    }
+
+    /// Atlas's messages by day (`mezo-r36n9.574`); nil = none known, the brief's sentence leads.
+    private var uzenetek: DayMessages? {
+        #if DEBUG
+        PMaUzenetPreview.messages
+        #else
+        nil
+        #endif
     }
 
     private var yesterdayReview: DayReview? {

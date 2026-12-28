@@ -1,0 +1,51 @@
+import Foundation
+
+// Atlas's messages of the day (`mezo-r36n9.574`): morning, midday, evening. The Ma lead card carries the latest one of
+// the day; its sheet holds the whole text, the day's other messages and the way back to earlier days.
+
+/// One message Atlas wrote for a part of a day.
+public struct DayMessage: Codable, Equatable, Sendable, Identifiable {
+    /// The part of the day, in the order of the clock.
+    public enum Part: String, Codable, CaseIterable, Sendable, Comparable {
+        case morning, midday, evening
+        private var order: Int { Part.allCases.firstIndex(of: self) ?? 0 }
+        public static func < (a: Part, b: Part) -> Bool { a.order < b.order }
+    }
+
+    public var id: String { "\(date)/\(part.rawValue)" }
+    /// `YYYY-MM-DD`
+    public let date: String
+    public let part: Part
+    public let title: String
+    /// One short sentence for the card; nil when the message has none (it is never cut out of the text).
+    public let lead: String?
+    public let body: [String]
+
+    public init(date: String, part: Part, title: String, lead: String? = nil, body: [String]) {
+        self.date = date; self.part = part; self.title = title; self.lead = lead; self.body = body
+    }
+}
+
+/// The messages by day, and the rule of what leads.
+public struct DayMessages: Equatable, Sendable {
+    private var byDay: [String: [DayMessage]]
+
+    public init(_ messages: [DayMessage] = []) {
+        byDay = Dictionary(grouping: messages, by: \.date).mapValues { $0.sorted { $0.part < $1.part } }
+    }
+
+    public var isEmpty: Bool { byDay.isEmpty }
+
+    public func messages(on date: String) -> [DayMessage] { byDay[date] ?? [] }
+
+    /// What the lead card carries: the day's latest message; nil = none yet, the brief's own sentence stays.
+    public func lead(on date: String) -> DayMessage? { messages(on: date).last }
+
+    /// The nearest earlier day that has a message: the way back never stops on an empty day.
+    public func day(before date: String) -> String? { byDay.keys.filter { $0 < date }.max() }
+
+    /// The nearest later day that has one; the way forward always ends on today.
+    public func day(after date: String, today: String) -> String? {
+        byDay.keys.filter { $0 > date && $0 <= today }.min() ?? (date < today ? today : nil)
+    }
+}
