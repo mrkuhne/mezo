@@ -2272,8 +2272,8 @@ New API call: add the operationId to the generator config, run `sync-openapi.sh`
 Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section shows is still decided
 by `maSections`, the order is the page's own.
 
-- **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence (the whole card opens the message sheet),
-  a „Tegnap” pill (opens `PNapErtekelesSheet`), and, today only, a **„Következik” row**: the day's next planned thing
+- **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence, or his newest message of the day with the
+  „Új üzenet” / „Elolvasom” pill (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
   from `maNextEntry(dayTimeline(brief), now:)` (`PMaNext.swift`: the first planned entry at or after now, else the last
   overdue one that is not the bedtime) with the page's one filled button. `PMaNextAction` maps the entry to its door:
   workout or sport → the Edzés tab, meal → the Étel page, check-in → `RitmusRouter.open(.checkin)`, evening check-in
@@ -2295,10 +2295,29 @@ by `maSections`, the order is the page's own.
   a pencil (the tick is for a done one); the sleep row shows the night's length (the Alvás score is on its ring); at
   accessibility sizes each row stacks and the name takes the full width.
 - **Stills**: `-previewEaten YES` (a day with food logged), `-pMaNapszak este` (the habits card in the evening),
-  `-pMaOpen rutin|szokasok|tegnap`.
+  `-pMaOpen rutin|szokasok|uzenet`.
 - **Tests**: `ios/BoopTests/PMaNextTests.swift`.
 - **Scoring sheet**: the layout was scored against `.claude/skills/design-taste/SKILL.md` (the owner's six layout
   rules with hard checks); use it for the next screen's first version.
+
+### Porcelán Ma: Atlas's messages of the day (`mezo-r36n9.574`, decision #TBD, 2026-12-28)
+
+- **What it is:** three messages the server writes (morning, midday, evening; [`proactive.md`](proactive.md) top entry). The
+  newest one of the day leads Ma: its title, its one sentence (`lead`, missing → the title alone) and a pill with the
+  speech bubble, **„Új üzenet”** until it is opened, then **„Elolvasom”**. No message yet → the card shows the brief as before.
+  A message leads even when the brief is loading or could not be read. The Atlas mark is not on the card (owner).
+- **Sheet** (`PMaUzenet.swift`, `PMaUzenetSheet`): the day changer on top (back to every earlier day with a message), the
+  title beside Atlas's figure of that part of the day, one tray with Reggel · Délben · Este when there is more than one,
+  the text, and the round chat button. Yesterday's page opens on „Az egész nap értékelése” (the day review, from
+  `PNapErtekeles.swift`) next to that day's messages; there is no „Tegnap” button on Ma any more (owner: the day changer does it).
+- **States:** loading, „Az üzeneteimet most nem érem el.” with „Újra”, „Még gyűjtöm a mai képet.”, „Erre a napra nem írtam
+  üzenetet.”; without a message the brief's sentences stay readable.
+- **Data:** `BoopCore/Napertekeles/DayMessageStore.swift` (environment, one per signed-in user) reads
+  `GET /api/proactive/daily-messages`, shows the stored copy first (`ServerCache`, 30 days), asks again for today after 45 s and
+  for a past day after an hour; Ma asks every minute for ten minutes while it is open on today. What he has read is kept
+  with the account. `DayMessages` is the pure model.
+- **Review:** `-previewUzenet nincs|reggel|del|este|hiba|lassu`, `-pMaOpen uzenet`, `-pMaUzenetPart morning|midday|evening`,
+  `-pMaUzenetNap tegnap`. **Tests:** `BoopCoreTests/{DayMessageStoreTests,DayMessagesTests}`.
 
 ### Porcelán Ma: the noticed movement (`mezo-r36n9.547`, decision #329, 2026-12-27)
 
@@ -2344,9 +2363,8 @@ by `maSections`, the order is the page's own.
 - **Explainer** — `PScoreInfoSheet` (glyph in the score's
   hue, the same words from `ScoreInfoSheet.text(_:)` split into paragraphs by `PScoreInfoSheet.paragraphs`, the
   disclaimer on its own). It also serves the „i” of `PAlvasPage`.
-- **Yesterday's review** — `PMaPage`'s yesterday half opens `PNapErtekelesSheet` (`PNapErtekeles.swift`, `pcSheetStyle`
-  medium/large): scene card with the day and „Atlas a tegnapodról”, the chips as `PCStatusPill`s, the good text,
-  „Ma erre figyelj” well, „Kérdezem Atlast róla” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen tegnap` opens it.
+- **Yesterday's review** — the first page of yesterday in the message sheet (`PNapErtekeles.swift`, `mezo-r36n9.574`): scene card with the day and „Atlas a tegnapodról”, the chips as `PCStatusPill`s, the good text,
+  „Ma erre figyelj” well, „Kérdezem Atlast róla” → chat. Words: pure `PNapErtekelesText`. `-pMaOpen uzenet -pMaUzenetNap tegnap` opens it.
   A past day's review beyond yesterday is not shown (Napló keeps it off, A4). Tests:
   `PMaAloldalakTextTests`.
 
