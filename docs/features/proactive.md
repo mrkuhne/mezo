@@ -12,7 +12,7 @@ related: [companion, today, insights, train, me, character, _platform-api-backen
 
 # Proactive layer (companion feed, weekly prose, predictions) — Feature Documentation
 
-> **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #TBD).** `feed-job` is on again.
+> **2026-12-28 — Atlas's three messages of the day are back, for the iPhone app (`mezo-r36n9.574`, decision #340).** `feed-job` is on again.
 > - **Made on time, never by a read.** `CompanionMessageJob.tick` (`feed.tick-cron`, every ten minutes) asks `DailyMessageMaker.makeDue` for the one message due now: **morning** once the night's sleep arrived (from 05:00; at 11:00 without it), **midday** 12:30–17:00, **evening** 20:30–23:50. `NightArrivedListener` starts the morning one as soon as a sleep log of today is saved. Past its window a message is left out. `ProactiveFeedService` no longer generates anything (the lazy miss-recovery and `lazy-retry-minutes` are gone).
 > - **Never paid twice.** `companion_message_attempt` (one row per user, day and kind) is claimed and committed before the model call: at most `max-attempts` (2) a day, `retry-minutes` (15) apart, across the job, the listener and a second server. An account without base AI in its tier (`AiCreditGate.allowsBackground`) gets none. A day with nothing logged and no brief makes nothing and claims nothing (`hasSomethingToSay`).
 > - **No tool list.** The three work from the context they get (`FeedGenerationService.system`): the read catalogue was 45 % of each prompt and in a replayed week none of the 21 messages asked for a read. The other feed kinds keep it.

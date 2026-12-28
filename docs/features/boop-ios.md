@@ -2300,7 +2300,7 @@ by `maSections`, the order is the page's own.
 - **Scoring sheet**: the layout was scored against `.claude/skills/design-taste/SKILL.md` (the owner's six layout
   rules with hard checks); use it for the next screen's first version.
 
-### Porcelán Ma: Atlas's messages of the day (`mezo-r36n9.574`, decision #TBD, 2026-12-28)
+### Porcelán Ma: Atlas's messages of the day (`mezo-r36n9.574`, decision #340, 2026-12-28)
 
 - **What it is:** three messages the server writes (morning, midday, evening; [`proactive.md`](proactive.md) top entry). The
   newest one of the day leads Ma: its title, its one sentence (`lead`, missing → the title alone) and a pill with the
