@@ -10,7 +10,7 @@ public final class FeedMessagePrompts {
             + "ezeket az „" + AlreadySaid.HEADER + "” blokk sorolja fel: ne mondd el újra, más szavakkal sem. "
             + "Olyat mondj, ami ott nincs benne: összefüggést, változást vagy egy következő lépést. "
             + "Amit egy mai korábbi üzeneted már kimondott (egy időpontot, egy időtartamot, egy tanácsot), azt ne írd le újra. "
-            + "Ne említsd és ne kérd számon, ha valamit nem rögzített. "
+            + "Ne említsd és ne kérd számon, ha valamit nem rögzített: arról se írj, hogy a napló üres, és ne kérj bejelentkezést. "
             + "A „kapacitás” belső szó: ne írd le, mondd egyszerűen, hogy sűrű vagy könnyű nap. "
             + "A kimeneti JSON-ba tegyél egy \"lead\" mezőt is: egyetlen teljes, legfeljebb 80 karakteres mondat, "
             + "amelyből kiderül, miről szól az üzenet; ne ismételd benne szó szerint a címet. ";

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.proactive.entity.CompanionMessageEntity;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
@@ -62,7 +63,8 @@ public class FeedContextAssembler {
             return advice(userId, date, asOf, eventEvidence == null ? "" : eventEvidence);
         }
         var prior = continuity.render(userId, date, asOf, kind);
-        String current = snapshot.render(userId, date);
+        String whole = snapshot.render(userId, date);
+        String current = CompanionMessageEntity.DAILY_KINDS.contains(kind) ? WithoutGaps.of(whole) : whole;
         String evidence = eventEvidence == null ? "" : eventEvidence;
         String query = kind + " " + SafeTruncate.truncate(evidence.isBlank() ? current : evidence,
                 properties.messageMaxChars());
