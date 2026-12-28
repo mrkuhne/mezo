@@ -70,6 +70,14 @@ class PersonalRecordIT extends AbstractIntegrationTest {
         assertThat(result.path("hasMore").asBoolean()).isFalse();
     }
 
+    /** The council's Szkeptikus asked with an id alone and got "belső hiba" instead of what was missing. */
+    @Test
+    void testRead_shouldSayTheSourceIsUnknown_whenOnlyAnIdIsGiven() {
+        UUID user = users.populateUser("records-nosource@test.local");
+        assertThat(call(user, "read_personal_records", Map.of("id", UUID.randomUUID().toString())).path("error").asText())
+                .startsWith("Ismeretlen forrás");
+    }
+
     @Test
     void testRead_shouldHideForeignAndDeletedRows_whenIdsKnown() {
         UUID a = users.populateUser("records-a@test.local");

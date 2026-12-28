@@ -1443,14 +1443,16 @@ class KonziliumVerdictRoundIT extends ApiIntegrationTest {
         verdictRound.run(owner, WEEK_START, List.of(new ClaimProposal("edzo", "NEW", "athletic",
                         null, "Hetente úszik.", new BigDecimal("0.50"), false, "Egy megfigyelés.")),
                 List.of(), evidenceTools.open(owner), List.of(new io.mrkuhne.mezo.feature.character.service.ExpertEvidence(
-                        "edzo", List.of("2026-08-24 (súly 3): Úszni volt este."), List.of())));
+                        "edzo", List.of("2026-08-24 (súly 3): Úszni volt este.", "2026-08-25 (súly 4): FELHASZNÁLÓ VÁLASZA — ["
+                                + owner + "] Kétszer úszom."), List.of())));
 
         assertThat(fakeCompanionLlm.userMessages().stream().skip(before))
                 .hasSize(2)
                 .allSatisfy(message -> assertThat(message)
                         .contains("P0 forrása:", "• 2026-08-24 (súly 3): Úszni volt este.",
+                                "• 2026-08-25 (súly 4): FELHASZNÁLÓ VÁLASZA — Kétszer úszom.",
                                 "saját becslése a biztonságra, nem mért adat: 0.50")
-                        .doesNotContain("önvizsgálati"));
+                        .doesNotContain("önvizsgálati", owner.toString()));
     }
 
     @Test

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -111,6 +112,7 @@ public class KonziliumVerdictRound {
     private static final java.util.regex.Pattern RESERVATION = java.util.regex.Pattern.compile(
             "\\bde\\b|viszont|azonban|kivéve|\\bcsak\\b|nem áll");
     private static final String SELF_AUDIT = "self-audit";
+    private static final Pattern CLAIM_ID = Pattern.compile("\\[[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\\] ?");
     private static final int MAX_SOURCE_LINES = 12;
     private static final int MAX_SOURCE_LINE_CHARS = 900;
     private static final int MAX_SOURCE_BLOCK_CHARS = 9000;
@@ -729,7 +731,8 @@ public class KonziliumVerdictRound {
             int from = Math.max(0, source.lines().size() - MAX_SOURCE_LINES);
             StringBuilder block = new StringBuilder("\n  ").append(String.join(", ", own)).append(" forrása:");
             for (String line : source.lines().subList(from, source.lines().size())) {
-                String text = line.replaceAll("\\s+", " ").strip();
+                // the proposer needs the claim's id; a judge only tries to look it up as a record
+                String text = CLAIM_ID.matcher(line).replaceAll("").replaceAll("\\s+", " ").strip();
                 block.append("\n  • ").append(text.length() <= MAX_SOURCE_LINE_CHARS
                         ? text : text.substring(0, MAX_SOURCE_LINE_CHARS) + " [levágva]");
             }

@@ -1196,8 +1196,11 @@ mezo:
           "[character/skeptic]": >-
             A fokozatod mindig a JAVASLATOT ítéli meg, nem az állítást. A javaslatnál zárójelben álló biztonság a
             javasolt új érték, nem a mostani. Ha a javaslat csökkentés vagy visszavonás, és te is úgy látod, hogy az
-            állítás gyenge lábakon áll, az KEEP. KILL akkor jár, ha magát a változtatást nem indokolja semmi. A kapott
-            sorokban szereplő dologról ne írd, hogy nincs ilyen adat, legfeljebb azt, hogy a forrásokban nem találtál
+            állítás gyenge lábakon áll, az KEEP. KILL csak akkor jár, ha a javaslat mást mond, mint a saját kapott
+            sora, vagy egy megnevezett adat ellentmond neki; ha a keresésed egyszerűen nem hozott találatot, vagy kevés a
+            bizonyíték, az WEAKEN. Heti gyakoriságot így számolj: alkalmak száma osztva a hetek számával; csökkentésnél
+            azt nézd, elmarad-e az állításban szereplő számtól. A kapott sorokban szereplő dologról ne írd, hogy nincs
+            ilyen adat, legfeljebb azt, hogy a forrásokban nem találtál
             hozzá mást. Az időszakot a sorok saját dátumaival írd. Az érvelés legfeljebb három mondat: mit néztél meg
             (melyik naptól melyik napig), mit találtál, és mi hiányzik. Darabszámot csak a felsorolt sorok megszámolása
             után írj, és nézd át, hogy két mondatod nem mond-e ellent egymásnak. Hétköznapi magyar szavakkal írj,
