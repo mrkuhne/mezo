@@ -165,7 +165,7 @@ public class HypothesisPipelineService {
      *  behaviour instead of failing. */
     private final ObjectProvider<TestPlanValidator> testPlanValidator;
     private final ObjectProvider<ReflectionMemoryGateway> reflectionMemoryGateway;
-    /** A Spring Data repository is never switch-gated, so yesterday's signal digest needs no provider. */
+    /** A Spring Data repository is never switch-gated, so the recent signal digest needs no provider. */
     private final TextSignalRepository textSignalRepository;
     /** S4 (mezo-eq85.4): the open rows' newest user replies, and the {@code revised} audit event. */
     private final PatternEventRepository patternEventRepository;
@@ -380,20 +380,20 @@ public class HypothesisPipelineService {
     }
 
     /**
-     * S3 (mezo-eq85.3): what the NIGHTLY pass knows on top of the weekly narrative — yesterday's
-     * text signals, the hypotheses already open (so the model does not re-propose them), and the
+     * S3 (mezo-eq85.3): what the NIGHTLY pass knows on top of the weekly narrative — the
+     * last days' text signals, the hypotheses already open (so the model does not re-propose them), and the
      * memory-platform block retrieved under the {@code REFLECTION} policy. Built here only when
      * the caller handed no {@code extraContext}; every part is optional and a missing part is
      * simply left out.
      */
     String nightlyContext(UUID userId) {
-        String digest = yesterdaySignalDigest(userId);
+        String digest = recentSignalDigest(userId);
         String open = openHypotheses(userId);
         String closed = closedHypotheses(userId);
         String memories = memoryBlock(userId, digest);
         StringBuilder out = new StringBuilder();
         if (!digest.isBlank()) {
-            out.append("TEGNAPI JELZÉSEK (a szövegeidből):\n").append(digest);
+            out.append("AZ UTÓBBI NAPOK JELZÉSEI (a szövegeidből):\n").append(digest);
         }
         if (!open.isBlank()) {
             appendSection(out, "NYITOTT HIPOTÉZISEK (ezeket NE javasold újra — de revíziót "
@@ -436,13 +436,22 @@ public class HypothesisPipelineService {
         out.append(section);
     }
 
-    /** Yesterday's newest signal per source, as one line each — "" when the day produced none. */
-    private String yesterdaySignalDigest(UUID userId) {
-        LocalDate day = LocalDate.now().minusDays(1);
+    /**
+     * The newest signal per source over the last {@code propose.signal-days} days, one dated line each — "" when
+     * there is none. The search runs twice a week (mezo-r36n9.576), so the window spans the longest gap between two
+     * runs; a day the user paused learning on stays out (mezo-rrjxe).
+     */
+    private String recentSignalDigest(UUID userId) {
+        LocalDate yesterday = LocalDate.now().minusDays(1);
+        LocalDate from = yesterday.minusDays(reflectionProperties.propose().signalDays() - 1L);
+        Set<LocalDate> paused = learningPause.pausedDays(userId, from, yesterday);
         Map<String, TextSignalEntity> newest = new LinkedHashMap<>();
         for (TextSignalEntity signal : textSignalRepository
                 .findByCreatedByAndOccurredOnBetweenAndDeletedFalseOrderByOccurredOnAscVersionDesc(
-                        userId, day, day)) {
+                        userId, from, yesterday)) {
+            if (paused.contains(signal.getOccurredOn())) {
+                continue;
+            }
             // first seen per source = highest version (the query orders version desc)
             newest.putIfAbsent(signal.getSourceKind() + ':' + signal.getSourceId(), signal);
         }
@@ -452,7 +461,7 @@ public class HypothesisPipelineService {
     }
 
     private static String signalLine(TextSignalEntity signal) {
-        return "- " + signal.getSourceKind()
+        return "- " + signal.getOccurredOn() + " " + signal.getSourceKind()
                 + ": hangulat " + nullSafe(signal.getMood())
                 + ", energia " + nullSafe(signal.getEnergy())
                 + ", stressz " + nullSafe(signal.getStress())
@@ -526,7 +535,7 @@ public class HypothesisPipelineService {
         }
         String query = digest.isBlank()
                 ? String.join("\n", sourceContext(userId).evidence().values()) + "\n" + openHypotheses(userId)
-                : "tegnap: " + digest;
+                : "az utóbbi napok: " + digest;
         // Source dates remain in proposal evidence, but must not become explicit retrieval bounds:
         // the memory query analyzer otherwise silently narrows the related-memory 90-day window.
         query = query.replaceAll("\\b\\d{4}-\\d{2}-\\d{2}\\b", "").trim();

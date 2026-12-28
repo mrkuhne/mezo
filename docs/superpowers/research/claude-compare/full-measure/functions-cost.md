@@ -11,6 +11,7 @@ Claude tényleges hívásonkénti ára; ahol élőben legfeljebb egy Claude-hív
 - `**` ugyanez, már az erősebb modellel; a hasznosság és a magyarság a korábbi modellé.
 - Nap értékelése: az ára és az ideje egyetlen élő hívásból van. Esti kártya: a próbából, az erősebb modellel.
 - A napi kártyák december 9. óta nem készülnek (`mezo-r36n9.574`).
+- A mintázatkeresés 2026-12-28 óta hetente kétszer fut, nem minden éjjel (`mezo-r36n9.576`): a két „Mintázat” sor együtt várhatóan 8,6 $ helyett kb. 2,5 $ havonta. A táblázat még az éjszakánkénti futást mutatja.
 - Nem mértük: étel fotóról (38 hívás), a szakértők vitája (274 hívás, azóta kikapcsolva), kép a beszélgetésben (1 hívás).
 
 | Funkció | Pontosság | Hasznos | Magyarság | Eset | Hívás / 30 nap | Cent / hívás | Becsült $ / hó | Mp |

@@ -69,7 +69,9 @@ public class CreditGate implements AiCreditGate {
         if (!properties.gatingEnabled()) {
             return true;
         }
-        if (allowances.hasExtra(userId, feature, day)) {
+        // the search runs at 03:40, so a night bought during a day is the run of the next dawn (mezo-r36n9.576)
+        LocalDate boughtOn = feature == CreditFeature.NIGHT_SEARCH ? day.minusDays(1) : day;
+        if (allowances.hasExtra(userId, feature, boughtOn)) {
             return true;
         }
         CreditProperties.TierRule rule = properties.rule(tierService.tierOf(userId));
@@ -85,7 +87,13 @@ public class CreditGate implements AiCreditGate {
         };
     }
 
-    /** Buys one extra background run (a council evening, a night search) for {@code day}. */
+    @Override
+    public boolean allowsNightUpkeep(UUID userId, LocalDate day) {
+        return allowsBackground(userId, CreditFeature.NIGHT_SEARCH, day)
+                || properties.rule(tierService.tierOf(userId)).nightUpkeepDays().contains(day.getDayOfWeek());
+    }
+
+    /** Buys one extra background run (a council evening, the coming night's search) on {@code day}. */
     public void buyExtra(UUID userId, CreditFeature feature, LocalDate day) {
         int price = properties.priceOf(feature);
         if (price == 0) {

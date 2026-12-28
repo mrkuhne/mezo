@@ -597,7 +597,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 412 IT + 224 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 414 IT + 224 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -665,9 +665,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `GraphSeedSelectionRankingIT`, `GraphServiceIT`, `GraphSwitchOffIT`, `GraphTraversalQueryIT`, `GraphUserArchiveIT`,
     `GroundedHypothesisPipelineIT`, `HybridMemoryRetrieverIT`, `HypothesisClosedContextIT`,
     `HypothesisEvaluationRollbackIT`, `HypothesisEvaluationServiceIT`, `HypothesisGatherContextIT`,
-    `HypothesisPipelineServiceIT`, `HypothesisPipelineTestPlanIT`, `KnowledgeBackfillRunnerIT`,
-    `KnowledgeFactMuteReasonIT`, `KnowledgeFactPromptCapIT`, `KnowledgeFactServiceIT`, `KnowledgeFactTeamChatIT`,
-    `KnowledgeObservationApiIT`, `KnowledgeObservationServiceIT`, `KnowledgePortraitApiIT`,
+    `HypothesisPipelineServiceIT`, `HypothesisPipelineTestPlanIT`, `HypothesisSignalWindowIT`,
+    `KnowledgeBackfillRunnerIT`, `KnowledgeFactMuteReasonIT`, `KnowledgeFactPromptCapIT`, `KnowledgeFactServiceIT`,
+    `KnowledgeFactTeamChatIT`, `KnowledgeObservationApiIT`, `KnowledgeObservationServiceIT`, `KnowledgePortraitApiIT`,
     `KnowledgeRecheckJobSwitchOffIT`, `KnowledgeRecheckServiceBudgetOffIT`, `KnowledgeRecheckServiceIT`,
     `KnowledgeRecheckTraceIT`, `LearnedFactPersistenceIT`, `LearningPauseChatIT`, `LearningPauseGraphIT`,
     `LearningPauseLeakMatrixIT`, `LearningPauseNightlyIT`, `LearningPauseNotesIT`, `LearningPauseRecallIT`,
@@ -704,11 +704,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `QuarterlyReviewMemoryDisabledIT`, `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`,
     `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`, `QuickNoticePushOffIT`, `QuickNoticeServiceIT`,
     `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`, `ReflectionJobStepIsolationIT`,
-    `ReflectionJobSwitchOffIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`, `RememberFailedBlockIT`,
-    `SeasonToolsRenderIT`, `SensitivityGateOffIT`, `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`,
-    `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`, `TextSignalCatchUpIT`,
-    `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`,
-    `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
+    `ReflectionJobSwitchOffIT`, `ReflectionJobTierIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`,
+    `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateOffIT`, `SensitivityGateSurfacesIT`,
+    `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`,
+    `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`,
+    `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
     `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
     `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `AppNotificationPopulator`,

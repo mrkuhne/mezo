@@ -73,6 +73,25 @@ class BackgroundTierIT extends AbstractIntegrationTest {
         assertThat(ran(CreditFeature.NIGHT_SEARCH, WED)).doesNotContain(plus);
     }
 
+    /** mezo-r36n9.576: new patterns are searched twice a week on PRO, Sunday included (PLUS's only night). */
+    @Test
+    void nightSearchForProOnThursdayAndSunday() {
+        UUID pro = user("bg-night-pro@test.local", Tier.PRO);
+        assertThat(ran(CreditFeature.NIGHT_SEARCH, THU)).contains(pro);
+        assertThat(ran(CreditFeature.NIGHT_SEARCH, SUN)).contains(pro);
+        assertThat(ran(CreditFeature.NIGHT_SEARCH, WED)).doesNotContain(pro);
+    }
+
+    /** The search runs at dawn, so a night bought during Tuesday is the run of Wednesday 03:40. */
+    @Test
+    void aBoughtNightIsTheRunOfTheNextDawn() {
+        UUID free = user("bg-night-extra@test.local", Tier.FREE);
+        ledger.post(free, CreditKind.EARN, 10, null, "earn:test:night");
+        gate.buyExtra(free, CreditFeature.NIGHT_SEARCH, WED.minusDays(1));
+        assertThat(ran(CreditFeature.NIGHT_SEARCH, WED)).contains(free);
+        assertThat(ran(CreditFeature.NIGHT_SEARCH, WED.minusDays(1))).doesNotContain(free);
+    }
+
     @Test
     void factMergeCadences() {
         UUID pro = user("bg-fm-pro@test.local", Tier.PRO);

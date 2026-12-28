@@ -14,6 +14,10 @@ key_files:
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
 
+> **2026-12-28 — new patterns are searched twice a week (`mezo-r36n9.576`, decision #338; no schema or API change).** On PRO the costly step of `ReflectionJob` (`propose`: idea, critique, revision) runs only on `mezo.credit.tiers.PRO.night-search-days` = Thursday and Sunday, or on a bought night. Signals, chat day, evaluation and effects still run every night (`night-upkeep-days`; absent = the search nights, so PLUS keeps its Sunday-only pass).
+> - **No day is lost:** the search reads the text signals of the last `reflection.propose.signal-days` (4) finished days, each line dated, under „AZ UTÓBBI NAPOK JELZÉSEI” (before: only yesterday's); a day with paused learning stays out.
+> - **A bought night is the next dawn's run:** `CreditGate` looks for the NIGHT_SEARCH extra on the day before, because the job runs at 03:40 and the app sells „Ma éjjel lesz egy plusz”.
+
 > **2026-12-28 — two functions run one model up on Claude (`mezo-r36n9.570`, decision #336).** `claude.feature-models`: `day_review/narrate` on Sonnet 5.5, `proactive_feed/evening` on Opus 5.5 (held-out facts 4.50 → 4.87 and 3.55 → 4.10, about 2 USD a month together). The meal tip and the skeptic stay on Haiku; OpenAI and Gemini are unchanged. Numbers: [`below4.md`](../superpowers/research/claude-compare/full-measure/below4.md).
 
 > **2026-12-28 — clearer model input for the weakest functions (`mezo-r36n9.573`; no schema or API change, no new switch).** The pattern is one: code states the verdict, names the day and the window, and the model only words it.
@@ -1971,7 +1975,7 @@ notes and dated activity/habit/meal/water/weight/intention records. It excludes 
 uses original dates (including workout-parent dates), and round-robins sources within bounded
 28-day, per-source and total-character limits. Canonical keys map to readable source/date/excerpt
 labels. `exists` revalidates ownership/deletion without imposing the generation window.
-Related REFLECTION memory retrieval runs even without yesterday's text signal and is bounded
+Related REFLECTION memory retrieval runs even without a recent text signal and is bounded
 by its configured 90-day policy before retrieval/fusion; other consumers keep their policies.
 The stripped retrieval query is capped by `embedding.embed-max-chars`; the proposal retains
 its full bounded original evidence.

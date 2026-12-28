@@ -3,6 +3,8 @@ package io.mrkuhne.mezo.feature.companion.reflection.service;
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.companion.service.HypothesisPipelineService;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
+import io.mrkuhne.mezo.techcore.credit.AiCreditGate;
+import io.mrkuhne.mezo.techcore.credit.CreditFeature;
 import java.time.LocalDate;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -23,7 +25,9 @@ import org.springframework.stereotype.Component;
  *   <li>evaluate — re-run every open hypothesis's test plan (pure code, no LLM);</li>
  *   <li>effects — Emlékezet S4 (mezo-d6ivw.4): recompute the named person/event effect rows
  *       (pure code), so tonight's proposal already sees tonight's strong findings;</li>
- *   <li>propose — the smart-tier hypothesis loop, capped by {@code reflection.propose.max-per-night}.</li>
+ *   <li>propose — the smart-tier hypothesis loop, capped by {@code reflection.propose.max-per-night}. The costly
+ *       step: it runs only on the tier's search nights (PRO Thursday and Sunday, mezo-r36n9.576) or a bought one,
+ *       while the steps above follow the tier's upkeep nights.</li>
  * </ol>
  *
  * <p>Gated on the master {@code REFLECTION_SWITCH} as well as its own cron switch: three of its
@@ -44,6 +48,7 @@ import org.springframework.stereotype.Component;
 public class ReflectionJob {
 
     private final UserFanOut userFanOut;
+    private final AiCreditGate creditGate;
     private final TextSignalCatchUpService catchUpService;
     private final ChatDaySignalService chatDaySignalService;
     private final HypothesisEvaluationService evaluationService;
@@ -58,13 +63,18 @@ public class ReflectionJob {
     /** The direct-call seam {@code ReflectionJobIT} drives (the {@code DailySummaryJob} idiom).
      *  Every step isolated per user, on top of the fan-out's own per-user isolation. */
     public void runFor(LocalDate today) {
-        userFanOut.forEachUserAllowed("Reflection", io.mrkuhne.mezo.techcore.credit.CreditFeature.NIGHT_SEARCH, today, user -> {
+        userFanOut.forEachActiveUser("Reflection", user -> {
             UUID userId = user.getId();
+            if (!creditGate.allowsNightUpkeep(userId, today)) {
+                return;
+            }
             step("catch-up", userId, () -> catchUpService.catchUp(userId, today));
             step("chat-day", userId, () -> chatDaySignalService.extractDay(userId, today.minusDays(1)));
             step("evaluate", userId, () -> evaluationService.evaluate(userId, today));
             step("effects", userId, () -> effectLinkService.recompute(userId, today));
-            step("propose", userId, () -> hypothesisPipelineService.run(userId, null));
+            if (creditGate.allowsBackground(userId, CreditFeature.NIGHT_SEARCH, today)) {
+                step("propose", userId, () -> hypothesisPipelineService.run(userId, null));
+            }
         });
     }
 

@@ -128,7 +128,7 @@ class ObservationBudgetTest {
     private ObservationBudget budget(ReflectionProperties.Notice notice) {
         ReflectionProperties properties = new ReflectionProperties(
                 true, "0 40 3 * * *", 7, notice,
-                new ReflectionProperties.Propose(2),
+                new ReflectionProperties.Propose(2, 4),
                 new ReflectionProperties.Lifecycle(3, 3, 30, 0.3, 0.15));
         return new ObservationBudget(patternEventRepository, properties);
     }
