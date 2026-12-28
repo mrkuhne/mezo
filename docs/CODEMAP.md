@@ -1378,9 +1378,9 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 117 IT + 15 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 118 IT + 15 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
-    `AtlasWeeklyReviewFactsIT`, `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`,
+    `AtlasFeedFenceIT`, `AtlasWeeklyReviewFactsIT`, `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`,
     `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`, `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`,
     `ChallengePersistenceIT`, `ChallengePregenerateJobIT`, `CompanionMessageAdvicePersistenceIT`,
     `CompanionMessageEventIT`, `CompanionMessageGeneratorApropoIT`, `CompanionMessageGeneratorIT`,
