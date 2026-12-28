@@ -384,7 +384,9 @@ final class MealCoachPrompt {
         double dayP = p + val(m.pBefore());
         sb.append("A nap ezzel együtt: ").append(Math.round(dayKcal)).append(" kcal, a napi cél ")
           .append(pct(dayKcal, targets.kcal())).append("%-a; fehérje ").append(Math.round(dayP))
-          .append(" g, a cél ").append(pct(dayP, targets.p())).append("%-a.\n");
+          .append(" g, a cél ").append(pct(dayP, targets.p())).append("%-a. Ezután marad: ")
+          .append(remaining(targets.kcal() - fuel.skippedKcal(), BigDecimal.valueOf(Math.round(dayKcal))))
+          .append(" kcal.\n");
     }
 
     private static long pct(double part, int whole) {
@@ -429,10 +431,6 @@ final class MealCoachPrompt {
                 sb.append(" · forrás ").append(i.source());
             }
             sb.append('\n');
-        }
-        if (items.size() == 1) {
-            sb.append("Ez EGY rögzített tétel, bontás nincs: nem tudni, melyik részéből mennyi volt, ezért ne írd, "
-                + "hogy a szénhidrát, a zsír vagy a kalória nagyobb része valamelyik részéből jön.\n");
         }
     }
 

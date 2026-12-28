@@ -298,7 +298,7 @@ class MealCoachPromptTest {
 
     /** mezo-r36n9.573: the conclusions the model used to draw wrongly are stated. */
     @Test
-    void testUserMessage_shouldStateMacroDirectionShareOfTheDayAndTheSingleItem() {
+    void testUserMessage_shouldStateMacroDirectionShareOfTheDayAndWhatIsLeft() {
         var macro = new MealBreakdownJson.MacroDetail(new BigDecimal("17"), new BigDecimal("71"),
             new BigDecimal("11"), "~27%", "~47%", "~26%", new BigDecimal("20"), null, null);
         var b = new MealBreakdownJson(new BigDecimal("0.62"), new BigDecimal("0.80"), null, null,
@@ -326,8 +326,8 @@ class MealCoachPromptTest {
             .contains("IRÁNY macro: fehérje a cél alatt · szénhidrát a cél felett · zsír a cél alatt\n")
             .contains("EZ AZ ÉTKEZÉS A NAPI CÉLBÓL: 300 kcal a napi 1500 kcal-ból: 20% (kis rész) · fehérje 15 g a napi 150 g-ból: "
                 + "10% (kis rész)")
-            .contains("A nap ezzel együtt: 750 kcal, a napi cél 50%-a; fehérje 45 g, a cél 30%-a.")
-            .contains("Ez EGY rögzített tétel, bontás nincs")
+            .contains("A nap ezzel együtt: 750 kcal, a napi cél 50%-a; fehérje 45 g, a cél 30%-a. Ezután marad: 750 kcal.")
+            .doesNotContain("Ez EGY rögzített tétel")
             .contains("Fehérje: 23 g / 40 g").doesNotContain("kcal-keret 37%")
             .contains("plant_diversity (Növényi): nem tudni")
             .contains("who (WHO): nincs adat")
