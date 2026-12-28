@@ -161,7 +161,7 @@ public class KonziliumProposalRound {
                     text = USER_FEEDBACK_PREFIX + (claimId == null ? "" : "[" + claimId + "] ")
                             + ObservationText.stripClaimIdPrefix(text);
                 }
-                lines.add(observation.getDay() + " (súly " + observation.getSalience() + "): " + text);
+                lines.add(observation.getDay() + " (fontosság " + observation.getSalience() + "): " + text);
                 refIds.add(observation.getId().toString());
             }
             evidence.add(new ExpertEvidence(entry.getKey(), lines, refIds));
