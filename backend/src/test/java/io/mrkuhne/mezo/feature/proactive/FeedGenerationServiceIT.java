@@ -121,4 +121,17 @@ class FeedGenerationServiceIT extends AbstractIntegrationTest {
         assertThat(result.trace().degradedReason()).isEqualTo("read_loop_stopped");
     }
 
+
+    @Test
+    void testGenerate_shouldNameTheDayAndHandBackWhatWasRead() {
+        var user = users.populateUser("feed-days@test.local");
+        var read = new StringBuilder();
+
+        assertThat(generator.generate(user, LocalDate.of(2026, 12, 2), "morning", "Mai feljegyzés", read::append))
+                .isNotNull();
+
+        assertThat(fake.lastUserMessage()).contains(
+                "Üzenettípus: morning; ma: 2026-12-02, szerda (a hét még tart); tegnap: 2026-12-01, kedd");
+        assertThat(read.toString()).contains("Mai feljegyzés").doesNotContain("[Elérhető források]");
+    }
 }

@@ -23,6 +23,7 @@ class FeedContextAssemblerIT extends AbstractIntegrationTest {
     @Autowired private CompanionMessagePopulator messages;
     @Autowired private CompanionPreferencesPopulator preferences;
     @Autowired private KnowledgeFactPopulator knowledgeFacts;
+    @Autowired private io.mrkuhne.mezo.support.populator.JournalPopulator journal;
 
     @Test
     void testAssemble_shouldPrioritizeFreshEvidenceAndIncludePersonalContext_whenHistoryExists() {
@@ -48,5 +49,37 @@ class FeedContextAssemblerIT extends AbstractIntegrationTest {
         knowledgeFacts.fact(user, "Balesetveszélyes a bal térde.", "health", 3);
         var result = assembler.assemble(user, today, now, "weight", "FRISS MÉRÉS: 80,2 kg");
         assertThat(result.text()).contains("MEGERŐSÍTETT TÉNYEK", "Balesetveszélyes a bal térde");
+    }
+
+    @Test
+    void testAssemble_shouldCarryTodaysJournalNote_whenWrittenToday() {
+        var user = users.populateUser("context-journal@test.local");
+        var today = LocalDate.of(2026, 9, 23);
+        journal.createEntry(user, today, "Reggel óta egy falatot sem ettem.", "boop");
+        journal.createEntry(user, today.minusDays(1), "Tegnapi bejegyzés.", "boop");
+
+        var result = assembler.assemble(user, today, Instant.parse("2026-09-23T10:00:00Z"), "midday", "");
+
+        assertThat(result.text()).contains("[Mai naplóbejegyzések", "Reggel óta egy falatot sem ettem.")
+                .doesNotContain("Tegnapi bejegyzés.");
+    }
+
+    @Test
+    void testAssemble_shouldStayNarrow_whenKindIsAdvice() {
+        var user = users.populateUser("context-advice@test.local");
+        var today = LocalDate.of(2026, 9, 23);
+        var now = Instant.parse("2026-09-23T10:00:00Z");
+        knowledgeFacts.fact(user, "Balesetveszélyes a bal térde.", "health", 3);
+        journal.createEntry(user, today, "Mai gondolat.", "boop");
+        messages.createMessage(user, today.minusDays(1), "weight", "Súly", List.of("Súlyos előzmény."),
+                now.minusSeconds(86400));
+        messages.createMessage(user, today.minusDays(1), "advice", "Tanács", List.of("Korábbi tanács."),
+                now.minusSeconds(86400));
+
+        var result = assembler.assemble(user, today, now, "advice", "TÉNYEK:\n- rövid alvás\n");
+
+        assertThat(result.text()).contains("[Regeneráció]", "Korábbi tanács.")
+                .doesNotContain("MEGERŐSÍTETT TÉNYEK", "Mai gondolat.", "Súlyos előzmény.", "[Mai üzemanyag]",
+                        "[Gyógyszer]");
     }
 }

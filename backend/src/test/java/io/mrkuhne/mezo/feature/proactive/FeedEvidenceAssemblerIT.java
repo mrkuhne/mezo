@@ -71,4 +71,21 @@ class FeedEvidenceAssemblerIT extends AbstractIntegrationTest {
                 .doesNotContain("9,9", "8,8");
         assertThat(evidence.render(user, DAY, "people")).isEmpty();
     }
+
+    @Test
+    void testRender_shouldStateTheDailySwingAndTheNightComparison_whenEnoughDaysExist() {
+        var user = users.populateUser("evidence-verdict@test.local");
+        String[] kg = {"80.0", "80.3", "80.0", "80.4", "80.1", "80.4", "79.5"};
+        for (int i = 0; i < kg.length; i++) {
+            weights.createWeightLog(user, DAY.minusDays(kg.length - 1L - i), new BigDecimal(kg[i]));
+        }
+        sleeps.createSleepLog(user, DAY.minusDays(2), new BigDecimal("7.0"), 7);
+        sleeps.createSleepLog(user, DAY.minusDays(1), new BigDecimal("6.0"), 7);
+        sleeps.createSleepLog(user, DAY, new BigDecimal("8.0"), 7);
+
+        assertThat(evidence.render(user, DAY, "weight")).contains("Egynapos változás: -0,9 kg",
+                "a szokásos napi ingadozás ±0,3 kg", "nagyobb a szokásosnál", "Egy mérésből az ok nem");
+        assertThat(evidence.render(user, DAY, "sleep")).contains("(szerda, ma)", "(kedd, tegnap)",
+                "több alvás, mint tegnap", "a 3 beírt éjszaka közül a mai a leghosszabb");
+    }
 }
