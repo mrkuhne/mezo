@@ -12,7 +12,7 @@ class WithoutGapsTest {
             AKTUÁLIS ÁLLAPOT (pillanatkép — 2026-01-02):
             [Cél] nincs adat
             [Edzés] Ma (terv): pihenőnap (gym); Ma eddig naplózva: gym: nincs elvégzett edzés; sport: 0 alkalom; futás: 0 alkalom; Holnap (terv): pihenőnap (gym)
-            [Napi gyakorlat] szokás-lánc: reggeli 0, esti 0; napzárás: nyitva
+            [Napi gyakorlat] szokás-lánc: reggeli 0, esti 0; mai fókusz: nincs adat; napzárás: nyitva
             [Mai üzemanyag] 0/2000 kcal, víz 0/3000 ml; ma még nincs étel beírva
             [Regeneráció] alvás (2026-01-01): 7,0 h; check-in: MA MÉG NINCS (utolsó: 2025-12-20 10:00 — energia 5/10) (13 napja, nem friss)"""))
             .isEqualTo("""
@@ -30,5 +30,9 @@ class WithoutGapsTest {
         assertThat(WithoutGaps.of(logged)).isEqualTo(logged);
         assertThat(WithoutGaps.of("[Mai üzemanyag] 900/2000 kcal, víz 0/3000 ml; szöveg"))
             .isEqualTo("[Mai üzemanyag] 900/2000 kcal; szöveg");
+        for (String line : new String[] {"[Mai üzemanyag] 0/2000 kcal, víz 500/3000 ml",
+            "[Napi gyakorlat] hitvallás: nincs adat, mai fókusz: \"nyugalom\"; napzárás: nyitva"}) {
+            assertThat(WithoutGaps.of(line)).isEqualTo(line);
+        }
     }
 }

@@ -11,7 +11,8 @@ import java.util.stream.Collectors;
 final class WithoutGaps {
 
     private static final Pattern EMPTY_LINE = Pattern.compile(
-        "^\\[[^\\]]+\\] nincs adat$|^\\[Mai üzemanyag\\] 0/.*|^\\[Napi gyakorlat\\].*");
+        "^\\[[^\\]]+\\] nincs adat$|^\\[Mai üzemanyag\\] 0/.*, víz 0/.*"
+            + "|^\\[Napi gyakorlat\\].*mai fókusz: nincs adat; napzárás: (nyitva|nincs adat)$");
     /** Ends its line: the last check-in of another day, with its values. */
     private static final Pattern NO_CHECK_IN = Pattern.compile(";? ?check-in: (MA MÉG NINCS.*|nincs adat)$");
     private static final Pattern NOTHING_MOVED = Pattern.compile(
