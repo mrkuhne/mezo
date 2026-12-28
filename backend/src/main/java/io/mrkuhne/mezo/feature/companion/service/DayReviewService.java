@@ -84,8 +84,8 @@ public class DayReviewService {
     static final String PROMPT_VERSION = "v4-boop";
 
     static final String SYSTEM_PROMPT = """
-        Egy fitness-app napi értékelő rétege vagy: a felhasználó egy lezárt napjáról olvassa el, többnyire reggel,
-        a tegnapjáról. Hogy a tegnapról van-e szó, azt a „Nap:” sor mondja meg.
+        Egy fitness-app napi értékelő rétege vagy: a felhasználó egy lezárt napjáról olvassa el, többnyire másnap
+        reggel, de később is. A napot „aznap”-nak vagy a napja nevével nevezd, „tegnap”-nak soha.
         Megkapod a nap determinisztikus dimenzió-pontjait, tényeit, a nem pontozott kontextus-jeleket
         (energia, hangulat, saját napértékelés, súlytrend) és az előző napok mintáit.
         Ha a "saját napértékelés" jel eltér a pontszámtól, egy mondatban ismerd el a felhasználó
@@ -197,7 +197,7 @@ public class DayReviewService {
         // Prose exists ONLY for a closed, scored day (the brief): an open, thin or empty day has
         // nothing stable to narrate, and asking anyway would burn a call per page view.
         ProseResult prose = STATE_SCORED.equals(state)
-            ? prose(userId, date, today, evaluation, signals, inputs.sleepH()) : null;
+            ? prose(userId, date, evaluation, signals, inputs.sleepH()) : null;
 
         return response(date, state, evaluation, signals, prose);
     }
@@ -328,7 +328,7 @@ public class DayReviewService {
      * still matches the row; otherwise exactly ONE generation, upserted. {@code null} when there
      * is no prose to be had — which is always a legitimate outcome, not an error.
      */
-    private ProseResult prose(UUID userId, LocalDate date, LocalDate today, DayEvaluation evaluation,
+    private ProseResult prose(UUID userId, LocalDate date, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, Double sleepH) {
         try {
             String hash = inputsHash(evaluation);
@@ -346,7 +346,7 @@ public class DayReviewService {
                     io.mrkuhne.mezo.techcore.credit.CreditFeature.BASE_AI, date)) {
                 return null;   // mezo-r36n9.458: a tier without base AI — the numbers stand alone
             }
-            String userMessage = userMessage(date, today, evaluation, signals, sleepH);
+            String userMessage = userMessage(date, evaluation, signals, sleepH);
             String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("day_review", "narrate", "day", null),
                 () -> port.complete(SYSTEM_PROMPT, userMessage));
@@ -374,8 +374,8 @@ public class DayReviewService {
      * serving a narrative quoting the old number (review round 2, Minor).
      *
      * <p><b>What the prompt sees and the key does not (mezo-jcpt.11).</b> {@link #userMessage} is handed further
-     * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call), the exact
-     * sleep length behind the rounded tile, and whether the day is still "yesterday" (fixed at generation).
+     * inputs, deliberately outside the key: the unscored context signals (re-read fresh on every call) and the exact
+     * sleep length behind the rounded tile.
      *
      * <p>The key also carries {@link #PROMPT_VERSION} (mezo-yjzhw.2): the prompt's wording is not
      * itself hashed, so a voice change alone would otherwise leave every existing key untouched and
@@ -427,12 +427,12 @@ public class DayReviewService {
      * The day's numbers, facts and deterministic signals — nothing invented. The UI tiles are rendered as sentences
      * here only (mezo-r36n9.573: "étkezés időben: 0%" and "napok: 7 / 7" were misread); the app shows them untouched.
      */
-    private String userMessage(LocalDate date, LocalDate today, DayEvaluation evaluation,
+    private String userMessage(LocalDate date, DayEvaluation evaluation,
         List<DayReviewJson.ContextSignal> signals, Double sleepH) {
         StringBuilder sb = new StringBuilder();
-        sb.append("Nap: ").append(date).append(date.equals(today.minusDays(1))
-            ? " (ez a tegnapi nap)"
-            : " (egy korábbi, lezárt nap, nem a tegnapi: a „tegnap” helyett írj „aznap”-ot)").append('\n');
+        sb.append("Nap: ").append(date).append(" (")
+            .append(date.getDayOfWeek().getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("hu")))
+            .append(", lezárt nap: „aznap”, ne „tegnap”)\n");
         sb.append("Összpontszám (base, determinisztikus): ")
             .append(evaluation.base() == null ? "nincs" : evaluation.base()).append('\n');
         sb.append("\nDimenziók:\n");
