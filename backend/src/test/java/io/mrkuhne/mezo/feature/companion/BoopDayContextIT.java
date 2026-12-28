@@ -354,4 +354,16 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     private static int dow(LocalDate day) {
         return day.getDayOfWeek().getValue() - 1;
     }
+
+    /** mezo-r36n9.581: a finished workout is told as done, never „nincs beírva” beside it. */
+    @Test
+    void testRender_shouldTellTodaysFinishedWorkoutAsDone() {
+        UUID owner = databasePopulator.populateUser("boop-day-done@test.local");
+        var meso = train.createMesocycle(owner, "Blokk", "active");
+        var template = train.createWorkoutSession(owner, meso.getId(), "Pull nap", "upper", 0, "planned");
+        train.createWorkoutInstance(owner, template, DAY, "completed");
+
+        assertThat(context.render(context.assemble(owner, DAY, NOON)))
+            .contains("Elvégzett edzés, sport és mozgás ma: Pull nap");
+    }
 }

@@ -63,14 +63,14 @@ class LoggedSportReachesAiIT extends AbstractIntegrationTest {
         UUID owner = owner("skiing", "walking");
 
         assertThat(dayContext.render(dayContext.assemble(owner, DAY)))
-            .contains("Elvégzett sport és mozgás ma: séta 09:10, 33 perc; " + SKIING + ".");
+            .contains("Elvégzett edzés, sport és mozgás ma: séta 09:10, 33 perc; " + SKIING + ".");
         assertThat(dayContext.renderRecent(owner, dayContext.assemble(owner, DAY.plusDays(1)))).contains(SKIING);
     }
 
     @Test
     void aDayWithNothingLoggedSaysSo() {
         assertThat(dayContext.render(dayContext.assemble(owner(), DAY)))
-            .contains("Elvégzett sport és mozgás ma: nincs beírva.");
+            .contains("Elvégzett edzés, sport és mozgás ma: nincs beírva.");
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.auth.service.LearningPauseService;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
@@ -166,7 +167,7 @@ public class DailySummaryService {
     /** Deterministic date-scoped digest — one labelled Hungarian line per present L0 block. */
     private String digest(UUID userId, LocalDate date, boolean loggedOnly) {
         List<String> blocks = new ArrayList<>();
-        addTrain(blocks, userId, date);
+        addTrain(blocks, userId, date, loggedOnly);
         addFuel(blocks, userId, date, loggedOnly);
         addSleep(blocks, userId, date);
         addWeight(blocks, userId, date);
@@ -183,7 +184,7 @@ public class DailySummaryService {
         return "Dátum: " + date + "\n" + String.join("\n", blocks);
     }
 
-    private void addTrain(List<String> blocks, UUID userId, LocalDate date) {
+    private void addTrain(List<String> blocks, UUID userId, LocalDate date, boolean loggedOnly) {
         for (WorkoutSessionEntity w : workoutSessionRepository.findDoneInstancesBetween(userId, date, date)) {
             long sets = exerciseSetRepository
                     .findByCreatedByAndWorkoutSessionIdOrderByCreatedAtAsc(userId, w.getId()).stream()
@@ -195,7 +196,7 @@ public class DailySummaryService {
                 .stream().filter(s -> date.equals(s.getDate()))
                 // the shared written form (mezo-r36n9.581). mezo-b6zt sibling: the effort is out of ten; this digest is
                 // PERSISTED as the day's narrative and later prompts read it back as history
-                .forEach(s -> blocks.add("Sport: " + LoggedMovements.line(s)));
+                .forEach(s -> blocks.add("Sport: " + (loggedOnly ? sportStamp(s) : LoggedMovements.line(s))));
         runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, date)
                 .stream().filter(r -> date.equals(r.getDate()))
                 .forEach(r -> {
@@ -205,6 +206,13 @@ public class DailySummaryService {
                             + (r.getRpeActual() != null ? ", RPE " + r.getRpeActual() : "")
                             + (notes.isBlank() ? "" : " — \"" + notes + "\""));
                 });
+    }
+
+    /** The change stamp's own form, kept as it was: a new wording must not make every stored sport day look changed. */
+    private static String sportStamp(SportSessionEntity s) {
+        String intensity = ToolText.rating(s.getIntensity());
+        return s.getSport() + (s.getDurationMin() != null ? ", " + s.getDurationMin() + " perc" : "")
+                + (intensity != null ? ", intenzitás " + intensity : "");
     }
 
     private void addFuel(List<String> blocks, UUID userId, LocalDate date, boolean loggedOnly) {

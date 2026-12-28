@@ -509,7 +509,7 @@ public class DayReviewService {
             }
         }
         if (!movements.isEmpty()) {
-            sb.append("\nElvégzett sport és mozgás ezen a napon (beírva, a pontszámban nincs benne, ha nem volt a tervben):\n");
+            sb.append("\nElvégzett sport és mozgás ezen a napon (ezek lehetnek ugyanazok az alkalmak, mint a fenti edzések, ne add össze őket):\n");
             movements.forEach(m -> sb.append("- ").append(m).append('\n'));
         }
         sb.append("\nNem pontozott kontextus-jelek (determinisztikus, NE találj ki továbbiakat):\n");

@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.tools;
 
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.api.dto.ExerciseRecordResponse;
 import io.mrkuhne.mezo.api.dto.MesoDay;
 import io.mrkuhne.mezo.api.dto.MesocycleResponse;
@@ -226,15 +228,13 @@ public class TrainTools {
         OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (SportSessionEntity s : sport) {
-            b.append('\n').append(s.getDate()).append(": ").append(s.getSport());
+            b.append('\n').append(s.getDate()).append(": ").append(SportKindNames.of(s.getSport()));
             if (s.getDurationMin() != null) {
                 b.append(' ').append(s.getDurationMin()).append(" perc");
             }
-            if (s.getIntensity() != null) {
-                b.append(", intenzitás ").append(s.getIntensity()).append("/10");
-            }
-            if (s.getRpe() != null) {
-                b.append(", RPE ").append(ToolText.num(s.getRpe()));
+            String effort = LoggedMovements.effort(s); // the figure the pushed context shows, not a second one beside it
+            if (effort != null) {
+                b.append(", ").append(effort);
             }
             if (s.getSetsPlayed() != null) {
                 b.append(", ").append(s.getSetsPlayed()).append(" szett");

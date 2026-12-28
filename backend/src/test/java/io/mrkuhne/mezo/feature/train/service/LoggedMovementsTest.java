@@ -37,6 +37,8 @@ class LoggedMovementsTest {
         full.setKcal(480);
 
         assertThat(LoggedMovements.line(full)).isEqualTo("síelés 12:25, 70 perc, intenzitás 6,5/10, 480 kcal");
+        full.setKcalIsEstimate(true);
+        assertThat(LoggedMovements.line(full)).endsWith("kb. 480 kcal (becslés)");
         assertThat(LoggedMovements.line(row("curling", null, null))).isEqualTo("sport");
     }
 

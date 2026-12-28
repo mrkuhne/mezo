@@ -237,6 +237,17 @@ class DailySummaryServiceIT extends AbstractIntegrationTest {
                 .doesNotContain("/5");
     }
 
+    /** mezo-r36n9.581: the change stamp keeps its older short form, so the new wording rewrites no stored sport day. */
+    @Test
+    void testInputDigest_shouldKeepItsForm_forASportDay() {
+        UUID owner = userPopulator.createUser().getId();
+        trainPopulator.createSportSession(owner, DAY);
+
+        assertThat(dailySummaryService.inputDigest(owner, DAY))
+                .isEqualTo(io.mrkuhne.mezo.feature.companion.service.synthesis.SynthesisDigest.of(
+                        "Dátum: " + DAY + "\nSport: volleyball, 90 perc, intenzitás 7/10"));
+    }
+
     /** An unrated sport session omits the fragment entirely (the column is nullable). */
     @Test
     void testGenerate_shouldOmitSportIntensity_whenUnrated() {

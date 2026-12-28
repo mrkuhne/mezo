@@ -313,9 +313,15 @@ class DayReviewServiceTest {
     @Test
     void testInputsHash_shouldMoveOnlyWithALoggedMovement_andTheModelReadsIt() throws Exception {
         String skiing = "síelés 12:25, 70 perc";
-        when(loggedMovements.day(USER, DAY)).thenReturn(List.of(skiing));
-
+        fakeLlm.answer = answer("""
+            {"narrative":["Szöveg."],"dimensionNotes":{},"highlights":[],"adjustment":null}""");
         service.assemble(USER, DAY);
+        service.assemble(USER, DAY);
+        assertThat(fakeLlm.calls).isEqualTo(1);
+
+        when(loggedMovements.day(USER, DAY)).thenReturn(List.of(skiing));
+        service.assemble(USER, DAY);
+        assertThat(fakeLlm.calls).isEqualTo(2);
 
         assertThat(fakeLlm.lastUserMessage).contains("Elvégzett sport és mozgás ezen a napon").contains("- " + skiing);
         DayEvaluationEngine.DayEvaluation none = new DayEvaluationEngine.DayEvaluation(DAY, null, List.of());

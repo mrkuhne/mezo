@@ -61,20 +61,31 @@ public class LoggedMovements {
         if (s.getDurationMin() != null) {
             b.append(", ").append(s.getDurationMin()).append(" perc");
         }
-        BigDecimal effort = s.getRpe() != null ? s.getRpe()
-            : s.getIntensity() == null ? null : BigDecimal.valueOf(s.getIntensity());
+        String effort = effort(s);
         if (effort != null) {
-            b.append(", intenzitás ").append(effort.stripTrailingZeros().toPlainString().replace('.', ',')).append("/10");
+            b.append(", ").append(effort);
         }
         if (s.getKcal() != null) {
-            b.append(", ").append(s.getKcal()).append(" kcal");
+            // an estimate is never told as a measurement
+            b.append(Boolean.TRUE.equals(s.getKcalIsEstimate()) ? ", kb. " + s.getKcal() + " kcal (becslés)"
+                : ", " + s.getKcal() + " kcal");
         }
         return b.toString();
     }
 
+    /** "intenzitás 6,5/10": the one effort figure of a session, its RPE before the older self-rating; null without either. */
+    public static String effort(SportSessionEntity s) {
+        BigDecimal effort = s.getRpe() != null ? s.getRpe()
+            : s.getIntensity() == null ? null : BigDecimal.valueOf(s.getIntensity());
+        return effort == null ? null
+            : "intenzitás " + effort.stripTrailingZeros().toPlainString().replace('.', ',') + "/10";
+    }
+
     private static List<SportSessionEntity> sorted(List<SportSessionEntity> rows) {
         return rows.stream().sorted(Comparator.comparing(SportSessionEntity::getDate)
-            .thenComparing(s -> clock(s.getTime()), Comparator.nullsLast(Comparator.naturalOrder()))).toList();
+            .thenComparing(s -> clock(s.getTime()), Comparator.nullsLast(Comparator.naturalOrder()))
+            // a tie must not flip the order: the lines are part of cache keys
+            .thenComparing(SportSessionEntity::getId, Comparator.nullsLast(Comparator.naturalOrder()))).toList();
     }
 
     private static boolean isOver(SportSessionEntity s, LocalTime time) {

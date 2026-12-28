@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.service.edition;
 
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import io.mrkuhne.mezo.api.dto.PatternMonitorPair;
 import io.mrkuhne.mezo.api.dto.PatternMonitorResponse;
 import io.mrkuhne.mezo.feature.character.entity.CharacterConferenceEntity;
@@ -368,6 +369,7 @@ public class EditionCandidateCollector {
 
     private static String labels(List<Window> windows) {
         return windows.stream().map(Window::label).filter(l -> !isBlank(l)).map(String::strip)
+                .map(l -> SportKindNames.isKnown(l) ? SportKindNames.of(l) : l)
                 .distinct().collect(Collectors.joining(", "));
     }
 
