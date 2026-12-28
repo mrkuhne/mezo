@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationForgetter;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.entity.LearnedFactEntity;
@@ -58,6 +59,8 @@ public class ForgetService {
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
     private final io.mrkuhne.mezo.feature.companion.repository.ContextManifestRepository contextManifests;
     private final io.mrkuhne.mezo.feature.companion.service.history.FactHistoryService factHistory;
+    /** mezo-r36n9.485.33 ({@code forget-v2}): the bell's stored messages quote the forgotten sentence too. */
+    private final AppNotificationForgetter notifications;
 
     @Transactional
     public void forgetFact(UUID userId, UUID factId) {
@@ -182,6 +185,10 @@ public class ForgetService {
         // through JPA, not a bulk UPDATE: a candidate decided in this same transaction is a managed entity, and a
         // later flush of it must not write is_deleted back to false
         String key = MemoryForgetVetoEntity.factTextVetoKey(text);
+        List<UUID> gone = new java.util.ArrayList<>();
+        if (factId != null) {
+            gone.add(factId);
+        }
         learnedFactRepository.findByCreatedByAndDeletedFalse(userId).stream()
                 .filter(c -> (factId != null && (factId.equals(c.getPromotedFactId())
                                 // Atlas 2.2: a CORRECT/REFINE/ARCHIVE on it — but not an accepted proposal that
@@ -190,7 +197,22 @@ public class ForgetService {
                         || key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getCandidateText()))
                         || (c.getRefinedText() != null
                             && key.equals(MemoryForgetVetoEntity.factTextVetoKey(c.getRefinedText()))))
-                .forEach(learnedFactRepository::delete); // @SQLDelete → soft delete
+                .forEach(c -> {
+                    gone.add(c.getId());
+                    learnedFactRepository.delete(c); // @SQLDelete → soft delete
+                });
+        forgetNotifications(userId, gone, key);
+    }
+
+    /** mezo-r36n9.485.33 ({@code forget-v2}): the bell's messages about the forgotten rows, or quoting the text. */
+    private void forgetNotifications(UUID userId, List<UUID> refIds, String textKey) {
+        if (!atlas.forgetV2()) {
+            return;
+        }
+        notifications.forgetRefs(userId, refIds);
+        if (textKey != null) {
+            notifications.forgetQuoted(userId, textKey, MemoryForgetVetoEntity::factTextVetoKey);
+        }
     }
 
     /**
@@ -333,6 +355,7 @@ public class ForgetService {
      */
     private java.util.Set<java.time.LocalDate> forgetWordingProposals(UUID userId, String key) {
         List<UUID> messageIds = new java.util.ArrayList<>();
+        List<UUID> gone = new java.util.ArrayList<>();
         for (LearnedFactEntity c : learnedFactRepository.findByCreatedByAndDeletedFalse(userId)) {
             boolean says = says(key, c.getCandidateText()) || says(key, c.getRefinedText());
             boolean changedIt = says(key, c.getPreviousText());
@@ -345,9 +368,11 @@ public class ForgetService {
                 learnedFactRepository.save(c);
             }
             if (says) {
+                gone.add(c.getId());
                 learnedFactRepository.delete(c); // @SQLDelete → soft delete
             }
         }
+        forgetNotifications(userId, gone, key);
         return new java.util.HashSet<>(blockTurns(userId, messageIds));
     }
 
@@ -399,13 +424,12 @@ public class ForgetService {
         for (KnowledgeFactEntity original : factRepository.findByCreatedByAndSupersededByAndDeletedFalse(userId, forgottenId)) {
             // S9 final-review I4: a merged-away loser whose survivor is forgotten is released the
             // same way — "összevontam" is no longer true of it either.
-            // Atlas 1.2: the supersession's validity end goes with its link (checked before the reason changes)
-            FactSupersession.clearSupersessionEnd(original);
+            // Atlas 1.2: the supersession's validity end goes with its link (before the reason changes)
+            original.releaseSuccessor();
             if (KnowledgeFactEntity.MUTED_SUPERSEDED.equals(original.getMutedReason())
                     || KnowledgeFactEntity.MUTED_MERGED.equals(original.getMutedReason())) {
                 original.mute(KnowledgeFactEntity.MUTED_USER, now);
             }
-            original.setSupersededBy(null);
             factRepository.save(original);
             eventPublisher.publishEvent(new KnowledgeFactChangedEvent(userId, original.getId()));
         }
@@ -415,6 +439,7 @@ public class ForgetService {
         veto(userId, MemoryForgetVetoEntity.DOMAIN_PATTERN, pattern.getId().toString());
         pattern.setStatus(PatternEntity.STATUS_FORGOTTEN);
         patternRepository.save(pattern);
+        List<UUID> gone = new java.util.ArrayList<>(List.of(pattern.getId()));
         // an open drift card about a forgotten claim must not ask about it any more
         patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(userId, PatternEntity.KIND_REFLECTION,
                         PatternEntity.PAIR_KEY_DRIFT_PREFIX + pattern.getId())
@@ -422,7 +447,9 @@ public class ForgetService {
                 .ifPresent(drift -> {
                     drift.setStatus(PatternEntity.STATUS_FORGOTTEN);
                     patternRepository.save(drift);
+                    gone.add(drift.getId());
                 });
+        forgetNotifications(userId, gone, null);
         eventPublisher.publishEvent(new PatternRetractedEvent(userId, pattern.getId()));
     }
 

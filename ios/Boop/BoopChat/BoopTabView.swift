@@ -423,7 +423,8 @@ struct BoopTabView: View {
                 PChatRichText(text: m.text, cursor: true)
             } else {
                 PChatAnswer(message: m, newest: m.id == newestAnswer, stepsOpen: chat.preferences.stepsOpen,
-                            learned: chat.turnMemory[m.id], cards: cards(m, chat).map(PChatActionCards.init),
+                            learned: chat.turnMemory[m.id], learnedProblem: chat.turnMemoryProblems[m.id],
+                            cards: cards(m, chat).map(PChatActionCards.init),
                             onReact: { r in Task { await chat.react(r, to: m.id) } },
                             onHide: { mem, undo in Task { await chat.hide(mem, in: m.id, undo: undo) } },
                             onDecide: { item, yes in Task { await chat.decide(item, accept: yes, answerId: m.id) } },

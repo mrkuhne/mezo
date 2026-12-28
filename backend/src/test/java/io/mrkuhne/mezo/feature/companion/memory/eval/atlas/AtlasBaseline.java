@@ -45,12 +45,19 @@ public final class AtlasBaseline {
         }
     }
 
-    /** Every directional metric that is worse than its committed value, as readable lines (empty = holds). */
+    /**
+     * Every directional metric that is worse than its committed value, as readable lines (empty = holds). A metric the
+     * row has no value for, and a committed one the run no longer measures, are listed too: neither is being held.
+     */
     public static List<String> regressions(AtlasReport report, Map<String, Double> committed) {
         List<String> worse = new ArrayList<>();
         report.metrics().forEach((name, metric) -> {
             Double base = committed.get(name);
-            if (base == null || metric.direction() == Direction.INFO) {
+            if (metric.direction() == Direction.INFO) {
+                return;
+            }
+            if (base == null) {
+                worse.add(name + ": " + metric.value() + " has no committed value in the baseline");
                 return;
             }
             boolean regressed = metric.direction() == Direction.HIGHER
@@ -60,6 +67,8 @@ public final class AtlasBaseline {
                 worse.add(name + ": " + metric.value() + " is worse than the baseline " + base);
             }
         });
+        committed.keySet().stream().filter(name -> !report.metrics().containsKey(name)).sorted()
+                .forEach(name -> worse.add(name + ": in the baseline, but no longer measured"));
         return worse;
     }
 

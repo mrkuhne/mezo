@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.memory.entity;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.UUID;
 
 /** Typed origin metadata for a canonical memory projection. S2 (mezo-d6ivw.2) appends the
@@ -15,7 +16,13 @@ public record MemoryProvenanceEnvelope(
         UUID conversationId,
         String suppressionReason,
         UUID patternId,
-        String confirmSource) {
+        String confirmSource,
+        LocalDate ownValidTo) {
+
+    public MemoryProvenanceEnvelope(String sourceTable, Instant sourceUpdatedAt, String projectorVersion, UUID conversationId,
+            String suppressionReason, UUID patternId, String confirmSource) {
+        this(sourceTable, sourceUpdatedAt, projectorVersion, conversationId, suppressionReason, patternId, confirmSource, null);
+    }
 
     public MemoryProvenanceEnvelope(String sourceTable, Instant sourceUpdatedAt, String projectorVersion, UUID conversationId) {
         this(sourceTable, sourceUpdatedAt, projectorVersion, conversationId, null, null, null);
@@ -30,7 +37,14 @@ public record MemoryProvenanceEnvelope(
     }
 
     public MemoryProvenanceEnvelope withUserSuppression() {
-        return new MemoryProvenanceEnvelope(sourceTable, sourceUpdatedAt, projectorVersion, conversationId, "user", patternId, confirmSource);
+        return new MemoryProvenanceEnvelope(sourceTable, sourceUpdatedAt, projectorVersion, conversationId, "user", patternId, confirmSource, ownValidTo);
+    }
+
+    /** mezo-r36n9.485.26: the validity end a knowledge fact had of its own when it was replaced or merged away — kept
+     *  so a release gives that end back instead of clearing it; {@code null} = it had none (or it is not replaced). */
+    public MemoryProvenanceEnvelope withOwnValidTo(LocalDate end) {
+        return new MemoryProvenanceEnvelope(sourceTable, sourceUpdatedAt, projectorVersion, conversationId,
+                suppressionReason, patternId, confirmSource, end);
     }
 
     public static MemoryProvenanceEnvelope empty() {

@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.memory.eval.atlas;
 
+import io.mrkuhne.mezo.support.AsyncQuiet;
 import io.mrkuhne.mezo.feature.companion.service.OpenAreas;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 
@@ -37,7 +38,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.function.BooleanSupplier;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
@@ -687,10 +687,7 @@ final class AtlasScenarioRunner {
     }
 
     /**
-     * Waits until the async executor is quiet. One idle sample is not enough: a task just taken off the queue is
-     * neither queued nor "active" until its worker locks it, so a single check can return while it is about to run
-     * (seen on CI, mezo-r36n9.485.4: a turn's fact extraction overlapped the next turn). Quiet = idle and no task
-     * completed across {@link #QUIET_SAMPLES} consecutive samples.
+     * Waits until the async executor is quiet ({@link AsyncQuiet}: one idle sample is not enough).
      */
     void drain() {
         drain(d.executor());
@@ -699,14 +696,8 @@ final class AtlasScenarioRunner {
     /** {@link #drain()} for any test that shares the eval's executor. */
     static void drain(ThreadPoolTaskExecutor executor) {
         long deadline = System.currentTimeMillis() + 30_000;
-        var pool = executor.getThreadPoolExecutor();
-        BooleanSupplier idle = () -> pool.getActiveCount() == 0 && pool.getQueue().isEmpty();
-        long seenCompleted = -1;
-        int quiet = 0;
-        while (quiet < QUIET_SAMPLES) {
-            long completed = pool.getCompletedTaskCount();
-            quiet = idle.getAsBoolean() && completed == seenCompleted ? quiet + 1 : 0;
-            seenCompleted = completed;
+        AsyncQuiet quiet = new AsyncQuiet(executor);
+        while (!quiet.sample()) {
             if (System.currentTimeMillis() > deadline) {
                 throw new IllegalStateException("Atlas eval: async work did not drain in 30s");
             }
@@ -718,8 +709,6 @@ final class AtlasScenarioRunner {
             }
         }
     }
-
-    private static final int QUIET_SAMPLES = 3;
 
     /** The prompt each probe saw, for failure analysis (target/atlas-eval/prompts). */
     private static void dump(AtlasScenario s, AtlasScenario.Probe p, String memoryText, String history) {

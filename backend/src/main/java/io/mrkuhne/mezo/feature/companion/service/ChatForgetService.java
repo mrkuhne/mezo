@@ -45,6 +45,7 @@ public class ChatForgetService {
     private final ObjectProvider<MentionDetectionService> mentionDetectionService;
     private final AtlasMemoryProperties atlas;
     private final OwnerToday ownerToday;
+    private final FactOwnerLock ownerLock;
 
     /** What the chat message asks of memory. Atlas 1.3: {@code forget-v2} off = the v1 Hungarian pre-screen,
      *  byte-identical; on = {@link ForgetIntent#classify} (English, quote guard, scope question). */
@@ -73,6 +74,7 @@ public class ChatForgetService {
             return List.of();
         }
         UUID preceding = rows.getLast();
+        ownerLock.lock(userId); // before the row lock: an extraction takes the two in this order
         block(preceding);
         forgetMentions(userId, List.of(preceding));
         // read AFTER the row lock: an extraction that committed meanwhile is included
@@ -115,6 +117,7 @@ public class ChatForgetService {
         conversationService.getOwned(userId, conversationId);
         AiMessageEntity trigger = triggerMessageId == null ? null
                 : turnMemoryService.ownedUserMessage(userId, conversationId, triggerMessageId);
+        ownerLock.lock(userId); // before the row locks: an extraction takes the two in this order
         List<UUID> rows = turnMemoryService.userMessageIds(userId, conversationId);
         rows.forEach(this::block);
         forgetMentions(userId, rows);

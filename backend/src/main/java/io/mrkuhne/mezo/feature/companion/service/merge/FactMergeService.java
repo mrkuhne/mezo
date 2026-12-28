@@ -291,7 +291,7 @@ public class FactMergeService {
                 maxReinforcedAt = loser.getLastReinforcedAt();
             }
             loser.mute(KnowledgeFactEntity.MUTED_MERGED, now);
-            loser.setSupersededBy(survivor.getId());
+            loser.replaceBy(survivor.getId());
         }
         survivor.setReinforcementCount(survivor.getReinforcementCount() + absorbedReinforcement);
         survivor.setLastReinforcedAt(maxReinforcedAt);

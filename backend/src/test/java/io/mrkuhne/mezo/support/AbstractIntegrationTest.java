@@ -176,7 +176,8 @@ public abstract class AbstractIntegrationTest {
                     + "(mezo-ojpr; the hole mezo-oou9/PR #473 closed)");
         }
         long deadline = System.currentTimeMillis() + 30_000;
-        while (isBusy(applicationTaskExecutor) || isBusy(llmLogExecutor)) {
+        AsyncQuiet quiet = new AsyncQuiet(applicationTaskExecutor, llmLogExecutor);
+        while (!quiet.sample()) {
             if (System.currentTimeMillis() > deadline) {
                 throw new IllegalStateException(
                     "Async work did not drain within 30s before DB reset ("
@@ -185,18 +186,12 @@ public abstract class AbstractIntegrationTest {
                         + ") — a hung AFTER_COMMIT listener would deadlock the TRUNCATE (mezo-oou9)");
             }
             try {
-                Thread.sleep(10);
+                Thread.sleep(5);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
             }
         }
-    }
-
-    private static boolean isBusy(ThreadPoolTaskExecutor executor) {
-        return executor != null
-            && (executor.getActiveCount() > 0
-                || !executor.getThreadPoolExecutor().getQueue().isEmpty());
     }
 
     private static String describe(String name, ThreadPoolTaskExecutor executor) {

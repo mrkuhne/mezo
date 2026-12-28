@@ -91,6 +91,22 @@ extension ChatAPI {
     }
 }
 
+/// Why a tap on a „Megjegyezném" / „Megjegyeztem" note did not go through, in his words.
+public enum TurnMemoryProblem: Equatable, Sendable {
+    case offline, failed
+
+    static func of(_ error: Error) -> TurnMemoryProblem {
+        if case .offline = error as? PlanFetchError { .offline } else { .failed }
+    }
+
+    public var words: String {
+        switch self {
+        case .offline: "Nincs net. Amint visszajön, próbáld újra."
+        case .failed: "Ez most nem sikerült. Próbáld újra."
+        }
+    }
+}
+
 /// What one question taught Boop (the chips under an answer).
 public struct TurnMemory: Equatable, Sendable {
     public struct Item: Equatable, Sendable, Identifiable {

@@ -1,5 +1,9 @@
 package io.mrkuhne.mezo.feature.companion.memory.service;
 
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -76,15 +80,73 @@ public class MemoryFence {
         return content.substring(0, at) + "\n" + BOOP_SAID + said;
     }
 
-    private static final java.util.regex.Pattern KEYWORD = java.util.regex.Pattern.compile(
-            "EML[EÉ]K\\s*[-–—_]?\\s*ADAT", java.util.regex.Pattern.CASE_INSENSITIVE | java.util.regex.Pattern.UNICODE_CASE);
+    /** The marker keyword in {@link #fold folded} text; any run of blanks and dashes may stand between its halves. */
+    private static final java.util.regex.Pattern KEYWORD = java.util.regex.Pattern.compile("EMLEK[ -]*ADAT");
+
+    /** Cyrillic and Greek capitals that look like the keyword's Latin letters. */
+    private static final String LOOKALIKES = "ЕМКАТΕΜΚΑΤ";
+    private static final String LATIN = "EMKATEMKAT";
 
     /**
-     * Stored text can never carry a working fence marker, nor a look-alike: every white square bracket (⟦⟧〚〛) becomes
-     * a plain one and the marker keyword itself is broken („EMLÉK-ADAT” → „emlék adat”).
+     * Stored text can never carry a working fence marker, nor a look-alike: every bracket outside ASCII becomes a plain
+     * one, and the marker keyword itself is broken („EMLÉK-ADAT” → „emlék adat”) however it is spelled — decomposed
+     * accents, full-width or look-alike letters, any dash, invisible characters inside. Everything else is left as it is.
      */
     static String neutralise(String text) {
-        String plain = text.replace('⟦', '[').replace('⟧', ']').replace('〚', '[').replace('〛', ']');
-        return KEYWORD.matcher(plain).replaceAll("emlék adat");
+        StringBuilder plain = new StringBuilder(text.length());
+        text.codePoints().forEach(cp -> plain.append(plainBracket(cp)));
+
+        // the keyword is searched in a folded copy; each folded character remembers which stretch of the text it is
+        StringBuilder folded = new StringBuilder(plain.length());
+        List<int[]> origin = new ArrayList<>(plain.length());
+        for (int at = 0; at < plain.length(); ) {
+            int cp = plain.codePointAt(at);
+            int end = at + Character.charCount(cp);
+            for (char c : fold(cp).toCharArray()) {
+                folded.append(c);
+                origin.add(new int[] {at, end});
+            }
+            at = end;
+        }
+        java.util.regex.Matcher keyword = KEYWORD.matcher(folded);
+        StringBuilder out = new StringBuilder(plain.length());
+        int copied = 0;
+        while (keyword.find()) {
+            out.append(plain, copied, origin.get(keyword.start())[0]).append("emlék adat");
+            copied = origin.get(keyword.end() - 1)[1];
+        }
+        return out.append(plain, copied, plain.length()).toString();
+    }
+
+    /** A bracket outside ASCII as its plain form („⟦” → „[”); quotation marks and every other character unchanged. */
+    private static String plainBracket(int cp) {
+        int type = Character.getType(cp);
+        boolean opens = type == Character.START_PUNCTUATION;
+        if (cp < 128 || (!opens && type != Character.END_PUNCTUATION) || QUOTES.indexOf(cp) >= 0) {
+            return Character.toString(cp);
+        }
+        String compatible = Normalizer.normalize(Character.toString(cp), Normalizer.Form.NFKC);
+        return compatible.length() == 1 && "()[]{}".contains(compatible) ? compatible : opens ? "[" : "]";
+    }
+
+    /** Low and double-prime quotation marks: Unicode files them under brackets, Hungarian text quotes with them. */
+    private static final String QUOTES = "‚„〝〞〟";
+
+    /** One character as the keyword search sees it; "" for what a reader does not see (accents, invisible marks). */
+    private static String fold(int cp) {
+        StringBuilder out = new StringBuilder(1);
+        Normalizer.normalize(Character.toString(cp), Normalizer.Form.NFKD).toUpperCase(Locale.ROOT).codePoints()
+                .forEach(c -> {
+                    int look = LOOKALIKES.indexOf(c);
+                    switch (Character.getType(c)) {
+                        case Character.FORMAT, Character.NON_SPACING_MARK, Character.ENCLOSING_MARK -> { }
+                        case Character.DASH_PUNCTUATION, Character.CONNECTOR_PUNCTUATION, Character.MATH_SYMBOL ->
+                                out.append(c == '=' || c == '+' ? '=' : '-');
+                        case Character.SPACE_SEPARATOR, Character.LINE_SEPARATOR, Character.PARAGRAPH_SEPARATOR,
+                                Character.CONTROL -> out.append(' ');
+                        default -> out.appendCodePoint(look >= 0 ? LATIN.charAt(look) : c);
+                    }
+                });
+        return out.toString();
     }
 }

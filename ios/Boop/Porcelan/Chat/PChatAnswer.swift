@@ -15,6 +15,7 @@ struct PChatAnswer: View {
     let newest: Bool
     let stepsOpen: Bool
     let learned: TurnMemory?
+    var learnedProblem: TurnMemoryProblem? = nil
     var cards: PChatActionCards?
     let onReact: (ChatReaction) -> Void
     let onHide: (ChatMemory, Bool) -> Void
@@ -51,7 +52,9 @@ struct PChatAnswer: View {
                     Text("Utánanéztem: " + message.sources.map(\.title).joined(separator: ", "))
                         .font(PCFont.footnote).foregroundStyle(PC.ink3).fixedSize(horizontal: false, vertical: true)
                 }
-                if let learned, !learned.isEmpty { PChatTurnMemory(memory: learned, onDecide: onDecide, onUndo: onUndo) }
+                if let learned, !learned.isEmpty { 
+                    PChatTurnMemory(memory: learned, problem: learnedProblem, onDecide: onDecide, onUndo: onUndo)
+                }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -261,6 +264,8 @@ struct PChatRichText: View {
 /// a well with the Atlas mark (read, with its one or two actions raised). Mirrors `TurnMemoryChips`.
 struct PChatTurnMemory: View {
     let memory: TurnMemory
+    /// His last tap did not go through and the note came back: said under it, never silently.
+    var problem: TurnMemoryProblem? = nil
     let onDecide: (TurnMemory.Item, Bool) -> Void
     let onUndo: (TurnMemory.Item) -> Void
 
@@ -282,6 +287,13 @@ struct PChatTurnMemory: View {
             ForEach(memory.forgotten) { item in
                 note("Elfelejtettem", item.text) { EmptyView() }
             }
+            if let problem {
+                Text(problem.words).font(PCFont.footnote.weight(.medium)).foregroundStyle(problem == .offline ? PC.ink2 : PC.worseText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .onChange(of: problem) { _, now in
+            if let now { AccessibilityNotification.Announcement(now.words).post() }
         }
     }
 

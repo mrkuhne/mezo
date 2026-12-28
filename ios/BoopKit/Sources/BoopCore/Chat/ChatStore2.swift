@@ -23,6 +23,8 @@ public final class ChatStore2 {
     public private(set) var preferences = ChatPreferences()
     /// What each answered question taught Boop, by answer id.
     public private(set) var turnMemory: [String: TurnMemory] = [:]
+    /// Why his last tap on such a note did not go through, by answer id (mezo-r36n9.485.26): the note came back.
+    public private(set) var turnMemoryProblems: [String: TurnMemoryProblem] = [:]
     /// The action cards a tap is on its way for, and what went wrong with the last one, by card id (mezo-r36n9.407).
     public private(set) var busyActions: Set<String> = []
     /// mezo-r36n9.458: a refused „Mélyebben” waiting for the unlock sheet; the page clears it when the sheet closes.
@@ -767,6 +769,7 @@ public final class ChatStore2 {
         memory.proposed.removeAll { $0.id == candidate.id }
         if accept { memory.learned.append(candidate) }
         turnMemory[answerId] = memory
+        turnMemoryProblems[answerId] = nil
         do {
             let fact = try await api.decideCandidate(candidate.id, accept)
             if accept, let fact, let i = turnMemory[answerId]?.learned.firstIndex(where: { $0.id == candidate.id }) {
@@ -774,6 +777,7 @@ public final class ChatStore2 {
             }
         } catch {
             turnMemory[answerId] = before
+            turnMemoryProblems[answerId] = .of(error)
         }
     }
 
@@ -782,7 +786,11 @@ public final class ChatStore2 {
         guard let before = turnMemory[answerId] else { return }
         turnMemory[answerId]?.learned.removeAll { $0.id == learned.id }
         turnMemory[answerId]?.forgotten.append(learned)
-        do { try await api.undoLearned(learned) } catch { turnMemory[answerId] = before }
+        turnMemoryProblems[answerId] = nil
+        do { try await api.undoLearned(learned) } catch {
+            turnMemory[answerId] = before
+            turnMemoryProblems[answerId] = .of(error)
+        }
     }
 
     // MARK: - Threads

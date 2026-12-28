@@ -111,6 +111,18 @@ class AtlasEvalMetricsTest {
                 .hasSize(2);
     }
 
+    /** mezo-r36n9.485.26: an uncommitted or a vanished metric used to pass in silence. */
+    @Test
+    void testRegressions_shouldNameAMetricThatIsNotHeld() {
+        AtlasReport report = new AtlasReport(Map.of(
+                "currentFactAccuracy", new Metric(0.5, 10, Direction.HIGHER, List.of()),
+                "memoryCharsP50", new Metric(9999, 10, Direction.INFO, List.of())));
+
+        assertThat(AtlasBaseline.regressions(report, Map.of())).singleElement().asString().contains("currentFactAccuracy");
+        assertThat(AtlasBaseline.regressions(report, Map.of("currentFactAccuracy", 0.5, "goneMetric", 1.0)))
+                .singleElement().asString().contains("goneMetric");
+    }
+
     @Test
     void testFenceOutside_shouldDropFencedRegions() {
         assertThat(AtlasFence.outside("a b c")).isEqualTo("a b c");

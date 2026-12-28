@@ -443,7 +443,9 @@ public class KnowledgeFactService {
                 .thenComparing(Comparator.comparingInt(
                         (KnowledgeFactEntity fact) -> cited == null ? 0 : cited.getOrDefault(fact.getId(), 0)).reversed())
                 .thenComparing(Comparator.comparing(
-                        KnowledgeFactEntity::getCreatedAt, Comparator.reverseOrder()));
+                        KnowledgeFactEntity::getCreatedAt, Comparator.reverseOrder()))
+                // a full tie must not depend on the read order: the block would change between two turns
+                .thenComparing(KnowledgeFactEntity::getId);
         List<KnowledgeFactEntity> all = repository
                 .findByCreatedByAndIncludeInPromptTrueAndDeletedFalseOrderByReinforcementCountDescCreatedAtDesc(
                         userId, Pageable.unpaged())
