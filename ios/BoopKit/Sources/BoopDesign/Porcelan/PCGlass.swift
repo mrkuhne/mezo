@@ -23,9 +23,9 @@ public enum PCGlass {
     static let paneLow = Color.vk(.white.opacity(0.02), light: .white.opacity(0.22))
     /// A small pill drawn in the tile's colour, on a card.
     public static var chip: Color { cards ? Color.vk(PC.hex(0x0C1420, 0.42), light: .white.opacity(0.62)) : PC.tile }
-    static let edgeLight = Color.vk(.white.opacity(0.78), light: .white)
+    static let edgeLight = Color.vk(.white.opacity(0.62), light: .white)
     static let edgeMid = Color.vk(.white.opacity(0.10), light: .white.opacity(0.45))
-    static let edgeLow = Color.vk(.white.opacity(0.38), light: PC.hex(0x26405C, 0.14))
+    static let edgeLow = Color.vk(.white.opacity(0.28), light: PC.hex(0x26405C, 0.14))
     static let shine = Color.vk(.white.opacity(0.13), light: .white.opacity(0.55))
     static let well = Color.vk(.black.opacity(0.24), light: PC.hex(0x26405C, 0.075))
 }
@@ -74,13 +74,7 @@ struct PCGlassPane: View {
                 LinearGradient(stops: [.init(color: PCGlass.edgeLight, location: 0), .init(color: PCGlass.edgeMid, location: 0.38),
                                        .init(color: PCGlass.edgeMid, location: 0.66), .init(color: PCGlass.edgeLow, location: 1)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
-                    .mask {
-                        // the bright cut edge, and inside it a faint wider one: the pane has a thickness
-                        ZStack {
-                            shape.strokeBorder(.black.opacity(0.20), lineWidth: 4)
-                            shape.strokeBorder(.black, lineWidth: 1.2)
-                        }
-                    }
+                    .mask { shape.strokeBorder(.black, lineWidth: 0.6) }   // a hairline (owner, 2026-12-28: a thicker edge looks chunky)
             }
             .accessibilityHidden(true)
     }
@@ -114,7 +108,7 @@ struct PCGlassWell: View {
         shape.fill((tint?.strong.opacity(0.24) ?? PCGlass.well).shadow(.inner(color: PC.shade(0.14), radius: 3, x: 1.5, y: 2)))
             .overlay {
                 LinearGradient(colors: [PCGlass.edgeMid.opacity(0.3), PCGlass.edgeLow], startPoint: .top, endPoint: .bottom)
-                    .mask { shape.strokeBorder(.black, lineWidth: 0.75) }
+                    .mask { shape.strokeBorder(.black, lineWidth: 0.5) }
             }
             .accessibilityHidden(true)
     }
