@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-27, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -393,7 +393,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-27, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-27, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-12-27, done) ·
@@ -596,7 +596,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 409 IT + 216 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 409 IT + 219 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasMemoryGuardsIT`,
     `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -973,7 +973,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-27, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`

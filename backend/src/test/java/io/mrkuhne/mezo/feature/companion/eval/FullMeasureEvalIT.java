@@ -56,8 +56,8 @@ import tools.jackson.databind.ObjectMapper;
  * <p>An error is recorded in the item, never thrown and never dropped. A case whose cost is not fully known (a failed
  * call, a log row short, a call nobody was the actor of) is booked at its estimate or its known cost, whichever is
  * higher. What stops the run, after the case is written: a successful call whose log row has no cost (a served model
- * nobody priced) and a model call with no acting user (it is paid for, and no case would show it). A selection that
- * matched no case fails too.
+ * nobody priced), a model call with no acting user (it is paid for, and no case would show it), and three cases in a
+ * row without one successful call (the provider's spend limit is reached). A selection that matched no case fails too.
  */
 @Tag("eval")
 @EnabledIfSystemProperty(named = EvalArm.ARM_PROPERTY, matches = "PC.*")
@@ -86,6 +86,9 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
 
     private final Set<String> unpriced = new TreeSet<>();
     private String stop;
+    /** Cases in a row in which no model call succeeded: the provider refuses us (a spend limit, a revoked key). */
+    private int refusedInARow;
+    private static final int REFUSED_LIMIT = 3;
     private int written;
     private int skipped;
 
@@ -188,6 +191,13 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
         // the sum is only the truth when every captured call has its log row and every call succeeded and was priced
         boolean costKnown = usage.calls() == generation.size() && usage.unpricedModels().isEmpty() && unattributed == 0
             && generation.stream().allMatch(call -> "SUCCESS".equalsIgnoreCase(call.status()));
+        String failure = ModelCall.failure(generation);
+        if (error == null) {
+            error = failure;
+        }
+        boolean refused = !generation.isEmpty()
+            && generation.stream().noneMatch(call -> "SUCCESS".equalsIgnoreCase(call.status()));
+        refusedInARow = refused ? refusedInARow + 1 : 0;
         BigDecimal known = usage.costUsd() == null ? BigDecimal.ZERO : usage.costUsd();
         // no generation call and no cost: the case was free; an unsure cost is booked at the higher of the two
         ledger.settle(entry, costKnown ? known : known.max(estimate),
@@ -196,6 +206,8 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
             stop = "served model with no price: " + usage.unpricedModels();
         } else if (unattributed > 0) {
             stop = unattributed + " model call(s) with no acting user during " + c.id();
+        } else if (refusedInARow >= REFUSED_LIMIT) {
+            stop = "the provider refuses every call (" + REFUSED_LIMIT + " cases in a row, last: " + error + ")";
         }
 
         Object output = result == null ? null : result.output();

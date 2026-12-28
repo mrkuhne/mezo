@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -73,13 +73,24 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > **2026-12-27 — The per-function instruction map (`mezo-r36n9.534`).** `CompanionProperties.Llm.Tier` gains
 > `featureStyles` (`mezo.companion.llm.<provider>.feature-styles."[feature/operation]"`), next to `chatStyle` and
 > `plannerStyle` but keyed by the AI function. `LlmModelRouter.featureStyleFor(provider)` reads the ambient
-> `LlmCallContext`: `feature/operation` first, then `feature`, else nothing; a blank value counts as unset. No entry
-> ships for any provider, so every request is byte for byte what it was; the map is filled for Claude only, per
-> measured function. The shared adapter (`SpringAiCompanionLlm.withAdditions`) appends the block once per call,
+> `LlmCallContext`: `feature/operation` first, then `feature`, else nothing; a blank value counts as unset. OpenAI and
+> Gemini have no entry, so their requests are byte for byte what they were; Claude has 53 (next note). The shared adapter (`SpringAiCompanionLlm.withAdditions`) appends the block once per call,
 > before the output-language directive and on the turn context when there is one, so the system head is unchanged;
 > it covers plain, turn-context, streamed, tool-round, smart-tier and vision calls, never transcription.
 > Tests `LlmModelRouterTest`, `CompanionPropertiesChatStyleTest`, `CompanionPropertiesIT`,
 > `SpringAiCompanionLlmFeatureStyleTest`.
+
+> **2026-12-28 — Claude measured and tuned function by function (`mezo-r36n9.534`, decision #331).** Every AI function
+> that could be measured was run on invented cases in its production Claude setup and scored for facts, 1 to 5. The
+> `claude` block of `application.yml` now carries 53 `feature-styles` entries, each kept because it beat the
+> untouched prompt side by side on the tuning half (five were reworded after the review and only the final run saw that
+> wording). Three day texts also run on effort `high` (`boop_brief/verdicts`,
+> `meal_coach/verdict`, `day_review/narrate`), and `meal_coach` has a 75 s request timeout. The models did not change.
+> With `high` the day review takes a median 17.7 s and up to 32 s (it was 7.8 / 10.6 s): the phone gives up at 20 s,
+> keeps what it had, and asks again on the next visit, when the stored text is ready. The numbers, the functions still
+> below 4.9 and the ones that could not be measured:
+> [full-measure](../superpowers/research/claude-compare/full-measure/README.md). Edit an entry only with a new
+> measurement; `CompanionPropertiesIT` pins the set of keys.
 
 > **2026-12-18 — Provider-specific chat rules; Claude tuned for the deep chat (`mezo-r36n9.503`).** `CompanionProperties.Llm.Tier` gains `chatStyle` and `plannerStyle` (`mezo.companion.llm.<provider>.chat-style` / `planner-style`, both optional; `@ConstructorBinding` on the canonical constructor because a shorter convenience constructor sits next to it). `Llm.chatStyle()` / `Llm.plannerStyle()` return the answering provider's block or `""`; `ChatService.stableSystemPrompt` appends the first to the voice (before the memory-fence rule, inside `PromptPersona.render`, so `{{NÉV}}` works), `TurnPlanner.planConversation` appends the second after the planner's own rules. A provider without the keys sends a byte-identical prompt. **Shipped for Claude only:** a style block scoped to questions about the user's own data (requested number first, no unasked numbers, no cause stated as fact, N closed days, Hungarian wording), a planner block (`days` counts today → ask N+1; advice needs `get_weight_trend`), and `feature-models["companion_chat/conversation_plan"] = claude-haiku-5-5` (the 21k-token planner prompt cost $0.028–0.056 a question on Sonnet, $0.002 on Haiku). The answer stays on Sonnet with effort `high` (`medium`/`low` lost facts). Measured on the 20 deep chat questions: judge facts 2.55 → 4.15/4.55 (Terra 4.20 in the same batch), 11 → 4/2 answers with facts = 1, $0.053 → $0.019 a question, median 12.6 s. Eval: `EvalArm` reads `-Dmezo.eval.variant` and `-Dmezo.eval.overrides-file`. Tests `CompanionPropertiesChatStyleTest`, `CompanionPropertiesIT.testLlmConfig_shouldGiveOnlyClaudeItsOwnChatRules_whenContextStarts`. Research: [`chat-deep-tuning`](../superpowers/research/claude-compare/chat-deep-tuning/README.md).
 
@@ -461,6 +472,12 @@ The sections below describe its current behavior and the supporting components.
   features against the model's own captured input, and a report adds cost per call and latency. One command:
   `scripts/eval/model-compare.sh [--dry] [--cap USD]`; results and method in
   [ai-modell-osszevetes](../superpowers/research/ai-modell-osszevetes/README.md).
+  **Full measurement of every AI function on Claude** (mezo-r36n9.534, 2026-12-28): area classes in
+  `feature/companion/eval/area/` run the invented cases of `src/test/resources/eval/full-measure/cases/*.json` through
+  the production services on the production arm (`EvalProductionArm`); each case belongs to the tuning or the held-back
+  half. `scripts/eval/full-measure.sh run | judge | report | ledger`; a ledger caps the spend per phase; the judge runs
+  on the owner's subscription. Results and method:
+  [full-measure](../superpowers/research/claude-compare/full-measure/README.md).
   **Atlas memory eval** (mezo-r36n9.485.1, 2026-12-14): `AtlasMemoryScenarioEvalIT` (`memory/eval/atlas/`, free,
   `companion-fake`) replays 33 dated HU/EN scenarios (264 probes since 1.4 added `injection-spoof-*`: update, temporal, correction, forget, quoted
   forget, relearn, injection, third-party, Boop's own claims, isolation, sensitive, long history) through the real
@@ -7129,7 +7146,7 @@ The Ref column describes UI/audit references, whose limits do not limit source-r
   appended. Ships for `claude` only (see the 2026-12-18 note).
 - `mezo.companion.llm.<provider>.feature-styles` = unset (`Map<String, String>`, mezo-r36n9.534) — extra instructions
   for ONE AI function, keyed `feature/operation` or `feature` (bracket-quote the key in YAML); the operation key wins.
-  No entry ships.
+  `claude` ships 53 entries (see the 2026-12-28 note), the other providers none.
 - `mezo.companion.llm.<provider>.reasoning-effort.features` = unset (`Map<String, String>`, mezo-r36n9.225) —
   `LlmCallContext.feature()` → effort, or `feature/operation` → effort, which wins over the bare feature
   (mezo-r36n9.486); wins over the tier value, blank/unmatched falls back to it, tool calls still

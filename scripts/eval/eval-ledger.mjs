@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const SHARES_USD = { SMOKE: 3, MEASURE: 18, REMEASURE: 9, TUNE: 22, CONFIRM: 14, RESERVE: 4 };
+export const SHARES_USD = { SMOKE: 3, MEASURE: 15, REMEASURE: 9, TUNE: 25, CONFIRM: 17, RESERVE: 1 };
 export const CLAUDE_LIMIT_USD = 70;
 export const OPENAI_LIMIT_USD = 3;
 

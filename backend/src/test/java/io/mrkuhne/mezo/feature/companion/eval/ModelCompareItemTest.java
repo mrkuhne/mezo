@@ -62,7 +62,7 @@ class ModelCompareItemTest {
         ModelCall other = new ModelCall("companion_chat", "title", "claude-haiku-5-5", "s", "", "u", "Cím", "SUCCESS",
             "CHAT", 100);
         ModelCompareItem item = ModelCompareItem.measured("PC", "claude-sonnet-5-5", CASE, "{}", "Jó reggelt.", null,
-            40, new java.math.BigDecimal("0.20"), 4, null, java.util.Map.of(), null, null,
+            40, new java.math.BigDecimal("0.20"), 4, null, java.util.Map.of("config", "8962158a04b2"), null, null,
             List.of(answer, first, second, other));
 
         List<ModelCompareItem> stages = ModelCompareItem.stagesOf(
@@ -74,6 +74,8 @@ class ModelCompareItemTest {
         assertThat(stages.get(0).modelCalls()).containsExactly(first);
         assertThat(stages.get(0).half()).isEqualTo(EvalCase.HELD);
         assertThat(stages.get(0).costUsd()).as("the money stays on the case's own item").isNull();
+        assertThat(stages.get(0).check()).as("a step was measured with its case's settings")
+            .containsEntry("config", "8962158a04b2").containsEntry("stageOf", CASE.feature());
         assertThat(stages.get(1).error()).isEqualTo("call ERROR");
         assertThat(stages.get(1).empty()).isFalse();
         assertThat(ModelCompareItem.stagesOf(java.util.Set.of(), CASE, item)).isEmpty();
