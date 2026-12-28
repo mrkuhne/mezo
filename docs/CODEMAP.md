@@ -596,7 +596,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 408 IT + 225 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 410 IT + 225 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasMemoryGuardsIT`,
     `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -696,19 +696,20 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `PersonGraphEdgeAdapterIT`, `PersonalBaselineContextIT`, `PersonalContextAssemblerIT`,
     `PersonalContextConversationIT`, `PersonalRecordIT`, `PersonalRecordLimitsIT`, `PoorRestednessRuleIT`,
     `PostTurnActorIT`, `ProfileAssemblerIT`, `ProfileAssemblerJobIT`, `ProfileAssemblerJobSwitchOffIT`,
-    `ProfileAssemblerWindowHeaderIT`, `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`,
-    `ProfilePropertiesIT`, `ProfileSourceFindersIT`, `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`,
-    `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`, `QuarterlyReviewJobIT`,
-    `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`, `QuarterlyReviewMemoryDisabledIT`,
-    `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`, `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`,
-    `QuickNoticePushOffIT`, `QuickNoticeServiceIT`, `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`,
-    `ReflectionJobStepIsolationIT`, `ReflectionJobSwitchOffIT`, `ReflectionMemoryGatewayIT`,
-    `ReflectionReplyServiceIT`, `RememberFailedBlockIT`, `SeasonToolsRenderIT`, `SensitivityGateOffIT`,
-    `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`, `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`,
-    `StreamActorAttributionIT`, `TextSignalCatchUpIT`, `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`,
-    `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`, `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`,
-    `TrainingNoteMentionSweepIT`, `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`,
-    `TurnPipelineIT`, `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
+    `ProfileAssemblerMemoryDisabledIT`, `ProfileAssemblerMemoryIT`, `ProfileAssemblerWindowHeaderIT`,
+    `ProfilePromptAssemblerFailureIT`, `ProfilePromptAssemblerIT`, `ProfilePropertiesIT`, `ProfileSourceFindersIT`,
+    `PromptCacheWireIT`, `ProtocolLapseRuleSwitchOffIT`, `ProvenanceRetentionJobIT`, `QuarterlyPropertiesIT`,
+    `QuarterlyReviewJobIT`, `QuarterlyReviewJobProfileSwitchOffIT`, `QuarterlyReviewJobSwitchOffIT`,
+    `QuarterlyReviewMemoryDisabledIT`, `QuarterlyReviewMemoryIT`, `QuarterlyReviewPayloadIT`,
+    `QuarterlyReviewServiceIT`, `QuickNoticeBudgetOffIT`, `QuickNoticePushOffIT`, `QuickNoticeServiceIT`,
+    `RecallScopeIT`, `ReflectionDigestServiceIT`, `ReflectionJobIT`, `ReflectionJobStepIsolationIT`,
+    `ReflectionJobSwitchOffIT`, `ReflectionMemoryGatewayIT`, `ReflectionReplyServiceIT`, `RememberFailedBlockIT`,
+    `SeasonToolsRenderIT`, `SensitivityGateOffIT`, `SensitivityGateSurfacesIT`, `SingleStoreForgetIT`,
+    `SingleStoreMemoryWriterIT`, `SleepLogDetailRenderIT`, `StreamActorAttributionIT`, `TextSignalCatchUpIT`,
+    `TextSignalListenerIT`, `TextSignalListenerSwitchOffIT`, `TextSignalNameNormalizationIT`, `TextSignalSeriesIT`,
+    `ToneJudgeEvalIT`, `ToolCatalogueIT`, `ToolSelectionEvalIT`, `TrainingNoteMentionSweepIT`,
+    `TurnEmbeddingListenerIT`, `TurnEmbeddingSwitchOffIT`, `TurnMemoryServiceIT`, `TurnPipelineIT`,
+    `TurnVerdictCheckIT`, `UserModelIT`, `UserModelOffIT`, `UserModelTurnIT`
   - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BiometricProfilePopulator`,
     `CalendarEventPopulator`, `CharacterReplyPopulator`, `CheckInPopulator`, `CompanionMessagePopulator`,
     `CompanionPreferencesPopulator`, `DailyMetricPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,
