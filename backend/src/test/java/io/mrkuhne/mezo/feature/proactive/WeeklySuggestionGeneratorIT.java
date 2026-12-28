@@ -10,6 +10,8 @@ import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.support.populator.WeeklySuggestionPopulator;
+import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
@@ -46,6 +48,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private KnowledgeFactPopulator knowledgeFactPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private WeightLogPopulator weightLogPopulator;
 
     @Test
     void testGather_shouldComposePriorWeekSummariesFactsAndSnapshot_whenDataExists() {
@@ -62,9 +65,28 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
                 .contains("Laktózérzékeny")
                 .contains("A LEZÁRT HÉT: " + WEEK_START.minusDays(7) + " (hétfő) – " + WEEK_START.minusDays(1)
                         + " (vasárnap), időrendben:")
-                .contains("A HÉT ÖSSZESÍTVE", "gym-edzés: 0; futás: 0", "alvás: nincs adat", "étkezés: nincs beírt nap")
+                .contains("A HÉT ÖSSZESÍTVE", "edzés: egy sincs beírva",
+                        "súly: a héten nincs mérés", "alvás: nincs adat", "étkezés: nincs beírt nap")
                 .contains("[Profil]", "[Cél]")
                 .doesNotContain("AKTUÁLIS ÁLLAPOT", "[Mai üzemanyag]", "[Regeneráció]", "Ma (terv)");
+    }
+
+    @Test
+    void testGather_shouldGiveTheWeeksOwnWeighIns() {
+        UUID one = userPopulator.createUser("ws-weight-1@test.local").getId();
+        dailySummaryPopulator.summary(one, WEEK_START.minusDays(2), "Szombati úszás.");
+        weightLogPopulator.createWeightLog(one, WEEK_START.minusDays(20), new BigDecimal("80.0"));
+        weightLogPopulator.createWeightLog(one, WEEK_START.minusDays(2), new BigDecimal("76.8"));
+        weightLogPopulator.createWeightLog(one, WEEK_START, new BigDecimal("77.7"));
+        UUID two = userPopulator.createUser("ws-weight-2@test.local").getId();
+        dailySummaryPopulator.summary(two, WEEK_START.minusDays(2), "Szombati úszás.");
+        weightLogPopulator.createWeightLog(two, WEEK_START.minusDays(7), new BigDecimal("76.5"));
+        weightLogPopulator.createWeightLog(two, WEEK_START.minusDays(1), new BigDecimal("76.8"));
+
+        assertThat(generator.gather(one, WEEK_START))
+                .contains("- súly: a héten egy mérés, 76,8 kg (a hét változása ebből nem derül ki)");
+        assertThat(generator.gather(two, WEEK_START))
+                .contains("- súly: a hét első mérése 76,5 kg, az utolsó 76,8 kg (2 mérés)");
     }
 
     @Test

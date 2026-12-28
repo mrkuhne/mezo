@@ -1448,8 +1448,10 @@ mezo:
             A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
             dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
             (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben
-            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. Ha a héten
-            betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
+            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. A [Profil] heti
+            súlyüteme az összes eddigi mérés átlaga, nem a lezárt hété. Ami nincs beírva, az nincs beírva: ne írd,
+            hogy nem történt meg. Rossz alvás vagy gyenge hét okát csak akkor nevezd meg, ha a hét egyik sora
+            kimondja. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
             hétre.
           "[proactive_weekly_review/generate]": >-
             A napi pontszám változását úgy magyarázd, hogy a szögletes zárójel részeit a két nap között összeveted, és

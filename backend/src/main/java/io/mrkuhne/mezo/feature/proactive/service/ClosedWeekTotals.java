@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 import io.mrkuhne.mezo.api.dto.FuelDayResponse;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
+import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.companion.tools.TrainTools;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
@@ -33,6 +34,7 @@ class ClosedWeekTotals {
     private final SportSessionRepository sports;
     private final RunSessionLogRepository runs;
     private final SleepLogRepository sleeps;
+    private final WeightLogRepository weights;
     private final FuelDayService fuel;
 
     String render(UUID userId, LocalDate from, LocalDate to) {
@@ -40,10 +42,12 @@ class ClosedWeekTotals {
         long sportRuns = sport.stream().filter(s -> TrainTools.SPORT_RUNNING.equals(s.getSport())).count();
         long runCount = sportRuns
                 + runs.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to).size();
-        var text = new StringBuilder("A HÉT ÖSSZESÍTVE (csak a beírt adatokból):\n- gym-edzés: ")
-                .append(workouts.findDoneInstancesBetween(userId, from, to).size())
-                .append("; futás: ").append(runCount)
-                .append("; egyéb sport: ").append(sport.size() - sportRuns).append(" alkalom\n");
+        int gym = workouts.findDoneInstancesBetween(userId, from, to).size();
+        long otherSport = sport.size() - sportRuns;
+        var text = new StringBuilder("A HÉT ÖSSZESÍTVE (csak a beírt adatokból):\n");
+        text.append(gym + runCount + otherSport == 0 ? "- edzés: egy sincs beírva\n"
+                : "- gym-edzés: " + gym + "; futás: " + runCount + "; egyéb sport: " + otherSport + " alkalom\n");
+        text.append(weight(userId, from, to));
         List<BigDecimal> hours = sleeps.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to)
                 .stream().map(SleepLogEntity::getDurationH).filter(Objects::nonNull).toList();
         text.append("- alvás: ").append(hours.isEmpty() ? "nincs adat"
@@ -69,6 +73,20 @@ class ClosedWeekTotals {
                 .append(" g (cél ")
                 .append(ToolText.num(average(days.stream().map(d -> d.getTargets().getP()).toList(), 0)))
                 .append(" g)\n").toString();
+    }
+
+    /** The week's own weigh-ins: without them the all-time weekly pace is read as what this week did. */
+    private String weight(UUID userId, LocalDate from, LocalDate to) {
+        var measured = weights.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, from)
+                .stream().filter(w -> !w.getDate().isAfter(to)).toList();
+        if (measured.isEmpty()) {
+            return "- súly: a héten nincs mérés\n";
+        }
+        String last = ToolText.huWeight(measured.getFirst().getWeightKg()) + " kg";
+        return measured.size() == 1
+                ? "- súly: a héten egy mérés, " + last + " (a hét változása ebből nem derül ki)\n"
+                : "- súly: a hét első mérése " + ToolText.huWeight(measured.getLast().getWeightKg()) + " kg, az utolsó "
+                        + last + " (" + measured.size() + " mérés)\n";
     }
 
     private static BigDecimal average(List<BigDecimal> values, int decimals) {
