@@ -1397,18 +1397,17 @@ mezo:
             edzésen három szett evezés elég, két ismétléssel a tartalékban.”
           "[proactive_feed/advice]": >-
             Ez a kártya egyetlen tanácsot tesz személyessé: a teendő pontosan az, ami a JAVASLATOK között áll, te azt
-            mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó
-            sorban szó szerint látszik. Például a „sétálj ebéd után” javaslatnál ennyi: „a mai nyugodt napba ez
-            befér”. Két rövid bekezdés elég. A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az
-            utolsó „}”: az alkalmazás csak ezt tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
+            mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó sorban
+            szó szerint látszik. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Két rövid bekezdés elég. A
+            válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
           "[proactive_feed/evening]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni. A nap fő eseményét nevezd meg a saját nevén és hosszával (például „65 perces futás”),
-            utána egy dolgot kérdezz vagy javasolj; két-három rövid bekezdés elég. A korábbi napokból legfeljebb két
-            értéket idézz, mindegyiket a saját dátuma napjával. Az időszak neve „az elmúlt hét nap”; hogy valami a hét
-            elején, reggel vagy este volt, azt csak akkor írd, ha a sor kimondja. Okot ne állíts és ne is zárj ki:
-            „fáradtnak jelölted magad, mi vette ki ma az erőt?”. Az étkezések naplózásáról legfeljebb fél mondat
-            szóljon.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni. A nap fő eseményét nevezd meg a saját nevén és hosszával, utána egy dolgot kérdezz vagy javasolj;
+            két-három rövid bekezdés elég. A korábbi napokból legfeljebb két értéket idézz, mindegyiket a saját dátuma
+            napjával. Az időszak neve „az elmúlt hét nap”; hogy valami a hét elején, reggel vagy este volt, azt csak
+            akkor írd, ha a sor kimondja. Okot ne állíts és ne is zárj ki, hanem kérdezz. Az étkezések naplózásáról
+            legfeljebb fél mondat szóljon.
           "[proactive_feed/hydration]": >-
             A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
             tudja beolvasni. Egyetlen rövid bekezdés, két-három mondat: mennyi víz van eddig beírva a célból, és egy
@@ -1416,22 +1415,19 @@ mezo:
             Kávé, étkezés vagy edzés csak akkor történt meg, ha ma be van írva; a szokás és a terv csak szokás és
             terv. Azt, hogy a szervezetnek mitől kell több vagy kevesebb víz, ne magyarázd.
           "[proactive_feed/midday]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni. Az első mondat arról szóljon, ami ma már történt: ha ma fájdalmat vagy panaszt írt,
-            arról, különben a mai étkezésről vagy mozgásról. Utána egy dolgot tegyél hozzá, ami a délutánjában segít,
-            és itt meg is állhatsz: két rövid bekezdés elég. A múltból legfeljebb egy számot idézz, a konkrét értékkel
-            („7,7 óra”), a „fölött”, „alatt”, „egymás után” fordulat helyett. Ami ma már be van írva (például az
-            ebéd), azt ne javasold újra. Mielőtt holnapról vagy egy napnévről írsz, nézd meg a mai dátum napját. Okot
-            ne állíts, hanem kérdezz.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni. Az első mondat arról szóljon, ami ma már történt: ha ma fájdalmat vagy panaszt írt, arról,
+            különben a mai étkezésről vagy mozgásról. Utána egy dolgot tegyél hozzá, ami a délutánjában segít, és itt
+            meg is állhatsz: két rövid bekezdés elég. A múltból legfeljebb egy számot idézz, a konkrét értékkel, a
+            „fölött”, „alatt”, „egymás után” fordulat helyett. Ami ma már be van írva (például az ebéd), azt ne javasold
+            újra. Okot ne állíts, hanem kérdezz.
           "[proactive_feed/morning]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt
-            idézz, egyenként, a sor dátumával és saját értékével, például „április 12-én 6,9 órát aludtál”. Több napot
-            közösen ne jellemezz: tartomány („X és Y között”), „végig”, „a többi”, „a leghosszabb” és „már a harmadik”
-            ne szerepeljen, mert ezekbe könnyen becsúszik egy kivétel. A tegnapnál régebbi napot dátummal nevezd meg,
-            napnév nélkül. Ami nincs naplózva, az számodra ismeretlen: „tegnapról nincs bejegyzés”. A „naptár nélkül”
-            azt jelenti, hogy a naptárat nem látod, ezért a naptárról ne írj. A mai állapot okaként csak azt nevezd
-            meg, ami a kapacitás sorában zárójelben áll.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt idézz,
+            egyenként, a sor dátumával és saját értékével. Több napot közösen ne jellemezz: tartomány („X és Y között”),
+            „végig”, „a többi”, „a leghosszabb” és „már a harmadik” ne szerepeljen, mert ezekbe könnyen becsúszik egy
+            kivétel. A napot úgy nevezd meg, ahogy a sorban áll: „tegnap”, napnév vagy dátum. Ami nincs naplózva, az
+            számodra ismeretlen. A mai állapot okaként csak azt nevezd meg, ami a kapacitás sorában zárójelben áll.
           "[proactive_feed/people]": >-
             Annyit mondj a hétről, amennyit a sorok mutatnak: ki hányszor került elő, és egy kérdés róla. A
             módszertani fenntartásokat tartsd meg magadnak. Például: „Vilma háromszor került szóba. Mi volt vele a
@@ -1439,22 +1435,19 @@ mezo:
             karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja beolvasni, minden elé írt gondolatmenet miatt a
             kártya elvész.
           "[proactive_feed/sleep]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt
-            idézz, egyenként, a sor dátumával és saját értékével, például „április 12-én 6,9 órát aludtál”. Több napot
-            közösen ne jellemezz: tartomány („X és Y között”), „végig”, „a többi”, „a leghosszabb” és „már a harmadik”
-            ne szerepeljen, mert ezekbe könnyen becsúszik egy kivétel. A tegnapnál régebbi napot dátummal nevezd meg,
-            napnév nélkül. Két rövid bekezdés elég: az elsőben a friss éjszaka a konkrét értékeivel, a másodikban egy
-            dolog, ami ma segít. Mielőtt két éjszakát összehasonlítasz, tedd egymás mellé a két számot, és csak azt
-            írd le, amelyik tényleg nagyobb. Ami nincs naplózva, az ismeretlen: a mai üres étkezésnapló a kamráról
-            semmit nem mond.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. A korábbi napokból legfeljebb kettőt idézz,
+            egyenként, a sor dátumával és saját értékével. Több napot közösen ne jellemezz: tartomány („X és Y között”),
+            „végig”, „a többi”, „a leghosszabb” és „már a harmadik” ne szerepeljen, mert ezekbe könnyen becsúszik egy
+            kivétel. A napot úgy nevezd meg, ahogy a sorban áll. Két rövid bekezdés elég: az elsőben a friss éjszaka a
+            konkrét értékeivel, a másodikban egy dolog, ami ma segít. Éjszakákat csak az „Összevetés” sor alapján
+            hasonlíts össze. Ami nincs naplózva, az ismeretlen: a mai üres étkezésnapló a kamráról semmit nem mond.
           "[proactive_feed/weight]": >-
-            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt
-            tudja beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. Ez akkor is így van, ha a friss mérés
-            meglepő: a kételyt a body egy mondatában mondd el, például „ez nagy ugrás egy nap alatt, mérd meg holnap
-            is”. Súlyból legfeljebb három számot írj: a mai mérést, az előzőt és a simított értéket, pontosan úgy,
-            ahogy a sorban állnak, kerekítés és önjavítás nélkül. A korábbi hetekről szám nélkül, egy hétköznapi
-            félmondatot mondj, például „hetek óta lassan lefelé tart”.
+            A válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
+            beolvasni, minden elé írt gondolatmenet miatt a kártya elvész. Ez akkor is így van, ha a friss mérés
+            meglepő: a kételyt a body egy mondatában mondd el. Súlyból legfeljebb három számot írj: a mai mérést, az
+            előzőt és a simított értéket, pontosan úgy, ahogy a sorban állnak, kerekítés és önjavítás nélkül. A korábbi
+            hetekről szám nélkül, egy hétköznapi félmondatot mondj.
           "[proactive_memoir/generate]": >-
             Az adatok napra pontosak, a napon belüli időt és sorrendet nem tartalmazzák, ezért a történet a napok
             sorrendjében halad: egy napon belül egymás mellé teszed a mozzanatokat. Napszakot akkor írj, ha a szöveg
@@ -1474,14 +1467,12 @@ mezo:
             szavait hagyd ki; helyesen: „ezen a héten”. A mai napra vonatkozó jelzésből (laza nap, pihenőnap) a hétre
             ne következtess.
           "[proactive_weekly/generate]": >-
-            A múlt hétről szóló számokat és állításokat az ELŐZŐ HÉT NAPJAI sorokból vedd, mert az a lezárt hét; a
-            pillanatkép a mai napot írja le. A check-in értékéhez azt a napot mondd, amelyiken készült: ha nem a mai,
-            akkor nem „ma”. Mielőtt dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott
-            áll; napszakot vagy szokást (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata
-            tartalmazza. Amit ő régebben mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap
-            még nem minta. Ha a héten betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan
-            két vagy három javaslatot, a hétre. Például: „A múlt heti sorokban két úszás szerepel, a héten tartsd meg
-            ugyanezt a kettőt.”
+            A múlt hétről szóló számokat és állításokat A LEZÁRT HÉT soraiból és az összesítésből vedd. Mielőtt
+            dátumokat sorolsz fel, nézd meg mindegyik sorát, és csak azt írd róla, ami ott áll; napszakot vagy szokást
+            (reggel, este, nassolás) csak akkor, ha a sor vagy a felhasználó saját mondata tartalmazza. Amit ő régebben
+            mondott magáról, azt így vezesd be: „ahogy mondtad”, az ő szavával. Két nap még nem minta. Ha a héten
+            betegséget vagy fájdalmat írt, az első javaslat ahhoz igazodjon. Adj pontosan két vagy három javaslatot, a
+            hétre.
           "[proactive_weekly_review/generate]": >-
             A napi pontszám változását úgy magyarázd, hogy a szögletes zárójel részeit a két nap között összeveted, és
             azt a részt nevezed meg, amelyik tényleg elmozdult; a „–” azt jelenti, hogy aznap az a rész nem kapott
