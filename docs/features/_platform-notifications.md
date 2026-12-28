@@ -13,7 +13,7 @@ related: [proactive, today, ritual, me, fuel, insights, journal, companion, _pla
 
 # Push Notifications Platform — Feature Documentation
 
-> **2026-12-28 — A forget reaches the bell (`mezo-r36n9.485.33`, Atlas 5.3).** The stored messages quote what they announce, so with `mezo.companion.atlas.forget-v2` on, `ForgetService` calls `AppNotificationForgetter` in its own transaction: the messages about the forgotten rows (by `ref_id`) and those whose quotation is the forgotten text (the `fact_text` veto key; a body cut at 300 characters counts by its beginning) are hard-deleted. It has no switch of its own: a switched-off feed still holds its old rows. Tests: `ForgetV2IT`.
+> **2026-12-28 — A forget reaches the bell (`mezo-r36n9.485.33`, Atlas 5.3).** The stored messages quote what they announce, so with `mezo.companion.atlas.forget-v2` on, `ForgetService` calls `AppNotificationForgetter` in its own transaction: the messages about the forgotten rows (by `ref_id`) and those whose quotation is the forgotten text (the `fact_text` veto key; a body cut at 300 characters counts by its beginning, when at least 12 characters of the quotation are left) are hard-deleted. It has no switch of its own: a switched-off feed still holds its old rows. Tests: `ForgetV2IT`.
 
 > **2026-12-08 — Meal-ready push only to Boop (`mezo-r36n9.303`, review).** `MealDraftReadyPushAdapter` skips registered devices whose `bundle_id` is not `io.mrkuhne.boop`, so the RPG app's tokens never receive a meal push (the topic is the device's own bundle id).
 

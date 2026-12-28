@@ -15,6 +15,8 @@ key_files:
 related: [companion, proactive, insights, me, _platform-api-backend]
 ---
 
+> **2026-12-28 — Atlas 5.3 in the council (`mezo-r36n9.485.26`, `.28`).** With `trust-fence` on, a record page the council reads is fenced as data and stays one JSON object (`MemoryFence.wrapJson`), so `CharacterCouncilEvidenceTools.successfulToolNames` still counts it. `CharacterReplyService.flat` and `MemorySourceRepairQuery.flat` normalise whitespace the same way, so the nightly repair does not rewrite an unchanged reply.
+
 > **2026-12-28 — clearer input for the council, the team chat and the Szakértők (`mezo-r36n9.573`, no schema or API change).**
 > - **Judges see the source lines:** `KonziliumProposalRound.Result` carries the lines each expert was given, and `KonziliumVerdictRound` appends them (bounded: 12 lines per expert, 900 chars a line, 9000 in all; claim ids stripped) for the Szkeptikus and the chair, plus a hint of which record sources carry the topic. On Claude the self-audit wording is added only when a self-audit proposal is in the round; the other providers keep the measured wording and get no source hint. Also, a missing source or failed read is said not to refute the observation.
 > - **Direction is checked:** a `DOWN` proposal that does not lower (or `UP` that does not raise) the current confidence is dropped; a chair number moving the wrong way is ignored, so the lifecycle's own step applies. The chair's reason is shown unless it is a bare agreement.

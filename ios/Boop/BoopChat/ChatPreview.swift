@@ -86,7 +86,9 @@ enum ChatPreview {
             messages: { id in
                 if open == "chatCards" { return id == today.id ? ChatCardPreview.messages : [] }
                 guard answered, id == today.id else { return [] }
-                return [ChatMessage(id: "p-q1", mine: true, text: question), answer]
+                var shown = answer
+                if open == "chatLearnFail" { shown.followUps = [] } // at the largest text the pills cover the notes
+                return [ChatMessage(id: "p-q1", mine: true, text: question), shown]
             },
             send: { _, _, _ in answer },
             turnMemory: { _, _ in
