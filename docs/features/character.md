@@ -20,7 +20,7 @@ related: [companion, proactive, insights, me, _platform-api-backend]
 > - **Direction is checked:** a `DOWN` proposal that does not lower (or `UP` that does not raise) the current confidence is dropped; a chair number moving the wrong way is ignored, so the lifecycle's own step applies. The chair's reason is shown unless it is a bare agreement.
 > - **Reads:** the council gets compact record pages (`CharacterCouncilEvidenceTools` sets `compactRecords`), and a read refused over budget is recorded so the integrator sees it never ran.
 > - **Team chat:** a `RESOLVE` line is voiced from `FlagTraceCopy.voiceText` (whole counts, named window; the template the user reads stays `clearText`), an opening with a guest gets no `tudás` block, and `EditionVoiceGuard` does not count a trailing emoji as a sentence.
-> - **Szakértők:** a nightly prediction question must end with „tegnap?". Model JSON is read through `ModelJson`.
+> - **Szakértők:** the daily question of a proposed experiment must be a question that says „tegnap” (front or end; „tegnapelőtt” does not count), or the offer is dropped. Model JSON is read through `ModelJson`.
 
 > **2026-12-23 — Atlas 4.2 sensitivity gate (`mezo-r36n9.485.13`, switch `sensitivity-gate`, off).** With it on, `CharacterPromptAssembler` renders only the claims whose area the conversation opened: the always-allowed part stays in the cached half, the opened part joins the turn's half; the councils' and team chat's own messages never carry relationship or special claims. The claims themselves, their evidence and the dossier page are untouched. Rule: [`MEMORY_SECURITY_AND_PRIVACY.md`](../atlas-memory/MEMORY_SECURITY_AND_PRIVACY.md) §Sensitive memories.
 
