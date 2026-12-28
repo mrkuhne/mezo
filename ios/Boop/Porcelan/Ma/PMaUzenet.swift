@@ -125,7 +125,7 @@ struct PMaUzenetSheet: View {
         Button { part = p } label: {
             Text(p.word).font(.system(.subheadline, design: .rounded).weight(.semibold))
                 .foregroundStyle(on ? PCHue.recovery.text : PC.ink2).lineLimit(1).minimumScaleFactor(0.75)
-                .frame(maxWidth: .infinity, minHeight: 40)
+                .frame(maxWidth: .infinity, minHeight: 44)
                 .background { if on { PCPressed(radius: 20, tint: .recovery) } }
                 .contentShape(Capsule())
         }

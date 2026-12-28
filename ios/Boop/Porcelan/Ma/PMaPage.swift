@@ -433,7 +433,8 @@ struct PMaPage: View {
         let next = pastDay == nil
             ? maNextEntry(dayTimeline(brief), now: maClock(BoopClock.now()), moment: moment, dayClosed: closed) : nil
         return PMaAtlasCard(part: message?.part ?? .morning, headline: head, sentence: sentence,
-                            spoken: "\(whose). \(head). \(sentence.isEmpty ? "" : sentence + " ")\(maClock(brief.generatedAt))",
+                            // the time belongs to the brief's own sentence; a message says its part of the day instead
+                            spoken: "\(whose). \(message.map { $0.part.word + ". " } ?? "")\(head). \(sentence)\(message == nil ? " " + maClock(brief.generatedAt) : "")",
                             hasYesterday: review != nil,
                             onToday: { messageOpen = true }, onYesterday: { yesterdayOpen = review },
                             next: next, nextAction: next.flatMap { PMaNextAction.of($0, dayClosed: closed, moment: moment) },
