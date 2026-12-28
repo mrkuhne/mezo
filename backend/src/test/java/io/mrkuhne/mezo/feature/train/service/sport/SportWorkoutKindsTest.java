@@ -62,6 +62,16 @@ class SportWorkoutKindsTest {
     }
 
     @Test
+    void skiingIsASportOfItsOwnAndSnowboardingIsNot() {
+        // mezo-r36n9.571: a recorded ski day ticks and offers skiing; a snowboard stays „other".
+        assertThat(SportWorkoutKinds.fitsSport("skiing", "skiing")).isTrue();
+        assertThat(SportWorkoutKinds.sportOf("skiing")).isEqualTo("skiing");
+        assertThat(SportWorkoutKinds.fitsSport("snowboarding", "skiing")).isFalse();
+        assertThat(SportWorkoutKinds.sportOf("snowboarding")).isNull();
+        assertThat(SportWorkoutKinds.isWalk("skiing")).isFalse();
+    }
+
+    @Test
     void aWalkIsAKindButNoUnplannedSport() {
         // mezo-r36n9.547: a logged walk pairs with the Health walk; the evening never offers one as a sport.
         assertThat(SportWorkoutKinds.fitsSport("walking", "walking")).isTrue();

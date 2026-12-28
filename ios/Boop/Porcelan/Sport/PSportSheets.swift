@@ -304,7 +304,7 @@ struct PSportDetected: View {
     }
 }
 
-/// „Milyen sport?": the twelve kinds as chips that wrap whole words; the chosen one in the action colour.
+/// „Milyen sport?": the fourteen kinds as chips that wrap whole words; the chosen one in the action colour.
 struct PSportKindPicker: View {
     let selected: SportKind
     /// false = the sheet's own title asks the question; the row then says it only aloud.

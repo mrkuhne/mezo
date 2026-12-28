@@ -32,7 +32,9 @@ public final class SportMuscleTable {
         Map.entry("yoga", Map.of("core", 0.8, "shoulder-front", 0.5, "glute", 0.5, "ham", 0.5, "quad", 0.5,
             "back-lower", 0.4, "triceps-long", 0.3)),
         // mezo-r36n9.547: a walk is easy on the legs — the hike's muscles at a fraction of its weight.
-        Map.entry("walking", Map.of("calf", 0.3, "quad", 0.2, "glute", 0.2, "ham", 0.1)));
+        Map.entry("walking", Map.of("calf", 0.3, "quad", 0.2, "glute", 0.2, "ham", 0.1)),
+        // mezo-r36n9.571: the bent knee holds every turn; the hip and the trunk steady it.
+        Map.entry("skiing", Map.of("quad", 1.0, "glute", 0.8, "core", 0.6, "ham", 0.5, "calf", 0.4)));
 
     private SportMuscleTable() {
     }

@@ -67,7 +67,7 @@ public record OpenAreas(boolean all, boolean health, boolean relationship, Set<S
             "labnap", "labazz", "hatnap", "mellnap", "deadlift", "press$", "presses$", "pullup", "chinup", "pushup",
             "huzodzk", "fekvotamasz", "kitores", "lunge", "plank", "guggolas", "vallbol", "evezes", "rowing", "row$",
             "rows$", "curl", "dips$", "tolodzk", "burpee", "kettlebell", "sulyzo", "crossfit", "spinning", "pilates",
-            "hiit$", "tenisz", "tennis", "futball", "foci", "football", "soccer", "kosarlabd", "basketball", "uszod",
+            "hiit$", "tenisz", "tennis", "siel", "sizni$", "sipaly", "skiing", "futball", "foci", "football", "soccer", "kosarlabd", "basketball", "uszod",
             "pool$", "szauna", "sauna", "massz", "massage", "ibuprof", "aspirin", "aszpirin", "paracetamol", "algopyrin",
             "algoflex", "nurofen", "advil", "tylenol", "antihisztamin", "antihistamin", "melatonin", "magnezium",
             "magnesium", "omega", "creatin", "tablett", "tablet$", "pill$", "pills$", "bogyo", "gyogyszer", "kapszul");

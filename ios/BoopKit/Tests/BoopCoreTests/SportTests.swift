@@ -47,6 +47,15 @@ struct SportWireTests {
         #expect(SportKind(wire: "kitesurf") == .other)
     }
 
+    /// Skiing is the fourteenth kind (mezo-r36n9.571): its own name, its sentence forms, and a chip.
+    @Test func skiingIsASportOfItsOwn() {
+        #expect(SportKind(wire: "skiing") == .skiing && SportKind(wire: "snowboarding") == .other)
+        #expect(SportKind.skiing.name == "Síelés" && SportKind.skiing.inSentence == "síelés")
+        #expect(sportAccusative(.skiing) == "síelést" && sportArticle(SportKind.skiing.inSentence) == "a síelés")
+        #expect(!SportKind.skiing.hasSetsAndShoulder && SportKind.chips.contains(.skiing))
+        #expect(evadSportName("skiing") == "síelés" && evadSportWord("skiing") == "síelés")
+    }
+
     /// Yoga is the twelfth kind (mezo-r36n9.500): its own name, its sentence forms, and a chip before „Egyéb".
     @Test func yogaIsASportOfItsOwn() {
         #expect(SportKind(wire: "yoga") == .yoga && SportKind(wire: "Yoga") == .yoga)

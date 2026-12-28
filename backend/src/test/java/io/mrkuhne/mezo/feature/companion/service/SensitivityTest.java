@@ -67,6 +67,8 @@ class SensitivityTest {
             "Milyen autót vegyek?|false|false", "Recommend a podcast|false|false",
             "Hogy van a feleségem?|false|true", "Mit tudsz Lilláról?|false|true", "What did Lilla say?|false|true",
             "Magányos vagyok|false|true", "Szomorú vagyok|false|true", "Mit vegyek anyámnak?|false|true",
+            "Jó ötlet holnap síelni?|true|false", "Is skiing a good idea tomorrow?|true|false",
+            "Menjek sízni szombaton?|true|false", "Melyik sípálya jó?|true|false", "What size should I buy?|false|false",
             "Pizza vagy hamburger?|true|false", "Mit tegyek a szendvicsbe?|true|false",
             "What should I order tonight?|true|false", "Plan my leg day|true|false", "Jöhet a deadlift?|true|false",
             "Can I do overhead press?|true|false", "Vegyek be ibuprofent?|true|false",

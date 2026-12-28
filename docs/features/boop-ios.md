@@ -2315,12 +2315,16 @@ by `maSections`, the order is the page's own.
 - **When it looks:** `PMaPage.movementKey` — the brief, a finished sync, a return to the app, the switch, `RitmusEnvironment
   .sportTick` (any sport log) and `edzesTick`. Never at launch before the page, during a sync, in kímélő mód or with the
   switch off (Fiók sheet, `mozgas.eszleles`).
-- **Several in a day:** `MovementStore.waiting` holds them all, the earliest first; the card shows one, says how many
-  more follow, and the next one stands there right after an answer. „Visszavonom” brings the last one back to its place.
+- **Several in a day:** `MovementStore.waiting` holds them all, the earliest first; the card shows one (VoiceOver
+  says how many more follow), and the next one stands there right after an answer. „Visszavonom” brings the last one back to its place.
 - **Skiing** arrives as `skiing` / `snowboarding` (`HealthKitReader`, `WorkoutMapper`; the server takes any name), so it is a
-  named sport; it has no `SportKind` of its own yet and is logged as „Egyéb”.
-- **Card** (`PMaMozgasCard`, under the lead card): title, day and clock times („Tegnap, 9:10–10:05”), three pills (length, average pulse, kcal), „Mi volt ez?” and „Nem
-  edzés volt”; the latter leaves with a „Visszavonom” toast. VoiceOver says the times in words.
+  named sport: `skiing` is `SportKind.skiing` („Síelés”, `mezo-r36n9.571`), snowboarding stays „Egyéb”. Skiing has no picture of its
+  own yet and shows the general sport figure.
+- **Card** (`PMaMozgasCard`, under the lead card; owner, 2026-12-28, `mezo-r36n9.571`, #339): the day and clock times in one coloured line
+  („Tegnap, december 27. · 9:10–10:05”), the day as one thin line (`PMaMozgasDayLine`, whole hours at its ends; this
+  movement bright, the others still waiting that day dim), then energy · length · pulse bare in one row, in this order, and one
+  quiet full-width button „Logolom a mozgást”. The corner's x is „Nem mozgás volt” (VoiceOver says it so) and leaves a „Visszavonom”
+  toast. At accessibility sizes the facts stand under each other. VoiceOver says the times in words; the line and the facts are in that label.
 - **Sheet:** `SportLogSheet(detected:)` with the kind preselected, start, length, effort. It sends its own date and time
   through the outbox; the measured kcal is scaled to the length and stays within 1–5000, the length within 600 min (the
   contract's limits: a refused answer would be lost).

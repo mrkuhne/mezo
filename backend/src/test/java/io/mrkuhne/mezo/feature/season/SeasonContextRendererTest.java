@@ -45,6 +45,20 @@ class SeasonContextRendererTest extends AbstractIntegrationTest {
     }
 
     @Test
+    void namesASkiDayInHungarian() {
+        UUID owner = fixture.owner("season-context-ski@test.local");
+        SeasonDraftJson base = SeasonFixture.draft();
+        SeasonDraftJson draft = new SeasonDraftJson(base.title(), base.trajectory(), base.targetWeightKg(),
+            base.ratePctPerWeek(), base.kgPerWeek(), base.startDate(), base.weeks(), base.gymDays(), base.gymTime(),
+            List.of(new SeasonDraftJson.SportSlot(5, "10:00", 240, "skiing")), base.sleepAnchor(),
+            base.allowedRecipeIds(), base.block());
+        seasonService.activate(owner, seasonService.create(owner, draft).getId());
+        em.flush();
+
+        assertThat(renderer.render(owner, LocalDate.now())).contains("síelés").doesNotContain("skiing");
+    }
+
+    @Test
     void containsNovaAndAllowedRule() {
         UUID owner = fixture.owner("season-context-rules@test.local");
         UUID item = pantryItemPopulator.createFood(owner, "Évad teszt csirke", null).getId();

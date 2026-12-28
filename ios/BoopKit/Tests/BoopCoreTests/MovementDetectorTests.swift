@@ -164,7 +164,7 @@ struct MovementDetectorTests {
     @Test func theServersNamesBecomeKinds() {
         for (name, kind) in [("walking", SportKind.walking), ("running", .running), ("cycling", .bike), ("swimming", .swim),
                              ("hiking", .hike), ("soccer", .football), ("football", .football), ("basketball", .basketball),
-                             ("tennis", .tennis), ("volleyball", .volleyball), ("yoga", .yoga), ("hiit", .other), ("other", .other)] {
+                             ("tennis", .tennis), ("volleyball", .volleyball), ("yoga", .yoga), ("skiing", .skiing), ("snowboarding", .other), ("hiit", .other), ("other", .other)] {
             #expect(MovementDetector.kind(ofActivity: name) == kind, "\(name)")
         }
         #expect(MovementDetector.kind(ofActivity: nil) == .other)
@@ -194,8 +194,15 @@ struct MovementDetectorTests {
 
     @Test func theCardSaysTheDayAndTheClock() {
         let m = DetectedMovement(start: at(9, 5), end: at(10, 0), guess: .other)
-        #expect(m.shownWhen(now: now, calendar: cal) == "Ma, 9:05–10:00")
-        #expect(m.shownWhen(now: at(8, 0, day: 28), calendar: cal) == "Tegnap, 9:05–10:00")
+        #expect(m.shownDay(now: now, calendar: cal) == "Ma, december 27." && m.shownClock(calendar: cal) == "9:05–10:00")
+        #expect(m.shownDay(now: at(8, 0, day: 28), calendar: cal) == "Tegnap, december 27.")
+        // an older one left on screen is not called yesterday
+        #expect(m.shownDay(now: at(8, 0, day: 29), calendar: cal) == "December 27.")
+        #expect(m.spokenWhen(now: at(8, 0, day: 29), calendar: cal).hasPrefix("december 27., "))
+        // over midnight it belongs to the day it began on
+        let late = DetectedMovement(start: at(23, 40), end: at(0, 20, day: 28), guess: .other)
+        #expect(late.shownDay(now: at(8, 0, day: 28), calendar: cal) == "Tegnap, december 27.")
+        #expect(late.shownClock(calendar: cal) == "23:40–0:20")
     }
 
     @Test func ageAndRestingPulse() {

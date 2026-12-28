@@ -405,4 +405,20 @@ class SportServiceIT extends AbstractIntegrationTest {
         assertThat(sportSessionRepository.findById(res.getId()).orElseThrow().getSport()).isEqualTo("walking");
         assertThat(res.getKcal()).isEqualTo(netKcal(bmrFor("80.00"), 2.8, 60));
     }
+
+    @Test
+    void testLogSportSession_shouldStoreASkiDayWithItsOwnEstimate_whenSkiing() {
+        // mezo-r36n9.571: the fourteenth kind, with its own MET row.
+        UUID owner = databasePopulator.populateUser("sportski@test.local");
+        seedBody(owner, "80.00");
+
+        SportSessionResponse res = sportService.logSportSession(owner, SportSessionCreateRequest.builder()
+            .sport("skiing").date(LocalDate.parse("2026-12-28")).duration(60)
+            .rpe(new BigDecimal("6")).build());
+        entityManager.flush(); // ck_sport_session_sport must accept the row
+        entityManager.clear();
+
+        assertThat(sportSessionRepository.findById(res.getId()).orElseThrow().getSport()).isEqualTo("skiing");
+        assertThat(res.getKcal()).isEqualTo(netKcal(bmrFor("80.00"), 3.1, 60));
+    }
 }

@@ -31,6 +31,8 @@ related: [dayclose, boop-ios, insights, proactive, today, me, character, _platfo
 > - **Meso review:** `MesoReviewFacts` renders the report and context as labelled Hungarian lines (replacing the raw JSON and the legend); the answer is saved without markdown marks.
 > - **Smaller inputs:** the daily summary calls sleep the previous night's; `FlagTraceCopy.voiceText` words a clear verdict for the model with whole counts and the window; record reads order rows within a day, name exercises and say when a page ends mid-day; the council reads them compact (`mezo.companion.personal-records.compact-page-size` 40); `domain=nutrition` also lists `water_log`.
 
+> **2026-12-28 — Skiing („Síelés”) is a sport kind (`mezo-r36n9.571`).** `BoopDayContext` calls it „Síelés” / „Síverseny”, and a question about skiing opens the health area of the sensitivity gate (`OpenAreas`: `siel`, `sizni`, `sipaly`, `skiing`). See [`train.md`](train.md) top entry.
+
 > **2026-12-27 — Walking („Séta”) is a sport kind (`mezo-r36n9.547`).** `MeWeekService`'s workout count and `MetricSeriesService`'s `TRAINING_RPE` leave out logged walks: a walk is movement, not training. See [`train.md`](train.md) top entry.
 
 > **Claude provider (`mezo-wx6vq`, [ADR 0061](../decisions/0061-central-claude-provider-evaluation.md)).**

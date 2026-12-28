@@ -57,6 +57,18 @@ class WeeklyScheduledActivityServiceIT extends AbstractIntegrationTest {
         assertThat(service.scheduledTrainingDayOfWeeks(user)).isEmpty();
     }
 
+    /** Skiing is training like any sport, unlike a walk; the lift and the queues are in its estimate (mezo-r36n9.571). */
+    @Test
+    void testScheduledWeeklyEat_shouldCountASkiDay_whenItIsPlanned() {
+        UUID user = databasePopulator.populateUser("wsa-ski@test.local");
+        var slot = trainPopulator.createScheduleSlot(user, 5, "10:00", 240, "training");
+        slot.setSport("skiing");
+        sportSlots.saveAndFlush(slot);
+        assertThat(service.scheduledWeeklyEatKcalPerDay(user, REST).doubleValue())
+            .isCloseTo((3.1 - 1) * 80 * 4 / 7.0, within(0.5));
+        assertThat(service.scheduledTrainingDayOfWeeks(user)).hasSize(1);
+    }
+
     @Test
     void testRunWeeklyEat_shouldScaleWithSessions() {
         // Net model, moderate band, rest=80: run MET 9.3 (global-constraints MET table).

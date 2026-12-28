@@ -44,7 +44,7 @@ public enum TrainScene {
         case .hike: "tura"
         case .walking: "seta"
         case .yoga: "joga"
-        case .other: anySport
+        case .skiing, .other: anySport   // no ski picture yet (mezo-r36n9.571): the general sport figure, never another sport's
         }
     }
 

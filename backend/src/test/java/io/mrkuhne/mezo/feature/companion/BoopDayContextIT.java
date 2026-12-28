@@ -213,6 +213,16 @@ class BoopDayContextIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aSkiDayIsCalledByItsName() {
+        UUID user = databasePopulator.populateUser("boop-day-ski@test.local");
+        var event = train.createSportEvent(user, DAY, "19:30", 90);
+        event.setSport("skiing");
+        event.setKind("training");
+
+        assertThat(context.render(context.assemble(user, DAY, NOON))).contains("Edzés ma: Síelés 19:30, 90 perc");
+    }
+
+    @Test
     void datedSportEventsCountAsSessions() {
         UUID user = databasePopulator.populateUser("boop-day-events@test.local");
         train.createSportEvent(user, DAY, "19:30", 90);              // a match today (populator: kind=match)
