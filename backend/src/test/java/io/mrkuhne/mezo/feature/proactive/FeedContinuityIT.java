@@ -71,7 +71,7 @@ class FeedContinuityIT extends AbstractIntegrationTest {
             }
         }
         var result = service.render(user, DAY, NOW, "midday");
-        assertThat(result.priorMessageIds()).hasSize(properties.dailyHistoryMessages());
+        assertThat(result.priorMessageIds()).hasSize(4);
         assertThat(result.text()).contains("midday1", "midday2").doesNotContain("MA REGGEL", "midday3");
     }
 
