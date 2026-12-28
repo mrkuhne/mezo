@@ -80,7 +80,9 @@ struct PMaPage: View {
                 emptyTile(Self.previewLearning ?? napEmptyState(link))
             }
             if pastDay == nil, noticeMovement, let movement = mozgas?.movement {
-                PMaMozgasCard(movement: movement, onAnswer: { movementOpen = movement }, onDismiss: dismissMovement)
+                PMaMozgasCard(movement: movement, more: (mozgas?.waiting.count ?? 1) - 1, onAnswer: { movementOpen = movement },
+                              onDismiss: dismissMovement)
+                    .id(movement.id)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
             readings

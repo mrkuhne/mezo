@@ -48,7 +48,9 @@ sleep, resting pulse, age. Output: episodes. **It runs on the phone**, which alr
 
 **Never asks:** the episode ended less than 20 minutes ago · it overlaps a workout, a logged, running or finished
 session, or sleep · it was answered or dismissed · it started before yesterday 00:00 · kímélő mód is on · the switch is
-off · age or resting pulse unknown (source 1 still works). The newest open episode is shown; one card at a time.
+off · age or resting pulse unknown (source 1 still works). One card at a time, the earliest first, with
+its day and clock times and how many more follow (owner, 2026-12-28: „mi van ha több lesz … egész nap edzem 5x”; before that
+the newest was shown, without a time).
 
 **These numbers are a proposal, not measured.** Plan step 2 calibrates them on real days, counts only.
 

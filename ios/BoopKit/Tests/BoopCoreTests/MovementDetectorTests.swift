@@ -20,8 +20,8 @@ struct MovementDetectorTests {
     }
     func open(_ minutes: [MovementMinute], body: MovementDetector.Body? = nil, workouts: [MovementBlock] = [],
               busy: [DateInterval] = [], sleep: [DateInterval] = [], answered: [DateInterval] = [], now: Date? = nil) -> DetectedMovement? {
-        MovementDetector.open(minutes: minutes, body: body ?? self.body, blocks: workouts, busy: busy, sleep: sleep,
-                              answered: answered, now: now ?? self.now, calendar: cal)
+        MovementDetector.waiting(minutes: minutes, body: body ?? self.body, blocks: workouts, busy: busy, sleep: sleep,
+                              answered: answered, now: now ?? self.now, calendar: cal).first
     }
     func block(_ kind: MovementBlock.Kind, _ start: Date, _ minutes: Int, activity: String? = nil, avgHr: Int? = nil,
                kcal: Int? = nil, end: Bool = true) -> MovementBlock {
@@ -55,7 +55,7 @@ struct MovementDetectorTests {
         #expect(open(bridged)?.start == at(17, 0))
         #expect(open(bridged)?.end == at(17, 27))
         let split = first + run(at(17, 12), 4, hr: 90, steps: 0) + run(at(17, 16), 12, hr: 118, steps: 100)
-        #expect(open(split)?.start == at(17, 16))   // the newest one
+        #expect(open(split)?.start == at(17, 0))    // the earliest one first
     }
 
     @Test func nineMinutesIsNotEnough() {
@@ -192,6 +192,12 @@ struct MovementDetectorTests {
         #expect(open(run(at(23, 50, day: 24, month: 10), 30, hr: 118, steps: 100), now: at(12, 0, day: 26, month: 10)) == nil)
     }
 
+    @Test func theCardSaysTheDayAndTheClock() {
+        let m = DetectedMovement(start: at(9, 5), end: at(10, 0), guess: .other)
+        #expect(m.shownWhen(now: now, calendar: cal) == "Ma, 9:05–10:00")
+        #expect(m.shownWhen(now: at(8, 0, day: 28), calendar: cal) == "Tegnap, 9:05–10:00")
+    }
+
     @Test func ageAndRestingPulse() {
         #expect(MovementDetector.Body(birthDate: "1986-12-28", pulses: [58, nil, 62, 60], on: at(12, 0), calendar: cal)
                 == .init(age: 39, restingHr: 60))
@@ -242,6 +248,25 @@ struct MovementStoreTests {
         cut.cancel()
         await cut.value
         #expect(store.movement != nil)
+    }
+
+    /// A day on the slopes opened in the evening: morning first, the next one right after each answer.
+    @Test func severalAreAskedInTheOrderOfTheDay() async throws {
+        let runs = [(15, 0), (9, 30), (11, 0)].map { h, m in
+            MovementBlock(id: "\(h)", kind: .health, activity: "skiing", startAt: at(h, m), endAt: at(h, m + 40), minutes: 40, avgHr: 90)
+        }
+        let store = make(blocks: ["2026-12-27": runs])
+        await store.refresh(ready)
+        let first = try #require(store.movement)
+        #expect(first.start == at(9, 30))
+        store.close(first)
+        #expect(store.movement?.start == at(11, 0))
+        store.reopen(first)
+        #expect(store.movement?.start == at(9, 30))
+        store.close(first)
+        store.close(try #require(store.movement))
+        store.close(try #require(store.movement))
+        #expect(store.movement == nil)
     }
 
     @Test func undoBringsItBack() async throws {

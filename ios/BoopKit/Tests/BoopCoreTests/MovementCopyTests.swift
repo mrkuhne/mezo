@@ -65,6 +65,7 @@ struct MovementCopyTests {
         #expect(MovementCopy.activityName("walking") == "Séta")
         #expect(MovementCopy.activityName("cycling") == "Kerékpár")
         #expect(MovementCopy.activityName("swimming") == "Úszás")
+        #expect(MovementCopy.activityName("skiing") == "Síelés")
         #expect(MovementCopy.activityName("traditionalStrengthTraining") == "Edzőterem")
         #expect(MovementCopy.activityName("yoga") == "Jóga")      // a sport kind since mezo-r36n9.500
         #expect(MovementCopy.activityName("dance") == "Mozgás")
