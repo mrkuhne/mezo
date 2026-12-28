@@ -3014,7 +3014,7 @@ Integration-first, over the fixed `mezo_test` DB (or Testcontainers); the fake L
   condition that actually runs, and a drift silently sends every feed IT down the fake's default
   branch); and in the four JSON-answering prompts the strict-JSON contract stays AFTER the register
   rule, with the window prompt (flat prose, no JSON) ending on the rule instead.
-- **`CompanionMessageJobIT`** — the tick serves every active user, one failing user does not stop the others.
+- **`CompanionMessageJobIT`** — the tick makes nothing twice; the hydration job on its own.
   **`DailyMessagesIT`** holds the windows, the claim, the tries, „already said” and `lead`; **`NightArrivesIT`** the listener.
 - **`CompanionMessageJobSwitchOffIT`** — `feed-job.enabled=false` ⇒ no `CompanionMessageJob` bean.
 - **`CompanionMessageGeneratorMemoryIT` (5, `mezo-eq85.7`)** — deliberately **not**
