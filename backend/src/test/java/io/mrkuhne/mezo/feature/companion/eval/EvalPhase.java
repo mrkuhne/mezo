@@ -8,7 +8,7 @@ import java.util.Arrays;
  * there is no default, so the reserve is only ever spent by someone who wrote its name.
  */
 public enum EvalPhase {
-    SMOKE(3), MEASURE(15), REMEASURE(9), TUNE(25), CONFIRM(14), RESERVE(4);
+    SMOKE(3), MEASURE(15), REMEASURE(9), TUNE(25), CONFIRM(17), RESERVE(1);
 
     private final BigDecimal shareUsd;
 
