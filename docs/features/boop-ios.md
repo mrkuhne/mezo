@@ -1663,7 +1663,7 @@ only from the room's toggle.
      actor re-bound inside the task), no JSON, a missing field — falls back **per field** to `RuleVerdicts`, same schema; the brief
      never fails on the LLM. The prompt carries the calendar as count, time spans and busy minutes only — **never event titles**.
      Since `mezo-r36n9.573` the input states the conclusions instead of leaving them to the model: the overall verdict in words
-     (`[Összkép a mérésekből]`), last night against the goal and the recent average, and which day each step and workout figure is from.
+     (`[Összkép a mérésekből]`), last night against the goal and the recent average, and which day each step and workout figure is from. The sleep goal comes in exact minutes (`SleepTargetPort.targetMinutes`).
   5. `BoopBriefService` caches one `boop_brief` row per user + local day: an **input hash** (`v2|`: night id + content, calendar
      events, meal and logged-meal count, weight, session title + time, recovery, the sorted pending observation ids, each check-in's
      slot + done flag, the intention creed + foci, and a **time-of-day bucket** of the owner zone — reggel < 12:00, délután 12–18,

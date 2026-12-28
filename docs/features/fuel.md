@@ -15,7 +15,7 @@ key_files:
 related: [_platform-data-layer, _platform-design-system, train, today, _platform-notifications, goal-engine, me, character, season]
 ---
 
-> **2026-12-28 — the meal coach is told what the numbers can carry (`mezo-r36n9.573`).** `MealCoachPrompt` states this meal's and the day's share of the targets, the macro direction (`nutrition/service/MacroDirection`, shared with recipe prose), „nincs adat" for an unmeasured dimension, „unknown" plant diversity when only some items have a category, and that a one-item meal has no breakdown. The answer is read through `techcore/json/ModelJson`. Stored scores and the UI are unchanged.
+> **2026-12-28 — the meal coach is told what the numbers can carry (`mezo-r36n9.573`).** `MealCoachPrompt` states this meal's and the day's share of the targets, the macro direction (`nutrition/service/MacroDirection`, shared with recipe prose), „nincs adat" for an unmeasured dimension, „unknown" plant diversity when only some items have a category, and what is left of the day's budget after the meal („Ezután marad"). How to name the carb source of a one-item meal is a Claude-only instruction (`claude.feature-styles`), not part of the shared prompt. The answer is read through `techcore/json/ModelJson`. Stored scores and the UI are unchanged.
 
 > **2026-12-24 — reviewed after `mezo-r36n9.526` (one workout once).** `KajaDayService` reads the day's wearable workouts through `wearable/service/WorkoutOverlap.distinct`, so a session written to Apple Health by both a watch and a ring app adds its burned energy once (the watch's row wins). No other fuel behaviour changed.
 

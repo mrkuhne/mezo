@@ -2,7 +2,7 @@
 title: Train
 type: feature-domain
 status: done
-updated: 2026-12-27
+updated: 2026-12-28
 tags: [train, season, running, sport, frontend, backend, data-layer, progression, hypertrophy]
 key_files:
   - api/feature/train/train.yml
@@ -15,6 +15,8 @@ key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/train
 related: [season, _platform-data-layer, _platform-design-system, today, fuel, me, companion, ../research/concepts/personalized-exercise-selection.md]
 ---
+
+> **2026-12-28 — Planned sessions for a range (`mezo-r36n9.573`).** `EffectivePlanService.plannedSessions(owner, from, to)` returns the planned session of every date in the range, each table read once; `plannedSession` is the one-day case of it. The companion's snapshot uses it to set planned beside done workouts. No behaviour change on the screens.
 
 > **2026-12-27 — Walking, the thirteenth sport kind (`mezo-r36n9.547`, decision #329).** `walking` („Séta”) joins the sport vocabulary (`1.1.0/script/202612271900_mezo-r36n9.547_sport_kind_walking.sql` widens the three `ck_*_sport` CHECKs; MET row; contract patterns). **A walk is movement, not training** (`SportWorkoutKinds.isWalk`): logged or planned it adds nothing to `plannedKcal`, `extraKcal`, `pendingKcal` or the weekly base (`WeeklyScheduledActivityService.blockKcal`), makes no training day, fulfils only a planned walk (`planFor`, `weekCount`), and stays out of the training-effort metric and the weekly review's workout count. Its energy is in the day's burned kcal. **One session is one session:** `SportWorkoutKinds.sameWindow` (≥ 80 % of the longer interval) matches a Health workout to a logged sport whatever its kind, both in `WorkoutReconciler` and in `SportReadService.tonight`, so a recorded „cycling” he logged as „Futás” counts once and is not offered again.
 

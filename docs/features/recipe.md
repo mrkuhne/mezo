@@ -12,7 +12,7 @@ related: [fuel, pantry, boop-ios, _platform-data-layer, companion]
 
 # Recipes (Receptek) — Feature Documentation
 
-> **2026-12-28 — Prose v4 (`mezo-r36n9.573`).** `PROSE_VERSION` = 4, so cached prose is re-narrated on the next open. A contributor's share reaches the model in words as well as percent („szinte az egész"), `RecipeProseHints` adds a `LAKTATÓSSÁG` line from the energy-density score, macro directions come from the shared `nutrition/service/MacroDirection`, and the answer is read through `ModelJson`.
+> **2026-12-28 — Prose v4 (`mezo-r36n9.573`).** `PROSE_VERSION` = 4, so cached prose is re-narrated on the next open. A contributor's share reaches the model in words as well as percent („szinte az egész"), `RecipeProseHints` adds a `LAKTATÓSSÁG` line from the energy-density score (how to use it is told to Claude only, in `claude.feature-styles`), macro directions come from the shared `nutrition/service/MacroDirection`, and the answer is read through `ModelJson`.
 
 > **2026-12-12 — A recipe from the chat (`mezo-r36n9.414`).** `RecipeWorkshopService.preview` drafts without writing and
 > without holding a transaction during the model call; the tap saves ([`companion.md`](companion.md) §Plan cards).
