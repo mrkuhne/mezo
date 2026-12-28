@@ -1107,6 +1107,7 @@ mezo:
           "[companion_chat/conversation_plan]": claude-haiku-5-5
           # mezo-r36n9.570 (owner, 2026-12-28): one model up where it paid on held-out cases, facts 4.50 -> 4.87 and
           # 3.55 -> 4.10, about 2 USD a month together (full-measure/below4.md). Not the meal tip and the skeptic.
+          # The second, the evening message, went back to Sonnet for its price with mezo-r36n9.574.
           "[day_review/narrate]": claude-sonnet-5-5
         call-kind-models: {}
         # mezo-r36n9.503: Claude-only rules, measured on the 20 deep chat questions (docs/superpowers/research/
@@ -1575,7 +1576,7 @@ mezo:
             "[character/monthly]": low
             "[companion_chat/follow_ups]": low
             "[companion_chat/council_attribution]": low
-            # mezo-r36n9.574: the three daily messages stay near the agreed 2.5 USD a month on Sonnet with less
+            # mezo-r36n9.574: the three daily messages cost about 2.7 USD a month (2.5 agreed) on Sonnet with less
             # thinking; Haiku asked for logs and mixed up the days in a replay, Opus in the evening is 0.7 more.
             "[proactive_feed/morning]": low
             "[proactive_feed/midday]": low
