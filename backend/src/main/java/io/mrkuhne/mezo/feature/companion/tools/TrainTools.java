@@ -138,7 +138,7 @@ public class TrainTools {
         if (instances.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        OpenAreas areas = gate.forTool(toolContext, null);
+        OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         Map<UUID, String> exerciseNames = exerciseRepository.findIdentityRowsIncludingDeleted(userId).stream()
                 .collect(Collectors.toMap(ExerciseRepository.ExerciseIdentityRow::getId,
@@ -223,7 +223,7 @@ public class TrainTools {
         if (sport.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        OpenAreas areas = gate.forTool(toolContext, null);
+        OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (SportSessionEntity s : sport) {
             b.append('\n').append(s.getDate()).append(": ").append(s.getSport());
@@ -272,7 +272,7 @@ public class TrainTools {
             return header + " " + ToolText.NO_DATA;
         }
         // newest first across both logs, or "when did I last run?" reads the wrong line
-        OpenAreas areas = gate.forTool(toolContext, null);
+        OpenAreas areas = gate.forMeasurements(toolContext);
         List<RunLine> lines = java.util.stream.Stream.concat(sportRuns.stream().map(s -> runLine(s, areas)),
                         runs.stream().map(r -> runLine(r, areas)))
                 .sorted(java.util.Comparator.comparing(RunLine::date).reversed()).toList();

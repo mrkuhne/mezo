@@ -81,6 +81,20 @@ public class SensitivityGate {
         return note.equals(part) ? note : (part == null ? "" : part + " ") + CLOSED_PART;
     }
 
+    /**
+     * The areas for the notes of a tool that reads out his own measurements (sleep, check-ins, weight, training, the
+     * day's practice). Health is such a tool's own subject, so a health note stays (an injury belongs next to the pain
+     * score); of the rest only what the conversation opened. These tools take no query, so nothing else could open it.
+     */
+    public OpenAreas forMeasurements(ToolContext context) {
+        return measurements(forTool(context, null));
+    }
+
+    /** {@code areas} with health open: for a note that stands next to measurements. Everything open stays so. */
+    public static OpenAreas measurements(OpenAreas areas) {
+        return areas.and(OpenAreas.PROACTIVE);
+    }
+
     /** The whole prompt of a message Atlas starts, without what such a message never brings up. */
     public String startedByAtlas(String prompt) {
         return proactive().allowedLines(prompt);

@@ -143,7 +143,7 @@ public class BiometricsTools {
         if (rows.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forTool(toolContext, null);
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (int i = 0; i < rows.size(); i++) {
             WeightLogEntity row = rows.get(i);
@@ -306,7 +306,7 @@ public class BiometricsTools {
             byDate.putIfAbsent(r.getDate(), r);
         }
 
-        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forTool(toolContext, null);
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (LocalDate d : days.descendingSet()) {
             SleepLogEntity row = byDate.get(d);
@@ -451,7 +451,7 @@ public class BiometricsTools {
         if (rows.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
-        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forTool(toolContext, null);
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (CheckInEntity c : rows) {
             b.append('\n').append(c.getDate()).append(' ').append(c.getSlotTime()).append(": ");

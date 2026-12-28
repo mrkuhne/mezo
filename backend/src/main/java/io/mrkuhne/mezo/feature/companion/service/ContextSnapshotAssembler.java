@@ -161,12 +161,12 @@ public class ContextSnapshotAssembler {
                 + seasonLines(userId, today)
                 + capacityLines(userId, today)
                 + lifeGoalLine(userId, today)
-                + trainBlock(userId, today) + '\n'
+                + trainBlock(userId, today, SensitivityGate.measurements(areas)) + '\n'
                 + practiceBlock(userId, today) + '\n'
                 + (OpenAreas.NONE.equals(areas) ? "" : peopleLine(userId, today, areas))
                 + fuelBlock(userId, today) + '\n'
                 + medicationBlock(userId, today) + '\n'
-                + recoveryBlock(userId, today, true);
+                + recoveryBlock(userId, today, true, SensitivityGate.measurements(areas));
     }
 
     /**
@@ -219,11 +219,11 @@ public class ContextSnapshotAssembler {
                 + seasonLines(userId, today)
                 + capacityLines(userId, today)
                 + lifeGoalLine(userId, today)
-                + trainBlock(userId, today) + '\n'
+                + trainBlock(userId, today, gate.proactive()) + '\n'
                 + practiceBlock(userId, today) + '\n'
                 + fuelBlock(userId, today) + '\n'
                 + medicationBlock(userId, today) + '\n'
-                + recoveryBlock(userId, today, false);
+                + recoveryBlock(userId, today, false, gate.proactive());
     }
 
     /**
@@ -355,7 +355,7 @@ public class ContextSnapshotAssembler {
         return b.toString();
     }
 
-    private String trainBlock(UUID userId, LocalDate today) {
+    private String trainBlock(UUID userId, LocalDate today, OpenAreas notes) {
         StringBuilder b = new StringBuilder();
         mesoLine(b, userId, today);
         kimeloModLine(b, userId, today);
@@ -363,7 +363,7 @@ public class ContextSnapshotAssembler {
         // not just the recurring weekly pattern below — the chat's #1 hallucination source.
         List<SportScheduleSlotResponse> sport = sportService.getSchedule(userId);
         b.append("; Ma (terv): ").append(dayLine(userId, today, today, sport));
-        b.append("; ").append(todayLoggedLine(userId, today));
+        b.append("; ").append(todayLoggedLine(userId, today, notes));
         b.append("; Holnap (terv): ").append(dayLine(userId, today, today.plusDays(1), sport));
         // Recurring weekly pattern + backward digest — kept as TRAILING background context.
         List<GymScheduleSlotResponse> gym = gymScheduleService.getSchedule(userId);
@@ -401,7 +401,7 @@ public class ContextSnapshotAssembler {
                 .append(gymDone.size()).append(" gym-edzés");
         if (!gymDone.isEmpty()) {
             b.append(" (").append(gymDone.stream()
-                    .map(w -> w.getDate() + workoutNoteSuffix(w))
+                    .map(w -> w.getDate() + workoutNoteSuffix(w, notes))
                     .collect(Collectors.joining(", "))).append(')');
         }
         b.append(", ").append(sportCount).append(" sportalkalom, ").append(runCount).append(" futás");
@@ -469,7 +469,7 @@ public class ContextSnapshotAssembler {
      * the same completed-instance signal as the habit metric "training_done_today"; sport and run
      * count today's own logs.
      */
-    private String todayLoggedLine(UUID userId, LocalDate today) {
+    private String todayLoggedLine(UUID userId, LocalDate today, OpenAreas notes) {
         List<WorkoutSessionEntity> gymToday =
                 workoutSessionRepository.findDoneInstancesBetween(userId, today, today);
         boolean gymDone = !gymToday.isEmpty();
@@ -482,7 +482,7 @@ public class ContextSnapshotAssembler {
                 .findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, today)
                 .stream().filter(r -> today.equals(r.getDate())).count();
         String gym = gymDone
-                ? "elvégezve" + gymToday.stream().map(this::workoutNoteSuffix)
+                ? "elvégezve" + gymToday.stream().map(w -> workoutNoteSuffix(w, notes))
                         .collect(Collectors.joining())
                 : "nincs elvégzett edzés";
         return "Ma eddig naplózva: gym: " + gym
@@ -656,7 +656,7 @@ public class ContextSnapshotAssembler {
                 + cycle.phaseLabel() + ")";
     }
 
-    private String recoveryBlock(UUID userId, LocalDate today, boolean withSleep) {
+    private String recoveryBlock(UUID userId, LocalDate today, boolean withSleep, OpenAreas notes) {
         StringBuilder b = new StringBuilder("[Regeneráció]");
         if (withSleep) {
             b.append(" alvás");
@@ -686,11 +686,11 @@ public class ContextSnapshotAssembler {
             // "no check-in today" was something the model had to derive — and silently didn't. The
             // last check-in's values and note stay in the payload: they are still real context.
             b.append(": MA MÉG NINCS (utolsó: ").append(checkIn.getDate()).append(' ')
-                    .append(checkIn.getSlotTime()).append(" — ").append(checkInValues(checkIn))
+                    .append(checkIn.getSlotTime()).append(" — ").append(checkInValues(checkIn, notes))
                     .append(')');
         } else {
             b.append(" (").append(checkIn.getDate()).append(' ').append(checkIn.getSlotTime()).append("): ")
-                    .append(checkInValues(checkIn));
+                    .append(checkInValues(checkIn, notes));
             b.append(earlierTodayLine(userId, today, checkIn));
         }
         return b.toString();
@@ -728,13 +728,14 @@ public class ContextSnapshotAssembler {
      * An absent or blank note renders nothing at all: ADR 0010, the snapshot never remarks on
      * what the user chose not to write.
      */
-    private String workoutNoteSuffix(WorkoutSessionEntity workout) {
+    private String workoutNoteSuffix(WorkoutSessionEntity workout, OpenAreas notes) {
         int max = properties.snapshot().workoutNoteMaxChars();
         String note = workout.getClosingNote();
         if (max == 0 || note == null || note.isBlank()) {
             return "";
         }
-        String trimmed = note.strip();
+        // review 2026-12-27, A3: his own sentence follows the sensitivity gate here too (health stays open)
+        String trimmed = SensitivityGate.note(notes, note.strip());
         return " — \"" + (trimmed.length() <= max ? trimmed : trimmed.substring(0, max) + "…") + '"';
     }
 
@@ -747,12 +748,12 @@ public class ContextSnapshotAssembler {
      * unanswered item is omitted, never defaulted; a slot with nothing answered renders the honest
      * {@link #NO_DATA}.
      */
-    private String checkInValues(CheckInEntity checkIn) {
+    private String checkInValues(CheckInEntity checkIn, OpenAreas notes) {
         String values = CheckInText.render(checkIn);
         StringBuilder b = new StringBuilder(values.isEmpty() ? NO_DATA : values);
         if (checkIn.getNote() != null && !checkIn.getNote().isBlank()) {
             int max = properties.snapshot().checkinNoteMaxChars();
-            String note = checkIn.getNote();
+            String note = SensitivityGate.note(notes, checkIn.getNote()); // review 2026-12-27, A3
             b.append(", megjegyzés: \"")
                     .append(note.length() <= max ? note : note.substring(0, max) + "…").append('"');
         }

@@ -179,6 +179,6 @@ public class PracticeTools {
         String state = Boolean.TRUE.equals(ritual.getClosed()) ? "zárva" : "nyitva";
         return ritual.getReflectionText() == null || ritual.getReflectionText().isBlank()
                 ? state : state + "; reflexió: " + io.mrkuhne.mezo.feature.companion.service.SensitivityGate.note(
-                        gate.forTool(toolContext, null), ritual.getReflectionText());
+                        gate.forMeasurements(toolContext), ritual.getReflectionText());
     }
 }

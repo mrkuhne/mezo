@@ -20,6 +20,15 @@ import tools.jackson.databind.ObjectMapper;
 @Service
 @RequiredArgsConstructor
 public class PersonalRecordService {
+    /** Where the stored texts are his own words or what Atlas made of them; the other domains hold measurements. */
+    private static final java.util.Set<String> MEMORY_DOMAINS = java.util.Set.of("companion", "people", "journal",
+            "character", "proactive", "intention", "ritual", "lifegoal");
+    /**
+     * Review 2026-12-27, A3: the free-text fields of a measurement source — his own sentences next to the numbers (a
+     * check-in's, a workout's, a set's, a sport session's note; an activity's text). Only these are looked at there: a
+     * title or a name („Családi pizza”) is no secret.
+     */
+    private static final java.util.Set<String> NOTE_FIELDS = java.util.Set.of("note", "notes", "closing_note", "text");
     static final String CLOSED_PART = SensitivityGate.CLOSED_PART;
 
     private final PersonalRecordQuery records;
@@ -93,12 +102,15 @@ public class PersonalRecordService {
         boolean parity = atlas.toolParity();
         List<PersonalRecordQuery.Row> rows = records.read(user, source, id, parent, from, to, query, offset, pageSize + 1,
                 currentFactRule.asOfIfOn().orElse(null), parity); // Atlas 1.2 + 1.4 (parity follows current-rule)
-        // every source: a measurement row carries free text too (a check-in's or a workout's note), and only its
-        // sentences are looked at — numbers and one-word values pass untouched (review 2026-12-27, A3)
-        if (!areas.all()) {
+        if (!areas.all() && MEMORY_DOMAINS.contains(source.domain())) {
             Map<UUID, SensitivityQuery.Label> labels = labels(user, source.name(), rows);
             rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(),
                     allowed(row.content(), labels.getOrDefault(row.id(), SensitivityQuery.Label.NONE), areas))).toList();
+        } else if (!areas.all()) {
+            // a measurement source: only its notes, and health is the row's own subject (review 2026-12-27, A3)
+            OpenAreas notes = SensitivityGate.measurements(areas);
+            rows = rows.stream().map(row -> new PersonalRecordQuery.Row(row.id(), notesAllowed(row.content(), notes)))
+                    .toList();
         }
         int count = Math.min(pageSize, rows.size());
         if (count > 0 && contentOffset > rows.getFirst().content().length()) return error("A contentOffset a rekord vége után van.");
@@ -151,6 +163,23 @@ public class PersonalRecordService {
                 ? null : stored.sensitivity();
         Object rest = allowed(record, label, areas);
         return record.equals(rest) ? content : json.writeValueAsString(rest);
+    }
+
+    /** A measurement row with the closed part of its note fields left out; untouched (byte for byte) when nothing is. */
+    private String notesAllowed(String content, OpenAreas areas) {
+        if (!(json.readValue(content, Object.class) instanceof Map<?, ?> fields)) {
+            return content;
+        }
+        var kept = new LinkedHashMap<Object, Object>(fields);
+        boolean changed = false;
+        for (var field : fields.entrySet()) {
+            if (field.getValue() instanceof String text && NOTE_FIELDS.contains(String.valueOf(field.getKey()))) {
+                String rest = SensitivityGate.note(areas, text);
+                changed |= !text.equals(rest);
+                kept.put(field.getKey(), rest);
+            }
+        }
+        return changed ? json.writeValueAsString(kept) : content;
     }
 
     private Map<UUID, SensitivityQuery.Label> labels(UUID user, String source, List<PersonalRecordQuery.Row> rows) {
