@@ -14,6 +14,8 @@ related: [_platform-data-layer, _platform-auth-security, _platform-notifications
 ---
 
 
+> **2026-12-28 — reviewed after the twice-weekly pattern search (`mezo-r36n9.576`).** One new method on the techcore port `AiCreditGate`: `allowsNightUpkeep(userId, day)`, whether the nightly upkeep around the insight search runs that day (the tier's upkeep nights, and every night the search itself may run). No contract change.
+
 > **2026-12-28 — `techcore/json/ModelJson` (`mezo-r36n9.573`, no contract change).** The shared tolerant reader for model-written JSON: strict parse first, then only known slips are repaired (surrounding text, an unmatched closer, a plain quote closing a „ quotation, padded keys); it never adds content, and the answer text is never logged.
 
 > **2026-12-24 — a shared waiting shape and a second shared package (`mezo-r36n9.526`, additive contract).** `api/common/common-schemas.yml` gains `WaitProgress` + `WaitCount` (what a result still waits for: `collecting` with `have / need unit` counts, or `noFinding`); six optional fields in `boop.yml`, `capacity.yml` and `season.yml` reference them, plus `BoopDay.pulseKind` and `BoopSleep.sleepingHr`. Server side the one type is `io.mrkuhne.mezo.common.wait.Waiting` (next to `common/image`): a pure record that features may share, with `toDto()` to the generated `WaitProgress`. In a fresh worktree `api/generate` needs `npm ci` once before `npm run generate:api`.

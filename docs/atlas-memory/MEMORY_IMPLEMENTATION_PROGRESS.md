@@ -11,7 +11,7 @@
 | Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path, `single-store`) merged and switched on 2026-12-27; 5.3 (clean-up, no switch) merged 2026-12-28. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
 | Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | Nothing now. Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
+| Waits on the owner | His yes to a wider search budget for the nightly recalls (`mezo-r36n9.485.49`, changes what production recalls at night). Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
 | Switches in production | 19 Atlas switches (`mezo.companion.atlas.*`): **all 19 on**, `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -1203,3 +1203,20 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
 - Trial through the agent itself: it dispatched run 52381356108, green, „memory health: ok”, no alert issue open. In the
   24 hours before it GitHub's own schedule had started only three runs, so it stays the second line.
 - `.485.45` closed. The first start by the timer itself is due at the next :37; how to check it: runbook §Memory health.
+
+### 2026-12-28 · soak check: the yellow signals explained; the deadline test no longer depends on load · (mezo-r36n9.485.48)
+
+- **No slice could start:** 5.2c waits for the soak (2027-01-10 at the earliest). Soak so far: 8 recalls since the switch-on,
+  all of them nightly or morning jobs, no chat question; 0 fallbacks; `memory_embedding` still 301 rows, last written
+  2026-12-26 01:20 UTC; 0 red checks.
+- **`retrieval_partial` (0.226 against 0.2) is a real loss, not noise:** the lexical retriever ran out of its 200 ms in 4 of 4
+  extraction, 2 of 2 weekly memoir and 1 of 1 prediction recalls since 2026-12-26 (5 of 16, 1 of 7, 1 of 2 in the two
+  weeks before). Chat: 0 of 45, average 97 ms, at most 163 ms. Measured read-only on production: scoring alone takes
+  90–217 ms on the failing queries over about 310 memories, nearly all of it trigram work, against 2–5 ms for the
+  full-text prune. It grows with the memory, so chat comes next. New issue `.485.49`.
+- **`recall_embed_slow` does not describe chat:** nightly recalls are in its median, and the warm-up serves an opened chat
+  only. Also in `.485.49`.
+- **`.485.48` fixed (test only):** `RetrieverDeadlineTest` injects the time spent in the queue instead of sleeping through
+  it, and its bounds are far from the queue cap. Against two broken variants of the class (budget counted from the
+  submission; start signal ignored) exactly the matching test fails.
+- **Eltérések a tervtől:** none; the soak conditions of 5.2c are unchanged.

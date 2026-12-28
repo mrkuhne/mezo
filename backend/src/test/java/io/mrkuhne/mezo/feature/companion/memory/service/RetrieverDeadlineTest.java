@@ -20,7 +20,9 @@ import org.junit.jupiter.api.Test;
 class RetrieverDeadlineTest {
 
     private static final long TIMEOUT = TimeUnit.MILLISECONDS.toNanos(100);
-    private static final long QUEUE_WAIT = TimeUnit.MILLISECONDS.toNanos(1_000);
+    /** Far above every asserted bound, so a loaded runner that stalls for seconds changes no verdict (mezo-r36n9.485.48). */
+    private static final long QUEUE_WAIT = TimeUnit.SECONDS.toNanos(60);
+    private static final long WELL_BEFORE_THE_QUEUE_CAP_MS = 20_000;
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
 
     @AfterEach
@@ -30,13 +32,18 @@ class RetrieverDeadlineTest {
 
     @Test
     void aTaskThatQueuedLongerThanItsBudget_stillGetsItsFullBudgetOnceItStarts() throws Exception {
-        RetrieverDeadline deadline = new RetrieverDeadline(System.nanoTime(), TIMEOUT, QUEUE_WAIT);
+        // Submitted 30 s ago with a 10 s budget: the queueing alone is three budgets long, without waiting for it.
+        long budget = TimeUnit.SECONDS.toNanos(10);
+        RetrieverDeadline deadline = new RetrieverDeadline(
+                System.nanoTime() - TimeUnit.SECONDS.toNanos(30), budget, QUEUE_WAIT);
         CompletableFuture<String> future = new CompletableFuture<>();
-        scheduler.schedule(deadline::markStarted, 300, TimeUnit.MILLISECONDS);         // queued 300 ms
-        scheduler.schedule(() -> future.complete("ok"), 350, TimeUnit.MILLISECONDS);   // ran 50 ms
+        scheduler.schedule(() -> {
+            deadline.markStarted();
+            scheduler.schedule(() -> future.complete("ok"), 50, TimeUnit.MILLISECONDS);
+        }, 20, TimeUnit.MILLISECONDS);
 
         assertThat(deadline.await(future)).isEqualTo("ok");
-        assertThat(deadline.finishedInTime(System.nanoTime() - TimeUnit.MILLISECONDS.toNanos(1))).isTrue();
+        assertThat(deadline.finishedInTime(System.nanoTime())).isTrue();
     }
 
     @Test
@@ -47,7 +54,7 @@ class RetrieverDeadlineTest {
 
         long before = System.nanoTime();
         assertThatThrownBy(() -> deadline.await(never)).isInstanceOf(TimeoutException.class);
-        assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before)).isLessThan(600);
+        assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before)).isLessThan(WELL_BEFORE_THE_QUEUE_CAP_MS);
     }
 
     @Test
@@ -77,6 +84,6 @@ class RetrieverDeadlineTest {
 
         long before = System.nanoTime();
         assertThatThrownBy(() -> deadline.await(never)).isInstanceOf(TimeoutException.class);
-        assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before)).isLessThan(500);
+        assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before)).isLessThan(WELL_BEFORE_THE_QUEUE_CAP_MS);
     }
 }
