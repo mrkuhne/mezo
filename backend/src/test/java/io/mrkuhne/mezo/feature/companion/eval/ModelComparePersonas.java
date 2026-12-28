@@ -169,7 +169,7 @@ public class ModelComparePersonas {
             }
             Checkin c = p.checkins().get(i);
             if (c != null) {
-                checkins.createCheckIn(owner, d, "07:30", c.e(), c.s(), c.note());
+                checkins.createCheckIn(owner, d, "07:30", c.e(), c.s(), null, null, c.note());
             }
             if (p.water().get(i) != null) {
                 water.createWaterLog(owner, d, p.water().get(i));

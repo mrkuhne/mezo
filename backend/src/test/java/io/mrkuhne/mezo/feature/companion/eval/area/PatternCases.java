@@ -390,7 +390,7 @@ public class PatternCases implements AreaCases {
                 .append(d.quality).append("/10.");
         }
         if (d.energy != null) {
-            checkins.createCheckIn(user, date, "07:30", d.energy, d.stress, d.note);
+            checkins.createCheckIn(user, date, "07:30", d.energy, d.stress, null, null, d.note);
             text.append(" Energia ").append(d.energy).append(", stressz ").append(d.stress).append('.');
             if (d.note != null) {
                 text.append(" Megjegyzés: ").append(d.note);
