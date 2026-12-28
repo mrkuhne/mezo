@@ -17,6 +17,9 @@ public final class ToolContexts {
     /** Atlas 4.2: set where Atlas writes a message by itself — no question opens an area for its tools. */
     public static final String STARTED_BY_ATLAS = "startedByAtlas";
 
+    /** Set for the council's judges: record pages without bookkeeping fields, so more rows fit (mezo-r36n9.573). */
+    public static final String COMPACT_RECORDS = "compactRecords";
+
     private ToolContexts() {
     }
 
@@ -31,6 +34,10 @@ public final class ToolContexts {
 
     public static boolean startedByAtlas(ToolContext ctx) {
         return Boolean.TRUE.equals(ctx.getContext().get(STARTED_BY_ATLAS));
+    }
+
+    public static boolean compactRecords(ToolContext ctx) {
+        return Boolean.TRUE.equals(ctx.getContext().get(COMPACT_RECORDS));
     }
 
     public static ToolCallAudit audit(ToolContext ctx) {

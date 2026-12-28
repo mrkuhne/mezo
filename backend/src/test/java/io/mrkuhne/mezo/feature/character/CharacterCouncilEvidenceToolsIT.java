@@ -47,8 +47,8 @@ class CharacterCouncilEvidenceToolsIT extends AbstractIntegrationTest {
     /**
      * mezo-r36n9.323: an exhausted read budget used to THROW out of the tool call, which killed the
      * whole Szkeptikus LLM call (28 of 42 in prod, 10 days) and refused the cycle quota. The read is
-     * now refused softly: the model gets the "answer from what you already read" result, the cycle
-     * quota stays usable for the integrator, and no extra read is recorded.
+     * now refused softly: the model gets the "answer from what you already read" result and the cycle
+     * quota stays usable for the integrator. The refusal is on record (mezo-r36n9.573).
      */
     @Test
     void testRead_shouldRefuseSoftlyAtSharedBudget_whenMultipleToolsUseSameSession() {
@@ -60,7 +60,9 @@ class CharacterCouncilEvidenceToolsIT extends AbstractIntegrationTest {
                 session.callbacks().getFirst().call("{}", context);
             }
             String refused = session.callbacks().getLast().call("{}", context);
-            assertThat(session.audit().callCount()).isEqualTo(properties.maxToolCalls());
+            assertThat(session.audit().callCount()).isEqualTo(properties.maxToolCalls() + 1);
+            assertThat(session.audit().toolOutcomes().getLast().result())
+                    .isEqualTo(RecordingToolCallback.BUDGET_EXHAUSTED);
             assertThat(LlmCallQuota.canRun(false, 0)).isTrue();
             return refused;
         });

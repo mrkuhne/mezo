@@ -53,6 +53,6 @@ public class PersonalRecordTools {
             @ToolParam(required = false, description = "0 vagy a rekord nextContentOffset értéke; folytatáshoz id kötelező") Integer contentOffset,
             ToolContext context) {
         return records.read(ToolContexts.userId(context), source, id, parentId, from, to, query, offset, contentOffset,
-                gate.forTool(context, query));
+                gate.forTool(context, query), ToolContexts.compactRecords(context));
     }
 }

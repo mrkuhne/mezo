@@ -28,6 +28,7 @@ class PersonalRecordIT extends AbstractIntegrationTest {
     @Autowired private io.mrkuhne.mezo.support.populator.PantryItemPopulator pantry;
     @Autowired private io.mrkuhne.mezo.feature.meal.repository.MealRepository mealRepository;
     @Autowired private io.mrkuhne.mezo.support.populator.MemoryItemPopulator memories;
+    @Autowired private io.mrkuhne.mezo.support.populator.TrainPopulator train;
     private final ObjectMapper json = new ObjectMapper();
 
     private JsonNode call(UUID user, String tool, Map<String, Object> args) {
@@ -168,5 +169,56 @@ class PersonalRecordIT extends AbstractIntegrationTest {
                 Map.of("source", "journal_entry", "parentId", UUID.randomUUID().toString()))) {
             assertThat(call(user, "read_personal_records", Map.copyOf(args)).has("error")).isTrue();
         }
+    }
+
+    private JsonNode compact(UUID user, Map<String, Object> args) {
+        var audit = registry.newTurnAudit();
+        var callback = registry.conversationCallbacks(audit).stream()
+                .filter(c -> c.getToolDefinition().name().equals("read_personal_records")).findFirst().orElseThrow();
+        var context = new java.util.HashMap<String, Object>(registry.toolContext(user, audit));
+        context.put(ToolContexts.COMPACT_RECORDS, true);
+        return json.readTree(callback.call(json.writeValueAsString(args), new ToolContext(context)));
+    }
+
+    @Test
+    void testRead_shouldReturnWholeCompactRows_whenCouncilReads() {
+        UUID user = users.populateUser("records-compact@test.local");
+        for (int i = 0; i < 11; i++) journals.createEntry(user, LocalDate.now().minusDays(i), "entry-" + i, "quickinput");
+
+        var page = compact(user, Map.of("source", "journal_entry"));
+
+        assertThat(page.path("records").size()).isEqualTo(11);
+        var first = page.path("records").get(0);
+        assertThat(first.path("text").asText()).isEqualTo("entry-0");
+        assertThat(first.has("id") || first.has("created_at")).isFalse();
+        assertThat(first.toString()).doesNotContain("null");
+    }
+
+    @Test
+    void testRead_shouldSayThePageEndsInsideADay_whenTheDayContinues() {
+        UUID user = users.populateUser("records-midday@test.local");
+        LocalDate day = LocalDate.of(2026, 8, 24);
+        for (int i = 0; i < 7; i++) journals.createEntry(user, day, "entry-" + i, "quickinput");
+
+        var page = call(user, "read_personal_records", Map.of("source", "journal_entry"));
+
+        assertThat(page.path("note").asText()).contains("2026-08-24", "közepén");
+    }
+
+    @Test
+    void testRead_shouldNameTheExercise_whenReadingSets() {
+        UUID user = users.populateUser("records-exercise@test.local");
+        var session = train.createWorkoutSession(user, train.createActiveMeso(user).getId(), "Hét", "pull", 0, "completed");
+        var exercise = train.createExercise(user, session.getId(), "Evezés döntött törzzsel", 0);
+        train.createLoggedSet(user, exercise.getId(), session.getId(), 1, "60", 8, 2);
+
+        assertThat(compact(user, Map.of("source", "exercise_set")).toString()).contains("Evezés döntött törzzsel");
+        assertThat(compact(user, Map.of("source", "workout_session")).toString()).contains("Evezés döntött törzzsel");
+    }
+
+    @Test
+    void testSources_shouldListWater_whenDomainIsNutrition() {
+        UUID user = users.populateUser("records-water@test.local");
+        assertThat(call(user, "list_personal_sources", Map.of("domain", "nutrition")).toString()).contains("water_log");
     }
 }
