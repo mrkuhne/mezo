@@ -62,6 +62,8 @@ public class BiometricsTools {
      *  degrades scope=sleep-goal to "nincs adat" rather than failing Spring context startup. */
     private final ObjectProvider<SleepGoalService> sleepGoalService;
     private final CheckInRepository checkInRepository;
+    /** Review 2026-12-27, A3: the free-text notes follow the sensitivity gate, like the same notes in the recall. */
+    private final io.mrkuhne.mezo.feature.companion.service.SensitivityGate gate;
     private final CompanionProperties properties;
 
     // mezo-a64t: figures the model QUOTES BACK to the user go through ToolText.huWeight/huRate/
@@ -141,6 +143,7 @@ public class BiometricsTools {
         if (rows.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (int i = 0; i < rows.size(); i++) {
             WeightLogEntity row = rows.get(i);
@@ -159,7 +162,7 @@ public class BiometricsTools {
                         .append(ToolText.huWeight(delta)).append(" kg)");
             }
             if (row.getNote() != null && !row.getNote().isBlank()) {
-                b.append(" — ").append(row.getNote());
+                b.append(" — ").append(io.mrkuhne.mezo.feature.companion.service.SensitivityGate.note(areas, row.getNote()));
             }
         }
         rows.stream().limit(5).forEach(r ->
@@ -303,11 +306,12 @@ public class BiometricsTools {
             byDate.putIfAbsent(r.getDate(), r);
         }
 
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (LocalDate d : days.descendingSet()) {
             SleepLogEntity row = byDate.get(d);
             b.append('\n').append(d)
-                    .append(row == null ? ": nincs rögzített alvás" : ": " + renderDetailLine(row));
+                    .append(row == null ? ": nincs rögzített alvás" : ": " + renderDetailLine(row, areas));
         }
         days.descendingSet().stream().limit(5)
                 .forEach(d -> ToolContexts.audit(toolContext).addRef("Sleep", d.toString()));
@@ -316,7 +320,7 @@ public class BiometricsTools {
 
     /** One detail line for a populated row — fixed field order, every field null-guarded
      *  (absent fields omitted; spec §3). Clocks render as stored HH:MM strings. */
-    private String renderDetailLine(SleepLogEntity row) {
+    private String renderDetailLine(SleepLogEntity row, io.mrkuhne.mezo.feature.companion.service.OpenAreas areas) {
         StringBuilder b = new StringBuilder();
         if (row.getBedtime() != null) {
             b.append("lefekvés ").append(row.getBedtime());
@@ -392,7 +396,7 @@ public class BiometricsTools {
             if (b.length() > 0) {
                 b.append("; ");
             }
-            b.append("megjegyzés: ").append(row.getNotes());
+            b.append("megjegyzés: ").append(io.mrkuhne.mezo.feature.companion.service.SensitivityGate.note(areas, row.getNotes()));
         }
         return b.toString();
     }
@@ -447,6 +451,7 @@ public class BiometricsTools {
         if (rows.isEmpty()) {
             return header + " " + ToolText.NO_DATA;
         }
+        io.mrkuhne.mezo.feature.companion.service.OpenAreas areas = gate.forMeasurements(toolContext);
         StringBuilder b = new StringBuilder(header);
         for (CheckInEntity c : rows) {
             b.append('\n').append(c.getDate()).append(' ').append(c.getSlotTime()).append(": ");
@@ -455,7 +460,7 @@ public class BiometricsTools {
             String values = CheckInText.render(c);
             b.append(values.isEmpty() ? ToolText.NO_DATA : values);
             if (c.getNote() != null && !c.getNote().isBlank()) {
-                b.append("; jegyzet: ").append(c.getNote());
+                b.append("; jegyzet: ").append(io.mrkuhne.mezo.feature.companion.service.SensitivityGate.note(areas, c.getNote()));
             }
         }
         rows.stream().limit(5).forEach(c ->

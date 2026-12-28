@@ -28,6 +28,9 @@ public class SensitivityGate {
     /** A notification that would show something of a closed area says only this. */
     public static final String OPEN_APP = "Nyisd meg az appot a részletekért.";
 
+    /** Stands where a tool left a closed part of a stored text out. */
+    public static final String CLOSED_PART = "[érzékeny rész kihagyva — csak akkor kérd le, ha a kérdés erről szól]";
+
     private final AtlasMemoryProperties atlas;
     private final SensitivityQuery query;
     private final PersonRepository persons;
@@ -62,6 +65,34 @@ public class SensitivityGate {
             return proactive();
         }
         return forQuestion(ToolContexts.userId(context), ToolContexts.conversationId(context), query);
+    }
+
+    /**
+     * Review 2026-12-27, A3 (mezo-r36n9.485.47): a free-text note that a domain tool reads out with its measurements (a
+     * check-in, weight, sleep, workout or sport note, the evening reflection). The same words are a memory item in the
+     * recall and are gated there; here the open part stays and {@link #CLOSED_PART} stands for the rest. Everything
+     * open (the switch off too): the note itself.
+     */
+    public static String note(OpenAreas areas, String note) {
+        if (note == null || note.isBlank() || areas.all()) {
+            return note;
+        }
+        String part = areas.allowedPart(null, note);
+        return note.equals(part) ? note : (part == null ? "" : part + " ") + CLOSED_PART;
+    }
+
+    /**
+     * The areas for the notes of a tool that reads out his own measurements (sleep, check-ins, weight, training, the
+     * day's practice). Health is such a tool's own subject, so a health note stays (an injury belongs next to the pain
+     * score); of the rest only what the conversation opened. These tools take no query, so nothing else could open it.
+     */
+    public OpenAreas forMeasurements(ToolContext context) {
+        return measurements(forTool(context, null));
+    }
+
+    /** {@code areas} with health open: for a note that stands next to measurements. Everything open stays so. */
+    public static OpenAreas measurements(OpenAreas areas) {
+        return areas.and(OpenAreas.PROACTIVE);
     }
 
     /** The whole prompt of a message Atlas starts, without what such a message never brings up. */

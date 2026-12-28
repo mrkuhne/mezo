@@ -198,6 +198,13 @@ public class PersonFactService {
                 SystemMessage.error("RESOURCE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
     }
 
+    /** The user's own person fact by id alone, active or already retired (review 2026-12-27, A1: forgetting a
+     *  „Rólam is" copy finds its origin through this). Foreign or deleted: empty. */
+    @Transactional(readOnly = true)
+    public java.util.Optional<PersonFactEntity> ownedFact(UUID userId, UUID factId) {
+        return personFactRepository.findByIdAndCreatedByAndDeletedFalse(factId, userId);
+    }
+
     /** S6 (mezo-d6ivw.6): partial update — prompt toggle and/or the user's own text fix. */
     @Transactional
     public PersonFactEntity update(UUID userId, UUID personId, UUID factId, Boolean includeInPrompt, String factText) {

@@ -270,19 +270,29 @@ public class FactExtractionService {
         Learning learning = new Learning(rememberScope, atlas.autoLearnActive(), !replay);
         Outcome outcome = atlas.decisionEngineActive()
                 ? decideAndWrite(userId, userMessageId, extracted, labels, replaceable, learning, tally)
-                : transactionTemplate.execute(status -> write(userId, userMessageId, extracted, labels, replaceable,
-                        learning, tally));
+                : transactionTemplate.execute(status -> {
+                    Outcome written = write(userId, userMessageId, extracted, labels, replaceable, learning, tally);
+                    if (written.relearned()) {
+                        forgetRestating(userId, userMessageId);
+                    }
+                    return written;
+                });
         if (tally.isFinal()) {
             logOutcome(userMessageId, tally);
         }
-        if (outcome != null && outcome.relearned()) {
-            // the message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode)
-            ChatForgetService forget = chatForget.getIfAvailable();
-            if (forget != null) {
-                forget.forgetRelearned(userId, userMessageId);
-            }
-        }
         return outcome == null ? 0 : outcome.persisted();
+    }
+
+    /**
+     * The message restates forgotten knowledge: it is treated as forgotten too (no tool read, no episode). Called INSIDE
+     * the write transaction (review 2026-12-27, B2): that transaction also marks the turn's {@code memory_job} written,
+     * so a failure here rolls the mark back and the job is retried — after the commit nothing would run it again.
+     */
+    private void forgetRestating(UUID userId, UUID userMessageId) {
+        ChatForgetService forget = chatForget.getIfAvailable();
+        if (forget != null) {
+            forget.forgetRelearned(userId, userMessageId);
+        }
     }
 
     /** A run that wrote nothing itself (nothing to keep, or refused): records the turn's counts on its job, then logs. */
@@ -662,6 +672,9 @@ public class FactExtractionService {
                         written++;
                     }
                 }
+            }
+            if (anyRelearned) {
+                forgetRestating(userId, userMessageId);
             }
             memoryJobs.recordOutcome(userMessageId, tally.done());
             return written;

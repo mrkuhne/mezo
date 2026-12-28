@@ -85,6 +85,10 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
     @Autowired private AiConversationPopulator conversations;
     @Autowired private DatabasePopulator users;
     @Autowired private org.springframework.jdbc.core.JdbcTemplate jdbc;
+    @Autowired private io.mrkuhne.mezo.feature.companion.tools.BiometricsTools biometricsTools;
+    @Autowired private io.mrkuhne.mezo.support.populator.CheckInPopulator checkIns;
+    @Autowired private OwnerToday ownerToday;
+    @Autowired private ContextSnapshotAssembler snapshots;
 
     private UUID user;
 
@@ -232,6 +236,69 @@ class SensitivityGateSurfacesIT extends AbstractIntegrationTest {
 
         assertThat(recordTools.read("knowledge_fact", fact.toString(), null, null, null, null, 0, 0, context(closed)))
                 .contains(PersonalRecordService.CLOSED_PART).doesNotContain(silent);
+    }
+
+    // Review 2026-12-27, A3 (mezo-r36n9.485.47): the note of a check-in is his own words. It is gated in the recall as a
+    // memory item; the tools that read the same row must not hand it out on a question about something else.
+    private static final String CHECKIN_NOTE = "Reggel veszekedtünk Zselykével a pénz miatt.";
+
+    @Test
+    void testRecordTool_shouldGateTheFreeTextNoteOfAMeasurementSource() {
+        checkIns.createCheckIn(user, java.time.LocalDate.now(), "08:00", 3, 2, CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        String read = recordTools.read("check_in", null, null, null, null, null, 0, 0, context(closed));
+
+        assertThat(read).contains("energy\\\":3", PersonalRecordService.CLOSED_PART).doesNotContain("veszekedtünk");
+        UUID named = conversations.conversation(user).getId();
+        turn(named, "Mi volt Zselykével a múlt héten?");
+        assertThat(recordTools.read("check_in", null, null, null, null, null, 0, 0, context(named)))
+                .contains(CHECKIN_NOTE);
+    }
+
+    @Test
+    void testRecoveryTool_shouldGateTheCheckInNote_andKeepTheMeasuredValues() {
+        checkIns.createCheckIn(user, java.time.LocalDate.now(), "08:00", 3, 2, CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        String read = biometricsTools.getRecovery("checkins", 2, null, null, null, context(closed));
+
+        assertThat(read).contains("08:00", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+        UUID named = conversations.conversation(user).getId();
+        turn(named, "Mi volt Zselykével a múlt héten?");
+        assertThat(biometricsTools.getRecovery("checkins", 2, null, null, null, context(named)))
+                .contains(CHECKIN_NOTE);
+    }
+
+    /** A measurement tool's own subject is health: an injury note stays next to the pain score on any question. */
+    @Test
+    void testRecoveryTool_shouldKeepAHealthNote_andLeaveOutOnlyTheQuarrel() {
+        checkIns.createCheckIn(user, java.time.LocalDate.now(), "08:00", 3, 2,
+                "Megsérült a térdem futás közben. " + CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+
+        assertThat(biometricsTools.getRecovery("checkins", 2, null, null, null, context(closed)))
+                .contains("Megsérült a térdem", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+        assertThat(recordTools.read("check_in", null, null, null, null, null, 0, 0, context(closed)))
+                .contains("Megsérült a térdem", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+    }
+
+    /** The day snapshot prints the same note, through {@code get_personal_context} and in what Atlas starts. */
+    @Test
+    void testDaySnapshot_shouldGateTheCheckInNote_butKeepTheMeasuredValues() {
+        checkIns.createCheckIn(user, ownerToday.today(), "08:00", 3, 2, CHECKIN_NOTE);
+        UUID closed = conversations.conversation(user).getId();
+        UUID opened = conversations.conversation(user).getId();
+        turn(closed, UNRELATED);
+        turn(opened, "Megint veszekedtem Zselykével.");
+
+        assertThat(contextTools.personalContext("today", context(closed)))
+                .contains("megjegyzés: ", SensitivityGate.CLOSED_PART).doesNotContain("veszekedtünk");
+        assertThat(contextTools.personalContext("today", context(opened))).contains(CHECKIN_NOTE);
+        assertThat(snapshots.renderWithoutBiometrics(user, ownerToday.today())).doesNotContain("veszekedtünk");
     }
 
     @Test
