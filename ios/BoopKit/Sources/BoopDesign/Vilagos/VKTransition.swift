@@ -132,6 +132,11 @@ final class VKSwipeBackGuard: NSObject, UIGestureRecognizerDelegate {
         guard let nav else { return false }
         return nav.viewControllers.count > 1 && nav.transitionCoordinator == nil
     }
+    /// The system's own rule, lost with its delegate: a scrolling row under the finger waits until it is clear that this
+    /// is no edge swipe. Without it a row of chips or cards running to the edge swallows the way back.
+    func gestureRecognizer(_ g: UIGestureRecognizer, shouldBeRequiredToFailBy other: UIGestureRecognizer) -> Bool {
+        other.view is UIScrollView && other is UIPanGestureRecognizer
+    }
     func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         false
     }
