@@ -38,4 +38,15 @@ class FollowUpSuggesterTest {
         assertThat(FollowUpSuggester.parse(raw, "Aludtam?", "Rosszul; 9 óra lenne jó, ezen javítani kell."))
                 .containsExactly("Hogyan javítsak rajta?", "Elég a 9 óra?");
     }
+
+    /** mezo-r36n9.573: Boop's own closing question came back as the user's button. */
+    @Test
+    void testWithoutClosingQuestion_shouldDropOnlyTheLastQuestion() {
+        assertThat(FollowUpSuggester.withoutClosingQuestion("Mi volt ma? Hét órát aludtál. Mikor kezdesz holnap?"))
+                .isEqualTo("Mi volt ma? Hét órát aludtál.");
+        assertThat(FollowUpSuggester.withoutClosingQuestion("Hét és fél órát aludtál."))
+                .isEqualTo("Hét és fél órát aludtál.");
+        assertThat(FollowUpSuggester.withoutClosingQuestion("Hol fáj?")).isEqualTo("Hol fáj?");
+        assertThat(FollowUpSuggester.withoutClosingQuestion(null)).isNull();
+    }
 }

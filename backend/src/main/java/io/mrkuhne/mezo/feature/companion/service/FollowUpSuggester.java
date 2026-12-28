@@ -114,7 +114,7 @@ public class FollowUpSuggester {
 
     /** The call itself; any failure is "none". */
     private List<String> generate(UUID conversationId, String question, String answer) {
-        String userMessage = "Kérdés: " + question + "\n\nVálasz: " + answer;
+        String userMessage = "Kérdés: " + question + "\n\nVálasz: " + withoutClosingQuestion(answer);
         try {
             return parse(callContext.runWith(new LlmCallContext("companion_chat", "follow_ups", "conversation",
                     conversationId), () -> companionLlm.complete(PROMPT, userMessage)), question, answer);
@@ -159,6 +159,17 @@ public class FollowUpSuggester {
             }
         }
         return List.copyOf(out);
+    }
+
+    private static final Pattern CLOSING_QUESTION = Pattern.compile("(?:^|(?<=[.!?…:\\n]))\\s*[^.!?…\\n]*\\?\\s*$");
+
+    /** The answer without the question Boop closes on: the model kept handing it back to Boop (mezo-r36n9.573). */
+    static String withoutClosingQuestion(String answer) {
+        if (answer == null) {
+            return null;
+        }
+        String rest = CLOSING_QUESTION.matcher(answer).replaceFirst("").strip();
+        return rest.isEmpty() ? answer : rest;
     }
 
     private static boolean presumes(String chip, String turn) {

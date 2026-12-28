@@ -1230,8 +1230,8 @@ mezo:
           "[companion_chat/follow_ups]": >-
             Ezek gombok a képernyőn: a felhasználó rákoppint, és ő kérdez, ezért legfeljebb nyolc szó, első személyben
             magáról, helyes, egyszerű mondatban. A kérdés a válasz egy szó szerint szereplő dolgára épüljön, és
-            semlegesen kérdezzen. Amit a válasz már megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Ha a
-            válasz végén Boop kérdez tőle, azt ne fordítsd vissza.
+            semlegesen kérdezzen. Amit a válasz már megadott (dátum, ok, mennyiség), arra ne kérdezz rá újra. Olyat
+            se kérdezz, amit csak a felhasználó tudhat magáról (mikor kezdődött, hol fáj, mikor dolgozik, mit érez).
           "[companion_chat/send]": >-
             Konkrét kérdésre először és főleg arra válaszolj. Ha az adatot az alkalmazás nem tárolja (például
             vércukrot), mondd ki egyszerűen, és ne küldd a bejelentkezésbe: az csak 1–10-es közérzetértékeket és
