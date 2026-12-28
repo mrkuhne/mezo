@@ -41,9 +41,17 @@ public enum PCWoven {
     /// The mark's five area colours, for what belongs to the whole day or to Atlas itself.
     public static let areas = [PC.teal, PC.honey, PC.blue, PC.rose, PC.violet]
     /// A share or a score in one hue, cut like the mark.
-    public static func share(_ hue: PCHue) -> [PCWovenBand] { bands(whole, colors: tones(hue)) }
-    /// One hue in two close tones, so the bands part without a second colour.
-    static func tones(_ hue: PCHue) -> [Color] { [hue.strong, hue.strong.mix(with: PC.ink, by: 0.16)] }
+    public static func share(_ hue: PCHue) -> [PCWovenBand] { bands(whole, colors: tones(hue, whole)) }
+    /// One hue for `n` bands, from light to dark around the turn, so each band parts from the next; a single band is the hue itself.
+    static func tones(_ hue: PCHue, _ n: Int) -> [Color] {
+        let own = 0.25   // where the hue itself stands between the lightest (0) and the darkest (1): even steps to the eye
+        guard n > 1 else { return [hue.strong] }
+        return (0..<n).map { i in
+            let at = Double(i) * min(0.5, 1 / Double(n - 1))
+            return at < own ? hue.strong.mix(with: .white, by: (1 - at / own) * 0.42)
+                : hue.strong.mix(with: .black, by: (at - own) / (1 - own) * 0.32)
+        }
+    }
 }
 
 /// The drawing itself; it only fills its frame, the groove and the reading belong to the caller.
