@@ -66,7 +66,7 @@ public enum MovementDetector {
         let logged = spans.filter { $0.block.kind != .health }.map(\.span) + busy + sleep
         let imported = spans.filter { $0.block.kind == .health }
         let workouts = imported
-            .filter { $0.span.duration >= Double(minMinutes) * 60 }
+            .filter { $0.span.duration >= Double(minMinutes) * 60 && !isStroll($0.block, body: body, percent: percent) }
             .map { DetectedMovement(start: $0.span.start, end: $0.span.end, guess: kind(ofActivity: $0.block.activity),
                                     avgHr: $0.block.avgHr, kcal: $0.block.energy?.kcal) }
         let detected = stretches(minutes, body: body, percent: percent)
@@ -78,6 +78,14 @@ public enum MovementDetector {
                     && !logged.contains { overlap($0, m.interval) > 0 }
                     && !answered.contains { overlap($0, m.interval) * 2 >= min($0.duration, m.interval.duration) }
             }
+    }
+
+    /// A ring files every short, calm walk as a workout by itself. Without a sport's name it needs the same raised pulse as
+    /// a detected one; an unknown pulse, age or resting pulse does not silence it.
+    private static func isStroll(_ b: MovementBlock, body: Body, percent: Int) -> Bool {
+        // the name itself, not the kind it becomes: strength training has no kind here, but it is a sport
+        guard ["walking", "other", nil].contains(b.activity), let hr = b.avgHr else { return false }
+        return body.raised(Double(hr), percent: percent) == false
     }
 
     static func kind(ofActivity name: String?) -> SportKind {

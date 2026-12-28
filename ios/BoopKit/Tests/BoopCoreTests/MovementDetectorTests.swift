@@ -130,6 +130,30 @@ struct MovementDetectorTests {
         #expect(open([], workouts: [block(.sport, at(7, 5), 45, activity: "cycling")]) == nil)
     }
 
+    /// A ring files every short stroll as a workout by itself: without a sport's name it asks only with a raised pulse.
+    @Test func aRingsOwnStrollAsksOnlyWithARaisedPulse() {
+        func asks(_ activity: String?, _ hr: Int?, body: MovementDetector.Body? = nil) -> Bool {
+            open([], body: body, workouts: [block(.health, at(17, 0), 25, activity: activity, avgHr: hr)]) != nil
+        }
+        for name in ["walking", "other", nil] {
+            #expect(!asks(name, 107))
+            #expect(asks(name, 108))
+            #expect(asks(name, nil))    // nothing measured: not a reason to stay silent
+            #expect(asks(name, 90, body: .init(age: nil, restingHr: 60)))
+        }
+        #expect(asks("cycling", 90))    // a named sport is a sport at any pulse
+        #expect(asks("yoga", 70))
+        // sports the app has no kind for are still named ones
+        for name in ["traditionalStrengthTraining", "functionalStrengthTraining", "highIntensityIntervalTraining"] {
+            #expect(asks(name, 90))
+        }
+    }
+
+    @Test func aSilentStrollIsNotNoticedASecondTimeFromItsSteps() {
+        let stroll = block(.health, at(17, 0), 40, activity: "walking", avgHr: 100)
+        #expect(open(run(at(17, 0), 15, hr: 118, steps: 100), workouts: [stroll]) == nil)
+    }
+
     @Test func theImportedOneReplacesTheDetectedOneForTheSameTime() {
         let m = open(run(at(17, 0), 40, hr: 118, steps: 100),
                      workouts: [block(.health, at(17, 3), 41, activity: "hiking")])
@@ -299,7 +323,7 @@ struct MovementStoreTests {
         let ride = MovementBlock(id: "h", kind: .health, activity: "cycling", startAt: at(7, 0, day: 20), endAt: at(7, 45, day: 20), minutes: 45)
         let line = try await make(blocks: ["2026-12-20": [ride]]).calibration(ready)
         // the walk's 118 is 48 % of the way from 60 to 180
-        #expect(line == "days=14 body=true imported=1 untimedDays=0 stepMinutes=40 pulseMinutes=40 detected: 30%=1 40%=1 50%=0 60%=0")
+        #expect(line == "days=14 body=true untimedDays=0 stepMinutes=40 pulseMinutes=40 imported+detected: 30%=1+1 40%=1+1 50%=1+0 60%=1+0")
     }
 
     @Test func itReadsYesterdayAndTodayAndTheSleepBetween() async {

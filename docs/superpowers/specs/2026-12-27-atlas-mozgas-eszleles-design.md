@@ -40,7 +40,9 @@ sleep, resting pulse, age. Output: episodes. **It runs on the phone**, which alr
 (The owner was told the phone would have to send step times; this is simpler and changes nothing he sees.)
 
 **Two sources of a question**
-1. **Imported:** a Health workout of at least 10 minutes that matches no logged session.
+1. **Imported:** a Health workout of at least 10 minutes that matches no logged session. *Calibrated on the phone,
+   2026-12-28:* a ring files every calm stroll as a workout by itself, several a day, so a walk or a workout without a
+   sport's name also needs an average pulse at the bar of source 2. A named sport asks at any pulse.
 2. **Detected:** at least 10 minutes with pulse at or above `rest + 40 % × (220 − age − rest)` **and** steps in the same
    minutes; gaps up to 3 minutes are bridged. Pulse without steps never asks.
 
