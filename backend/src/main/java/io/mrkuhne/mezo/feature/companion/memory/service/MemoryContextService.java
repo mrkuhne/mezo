@@ -405,8 +405,11 @@ public class MemoryContextService {
 
     /** Atlas 4.4: the embedding the turn already started, when it is of exactly this text; else its own, as before. */
     private Optional<float[]> embedding(MemoryRequest request, String denseQuery) {
-        return request.embedding() != null && request.embedding().text().equals(denseQuery)
-                ? queryEmbedder.await(request.embedding()) : queryEmbedder.embed(denseQuery);
+        if (request.embedding() != null && request.embedding().text().equals(denseQuery)) {
+            return queryEmbedder.await(request.embedding());
+        }
+        return request.consumerPolicy().someoneWaits()
+                ? queryEmbedder.embed(denseQuery) : queryEmbedder.embedInBackground(denseQuery);
     }
 
     /** Fewer memories than this in the named period and the search looks outside it as well. */
@@ -431,7 +434,8 @@ public class MemoryContextService {
 
     private RetrievalBatch fanOut(RetrievalInput input) {
         Map<String, RetrieverTask> tasks = new LinkedHashMap<>();
-        long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverTimeoutMs());
+        int timeoutMs = properties.execution().retrieverTimeoutMsFor(input.request().consumerPolicy());
+        long timeoutNanos = TimeUnit.MILLISECONDS.toNanos(timeoutMs);
         long queueWaitNanos = TimeUnit.MILLISECONDS.toNanos(properties.execution().retrieverQueueWaitMs());
         // mezo-4qyt: both LLM breadcrumb ThreadLocals are plain, so a retriever's embed call on a
         // pool thread sees neither the actor nor the feature — capture them HERE, on the calling
@@ -505,7 +509,7 @@ public class MemoryContextService {
             } catch (TimeoutException exception) {
                 task.future().cancel(true);
                 outcome = new RetrieverOutcome(
-                        List.of(), properties.execution().retrieverTimeoutMs(), "TIMEOUT", 0L);
+                        List.of(), timeoutMs, "TIMEOUT", 0L);
                 log.warn("Memory retriever {} timed out; successful peers will still be used", entry.getKey());
             } catch (InterruptedException exception) {
                 task.future().cancel(true);
@@ -517,7 +521,7 @@ public class MemoryContextService {
                         ? exception.getCause() : exception;
                 String code = cause.getClass().getSimpleName();
                 outcome = new RetrieverOutcome(
-                        List.of(), properties.execution().retrieverTimeoutMs(), code, 0L);
+                        List.of(), timeoutMs, code, 0L);
                 log.warn("Memory retriever {} failed; successful peers will still be used", entry.getKey(), cause);
             }
             candidates.put(entry.getKey(), outcome.candidates());

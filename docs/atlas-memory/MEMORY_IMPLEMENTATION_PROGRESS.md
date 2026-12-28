@@ -11,7 +11,7 @@
 | Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path, `single-store`) merged and switched on 2026-12-27; 5.3 (clean-up, no switch) merged 2026-12-28. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
 | Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | His yes to a wider search budget for the nightly recalls (`mezo-r36n9.485.49`, changes what production recalls at night). Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
+| Waits on the owner | Nothing now. Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
 | Switches in production | 19 Atlas switches (`mezo.companion.atlas.*`): **all 19 on**, `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
@@ -1220,3 +1220,23 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   it, and its bounds are far from the queue cap. Against two broken variants of the class (budget counted from the
   submission; start signal ignored) exactly the matching test fails.
 - **Eltérések a tervtől:** none; the soak conditions of 5.2c are unchanged.
+
+### 2026-12-28 · background recalls get a longer search budget · (mezo-r36n9.485.49)
+
+- **Owner OK:** „Igen, javítsd” (more search time for the background memory work, in production too; chat unchanged).
+- **What changed:** `ConsumerPolicy.someoneWaits()` (chat, similar days) keeps 200 ms per retriever; every other policy gets
+  `execution.background-retriever-timeout-ms`, 2 s. Rollback without a deploy of code:
+  `MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS=200`. Background query embeddings log `recall_embed_background`, so
+  `recall_embed_slow` measures questions only.
+- **Reading the health check after the deploy:** both yellow signals look back 7 days, so they may stay until 2027-01-04. The
+  proof is the nightly runs themselves: no lexical TIMEOUT outside chat and similar days (extraction 02:20 UTC, prediction
+  05:30, memoir 05:50).
+- **Review (fresh context):** nothing Critical or Important, 5 minor; four fixed (wording, a test that pins the shipped
+  value, the eval arm follows the rollback, a flake window), one moved to `.485.50` (the feed's own search tools still
+  count as chat).
+- **Follow-up:** `.485.50`, a cheaper word search before chat reaches 200 ms (97 ms on average, 163 ms at most today).
+- **Numbers:** the new test failed for all six background policies before the change. Full suite (six Testcontainers forks):
+  12 239 tests, 7 failures, 6 errors, 2 skipped, in five classes; the errors are a closed test-database connection on the
+  loaded machine, the failures a refused login in one class. All five classes and every class the review fixes touch
+  green when repeated on the final code; every eval row holds its baseline.
+- **Eltérések a tervtől:** outside the phase plan's list of fixes; asked and approved separately.

@@ -92,6 +92,18 @@ class EvalProductionArmTest {
                 || key.startsWith("MEZO_COMPANION_") || key.startsWith("MEZO_FEATURE_"));
     }
 
+    /** mezo-r36n9.485.49: the shipped budget itself; every other test supplies its own number. */
+    @Test
+    void properties_shouldKeepTheBackgroundBudgetApplicationYmlShips() throws Exception {
+        String key = "background-retriever-timeout-ms";
+        String shipped = Files.readAllLines(Path.of("src", "main", "resources", "application.yml")).stream()
+            .map(String::trim).filter(line -> line.startsWith(key + ":")).findFirst().orElseThrow();
+
+        assertThat(shipped).isEqualTo(key + ": ${MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS:2000}");
+        assertThat(shipped).endsWith(EvalProductionArm.properties(EvalProductionArm.DEPLOYMENT)
+            .get("mezo.companion.memory-platform.execution." + key));
+    }
+
     @Test
     void properties_shouldUndoTheTestProfile_whenProductionDiffers() throws Exception {
         Properties testProfile = new Properties();

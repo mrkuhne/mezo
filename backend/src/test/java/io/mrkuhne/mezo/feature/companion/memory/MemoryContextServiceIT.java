@@ -36,11 +36,14 @@ import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.AsyncTaskExecutor;
@@ -340,6 +343,32 @@ class MemoryContextServiceIT extends AbstractIntegrationTest {
         MemoryRetrievalRunEntity run = runRepository.findByTraceIdAndCreatedBy(result.traceId(), owner).orElseThrow();
         assertThat(((Map<?, ?>) run.getRetrieverTrace().get("dense")).get("error")).isEqualTo("TIMEOUT");
         assertThat(run.getErrorCode()).isEqualTo("MEMORY_RETRIEVAL_ALL_FAILED");
+    }
+
+    /**
+     * mezo-r36n9.485.49: over the owner's ~310 memories the word search takes 90–220 ms, so production's 200 ms cut it
+     * out of every nightly extraction, weekly memoir and prediction. Nobody waits for those; where someone does, the
+     * budget stays.
+     */
+    @ParameterizedTest
+    @EnumSource(value = ConsumerPolicy.class, mode = EnumSource.Mode.EXCLUDE, names = "PERSONAL_CONTEXT") // no caller, not auditable
+    void testRetrieve_shouldGiveASlowRetrieverLonger_onlyWhereNobodyWaits(ConsumerPolicy policy) {
+        UUID owner = databasePopulator.populateUser(
+                "memory-budget-" + policy.name().toLowerCase(Locale.ROOT) + "@test.local");
+        MemoryContextService slowWordSearch = new MemoryContextService(
+                queryPreparer, queryEmbedder,
+                Map.of("dense", emptyRetriever("dense"), "lexical", delayedEmptyRetriever("lexical", 450)),
+                fusion, selector, renderer, reranker, auditWriter, properties, companionProperties,
+                llmCallContextHolder, taskExecutor);
+
+        MemoryContext result = slowWordSearch.retrieve(new MemoryRequest(owner, policy, "Mi történt Boglárkával?",
+                List.of(), AS_OF, 1200, null, false));
+
+        boolean someoneWaits = policy == ConsumerPolicy.CHAT_AMBIENT || policy == ConsumerPolicy.SIMILAR_DAYS;
+        MemoryRetrievalRunEntity run = runRepository.findByTraceIdAndCreatedBy(result.traceId(), owner).orElseThrow();
+        assertThat(((Map<?, ?>) run.getRetrieverTrace().get("lexical")).get("error"))
+                .isEqualTo(someoneWaits ? "TIMEOUT" : null);
+        assertThat(run.getErrorCode() != null).isEqualTo(someoneWaits);
     }
 
     /**

@@ -51,9 +51,13 @@ public class MemoryQueryEmbedder {
 
     private static final String FEATURE_COMPANION_RECALL = LlmCallContext.FEATURE_COMPANION_RECALL;
     private static final String OPERATION = "recall_embed";
+    /** mezo-r36n9.485.49: nobody waits for these, so the health check's "slow question" must not count them. */
+    private static final String BACKGROUND_OPERATION = "recall_embed_background";
 
     private static final LlmCallContext CALL_CONTEXT =
             new LlmCallContext(FEATURE_COMPANION_RECALL, OPERATION, null, null);
+    private static final LlmCallContext BACKGROUND_CALL_CONTEXT =
+            new LlmCallContext(FEATURE_COMPANION_RECALL, BACKGROUND_OPERATION, null, null);
 
     private final EmbeddingPort embeddingPort;
     private final MemoryPlatformProperties properties;
@@ -81,8 +85,17 @@ public class MemoryQueryEmbedder {
         return start(denseQuery).flatMap(this::await);
     }
 
+    /** {@link #embed} for a recall nobody waits for: the same feature, budget and cost bucket, its own operation. */
+    public Optional<float[]> embedInBackground(String denseQuery) {
+        return start(denseQuery, BACKGROUND_CALL_CONTEXT).flatMap(this::await);
+    }
+
     /** Sends {@code denseQuery} off without waiting; empty when there is nothing to send or it could not be sent. */
     public Optional<QueryEmbedding> start(String denseQuery) {
+        return start(denseQuery, CALL_CONTEXT);
+    }
+
+    private Optional<QueryEmbedding> start(String denseQuery, LlmCallContext own) {
         if (denseQuery == null || denseQuery.isBlank()) {
             return Optional.empty();
         }
@@ -94,7 +107,7 @@ public class MemoryQueryEmbedder {
         // to every caller so the embed books against the right user and its per-user cap can see
         // it; the LABEL is this class's own, never the ambient one — see callContext().
         UUID actor = LlmActorContext.capture();
-        LlmCallContext label = callContext();
+        LlmCallContext label = callContext(own);
         Supplier<float[]> work = () -> embeddingPort.embedQuery(denseQuery);
         Supplier<float[]> labelled = () -> llmCallContextHolder.runWith(label, work);
         lastStartedAt = System.nanoTime();
@@ -130,7 +143,7 @@ public class MemoryQueryEmbedder {
     }
 
     /**
-     * {@code companion_recall/recall_embed} for every caller EXCEPT the admin explorer's dry-run
+     * {@code companion_recall/recall_embed} ({@code recall_embed_background} where nobody waits) for every caller EXCEPT the admin explorer's dry-run
      * replay (mezo-4qyt), which re-labels this call to its own feature so one replay's total cost
      * is priceable in the admin cost matrix. Deliberately the SAME shape as
      * {@link LlmMemoryQueryRewriter}'s, and deliberately the same label the recall retired in Atlas 5.2a
@@ -148,10 +161,10 @@ public class MemoryQueryEmbedder {
      * {@link MemoryContextBlock} books its embed here, not under the calling surface. Per-surface
      * retrieval cost is a separate question from per-surface answer cost.
      */
-    private LlmCallContext callContext() {
+    private LlmCallContext callContext(LlmCallContext own) {
         LlmCallContext ambient = llmCallContextHolder.get();
         return ambient.isAdminReplay()
                 ? new LlmCallContext(ambient.feature(), OPERATION, null, null)
-                : CALL_CONTEXT;
+                : own;
     }
 }

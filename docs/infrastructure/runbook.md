@@ -281,9 +281,9 @@ gh workflow run memory-watch.yml -f dry_run=true -f simulate=red
 | `jobs_dead` | red | a `memory_job` was abandoned (7 days) or is unfinished after 3 h | `select kind, status, attempts, last_error from memory_job where status <> 'done'`; `MemoryJobRecoveryJob` must be running |
 | `background_silent` | red | no `memory_synthesis_state` row was written for 48 h | the nightly synthesis (01:20) did not run: backend log, `MEZO_ATLAS_SYNTHESIS` |
 | `generation_mismatch` | red | `MEZO_MEMORY_EMBEDDING_VERSION` is not the generation the thresholds were measured on | an embedding model change: re-measure (`AtlasVectorRecorderIT` + `AtlasThresholdsTest`), then set `mezo.companion.memory-health.measured-embedding-version` |
-| `retrieval_partial` | yellow | over 20 % of 10+ recalls in 7 days lost a retriever | `memory_retrieval_run.retriever_trace` shows which one timed out |
+| `retrieval_partial` | yellow | over 20 % of 10+ recalls in 7 days lost a retriever | `memory_retrieval_run.retriever_trace` shows which one timed out; the budget is 200 ms where someone waits (chat, similar days), 2 s elsewhere (`MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS`) |
 | `retrieval_fallback` | yellow | a chat recall failed and the answer used the facts only | backend log: „Unified memory retrieval failed” |
-| `recall_embed_slow` | yellow | the question's embedding after a 5-minute pause has a 7-day p50 above 500 ms | the warm-up of 4.4 (`RecallWarmUp`) is not reaching the provider in time |
+| `recall_embed_slow` | yellow | the question's embedding after a 5-minute pause has a 7-day p50 above 500 ms; only recalls someone waits for (background ones log `recall_embed_background`) | the warm-up of 4.4 (`RecallWarmUp`) is not reaching the provider in time |
 | `used_share` | yellow | under 5 % of the memories shown to 10+ checked answers were used (30 days) | recall quality: compare with the eval rows before changing anything |
 | `attribution_failed` | yellow | over 20 % of the „which memory did the answer use” checks failed | `ai_message.recalled_memories->>'attribution'`, `AnswerAttribution` log |
 | `unlabelled` | yellow | 5+ memories older than 2 h have no sensitivity label | the labeller (`MemoryLabeller`, on the job-recovery tick) |

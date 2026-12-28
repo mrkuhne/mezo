@@ -31,6 +31,7 @@ class MemoryPlatformPropertiesIT {
         PREFIX + "fusion.pinned-boost=0.005", PREFIX + "fusion.source-reliability-max-boost=0.004",
         PREFIX + "fusion.temporal-max-boost=0.004", PREFIX + "fusion.salience-max-adjustment=0.002",
         PREFIX + "fusion.recency-max-boost=0.003", PREFIX + "execution.retriever-timeout-ms=200",
+        PREFIX + "execution.background-retriever-timeout-ms=2000",
         PREFIX + "execution.query-embedding-timeout-ms=2500",
         PREFIX + "execution.retriever-queue-wait-ms=2000",
         PREFIX + "reranker.enabled=false", PREFIX + "reranker.uncertainty-delta=0.002",
@@ -73,6 +74,10 @@ class MemoryPlatformPropertiesIT {
             assertThat(properties.fusion().rrfConstant()).isEqualTo(60);
             assertThat(properties.fusion().retrieverWeights()).containsEntry("dense", 1.0);
             assertThat(properties.execution().retrieverTimeoutMs()).isEqualTo(200);
+            assertThat(ConsumerPolicy.values()).allSatisfy(policy ->
+                    assertThat(properties.execution().retrieverTimeoutMsFor(policy)).as(policy.name())
+                            .isEqualTo(policy == ConsumerPolicy.CHAT_AMBIENT || policy == ConsumerPolicy.SIMILAR_DAYS
+                                    ? 200 : 2000));
             // mezo-iddo: the embedding budget must stay far above the retriever deadline — the two
             // being one number is what silently killed semantic recall in production.
             assertThat(properties.execution().queryEmbeddingTimeoutMs()).isEqualTo(2500);
@@ -131,6 +136,7 @@ class MemoryPlatformPropertiesIT {
     void testBinding_shouldFailStartup_whenPositiveBoundsAreZeroOrNegative() {
         assertInvalid(PREFIX + "fusion.rrf-constant=0");
         assertInvalid(PREFIX + "execution.retriever-timeout-ms=0");
+        assertInvalid(PREFIX + "execution.background-retriever-timeout-ms=0");
         assertInvalid(PREFIX + "reranker.uncertainty-delta=-0.001");
         assertInvalid(PREFIX + "reranker.max-candidates=0");
         assertInvalid(PREFIX + "reranker.timeout-ms=0");
