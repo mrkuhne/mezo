@@ -14,3 +14,14 @@ answers in `raw/x1.tar.xz`, routes in `rules/x1.properties`). Cost of the trial:
 A stronger model alone brings only the day review above 4.0, and does nothing for the facts of the meal verdict. The
 cause analysis that followed (mezo-r36n9.573) found the input and the code behind most errors, so the model question is
 decided after those fixes, on the repaired input. Production models are unchanged.
+
+## On the repaired input (mezo-r36n9.573)
+
+| Function | Model | Held-back facts | Tuning facts | USD a month today → stronger |
+|---|---|---|---|---|
+| day_review/narrate | Haiku → Sonnet | 4.50 → 4.87 (+0.37 ± 0.17) | 4.13 → 4.90 | 0.09 → 1.76 |
+| proactive_feed/evening | Sonnet → Opus | 3.55 → 4.10 (+0.55 ± 0.42) | 4.05 → 4.50 | 0.29 → 0.58 |
+| meal_coach/verdict (input since reverted) | Haiku → Sonnet | not measured | 3.60 → 3.90 | 0.21 → 4.27 |
+
+Recommendation: the stronger model for the day review and the evening card, not for the meal verdict or the skeptic. The
+owner decides; nothing is switched. Details: [below4.md](below4.md).

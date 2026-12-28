@@ -1,5 +1,7 @@
 # Minden AI funkció mérése Claude-on — záró eredmény (2026-12-28, `mezo-r36n9.534`)
 
+> **Ami ezután történt:** a 4,0 alatti funkciók javítása és újramérése külön oldalon van: [below4.md](below4.md) (`mezo-r36n9.573`).
+
 **68 funkcióból 10 éri el a 4,9-es pontosságot.** 21 van 4,5 és 4,9 között, 16 van 4,0 és 4,5 között, 21 pedig 4,0 alatt. A funkciók
 átlaga 4,24. A záró kör 1580 választ pontozott. Kitalált személyekkel mértünk, az élesben futó modellekkel és beállításokkal.
 **A fotós funkciókat nem mértük**, lásd lent.
@@ -116,7 +118,7 @@ kerekítve 4,90, valójában 4,897, ezért nem számoltuk a tíz közé.
 - 7730 korábbi ítéletből 2-ben a bíró a mai naptárat nézte a próba dátuma helyett. Az eredményt nem mozdítja, így hagytuk.
 - Olyan szövegre, amely nem állít adatot (javasolt kérdések, szakértői kísérlet), a bíró legfeljebb 4-et ad. Ott a 4,9 ezzel a
   mércével nem érhető el.
-- A szkeptikus szakértő saját adatlekérdezéseit a bíró nem látja, ezért azt is hibának veheti, ami igaz.
+- A szkeptikus szakértő saját adatlekérdezéseit a bíró nem látja, ezért azt is hibának veheti, ami igaz. (Azóta javítva, `mezo-r36n9.573`.)
 
 
 ## Amit a számok mögött látni kell

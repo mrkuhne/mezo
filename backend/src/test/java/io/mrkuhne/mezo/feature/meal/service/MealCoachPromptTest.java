@@ -200,7 +200,7 @@ class MealCoachPromptTest {
             .contains("ülőmunka").contains("fogyás").contains("muscle")
             .contains("5.5 óra").contains("minőség 4/10").contains("Metformin")
             // the 06:15 meal sees the 05:30 check-in, never the evening one
-            .contains("05:30 · energia 3/10, stressz 8/10, testi érzés 5/10, fejtisztaság 4/10")
+            .contains("05:30 · energia 3/10, stressz 8/10, testi frissesség 5/10 (1 = nagyon fáradt, 10 = egyáltalán nem fáradt), fejtisztaság 4/10")
             .doesNotContain("20:00");
     }
 
