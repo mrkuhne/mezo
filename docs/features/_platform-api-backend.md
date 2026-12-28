@@ -540,7 +540,8 @@ cd frontend && pnpm generate:api           # regenerate src/data/_client/api.gen
 (`nowOffsetIso` → `takenAt`/`administeredAt`) lost their offset server-side and
 `.toLocalDate()` misfiled a 00:00–02:00 local intake/dose to the previous UTC day.
 `techcore/configuration/JacksonConfiguration` disables it via a `JsonMapperBuilderCustomizer`
-(Jackson 3 moved the flag to `DateTimeFeature`; Boot 4.0.0 has no yml key for it). Test-layer
+(Jackson 3 moved the flag to `DateTimeFeature`; Boot's `spring.jackson.datatype.datetime` map could set it
+too, the customizer is what we use). The server runs on Spring Boot 4.0.11 (`backend/pom.xml`). Test-layer
 mirror: `SupplementIntakePopulator` derives `takenDate` in the system zone (FE-faithful), and
 the omitted-`takenAt` service fallback stays deliberately UTC (asserted as such).
 - **Cron switch for the learning-pause sweep (mezo-rrjxe).** `FeaturesConfiguration.LEARNING_PAUSE_EXPIRY_JOB_SWITCH` (`mezo.techcore.cron.learning-pause-expiry-job.enabled`, cron under the same key) gates `LearningPauseExpiryJob`; it is false in the test properties.
