@@ -31,7 +31,7 @@ import org.springframework.stereotype.Service;
  * <p>No {@code @Transactional}, and — deliberately — no JPA repository at all: BOTH reads go
  * through {@link GraphTraversalQuery}, i.e. raw JDBC on the caller's connection under its own
  * savepoint. A Hibernate query failure would mark the chat turn's transaction rollback-only, and
- * {@code GraphPromptAssembler}'s catch → EMPTY could then no longer save the turn (IDENT-3).
+ * a fail-open caller's catch (a memory retriever) could then no longer save the turn (IDENT-3).
  */
 @Service
 @RequiredArgsConstructor

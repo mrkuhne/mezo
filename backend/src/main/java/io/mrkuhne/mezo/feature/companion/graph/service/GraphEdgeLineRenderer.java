@@ -5,10 +5,9 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 /**
- * The Hungarian "cause → verb → effect · strength" edge-line format — extracted out of
- * {@link GraphPromptAssembler} (W2.4, mezo-b3pp.9) so the `[Összefüggések]` prompt block and the
- * W2.6 (mezo-b3pp.11) `GraphNodeResponse.topEdges` REST field render identically off one source
- * of truth. Package-private: only {@link GraphPromptAssembler} and {@link GraphService} call it.
+ * The Hungarian "cause → verb → effect · strength" edge-line format of the W2.6 (mezo-b3pp.11)
+ * {@code GraphNodeResponse.topEdges} REST field. (The chat's {@code [Összefüggések]} block that shared it was removed
+ * in Atlas 5.3, mezo-r36n9.485.42: the graph reaches a prompt only through the recall.)
  */
 final class GraphEdgeLineRenderer {
 

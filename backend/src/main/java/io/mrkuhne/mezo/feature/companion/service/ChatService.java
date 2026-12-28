@@ -649,7 +649,7 @@ public class ChatService {
             String turnCtx = conversationProperties.enabled()
                     ? conversationContext(userId, conversation, today(conversation), "")
                     : turnContext(userId, conversation, today(conversation),
-                    knowledgeFactService.renderPromptBlock(userId), "", "", "", gate.proactive());
+                    knowledgeFactService.renderPromptBlock(userId), "", "", gate.proactive());
             // mezo-ozri.8: tagged like every other LLM entry point. Without this the turn books as
             // feature='unknown' in the cost reports AND — since mezo-ozri.6 — it is the one chat
             // call that never passes the per-user budget gate, which lives inside runWith. A
@@ -681,8 +681,7 @@ public class ChatService {
      * (mezo-p2tr, "" for a plain conversation) → top-N facts (V1.1) → fresh pattern-facts
      * acknowledgment (V3.3) → [Karakter] dossier block (mezo-1gim.8, "" unless both the character
      * and companion switches are on) → [Rólad tanultam] pragmatic profile (W4.3, "" when the
-     * profile is archived/absent) → [Emlékek] ambient recall (W3.1) → [Összefüggések] graph
-     * context (W2.4, "" when the graph switch is off or nothing matched) → TONE_REMINDER
+     * profile is archived/absent) → [Emlékek] ambient recall (W3.1) → TONE_REMINDER
      * (mezo-q71s, always last). The history travels as real prior messages, not a transcript here.
      *
      * <p>On the conversation-first path (mezo-rj214.7's single volatile assembly), the volatile
@@ -770,8 +769,7 @@ public class ChatService {
                 : memoryBlocks(userId, conversation, forgotten, people.block(), userContent);
         if (conversationProperties.enabled()) {
             // mezo-r36n9.18: Boop searches memory before every question again ("mindig keres, mint régen").
-            // Only the [Emlékek] block and (mezo-r36n9.321) the question's [Összefüggések] graph slice join the
-            // context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
+            // Only the [Emlékek] block joins the context — facts are rendered whole by conversationContext. mezo-r36n9.371: which facts the answer
             // used is decided after the answer by AnswerAttribution, no longer by text similarity here.
             // Atlas 3.1 (mezo-r36n9.485.27): the picture is composed ONCE per turn, here on the turn's thread — the
             // stable block, the question's detail and the recall's allowed facts all come from it; null while off
@@ -788,7 +786,7 @@ public class ChatService {
             String stable = stableContext(userId, picture);
             return new RoutedContext(TurnGear.CHAT, memory, stableSystemPrompt(userId, conversation) + stable,
                     conversationContext(userId, conversation, today,
-                            fenced("Emlékek", memory.memoriesBlock()) + fenced("Összefüggések", memory.graphBlock())
+                            fenced("Emlékek", memory.memoriesBlock())
                                     // Atlas 3.1 (user-model): the question's domain detail — "" while the switch is off
                                     + (askScope ? "" : fenced("Kép rólad", detailBlock(userId, picture, areas))
                                             + fenced("Karakter", openedCharacter(userId, areas)))
@@ -805,7 +803,7 @@ public class ChatService {
         String turnContext = gear == TurnGear.CHAT
                 ? chatGearContext(userId, conversation, today, blocks)
                 : turnContext(userId, conversation, today, facts,
-                        memory.memoriesBlock(), memory.graphBlock(), blocks, areas);
+                        memory.memoriesBlock(), blocks, areas);
         return new RoutedContext(gear, memory, stableSystemPrompt(userId, conversation), turnContext, people, "",
                 history, null);
     }
@@ -841,11 +839,10 @@ public class ChatService {
         ChatMemoryPayload memory = askScope || depth == ContextDepth.NONE ? ChatMemoryPayload.empty()
                 : conversationRecall(userId, conversation, userContent, history, today,
                         picture == null ? null : picture.recallableFactIds(detail), plan, embedding);
-        // the planned recall fits already; the cut is a guard, and the graph lines are empty since Atlas 5.2a
+        // the planned recall fits already; the cut is a guard
         String memories = ContextBudget.fitLines(memory.memoriesBlock(), plan.maxChars());
-        String graph = ContextBudget.fitLines(memory.graphBlock(), plan.maxChars() - memories.length());
 
-        String context = base + fenced("Emlékek", memories) + fenced("Összefüggések", graph)
+        String context = base + fenced("Emlékek", memories)
                 + fenced("Kép rólad", detail) + fenced("Karakter", openedDossier) + blocks;
         ContextBudget.History kept = ContextBudget.trimHistory(history,
                 ContextBudget.historyRoom(limits, system.length() + context.length() + userContent.length()),
@@ -863,7 +860,6 @@ public class ChatService {
                     .block("context", base.length(), 0, 0)
                     .block("recall", memories.length(), ContextBudget.saidLines(memories).size(),
                             lines(memory.memoriesBlock()) - lines(memories))
-                    .block("graph", graph.length(), lines(graph), lines(memory.graphBlock()) - lines(graph))
                     .block("detail", detail.length(), lines(detail), lines(wholeDetail) - lines(detail))
                     .block("people_notes", blocks.length(), people.items().size(), 0)
                     .block("history", ContextBudget.chars(kept.turns()), kept.turns().size(), kept.droppedTurns())
@@ -1308,7 +1304,6 @@ public class ChatService {
             LocalDate today,
             String factsBlock,
             String memoriesBlock,
-            String graphBlock,
             String memoryBlocks,
             OpenAreas areas) {
         return promptPersona.render(userId, contextSnapshotAssembler.render(userId, today, areas)
@@ -1320,7 +1315,6 @@ public class ChatService {
                 + fenced("Karakter", characterBlock(userId, areas)))
                 + fenced("Személyes háttér", personalContextAssembler.render(userId, today))
                 + promptPersona.render(userId, fenced("Emlékek", memoriesBlock)
-                + fenced("Összefüggések", graphBlock)
                 + memoryBlocks
                 + TONE_REMINDER);
     }

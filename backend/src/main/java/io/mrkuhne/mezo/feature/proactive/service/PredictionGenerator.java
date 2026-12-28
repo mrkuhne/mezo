@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
 import io.mrkuhne.mezo.feature.appnotification.service.AppNotificationEmitter;
@@ -101,6 +102,7 @@ public class PredictionGenerator {
      *  ObjectProvider} above — see {@code MemoirGenerator#memoryContextBlock}'s javadoc for the
      *  rationale. */
     private final ObjectProvider<MemoryContextBlock> memoryContextBlock;
+    private final MemoryFence fence;
 
     /** mezo-eq85.9: this generator's own LLM-call feature/operation, used BOTH for the top-level
      *  {@code completeSmart} call in {@link #generate} AND (via {@link LlmCallContext#feature()})
@@ -332,7 +334,7 @@ public class PredictionGenerator {
      *  switch off) or the dossier has nothing worth injecting. */
     private String characterBlock(UUID userId) {
         CharacterPromptSource source = characterPromptSource.getIfAvailable();
-        return source == null ? "" : source.render(userId, gate.proactive());
+        return source == null ? "" : fence.wrap("Karakter", source.render(userId, gate.proactive()));
     }
 
     private ParsedPredictions parse(String answer) {

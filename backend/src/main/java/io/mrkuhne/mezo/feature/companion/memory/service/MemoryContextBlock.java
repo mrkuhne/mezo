@@ -31,6 +31,9 @@ import org.springframework.stereotype.Service;
  * method is logged and turns into {@link Rendered#EMPTY} — never an exception, never a
  * half-built block.
  *
+ * <p>With {@code trust-fence} on the block comes inside the data fence (mezo-r36n9.485.26): this is the one place every
+ * non-chat surface gets its memories from, and the fence's own notice line tells the model what it holds.
+ *
  * <p>Each {@link ConsumerPolicy} is individually switchable ({@code enabled} in {@link
  * MemoryPlatformProperties.PolicyLimits}), so one surface can be rolled back to "no memory
  * context" purely by config, without touching code or any other surface.
@@ -44,6 +47,7 @@ public class MemoryContextBlock {
     private final MemoryContextService memoryContextService;
     private final MemoryPlatformProperties properties;
     private final LlmCallContextHolder llmCallContextHolder;
+    private final MemoryFence memoryFence;
 
     /**
      * Renders the {@code [Hosszú távú memória]} block for one non-chat consumer, or {@link
@@ -84,7 +88,7 @@ public class MemoryContextBlock {
                     new LlmCallContext(feature, operation + "_memory", "policy", entityId),
                     () -> memoryContextService.retrieve(request));
             return new Rendered(
-                    context.promptBlock() == null ? "" : context.promptBlock(),
+                    context.promptBlock() == null ? "" : memoryFence.wrap("Emlékek", context.promptBlock()),
                     context.refs(), context.retrievalRunId());
         } catch (RuntimeException e) {
             log.warn("Memory context for {}/{} failed — surface continues without it", feature, policy, e);

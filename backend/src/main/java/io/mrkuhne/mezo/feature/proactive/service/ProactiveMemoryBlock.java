@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.companion.reflection.entity.EffectLinkEntity;
 import io.mrkuhne.mezo.feature.companion.reflection.service.EffectLinkService;
@@ -65,6 +66,7 @@ public class ProactiveMemoryBlock {
     private final MentionRepository mentionRepository;
     private final WorkoutService workoutService;
     private final ProactiveMemoryUseRepository useRepository;
+    private final MemoryFence fence;
 
     /** The rendered apropó block plus its cooldown key and the source ref for the message envelope. */
     public record Apropo(String block, String topicKey, CompanionMessageEnvelope.Ref ref) {}
@@ -259,7 +261,8 @@ public class ProactiveMemoryBlock {
             return;
         }
         b.append("SZEMÉLYES TÉNYEK ehhez az apropóhoz:\n");
-        newest.forEach(f -> b.append("- ").append(f.getFactText()).append('\n'));
+        b.append(fence.wrap("Emberek", newest.stream().map(f -> "- " + f.getFactText() + '\n')
+                .collect(Collectors.joining())));
         b.append("- Az érzékeny témát tapintatosan, kérdező formában hozd szóba, sose kijelentve.\n");
     }
 }

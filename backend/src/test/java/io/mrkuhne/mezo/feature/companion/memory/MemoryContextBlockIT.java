@@ -45,6 +45,8 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
     @Autowired private MemoryItemRepository itemRepository;
     @Autowired private MemoryRetrievalRunRepository runRepository;
 
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
+
     @Test
     void testRender_shouldReturnBlockAndAuditRun_whenASeededItemMatchesTheQuery() {
         UUID owner = databasePopulator.populateUser("memory-context-block-hit@test.local");
@@ -92,7 +94,7 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
         UUID owner = databasePopulator.populateUser("memory-context-block-disabled@test.local");
         item(owner, "Anna után nyugodtabban aludtam. [fake-embed:1]");
         MemoryContextBlock disabled = new MemoryContextBlock(
-                memoryContextService, withMorningBriefingDisabled(properties), llmCallContextHolder);
+                memoryContextService, withMorningBriefingDisabled(properties), llmCallContextHolder, memoryFence);
         long before = runRepository.count();
 
         MemoryContextBlock.Rendered rendered = disabled.render(owner,

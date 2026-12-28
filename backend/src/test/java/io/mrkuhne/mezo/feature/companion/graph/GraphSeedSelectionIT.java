@@ -16,8 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
  * mezo-b3pp.34: {@link GraphTraversalService#seedsFor} defects — a stopword filter and word-START
  * (not plain-substring) matching, on the default {@code graph.max-seeds}. The rank-then-cap cases
  * live in {@link GraphSeedSelectionCapIT} and {@link GraphSeedSelectionRankingIT}, which override
- * {@code graph.max-seeds} per-class the way {@link GraphPromptAssemblerRefsCapIT} overrides
- * {@code graph.max-refs}.
+ * {@code graph.max-seeds} per class.
  */
 class GraphSeedSelectionIT extends AbstractIntegrationTest {
 

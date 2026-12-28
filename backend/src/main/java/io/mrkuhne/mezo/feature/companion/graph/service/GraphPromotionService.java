@@ -115,7 +115,7 @@ public class GraphPromotionService {
      *  kill-switch for EVERY injection channel — the wording is
      *  {@code KnowledgeFactService}'s own, where the same switch already gates the V1.1 facts
      *  block and the V3.3 acknowledgment block — and the graph is one more channel into the SAME
-     *  system prompt: {@code GraphPromptAssembler} renders traversed nodes straight into it. A
+     *  system prompt: {@code GraphMemoryRetriever} offers the walked edges to the recall. A
      *  fact the user opted out of must therefore never become, or stay, an active node. */
     @Transactional
     public Optional<GraphNodeEntity> promoteFact(UUID userId, UUID factId) {

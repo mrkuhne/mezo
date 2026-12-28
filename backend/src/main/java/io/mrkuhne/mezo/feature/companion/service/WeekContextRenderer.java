@@ -29,7 +29,7 @@ import org.springframework.stereotype.Service;
  * for BOTH kinds — {@code createConversation} accepts any date, so {@code kind='week'} must anchor
  * the same way {@code kind='day'} always has, or a mid-week date would silently shift the window.
  *
- * <p>Failure honesty (the {@code GraphPromptAssembler} precedent, IDENT-3): never throws — any
+ * <p>Failure honesty (IDENT-3): never throws — any
  * failure (bad date, missing data source, …) logs a warn and degrades to {@code ""}, so a broken
  * anchor never breaks the whole chat turn.
  */

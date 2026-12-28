@@ -20,8 +20,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
  * W4.3 (mezo-b3pp.17) IDENT-3, deferred minor closed (mezo-b3pp.35, item 2): {@code
  * ProfilePromptAssembler.render} never throws — the profile block is optional, the surrounding
  * turn is not. The catch is CORRECT today; this test exists so a future refactor that removes it
- * fails loudly, the same reasoning {@code ChatServiceGraphBlockFailureIT} pins for
- * {@code GraphPromptAssembler}.
+ * fails loudly, which nothing else would notice.
  *
  * <p>Own IT class on purpose — the {@code @MockitoSpyBean} forks the application context, and the
  * other profile-prompt ITs must keep the clean one (same precedent as

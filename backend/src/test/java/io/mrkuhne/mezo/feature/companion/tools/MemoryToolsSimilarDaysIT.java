@@ -39,6 +39,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
     /** Shares no trigram with {@link #QUERY}: only the dense retriever can ever reach this text. */
     private static final String LEXICALLY_INERT = "Qxwj zvbk pmhg tdfl kryn.";
 
+    @Autowired private io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence memoryFence;
     @Autowired private MemoryTools memoryTools;
     @Autowired private SensitivityGate gate;
     @Autowired private MemoryItemPopulator memoryItemPopulator;
@@ -182,7 +183,7 @@ class MemoryToolsSimilarDaysIT extends AbstractIntegrationTest {
     void testFindSimilarPastDays_shouldSayItCouldNotRecall_whenRetrievalBlowsUp() {
         UUID owner = userPopulator.createUser().getId();
         MemoryTools throwingTools = new MemoryTools(new ThrowingSimilarDaysRecall(),
-                companionProperties, periodSummaryRepository, quarterlyProperties, gate);
+                companionProperties, periodSummaryRepository, quarterlyProperties, gate, memoryFence);
 
         String out = throwingTools.findSimilarPastDays(QUERY, 2, ctx(owner));
 

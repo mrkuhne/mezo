@@ -41,7 +41,7 @@ import org.springframework.stereotype.Service;
  * érkező {@link org.springframework.dao.DataAccessException} rollback-only-ra állítja a Hibernate
  * sessiont, és ezt a catch NEM oldja fel — a turn a commit-nál akkor is elhal, a log-üzenet
  * ellenére. Ugyanaz a veszély, amit a savepointos olvasások kerülnek el. A catch-only minta
- * bevett precedens ({@code GraphPromptAssembler}) — szándékosan NEM bővítjük savepoint-tal itt;
+ * bevett precedens — szándékosan NEM bővítjük savepoint-tal itt;
  * csak a dokumentált állítást igazítjuk a valósághoz.
  * A cap ({@code snapshot.people-max-persons}) a fogyasztó döntése; {@code 0} → a blokk teljesen
  * elmarad (üres string).

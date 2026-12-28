@@ -93,7 +93,7 @@ public class ConversationContextTools {
         var audit = ToolContexts.audit(ctx);
         payload.refs().forEach(ref -> audit.addRef(ref.kind(), ref.id(), ref.label()));
         audit.addRecalled(payload.recalled());
-        String result = payload.factsBlock() + payload.memoriesBlock() + payload.graphBlock();
+        String result = payload.factsBlock() + payload.memoriesBlock();
         return result.isBlank() ? ToolText.NO_DATA : memoryFence.wrap("Emlékek", result);
     }
 
@@ -113,8 +113,8 @@ public class ConversationContextTools {
         }
         int index = page == null ? 0 : Math.max(0, page);
         int offset = messageOffset == null ? 0 : Math.max(0, messageOffset);
-        int resultBudget = Math.min(properties.resultMaxChars(),
-                companionProperties.turn().answerer().outcomeMaxCharsPerResult());
+        int resultBudget = memoryFence.room(Math.min(properties.resultMaxChars(),
+                companionProperties.turn().answerer().outcomeMaxCharsPerResult()));
         // Budget room for header/footer and at least 100 body characters plus row metadata.
         int pageSize = Math.min(properties.historyPageSize(), Math.max(1, (resultBudget - 200) / 250));
         if (index > Integer.MAX_VALUE / pageSize) {
@@ -142,7 +142,7 @@ public class ConversationContextTools {
                         - ConversationHistory.CLIPPED.length()).append('\n');
             }
         }
-        return result.append(rows.size() < pageSize ? "Nincs régebbi oldal."
-                : "Régebbi oldal: page=" + (index + 1)).toString();
+        return memoryFence.wrap("Beszélgetési előzmény", result.append(rows.size() < pageSize ? "Nincs régebbi oldal."
+                : "Régebbi oldal: page=" + (index + 1)).toString());
     }
 }

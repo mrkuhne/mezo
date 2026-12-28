@@ -222,8 +222,8 @@ public class KnowledgeFactService {
             }
         }
         // mezo-b3pp.30: include_in_prompt is the user's kill-switch for EVERY injection channel,
-        // and the knowledge graph is one of them — GraphPromptAssembler renders traversed nodes
-        // into the same system prompt this fact's own block writes into. Published on every
+        // and the knowledge graph is one of them — GraphMemoryRetriever offers
+        // the walked edges to the same recall. Published on every
         // update, unconditionally: the consumer re-derives whether the fact still qualifies, and
         // this service must not learn about the graph switch (with the graph off, no bean
         // consumes this).
@@ -363,6 +363,12 @@ public class KnowledgeFactService {
             parts.add("feltételezés");
         }
         return parts.isEmpty() ? "" : " (" + String.join(" · ", parts) + ")";
+    }
+
+    /** The facts a weekly merge replaced with this one (they stay stored, muted, linked to it). */
+    public List<KnowledgeFactEntity> mergedInto(UUID userId, UUID factId) {
+        return repository.findByCreatedByAndSupersededByAndDeletedFalse(userId, factId).stream()
+                .filter(f -> KnowledgeFactEntity.MUTED_MERGED.equals(f.getMutedReason())).toList();
     }
 
     /**

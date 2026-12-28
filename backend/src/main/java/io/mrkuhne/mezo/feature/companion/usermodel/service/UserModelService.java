@@ -440,9 +440,24 @@ public class UserModelService {
     private FactInput input(KnowledgeFactEntity fact, LocalDate today) {
         boolean provenance = atlas.structuredExtraction() && atlas.trustFence();
         return new FactInput(fact.getId(), fact.getCategory(), KnowledgeFactService.categoryLabel(fact.getCategory()),
-                fact.getFactText(), provenance ? KnowledgeFactService.provenanceSuffix(fact) : "", origin(fact),
+                fact.getFactText(), provenance ? KnowledgeFactService.provenanceSuffix(fact) : "", origin(fact.getCreatedBy(), fact),
                 fact.getValidTo() != null && !fact.getValidTo().isBefore(today),
                 fact.isPinned() || fact.getOwnerConfirmedAt() != null);
+    }
+
+    /**
+     * Where a fact comes from. A merged fact's sentence is the model's, so its originals decide (mezo-r36n9.485.28): it
+     * stands under his own words only when he said, wrote or answered every one of them.
+     */
+    private Origin origin(UUID userId, KnowledgeFactEntity fact) {
+        Origin own = origin(fact);
+        if (!KnowledgeFactEntity.SOURCE_MERGE.equals(fact.getSource()) || own == Origin.INFERRED) {
+            return own;
+        }
+        List<Origin> originals = facts.mergedInto(userId, fact.getId()).stream()
+                .map(original -> origin(userId, original)).toList();
+        return originals.contains(Origin.INFERRED) ? Origin.INFERRED
+                : originals.contains(Origin.OBSERVED) ? Origin.OBSERVED : own;
     }
 
     static Origin origin(KnowledgeFactEntity fact) {

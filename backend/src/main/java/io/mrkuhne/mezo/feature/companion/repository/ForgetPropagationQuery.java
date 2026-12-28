@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.repository;
 
 import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
+import io.mrkuhne.mezo.feature.companion.memory.repository.MemorySourceVisibilitySql;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -117,14 +118,19 @@ public class ForgetPropagationQuery {
     }
 
     /**
-     * Atlas 5.2b (single-store): the legacy rows of every source whose memory is suppressed are removed for good; how
-     * many. With one store nothing refreshes or hides a legacy row any more, so a forgotten turn written before the
-     * switch would keep its text there until the table is dropped (5.2c). Run after the suppression step of a forget.
+     * Atlas 5.2b (single-store): the legacy rows of every source that is hidden (forgotten, deleted, written in a
+     * pause) or whose memory is suppressed are removed for good; how many. With one store nothing refreshes or hides a
+     * legacy row any more, so a forgotten turn written before the switch would keep its text there until the table is
+     * dropped (5.2c). The source decides, not only its memory item: a turn that never had one (its projection failed)
+     * is forgotten all the same (Atlas 5.3). Run after the suppression step of a forget, and every night.
      */
     public int dropLegacyRowsOfSuppressedSources(UUID owner) {
-        return jdbc.update("delete from memory_embedding e using memory_item i where e.created_by = :owner"
-                + " and i.created_by = :owner and i.source_kind = e.kind and i.source_id = e.ref_id"
-                + " and i.chunk_index = 0 and i.state = 'suppressed'", new MapSqlParameterSource("owner", owner));
+        return jdbc.update("delete from memory_embedding where created_by = :owner and id in (select l.id from"
+                + " (select e.id, e.kind as source_kind, e.ref_id as source_id from memory_embedding e"
+                + " where e.created_by = :owner) l where not (" + MemorySourceVisibilitySql.predicate("l", "owner")
+                + ") or exists (select 1 from memory_item i where i.created_by = :owner"
+                + " and i.source_kind = l.source_kind and i.source_id = l.source_id"
+                + " and i.chunk_index = 0 and i.state = 'suppressed'))", new MapSqlParameterSource("owner", owner));
     }
 
     /** Stores the embedding of the {@code fact_text} veto with {@code vetoKey}; returns whether a row took it. */

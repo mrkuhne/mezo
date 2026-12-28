@@ -20,7 +20,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 /**
  * S6 final review Important 6: a pattern-sourced fact has no graph node of its own — its claim
- * lives in the source pattern's PATTERN node, which GraphPromptAssembler renders into the chat.
+ * lives in the source pattern's PATTERN node, which the recall's graph retriever can offer.
  * So muting the fact (user toggle, refute, drift supersession) must archive that node, re-enabling
  * must revive it, and the nightly reconcile must not undo either; a forgotten row never promotes.
  */
