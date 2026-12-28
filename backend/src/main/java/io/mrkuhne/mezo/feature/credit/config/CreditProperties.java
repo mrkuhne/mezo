@@ -57,6 +57,8 @@ public record CreditProperties(
         Set<DayOfWeek> councilDays,
         /** The nights the insight search runs for this tier. */
         Set<DayOfWeek> nightSearchDays,
+        /** The nights the cheap upkeep around the search runs (signals, evaluation); absent = the search nights. */
+        Set<DayOfWeek> nightUpkeepDays,
         /** WEEKLY | BIWEEKLY | MONTHLY. */
         @NotNull String factMergeCadence
     ) {
@@ -75,6 +77,10 @@ public record CreditProperties(
 
         public Set<DayOfWeek> nightSearchDays() {
             return nightSearchDays == null ? Set.of() : nightSearchDays;
+        }
+
+        public Set<DayOfWeek> nightUpkeepDays() {
+            return nightUpkeepDays == null ? nightSearchDays() : nightUpkeepDays;
         }
     }
 

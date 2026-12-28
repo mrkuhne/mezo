@@ -54,7 +54,9 @@ public record ReflectionProperties(
 
     public record Propose(
             /** Hard cap on newly proposed patterns per nightly run. */
-            @Min(0) @Max(5) int maxPerNight) {}
+            @Min(0) @Max(5) int maxPerNight,
+            /** How many finished days of text signals the search reads: the longest gap between two search nights. */
+            @Min(1) @Max(7) int signalDays) {}
 
     public record Lifecycle(
             /** Consecutive confirming nights before a pattern is believed. */

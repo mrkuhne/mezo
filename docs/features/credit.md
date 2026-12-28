@@ -70,7 +70,8 @@ comped Pro forever (`tier_comped`).
   FAST and stamps `ai_message.deeper_price_tenths`; then QUICK_ANSWER with the client's `payWithCredit`.
   `POST …/messages/{mid}/deepen` pays (`deepen:<id>`), soft-deletes the pair and re-asks in THINKING mode, prepaid.
 - **Background** (`UserFanOut.forEachUserAllowed`): councils (COUNCIL — Plus Wed+Sun, Pro daily), reflection
-  (NIGHT_SEARCH — Plus Sunday), fact merge (FACT_MERGE cadence), predictions (PREDICTION, Pro). A bought extra
+  (NIGHT_SEARCH — Plus Sunday, Pro Thursday and Sunday; the job asks the gate itself, and its cheap upkeep follows
+  `night-upkeep-days`, Pro daily; a night bought today is the 03:40 run of tomorrow), fact merge (FACT_MERGE cadence), predictions (PREDICTION, Pro). A bought extra
   (`POST /api/credit/extras`) opens one more day. The weekly review runs a short cheap variant without
   WEEKLY_REVIEW; day-review prose is skipped without BASE_AI; mail classification counts MAIL_ITEM (over it: rules
   only, reason `cap`).

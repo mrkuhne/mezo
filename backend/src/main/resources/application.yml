@@ -802,7 +802,10 @@ mezo:
           MAIL_ITEM: 100
           PREDICTION: -1
         council-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
-        night-search-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
+        # The costly propose + critique step; twice a week since mezo-r36n9.576 (it was about half of the AI bill).
+        night-search-days: [THURSDAY, SUNDAY]
+        # The rest of the 03:40 pass (text signals, chat day, evaluation, effects); absent = the search nights only.
+        night-upkeep-days: [MONDAY, TUESDAY, WEDNESDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY]
         fact-merge-cadence: WEEKLY
     # mezo-r36n9.480: credit is earned for the planned day (DayRewardJob, rules in DayRewardRules), not per log.
     reward-cron: "0 20 4 * * *"
@@ -1791,6 +1794,8 @@ mezo:
         quiet-to: "07:00"
       propose:
         max-per-night: 2
+        # Days of text signals the search reads; the gap Sunday -> Thursday (tiers.PRO.night-search-days) is four.
+        signal-days: 4
       lifecycle:
         confirm-streak: 3
         refute-streak: 3

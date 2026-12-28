@@ -24,6 +24,12 @@ public interface AiCreditGate {
     /** Whether a background job may run {@code feature} for the user on {@code day}; never spends. */
     boolean allowsBackground(UUID userId, CreditFeature feature, LocalDate day);
 
+    /**
+     * Whether the nightly upkeep around the insight search (signals, evaluation; mezo-r36n9.576) runs on {@code day}:
+     * the tier's upkeep nights, and every night the search itself may run.
+     */
+    boolean allowsNightUpkeep(UUID userId, LocalDate day);
+
     /** False: nothing is refused or spent (rollout); usage is still counted. */
     boolean gatingEnabled();
 }
