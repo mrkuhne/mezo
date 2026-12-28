@@ -114,6 +114,52 @@ final class BoopPrompts {
         return b.append('\n').toString();
     }
 
+    /** The measurements' verdict in words (mezo-r36n9.573): the model kept calling average days tired ones. */
+    private static String osszkep(String state) {
+        String word = switch (state) {
+            case "good" -> "jó: nem fáradt";
+            case "okay" -> "átlagos: se nem fáradt, se nem kiemelkedő";
+            case "tired" -> "fáradt";
+            default -> null;
+        };
+        return word == null ? "" : "[Összkép a mérésekből] " + word + '\n';
+    }
+
+    /** Last night with both comparisons already made (mezo-r36n9.573); the usual is the Regeneráció line's. */
+    private static String sleepLength(BoopDay d) {
+        int night = d.sleep().totalMin();
+        StringBuilder b = new StringBuilder(RuleVerdicts.duration(night));
+        if (night <= 0) {
+            return b.toString();
+        }
+        String sep = ": ";
+        if (d.sleepTargetMin() > 0) {
+            b.append(sep).append("a célnál (").append(RuleVerdicts.duration(d.sleepTargetMin())).append(") ")
+                .append(versus(night - d.sleepTargetMin()));
+            sep = ", ";
+        }
+        d.regen().previousNights().stream().filter(m -> m > 0).mapToInt(Integer::intValue).average()
+            .ifPresent(avg -> {
+                int usual = (int) Math.round(avg);
+                b.append(d.sleepTargetMin() > 0 ? ", " : ": ").append("az előző napok átlagánál (")
+                    .append(RuleVerdicts.duration(usual)).append(") ").append(versus(night - usual));
+            });
+        return b.toString();
+    }
+
+    private static String versus(int diffMin) {
+        return diffMin == 0 ? "se több, se kevesebb"
+            : RuleVerdicts.duration(Math.abs(diffMin)) + (diffMin > 0 ? " több" : " kevesebb");
+    }
+
+    private static String yesterdayTraining(BoopDay d) {
+        if (d.yesterdayLoad() == null) {
+            return NO_DATA;
+        }
+        int minutes = d.yesterdayLoad().minutes();
+        return minutes <= 0 ? "nincs rögzített edzés" : minutes + " perc edzés";
+    }
+
     String context(BoopDay d, Scores s, LocalTime now, Conflict conflict) {
         return context(d, s, now, conflict, null);
     }
@@ -122,6 +168,7 @@ final class BoopPrompts {
         StringBuilder b = new StringBuilder();
         b.append("[Idő] ").append(d.date()).append(' ').append(RuleVerdicts.hhmm(now)).append('\n');
         b.append(regeneracio(s));
+        b.append(osszkep(s.state()));
 
         b.append("[Alvás] pontszám ").append(score(s.alvas()));
         if (d.sleep() == null) {
@@ -131,8 +178,7 @@ final class BoopPrompts {
             if (n.bedtime() != null && n.wakeup() != null) {
                 b.append(", ").append(n.bedtime()).append("–").append(n.wakeup());
             }
-            b.append(", ").append(RuleVerdicts.duration(n.totalMin()))
-                .append(" (cél ").append(RuleVerdicts.duration(d.sleepTargetMin())).append(')')
+            b.append(", ").append(sleepLength(d))
                 .append(", mélyalvás ").append(n.deepMin() == null ? NO_DATA : n.deepMin() + " perc")
                 .append(", szokásos mélyalvás ").append(d.baselineDeepMin() == null ? NO_DATA
                     : Math.round(d.baselineDeepMin()) + " perc")
@@ -149,10 +195,9 @@ final class BoopPrompts {
         b.append(terheles(s.terheles()));
 
         b.append("[Mozgás] pontszám ").append(score(s.mozgas()))
-            .append(", lépés ").append(d.steps() == null ? NO_DATA : d.steps())
-            .append(" / cél ").append(stepsGoal)
-            .append(", tegnapi edzés ").append(d.yesterdayLoad() == null ? 0 : d.yesterdayLoad().minutes())
-            .append(" perc\n");
+            // mezo-r36n9.573: today's steps were read as yesterday's when the two shared one unlabelled line
+            .append(", ma eddig ").append(d.steps() == null ? "lépés: " + NO_DATA : d.steps() + " lépés")
+            .append(" (mai cél ").append(stepsGoal).append("); tegnap: ").append(yesterdayTraining(d)).append('\n');
 
         b.append("[Étkezés] pontszám ").append(score(s.fuel()))
             .append(", eddig ").append(d.kcalSoFar()).append(" kcal / cél ")
