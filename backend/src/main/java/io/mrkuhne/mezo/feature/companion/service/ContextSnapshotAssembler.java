@@ -314,11 +314,11 @@ public class ContextSnapshotAssembler {
             if (trend.getDataSufficiency() != WeightTrendResponse.DataSufficiencyEnum.NONE) {
                 if (trend.getWeeklyRateKgPerWeek() != null) {
                     b.append(", heti ").append(ToolText.huRate(trend.getWeeklyRateKgPerWeek()))
-                            .append(" kg");
-                }
-                if (trend.getWeeklyRatePctPerWeek() != null) {
-                    b.append(" (").append(ToolText.huRate(trend.getWeeklyRatePctPerWeek()))
-                            .append("%/hét)");
+                            .append(" kg (az összes eddigi mérésből számolt átlagos ütem");
+                    if (trend.getWeeklyRatePctPerWeek() != null) {
+                        b.append(", ").append(ToolText.huRate(trend.getWeeklyRatePctPerWeek())).append("%/hét");
+                    }
+                    b.append(')');
                 }
             }
         }
@@ -442,8 +442,11 @@ public class ContextSnapshotAssembler {
                     .collect(Collectors.joining(", ")));
         }
         todayRunComparison(b, done, today);
-        weeklyGymPlan(userId, gym).ifPresent(planned -> b.append("; gym: a heti terv ").append(planned)
-                .append(" alkalom, az elmúlt ").append(digestDays).append(" napban elvégzett: ").append(gymDone.size()));
+        // the weekly plan stands beside the CALENDAR week: next to the rolling count it was told as "3 az 5-ből a héten"
+        LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+        weeklyGymPlan(userId, gym).ifPresent(planned -> b.append("; gym ezen a naptári héten (hétfőtől): ")
+                .append(workoutSessionRepository.findDoneInstancesBetween(userId, monday, today).size())
+                .append(" elvégzett edzés, a terv heti ").append(planned).append(" alkalom"));
         return b.toString();
     }
 

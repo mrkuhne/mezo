@@ -147,7 +147,8 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
 
         assertThat(block).contains("[Profil] ").doesNotContain("[Profil] nincs adat");
         assertThat(block).contains(" cm").contains(" év");
-        assertThat(block).contains("súlytrend: ").contains(" kg");
+        assertThat(block).contains("súlytrend: ").contains(" kg")
+            .contains(" kg (az összes eddigi mérésből számolt átlagos ütem");
         assertThat(block).doesNotContain("súlytrend: nincs adat");
     }
 
@@ -1189,7 +1190,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String snapshot = assembler.render(owner, today);
 
         assertThat(snapshot).contains("17:30 (szokásos idősáv; ma a terv szerint pihenőnap)")
-            .contains("gym: a heti terv 1 alkalom, az elmúlt 7 napban elvégzett: 0");
+            .contains("gym ezen a naptári héten (hétfőtől): 0 elvégzett edzés, a terv heti 1 alkalom");
     }
 
     @Test
