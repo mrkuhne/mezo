@@ -278,8 +278,8 @@ From Z8 on the old look cannot be brought back with a tap, only from code. That 
 - [x] **Books:** `terkep.md` row Z, `docs/IZLES.md`, `docs/features/boop-ios.md`, roadmap and milestone,
       `14-decisions.md`, `SKILL.md` §10 and the `atlas` skill's two-screens sentence, `CODEMAP.md`. No Notion, no
       `docs/boop-handbook/`.
-- [ ] **Shipped:** every step merged to main and pushed; the phone installed by the coordinating session after Z6,
-      Z8 and Z22 and walked through; tracker backup committed.
+- [x] **Shipped:** every step merged to main and pushed (`46ceedc1d2`); tracker backup committed. Phone: `a77094bb7f`
+      (contains it) installed 2026-12-28 by the movement session; the owner, after opening it: „Minden rendben”.
 
 ## Amire most adsz engedélyt
 
