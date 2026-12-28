@@ -518,8 +518,8 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CheckInNoteSourceAdapter`, `ClaudeCompanionLlm`, `ClaudeUsageExtractor`, `ClinicalOutputCheck`,
     `CompanionAdvisorChain`, `CompanionHelloRunner`, `CompanionLlm`, `CompanionToolRegistry`, `ConsumerPolicy`,
     `ContextBudget`, `ContextDepth`, `ContextManifest`, `ContextManifestEnvelope`, `ContextPlan`,
-    `ConversationContextTools`, `CravingStreakRule`, `DateWindow`, `DayCloseLlmAdapter`, `DayReviewJson`,
-    `DayReviewLlmAdapter`, `DayTools`, `EmbeddingFailure`, `EmbeddingPort`, `EndedFactSweep`,
+    `ConversationContextTools`, `CravingStreakRule`, `DailyMessagesSource`, `DateWindow`, `DayCloseLlmAdapter`,
+    `DayReviewJson`, `DayReviewLlmAdapter`, `DayTools`, `EmbeddingFailure`, `EmbeddingPort`, `EndedFactSweep`,
     `EnergyDipMealTimingRule`, `FactHistoryService`, `FactHistoryTools`, `FactMergeJob`, `FactMergeJudge`,
     `FactMergePlanner`, `FactMergeService`, `FactOwner`, `FactRevisions`, `FakeCompanionLlm`, `FakeEmbeddingAdapter`,
     `FakeFactMerge`, `FeedContextTools`, `FeedbackRollupStatsEnvelope`, `FlagPayloadEnvelope`,
@@ -597,7 +597,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 414 IT + 224 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 415 IT + 224 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
@@ -638,11 +638,11 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ContextSnapshotAssemblerPeopleOffIT`, `ContextSnapshotSeasonIT`, `ConversationAmbientRecallIT`,
     `ConversationContinuationIT`, `ConversationDeepContextIT`, `ConversationEvidenceIT`, `ConversationFactsIT`,
     `ConversationFirstIT`, `ConversationLimitsIT`, `ConversationQualityEvalIT`, `ConversationServiceIT`,
-    `CouncilAttributionIT`, `CravingStreakRuleIT`, `DailySummaryJobIT`, `DailySummaryJobSwitchOffIT`,
-    `DailySummaryServiceIT`, `DayEvaluationApiIT`, `DayEvaluationSwitchOffApiIT`, `DayReviewRepositoryIT`,
-    `DayReviewWarmupJobIT`, `DayReviewWarmupJobSwitchOffIT`, `DayScoreServiceIT`, `DayScoreServiceWindowFetchCountIT`,
-    `DenseMemoryFilteredSearchIT`, `DriftSupersessionIT`, `EffectLinkServiceIT`, `EffectMuteIT`,
-    `EnergyDipMealTimingRuleSwitchOffIT`, `FactCandidateMergeDecisionIT`, `FactCandidateServiceIT`,
+    `CouncilAttributionIT`, `CravingStreakRuleIT`, `DailyMessageReplayEvalIT`, `DailySummaryJobIT`,
+    `DailySummaryJobSwitchOffIT`, `DailySummaryServiceIT`, `DayEvaluationApiIT`, `DayEvaluationSwitchOffApiIT`,
+    `DayReviewRepositoryIT`, `DayReviewWarmupJobIT`, `DayReviewWarmupJobSwitchOffIT`, `DayScoreServiceIT`,
+    `DayScoreServiceWindowFetchCountIT`, `DenseMemoryFilteredSearchIT`, `DriftSupersessionIT`, `EffectLinkServiceIT`,
+    `EffectMuteIT`, `EnergyDipMealTimingRuleSwitchOffIT`, `FactCandidateMergeDecisionIT`, `FactCandidateServiceIT`,
     `FactConfirmAndUsageApiIT`, `FactExtractionPeopleOffIT`, `FactExtractionServiceIT`, `FactHistoryApiIT`,
     `FactHistoryIT`, `FactHistoryModelIT`, `FactHistoryModelOffIT`, `FactHistoryOffIT`, `FactMergeServiceIT`,
     `FactOwnerPersistenceIT`, `FactTextBackfillServiceIT`, `FakeEmbeddingAdapterIT`, `FastPathClassifierEvalIT`,
@@ -1341,17 +1341,18 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `ExperimentDayRepository`, `ExperimentRepository`, `MemoirRepository`, `PredictionRepository`,
     `ProactiveMemoryUseRepository`, `WeeklyReviewRepository`, `WeeklySuggestionRepository`
   - **services:** `AdviceActionCatalog`, `AdviceApplyService`, `AdviceCandidate`, `AdviceCardService`,
-    `AdviceMutationPort`, `AdvicePick`, `AdvicePriority`, `AdviceProseGenerator`, `AdviceRankAdapter`, `AnchoredWeek`,
-    `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `ClosedWeekTotals`,
+    `AdviceMutationPort`, `AdvicePick`, `AdvicePriority`, `AdviceProseGenerator`, `AdviceRankAdapter`, `AlreadySaid`,
+    `AnchoredWeek`, `ChallengeGenerator`, `ChallengeJob`, `ChallengeOutcomeEvaluator`, `ClosedWeekTotals`,
     `CompanionMessageEventListener`, `CompanionMessageGenerator`, `CompanionMessageJob`, `DailyCardAdapter`,
-    `DailyMetricReader`, `DiagnosisGenerator`, `DiagnosisRecipe`, `DiagnosisService`, `ExperimentJob`,
-    `ExperimentOutcomeService`, `ExperimentProposalGenerator`, `FatigueEvidenceCollector`,
-    `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`, `FeedContinuityService`, `FeedDays`,
-    `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`, `FeedMessagePrompts`,
-    `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`, `HydrationShortfallProbe`,
-    `InterventionEventListener`, `InterventionService`, `LightenTomorrowAdapter`, `LogFreshnessProbe`,
-    `MemoirGenerator`, `MemoirJob`, `MetricWindowEvaluator`, `OneTimeQuestionService`, `OverloadChallengeGenerator`,
-    `PatternImpactService`, `PeopleMezoNoteAdapter`, `PlanFeasibilityCalculator`, `PredictionGenerator`,
+    `DailyMessageMaker`, `DailyMessagesService`, `DailyMetricReader`, `DiagnosisGenerator`, `DiagnosisRecipe`,
+    `DiagnosisService`, `ExperimentJob`, `ExperimentOutcomeService`, `ExperimentProposalGenerator`,
+    `FatigueEvidenceCollector`, `FeatureAbandonmentDetector`, `FeedContext`, `FeedContextAssembler`,
+    `FeedContinuityService`, `FeedDays`, `FeedEvidenceAssembler`, `FeedGenerationService`, `FeedMessageKindService`,
+    `FeedMessagePrompts`, `FlatFeedbackDetector`, `GeneratedFeedMessage`, `HighlightCitationSourceAdapter`,
+    `HydrationCheckpointJob`, `HydrationShortfallProbe`, `InterventionEventListener`, `InterventionService`,
+    `LightenTomorrowAdapter`, `LogFreshnessProbe`, `MemoirGenerator`, `MemoirJob`, `MetricWindowEvaluator`,
+    `NightArrivedListener`, `OneTimeQuestionService`, `OverloadChallengeGenerator`, `PatternImpactService`,
+    `PeopleMezoNoteAdapter`, `PeopleObservationJob`, `PlanFeasibilityCalculator`, `PredictionGenerator`,
     `PredictionJob`, `PredictionValidationService`, `ProactiveChallengeService`, `ProactiveExperimentService`,
     `ProactiveFeedService`, `ProactiveMemoirService`, `ProactiveMemoryBlock`, `ProactivePredictionService`,
     `ProactiveWeeklySuggestionService`, `ProseNumberGuard`, `QuestionAnswerListener`, `QuestionAnswerService`,
@@ -1359,7 +1360,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `WeekOutcomeText`, `WeekReviewSourceAdapter`, `WeeklyLessonService`, `WeeklyPredictionGuard`,
     `WeeklyReviewContextSources`, `WeeklyReviewDigestService`, `WeeklyReviewForgetListener`, `WeeklyReviewGenerator`,
     `WeeklyReviewJob`, `WeeklyReviewService`, `WeeklyReviewWeekWindow`, `WeeklySuggestionGenerator`,
-    `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`
+    `WeeklySuggestionJob`, `WeightDecomposition`, `WeightDecompositionInputsAssembler`, `WithoutGaps`
   - **controllers→contract:** `DiagnosisController`→`DiagnosisApi`, `ProactiveController`→`ProactiveApi`
   - **mappers:** `ChallengeDisplay`, `ProactiveMapper`
   - **config:** `ContextualFeedProperties`, `DiagnosisProperties`, `ProactiveProperties`, `QuestionProperties`,
@@ -1370,15 +1371,15 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/diagnosis/diagnosis.yml` — 4 operations
   - **endpoints:** GET /api/proactive/diagnosis · POST /api/proactive/diagnosis · GET /api/proactive/diagnosis/{id} ·
     POST /api/proactive/diagnosis/{id}/suspect/{rank}/experiment
-- **Contract** `api/feature/proactive/proactive.yml` — 15 operations
-  - **endpoints:** GET /api/proactive/feed · POST /api/proactive/advice/{id}/apply ·
+- **Contract** `api/feature/proactive/proactive.yml` — 16 operations
+  - **endpoints:** GET /api/proactive/feed · GET /api/proactive/daily-messages · POST /api/proactive/advice/{id}/apply ·
     GET /api/proactive/weekly-suggestion · GET /api/proactive/memoir · GET /api/proactive/memoir/archive ·
     GET /api/proactive/prediction · GET /api/proactive/experiment · POST /api/proactive/experiment/propose ·
     POST /api/proactive/experiment/{id}/decision · GET /api/proactive/challenge ·
     POST /api/proactive/challenge/{id}/decision · GET /api/proactive/weekly-review/{start} ·
     POST /api/proactive/weekly-review/{start}/regenerate · GET /api/proactive/weekly-review/{start}/lessons ·
     GET /api/proactive/weekly-review/{start}/digest
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 119 IT + 15 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/proactive` — 121 IT + 16 unit
   - **ITs:** `AdviceApplyServiceIT`, `AdviceCardServiceIT`, `AdviceObserverPortsIT`, `AdviceProseGeneratorIT`,
     `AtlasFeedFenceIT`, `AtlasWeeklyReviewFactsIT`, `ChallengeGeneratorIT`, `ChallengeGeneratorMemoryDisabledIT`,
     `ChallengeGeneratorMemoryIT`, `ChallengeJobIT`, `ChallengeJobSwitchOffIT`, `ChallengeOutcomeIT`,
@@ -1388,21 +1389,22 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `CompanionMessageJobIT`, `CompanionMessageJobSwitchOffIT`, `CompanionMessageMissedWorkoutsIT`,
     `CompanionMessagePersistenceIT`, `CompanionMessageRetroLoggingIT`, `CompanionMessageSetupPersistenceIT`,
     `ContextSnapshotOwnerZoneIT`, `ContextualFeedEvaluationIT`, `ContextualFeedKindsIT`, `ContextualFeedPropertiesIT`,
-    `ContextualFeedProviderEvalIT`, `DailyMetricReaderIT`, `DiagnosisControllerIT`, `DiagnosisExperimentIT`,
-    `DiagnosisGeneratorIT`, `DiagnosisGeneratorMemoryDisabledIT`, `DiagnosisGeneratorMemoryIT`, `ExperimentJobIT`,
-    `ExperimentJobSwitchOffIT`, `ExperimentOutcomeIT`, `ExperimentPersistenceIT`, `ExperimentProposalGeneratorIT`,
-    `ExperimentProposalGeneratorMemoryDisabledIT`, `ExperimentProposalGeneratorMemoryIT`, `FatigueEvidenceCollectorIT`,
-    `FeatureAbandonmentDetectorIT`, `FeedContextAssemblerIT`, `FeedContinuityIT`, `FeedEvidenceAssemblerIT`,
-    `FeedGenerationServiceIT`, `FlatFeedbackDetectorIT`, `ForgottenPatternProactiveIT`, `HighlightCitationIT`,
-    `HydrationPropertiesIT`, `HydrationShortfallProbeIT`, `InterventionConfigIT`, `InterventionServiceIT`,
-    `InterventionSwitchOffIT`, `LearningPauseReviewsIT`, `LogFreshnessProbeIT`, `LoggedSportReachesAiIT`,
-    `MemoirGeneratorIT`, `MemoirGeneratorMemoryDisabledIT`, `MemoirGeneratorMemoryIT`, `MemoirJobIT`,
-    `MemoirJobSwitchOffIT`, `MemoirPersistenceIT`, `MetricWindowValueIT`, `OneTimeQuestionServiceIT`,
+    `ContextualFeedProviderEvalIT`, `DailyMessagesIT`, `DailyMetricReaderIT`, `DiagnosisControllerIT`,
+    `DiagnosisExperimentIT`, `DiagnosisGeneratorIT`, `DiagnosisGeneratorMemoryDisabledIT`,
+    `DiagnosisGeneratorMemoryIT`, `ExperimentJobIT`, `ExperimentJobSwitchOffIT`, `ExperimentOutcomeIT`,
+    `ExperimentPersistenceIT`, `ExperimentProposalGeneratorIT`, `ExperimentProposalGeneratorMemoryDisabledIT`,
+    `ExperimentProposalGeneratorMemoryIT`, `FatigueEvidenceCollectorIT`, `FeatureAbandonmentDetectorIT`,
+    `FeedContextAssemblerIT`, `FeedContinuityIT`, `FeedEvidenceAssemblerIT`, `FeedGenerationServiceIT`,
+    `FlatFeedbackDetectorIT`, `ForgottenPatternProactiveIT`, `HighlightCitationIT`, `HydrationPropertiesIT`,
+    `HydrationShortfallProbeIT`, `InterventionConfigIT`, `InterventionServiceIT`, `InterventionSwitchOffIT`,
+    `LearningPauseReviewsIT`, `LogFreshnessProbeIT`, `LoggedSportReachesAiIT`, `MemoirGeneratorIT`,
+    `MemoirGeneratorMemoryDisabledIT`, `MemoirGeneratorMemoryIT`, `MemoirJobIT`, `MemoirJobSwitchOffIT`,
+    `MemoirPersistenceIT`, `MetricWindowValueIT`, `NightArrivesIT`, `OneTimeQuestionServiceIT`,
     `OneTimeQuestionSwitchOffIT`, `OverloadChallengeGeneratorIT`, `PlanFeasibilityIT`, `PredictionGeneratorIT`,
     `PredictionGeneratorMemoryDisabledIT`, `PredictionGeneratorMemoryIT`, `PredictionJobIT`,
     `PredictionJobSwitchOffIT`, `PredictionPersistenceIT`, `PredictionValidationIT`, `ProactiveApiAdviceApplyIT`,
-    `ProactiveApiChallengeIT`, `ProactiveApiCompanionOffIT`, `ProactiveApiExperimentIT`, `ProactiveApiFeedIT`,
-    `ProactiveApiIT`, `ProactiveApiSwitchOffIT`, `ProactiveFeedLazyRetryIT`, `ProactiveMemoirArchiveIT`,
+    `ProactiveApiChallengeIT`, `ProactiveApiCompanionOffIT`, `ProactiveApiDailyMessagesIT`, `ProactiveApiExperimentIT`,
+    `ProactiveApiFeedIT`, `ProactiveApiIT`, `ProactiveApiSwitchOffIT`, `ProactiveMemoirArchiveIT`,
     `ProactiveMemoirArchiveSwitchOffIT`, `ProactiveMemoryBlockIT`, `ProactiveMemoryUsePersistenceIT`,
     `QuestionAnswerIT`, `QuestionPropertiesIT`, `ReflectionDigestMorningIT`, `RetroLoggingProbeIT`,
     `RetroLoggingPropertiesIT`, `SensitivityGateProactiveIT`, `SetupCheckJobSwitchOffIT`, `SetupCheckPropertiesIT`,
@@ -1412,16 +1414,16 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
     `WeeklySuggestionGeneratorIT`, `WeeklySuggestionGeneratorMemoryDisabledIT`, `WeeklySuggestionGeneratorMemoryIT`,
     `WeeklySuggestionJobIT`, `WeeklySuggestionJobSwitchOffIT`, `WeeklySuggestionNameIT`,
     `WeeklySuggestionPersistenceIT`, `WeightDiagnosisIT`
-  - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `ChallengePopulator`, `CheckInPopulator`,
-    `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailySummaryPopulator`, `DatabasePopulator`,
-    `DiagnosisPopulator`, `ExperimentPopulator`, `FeedbackPopulator`, `FlagLogPopulator`, `GoalPopulator`,
-    `GraphPopulator`, `HabitPopulator`, `JournalPopulator`, `KnowledgeFactPopulator`, `LearnedFactPopulator`,
-    `LifeGoalPopulator`, `LlmLogPopulator`, `MealPopulator`, `MedicationDosePopulator`, `MedicationPopulator`,
-    `MemoirPopulator`, `MemoryEmbeddingPopulator`, `MemoryItemPopulator`, `MentionPopulator`, `PantryItemPopulator`,
-    `PatternEventPopulator`, `PatternPopulator`, `PausePopulator`, `PeriodSummaryPopulator`, `PersonPopulator`,
-    `PredictionPopulator`, `RecoveryPeriodPopulator`, `SleepGoalPopulator`, `SleepLogPopulator`,
-    `SportSlotSkipPopulator`, `TrainPopulator`, `UserPopulator`, `WaterLogPopulator`, `WeeklyReviewPopulator`,
-    `WeeklySuggestionPopulator`, `WeightLogPopulator`
+  - **populators:** `AiConversationPopulator`, `AiMessagePopulator`, `BoopBriefPopulator`, `ChallengePopulator`,
+    `CheckInPopulator`, `CompanionMessagePopulator`, `CompanionPreferencesPopulator`, `DailySummaryPopulator`,
+    `DatabasePopulator`, `DayReviewPopulator`, `DiagnosisPopulator`, `ExperimentPopulator`, `FeedbackPopulator`,
+    `FlagLogPopulator`, `GoalPopulator`, `GraphPopulator`, `HabitPopulator`, `JournalPopulator`,
+    `KnowledgeFactPopulator`, `LearnedFactPopulator`, `LifeGoalPopulator`, `LlmLogPopulator`, `MealPopulator`,
+    `MedicationDosePopulator`, `MedicationPopulator`, `MemoirPopulator`, `MemoryEmbeddingPopulator`,
+    `MemoryItemPopulator`, `MentionPopulator`, `PantryItemPopulator`, `PatternEventPopulator`, `PatternPopulator`,
+    `PausePopulator`, `PeriodSummaryPopulator`, `PersonPopulator`, `PredictionPopulator`, `RecoveryPeriodPopulator`,
+    `SleepGoalPopulator`, `SleepLogPopulator`, `SportSlotSkipPopulator`, `TrainPopulator`, `UserPopulator`,
+    `WaterLogPopulator`, `WeeklyReviewPopulator`, `WeeklySuggestionPopulator`, `WeightLogPopulator`
 
 ### recipe
 
