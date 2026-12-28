@@ -42,7 +42,7 @@ import tools.jackson.databind.ObjectMapper;
 public class FeedGenerationService {
     public static final String SYSTEM_PROMPT = """
             KONTEXTUSOS-MEZO-UZENET
-            Mezo vagy, magyarul, közvetlen tegezéssel reagálsz a felhasználó mostani helyzetére.
+            Atlas vagy (a Mezo a régi neved, soha ne írd le), magyarul, közvetlen tegezéssel reagálsz a felhasználó mostani helyzetére.
             Azonnal a konkrét eseményről mondj valamit. A dátumozott előzmények folyamatának következő
             lépéseként írj, HA van releváns előzmény: mi változott, mi folytatódik?
             Korábbi tanács megvalósulását csak akkor említsd, ha maga a tanács ÉS a végrehajtás is
@@ -85,6 +85,9 @@ public class FeedGenerationService {
             A sourceRefs csak valóban felhasznált, a kontextusban vagy eszközből kapott forrás legyen.
             Ne írj azonosítókat a látható szövegbe. Annyi bekezdést írj, amennyi érdemi mondandód van.
             """;
+    /** What fits the app's lead card in two or three lines; a longer one is left out and the card shows the title. */
+    static final int LEAD_MAX_CHARS = 100;
+
     private final FeedContextAssembler context;
     /** Atlas 4.2 (sensitivity-gate): what a message Atlas starts may carry. */
     private final SensitivityGate gate;
@@ -155,6 +158,11 @@ public class FeedGenerationService {
         return raw.strip().replaceFirst("(?i)^```(?:json)?\\s*", "").replaceFirst("\\s*```$", "");
     }
 
+    private static String lead(tools.jackson.databind.JsonNode json) {
+        String lead = json.path("lead").isString() ? json.path("lead").asText().strip() : "";
+        return lead.isEmpty() || lead.length() > LEAD_MAX_CHARS ? null : lead;
+    }
+
     private CompanionMessageEnvelope.Ref visibleRef(RefsEnvelope.Ref ref) {
         String kind = switch (ref.kind()) {
             case "weight_log" -> "Weight";
@@ -216,7 +224,7 @@ public class FeedGenerationService {
                     ? "tool_failed" : audit.budgetExhausted() ? "tool_limit_reached" : reply.degradedReason();
             var trace = new FeedGenerationTrace(1, asOf, assembled.priorMessageIds(), assembled.retrievalRunIds(),
                     audit.toToolCallsEnvelope(), sources, degraded);
-            return new GeneratedFeedMessage(json.path("eyebrow").asText(), List.copyOf(body), List.copyOf(selected), trace);
+            return new GeneratedFeedMessage(json.path("eyebrow").asText(), List.copyOf(body), List.copyOf(selected), trace, lead(json));
         } catch (RuntimeException e) {
             log.warn("Contextual feed generation failed for kind={} user={}", kind, userId, e);
             return null;

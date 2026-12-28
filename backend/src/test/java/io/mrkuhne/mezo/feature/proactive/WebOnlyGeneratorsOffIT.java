@@ -20,6 +20,9 @@ import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
 import io.mrkuhne.mezo.feature.proactive.service.ChallengeJob;
 import io.mrkuhne.mezo.feature.proactive.service.CompanionMessageEventListener;
 import io.mrkuhne.mezo.feature.proactive.service.CompanionMessageJob;
+import io.mrkuhne.mezo.feature.proactive.service.HydrationCheckpointJob;
+import io.mrkuhne.mezo.feature.proactive.service.NightArrivedListener;
+import io.mrkuhne.mezo.feature.proactive.service.PeopleObservationJob;
 import io.mrkuhne.mezo.feature.proactive.service.SetupCheckJob;
 import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionJob;
 import io.mrkuhne.mezo.support.ApiIntegrationTest;
@@ -58,9 +61,10 @@ import org.springframework.util.ClassUtils;
 
 /**
  * Web retirement step 8 (mezo-r36n9.97.8, spec 2026-11-19-web-retirement-design §4.3): the AI generators
- * whose output was shown ONLY on the web (the contextual feed, its sleep/weight reactions, workout
+ * whose output was shown ONLY on the web (the feed's sleep/weight reactions, hydration and people cards, workout
  * challenges, the weekly suggestion, the setup-check advice cards, the team chat and the evening team
- * edition) are switched off by configuration — their code stays for slice B8.
+ * edition) are switched off by configuration — their code stays for slice B8. The three daily messages came back on the
+ * phone (mezo-r36n9.574): {@link #testDailyMessages_shouldRun_inProduction} pins that they alone are on.
  *
  * <p><b>Production-equivalent config.</b> The test profile switches most jobs off anyway
  * ({@code src/test/resources/application.properties}), which would make a bean-absence check pass
@@ -77,7 +81,8 @@ class WebOnlyGeneratorsOffIT extends ApiIntegrationTest {
 
     /** The switches that turn the web-only generators off (llm_log features in brackets). */
     static final List<String> OFF_SWITCHES = List.of(
-        FeaturesConfiguration.FEED_JOB_SWITCH,              // proactive_feed (morning/midday/evening/hydration/people)
+        FeaturesConfiguration.HYDRATION_CHECKPOINT_JOB_SWITCH,  // proactive_feed (hydration)
+        FeaturesConfiguration.PEOPLE_OBSERVATION_JOB_SWITCH,    // proactive_feed (people)
         FeaturesConfiguration.FEED_REACTIONS_SWITCH,        // proactive_feed (sleep/weight)
         FeaturesConfiguration.CHALLENGE_JOB_SWITCH,         // proactive_challenge
         FeaturesConfiguration.WEEKLY_SUGGESTION_JOB_SWITCH, // proactive_weekly
@@ -87,7 +92,8 @@ class WebOnlyGeneratorsOffIT extends ApiIntegrationTest {
 
     /** The generator beans (jobs, listeners, LLM writers) those switches remove. */
     static final List<Class<?>> OFF_BEANS = List.of(
-        CompanionMessageJob.class,
+        HydrationCheckpointJob.class,
+        PeopleObservationJob.class,
         CompanionMessageEventListener.class,
         ChallengeJob.class,
         WeeklySuggestionJob.class,
@@ -104,7 +110,9 @@ class WebOnlyGeneratorsOffIT extends ApiIntegrationTest {
     @DynamicPropertySource
     static void productionSwitches(DynamicPropertyRegistry registry) {
         PropertySource<?> production = productionYaml();
-        for (String key : OFF_SWITCHES) {
+        List<String> keys = new ArrayList<>(OFF_SWITCHES);
+        keys.add(FeaturesConfiguration.FEED_JOB_SWITCH);
+        for (String key : keys) {
             Object value = production.getProperty(key);
             // An undeclared switch is off in production (no matchIfMissing anywhere on these beans).
             String resolved = value == null ? "false" : value.toString();
@@ -128,6 +136,13 @@ class WebOnlyGeneratorsOffIT extends ApiIntegrationTest {
         assertThat(present)
             .as("no web-only generator bean may exist with the production switches (spec 2026-11-19 §4.3)")
             .isEmpty();
+    }
+
+    /** Morning, midday and evening are back (owner OK 2026-12-28); the night only ever starts the morning one. */
+    @Test
+    void testDailyMessages_shouldRun_inProduction() {
+        assertThat(context.getBeanNamesForType(CompanionMessageJob.class)).hasSize(1);
+        assertThat(context.getBeanNamesForType(NightArrivedListener.class)).hasSize(1);
     }
 
     @Test

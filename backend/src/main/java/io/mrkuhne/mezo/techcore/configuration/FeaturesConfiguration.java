@@ -200,9 +200,19 @@ public class FeaturesConfiguration {
      *  {@link #INTERVENTION_SWITCH} (it consumes InterventionService.pick). */
     public static final String TEAM_CHAT_SWITCH = "mezo.feature.team-chat.enabled";
 
-    /** Companion-feed morning/midday/evening crons (mezo-gst9) — techcore cron zone
-     *  (schedules: mezo.proactive.feed.*-cron). */
+    /** Atlas's morning/midday/evening messages (mezo-gst9, mezo-r36n9.574): the job and the listener on the night's
+     *  sleep — techcore cron zone (schedule: mezo.proactive.feed.tick-cron). */
     public static final String FEED_JOB_SWITCH = "mezo.techcore.cron.feed-job.enabled";
+
+    /** The 15:00 training-day hydration card, split off {@link #FEED_JOB_SWITCH} (mezo-r36n9.574) — techcore cron
+     *  zone (schedule: mezo.proactive.hydration.checkpoint-cron). */
+    public static final String HYDRATION_CHECKPOINT_JOB_SWITCH =
+            "mezo.techcore.cron.hydration-checkpoint-job.enabled";
+
+    /** The weekly people sentence, split off {@link #FEED_JOB_SWITCH} (mezo-r36n9.574) — techcore cron zone
+     *  (schedule: mezo.proactive.feed.people-cron). */
+    public static final String PEOPLE_OBSERVATION_JOB_SWITCH =
+            "mezo.techcore.cron.people-observation-job.enabled";
 
     /** Companion-feed event reactions (mezo-gst9 task 9) — the sleep/weight reaction cards that
      *  CompanionMessageEventListener writes after a sleep or weight log. Off ⇒ that listener bean

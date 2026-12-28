@@ -93,6 +93,11 @@ struct PreviewTransport: ClientTransport {
             if let reply = SzakertokPreview.reply(operationID, request, sent: sent) { return reply }
         }
         if let reply = Self.dayReviewReply(operationID, request) { return reply }
+        if operationID == "getDailyMessages" {
+            if PMaUzenetPreview.state == "lassu" { try await Task.sleep(for: .seconds(600)) }
+            guard let json = PMaUzenetPreview.json(request.path ?? "") else { throw URLError(.notConnectedToInternet) }
+            return (HTTPResponse(status: .ok), HTTPBody(json))
+        }
         // `-previewNoBrief YES`: the morning brief fails, for the scores' no-data state (mezo-r36n9.421.12)
         if UserDefaults.standard.bool(forKey: "previewNoBrief"), ["getBoopBrief", "regenerateBoopBrief"].contains(operationID) {
             throw URLError(.badServerResponse)

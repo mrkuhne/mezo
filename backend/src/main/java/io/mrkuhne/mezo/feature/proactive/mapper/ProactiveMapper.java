@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.api.dto.DiagnosisSuspect;
 import io.mrkuhne.mezo.api.dto.ExperimentResponse;
 import io.mrkuhne.mezo.api.dto.FeedAction;
 import io.mrkuhne.mezo.api.dto.FeedApplied;
+import io.mrkuhne.mezo.api.dto.DailyMessageResponse;
 import io.mrkuhne.mezo.api.dto.FeedMessageResponse;
 import io.mrkuhne.mezo.api.dto.FeedRef;
 import io.mrkuhne.mezo.api.dto.MemoirAnchor;
@@ -39,12 +40,16 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.regex.Pattern;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
 public interface ProactiveMapper {
+
+    Pattern OLD_NAME_WITH_ARTICLE = Pattern.compile("\\b([Aa]) Mezo\\b", Pattern.UNICODE_CHARACTER_CLASS);
+    Pattern OLD_NAME = Pattern.compile("\\bMezo\\b", Pattern.UNICODE_CHARACTER_CLASS);
 
     WeeklySuggestionResponse toWeeklySuggestionResponse(WeeklySuggestionEntity entity);
 
@@ -118,6 +123,23 @@ public interface ProactiveMapper {
     @Mapping(target = "actions", source = "content.actions")
     @Mapping(target = "applied", source = "content.applied")
     FeedMessageResponse toFeedResponse(CompanionMessageEntity entity);
+
+    @Mapping(target = "part", source = "kind")
+    @Mapping(target = "title", source = "content.eyebrow", qualifiedByName = "atlasName")
+    @Mapping(target = "lead", source = "content.lead", qualifiedByName = "atlasName")
+    @Mapping(target = "body", source = "content.body", qualifiedByName = "atlasName")
+    DailyMessageResponse toDailyMessage(CompanionMessageEntity entity);
+
+    default DailyMessageResponse.PartEnum mapPart(String kind) {
+        return kind == null ? null : DailyMessageResponse.PartEnum.fromValue(kind);
+    }
+
+    /** Messages written before 2026-12 call Atlas by its old name; the app never shows that, the stored text stays. */
+    @Named("atlasName")
+    default String atlasName(String text) {
+        return text == null ? null
+            : OLD_NAME.matcher(OLD_NAME_WITH_ARTICLE.matcher(text).replaceAll("$1z Atlas")).replaceAll("Atlas");
+    }
 
     FeedRef toFeedRef(CompanionMessageEnvelope.Ref ref);
 

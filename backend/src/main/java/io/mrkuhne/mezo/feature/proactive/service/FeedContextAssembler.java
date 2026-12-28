@@ -42,6 +42,7 @@ public class FeedContextAssembler {
     private final MemoryFence fence;
     private final JournalEntryRepository journal;
     private final SensitivityGate gate;
+    private final AlreadySaid alreadySaid;
 
     private static final int JOURNAL_ENTRIES = 3;
 
@@ -73,7 +74,8 @@ public class FeedContextAssembler {
         refs.addAll(recalled.refs());
         return new FeedContext(evidence + "\n" + prior.text() + "\n" + fence.wrap("Személyes háttér", personal.render(userId, date))
                 + "\n" + fence.wrap("Megerősített tények", knowledgeFactsBlock(userId)) + "\n" + current + "\n"
-                + todaysJournal(userId, date) + recalled.block(),
+                + todaysJournal(userId, date) + recalled.block() + "\n"
+                + fenced("Már olvasta", alreadySaid.block(userId, date, kind)),
                 prior.priorMessageIds(),
                 recalled.retrievalRunId() == null ? List.of() : List.of(recalled.retrievalRunId()), refs);
     }

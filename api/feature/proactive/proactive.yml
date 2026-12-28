@@ -13,12 +13,9 @@ paths:
       operationId: getFeed
       summary: The unified companion-message feed for one day (companion-feed) — morning/sleep/weight/midday/evening
       description: >-
-        Returns the day's persisted companion-feed messages in generation order. For TODAY the
-        cron-kind miss-recovery lazily generates: morning always (its cron is dawn — by any read
-        it has elapsed); midday/evening once their fire-time (derived from the SAME cron the job
-        runs on) has passed. Event-triggered kinds (sleep/weight) are born from their events, never
-        from this miss-recovery. Past dates never generate. An empty array is the honest empty
-        state (never a 404 — this is a list endpoint, the P1 precedent).
+        Returns the day's persisted companion-feed messages in generation order. A read never
+        generates (mezo-r36n9.574). An empty array is the honest empty state (never a 404 — this is
+        a list endpoint, the P1 precedent).
       parameters:
         - name: date
           in: query
@@ -35,6 +32,31 @@ paths:
               schema:
                 type: array
                 items: { $ref: '#/components/schemas/FeedMessageResponse' }
+        '401':
+          description: Missing or invalid token
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SystemMessageList' }
+  /api/proactive/daily-messages:
+    get:
+      tags: [Proactive]
+      operationId: getDailyMessages
+      summary: Atlas's morning, midday and evening messages of one day, and the days that have any (mezo-r36n9.574)
+      description: >-
+        What the app shows on Ma's lead card. Persisted messages only, a read never generates; an empty
+        list means there is none (yet). `days` is the look-back index over the whole history.
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: The app's local date; defaults to the server's today.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: The day's messages in the order of the day (possibly none)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DailyMessagesResponse' }
         '401':
           description: Missing or invalid token
           content:
@@ -490,6 +512,29 @@ components:
       properties:
         actionKey: { type: string }
         at: { type: string, format: date-time }
+    DailyMessagesResponse:
+      type: object
+      required: [date, messages, days]
+      properties:
+        date: { type: string, format: date }
+        messages:
+          type: array
+          items: { $ref: '#/components/schemas/DailyMessageResponse' }
+        days:
+          type: array
+          description: Every day that has at least one of these messages, oldest first.
+          items: { type: string, format: date }
+    DailyMessageResponse:
+      type: object
+      required: [part, title, body, generatedAt]
+      properties:
+        part: { type: string, enum: [morning, midday, evening] }
+        title: { type: string }
+        lead: { type: string, description: "One sentence for the lead card; absent when none fits (the card then shows the title)." }
+        body:
+          type: array
+          items: { type: string }
+        generatedAt: { type: string, format: date-time }
     FeedMessageResponse:
       type: object
       required: [id, date, kind, eyebrow, body, refs, generatedAt]

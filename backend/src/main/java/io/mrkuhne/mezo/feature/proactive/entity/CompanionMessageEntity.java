@@ -9,6 +9,7 @@ import jakarta.persistence.Table;
 import jakarta.validation.constraints.NotNull;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 import lombok.Getter;
 import lombok.Setter;
@@ -35,6 +36,8 @@ public class CompanionMessageEntity extends OwnedEntity {
     public static final String KIND_WEIGHT = "weight";
     public static final String KIND_MIDDAY = "midday";
     public static final String KIND_EVENING = "evening";
+    /** The three messages the app shows on Ma's lead card, in the order of the day (mezo-r36n9.574). */
+    public static final List<String> DAILY_KINDS = List.of(KIND_MORNING, KIND_MIDDAY, KIND_EVENING);
     /** W5.2 (bd mezo-b3pp.19): config-text intervention card — the only kind whose envelope
      *  carries an {@code interventionKey}; never LLM-generated. */
     public static final String KIND_INTERVENTION = "intervention";

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
+import java.time.LocalTime;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.validation.annotation.Validated;
 
@@ -93,19 +94,29 @@ public record ProactiveProperties(
      *  derives the midday/evening fire-times from these SAME crons, and the generator's gather
      *  window is this {@code pastDays}. */
     public record Feed(
-        /** Dawn pre-generation schedule (server zone) — before the typical wake. */
-        @NotBlank String morningCron,
-        /** Midday nudge schedule (server zone). */
-        @NotBlank String middayCron,
-        /** Evening closing schedule (server zone). */
-        @NotBlank String eveningCron,
+        /** How often {@code CompanionMessageJob} looks whether one of the three daily messages is due. */
+        @NotBlank String tickCron,
+        /** Schedule of the weekly people sentence ({@code PeopleObservationJob}, off in production). */
+        @NotBlank String peopleCron,
+        /** The morning message waits for the night's sleep, from this time (server zone) … */
+        @NotNull LocalTime morningFrom,
+        /** … and is written without it from this time on. */
+        @NotNull LocalTime morningLatest,
+        /** The midday message, from – until (until excluded). */
+        @NotNull LocalTime middayFrom,
+        @NotNull LocalTime middayUntil,
+        /** The evening message, from – until (until excluded). */
+        @NotNull LocalTime eveningFrom,
+        @NotNull LocalTime eveningUntil,
+        /** Seconds between the night arriving and the morning message, so the app's brief is there to stay off. */
+        @Min(0) @Max(600) int nightDelaySeconds,
+        /** Model tries per message and day: the first and the make-ups (mezo-r36n9.574, the cost cap). */
+        @Min(1) @Max(5) int maxAttempts,
+        /** Minutes between two tries of one message. */
+        @Min(1) @Max(240) int retryMinutes,
         /** How many finished days of narrative memory (daily_summary) the gather reads;
          *  doubles as the emptiness gate: zero summaries in the window -> no message. */
-        @Min(1) @Max(14) int pastDays,
-        /** Minutes the lazy feed read waits before re-attempting a cron kind whose last attempt
-         *  left no row (mezo-7ahl8). The FE polls the feed every minute; without this a failing
-         *  generation re-ran its whole smart-tier tool loop on every poll. 0 disables the wait. */
-        @Min(0) @Max(240) int lazyRetryMinutes
+        @Min(1) @Max(14) int pastDays
     ) {}
 
     /** Round 2 S2 (bd mezo-d58h.7.2, spec §12) — training-day hydration. Two channels, one

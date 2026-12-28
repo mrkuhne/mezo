@@ -31,7 +31,6 @@ class EvalProductionArmTest {
         "mezo.mail.secret-key",
         "mezo.character.team-chat.reply-debounce-ms",
         "mezo.feature.meal-coach.eager",
-        "mezo.proactive.feed.lazy-retry-minutes",
         "mezo.season.mesocycle-gate.enabled");
 
     @Test

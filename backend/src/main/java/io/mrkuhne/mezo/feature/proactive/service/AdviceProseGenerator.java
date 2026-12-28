@@ -104,7 +104,7 @@ public class AdviceProseGenerator {
         return new GeneratedFeedMessage(candidate.eyebrow(), java.util.List.of(candidate.fallbackProse()),
                 java.util.List.of(), new io.mrkuhne.mezo.feature.proactive.entity.FeedGenerationTrace(
                         1, java.time.Instant.now(), java.util.List.of(), java.util.List.of(), null,
-                        java.util.List.of(), "advice_template_fallback"));
+                        java.util.List.of(), "advice_template_fallback"), null);
     }
 
 

@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
 import io.mrkuhne.mezo.techcore.json.ModelJson;
+import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.api.dto.WeightTrendResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
@@ -281,6 +282,7 @@ public class CompanionMessageGenerator {
     /** Emlékezet S5 (mezo-d6ivw.5): the proactive apropó matcher — plain (ungated) bean, guards
      *  its own kinds internally so every caller here stays dumb about which kinds qualify. */
     private final ProactiveMemoryBlock proactiveMemoryBlock;
+    private final BoopBriefRepository boopBriefRepository;
 
     /**
      * Generates (or returns the existing) morning message for one day. Returns null when there
@@ -301,7 +303,7 @@ public class CompanionMessageGenerator {
         Optional<ProactiveMemoryBlock.Apropo> apropo =
                 proactiveMemoryBlock.apropo(userId, date, CompanionMessageEntity.KIND_MORNING);
         if (contextualFeed.getIfAvailable() != null) {
-            if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
+            if (!hasSomethingToSay(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
                     .map(p -> FeedDays.head(p.getSummaryDate(), date) + gate.startedByAtlas(userId, p))
                     .collect(Collectors.joining("\n"));
@@ -597,7 +599,7 @@ public class CompanionMessageGenerator {
                         userId, date.minusDays(properties.feed().pastDays()));
         Optional<ProactiveMemoryBlock.Apropo> apropo = proactiveMemoryBlock.apropo(userId, date, kind);
         if (contextualFeed.getIfAvailable() != null) {
-            if (past.isEmpty() && !hasRecentEvent(userId, date)) return null;
+            if (!hasSomethingToSay(userId, date)) return null;
             String facts = past.stream().filter(p -> !p.getSummaryDate().isAfter(date))
                     .map(p -> FeedDays.head(p.getSummaryDate(), date) + gate.startedByAtlas(userId, p))
                     .collect(Collectors.joining("\n"));
@@ -869,6 +871,17 @@ public class CompanionMessageGenerator {
                 parsed.eyebrow(), parsed.body(), resolveRefs(parsed.refIndexes(), candidates)));
         message.setGeneratedAt(Instant.now().truncatedTo(ChronoUnit.MICROS));
         return companionMessageRepository.saveAndFlush(message);
+    }
+
+    /**
+     * Whether a contextual daily message has anything to speak from: a finished day in the window, a fresh weight or night,
+     * or today's brief, which only exists when he opened the app (mezo-r36n9.574). An idle account never costs a call.
+     */
+    public boolean hasSomethingToSay(UUID userId, LocalDate date) {
+        return !dailySummaryRepository.findByCreatedByAndSummaryDateGreaterThanEqualOrderBySummaryDateDesc(
+                userId, date.minusDays(properties.feed().pastDays())).isEmpty()
+                || hasRecentEvent(userId, date)
+                || boopBriefRepository.findByCreatedByAndDate(userId, date).isPresent();
     }
 
     private boolean hasRecentEvent(UUID userId, LocalDate date) {

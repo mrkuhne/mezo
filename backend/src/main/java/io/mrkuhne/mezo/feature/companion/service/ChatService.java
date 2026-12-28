@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.companion.DailyMessagesSource;
 import io.mrkuhne.mezo.feature.companion.memory.dto.QueryEmbedding;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.llm.TurnImages;
@@ -289,6 +290,8 @@ public class ChatService {
     private final AtlasMemoryProperties atlas;
     /** Atlas 4.2 (sensitivity-gate): which areas a question opens. */
     private final SensitivityGate gate;
+    /** mezo-r36n9.574: what Atlas wrote to him today and yesterday; no bean = the messages are off. */
+    private final ObjectProvider<DailyMessagesSource> dailyMessages;
 
     /** One prepared chat turn — everything the LLM call needs, produced inside one transaction.
      *  {@code recalledRefs} (W3.1 Memory refs followed by the W2.4 GraphNode refs) are the ambient
@@ -720,7 +723,9 @@ public class ChatService {
         BoopDayContext.DayBlock day = boopDayContext.assemble(userId, today);
         // mezo-r36n9.468: the recent days and the last logged values ride right after „Ma”
         // mezo-r36n9.477: and the longer-term snapshot parts (profile, goal, kímélő mód, practice, medication)
+        DailyMessagesSource written = dailyMessages.getIfAvailable();
         return boopDayContext.render(day) + boopDayContext.renderRecent(userId, day)
+            + (written == null ? "" : written.chatBlock(userId, today))
             + contextSnapshotAssembler.renderBoopBackground(userId, today);
     }
 

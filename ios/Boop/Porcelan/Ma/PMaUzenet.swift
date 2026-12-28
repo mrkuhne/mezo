@@ -19,7 +19,7 @@ extension DayMessage.Part {
 
 /// The whole message: ‹ day › on top, the part of the day under the scene, the text, and the round door into the chat.
 struct PMaUzenetSheet: View {
-    let messages: DayMessages
+    let store: DayMessageStore
     /// The day the page stands on: a stop of the way back even without a message.
     let opened: String
     /// The brief's own words of the days the page knows: what stands there while a day has no message.
@@ -36,22 +36,23 @@ struct PMaUzenetSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(messages: DayMessages, opened: String, briefs: [DayMessage], reviews: DayReviewStore?, today: String, onChat: @escaping () -> Void) {
-        self.messages = messages; self.opened = opened; self.briefs = briefs; self.reviews = reviews; self.today = today; self.onChat = onChat
+    init(store: DayMessageStore, opened: String, briefs: [DayMessage], reviews: DayReviewStore?, today: String, onChat: @escaping () -> Void) {
+        self.store = store; self.opened = opened; self.briefs = briefs; self.reviews = reviews; self.today = today; self.onChat = onChat
         _day = State(initialValue: opened)
         _whole = State(initialValue: opened < today && reviews?.review(for: opened) != nil)
         // the part he opened stays: a message that arrives while he reads never takes its place
-        _part = State(initialValue: messages.lead(on: opened)?.part)
+        _part = State(initialValue: store.messages.lead(on: opened)?.part)
         #if DEBUG
         if let p = UserDefaults.standard.string(forKey: "pMaUzenetPart").flatMap({ DayMessage.Part(rawValue: $0) }) {
             _part = State(initialValue: p); _whole = State(initialValue: false)
         }
-        if UserDefaults.standard.string(forKey: "pMaUzenetNap") == "tegnap", let y = messages.day(before: opened) {
+        if UserDefaults.standard.string(forKey: "pMaUzenetNap") == "tegnap", let y = store.messages.day(before: opened) {
             _day = State(initialValue: y); _whole = State(initialValue: true)
         }
         #endif
     }
 
+    private var messages: DayMessages { store.messages }
     private var list: [DayMessage] { messages.messages(on: day) }
     private var review: DayReview? { day < today ? reviews?.review(for: day) : nil }
     /// With no message that day the review is all there is.
@@ -71,11 +72,20 @@ struct PMaUzenetSheet: View {
         }
         .background { PCGround() }
         .environment(\.pcSkin, .ma)
-        // the day before is read ahead, so a step back opens on its review at once
+        // the days before are read ahead, so a step back opens on its text at once
+        // the day's latest message on the screen is read; the card stops calling it new
+        .task(id: readNow?.id) { if let readNow { await store.markRead(readNow) } }
         .task(id: day) {
+            await store.load(day)
             await reviews?.load(day)
+            if let b = messages.day(before: day) { await store.load(b) }
             if let b = calendarDay(before: day) { await reviews?.load(b) }
         }
+    }
+
+    private var readNow: DayMessage? {
+        guard day == today, !showsWhole, let last = messages.lead(on: today), last.id == shown?.id else { return nil }
+        return last
     }
 
     private var text: some View {
@@ -98,10 +108,10 @@ struct PMaUzenetSheet: View {
                     ForEach(Array(shown.body.enumerated()), id: \.offset) { _, t in
                         Text(t).font(.body).foregroundStyle(PC.ink).lineSpacing(5).fixedSize(horizontal: false, vertical: true)
                     }
-                    if shown.body.isEmpty { waitingLine }
-                    chatDoor
+                    if list.isEmpty { missing(hasBrief: !shown.body.isEmpty) }
+                    if !shown.body.isEmpty { chatDoor }
                 } else {
-                    waitingLine
+                    missing(hasBrief: false)
                 }
             }
             .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 28)
@@ -139,8 +149,22 @@ struct PMaUzenetSheet: View {
         return f.date(from: d).flatMap { f.calendar.date(byAdding: .day, value: -1, to: $0) }.map(f.string(from:))
     }
 
-    private var waitingLine: some View {
-        Text("Még gyűjtöm a mai képet.").font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+    /// What stands there without a message: not read yet, not reachable, and „there is none" are three things.
+    @ViewBuilder private func missing(hasBrief: Bool) -> some View {
+        switch store.state(of: day) {
+        case .failed:
+            VStack(alignment: .leading, spacing: 14) {
+                line("Az üzeneteimet most nem érem el.")
+                PCPrimaryButton("Újra", compact: true) { Task { await store.load(day, force: true) } }
+            }
+        case .loading where !hasBrief: line("Betöltöm az üzeneteimet.")
+        case .ready where !hasBrief: line(day == today ? "Még gyűjtöm a mai képet." : "Erre a napra nem írtam üzenetet.")
+        default: EmptyView()
+        }
+    }
+
+    private func line(_ text: String) -> some View {
+        Text(text).font(.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
     }
 
     // MARK: - ‹ day ›
@@ -207,10 +231,25 @@ struct PMaUzenetSheet: View {
 }
 
 #if DEBUG
-/// The look's sample texts (invented person and numbers): `-previewUzenet nincs|reggel|del|este`.
+/// Sample answers of the server (invented person and numbers): `-previewUzenet nincs|reggel|del|este`, `hiba` = the read
+/// fails, `lassu` = it never ends.
 enum PMaUzenetPreview {
-    static var messages: DayMessages? {
-        guard let state = UserDefaults.standard.string(forKey: "previewUzenet") else { return nil }
+    static var state: String { UserDefaults.standard.string(forKey: "previewUzenet") ?? "" }
+
+    /// nil = the read fails.
+    static func json(_ path: String) -> Data? {
+        guard state != "hiba" else { return nil }
+        let date = path.components(separatedBy: "date=").last ?? ""
+        let all = ["", "lassu"].contains(state) ? [] : samples
+        let list: [[String: Any]] = all.filter { $0.date == date }.map { m in
+            var one: [String: Any] = ["part": m.part.rawValue, "title": m.title, "body": m.body]
+            if let lead = m.lead { one["lead"] = lead }
+            return one
+        }
+        return try? JSONSerialization.data(withJSONObject: ["date": date, "messages": list, "days": Set(all.map(\.date)).sorted()])
+    }
+
+    private static var samples: [DayMessage] {
         let today = evadToday(BoopClock.now(), calendar: .current)
         func back(_ n: Int) -> String {
             evadToday(Calendar.current.date(byAdding: .day, value: -n, to: BoopClock.now()) ?? BoopClock.now(), calendar: .current)
@@ -228,7 +267,7 @@ enum PMaUzenetPreview {
             DayMessage(date: back(4), part: .midday, title: "Fél nap, két találkozó", body: [
                 "A délelőttöd tele volt, az ebéd viszont időben megvolt. Délután négyig nincs programod, az a legjobb idő egy kis mozgásra."]),
         ]
-        return DayMessages(earlier + Array(todays(today).prefix(count)))
+        return earlier + Array(todays(today).prefix(count))
     }
 
     private static func todays(_ d: String) -> [DayMessage] {

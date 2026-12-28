@@ -29,12 +29,13 @@ public struct DayMessage: Codable, Equatable, Sendable, Identifiable {
 /// The messages by day, and the rule of what leads.
 public struct DayMessages: Equatable, Sendable {
     private var byDay: [String: [DayMessage]]
+    /// Every day the server has a message for: a stop of the way back before its text is read.
+    private var days: Set<String>
 
-    public init(_ messages: [DayMessage] = []) {
+    public init(_ messages: [DayMessage] = [], days: Set<String> = []) {
         byDay = Dictionary(grouping: messages, by: \.date).mapValues { $0.sorted { $0.part < $1.part } }
+        self.days = days
     }
-
-    public var isEmpty: Bool { byDay.isEmpty }
 
     public func messages(on date: String) -> [DayMessage] { byDay[date] ?? [] }
 
@@ -50,5 +51,12 @@ public struct DayMessages: Equatable, Sendable {
         stops(also).filter { $0 > date && $0 <= today }.min() ?? (date < today ? today : nil)
     }
 
-    private func stops(_ also: Set<String>) -> Set<String> { also.union(byDay.keys) }
+    /// One day's answer takes the place of what was known of that day. The server's list of days is the whole one; the
+    /// phone's copy may be an older one, so it only adds.
+    mutating func take(_ list: [DayMessage], on date: String, days: Set<String>, fresh: Bool) {
+        byDay[date] = list.isEmpty ? nil : list.sorted { $0.part < $1.part }
+        self.days = fresh ? days : self.days.union(days)
+    }
+
+    private func stops(_ also: Set<String>) -> Set<String> { also.union(byDay.keys).union(days) }
 }

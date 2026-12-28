@@ -99,7 +99,7 @@ public class ReflectionDigestService {
      *
      * <p><b>05:00, and the value is load-bearing.</b> It has to sit AFTER the nightly
      * {@code ReflectionJob} (03:40, {@code mezo.companion.reflection.cron}) and BEFORE the morning
-     * message job (05:45, {@code mezo.proactive.feed.morning-cron}). At the original 03:00 the
+     * message (from 05:00, {@code mezo.proactive.feed.morning-from}). At the original 03:00 the
      * window ENDED 40 minutes before the run it was supposed to report, so the 05:45 message
      * described the night BEFORE while saying „Ma éjjel…" (whole-branch review finding).
      */

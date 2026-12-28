@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.controller.ProactiveApi;
 import io.mrkuhne.mezo.api.dto.AdviceApplyRequest;
 import io.mrkuhne.mezo.api.dto.ChallengeDecisionRequest;
 import io.mrkuhne.mezo.api.dto.ChallengeResponse;
+import io.mrkuhne.mezo.api.dto.DailyMessagesResponse;
 import io.mrkuhne.mezo.api.dto.ExperimentDecisionRequest;
 import io.mrkuhne.mezo.api.dto.ExperimentResponse;
 import io.mrkuhne.mezo.api.dto.FeedMessageResponse;
@@ -16,6 +17,7 @@ import io.mrkuhne.mezo.api.dto.WeeklyReviewResponse;
 import io.mrkuhne.mezo.api.dto.WeeklySuggestionResponse;
 import io.mrkuhne.mezo.feature.proactive.mapper.ProactiveMapper;
 import io.mrkuhne.mezo.feature.proactive.service.AdviceApplyService;
+import io.mrkuhne.mezo.feature.proactive.service.DailyMessagesService;
 import io.mrkuhne.mezo.feature.proactive.service.ProactiveChallengeService;
 import io.mrkuhne.mezo.feature.proactive.service.ProactiveExperimentService;
 import io.mrkuhne.mezo.feature.proactive.service.ProactiveFeedService;
@@ -51,6 +53,7 @@ public class ProactiveController implements ProactiveApi {
     private final ProactiveExperimentService experimentService;
     private final ProactiveChallengeService challengeService;
     private final ProactiveFeedService feedService;
+    private final DailyMessagesService dailyMessagesService;
     private final AdviceApplyService adviceApplyService;
     private final ProactiveMapper mapper;
     private final WeeklyReviewService weeklyReviewService;
@@ -68,6 +71,11 @@ public class ProactiveController implements ProactiveApi {
     @Override
     public List<FeedMessageResponse> getFeed(LocalDate date) {
         return feedService.getFeed(currentUserId.get(), date);
+    }
+
+    @Override
+    public DailyMessagesResponse getDailyMessages(LocalDate date) {
+        return dailyMessagesService.day(currentUserId.get(), date);
     }
 
     @Override
