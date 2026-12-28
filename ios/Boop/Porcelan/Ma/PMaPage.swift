@@ -51,6 +51,7 @@ struct PMaPage: View {
     @State private var messageOpen = false
     // „Mozgást észleltem" (mezo-r36n9.547)
     @Environment(MovementStore.self) private var mozgas: MovementStore?
+    @Environment(SportStore.self) private var sportStore: SportStore?
     @Environment(\.workoutFolder) private var workoutFolder
     @State private var movementOpen: DetectedMovement?
     @State private var dismissedMovement: DetectedMovement?
@@ -100,6 +101,8 @@ struct PMaPage: View {
         .task(id: vitals != nil) { await vitals?.load() }
         .task { await loadFood() }
         .task(id: chrome?.day) { await loadPast() }
+        // a sport logged for the picked past day reached the server: that day again, without blanking it
+        .onChange(of: ritmus?.sportSavedTick) { if pastDay != nil { Task { await loadPast(keeping: true) } } }
         .task(id: testadatok != nil) { await testadatok?.loadCard() }
         .task(id: aHeted != nil) { await aHeted?.load() }
         .task(id: szakertok != nil) { await szakertok?.load() }
@@ -184,6 +187,7 @@ struct PMaPage: View {
         #endif
         .sheet(item: $movementOpen) { m in
             SportLogSheet(detected: m) { payload in
+                sportStore?.noteLogged(payload)
                 movementOpen = nil
                 dismissedMovement = nil
                 withAnimation(reduceMotion ? nil : PCMotion.component) { mozgas?.close(m) }
@@ -221,8 +225,8 @@ struct PMaPage: View {
     private func pick(_ day: Date?) { chrome?.pick(day) }
 
     /// A past day's brief: fetched into the page, never into the store.
-    private func loadPast() async {
-        pastBrief = nil
+    private func loadPast(keeping: Bool = false) async {
+        if !keeping { pastBrief = nil }
         pastFailed = false
         guard let day = pastDay, let morning else { return }
         let ymd = maDayString(day)
@@ -230,7 +234,7 @@ struct PMaPage: View {
             let b = try await morning.brief(for: ymd)
             if pastDay.map(maDayString) == ymd { pastBrief = b }
         } catch {
-            if !Task.isCancelled, pastDay.map(maDayString) == ymd { pastFailed = true }
+            if !Task.isCancelled, pastDay.map(maDayString) == ymd { pastFailed = pastBrief == nil }
         }
     }
 

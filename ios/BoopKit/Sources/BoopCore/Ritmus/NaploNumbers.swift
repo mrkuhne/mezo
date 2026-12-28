@@ -61,4 +61,11 @@ public struct NaploNumbers: Equatable, Sendable {
     public static func sportMinutes(_ sport: [Brief.Sport]) -> [Int] {
         sport.filter(\.done).compactMap { $0.doneMinutes ?? $0.minutes }
     }
+
+    /// The day's finished sports by name, once each and in the day's order, for the Sport row (`mezo-r36n9.581`); their
+    /// minutes are the Kardió row's.
+    public static func sportNames(_ sport: [Brief.Sport]) -> [String] {
+        sport.filter(\.done).sorted { $0.time < $1.time }.map { SportKind(wire: $0.sport).name }
+            .reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
 }

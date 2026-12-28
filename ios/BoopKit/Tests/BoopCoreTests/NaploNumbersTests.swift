@@ -55,6 +55,17 @@ final class NaploNumbersTests {
                      Brief.Sport(sport: "Röplabda", time: "19:00", minutes: 90),
                      Brief.Sport(sport: "Séta", time: "12:00", minutes: 20, done: true)]
         #expect(NaploNumbers.sportMinutes(sport) == [34, 20])
+    }
+
+    /// The Sport row names what he moved that day (`mezo-r36n9.581`), in order of the day; a plan alone is not named.
+    @Test func theSportRowNamesTheDaysFinishedSports() {
+        let ski = Brief.Sport(sport: "skiing", time: "12:25", minutes: 70, done: true, doneMinutes: 71)
+        let ball = Brief.Sport(sport: "volleyball", time: "18:00", minutes: 120)
+        let walk = Brief.Sport(sport: "walking", time: "09:00", minutes: 35, done: true)
+        let bare = Brief.Sport(sport: "yoga", time: "20:00", done: true)
+        #expect(NaploNumbers.sportNames([]) == [] && NaploNumbers.sportNames([ball]) == [])
+        #expect(NaploNumbers.sportNames([ski, ball]) == ["Síelés"])
+        #expect(NaploNumbers.sportNames([bare, ski, walk, ski]) == ["Séta", "Síelés", "Jóga"])
         let n = NaploNumbers(kaja: 71, stressToday: nil, stressHistory: [], gymMinutes: 52, sportMinutes: [34, 20], steps: 6400, stepsGoal: 8000)
         #expect(n.kardio == 54 && n.edzes == 52 && n.kaja == 71)
     }

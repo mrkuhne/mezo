@@ -52,32 +52,61 @@ public final class SportStore {
 
     // MARK: - What the room and the ring read
 
-    /// The week with what the phone knows on top: a queued log turns today's sport DONE at once.
+    /// The week with what the phone knows on top: a queued log of today shows as done at once, as the planned sport it
+    /// fulfils or as a row of its own.
     public var week: SportOverview? {
         guard var o = overview else { return nil }
-        // A walk fulfils only a planned walk (mezo-r36n9.547); any other one waits for the server's read.
-        guard let log = pending.last(where: {
-            $0.date == o.today && ($0.sport != SportKind.walking.rawValue || o.tonight?.sport == $0.sport)
-        }) else { return o }
-        if o.tonight?.moment == "DONE" { return o }
+        for log in pending where log.date == o.today && !Self.shows(log, in: o) { Self.add(log, to: &o) }
+        return o
+    }
+
+    /// The plan a log stands for, by the server's rule (`mezo-r36n9.581`): its own sport's, or another's it was played
+    /// instead of, so within two hours of its start. A walk fulfils only a planned walk (`mezo-r36n9.547`).
+    private static func fulfils(_ log: SportSessionPayload, sport: String?, time: String?) -> Bool {
+        if log.sport == sport { return true }
+        if log.sport == SportKind.walking.rawValue || sport == SportKind.walking.rawValue { return false }
+        guard let a = minuteOfDay(log.time), let b = minuteOfDay(time) else { return true }
+        return abs(a - b) <= 120
+    }
+
+    private static func minuteOfDay(_ clock: String?) -> Int? {
+        let p = (clock ?? "").split(separator: ":").compactMap { Int($0) }
+        return p.count >= 2 ? p[0] * 60 + p[1] : nil
+    }
+
+    /// The server's week already holds this very log.
+    private static func shows(_ log: SportSessionPayload, in o: SportOverview) -> Bool {
+        let day = o.days.first { $0.date == log.date }
+        return day?.sport.contains { $0.done && $0.sport == log.sport && minuteOfDay($0.time) == minuteOfDay(log.time) } == true
+    }
+
+    private static func add(_ log: SportSessionPayload, to o: inout SportOverview) {
         let load = Int((log.rpe * Double(log.durationMinutes)).rounded())
-        let session = SportLoggedSession(id: "pending", sport: log.sport, durationMin: log.durationMinutes, rpe: log.rpe,
-                                         load: load, kcal: log.kcalOverride, setsPlayed: log.setsPlayed,
-                                         shoulderStrain: log.shoulderStrain)
-        var t = o.tonight ?? SportTonight(sport: log.sport, time: log.time, durationMin: log.durationMinutes, moment: "DONE")
-        let wasCounted = t.moment == "SKIPPED"
-        t.moment = "DONE"; t.session = session; t.skip = nil; t.startsInMinutes = nil
-        o.tonight = t
+        let tonight = o.tonight
+        let standsForTonight = tonight.map { $0.moment != "DONE" && fulfils(log, sport: $0.sport, time: $0.time) }
+            ?? (log.sport != SportKind.walking.rawValue)
+        // An unplanned walk is no training: it waits for the server's read.
+        guard standsForTonight || log.sport != SportKind.walking.rawValue else { return }
+        var wasSkipped = false
+        if standsForTonight {
+            var t = tonight ?? SportTonight(sport: log.sport, time: log.time, durationMin: log.durationMinutes, moment: "DONE")
+            wasSkipped = t.moment == "SKIPPED"
+            t.moment = "DONE"; t.skip = nil; t.startsInMinutes = nil
+            t.session = SportLoggedSession(id: "pending", sport: log.sport, durationMin: log.durationMinutes, rpe: log.rpe,
+                                           load: load, kcal: log.kcalOverride, setsPlayed: log.setsPlayed,
+                                           shoulderStrain: log.shoulderStrain)
+            o.tonight = t
+        }
         if let i = o.days.firstIndex(where: { $0.date == o.today }) {
-            if let j = o.days[i].sport.firstIndex(where: { $0.state != "DONE" }) {
+            if let j = o.days[i].sport.firstIndex(where: { !$0.done && fulfils(log, sport: $0.sport, time: $0.time) }) {
                 o.days[i].sport[j].state = "DONE"; o.days[i].sport[j].load = load; o.days[i].sport[j].skipId = nil
             } else {
-                o.days[i].sport.append(SportLaneItem(layer: "SPORT", sport: log.sport, time: log.time, durationMin: log.durationMinutes,
-                                                     state: "DONE", load: load))
+                o.days[i].sport.append(SportLaneItem(layer: "SPORT", sport: log.sport, time: log.time,
+                                                     durationMin: log.durationMinutes, state: "DONE", load: load))
+                o.days[i].sport.sort { (minuteOfDay($0.time) ?? .max) < (minuteOfDay($1.time) ?? .max) }
             }
         }
-        if var c = o.weekCount { c.done += 1; if wasCounted { c.planned = max(c.planned, c.done) }; o.weekCount = c }
-        return o
+        if var c = o.weekCount { c.done += 1; if wasSkipped { c.planned = max(c.planned, c.done) }; o.weekCount = c }
     }
 
     public var ring: (display: String, level: Double?) { sportRing(week?.weekCount) }
@@ -104,8 +133,8 @@ public final class SportStore {
         do throws(PlanFetchError) {
             let fresh = try await client.overview()
             overview = fresh; age = nil; offline = false; problem = nil
-            // The server has caught up with a queued log once today's sport is DONE (or the day is over).
-            pending.removeAll { $0.date < fresh.today || ($0.date == fresh.today && fresh.tonight?.moment == "DONE") }
+            // The server has caught up with a queued log once its week holds it (or the day is over).
+            pending.removeAll { $0.date < fresh.today || Self.shows($0, in: fresh) }
             if let rpe = fresh.tonight?.session?.rpe { remember(rpe: Int(rpe.rounded())) }
             try? await cache?.put(fresh, endpoint: Self.endpoint, date: Self.key)
         } catch {
@@ -141,6 +170,11 @@ public final class SportStore {
     public func noteLogged(_ payload: SportSessionPayload) {
         pending.append(payload)
         remember(rpe: Int(payload.rpe.rounded()))
+    }
+
+    /// A log reached the server (`mezo-r36n9.581`): the week, the load, the body and the sessions are read again.
+    public func delivered() async {
+        await load(force: true); await schedule.load(force: true); await bodyWeek.load(force: true); await journal.load(force: true)
     }
 
     private func remember(rpe: Int) {

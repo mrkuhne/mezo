@@ -158,6 +158,9 @@ final class RitmusEnvironment {
             // A workout's start or finish landed: Edzés and the brief re-read, so Ma says „megvolt" and not „Indítás"
             // (mezo-r36n9.147).
             if item.kind == .workoutFinish || item.kind == .workoutStart { await me.env?.edzesChanged() }
+            // A logged sport reached the server: the day's timeline and load, Napló, Edzés and the food goal re-read
+            // (`mezo-r36n9.581`).
+            if item.kind == .sportSession { await me.env?.sportSaved() }
             // An Átrendezés accept queued offline reached the server: the open week re-reads.
             if item.kind == .dayAdjustment { await me.env?.kapacitasChanged() }
             // The evening's line arrived after its relink went out (a retried recording): link it again.
@@ -318,6 +321,9 @@ final class RitmusEnvironment {
 
     /// Moves on with every sport session put on the phone, wherever he logged it: Ma then asks no more about that time.
     private(set) var sportTick = 0
+    /// Bumped when a logged sport reached the server (`mezo-r36n9.581`); `sportTick` moves already at the queueing.
+    private(set) var sportSavedTick = 0
+    func sportSaved() { sportSavedTick += 1 }
 
     /// A sport session outside the plan (the training client's own write).
     func captureSport(_ payload: SportSessionPayload) async throws {

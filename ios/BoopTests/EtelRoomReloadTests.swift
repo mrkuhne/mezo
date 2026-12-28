@@ -64,6 +64,17 @@ struct EtelRoomReloadTests {
         #expect(transport.count("getFuelPlan") == 2)
     }
 
+    /// A logged sport raises the day's goal (`mezo-r36n9.581`): the open room reads the day again once the server has it.
+    @Test func aSportThatReachedTheServerReloadsTheOpenRoom() async throws {
+        let ritmus = environment()
+        let window = try await open(ritmus)
+        defer { window.isHidden = true; ritmus.retire(); try? FileManager.default.removeItem(at: root) }
+        #expect(transport.count("getFuelDay") == 1)
+        ritmus.sportSaved()
+        await wait { transport.count("getFuelDay") > 1 }
+        #expect(transport.count("getFuelDay") == 2)
+    }
+
     @Test func aSaveBeforeTheRoomOpensCostsNoExtraRead() async throws {
         let ritmus = environment()
         var meal: MealStart? = MealStart()

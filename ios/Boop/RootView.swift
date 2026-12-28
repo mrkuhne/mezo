@@ -171,6 +171,7 @@ struct RootView: View {
         }
         .background { if let ritmus, let penz, case .ready = session.state { PenzTriggers(env: ritmus, store: penz) } }
         .background { if let credit, case .ready = session.state { CreditTriggers(store: credit) } }
+        .background { if let ritmus, let sport, case .ready = session.state { SportTriggers(env: ritmus, store: sport) } }
         .background {
             if let ritmus, let kapacitasStore, case .ready = session.state { KapacitasTriggers(env: ritmus, store: kapacitasStore) }
         }
@@ -458,6 +459,16 @@ private struct PenzTriggers: View {
                 }
             }
             .onChange(of: env.refused.count) { Task { store.setPending(await env.outbox.queue) } }
+    }
+}
+
+/// A logged sport reached the server (`mezo-r36n9.581`): the sport week, its load and the body read again, whichever page
+/// it was logged from.
+private struct SportTriggers: View {
+    let env: RitmusEnvironment
+    let store: SportStore
+    var body: some View {
+        Color.clear.onChange(of: env.sportSavedTick) { Task { await store.delivered() } }
     }
 }
 
