@@ -259,6 +259,8 @@ public final class HealthKitReader: HealthReader, @unchecked Sendable {
         case .soccer: "soccer"
         case .basketball: "basketball"
         case .tennis: "tennis"
+        case .downhillSkiing, .crossCountrySkiing: "skiing"
+        case .snowboarding: "snowboarding"
         default: "other"
         }
     }

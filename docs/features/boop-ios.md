@@ -2298,7 +2298,7 @@ by `maSections`, the order is the page's own.
   same bar, because a ring files every calm stroll as a workout; `isStroll`), or (2) ≥ 10 min with the pulse at or above `rest + 40 % × (220 − age −
   rest)` (`raisedPercent`) **and** ≥ 40 steps a minute; gaps up to 3 min are bridged, one pulse reading holds 5 min to each
   side (a ring reads rarely). ≥ 140 steps a minute guesses „Futás”, else „Séta”. Only today and yesterday, only 20 min
-  after the end, the newest one, never over a workout, a logged / queued / running session, sleep or an earlier answer. No
+  after the end, never over a workout, a logged / queued / running session, sleep or an earlier answer. No
   age or resting pulse → only source 1. A logged session with no clock time silences its whole day.
 - **`MovementStore`** (environment, one per signed-in user) reads `HealthReader.movementMinutes` (three one-minute statistics
   collections, no new Health permission) and the server's `GET /api/train/movement/{date}` for both days; a server day that
@@ -2308,13 +2308,17 @@ by `maSections`, the order is the page's own.
 - **When it looks:** `PMaPage.movementKey` — the brief, a finished sync, a return to the app, the switch, `RitmusEnvironment
   .sportTick` (any sport log) and `edzesTick`. Never at launch before the page, during a sync, in kímélő mód or with the
   switch off (Fiók sheet, `mozgas.eszleles`).
-- **Card** (`PMaMozgasCard`, under the lead card): title, three pills (length, average pulse, kcal), „Mi volt ez?” and „Nem
-  edzés volt”; the latter leaves with a „Visszavonom” toast. The clock time is in the VoiceOver label.
+- **Several in a day:** `MovementStore.waiting` holds them all, the earliest first; the card shows one, says how many
+  more follow, and the next one stands there right after an answer. „Visszavonom” brings the last one back to its place.
+- **Skiing** arrives as `skiing` / `snowboarding` (`HealthKitReader`, `WorkoutMapper`; the server takes any name), so it is a
+  named sport; it has no `SportKind` of its own yet and is logged as „Egyéb”.
+- **Card** (`PMaMozgasCard`, under the lead card): title, day and clock times („Tegnap, 9:10–10:05”), three pills (length, average pulse, kcal), „Mi volt ez?” and „Nem
+  edzés volt”; the latter leaves with a „Visszavonom” toast. VoiceOver says the times in words.
 - **Sheet:** `SportLogSheet(detected:)` with the kind preselected, start, length, effort. It sends its own date and time
   through the outbox; the measured kcal is scaled to the length and stays within 1–5000, the length within 600 min (the
   contract's limits: a refused answer would be lost).
 - **Tuning:** DEBUG `-mozgasSzamlalo YES` prints how many times the rule would have asked in 14 days at 30 / 40 / 50 / 60 %, as `imported+detected`.
-  Counts only, on the console. **Stills:** `-pMaMozgas detected|imported|tegnap`, `-pMaOpen mozgas`.
+  Counts only, on the console. **Stills:** `-pMaMozgas detected|imported|tegnap|sieles` (five in a day), `-pMaOpen mozgas`.
 - **Tests:** `BoopCoreTests/MovementDetectorTests.swift` (rule, store), `HealthBuildersTests`, `SportTests`.
 
 ### Porcelán Ma sub-pages: score pages, explainer, yesterday's review (row 8, `mezo-r36n9.421.12`, 2026-12-19)

@@ -340,6 +340,8 @@ public enum MovementCopy {
         case "walking": return "Séta"
         case "cycling": return "Kerékpár"
         case "swimming": return "Úszás"
+        case "skiing": return "Síelés"
+        case "snowboarding": return "Snowboard"
         case "strength", "traditionalstrengthtraining", "functionalstrengthtraining", "hiit", "crosstraining":
             return "Edzőterem"
         default: return "Mozgás"

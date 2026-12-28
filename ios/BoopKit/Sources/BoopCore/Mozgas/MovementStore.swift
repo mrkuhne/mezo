@@ -21,7 +21,7 @@ public struct MovementAnswers {
     private func write(_ list: [DateInterval]) { store.set(try? JSONEncoder().encode(list), forKey: key) }
 }
 
-/// The one open question on Ma. It reads Health and the server's day, and asks only when both the page and the rule allow.
+/// The open questions on Ma, one shown at a time, the earliest first. It reads Health and the server's day, and asks only when both the page and the rule allow.
 @MainActor @Observable
 public final class MovementStore {
     /// What the page knows. No context = the page may not ask (kímélő mód, the switch is off, the day is not read yet).
@@ -54,7 +54,9 @@ public final class MovementStore {
         }
     }
 
-    public private(set) var movement: DetectedMovement?
+    public private(set) var waiting: [DetectedMovement] = []
+    /// The one asked now.
+    public var movement: DetectedMovement? { waiting.first }
     @ObservationIgnored private let health: any HealthReader
     @ObservationIgnored private let answers: MovementAnswers
     @ObservationIgnored private let clock: () -> Date
@@ -71,7 +73,7 @@ public final class MovementStore {
     public func refresh(_ context: Context?) async {
         generation += 1
         let mine = generation
-        guard let context else { movement = nil; return }
+        guard let context else { waiting = []; return }
         let now = clock()
         let today = calendar.startOfDay(for: now)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
@@ -87,23 +89,23 @@ public final class MovementStore {
                 .map { DateInterval(start: $0.start, end: $0.end) }
         }
         guard mine == generation, !Task.isCancelled else { return }   // a cut-off read looks like an empty day
-        movement = MovementDetector.open(minutes: minutes, body: context.body, blocks: known.blocks,
+        waiting = MovementDetector.waiting(minutes: minutes, body: context.body, blocks: known.blocks,
                                          busy: context.busy + known.untimed, sleep: sleep,
                                          answered: answers.intervals(now: now), now: now, calendar: calendar)
     }
 
-    /// Answered or waved away: it never comes back.
+    /// Answered or waved away: it never comes back, and the next one is asked.
     public func close(_ m: DetectedMovement) {
         generation += 1
         answers.add(m.interval, now: clock())
-        movement = nil
+        waiting.removeAll { $0 == m }
     }
 
     /// „Visszavonom".
     public func reopen(_ m: DetectedMovement) {
         generation += 1
         answers.remove(m.interval)
-        movement = m
+        waiting = (waiting.filter { $0 != m } + [m]).sorted { $0.start < $1.start }
     }
 
     /// How often the rule would have asked in the last `days` days, at several bars. **Counts only**, never a time, a pulse

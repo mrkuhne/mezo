@@ -3,9 +3,11 @@ import BoopCore
 import BoopDesign
 
 /// „Mozgást észleltem" on Ma (mezo-r36n9.547): Atlas noticed a stretch of movement and asks once. White and quiet, the
-/// doors' skeleton (clay icon, name, its three numbers) with the two answers under it; the page's filled button stays the lead's.
+/// doors' skeleton (clay icon, name, day and clock times, its three numbers) with the two answers under it; the page's filled button stays the lead's.
 struct PMaMozgasCard: View {
     let movement: DetectedMovement
+    /// How many more wait behind this one.
+    var more = 0
     let onAnswer: () -> Void
     let onDismiss: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -20,8 +22,11 @@ struct PMaMozgasCard: View {
                 head {
                     PCObject("pc-ico-run", fallback: "figure.walk", hue: .load, size: 56, plinth: false).accessibilityHidden(true)
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Mozgást észleltem").font(PCFont.tile).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Mozgást észleltem").font(PCFont.tile).foregroundStyle(PC.ink)
+                            Text(movement.shownWhen(now: now)).font(PCFont.bodyStrong).foregroundStyle(PC.ink2).monospacedDigit()
+                        }
+                        .fixedSize(horizontal: false, vertical: true)
                         PMaMozgasFacts(movement: movement)
                     }
                 }
@@ -35,6 +40,10 @@ struct PMaMozgasCard: View {
                 }
                 // one line each: past accessibility3 the longer answer no longer fits the SE
                 .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+                if more > 0 {
+                    Text("Ezután még \(more) mozgásról kérdezek").font(PCFont.body).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
         .accessibilityElement(children: .contain)
@@ -42,7 +51,8 @@ struct PMaMozgasCard: View {
 }
 
 /// Length, average pulse and energy as three small pressed-in pills, each in its own colour (owner, 2026-12-27); what was
-/// not measured has no pill. The clock times are spoken here and shown on the sheet.
+/// not measured has no pill. The day and the clock times stand above
+/// them (owner, 2026-12-28: with several in a day he could not tell which one it is).
 private struct PMaMozgasFacts: View {
     let movement: DetectedMovement
 

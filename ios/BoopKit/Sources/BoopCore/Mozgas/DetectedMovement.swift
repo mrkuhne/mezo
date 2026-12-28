@@ -31,6 +31,15 @@ public struct DetectedMovement: Equatable, Identifiable, Sendable {
     /// The effort the sheet suggests until he picks one.
     public static func effort(for kind: SportKind) -> Int { kind == .walking ? 3 : 6 }
 
+    /// „Ma, 17:10–17:52", on the card.
+    public func shownWhen(now: Date, calendar: Calendar = .current) -> String {
+        func clock(_ d: Date) -> String {
+            let c = calendar.dateComponents([.hour, .minute], from: d)
+            return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
+        }
+        return "\(isToday(now: now, calendar: calendar) ? "Ma" : "Tegnap"), \(clock(start))–\(clock(end))"
+    }
+
     /// „ma 17 óra 10 és 17 óra 52 között", for VoiceOver.
     public func spokenWhen(now: Date, calendar: Calendar = .current) -> String {
         "\(isToday(now: now, calendar: calendar) ? "ma" : "tegnap") \(Self.spoken(start, calendar)) és \(Self.spoken(end, calendar)) között"

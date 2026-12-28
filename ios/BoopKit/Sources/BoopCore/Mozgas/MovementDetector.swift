@@ -49,17 +49,17 @@ public enum MovementDetector {
         }
     }
 
-    /// The newest movement worth one question, or nil.
+    /// Every movement of yesterday and today worth a question, in the order of the days.
     /// - blocks: the server's reconciled days; its `health` blocks are workouts nobody logged.
     /// - busy: sessions the server does not know yet (running, or still queued on the phone).
-    public static func open(minutes: [MovementMinute], body: Body, blocks: [MovementBlock], busy: [DateInterval],
-                            sleep: [DateInterval], answered: [DateInterval], now: Date, calendar: Calendar) -> DetectedMovement? {
+    public static func waiting(minutes: [MovementMinute], body: Body, blocks: [MovementBlock], busy: [DateInterval],
+                            sleep: [DateInterval], answered: [DateInterval], now: Date, calendar: Calendar) -> [DetectedMovement] {
         let today = calendar.startOfDay(for: now)
         return all(minutes: minutes, body: body, blocks: blocks, busy: busy, sleep: sleep, answered: answered, now: now,
-                   from: calendar.date(byAdding: .day, value: -1, to: today) ?? today).max { $0.end < $1.end }
+                   from: calendar.date(byAdding: .day, value: -1, to: today) ?? today).sorted { $0.start < $1.start }
     }
 
-    /// Every movement since `from` that would be worth a question (`open` shows the newest; the calibration counts them).
+    /// Every movement since `from` that would be worth a question (`waiting` asks them; the calibration counts them).
     static func all(minutes: [MovementMinute], body: Body, blocks: [MovementBlock], busy: [DateInterval], sleep: [DateInterval],
                     answered: [DateInterval], now: Date, from earliest: Date, percent: Int = raisedPercent) -> [DetectedMovement] {
         let spans = blocks.compactMap { b in interval(b).map { (block: b, span: $0) } }
