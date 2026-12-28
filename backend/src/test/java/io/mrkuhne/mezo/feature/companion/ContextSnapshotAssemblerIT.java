@@ -1192,7 +1192,7 @@ class ContextSnapshotAssemblerIT extends AbstractIntegrationTest {
         String snapshot = assembler.render(owner, today);
 
         assertThat(snapshot).contains("17:30 (szokásos idősáv; ma a terv szerint pihenőnap)")
-            .contains("gym ezen a naptári héten (hétfőtől): 0 elvégzett edzés, a terv heti 1 alkalom");
+            .contains("gym ezen a naptári héten (hétfőtől): 0 elvégzett edzés (a futás és a sport nem ide számít), a terv heti 1 alkalom");
     }
 
     @Test

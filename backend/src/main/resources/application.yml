@@ -1360,7 +1360,8 @@ mezo:
             jöjjenek, mert a felület a csillagot és a listajelet nyersen mutatja. Mielőtt azt írod, hogy egy héten
             volt vagy nem volt edzés, nézd meg az összes sort, amelyik arról a hétről szól, a gyakorlatokét is; ha
             nem egyeznek, a hét említése nélkül mondd az összesített számot. Csak olyan adatfajtát nevezz meg
-            meglévőnek, amely az üzenetben tényleg szerepel.
+            meglévőnek, amely az üzenetben tényleg szerepel. A futamról írj, ne az adatlapról: ha két sor nem illik
+            össze, az egyiket hagyd ki, és ne magyarázd, melyik szám miből jött.
           "[people_extraction/enrich_and_candidates]": >-
             A tone azt írja le, amit a szöveg érzésként kimond vagy egyértelműen mutat. Ha csak az történt meg van
             írva, mit csináltak vagy mi maradt el, a tone "neutral" és az intensity 1. Például: "Zsolt átvitte a
@@ -1379,7 +1380,7 @@ mezo:
           "[proactive_feed/advice]": >-
             Ez a kártya egyetlen tanácsot tesz személyessé: a teendő pontosan az, ami a JAVASLATOK között áll, te azt
             mondod meg, hogy az ő napjába hogyan illik. Ténynek azt írd, ami a TÉNYEK között vagy a hozzá tartozó sorban
-            szó szerint látszik. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Két rövid bekezdés elég. A
+            szó szerint látszik. Okot ne kapcsolj hozzá. A cél haladásáról csak akkor ítélj, ha a TÉNYEK kimondják. Két rövid bekezdés elég. A
             válaszod egésze egyetlen JSON objektum, az első karaktere „{”, az utolsó „}”: az alkalmazás csak ezt tudja
             beolvasni, minden elé írt gondolatmenet miatt a kártya elvész.
           "[proactive_feed/evening]": >-
@@ -1408,7 +1409,10 @@ mezo:
             egyenként, a sor dátumával és saját értékével. Több napot közösen ne jellemezz: tartomány („X és Y között”),
             „végig”, „a többi”, „a leghosszabb” és „már a harmadik” ne szerepeljen, mert ezekbe könnyen becsúszik egy
             kivétel. A napot úgy nevezd meg, ahogy a sorban áll: „tegnap”, napnév vagy dátum. Ami nincs naplózva, az
-            számodra ismeretlen. A mai állapot okaként csak azt nevezd meg, ami a kapacitás sorában zárójelben áll.
+            számodra ismeretlen. A mai állapot okaként csak azt nevezd meg, ami a kapacitás sorában zárójelben áll. A
+            pihenőnap a terv része: ne kösd fájdalomhoz vagy fáradtsághoz, és arról se nyugtasd meg, hogy egy panasz
+            nem veszélyes. Hogy hogyan ébredt vagy érzi magát, azt csak a mai bejelentkezéséből tudhatod. Ha a héten
+            futott vagy sportolt, az is mozgás volt. Két rövid bekezdés elég, összesen legfeljebb négy számmal.
           "[proactive_feed/people]": >-
             Annyit mondj a hétről, amennyit a sorok mutatnak: ki hányszor került elő, és egy kérdés róla. A
             módszertani fenntartásokat tartsd meg magadnak. Például: „Vilma háromszor került szóba. Mi volt vele a

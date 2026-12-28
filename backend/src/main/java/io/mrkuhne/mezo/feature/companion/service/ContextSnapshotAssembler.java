@@ -454,7 +454,7 @@ public class ContextSnapshotAssembler {
         LocalDate monday = today.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
         weeklyGymPlan(userId, gym).ifPresent(planned -> b.append("; gym ezen a naptári héten (hétfőtől): ")
                 .append(workoutSessionRepository.findDoneInstancesBetween(userId, monday, today).size())
-                .append(" elvégzett edzés, a terv heti ").append(planned).append(" alkalom"));
+                .append(" elvégzett edzés (a futás és a sport nem ide számít), a terv heti ").append(planned).append(" alkalom"));
         return b.toString();
     }
 

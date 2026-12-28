@@ -5,7 +5,9 @@ import io.mrkuhne.mezo.feature.train.entity.json.MesoReportJson;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The closed run's frozen report and context as labelled Hungarian lines for the end-of-run review
@@ -32,8 +34,9 @@ final class MesoReviewFacts {
             strength(sb, report.strength());
             records(sb, report.records());
         }
-        sb.append("\nÉLETMÓD (amit egy sor nem tartalmaz, arról nincs adat; az átlag csak a mért napoké; "
-            + "hangulatról nincs adat a riportban)\n");
+        sb.append("\nÉLETMÓD (amit egy sor nem tartalmaz, arról nincs adat; az átlag csak a mért napoké, "
+            + "a teljes futam átlaga minden mért nap átlaga, nem a heti átlagoké; a sport és a futás külön napló, a "
+            + "konditermi edzések nincsenek bennük; hangulatról nincs adat)\n");
         if (context == null) {
             sb.append("nincs adat\n");
             return sb.toString();
@@ -79,7 +82,7 @@ final class MesoReviewFacts {
                 + "különbségeinek összege, nem a teljes súlyváltozás)");
         }
         if (sport != null) {
-            parts.add("sportedzés " + num(sport) + " alkalom"
+            parts.add("konditermen kívüli sport " + num(sport) + " alkalom"
                 + (sportMin == null ? "" : ", összesen " + num(sportMin) + " perc"));
         }
         if (runs != null) {
@@ -156,11 +159,19 @@ final class MesoReviewFacts {
         if (r == null || r.medalCount() == null) {
             return;
         }
-        sb.append("Új rekordok száma: ").append(r.medalCount()).append('\n');
-        if (r.top() == null) {
+        sb.append("Új rekordok száma: ").append(r.medalCount());
+        if (r.top() == null || r.top().isEmpty()) {
+            sb.append('\n');
             return;
         }
+        sb.append(" (alább csak a kiemeltek, gyakorlatonként és fajtánként a legjobb)\n");
+        // one lift climbing in steps fills the whole highlight list; the review took the steps for separate records
+        Map<String, MesoReportJson.RecordHighlight> best = new LinkedHashMap<>();
         for (var h : r.top()) {
+            best.merge(h.exerciseName() + '|' + h.kind(), h, (a, b) ->
+                b.value() != null && (a.value() == null || b.value() > a.value()) ? b : a);
+        }
+        for (var h : best.values()) {
             sb.append("  ").append(h.exerciseName()).append(", ").append(kind(h.kind())).append(", ")
               .append(h.date()).append(h.value() == null ? "" : ": " + num(h.value())).append('\n');
         }
