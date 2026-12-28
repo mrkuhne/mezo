@@ -20,8 +20,10 @@ extension DayMessage.Part {
 /// The whole message: ‹ day › on top, the part of the day under the scene, the text, and the round door into the chat.
 struct PMaUzenetSheet: View {
     let messages: DayMessages
-    /// The page's day in the brief's own words: what stands there while that day has no message.
-    let brief: DayMessage
+    /// The day the page stands on: a stop of the way back even without a message.
+    let opened: String
+    /// The brief's own words of the days the page knows: what stands there while a day has no message.
+    let briefs: [DayMessage]
     /// `YYYY-MM-DD`, the live day.
     let today: String
     let onChat: () -> Void
@@ -30,30 +32,49 @@ struct PMaUzenetSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(messages: DayMessages, brief: DayMessage, today: String, onChat: @escaping () -> Void) {
-        self.messages = messages; self.brief = brief; self.today = today; self.onChat = onChat
-        _day = State(initialValue: brief.date)
+    init(messages: DayMessages, opened: String, briefs: [DayMessage], today: String, onChat: @escaping () -> Void) {
+        self.messages = messages; self.opened = opened; self.briefs = briefs; self.today = today; self.onChat = onChat
+        _day = State(initialValue: opened)
+        // the part he opened stays: a message that arrives while he reads never takes its place
+        _part = State(initialValue: messages.lead(on: opened)?.part)
         #if DEBUG
-        _part = State(initialValue: UserDefaults.standard.string(forKey: "pMaUzenetPart").flatMap { DayMessage.Part(rawValue: $0) })
+        if let p = UserDefaults.standard.string(forKey: "pMaUzenetPart").flatMap({ DayMessage.Part(rawValue: $0) }) {
+            _part = State(initialValue: p)
+        }
         #endif
     }
 
     private var list: [DayMessage] { messages.messages(on: day) }
-    private var shown: DayMessage? { list.first { $0.part == part } ?? list.last ?? (day == brief.date ? brief : nil) }
+    private var shown: DayMessage? { list.first { $0.part == part } ?? list.last ?? briefs.first { $0.date == day } }
 
     var body: some View {
+        VStack(spacing: 0) {
+            // the day and the close stay in reach however long the text is
+            HStack(spacing: 8) {
+                if messages.isEmpty { PCAtlasMark(size: 30) } else { dayStepper }
+                Spacer(minLength: 0)
+                PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
+            }
+            .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 8)
+            text
+        }
+        .background { PCGround() }
+        .environment(\.pcSkin, .ma)
+    }
+
+    private var text: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                HStack(spacing: 8) {
-                    if messages.isEmpty { PCAtlasMark(size: 30) } else { dayStepper }
-                    Spacer(minLength: 0)
-                    PCRoundButton("xmark", label: "Bezárom", size: 40) { dismiss() }
-                }
                 if let shown {
                     PCSceneCard(hue: .recovery, scene: shown.part.scene, object: shown.part.object, fallback: shown.part.fallback,
                                 height: 168, zoom: 1.2) {
-                        Text(shown.title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                            .fixedSize(horizontal: false, vertical: true).accessibilityAddTraits(.isHeader)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(shown.title).font(PCFont.display(25, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                            // a day's only message has no tray to say when it was written
+                            if list.count == 1 { Text(shown.part.word).font(PCFont.body).foregroundStyle(PC.ink2) }
+                        }
+                        .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                     }
                     if list.count > 1 { parts(shown.part) }
                     ForEach(Array(shown.body.enumerated()), id: \.offset) { _, t in
@@ -70,11 +91,10 @@ struct PMaUzenetSheet: View {
                     waitingLine
                 }
             }
-            .padding(.horizontal, PC.margin).padding(.top, 22).padding(.bottom, 28)
+            .padding(.horizontal, PC.margin).padding(.top, 10).padding(.bottom, 28)
         }
         .scrollIndicators(.hidden)
-        .background { PCGround() }
-        .environment(\.pcSkin, .ma)
+        .id(day)   // another day starts at its top
     }
 
     private var waitingLine: some View {
@@ -84,7 +104,7 @@ struct PMaUzenetSheet: View {
     // MARK: - ‹ day ›
 
     private var dayStepper: some View {
-        let before = messages.day(before: day), after = messages.day(after: day, today: today)
+        let before = messages.day(before: day, opened: opened), after = messages.day(after: day, today: today, opened: opened)
         return HStack(spacing: 6) {
             PCRoundButton("chevron.left", label: "Korábbi nap üzenetei", size: 40) { go(before) }
                 .disabled(before == nil).opacity(before == nil ? 0.35 : 1)
@@ -99,15 +119,14 @@ struct PMaUzenetSheet: View {
 
     private func go(_ to: String?) {
         guard let to else { return }
-        part = nil
+        part = messages.lead(on: to)?.part
         day = to
     }
 
-    /// „Ma", „Tegnap", then the short date.
+    /// „Ma", then the short date („Tegnap" is the card's own door, to the review)
     static func dayWord(_ day: String, today: String) -> String {
         let label = NaploDate.label(day, today: today, calendar: .current)
         if label.hasPrefix("Ma · ") { return "Ma" }
-        if label.hasPrefix("Tegnap · ") { return "Tegnap" }
         return label.components(separatedBy: " · ").last ?? label
     }
 
@@ -160,17 +179,17 @@ enum PMaUzenetPreview {
 
     private static func todays(_ d: String) -> [DayMessage] {
         [
-            DayMessage(date: d, part: .morning, title: "Rövid éjszaka, könnyebb nap",
-                       lead: "Hat és fél órát aludtál, ezért az edzést vedd lazábbra.", body: [
-                "Hat és fél órát aludtál, egy órával kevesebbet, mint tegnap, és kétszer ébredtél fel. A pulzusod közben a szokásos szinten maradt, tehát csak kevesebb pihenést kaptál. Ilyen éjszaka után nálad általában délután jön a mélypont, nem reggel.",
-                "Mára váll- és hátedzés van a tervben. A húzásokat érdemes a múlt heti súllyal hagyni: két hete egy hasonló éjszaka után ugyanígy tettél, és a következő edzésen már könnyebben ment. Az ebédet próbáld fél kettő előtt megenni, mert a délutáni megbeszéléseid között nem lesz rá időd. Ha este tíz körül le tudod tenni a telefont, a holnapi nap már rendes alvással indulhat."]),
+            DayMessage(date: d, part: .morning, title: "Pihenten a váll- és hátnapra",
+                       lead: "Bőven aludtál, ma mehet a tervezett súly.", body: [
+                "Hét óra tizenkét percet aludtál, valamivel többet, mint tegnap, és csak egyszer ébredtél fel. A nyugalmi pulzusod a megszokott alatt van. Ilyen éjszaka után nálad általában a délutáni edzés is könnyebben megy.",
+                "Mára váll- és hátedzés van a tervben. A húzásoknál nyugodtan maradhatsz a tervezett súlynál: két hete egy hasonló éjszaka után minden sorozatod meglett. Az ebédet próbáld fél kettő előtt megenni, mert a délutáni megbeszéléseid között nem lesz rá időd. Ha este tíz körül le tudod tenni a telefont, a holnapi nap már rendes alvással indulhat."]),
             DayMessage(date: d, part: .midday, title: "Több energia, mint amit vártam",
                        lead: "Délután öttől van időd az edzésre, addig egyél még egyszer.", body: [
-                "A reggelid 38 gramm fehérjét adott, és a déli bejelentkezésednél hetes energiát írtál. Ez több, mint amit a rövid éjszaka után vártam.",
+                "A reggelid 38 gramm fehérjét adott, és a déli bejelentkezésednél tízből hétre tetted az energiádat. Tegnap ilyenkor még ötöt írtál.",
                 "A naptárad ötig tele van, utána szabad vagy. Az edzés előtt nagyjából két órával egyél még valamit, mert az ebéd és az este hat között sok idő telne el. Ha mégis elfáradnál, a két utolsó gyakorlat nyugodtan elmaradhat."]),
             DayMessage(date: d, part: .evening, title: "Meglett az edzés, jöhet a pihenés",
                        lead: "Ma számít a korai lefekvés, holnap nyolckor kezdesz.", body: [
-                "Megcsináltad a váll- és hátedzést, 62 perc lett, és a húzásoknál a múlt heti súlynál maradtál. A végén azt írtad: „jobban ment, mint gondoltam”.",
+                "Megcsináltad a váll- és hátedzést, 62 perc lett, és a húzásoknál minden tervezett sorozat meglett. A végén azt írtad: „jobban ment, mint gondoltam”.",
                 "Holnap nyolckor már megbeszélésed van, edzés viszont nincs. Ha tizenegy előtt elalszol, meglehet a hét és fél óra.",
                 "Mi vinné el ma legkönnyebben az estédet, és hogyan tudnád megelőzni?"]),
         ]

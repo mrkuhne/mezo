@@ -157,9 +157,8 @@ struct PMaPage: View {
         .onChange(of: ritmus?.mealDraftsTick) { Task { await loadFood() } }
         .sheet(isPresented: $messageOpen) {
             if let brief {
-                PMaUzenetSheet(messages: uzenetek ?? DayMessages(),
-                               brief: DayMessage(date: brief.date, part: .morning, title: maiCopy(brief, .forma).headline,
-                                                 body: brief.brief.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }),
+                PMaUzenetSheet(messages: uzenetek ?? DayMessages(), opened: brief.date,
+                               briefs: [brief, morning?.brief].compactMap { $0 }.map(Self.briefMessage),
                                today: evadToday(BoopClock.now(), calendar: .current),
                                onChat: { messageOpen = false; onChat() })
                     .pcNarrow()
@@ -450,6 +449,12 @@ struct PMaPage: View {
 
     private static func dayWord(_ d: Date) -> String {
         d.formatted(.dateTime.month(.abbreviated).day().locale(Locale(identifier: "hu_HU")))
+    }
+
+    /// The brief in its own words, for a day (or the hours before the morning message) without one.
+    private static func briefMessage(_ b: Brief) -> DayMessage {
+        DayMessage(date: b.date, part: .morning, title: maiCopy(b, .forma).headline,
+                   body: b.brief.map { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty })
     }
 
     /// Atlas's messages by day (`mezo-r36n9.574`); nil = none known, the brief's sentence leads.
