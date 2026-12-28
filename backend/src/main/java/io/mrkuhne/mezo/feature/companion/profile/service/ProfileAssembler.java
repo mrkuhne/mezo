@@ -9,27 +9,21 @@ import io.mrkuhne.mezo.feature.companion.feedback.repository.FeedbackRollupRepos
 import io.mrkuhne.mezo.feature.companion.graph.entity.GraphNodeEntity;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphPromotionService;
 import io.mrkuhne.mezo.feature.companion.graph.service.GraphService;
-import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
-import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.profile.config.ProfileProperties;
 import io.mrkuhne.mezo.feature.companion.profile.entity.ProfileMetaEnvelope;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.Quarters;
-import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
-import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.OptionalDouble;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -41,27 +35,16 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * W4.3 (mezo-b3pp.17, spec §8.3) — the pragmatic profile: one weekly smart-tier synthesis of
  * "hogyan érdemes Daniellel beszélni", distilled from the W4.2 feedback rollups (per-surface
- * effectiveness + 👎-reason histogram), the reviewed W1.4 decisions, and what the graph already
- * knows about how he works.
+ * effectiveness + 👎-reason histogram) and the graph's PREFERENCE titles. The signal strength is
+ * stated in code (mezo-r36n9.573). PATTERN nodes, reviewed decisions and the memory block are NOT
+ * fed any more: the model retold them as facts about him instead of how to talk to him.
  *
  * <p><b>Storage:</b> the singleton {@code knowledge_node(kind=INSIGHT, source_kind='profile',
  * source_id=userId)} — spec §4.2 ("not a separate table"). The user id as {@code source_id} is
  * load-bearing: {@code uq_knowledge_node_source} is a PARTIAL index ({@code where source_id is not
  * null}), so a null source id would silently drop the DB-level singleton guarantee.
  *
- * <p><b>Graph nodes as input (spec interpretation):</b> §8.3 asks for "RECOVERY-related graph
- * nodes when W2 live". There is no RECOVERY node kind; the faithful reading is what the graph
- * knows about how he works, i.e. the active PATTERN/PREFERENCE titles (the profile node itself
- * excluded — it must never eat its own output).
- *
- * <p><b>Decision-quality trend (W5.3, mezo-b3pp.20, spec §9.3):</b> the ANCHOR quarter's mean
- * reviewed outcome rating against the quarter before it, computed quarter-over-quarter in pure
- * code — see {@link #decisionQuality}. The anchor is a REQUIRED argument of {@link #rebuild}, not
- * something this class derives from {@code LocalDate.now()}: the two callers legitimately want
- * different anchors, and the class cannot guess which. See {@link #rebuild} for the failure that
- * a self-derived anchor caused.
- *
- * <p><b>Honest absence:</b> with no feedback verdicts, no reviewed decisions and no graph nodes
+ * <p><b>Honest absence:</b> with no feedback verdicts and no preference nodes
  * there is nothing to learn from — no LLM call, no node, and any existing profile is left exactly
  * as it is rather than overwritten with an invention.
  */
@@ -85,16 +68,22 @@ public class ProfileAssembler {
     /** Same chars-per-token estimate as the [Emlékek]/[Összefüggések] blocks. */
     static final int CHARS_PER_TOKEN = 3;
 
-    /** Memória mindenhol S10.2 (mezo-eq85.10): ONE constant for both the top-level {@code
-     *  assemble} call AND (via {@link LlmCallContext#feature()}) the memory-retrieval audit row
-     *  in {@link #memoryBlock} — the S8/S9 idiom. Reuses the EXISTING {@code companion_profile}
-     *  slug already passed at the call site below. */
     private static final LlmCallContext CONTEXT =
             new LlmCallContext("companion_profile", "assemble", null, null);
 
-    /** First N chars of the query text handed to memory retrieval — the {@code MemoirGenerator}
-     *  precedent ({@code firstChars}). */
-    private static final int MEMORY_QUERY_MAX_CHARS = 800;
+    /** Below this many verdicts a surface says nothing about him. */
+    private static final int PATTERN_MIN_VERDICTS = 3;
+
+    private static final Map<String, String> SURFACE_NAMES = Map.ofEntries(
+            Map.entry("chat_message", "csevegős válasz"), Map.entry("feed_message", "hírfolyam-üzenet"),
+            Map.entry("weekly_suggestion", "heti javaslat"), Map.entry("weekly_review", "heti értékelés"),
+            Map.entry("memoir", "memoár"), Map.entry("prediction", "előrejelzés"),
+            Map.entry("day_review", "napi értékelés"), Map.entry("meal_coach", "étkezés-visszajelzés"),
+            Map.entry("recipe_breakdown", "recept-elemzés"), Map.entry("team_chat_line", "csapatfal-üzenet"));
+
+    private static final Map<String, String> FEED_NAMES = Map.of(
+            "morning", "reggeli üzenet", "sleep", "alvásról szóló üzenet", "weight", "súlyról szóló üzenet",
+            "midday", "déli üzenet", "evening", "esti üzenet");
 
     private static final String PROMPT = PROFILE_MARKER + """
 
@@ -105,7 +94,6 @@ public class ProfileAssembler {
             számokat: a megfigyelést fogalmazd meg. Legfeljebb 5 mondat.""";
 
     private final FeedbackRollupRepository rollupRepository;
-    private final DecisionEntryRepository decisionRepository;
     private final GraphService graphService;
     private final CompanionLlm companionLlm;
     private final LlmCallContextHolder llmCallContextHolder;
@@ -118,9 +106,6 @@ public class ProfileAssembler {
      *  on this same property, or the filter and the data disagree. */
     private final FeedbackLearningProperties feedbackLearningProperties;
     private final PromptPersona promptPersona;
-    /** Memória mindenhol S10.2: the {@code [Hosszú távú memória]} block — absent unless the
-     *  companion switch is on. */
-    private final ObjectProvider<MemoryContextBlock> memoryContextBlock;
     // Self-injected proxy (the LifeEventExtractionService/QuarterlyReviewService idiom): `rebuild`
     // carries no @Transactional (the HAZARD in task-10-codebase-notes.md §4 — the memory
     // retrieval's own connection fan-out must never compete with an outer transaction's held
@@ -133,46 +118,23 @@ public class ProfileAssembler {
      * Rebuilds the profile for one user. Returns the node id, or empty when there was no signal
      * to learn from or the model came back blank (both honest no-ops, not failures).
      *
-     * <p><b>{@code anchorQuarter} is the quarter the {@code DÖNTÉSI MINŐSÉG} trend calls "ez a
-     * negyedév"</b> — the first day of a calendar quarter ({@link Quarters#startOf}); the "előző
-     * negyedév" line is always {@link Quarters#previous} of it. It is a REQUIRED parameter with no
-     * no-anchor overload, deliberately (mezo-b3pp.20 final review, F1): while {@code
-     * decisionQuality} derived its own window from {@code LocalDate.now()}, the two callers
-     * silently disagreed about which quarter was being profiled.
-     * {@link io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssemblerJob} runs mid-quarter
-     * and means the quarter in progress, but the W5.3 quarterly job runs at 04:00 ON the 1st of
-     * Jan/Apr/Jul/Oct and means the quarter that JUST FINISHED — and a now()-derived window handed
-     * it the four-hour-old new quarter instead, which has nothing reviewed in it yet, so
-     * {@code decisionQuality}'s "nothing this quarter" rule dropped the ENTIRE section and the
-     * quarterly rebuild regenerated the prose from a payload strictly POORER than the previous
-     * weekly run's. The one day of the year the trend is guaranteed missing was exactly the day
-     * the "quarterly deep pass" ran. An overload defaulting to now() would let a future caller
-     * walk straight back into that, so there is none: every caller states its anchor.
-     *
-     * <p>W5.3 (mezo-b3pp.20) calls this too, after the quarterly pass.
+     * <p>{@code anchorQuarter} no longer shapes the payload (the decision trend left with mezo-r36n9.573); the
+     * three callers still state it.
      */
     public Optional<UUID> rebuild(UUID userId, LocalDate anchorQuarter) {
         List<FeedbackRollupEntity> rollups = rollupRepository.findByCreatedByAndWindowDaysAndDeletedFalseOrderByScopeAsc(
                 userId, feedbackLearningProperties.windowDays());
-        List<DecisionEntryEntity> decisions = decisionRepository
-                .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(
-                        userId, Limit.of(properties.maxDecisions()));
-        List<GraphNodeEntity> nodes = habitNodes(userId);
+        List<GraphNodeEntity> preferences = preferenceNodes(userId);
         int signals = feedbackSignals(rollups);
-        if (signals == 0 && decisions.isEmpty() && nodes.isEmpty()) {
-            log.debug("Profile skipped for user {} — no feedback, no reviewed decisions, no graph nodes", userId);
+        if (signals == 0 && preferences.isEmpty()) {
+            log.debug("Profile skipped for user {} — no feedback, no preference nodes", userId);
             return Optional.empty();
         }
-        // Memória mindenhol S10.2: the retrieval runs HERE, outside any transaction — `rebuild`
-        // itself carries none (see the `self` field javadoc for the HAZARD this avoids).
-        String payload = renderPayload(userId, anchorQuarter, rollups, decisions, nodes);
-        return self.getObject().persist(userId, payload, signals, decisions.size(), nodes.size());
+        String payload = renderPayload(rollups, preferences);
+        return self.getObject().persist(userId, payload, signals, preferences.size());
     }
 
-    /** The LLM call + graph write, in ONE transaction — called only through {@link #self} (see
-     *  its javadoc). Split out of {@link #rebuild} so the memory retrieval above never competes
-     *  with this transaction's held connection for the pooled 5 (task-10-codebase-notes.md §4
-     *  HAZARD). */
+    /** The LLM call + graph write, in ONE transaction — called only through {@link #self}. */
     // Package-private, unlike the house precedent LifeEventExtractionService.persistCandidates
     // (public): that is safe ONLY because Spring proxies this bean with CGLIB (class-based),
     // which can override a package-private method in the same package. Were proxyTargetClass
@@ -180,7 +142,7 @@ public class ProfileAssembler {
     // stop applying — the retrieval above would then run inside the caller's transaction and
     // hit the pool-exhaustion hazard. Widen to public if that ever changes (mezo-eq85.10).
     @Transactional
-    Optional<UUID> persist(UUID userId, String payload, int signals, int decisionsCount, int nodesCount) {
+    Optional<UUID> persist(UUID userId, String payload, int signals, int nodesCount) {
         String prose = llmCallContextHolder.runWith(CONTEXT,
                 () -> companionLlm.completeSmart(promptPersona.render(userId, PROMPT), payload));
         if (prose == null || prose.isBlank()) {
@@ -190,7 +152,7 @@ public class ProfileAssembler {
         GraphNodeEntity node = graphService.upsertNode(userId, GraphNodeEntity.KIND_INSIGHT, PROFILE_TITLE,
                 cap(prose.strip(), properties.renderMaxTokens()), SOURCE_PROFILE, userId, null,
                 new ProfileMetaEnvelope(Instant.now().truncatedTo(ChronoUnit.MICROS),
-                        signals, decisionsCount, nodesCount).toMeta());
+                        signals, 0, nodesCount).toMeta());
         // upsertNode deliberately does not touch status (W2.2 owns its own status rules); the
         // weekly run is exactly the "reset what you think of me" recovery path spec §8.3
         // promises, so a MACHINE-archived profile comes back ACTIVE here. Routed through the
@@ -204,11 +166,10 @@ public class ProfileAssembler {
         return Optional.of(node.getId());
     }
 
-    /** Active PATTERN/PREFERENCE nodes, newest first, capped — never the profile node itself. */
-    private List<GraphNodeEntity> habitNodes(UUID userId) {
+    /** Active PREFERENCE nodes, newest first, capped — never the profile node itself. */
+    private List<GraphNodeEntity> preferenceNodes(UUID userId) {
         return graphService.listActive(userId).stream()
-                .filter(n -> GraphNodeEntity.KIND_PATTERN.equals(n.getKind())
-                        || GraphNodeEntity.KIND_PREFERENCE.equals(n.getKind()))
+                .filter(n -> GraphNodeEntity.KIND_PREFERENCE.equals(n.getKind()))
                 .filter(n -> !SOURCE_PROFILE.equals(n.getSourceKind()))
                 .limit(properties.maxGraphNodes())
                 .toList();
@@ -237,26 +198,15 @@ public class ProfileAssembler {
     }
 
     /**
-     * The LLM payload: no model is consulted anywhere in here — every number is arithmetic this
-     * method does itself (NFR-M-4, never derive and narrate in one step). That is what "pure code"
-     * means in this codebase's vocabulary, and it is the only sense in which this method is pure.
-     *
-     * <p>It is NOT a pure function of its arguments and cannot be called without a database: since
-     * W5.3 (mezo-b3pp.20) {@link #decisionQuality} issues two more {@code DecisionEntryRepository}
-     * round-trips of its own, keyed off {@code userId}/{@code anchorQuarter} rather than off the
-     * {@code decisions} list passed in (that list is review-time-ordered and capped, so it cannot
-     * answer a per-quarter question). Hence the {@code userId}/{@code anchorQuarter} parameters
-     * next to the already-gathered rows.
-     *
-     * <p>Honest about absence throughout: a section with nothing behind it stays out entirely.
+     * The LLM payload: no model is consulted here — the counts and their verdicts are arithmetic this method does
+     * itself (NFR-M-4). A section with nothing behind it stays out.
      */
-    String renderPayload(UUID userId, LocalDate anchorQuarter, List<FeedbackRollupEntity> rollups,
-            List<DecisionEntryEntity> decisions, List<GraphNodeEntity> nodes) {
+    String renderPayload(List<FeedbackRollupEntity> rollups, List<GraphNodeEntity> preferences) {
         StringBuilder out = new StringBuilder();
         List<String> feedbackLines = rollups.stream()
                 .filter(r -> r.getStats() != null && r.getStats().total() != null && r.getStats().total() > 0)
-                .map(r -> "- " + r.getScope() + ": " + r.getStats().up() + " tetszik / "
-                        + r.getStats().down() + " nem tetszik")
+                .map(r -> "- " + scopeName(r.getScope()) + ": "
+                        + verdict(r.getStats().total(), r.getStats().up(), r.getStats().down()))
                 .toList();
         if (!feedbackLines.isEmpty()) {
             out.append("VISSZAJELZÉSEK (utolsó ").append(feedbackLearningProperties.windowDays())
@@ -266,111 +216,60 @@ public class ProfileAssembler {
                 .filter(r -> FeedbackRollupEntity.SCOPE_STYLE.equals(r.getScope()))
                 .filter(r -> r.getStats() != null && r.getStats().bySurface() != null)
                 .flatMap(r -> r.getStats().bySurface().entrySet().stream())
-                .map(e -> "- " + e.getKey() + ": pontatlan " + e.getValue().inaccurate()
-                        + " · túl sok " + e.getValue().tooMuch()
-                        + " · rossz időzítés " + e.getValue().badTiming()
-                        + " · nem rólam szól " + e.getValue().notAboutMe())
+                .map(e -> reasonLine(e.getKey(), e.getValue()))
+                .filter(line -> !line.isEmpty())
                 .toList();
         if (!reasonLines.isEmpty()) {
             out.append("\nELUTASÍTÁS OKAI:\n").append(String.join("\n", reasonLines)).append('\n');
         }
-        if (!decisions.isEmpty()) {
-            out.append("\nÉRTÉKELT DÖNTÉSEK:\n");
-            for (DecisionEntryEntity d : decisions) {
-                out.append("- ").append(d.getDecidedOn()).append(" · ").append(d.getDecisionText())
-                        .append(" → ").append(d.getOutcomeRating()).append("/5");
-                if (d.getOutcomeText() != null && !d.getOutcomeText().isBlank()) {
-                    out.append(" · ").append(d.getOutcomeText());
-                }
-                out.append('\n');
-            }
-        }
-        String quality = decisionQuality(userId, anchorQuarter);
-        if (!quality.isEmpty()) {
-            out.append("\nDÖNTÉSI MINŐSÉG:\n").append(quality).append('\n');
-        }
-        if (!nodes.isEmpty()) {
-            out.append("\nAMIT A GRÁF TUD RÓLA:\n");
-            for (GraphNodeEntity n : nodes) {
+        if (!preferences.isEmpty()) {
+            out.append("\nAMIT A BESZÉLGETÉSRŐL MONDOTT:\n");
+            for (GraphNodeEntity n : preferences) {
                 out.append("- ").append(n.getTitle()).append('\n');
             }
         }
-        // Memória mindenhol S10.2 (mezo-eq85.10): the rollup digest — this profile's own "what
-        // works/doesn't" signal, PLUS the habit-node titles already rendered above (the only
-        // genuinely free-text material this payload carries; the rollup lines themselves are pure
-        // arithmetic) — is the query, the MemoirGenerator "own material" precedent applied here.
-        String memoryQuery = firstChars(String.join(" ", feedbackLines) + " "
-                + nodes.stream().map(GraphNodeEntity::getTitle).collect(Collectors.joining(" ")),
-                MEMORY_QUERY_MAX_CHARS);
-        // asOf is LocalDate.now(), NOT anchorQuarter: anchorQuarter is a label for the DÖNTÉSI
-        // MINŐSÉG trend (see rebuild's javadoc) and can be a quarter well in the past relative to
-        // when this rebuild actually runs — using it as the recall decay/temporal-filter "as of"
-        // date would silently exclude every genuinely recent memory (a real-clock item dated
-        // AFTER a past anchorQuarter would read as "from the future").
-        out.append(memoryBlock(userId, LocalDate.now(), memoryQuery).block());
         return out.toString();
     }
 
-    /** The {@code [Hosszú távú memória]} block for this profile rebuild, or {@link
-     *  MemoryContextBlock.Rendered#EMPTY} when the bean is absent, the {@code CHARACTER_EVIDENCE}
-     *  policy is disabled, or retrieval fails — {@link MemoryContextBlock#render} is itself
-     *  fail-open. {@code deep = true}: nobody is waiting synchronously on this weekly/quarterly
-     *  rebuild. */
-    private MemoryContextBlock.Rendered memoryBlock(UUID userId, LocalDate asOf, String query) {
-        MemoryContextBlock block = memoryContextBlock.getIfAvailable();
-        if (block == null) {
-            return MemoryContextBlock.Rendered.EMPTY;
+    private static String scopeName(String scope) {
+        if (scope.startsWith(FeedbackRollupEntity.SCOPE_SURFACE_PREFIX)) {
+            return SURFACE_NAMES.getOrDefault(
+                    scope.substring(FeedbackRollupEntity.SCOPE_SURFACE_PREFIX.length()), "egyéb üzenet");
         }
-        return block.render(userId, ConsumerPolicy.CHARACTER_EVIDENCE, query, asOf, true,
-                CONTEXT.feature(), "assemble", null);
+        if (scope.startsWith(FeedbackRollupEntity.SCOPE_FEED_PREFIX)) {
+            return "ebből " + FEED_NAMES.getOrDefault(
+                    scope.substring(FeedbackRollupEntity.SCOPE_FEED_PREFIX.length()), "egyéb üzenet");
+        }
+        return "célzott javaslat";
     }
 
-    /** First {@code maxChars} characters of {@code text} — the memory-query truncation every
-     *  Part-B surface uses ({@code MemoirGenerator.firstChars} precedent). */
-    private static String firstChars(String text, int maxChars) {
-        if (text == null) {
-            return "";
+    private static String verdict(int total, int up, int down) {
+        if (total < PATTERN_MIN_VERDICTS) {
+            return total + " értékelés (" + up + " tetszett): ennyiből nem vonható le minta";
         }
-        return text.length() <= maxChars ? text : text.substring(0, maxChars);
+        String conclusion = up * 10 >= total * 7 ? "jól fogadja"
+                : down * 10 >= total * 7 ? "többnyire elutasítja" : "vegyes a fogadtatás";
+        return total + " értékelésből " + up + " tetszett: " + conclusion;
     }
 
-    /**
-     * W5.3 (mezo-b3pp.20, spec §9.3): the decision-quality trend — the ANCHOR quarter's mean
-     * outcome rating against the quarter before it, computed in PURE CODE (NFR-M-4: never derive
-     * and narrate in one step; the model gets the observation, not the arithmetic).
-     *
-     * <p>The Hungarian labels are relative to the anchor, not to the wall clock: "ez a negyedév"
-     * IS {@code anchorQuarter} and "előző negyedév" is always {@link Quarters#previous} of it. So
-     * when the quarterly job anchors on the quarter that just finished, both lines name the two
-     * quarters it is actually comparing — see {@link #rebuild} for why the anchor is passed in.
-     *
-     * <p>Honest absence, both halves: a quarter with no reviewed decision contributes no line at
-     * all, and with neither quarter present the whole section stays out of the payload rather
-     * than telling the model "0,0/5", which would read as terrible judgement instead of no data.
-     */
-    private String decisionQuality(UUID userId, LocalDate anchorQuarter) {
-        String current = quarterLine("ez a negyedév", userId, anchorQuarter);
-        String previous = quarterLine("előző negyedév", userId, Quarters.previous(anchorQuarter));
-        if (current.isEmpty()) {
-            return "";   // nothing reviewed in the anchor quarter — a lone historical line is not a trend
-        }
-        return previous.isEmpty() ? current : current + "\n" + previous;
+    /** Only the reasons that occurred; "" when the surface was never rejected with one. */
+    private static String reasonLine(String surface, FeedbackRollupStatsEnvelope.ReasonHistogram reasons) {
+        List<String> parts = new ArrayList<>();
+        int total = 0;
+        total += addReason(parts, "pontatlan", reasons.inaccurate());
+        total += addReason(parts, "túl sok", reasons.tooMuch());
+        total += addReason(parts, "rossz időzítés", reasons.badTiming());
+        total += addReason(parts, "nem róla szólt", reasons.notAboutMe());
+        return parts.isEmpty() ? "" : "- " + SURFACE_NAMES.getOrDefault(surface, "egyéb üzenet") + ": "
+                + String.join(", ", parts) + (total == 1 ? " — egyetlen eset" : "");
     }
 
-    /** "- ez a negyedév: 4,5/5 (2 értékelt döntés)" — empty when the quarter has none. */
-    private String quarterLine(String label, UUID userId, LocalDate quarterStart) {
-        ZoneId zone = ZoneId.systemDefault();
-        List<DecisionEntryEntity> reviewed = decisionRepository
-                .findByCreatedByAndReviewedAtGreaterThanEqualAndReviewedAtLessThanAndOutcomeRatingIsNotNullAndDeletedFalse(
-                        userId,
-                        quarterStart.atStartOfDay(zone).toInstant(),
-                        Quarters.endOf(quarterStart).plusDays(1).atStartOfDay(zone).toInstant());
-        OptionalDouble mean = reviewed.stream().mapToInt(DecisionEntryEntity::getOutcomeRating).average();
-        if (mean.isEmpty()) {
-            return "";
+    private static int addReason(List<String> parts, String label, int count) {
+        if (count == 0) {
+            return 0;
         }
-        return String.format(Locale.forLanguageTag("hu"), "- %s: %.1f/5 (%d értékelt döntés)",
-                label, mean.getAsDouble(), reviewed.size());
+        parts.add(label + " (" + count + ")");
+        return count;
     }
 
     /** Hard cap at the injection budget, cut on a word boundary — Tudástár must never show more

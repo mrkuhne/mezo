@@ -10,7 +10,6 @@ import io.mrkuhne.mezo.feature.companion.profile.service.ProfileAssembler;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.QuarterlyReviewJob;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.Quarters;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
-import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.PeriodSummaryPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.time.LocalDate;
@@ -36,7 +35,7 @@ class QuarterlyReviewJobIT extends AbstractIntegrationTest {
     @Autowired private QuarterlyReviewJob quarterlyReviewJob;
     @Autowired private GraphNodeRepository nodeRepository;
     @Autowired private PeriodSummaryPopulator periodSummaryPopulator;
-    @Autowired private JournalPopulator journalPopulator;
+    @Autowired private io.mrkuhne.mezo.support.populator.GraphPopulator graphPopulator;
     @Autowired private UserPopulator userPopulator;
 
     /** The quarter the job will pick up: the one before the quarter we are standing in. */
@@ -50,12 +49,9 @@ class QuarterlyReviewJobIT extends AbstractIntegrationTest {
         LocalDate quarter = lastFinishedQuarter();
         periodSummaryPopulator.periodSummary(owner, PeriodSummaryEntity.GRANULARITY_MONTH, quarter,
                 "A negyedév első hónapja. [fake-season:[{\"title\":\"Nyugodt szezon\",\"summary\":\"Kiegyensúlyozott negyedév volt.\"}]]");
-        // ProfileAssembler.rebuild's own "honest absence" gate needs SOME signal of its own
-        // (feedback, a reviewed decision, or an ACTIVE PATTERN/PREFERENCE node) — a freshly
-        // proposed SEASON *candidate* does not count (habitNodes filters on STATUS_ACTIVE and
-        // KIND_PATTERN/PREFERENCE). A reviewed decision is the smallest fixture that opens that
-        // gate (the ProfileAssemblerJobIT precedent), so phase 2 has something to write.
-        journalPopulator.createReviewedDecision(owner, quarter, "Heti 3 edzés", 4, "Bevált.");
+        // ProfileAssembler.rebuild's own "honest absence" gate needs SOME signal of its own (feedback or an
+        // ACTIVE PREFERENCE node) — a freshly proposed SEASON *candidate* does not count.
+        graphPopulator.createNode(owner, GraphNodeEntity.KIND_PREFERENCE, "Rövid üzeneteket kér");
 
         quarterlyReviewJob.run();
 
@@ -63,7 +59,7 @@ class QuarterlyReviewJobIT extends AbstractIntegrationTest {
                 owner, GraphNodeEntity.STATUS_CANDIDATE))
                 .anySatisfy(n -> assertThat(n.getKind()).isEqualTo(GraphNodeEntity.KIND_SEASON));
         // Phase 2: the profile singleton exists because the pass re-ran the assembler on the
-        // reviewed-decision signal seeded above.
+        // preference signal seeded above.
         assertThat(nodeRepository.findByCreatedByAndSourceKindAndSourceIdAndDeletedFalse(
                 owner, ProfileAssembler.SOURCE_PROFILE, owner)).isPresent();
     }

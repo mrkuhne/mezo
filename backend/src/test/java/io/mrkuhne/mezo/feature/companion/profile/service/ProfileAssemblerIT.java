@@ -22,7 +22,6 @@ import io.mrkuhne.mezo.support.populator.JournalPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -115,13 +114,13 @@ class ProfileAssemblerIT extends AbstractIntegrationTest {
         // Review fix (mezo-b3pp.17): the meta envelope written at ProfileAssembler:112-113 was the
         // slice's only behaviour nothing would catch if broken — nothing reads meta.profile back
         // in production or tests. Pin it directly: one up + one down verdict roll up to a single
-        // "surface:chat_message" effectiveness row (total = 2), seedSignal() reviews exactly one
-        // decision, and no graph nodes are seeded here.
+        // "surface:chat_message" effectiveness row (total = 2); decisions no longer count and no graph
+        // nodes are seeded here.
         @SuppressWarnings("unchecked")
         Map<String, Object> meta = (Map<String, Object>) node.getMeta().get(ProfileMetaEnvelope.META_KEY);
         assertThat(meta).isNotNull();
         assertThat(meta.get("feedbackSignals")).isEqualTo(2);
-        assertThat(meta.get("reviewedDecisions")).isEqualTo(1);
+        assertThat(meta.get("reviewedDecisions")).isEqualTo(0);
         assertThat(meta.get("graphNodes")).isEqualTo(0);
         assertThat(meta.get("generatedAt")).isNotNull();
     }
@@ -253,144 +252,33 @@ class ProfileAssemblerIT extends AbstractIntegrationTest {
         List<DecisionEntryEntity> decisions = decisionRepository
                 .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(owner, Limit.of(10));
 
-        String payload = assembler.renderPayload(owner, currentQuarter(), rollups, decisions, List.of());
+        String payload = assembler.renderPayload(rollups, List.of());
 
         assertThat(payload).contains("VISSZAJELZÉSEK (utolsó 30 nap):");
-        assertThat(payload).contains("surface:chat_message: 1 tetszik / 1 nem tetszik");
+        assertThat(payload).contains("csevegős válasz: 2 értékelés (1 tetszett): ennyiből nem vonható le minta");
         assertThat(payload).contains("ELUTASÍTÁS OKAI:");
-        assertThat(payload).contains("chat_message: pontatlan 0 · túl sok 1 · rossz időzítés 0 · nem rólam szól 0");
+        assertThat(payload).contains("csevegős válasz: túl sok (1) — egyetlen eset");
     }
 
-    /**
-     * W5.3 (mezo-b3pp.20): seeds a reviewed decision with an explicit {@code reviewedAt} so the
-     * decision-quality trend's quarter window (keyed by REVIEW time, not {@code decidedOn}) can be
-     * pinned deterministically — {@code decidedOn} doubles as the review instant here purely to
-     * place the row inside a specific calendar quarter for the test.
-     */
-    private void reviewedDecision(UUID owner, LocalDate decidedOn, short rating) {
-        Instant reviewedAt = decidedOn.atStartOfDay(ZoneId.systemDefault()).toInstant();
-        journalPopulator.createReviewedDecision(owner, decidedOn, "Döntés", rating, "Eredmény", reviewedAt);
-    }
-
-    /**
-     * Same idiom as {@link #renderPayload_carries_real_effectiveness_and_style_lines_from_computed_rollups}
-     * above: {@link ProfileAssembler#renderPayload} is package-private exactly so a test can call
-     * it directly with the real rows, no {@code rebuild} (and no LLM call) required.
-     */
-    private String lastPayloadFor(UUID owner) {
-        List<FeedbackRollupEntity> rollups = rollupRepository.findByCreatedByAndDeletedFalseOrderByScopeAsc(owner);
-        List<DecisionEntryEntity> decisions = decisionRepository
-                .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(owner, Limit.of(10));
-        return assembler.renderPayload(owner, currentQuarter(), rollups, decisions, List.of());
-    }
-
-    /**
-     * W5.3 (mezo-b3pp.20): the decision-quality trend compares two independently reviewed
-     * quarters — two ratings this quarter (mean 4.5) against one last quarter (2.0) — proving the
-     * arithmetic (mean, count, quarter windowing via {@link Quarters}) is genuinely per-quarter and
-     * not, say, an all-time average mislabeled as two lines.
-     */
+    /** mezo-r36n9.573: neither reviewed decisions, pattern nodes nor the memory block feed the profile. */
     @Test
-    void renderPayload_compares_this_quarter_against_the_previous_one_when_both_have_reviewed_decisions() {
-        UUID owner = userPopulator.createUser().getId();
-        LocalDate thisQuarter = LocalDate.now();
-        LocalDate lastQuarter = Quarters.previous(Quarters.startOf(thisQuarter)).plusDays(10);
-        // two reviewed decisions this quarter (4 and 5), one last quarter (2)
-        reviewedDecision(owner, thisQuarter, (short) 4);
-        reviewedDecision(owner, thisQuarter, (short) 5);
-        reviewedDecision(owner, lastQuarter, (short) 2);
-
-        String payload = lastPayloadFor(owner);
-
-        assertThat(payload).contains("DÖNTÉSI MINŐSÉG:")
-                .contains("ez a negyedév: 4,5/5 (2 értékelt döntés)")
-                .contains("előző negyedév: 2,0/5 (1 értékelt döntés)");
-    }
-
-    /**
-     * W5.3 (mezo-b3pp.20): honest absence, first half — a quarter with nothing reviewed
-     * contributes no line, so a lone current-quarter rating renders without a dangling "előző
-     * negyedév" line for a quarter that has no data behind it.
-     */
-    @Test
-    void renderPayload_omits_the_previous_quarter_line_when_it_has_no_reviewed_decisions() {
-        UUID owner = userPopulator.createUser().getId();
-        reviewedDecision(owner, LocalDate.now(), (short) 3);
-
-        String payload = lastPayloadFor(owner);
-
-        assertThat(payload).contains("ez a negyedév: 3,0/5 (1 értékelt döntés)")
-                .doesNotContain("előző negyedév");
-    }
-
-    /**
-     * W5.3 (mezo-b3pp.20): honest absence, second half — with NOTHING reviewed this quarter the
-     * whole section stays out, even though the user has other signal (a graph node) that would
-     * otherwise make the payload non-empty. Rendering "0,0/5" here would read to the model as
-     * terrible judgement rather than as no data — this is the bug the omission rule prevents.
-     */
-    @Test
-    void renderPayload_omits_the_whole_section_when_nothing_is_reviewed_this_quarter() {
-        UUID owner = userPopulator.createUser().getId();
+    void the_payload_states_the_signal_strength_and_carries_only_preferences() {
+        UUID owner = seedOwner();
+        journalPopulator.createReviewedDecision(owner, LocalDate.of(2026, 6, 1), "Heti 3 edzés", 4, "Bevált.");
         graphPopulator.createNode(owner, GraphNodeEntity.KIND_PATTERN, "Késői evés rontja az alvást");
+        graphPopulator.createNode(owner, GraphNodeEntity.KIND_PREFERENCE, "Rövid üzeneteket kér");
+        int windowDays = feedbackLearningProperties.windowDays();
+        rollupRow(owner, FeedbackRollupEntity.SCOPE_SURFACE_PREFIX + "feed_message", windowDays, 5, 1);
+        rollupRow(owner, FeedbackRollupEntity.SCOPE_FEED_PREFIX + "morning", windowDays, 1, 4);
 
-        assertThat(lastPayloadFor(owner)).doesNotContain("DÖNTÉSI MINŐSÉG");
-    }
+        assembler.rebuild(owner, currentQuarter()).orElseThrow();
 
-    /**
-     * Review fix (mezo-b3pp.20): {@code Between} is inclusive at BOTH ends, so a decision reviewed
-     * at exactly the current quarter's first instant used to land in BOTH windows — the previous
-     * window's exclusive-in-intent upper bound IS the current quarter's start instant. Pins the
-     * half-open fix ({@code GreaterThanEqual}/{@code LessThan}): a decision reviewed at that exact
-     * boundary counts ONLY in the current quarter's line, never in the previous one's. A second row
-     * is seeded in the previous quarter purely so both lines render and both counts can be asserted
-     * — that way this test fails under the old query on ANY day of the year, not only when run on a
-     * real quarter start.
-     */
-    /**
-     * Review fix (mezo-b3pp.20 final review, F1): the trend window follows the ANCHOR quarter
-     * handed to {@link ProfileAssembler#rebuild}/{@link ProfileAssembler#renderPayload}, NOT the
-     * calendar quarter the clock happens to be in.
-     *
-     * <p>This is the quarterly job's own case: it anchors on the quarter that JUST FINISHED, so
-     * "ez a negyedév" must name THAT quarter and "előző negyedév" the one before it. Everything
-     * seeded here sits in those two quarters and NOTHING in the quarter the clock is standing in,
-     * which is what makes this fail against the old now()-derived window on EVERY day of the year
-     * rather than only on a quarter boundary: with no reviewed decision in the current quarter,
-     * {@code decisionQuality}'s "a lone historical line is not a trend" rule dropped the whole
-     * {@code DÖNTÉSI MINŐSÉG} section — exactly the silent loss that hit the profile prose at
-     * 04:00 on Jan 1.
-     */
-    @Test
-    void renderPayload_windows_the_trend_on_the_anchor_quarter_not_on_todays_quarter() {
-        UUID owner = userPopulator.createUser().getId();
-        LocalDate anchor = Quarters.previous(currentQuarter());          // a FINISHED quarter
-        reviewedDecision(owner, anchor.plusDays(10), (short) 5);
-        reviewedDecision(owner, anchor.plusDays(20), (short) 4);
-        reviewedDecision(owner, Quarters.previous(anchor).plusDays(10), (short) 1);
-
-        List<FeedbackRollupEntity> rollups = rollupRepository.findByCreatedByAndDeletedFalseOrderByScopeAsc(owner);
-        List<DecisionEntryEntity> decisions = decisionRepository
-                .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(owner, Limit.of(10));
-        String payload = assembler.renderPayload(owner, anchor, rollups, decisions, List.of());
-
-        assertThat(payload).contains("DÖNTÉSI MINŐSÉG:")
-                .contains("ez a negyedév: 4,5/5 (2 értékelt döntés)")
-                .contains("előző negyedév: 1,0/5 (1 értékelt döntés)");
-    }
-
-    @Test
-    void renderPayload_counts_a_decision_reviewed_at_the_exact_quarter_boundary_only_once() {
-        UUID owner = userPopulator.createUser().getId();
-        LocalDate quarterStart = Quarters.startOf(LocalDate.now());
-        LocalDate previousQuarterDay = Quarters.previous(quarterStart).plusDays(5);
-        reviewedDecision(owner, quarterStart, (short) 4);       // reviewedAt == exact quarter-start instant
-        reviewedDecision(owner, previousQuarterDay, (short) 2);
-
-        String payload = lastPayloadFor(owner);
-
-        assertThat(payload).contains("ez a negyedév: 4,0/5 (1 értékelt döntés)")
-                .contains("előző negyedév: 2,0/5 (1 értékelt döntés)");
+        assertThat(fakeCompanionLlm.lastUserMessage())
+                .contains("hírfolyam-üzenet: 6 értékelésből 5 tetszett: jól fogadja")
+                .contains("ebből reggeli üzenet: 5 értékelésből 1 tetszett: többnyire elutasítja")
+                .contains("AMIT A BESZÉLGETÉSRŐL MONDOTT:\n- Rövid üzeneteket kér")
+                .doesNotContain("Késői evés").doesNotContain("Heti 3 edzés").doesNotContain("DÖNTÉS")
+                .doesNotContain("[Hosszú távú memória]").doesNotContain("surface:");
     }
 
     /** A rollup row saved directly (bypassing the real job) so a "retired window" can coexist
@@ -423,14 +311,10 @@ class ProfileAssemblerIT extends AbstractIntegrationTest {
 
         List<FeedbackRollupEntity> rollups = rollupRepository
                 .findByCreatedByAndWindowDaysAndDeletedFalseOrderByScopeAsc(owner, feedbackLearningProperties.windowDays());
-        List<DecisionEntryEntity> decisions = decisionRepository
-                .findByCreatedByAndReviewedAtIsNotNullAndDeletedFalseOrderByReviewedAtDesc(owner, Limit.of(10));
+        String payload = assembler.renderPayload(rollups, List.of());
 
-        String payload = assembler.renderPayload(owner, currentQuarter(), rollups, decisions, List.of());
-
-        assertThat(payload).containsOnlyOnce("surface:chat_message:");
-        assertThat(payload).contains("surface:chat_message: 1 tetszik / 1 nem tetszik");
-        assertThat(payload).doesNotContain("9 tetszik");
+        assertThat(payload).containsOnlyOnce("csevegős válasz: 2 értékelés");
+        assertThat(payload).doesNotContain("18 értékelés");
     }
 
     /**
