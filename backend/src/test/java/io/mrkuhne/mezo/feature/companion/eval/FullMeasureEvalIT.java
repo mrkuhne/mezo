@@ -1,7 +1,11 @@
 package io.mrkuhne.mezo.feature.companion.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doAnswer;
 
+import io.mrkuhne.mezo.feature.character.service.CharacterCouncilEvidenceTools;
+import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecorder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
@@ -19,6 +23,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.UUID;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Tag;
@@ -33,6 +38,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import tools.jackson.databind.ObjectMapper;
 
 /**
@@ -84,6 +90,9 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
     @Autowired private UserPopulator users;
     @Autowired private LlmCallRecorder recorder;
     @Autowired(required = false) private List<AreaCases> areas = List.of();
+    /** The council reads the user's data itself; what its tools returned is part of what an answer may lean on. */
+    @MockitoSpyBean private CharacterCouncilEvidenceTools councilTools;
+    private final List<ToolCallAudit> councilReads = new CopyOnWriteArrayList<>();
 
     private final Set<String> unpriced = new TreeSet<>();
     private String stop;
@@ -109,6 +118,12 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
         // target/ is erased by a clean and is per checkout; the collected results are where a round really lives
         List<Path> resumeFrom = System.getProperty("mezo.eval.resume-dir") == null ? List.of(dir)
             : List.of(dir, Path.of(System.getProperty("mezo.eval.resume-dir")));
+
+        doAnswer(open -> {
+            CharacterCouncilEvidenceTools.Session session = (CharacterCouncilEvidenceTools.Session) open.callRealMethod();
+            councilReads.add(session.audit());
+            return session;
+        }).when(councilTools).open(any());
 
         EvalClock.install();
         try {
@@ -175,6 +190,7 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
             LlmActorContext.runAsCaptured(user, () -> area.prepare(c, user));
             capture.awaitQuiet(user, Duration.ofMillis(500), Duration.ofSeconds(30), this::busy);
             capture.forget(user);
+            councilReads.clear();
             t0 = System.nanoTime();
             Object raw = LlmActorContext.runAsCaptured(user, () -> area.run(c, user));
             result = raw instanceof AreaCases.Result r ? r : AreaCases.Result.of(raw);
@@ -225,11 +241,13 @@ class FullMeasureEvalIT extends AbstractIntegrationTest {
                 check.put("right", right);
             }
         }
+        List<ModelCompareItem.Lookup> lookups = result != null && result.lookups() != null ? result.lookups()
+            : councilReads.isEmpty() ? null : ModelCompareItem.lookupsOf(councilReads);
         String text = output == null ? null : output instanceof String s ? s : json.writeValueAsString(output);
         return ModelCompareItem.measured(ARM.id(), String.join("+", usage.servedModels()), c,
             json.writeValueAsString(c.input()), text, error, latencyMs, usage.costUsd(), usage.calls(),
             usage.cachedTokens(), check, result == null ? null : result.context(),
-            result == null ? null : result.lookups(), generation);
+            lookups, generation);
     }
 
     /** True while work that may still call a model, or still writes a call's log row, is running or queued. */

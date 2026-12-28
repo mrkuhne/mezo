@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import io.mrkuhne.mezo.feature.companion.entity.AiMessageEntity;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
 import io.mrkuhne.mezo.feature.companion.entity.ToolOutcomesEnvelope;
+import io.mrkuhne.mezo.feature.companion.tools.RecordingToolCallback;
+import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -29,6 +31,19 @@ class ModelCompareItemTest {
     @Test
     void testLookupsOf_shouldBeEmpty_whenTheAnswerLookedNothingUp() {
         assertThat(ModelCompareItem.lookupsOf(new AiMessageEntity())).isEmpty();
+    }
+
+    @Test
+    void testLookupsOf_shouldMarkARefusedAndAnUnfinishedReadAsFailed() {
+        ToolCallAudit council = new ToolCallAudit(5, 5);
+        council.recordResult(council.recordCall("read_records", "domain=water"), "2026-12-01: 1600 ml");
+        council.recordResult(council.recordCall("read_records", "domain=sleep"), RecordingToolCallback.BUDGET_EXHAUSTED);
+        council.recordCall("read_records", "domain=meals");
+
+        assertThat(ModelCompareItem.lookupsOf(List.of(council))).containsExactly(
+            new ModelCompareItem.Lookup("read_records", "domain=water", "2026-12-01: 1600 ml", false),
+            new ModelCompareItem.Lookup("read_records", "domain=sleep", RecordingToolCallback.BUDGET_EXHAUSTED, true),
+            new ModelCompareItem.Lookup("read_records", "domain=meals", null, true));
     }
 
     private static final EvalCase CASE = new EvalCase("feed-anna-1", "proactive_feed/morning", "anna",
