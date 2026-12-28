@@ -7,16 +7,20 @@ import io.mrkuhne.mezo.feature.biometrics.weight.repository.WeightLogRepository;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
 import io.mrkuhne.mezo.feature.companion.tools.TrainTools;
 import io.mrkuhne.mezo.feature.meal.service.FuelDayService;
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -47,7 +51,7 @@ class ClosedWeekTotals {
         long otherSport = sport.size() - sportRuns;
         var text = new StringBuilder("A HÉT ÖSSZESÍTVE (csak a beírt adatokból):\n");
         text.append(gym + runCount + otherSport == 0 ? "- edzés: egy sincs beírva\n"
-                : "- gym-edzés: " + gym + "; futás: " + runCount + "; egyéb sport: " + otherSport + " alkalom\n");
+                : "- gym-edzés: " + gym + "; futás: " + runCount + "; egyéb sport: " + otherSport + " alkalom" + kinds(sport) + "\n");
         text.append(weight(userId, from, to));
         List<BigDecimal> hours = sleeps.findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, from, to)
                 .stream().map(SleepLogEntity::getDurationH).filter(Objects::nonNull).toList();
@@ -74,6 +78,16 @@ class ClosedWeekTotals {
                 .append(" g (cél ")
                 .append(ToolText.num(average(days.stream().map(d -> d.getTargets().getP()).toList(), 0)))
                 .append(" g)\n").toString();
+    }
+
+    /** " (séta, 95 perc; síelés, 140 perc)" — which sports the count is made of, with their minutes. */
+    private static String kinds(List<SportSessionEntity> sport) {
+        Map<String, Integer> minutes = new TreeMap<>();
+        sport.stream().filter(s -> !TrainTools.SPORT_RUNNING.equals(s.getSport())).forEach(s -> minutes.merge(
+                SportKindNames.of(s.getSport()), s.getDurationMin() == null ? 0 : s.getDurationMin(), Integer::sum));
+        return minutes.isEmpty() ? "" : minutes.entrySet().stream()
+                .map(e -> e.getKey() + (e.getValue() == 0 ? "" : ", " + e.getValue() + " perc"))
+                .collect(Collectors.joining("; ", " (", ")"));
     }
 
     /** The week's own weigh-ins: without them the all-time weekly pace is read as what this week did. */

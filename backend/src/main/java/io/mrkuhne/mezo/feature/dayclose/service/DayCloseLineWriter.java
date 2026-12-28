@@ -66,7 +66,7 @@ public class DayCloseLineWriter {
     /** The day's inputs to Boop's evening sentence — the journal text is deliberately not one of them (it
      *  arrives later and must not invalidate the line). */
     public record DayInputs(LocalDate date, Integer dayRating, Integer eveningEnergy, String goalText,
-                            String goalOutcome, List<DayClosePlanGoal> planGoals) {}
+                            String goalOutcome, List<DayClosePlanGoal> planGoals, List<String> movements) {}
 
     /** One prompt and the hash of all of it — the cache key. */
     public record Prompt(String systemPrompt, String userMessage, String hash, String operation) {}
@@ -108,7 +108,15 @@ public class DayCloseLineWriter {
                 sb.append('\n');
             }
         }
+        appendMovements(sb, "Elvégzett sport és mozgás ezen a napon", in.movements());
         return prompt(DAY_SYSTEM_PROMPT, sb.toString(), "day_line");
+    }
+
+    /** Only when there is any, so a day without movement keeps its prompt and its stored sentence (mezo-r36n9.581). */
+    private static void appendMovements(StringBuilder sb, String label, List<String> movements) {
+        if (movements != null && !movements.isEmpty()) {
+            sb.append(label).append(": ").append(String.join("; ", movements)).append('\n');
+        }
     }
 
     /** The scales the 7-day context averages (the label the prompt uses, how to read it). */
@@ -127,10 +135,10 @@ public class DayCloseLineWriter {
     /**
      * {@code earlier} = the day's other done check-ins before {@code current}'s slot, in slot order;
      * {@code lastSevenDays} = done check-ins of the 7 days before {@code current}'s date (any order).
-     * Every answered item is rendered through {@link CheckInText} (mezo-r36n9.340 spec §5.4).
+     * {@code movements} = what he had already done by then. Every answered item is rendered through {@link CheckInText} (mezo-r36n9.340 spec §5.4).
      */
     public Prompt checkInPrompt(CheckInResponse current, List<CheckInResponse> earlier,
-                                List<CheckInResponse> lastSevenDays) {
+                                List<CheckInResponse> lastSevenDays, List<String> movements) {
         StringBuilder sb = new StringBuilder();
         sb.append("Nap: ").append(current.getDate()).append(", kitöltés: ").append(current.getSlotTime()).append('\n');
         sb.append("Most: ").append(CheckInText.render(current)).append('\n');
@@ -147,6 +155,7 @@ public class DayCloseLineWriter {
                     .append('\n');
             }
         }
+        appendMovements(sb, "Elvégzett sport és mozgás ma eddig", movements);
         appendWeek(sb, current, lastSevenDays);
         CheckInSnapshot s = current.getSnapshot();
         if (s != null && (s.getHrBpm() != null || s.getHrvMs() != null || s.getSteps() != null

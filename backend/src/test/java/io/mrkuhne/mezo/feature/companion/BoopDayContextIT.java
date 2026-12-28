@@ -97,7 +97,7 @@ class BoopDayContextIT extends AbstractIntegrationTest {
 
         assertThat(recent).contains("[Elmúlt napok — Boop látja]")
             .contains("tegnap (nov. 11.): Pull nap 62 perc")
-            .contains("tegnapelőtt (nov. 10.): Röpi 90 perc")
+            .contains("tegnapelőtt (nov. 10.): röplabda 18:15, 90 perc")
             .contains("nov. 9. (hétfő): nem volt")
             .contains("alvás tegnapelőtt (nov. 10.) éjjel 7ó 30p")
             .contains("súly 82,4 kg, tegnap (nov. 11.)")

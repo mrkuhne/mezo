@@ -20,6 +20,7 @@ import io.mrkuhne.mezo.feature.intention.service.IntentionService;
 import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.service.JournalService;
 import io.mrkuhne.mezo.feature.ritual.service.RitualService;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Clock;
@@ -96,13 +97,14 @@ public class DayCloseService {
     private final DayCloseProperties properties;
     private final ApplicationEventPublisher eventPublisher;
     private final ObjectProvider<Clock> clock;
+    private final LoggedMovements loggedMovements;
 
     public DayCloseService(DayCloseRepository repository, DayCloseLineCacheRepository lineCache, DayCloseMapper mapper,
                            DayCloseLineWriter lineWriter, CheckInService checkIns,
                            ObjectProvider<IntentionService> intention, ObjectProvider<RitualService> ritual,
                            ObjectProvider<JournalService> journal, OwnerZoneProperties ownerZone,
                            DayCloseProperties properties, ApplicationEventPublisher eventPublisher,
-                           ObjectProvider<Clock> clock) {
+                           ObjectProvider<Clock> clock, LoggedMovements loggedMovements) {
         this.repository = repository;
         this.lineCache = lineCache;
         this.mapper = mapper;
@@ -115,6 +117,7 @@ public class DayCloseService {
         this.properties = properties;
         this.eventPublisher = eventPublisher;
         this.clock = clock;
+        this.loggedMovements = loggedMovements;
     }
 
     @Transactional
@@ -224,7 +227,8 @@ public class DayCloseService {
             SystemMessage.error("DAY_CLOSE_NOT_FOUND").build(), HttpStatus.NOT_FOUND));
         return cachedLine(owner, lineWriter.dayPrompt(new DayInputs(web.getDate(), web.getDayRating(),
             web.getEveningEnergy(), web.getGoalText(),
-            web.getGoalOutcome() == null ? null : web.getGoalOutcome().getValue(), web.getPlanGoals())));
+            web.getGoalOutcome() == null ? null : web.getGoalOutcome().getValue(), web.getPlanGoals(),
+            loggedMovements.day(owner, date))));
     }
 
     /**
@@ -250,7 +254,8 @@ public class DayCloseService {
             checkIns.listForDay(owner, date.minusDays(d)).stream()
                 .filter(c -> STATE_DONE.equals(c.getState())).forEach(week::add);
         }
-        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier, week));
+        return cachedLine(owner, lineWriter.checkInPrompt(current, earlier, week,
+            loggedMovements.dayUntil(owner, date, slot)));
     }
 
     private String cachedLine(UUID owner, Prompt prompt) {
@@ -265,7 +270,8 @@ public class DayCloseService {
 
     private Prompt dayPrompt(DayCloseEntity row) {
         return lineWriter.dayPrompt(new DayInputs(row.getCloseDate(), row.getDayRating(), row.getEveningEnergy(),
-            row.getGoalText(), row.getGoalOutcome(), mapper.readPlanGoals(row.getPlanGoals())));
+            row.getGoalText(), row.getGoalOutcome(), mapper.readPlanGoals(row.getPlanGoals()),
+            loggedMovements.day(row.getCreatedBy(), row.getCloseDate())));
     }
 
     private void writeLegacy(UUID owner, LocalDate date, Instant closedAt, int rating10, Integer energy,

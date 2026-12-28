@@ -35,6 +35,7 @@ import io.mrkuhne.mezo.api.dto.FuelDayResponse;
 import io.mrkuhne.mezo.api.dto.MealResponse;
 import io.mrkuhne.mezo.feature.companion.tools.FuelModeText;
 import io.mrkuhne.mezo.feature.companion.tools.ToolText;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -192,17 +193,9 @@ public class DailySummaryService {
         }
         sportSessionRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, date)
                 .stream().filter(s -> date.equals(s.getDate()))
-                .forEach(s -> {
-                    // mezo-b6zt sibling: sport intensity is a 1..10 self-rating (the DB's own
-                    // ck_sport_session_intensity CHECK), and "/5" halved its ceiling. This digest is
-                    // PERSISTED as the day's narrative and later prompts read it back as history, so
-                    // the false figure outlives the message that produced it — hence the shared
-                    // ToolText.rating seam rather than another literal.
-                    String intensity = ToolText.rating(s.getIntensity());
-                    blocks.add("Sport: " + s.getSport()
-                            + (s.getDurationMin() != null ? ", " + s.getDurationMin() + " perc" : "")
-                            + (intensity != null ? ", intenzitás " + intensity : ""));
-                });
+                // the shared written form (mezo-r36n9.581). mezo-b6zt sibling: the effort is out of ten; this digest is
+                // PERSISTED as the day's narrative and later prompts read it back as history
+                .forEach(s -> blocks.add("Sport: " + LoggedMovements.line(s)));
         runSessionLogRepository.findByCreatedByAndDeletedFalseAndDateGreaterThanEqualOrderByDateDesc(userId, date)
                 .stream().filter(r -> date.equals(r.getDate()))
                 .forEach(r -> {

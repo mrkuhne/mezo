@@ -63,6 +63,7 @@ day-to-day slices. Authoritative status is always `bd show <id>`; this table is 
 
 ## Milestone log
 
+- **2026-12-28 — A logged movement counts everywhere, and Atlas knows about it (`mezo-r36n9.581`).** The day's timeline, load, Napló, Edzés and Étel refresh by themselves after a log; the chat, the morning brief, the evening and check-in sentences, the day review and the weekly texts are told what he did, planned or not.
 - **2026-12-28 — New patterns are searched twice a week (`mezo-r36n9.576`, decision #338).** Thursday and Sunday instead of every night, about 6 USD a month less; signals and the checking of existing patterns stay nightly, and each search reads every day since the last one.
 - **2026-12-28 — Atlas memória 5.3: the clean-up (`mezo-r36n9.485.40`).** Forgotten text leaves the bell's messages and the weekly review; stored text is fenced for every model reader; the nightly repair covers every source; the retired graph prompt block is gone; the phone says when a memory button did not go through. What is left of the programme: 5.2c, from 2027-01-10. Log: [`MEMORY_IMPLEMENTATION_PROGRESS`](../atlas-memory/MEMORY_IMPLEMENTATION_PROGRESS.md).
 - **2026-12-28 — A stronger model for the day review and the evening card (`mezo-r36n9.570`, decision #336).** On held-out cases the day review goes from 4.50 to 4.87 facts and the evening card from 3.55 to 4.10, for about 2 USD a month together. Server setting only. [`below4.md`](../superpowers/research/claude-compare/full-measure/below4.md).

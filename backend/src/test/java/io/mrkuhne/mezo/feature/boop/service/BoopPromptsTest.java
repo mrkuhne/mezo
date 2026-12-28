@@ -127,4 +127,18 @@ class BoopPromptsTest {
         assertThat(prompts.context(d, SCORES, LocalTime.of(8, 0), null))
             .contains("[Összkép a mérésekből] átlagos: se nem fáradt, se nem kiemelkedő\n");
     }
+
+    /** mezo-r36n9.581: today's and yesterday's logged movements reach the brief and move its key; a still day keeps it. */
+    @Test
+    void loggedMovementsReachTheBriefAndItsKey() {
+        BoopDay still = BoopBriefFixtures.day(BoopBriefFixtures.night("23:00", "06:30"), 4000, List.of());
+        BoopDay moved = still.withMovements(new BoopDay.Movements(List.of("séta 09:10, 33 perc"),
+            List.of("síelés 12:25, 70 perc")));
+
+        assertThat(prompts.context(moved, SCORES, LocalTime.of(18, 0), null))
+            .contains("[Elvégzett mozgás ma] séta 09:10, 33 perc").contains("[Elvégzett mozgás tegnap] síelés 12:25, 70 perc");
+        assertThat(prompts.context(still, SCORES, LocalTime.of(18, 0), null)).doesNotContain("[Elvégzett");
+        assertThat(BoopBriefService.inputHash(moved, LocalTime.of(18, 0), null))
+            .isNotEqualTo(BoopBriefService.inputHash(still, LocalTime.of(18, 0), null));
+    }
 }

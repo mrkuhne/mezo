@@ -32,7 +32,7 @@ class DayCloseLineWriterTest {
 
     @Test
     void promptListsAllAnsweredItems() {
-        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of(), List.of()).userMessage();
         assertThat(msg).contains("energia 7/10", "hangulat 6/10", "stressz 3/10", "fejtisztaság 7/10",
             "motiváció 8/10", "éhség 4/10", "sóvárgás 6/10 (édes)", "kipihentség 5/10", "izomláz 3/10",
             "fáj: térd 4/10");
@@ -40,7 +40,7 @@ class DayCloseLineWriterTest {
 
     @Test
     void earlierCheckInsCarryAllItems() {
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 5, 6), List.of(full(DAY, "06:30", 7, 3)), List.of())
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 5, 6), List.of(full(DAY, "06:30", 7, 3)), List.of(), List.of())
             .userMessage();
         assertThat(msg).contains("Korábban ma:").contains("06:30: energia 7/10, hangulat 6/10, stressz 3/10");
     }
@@ -52,7 +52,7 @@ class DayCloseLineWriterTest {
             week.add(new CheckInResponse().date(DAY.minusDays(d)).slotTime("10:00").state("done").energy(4 + d));
         }
         week.add(new CheckInResponse().date(DAY.minusDays(1)).slotTime("14:00").state("done").digestion(5));
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), week).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), week, List.of()).userMessage();
         assertThat(msg).contains("Az elmúlt 7 nap:").contains("energia átlag 6,0").doesNotContain("emésztés átlag");
     }
 
@@ -63,13 +63,27 @@ class DayCloseLineWriterTest {
             week.add(new CheckInResponse().date(DAY.minusDays(d)).slotTime("10:00").state("done").energy(6).stress(3));
         }
         // stress 9 now vs a 3 average beats energy 7 vs 6
-        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 9), List.of(), week).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "14:00", 7, 9), List.of(), week, List.of()).userMessage();
         assertThat(msg).contains("Legnagyobb eltérés a heti átlagtól: stressz (most 9, átlag 3,0)");
     }
 
     @Test
     void noHistoryNoWeekBlock() {
-        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of()).userMessage();
+        String msg = writer.checkInPrompt(full(DAY, "06:30", 7, 3), List.of(), List.of(), List.of()).userMessage();
         assertThat(msg).doesNotContain("Az elmúlt 7 nap:");
+    }
+
+    /** mezo-r36n9.581: what he did is told, a later log asks for a new sentence, a day without one keeps its key. */
+    @Test
+    void theLoggedMovementsAreToldAndMoveTheKey() {
+        List<String> skiing = List.of("síelés 12:25, 70 perc");
+        var day = new DayCloseLineWriter.DayInputs(DAY, 4, 7, null, null, List.of(), skiing);
+        var still = new DayCloseLineWriter.DayInputs(DAY, 4, 7, null, null, List.of(), List.of());
+
+        assertThat(writer.dayPrompt(day).userMessage()).contains("Elvégzett sport és mozgás ezen a napon: síelés 12:25, 70 perc");
+        assertThat(writer.dayPrompt(still).userMessage()).doesNotContain("mozgás");
+        assertThat(writer.dayPrompt(day).hash()).isNotEqualTo(writer.dayPrompt(still).hash());
+        assertThat(writer.checkInPrompt(full(DAY, "14:00", 7, 3), List.of(), List.of(), skiing).userMessage())
+            .contains("Elvégzett sport és mozgás ma eddig: síelés 12:25, 70 perc");
     }
 }

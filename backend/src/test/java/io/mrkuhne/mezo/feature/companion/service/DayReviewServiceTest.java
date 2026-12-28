@@ -24,6 +24,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicReference;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -278,6 +279,7 @@ class DayReviewServiceTest {
     /** The single in-memory day_review row — the repository mock reads and writes through it. */
     private final AtomicReference<DayReviewEntity> stored = new AtomicReference<>();
 
+    private final LoggedMovements loggedMovements = org.mockito.Mockito.mock(LoggedMovements.class);
     private DayReviewService service;
     /** A dense, fully-scoreable closed day; individual tests mutate it before calling. */
     private DayInputs inputs;
@@ -304,7 +306,21 @@ class DayReviewServiceTest {
         ObjectProvider<DayReviewLlm> provider = provider(fakeLlm);
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider, new ObjectMapper(), new LlmCallContextHolder());
+            provider, new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
+    }
+
+    /** mezo-r36n9.581: a session logged later rewrites the day's words, and the model is told what it was. */
+    @Test
+    void testInputsHash_shouldMoveOnlyWithALoggedMovement_andTheModelReadsIt() throws Exception {
+        String skiing = "síelés 12:25, 70 perc";
+        when(loggedMovements.day(USER, DAY)).thenReturn(List.of(skiing));
+
+        service.assemble(USER, DAY);
+
+        assertThat(fakeLlm.lastUserMessage).contains("Elvégzett sport és mozgás ezen a napon").contains("- " + skiing);
+        DayEvaluationEngine.DayEvaluation none = new DayEvaluationEngine.DayEvaluation(DAY, null, List.of());
+        assertThat(DayReviewService.inputsHash(none, List.of(skiing)))
+            .isNotEqualTo(DayReviewService.inputsHash(none, List.of()));
     }
 
     // --- (a) generate once, then serve from cache --------------------------------------------
@@ -429,7 +445,7 @@ class DayReviewServiceTest {
     void testAssemble_shouldHaveNoReviewId_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder());
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
 
         assertThat(service.assemble(USER, DAY).getReviewId()).isNull();
     }
@@ -591,7 +607,7 @@ class DayReviewServiceTest {
     void testAssemble_shouldServeDeterministicWithEmptyNarrative_whenPortAbsent() {
         service = new DayReviewService(dayScoreService, new DayEvaluationEngine(props),
             dayReviewRepository, metricSeriesService, weightTrendService, props, SLEEP_TARGET,
-            provider(null), new ObjectMapper(), new LlmCallContextHolder());
+            provider(null), new ObjectMapper(), new LlmCallContextHolder(), loggedMovements);
 
         DayEvaluationResponse response = service.assemble(USER, DAY);
 
@@ -775,7 +791,7 @@ class DayReviewServiceTest {
     void testInputsHash_shouldDependOnThePromptVersion_whenTheVoiceChanges() throws Exception {
         DayEvaluation evaluation = new DayEvaluationEngine(props).evaluate(denseClosedDay());
 
-        String hash = DayReviewService.inputsHash(evaluation);
+        String hash = DayReviewService.inputsHash(evaluation, List.of());
 
         // the pre-v2 key had no prompt line: recompute it the old way and prove the key moved,
         // so every cached review regenerates once in the new voice

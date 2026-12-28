@@ -179,6 +179,9 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
      *  {@code DayReviewService#PROMPT_VERSION} (mezo-yjzhw.2) folding the warm-voice version into
      *  the key — a package-private constant this controller-package test can't reference directly,
      *  so the value is inlined and must move in lockstep with the service's own bump. */
+    /** The day's logged sport is in the key too (mezo-r36n9.581); this is seedDenseDay's own. */
+    private static final String MOVEMENTS = "\nmovements|röplabda 18:15, 90 perc, intenzitás 6,8/10";
+
     private static String inputsHash(DayEvaluationResponse response) throws NoSuchAlgorithmException {
         StringBuilder sb = new StringBuilder("prompt|v4-boop\n");
         for (DayDimension d : response.getDimensions()) {
@@ -190,6 +193,7 @@ class DayEvaluationApiIT extends ApiIntegrationTest {
             }
         }
         sb.append("base|").append(response.getBase() == null ? "" : response.getBase());
+        sb.append(MOVEMENTS);
         byte[] digest = MessageDigest.getInstance("SHA-256")
             .digest(sb.toString().getBytes(StandardCharsets.UTF_8));
         StringBuilder hex = new StringBuilder(digest.length * 2);

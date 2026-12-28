@@ -391,6 +391,9 @@ public class BoopBriefService {
                 b.append(sp.sport()).append(',').append(sp.time()).append(',').append(sp.done()).append(';');
             }
         }
+        if (!d.movements().today().isEmpty() || !d.movements().yesterday().isEmpty()) { // the same rule
+            b.append("|moved:").append(d.movements().today()).append(d.movements().yesterday());
+        }
         b.append("|recovery:");
         if (d.recovery() != null) {
             b.append(d.recovery().reason()).append(',').append(d.recovery().day());

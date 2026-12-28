@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.boop.service;
 import io.mrkuhne.mezo.feature.boop.port.BoopCapacityPort;
 import io.mrkuhne.mezo.feature.boop.service.BoopScores.Scores;
 import io.mrkuhne.mezo.feature.boop.service.BoopVerdictWriter.Conflict;
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Locale;
@@ -214,6 +215,18 @@ final class BoopPrompts {
                 + (session.done() ? " (megvolt" + (session.doneMinutes() == null ? "" : ", " + session.doneMinutes()
                     + " perc") + ")" : ""))
             .append('\n');
+        String planned = d.sport().stream().filter(sp -> !sp.done())
+            .map(sp -> SportKindNames.of(sp.sport()) + (sp.time() == null ? "" : " " + RuleVerdicts.hhmm(sp.time())))
+            .collect(Collectors.joining(", "));
+        if (!planned.isEmpty()) {
+            b.append("[Sport] ma tervezett: ").append(planned).append('\n');
+        }
+        if (!d.movements().today().isEmpty()) {
+            b.append("[Elvégzett mozgás ma] ").append(String.join("; ", d.movements().today())).append('\n');
+        }
+        if (!d.movements().yesterday().isEmpty()) {
+            b.append("[Elvégzett mozgás tegnap] ").append(String.join("; ", d.movements().yesterday())).append('\n');
+        }
         b.append("[Naptár] ").append(calendar(d)).append('\n');
         if (conflict != null) {
             b.append("[Ütközés] ").append(conflict.text()).append('\n');

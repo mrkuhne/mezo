@@ -47,10 +47,13 @@ import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.MesocycleRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository;
+import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.repository.SportSessionRepository;
 import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.EffectivePlanService;
 import io.mrkuhne.mezo.feature.train.service.GymScheduleService;
+import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
+import io.mrkuhne.mezo.feature.train.service.SportKindNames;
 import io.mrkuhne.mezo.feature.train.service.RecoveryPeriodService;
 import io.mrkuhne.mezo.feature.train.service.RecoveryReturnPolicy;
 import io.mrkuhne.mezo.feature.train.service.SportService;
@@ -456,14 +459,14 @@ public class ContextSnapshotAssembler {
         // counts alone made the model guess when and how long (mezo-r36n9.573)
         List<Activity> done = new ArrayList<>();
         sportDone.forEach(s -> done.add(new Activity(s.getDate(),
-                TrainTools.SPORT_RUNNING.equals(s.getSport()) ? "futás" : s.getSport(), s.getDurationMin())));
-        runLogs.forEach(r -> done.add(new Activity(r.getDate(), "futás", r.getDurationMin())));
+                SportKindNames.of(s.getSport()), s.getDurationMin(), LoggedMovements.line(s))));
+        runLogs.forEach(r -> done.add(new Activity(r.getDate(), "futás", r.getDurationMin(),
+                "futás" + (r.getDurationMin() == null ? "" : " " + r.getDurationMin() + " perc"))));
         done.removeIf(a -> a.date().isAfter(today));
         done.sort(Comparator.comparing(Activity::date));
         if (!done.isEmpty()) {
             b.append("; sport és futás napra: ").append(done.stream()
-                    .map(a -> a.date() + " " + huDay(a.date().getDayOfWeek().getValue() - 1) + " " + a.what()
-                            + (a.minutes() == null ? "" : " " + a.minutes() + " perc"))
+                    .map(a -> a.date() + " " + huDay(a.date().getDayOfWeek().getValue() - 1) + " " + a.line())
                     .collect(Collectors.joining(", ")));
         }
         todayRunComparison(b, done, today);
@@ -475,7 +478,7 @@ public class ContextSnapshotAssembler {
         return b.toString();
     }
 
-    private record Activity(LocalDate date, String what, Integer minutes) {
+    private record Activity(LocalDate date, String what, Integer minutes, String line) {
     }
 
     private static final Pattern SPLIT_PER_WEEK = Pattern.compile("(?<![\\d–-])(\\d+)×/hét");
@@ -632,7 +635,15 @@ public class ContextSnapshotAssembler {
                         .collect(Collectors.joining())
                 : "nincs elvégzett edzés";
         return "Ma eddig naplózva: gym: " + gym
-                + "; sport: " + sportToday + " alkalom; futás: " + runToday + " alkalom";
+                + "; sport: " + sportToday + " alkalom" + named(sportDone, false)
+                + "; futás: " + runToday + " alkalom" + named(sportDone, true);
+    }
+
+    /** " (síelés 12:25, 70 perc)" — the counted sessions themselves, so the model never has to guess which they were. */
+    private static String named(List<SportSessionEntity> sessions, boolean runs) {
+        String all = sessions.stream().filter(s -> runs == TrainTools.SPORT_RUNNING.equals(s.getSport()))
+                .map(LoggedMovements::line).collect(Collectors.joining("; "));
+        return all.isEmpty() ? "" : " (" + all + ")";
     }
 
     /**
