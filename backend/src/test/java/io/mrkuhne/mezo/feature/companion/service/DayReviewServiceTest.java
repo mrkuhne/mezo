@@ -879,4 +879,13 @@ class DayReviewServiceTest {
         assertThat(fakeLlm.lastSystemPrompt).contains("„aznap”-nak").contains("SOHA nem említ pontot");
         assertThat(fakeLlm.lastUserMessage).doesNotContain("- rhythm");
     }
+
+    /** mezo-r36n9.573: a note keyed by the label it read must still reach its tile. */
+    @Test
+    void testAssemble_shouldShowTheNote_whenTheModelKeysItByTheLabel() {
+        fakeLlm.answer = answer("""
+            {"narrative":["Rendben."],"dimensionNotes":{"Táplálkozás":"Szép fehérje."},
+             "highlights":[],"adjustment":null}""");
+        assertThat(service.assemble(USER, DAY).getDimensions().getFirst().getNote()).isEqualTo("Szép fehérje.");
+    }
 }

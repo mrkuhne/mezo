@@ -392,7 +392,7 @@ public class DayReviewService {
             String answer = llmCallContextHolder.runWith(
                 new LlmCallContext("day_review", "narrate", "day", null),
                 () -> port.complete(claude ? CLAUDE_PROMPT : SYSTEM_PROMPT, userMessage));
-            DayReviewJson envelope = parse(answer, signals);
+            DayReviewJson envelope = parse(answer, signals, evaluation);
             if (envelope == null) {
                 log.warn("Day review for {} on {}: unusable answer — nothing persisted, the "
                     + "deterministic evaluation is served un-narrated", userId, date);
@@ -592,7 +592,8 @@ public class DayReviewService {
      * out-of-contract INSIDE a usable answer is dropped field by field: an over-range delta is
      * clamped, a reason-less adjustment is discarded entirely.
      */
-    private DayReviewJson parse(String answer, List<DayReviewJson.ContextSignal> signals) {
+    private DayReviewJson parse(String answer, List<DayReviewJson.ContextSignal> signals,
+        DayEvaluation evaluation) {
         if (answer == null) {
             return null;
         }
@@ -607,7 +608,7 @@ public class DayReviewService {
         if (narrative.isEmpty()) {
             return null;   // prose-less "prose" is not worth a row
         }
-        return new DayReviewJson(narrative, notes(parsed), highlights(parsed),
+        return new DayReviewJson(narrative, notes(parsed, evaluation), highlights(parsed),
             adjustment(parsed), signals);
     }
 
@@ -621,7 +622,8 @@ public class DayReviewService {
             .toList();
     }
 
-    private static Map<String, String> notes(ExtractedReview parsed) {
+    /** Notes by dimension id. A model that keys one by the label it read („Alvás") still gets it shown (mezo-r36n9.573). */
+    private static Map<String, String> notes(ExtractedReview parsed, DayEvaluation evaluation) {
         if (parsed.dimensionNotes() == null) {
             return Map.of();
         }
@@ -632,7 +634,11 @@ public class DayReviewService {
                 continue;
             }
             String trimmed = raw.trim();
-            out.put(e.getKey(),
+            String key = e.getKey().trim();
+            String id = evaluation.dimensions().stream()
+                .filter(d -> key.equalsIgnoreCase(d.label())).map(DayEvaluationEngine.DayDimension::id)
+                .findFirst().orElse(key);
+            out.put(id,
                 trimmed.length() <= NOTE_MAX ? trimmed : trimmed.substring(0, NOTE_MAX));
         }
         return out;
