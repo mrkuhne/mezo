@@ -6,15 +6,6 @@ import BoopDesign
 // Raised tile = it opens something, pressed well = read-only, dials / bars / dots instead of sentences; every removed
 // sentence is in the spoken label.
 
-/// The chevron-in-a-disc that marks a whole raised card as a door (the card itself is the button).
-struct PMaDoorDisc: View {
-    var symbol = "arrow.right"
-    var body: some View {
-        PCSymbol(symbol, size: 16, weight: .bold).foregroundStyle(PC.actionText)
-            .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
-    }
-}
-
 // MARK: - Rutin card
 
 struct PMaRutinCard: View {
@@ -77,7 +68,7 @@ struct PMaRutinCard: View {
 
     var body: some View {
         Button(action: tap) {
-            PCTile(tint: .recovery) {
+            PCTile(padding: PMaTiszta.padding, tint: .recovery) {
                 HStack(spacing: 14) {
                     if let p = progress {
                         PCDial(value: p.done, max: p.max, hue: .recovery, size: 64, valueText: p.text, parts: Int(p.max), accessibilityName: "Rutin")
@@ -85,8 +76,8 @@ struct PMaRutinCard: View {
                         PCGlyphSeat(seat, hue: .recovery, size: 52)
                     }
                     VStack(alignment: .leading, spacing: 6) {
-                        if let pill { PCStatusPill(pill, hue: .recovery) }
-                        Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
+                        if let pill { Text(pill).font(PMaTiszta.name).foregroundStyle(PCHue.recovery.text) }
+                        Text(title).font(PMaTiszta.says).foregroundStyle(PC.ink)
                             .lineLimit(2).fixedSize(horizontal: false, vertical: true)
                         if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
                             HStack(spacing: 12) {
@@ -96,7 +87,7 @@ struct PMaRutinCard: View {
                         }
                     }
                     Spacer(minLength: 0)
-                    PMaDoorDisc()
+                    PMaChevron()
                 }
             }
         }
@@ -138,17 +129,17 @@ struct PMaRutinScene: View {
         let line = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                 : AnyLayout(HStackLayout(spacing: 12))
         Button(action: tap) {
-            PCTile {
-                VStack(alignment: .leading, spacing: 12) {
+            PCTile(padding: PMaTiszta.padding) {
+                VStack(alignment: .leading, spacing: 16) {
                     line {
-                        PCObject("pc-ico-flag", fallback: "flag.fill", hue: .recovery, size: 44, plinth: false)
-                        Text(h.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        PCObject("pc-ico-flag", fallback: "flag.fill", hue: .recovery, size: 56, plinth: false)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(h.title).font(PMaTiszta.name).foregroundStyle(PCHue.recovery.text).fixedSize(horizontal: false, vertical: true)
+                            Text("\(h.week). hét").font(PMaTiszta.says).foregroundStyle(PC.ink)
+                        }
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0); PMaChevron() }
                     }
-                    line {
-                        Text("\(h.week). hét").font(PCFont.number(17, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink)
-                            .fixedSize()
-                        weeks(h.week, h.weeks)
-                    }
+                    weeks(h.week, h.weeks)
                 }
             }
         }
@@ -163,8 +154,8 @@ struct PMaRutinScene: View {
     private func weeks(_ w: Int, _ n: Int) -> some View {
         HStack(spacing: 4) {
             ForEach(1...max(n, 1), id: \.self) { i in
-                Capsule().fill(i < w ? PC.recovery : (i == w ? PC.action : PC.ink3.opacity(0.22)))
-                    .frame(height: i == w ? 12 : 8)
+                Capsule().fill(i < w ? PCHue.recovery.strong.opacity(0.55) : (i == w ? PCHue.recovery.text : .white.opacity(0.14)))
+                    .frame(height: i == w ? 6 : 3)
             }
         }
         .accessibilityHidden(true)
@@ -215,20 +206,20 @@ struct PMaSzakertokCard: View {
         let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                                                : AnyLayout(HStackLayout(spacing: 14))
         Button(action: onOpenPage) {
-            PCTile {
+            PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 10) {
                     row {
-                        PSzkIcon(art: .szakertok, size: 52)
+                        PCObject("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, size: 56, plinth: false)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Szakértők").font(PCFont.tile).foregroundStyle(PC.ink)
+                            Text("Szakértők").font(PMaTiszta.name).foregroundStyle(PCHue.sky.text)
                             if let line {
-                                Text(line).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+                                Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
                         if !typeSize.isAccessibilitySize {
                             Spacer(minLength: 0)
-                            PMaDoorDisc()
+                            PMaChevron()
                         }
                     }
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }

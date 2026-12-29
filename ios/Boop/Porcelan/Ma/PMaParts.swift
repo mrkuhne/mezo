@@ -6,7 +6,7 @@ import BoopDesign
 
 // MARK: - Timeline
 
-/// The day in clock order, on a rail: flat text, because nothing here opens anything (read-only is never raised).
+/// The day in clock order: flat text, because nothing here opens anything (read-only is never raised).
 struct PMaTimeline: View {
     let entries: [TimelineEntry]
     var brief: Brief?
@@ -18,17 +18,17 @@ struct PMaTimeline: View {
                 Text("Ma még nem történt semmi.").font(PCFont.body).foregroundStyle(PC.ink2)
             } else {
                 VStack(spacing: 0) {
-                    ForEach(Array(entries.enumerated()), id: \.element.id) { i, e in
-                        row(e, first: i == 0, last: i == entries.count - 1)
+                    ForEach(entries) { e in
+                        row(e)
                     }
                 }
             }
         }
     }
 
-    @ViewBuilder private func row(_ e: TimelineEntry, first: Bool, last: Bool) -> some View {
+    @ViewBuilder private func row(_ e: TimelineEntry) -> some View {
         // at the largest sizes the rail goes: time, title and number under each other, so nothing breaks
-        if typeSize.isAccessibilitySize { stackedRow(e) } else { railRow(e, first: first, last: last) }
+        if typeSize.isAccessibilitySize { stackedRow(e) } else { railRow(e) }
     }
 
     private func stackedRow(_ e: TimelineEntry) -> some View {
@@ -52,17 +52,11 @@ struct PMaTimeline: View {
         .accessibilityLabel("\(e.time), \(e.title)\(e.planned ? ", tervezett" : ""). \(e.detail)")
     }
 
-    private func railRow(_ e: TimelineEntry, first: Bool, last: Bool) -> some View {
+    private func railRow(_ e: TimelineEntry) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(e.time).font(PCFont.number(13, .semibold, relativeTo: .caption)).foregroundStyle(PC.ink3)
                 .frame(width: 44, alignment: .trailing).padding(.top, 11)
-            // the rail and its bead
-            ZStack(alignment: .top) {
-                Rectangle().fill(PC.hairline).frame(width: 2)
-                    .padding(.top, first ? 18 : 0).padding(.bottom, last ? 30 : 0)
-                seat(e)
-            }
-            .frame(width: 36)
+            seat(e)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Text(e.title).font(PCFont.bodyStrong).foregroundStyle(e.planned ? PC.ink2 : PC.ink)
@@ -76,7 +70,7 @@ struct PMaTimeline: View {
                     }
                 }
             }
-            .padding(.top, 9).padding(.bottom, 14)
+            .padding(.top, 8).padding(.bottom, 14)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(e.time), \(e.title)\(e.planned ? ", tervezett" : ""). \(e.detail)")
@@ -85,17 +79,10 @@ struct PMaTimeline: View {
     private func seat(_ e: TimelineEntry) -> some View {
         let hue = e.kind.pcHue
         // a check-in still ahead is a thing to fill in; the tick is kept for the done one
-        return PCSymbol(e.kind == .checkin && e.planned ? "pencil" : e.kind.pcSymbol, size: 14)
+        return PCSymbol(e.kind == .checkin && e.planned ? "pencil" : e.kind.pcSymbol, size: 19)
             .foregroundStyle(e.planned ? PC.ink3 : hue.text)
             .frame(width: 36, height: 36)
-            .background {
-                if e.planned {
-                    Circle().fill(PCSkin.ma.ground).overlay(Circle().strokeBorder(PC.ink3.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [3, 3])))
-                } else {
-                    // on the open ground, over the line of the day: opaque, with the edge but no cast shadow
-                    Circle().fill(PC.tile).overlay(PCSeatDisc(fill: hue.soft, size: 36)).environment(\.pcSeatLift, false)
-                }
-            }
+            .opacity(e.planned ? 0.6 : 1)
             .accessibilityHidden(true)
     }
 

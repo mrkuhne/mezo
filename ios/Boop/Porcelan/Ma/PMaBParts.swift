@@ -37,13 +37,13 @@ private struct PMaDoorTile<Value: View>: View {
             if let graphic { graphic }
         }
         let words = VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+            Text(name).font(PMaTiszta.name).foregroundStyle((hue == .action ? PCHue.recovery : hue).text).fixedSize(horizontal: false, vertical: true)
             value
         }
         let mark = Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
         Button(action: onOpen) {
             // a roomy card: the words get air around them (owner, 2026-12-27)
-            PCTile {
+            PCTile(padding: PMaTiszta.padding) {
                 Group {
                     if big {
                         // the largest text sizes: pictures on top, the words under them at full width
@@ -56,7 +56,7 @@ private struct PMaDoorTile<Value: View>: View {
                             pictures
                             words
                             Spacer(minLength: 0)
-                            if done { mark }
+                            if done { mark } else if trailingRoom == 0 { PMaChevron() }
                         }
                         .padding(.trailing, trailingRoom)
                         .frame(minHeight: 72)
@@ -74,7 +74,7 @@ private struct PMaDoorTile<Value: View>: View {
 }
 
 private func pmaValue(_ text: String) -> some View {
-    Text(text).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+    Text(text).font(PMaTiszta.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
 }
 
@@ -225,8 +225,8 @@ struct PMaSzokasokTile: View {
     }
 
     private func filled(_ c: SzChainView) -> some View {
-        PCTile {
-            VStack(alignment: .leading, spacing: 14) {
+        PCTile(padding: PMaTiszta.padding) {
+            VStack(alignment: .leading, spacing: PMaTiszta.padding) {
                 Button(action: onOpenRoom) { head(c).contentShape(Rectangle()) }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
@@ -275,7 +275,7 @@ struct PMaSzokasokTile: View {
         }
         let words = VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(c.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                Text(c.title).font(PMaTiszta.name).foregroundStyle(h.text).fixedSize(horizontal: false, vertical: true)
                 if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             }
             // the flame and the week: next to each other when they fit, else under each other
@@ -288,52 +288,36 @@ struct PMaSzokasokTile: View {
             if big {
                 VStack(alignment: .leading, spacing: 10) { pictures; words }
             } else {
-                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0) }
+                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0); PMaChevron() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The next habit and its one tap: a tick for a habit he ticks, a plus for one that is recorded.
-    private func nextRow(_ n: SzHabitView) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
+    /// The next habit and its one tap, across the foot: a tick for a habit he ticks, a plus for one that is recorded.
+    @ViewBuilder private func nextRow(_ n: SzHabitView) -> some View {
         let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
-        return PCWell(padding: 12) {
-            layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Most jön").font(PCFont.body).foregroundStyle(PC.ink2)
-                    Text(n.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? ""))
-                // quiet: the page's one filled button is the lead card's „Következik"
-                if !n.derived {
-                    PCRoundButton("checkmark", label: "Megvan, \(n.title), \(n.accessibilityState), koppints a pipáláshoz", size: 48) {
-                        Task { await store.tick(n.key) }
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                } else if let target = SzLogTarget.of(metric: n.metric) {
-                    PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", size: 48) {
-                        onOpenLog(target)
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                }
-            }
+        let spoken = "Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? "") + ", \(n.accessibilityState)"
+        if !n.derived {
+            PMaQuietButton(title: n.title, symbol: "checkmark") { Task { await store.tick(n.key) } }
+                .accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+                .accessibilityHint("Megvan, koppints a pipáláshoz").accessibilityAddTraits(.isButton)
+        } else if let target = SzLogTarget.of(metric: n.metric) {
+            PMaQuietButton(title: n.title, symbol: "plus") { onOpenLog(target) }
+                .accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+                .accessibilityHint("Koppints a rögzítéshez").accessibilityAddTraits(.isButton)
+        } else {
+            pmaValue("Most jön: \(n.title)").accessibilityLabel(spoken)
         }
     }
 
     /// Nothing to tap now: the chain is whole, or what is left decides itself later.
     private func stateRow(_ c: SzChainView) -> some View {
         let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
-        return PCWell(padding: 12) {
-            HStack(spacing: 12) {
-                PCGlyphSeat(c.isComplete ? "checkmark" : "hourglass", hue: hue(c.hue), size: 36)
-                Text(c.isComplete ? c.hue.perfect : "Mostanra kész").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
+        return HStack(spacing: 10) {
+            Image(systemName: c.isComplete ? "checkmark" : "hourglass").font(.system(.subheadline).weight(.semibold)).foregroundStyle(PC.ink3)
+            Text(c.isComplete ? c.hue.perfect : "Mostanra kész").font(PMaTiszta.says).foregroundStyle(PC.ink)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(c.isComplete ? "\(c.hue.perfect). Ünneplésül: \(cheer)"

@@ -284,16 +284,21 @@ struct PMaPage: View {
 
     // MARK: - The three readings
 
-    /// Terhelés · Regeneráció · Alvás: three equal tiles in a row, rows under each other at the largest sizes.
+    /// Terhelés · Regeneráció · Alvás: three bare rings on one card, rows under each other at the largest sizes.
     private var readings: some View {
         let rings = dailyScores(brief)
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let row = layout {
             ForEach(ScoreKind.allCases) { kind in
                 if let ring = rings.first(where: { $0.kind == kind }) { scoreTile(ring) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 8)
+        // one card, the three rings bare on it: raised on the live day (each opens its page), pressed-in on a past one
+        return Group {
+            if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+        }
     }
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
@@ -325,12 +330,12 @@ struct PMaPage: View {
     /// A reading is raised (it opens its page) on the live day, and pressed-in (only to read) on a past day.
     @ViewBuilder private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
         if pastDay != nil {
-            label().background { PCPressed(radius: PC.tileRadius) }
+            label()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ring.accessibility)
         } else {
             Button { onScore(ring.kind) } label: {
-                label().background { PCRaised() }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                label().contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .buttonStyle(PCPress())
             .vkZoomSource(ShellPage.score(ring.kind), radius: PC.tileRadius)

@@ -10,8 +10,8 @@ private struct PMaWeekFace<Trailing: View>: View {
     let line: String
     let hint: String
     let onOpen: () -> Void
-    /// nil = the whole card is the button and the round mark is only drawn.
-    var mark: String? = nil
+    /// The whole card is the button: the faint arrow says so.
+    var opens = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
@@ -21,24 +21,17 @@ private struct PMaWeekFace<Trailing: View>: View {
     }
     private var words: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Self.title).font(PCFont.display(20, .semibold, relativeTo: .title3)).foregroundStyle(PC.ink)
-            Text(line).font(PCFont.body).foregroundStyle(PC.ink2)
+            Text(Self.title).font(PMaTiszta.name).foregroundStyle(PCHue.sky.text)
+            Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink)
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    @ViewBuilder private var disc: some View {
-        if let mark {
-            // quiet: the page's one filled button is the lead card's „Következik"
-            PCSymbol(mark, size: 17, weight: .bold).foregroundStyle(PC.ink)
-                .frame(width: 48, height: 48).background(Circle().fill(PCGlass.chip))
-                .overlay(Circle().strokeBorder(PC.hairline, lineWidth: 1)).accessibilityHidden(true)
-        }
-    }
+    @ViewBuilder private var disc: some View { if opens { PMaChevron() } }
 
     var body: some View {
         let big = typeSize.isAccessibilitySize
-        PCTile(tint: .sky) {
+        PCTile(padding: PMaTiszta.padding, tint: .sky) {
             HStack(alignment: big ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
                     Group {
@@ -72,7 +65,12 @@ struct PMaTanulasCard: View {
 
     var body: some View {
         PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
-            PCRoundButton("checkmark", label: "Rendben, elrejtem", size: 48, action: onDismiss)
+            Button(action: onDismiss) {
+                Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
+                    .frame(width: 44, height: 44).contentShape(Rectangle())
+            }
+            .buttonStyle(PCPress()).padding(.trailing, -14)
+            .accessibilityLabel("Rendben, elrejtem")
         }
     }
 }
@@ -93,7 +91,7 @@ struct PMaHetedCard: View {
     }
 
     var body: some View {
-        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen, mark: "play.fill") { EmptyView() }
+        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen, opens: true) { EmptyView() }
             .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

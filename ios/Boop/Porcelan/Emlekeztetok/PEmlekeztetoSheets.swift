@@ -172,39 +172,36 @@ struct PMaEmlekeztetokCard: View {
                     Button(action: onOpen) {
                         HStack(spacing: 10) {
                             // the title keeps its width: the beads narrow, and leave at the largest text sizes
-                            Text("Emlékeztetők").font(PCFont.tile).foregroundStyle(PC.ink)
+                            Text("Emlékeztetők").font(PMaTiszta.name).foregroundStyle((PEml.lead ?? .recovery).text)
                                 .lineLimit(1).minimumScaleFactor(0.6).layoutPriority(1)
                             Spacer(minLength: 4)
-                            if !typeSize.isAccessibilitySize { PEmlBeads(rows: sections.today, hue: PEml.lead ?? .action) }
-                            Image(systemName: "chevron.right").font(.caption.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                            PMaChevron()
                         }
-                        .padding(.horizontal, PC.tilePadding).padding(.top, 16).padding(.bottom, 8)
+                        .padding(.horizontal, PMaTiszta.padding).padding(.top, PMaTiszta.padding).padding(.bottom, 6)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(PEml.cardSpoken(total: sections.today.count, done: sections.doneCount))
                     .accessibilityHint("Megnyitja az emlékeztetők oldalát")
-                    ForEach(Array(sections.today.prefix(3).enumerated()), id: \.element.id) { i, row in
-                        if i > 0 { PCRule(inset: 68) }
+                    ForEach(sections.today.prefix(3)) { row in
                         PEmlTodayRow(row: row, today: today, arm: reminderArmState(row.reminder), onTick: {
                             if !row.done { ticked += 1 }
                             ReminderActions.toggleTick(row, store: store)
-                        }, onOpen: onOpen, openHint: "Megnyitja az emlékeztetők oldalát")
+                        }, onOpen: onOpen, openHint: "Megnyitja az emlékeztetők oldalát", quiet: true)
                     }
                     if rest > 0 {
-                        PCRule(inset: 16)
                         Button(action: onOpen) {
                             // the rows past the third may be done ones: "még N" would read as N left to do
-                            Text(PEml.allToday(sections.today.count)).font(PCFont.label).foregroundStyle(PC.actionText)
+                            Text(PEml.allToday(sections.today.count)).font(PCFont.body).foregroundStyle(PC.ink2)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .padding(.horizontal, PC.tilePadding)
+                                .padding(.horizontal, PMaTiszta.padding)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PCPress())
                     }
                 }
-                .padding(.bottom, rest > 0 ? 2 : 8)
+                .padding(.bottom, rest > 0 ? 6 : 12)
             }
             .sensoryFeedback(.success, trigger: ticked)
         }
