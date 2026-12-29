@@ -1,7 +1,7 @@
 # Atlas: one source of the day for every AI feature — architecture design
 
 Date: 2026-12-29 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.585` · Decision: #TBD · Size: large (two OKs: this document,
-then the plan) · Status: **waits for OK 1**
+then the plan) · Status: **OK 1 given 2026-12-29** (approach B, page texts rewritten for 14 days)
 
 ## 1. Intent
 
@@ -125,7 +125,7 @@ in bursts over many days: the refresh needs a debounce and a cap.
 | Risk | The same bug returns with the next feature: 8 readers × every new domain, by memory | A wide change under the AI texts; needs a quality check | Highest; a year of data at stake, no user benefit over B |
 
 **Recommended: B.** A is what `.581` did for sport, and this audit shows why it does not hold. C buys replay and history
-that one user with a few thousand rows does not need. **The owner picks at OK 1.**
+that one user with a few thousand rows does not need. **The owner picked B on 2026-12-29** („Közös forrás, frissül”).
 
 ## 5. Architecture
 
@@ -359,8 +359,8 @@ only through the hypothesis engine with its existing gates.
 
 | | Question | State |
 |---|---|---|
-| O1 | Which approach (§4) | **owner, OK 1**; recommended B |
-| O2 | What happens to a text already written when a log arrives late | **owner, OK 1**; recommended: texts on pages are rewritten for 14 days, sent messages stay and the next one knows the new data |
+| O1 | Which approach (§4) | **B** (owner, 2026-12-29: „Közös forrás, frissül”) |
+| O2 | What happens to a text already written when a log arrives late | **Rewritten for 14 days** (owner, 2026-12-29: „a napi és heti szövegek két hétig újraíródnak”); sent messages stay, the next one knows the new data |
 | C1 | Money and mail stay outside the shared context | my call, named to the owner |
 | C2 | Everything included by default, exclusion needs a reason | my call |
 | C3 | A finding is never evidence and never triggers a rewrite | my call |
