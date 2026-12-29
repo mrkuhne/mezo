@@ -33,11 +33,11 @@ private struct PMaDoorTile<Value: View>: View {
     var body: some View {
         let big = typeSize.isAccessibilitySize
         let pictures = HStack(spacing: 12) {
-            PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false)
+            if PMaIkon.place == .bent { PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false) }
             if let graphic { graphic }
         }
         let words = VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(PMaTiszta.name).foregroundStyle((hue == .action ? PCHue.recovery : hue).text).fixedSize(horizontal: false, vertical: true)
+            PMaName(name: name, color: (hue == .action ? PCHue.recovery : hue).text, icon: icon, fallback: fallback, hue: hue)
             value
         }
         let mark = Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
@@ -70,6 +70,7 @@ private struct PMaDoorTile<Value: View>: View {
         .accessibilityLabel(spoken)
         .accessibilityHint(hint)
         .accessibilityAddTraits(.isButton)
+        .pmaCorner(icon, fallback: fallback, hue: hue)
     }
 }
 
@@ -241,6 +242,7 @@ struct PMaSzokasokTile: View {
                 if let line = store.errorLine { pmaValue(line) }
             }
         }
+        .pmaCorner("pc-ico-clipboard", fallback: "checklist", hue: .action)
         .sensoryFeedback(.success, trigger: c.isComplete)
     }
 
@@ -260,7 +262,7 @@ struct PMaSzokasokTile: View {
         }
         let big = typeSize.isAccessibilitySize
         let pictures = HStack(spacing: 12) {
-            PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false)
+            if PMaIkon.place == .bent { PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false) }
             PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
                    parts: c.total, accessibilityName: c.title)
         }
@@ -275,7 +277,7 @@ struct PMaSzokasokTile: View {
         }
         let words = VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
-                Text(c.title).font(PMaTiszta.name).foregroundStyle(h.text).fixedSize(horizontal: false, vertical: true)
+                PMaName(name: c.title, color: h.text, icon: "pc-ico-clipboard", fallback: "checklist", hue: .action)
                 if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             }
             // the flame and the week: next to each other when they fit, else under each other

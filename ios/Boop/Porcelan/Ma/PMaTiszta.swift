@@ -57,3 +57,43 @@ struct PMaQuietButton: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility3)
     }
 }
+
+// MARK: - Where a card's clay icon sits (spike: `-pMaIkon sarok | kicsi`)
+
+enum PMaIkon {
+    case bent, sarok, kicsi
+    static var place: PMaIkon {
+        switch UserDefaults.standard.string(forKey: "pMaIkon") {
+        case "sarok": .sarok
+        case "kicsi": .kicsi
+        default: .bent
+        }
+    }
+}
+
+/// The coloured name of a card, with its icon beside it in the small variant.
+struct PMaName: View {
+    let name: String
+    let color: Color
+    let icon: String
+    let fallback: String
+    let hue: PCHue
+    var body: some View {
+        HStack(spacing: 8) {
+            if PMaIkon.place == .kicsi { PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false) }
+            Text(name).font(PMaTiszta.name).foregroundStyle(color).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+}
+
+extension View {
+    /// The icon on the card's top right corner, half above it.
+    @ViewBuilder func pmaCorner(_ icon: String, fallback: String, hue: PCHue) -> some View {
+        if PMaIkon.place == .sarok {
+            overlay(alignment: .topTrailing) {
+                PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false)
+                    .offset(x: 2, y: -28).allowsHitTesting(false).accessibilityHidden(true)
+            }
+        } else { self }
+    }
+}

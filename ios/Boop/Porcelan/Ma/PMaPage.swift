@@ -388,16 +388,16 @@ struct PMaPage: View {
             PMaEmlekeztetokCard(now: BoopClock.now()) { RitmusRouter.shared.openReminders() }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
-                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PC.tileRadius)
+                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PC.tileRadius).pmaCorner("pc-obj-naplo", fallback: "book.closed", hue: .sky)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             } else if let card = testadatok?.card {
                 PMaTanulasCard(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
-                    .vkZoomSource(ShellPage.testadatok(.het), radius: PC.tileRadius)
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: PC.tileRadius).pmaCorner("pc-obj-naplo", fallback: "book.closed", hue: .sky)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         case .rutinScene:
             if let o = evadStore?.overview {
-                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene", radius: PC.tileRadius)
+                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene", radius: PC.tileRadius).pmaCorner("pc-ico-flag", fallback: "flag.fill", hue: .recovery)
             }
         case .timeline:
             // the whole day stays on the page, in clock order (owner, 2026-12-27)

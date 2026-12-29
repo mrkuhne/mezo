@@ -16,12 +16,12 @@ private struct PMaWeekFace<Trailing: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
 
-    private var picture: some View {
-        PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 64, plinth: false)
+    @ViewBuilder private var picture: some View {
+        if PMaIkon.place == .bent { PCObject("pc-obj-naplo", fallback: "book.closed", hue: .sky, size: 64, plinth: false) }
     }
     private var words: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(Self.title).font(PMaTiszta.name).foregroundStyle(PCHue.sky.text)
+            PMaName(name: Self.title, color: PCHue.sky.text, icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky)
             Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink)
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)

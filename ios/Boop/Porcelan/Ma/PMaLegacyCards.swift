@@ -132,9 +132,9 @@ struct PMaRutinScene: View {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 16) {
                     line {
-                        PCObject("pc-ico-flag", fallback: "flag.fill", hue: .recovery, size: 56, plinth: false)
+                        if PMaIkon.place == .bent { PCObject("pc-ico-flag", fallback: "flag.fill", hue: .recovery, size: 56, plinth: false) }
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(h.title).font(PMaTiszta.name).foregroundStyle(PCHue.recovery.text).fixedSize(horizontal: false, vertical: true)
+                            PMaName(name: h.title, color: PCHue.recovery.text, icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery)
                             Text("\(h.week). hét").font(PMaTiszta.says).foregroundStyle(PC.ink)
                         }
                         if !typeSize.isAccessibilitySize { Spacer(minLength: 0); PMaChevron() }
@@ -180,7 +180,7 @@ struct PMaSzakertokRow: View {
                 let line = PSzkPageModel.maLine(today.cards.filter { $0.kind != .waiting })
                 PMaSzakertokCard(line: line == PSzkPageModel.maLine([]) ? nil : line, errorLine: store.errorLine,
                                  onOpenPage: { pageOpen = true })
-                    .vkZoomSource(Self.zoom, radius: PC.tileRadius)
+                    .vkZoomSource(Self.zoom, radius: PC.tileRadius).pmaCorner("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky)
             } else if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4)
             }
@@ -209,9 +209,9 @@ struct PMaSzakertokCard: View {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 10) {
                     row {
-                        PCObject("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, size: 56, plinth: false)
+                        if PMaIkon.place == .bent { PCObject("pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, size: 56, plinth: false) }
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("Szakértők").font(PMaTiszta.name).foregroundStyle(PCHue.sky.text)
+                            PMaName(name: "Szakértők", color: PCHue.sky.text, icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky)
                             if let line {
                                 Text(line).font(PMaTiszta.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                                     .fixedSize(horizontal: false, vertical: true)
