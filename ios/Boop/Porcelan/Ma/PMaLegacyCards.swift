@@ -180,7 +180,7 @@ struct PMaSzakertokRow: View {
                 let line = PSzkPageModel.maLine(today.cards.filter { $0.kind != .waiting })
                 PMaSzakertokCard(line: line == PSzkPageModel.maLine([]) ? nil : line, errorLine: store.errorLine,
                                  onOpenPage: { pageOpen = true })
-                    .vkZoomSource(Self.zoom)
+                    .vkZoomSource(Self.zoom, radius: PC.tileRadius)
             } else if let line = store.errorLine {
                 Text(line).font(PCFont.footnote).foregroundStyle(PC.ink2).padding(.horizontal, 4)
             }
