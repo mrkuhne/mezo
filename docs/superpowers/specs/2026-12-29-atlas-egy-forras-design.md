@@ -170,6 +170,9 @@ record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at, Statu
   series without new code there.
 - **No projection table.** Facts are read at query time: volumes are tiny (largest log table: a few thousand rows), and
   a copy would be a second truth. Revisit only if a profile takes more than 200 ms.
+- **Standing context is the second reader family.** Profile, goal, targets, season, mesocycle, protocol, sleep goal,
+  life goals and capacity are not events of a day, so a `StandingReader` (same registry, same default-in rule) returns
+  them as of a date. Without it the old snapshot could never be deleted.
 - `sourceId` keeps the origin, so forgetting, the learning pause (`learning_pause_taint`) and citations keep working.
 
 ### 5.2 The assembler and profiles
@@ -203,18 +206,24 @@ rendered in their own block, with source, period and certainty. Three rules:
 
 ### 5.4 The change signal
 
-A table `fact_change(id, created_by, day, fact_type, changed_at, processed_at)`, **append-only**, filled by database
-triggers on every fact table.
+A table `fact_change(id, created_by, day_from, day_to, fact_type, changed_at, processed_at)`, **append-only**, filled by
+database triggers on every fact and standing table. A normal log has one day; a recovery period is a range, open-ended
+while it lasts; a standing change (a new goal) has no day.
 
 - **Why a trigger, not an application event:** application events are exactly what the silent writes forgot, and the
   tables are also written by imports and repairs. `learning_pause_taint` already works this way for the same reason.
 - Statement-level triggers with transition tables: one row per distinct (user, day, type), so a health sync of hundreds
-  of samples writes a few rows. An update whose data did not change writes nothing.
+  of samples writes a few rows (PostgreSQL needs one trigger each for insert, update and delete; one SQL function
+  creates all three). An update whose data did not change writes nothing.
+- **AI text stored on a fact row is not a fact change.** The meal coach writes its verdict into the meal
+  (`MealCoachStore.writeProse`). Each trigger gets the list of generated columns to ignore, and G2 checks it.
 - An update that moves a record writes **both days**. Deleting is a change, soft or hard. Tables without their own day
   (`meal_item`, `exercise_set`, `exercise_feedback`) take it from the parent.
 - **Append-only, so saves never wait for each other or deadlock.** Consumers pick unprocessed rows (not „id greater
-  than last seen”, which would miss rows committed out of order). Processed rows are pruned after 30 days.
-- The owner's local day uses the existing `mezo.wearable.zone`, in one SQL function.
+  than last seen”, which would miss rows committed out of order). After 30 days, processed rows are compacted to the
+  latest one per day and type.
+- Nearly every fact table already carries its local date. Where only a timestamp exists (`mention`), one SQL function
+  holds the zone; a trigger cannot see the Spring setting, so a test checks that it equals `mezo.wearable.zone`.
 
 A dispatcher reads the rows shortly after commit and publishes one in-app event,
 `FactsChanged(user, day, types)`. Flags, capacity and life goals listen to this one instead of their own partial
@@ -222,8 +231,13 @@ lists. The old per-domain events go when their last listener has moved.
 
 ### 5.5 The freshness contract
 
-One enum, `AiFeature`, names every AI call and replaces the free-text label in `LlmCallContext`. The stored label values
-stay the same, so cost history remains comparable. Each constant carries a profile and **one** policy:
+One enum, `AiFeature`, names every AI call and replaces the free-text labels in `LlmCallContext`. A constant is a
+**feature + operation pair**, because one feature can hold different kinds of text (`proactive_feed` covers the morning
+message and the sleep card). Where the operation is a runtime value (`proactive_advice`, team chat, mail), the constant
+declares the closed set it may take. The stored strings stay the same: cost history remains comparable, and the model,
+effort and throttle settings keyed by them keep working. A test also checks the reverse, that every key in those
+settings matches a constant; today a mistyped key silently does nothing. Each constant carries a profile and **one**
+policy:
 
 | Policy | Meaning | Members (proposal) |
 |---|---|---|
@@ -245,6 +259,11 @@ text was built from, plus the prompt version. When facts of its window change:
 5. The new text is saved only if the facts did not change while the model was writing (fixes the race in D7); the old
    text is replaced only after the new one exists.
 
+**What a rewrite touches: the text, nothing else.** It uses the feature's existing regenerate path and the same credit
+gate and tier rules as the first writing; it never spends credits the owner bought, sends no notification, and keeps
+their rating of the period. The memory entry of that text is replaced, not added a second time, and nothing is learned
+from it again. A changed goal or other standing setting does not rewrite closed days.
+
 The fingerprint covers facts, not the clock, so time passing alone rewrites nothing.
 
 **Reading and watching are two different things.** A feature reads everything its profile includes, but watches by
@@ -260,7 +279,8 @@ One `DayChanges` hub in BoopCore replaces the hand-wired ticks.
   from `OutboxKind` is an exhaustive `switch` without `default`: **a new kind does not compile** until it is mapped.
 - A page says which day it shows and re-reads on any change of that day; it may name kinds it ignores.
 - For changes that did not start on the phone (nightly rewrite, watch): a light `GET /api/lifelog/versions?from&to`
-  returns a version per day, checked when the app comes to the front and after a chat answer. Cached content stays
+  returns a version per day, checked when the app comes to the front and after a chat answer. The version combines the
+  day's `fact_change` rows **and** the last write in `ai_output_state`, so a rewritten text also counts. Cached content stays
   visible while it loads.
 - Nothing visible changes except that numbers and texts are current.
 
@@ -273,9 +293,14 @@ Six guards. Each fails the build, none is a guideline.
 | G1 | **Table registry:** every table with an owner is classified: fact (type) · finding · AI output · setting · technical · private, with a reason for the last three (model: `LearningPauseRegistryTest`) | a new kind of data nobody connected |
 | G2 | **Signal test:** for every fact table, insert, edit, delete and move produce the right `fact_change` rows, read from the real schema | a silent write |
 | G3 | **`AiFeature` enum:** an AI call cannot be written without a constant, and a constant needs a profile and a policy; the free-text constructor is gone | a new AI feature nobody connected; the `unknown` calls |
-| G4 | **The „ski test”:** every fact type × every personal AI feature: a seeded sample must be in the assembled context, or excluded with a reason. A type without a sample fails | a type that is registered but does not arrive |
+| G4 | **The „ski test”:** every fact and standing type × every personal profile: a seeded sample must be in the assembled context, or excluded with a reason; every type with a number must arrive in the series. A type without a sample fails | a type that is registered but does not arrive |
 | G5 | **Prompt capture:** each personal feature runs with a fake model; its whole assembled context must be in the prompt really sent | a feature that assembles and then does not use it |
 | G6 | **Bypass rule** (ArchUnit, frozen list that only shrinks): classes that call the model may not read fact tables directly | an eighth builder |
+
+**Which features are „personal”:** every `AiFeature` whose policy is not `EXTRACTION`. The AI steps of the engines
+(hypothesis proposal, observation, konzilium, team chat) belong here: the facts in their prompts come from
+`LifeContext`, their statistics stay their own. The purely numeric engines and the 47 detector classes keep their code;
+only the input they are fed from moves to the readers, covered by the number half of G4.
 
 G4 and G5 together prove the chain from the log to the model. `docs/features/` gets a short „Új adat vagy új AI-funkció”
 guide, but correctness does not depend on anyone reading it.
@@ -297,18 +322,21 @@ Each is mergeable, deployed and verified by itself. Old and new run side by side
 lasting switch.
 
 1. **Concrete defects** that need no new base: D1, D2, D3, D4, D5, D6, D9, D10 and the events of D11.
-2. **The base:** `feature/lifelog`, all readers, `fact_change` + triggers, dispatcher, G1, G2, G4 (all consumers listed
-   as pending; the list must be empty after slice 7).
-3. **Chat and Ma:** `BoopDayContext`, `BoopDayAssembler`, the snapshot, chat read tools → `LifeContext`; G5.
-4. **Day and period texts:** `AiFeature` + G3, `FreshnessGate`, all `REWRITE` texts; D7, D8, the memoir part of D12.
-   Closes `mezo-r36n9.583`, `mezo-hszs`.
+2. **The base:** `feature/lifelog`, all fact and standing readers, `AiFeature` with every profile and policy declared,
+   `fact_change` + triggers, dispatcher; G1, G2, G3, G4. G5 and G6 start with the full list of features still to move.
+3. **Chat and Ma:** `BoopDayContext`, `BoopDayAssembler` and the chat read tools move and are deleted.
+   `ContextSnapshotAssembler` becomes a **thin caller** of `LifeContext`, so messages, predictions, challenges,
+   experiments, weekly suggestion and decisions get the full picture at once.
+4. **Day and period texts:** their own profiles, `ai_output_state` and `FreshnessGate`, all `REWRITE` texts; D7, D8, the
+   memoir part of D12. Closes `mezo-r36n9.583`, `mezo-hszs`.
 5. **Phone:** `DayChanges`, versions; D13. Closes `mezo-r36n9.582`.
 6. **Engines:** series from measures, the missing kinds, findings shelf, one event for flags / capacity / life goals; the
    rest of D11 and D12.
-7. **Domain advice** (covers `mezo-eq85.12`), old builders deleted, G6 list down to named exceptions.
+7. **Domain advice** (covers `mezo-eq85.12`), the last snapshot callers, old builders deleted, the lists of G5 and G6
+   down to named exceptions.
 
 **How a consumer moves:** a test proves that every fact in the old prompt is in the new one; the AI quality check
-(`scripts/eval`) runs before and after; then the old builder is deleted in the same slice.
+(`scripts/eval`) runs before and after; the old builder is deleted as soon as its last caller has moved.
 
 **Data and rollback.** Only additive schema changes through Liquibase: two technical tables and triggers. No owner data
 is changed. Rollback of a slice is the previous release; the triggers can be dropped without loss.
@@ -325,7 +353,7 @@ only through the hypothesis engine with its existing gates.
 | Rewriting runs away | early cutoff, debounce, daily cap, existing cost guard, findings never trigger |
 | Changed load numbers (D2, D3) shift flags and advice | the change is listed for the owner with a before / after count |
 | Another session edits the same files | short slices, fetch before merge; `BoopDayContext`, `CompanionMessageGenerator`, `RitmusEnvironment` are the hot ones |
-| Half-finished migration | the pending list in G4 and the frozen list in G6 are visible debts that only shrink |
+| Half-finished migration | the lists in G5 and G6 are visible debts that only shrink |
 
 ## 10. Decisions
 
@@ -336,7 +364,12 @@ only through the hypothesis engine with its existing gates.
 | C1 | Money and mail stay outside the shared context | my call, named to the owner |
 | C2 | Everything included by default, exclusion needs a reason | my call |
 | C3 | A finding is never evidence and never triggers a rewrite | my call |
+| C5 | A rewrite changes the text only: no notification, no bought credits, no second learning | my call |
 | C4 | A walk counts neither as training effort nor as training load; it stays movement and energy | my call, follows `mezo-r36n9.547` |
+
+An independent reader checked this document before the owner saw it (2026-12-29) and found the missing standing context,
+the circular slice order, the versions blind to rewrites, the AI text on fact rows, the zone and the date ranges. All are
+resolved above.
 
 **Left to the builder:** package names inside `feature/lifelog`, the exact measure list, the debounce mechanism, the
 grouping of tests, how a bodyweight set becomes load (D2), as long as the guards hold.
