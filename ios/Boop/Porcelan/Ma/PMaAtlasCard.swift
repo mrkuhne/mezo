@@ -86,6 +86,7 @@ struct PMaAtlasCard: View {
     /// Says that there is a message to read behind the card (owner, 2026-12-28); the whole card is the button.
     private var messageChip: some View {
         HStack(spacing: 6) {
+            PCSymbol("bubble.left.and.text.bubble.right.fill").font(.system(size: 20))
             Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PMaTiszta.name).lineLimit(1).fixedSize()
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
         }

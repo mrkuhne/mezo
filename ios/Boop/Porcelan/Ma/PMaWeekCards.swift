@@ -64,7 +64,7 @@ struct PMaTanulasCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
+        PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen, opens: true) {
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
                     .frame(width: 44, height: 44).contentShape(Rectangle())

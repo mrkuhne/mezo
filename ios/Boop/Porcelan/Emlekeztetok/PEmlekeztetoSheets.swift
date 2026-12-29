@@ -193,7 +193,7 @@ struct PMaEmlekeztetokCard: View {
                     if rest > 0 {
                         Button(action: onOpen) {
                             // the rows past the third may be done ones: "még N" would read as N left to do
-                            Text(PEml.allToday(sections.today.count)).font(PCFont.body).foregroundStyle(PC.ink2)
+                            HStack(spacing: 8) { Text(PEml.allToday(sections.today.count)).font(PCFont.body); PMaChevron() }.foregroundStyle(PC.ink2)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                                 .padding(.horizontal, PMaTiszta.padding)
                                 .contentShape(Rectangle())

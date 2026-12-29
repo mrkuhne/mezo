@@ -299,7 +299,7 @@ struct PMaSzokasokTile: View {
         let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
         let spoken = "Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? "") + ", \(n.accessibilityState)"
         if !n.derived {
-            PMaQuietButton(title: "Most jön: \(n.title)", symbol: "checkmark") { Task { await store.tick(n.key) } }
+            PMaQuietButton(title: "Most jön: \(n.title)", symbol: "circle") { Task { await store.tick(n.key) } }
                 .accessibilityElement(children: .ignore).accessibilityLabel(spoken)
                 .accessibilityHint("Megvan, koppints a pipáláshoz").accessibilityAddTraits(.isButton)
         } else if let target = SzLogTarget.of(metric: n.metric) {
