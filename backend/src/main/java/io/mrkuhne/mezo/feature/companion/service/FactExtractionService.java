@@ -182,6 +182,7 @@ public class FactExtractionService {
     private final FactCandidateService factCandidates;
     /** mezo-r36n9.485.26: two overlapping turns of one owner write one after the other. */
     private final FactOwnerLock ownerLock;
+    private final ForgetService forgetService;
 
     /**
      * One extracted item as the LLM returns it; {@code replaces} is an Atlas 1.2 label proposal ("F3"), or null. The
@@ -365,6 +366,19 @@ public class FactExtractionService {
             blind = true;
         }
 
+        /** The forgotten texts {@code text} restates; an outage lifts the word-for-word one only and blinds the turn. */
+        List<String> lifts(ForgetVetoVectors guard, UUID userId, String text) {
+            try {
+                if (guard != null) {
+                    return guard.restated(userId, text);
+                }
+            } catch (RuntimeException e) {
+                log.warn("Forgotten texts could not be compared for user {} — only the exact one is lifted", userId, e);
+            }
+            blind = true;
+            return List.of(MemoryForgetVetoEntity.factTextVetoKey(text));
+        }
+
         /** The paraphrase guard on {@code text}: true = a restatement of a forgotten fact; an outage blinds the turn. */
         boolean restates(ForgetVetoVectors guard, UUID userId, String text) {
             if (guard == null) {
@@ -473,7 +487,8 @@ public class FactExtractionService {
     }
 
     /** One extracted fact on its way through the decision engine, with what code found by exact key. */
-    private record Open(ExtractedFact fact, String tombstone, UUID exactLive, UUID exactPending, UUID replaces) {
+    private record Open(ExtractedFact fact, String tombstone, UUID exactLive, UUID exactPending, UUID replaces,
+                        List<String> lifted) {
     }
 
     /**
@@ -510,16 +525,31 @@ public class FactExtractionService {
             String tombstone = null;
             boolean exactVeto = vetoed.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()));
             KnowledgeFactEntity sameText = confirmed.get(normalized);
-            if (exactVeto && sameText != null && CurrentFactRule.isCurrent(sameText, today)) {
+            boolean complete = atlas.forgetCompleteActive();
+            // mezo-r36n9.485.24: he asks for it by name — what he once made Atlas forget is learned again
+            List<String> lifted = complete && AutoLearnPolicy.inScope(labels.get(fact), learning.rememberScope)
+                    ? learning.lifts(relearnGuard, userId, fact.fact()) : null;
+            if (lifted != null) {
+                log.debug("An explicit request lifts what it restates of the forgotten texts ({} key(s))", lifted.size());
+            } else if (complete && sameText != null && CurrentFactRule.isCurrent(sameText, today)) {
+                log.debug("The sentence is a living fact: {}", sameText.getId());
+            } else if (exactVeto && sameText != null && CurrentFactRule.isCurrent(sameText, today)) {
                 // mezo-r36n9.485.32: the owner wrote a forgotten wording back into a living fact — the fact wins, its
                 // restatement reinforces it like any other
                 log.debug("Forgotten wording is a living fact again: {}", sameText.getId());
             } else if (exactVeto) {
                 tombstone = "exact";
-                relearned |= relearnGuard != null && relearnGuard.relearns(userId, fact.fact());
+                boolean forgotten = relearnGuard != null && relearnGuard.relearns(userId, fact.fact());
+                relearned |= forgotten;
+                if (complete && forgotten) {
+                    learning.blind(); // like a near hit: the rest of this message waits for his yes
+                }
             } else if (learning.restates(relearnGuard, userId, fact.fact())) {
                 tombstone = "vector";
                 relearned = true;
+                if (complete) {
+                    learning.blind();
+                }
             }
             UUID exactLive = null;
             if (confirmed.containsKey(normalized)) {
@@ -538,7 +568,8 @@ public class FactExtractionService {
                 tally.dropped++;
                 continue; // mezo-d6ivw.13 person next, after the exact twins (as before 2.2): the person memory owns it
             }
-            open.add(new Open(fact, tombstone, exactLive, exactPending, validReplacement(fact, replaceable)));
+            open.add(new Open(fact, tombstone, exactLive, exactPending, validReplacement(fact, replaceable),
+                    lifted == null ? List.of() : lifted));
         }
 
         // neighbours, only for candidates no exact key or tombstone already decided
@@ -644,11 +675,13 @@ public class FactExtractionService {
             for (int k = 0; k < open.size(); k++) {
                 MemoryDecisionEngine.Decision d = decisions.get(k);
                 ExtractedFact fact = open.get(k).fact();
+                List<String> lift = open.get(k).lifted();
                 if (open.get(k).tombstone() != null
                         || vetoedMeanwhile.contains(MemoryForgetVetoEntity.factTextVetoKey(fact.fact()))) {
                     tally.dropped++; // forgotten before (word for word or paraphrased): nothing happens
                     continue;
                 }
+                forgetService.liftVetoes(userId, lift);
                 if (bornMeanwhile.contains(normalize(fact.fact()))) {
                     tally.known++;
                     continue;

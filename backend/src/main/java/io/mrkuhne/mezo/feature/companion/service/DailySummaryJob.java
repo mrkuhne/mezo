@@ -57,6 +57,7 @@ public class DailySummaryJob {
     private final io.mrkuhne.mezo.feature.companion.service.synthesis.EndedFactSweep endedFactSweep;
     /** Atlas 3.3: the nightly repair of the earlier-wording table (a forget's own cleanup is the first line). */
     private final io.mrkuhne.mezo.feature.companion.service.history.FactRevisions factRevisions;
+    private final ObjectProvider<ForgetPropagationListener> forgetPropagation;
 
     @Scheduled(cron = "${mezo.companion.summary.cron}")
     public void run() {
@@ -151,6 +152,14 @@ public class DailySummaryJob {
                 log.warn("Ended-fact sweep failed for user {}", userId, e);
             }
         }
+        // mezo-r36n9.485.24 (forget-complete): summaries a forget hid and could not write again, also outside the window
+        forgetPropagation.ifAvailable(forget -> {
+            try {
+                forget.payOwedSummaries(userId);
+            } catch (Exception e) {
+                log.warn("Owed summaries of a forget failed for user {}", userId, e);
+            }
+        });
         // Atlas 3.3, whatever the switches say: no earlier wording outlives its forgotten fact or a forgotten text
         // (exact rules only here — the paraphrase check runs with the forget itself)
         try {

@@ -134,6 +134,12 @@ public class ForgetService {
         if (origin.isActive()) {
             people.undo(userId, origin.getPersonId(), origin.getId());
         }
+        return blockOriginTurn(userId, origin);
+    }
+
+    /** The chat message a person fact was captured from is blocked; returns its day. No chat source: nothing. */
+    private java.util.Set<java.time.LocalDate> blockOriginTurn(UUID userId,
+            io.mrkuhne.mezo.feature.people.entity.PersonFactEntity origin) {
         if (!io.mrkuhne.mezo.feature.people.entity.PersonFactEntity.SOURCE_CHAT_TURN.equals(origin.getSourceRefKind())
                 || origin.getSourceRefId() == null) {
             return java.util.Set.of();
@@ -409,6 +415,62 @@ public class ForgetService {
         }
         forgetNotifications(userId, gone, key);
         return new java.util.HashSet<>(blockTurns(userId, messageIds));
+    }
+
+    /**
+     * mezo-r36n9.485.24: he explicitly asked to remember something he once made Atlas forget — these forgotten texts are
+     * no longer refused. What the forget took away stays gone; only the new sentence is learned. Joins the write that
+     * learns it, so a failed write keeps the refusal. Returns how many refusals were lifted.
+     */
+    @Transactional
+    public int liftVetoes(UUID userId, java.util.Collection<String> vetoKeys) {
+        if (!atlas.forgetCompleteActive() || vetoKeys.isEmpty()) {
+            return 0;
+        }
+        List<MemoryForgetVetoEntity> lifted = vetoRepository.findByCreatedByAndDomainAndVetoKeyInAndDeletedFalse(userId,
+                MemoryForgetVetoEntity.DOMAIN_FACT_TEXT, vetoKeys);
+        vetoRepository.deleteAll(lifted); // @SQLDelete → soft delete
+        vetoRepository.flush();
+        return lifted.size();
+    }
+
+    /**
+     * mezo-r36n9.485.24: earlier turns whose message or answer restates something forgotten ({@link RestatingTurns}) are
+     * forgotten like the turn a fact was learned from.
+     */
+    @Transactional
+    public void forgetRestatingTurns(UUID userId, List<UUID> userMessageIds) {
+        if (!atlas.forgetCompleteActive() || userMessageIds.isEmpty()) {
+            return;
+        }
+        ownerLock.lock(userId); // before the row locks: an extraction takes the two in this order
+        blockTurns(userId, userMessageIds);
+    }
+
+    /**
+     * mezo-r36n9.485.24: he took a person fact back on the person's page. As in the chat forget, the message it was
+     * captured from is hidden, the bell and its „Rólam is” copies lose the sentence and the day's summary is rewritten.
+     * The text is refused word for word only, WITHOUT a paraphrase vector: an undo often means „this is wrong”, a
+     * correction sits as close as a rewording, and the person guard would drop it silently (it has no „ask him”).
+     * Joins the undo's transaction. Off: the undo alone, as before.
+     */
+    @Transactional
+    public void forgetUndonePersonFact(UUID userId, UUID personFactId) {
+        var people = personFactService.getIfAvailable();
+        if (!atlas.forgetCompleteActive() || people == null) {
+            return;
+        }
+        var origin = people.ownedFact(userId, personFactId).orElse(null);
+        if (origin == null) {
+            return;
+        }
+        ownerLock.lock(userId);
+        List<String> texts = new java.util.ArrayList<>(List.of(origin.getFactText()));
+        factRepository.findByCreatedByAndSourcePersonFactIdInAndDeletedFalse(userId, List.of(personFactId))
+                .forEach(copy -> texts.add(copy.getFactText()));
+        forgetPersonFactTexts(userId, personFactId, origin.getFactText());
+        texts.forEach(text -> vetoFactText(userId, text));
+        announce(userId, blockOriginTurn(userId, origin), List.of()); // no text: no paraphrase vector, see above
     }
 
     private static boolean says(String key, String text) {

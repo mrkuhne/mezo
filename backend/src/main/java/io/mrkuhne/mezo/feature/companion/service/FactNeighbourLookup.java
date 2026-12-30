@@ -202,7 +202,7 @@ public class FactNeighbourLookup {
         return false;
     }
 
-    private static double dot(float[] a, float[] b) {
+    static double dot(float[] a, float[] b) {
         double sum = 0;
         for (int i = 0; i < Math.min(a.length, b.length); i++) {
             sum += (double) a[i] * b[i];

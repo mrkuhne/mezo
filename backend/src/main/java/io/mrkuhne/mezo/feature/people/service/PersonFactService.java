@@ -71,7 +71,12 @@ public class PersonFactService {
 
     /** Egy kinyert tény-javaslat, ahogy a companion-oldali írók átadják. */
     public record PersonFactCapture(UUID personId, String kind, String text, String confidence,
-                                    UUID replacesFactId) {
+                                    UUID replacesFactId, boolean remembered) {
+        /** Not asked for by name: a fact he took back stays taken back. */
+        public PersonFactCapture(UUID personId, String kind, String text, String confidence, UUID replacesFactId) {
+            this(personId, kind, text, confidence, replacesFactId, false);
+        }
+
         /** Every caller but the linked chat extractor: no named fact to retire. */
         public PersonFactCapture(UUID personId, String kind, String text, String confidence) {
             this(personId, kind, text, confidence, null);
@@ -122,9 +127,19 @@ public class PersonFactService {
             List<PersonFactEntity> existing = personFactRepository
                 .findByCreatedByAndPersonIdAndDeletedFalseOrderByCreatedAtDesc(userId, c.personId());
             String normalized = normalize(c.text());
-            boolean duplicate = existing.stream()
-                .anyMatch(f -> normalize(f.getFactText()).equals(normalized));
-            if (duplicate) {
+            List<PersonFactEntity> same = existing.stream()
+                .filter(f -> normalize(f.getFactText()).equals(normalized)).toList();
+            if (c.remembered() && !same.isEmpty() && same.stream().noneMatch(PersonFactEntity::isActive)) {
+                // mezo-r36n9.485.24: „jegyezd meg” — a fact he once took back counts again, now from this message
+                PersonFactEntity again = same.getFirst();
+                again.setActive(true);
+                again.setSourceRefKind(sourceRefKind);
+                again.setSourceRefId(sourceRefId);
+                saved.add(personFactRepository.saveAndFlush(again));
+                perPerson.merge(c.personId(), 1, Integer::sum);
+                continue;
+            }
+            if (!same.isEmpty()) {
                 continue; // aktív duplum VAGY visszavont vétó — egyik sem íródik újra
             }
             if (!linked && PersonFactEntity.VOLATILE_KINDS.contains(c.kind())) {
@@ -186,6 +201,14 @@ public class PersonFactService {
         fact.setActive(false);
         personFactRepository.save(fact);
         eventPublisher.publishEvent(new PersonFactUndoneEvent(userId, personId, factId));
+    }
+
+    /** {@link #undo} from the person's page: also announces it in this transaction, so the companion can forget where the
+     *  fact came from (mezo-r36n9.485.24). The companion's own forgets call {@link #undo} and do that themselves. */
+    @Transactional
+    public void undoByOwner(UUID userId, UUID personId, UUID factId) {
+        undo(userId, personId, factId);
+        eventPublisher.publishEvent(new PersonFactUndoneByOwnerEvent(userId, factId));
     }
 
     /** mezo-d6ivw.13 („Rólam is"): the user's own ACTIVE person fact by id alone — foreign,
