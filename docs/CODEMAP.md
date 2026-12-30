@@ -332,7 +332,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### chataction
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed)
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-30, mixed)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/chataction`
   - **sub-features:** `tools`
@@ -393,7 +393,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 ### companion
 
 *BE + API* · read next: [docs/features/character.md](features/character.md) (updated 2026-12-28, shipped) ·
-  [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
+  [docs/features/companion.md](features/companion.md) (updated 2026-12-30, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress) ·
   [docs/features/dayclose.md](features/dayclose.md) (updated 2026-12-27, done) ·
   [docs/features/journal.md](features/journal.md) (updated 2026-12-28, done) ·
@@ -597,37 +597,38 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 - **Contract** `api/feature/memory-retrieval/memory-retrieval.yml` — 2 operations
   - **endpoints:** GET /api/companion/memory/retrieval-feedback ·
     PUT /api/companion/memory/retrieval/{runId}/result/{resultId}/feedback
-- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 415 IT + 224 unit
+- **Tests** `backend/src/test/java/io/mrkuhne/mezo/feature/companion` — 419 IT + 224 unit
   - **ITs:** `AboutMeServiceIT`, `AiMessageJsonbRoundTripIT`, `AnchoredConversationIT`, `AnswerAttributionIT`,
     `AtlasAutoLearnIT`, `AtlasDecisionEngineIT`, `AtlasEndedFactLegacyIT`, `AtlasFactBookkeepingIT`,
     `AtlasMemoryGuardsIT`, `AtlasMemoryIsolationAllOnIT`, `AtlasMemoryIsolationIT`, `AtlasMemoryLiveEvalIT`,
-    `AtlasMemoryScenarioContextBudgetEvalIT`, `AtlasMemoryScenarioCurrentRuleEvalIT`,
-    `AtlasMemoryScenarioDecisionEvalIT`, `AtlasMemoryScenarioEvalIT`, `AtlasMemoryScenarioFastRecallEvalIT`,
-    `AtlasMemoryScenarioForgetEvalIT`, `AtlasMemoryScenarioPhaseFourEvalIT`, `AtlasMemoryScenarioPhaseOneEvalIT`,
-    `AtlasMemoryScenarioPhaseThreeEvalIT`, `AtlasMemoryScenarioPhaseTwoEvalIT`, `AtlasMemoryScenarioQueryIntentEvalIT`,
-    `AtlasMemoryScenarioRealVectorsEvalIT`, `AtlasMemoryScenarioRealVectorsTunedEvalIT`,
-    `AtlasMemoryScenarioSensitivityGateEvalIT`, `AtlasMemoryScenarioSingleStoreEvalIT`,
-    `AtlasMemoryScenarioStructuredEvalIT`, `AtlasMemoryScenarioSynthesisEvalIT`, `AtlasMemoryScenarioTrustEvalIT`,
-    `AtlasMemoryScenarioUserModelEvalIT`, `AtlasRememberOutcomeIT`, `AtlasStructuredExtractionIT`,
-    `AtlasSupersedeOnCorrectionIT`, `AtlasToolFenceIT`, `AtlasToolParityIT`, `AtlasVectorRecorderIT`,
-    `AtlasVetoTuningIT`, `BackgroundSynthesisIT`, `BackgroundSynthesisOffIT`, `BoopChannelChatIT`, `BoopChatFilesIT`,
-    `BoopChatPhotosIT`, `BoopChatSearchIT`, `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`,
-    `CapacityToolsIT`, `ChatActionEvalIT`, `ChatAmbientRecallPolicyIT`, `ChatExtractionFlowIT`,
-    `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`, `ChatForgetServiceIT`, `ChatForgetTurnIT`,
-    `ChatMemoryBlocksAtlasIT`, `ChatMemoryBlocksFailOpenIT`, `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`,
-    `ChatMentionListenerIT`, `ChatModelQualifierIT`, `ChatNotForgottenIT`, `ChatReflectionBlockIT`,
-    `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`, `ChatServiceAmbientRecallIT`, `ChatServiceGearIT`, `ChatServiceIT`,
-    `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`, `ChatSmartModelIT`, `ChatStreamAdvisorIT`,
-    `ChatStreamBudgetIT`, `ChatStreamPipelineIT`, `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`,
-    `ChatStreamServiceIT`, `CheckInNeedSourcesIT`, `ClaudeProviderWiringIT`, `ClaudeWordingIT`,
-    `CompanionAboutMeApiIT`, `CompanionAdvisorChainIT`, `CompanionAdvisorsSwitchOffIT`, `CompanionApiIT`,
-    `CompanionApiSwitchOffIT`, `CompanionEffectsControllerIT`, `CompanionEffectsHubApiIT`, `CompanionFactApiIT`,
-    `CompanionFactCandidateApiIT`, `CompanionFactProvenanceApiIT`, `CompanionFeedbackApiIT`,
-    `CompanionFeedbackSwitchOffIT`, `CompanionFlagLogPersistenceIT`, `CompanionFlagTraceApiIT`,
-    `CompanionFlagTracePersistenceIT`, `CompanionFlagTraceReadQueriesIT`, `CompanionForgetApiIT`, `CompanionLlmFakeIT`,
-    `CompanionMemoryLlmUsageApiIT`, `CompanionMemoryLlmUsageDisabledIT`, `CompanionMemoryOverviewApiIT`,
-    `CompanionMemorySimilarDaysApiIT`, `CompanionMemorySummaryApiIT`, `CompanionMemorySwitchOffIT`,
-    `CompanionObservationApiIT`, `CompanionPatternApiIT`, `CompanionPatternMonitorApiIT`,
+    `AtlasMemoryScenarioBoundedSearchEvalIT`, `AtlasMemoryScenarioContextBudgetEvalIT`,
+    `AtlasMemoryScenarioCurrentRuleEvalIT`, `AtlasMemoryScenarioDecisionEvalIT`, `AtlasMemoryScenarioEvalIT`,
+    `AtlasMemoryScenarioFastRecallEvalIT`, `AtlasMemoryScenarioForgetEvalIT`, `AtlasMemoryScenarioPhaseFourEvalIT`,
+    `AtlasMemoryScenarioPhaseOneEvalIT`, `AtlasMemoryScenarioPhaseThreeEvalIT`, `AtlasMemoryScenarioPhaseTwoEvalIT`,
+    `AtlasMemoryScenarioQueryIntentEvalIT`, `AtlasMemoryScenarioRealVectorsEvalIT`,
+    `AtlasMemoryScenarioRealVectorsTunedEvalIT`, `AtlasMemoryScenarioSensitivityGateEvalIT`,
+    `AtlasMemoryScenarioSingleStoreEvalIT`, `AtlasMemoryScenarioStructuredEvalIT`,
+    `AtlasMemoryScenarioSynthesisEvalIT`, `AtlasMemoryScenarioTrustEvalIT`, `AtlasMemoryScenarioUserModelEvalIT`,
+    `AtlasRememberOutcomeIT`, `AtlasStructuredExtractionIT`, `AtlasSupersedeOnCorrectionIT`, `AtlasToolFenceIT`,
+    `AtlasToolParityIT`, `AtlasVectorRecorderIT`, `AtlasVetoTuningIT`, `BackgroundSynthesisIT`,
+    `BackgroundSynthesisOffIT`, `BoopChannelChatIT`, `BoopChatFilesIT`, `BoopChatPhotosIT`, `BoopChatSearchIT`,
+    `BoopChatSlice1IT`, `BoopDayContextIT`, `BoopFollowUpsAfterCommitIT`, `BoundedWordSearchDeterministicEvalIT`,
+    `BoundedWordSearchHybridMemoryRetrieverIT`, `BoundedWordSearchIT`, `CapacityToolsIT`, `ChatActionEvalIT`,
+    `ChatAmbientRecallPolicyIT`, `ChatExtractionFlowIT`, `ChatExtractionSwitchOffIT`, `ChatForgetRecallIT`,
+    `ChatForgetServiceIT`, `ChatForgetTurnIT`, `ChatMemoryBlocksAtlasIT`, `ChatMemoryBlocksFailOpenIT`,
+    `ChatMemoryBlocksIT`, `ChatMemoryRolloutIT`, `ChatMentionListenerIT`, `ChatModelQualifierIT`, `ChatNotForgottenIT`,
+    `ChatReflectionBlockIT`, `ChatSeedReplyFailureIT`, `ChatSeedReplyIT`, `ChatServiceAmbientRecallIT`,
+    `ChatServiceGearIT`, `ChatServiceIT`, `ChatServicePipelineIT`, `ChatServicePipelineSwitchOffIT`,
+    `ChatSmartModelIT`, `ChatStreamAdvisorIT`, `ChatStreamBudgetIT`, `ChatStreamPipelineIT`,
+    `ChatStreamPipelineSwitchOffIT`, `ChatStreamServiceGearIT`, `ChatStreamServiceIT`, `CheckInNeedSourcesIT`,
+    `ClaudeProviderWiringIT`, `ClaudeWordingIT`, `CompanionAboutMeApiIT`, `CompanionAdvisorChainIT`,
+    `CompanionAdvisorsSwitchOffIT`, `CompanionApiIT`, `CompanionApiSwitchOffIT`, `CompanionEffectsControllerIT`,
+    `CompanionEffectsHubApiIT`, `CompanionFactApiIT`, `CompanionFactCandidateApiIT`, `CompanionFactProvenanceApiIT`,
+    `CompanionFeedbackApiIT`, `CompanionFeedbackSwitchOffIT`, `CompanionFlagLogPersistenceIT`,
+    `CompanionFlagTraceApiIT`, `CompanionFlagTracePersistenceIT`, `CompanionFlagTraceReadQueriesIT`,
+    `CompanionForgetApiIT`, `CompanionLlmFakeIT`, `CompanionMemoryLlmUsageApiIT`, `CompanionMemoryLlmUsageDisabledIT`,
+    `CompanionMemoryOverviewApiIT`, `CompanionMemorySimilarDaysApiIT`, `CompanionMemorySummaryApiIT`,
+    `CompanionMemorySwitchOffIT`, `CompanionObservationApiIT`, `CompanionPatternApiIT`, `CompanionPatternMonitorApiIT`,
     `CompanionPatternMonitorSwitchOffIT`, `CompanionPatternPairDetailApiIT`, `CompanionPeriodSummaryApiIT`,
     `CompanionPreferencesApiIT`, `CompanionPropertiesIT`, `CompanionRealWiringIT`, `CompanionStreamApiIT`,
     `CompanionSwitchOffIT`, `CompanionToolRegistryIT`, `CompanionToolsRenderIT`, `CompanionTranscribeApiIT`,
@@ -975,7 +976,7 @@ Two spaces: the backend package and its contract fragment(s), both domain-shaped
 
 ### llmlog
 
-*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-28, mixed) ·
+*BE + API* · read next: [docs/features/companion.md](features/companion.md) (updated 2026-12-30, mixed) ·
   [docs/features/credit.md](features/credit.md) (updated 2026-12-27, in-progress)
 
 - **Backend** `backend/src/main/java/io/mrkuhne/mezo/feature/llmlog`

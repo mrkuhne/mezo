@@ -99,9 +99,17 @@ class BoundedWordSearchIT extends AbstractIntegrationTest {
                 "Boglárka és a kerámia után vacsora a tengernél", AS_OF.minusDays(300)).getId();
 
         String query = "kerámia Boglárka vacsora";
-        assertThat(before.search(owner, query, AS_OF, null, 500, null)).hasSize(LexicalMemoryQuery.SCORED_ROWS * 2 + 1);
-        assertThat(bounded.search(owner, query, AS_OF, null, 500, null)).hasSize(LexicalMemoryQuery.SCORED_ROWS)
-                .first().extracting(LexicalMemoryQuery.Hit::itemId).isEqualTo(best);
+        // words with an ending only: second by score, but after every exact match, so the bound leaves it out
+        UUID pastTheBound = memories.item(owner, "gratitude", UUID.randomUUID(), "kerámiával Boglárkával vacsoránál", AS_OF)
+                .getId();
+        int bound = LexicalMemoryQuery.SCORED_ROWS;
+
+        assertThat(ids(before.search(owner, query, AS_OF, null, bound, null))).hasSize(bound).startsWith(best, pastTheBound);
+        assertThat(ids(bounded.search(owner, query, AS_OF, null, bound, null))).hasSize(bound).startsWith(best)
+                .doesNotContain(pastTheBound);
+        // a caller that wants more than the bound gets as many as before
+        assertThat(bounded.search(owner, query, AS_OF, null, 500, null)).hasSize(bound * 2 + 2)
+                .containsExactlyElementsOf(before.search(owner, query, AS_OF, null, 500, null));
     }
 
     @Test
