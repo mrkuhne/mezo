@@ -116,8 +116,8 @@ struct PMealDoorRow: View {
                 Button(action: door.action) {
                     HStack(spacing: 12) {
                         PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
-                            .frame(width: 46, height: 46).background(Circle().fill(PCHue.food.soft))
-                        Text(door.title).font(PCFont.tile).foregroundStyle(PC.ink)
+                            .frame(width: 42, height: 42)
+                        Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink)
                             .lineLimit(1).minimumScaleFactor(0.75)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -255,7 +255,7 @@ struct PMealFoodCard<Lead: View>: View {
 
     private var plus: some View {
         Image(systemName: "plus").font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(PC.actionText)
-            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft))
+            .frame(width: 40, height: 40)
             .accessibilityHidden(true)
     }
 }
@@ -269,7 +269,7 @@ struct PMealGroupArt: View {
 
     var body: some View {
         Image(Self.picture(category)).resizable().scaledToFit().padding(size * 0.14)
-            .frame(width: size, height: size).background(Circle().fill(PCHue.food.soft))
+            .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 }

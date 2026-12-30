@@ -11,8 +11,7 @@ extension MezoLibrarySheet {
         PCSheetPage("Sablonok és korábbiak", onClose: { dismiss() }) {
             if !groups.upcoming.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Tervezett")
-                    PCTray {
+                    PCCalmCard("Tervezett", icon: "calendar", hue: .load) {
                         ForEach(Array(groups.upcoming.enumerated()), id: \.element.id) { i, p in
                             if i > 0 { PCRule() }
                             PMcRow(symbol: "calendar", title: p.title, line: plannedLine(p), opens: true) { onOpen(p) }

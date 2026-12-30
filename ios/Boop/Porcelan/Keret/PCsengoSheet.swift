@@ -38,8 +38,7 @@ struct PCsengoSheet: View {
                 }
             }
             if !model.earlier.isEmpty {
-                PCGroupHead("Korábban").padding(.top, 6)
-                PCTray {
+                PCCalmCard("Korábban", icon: "clock.fill", hue: .sky) {
                     ForEach(Array(model.earlier.enumerated()), id: \.element.id) { i, n in
                         if i > 0 { PCRule(inset: 66) }
                         Button { onGo(n.screen) } label: {

@@ -59,11 +59,11 @@ struct KajaFocusTests {
     }
 
     @Test func theFootSaysWhatTheCardDoesNotShow() {
-        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 6, total: 6).foot == "Mind a 6 cél rendben")
-        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 0, fine: 5, total: 6).foot == "A többi 5 cél rendben")
-        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 2, fine: 3, total: 6).foot == "Még 2 cél figyelmet kér · 3 rendben")
-        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 0, fine: 0, total: 1).foot == nil)
-        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 0, total: 0).foot == "Ehhez a naphoz még nincs adat")
+        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 6, total: 6).state == "Mind a 6 cél rendben")
+        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 0, fine: 5, total: 6).state == "1 figyelmet kér, 5 rendben")
+        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 2, fine: 3, total: 6).state == "3 figyelmet kér, 3 rendben")
+        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 0, fine: 0, total: 1).state == "1 figyelmet kér")
+        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 0, total: 0).state == "Ehhez a naphoz még nincs adat")
     }
 
     @Test func aLimitExactlyAtItsGoalIsFine() {
@@ -91,8 +91,8 @@ struct KajaFocusTests {
         #expect(KajaFocus.article(10) == "a")
         #expect(KajaFocus.article(15) == "a")
         #expect(KajaFocus.article(50) == "az")
-        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 5, total: 5).foot == "Mind az 5 cél rendben")
-        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 2, fine: 0, total: 3).foot == "Még 2 cél figyelmet kér")
+        #expect(KajaFocus.Goals(shown: [], hidden: 0, fine: 5, total: 5).state == "Mind az 5 cél rendben")
+        #expect(KajaFocus.Goals(shown: [goal("a", 1, of: 9)], hidden: 2, fine: 0, total: 3).state == "3 figyelmet kér")
     }
 
     // MARK: the meal shelf

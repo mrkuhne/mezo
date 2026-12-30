@@ -99,8 +99,7 @@ struct PSulyCurveSheet: View {
         let course = SulyCourse(trajectory: s.season?.head.trajectory)
         let first = PSulyWeekBuild.add(-7 * steps.count, to: today, calendar: calendar)
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Hétről hétre", line: "mennyit változott a trended egy hét alatt")
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard("Hétről hétre", icon: "chart.bar.fill", hue: .recovery, status: "mennyit változott a trended egy hét alatt", quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     PSulyWeekSteps(steps: steps, plan: plan, cut: course != .bulk, hue: hue).frame(height: 170).pChartTextCap()
                     HStack { Text(sulyShortDate(first)); Spacer(); Text("ez a hét") }
@@ -118,15 +117,9 @@ struct PSulyCurveSheet: View {
     @ViewBuilder private var rutin: some View {
         if let season = s.season, let c = sulyCurve(season, trend: s.trend) {
             VStack(alignment: .leading, spacing: PC.gap) {
-                HStack(alignment: .center, spacing: 8) {
-                    PCGroupHead("A Rutin útja", line: sulyCurveTrailing(season))
-                    if let openEvad, !HiddenAreas.isHidden(HiddenArea.evad) {
-                        Spacer(minLength: 4)
-                        PCRoundButton("arrow.right", label: "A Rutin megnyitása, ott állítod a célt", size: 36, action: openEvad)
-                    }
-                }
-                PCWell(padding: 16, radius: PC.tileRadius) {
+                PCCalmCard("A Rutin útja", icon: "flag.fill", hue: hue, status: sulyCurveTrailing(season), quiet: true, pressed: true, inset: true) {
                     VStack(alignment: .leading, spacing: 16) {
+                        VStack(alignment: .leading, spacing: 16) {
                         PCPlanCurve(values: c.values, labels: c.labels, hue: hue, target: c.target, now: c.now, planAfterNow: true)
                             .frame(height: 170).pChartTextCap()
                         if let plan = season.weight.kgPerWeek {
@@ -143,12 +136,17 @@ struct PSulyCurveSheet: View {
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }
                         }
-                    }
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("A Rutin \(season.head.weeks) hete: \(c.values.first.map(sulyKg) ?? "") kilóról indult, most "
+                        }
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("A Rutin \(season.head.weeks) hete: \(c.values.first.map(sulyKg) ?? "") kilóról indult, most "
                                     + (c.values.indices.contains(c.now) ? sulyKg(c.values[c.now]) : "–")
                                     + ", a terv vége \(c.values.last.map(sulyKg) ?? "")")
+                        if let openEvad, !HiddenAreas.isHidden(HiddenArea.evad) {
+                            PCQuietButton(title: "A Rutin megnyitása", chevron: true, action: openEvad)
+                                .accessibilityHint("Ott állítod a célt")
+                        }
+                    }
+                }
             }
         }
     }
@@ -289,8 +287,8 @@ struct PSulyBodySheet: View {
             let d = z.value - a.value
             let good = abs(d) < 0.05 ? nil : (d < 0) == goodDown
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead(label, line: "90 nap · \(samples.count) mérés")
-                PCWell(padding: 18, radius: PC.tileRadius) {
+                PCCalmCard(label, icon: goodDown ? "drop.fill" : "figure.stand", hue: hue, status: "90 nap · \(samples.count) mérés", quiet: true,
+                           pressed: true, inset: true) {
                     // at the accessibility sizes then, the change and now stand under each other
                     let big = dynamicType.isAccessibilitySize
                     let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))

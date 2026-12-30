@@ -285,12 +285,9 @@ struct PNaploAverageCarousel: View {
         let h = hue(item)
         return PCTile(padding: 16, tint: h) {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    PCSymbol(Self.symbols[item.id] ?? "circle.fill")
-                        .font(.system(size: 20, weight: .semibold, design: .rounded)).foregroundStyle(h.text)
-                        .frame(width: 36, height: 36).background(PCSeatDisc(fill: h.soft, size: 36))
-                    Text(item.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
+                let row = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 10))
+                row {
+                    PCCardHead(fallback: Self.symbols[item.id] ?? "circle.fill", hue: h, name: item.title, oneLine: true, end: .none)
                     Text(item.day.map(naploOneDecimal) ?? "–").font(PCFont.number(32, .semibold, relativeTo: .title))
                         .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
                     if let t = trend(item) {
@@ -518,7 +515,7 @@ struct PNaploJournalWell: View {
 
 // MARK: - „A heted" door
 
-/// The weekly page's door, every day: a raised tile with its progress dial.
+/// The weekly page's door, every day: the shared head, how far the week's closing is as its state.
 struct PNaploHetedDoor: View {
     let store: AHetedStore
     let onOpen: () -> Void
@@ -529,17 +526,14 @@ struct PNaploHetedDoor: View {
         let steps = store.steps(hasHeti: hasHeti)
         let done = store.done(hasHeti: hasHeti)
         let line = store.current?.memoir?.title ?? (store.isDone ? "Lezártad a hetet" : "A múlt heted egy helyen")
+        let state = steps == 0 ? nil : store.isDone ? "Lezárva" : "\(done) / \(steps) lépés kész"
         Button(action: onOpen) {
-            PCTile(padding: 0, tint: .sky) {   // row 5: A heted wears Napló blue
-                PNaploRow(symbol: "book.pages.fill", hue: PAHeted.hue, title: "A heted · " + store.range, value: nil, opens: true) {
-                    if steps > 0 {
-                        PCDial(value: Double(store.isDone ? steps : done), max: Double(steps), hue: PAHeted.hue, size: 44,
-                               valueText: store.isDone ? "kész" : "\(done)/\(steps)", parts: steps, accessibilityName: "A heted")
-                    }
-                }
+            PCTile(padding: PCCalm.padding, tint: .sky) {   // row 5: A heted wears Napló blue
+                PCCardHead(fallback: "book.pages.fill", hue: PAHeted.hue, name: "A heted · " + store.range,
+                           status: state)
             }
         }
-        .accessibilityLabel("A heted, \(store.range). \(line)")
+        .accessibilityLabel(["A heted, \(store.range)", store.isDone ? nil : state, line].compactMap { $0 }.joined(separator: ". "))
         .buttonStyle(PCPress())
         .accessibilityHint("Megnyitja a heted")
     }

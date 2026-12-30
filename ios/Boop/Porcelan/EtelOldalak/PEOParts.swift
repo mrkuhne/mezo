@@ -304,8 +304,7 @@ struct PEODoor: View {
                     Spacer(minLength: 0)
                     // the largest text sizes: no arrow, the words need the width (the tile opens)
                     if !typeSize.isAccessibilitySize {
-                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                            .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                        PCQuietChevron()
                     }
                 }
             }

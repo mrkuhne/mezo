@@ -299,8 +299,7 @@ struct PSzokasokPage: View {
 
     private var reminders: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Emlékeztetők")
-            PCTray {
+            PCCalmCard("Emlékeztetők", icon: "bell.fill", hue: .food) {
                 reminderRow(evening: false)
                 PCRule(inset: 66)
                 reminderRow(evening: true)

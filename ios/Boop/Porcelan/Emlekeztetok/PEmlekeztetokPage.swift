@@ -54,8 +54,8 @@ struct PEmlekeztetokPage: View {
                 PCAtlasNote(text: PEml.removedNotice(gone))
             }
             if !sections.today.isEmpty { todayTray(sections, today: today, store: store) }
-            if !sections.repeating.isEmpty { list("Ismétlődő", sections.repeating, today: today, store: store) }
-            if !sections.once.isEmpty { list("Egyszeri", sections.once, today: today, store: store) }
+            if !sections.repeating.isEmpty { list("Ismétlődő", icon: "bell.fill", sections.repeating, today: today, store: store) }
+            if !sections.once.isEmpty { list("Egyszeri", icon: "clock.fill", sections.once, today: today, store: store) }
             doors
         }
         .pcHaptic(.success, trigger: ticked)
@@ -134,8 +134,7 @@ struct PEmlekeztetokPage: View {
 
     private func todayTray(_ s: ReminderSections, today: String, store: ReminderStore) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Ma")
-            PCTray {
+            PCCalmCard("Ma", icon: "calendar", hue: .sky) {
                 ForEach(Array(s.today.enumerated()), id: \.element.id) { i, row in
                     if i > 0 { PCRule(inset: 68) }
                     PEmlTodayRow(row: row, today: today, arm: reminderArmState(row.reminder), onTick: {
@@ -160,10 +159,9 @@ struct PEmlekeztetokPage: View {
 
     // MARK: The lists
 
-    private func list(_ title: String, _ reminders: [Reminder], today: String, store: ReminderStore) -> some View {
+    private func list(_ title: String, icon: String, _ reminders: [Reminder], today: String, store: ReminderStore) -> some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(title)
-            PCTray {
+            PCCalmCard(title, icon: icon, hue: .sky) {
                 ForEach(Array(reminders.enumerated()), id: \.element.id) { i, r in
                     if i > 0 { PCRule(inset: 16) }
                     PEmlListRow(reminder: r, today: today, arm: reminderArmState(r), onOpen: { edit(r) },

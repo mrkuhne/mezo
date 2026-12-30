@@ -143,8 +143,7 @@ struct PTudasPauseSheet: View {
         PCSheetPage("Most ne tanulj", scene: "piheno", closeLabel: "Mégse", onClose: { dismiss() }) {
             PCAtlasNote(text: LearningPauseState.promise)
             VStack(alignment: .leading, spacing: PC.gap) {
-                PCGroupHead("Meddig?")
-                PCTray {
+                PCCalmCard("Meddig?", icon: "clock.fill", hue: .recovery) {
                     ForEach(Array(LearningPauseDuration.allCases.enumerated()), id: \.element.id) { i, d in
                         if i > 0 { PCRule() }
                         Button {

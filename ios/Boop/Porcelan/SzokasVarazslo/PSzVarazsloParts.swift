@@ -134,7 +134,7 @@ struct PSzIdeaTile: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 40)   // smaller: the clay lungs fall back to the drawn ones
+                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 40, disc: true)   // smaller: the clay lungs fall back to the drawn ones
                 Text(title).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 0)
@@ -210,7 +210,7 @@ struct PSzMetricChip: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 28)
+                PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 28, disc: true)
                 Text(name).font(PCFont.footnote.weight(.semibold)).foregroundStyle(PC.ink).lineLimit(2).minimumScaleFactor(0.85)
                 Spacer(minLength: 0)
             }

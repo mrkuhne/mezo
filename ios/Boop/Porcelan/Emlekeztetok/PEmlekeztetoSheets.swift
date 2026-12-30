@@ -168,9 +168,9 @@ struct PMaEmlekeztetokCard: View {
             PCTile(padding: 0) {
                 VStack(alignment: .leading, spacing: 0) {
                     Button(action: onOpen) {
-                        PMaHead(icon: "pc-ico-bell", fallback: "bell.fill", hue: PEml.lead ?? .recovery, name: "Emlékeztetők",
+                        PCCardHead(icon: "pc-ico-bell", fallback: "bell.fill", hue: PEml.lead ?? .recovery, name: "Emlékeztetők",
                                 status: left == 0 ? "Mind kész" : "\(left) vár még ma")
-                        .padding(.horizontal, PMaTiszta.rowInset).padding(.top, PMaTiszta.padding).padding(.bottom, 6)
+                        .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 6)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(PCPress())
@@ -187,9 +187,9 @@ struct PMaEmlekeztetokCard: View {
                     if rest > 0 {
                         Button(action: onOpen) {
                             // the rows past the third may be done ones: "még N" would read as N left to do
-                            HStack(spacing: 8) { Text(PEml.allToday(sections.today.count)).font(PCFont.body); PMaChevron() }.foregroundStyle(PC.ink2)
+                            HStack(spacing: 8) { Text(PEml.allToday(sections.today.count)).font(PCFont.body); PCQuietChevron() }.foregroundStyle(PC.ink2)
                                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                                .padding(.horizontal, PMaTiszta.rowInset)
+                                .padding(.horizontal, PCCalm.rowInset)
                                 .contentShape(Rectangle())
                         }
                         .buttonStyle(PCPress())

@@ -15,10 +15,10 @@ private struct PMaWeekFace<Trailing: View>: View {
     private static var title: String { "Nézd át a múlt heted" }
 
     var body: some View {
-        PCTile(padding: PMaTiszta.padding, tint: .sky) {
+        PCTile(padding: PCCalm.padding, tint: .sky) {
             HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
-                    PMaHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
+                    PCCardHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())

@@ -107,8 +107,7 @@ struct PRecordsFace: View {
     private var days: some View {
         let scale = model.scale
         return VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("A hét napjai")
-            PCTray {
+            PCCalmCard("A hét napjai", icon: "calendar", hue: .load) {
                 VStack(alignment: .leading, spacing: 14) {
                     ForEach(model.days) { row in
                         dayRow(row, at: scale.flatMap { s in row.best?.weightKg.map { ($0 - s.low) / max(s.high - s.low, 0.001) } })
@@ -182,8 +181,7 @@ struct PRecordsFace: View {
 
     private func totalsGroup(@ViewBuilder _ rows: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Összesen")
-            PCTray { rows() }
+            PCCalmCard("Összesen", icon: "trophy.fill", hue: .load) { rows() }
         }
     }
 

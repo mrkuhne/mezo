@@ -197,8 +197,7 @@ struct PFinderDetail: View {
 
     private var muscles: some View {
         VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Megdolgozott izmok")
-            PCTray {
+            PCCalmCard("Megdolgozott izmok", icon: "figure.stand", hue: .load) {
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .center, spacing: 14) { bodyMap.frame(width: 120, height: 140); muscleList; Spacer(minLength: 0) }
                     VStack(alignment: .leading, spacing: 12) { bodyMap.frame(height: 160).frame(maxWidth: .infinity); muscleList }

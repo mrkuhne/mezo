@@ -175,8 +175,8 @@ private struct PTudasShelfPage: View {
             }
         }
         ForEach(page.topics) { t in
-            group(t.name, line: "\(t.count) dolog") {
-                PCTray {
+            PCCalmCard(t.name, icon: "book.pages.fill", hue: PTudasLook.topicHue(t.key), status: "\(t.count) dolog") {
+                Group {
                     ForEach(Array(t.groups.enumerated()), id: \.element.id) { i, g in
                         if i > 0 { PCRule(inset: 66) }
                         Button { openDeck(.init(groupID: g.id, startFactID: nil)) } label: {
@@ -209,8 +209,8 @@ private struct PTudasShelfPage: View {
             }
         }
         if !page.people.isEmpty {
-            group("Akikről meséltél", line: "\(page.people.count) ember") {
-                PCTray {
+            PCCalmCard("Akikről meséltél", icon: "person.fill", hue: .recovery, status: "\(page.people.count) ember") {
+                Group {
                     ForEach(Array(page.people.enumerated()), id: \.element.id) { i, p in
                         if i > 0 { PCRule(inset: 66) }
                         Button { openDeck(.init(groupID: p.group.id, startFactID: nil)) } label: {

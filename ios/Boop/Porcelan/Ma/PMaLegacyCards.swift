@@ -53,9 +53,9 @@ struct PMaRutinCard: View {
 
     var body: some View {
         Button(action: tap) {
-            PCTile(padding: PMaTiszta.padding, tint: .recovery) {
+            PCTile(padding: PCCalm.padding, tint: .recovery) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: title, status: status)
+                    PCCardHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: title, status: status)
                     if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
                         HStack(spacing: 12) {
                             if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
@@ -100,9 +100,9 @@ struct PMaRutinScene: View {
             "\(p.block.gymDays.count) edzés a héten",
         ].compactMap { $0 }.joined(separator: ". ")
         Button(action: tap) {
-            PCTile(padding: PMaTiszta.padding) {
+            PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: h.title, status: "\(h.week). hét")
+                    PCCardHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: h.title, status: "\(h.week). hét")
                     weeks(h.week, h.weeks)
                 }
             }
@@ -167,9 +167,9 @@ struct PMaSzakertokCard: View {
 
     var body: some View {
         Button(action: onOpenPage) {
-            PCTile(padding: PMaTiszta.padding) {
+            PCTile(padding: PCCalm.padding) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PMaHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, name: "Szakértők", status: line)
+                    PCCardHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, name: "Szakértők", status: line)
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                 }
             }

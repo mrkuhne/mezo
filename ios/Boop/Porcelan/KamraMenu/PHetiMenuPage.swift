@@ -262,7 +262,7 @@ struct PKMMealCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if action != nil {
                     Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(PC.actionText)
-                        .frame(width: 40, height: 40).background(Circle().fill(PC.actionSoft)).accessibilityHidden(true)
+                        .frame(width: 40, height: 40).accessibilityHidden(true)
                 }
             }
             .padding(14)

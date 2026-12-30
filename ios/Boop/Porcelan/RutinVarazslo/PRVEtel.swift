@@ -152,7 +152,7 @@ struct PRVArany: View {
             Button { if !on { d.macroStyle = s.key } } label: {
                 VStack(alignment: .leading, spacing: 12) {
                     HStack(spacing: 14) {
-                        PCGlyphSeat(Self.symbols[s.key] ?? "fork.knife", hue: on ? .action : .neutral, size: 42)
+                        PCGlyphSeat(Self.symbols[s.key] ?? "fork.knife", hue: on ? .action : .neutral, size: 42, disc: true)
                         VStack(alignment: .leading, spacing: 2) {
                             ViewThatFits(in: .horizontal) {
                                 HStack(spacing: 8) { title(s.name); if rec { PCStatusPill("ajánlott") } }

@@ -54,16 +54,15 @@ extension GymSheet {
     }
 
     private var pMissing: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead("Ami konkrétan hiányzik")
+        PCCalmCard("Ami konkrétan hiányzik", icon: "dumbbell.fill", hue: .load, pressed: gone.isEmpty, inset: gone.isEmpty) {
             if gone.isEmpty {
-                PCWell {
+                Group {
                     Text("Még semmi. Ha egy gép nincs meg nálatok, cserénél az „ehhez nincs eszközöm” gombbal jelezheted, és ide kerül.")
                         .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                PCTray {
+                Group {
                     VStack(spacing: 0) {
                         ForEach(Array(gone.enumerated()), id: \.element.id) { i, e in
                             if i > 0 { PCRule() }

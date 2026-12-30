@@ -64,8 +64,7 @@ struct PBevasarlasPage: View {
             let gone = evadChangedItems(l).filter(\.removed)
             if !gone.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead("Már nem kell")
-                    PCWell(padding: 0) {
+                    PCCalmCard("Már nem kell", icon: "basket.fill", hue: .food, pressed: true) {
                         VStack(spacing: 0) {
                             ForEach(Array(gone.enumerated()), id: \.element.id) { k, i in
                                 if k > 0 { PCRule(inset: 16) }
@@ -80,8 +79,7 @@ struct PBevasarlasPage: View {
             }
             ForEach(evadShelfGroups(l), id: \.key) { g in
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead(g.title)
-                    PCTray {
+                    PCCalmCard(g.title, icon: "basket.fill", hue: .food) {
                         ForEach(Array(g.items.enumerated()), id: \.element.id) { k, item in
                             if k > 0 { PCRule(inset: 58) }
                             row(item, menu)
@@ -266,8 +264,7 @@ struct PKMPastListPage: View {
         PEtelBackPage(title: evadWeekRange(list.weekStart), onClose: close) {
             ForEach(evadShelfGroups(list), id: \.key) { g in
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead(g.title)
-                    PCWell(padding: 0) {
+                    PCCalmCard(g.title, icon: "basket.fill", hue: .food, pressed: true) {
                         VStack(spacing: 0) {
                             ForEach(Array(g.items.enumerated()), id: \.element.id) { k, i in
                                 if k > 0 { PCRule(inset: 58) }

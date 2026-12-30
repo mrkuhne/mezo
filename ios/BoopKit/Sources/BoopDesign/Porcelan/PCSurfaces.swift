@@ -316,20 +316,23 @@ public struct PCChip: View {
 
 // MARK: - Small pieces
 
-/// A round seat for a glyph: the icon family is SF Symbols, rounded and semibold, always in a seat like this, with the
-/// fine bevelled edge of `PCSeatDisc`.
+/// A place for an icon in front of a row or a card's words. The icon stands bare (owner, 2026-12-30: „a szürke kör nem
+/// kell köré"); `disc` keeps the round seat with the bevelled edge of `PCSeatDisc` where the seat itself shows a state
+/// (picked or not, done or not).
 public struct PCGlyphSeat: View {
     let symbol: String
     var hue: PCHue
     var size: CGFloat
-    public init(_ symbol: String, hue: PCHue = .neutral, size: CGFloat = 40) {
-        self.symbol = symbol; self.hue = hue; self.size = size
+    var disc: Bool
+    public init(_ symbol: String, hue: PCHue = .neutral, size: CGFloat = 40, disc: Bool = false) {
+        self.symbol = symbol; self.hue = hue; self.size = size; self.disc = disc
     }
     public var body: some View {
-        PCSymbol(symbol, size: size * 0.42)
+        // bare, even a small seat keeps the clay picture (under 15 pt it would fall back to the drawn glyph)
+        PCSymbol(symbol, size: disc ? size * 0.42 : max(size * 0.42, 15))
             .foregroundStyle(hue.text)
             .frame(width: size, height: size)
-            .background(PCSeatDisc(fill: hue.soft, size: size))
+            .background { if disc { PCSeatDisc(fill: hue.soft, size: size) } }
             .accessibilityHidden(true)
     }
 }
@@ -449,8 +452,7 @@ public struct PCAtlasNote: View {
                     .lineSpacing(2)
                 if let door, onOpen != nil, let doorSymbol {
                     PCSymbol(doorSymbol).font(.subheadline.weight(.semibold)).foregroundStyle(PC.actionText)
-                        .frame(width: 38, height: 38).background(PCSeatDisc(fill: PC.actionSoft, size: 38))
-                        .padding(.top, 4)
+                        .frame(minWidth: 38, minHeight: 38, alignment: .leading)
                         .accessibilityLabel(door)
                 } else if let door, onOpen != nil {
                     HStack(spacing: 3) {

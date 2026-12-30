@@ -71,15 +71,14 @@ struct PEtelPage: View {
     /// The day's score, its quality and its glucose effect in one row; each opens its own page with the why.
     private var readings: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            PCTile(padding: 12) { HStack(alignment: .top, spacing: 4) {
                 reading("Napi pontszám", value: model.locked ? nil : model.score.map(Double.init), hue: .food,
                         spoken: model.score.map { "\($0) pont, \(model.dayWord ?? ""). \(model.summary)" }, .score)
                 reading("Minőség", value: model.locked || model.qualityWord == nil ? nil : (model.qualityFraction * 100).rounded(),
                         unit: "%", hue: .recovery, spoken: model.qualityWord.map { "\(Int((model.qualityFraction * 100).rounded())) százalék, \($0)" }, .quality)
                 reading("Vércukorhatás", value: model.locked || model.glucoseWord == nil ? nil : PEtelGlucosePage.ring(model.spikes),
                         valueText: "\(model.spikes)", unit: "kiugrás", hue: .sky, spoken: model.glucoseWord, .glucose)
-            }
-            .fixedSize(horizontal: false, vertical: true)
+            } }
             if let note = readingsNote {
                 Text(note).font(PCFont.footnote).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
@@ -91,15 +90,14 @@ struct PEtelPage: View {
                          spoken: String?, _ page: KajaRoot.Sub) -> some View {
         Button { onOpen(page) } label: {
             VStack(spacing: 10) {
-                PCDial(value: value, hue: hue, size: 94, valueText: valueText, unit: unit, accessibilityName: title)
-                Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).multilineTextAlignment(.center)
+                PCDial(value: value, hue: hue, size: 84, valueText: valueText, unit: unit, accessibilityName: title)
+                Text(title).font(PCCalm.says).foregroundStyle(PC.ink).multilineTextAlignment(.center)
                     .lineLimit(title.contains(" ") ? 2 : 1).minimumScaleFactor(0.6)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .padding(.vertical, 14).padding(.horizontal, 6)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
             .environment(\.pcGroove, PC.shade(0.11))
-            .background { PCRaised() }
-            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+            .contentShape(Rectangle())
         }
         .buttonStyle(PCPress())
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
@@ -133,14 +131,8 @@ struct PEtelPage: View {
 
     private var searchDoor: some View {
         Button { onOpen(.search) } label: {
-            PCTile(padding: 14) {
-                HStack(spacing: 12) {
-                    PCGlyphSeat("magnifyingglass", hue: .action, size: 40)
-                    Text("Keresés").font(PCFont.tile).foregroundStyle(PC.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
-                }
+            PCTile(padding: PCCalm.rowInset) {
+                PCCardHead(fallback: "magnifyingglass", hue: .action, name: "Keresés")
             }
         }
         .buttonStyle(PCPress())
@@ -190,32 +182,32 @@ struct PEtelPage: View {
     // MARK: - Macros
 
     private var macros: some View {
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
-        return layout {
-            macroTile("Fehérje", .protein, model.protein, model.proteinGoal, .protein)
-            macroTile("Szénhidrát", .carbs, model.carbs, model.carbsGoal, .carbs)
-            macroTile("Zsír", .fat, model.fat, model.fatGoal, .fat)
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 20)) : AnyLayout(HStackLayout(alignment: .top, spacing: 18))
+        return PCTile(padding: PCCalm.padding) {
+            layout {
+                macroTile("Fehérje", .protein, model.protein, model.proteinGoal, .protein)
+                macroTile("Szénhidrát", .carbs, model.carbs, model.carbsGoal, .carbs)
+                macroTile("Zsír", .fat, model.fat, model.fatGoal, .fat)
+            }
         }
     }
 
-    /// One macro as a small pressed-in pastel: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
+    /// One macro, bare on the shared card: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
     private func macroTile(_ name: String, _ macro: DayMacro, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
-        PCWell(padding: 12, radius: PC.tileRadius, tint: hue) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 5) {
-                    PEtelMacroIcon(macro: macro, size: 18)
-                    Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
-                }
-                .frame(minHeight: 18)
-                HStack(alignment: .firstTextBaseline, spacing: 3) {
-                    Text("\(Int(v))").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
-                        .contentTransition(.numericText())
-                    Text(goal > 0 ? "/ \(Int(goal)) g" : "g").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
-                }
-                .lineLimit(1).minimumScaleFactor(0.6)
-                // a goal of 0 never divides: the bar stays empty and the number still reads
-                PCBar(fraction: goal > 0 ? v / goal : 0, hue: hue, height: 7)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 5) {
+                PEtelMacroIcon(macro: macro, size: 18)
+                Text(name).font(PCFont.label).foregroundStyle(hue.text).lineLimit(1).minimumScaleFactor(0.7)
             }
+            .frame(minHeight: 18)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text("\(Int(v))").font(PCFont.number(26, .semibold, relativeTo: .title2)).foregroundStyle(PC.ink)
+                    .contentTransition(.numericText())
+                Text(goal > 0 ? "/ \(Int(goal)) g" : "g").font(.system(.footnote, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2)
+            }
+            .lineLimit(1).minimumScaleFactor(0.6)
+            // a goal of 0 never divides: the bar stays empty and the number still reads
+            PCBar(fraction: goal > 0 ? v / goal : 0, hue: hue, height: 7)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .ignore)
@@ -225,36 +217,21 @@ struct PEtelPage: View {
     // MARK: - Goals
 
     /// Only what asks for attention (owner, 2026-12-19: „Csak ami számít"): a limit he ran past, a target far behind,
-    /// three at most; the closing line counts the rest. The whole list is one tap away, on its page.
+    /// three at most; the head's state counts them and the rest. The whole list is one tap away, on its page.
     private var goals: some View {
         let focus = KajaFocus.goals(model.goalsTarget + model.goalsLimit, isToday: model.isToday, nowHour: model.nowHour)
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack(alignment: .center, spacing: 8) {
-                PCGroupHead("Étel-célok")
-                Spacer(minLength: 0)
-                PCRoundButton("arrow.right", label: "Részletek", size: 40) { onOpen(.goals) }
-            }
-            Button { onOpen(.goals) } label: {
-                PCTile {
-                    VStack(alignment: .leading, spacing: 14) {
-                        ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
-                        if let foot = focus.foot {
-                            HStack(spacing: 8) {
-                                if focus.fine > 0 {
-                                    PCSymbol("checkmark.circle.fill").font(.system(.subheadline, design: .rounded).weight(.semibold))
-                                        .foregroundStyle(PC.better).accessibilityHidden(true)
-                                }
-                                Text(foot).font(focus.shown.isEmpty ? PCFont.bodyStrong : PCFont.footnote)
-                                    .foregroundStyle(focus.shown.isEmpty ? PC.ink : PC.ink2)
-                                Spacer(minLength: 0)
-                            }
-                        }
-                    }
+        return Button { onOpen(.goals) } label: {
+            PCTile(padding: PCCalm.padding) {
+                VStack(alignment: .leading, spacing: 18) {
+                    PCCardHead(fallback: "target", hue: focus.shown.isEmpty ? .recovery : .load, name: "Étel-célok", status: focus.state,
+                               stateColor: focus.total == 0 ? PC.ink2 : nil)
+                    ForEach(focus.shown) { PEtelGoalRow(goal: $0) }
                 }
             }
-            .buttonStyle(PCPress())
-            .accessibilityHint("Megnyitja az Étel-célokat")
         }
+        .buttonStyle(PCPress())
+        .accessibilityAddTraits(.isHeader)
+        .accessibilityHint("Megnyitja az Étel-célokat")
     }
 
     // MARK: - Quality factors
@@ -264,34 +241,22 @@ struct PEtelPage: View {
     private var factors: some View {
         let all = KVFactor.all(model.factors)
         let focus = KajaFocus.factors(all)
-        return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Minőségi tényezők")
-            PCTray {
-                factorGroup("Legtöbbet adta", focus.gave)
-                if !focus.gave.isEmpty { PCRule() }
-                if focus.took.isEmpty {
-                    if !focus.gave.isEmpty {
-                        Text(model.isToday ? "Ma semmi nem vitt el pontot." : "Aznap semmi nem vitt el pontot.").font(PCFont.footnote).foregroundStyle(PC.ink2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 16).padding(.vertical, 14)
-                        PCRule()
-                    }
-                } else {
-                    factorGroup("Legtöbbet elvitt", focus.took)
-                    PCRule()
-                }
+        let state = focus.took.isEmpty && !focus.gave.isEmpty
+            ? (model.isToday ? "Ma semmi nem vitt el pontot" : "Aznap semmi nem vitt el pontot") : nil
+        return PCTile(padding: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 Button { onOpen(.factors) } label: {
-                    HStack(spacing: 8) {
-                        Text("Mind a \(all.count)").font(PCFont.bodyStrong)
-                        Image(systemName: "arrow.right").font(.footnote.weight(.bold)).accessibilityHidden(true)
-                    }
-                    .foregroundStyle(PC.actionText)
-                    .frame(maxWidth: .infinity, minHeight: 56)
-                    .contentShape(Rectangle())
+                    PCCardHead(fallback: "sparkles", hue: .recovery, name: "Minőségi tényezők", status: state)
+                        .padding(.horizontal, PCCalm.rowInset).padding(.top, PCCalm.padding).padding(.bottom, 8)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
-                .accessibilityLabel("Mind a \(all.count) tényező")
+                .accessibilityLabel(["Minőségi tényezők", state, "Mind a \(all.count) tényező"].compactMap { $0 }.joined(separator: ". "))
+                .accessibilityAddTraits(.isHeader)
+                factorGroup("Legtöbbet adta", focus.gave)
+                factorGroup("Legtöbbet elvitt", focus.took)
             }
+            .padding(.bottom, 10)
         }
     }
 
@@ -300,8 +265,7 @@ struct PEtelPage: View {
             Text(title).pcLabel().frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, 16).padding(.top, 14).padding(.bottom, 2)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(Array(list.enumerated()), id: \.element.id) { i, f in
-                if i > 0 { PCRule(inset: 66) }
+            ForEach(list) { f in
                 Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
                     .buttonStyle(PCPress())
             }

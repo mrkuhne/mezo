@@ -37,8 +37,8 @@ struct PKeretemPage: View {
                 } else if store.dayFailed {
                     PCSheetNote("A mai napod kreditjei most nem töltődtek be.")
                 }
-                group("Ami még maradt") { meters(o) }.id("meters")
-                group("Mit ér egy kredit") { prices(o) }.id("prices")
+                meters(o).id("meters")
+                prices(o).id("prices")
                 actions(o).id("actions")
             } else if store.failed {
                 VStack(alignment: .leading, spacing: 12) {
@@ -69,14 +69,6 @@ struct PKeretemPage: View {
                 PCreditPackSheet(overview: o, purchaser: purchaser).pcSheetStyle([.height(PCreditPackSheet.height), .large])
             }
         }
-    }
-
-    private func group<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
-        VStack(alignment: .leading, spacing: 10) {
-            PCGroupHead(title)
-            content()
-        }
-        .padding(.top, 6)
     }
 
     // MARK: hero — read, never tapped: one well
@@ -135,7 +127,7 @@ struct PKeretemPage: View {
 
     private func meters(_ o: CreditOverview) -> some View {
         let rows = KeretemRules.meters(o)
-        return PCWell(padding: 0) {
+        return PCCalmCard("Ami még maradt", icon: "chart.bar.fill", hue: .recovery, pressed: true) {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.element.feature) { i, a in
                     meter(a, o)
@@ -198,7 +190,7 @@ struct PKeretemPage: View {
 
     private func prices(_ o: CreditOverview) -> some View {
         let rows = o.prices.compactMap { p in KeretemLabels.label(for: p.feature).map { (p.feature, $0, p.priceTenths) } }
-        return PCWell(padding: 0) {
+        return PCCalmCard("Mit ér egy kredit", icon: "star.fill", hue: .recovery, pressed: true) {
             VStack(spacing: 0) {
                 ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
                     HStack(spacing: 12) {

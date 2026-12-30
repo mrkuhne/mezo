@@ -295,8 +295,7 @@ struct PRutinChainsTile: View {
                     HStack {
                         Text("Szokások").font(PCFont.tile).foregroundStyle(PC.ink)
                         Spacer(minLength: 8)
-                        PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                            .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
+                        PCQuietChevron().frame(height: 40)
                     }
                     if chains.allSatisfy({ $0.habits.isEmpty }) {
                         Text("Még nincs láncod. Építs egyet a reggeledre vagy az estédre.").font(PCFont.footnote)

@@ -133,7 +133,7 @@ struct PChatModeMenu: View {
                     let chosen = m == mode
                     Button { onPick(m) } label: {
                         HStack(spacing: 12) {
-                            PCGlyphSeat(m.symbol, hue: chosen ? .action : .neutral, size: 36)
+                            PCGlyphSeat(m.symbol, hue: chosen ? .action : .neutral, size: 36, disc: true)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(m.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                                 Text(m.line).font(PCFont.footnote).foregroundStyle(PC.ink3)

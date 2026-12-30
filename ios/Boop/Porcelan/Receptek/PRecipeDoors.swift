@@ -12,9 +12,9 @@ struct PRecipeDoor: View {
             PCTile(padding: 14) {
                 HStack(spacing: 12) {
                     PCGlyphSeat(door.symbol, hue: .food, size: 40)
-                    Text(door.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                    Text(door.title).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 8)
-                    Image(systemName: "chevron.right").font(.footnote.weight(.bold)).foregroundStyle(PC.ink3).accessibilityHidden(true)
+                    PCQuietChevron()
                 }
             }
         }

@@ -370,8 +370,7 @@ struct PSzkDoorCard: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
-                    PCSymbol("arrow.right").font(.subheadline.weight(.bold)).foregroundStyle(PC.actionText)
-                        .frame(width: 40, height: 40).background(PCSeatDisc(fill: PC.actionSoft, size: 40)).accessibilityHidden(true)
+                    PCQuietChevron().frame(height: 40)
                 }
             }
         }
@@ -440,7 +439,6 @@ struct PSzkIcon: View {
             }
         }
         .frame(width: size, height: size)
-        .background(PCSeatDisc(fill: PCHue.recovery.soft, size: size))
         .accessibilityHidden(true)
     }
 }

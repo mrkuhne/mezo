@@ -88,8 +88,7 @@ struct PTestPage: View {
     private var summary: some View {
         let h = state.hero
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Egészségfigyelő")
-            PCTile(padding: 18, radius: PC.tileRadius, tint: .recovery) {
+            PCTile(padding: PCCalm.padding, tint: .recovery) {
                 if h.loading {
                     VStack(alignment: .leading, spacing: 10) {
                         PCBone(width: 180, height: 18)
@@ -98,39 +97,25 @@ struct PTestPage: View {
                     }
                     .transition(.opacity)
                 } else {
-                    let allIn = h.dial.map { $0.normal >= $0.checked } ?? true
-                    let center = VStack(alignment: .leading, spacing: 8) {
-                        if let d = h.dial {
-                            HStack(spacing: 5) {
-                                ForEach(0..<max(d.checked, 0), id: \.self) { i in
-                                    Circle().fill((i < d.normal ? PCHue.recovery : PCHue.load).strong).frame(width: 9, height: 9)
-                                }
-                            }
-                            .accessibilityHidden(true)
-                        } else {
-                            Text(h.headline).font(PCFont.bodyStrong).foregroundStyle(PC.ink2)
-                                .fixedSize(horizontal: false, vertical: true)
-                            if let wait = h.wait {
-                                // the ring's place while the usual ranges are learned: what there is of what it needs
-                                PCWaitLine(wait, sentence: TestState.Hero.waitSentence, hue: .recovery)
-                            }
-                        }
-                        if !h.off.isEmpty {
-                            ViewThatFits(in: .horizontal) {
-                                HStack(spacing: 8) { ForEach(h.off, id: \.self) { PCStatusPill($0, hue: .load) } }
-                                VStack(alignment: .leading, spacing: 8) { ForEach(h.off, id: \.self) { PCStatusPill($0, hue: .load) } }
-                            }
+                    let allIn = h.off.isEmpty && (h.dial.map { $0.normal >= $0.checked } ?? true)
+                    let line = VStack(alignment: .leading, spacing: 8) {
+                        Text(h.headline).font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+                        if h.dial == nil, let wait = h.wait {
+                            // the ring's place while the usual ranges are learned: what there is of what it needs
+                            PCWaitLine(wait, sentence: TestState.Hero.waitSentence, hue: .recovery)
                         }
                     }
-                    let heart = PCObject("pc-ico-heart", fallback: "heart.fill", hue: allIn ? .recovery : .load, size: 40, plinth: false)
-                    if typeSize.isAccessibilitySize {
-                        VStack(alignment: .leading, spacing: 14) { heart; center; dial(h) }
-                    } else {
-                        HStack(alignment: .center, spacing: 14) { heart; center; Spacer(minLength: 0); dial(h) }
+                    let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+                                                              : AnyLayout(HStackLayout(spacing: 16))
+                    VStack(alignment: .leading, spacing: 18) {
+                        PCCardHead(fallback: "heart.fill", hue: allIn ? .recovery : .load, name: "Egészségfigyelő",
+                                   status: h.dial == nil ? nil : allIn ? "Rendben" : "Van, ami eltér", end: .none)
+                        layout { dial(h); line }
                     }
                 }
             }
             .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isHeader)
             // the dial's count is spoken here too: the card is one element, so the dial's own label is not read (old page parity)
             .accessibilityLabel(h.loading ? "Egészségfigyelő, betöltés"
                                 : h.wait.map { "Egészségfigyelő: \(h.headline). " + PCWaitWords.spoken(title: nil, state: .init($0), sentence: TestState.Hero.waitSentence) }
@@ -146,97 +131,67 @@ struct PTestPage: View {
 
     @ViewBuilder private func dial(_ h: TestState.Hero) -> some View {
         if let d = h.dial {
-            PCDial(value: Double(d.normal), max: Double(max(d.checked, 1)), hue: (d.normal >= d.checked ? .recovery : .load), size: 88,
+            PCDial(value: Double(d.normal), max: Double(max(d.checked, 1)), hue: (d.normal >= d.checked ? .recovery : .load), size: 64,
                    valueText: "\(d.normal)/\(d.checked)", parts: d.checked, accessibilityName: "Egészségfigyelő")
         }
     }
 
     // MARK: - Alvás
 
-    /// One hero number (the night), the score as a small dial, the status as a tinted glyph, the nights as bars.
+    /// One hero number (the night), the score and the status in the head (rose when the night was off), the nights as bars.
     private var sleepGroup: some View {
         let s = state.sleep
         let spoken = ["Alvás", s.lastNight ?? "nincs éjszaka", s.times, s.status?.text, s.score.map { "\($0) pont" }].compactMap { $0 }.joined(separator: ", ")
-        return VStack(alignment: .leading, spacing: PC.gap) {
-            HStack(spacing: 8) {
-                PCGroupHead("Alvás")
-                Spacer(minLength: 0)
-                PCRoundButton("plus", label: "Alvás rögzítése", action: onSleepLog)
-                PCRoundButton("arrow.right", label: "Alvás részletei", action: onSleep)
-            }
-            Button(action: onSleep) {
-                PCTile(tint: .sleep) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .center, spacing: 10) {
-                            PCObject("pc-obj-sleep", fallback: "moon.fill", hue: .sleep, size: 34, plinth: false)
-                            Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
-                                .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
-                            if let st = s.status { PTStatusIcon(status: st) }
-                            Spacer(minLength: 0)
-                            if let sc = s.score {
-                                PCDial(value: Double(sc), max: 100, hue: .sleep, size: 64, valueText: "\(sc)", accessibilityName: "Alvás pontszám")
-                            }
-                        }
+        let state = [s.score.map { "\($0) pont" }, s.status?.text].compactMap { $0 }.joined(separator: " · ")
+        return PCTile(padding: PCCalm.padding, tint: .sleep) {
+            VStack(alignment: .leading, spacing: PCCalm.padding) {
+                Button(action: onSleep) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PCCardHead(fallback: "moon.fill", hue: .sleep, name: "Alvás", status: state.isEmpty ? nil : state,
+                                   stateColor: s.status.flatMap { ptHue($0) == .load ? PCHue.load.text : nil })
+                        Text(s.lastNight ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle))
+                            .foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.6)
                         if s.nights.contains(where: { $0 != nil }) {
-                            PTNightBars(nights: s.nights, band: s.band).frame(height: 88)
+                            PTNightBars(nights: s.nights, band: s.band).frame(height: 72)
                         }
                     }
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(PCPress())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint("Megnyitja az éjszaka részleteit")
+                PCQuietButton(title: "Alvás rögzítése", action: onSleepLog)
             }
-            .buttonStyle(PCPress())
-            // the card opens its page with the zoom, as on the shipping page (kanon §4)
-            .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: PC.tileRadius)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Megnyitja az éjszaka részleteit")
         }
+        // the card opens its page with the zoom, as on the shipping page (kanon §4)
+        .vkZoomSource(ShellPage.room(RoomEntry(.alvas)), radius: PC.tileRadius)
     }
 
     // MARK: - Súly
 
-    /// One hero number, the pace as an arrow + the weekly rate, the trend as a spark; the goal is one flag line.
+    /// One hero number, the weekly pace as the head's state, the trend as a spark, the way to the goal in one line.
     private var weightGroup: some View {
         let w = state.weight
         let spoken = ["Súly", w.kg.map { "\($0) kg" }, w.pace, w.goal,
                       w.latestKg.map { "\(w.latestWhen ?? "Utolsó mérés"): \($0) kg" + (w.latestDelta.map { ", \($0)" } ?? "") },
                       w.toGoal, w.note].compactMap { $0 }.joined(separator: ". ")
-        return VStack(alignment: .leading, spacing: PC.gap) {
-            HStack(spacing: 8) {
-                PCGroupHead("Súly")
-                Spacer(minLength: 0)
-                PCRoundButton("plus", label: "Mérés rögzítése", action: onWeightLog)
-                PCRoundButton("arrow.right", label: "Súly részletei", action: onWeight)
-            }
-            Button(action: onWeight) {
-                PCTile(tint: .recovery) {
-                    VStack(alignment: .leading, spacing: 12) {
+        return PCTile(padding: PCCalm.padding, tint: .recovery) {
+            VStack(alignment: .leading, spacing: PCCalm.padding) {
+                Button(action: onWeight) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PCCardHead(fallback: "scalemass.fill", hue: .recovery, name: "Súly", status: w.pace, stateColor: paceColor(w))
                         HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            PCObject("pc-obj-test", fallback: "scalemass.fill", hue: .recovery, size: 34, plinth: false)
-                            Text(w.kg ?? "–").font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                            Text(w.kg ?? "–").font(PCFont.number(36, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.6)
                             if w.kg != nil { Text("kg").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
-                            Spacer(minLength: 0)
-                            if let up = w.paceUp {
-                                HStack(spacing: 4) {
-                                    PCSymbol(up ? "arrow.up.right" : "arrow.down.right").font(.headline.weight(.bold))
-                                    if let pace = w.pace { Text(pace).font(PCFont.bodyStrong).lineLimit(1).minimumScaleFactor(0.7) }
-                                }
-                                .foregroundStyle(paceColor(w))
-                            } else if let pace = w.pace {
-                                Text(pace).font(PCFont.bodyStrong).foregroundStyle(paceColor(w))
-                            }
                         }
                         if w.series.count > 1 {
-                            PCSpark(values: w.series.map { Optional($0) }, hue: .recovery).frame(height: 76)
+                            PCSpark(values: w.series.map { Optional($0) }, hue: .recovery).frame(height: 64)
                         }
-                        if let g = w.toGoal {
-                            HStack(spacing: 6) {
-                                PCSymbol("flag.checkered").accessibilityHidden(true)
-                                Text(g)
-                            }
-                            .font(PCFont.bodyStrong).foregroundStyle(PC.coolDeep)
-                        }
+                        if let g = w.toGoal { Text(g).font(PCCalm.says).foregroundStyle(PC.ink) }
                         if let n = w.note {
                             HStack(alignment: .firstTextBaseline, spacing: 6) {
                                 PCSymbol("wifi.slash").accessibilityHidden(true)
@@ -245,15 +200,19 @@ struct PTestPage: View {
                             .font(PCFont.footnote).foregroundStyle(PC.ink3)
                         }
                     }
+                    .multilineTextAlignment(.leading)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(PCPress())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(spoken)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityHint("Megnyitja a Súly részleteit")
+                PCQuietButton(title: "Mérés rögzítése", action: onWeightLog)
             }
-            .buttonStyle(PCPress())
-            .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: PC.tileRadius)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(spoken)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint("Megnyitja a Súly részleteit")
         }
+        .vkZoomSource(ShellPage.room(RoomEntry(.suly)), radius: PC.tileRadius)
     }
 
     /// The old verdict colours (better / worse / quiet) onto the Porcelán ones.
@@ -265,7 +224,7 @@ struct PTestPage: View {
 
     // MARK: - Testadatok és célok
 
-    /// A flame and the daily base as the one number, the goal as a pill, the base history as a spark. The source line,
+    /// A flame and the daily base as the one number, the goal as the head's state, the base history as a spark. The source line,
     /// the footnote and the „Napi alap" label go to VoiceOver.
     private var testadatokGroup: some View {
         let store = testadatok
@@ -278,38 +237,28 @@ struct PTestPage: View {
                               learned: learned, hasGoal: goal != nil, missing: missing.count,
                               needMin: store?.sleep?.targetMinutes ?? store?.season?.season.sleepNeedMin, ageText: store?.ageText)
         let spoken = hasData
-            ? (["Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
-            : "Add meg a testadataidat és a célod."
+            ? (["Testadatok és célok", "Napi alap: \(m.base)" + (m.base == "–" ? "" : " kalória"), goal?.pill, m.sourceLine, m.footnote].compactMap { $0 }.joined(separator: ". "))
+            : "Testadatok és célok. Add meg a testadataidat és a célod."
         return VStack(alignment: .leading, spacing: PC.gap) {
-            HStack(spacing: 8) {
-                PCGroupHead("Testadatok és célok")
-                Spacer(minLength: 0)
-                PCRoundButton("arrow.right", label: "Testadatok megnyitása", action: onTestadatok)
-            }
             Button(action: onTestadatok) {
-                PCTile(tint: .food) {
-                    VStack(alignment: .leading, spacing: 12) {
+                PCTile(padding: PCCalm.padding, tint: .food) {
+                    VStack(alignment: .leading, spacing: 14) {
+                        PCCardHead(fallback: "flame.fill", hue: .food, name: "Testadatok és célok", status: hasData ? goal?.pill : nil)
                         if hasData {
-                            HStack(alignment: .center, spacing: 10) {
-                                PCObject("pc-ico-flame", fallback: "flame.fill", hue: .food, size: 34, plinth: false)
-                                Text(m.base).font(PCFont.number(44, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(m.base).font(PCFont.number(36, .semibold, relativeTo: .largeTitle)).foregroundStyle(PC.ink)
                                     .lineLimit(1).minimumScaleFactor(0.6)
-                                if m.base != "–" { Text("kcal").font(.system(.title3, design: .rounded).weight(.medium)).foregroundStyle(PC.ink2) }
-                                Spacer(minLength: 0)
-                                if store?.energy != nil {
-                                    PCSymbol(learned ? "checkmark.seal.fill" : "function").font(.system(size: 18, weight: .semibold))
-                                        .foregroundStyle(learned ? PC.recovery : PC.ink3)
-                                }
+                                if m.base != "–" { Text("kcal a napi alapod").font(PCCalm.says).foregroundStyle(PC.ink2) }
                             }
-                            if let goal { PCStatusPill(goal.pill, hue: .food) }
                         } else if store?.loading ?? false {
                             PCBone(height: 44, radius: 10)
                         } else {
                             Text("Add meg a testadataidat és a célod.")
-                                .font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
+                                .font(PCCalm.says).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                         }
-                        if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .recovery).frame(height: 60) }
+                        if series.count > 1 { PCSpark(values: series.map { Optional($0) }, hue: .recovery).frame(height: 56) }
                     }
+                    .multilineTextAlignment(.leading)
                 }
             }
             .buttonStyle(PCPress())
@@ -317,6 +266,7 @@ struct PTestPage: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(spoken)
             .accessibilityAddTraits(.isButton)
+            .accessibilityAddTraits(.isHeader)
             .accessibilityHint("Megnyitja a testadatokat és a célokat")
             if m.wizard {
                 PCPrimaryButton(m.primaryLabel, symbol: "arrow.right", action: onWizard)
