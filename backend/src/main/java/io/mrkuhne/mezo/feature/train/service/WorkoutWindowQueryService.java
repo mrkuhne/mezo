@@ -106,6 +106,33 @@ public class WorkoutWindowQueryService {
         return windowsFor(userId, date, date).get(date);
     }
 
+    /** One prescribed run of a day, with the clock time the block gives it. */
+    public record PlannedRun(LocalTime time, String label) {
+    }
+
+    /**
+     * The runs the active block prescribes for {@code date}, for a text that tells the day's plan. A block that is over
+     * or has not begun plans nothing; a skipped run is out unless a run was logged that day after all.
+     */
+    @Transactional(readOnly = true)
+    public List<PlannedRun> plannedRunsOn(UUID userId, LocalDate date) {
+        RunningBlockEntity block = runningBlockRepository
+            .findByCreatedByAndStatusAndDeletedFalse(userId, "active").stream().findFirst().orElse(null);
+        if (block == null || (block.getStartDate() != null && date.isBefore(block.getStartDate()))
+            || (block.getEndDate() != null && date.isAfter(block.getEndDate()))) {
+            return List.of();
+        }
+        List<RunningBlockStructure.RunPrescribedSession> prescribed = prescribedRunSessionsOn(block, date).toList();
+        if (prescribed.isEmpty()) {
+            return List.of();
+        }
+        boolean runLogged = !runSessionLogRepository
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, date, date).isEmpty();
+        PlannedSkipService.RunSkips skips = plannedSkipService.skippedRuns(userId, date, date);
+        return prescribed.stream().filter(s -> runLogged || !skips.contains(date, s.key()))
+            .map(s -> new PlannedRun(LocalTime.parse(s.timeOfDay()), s.label())).toList();
+    }
+
     /**
      * Batched form of {@link #windowsFor(UUID, LocalDate)} — now the ONLY resolution path (mezo-
      * jcpt.6 F1) — for a whole {@code [from, to]} range: every query fires ONCE for the whole

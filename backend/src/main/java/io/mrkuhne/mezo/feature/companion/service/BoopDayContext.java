@@ -564,9 +564,9 @@ public class BoopDayContext {
             out.add(new Session(label, noun(label), e.getTime() == null ? null : LocalTime.parse(e.getTime()),
                 e.getDurationMin(), null));
         }
-        // the running block's prescribed runs; the window's length is a default, so no minutes are told
-        workoutWindows.windowsFor(owner, date).stream().filter(w -> "run".equals(w.kind()))
-            .forEach(w -> out.add(new Session("Futás", "futás", w.start(), null, w.label())));
+        // the running block's prescribed runs; it gives them no length, so no minutes are told
+        workoutWindows.plannedRunsOn(owner, date)
+            .forEach(r -> out.add(new Session("Futás", "futás", r.time(), null, r.label())));
         out.sort(Comparator.comparing(Session::time, Comparator.nullsLast(Comparator.naturalOrder())));
         return List.copyOf(out);
     }

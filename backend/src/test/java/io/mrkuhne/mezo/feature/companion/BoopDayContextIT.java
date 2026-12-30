@@ -235,6 +235,18 @@ class BoopDayContextIT extends AbstractIntegrationTest {
         assertThat(block).contains("Edzés ma: Futás (Sprint-intervallum) 18:00").doesNotContain("Edzés ma: pihenőnap");
     }
 
+    /** A block that is over, or has not begun, plans nothing: its weekday alone is no run today. */
+    @Test
+    void aBlockOutsideItsWeeksPlansNoRun() {
+        UUID ended = databasePopulator.populateUser("boop-day-run-ended@test.local");
+        running.createBlockAnchored(ended, DAY.minusWeeks(4), 4, 4, 4, dow(DAY), "18:00");
+        UUID later = databasePopulator.populateUser("boop-day-run-later@test.local");
+        running.createBlockAnchored(later, DAY.plusWeeks(1), 4, 1, 1, dow(DAY), "18:00");
+
+        assertThat(context.render(context.assemble(ended, DAY, NOON))).doesNotContain("Edzés ma: Futás");
+        assertThat(context.render(context.assemble(later, DAY, NOON))).doesNotContain("Edzés ma: Futás");
+    }
+
     @Test
     void yesterdaysRunIsListed() {
         UUID user = databasePopulator.populateUser("boop-day-ran@test.local");
