@@ -2,7 +2,7 @@
 title: Companion (AI chat brain)
 type: feature-domain
 status: mixed
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [companion, ai, chat, llm, backend, phase-3]
 key_files:
   - backend/src/main/java/io/mrkuhne/mezo/feature/companion
@@ -13,6 +13,11 @@ key_files:
   - docs/decisions/0008-companion-llm-spring-ai-2-gemini.md
 related: [dayclose, boop-ios, insights, proactive, today, me, character, _platform-api-backend, _platform-auth-security, _platform-notifications, _platform-language, journal, ritual]
 ---
+
+> **2026-12-30 — the word search has a bounded cost (`mezo-r36n9.485.50`, switch `mezo.companion.atlas.bounded-word-search`
+> / `MEZO_ATLAS_BOUNDED_WORD_SEARCH`, off in production).** On 2026-12-29 the chat's word search ran out of its 200 ms twice.
+> With the switch on, `LexicalMemoryQuery` gives the costly similar-word score only to the 60 visible memories that share
+> the most words with the question. Details: §„The word search's bound”.
 
 > **2026-12-28 — the chat knows Atlas's own messages of the day (`mezo-r36n9.574`).** On the `boop` channel `ChatService.dayBlock` adds today's morning, midday and evening messages through the port `DailyMessagesSource` (implemented by `feature/proactive/DailyMessagesService`, optional bean). Test: `BoopChannelChatIT`. The app can now step back through every day's review, so `DayReviewService` serves a day older than `day-review-warmup.catch-up-days` (3) from its stored text whatever its cache key, or without prose: no paid call per day looked at. Test: `DayReviewServiceTest`.
 
@@ -2635,6 +2640,20 @@ budget above the retriever deadline so the two can never collapse back into one 
 seconds, nearly always in a job, and gets `execution.background-retriever-timeout-ms` (2 s, env `MEZO_MEMORY_BACKGROUND_RETRIEVER_TIMEOUT_MS`; 200
 restores the old behaviour). Reason: the word search takes 90–220 ms over about 310 memories and grows with them, so
 the short budget cut it out of every nightly extraction, weekly memoir and prediction after 2026-12-25.
+
+**The word search's bound (`mezo-r36n9.485.50`, switch `bounded-word-search`).** Without the switch `LexicalMemoryQuery` checks
+every memory for similar words (`:query <% search_text`) and scores every match with `similarity` and `word_similarity`: about
+half a millisecond per memory, growing with the memory. With it:
+1. `search_vector @@ prefixTsQuery` (GIN) finds the memories with one of the question's keywords, with or without an
+   ending; those with the exact word come first, ordered by `ts_rank`.
+2. The first `SCORED_ROWS` (60, or the caller's candidate limit if larger) that are visible and outside the current conversation are scored as before. One that has a
+   word only with an ending must still pass `<%`.
+3. Only when this finds nothing (a typo, no content word, every match hidden) does the old search over every memory run,
+   at its old cost.
+
+What it gives up: a match by similar letters alone („hegyi” → „hegymászás”) while another memory shares a word, and matches
+past the 60th. On the 53 stored chat questions the first five hits are the same every time and the first twenty in 50.
+`similarity` left the score because `word_similarity` was never below it (14 of those questions, every memory).
 
 **The embed carries its own cost label (`mezo-1qfzu`).** `MemoryQueryEmbedder` stamps
 `companion_recall/recall_embed` (`recall_embed_background` where nobody waits, so that the health check's

@@ -249,4 +249,6 @@ Re-score C01–C23 against the baseline with evidence, finish the 10 ATLAS docs,
 - GitHub's scheduler is not a clock for this repository: the outside memory watcher is started hourly by the launchd
   agent `com.mezo.memory-watch` on the admin Mac (`scripts/install-memory-watch-agent.sh`); check
   `gh run list --workflow memory-watch.yml --limit 3` for a run in the last two hours (`.485.45`).
+- A change to the word search needs an inflected word in its test („futás” → „futásról”), and its production timing must
+  run the shipped SQL with the visibility check, `offset 0` fences included: a simplified copy measured half (`.485.50`).
 - Add new traps here (short, one line each) when a slice pays for one.
