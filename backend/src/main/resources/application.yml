@@ -1907,8 +1907,8 @@ mezo:
       # says so; the table itself goes in 5.2c, after the soak.
       single-store: ${MEZO_ATLAS_SINGLE_STORE:false}
       # mezo-r36n9.485.50: the word search picks the memories that share the most words (an index read) and gives only
-      # those the costly similar-word score; similar words alone are looked for only when no memory shares a word. Off =
-      # every matching memory is scored and every memory is checked for similar words, as before.
+      # those the costly similar-word score; similar words alone are looked for (over every memory) only when none is
+      # found. Off = every matching memory is scored and every memory is checked for similar words, as before.
       bounded-word-search: ${MEZO_ATLAS_BOUNDED_WORD_SEARCH:false}
       # 2.2 — cosine bands of the decision engine (tuned on paid eval run 2): >= same = SAME without a model call,
       # [ambiguous, same) = one cheap relation call labels the pair.

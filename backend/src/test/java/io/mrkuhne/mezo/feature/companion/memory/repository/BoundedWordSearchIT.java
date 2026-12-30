@@ -60,7 +60,7 @@ class BoundedWordSearchIT extends AbstractIntegrationTest {
     @Test
     void testSearch_shouldReturnTheSameHitsScoresAndOrder_whenFewerMemoriesShareAWordThanTheBound() {
         AiConversationEntity current = conversations.conversation(owner);
-        for (int i = 0; i < 70; i++) {
+        for (int i = 0; i < LexicalMemoryQuery.SCORED_ROWS; i++) {
             String content = random.ints(4 + random.nextInt(30), 0, WORDS.length).mapToObj(w -> WORDS[w])
                     .collect(Collectors.joining(" "));
             boolean turn = i % 3 == 0;
@@ -111,10 +111,12 @@ class BoundedWordSearchIT extends AbstractIntegrationTest {
             memories.item(owner, "journal_entry", entry, "vacsora vacsora", AS_OF);
             jdbc.getJdbcTemplate().update("update journal_entry set is_deleted = true where id = ?", entry);
         }
-        UUID visible = memories.item(owner, "gratitude", UUID.randomUUID(), "vacsora egy hosszabb mondat végén",
+        // one ranks above the hidden ones (so the search over every memory never steps in), one below them
+        UUID above = memories.item(owner, "gratitude", UUID.randomUUID(), "vacsora vacsora vacsora", AS_OF).getId();
+        UUID below = memories.item(owner, "gratitude", UUID.randomUUID(), "vacsora egy hosszabb mondat végén",
                 AS_OF.minusDays(200)).getId();
 
-        assertThat(ids(bounded.search(owner, "vacsora", AS_OF, null, 60, null))).containsExactly(visible);
+        assertThat(ids(bounded.search(owner, "vacsora", AS_OF, null, 60, null))).containsExactlyInAnyOrder(above, below);
     }
 
     @Test

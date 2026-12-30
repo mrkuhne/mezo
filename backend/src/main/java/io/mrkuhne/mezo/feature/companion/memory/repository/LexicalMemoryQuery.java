@@ -107,16 +107,18 @@ public class LexicalMemoryQuery {
         limit :candidateLimit
         """;
 
-    /** Atlas (bounded-word-search): at most this many memories get the costly similar-word score. */
-    static final int SCORED_ROWS = 80;
+    /** Atlas (bounded-word-search): this many memories get the costly similar-word score (more only for a larger limit). */
+    static final int SCORED_ROWS = 60;
 
     /**
      * Atlas (bounded-word-search, mezo-r36n9.485.50): the word match is an index read of a few milliseconds, the
      * similar-word score costs about half a millisecond per memory. So the {@link #SCORED_ROWS} visible memories that
      * share the most words are picked first, and only those are scored, with the same score as before: the cost no
      * longer grows with the number of memories. A memory that has a word only with an ending („futás” → „futásról”)
-     * comes after the exact ones and must pass the same similar-word filter as before. {@code similarity} is left out of the score because
-     * {@code word_similarity} is never below it on real memories (54 chat questions over every memory: 0 exceptions).
+     * comes after the exact ones and must pass the same similar-word filter as before. When nothing is found this way the
+     * unbounded search still runs. The {@code offset 0} before {@code scored} keeps the score from being computed twice.
+     * {@code similarity} is left out of the score because {@code word_similarity} is never below it on real memories
+     * (14 chat questions over every memory: 0 exceptions).
      */
     private static final String BOUNDED_HEAD = """
         select item_id, source_id, source_kind, label, content, occurred_on, salience, score, diversity_group_id
@@ -155,6 +157,7 @@ public class LexicalMemoryQuery {
             limit :scoredRows
           ) i
           where i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or :query <% i.search_text
+          offset 0
         ) scored
         where score > 0
         order by score desc, occurred_on desc, item_id
@@ -212,14 +215,16 @@ public class LexicalMemoryQuery {
         String excluded = notThisConversation;
         if (atlas.boundedWordSearch() && !shaped.pruneTsQuery().isEmpty()) {
             params.addValue("pruneTsQuery", shaped.pruneTsQuery())
-                    .addValue("prefixTsQuery", shaped.prefixTsQuery()).addValue("scoredRows", SCORED_ROWS);
+                    .addValue("prefixTsQuery", shaped.prefixTsQuery())
+                    .addValue("scoredRows", Math.max(SCORED_ROWS, candidateLimit));
             String bounded = (BOUNDED_HEAD + scoped + BOUNDED_VISIBLE + excluded + BOUNDED_TAIL)
                     .replace("%TSQUERY%", shaped.tsQuerySql());
             List<Hit> sharingAWord = underSavepoint(template -> template.query(bounded, params, ROW_MAPPER));
             if (!sharingAWord.isEmpty()) {
                 return sharingAWord;
             }
-            // no memory shares a word with the question (a typo): only then are all of them read for similar words
+            // no memory shares a word with the question (a typo): only then are all of them read for similar words, at a
+            // cost that does grow with them
         }
         // mezo-r36n9.371: the GIN indexes prune to rows sharing a content keyword or a close word match
         // BEFORE the per-row scoring (348 ms → ~14 ms on the owner's items in production).

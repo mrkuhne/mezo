@@ -80,7 +80,7 @@ public record AtlasMemoryProperties(
          *  {@code memory_embedding} gets no new row. Near the end on purpose: see the second constructor. */
         boolean singleStore,
         /** mezo-r36n9.485.50 — the word search scores a bounded number of memories (those sharing the most words) and looks
-         *  for similar words only when no memory shares one, so its cost does not grow with the memory. */
+         *  for similar words over every memory only when none is found; only that rare case still grows with the memory. */
         boolean boundedWordSearch) {
 
     @ConstructorBinding
