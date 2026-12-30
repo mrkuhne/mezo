@@ -179,6 +179,7 @@ struct PMaEmlekeztetokCard: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(PEml.cardSpoken(total: sections.today.count, done: sections.doneCount))
                     .accessibilityHint("Megnyitja az emlékeztetők oldalát")
+                    .accessibilityAddTraits(.isButton)
                     ForEach(sections.today.prefix(3)) { row in
                         PEmlTodayRow(row: row, today: today, arm: reminderArmState(row.reminder), onTick: {
                             if !row.done { ticked += 1 }
