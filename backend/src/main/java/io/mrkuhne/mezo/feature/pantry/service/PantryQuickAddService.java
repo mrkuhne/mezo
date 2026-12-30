@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.pantry.service;
 
 import io.mrkuhne.mezo.api.dto.PantryItemResponse;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryCatalogEntity;
@@ -173,7 +174,7 @@ public class PantryQuickAddService {
         String answer;
         try {
             answer = llmCallContextHolder.runWith(
-                new LlmCallContext("pantry_quick_add", "estimate", null, null),
+                LlmCallContext.of(AiFeature.PANTRY_QUICK_ADD),
                 () -> port.complete(SYSTEM_PROMPT, user));
         } catch (SystemRuntimeErrorException e) {
             throw e;

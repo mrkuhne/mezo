@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import io.mrkuhne.mezo.feature.companion.llm.FakeCompanionLlm;
 import io.mrkuhne.mezo.feature.companion.llm.MailClassifierLlmAdapter;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.feature.mail.entity.MailItemEntity;
 import io.mrkuhne.mezo.feature.mail.entity.MailMailboxEntity;
@@ -368,7 +368,7 @@ class MailDigestPipelineIT extends AbstractIntegrationTest {
         // the real adapter answers the first classify call; that call "spends" past the 0.15 cap, as a priced
         // provider would — every later model step must be skipped and the rest grouped by rules
         llm.afterRealCall = () -> llmLog.logAt(clock.instant(), LlmActorContext.current(), CallKind.CHAT,
-            LlmCallContext.FEATURE_MAIL_CLASSIFY, "gemini-2.5-flash", 10, 5, null, new BigDecimal("0.200000"));
+            AiFeature.MAIL_CLASSIFY.feature(), "gemini-2.5-flash", 10, 5, null, new BigDecimal("0.200000"));
         Instant base = clock.instant().minusSeconds(3600);
         MailMessageEntity a = message("hir@lapok.example.test", "Példa Küldő", "Heti hírlevél", "Kitalált hírek egy.",
             base, false);

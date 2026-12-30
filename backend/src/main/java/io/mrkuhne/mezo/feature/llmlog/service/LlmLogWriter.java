@@ -58,12 +58,12 @@ public class LlmLogWriter {
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void persist(LlmCallEvent event) {
         LlmCallRecord record = event.record();
-        LlmCallContext context = record.context() != null ? record.context() : LlmCallContext.UNKNOWN;
+        LlmCallContext context = record.context() != null ? record.context() : LlmCallContext.UNBOUND;
 
         LlmLogEntity entity = new LlmLogEntity();
         entity.setCreatedBy(event.createdBy());
         entity.setCallKind(record.callKind());
-        entity.setFeature(context.feature() != null ? context.feature() : LlmCallContext.UNKNOWN.feature());
+        entity.setFeature(context.feature() != null ? context.feature() : LlmCallContext.UNBOUND.feature());
         entity.setOperation(context.operation());
         entity.setEntityKind(context.entityKind());
         entity.setEntityId(context.entityId());
@@ -199,7 +199,7 @@ public class LlmLogWriter {
 
     private static String featureOf(LlmCallEvent event) {
         LlmCallContext context = event.record() != null ? event.record().context() : null;
-        return context != null ? context.feature() : LlmCallContext.UNKNOWN.feature();
+        return context != null ? context.feature() : LlmCallContext.UNBOUND.feature();
     }
 
     private static boolean isOverCap(String value, int cap) {

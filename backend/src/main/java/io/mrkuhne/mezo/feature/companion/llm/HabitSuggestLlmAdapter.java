@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.habit.entity.HabitChainEntity;
 import io.mrkuhne.mezo.feature.habit.entity.HabitDefEntity;
 import io.mrkuhne.mezo.feature.habit.service.HabitCatalogService;
 import io.mrkuhne.mezo.feature.habit.service.HabitSuggestPort;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -122,7 +123,7 @@ public class HabitSuggestLlmAdapter implements HabitSuggestPort {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("habit_ai_suggest", "propose", null, null),
+                    LlmCallContext.of(AiFeature.HABIT_SUGGESTION),
                     () -> companionLlm.completeSmart(prompt, context));
         } catch (Exception e) {
             log.warn("Habit-suggest proposal LLM call failed for user {}", userId, e);

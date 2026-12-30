@@ -7,7 +7,7 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.eval.EvalApiKeyCondition;
 import io.mrkuhne.mezo.feature.companion.eval.EvalTarget;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
@@ -96,7 +96,7 @@ class ConversationQualityEvalIT extends AbstractIntegrationTest {
                             // Same synthetic evidence for the two prompt-only controls; neither runs tools.
                             String context = "Ma: " + LocalDate.now() + ". A felhasználó tegnap 6,5 órát aludt.";
                             answer = LlmActorContext.runAsCaptured(user, () -> calls.runWith(
-                                    new LlmCallContext("companion_eval", arm, "conversation", conversation.getId()),
+                                    CallLabels.label("companion_eval", arm, "conversation", conversation.getId()),
                                     () -> llm.completeSmart(system, context, history, question)));
                         }
                     } catch (RuntimeException e) {

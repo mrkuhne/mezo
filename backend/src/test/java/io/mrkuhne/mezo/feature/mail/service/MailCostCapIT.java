@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.mail.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.LlmLogPopulator;
@@ -40,11 +40,11 @@ class MailCostCapIT extends AbstractIntegrationTest {
 
         assertThat(cap.allows(owner, now)).isTrue();
 
-        spend(inDay, owner, LlmCallContext.FEATURE_MAIL_CLASSIFY, "0.060000");
-        spend(inDay, owner, LlmCallContext.FEATURE_MAIL_SCORE, "0.050000");
+        spend(inDay, owner, AiFeature.MAIL_CLASSIFY.feature(), "0.060000");
+        spend(inDay, owner, AiFeature.MAIL_SCORE.feature(), "0.050000");
         assertThat(cap.allows(owner, now)).isTrue();
 
-        spend(inDay, owner, LlmCallContext.FEATURE_MAIL_SCREEN, "0.040000");
+        spend(inDay, owner, AiFeature.MAIL_SCREEN.feature(), "0.040000");
         assertThat(cap.allows(owner, now)).isFalse();
     }
 
@@ -55,9 +55,9 @@ class MailCostCapIT extends AbstractIntegrationTest {
         ZonedDateTime now = ZonedDateTime.now(BUDAPEST);
         Instant dayStart = now.toLocalDate().atStartOfDay(BUDAPEST).toInstant();
 
-        spend(dayStart.minusSeconds(60), owner, LlmCallContext.FEATURE_MAIL_CLASSIFY, "9.000000");
+        spend(dayStart.minusSeconds(60), owner, AiFeature.MAIL_CLASSIFY.feature(), "9.000000");
         spend(dayStart.plusSeconds(60), owner, "companion_chat", "9.000000");
-        spend(dayStart.plusSeconds(60), other, LlmCallContext.FEATURE_MAIL_CLASSIFY, "9.000000");
+        spend(dayStart.plusSeconds(60), other, AiFeature.MAIL_CLASSIFY.feature(), "9.000000");
 
         assertThat(cap.allows(owner, now)).isTrue();
     }

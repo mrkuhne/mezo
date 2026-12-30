@@ -20,8 +20,8 @@ import org.junit.jupiter.api.Test;
  */
 class LlmCallContextHolderTest {
 
-    private static final LlmCallContext OUTER = new LlmCallContext("outer_feature", "outer_op", null, null);
-    private static final LlmCallContext INNER = new LlmCallContext("inner_feature", "inner_op", null, null);
+    private static final LlmCallContext OUTER = CallLabels.label("outer_feature", "outer_op", null, null);
+    private static final LlmCallContext INNER = CallLabels.label("inner_feature", "inner_op", null, null);
 
     private final LlmCallContextHolder holder = new LlmCallContextHolder();
 
@@ -32,7 +32,7 @@ class LlmCallContextHolderTest {
 
     @Test
     void testGet_shouldReportUnknown_whenNothingBound() {
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
@@ -47,7 +47,7 @@ class LlmCallContextHolderTest {
         });
 
         assertThat(duringInner).isEqualTo(INNER);
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
@@ -61,14 +61,14 @@ class LlmCallContextHolderTest {
             return null;
         });
 
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     @Test
     void testRunWith_shouldUnbindThread_whenTopLevelScopeEnds() {
         holder.runWith(OUTER, () -> null);
 
-        assertThat(holder.get()).isEqualTo(LlmCallContext.UNKNOWN);
+        assertThat(holder.get()).isEqualTo(LlmCallContext.UNBOUND);
     }
 
     /**
@@ -91,7 +91,7 @@ class LlmCallContextHolderTest {
         })).isInstanceOf(SystemRuntimeErrorException.class);
 
         assertThat(bodyRuns.get()).isZero();                        // pre-flight: nothing was sent
-        assertThat(stopped.get()).isEqualTo(LlmCallContext.UNKNOWN); // and the thread is left clean
+        assertThat(stopped.get()).isEqualTo(LlmCallContext.UNBOUND); // and the thread is left clean
     }
 
     /** The throttle step suspends only the features config names — the user's own turn goes on. */

@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.companion.llm;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.penz.entity.PenzDigestItemJson;
 import io.mrkuhne.mezo.feature.penz.entity.PenzWeeklySectionJson;
 import io.mrkuhne.mezo.feature.penz.service.PenzWeeklyReviewLlm;
@@ -71,7 +71,7 @@ class PenzWeeklyReviewFakeLlmTest {
 
     @Test
     void testAuditContext_shouldBePayloadFree() {
-        assertThat(new LlmCallContext(PenzWeeklyReviewLlm.LLM_FEATURE, PenzWeeklyReviewLlm.LLM_OPERATION, null, null)
+        assertThat(CallLabels.label(PenzWeeklyReviewLlm.LLM_FEATURE, PenzWeeklyReviewLlm.LLM_OPERATION, null, null)
             .keepsPayload()).isFalse();
         assertThat(PenzWeeklyReviewLlm.LLM_FEATURE).isEqualTo("penz_weekly");
     }

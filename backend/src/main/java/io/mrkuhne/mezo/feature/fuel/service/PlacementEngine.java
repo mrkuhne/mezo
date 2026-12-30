@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.fuel.service;
 
 import io.mrkuhne.mezo.feature.fuel.entity.StackZone;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.pantry.entity.PantryItemEntity;
@@ -98,7 +99,7 @@ public class PlacementEngine {
         try {
             String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext("stack_placement", "place", null, null),
+                LlmCallContext.of(AiFeature.SUPPLEMENT_PLACEMENT),
                 () -> port.complete(systemPrompt, item.getCatalog().getName()));
             String json = raw.substring(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
             JsonNode node = objectMapper.readTree(json);

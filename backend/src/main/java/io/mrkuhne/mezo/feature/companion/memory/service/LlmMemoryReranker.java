@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryCandidate;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryCandidateFusion.FusedCandidate;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -46,11 +47,10 @@ public class LlmMemoryReranker implements MemoryReranker {
             + "Rendezd relevancia szerint a kapott memóriaazonosítókat. "
             + "Csak egy JSON UUID-tömböt adj vissza, új azonosítót ne találj ki.";
 
-    private static final String FEATURE_COMPANION_RECALL = LlmCallContext.FEATURE_COMPANION_RECALL;
     private static final String OPERATION = "rerank";
 
     private static final LlmCallContext CALL_CONTEXT =
-            new LlmCallContext(FEATURE_COMPANION_RECALL, OPERATION, null, null);
+            LlmCallContext.of(AiFeature.RECALL, OPERATION);
 
     private final CompanionLlm llm;
     private final ObjectMapper objectMapper;
@@ -169,7 +169,7 @@ public class LlmMemoryReranker implements MemoryReranker {
     private LlmCallContext callContext() {
         LlmCallContext ambient = llmCallContextHolder.get();
         return ambient.isAdminReplay()
-                ? new LlmCallContext(ambient.feature(), OPERATION, null, null)
+                ? LlmCallContext.of(AiFeature.ADMIN_REPLAY, OPERATION)
                 : CALL_CONTEXT;
     }
 

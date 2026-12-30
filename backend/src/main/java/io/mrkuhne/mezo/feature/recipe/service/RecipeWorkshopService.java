@@ -5,6 +5,7 @@ import io.mrkuhne.mezo.api.dto.WorkshopDraft;
 import io.mrkuhne.mezo.api.dto.WorkshopTurnRequest;
 import io.mrkuhne.mezo.api.dto.WorkshopTurnResponse;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.nutrition.service.Sensitivity;
@@ -114,7 +115,7 @@ public class RecipeWorkshopService {
         String userMessage = buildUserMessage(req);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("recipe_workshop", "turn", null, null),
+                LlmCallContext.of(AiFeature.RECIPE_WORKSHOP),
                 () -> port.complete(systemPrompt, userMessage));
 
         LlmAnswer parsed = parse(answer);
@@ -146,7 +147,7 @@ public class RecipeWorkshopService {
         req.setDraft(previous);
         String userMessage = buildUserMessage(req);
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("recipe_card", "preview", null, null),
+                LlmCallContext.of(AiFeature.RECIPE_CARD),
                 () -> port.complete(systemPrompt, userMessage));
         LlmAnswer parsed = parse(answer);
         if (parsed.draft() == null) {

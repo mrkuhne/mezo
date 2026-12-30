@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties.
 import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryContext;
 import io.mrkuhne.mezo.feature.companion.memory.dto.MemoryRequest;
+import io.mrkuhne.mezo.feature.lifelog.ai.DerivedOperation;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -70,13 +71,13 @@ public class MemoryContextBlock {
      * @param entityId  the domain object the call is about, or null when there is none
      */
     public Rendered render(UUID userId, ConsumerPolicy policy, String query, LocalDate asOf, boolean deep,
-                           String feature, String operation, UUID entityId) {
-        return render(userId, policy, query, asOf, deep, feature, operation, entityId, null);
+                           LlmCallContext caller, UUID entityId) {
+        return render(userId, policy, query, asOf, deep, caller, entityId, null);
     }
 
     /** Atlas 4.2 (sensitivity-gate): {@code areas} instead of what the policy allows; {@code null} = the policy's. */
     public Rendered render(UUID userId, ConsumerPolicy policy, String query, LocalDate asOf, boolean deep,
-                           String feature, String operation, UUID entityId, OpenAreas areas) {
+                           LlmCallContext caller, UUID entityId, OpenAreas areas) {
         PolicyLimits limits = properties.limitsFor(policy);
         if (query == null || query.isBlank() || !limits.enabled()) {
             return Rendered.EMPTY;
@@ -85,13 +86,13 @@ public class MemoryContextBlock {
             MemoryRequest request = new MemoryRequest(
                     userId, policy, query, List.of(), asOf, limits.maxTokens(), null, deep).withAreas(areas);
             MemoryContext context = llmCallContextHolder.runWith(
-                    new LlmCallContext(feature, operation + "_memory", "policy", entityId),
+                    caller.derived(DerivedOperation.MEMORY, "policy", entityId),
                     () -> memoryContextService.retrieve(request));
             return new Rendered(
                     context.promptBlock() == null ? "" : memoryFence.wrap("Emlékek", context.promptBlock()),
                     context.refs(), context.retrievalRunId());
         } catch (RuntimeException e) {
-            log.warn("Memory context for {}/{} failed — surface continues without it", feature, policy, e);
+            log.warn("Memory context for {}/{} failed — surface continues without it", caller.feature(), policy, e);
             return Rendered.EMPTY;
         }
     }

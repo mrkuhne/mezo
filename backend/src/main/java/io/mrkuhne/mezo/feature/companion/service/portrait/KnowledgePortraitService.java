@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgePortraitEntity;
 import io.mrkuhne.mezo.feature.companion.entity.PortraitGroup;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgeFactRepository;
 import io.mrkuhne.mezo.feature.companion.repository.KnowledgePortraitRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.entity.PersonEntity;
@@ -46,7 +47,7 @@ public class KnowledgePortraitService {
     /** Below this many usable facts there is nothing honest to say. */
     static final int MIN_FACTS = 3;
     static final int MAX_FACTS = 40;
-    private static final LlmCallContext CONTEXT = new LlmCallContext("companion_portrait", "generate", null, null);
+    private static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.KNOWLEDGE_PORTRAIT);
 
     private final KnowledgeFactRepository factRepository;
     private final CurrentFactRule currentFactRule;

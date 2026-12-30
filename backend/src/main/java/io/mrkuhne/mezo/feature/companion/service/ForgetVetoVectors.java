@@ -5,6 +5,9 @@ import io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.MemoryPlatformProperties;
 import io.mrkuhne.mezo.feature.companion.repository.ForgetPropagationQuery;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.util.List;
 import java.util.UUID;
@@ -35,6 +38,7 @@ public class ForgetVetoVectors {
     private final ForgetPropagationQuery query;
     private final MemoryPlatformProperties platform;
     private final AtlasMemoryProperties atlas;
+    private final LlmCallContextHolder llmCallContextHolder;
 
     /** Embeds the {@code fact_text} vetoes of {@code texts} that have no vector of the serving generation yet. */
     public int embed(UUID userId, List<String> texts) {
@@ -46,7 +50,7 @@ public class ForgetVetoVectors {
         if (distinct.isEmpty()) {
             return 0;
         }
-        List<float[]> vectors = embeddingPort.embedDocuments(distinct);
+        List<float[]> vectors = embedded(distinct);
         int stored = 0;
         for (int i = 0; i < distinct.size(); i++) {
             if (query.storeVetoVector(userId, distinct.get(i), vectors.get(i), platform.servingEmbeddingVersion())) {
@@ -119,7 +123,7 @@ public class ForgetVetoVectors {
             if (!query.hasVetoVectors(userId, version)) {
                 return Check.CLEAR; // no forgotten vectors: no embedding call at all
             }
-            float[] vector = embeddingPort.embedDocuments(List.of(MemoryForgetVetoEntity.factTextVetoKey(text))).getFirst();
+            float[] vector = embedded(List.of(MemoryForgetVetoEntity.factTextVetoKey(text))).getFirst();
             double similarity = query.maxVetoSimilarity(userId, vector, version);
             if (similarity >= veto) {
                 return conflictGuard && query.vetoTextsAtLeast(userId, vector, version, veto)
@@ -131,5 +135,10 @@ public class ForgetVetoVectors {
             log.warn("Forget relearn check failed for user {} — allowed (exact-text veto still applies)", userId, e);
             return Check.UNKNOWN;
         }
+    }
+
+    private List<float[]> embedded(List<String> texts) {
+        return llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.MEMORY_EMBEDDING, "forget_check"),
+                () -> embeddingPort.embedDocuments(texts));
     }
 }

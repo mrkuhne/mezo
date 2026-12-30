@@ -7,6 +7,7 @@ import io.mrkuhne.mezo.api.dto.SlotPlanEvaluateRequest;
 import io.mrkuhne.mezo.api.dto.SlotPlanEvaluateResponse;
 import io.mrkuhne.mezo.api.dto.SlotPlanSuggestion;
 import io.mrkuhne.mezo.api.dto.SlotTemplateSlot;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
@@ -91,7 +92,7 @@ public class SlotPlanEvaluationService {
         String systemPrompt = "hu".equals(messages.language()) ? SYSTEM_PROMPT : SYSTEM_PROMPT_NEUTRAL;
         try {
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext("slot_template", "evaluate", null, null),
+                LlmCallContext.of(AiFeature.MEAL_PLAN_CHECK),
                 () -> port.complete(systemPrompt, userMessage));
             String json = raw.substring(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
             SlotPlanEvaluateResponse response = objectMapper.readValue(json, SlotPlanEvaluateResponse.class);

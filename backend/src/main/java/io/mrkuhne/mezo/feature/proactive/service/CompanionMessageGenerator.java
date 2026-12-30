@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.boop.repository.BoopBriefRepository;
 import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
@@ -363,7 +364,7 @@ public class CompanionMessageGenerator {
         }
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "morning", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "morning"),
                 () -> companionLlm.complete(promptPersona.render(userId, MORNING_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_MORNING);
@@ -506,7 +507,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "sleep", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "sleep"),
                 () -> companionLlm.complete(promptPersona.render(userId, SLEEP_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_SLEEP);
@@ -577,7 +578,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "weight", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "weight"),
                 () -> companionLlm.complete(promptPersona.render(userId, WEIGHT_PROMPT),
                         gate.startedByAtlas(payload.toString())));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_WEIGHT);
@@ -653,7 +654,7 @@ public class CompanionMessageGenerator {
 
         ToolCallAudit audit = toolRegistry.newTurnAudit();
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", kind, null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, kind),
                 () -> companionLlm.complete(promptPersona.render(userId, WINDOW_PROMPT), gate.startedByAtlas(payload),
                         toolRegistry.callbacks(audit), startedByAtlas(toolRegistry.toolContext(userId, audit))));
         if (answer == null || answer.isBlank()) {
@@ -874,7 +875,7 @@ public class CompanionMessageGenerator {
         appendCandidates(payload, candidates);
 
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("proactive_feed", "people", null, null),
+                LlmCallContext.of(AiFeature.MESSAGE, "people"),
                 () -> companionLlm.complete(promptPersona.render(userId, PEOPLE_PROMPT), payload.toString()));
         ParsedMessage parsed = parse(answer, CompanionMessageEntity.KIND_PEOPLE);
         if (parsed == null || parsed.eyebrow() == null || parsed.eyebrow().isBlank()
@@ -948,7 +949,7 @@ public class CompanionMessageGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.MORNING_BRIEFING, query, date, false,
-                "proactive_feed", operation, entityId);
+                LlmCallContext.of(AiFeature.MESSAGE, operation), entityId);
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' two-component {@link

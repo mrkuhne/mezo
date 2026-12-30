@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.proactive.service;
 
 import io.mrkuhne.mezo.feature.companion.service.FactCardWording;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.train.service.LoggedMovements;
 import io.mrkuhne.mezo.techcore.json.ModelJson;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryFence;
@@ -174,7 +175,7 @@ public class WeeklyReviewGenerator {
      *  along with the surface itself — see {@code MemoirGenerator#CONTEXT}'s javadoc and
      *  {@code MemoirGeneratorMemoryIT} for the end-to-end proof of the sibling surface. */
     private static final LlmCallContext CONTEXT =
-            new LlmCallContext("proactive_weekly_review", "generate", null, null);
+            LlmCallContext.of(AiFeature.WEEKLY_REVIEW);
 
     /** Hero-line cap, in characters (mezo-lhqw7). */
     private static final int HERO_LINE_MAX = 160;
@@ -412,7 +413,7 @@ public class WeeklyReviewGenerator {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.WEEKLY_MEMOIR, query, asOf, true,
-                CONTEXT.feature(), operation, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
+                CONTEXT, entityId, gate.proactive()); // Atlas 4.2: not his own diary page
     }
 
     /** {@link MemoryContextBlock.Rendered#refs()} mapped to this class' three-component {@link

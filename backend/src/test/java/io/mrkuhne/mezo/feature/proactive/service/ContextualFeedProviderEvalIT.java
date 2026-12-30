@@ -5,7 +5,7 @@ import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.eval.EvalApiKeyCondition;
 import io.mrkuhne.mezo.feature.companion.eval.EvalTarget;
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.repository.LlmLogRepository;
 import io.mrkuhne.mezo.feature.proactive.repository.CompanionMessageRepository;
@@ -122,7 +122,7 @@ class ContextualFeedProviderEvalIT extends AbstractIntegrationTest {
                         else { answer = json.writeValueAsString(result.envelope()); trace = result.trace(); }
                     } else {
                         answer = LlmActorContext.runAsCaptured(user, () -> calls.runWith(
-                                new LlmCallContext("proactive_feed", c.kind() + "_baseline", null, null),
+                                CallLabels.label("proactive_feed", c.kind() + "_baseline", null, null),
                                 () -> llm.complete(persona.render(user, baseline(c.kind())), payload)));
                     }
                 } catch (RuntimeException e) { error = e.getClass().getSimpleName(); }

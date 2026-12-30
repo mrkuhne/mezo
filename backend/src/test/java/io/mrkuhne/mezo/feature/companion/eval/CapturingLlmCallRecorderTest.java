@@ -2,7 +2,7 @@ package io.mrkuhne.mezo.feature.companion.eval;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallStatus;
 import io.mrkuhne.mezo.feature.llmlog.service.LlmCallRecord;
@@ -23,7 +23,7 @@ class CapturingLlmCallRecorderTest {
         return LlmCallRecord.builder().callKind(CallKind.CHAT).requestedModel("claude-haiku-5-5")
             .servedModel("claude-haiku-5-5").status(CallStatus.SUCCESS).latencyMs(12).systemPrompt(system)
             .conversationHistory("").userMessage(user).responseText(response)
-            .context(new LlmCallContext(feature, operation, null, null)).build();
+            .context(CallLabels.label(feature, operation, null, null)).build();
     }
 
     @Test

@@ -13,6 +13,7 @@ import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
 import io.mrkuhne.mezo.feature.companion.entity.ToolCallsEnvelope;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -120,7 +121,7 @@ public class ChatStreamService {
         // so the context must be BOUND on whatever thread actually makes that call. Task 3 moved
         // that call inside the deferred lap (below), so the context is re-bound there too.
         LlmCallContext streamContext =
-                new LlmCallContext("companion_chat", "stream", "conversation", conversationId);
+                LlmCallContext.of(AiFeature.CHAT, "stream", "conversation", conversationId);
         // mezo-rj214.7 S9.6 Task 3: captured on the REQUEST thread, where SecurityContextHolder
         // still carries the JWT principal. The deferred lap below runs on a boundedElastic worker,
         // which propagates neither the security context nor this ThreadLocal — without re-binding
@@ -194,7 +195,7 @@ public class ChatStreamService {
                                 case STREAM_ANSWER -> {
                                     toolSink.tryEmitNext(phaseEvent(TurnPhase.ANSWERING));
                                     yield llmCallContextHolder.runWith(
-                                            new LlmCallContext("companion_chat", "answer", "conversation",
+                                            LlmCallContext.of(AiFeature.CHAT, "answer", "conversation",
                                                     turn.conversationId()),
                                             () -> turnAnswerer.answerStream(turn.systemPrompt(), pipe.volatileHalf(),
                                                     turn.history(), turn.userContent()));

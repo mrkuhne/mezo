@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import io.mrkuhne.mezo.feature.appnotification.domain.AppNotificationKind;
@@ -244,7 +245,7 @@ public class FactExtractionService {
         String raw;
         try {
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_fact_extract", "extract", null, null),
+                    LlmCallContext.of(AiFeature.FACT_EXTRACTION),
                     () -> companionLlm.complete(promptPersona.render(userId, systemPrompt), transcript));
         } catch (Exception e) {
             log.warn("Fact extraction LLM call failed for user {}", userId, e);

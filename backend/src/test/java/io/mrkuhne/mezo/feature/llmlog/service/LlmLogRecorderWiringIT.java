@@ -3,7 +3,7 @@ package io.mrkuhne.mezo.feature.llmlog.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
-import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
+import io.mrkuhne.mezo.feature.llmlog.context.CallLabels;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallStatus;
 import io.mrkuhne.mezo.feature.llmlog.entity.LlmLogEntity;
@@ -36,7 +36,7 @@ class LlmLogRecorderWiringIT {
             .status(CallStatus.SUCCESS).latencyMs(42)
             .tokens(new TokenUsage(100, 10, null, null, 110))
             .userMessage("hi")
-            .context(new LlmCallContext("companion_chat", null, null, null))
+            .context(CallLabels.label("companion_chat", null, null, null))
             .build();
     }
 

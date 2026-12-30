@@ -64,6 +64,7 @@ import io.mrkuhne.mezo.support.populator.WeeklyReviewPopulator;
 import io.mrkuhne.mezo.support.populator.WeeklyScorePopulator;
 import io.mrkuhne.mezo.support.populator.WeeklySuggestionPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -156,6 +157,13 @@ public abstract class AbstractIntegrationTest {
         teamChatQuietHours.reset();
         drainAsyncWork();
         resetDatabase.resetExceptMasterData();
+        UnnamedAiCalls.listen();
+    }
+
+    /** mezo-r36n9.585: whatever this test made the app do, no AI call went out without saying what it is for. */
+    @AfterEach
+    void everyAiCallWasNamed() {
+        UnnamedAiCalls.assertNone();
     }
 
     /**

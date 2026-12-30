@@ -1,6 +1,7 @@
 package io.mrkuhne.mezo.feature.companion.llm;
 
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.penz.service.PenzWeeklyReviewLlm;
@@ -31,7 +32,7 @@ public class PenzWeeklyReviewLlmAdapter implements PenzWeeklyReviewLlm {
     public Optional<String> narrate(String systemPrompt, String userMessage) {
         try {
             String raw = llmCallContextHolder.runWith(
-                new LlmCallContext(LLM_FEATURE, LLM_OPERATION, null, null),
+                LlmCallContext.of(AiFeature.MONEY_WEEKLY),
                 () -> companionLlm.complete(systemPrompt, userMessage));
             return raw == null || raw.isBlank() ? Optional.empty() : Optional.of(raw);
         } catch (RuntimeException e) {

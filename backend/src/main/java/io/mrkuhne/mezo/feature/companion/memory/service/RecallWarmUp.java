@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.memory.service;
 import io.mrkuhne.mezo.feature.companion.EmbeddingPort;
 import io.mrkuhne.mezo.feature.companion.config.ConversationRecallProperties;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -38,7 +39,7 @@ public class RecallWarmUp {
 
     /** Its own operation, so the measured time of real questions stays theirs alone. */
     private static final LlmCallContext CALL_CONTEXT =
-            new LlmCallContext(LlmCallContext.FEATURE_COMPANION_RECALL, "recall_warm", null, null);
+            LlmCallContext.of(AiFeature.RECALL, "recall_warm");
 
     private final EmbeddingPort embeddingPort;
     private final MemoryQueryEmbedder questions;

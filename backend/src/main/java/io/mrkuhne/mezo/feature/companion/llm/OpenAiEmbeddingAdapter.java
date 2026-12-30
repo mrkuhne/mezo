@@ -101,7 +101,7 @@ public class OpenAiEmbeddingAdapter implements EmbeddingPort {
             return List.of(); // nothing left the process — no audit row for a call that never happened
         }
         long startedAt = System.nanoTime();
-        LlmCallContext context = llmCallContextHolder.get();
+        LlmCallContext context = llmCallContextHolder.forCall("An embedding");
         try {
             List<float[]> vectors = toVectors(callEmbed(texts), texts.size());
             llmCallRecorder.record(baseRecord(kind, elapsedMillis(startedAt), context)

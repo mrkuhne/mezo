@@ -12,6 +12,8 @@ import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryItemRepository;
 import io.mrkuhne.mezo.feature.companion.memory.repository.MemoryRetrievalRunRepository;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextService;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.DatabasePopulator;
@@ -54,7 +56,7 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
 
         MemoryContextBlock.Rendered rendered = memoryContextBlock.render(owner,
                 ConsumerPolicy.MORNING_BRIEFING, "Anna és az alvás [fake-embed:1]",
-                LocalDate.now(), false, "proactive_feed", "morning", null);
+                LocalDate.now(), false, LlmCallContext.of(AiFeature.MESSAGE, "morning"), null);
 
         assertThat(rendered.block()).isNotBlank();
         assertThat(rendered.retrievalRunId()).isNotNull();
@@ -78,7 +80,7 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
 
         MemoryContextBlock.Rendered rendered = memoryContextBlock.render(owner,
                 ConsumerPolicy.MORNING_BRIEFING, "Anna és az alvás " + FakeEmbeddingAdapter.FAIL_EMBED,
-                LocalDate.now(), false, "proactive_feed", "morning", null);
+                LocalDate.now(), false, LlmCallContext.of(AiFeature.MESSAGE, "morning"), null);
 
         assertThat(rendered.retrievalRunId()).isNotNull();
         assertThat(runRepository.findAll()).anySatisfy(run -> {
@@ -99,7 +101,7 @@ class MemoryContextBlockIT extends AbstractIntegrationTest {
 
         MemoryContextBlock.Rendered rendered = disabled.render(owner,
                 ConsumerPolicy.MORNING_BRIEFING, "Anna és az alvás [fake-embed:1]",
-                LocalDate.now(), false, "proactive_feed", "morning", null);
+                LocalDate.now(), false, LlmCallContext.of(AiFeature.MESSAGE, "morning"), null);
 
         assertThat(rendered).isEqualTo(MemoryContextBlock.Rendered.EMPTY);
         assertThat(runRepository.count()).isEqualTo(before);

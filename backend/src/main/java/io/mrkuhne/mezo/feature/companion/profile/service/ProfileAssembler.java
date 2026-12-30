@@ -16,6 +16,7 @@ import io.mrkuhne.mezo.feature.companion.profile.entity.ProfileMetaEnvelope;
 import io.mrkuhne.mezo.feature.companion.quarterly.service.Quarters;
 import io.mrkuhne.mezo.feature.journal.entity.DecisionEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -90,7 +91,7 @@ public class ProfileAssembler {
      *  in {@link #memoryBlock} — the S8/S9 idiom. Reuses the EXISTING {@code companion_profile}
      *  slug already passed at the call site below. */
     private static final LlmCallContext CONTEXT =
-            new LlmCallContext("companion_profile", "assemble", null, null);
+            LlmCallContext.of(AiFeature.PROFILE);
 
     /** First N chars of the query text handed to memory retrieval — the {@code MemoirGenerator}
      *  precedent ({@code firstChars}). */
@@ -322,7 +323,7 @@ public class ProfileAssembler {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.CHARACTER_EVIDENCE, query, asOf, true,
-                CONTEXT.feature(), "assemble", null);
+                CONTEXT, null);
     }
 
     /** First {@code maxChars} characters of {@code text} — the memory-query truncation every

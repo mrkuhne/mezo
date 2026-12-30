@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.character.entity.ObservationDimensionKeysEnvelope
 import io.mrkuhne.mezo.feature.character.entity.ObservationSignalsEnvelope;
 import io.mrkuhne.mezo.feature.character.repository.CharacterObservationRepository;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -138,7 +139,7 @@ public class CharacterObservationService {
                     promptPersona.render(owner, OBSERVATION_MARKER + "\n" + expert.systemPersona() + "\n" + outputContract());
             String userMessage = userMessage(day, expertSignals);
             raw = llmCallContextHolder.runWith(
-                    new LlmCallContext("character", "observe", "expert", null),
+                    LlmCallContext.of(AiFeature.OBSERVATION, "observe", "expert", null),
                     () -> companionLlm.complete(systemPrompt, userMessage));
         } catch (Exception e) {
             log.warn("Observation generation failed for owner {} expert {} day {}", owner, expertKey, day, e);

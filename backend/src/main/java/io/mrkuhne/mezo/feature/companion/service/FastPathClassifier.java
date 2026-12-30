@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.companion.service;
 
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.feature.companion.llm.AnswerMode;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
@@ -68,7 +69,7 @@ public class FastPathClassifier {
         // the verdict runs on its own thread: carry the account over, or the budget and the log see no one
         UUID actor = LlmActorContext.capture();
         CompletableFuture<String> verdict = CompletableFuture.supplyAsync(() -> LlmActorContext.runAsCaptured(actor,
-            () -> llmCallContextHolder.runWith(new LlmCallContext("chat_fast_path", "classify", null, null),
+            () -> llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.CHAT_FAST_PATH),
                 () -> completion.complete(PROMPT, userMessage))), executor);
         try {
             String answer = verdict.get(properties.timeout().toMillis(), TimeUnit.MILLISECONDS);

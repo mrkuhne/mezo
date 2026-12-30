@@ -8,6 +8,7 @@ import io.mrkuhne.mezo.feature.companion.entity.KnowledgeFactEntity;
 import io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties;
 import io.mrkuhne.mezo.feature.companion.repository.MemoryLabelQuery;
 import io.mrkuhne.mezo.feature.companion.repository.MemoryLabelQuery.Line;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -108,7 +109,7 @@ public class MemoryLabeller {
         }
         lines.forEach(line -> tries.merge(line.id(), 1, Integer::sum));
         sentToday += lines.size();
-        String answer = llmCallContextHolder.runWith(new LlmCallContext("memory_label", "classify", null, null),
+        String answer = llmCallContextHolder.runWith(LlmCallContext.of(AiFeature.MEMORY_LABEL),
                 () -> llm.complete(PROMPT, numbered(lines)));
         Map<Integer, JsonNode> labels = parse(answer);
         int written = 0;

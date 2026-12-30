@@ -15,6 +15,7 @@ import io.mrkuhne.mezo.feature.companion.memory.dto.ConsumerPolicy;
 import io.mrkuhne.mezo.feature.companion.memory.service.MemoryContextBlock;
 import io.mrkuhne.mezo.feature.companion.quarterly.config.QuarterlyProperties;
 import io.mrkuhne.mezo.feature.companion.repository.PeriodSummaryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -86,7 +87,7 @@ public class QuarterlyReviewService {
      *  itself. Reuses the EXISTING slug already passed at the {@code runFor} call site below —
      *  not a new one (S8's fix-round-1 lesson). */
     private static final LlmCallContext CONTEXT =
-            new LlmCallContext("companion_quarterly", "season_candidates", "quarter", null);
+            LlmCallContext.of(AiFeature.QUARTERLY, "season_candidates", "quarter", null);
 
     /** First N chars of the query text handed to memory retrieval — the {@code MemoirGenerator}
      *  precedent ({@code firstChars}). */
@@ -240,7 +241,7 @@ public class QuarterlyReviewService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.CHARACTER_EVIDENCE, query, asOf, true,
-                CONTEXT.feature(), "season_candidates", null);
+                CONTEXT, null);
     }
 
     /** First {@code maxChars} characters of {@code text} — the memory-query truncation every

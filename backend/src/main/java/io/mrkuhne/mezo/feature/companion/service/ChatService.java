@@ -41,6 +41,7 @@ import io.mrkuhne.mezo.feature.companion.repository.AiMessageRepository;
 import io.mrkuhne.mezo.feature.companion.tools.CompanionToolRegistry;
 import io.mrkuhne.mezo.feature.companion.tools.RecordingToolCallback;
 import io.mrkuhne.mezo.feature.companion.tools.ToolCallAudit;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmBudgetLevel;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
@@ -539,7 +540,7 @@ public class ChatService {
         // mezo-2zyu: the whole turn runs under the chat context — the advisor chain's own calls
         // rebind their own (companion_advisor) context, so only the primary round is billed here.
         LlmCallContext turnContext =
-                new LlmCallContext("companion_chat", "send", "conversation", conversationId);
+                LlmCallContext.of(AiFeature.CHAT, "send", "conversation", conversationId);
         CompanionAdvisorChain chain = advisorChain.getIfAvailable();
         if (conversationProperties.enabled()) {
             ConversationTurnService.Prepared prepared = llmCallContextHolder.runWith(turnContext,
@@ -659,7 +660,7 @@ public class ChatService {
             // refusal there throws, and the catch below swallows it: an out-of-budget account
             // simply gets a silent, empty conversation instead of a 429 on a turn it never asked for.
             String answer = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_chat", "opening_turn", "conversation", conversationId),
+                    LlmCallContext.of(AiFeature.CHAT, "opening_turn", "conversation", conversationId),
                     () -> conversationProperties.enabled()
                             ? companionLlm.completeSmart(systemPrompt, turnCtx, List.of(), KICKOFF_PROMPT)
                             : companionLlm.complete(
@@ -1110,7 +1111,7 @@ public class ChatService {
         }
         notify(onPhase, TurnPhase.ANSWERING);
         String answer = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_chat", "answer", "conversation", conversationId),
+                LlmCallContext.of(AiFeature.CHAT, "answer", "conversation", conversationId),
                 () -> turnAnswerer.answer(systemPrompt, lap1.volatileHalf(), history, content));
 
         Optional<String> gap = TurnAnswerer.dataGapReason(answer);
@@ -1121,7 +1122,7 @@ public class ChatService {
         }
         String hint = content + "\n\n[KIEGÉSZÍTÉS] Az előző körből hiányzó adat: " + gap.get();
         Optional<ValidatedPlan> replanned = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_chat", "plan_replan", "conversation", conversationId),
+                LlmCallContext.of(AiFeature.CHAT_PLAN, "plan_replan", "conversation", conversationId),
                 () -> turnPlanner.plan(history, hint, today));
         List<ToolCallAudit.ToolOutcome> merged = new ArrayList<>(lap1.outcomes());
         if (replanned.isPresent()) {
@@ -1137,7 +1138,7 @@ public class ChatService {
         String lapTwoVolatile = turnAnswerer.buildReplanVolatile(turnContext, merged);
         notify(onPhase, TurnPhase.ANSWERING);
         String lapTwoAnswer = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_chat", "answer_replan", "conversation", conversationId),
+                LlmCallContext.of(AiFeature.CHAT, "answer_replan", "conversation", conversationId),
                 () -> turnAnswerer.answer(systemPrompt, lapTwoVolatile, history, content));
         // S9.7 Task 4: `merged` — lap 1 AND the replan lap, in that order — is the FINAL plan-truth
         // list a replanned turn persists. Threaded out via PipelineAnswer rather than an
@@ -1198,7 +1199,7 @@ public class ChatService {
             String turnContext, List<Turn> history, String content, LocalDate today,
             ToolCallAudit audit, boolean replanAllowed, Consumer<TurnPhase> onPhase) {
         Optional<ValidatedPlan> planned = llmCallContextHolder.runWith(
-                new LlmCallContext("companion_chat", "plan", "conversation", conversationId),
+                LlmCallContext.of(AiFeature.CHAT_PLAN, "plan", "conversation", conversationId),
                 () -> turnPlanner.plan(history, content, today));
         if (planned.isEmpty()) {
             return null;

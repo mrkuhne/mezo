@@ -8,6 +8,8 @@ import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Role;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.llm.LlmUsageExtractor.UsageInfo;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
+import io.mrkuhne.mezo.feature.lifelog.ai.DerivedOperation;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.llmlog.entity.CallKind;
@@ -261,9 +263,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
         CallSpec spec = CallSpec.of(checked.kind(), model, SecondLook.PROMPT, question);
         LlmRoundUsage tally = new LlmRoundUsage();
         LlmCallContext caller = llmCallContextHolder.get();
-        LlmCallContext context = new LlmCallContext(caller.feature(),
-            (caller.operation() == null ? "" : caller.operation() + "+") + SecondLook.FEATURE,
-            caller.entityKind(), caller.entityId());
+        LlmCallContext context = caller.derived(DerivedOperation.SECOND_LOOK);
         try {
             ChatOptions.Builder<?> options = checkerOptions(model, tier, caller);
             return SecondLook.apply(text, recorded(spec, tally, context,
@@ -280,7 +280,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     /** The checker's own effort and timeout, not the writer's: both are read off the bound feature. */
     private ChatOptions.Builder<?> checkerOptions(String model, ModelTier tier, LlmCallContext caller) {
-        llmCallContextHolder.set(new LlmCallContext(SecondLook.FEATURE, null, null, null));
+        llmCallContextHolder.set(LlmCallContext.of(AiFeature.SECOND_LOOK));
         try {
             return optionsFor(model, tier, false);
         } finally {
@@ -382,7 +382,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
     private Flux<String> streamRecorded(CallSpec spec, String model, ModelTier tier, String systemPrompt,
                                         String turnContext, List<Turn> history, String userMessage,
                                         List<ToolCallback> tools, Map<String, Object> toolContext) {
-        LlmCallContext context = llmCallContextHolder.get();
+        LlmCallContext context = llmCallContextHolder.forCall("A streamed answer");
         var actor = LlmActorContext.capture();
         // mezo-r36n9.18: the defer body runs on subscribe, after the caller's AnswerMode.bind has unwound - capture
         // the mode now and re-bind it there, or thinking/fast lose their reasoning level on the streamed path.
@@ -436,7 +436,7 @@ public abstract class SpringAiCompanionLlm implements CompanionLlm {
 
     /** Times one blocking call, reports it either way, and hands the caller exactly what it had before. */
     private String recorded(CallSpec spec, LlmRoundUsage tally, Supplier<ChatResponse> call) {
-        return recorded(spec, tally, llmCallContextHolder.get(), call);
+        return recorded(spec, tally, llmCallContextHolder.forCall("A model call"), call);
     }
 
     private String recorded(CallSpec spec, LlmRoundUsage tally, LlmCallContext context, Supplier<ChatResponse> call) {

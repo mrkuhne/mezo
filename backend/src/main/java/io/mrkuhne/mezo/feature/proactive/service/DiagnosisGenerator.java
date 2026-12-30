@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.feature.companion.service.SensitivityGate;
 import io.mrkuhne.mezo.feature.auth.service.PromptPersona;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.service.MetricKey;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.proactive.config.DiagnosisProperties;
@@ -65,7 +66,7 @@ public class DiagnosisGenerator {
      *  hard-coding a second copy; the Task-8 single-constant guard, applied across the two classes
      *  the {@code DiagnosisGenerator}/{@code FatigueEvidenceCollector} split already has. {@code
      *  proactive_diagnosis} sits on {@code mezo.llm-log.budget.throttled-features}. */
-    static final LlmCallContext CONTEXT = new LlmCallContext("proactive_diagnosis", "generate", null, null);
+    static final LlmCallContext CONTEXT = LlmCallContext.of(AiFeature.DIAGNOSIS);
 
     /** The shared instruction block — the recipe supplies the question sentence up front. */
     private static final String PROMPT_RULES =

@@ -25,6 +25,7 @@ import io.mrkuhne.mezo.feature.companion.service.PersonExtractionService;
 import io.mrkuhne.mezo.feature.companion.service.TurnGear;
 import io.mrkuhne.mezo.feature.companion.service.TurnGearAnalyzer;
 import io.mrkuhne.mezo.feature.companion.service.TurnPlanner;
+import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
 import java.nio.charset.StandardCharsets;
@@ -37,6 +38,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.ai.chat.model.ToolContext;
 import org.springframework.ai.tool.ToolCallback;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
@@ -56,6 +58,25 @@ import reactor.core.publisher.Flux;
 @Profile("companion-fake")
 @ConditionalOnProperty(name = FeaturesConfiguration.COMPANION_SWITCH, havingValue = "true")
 public class FakeCompanionLlm implements CompanionLlm {
+
+    /** Null when a test builds the fake by hand: such a fake does not look at the caller's label. */
+    private final LlmCallContextHolder llmCallContextHolder;
+
+    @Autowired
+    public FakeCompanionLlm(LlmCallContextHolder llmCallContextHolder) {
+        this.llmCallContextHolder = llmCallContextHolder;
+    }
+
+    public FakeCompanionLlm() {
+        this(null);
+    }
+
+    /** The real adapters report a call nobody named; so does this one, which is how the suite notices. */
+    private void named(String what) {
+        if (llmCallContextHolder != null) {
+            llmCallContextHolder.forCall(what);
+        }
+    }
 
     public static final String PREFIX = "FAKE-LLM";
 
@@ -1236,6 +1257,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String complete(String systemPrompt, List<Turn> history, String userMessage,
                            List<ToolCallback> tools, Map<String, Object> toolContext) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         for (String kind : List.of("sleep", "weight")) {
@@ -1890,6 +1912,7 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, byte[] imageBytes, String mimeType) {
+        named("A model call");
         Matcher meal = MEAL_SENTINEL.matcher(userMessage == null ? "" : userMessage);
         if (meal.find()) {
             return meal.group(1);
@@ -1907,6 +1930,7 @@ public class FakeCompanionLlm implements CompanionLlm {
 
     @Override
     public String complete(String systemPrompt, String userMessage, List<InlineImage> images) {
+        named("A model call");
         if (systemPrompt.startsWith(PHOTO_NOTE_MARKER_MIRROR)) { // mezo-r36n9.313
             return "Például: egy tál zabkása áfonyával és egy bögre kávé.";
         }
@@ -1941,6 +1965,7 @@ public class FakeCompanionLlm implements CompanionLlm {
      */
     @Override
     public String complete(String systemPrompt, String userMessage, InlineAudio audio) {
+        named("A model call");
         Matcher m = TRANSCRIPT_SENTINEL.matcher(new String(audio.bytes(), StandardCharsets.UTF_8));
         return m.find() ? m.group(1) : complete(systemPrompt, userMessage);
     }
@@ -2187,6 +2212,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> stream(String systemPrompt, List<Turn> history, String userMessage,
                                List<ToolCallback> tools, Map<String, Object> toolContext) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {
@@ -2226,6 +2252,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public String completeSmart(String systemPrompt, String turnContext, List<Turn> history,
                                 String userMessage) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         // mezo-renhu: the hypothesis critique/revision moved its shared weekly context into
@@ -2317,6 +2344,7 @@ public class FakeCompanionLlm implements CompanionLlm {
     @Override
     public Flux<String> streamSmart(String systemPrompt, String turnContext, List<Turn> history,
                                     String userMessage) {
+        named("A model call");
         turnPhotos.add(TurnImages.current().imagesFor(userMessage).size()); // mezo-r36n9.313
         recordDocument(userMessage); // mezo-r36n9.314
         if (userMessage.contains(FAIL_STREAM)) {

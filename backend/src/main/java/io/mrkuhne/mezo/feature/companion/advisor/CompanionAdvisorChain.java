@@ -3,6 +3,7 @@ package io.mrkuhne.mezo.feature.companion.advisor;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm;
 import io.mrkuhne.mezo.feature.companion.CompanionLlm.Turn;
 import io.mrkuhne.mezo.feature.companion.config.CompanionProperties;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
@@ -96,7 +97,7 @@ public class CompanionAdvisorChain {
             // cached prefix away for the retry round — the round we least want to pay twice for.
             String retryContext = (turnContext == null ? "" : turnContext) + AdvisorRetry.block(violations);
             answer = llmCallContextHolder.runWith(
-                    new LlmCallContext("companion_advisor", "retry", null, null),
+                    LlmCallContext.of(AiFeature.CHAT_RETRY),
                     // a korrekciós kör ugyanazt a beszélgetést látja, mint az eredeti
                     () -> tools == null
                             ? companionLlm.completeSmart(systemPrompt, retryContext, history, userMessage)

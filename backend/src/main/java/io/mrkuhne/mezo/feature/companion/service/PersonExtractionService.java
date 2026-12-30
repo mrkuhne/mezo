@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.journal.entity.JournalEntryEntity;
 import io.mrkuhne.mezo.feature.journal.repository.DecisionEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.GratitudeEntryRepository;
 import io.mrkuhne.mezo.feature.journal.repository.JournalEntryRepository;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.people.entity.MentionEntity;
@@ -142,7 +143,7 @@ public class PersonExtractionService {
      *  audit row in {@link #memoryBlock} — the S8/S9 idiom. Reuses the EXISTING
      *  {@code people_extraction} slug already passed at the call site below. */
     private static final LlmCallContext CONTEXT =
-        new LlmCallContext("people_extraction", "enrich_and_candidates", "day", null);
+        LlmCallContext.of(AiFeature.PEOPLE, "enrich_and_candidates", "day", null);
 
     private static final Set<String> TONES = Set.of("positive", "neutral", "mixed", "negative");
     private static final Set<String> CONTEXTS = Set.of("munka", "csalad", "baratok", "edzes",
@@ -586,7 +587,7 @@ public class PersonExtractionService {
             return MemoryContextBlock.Rendered.EMPTY;
         }
         return block.render(userId, ConsumerPolicy.EXTRACTION, query, day, false,
-                CONTEXT.feature(), "enrich_and_candidates", null);
+                CONTEXT, null);
     }
 
     private static String nameOf(List<PersonEntity> persons, UUID personId) {

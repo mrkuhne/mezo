@@ -4,6 +4,7 @@ import io.mrkuhne.mezo.api.dto.MealAiDraftAlternative;
 import io.mrkuhne.mezo.api.dto.MealAiDraftItem;
 import io.mrkuhne.mezo.api.dto.MealAiDraftResponse;
 import io.mrkuhne.mezo.api.dto.RecipeMacros;
+import io.mrkuhne.mezo.feature.lifelog.ai.AiFeature;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContext;
 import io.mrkuhne.mezo.feature.llmlog.context.LlmCallContextHolder;
 import io.mrkuhne.mezo.feature.meal.config.MealAiLogProperties;
@@ -159,11 +160,11 @@ public class MealAiDraftService {
             byte[] bytes = MealImageDownscaler.downscale(photo);
             String sentMime = bytes == photo ? mime : "image/jpeg";
             answer = llmCallContextHolder.runWith(
-                    new LlmCallContext("meal_draft", "photo", null, null),
+                    LlmCallContext.of(AiFeature.MEAL_DRAFT, "photo"),
                     () -> port.complete(systemPrompt, userMessage, bytes, sentMime));
         } else {
             answer = llmCallContextHolder.runWith(
-                    new LlmCallContext("meal_draft", "text", null, null),
+                    LlmCallContext.of(AiFeature.MEAL_DRAFT, "text"),
                     () -> port.complete(systemPrompt, userMessage));
         }
 
