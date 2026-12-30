@@ -100,6 +100,7 @@ public class PersonFactExtractionService {
     private final TransactionTemplate transactionTemplate;
     /** Atlas 1.3 (forget-v2): a person fact that paraphrases a forgotten one is dropped silently. */
     private final ObjectProvider<ForgetVetoVectors> vetoVectors;
+    private final ForgetService forgetService;
     /** Atlas 1.4 (user-only-evidence): Boop's reply out of the transcript, instructions refused in code. */
     private final io.mrkuhne.mezo.feature.companion.memory.config.AtlasMemoryProperties atlas;
     /** Atlas 2.4 (durable-jobs): the save transaction marks the turn's job done — a replay never saves twice. */
@@ -172,20 +173,24 @@ public class PersonFactExtractionService {
             return 0;
         }
         ForgetVetoVectors relearnGuard = vetoVectors.getIfAvailable();
+        String asked = atlas.forgetCompleteActive() ? scope : "";
         List<ExtractedPersonFact> parsed = parse(raw);
         List<PersonFactService.PersonFactCapture> captures = parsed.stream()
                 .filter(f -> !structured || asserted(f))
                 .map(f -> structured ? capped(f, evidence) : f)
                 .map(f -> structured ? retiringOnlyOnHisWords(f, evidence) : f)
-                .map(f -> resolve(known, f, listed))
+                .map(f -> asked(resolve(known, f, listed), f, asked))
                 .filter(Objects::nonNull)
                 .filter(c -> c.text() == null || !userOnly || !MemoryEvidence.refusesCandidate(c.text()))
-                .filter(c -> c.text() == null || relearnGuard == null || !relearnGuard.relearnsAboutPerson(userId, c.text()))
+                .filter(c -> c.text() == null || relearnGuard == null || c.remembered()
+                        || !relearnGuard.relearnsAboutPerson(userId, c.text()))
                 .toList();
         if (captures.isEmpty()) {
             recordOutcome(userMessageId, new MemoryTurnOutcome(parsed.size(), 0, 0, 0, parsed.size()));
             return 0;
         }
+        List<String> lifts = captures.stream().filter(PersonFactService.PersonFactCapture::remembered)
+                .flatMap(c -> restated(relearnGuard, userId, c.text()).stream()).distinct().toList();
         // S8 (mezo-d6ivw.12): gate + save in ONE transaction — the gate's FOR SHARE must be held
         // until the capture commits, or a forget could slip in between.
         // Atlas 2.4: and an earlier run of this turn's job that already saved makes a replay save nothing
@@ -194,6 +199,7 @@ public class PersonFactExtractionService {
                     || !memoryJobs.firstWrite(MemoryJobs.PERSON_FACT_EXTRACTION, userMessageId)) {
                 return 0;
             }
+            forgetService.liftVetoes(userId, lifts);
             int stored = facts.capture(userId, PersonFactEntity.SOURCE_CHAT_TURN, userMessageId.toString(), captures,
                     structured).size();
             // what was not stored was already known, vetoed, or a named retraction — the request did something
@@ -213,6 +219,28 @@ public class PersonFactExtractionService {
             log.warn("Person-fact outcome of message {} could not be recorded: {}", userMessageId, e.toString());
         }
         log.info("Person-fact extraction outcome for message {}: {}", userMessageId, outcome.describe());
+    }
+
+    /** The forgotten texts a detail he asked for restates; when they cannot be compared, the word-for-word one. */
+    private static List<String> restated(ForgetVetoVectors guard, UUID userId, String text) {
+        try {
+            if (guard != null) {
+                return guard.restated(userId, text);
+            }
+        } catch (RuntimeException e) {
+            log.warn("Forgotten texts could not be compared for user {} — only the exact one is lifted", userId, e);
+        }
+        return List.of(io.mrkuhne.mezo.feature.companion.entity.MemoryForgetVetoEntity.factTextVetoKey(text));
+    }
+
+    /** mezo-r36n9.485.24: a detail he asked to remember by name (its quote lies in the request) may bring back one he once
+     *  made Atlas forget. */
+    private static PersonFactService.PersonFactCapture asked(PersonFactService.PersonFactCapture c, ExtractedPersonFact f,
+                                                             String scope) {
+        boolean named = c != null && c.text() != null && !scope.isBlank() && f.quote() != null && !f.quote().isBlank()
+                && StructuredFactGate.quoteFound(f.quote(), scope);
+        return named ? new PersonFactService.PersonFactCapture(c.personId(), c.kind(), c.text(), c.confidence(),
+                c.replacesFactId(), true) : c;
     }
 
     /** Atlas 2.1: only the user's own assertion about a person is kept (a missing label counts as asserted). */

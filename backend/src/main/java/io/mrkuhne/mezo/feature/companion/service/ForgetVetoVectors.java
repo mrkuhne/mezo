@@ -92,6 +92,24 @@ public class ForgetVetoVectors {
         return check(userId, text, atlas.forgetVetoSimilarity(), atlas.vetoConflictGuard());
     }
 
+    /**
+     * mezo-r36n9.485.24: the forgotten texts (veto keys) {@code text} restates — what an explicit „jegyezd meg” takes back.
+     * Word for word always; by meaning as {@link #checkSaid} does, so a text that differs in number or negation stays
+     * forgotten. An embedding outage throws: the caller decides.
+     */
+    public List<String> restated(UUID userId, String text) {
+        String key = MemoryForgetVetoEntity.factTextVetoKey(text);
+        String version = platform.servingEmbeddingVersion();
+        java.util.Set<String> keys = new java.util.LinkedHashSet<>(List.of(key));
+        if (query.hasVetoVectors(userId, version)) {
+            float[] vector = embeddingPort.embedDocuments(List.of(key)).getFirst();
+            query.vetoTextsAtLeast(userId, vector, version, atlas.forgetVetoSimilarity()).stream()
+                    .filter(f -> !atlas.vetoConflictGuard() || !FactNeighbourLookup.saidDiffers(text, f))
+                    .forEach(keys::add);
+        }
+        return List.copyOf(keys);
+    }
+
     private Check check(UUID userId, String text, double veto, boolean conflictGuard) {
         if (!atlas.forgetV2() || text == null || text.isBlank()) {
             return Check.CLEAR;

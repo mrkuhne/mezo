@@ -133,6 +133,73 @@ public class ForgetPropagationQuery {
                 + " and i.chunk_index = 0 and i.state = 'suppressed'))", new MapSqlParameterSource("owner", owner));
     }
 
+    /** One visible turn: the owner's message, and what Atlas answered to it ("" when nothing). */
+    public record Turn(UUID messageId, java.time.Instant at, String said, String answered) {
+    }
+
+    /**
+     * mezo-r36n9.485.24: the owner's turns that are not forgotten, the ones whose stored memory is closest to any of the
+     * vetoes {@code vetoIds} first. A turn without a memory vector goes before them: nothing says how close it is.
+     */
+    public List<Turn> visibleTurnsClosestTo(UUID owner, Collection<UUID> vetoIds, String version, int limit) {
+        if (vetoIds.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.query("""
+                select u.id, u.created_at, u.content, coalesce(r.answered, '') as answered
+                from ai_message u
+                join ai_conversation c on c.id = u.conversation_id and not c.is_deleted
+                left join lateral (
+                  select string_agg(a.content, E'\\n' order by a.created_at, a.id) as answered, max(s.similarity) as similarity
+                  from ai_message a
+                  left join lateral (select max(1 - (v.embedding <=> f.embedding)) as similarity
+                      from memory_item i
+                      join memory_vector v on v.memory_item_id = i.id and v.embedding_version = :version
+                      join memory_forget_veto f on f.id in (:vetoes) and f.created_by = :owner
+                        and f.embedding_version = :version
+                      where i.created_by = :owner and i.source_kind = 'chat_turn' and i.source_id = a.id
+                        and i.state = 'active') s on true
+                  where a.created_by = :owner and a.conversation_id = u.conversation_id and a.role = 'assistant'
+                    and not a.is_deleted and a.created_at >= u.created_at
+                    and not exists (select 1 from ai_message n where n.conversation_id = u.conversation_id
+                      and n.role = 'user' and not n.is_deleted and n.created_at > u.created_at
+                      and n.created_at <= a.created_at)) r on true
+                where u.created_by = :owner and u.role = 'user' and not u.is_deleted and not u.extraction_blocked
+                order by r.similarity desc nulls first, u.created_at desc
+                limit :limit
+                """, new MapSqlParameterSource("owner", owner).addValue("vetoes", vetoIds).addValue("version", version)
+                        .addValue("limit", limit),
+                (rs, row) -> new Turn(rs.getObject("id", UUID.class), rs.getTimestamp("created_at").toInstant(),
+                        rs.getString("content"), rs.getString("answered")));
+    }
+
+    /** The forgotten texts (veto keys) of the vetoes {@code ids} that still stand. */
+    public List<String> vetoKeys(UUID owner, Collection<UUID> ids) {
+        if (ids.isEmpty()) {
+            return List.of();
+        }
+        return jdbc.queryForList("select veto_key from memory_forget_veto where created_by = :owner and not is_deleted"
+                        + " and domain = :domain and id in (:ids) order by created_at",
+                new MapSqlParameterSource("owner", owner).addValue("domain", MemoryForgetVetoEntity.DOMAIN_FACT_TEXT)
+                        .addValue("ids", ids), String.class);
+    }
+
+    /** Days whose summary was hidden and never written again, newest first: a rewrite is owed (or the day is empty). */
+    public List<LocalDate> hiddenDays(UUID owner) {
+        return jdbc.queryForList("select distinct d.summary_date from daily_summary d where d.created_by = :owner"
+                        + " and d.is_deleted and not exists (select 1 from daily_summary l where l.created_by = :owner"
+                        + " and l.summary_date = d.summary_date and not l.is_deleted) order by d.summary_date desc",
+                new MapSqlParameterSource("owner", owner), LocalDate.class);
+    }
+
+    /** Hidden week and month rungs with no successor (the row is replaced only by one), weeks first, newest first. */
+    public List<Period> hiddenPeriods(UUID owner) {
+        return jdbc.query("select granularity, period_start from period_summary where created_by = :owner and is_deleted"
+                        + " order by (granularity = 'week') desc, period_start desc",
+                new MapSqlParameterSource("owner", owner),
+                (rs, row) -> new Period(rs.getString("granularity"), rs.getObject("period_start", LocalDate.class)));
+    }
+
     /** Stores the embedding of the {@code fact_text} veto with {@code vetoKey}; returns whether a row took it. */
     public boolean storeVetoVector(UUID owner, String vetoKey, float[] vector, String version) {
         return jdbc.update("update memory_forget_veto set embedding = cast(:v as vector), embedding_version = :version"
