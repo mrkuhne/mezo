@@ -230,6 +230,18 @@ class FactChangeSignalIT extends AbstractIntegrationTest {
     }
 
     @Test
+    void aSetWithoutItsWorkoutTakesTheDayFromTheExercise() {
+        UUID exercise = row("exercise");
+        withoutConstraints("exercise_set");
+        UUID set = insert("exercise_set", Map.of("exercise_id", exercise));
+        forgetSignals();
+
+        jdbc.update("delete from exercise_set where id = ?", set);
+
+        assertThat(signals()).containsExactly(new Signal("GYM", DAY, DAY));
+    }
+
+    @Test
     void anImportOfThirtyDaysNotesEachDayOnce() {
         for (int i = 0; i < 60; i++) {
             insert("water_log", Map.of("log_date", DAY.minusDays(i % 30)));
@@ -243,7 +255,7 @@ class FactChangeSignalIT extends AbstractIntegrationTest {
     void deletingAUserLeavesNothingBehind() {
         insert("water_log", Map.of("log_date", DAY));
 
-        jdbc.update("delete from water_log where created_by = ?", owner);
+        // The database deletes his logs itself, after the user is already gone.
         jdbc.update("delete from app_user where id = ?", owner);
 
         assertThat(signals()).isEmpty();
