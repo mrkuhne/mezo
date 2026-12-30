@@ -35,7 +35,7 @@ Az átépítés első változatai ezekkel indultak, és újra meg újra ki kelle
 - **Amit elindíthat vagy felülírhat, azt előbb megnézheti**; a gombok alul vannak (`mezo-r36n9.177`).
 - **Vissza lehet lépni** minden többlépéses folyamatban („nem tudok visszalépni”, #226).
 - **Finom mozgás**, ahol értéket állít; a jelző azonnal kövesse az ujját (2026-12-10, #204).
-- **Minden érintés rezeg, határozottan** („mindenre tennénk haptic feedbacket és erősebbet mint ami most van”, 2026-12-30, #343): a főgomb erősebb, a siker és a hiba külön érzés; egy érintés egy rezgés, görgetés közben semmi.
+- **Minden érintés rezeg, határozottan** („mindenre tennénk haptic feedbacket és erősebbet mint ami most van”, 2026-12-30, #343): a főgomb erősebb, a siker és a hiba külön érzés; egy érintés egy rezgés, görgetés közben semmi. Az alap érintés (menüváltás, megnyitás) se legyen gyenge: az első, éles koppanás „kicsit túl gyenge” volt.
 - **Látható változást a szimulátorban mutass**, kérés nélkül (`mezo-0jznu`).
 - **Minden meglévő funkció marad**, amikor a kinézet változik („anélkül, hogy bármi elveszne”, 2026-12-12). Elérhető marad, de nem kell minden elöl legyen (#292).
 

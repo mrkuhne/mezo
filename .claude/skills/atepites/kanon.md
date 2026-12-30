@@ -163,8 +163,8 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
 - Check with `-pcSlide YES`: a day or tab change draws mostly 34–42 of 42 frames.
 - Respect Reduce Motion.
 - **Every touch is felt, and only through the kit's player** (`PCHaptics`, owner 2026-12-30, decision #343): one touch, one
-  haptic, on the finished tap, none while scrolling. A page picks the kind, it never makes its own generator or
-  `.sensoryFeedback`:
+  haptic, on the finished tap, none while scrolling. Strength lives in one table (`PCHaptic.feel`): a notch < a tap < a
+  main button. A page picks the kind, it never makes its own generator or `.sensoryFeedback`:
 
   | What he touches | How it is felt |
   |---|---|
