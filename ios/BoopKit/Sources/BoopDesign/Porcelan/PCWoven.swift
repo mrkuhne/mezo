@@ -12,6 +12,10 @@ public struct PCWovenBand: Equatable, Sendable {
 }
 
 public enum PCWoven {
+    #if DEBUG
+    /// How often the bands were painted: the tests watch that filling a ring does not paint them again (`mezo-r36n9.586`).
+    nonisolated(unsafe) public static var paintings = 0
+    #endif
     /// The mark's own number of bands.
     public static let whole = 5
     /// More things than this no longer read as separate bands: the ring is cut like the mark instead.
@@ -28,10 +32,8 @@ public enum PCWoven {
         (0..<n).map { PCWovenBand(from: Double($0) / Double(n), to: Double($0 + 1) / Double(n), color: colors[$0 % colors.count]) }
     }
 
-    /// The part of the bands a value has reached.
-    static func reached(_ bands: [PCWovenBand], _ shown: Double) -> [PCWovenBand] {
-        bands.compactMap { $0.to > $0.from && $0.from < shown - 0.0005 ? PCWovenBand(from: $0.from, to: min($0.to, shown), color: $0.color) : nil }
-    }
+    /// From here on the measure counts as full and the ring closes.
+    static let full = 0.999
 
     /// The furthest an unfinished ring goes, its round ends included.
     static func mostOpen(line: CGFloat, radius: CGFloat) -> Double {
@@ -55,52 +57,107 @@ public enum PCWoven {
 }
 
 /// The drawing itself; it only fills its frame, the groove and the reading belong to the caller.
-public struct PCWovenRing: View, Animatable {
+///
+/// The bands are painted once, as a whole ring; growing only moves the mask over them. Painted again on every frame, a
+/// page with several rings stuttered while they filled (`mezo-r36n9.586`).
+public struct PCWovenRing: View {
     let bands: [PCWovenBand]
     var shown: Double
     let line: CGFloat
     public init(bands: [PCWovenBand], shown: Double = 1, line: CGFloat) { self.bands = bands; self.shown = shown; self.line = line }
 
-    public nonisolated var animatableData: Double {
-        get { shown }
-        set { shown = newValue }
-    }
-
     public var body: some View {
+        let drawable = bands.filter { $0.to > $0.from }
+        ZStack {
+            if let first = drawable.first {
+                // the round tail, under the bands
+                PCWovenReach(shown: shown, line: line, part: .tail).fill(first.color)
+                PCWovenPaint(bands: drawable, line: line, seam: false).equatable()
+                    .mask { PCWovenReach(shown: shown, line: line, part: .bands) }
+                // a full turn: the last head again past 12 o'clock, over the first band, so the overlap runs all the way round
+                if shown >= PCWoven.full {
+                    PCWovenPaint(bands: drawable, line: line, seam: true).equatable()
+                        .mask { PCWovenReach(shown: shown, line: line, part: .seam) }
+                }
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// All the bands of a ring, painted: it knows nothing of the value, so filling the ring never repaints it.
+private struct PCWovenPaint: View, Equatable {
+    let bands: [PCWovenBand]
+    let line: CGFloat
+    /// Only the last band's head, where it lies over the first one.
+    let seam: Bool
+
+    var body: some View {
         Canvas { ctx, size in
+            #if DEBUG
+            PCWoven.paintings += 1
+            #endif
             let s = min(size.width, size.height), c = CGPoint(x: size.width / 2, y: size.height / 2), r = (s - line) / 2
-            let closed = shown >= 0.999
-            // only a full measure closes the ring: just below it the two round ends keep a sliver of groove between them
-            let list = PCWoven.reached(bands, closed ? 1 : min(shown, PCWoven.mostOpen(line: line, radius: r)))
-            guard let last = list.last else { return }
             var ring = Path(ellipseIn: CGRect(x: c.x - s / 2, y: c.y - s / 2, width: s, height: s))
             ring.addEllipse(in: CGRect(x: c.x - s / 2 + line, y: c.y - s / 2 + line, width: s - 2 * line, height: s - 2 * line))
             ctx.clip(to: ring, style: FillStyle(eoFill: true))
 
-            func dot(_ at: Double) -> Path {
-                let a = at * 2 * .pi - .pi / 2
-                return Path(ellipseIn: CGRect(x: c.x + cos(a) * r - line / 2, y: c.y + sin(a) * r - line / 2, width: line, height: line))
-            }
-            func draw(_ b: PCWovenBand, in ctx: GraphicsContext) {
+            func draw(_ b: PCWovenBand) {
+                let a = b.to * 2 * .pi - .pi / 2
+                let head = Path(ellipseIn: CGRect(x: c.x + cos(a) * r - line / 2, y: c.y + sin(a) * r - line / 2, width: line, height: line))
                 var arc = Path()
                 arc.addArc(center: c, radius: r, startAngle: .degrees(b.from * 360 - 90), endAngle: .degrees(b.to * 360 - 90), clockwise: false)
                 ctx.drawLayer { layer in
                     layer.addFilter(.shadow(color: PC.shade(0.30), radius: line * 0.16))
-                    layer.fill(dot(b.to), with: .color(b.color))
+                    layer.fill(head, with: .color(b.color))
                 }
                 ctx.stroke(arc, with: .color(b.color), style: StrokeStyle(lineWidth: line, lineCap: .butt))
-                ctx.fill(dot(b.to), with: .color(b.color))
+                ctx.fill(head, with: .color(b.color))
             }
-            if !closed { ctx.fill(dot(list[0].from), with: .color(list[0].color)) }
-            for b in list.reversed() { draw(b, in: ctx) }
-            // a full turn: the last head again past 12 o'clock, over the first band, so the overlap runs all the way round
-            if closed {
-                var past = ctx
-                past.clip(to: Path(CGRect(x: c.x, y: c.y - s / 2, width: s / 2, height: s / 2)))
-                draw(last, in: past)
+            if seam {
+                ctx.clip(to: Path(CGRect(x: c.x, y: c.y - s / 2, width: s / 2, height: s / 2)))
+                if let last = bands.last { draw(last) }
+            } else {
+                for b in bands.reversed() { draw(b) }
             }
         }
-        .accessibilityHidden(true)
+    }
+}
+
+/// How far the ring is uncovered, with a round head.
+struct PCWovenReach: Shape {
+    enum Part { case tail, bands, seam }
+    var shown: Double
+    let line: CGFloat
+    let part: Part
+
+    var animatableData: Double {
+        get { shown }
+        set { shown = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height), c = CGPoint(x: rect.midX, y: rect.midY), r = (s - line) / 2
+        guard shown > 0.0005, r > 0 else { return Path() }
+        let closed = shown >= PCWoven.full
+        if part == .seam { return closed ? Path(rect) : Path() }
+        // only a full measure closes the ring: just below it the two round ends keep a sliver of groove between them
+        let end = closed ? 1 : min(shown, PCWoven.mostOpen(line: line, radius: r))
+        func dot(_ at: Double, in p: inout Path) {
+            let a = at * 2 * .pi - .pi / 2, m = CGPoint(x: c.x + cos(a) * r, y: c.y + sin(a) * r)
+            p.move(to: CGPoint(x: m.x + line / 2, y: m.y))
+            p.addArc(center: m, radius: line / 2, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+            p.closeSubpath()
+        }
+        var p = Path()
+        if part == .tail { dot(0, in: &p); return p }
+        // a hair wider than the bands, so their own edge is the one that shows
+        let from = Angle.degrees(-90), to = Angle.degrees(end * 360 - 90)
+        p.addArc(center: c, radius: r + line / 2 + 1, startAngle: from, endAngle: to, clockwise: false)
+        p.addArc(center: c, radius: max(0, r - line / 2 - 1), startAngle: to, endAngle: from, clockwise: true)
+        p.closeSubpath()
+        dot(end, in: &p)
+        return p
     }
 }
 

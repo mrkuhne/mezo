@@ -107,7 +107,8 @@ What a feature with no main page wears (chat, settings, sign-in) is not settled:
    number, an eyebrow restating the day, a subline restating the title).
 2. Value, direction and scale are **drawn**: a dial with its band, bars, colour by direction, a small arrow.
    **Every ring that measures is the woven ring of the mark** (#334, `mezo-r36n9.565`): `PCDial`, or `PCWovenRing` /
-   `PCShareRing` for a seal or a share; never a trimmed `Circle`, a gradient arc or a bead at its head. The area's own hue,
+   `PCShareRing` for a seal or a share; never a trimmed `Circle`, a gradient arc or a bead at its head. What animates is a mask over
+   bands painted once, never a `Canvas` that redraws on every frame. The area's own hue,
    each band a shade darker than the one before (`PCWoven.tones`, light at 12 o'clock); the five colours together only with `hue: .action` (Atlas's own). Counting a few things: pass
    `parts:` (one band each, up to ten). Over the limit the last band is `PC.worse`. A dial in a `PCWell` gets
    `.environment(\.pcGroove, PC.grooveInWell)`, or its empty part disappears.
