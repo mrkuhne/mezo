@@ -55,7 +55,7 @@ struct EvadRulesPage: View {
 
     /// A switch that saves its new rules at once; a refusal puts the switch back and says why.
     private func toggle(_ title: String, _ on: Bool, _ next: @escaping (Bool) -> EvadRules) -> some View {
-        Toggle(isOn: Binding(get: { on }, set: { save(next($0)) })) {
+        Toggle(isOn: Binding(get: { on }, set: { save(next($0)) }).haptic()) {
             Text(title).nkFont(15).foregroundStyle(VK.fg.opacity(0.9)).fixedSize(horizontal: false, vertical: true)
         }
         .tint(evadHue.glow).padding(.vertical, 4)

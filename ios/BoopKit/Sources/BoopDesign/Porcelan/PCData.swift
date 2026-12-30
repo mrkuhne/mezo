@@ -248,7 +248,7 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                 }
                 .contentMargins(.horizontal, PC.margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $current)
+                .scrollPosition(id: $current.hapticPage())
                 .scrollIndicators(.hidden)
                 .scrollClipDisabled()   // the relief's shadow is longer than the strip: never cut it into an edge
                 .padding(.horizontal, -PC.margin)
@@ -258,7 +258,7 @@ public struct PCCarousel<Item: Identifiable, Page: View>: View {
                     PCDots(count: items.count, index: items.firstIndex { $0.id == current } ?? 0)
                 }
             }
-            .sensoryFeedback(.selection, trigger: current)
+            .onAppear { if current == nil { current = items.first?.id } }   // so the very first swipe is felt too
         }
     }
 }

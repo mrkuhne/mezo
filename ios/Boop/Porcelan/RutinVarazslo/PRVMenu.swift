@@ -52,13 +52,12 @@ struct PRVMenu: View {
                     .background { if on { PCPressed(radius: 16) } else { PCRaised(radius: 16) } }
                     .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel("\(rtDayNames[i]), \(d.dayKind(i).lowercased()), \(meals) étkezésből \(placed) beosztva")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
         }
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
-        .sensoryFeedback(.selection, trigger: day)
     }
 
     private var total: some View {

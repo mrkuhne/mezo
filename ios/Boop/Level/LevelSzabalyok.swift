@@ -57,7 +57,7 @@ struct LevelSzabalyok: View {
                             .lineLimit(1).fixedSize().padding(.horizontal, 14).frame(height: 44).background(Capsule().fill(VK.fg))
                             .opacity(levelRulesAdding(rules, .sensitive, pattern: newSender) == nil ? 0.5 : 1)
                     }
-                    .buttonStyle(.plain).disabled(busy || levelRulesAdding(rules, .sensitive, pattern: newSender) == nil)
+                    .buttonStyle(PCPlain()).disabled(busy || levelRulesAdding(rules, .sensitive, pattern: newSender) == nil)
                 }
                 .padding(.top, 14)
             }
@@ -101,7 +101,7 @@ struct LevelSzabalyok: View {
                 Text("Igen, tedd félre").nkFont(14.5, .semibold).foregroundStyle(NK.ground)
                     .padding(.horizontal, 18).frame(height: 44).background(Capsule().fill(VK.fg)).contentShape(Capsule())
             }
-            .buttonStyle(.plain).disabled(busy)
+            .buttonStyle(PCPlain()).disabled(busy)
         }
         .padding(20).frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 26, style: .continuous)
@@ -123,7 +123,7 @@ struct LevelSzabalyok: View {
                         .padding(.horizontal, 12).frame(height: 36).background(Capsule().fill(VK.fg.opacity(0.1)))
                         .contentShape(Capsule())
                 }
-                .buttonStyle(.plain).disabled(busy)
+                .buttonStyle(PCPlain()).disabled(busy)
             }
             .padding(.vertical, 10)
             LevelHairline(inset: 44)

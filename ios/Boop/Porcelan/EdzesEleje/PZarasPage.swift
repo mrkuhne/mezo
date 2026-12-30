@@ -45,7 +45,7 @@ extension WorkoutCeremonyDetails {
             // Up from the first frame. A tap anywhere during the pass only finishes it.
             if let pass, !pass.settled {
                 Color.clear.contentShape(Rectangle()).ignoresSafeArea()
-                    .onTapGesture { onSkip() }
+                    .pcTap { onSkip() }
                     .accessibilityHidden(true)
             }
         }

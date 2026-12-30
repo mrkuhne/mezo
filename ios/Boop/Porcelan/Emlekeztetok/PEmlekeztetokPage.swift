@@ -58,7 +58,7 @@ struct PEmlekeztetokPage: View {
             if !sections.once.isEmpty { list("Egyszeri", sections.once, today: today, store: store) }
             doors
         }
-        .sensoryFeedback(.success, trigger: ticked)
+        .pcHaptic(.success, trigger: ticked)
         .sheet(item: $editing) { draft in
             PReminderEditSheet(draft: draft, store: store) { editing = nil }.pcSheetStyle([.large])
         }

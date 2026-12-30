@@ -1,5 +1,4 @@
 import SwiftUI
-import UIKit
 import BoopDesign
 
 /// The answer to one 1–10 question: the big dial (owner's pick of the look round, 2026-12-19: „A tárcsa"), the words of
@@ -26,8 +25,8 @@ struct PCheckinAnswer: View {
 }
 
 /// The big answer dial: `PCDial`'s groove and glazed arc, set by the finger. Drag up or down (26 pt a step) or tap a
-/// point of the ring (the arc starts at the top and runs clockwise); a firm click each step, as the old dial (a prepared
-/// UIKit generator: the soft SwiftUI feedback was not felt on the phone). VoiceOver: the item and the value, ±1.
+/// point of the ring (the arc starts at the top and runs clockwise); a firm click each step (`PCHaptics`; this dial
+/// is where the app's strength was set). VoiceOver: the item and the value, ±1.
 struct PCheckinDial: View {
     let value: Int
     let label: String
@@ -36,12 +35,10 @@ struct PCheckinDial: View {
     let size: CGFloat
     let onChange: (Int) -> Void
     @State private var dragBase: Int?
-    @State private var click = UIImpactFeedbackGenerator(style: .rigid)
 
     private func set(_ next: Int) {
         guard next != value else { return }
-        click.impactOccurred(intensity: 1.0)
-        click.prepare()
+        PCHaptics.play(.step)
         onChange(next)
     }
 
@@ -58,7 +55,7 @@ struct PCheckinDial: View {
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { g in
-                        if abs(g.translation.height) < 4 && abs(g.translation.width) < 4 { if dragBase == nil { click.prepare() }; dragBase = value; return }
+                        if abs(g.translation.height) < 4 && abs(g.translation.width) < 4 { if dragBase == nil { PCHaptics.prepare() }; dragBase = value; return }
                         let base = dragBase ?? value
                         let next = min(10, max(1, base - Int((g.translation.height / 26).rounded())))
                         if next != value { set(next) }

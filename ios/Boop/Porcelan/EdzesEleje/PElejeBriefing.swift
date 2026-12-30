@@ -352,7 +352,7 @@ struct PElejeCapsule: View {
                 }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(filled ? .primary : .tap))
     }
 }
 

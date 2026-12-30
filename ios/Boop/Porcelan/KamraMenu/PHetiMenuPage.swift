@@ -195,7 +195,6 @@ struct PKMDayStrip: View {
         }
         .padding(6)
         .background { PCRaised(radius: PC.tileRadius) }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private func cell(_ d: EvadMenuDay) -> some View {
@@ -213,7 +212,7 @@ struct PKMDayStrip: View {
             .background { if on { PCPressed(radius: 18, tint: .food) } }
             .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(evadDayName(d.date)), \(evadDayKindText(d))" + (past ? ", már elmúlt" : ""))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -273,7 +272,7 @@ struct PKMMealCard: View {
                     .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .allowsHitTesting(action != nil)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([meal.label, meal.name, meal.changed ? "változott" : nil, "\(meal.kcal) kilokalória"].compactMap { $0 }.joined(separator: ", "))

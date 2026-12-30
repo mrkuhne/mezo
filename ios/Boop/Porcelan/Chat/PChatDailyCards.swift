@@ -43,8 +43,8 @@ struct PChatDailyCard: View {
                 }
             }
             .alert(t.text("ask") ?? "Biztosan leveszed?", isPresented: $asking) {
-                Button("Leveszem", role: .destructive) { confirm() }
-                Button("Mégse", role: .cancel) {}
+                PCSystemButton("Leveszem", role: .destructive) { confirm() }
+                PCSystemButton("Mégse", role: .cancel) {}
             } message: {
                 Text(t.text("warning") ?? "")
             }
@@ -104,13 +104,12 @@ private struct PTickFace: View {
                     .padding(.horizontal, 12)
                     .frame(minHeight: 54).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).disabled(r.done)
+                .buttonStyle(PCPlain()).disabled(r.done)
                 .accessibilityLabel(r.name + ((r.done ? "már megvolt" : r.sub).map { ", " + $0 } ?? ""))
                 .accessibilityValue(r.done ? "" : on ? "kipipálom" : "kihagyom")
             }
         }
         .background { PCPressed(radius: 20) }
-        .sensoryFeedback(.selection, trigger: payload)
     }
 
     private func symbol(_ kind: String) -> String {

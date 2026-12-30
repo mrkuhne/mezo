@@ -33,7 +33,6 @@ struct PSportTabs: View {
         }
         .padding(5)
         .background { PCRaised(radius: 25) }
-        .sensoryFeedback(.selection, trigger: selected)
     }
 
     private func button(_ t: String) -> some View {
@@ -45,7 +44,7 @@ struct PSportTabs: View {
                 .background { if on { PCPressed(radius: 20, tint: .load) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -215,7 +214,7 @@ struct PSportWeekRow: View {
                 }
                 .contentMargins(.horizontal, PC.margin, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $current, anchor: .leading)
+                .scrollPosition(id: $current.hapticPage(), anchor: .leading)
                 .scrollIndicators(.hidden)
                 .padding(.horizontal, -PC.margin)
                 if cards.count > 1 {

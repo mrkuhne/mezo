@@ -73,8 +73,8 @@ extension SportLogSheet {
                     .disabled(busy)
                     .frame(maxWidth: .infinity)
                     .confirmationDialog("Törlöd ezt az alkalmat?", isPresented: $confirmDelete, titleVisibility: .visible) {
-                        Button("Törlés", role: .destructive) { Task { await delete() } }
-                        Button("Mégse", role: .cancel) {}
+                        PCSystemButton("Törlés", role: .destructive) { Task { await delete() } }
+                        PCSystemButton("Mégse", role: .cancel) {}
                     } message: {
                         Text("Kikerül a naplóból és a heti számból is. Ezt nem lehet visszavonni.")
                     }
@@ -347,12 +347,11 @@ struct PSportDayPicker: View {
                             .background { if on { PCPressed(radius: 14, tint: .load) } else { PCRaised(radius: 14) } }
                             .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityLabel(sportDayNames[d])
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 }
             }
-            .sensoryFeedback(.selection, trigger: day)
         }
     }
 }
@@ -370,7 +369,6 @@ struct PSportMatchPicker: View {
             }
             .padding(5)
             .background { PCRaised(radius: 25) }
-            .sensoryFeedback(.selection, trigger: match)
         }
     }
 
@@ -382,7 +380,7 @@ struct PSportMatchPicker: View {
                 .background { if on { PCPressed(radius: 20, tint: .load) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -423,14 +421,13 @@ struct PSportEffort: View {
                                 .background { if on { PCPressed(radius: 12, tint: .load) } else { PCRaised(radius: 12) } }
                                 .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityLabel("Megterhelés \(n)")
                         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                     }
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: rpe)
     }
 }
 

@@ -83,7 +83,7 @@ struct PEtelSearchPage: View {
                             Image(systemName: "xmark.circle.fill").font(.body).foregroundStyle(PC.ink3)
                                 .frame(width: 44, height: 44).contentShape(Rectangle())
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .accessibilityLabel("Törlés")
                     }
                 }
@@ -127,7 +127,6 @@ struct PEtelSearchPage: View {
         }
         .padding(5)
         .background { PCRaised(radius: 25) }
-        .sensoryFeedback(.selection, trigger: mode)
     }
 
     private func modeButton(_ m: KajaSearch.Mode) -> some View {
@@ -139,7 +138,7 @@ struct PEtelSearchPage: View {
                 .background { if on { PCPressed(radius: 20, tint: .food) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -169,7 +168,7 @@ struct PEtelSearchPage: View {
                 .padding(.leading, 16).padding(.vertical, 10)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .disabled(open == nil && item.start == nil)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(KajaSearch.spoken(item))

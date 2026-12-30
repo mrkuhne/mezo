@@ -17,7 +17,7 @@ struct RefusedRow: View {
                     .background(Capsule().fill(VK.fg.opacity(0.12)))
                     .contentShape(Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .accessibilityLabel("Újra küldöm")
         }
         .accessibilityElement(children: .contain)

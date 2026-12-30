@@ -120,7 +120,7 @@ struct WeeklyReviewFlow: View {
     private var topBar: some View {
         HStack {
             Button("Később", action: close)
-                .buttonStyle(.plain).nkFont(15, .medium).foregroundStyle(VK.fg)
+                .buttonStyle(PCPlain()).nkFont(15, .medium).foregroundStyle(VK.fg)
                 .lineLimit(1).fixedSize().dynamicTypeSize(...DynamicTypeSize.accessibility2)
                 .padding(.horizontal, 16).frame(minHeight: 40)
                 .glassEffect(.clear.interactive(), in: .capsule)
@@ -150,7 +150,7 @@ struct WeeklyReviewFlow: View {
                         .padding(.horizontal, 20).frame(minHeight: 54)
                         .glassEffect(.clear.interactive(), in: .capsule)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             Button {
                 if progress.canFinish() { finish() } else { change { progress.next() } }
@@ -159,7 +159,7 @@ struct WeeklyReviewFlow: View {
                     .frame(maxWidth: .infinity, minHeight: 54)
                     .background(Capsule().fill(VK.fg))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
         }
         .padding(.horizontal, 18).padding(.bottom, 10)
     }
@@ -205,7 +205,7 @@ struct WeeklyReviewClosed: View {
                         .frame(maxWidth: .infinity, minHeight: 54)
                         .background(Capsule().fill(VK.fg))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .padding(.horizontal, 18).padding(.bottom, 10)
         }

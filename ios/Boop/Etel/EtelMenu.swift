@@ -85,7 +85,7 @@ struct EtelMenuCard: View {
                     .etelTone(.hero)
                     .contentShape(RoundedRectangle(cornerRadius: 26))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityElement(children: .combine)
                 .accessibilityHint("Megnyitja a heti menüt")
             }
@@ -137,7 +137,7 @@ struct EtelMenuToggleRow: View {
                 }
                 .padding(.leading, leading).padding(.bottom, 10).frame(minHeight: 44).contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .accessibilityLabel("\(recipe.name): menübe jöhet")
             .accessibilityValue(on ? "be" : "ki")
             .accessibilityAddTraits(.isToggle)

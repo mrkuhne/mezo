@@ -46,7 +46,7 @@ struct PMaFirstSteps: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, PC.tilePadding).padding(.vertical, 8).frame(minHeight: 58).contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .disabled(done)
         .accessibilityLabel(done ? "\(step.title), kész" : step.title)
         .accessibilityHint(done ? "" : step.line)

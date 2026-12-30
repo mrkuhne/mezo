@@ -23,8 +23,8 @@ struct PBlokkMezo: View {
         }
         .confirmationDialog("A sorozatok kettőn maradnak", isPresented: Binding(get: { leavingAllout != nil }, set: { if !$0 { leavingAllout = nil } }),
                             titleVisibility: .visible) {
-            Button("Váltok") { if let s = leavingAllout { withAnimation(reduceMotion ? nil : .snappy) { model.draft?.style = s } }; leavingAllout = nil }
-            Button("Mégsem", role: .cancel) { leavingAllout = nil }
+            PCSystemButton("Váltok") { if let s = leavingAllout { withAnimation(reduceMotion ? nil : .snappy) { model.draft?.style = s } }; leavingAllout = nil }
+            PCSystemButton("Mégsem", role: .cancel) { leavingAllout = nil }
         } message: {
             Text("A „Két sorozat bukásig” módban minden gyakorlat két sorozatos. Váltás után is kettőn maradnak; a Napok résznél vagy az „Igazítsd a sávba” gombbal emelheted vissza őket.")
         }
@@ -55,7 +55,6 @@ struct PBlokkMezo: View {
                 }
             }
         }
-        .sensoryFeedback(.selection, trigger: model.draft?.style)
     }
 
     /// Not saved with the block; „Nincs" hides the heti keret.
@@ -70,7 +69,6 @@ struct PBlokkMezo: View {
                 PCChip("Nincs", selected: model.minutesTarget == nil) { model.minutesTarget = nil }
             }
         }
-        .sensoryFeedback(.selection, trigger: model.minutesTarget)
     }
 
     private var switches: some View {
@@ -128,12 +126,11 @@ struct PBlokkWeeks: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            .sensoryFeedback(.selection, trigger: draft.weeks)
             .confirmationDialog("Ez legyen a könnyítő hét?", isPresented: Binding(get: { lightAsk != nil }, set: { if !$0 { lightAsk = nil } }),
                                 titleVisibility: .visible, presenting: lightAsk) { w in
-                Button("A \(w). hét legyen könnyítő") { setLight(w, draft: draft) }
-                if draft.lightWeek != nil { Button("Ne legyen könnyítő hét") { setLight(nil, draft: draft) } }
-                Button("Mégsem", role: .cancel) {}
+                PCSystemButton("A \(w). hét legyen könnyítő") { setLight(w, draft: draft) }
+                if draft.lightWeek != nil { PCSystemButton("Ne legyen könnyítő hét") { setLight(nil, draft: draft) } }
+                PCSystemButton("Mégsem", role: .cancel) {}
             } message: { _ in Text("A hátralévő hetek terhelése ehhez igazodik.") }
         }
     }

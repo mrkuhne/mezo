@@ -167,7 +167,7 @@ struct PMealListPage: View {
                     Button { query = "" } label: {
                         Image(systemName: "xmark.circle.fill").foregroundStyle(PC.ink3).frame(width: 44, height: 44)
                     }
-                    .buttonStyle(.plain).accessibilityLabel("Keresés törlése")
+                    .buttonStyle(PCPlain()).accessibilityLabel("Keresés törlése")
                 }
             }
             .padding(.leading, 16).padding(.trailing, 4).frame(minHeight: 50)

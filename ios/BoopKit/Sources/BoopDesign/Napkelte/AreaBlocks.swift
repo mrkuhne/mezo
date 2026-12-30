@@ -89,7 +89,7 @@ public struct NKHighlight: View {
                                 }
                                 .contentShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain(a.weight == .primary ? .primary : .tap))
                     }
                 }
             }
@@ -99,7 +99,7 @@ public struct NKHighlight: View {
                         .underline(true, pattern: .dot)
                         .frame(minHeight: 34)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
         }
     }
@@ -497,7 +497,7 @@ public struct NKRowList: View {
         .contentShape(Rectangle())
 
         if let action = r.action {
-            Button(action: action) { body }.buttonStyle(.plain)
+            Button(action: action) { body }.buttonStyle(PCPlain())
                 .accessibilityElement(children: .combine)
         } else {
             body.accessibilityElement(children: .combine)
@@ -813,7 +813,7 @@ public struct NKMenuGrid: View {
                             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(VK.fg.opacity(0.1)))
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityElement(children: .combine)
             }
         }
@@ -847,7 +847,7 @@ public struct NKAskRow: View {
             )
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
     }
 }
@@ -922,7 +922,7 @@ public struct NKActions: View {
                         else { Capsule().fill(VK.fg.opacity(0.10)).overlay(Capsule().stroke(VK.fg.opacity(0.18))) }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain(a.primary ? .primary : .tap))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -951,7 +951,7 @@ public struct NKInfoRow: View {
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.05))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(VK.fg.opacity(0.10))))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
     }
 }
 

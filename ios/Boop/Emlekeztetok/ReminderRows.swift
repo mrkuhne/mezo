@@ -29,7 +29,7 @@ struct ReminderTick: View {
             .frame(width: 44, height: 44)
             .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(done ? "Kész, visszavonom" : "Kész")
     }
 }
@@ -69,7 +69,7 @@ struct ReminderTodayRow: View {
                     ReminderLine(reminder: r, sub: reminderSubtitle(r, today: today, inToday: true), done: row.done)
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             if !row.done { ReminderArmLine(state: arm, reminder: r).padding(.leading, 52) }
         }
@@ -143,7 +143,7 @@ struct ReminderArmLine: View {
                             .padding(.horizontal, 12).frame(minHeight: 30)
                             .background(Capsule().stroke(VK.fg.opacity(0.4)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 }
             }
         }

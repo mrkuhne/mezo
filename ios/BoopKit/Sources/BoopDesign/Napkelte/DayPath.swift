@@ -89,7 +89,7 @@ public struct DayPath<Card: View>: View {
                         .padding(.horizontal, 13).frame(height: 34)
                         .background(Capsule().fill(VK.fg))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain(.primary))
                 .padding(.top, 8)
             }
             }
@@ -149,7 +149,7 @@ private extension View {
     /// leaves the gesture off entirely, so it never swallows a tap meant for the card or the scroll view.
     @ViewBuilder func stationTap(_ action: (() -> Void)?) -> some View {
         if let action {
-            contentShape(Rectangle()).onTapGesture(perform: action)
+            contentShape(Rectangle()).pcTap(perform: action)
         } else {
             self
         }

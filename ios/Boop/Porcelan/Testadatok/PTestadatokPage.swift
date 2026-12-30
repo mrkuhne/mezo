@@ -387,7 +387,7 @@ struct PTestadatokPage: View {
                 }
                 .padding(.horizontal, 18).padding(.vertical, 10).frame(minHeight: 56).contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Életmód: \(a?.title ?? "Nincs megadva")" + (a.map { ". \($0.line)" } ?? ". Milyen egy átlagos napod edzés nélkül?"))
             .accessibilityAddTraits(.isButton)
@@ -503,12 +503,12 @@ private struct PTDRow<Trailing: View>: View {
         let said = spoken ?? ("\(label): \(value ?? "nincs megadva")" + (hint.map { ", \($0)" } ?? ""))
         if let action, Trailing.self == EmptyView.self {
             Button(action: action) { row }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityElement(children: .ignore).accessibilityLabel(said).accessibilityAddTraits(.isButton)
         } else if let action {
             // a row with its own control: the row opens the editor, the control does its own thing
             row.accessibilityElement(children: .contain).accessibilityLabel(said)
-                .onTapGesture(perform: action)
+                .pcTap(perform: action)
         } else {
             row.accessibilityElement(children: .contain).accessibilityLabel(said)
         }

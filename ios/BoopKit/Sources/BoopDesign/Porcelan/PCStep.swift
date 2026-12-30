@@ -159,7 +159,7 @@ public struct PCStepFoot: View {
                 .opacity(disabled ? 0.42 : 1)
                 .contentShape(Capsule())
             }
-            .buttonStyle(PCPress())
+            .buttonStyle(PCPress(.primary))
             .disabled(off)
             .accessibilityLabel(busy ? "\(title), folyamatban" : title)
             if let quiet, let onQuiet {
@@ -167,7 +167,7 @@ public struct PCStepFoot: View {
                     Text(quiet).font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                         .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .disabled(busy)
             }
         }

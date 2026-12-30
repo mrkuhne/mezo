@@ -35,8 +35,8 @@ struct MezoDetailPage: View {
         .sheet(isPresented: $menu) { porcelainMenu }
         .confirmationDialog(closed ? "Újrafuttatod: \(card.title)?" : "Elindítod: \(card.title)?",
                             isPresented: $confirmStart, titleVisibility: .visible) {
-            Button(card.kind == .planned ? "Indítás ma" : "Indítás") { start() }
-            Button("Mégsem", role: .cancel) {}
+            PCSystemButton(card.kind == .planned ? "Indítás ma" : "Indítás") { start() }
+            PCSystemButton("Mégsem", role: .cancel) {}
         } message: {
             if let running = model.groups.running {
                 Text("A most \(running.kind == .paused ? "szünetelő" : "futó") „\(running.title)” lezárul, és megmarad a lezártak között.")

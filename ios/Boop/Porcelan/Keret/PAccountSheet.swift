@@ -27,14 +27,14 @@ struct PAccountSheet: View {
                     Button { tudasOpen = true } label: {
                         PCShelfRow(symbol: "brain", title: "Mit tud rólam Atlas", line: "Amit megjegyeztem rólad, és hol használom", opens: true)
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
             }
             PCTray {
                 Button { replayOpen = true } label: {
                     PCShelfRow(symbol: "sunrise", title: Self.replayRowTitle, line: "Az első lépések újra, kitalált adatokkal. Semmi nem mentődik.", opens: true)
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
             }
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
@@ -49,8 +49,8 @@ struct PAccountSheet: View {
             .padding(.top, 6)
         }
         .confirmationDialog("Kijelentkezel?", isPresented: $askingSignOut, titleVisibility: .visible) {
-            Button("Kijelentkezem", role: .destructive) { session.signOut() }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Kijelentkezem", role: .destructive) { session.signOut() }
+            PCSystemButton("Mégse", role: .cancel) {}
         }
         .fullScreenCover(isPresented: $tudasOpen) { TudasScreen() }
         .fullScreenCover(isPresented: $replayOpen) { PIndulasReplay(name: me.name) { replayOpen = false } }

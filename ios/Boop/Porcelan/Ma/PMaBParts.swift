@@ -220,7 +220,7 @@ struct PMaSzokasokTile: View {
                 if let line = store.errorLine { pmaValue(line) }
             }
         }
-        .sensoryFeedback(.success, trigger: c.isComplete)
+        .pcHaptic(.success, trigger: c.isComplete) { _, now in now }
     }
 
     /// The shared head, under it the ring of done habits with the streak and the week.

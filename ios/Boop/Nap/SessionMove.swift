@@ -124,7 +124,7 @@ struct SessionCard: View {
                 .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.14)))
                 .opacity(busy || store.moving ? 0.6 : 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain(primary ? .primary : .tap))
         .disabled(busy || store.moving)
     }
 }

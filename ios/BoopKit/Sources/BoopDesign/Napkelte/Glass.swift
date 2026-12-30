@@ -26,7 +26,7 @@ public struct NKPill: View {
             .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.1)))
             .contentShape(Capsule())
         }
-        .buttonStyle(PressStyle())
+        .buttonStyle(PressStyle(primary ? .primary : .tap))
     }
 }
 

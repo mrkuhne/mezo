@@ -92,7 +92,7 @@ struct PConnectRow: View {
                 .contentShape(Rectangle())
             }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isButton)
         .accessibilityHint(link.connected ? "Most frissítem" : "")

@@ -122,13 +122,13 @@ struct PCookedCapture: View {
                                         .frame(width: 26, height: 26).background(Circle().fill(.black.opacity(0.55)))
                                         .frame(width: 44, height: 44, alignment: .center).contentShape(Rectangle())
                                 }
-                                .buttonStyle(PCPress(tick: false)).accessibilityLabel("A(z) \(i + 1). fotó törlése")
+                                .buttonStyle(PCPress()).accessibilityLabel("A(z) \(i + 1). fotó törlése")
                             }
                     }
                     if capture.photoSlotsLeft > 0 {
                         Menu {
-                            if camera == .ready { Button("Fotózok", systemImage: "camera") { showCamera = true } }
-                            Button("Képtárból", systemImage: "photo") { showLibrary = true }
+                            if camera == .ready { PCSystemButton("Fotózok", systemImage: "camera") { showCamera = true } }
+                            PCSystemButton("Képtárból", systemImage: "photo") { showLibrary = true }
                         } label: {
                             HStack(spacing: 10) {
                                 PCSymbol("camera.fill", size: 28).foregroundStyle(PCHue.food.text)
@@ -140,6 +140,7 @@ struct PCookedCapture: View {
                             .frame(minWidth: 96, minHeight: capture.photos.isEmpty ? 64 : 96)
                             .background { PCRaised(radius: 20) }
                         }
+                        .pcOpenTap()
                         .accessibilityLabel("Fotó hozzáadása")
                     }
                 }

@@ -284,7 +284,7 @@ struct MaBelow: View {
                     }
                     .padding(16).contentShape(Rectangle()).nkGlass()
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             } else {
                 planCard(rows)
             }
@@ -312,7 +312,7 @@ struct MaBelow: View {
                         Image(systemName: "chevron.up").font(.system(size: 13, weight: .semibold)).foregroundStyle(VK.fg.opacity(0.5))
                             .frame(width: 32, height: 32)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityLabel("Összecsukom")
                 }
             }
@@ -389,7 +389,7 @@ struct MaBelow: View {
                     }
                     .foregroundStyle(ctx.hue.glowText)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .accessibilityElement(children: .contain)
             energyCard

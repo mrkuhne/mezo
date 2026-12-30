@@ -55,7 +55,7 @@ struct ChatPhotoViewer: View {
     var body: some View {
         ZStack(alignment: .top) {
             Color.black.ignoresSafeArea()
-            TabView(selection: $index) {
+            TabView(selection: $index.haptic()) {
                 ForEach(Array(photos.enumerated()), id: \.offset) { i, photo in
                     ZoomablePhoto(image: photo).tag(i)
                 }
@@ -70,7 +70,7 @@ struct ChatPhotoViewer: View {
                     Text("Kész").font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                         .padding(.horizontal, 16).frame(minHeight: 44).background(Capsule().fill(.white.opacity(0.18)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             .padding(.horizontal, 18).padding(.top, 8)
         }
@@ -87,7 +87,7 @@ private struct ZoomablePhoto: View {
             .scaleEffect(min(4, max(1, scale * pinch)))
             .gesture(MagnifyGesture().updating($pinch) { v, s, _ in s = v.magnification }
                 .onEnded { v in scale = min(4, max(1, scale * v.magnification)) })
-            .onTapGesture(count: 2) { withAnimation(.spring) { scale = scale > 1 ? 1 : 2 } }
+            .onTapGesture(count: 2) { PCHaptics.play(.tap); withAnimation(.spring) { scale = scale > 1 ? 1 : 2 } }
             .accessibilityLabel("Kép")
     }
 }

@@ -289,7 +289,7 @@ struct PEtelPage: View {
                     .frame(maxWidth: .infinity, minHeight: 56)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel("Mind a \(all.count) tényező")
             }
         }
@@ -303,7 +303,7 @@ struct PEtelPage: View {
             ForEach(Array(list.enumerated()), id: \.element.id) { i, f in
                 if i > 0 { PCRule(inset: 66) }
                 Button { onFactor(f) } label: { PEtelFactorRow(factor: f) }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
             }
         }
     }

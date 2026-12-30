@@ -213,7 +213,6 @@ struct PMaUzenetSheet: View {
         }
             .padding(5)
             .background { PCRaised(radius: 25) }
-            .sensoryFeedback(.selection, trigger: on)
     }
 
     private func key(_ word: String, label: String, on: Bool, pick: @escaping () -> Void) -> some View {
@@ -224,7 +223,7 @@ struct PMaUzenetSheet: View {
                 .background { if on { PCPressed(radius: 20, tint: .recovery) } }
                 .contentShape(Capsule())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel(label)
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }

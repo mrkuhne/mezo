@@ -43,7 +43,7 @@ struct PRVRecipeCard: View {
             .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(r.name), \(m.name). Egy adag: \(PRVRecipeValues.spoken(s))")
         .accessibilityAddTraits(picked ? [.isButton, .isSelected] : .isButton)
@@ -114,7 +114,6 @@ struct PRVReceptek: View {
                 LazyVStack(spacing: 10) {
                     ForEach(shown) { r in PRVRecipeCard(r: r, picked: d.isPicked(r)) { d.togglePick(r) } }
                 }
-                .sensoryFeedback(.selection, trigger: picked)
             }
         }
     }

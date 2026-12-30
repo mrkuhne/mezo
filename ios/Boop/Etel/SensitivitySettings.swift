@@ -128,8 +128,8 @@ struct SensitivitySheet: View {
         }
         .confirmationDialog(confirming.map { "Kiveszed a(z) \(sensitivityName($0)) szót a listádról?" } ?? "",
                             isPresented: Binding(get: { confirming != nil }, set: { if !$0 { confirming = nil } }), titleVisibility: .visible) {
-            Button("Kiveszem", role: .destructive) { if let key = confirming { editor?.setLevel(nil, for: key); confirming = nil } }
-            Button("Mégse", role: .cancel) { confirming = nil }
+            PCSystemButton("Kiveszem", role: .destructive) { if let key = confirming { editor?.setLevel(nil, for: key); confirming = nil } }
+            PCSystemButton("Mégse", role: .cancel) { confirming = nil }
         } message: {
             Text("Csak akkor számít, ha a Mentem gombbal elmented.")
         }
@@ -190,7 +190,7 @@ struct SensitivitySheet: View {
                             Text("Kiveszem").nkFont(13).foregroundStyle(VK.fg.opacity(0.75))
                                 .padding(.horizontal, 14).frame(minHeight: 34).background(Capsule().fill(VK.fg.opacity(0.1)))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                     }
                 }
                 .padding(16).frame(maxWidth: .infinity, alignment: .leading).nkGlass(20)
@@ -204,14 +204,14 @@ struct SensitivitySheet: View {
     private func novaCard(_ e: SensitivityEditor) -> some View {
         let rule = e.draft?.novaRule ?? NovaRule(enabled: false, maxLevel: 4)
         return EtelCard {
-            Toggle(isOn: Binding(get: { rule.enabled }, set: { e.setNova(enabled: $0, maxLevel: rule.maxLevel) })) {
+            Toggle(isOn: Binding(get: { rule.enabled }, set: { e.setNova(enabled: $0, maxLevel: rule.maxLevel) }).haptic()) {
                 Text("Feldolgozottsági szabály").nkFont(15, .medium).foregroundStyle(VK.fg)
             }
             .tint(VK.fg.opacity(0.4))
             Text(rule.enabled ? "Csak \(rule.maxLevel)-es szintig ajánlok ételt. Efölött egy halk sort írok, ha az viszi a tányért."
                               : "Kikapcsolva: a feldolgozottság miatt nem jelzek.")
                 .nkFont(13.5).foregroundStyle(VK.fg.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
-            Slider(value: Binding(get: { Double(rule.maxLevel) }, set: { e.setNova(enabled: rule.enabled, maxLevel: Int($0.rounded())) }),
+            Slider(value: Binding(get: { Double(rule.maxLevel) }, set: { e.setNova(enabled: rule.enabled, maxLevel: Int($0.rounded())) }).haptic(.step),
                    in: 1...4, step: 1)
                 .tint(VK.fg.opacity(0.8)).disabled(!rule.enabled)
                 .accessibilityLabel("Legfeljebb ekkora feldolgozottsági szint").accessibilityValue("\(rule.maxLevel)")
@@ -244,7 +244,7 @@ struct SensitivitySheet: View {
                         .background(Capsule().fill(level == nil ? VK.fg.opacity(0.08) : VK.fg.opacity(0.92)))
                         .overlay(Capsule().stroke(picked == key ? VK.fg.opacity(0.9) : .clear, lineWidth: 1.5))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityLabel(sensitivityChip(key))
                     .accessibilityValue(level.map(sensitivityLevelName) ?? "nincs megadva")
                 }
@@ -286,7 +286,7 @@ struct SensitivitySheet: View {
                     Text("Felveszem").nkFont(14, .semibold).foregroundStyle(NK.ground)
                         .padding(.horizontal, 16).frame(minHeight: 46).background(Capsule().fill(VK.fg.opacity(0.95)))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
         }
     }

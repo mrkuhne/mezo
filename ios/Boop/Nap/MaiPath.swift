@@ -201,7 +201,7 @@ struct OrbPathCards: View {
                 Button { ctx.toast(soonToast("Fotózás")) } label: {
                     NKGlyph("camera-ink", NK.ground, size: 15).frame(width: 34, height: 34).background(Circle().fill(VK.fg))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Lefotózom")
             }
         }
@@ -236,7 +236,7 @@ struct OrbPathCards: View {
                 .padding(.horizontal, 13).padding(.vertical, 8)
                 .background(Capsule().fill(primary ? VK.fg : VK.fg.opacity(0.14)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain(primary ? .primary : .tap))
     }
 }
 

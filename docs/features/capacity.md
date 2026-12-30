@@ -213,6 +213,7 @@ Unit: `DemandCalculatorTest`, `CapacityCalculatorTest`, `RuleEventScoreTest`, `L
 - Deferred: the one-tap lighter-week move (`mezo-r36n9.187`); other follow-ups under `mezo-r36n9`.
 - The *Mennyit bírsz ma* bar's two marks (szoros 0.9/1.2, határ 1.0/1.2) are unlabelled, as in the approved spike: their words collide 8 % apart.
 
+- **2026-12-30 — felt touches (`mezo-r36n9.590`):** the day-capacity card's and the proposal card's buttons play through `PCHaptics`; no behaviour change.
 - **2026-12-08 — light mode (`mezo-r36n9.288.27`):** `DayCapacity.swift`'s inks and strokes use `VK.fg` so the day-capacity card reads in both looks; no behaviour change.
 
 ## 10. Key files

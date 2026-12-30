@@ -45,7 +45,7 @@ struct DimensionSheet: View {
                         Text("Kész").nkFont(15, .semibold).foregroundStyle(NK.ground)
                             .frame(maxWidth: .infinity, minHeight: 48).background(Capsule().fill(VK.fg.opacity(0.95)))
                     }
-                    .buttonStyle(.plain).padding(.top, 6)
+                    .buttonStyle(PCPlain()).padding(.top, 6)
                 }
                 .padding(20).padding(.bottom, 30)
             }

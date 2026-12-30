@@ -63,6 +63,7 @@ day-to-day slices. Authoritative status is always `bd show <id>`; this table is 
 
 ## Milestone log
 
+- **2026-12-30 — Every touch in the iPhone app is felt, and stronger (`mezo-r36n9.590`, decision #343).** Buttons, cards, tabs, switches, sliders, menus, confirmations, paging and the swipe back; the main buttons are heavier, success and error feel different. One player for the whole app, and a check that finds a silent control.
 - **2026-12-30 — One calm line for every card on Ma (`mezo-r36n9.584`, decision #341).** Every card opens with the same small head (clay icon, name, a short coloured state), holds one ring or line and at most one quiet button; the three scores share one card, and the corners are slightly less round in the whole app.
 - **2026-12-28 — A logged movement counts everywhere, and Atlas knows about it (`mezo-r36n9.581`).** The day's timeline, load, Napló, Edzés and Étel refresh by themselves after a log; the chat, the morning brief, the evening and check-in sentences, the day review and the weekly texts are told what he did, planned or not.
 - **2026-12-28 — New patterns are searched twice a week (`mezo-r36n9.576`, decision #338).** Thursday and Sunday instead of every night, about 6 USD a month less; signals and the checking of existing patterns stay nightly, and each search reads every day since the last one.

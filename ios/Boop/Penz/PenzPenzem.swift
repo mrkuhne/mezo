@@ -79,7 +79,7 @@ struct PenzDigestBlock: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 case .loading, .failed: EmptyView()
                 }
                 if store?.digestRefresh == .limited {
@@ -167,7 +167,7 @@ struct PenzNewsPage: View {
                         }
                         .frame(minHeight: 38).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .disabled(s.url == nil)
                     .accessibilityHint(s.url == nil ? "" : "Megnyitja a cikket")
                     if s.id < item.sources.count - 1 {
@@ -420,7 +420,7 @@ struct PenzWeeklyPage: View {
                             .background(Capsule().fill(VK.fg.opacity(0.08)))
                             .contentShape(Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .disabled(s.url == nil)
                         .accessibilityHint(s.url == nil ? "" : "Megnyitja a cikket")
                     }

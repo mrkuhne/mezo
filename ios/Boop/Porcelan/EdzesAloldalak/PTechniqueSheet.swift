@@ -222,6 +222,7 @@ extension TechniqueSheet {
                 .accessibilityLabel("A videó linkje")
                 .onChange(of: state.draft) { state.draftChanged() }
             PasteButton(payloadType: String.self) { values in
+                Task { @MainActor in PCHaptics.play(.tap) }
                 if let text = values.first { Task { @MainActor in state.paste(text) } }
             }
             .buttonBorderShape(.capsule).tint(PC.action)

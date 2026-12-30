@@ -551,7 +551,7 @@ struct WorkoutPlayer: View {
                 .padding(13)
                 .vkWorkoutCard(v: 0)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PCPlain())
             .frameProbe("player.debrief.note")
 
             primary(nextUp == nil ? "Mentés · edzés vége" : "Mentés · tovább") {
@@ -587,7 +587,7 @@ struct WorkoutPlayer: View {
                             .frame(maxWidth: .infinity, minHeight: 44)
                             .background(Capsule().fill(value.wrappedValue == i ? VK.terheles : VK.fg.opacity(0.08)))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                 }
             }
         }
@@ -750,7 +750,7 @@ struct WorkoutPlayer: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Kész") { noteFocused = false }
+                PCSystemButton("Kész") { noteFocused = false }
             }
         }
     }
@@ -908,7 +908,7 @@ struct WorkoutPlayer: View {
                             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(VK.fg.opacity(0.06)))
                             .contentShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .frameProbe("pick.\(e.name)")
                     }
                     Text("A terved sorrendje nem változik — ha ezzel megvagy, ott folytatod, ahol tartottál.")
@@ -986,7 +986,7 @@ struct WorkoutPlayer: View {
             .padding(.vertical, 13)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .frameProbe("menu.\(label)")
     }
 }

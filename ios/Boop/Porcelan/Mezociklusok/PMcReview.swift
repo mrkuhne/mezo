@@ -47,7 +47,7 @@ extension WeekReviewDeck {
                 .accessibilityLabel("\(index + 1). lap \(mezoOf(count))")
             }
             .padding(.horizontal, PC.margin - 4).padding(.bottom, 8)
-            TabView(selection: $index) {
+            TabView(selection: $index.haptic()) {
                 ForEach(Array(muscles.enumerated()), id: \.element) { i, m in
                     PMcReviewMuscle(model: model, muscle: m) { pGo(i + 1) }.tag(i)
                 }
@@ -61,7 +61,6 @@ extension WeekReviewDeck {
         .background { PCGround(lean: PCTab.edzes.lean) }
         .environment(\.pcSkin, .edzes)
         .navigationBarBackButtonHidden()
-        .sensoryFeedback(.selection, trigger: index)
     }
 
     private func pWeek(_ review: WeekReview) -> String {
@@ -133,7 +132,7 @@ private struct PMcReviewMuscle: View {
                     }
                 }
             }
-            .sensoryFeedback(.success, trigger: open == 0)
+            .pcHaptic(.success, trigger: open == 0) { _, now in now }
         }
     }
 
@@ -183,7 +182,6 @@ private struct PMcReviewLine: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .animation(.snappy, value: decision)
-        .sensoryFeedback(.impact(weight: .light), trigger: decision)
     }
 
     private var why: String? {

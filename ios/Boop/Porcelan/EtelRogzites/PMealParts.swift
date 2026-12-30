@@ -242,7 +242,7 @@ struct PMealFoodCard<Lead: View>: View {
             .background { PCRaised(radius: PC.tileRadius) }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
     }
 
     private var title: some View {
@@ -332,7 +332,7 @@ struct PMealWhenRow: View {
                 .padding(.horizontal, 14).padding(.vertical, 10).frame(minHeight: 58)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(PCPress(tick: false))
+            .buttonStyle(PCPress())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(model.kind == .drink ? "Mikor ittad" : "Mikor etted"): \(label)")
             .accessibilityHint(open ? "Bezárja a választást" : "Megnyitja az időpont választását")
@@ -359,9 +359,9 @@ struct PMealWhenRow: View {
                     .padding(.horizontal, 14)
                 }
                 if picking {
-                    DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }),
+                    DatePicker("Mikor etted", selection: Binding(get: { model.capturedAt }, set: { model.setTime($0) }).haptic(),
                                in: model.earliestTime...BoopClock.now(), displayedComponents: [.date, .hourAndMinute])
-                        .datePickerStyle(.compact).labelsHidden().tint(PC.action)
+                        .datePickerStyle(.compact).labelsHidden().pcOpenTap().tint(PC.action)
                         .environment(\.locale, Locale(identifier: "hu_HU"))
                         .padding(.horizontal, 14).frame(minHeight: 44)
                 }

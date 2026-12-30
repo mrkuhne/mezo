@@ -59,7 +59,7 @@ extension WorkoutPlayer {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button("Kész") { noteFocused = false }
+                PCSystemButton("Kész") { noteFocused = false }
             }
         }
     }

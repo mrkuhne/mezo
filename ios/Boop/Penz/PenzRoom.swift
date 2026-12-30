@@ -150,9 +150,9 @@ struct PenzRoom: View {
         .confirmationDialog("Ezt a tételt a szerver nem fogadta el", isPresented: Binding(get: { refusedCash != nil },
                                                                                        set: { if !$0 { refusedCash = nil } }),
                             titleVisibility: .visible, presenting: refusedCash) { id in
-            Button("Újra küldöm") { Task { await ritmus?.retryPenz(id) } }
-            Button("Törlöm a telefonról", role: .destructive) { Task { await ritmus?.removePenz(id) } }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Újra küldöm") { Task { await ritmus?.retryPenz(id) } }
+            PCSystemButton("Törlöm a telefonról", role: .destructive) { Task { await ritmus?.removePenz(id) } }
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: { _ in
             Text("Még nem került fel a szerverre. Küldd újra, vagy töröld, ha rosszul írtad be.")
         }

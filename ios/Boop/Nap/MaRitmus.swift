@@ -106,7 +106,7 @@ struct GoalBlock: View {
                     Button(action: onCsere) {
                         Text("csere").nkFont(13).foregroundStyle(VK.fg.opacity(0.5)).padding(.vertical, 10).contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .accessibilityLabel("A nap célja: csere")
                 }
                 .padding(.horizontal, 16).frame(minHeight: 52)
@@ -131,7 +131,7 @@ struct GoalBlock: View {
                         }
                         .frame(width: 32, height: 32)
                     }
-                        .buttonStyle(.plain)
+                        .buttonStyle(PCPlain())
                         .disabled(!micEnabled)
                         .accessibilityLabel(recording ? "Felvétel leállítása" : "Mondd be")
                 }
@@ -169,7 +169,7 @@ struct GoalBlock: View {
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(VK.fg.opacity(0.08)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityElement(children: .combine)
         .accessibilityHint("Beállítja a nap céljának")
     }
@@ -280,7 +280,7 @@ struct EsteClosedCard: View {
             .contentShape(Rectangle())
             .nkGlass()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityHint("A mai napod összefoglalója")
     }
 }

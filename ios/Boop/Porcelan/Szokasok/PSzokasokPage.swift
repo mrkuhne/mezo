@@ -50,7 +50,7 @@ struct PSzokasokPage: View {
             }
             .pcSheetStyle([.large])
         }
-        .sensoryFeedback(.success, trigger: ticked)
+        .pcHaptic(.success, trigger: ticked)
         .navigationDestination(item: $editChain) { k in PLancSzerkesztoPage(store: store, chainKey: k).vkPage() }
         .navigationDestination(item: $habit) { h in PSzokasHabitPage(store: store, habit: h, hue: habitHue).vkPage() }
         #if DEBUG
@@ -285,7 +285,7 @@ struct PSzokasokPage: View {
             .frame(minHeight: 30)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .accessibilityLabel(s == .done ? "\(hv.title) tegnap megvolt, koppints a visszavonáshoz"
                                        : "\(hv.title) tegnap is megvolt? Koppints a pipáláshoz")
     }
@@ -321,7 +321,7 @@ struct PSzokasokPage: View {
             Toggle(isOn: Binding(get: { on }, set: { _ in
                 if evening { store.reminders.eveningOn.toggle() } else { store.reminders.morningOn.toggle() }
                 if !on { Task { await SzokasReminders.refresh(store, askPermission: true) } }
-            })) {
+            }).haptic()) {
                 HStack(spacing: 12) {
                     PCGlyphSeat("bell.fill", hue: PSz.hue(hue), size: 38)
                     VStack(alignment: .leading, spacing: 2) {
@@ -334,7 +334,6 @@ struct PSzokasokPage: View {
             .tint(PC.action)
             .accessibilityLabel(evening ? "Esti emlékeztető" : "Reggeli emlékeztető")
             .accessibilityValue(on ? "bekapcsolva, \(at.text), \(source)" : "kikapcsolva")
-            .sensoryFeedback(.selection, trigger: on)
             if on {
                 HStack(spacing: 10) {
                     DatePicker("Időpont", selection: Binding(
@@ -343,12 +342,13 @@ struct PSzokasokPage: View {
                             let comps = Calendar.current.dateComponents([.hour, .minute], from: d)
                             let clock = SzClock(comps.hour ?? 0, comps.minute ?? 0)
                             if evening { store.reminders.eveningAt = clock } else { store.reminders.morningAt = clock }
-                        }), displayedComponents: .hourAndMinute)
-                        .labelsHidden().tint(PC.action)
+                        }).haptic(), displayedComponents: .hourAndMinute)
+                        .labelsHidden().pcOpenTap().tint(PC.action)
                     if own != nil {
                         Button("Rutin szerint") {
                             if evening { store.reminders.eveningAt = nil } else { store.reminders.morningAt = nil }
                         }
+                        .buttonStyle(PCPlain())
                         .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                         .frame(minHeight: 44)
                     }

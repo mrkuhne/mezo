@@ -60,7 +60,7 @@ struct PAHetedRewardPage: View {
         }
         .scrollIndicators(.hidden)
         .background { PCGround(lean: PAHeted.tab.lean).ignoresSafeArea() }
-        .sensoryFeedback(.success, trigger: show)
+        .pcHaptic(.success, trigger: show) { _, now in now }
         .onAppear { withAnimation(reduceMotion ? nil : PCMotion.settle.delay(0.2)) { show = true } }
     }
 

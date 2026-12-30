@@ -542,7 +542,7 @@ struct PMaPage: View {
             Text(note).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: big ? .infinity : nil, alignment: .leading)
             if !big { Spacer(minLength: 8) }
-            Button("Újra", action: retry)
+            Button("Újra", action: retry).buttonStyle(PCPlain())
                 .font(.system(.subheadline, design: .rounded).weight(.semibold)).foregroundStyle(PC.actionText)
                 .frame(minWidth: 44, minHeight: 44)
         }

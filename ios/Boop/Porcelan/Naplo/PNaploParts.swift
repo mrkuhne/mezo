@@ -86,9 +86,10 @@ struct PNaploHero: View {
         } else {
             Menu {
                 ForEach(missed) { m in
-                    Button { onCatchUp(m.slot) } label: { Label(m.title, systemImage: Self.symbol[m.slot] ?? "clock.fill") }
+                    PCSystemButton { onCatchUp(m.slot) } label: { Label(m.title, systemImage: Self.symbol[m.slot] ?? "clock.fill") }
                 }
             } label: { catchUpFace }
+            .pcOpenTap()
             .accessibilityLabel("Kimaradt bejelentkezés pótlása")
         }
     }
@@ -119,7 +120,7 @@ struct PNaploHero: View {
             .frame(maxWidth: .infinity)
             if isDone {
                 Button { selected = selected == m.slot ? nil : m.slot } label: { face.contentShape(Rectangle()) }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(a11y(m))
                     .accessibilityHint("Koppints a válaszaidért")
@@ -598,7 +599,7 @@ struct PNaploJournalSheet: View {
         .toolbar {
             ToolbarItemGroup(placement: .keyboard) {
                 Spacer()
-                Button { focused = false } label: { Image(systemName: "checkmark") }
+                PCSystemButton { focused = false } label: { Image(systemName: "checkmark") }
                     .accessibilityLabel("Kész")
             }
         }

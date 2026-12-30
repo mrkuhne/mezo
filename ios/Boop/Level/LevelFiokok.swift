@@ -79,7 +79,7 @@ struct LevelFiokok: View {
                     .frame(maxWidth: .infinity).frame(height: 50).background(Capsule().fill(VK.fg))
                     .opacity(canSignIn && !signingIn ? 1 : 0.5).contentShape(Capsule())
                 }
-                .buttonStyle(.plain).disabled(!canSignIn || signingIn)
+                .buttonStyle(PCPlain()).disabled(!canSignIn || signingIn)
             }
             .padding(18).frame(maxWidth: .infinity, alignment: .leading).nkGlass(22)
             Text(levelICloudLine).nkFont(12.5).lineSpacing(3).foregroundStyle(VK.fg.opacity(0.5))
@@ -143,13 +143,13 @@ struct LevelFiokok: View {
                     .foregroundStyle(NK.ground).frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(VK.fg))
                     .contentShape(Capsule())
                 }
-                .buttonStyle(.plain).disabled(running)
+                .buttonStyle(PCPlain()).disabled(running)
                 Button { onDetach() } label: {
                     Text("Lecsatolás").nkFont(15, .semibold).foregroundStyle(VK.fg)
                         .frame(maxWidth: .infinity).frame(height: 48).background(Capsule().fill(VK.fg.opacity(0.1)))
                         .overlay(Capsule().stroke(VK.fg.opacity(0.2))).contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
             }
             if let runLine {
                 Text(runLine).nkFont(13.5).foregroundStyle(levelAmber).transition(.opacity)

@@ -31,7 +31,7 @@ public struct NKPagedHero: View {
                 pages[0].frame(height: height)
             } else {
                 VStack(spacing: 10) {
-                    TabView(selection: $page) {
+                    TabView(selection: $page.haptic()) {
                         ForEach(pages.indices, id: \.self) { pages[$0].tag($0) }
                     }
                     .tabViewStyle(.page(indexDisplayMode: .never))

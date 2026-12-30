@@ -120,7 +120,7 @@ public struct VKScale: View {
                     if editing {
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
-                            Button("Kész") { editing = false }
+                            PCSystemButton("Kész") { editing = false }
                         }
                     }
                 }
@@ -148,7 +148,7 @@ public struct VKScale: View {
             }
             .frame(width: far ? 26 : 36).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .disabled(!inRange)
         .accessibilityHidden(true)
     }
@@ -205,7 +205,7 @@ public struct VKScale: View {
         DragGesture(minimumDistance: 3, coordinateSpace: .local)
             .onChanged { g in
                 let start = dragStart ?? value
-                if dragStart == nil { dragStart = start }
+                if dragStart == nil { dragStart = start; PCHaptics.prepare() }
                 // The ruler moves with the finger: pulling it left brings the higher values under the pointer.
                 commit(start - Double(g.translation.width / pxPerStep) * step)
             }
@@ -241,7 +241,7 @@ public struct VKScale: View {
     private func commit(_ raw: Double) {
         let clean = Self.snap(raw, step: step, range: range)
         guard clean != value else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        PCHaptics.play(.step)
         onChange(clean)
     }
 }

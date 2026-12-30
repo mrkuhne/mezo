@@ -14,7 +14,6 @@ struct PICelPage: View {
                     PIChoiceRow(symbol: t.symbol, title: t.title, line: t.line, picked: m.trajectory == t) { m.pick(trajectory: t) }
                 }
             }
-            .sensoryFeedback(.selection, trigger: m.trajectory)
             if m.trajectory != .maintain {
                 VStack(spacing: 6) {
                     PCScale(label: "Célsúly", value: m.targetKg, step: 0.5, range: 35...200, hue: .action,
@@ -50,7 +49,6 @@ struct PITempoPage: View {
                     }
                 }
             }
-            .sensoryFeedback(.selection, trigger: m.tempo)
         } foot: {
             PCStepFoot("Tovább") { m.next() }
         }
@@ -86,7 +84,6 @@ struct PIEletmodPage: View {
                     PIChoiceRow(symbol: Self.symbol(a), title: a.title, line: a.line, picked: m.activity == a) { m.activity = a }
                 }
             }
-            .sensoryFeedback(.selection, trigger: m.activity)
         } foot: {
             PCStepFoot("Tovább", busy: m.busy, problem: m.problem) { Task { await m.saveLifestyle() } }
         }
@@ -111,7 +108,7 @@ struct PIAlvasPage: View {
                 PCChip("Lefekvés", selected: !m.wake) { setWake(false) }
                 Spacer(minLength: 0)
             }
-            DatePicker(m.wake ? "Ébredés" : "Lefekvés", selection: $m.anchor, displayedComponents: .hourAndMinute)
+            DatePicker(m.wake ? "Ébredés" : "Lefekvés", selection: $m.anchor.haptic(), displayedComponents: .hourAndMinute)
                 .datePickerStyle(.wheel).labelsHidden()
                 .environment(\.locale, Locale(identifier: "hu_HU"))
                 .frame(maxWidth: .infinity)
@@ -215,7 +212,7 @@ struct PITervPage: View {
             }
             .padding(.horizontal, 18).frame(minHeight: 52).contentShape(Rectangle())
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityLabel("\(label): \(value)")
         .accessibilityHint("Megnyitja a kérdést, hogy átírd.")
     }

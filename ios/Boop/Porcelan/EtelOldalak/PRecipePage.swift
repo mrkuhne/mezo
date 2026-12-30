@@ -46,8 +46,8 @@ extension RecipeDetailPage {
                                  onCancel: { showCamera = false }).ignoresSafeArea()
                 }
                 .confirmationDialog("Letöröljem a recept fotóját?", isPresented: $askRemove, titleVisibility: .visible) {
-                    Button("Törlöm a fotót", role: .destructive) { Task { show(await store.removeRecipeImage(recipe.id)) } }
-                    Button("Mégsem", role: .cancel) {}
+                    PCSystemButton("Törlöm a fotót", role: .destructive) { Task { show(await store.removeRecipeImage(recipe.id)) } }
+                    PCSystemButton("Mégsem", role: .cancel) {}
                 } message: { Text("A recept marad, csak a fotója törlődik.") }
                 .onChange(of: recipeId, initial: true) { startExtras(recipe) }
                 .nkToast($toast, action: moment.undo.action(for: toast)) { moment.undo.undo() }
@@ -298,9 +298,9 @@ struct PRecipePage: View {
     /// The photo's actions behind one round camera: take one, pick one, delete it (asked once more).
     private var photoMenu: some View {
         Menu {
-            if PhotoCapture.cameraAvailable { Button("Fotózok", systemImage: "camera", action: onCamera) }
-            Button("Kiválasztok egyet", systemImage: "photo", action: onLibrary)
-            if recipe.hasImage { Button("Fotó törlése", systemImage: "trash", role: .destructive, action: onRemovePhoto) }
+            if PhotoCapture.cameraAvailable { PCSystemButton("Fotózok", systemImage: "camera", action: onCamera) }
+            PCSystemButton("Kiválasztok egyet", systemImage: "photo", action: onLibrary)
+            if recipe.hasImage { PCSystemButton("Fotó törlése", systemImage: "trash", role: .destructive, action: onRemovePhoto) }
         } label: {
             ZStack {
                 PCRaised(radius: 20)
@@ -310,6 +310,7 @@ struct PRecipePage: View {
             .frame(width: 40, height: 40)
             .contentShape(Circle())
         }
+        .pcOpenTap()
         .disabled(busyPhoto)
         .accessibilityLabel(busyPhoto ? "Feltöltöm a fotót" : (recipe.hasImage ? "Fotó cseréje" : "Fotó hozzáadása"))
     }

@@ -191,7 +191,7 @@ struct PKMFoodCard: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .pcCard(padding: 14) { PCRaised(radius: PC.tileRadius).contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous)) }
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Self.spoken(row, points: points, profile: profile))
         .accessibilityHint("Megnyitja az étel oldalát")

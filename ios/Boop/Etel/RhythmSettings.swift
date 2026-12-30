@@ -88,7 +88,7 @@ struct RhythmSheet: View {
                     .nkFont(13).foregroundStyle(.etelSoft).fixedSize(horizontal: false, vertical: true)
             }
             EtelCard("KOFFEIN-STOP") {
-                DatePicker("Utolsó koffein", selection: Binding(get: { dateFor(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes(of: $0)) }),
+                DatePicker("Utolsó koffein", selection: Binding(get: { dateFor(m.cutoff) }, set: { m.cutoff = cutoffText(minutes: minutes(of: $0)) }).haptic(),
                            displayedComponents: .hourAndMinute)
                     .nkFont(16).foregroundStyle(VK.fg).tint(VK.fg)
                 Text("Ezután már nem javaslok koffeint. A Mai sor, a napi terv és a koffein-szokás is ezt az időt nézi.")

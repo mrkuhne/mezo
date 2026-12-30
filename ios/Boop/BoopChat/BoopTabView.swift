@@ -230,9 +230,9 @@ struct BoopTabView: View {
         .confirmationDialog("Lecseréled a félbehagyott Rutinodat?",
                             isPresented: Binding { rutinWaiting != nil } set: { if !$0 { rutinWaiting = nil } },
                             titleVisibility: .visible, presenting: rutinWaiting) { draft in
-            Button("Lecserélem", role: .destructive) { if let rutin { rutinLaunch = rutin.chatLaunch(draft) } }
-            Button("Folytatom a félbehagyottat") { if let saved = rutin?.saved { rutinLaunch = RutinLaunch(draft: saved) } }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Lecserélem", role: .destructive) { if let rutin { rutinLaunch = rutin.chatLaunch(draft) } }
+            PCSystemButton("Folytatom a félbehagyottat") { if let saved = rutin?.saved { rutinLaunch = RutinLaunch(draft: saved) } }
+            PCSystemButton("Mégse", role: .cancel) {}
         } message: { _ in Text("Van egy elkezdett, de el nem fogadott Rutinod. Ha lecseréled, az elvész.") }
         .task {
             await chat?.openDaily()
@@ -319,7 +319,7 @@ struct BoopTabView: View {
                         .vkTint(VK.terheles, at: .leading, strength: 0.12, radius: 18)
                         .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PCPlain())
                     .disabled(chat.answering)
                 }
             }
@@ -475,19 +475,19 @@ struct BoopTabView: View {
                 Button { drop(m.id) } label: {
                     Text("Elvetem").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Elvetem ezt a kérdést")
             } else if m.state == .failed {
                 Button { retry(m.id) } label: {
                     Text("Nem sikerült elküldeni · Újra").font(.footnote.weight(.medium)).foregroundStyle(VK.ink2)
                         .frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Nem sikerült elküldeni, újra")
                 Button { drop(m.id) } label: {
                     Text("Elvetem").font(.footnote.weight(.medium)).foregroundStyle(VK.ink3).frame(minHeight: 44)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(PCPlain())
                 .accessibilityLabel("Elvetem ezt a kérdést")
             } else if m.state == .queued {
                 Text("Vár a netre").font(.caption).foregroundStyle(VK.ink3)

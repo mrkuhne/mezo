@@ -45,7 +45,7 @@ struct PAtlasEmlekeztetoiSheet: View {
     private func slot(_ title: String, _ symbol: String, _ slot: BoopReminderSettings.Slot,
                       _ change: @escaping (BoopReminderSettings.Slot) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Toggle(isOn: Binding(get: { slot.enabled }, set: { on in var n = slot; n.enabled = on; change(n) })) {
+            Toggle(isOn: Binding(get: { slot.enabled }, set: { on in var n = slot; n.enabled = on; change(n) }).haptic()) {
                 HStack(spacing: 12) {
                     PCGlyphSeat(symbol, hue: PEml.lead ?? .action, size: 38)
                     Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
@@ -53,12 +53,11 @@ struct PAtlasEmlekeztetoiSheet: View {
             }
             .tint(PC.action)
             .accessibilityLabel("\(title) be- és kikapcsolva")
-            .sensoryFeedback(.selection, trigger: slot.enabled)
             DatePicker("\(title) ideje", selection: Binding(get: { clockDate(slot.hour, slot.minute) }, set: { d in
                 let c = calendar.dateComponents([.hour, .minute], from: d)
                 var n = slot; n.hour = c.hour ?? n.hour; n.minute = c.minute ?? n.minute; change(n)
-            }), displayedComponents: .hourAndMinute)
-                .labelsHidden().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
+            }).haptic(), displayedComponents: .hourAndMinute)
+                .labelsHidden().pcOpenTap().tint(PC.action).environment(\.locale, Locale(identifier: "hu_HU"))
                 .padding(.leading, 50)
                 .opacity(slot.enabled ? 1 : 0.5)
                 .accessibilityLabel("\(title) ideje")
@@ -70,7 +69,7 @@ struct PAtlasEmlekeztetoiSheet: View {
     private func lead(_ title: String, _ symbol: String, stepper: String, on: Bool, minutes: Int, range: ClosedRange<Int>, step: Int,
                       setOn: @escaping (Bool) -> Void, setMinutes: @escaping (Int) -> Void) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle(isOn: Binding(get: { on }, set: setOn)) {
+            Toggle(isOn: Binding(get: { on }, set: setOn).haptic()) {
                 HStack(spacing: 12) {
                     PCGlyphSeat(symbol, hue: PEml.lead ?? .action, size: 38)
                     Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
@@ -78,7 +77,6 @@ struct PAtlasEmlekeztetoiSheet: View {
             }
             .tint(PC.action)
             .accessibilityLabel("\(title) be- és kikapcsolva")
-            .sensoryFeedback(.selection, trigger: on)
             // the unit is in the label, the value is the bare number: the row holds on the narrowest iPhone;
             // at the largest text sizes the label takes its own line
             let down = max(range.lowerBound, minutes - step), up = min(range.upperBound, minutes + step)
@@ -199,7 +197,7 @@ struct PMaEmlekeztetokCard: View {
                 }
                 .padding(.bottom, rest > 0 ? 6 : 12)
             }
-            .sensoryFeedback(.success, trigger: ticked)
+            .pcHaptic(.success, trigger: ticked)
         }
     }
 }

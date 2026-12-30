@@ -95,7 +95,7 @@ struct PEtelFactorPage: View {
                             .accessibilityHint("Megnyitja az étkezést")
                             .accessibilityAddTraits(.isButton)
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                 }
             }
         }
@@ -165,7 +165,7 @@ struct PEtelFactorPicker: View {
                             .background { if on { PCPressed(radius: 23, tint: .food) } else { PCRaised(radius: 23) } }
                             .contentShape(Capsule())
                         }
-                        .buttonStyle(PCPress(tick: false))
+                        .buttonStyle(PCPress())
                         .id(f.key)
                         .accessibilityLabel(f.name)
                         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -174,7 +174,6 @@ struct PEtelFactorPicker: View {
                 .padding(.horizontal, PC.margin).padding(.vertical, 8)
             }
             .scrollIndicators(.hidden)
-            .sensoryFeedback(.selection, trigger: selected)
             .onAppear { proxy.scrollTo(selected, anchor: .center) }
             .onChange(of: selected) { _, k in withAnimation(.smooth) { proxy.scrollTo(k, anchor: .center) } }
         }
@@ -233,7 +232,7 @@ struct PEtelFactorStrip: View {
                                 column(d, isShown: d.id == shown, isPicked: d.id == (selected ?? shown))
                                     .padding(.horizontal, 5).frame(width: w).contentShape(Rectangle())
                             }
-                            .buttonStyle(PCPress(tick: false))
+                            .buttonStyle(PCPress())
                             .id(d.id)
                             .onAppear {
                                 guard d.id == rows.first?.id, days.count < 63, keep == nil else { return }
@@ -246,9 +245,11 @@ struct PEtelFactorStrip: View {
                 }
                 .contentMargins(.horizontal, w, for: .scrollContent)
                 .scrollTargetBehavior(.viewAligned)
-                .scrollPosition(id: $lead, anchor: .leading)
+                .scrollPosition(id: $lead.hapticPage(.step), anchor: .leading)
                 .defaultScrollAnchor(.trailing)
                 .scrollIndicators(.hidden)
+                // The strip opens on the last seven days: named here, so that his first swipe is felt too.
+                .onAppear { if lead == nil, rows.count > 7 { lead = rows[rows.count - 7].id } }
                 // Older days arrive at the front: hold the strip on the day it showed, then allow the next load.
                 .onChange(of: days.first) {
                     guard let k = keep else { return }

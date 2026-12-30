@@ -31,8 +31,7 @@ struct PRVHangsuly: View {
                     }
                     .foregroundStyle(PC.actionText).frame(minHeight: 44).contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
-                .sensoryFeedback(.selection, trigger: model.tiers)
+                .buttonStyle(PCPress())
                 .task { if model.phase == .editing { await model.refresh() } }
             }
         }
@@ -172,7 +171,7 @@ struct PRVTierSwitch: View {
                         .background { if on { PCRaised(radius: 20).matchedGeometryEffect(id: "key", in: key) } }
                         .contentShape(Capsule())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel("\(name): \(item.hungarian)")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
                 .accessibilityHint(off ? "Most nem fér bele a heti keretbe" : "")
@@ -241,7 +240,6 @@ struct PRVProgram: View {
                         PRVNotice(text: "Keresem a jó programokat", loading: true)
                     }
                 }
-                .sensoryFeedback(.selection, trigger: chosen)
                 .onChange(of: model.phase, initial: true) { _, phase in
                     guard case .candidates(let c) = phase else { return }
                     if shown?.candidates.map(\.splitKey) != c.candidates.map(\.splitKey) { chosen = c.candidates.firstIndex { $0.recommended } ?? 0 }
@@ -267,7 +265,7 @@ struct PRVNotice: View {
             Text(text).font(PCFont.body).foregroundStyle(PC.ink2).fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             if let retry {
-                Button("Újra", action: retry).font(.system(.subheadline, design: .rounded).weight(.semibold))
+                Button("Újra", action: retry).buttonStyle(PCPlain()).font(.system(.subheadline, design: .rounded).weight(.semibold))
                     .foregroundStyle(PC.actionText).frame(minHeight: 44)
             }
         }
@@ -330,7 +328,7 @@ struct PRVCandidate: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
-        .buttonStyle(PCPress(tick: false))
+        .buttonStyle(PCPress())
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }

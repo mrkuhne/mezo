@@ -180,17 +180,22 @@ public struct PCRule: View {
 
 // MARK: - Press
 
-/// The press feel of every raised thing: it sinks into the table, and ticks. Reduce Motion: it only dims.
-public struct PCPress: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    let tick: Bool
-    public init(tick: Bool = true) { self.tick = tick }
+/// The press feel of every raised thing: it sinks into the table, and the tap is felt (`PCHaptic`). Reduce Motion: it only dims.
+public struct PCPress: PrimitiveButtonStyle {
+    let haptic: PCHaptic
+    public init(_ haptic: PCHaptic = .tap) { self.haptic = haptic }
     public func makeBody(configuration: Configuration) -> some View {
+        PCFeltButton(configuration: configuration, haptic: haptic, look: PCPressLook())
+    }
+}
+
+struct PCPressLook: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.97 : 1)
             .brightness(configuration.isPressed ? -0.03 : 0)
             .animation(PCMotion.micro, value: configuration.isPressed)
-            .sensoryFeedback(.impact(weight: .light), trigger: configuration.isPressed) { _, now in now && tick }
     }
 }
 
@@ -220,7 +225,7 @@ public struct PCPrimaryButton: View {
             }
             .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(.primary))
     }
 }
 
@@ -279,7 +284,7 @@ public struct PCRoundButton: View {
                 .frame(width: Swift.max(size, 44), height: Swift.max(size, 44))   // 44-pt target even when drawn smaller
                 .contentShape(Circle())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(filled ? .primary : .tap))
         .accessibilityLabel(label)
         .dynamicTypeSize(...DynamicTypeSize.xxLarge)
     }
@@ -304,8 +309,7 @@ public struct PCChip: View {
                 .contentShape(Capsule())
                 .frame(minHeight: 44)
         }
-        .buttonStyle(PCPress(tick: false))
-        .sensoryFeedback(.selection, trigger: selected)
+        .buttonStyle(PCPress())
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
     }
 }
@@ -356,7 +360,7 @@ public struct PCGroupHead: View {
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
             }
         }
     }

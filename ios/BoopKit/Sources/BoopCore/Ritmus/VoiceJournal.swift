@@ -152,6 +152,7 @@ public final class SystemAudioRecorder: AudioRecording {
         #if os(iOS)
         let session = AVAudioSession.sharedInstance()
         try session.setCategory(.record, mode: .default)
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)   // else the stop tap is not felt
         try session.setActive(true)
         #endif
         let settings: [String: Any] = [

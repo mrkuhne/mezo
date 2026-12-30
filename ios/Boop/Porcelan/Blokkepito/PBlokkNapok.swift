@@ -34,8 +34,8 @@ struct PBlokkNapok: View {
         }
         .alert("A nap neve", isPresented: $renaming) {
             TextField("például Felső A", text: $newName)
-            Button("Mentés") { rename() }
-            Button("Mégsem", role: .cancel) { renameNote = nil }
+            PCSystemButton("Mentés") { rename() }
+            PCSystemButton("Mégsem", role: .cancel) { renameNote = nil }
         } message: { Text(renameNote ?? "Így látod a hét sávjában és az edzés indításakor.") }
     }
 
@@ -107,7 +107,7 @@ struct PBlokkDayStrip: View {
                     .background { if on { PCRaised(radius: 18) } }
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(PCPress(tick: false))
+                .buttonStyle(PCPress())
                 .accessibilityLabel("\(d.name)\(d.weekdayIndex == today ? ", ma" : ""), \(running == i ? "most fut" : (d.exercises.isEmpty ? "pihenőnap" : "\(d.title), kb. \(m) perc"))\(warned ? ", figyelmeztetéssel" : "")")
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
             }
@@ -115,7 +115,6 @@ struct PBlokkDayStrip: View {
         .padding(5)
         .background { PCPressed(radius: 23) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .sensoryFeedback(.selection, trigger: selected)
     }
 }
 
@@ -261,16 +260,18 @@ struct PBlokkRows: View {
     private func drag(_ exercise: DraftExercise) -> some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .onChanged { g in
-                if ui.dragging != exercise.id { ui.dragging = exercise.id; dragBase = 0 }
+                if ui.dragging != exercise.id { PCHaptics.play(.choice); ui.dragging = exercise.id; dragBase = 0 }
                 var offset = g.translation.height - dragBase
                 guard let rows = model.draft?.days[safe: index]?.exercises, let i = rows.firstIndex(where: { $0.id == exercise.id }) else { return }
                 let animation: Animation? = reduceMotion ? nil : .snappy(duration: 0.22)
                 if offset > 0, i + 1 < rows.count, let h = heights[rows[i + 1].id], offset > h / 2 {
                     dragBase += h; offset -= h
+                    PCHaptics.play(.step)
                     withAnimation(animation) { model.draft?.move(day: index, from: [i], to: i + 2) }
                     ui.structuralEdit(day: index)
                 } else if offset < 0, i > 0, let h = heights[rows[i - 1].id], -offset > h / 2 {
                     dragBase -= h; offset += h
+                    PCHaptics.play(.step)
                     withAnimation(animation) { model.draft?.move(day: index, from: [i], to: i - 1) }
                     ui.structuralEdit(day: index)
                 }
@@ -339,18 +340,19 @@ struct PBlokkExerciseCard<Drag: Gesture>: View {
             .accessibilityLabel("\(exercise.name) áthelyezése")
             .accessibilityHint("Húzd fel vagy le a sorrendhez")
             .accessibilityActions {
-                Button("Feljebb") { move(-1) }
-                Button("Lejjebb") { move(1) }
+                PCSystemButton("Feljebb") { move(-1) }
+                PCSystemButton("Lejjebb") { move(1) }
             }
     }
 
     private var menu: some View {
         Menu {
             // Swap and delete wait while the day's workout runs (the server refuses them); settings do not.
-            if !locked { Button("Csere", systemImage: "arrow.triangle.2.circlepath", action: swap) }
-            Button("Beállítások", systemImage: "slider.horizontal.3", action: settings)
-            if !locked { Button("Törlés", systemImage: "trash", role: .destructive, action: remove) }
+            if !locked { PCSystemButton("Csere", systemImage: "arrow.triangle.2.circlepath", action: swap) }
+            PCSystemButton("Beállítások", systemImage: "slider.horizontal.3", action: settings)
+            if !locked { PCSystemButton("Törlés", systemImage: "trash", role: .destructive, action: remove) }
         } label: { PBlokkDots(raised: false) }
+        .pcOpenTap()
         .accessibilityLabel("További lehetőségek: \(exercise.name)")
     }
 

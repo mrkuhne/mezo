@@ -67,7 +67,7 @@ struct PKozbenButton: View {
             }
             .contentShape(Capsule())
         }
-        .buttonStyle(PCPress())
+        .buttonStyle(PCPress(primary ? .primary : .tap))
     }
 }
 
@@ -206,7 +206,7 @@ struct PKozbenScale: View {
                     if editing {
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
-                            Button("Kész") { editing = false }
+                            PCSystemButton("Kész") { editing = false }
                         }
                     }
                 }
@@ -235,7 +235,7 @@ struct PKozbenScale: View {
             }
             .frame(width: far ? 26 : (neighbours == 1 ? 28 : 36)).frame(maxHeight: .infinity).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .disabled(v == nil)
         .accessibilityHidden(true)
     }
@@ -272,7 +272,7 @@ struct PKozbenScale: View {
         DragGesture(minimumDistance: 3, coordinateSpace: .local)
             .onChanged { g in
                 let start = dragStart ?? value
-                if dragStart == nil { dragStart = start }
+                if dragStart == nil { dragStart = start; PCHaptics.prepare() }
                 commit(start - Double(g.translation.width / pxPerStep) * step)
             }
             .onEnded { _ in dragStart = nil }
@@ -281,7 +281,7 @@ struct PKozbenScale: View {
     private func commit(_ raw: Double) {
         let clean = VKScale.snap(raw, step: step, range: range)
         guard clean != value else { return }
-        UISelectionFeedbackGenerator().selectionChanged()
+        PCHaptics.play(.step)
         onChange(clean)
     }
 }
@@ -596,7 +596,7 @@ struct PKozbenPartials: View {
             Text("görgesd felfelé minden ismétlésnél").font(.caption).foregroundStyle(PC.ink3)
         }
         .padding(.top, 4)
-        .sensoryFeedback(.selection, trigger: count)
+        .pcHaptic(.step, trigger: count)
     }
 
     private var caption: String {
@@ -624,7 +624,7 @@ struct PKozbenWheel: View {
                 .contentShape(Rectangle())
                 .highPriorityGesture(DragGesture(minimumDistance: 3).onChanged { g in
                     let start = dragStart ?? count
-                    if dragStart == nil { dragStart = start }
+                    if dragStart == nil { dragStart = start; PCHaptics.prepare() }
                     count = PartialsWheel.count(start: start, dragHeight: g.translation.height, rowHeight: rowHeight)
                 }.onEnded { _ in dragStart = nil })
             faint(count + 1, far: false)
@@ -641,7 +641,7 @@ struct PKozbenWheel: View {
                 .foregroundStyle(PC.ink3.opacity(far ? 0.35 : 0.7))
                 .frame(maxWidth: .infinity).frame(height: rowHeight).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PCPlain())
         .disabled(v < 0)
     }
 }
@@ -713,9 +713,9 @@ struct PKozbenSwapRow: View {
         .buttonStyle(PCPress())
         .frameProbe("menu.swap")
         .confirmationDialog("Meddig cseréljük?", isPresented: $asking, titleVisibility: .visible) {
-            Button("Csak ma") { today() }
-            Button("A mezociklusban is") { forGood() }
-            Button("Mégse", role: .cancel) {}
+            PCSystemButton("Csak ma") { today() }
+            PCSystemButton("A mezociklusban is") { forGood() }
+            PCSystemButton("Mégse", role: .cancel) {}
         }
     }
 }

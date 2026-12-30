@@ -62,7 +62,7 @@ struct PRVJovahagy: View {
                     Button { move.go(r.step) } label: {
                         PCShelfRow(symbol: r.symbol, hue: r.hue, title: r.title, line: r.line.isEmpty ? nil : r.line, opens: true)
                     }
-                    .buttonStyle(PCPress(tick: false))
+                    .buttonStyle(PCPress())
                     .accessibilityHint("Visszavisz ehhez a lépéshez")
                 }
             }
@@ -173,7 +173,7 @@ struct PRVBuilding: View {
             try? await Task.sleep(for: .milliseconds(500))
             flow.loaderDone()
         }
-        .sensoryFeedback(.success, trigger: pct >= 1)
+        .pcHaptic(.success, trigger: pct >= 1) { _, now in now }
     }
 }
 
@@ -206,6 +206,6 @@ struct PRVKesz: View {
         }
         .environment(\.pcStepClose, nil)
         .onAppear { shown = true }
-        .sensoryFeedback(.success, trigger: shown)
+        .pcHaptic(.success, trigger: shown) { _, now in now }
     }
 }
