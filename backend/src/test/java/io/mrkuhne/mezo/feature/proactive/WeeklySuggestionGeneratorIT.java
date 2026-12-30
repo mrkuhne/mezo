@@ -2,12 +2,14 @@ package io.mrkuhne.mezo.feature.proactive;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.mrkuhne.mezo.feature.companion.entity.PatternEntity;
 import io.mrkuhne.mezo.feature.proactive.entity.WeeklySuggestionEntity;
 import io.mrkuhne.mezo.feature.proactive.repository.WeeklySuggestionRepository;
 import io.mrkuhne.mezo.feature.proactive.service.WeeklySuggestionGenerator;
 import io.mrkuhne.mezo.support.AbstractIntegrationTest;
 import io.mrkuhne.mezo.support.populator.DailySummaryPopulator;
 import io.mrkuhne.mezo.support.populator.KnowledgeFactPopulator;
+import io.mrkuhne.mezo.support.populator.PatternPopulator;
 import io.mrkuhne.mezo.support.populator.UserPopulator;
 import io.mrkuhne.mezo.support.populator.WeeklySuggestionPopulator;
 import io.mrkuhne.mezo.support.populator.WeightLogPopulator;
@@ -48,6 +50,7 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
     @Autowired private DailySummaryPopulator dailySummaryPopulator;
     @Autowired private KnowledgeFactPopulator knowledgeFactPopulator;
     @Autowired private UserPopulator userPopulator;
+    @Autowired private PatternPopulator patternPopulator;
     @Autowired private io.mrkuhne.mezo.support.populator.RecoveryPeriodPopulator recoveryPeriodPopulator;
     @Autowired private WeightLogPopulator weightLogPopulator;
 
@@ -90,6 +93,19 @@ class WeeklySuggestionGeneratorIT extends AbstractIntegrationTest {
         assertThat(generator.gather(two, WEEK_START))
                 .contains("- súly (kg): hétfő 76,5, csütörtök 76,9, vasárnap 76,8; az első méréstől az utolsóig nőtt",
                         "hétszám a most kezdődő hété");
+    }
+
+    /** mezo-r36n9.585: a pattern the numbers no longer support does not shape next week. */
+    @Test
+    void testGather_shouldLeaveOutASleepingCatalogPattern() {
+        UUID user = userPopulator.createUser("ws-asleep@test.local").getId();
+        dailySummaryPopulator.summary(user, WEEK_START.minusDays(2), "Szombati úszás.");
+        PatternEntity asleep = patternPopulator.statistical(user, "checkin-stress~sleep-quality",
+                PatternEntity.STATUS_DORMANT);
+        asleep.setTitle("Alvó minta");
+        patternPopulator.save(asleep);
+
+        assertThat(generator.gather(user, WEEK_START)).doesNotContain("Alvó minta");
     }
 
     @Test

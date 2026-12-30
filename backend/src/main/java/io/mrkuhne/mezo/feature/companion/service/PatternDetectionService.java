@@ -104,10 +104,35 @@ public class PatternDetectionService {
         PatternGate.Outcome outcome = PatternGate.evaluate(seriesA, seriesB, pair.lagDays(),
                 minN, minGroupN, pair.metricA().valueKind());
         if (outcome.verdict() != PatternGate.Verdict.LIVE) {
-            return false; // no persistence outside the gate (missing, imbalanced or degenerate)
+            putToSleep(userId, pair.key()); // no new claim outside the gate, and the old one no longer stands
+            return false;
         }
         upsert(userId, pair, outcome.result(), from, to);
         return true;
+    }
+
+    /**
+     * mezo-r36n9.585: the days behind a pattern can disappear (deleted, corrected, left the window). An undecided
+     * row then goes dormant instead of being offered with its old numbers; the owner's own verdicts never move.
+     */
+    private void putToSleep(UUID userId, String pairKey) {
+        patternRepository.findByCreatedByAndKindAndPairKeyAndDeletedFalse(userId, PatternEntity.KIND_STATISTICAL, pairKey)
+                .filter(p -> PatternEntity.STATUS_PROPOSED.equals(p.getStatus())
+                        || PatternEntity.STATUS_MONITORING.equals(p.getStatus()))
+                .ifPresent(p -> {
+                    String previous = p.getStatus();
+                    p.setStatus(PatternEntity.STATUS_DORMANT);
+                    patternRepository.saveAndFlush(p);
+                    patternEventAppender.append(userId, p.getId(), PatternEventEntity.KIND_DORMANT,
+                            PatternEventPayloadEnvelope.dormant(previous));
+                });
+    }
+
+    private String statusBeforeSleep(PatternEntity pattern) {
+        return patternEventRepository.findFirstByCreatedByAndPatternIdAndKindAndDeletedFalseOrderByOccurredAtDesc(
+                        pattern.getCreatedBy(), pattern.getId(), PatternEventEntity.KIND_DORMANT)
+                .map(event -> event.getPayload().previousStatus())
+                .orElse(PatternEntity.STATUS_PROPOSED);
     }
 
     private Map<LocalDate, Double> cached(Map<MetricKey, Map<LocalDate, Double>> cache, UUID userId,
@@ -140,6 +165,8 @@ public class PatternDetectionService {
             pattern.setKind(PatternEntity.KIND_STATISTICAL);
             pattern.setPairKey(pair.key());
             pattern.setStatus(PatternEntity.STATUS_PROPOSED);
+        } else if (PatternEntity.STATUS_DORMANT.equals(pattern.getStatus())) {
+            pattern.setStatus(statusBeforeSleep(pattern));
         }
         pattern.setCategory(pair.category());
         pattern.setCategoryLabel(pair.label());
