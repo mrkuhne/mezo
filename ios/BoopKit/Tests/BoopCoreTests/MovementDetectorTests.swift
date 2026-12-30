@@ -80,6 +80,9 @@ struct MovementDetectorTests {
         #expect(open(run(at(14, 0), 20, hr: 125, steps: 0)) != nil)
         #expect(open(run(at(14, 0), 15, hr: 125, steps: 0)) == nil)       // a stair climb, a quarrel
         #expect(open(run(at(14, 0), 60, hr: 107, steps: 0)) == nil)       // under the bar
+        // two single readings of a sparse pulse (two stair climbs) are not twenty minutes
+        let climbs = run(at(14, 0), 1, hr: 125, steps: 0) + run(at(14, 15), 1, hr: 125, steps: 0) + run(at(15, 0), 1, hr: 80, steps: 0)
+        #expect(open(climbs) == nil)
     }
 
     @Test func aRingsFiveMinutePulseIsEnough() {
@@ -117,6 +120,46 @@ struct MovementDetectorTests {
         let day = run(at(14, 0), 12, hr: 118, steps: 80) + run(at(14, 12), 78, hr: 125, steps: 0)
         let asked = MovementDetector.waiting(minutes: day, body: body, blocks: [], busy: [], sleep: [], answered: [], now: now, calendar: cal)
         #expect(asked.count == 1 && asked.first?.guess == .other && asked.first?.minutes == 90)
+    }
+
+    /// The walk to the lift is noticed first; the ring hands the rest of the day over hours later.
+    @Test func aShortWalkAtItsStartDoesNotSilenceTheDay() {
+        let walk = run(at(9, 0), 12, hr: 118, steps: 80), day = walk + run(at(9, 12), 228, hr: 125, steps: 0)
+        let early = DateInterval(start: at(9, 0), end: at(9, 12))
+        #expect(open(walk, now: at(9, 40))?.guess == .walking)
+        #expect(open(day, now: at(13, 20)).map { $0.guess == .walking && $0.minutes == 12 } == true, "until the long one is over")
+        let calm = day + run(at(13, 0), 20, hr: 85, steps: 0)
+        for m in [open(calm, now: at(13, 30)), open(calm, answered: [early]), open(calm, workouts: [block(.sport, at(9, 0), 12, activity: "walking")]),
+                  open(calm, busy: [early]), open(calm, workouts: [block(.health, at(9, 0), 12, activity: "walking", avgHr: 118)])] {
+            #expect(m?.start == at(9, 0) && m?.end == at(13, 0) && m?.guess == .other)
+        }
+    }
+
+    @Test func oneQuestionForOneTimeAlsoWithTheRingsWorkoutInside() {
+        let day = run(at(9, 0), 240, hr: 125, steps: 0) + run(at(13, 0), 20, hr: 85, steps: 0)
+        func asked(_ b: MovementBlock) -> [DetectedMovement] {
+            MovementDetector.waiting(minutes: day, body: body, blocks: [b], busy: [], sleep: [], answered: [], now: now, calendar: cal)
+        }
+        #expect(asked(block(.health, at(9, 0), 12, activity: "walking", avgHr: 118)).map(\.minutes) == [240])
+        // a sport the ring named inside it names the whole
+        let named = asked(block(.health, at(9, 30), 30, activity: "skiing"))
+        #expect(named.map(\.minutes) == [240] && named.first?.guess == .skiing)
+        #expect(asked(block(.health, at(9, 30), 90, activity: "skiing")).map(\.minutes) == [90])
+    }
+
+    /// He logged the warm-up and the ring filed it too: known once, not twice.
+    @Test func theSameKnownTimeCountsOnce() {
+        let hour = run(at(14, 0), 60, hr: 125, steps: 0), warmUp = [block(.sport, at(14, 0), 10), block(.health, at(14, 0), 10, activity: "rowing")]
+        #expect(open(hour, workouts: warmUp, busy: [DateInterval(start: at(14, 0), end: at(14, 10))])?.minutes == 60)
+    }
+
+    /// The ring filed only the first quarter of a brisk walk: the whole is still a walk (it raises no food budget).
+    @Test func aWalkTheRingFiledInPartKeepsItsKind() {
+        let walk = run(at(17, 0), 45, hr: 118, steps: 100)
+        let m = open(walk, workouts: [block(.health, at(17, 0), 15, activity: "walking", avgHr: 95)])
+        #expect(m?.guess == .walking && m?.start == at(17, 0) && m?.end == at(17, 45))
+        // but a walk he logged, however short he said it was, does not come back as raised pulse
+        #expect(open(walk, workouts: [block(.sport, at(17, 0), 10, activity: "walking")]) == nil)
     }
 
     @Test func aWalkHomeFromALoggedSessionIsStillNoticed() {

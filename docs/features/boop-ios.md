@@ -2336,14 +2336,16 @@ by `maSections`, the order is the page's own.
   after the end, never over a workout, a logged / queued / running session, sleep or an earlier answer. No
   age or resting pulse → only source 1. A logged session with no clock time silences its whole day.
 - **(3) Raised pulse without steps** (skiing, a bike, rowing; `raisedPulse`, 2026-12-30): five-minute averages at or above the
-  same 40 % bar, gaps up to 10 min bridged, ≥ 20 min in all and at least half of it raised; guess „Egyéb”. It is over
-  when a reading exists 15 min after its end, or after 2 h of silence (`pulseWait`: a ring hands its pulse over in
-  batches). What is already known is taken out first. A walk that covers half of such a stretch keeps the question,
-  otherwise the whole stretch is one question; a ring's own calm stroll silences it only when it covers half of it.
+  same 40 % bar, gaps up to 10 min bridged, ≥ 20 min in all, at least three of them and half of it raised; guess „Egyéb”. It is
+  over when a reading exists 15 min after its end, or after 2 h of silence (`pulseWait`: a ring hands its pulse over in
+  batches). **A short known time does not silence a long stretch** (the walk to the lift, `share`): logged, busy, slept and
+  imported time inside it counts from a quarter of it on (counted once), a ring's own calm stroll or an unlogged walk
+  from half. **One question per time:** until the stretch is over the walk's or the workout's stays; after that the long one
+  takes its place, with the name of a sport the ring named inside it, or „Séta” / „Futás” when half of it was steps.
 - **`MovementStore`** (environment, one per signed-in user) reads `HealthReader.movementMinutes` (three one-minute statistics
   collections, no new Health permission) and the server's `GET /api/train/movement/{date}` for both days; a server day that
   cannot be read changes nothing. `MovementAnswers` keeps answers and dismissals 14 days in UserDefaults
-  (`mozgas.answers.<user>`); an overlap of half of the shorter one counts as answered. A generation counter drops a refresh
+  (`mozgas.answers.<user>`); an overlap of half of the shorter one that is also a quarter of the movement counts as answered (`explains`). A generation counter drops a refresh
   that an answer overtook.
 - **When it looks:** `PMaPage.movementKey` — the brief, a finished sync, a return to the app, the switch, `RitmusEnvironment
   .sportTick` (any sport log) and `edzesTick`. Never at launch before the page, during a sync, in kímélő mód or with the
@@ -2369,15 +2371,17 @@ by `maSections`, the order is the page's own.
 
 - **The way there:** `HealthObservedKind.heartRate` (hourly at most, iOS decides) wakes `BoopAppDelegate` → sync →
   `MovementNotifier.checkInBackground()` (`ios/Boop/Mozgas/MovementNotifier.swift`), only when the app is not active and
-  someone is signed in. Best effort by nature: Health cannot be read while the phone is locked, and iOS does not
+  someone is signed in; with the app on screen a pulse wake does not sync either (`HealthBackground.onScreen`: a workout
+  writes one every few seconds). iOS may freeze the check for hours, so all of this is asked again right before it speaks. Best effort by nature: Health cannot be read while the phone is locked, and iOS does not
   wake an app the user has swiped away, so it can come hours later or not at all; the card on Ma is there either way.
 - **What it needs** is saved by Ma: `MovementBasis` (age, resting or night pulse, kímélő mód; UserDefaults
-  `mozgas.alap.<user>`, good for 14 days). The background never asks for the brief, which would cost a model call.
+  `mozgas.alap.<user>`, good for 14 days; an age that could not be read keeps the last one). The background never asks for the brief, which would cost a model call.
 - **The rule** is pure (`BoopCore/Mozgas/MovementNotice.swift`): 8:00–21:00 only (found later → told in the morning), once per
   movement also when its ends move (`MovementAnswers(kind: .told)`), one notification for all that wait, nothing in kímélő
   mód or with the switch off (Fiók sheet, the same switch as the card). The text says when, never a pulse or a calorie.
-- **Taken away** when Ma has shown the card or nothing waits any more; a failed Health or server read is no answer and
-  leaves it. A tap opens Ma (`boop://mozgas-eszleles`). It never asks for permission by itself.
+- **Taken away** when the card stood in front of him (`PMaMozgasSeen`: today's Ma is the picked tab, nothing pushed over it,
+  `\.pcInView`; Ma stays mounted behind the others), nothing waits any more, or he signs out. A failed Health or server
+  read is no answer and leaves it. A tap opens Ma on today (`boop://mozgas-eszleles`). It never asks for permission.
 - **Tests:** `BoopCoreTests/MovementNoticeTests`, `BoopTests/MovementNotifierTests`.
 
 ### A ring's night pulse on Test (`mezo-r36n9.529`, 2026-12-30)

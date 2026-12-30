@@ -126,3 +126,20 @@ private struct PMaMozgasDayLine: View {
         return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
     }
 }
+
+/// Under the card: tells the notifier that he has the question in front of him. Ma stays mounted behind the other tabs and
+/// the pages pushed over it, so „drawn" is not „seen" (`mezo-r36n9.587`).
+struct PMaMozgasSeen: View {
+    let waiting: [DetectedMovement]
+    @Environment(\.pcInView) private var inView
+    @Environment(\.scenePhase) private var scenePhase
+
+    private struct Look: Equatable { var seen: Bool, waiting: [DetectedMovement] }
+
+    var body: some View {
+        Color.clear.task(id: Look(seen: inView && scenePhase == .active, waiting: waiting)) {
+            guard inView, scenePhase == .active, let user = BackgroundSyncHost.lastUserId else { return }
+            MovementNotifier(userId: user).seen(waiting)
+        }
+    }
+}

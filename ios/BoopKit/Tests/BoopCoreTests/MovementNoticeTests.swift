@@ -29,6 +29,10 @@ struct MovementNoticeTests {
         #expect(notice([movement(14, 5, 50)], told: [m]) == nil)          // the ring's own workout for the same time
         #expect(notice([movement(14, 0, 110)], told: [m]) == nil)         // later readings made it longer
         #expect(notice([m, movement(15, 10, 25)], told: [m])?.hasPrefix("2 mozgásod vár rád, a legutóbbi ma 15:10") == true)
+        // an earlier one that arrived late: the word still names the latest
+        #expect(notice([movement(9, 0, 30), m], told: [m])?.hasPrefix("2 mozgásod vár rád, a legutóbbi ma 14:00") == true)
+        // the walk to the lift was told, the day on the slope was not
+        #expect(notice([movement(9, 0, 240)], told: [movement(9, 0, 12)]) != nil)
         #expect(notice([]) == nil)
     }
 
@@ -48,6 +52,9 @@ struct MovementNoticeTests {
         #expect(read.body(now: at(16, 0)) == body)
         #expect(read.body(now: at(8, 0).addingTimeInterval(15 * 86_400)) == nil)
         #expect(MovementBasis.read(UUID(), from: store) == nil)
+        // the profile could not be read this time: his age did not go away
+        MovementBasis(body: .init(age: nil, restingHr: 62), resting: false, savedAt: at(9, 0)).save(user, in: store)
+        #expect(MovementBasis.read(user, from: store)?.body(now: at(16, 0)) == .init(age: 40, restingHr: 62))
         MovementBasis(body: body, resting: true, savedAt: at(8, 0)).save(user, in: store)
         #expect(MovementBasis.read(user, from: store)?.body(now: at(16, 0)) == nil)
     }

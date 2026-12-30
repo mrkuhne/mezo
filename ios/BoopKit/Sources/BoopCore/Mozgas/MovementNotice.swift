@@ -22,8 +22,11 @@ public struct MovementBasis: Codable, Equatable, Sendable {
     public static func read(_ user: UUID, from store: UserDefaults = .standard) -> MovementBasis? {
         store.data(forKey: key(user)).flatMap { try? JSONDecoder().decode(MovementBasis.self, from: $0) }
     }
+    /// An unknown age (the profile could not be read) leaves the known one.
     public func save(_ user: UUID, in store: UserDefaults = .standard) {
-        store.set(try? JSONEncoder().encode(self), forKey: Self.key(user))
+        var new = self
+        new.age = age ?? Self.read(user, from: store)?.age
+        store.set(try? JSONEncoder().encode(new), forKey: Self.key(user))
     }
 }
 
@@ -39,9 +42,9 @@ public struct MovementNotice: Equatable, Sendable {
 
     /// nil when every waiting movement was already told, or seen on Ma.
     public static func make(waiting: [DetectedMovement], told: [DateInterval], now: Date, calendar: Calendar = .current) -> MovementNotice? {
-        guard mayRing(at: now, calendar: calendar),
-              let newest = waiting.last(where: { m in !told.contains { MovementDetector.same($0, m.interval) } }) else { return nil }
-        let when = newest.shownWhen(now: now, calendar: calendar)
+        guard mayRing(at: now, calendar: calendar), let latest = waiting.last,
+              waiting.contains(where: { m in !told.contains { MovementDetector.explains($0, m.interval) } }) else { return nil }
+        let when = latest.shownWhen(now: now, calendar: calendar)
         return MovementNotice(body: waiting.count == 1 ? "\(when.prefix(1).uppercased() + when.dropFirst()) között. Mi volt ez?"
                               : "\(waiting.count) mozgásod vár rád, a legutóbbi \(when) között. Mik voltak ezek?")
     }

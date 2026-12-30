@@ -40,10 +40,12 @@ struct MovementNotifier {
     var defaults: UserDefaults = .standard
     var clock: () -> Date = Date.init
     var calendar: Calendar = .current
+    /// Still this user's phone, and Ma does not look by itself. Asked again right before it speaks.
+    var applies: () -> Bool = { true }
 
     private var told: MovementAnswers { MovementAnswers(store: defaults, userId: userId, kind: .told) }
 
-    /// Ma looked and shows the question: he has seen it, the phone need not say it.
+    /// The question stands in front of him on Ma (or nothing waits any more): the phone need not say it.
     func seen(_ waiting: [DetectedMovement]) {
         told.add(waiting, now: clock())
         ringer.clear()
@@ -51,25 +53,34 @@ struct MovementNotifier {
 
     /// `busy`: sessions the server does not know yet. Reads nothing when it could not speak anyway.
     func check(store: MovementStore, busy: () async -> [DateInterval]) async {
-        let start = clock()
-        guard defaults.object(forKey: Self.switchKey) as? Bool ?? true, MovementNotice.mayRing(at: start, calendar: calendar),
-              let body = MovementBasis.read(userId, from: defaults)?.body(now: start), await ringer.allowed() else { return }
+        guard let body = mayAsk(at: clock()), await ringer.allowed() else { return }
         guard await store.refresh(.init(body: body, busy: await busy())) else { return }
-        guard !store.waiting.isEmpty else { return ringer.clear() }   // logged or answered meanwhile
-        // the system may have frozen this check for hours, and another look may have told or shown it meanwhile
+        // The system may have frozen this check for hours: the app is open now, somebody else signed in, or he may not be
+        // asked any more. From here to `told` nothing waits, so two checks cannot both speak.
         let now = clock()
+        guard mayAsk(at: now) != nil else { return }
+        guard !store.waiting.isEmpty else { return ringer.clear() }   // logged or answered meanwhile
         guard let notice = MovementNotice.make(waiting: store.waiting, told: told.intervals(now: now), now: now, calendar: calendar) else { return }
         let new = told.add(store.waiting, now: now)
         do { try await ringer.post(title: MovementNotice.title, body: notice.body) } catch { told.forget(new) }
     }
 
+    /// nil: it may not speak now (the hour, the switch, kímélő mód, the app on screen).
+    private func mayAsk(at now: Date) -> MovementDetector.Body? {
+        guard applies(), defaults.object(forKey: Self.switchKey) as? Bool ?? true, MovementNotice.mayRing(at: now, calendar: calendar) else { return nil }
+        return MovementBasis.read(userId, from: defaults)?.body(now: now)
+    }
+
     /// The Health wake's check, as the signed-in user; with the app on screen Ma looks by itself.
     static func checkInBackground() async {
-        guard UIApplication.shared.applicationState != .active, KeychainTokenStore().read() != nil,
-              let userId = BackgroundSyncHost.lastUserId else { return }
+        guard let userId = BackgroundSyncHost.lastUserId else { return }
+        let applies = {
+            UIApplication.shared.applicationState != .active && KeychainTokenStore().read() != nil && BackgroundSyncHost.lastUserId == userId
+        }
+        guard applies() else { return }
         let train = TrainClient(client: makeClient(tokens: KeychainTokenStore()))
         let store = MovementStore(health: HealthKitReader(), answers: MovementAnswers(userId: userId)) { try await train.dayMovement(date: $0).blocks }
-        await MovementNotifier(userId: userId).check(store: store) {
+        await MovementNotifier(userId: userId, applies: applies).check(store: store) {
             let queue = await (BackgroundSyncHost.ritmus?.outbox ?? HeadlessContext.outbox())?.queue ?? []
             return MovementStore.Context.queued(queue) + EdzesStore.workoutSpans(in: RitmusEnvironment.directories(for: userId).outbox)
         }

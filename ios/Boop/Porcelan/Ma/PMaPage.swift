@@ -87,6 +87,7 @@ struct PMaPage: View {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)
                     .id(movement.id)
+                    .background { PMaMozgasSeen(waiting: mozgas?.waiting ?? []) }
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
             readings
@@ -275,8 +276,8 @@ struct PMaPage: View {
         // `-mozgasSzamlalo YES`: how often it would have asked in two weeks, counts only, on the console
         if UserDefaults.standard.bool(forKey: "mozgasSzamlalo") { print("MOZGAS", (try? await mozgas.calibration(context)) ?? "failed") }
         #endif
-        // the card is on screen: the phone need not say it, and what it said is done
-        if await mozgas.refresh(context), let user { MovementNotifier(userId: user).seen(mozgas.waiting) }
+        // nothing waits any more: what the phone said is done (a card in front of him says so itself, `PMaMozgasSeen`)
+        if await mozgas.refresh(context), mozgas.waiting.isEmpty, let user { MovementNotifier(userId: user).seen([]) }
     }
 
     /// „Nem edzés volt": the card leaves at once, the toast brings it back for a few seconds.

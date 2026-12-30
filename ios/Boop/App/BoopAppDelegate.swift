@@ -30,6 +30,7 @@ final class BoopAppDelegate: NSObject, UIApplicationDelegate {
         nc.addObserver(forName: .boopSignedOut, object: nil, queue: .main) { n in
             let token = n.userInfo?["token"] as? String
             MainActor.assumeIsolated { BackgroundSyncHost.forget() }
+            SystemMovementRinger().clear()   // his movements do not stay on the lock screen for the next one
             guard let token else { return }
             // The session already cleared its token, so the DELETE carries the one that was just cleared.
             let client = makeClient(tokens: MemoryTokenStore(token))

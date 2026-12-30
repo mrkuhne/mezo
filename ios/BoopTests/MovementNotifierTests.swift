@@ -95,6 +95,27 @@ struct MovementNotifierTests {
         #expect(ringer.posted.count == 1, "it was not counted as told")
     }
 
+    /// Frozen and let go on later, the world may have changed: the app is open, somebody else is signed in, kímélő mód is on.
+    @Test func aCheckThatNoLongerAppliesSaysNothingAndCountsAsNothing() async {
+        func run(allowed: Bool = true, meanwhile: @escaping () -> Void = {}) async {
+            let now = at(16, 0)
+            let store = MovementStore(health: PreviewHealthReader(), answers: MovementAnswers(store: defaults, userId: user), clock: { now }, calendar: cal) { day in
+                day == "2026-12-27" ? [ride(14)] : []
+            }
+            await MovementNotifier(userId: user, ringer: ringer, defaults: defaults, clock: { now }, calendar: cal, applies: { allowed })
+                .check(store: store) { meanwhile(); return [] }
+        }
+        ready()
+        await run(allowed: false)
+        await run { ready(resting: true) }
+        ready()
+        await run { defaults.set(false, forKey: MovementNotifier.switchKey) }
+        defaults.set(true, forKey: MovementNotifier.switchKey)
+        #expect(ringer.posted.isEmpty && ringer.cleared == 0)
+        await run()
+        #expect(ringer.posted.count == 1, "it was not counted as told")
+    }
+
     @Test func whatHeSawOnMaIsNotTold() async {
         ready()
         notifier(at(15, 30)).seen([DetectedMovement(start: at(14, 0), end: at(14, 45), guess: .bike)])

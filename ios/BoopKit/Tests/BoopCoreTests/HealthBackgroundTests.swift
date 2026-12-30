@@ -5,12 +5,12 @@ import Testing
 final class FakeObserverSource: HealthObserverSource, @unchecked Sendable {
     private let lock = NSLock()
     private(set) var startCount = 0
-    private var wake: (@Sendable (@escaping @Sendable () -> Void) -> Void)?
+    private var wake: (@Sendable (HealthObservedKind, @escaping @Sendable () -> Void) -> Void)?
     private(set) var kinds: [HealthObservedKind] = []
-    func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (@escaping @Sendable () -> Void) -> Void) {
+    func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (HealthObservedKind, @escaping @Sendable () -> Void) -> Void) {
         lock.withLock { startCount += 1; wake = onWake; self.kinds = kinds }
     }
-    func fire(_ complete: @escaping @Sendable () -> Void) { wake?(complete) }
+    func fire(_ kind: HealthObservedKind = .sleep, _ complete: @escaping @Sendable () -> Void) { wake?(kind, complete) }
 }
 
 final class Counter: @unchecked Sendable {
@@ -67,6 +67,18 @@ struct HealthBackgroundTests {
         src.fire { done.bump() }
         await waitFor(done, 1)
         #expect(done.value == 1 && runs.value == 0)
+    }
+
+    /// During a workout the pulse is written every few seconds: with the app on screen that is no reason to sync.
+    @Test func aPulseReadingDoesNotSyncWhileTheAppIsOnScreen() async {
+        for (kind, expected) in [(HealthObservedKind.heartRate, 0), (.workouts, 1)] {
+            let src = FakeObserverSource(); let done = Counter(); let runs = Counter()
+            let bg = HealthBackground(source: src, onScreen: { true })
+            await bg.registerObservers { runs.bump(); return true }
+            src.fire(kind) { done.bump() }
+            await waitFor(done, 1)
+            #expect(done.value == 1 && runs.value == expected)
+        }
     }
 
     @Test func simultaneousWakesShareOneRun() async {
