@@ -177,8 +177,7 @@ struct PAlvasPage: View {
         let steps = withReminder(PathBuilder.steps(for: .alvas, brief: brief, now: ctx.now, evening: ctx.evening),
                                  time: ctx.reminder.isOn ? ctx.reminder.time : nil)
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Mit tehetsz")
-            PCTray {
+            PCCalmCard("Mit tehetsz", icon: "checklist", hue: .sleep) {
                 VStack(spacing: 0) {
                     ForEach(Array(steps.enumerated()), id: \.element.id) { k, st in
                         if k > 0 { PCRule() }

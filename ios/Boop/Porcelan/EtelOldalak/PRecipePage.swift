@@ -369,8 +369,7 @@ struct PRecipeIngredientsPage: View {
             }
             allergens
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Feldolgozottság")
-                PCWell { Text("NOVA \(recipe.nova): \(novaWords(recipe.nova))").font(PCFont.body).foregroundStyle(PC.ink) }
+                PCCalmCard("Feldolgozottság", icon: "leaf.fill", hue: .food, pressed: true, inset: true) { Text("NOVA \(recipe.nova): \(novaWords(recipe.nova))").font(PCFont.body).foregroundStyle(PC.ink) }
             }
         }
     }
@@ -388,8 +387,7 @@ struct PRecipeIngredientsPage: View {
         let processed = recipeBadges(recipe, profile: profile).filter { $0.tone == .processed }
         if !facts.isEmpty || !processed.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Amire figyelsz")
-                PCWell(padding: 0) {
+                PCCalmCard("Amire figyelsz", icon: "target", hue: .food, pressed: true) {
                     VStack(spacing: 0) {
                         ForEach(Array(facts.enumerated()), id: \.element.id) { k, f in
                             if k > 0 { PCRule(inset: 16) }
@@ -533,8 +531,7 @@ struct PRecipeScoreExtras: View {
 
     private func today(_ impact: DayImpact) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            PCGroupHead("Ha ma megennéd")
-            PCWell(padding: 0) {
+            PCCalmCard("Ha ma megennéd", icon: "sun.max.fill", hue: .food, pressed: true) {
                 VStack(spacing: 0) {
                     ForEach(Array(impact.rows.enumerated()), id: \.element.key) { i, row in
                         if i > 0 { PCRule(inset: 16) }
@@ -591,8 +588,7 @@ struct PRecipeScoreExtras: View {
 
     private func place(_ rank: RecipeRank) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            PCGroupHead("A receptjeid között")
-            PCWell {
+            PCCalmCard("A receptjeid között", icon: "medal.fill", hue: .food, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(PEO.rankLine(position: rank.position, of: rank.of)).font(PCFont.bodyStrong).foregroundStyle(PC.ink)
                     if let s = rank.standout {
@@ -608,8 +604,7 @@ struct PRecipeScoreExtras: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 12) {
-            PCGroupHead("Így lenne jobb")
-            PCTray {
+            PCCalmCard("Így lenne jobb", icon: "sparkles", hue: .food) {
                 ForEach(Array(scored.improve.enumerated()), id: \.offset) { i, tip in
                     if i > 0 { PCRule(inset: 54) }
                     let lifts = tip.dimension.flatMap { id in scored.dimensions.first { $0.id == id }?.label }

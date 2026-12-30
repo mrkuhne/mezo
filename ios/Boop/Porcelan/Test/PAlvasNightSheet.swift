@@ -96,8 +96,7 @@ struct PAlvasNightSheet: View {
         let legend = sleepLegend(deep: s.deepMin, rem: s.remMin, light: s.lightMin, awake: s.awakeMin, hypnogram: segs)
         let span = segs.map(\.minutes).reduce(0, +)
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Szakaszok")
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard("Szakaszok", icon: "moon.fill", hue: .sleep, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 10) {
                     if segs.isEmpty {
                         Text("Az alvásszakaszaidat erről az éjszakáról nem látom, csak a teljes időt.")
@@ -128,17 +127,20 @@ struct PAlvasNightSheet: View {
 
     private var week: some View {
         VStack(alignment: .leading, spacing: PC.gap) {
-            PCGroupHead("Mélyalvás", line: "7 nap")
+            let icon = "bed.double.fill"
             if let w = weekSeries(brief.day.deepSleepWeek) {
-                PCWell(padding: 16, radius: PC.tileRadius) {
+                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", pressed: true, inset: true) {
                     PCWeekBars(values: w.values, labels: weekLabels(endingOn: brief.date, count: w.values.count), hue: hue,
                                average: w.average)
                         .frame(height: 150).pChartTextCap()
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(PAlvasPage.weekSpoken(brief.day.deepSleepWeek))
+                .accessibilityLabel("Mélyalvás. " + PAlvasPage.weekSpoken(brief.day.deepSleepWeek))
             } else {
-                PSulyQuiet(text: "Ezen a héten még nincs mélyalvás-adatom.")
+                PCCalmCard("Mélyalvás", icon: icon, hue: .sleep, status: "7 nap", pressed: true, inset: true) {
+                    Text("Ezen a héten még nincs mélyalvás-adatom.").font(PText.quiet).foregroundStyle(PC.ink2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
         }
     }

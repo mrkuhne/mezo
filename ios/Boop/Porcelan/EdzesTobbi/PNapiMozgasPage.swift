@@ -117,7 +117,7 @@ struct PNapiMozgasView: View {
                     }
                 }
                 if !d.muscles.isEmpty {
-                    PZarasSection("Megdolgoztatott izmok") {
+                    PZarasSection("Megdolgoztatott izmok", icon: "figure.stand") {
                         PZarasMuscles(heat: d.muscles.map { NKBodyHeat(muscle: $0.muscle, level: $0.level) },
                                       rows: NapiMozgasSummaryCard.lines(d.muscles).prefix(6).map {
                                           .init(name: $0.name, value: $0.sets == 0 ? "sport" : "\($0.sets) szett", level: $0.level)

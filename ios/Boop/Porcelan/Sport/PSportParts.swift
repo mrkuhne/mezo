@@ -159,8 +159,7 @@ struct PSportHints: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Amire figyelek")
-            PCWell(padding: 0, radius: PC.tileRadius) {
+            PCCalmCard("Amire figyelek", icon: "target", hue: .load, pressed: true) {
                 VStack(spacing: 0) {
                     if lines.isEmpty {
                         row("Most nincs mire figyelned: a kondi és a sport jól megfér egymás mellett ezen a héten.", ok: true, why: nil)
@@ -276,8 +275,7 @@ struct PSportDayLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A napod", line: strip.trailing.isEmpty ? nil : strip.trailing)
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard("A napod", icon: "sun.max.fill", hue: .load, status: strip.trailing.isEmpty ? nil : strip.trailing, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 12) {
                     if !strip.blocks.isEmpty {
                         GeometryReader { g in

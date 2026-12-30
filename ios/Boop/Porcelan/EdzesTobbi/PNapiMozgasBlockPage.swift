@@ -20,32 +20,32 @@ struct PNapiMozgasBlockPage: View {
             lead
             let cells = PTobbiText.cells(block)
             if !cells.isEmpty {
-                PZarasSection(PTobbiText.isGym(block) ? "Az edzés számokban" : "Számokban") { PZarasCells(cells: cells) }
+                PZarasSection(PTobbiText.isGym(block) ? "Az edzés számokban" : "Számokban", icon: "chart.bar.fill") { PZarasCells(cells: cells) }
             }
             let records = PZarasFacts.records([], block: block)
             if !records.isEmpty {
-                PZarasSection("Új csúcsok") { PZarasRecords(records: records) }
+                PZarasSection("Új csúcsok", icon: "trophy.fill") { PZarasRecords(records: records) }
             }
             if let c = block.comparison {
-                PZarasSection("A legutóbbihoz képest", line: "\(PTobbiText.name(block)), \(shortDate(c.date))") {
+                PZarasSection("A legutóbbihoz képest", icon: "clock.fill", line: "\(PTobbiText.name(block)), \(shortDate(c.date))") {
                     PZarasCells(cells: PZarasFacts.comparison(c), columns: 3)
                 }
             }
             if let e = block.effort {
-                PZarasSection("Terhelés") {
+                PZarasSection("Terhelés", icon: "bolt.fill") {
                     PZarasBars(rows: [PZarasBarRow(name: "Mennyire volt kemény", value: "\(e.score) / 10",
                                                    level: Double(e.score) / 10, line: PZarasFacts.effortLine(e))])
                 }
             }
             if !block.exercises.isEmpty {
-                PZarasSection("Gyakorlatok") { PZarasExercises(exercises: block.exercises) }
+                PZarasSection("Gyakorlatok", icon: "dumbbell.fill") { PZarasExercises(exercises: block.exercises) }
             }
             if let heart = block.heart {
-                PZarasSection("Pulzus") {
+                PZarasSection("Pulzus", icon: "heart.fill") {
                     PZarasHeart(heart: heart, start: block.startAt, end: block.endAt).padding(.vertical, PC.tilePadding)
                 }
             } else if PTobbiText.saysHeartMissing(block) {
-                PZarasSection("Pulzus") {
+                PZarasSection("Pulzus", icon: "heart.fill") {
                     Text(MovementCopy.heartMissing(block.device)).font(PCFont.body).foregroundStyle(PC.ink2)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 16)

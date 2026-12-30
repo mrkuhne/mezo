@@ -214,12 +214,10 @@ struct PKMLabelSheet: View {
                 }
             }
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Mennyire feldolgozott")
-                PCWell { PKMNova(nova: row.nova, limit: profile.flatMap { $0.novaRule.enabled ? $0.novaRule.maxLevel : nil }) }
+                PCCalmCard("Mennyire feldolgozott", icon: "leaf.fill", hue: .food, pressed: true, inset: true) { PKMNova(nova: row.nova, limit: profile.flatMap { $0.novaRule.enabled ? $0.novaRule.maxLevel : nil }) }
             }
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Honnan vannak az adatok")
-                PCWell {
+                PCCalmCard("Honnan vannak az adatok", icon: "doc.text.fill", hue: .food, pressed: true, inset: true) {
                     VStack(alignment: .leading, spacing: 8) {
                         ForEach(pkmProvenance(row), id: \.self) {
                             Text($0).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
@@ -244,13 +242,14 @@ struct PKMAllergenSheet: View {
         let declared = declaredAllergens(row)
         PCSheetPage("Allergének", closeLabel: "Kész", onClose: { dismiss() }) {
             VStack(alignment: .leading, spacing: 12) {
-                PCGroupHead("Amire figyelsz")
                 if profile == nil {
+                    PCGroupHead("Amire figyelsz")
                     PKMNote(text: "A szabályaidat most nem érem el, ezért nem tudom összevetni ezzel az étellel.")
                 } else if watched.isEmpty {
+                    PCGroupHead("Amire figyelsz")
                     PKMNote(text: "Nincs megadva allergén, amire figyelnem kellene.")
                 } else {
-                    PCWell(padding: 0) {
+                    PCCalmCard("Amire figyelsz", icon: "target", hue: .food, pressed: true) {
                         VStack(spacing: 0) {
                             ForEach(Array(watched.enumerated()), id: \.element.id) { k, f in
                                 if k > 0 { PCRule(inset: 16) }
@@ -276,8 +275,7 @@ struct PKMAllergenSheet: View {
             }
             if !declared.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead("A termék szerint")
-                    PCWell {
+                    PCCalmCard("A termék szerint", icon: "doc.text.fill", hue: .food, pressed: true, inset: true) {
                         VStack(alignment: .leading, spacing: 8) {
                             ForEach(declared, id: \.self) { Text($0).font(PCFont.body).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true) }
                         }

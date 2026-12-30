@@ -262,8 +262,7 @@ struct PKMShelfOverview: View {
             let groups = shelfCategories(rows)
             if groups.count > 1 {
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead("Mi van benne")
-                    PCWell(padding: 0) {
+                    PCCalmCard("Mi van benne", icon: "cabinet.fill", hue: .food, pressed: true) {
                         VStack(spacing: 0) {
                             ForEach(Array(groups.enumerated()), id: \.element.id) { k, g in
                                 if k > 0 { PCRule(inset: 16) }

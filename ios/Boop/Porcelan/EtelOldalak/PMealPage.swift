@@ -160,8 +160,7 @@ struct PMealIngredientsPage: View {
         PEtelBackPage(title: "Miből állt", onClose: onClose) {
             ForEach(groups, id: \.recipeId) { group in
                 VStack(alignment: .leading, spacing: 12) {
-                    PCGroupHead("\(group.name) receptből")
-                    rows(group.items)
+                    PCCalmCard("\(group.name) receptből", icon: "book.fill", hue: .food) { list(group.items) }
                 }
             }
             if !loose.isEmpty { rows(loose) }
@@ -169,7 +168,11 @@ struct PMealIngredientsPage: View {
     }
 
     private func rows(_ items: [MealItem]) -> some View {
-        PCTray {
+        PCTray { list(items) }
+    }
+
+    private func list(_ items: [MealItem]) -> some View {
+        VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { k, item in
                 if k > 0 { PCRule(inset: 16) }
                 PEOIngredientRow(name: item.name, amount: huQuantity(item.amount, item.unit),

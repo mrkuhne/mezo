@@ -176,8 +176,7 @@ struct PScoreDetailPage: View {
 
     private func sumGroup(_ b: Brief.Regeneracio, score: Int?) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            PCGroupHead("Miből jött össze", line: "\(b.possibleSignals) adatból \(b.usedSignals)")
-            PCTray {
+            PCCalmCard("Miből jött össze", icon: "chart.bar.fill", hue: .recovery, status: "\(b.possibleSignals) adatból \(b.usedSignals)") {
                 VStack(spacing: 0) {
                     ForEach(Array(b.contributors.enumerated()), id: \.element.id) { i, c in
                         if i > 0 { PCRule() }

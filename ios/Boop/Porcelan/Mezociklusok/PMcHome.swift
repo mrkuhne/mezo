@@ -147,12 +147,8 @@ extension MezoHomePage {
         let now = currentWeek(c)
         let picked = min(max(1, pickedWeek ?? max(1, now)), max(1, c.weeks))
         return VStack(alignment: .leading, spacing: PC.gap) {
-            HStack {
-                PCGroupHead("A hetek")
-                PCRoundButton("info", label: "Mit jelentenek a hetek", size: 36) { stat = pStat }
-            }
-            .padding(.horizontal, 4)
-            PCTile {
+            PCCalmCard("A hetek", icon: "calendar", hue: .load, inset: true,
+                       accessory: AnyView(PCRoundButton("info", label: "Mit jelentenek a hetek", size: 36) { stat = pStat })) {
                 VStack(alignment: .leading, spacing: 16) {
                     PMcWeekBars(card: c, now: now, picked: picked) { w in withAnimation(.snappy) { pickedWeek = w } }
                     PCRule(inset: 0)

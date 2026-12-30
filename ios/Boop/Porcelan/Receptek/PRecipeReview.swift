@@ -51,8 +51,7 @@ struct PRecipeReview: View {
                 }
                 if !fine.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
-                        PCGroupHead(asks.isEmpty ? "Hozzávalók" : "Ezek rendben")
-                        PCTray {
+                        PCCalmCard(asks.isEmpty ? "Hozzávalók" : "Ezek rendben", icon: "basket.fill", hue: .food) {
                             ForEach(Array(fine.enumerated()), id: \.element.id) { i, l in
                                 if i > 0 { PCRule(inset: 16) }
                                 PRecipeFineRow(line: l, badges: reviewLineBadges(l, profile: profile)) { opened = Opened(id: l.id) }
@@ -573,8 +572,7 @@ private struct PRecipeDetails: View {
     var body: some View {
         PCSheetPage("Részletek", onClose: onClose) {
             VStack(alignment: .leading, spacing: 10) {
-                PCGroupHead("Súly")
-                PCWell {
+                PCCalmCard("Súly", icon: "scalemass.fill", hue: .food, pressed: true, inset: true) {
                     Text(review.cookedWeightIsEstimate
                          ? "Nyersen \(huInt(Int(review.rawWeightG.rounded()))) g. Amit nem lehet grammban mérni (darab, csokor), az nincs benne."
                          : "A forrás szerint az elkészült étel \(huInt(Int(review.cookedWeightG.rounded()))) g.")
@@ -583,8 +581,7 @@ private struct PRecipeDetails: View {
             }
             if !review.steps.isEmpty {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Elkészítés")
-                    PCWell {
+                    PCCalmCard("Elkészítés", icon: "list.bullet", hue: .food, pressed: true, inset: true) {
                         VStack(alignment: .leading, spacing: 12) {
                             ForEach(Array(review.steps.enumerated()), id: \.offset) { i, s in
                                 HStack(alignment: .firstTextBaseline, spacing: 10) {
@@ -599,8 +596,7 @@ private struct PRecipeDetails: View {
             }
             if let url = review.sourceUrl {
                 VStack(alignment: .leading, spacing: 10) {
-                    PCGroupHead("Forrás")
-                    PCWell { Text(url).font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(3).truncationMode(.middle).textSelection(.enabled) }
+                    PCCalmCard("Forrás", icon: "book.fill", hue: .food, pressed: true, inset: true) { Text(url).font(PCFont.body).foregroundStyle(PC.ink2).lineLimit(3).truncationMode(.middle).textSelection(.enabled) }
                 }
             }
         }

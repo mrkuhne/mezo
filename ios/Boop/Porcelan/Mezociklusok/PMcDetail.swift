@@ -13,12 +13,12 @@ extension MezoDetailPage {
             pLead
             if closed { pResult }
             if !card.loads.isEmpty {
-                PZarasSection("A hetek", line: pWeeksLine) {
+                PZarasSection("A hetek", icon: "calendar", line: pWeeksLine) {
                     PMcWeekBars(card: card, now: pNow).padding(.vertical, PC.tilePadding)
                 }
             }
             if !card.days.isEmpty {
-                PZarasSection("A hét napjai") {
+                PZarasSection("A hét napjai", icon: "calendar") {
                     ForEach(Array(card.days.enumerated()), id: \.offset) { i, d in
                         if i > 0 { PCRule(inset: 0) }
                         pDay(d)
@@ -26,7 +26,7 @@ extension MezoDetailPage {
                 }
             }
             if !card.heat.isEmpty {
-                PZarasSection("Mit kapnak az izmok", line: "Ennyi sorozatot egy héten, a legtöbbet dolgozó izmokkal az élen.") {
+                PZarasSection("Mit kapnak az izmok", icon: "figure.stand", line: "Ennyi sorozatot egy héten, a legtöbbet dolgozó izmokkal az élen.") {
                     PZarasMuscles(heat: mezoHeat(card), rows: PMc.weeklySets(card).map { .init(name: $0.name, value: "\($0.sets)", level: $0.level) })
                 }
             }

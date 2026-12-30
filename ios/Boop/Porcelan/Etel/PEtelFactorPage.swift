@@ -83,9 +83,8 @@ struct PEtelFactorPage: View {
 
     private var mealGroup: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(factor.isLimit ? (isShownDay ? "Ami ma lehúzta" : "Ami aznap lehúzta")
-                                       : (isShownDay ? "Ami ma adta" : "Ami aznap adta"))
-            PCTray {
+            PCCalmCard(factor.isLimit ? (isShownDay ? "Ami ma lehúzta" : "Ami aznap lehúzta")
+                                       : (isShownDay ? "Ami ma adta" : "Ami aznap adta"), icon: "fork.knife", hue: .food) {
                 ForEach(Array(meals.enumerated()), id: \.element.id) { i, m in
                     if i > 0 { PCRule(inset: 66) }
                     Button { onMeal(m.id) } label: {
@@ -105,8 +104,7 @@ struct PEtelFactorPage: View {
 
     private var tips: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead(factor.isLimit ? "Hogyan kerüld" : "Hogyan javíts rajta")
-            PCWell(padding: 16, radius: PC.tileRadius) {
+            PCCalmCard(factor.isLimit ? "Hogyan kerüld" : "Hogyan javíts rajta", icon: "checklist", hue: .food, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 12) {
                     ForEach(copy.tips, id: \.self) { t in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {

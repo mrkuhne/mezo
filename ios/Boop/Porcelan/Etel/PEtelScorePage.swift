@@ -53,8 +53,7 @@ struct PEtelScorePage: View {
         let lifters = model.factors.filter { $0.points > 0 }.sorted { $0.points > $1.points }
         let pullers = model.factors.filter { $0.points < 0 }
         return VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Így jön ki")
-            PCWell(padding: PC.tilePadding, radius: PC.tileRadius, tint: .recovery) {
+            PCCalmCard("Így jön ki", icon: "chart.bar.fill", hue: .food, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 14) {
                     line("Ami felfelé vitte", String(format: "+%.0f", plus), PC.better)
                     line("Ami lehúzta", String(format: "−%.0f", abs(minus)), PC.worse)
@@ -94,8 +93,7 @@ struct PEtelScorePage: View {
 
     private var meals: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("Étkezésenként")
-            PCTray {
+            PCCalmCard("Étkezésenként", icon: "fork.knife", hue: .food) {
                 ForEach(Array(model.meals.enumerated()), id: \.element.id) { i, m in
                     if i > 0 { PCRule(inset: 18) }
                     Button { onMeal(m.id) } label: {
@@ -113,8 +111,7 @@ struct PEtelScorePage: View {
 
     private var week: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCGroupHead("A hét napjai")
-            PCWell(padding: 16, radius: PC.tileRadius, tint: .food) {
+            PCCalmCard("A hét napjai", icon: "calendar", hue: .food, pressed: true, inset: true) {
                 HStack(alignment: .bottom, spacing: 10) {
                     ForEach(Array(model.week.enumerated()), id: \.offset) { i, d in
                         VStack(spacing: 6) {

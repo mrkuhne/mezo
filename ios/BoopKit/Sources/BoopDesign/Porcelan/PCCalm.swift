@@ -135,3 +135,48 @@ public struct PCCardHead: View {
         }
     }
 }
+
+/// A whole card about one subject: the head inside it, then its rows, chart or words. On a page of its own a card used
+/// to stand under a bare section title; that title (`PCGroupHead`) now stays only over a carousel, a row of separate
+/// cards or a form. Raised by default (its rows open something); `pressed` for a card that is only read.
+/// `inset`: the content brings no side padding of its own (a chart, a text); without it rows bring their own 16.
+/// A long explaining `status` is `quiet` (grey); a short state wears the hue.
+public struct PCCalmCard<Content: View>: View {
+    let name: String
+    let icon: String
+    let hue: PCHue
+    let status: String?
+    let quiet: Bool
+    let pressed: Bool
+    let inset: Bool
+    let accessory: AnyView?
+    @ViewBuilder let content: Content
+
+    public init(_ name: String, icon: String, hue: PCHue, status: String? = nil, quiet: Bool = false, pressed: Bool = false,
+                inset: Bool = false, accessory: AnyView? = nil, @ViewBuilder content: () -> Content) {
+        self.name = name; self.icon = icon; self.hue = hue; self.status = status?.isEmpty == true ? nil : status
+        self.quiet = quiet; self.pressed = pressed; self.inset = inset; self.accessory = accessory; self.content = content()
+    }
+
+    private var inside: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: 8) {
+                PCCardHead(fallback: icon, hue: hue, name: name, status: status, stateColor: quiet ? PC.ink2 : nil, end: .none)
+                    .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
+                accessory
+            }
+            .padding(.horizontal, PCCalm.rowInset).padding(.top, 16).padding(.bottom, inset ? 12 : 4)
+            VStack(alignment: .leading, spacing: 0) { content }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, inset ? PCCalm.rowInset : 0).padding(.bottom, inset ? PCCalm.padding : 8)
+        }
+    }
+
+    public var body: some View {
+        if pressed {
+            PCWell(padding: 0, radius: PC.tileRadius) { inside }
+        } else {
+            PCTile(padding: 0) { inside }.environment(\.pcSeatLift, true)
+        }
+    }
+}

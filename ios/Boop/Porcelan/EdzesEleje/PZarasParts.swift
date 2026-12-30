@@ -4,23 +4,19 @@ import BoopDesign
 
 // ATLAS · Porcelán — the closing page's building blocks: one section shape, and the few kinds of rows inside it.
 
-/// A part of the closing page: its title (and a quiet line), and one white card under it. The rows bring their own
+/// A part of the closing page: one card with its title (and a quiet line) inside. The rows bring their own
 /// vertical padding and the hairlines run between them, so every card has the same edge and rhythm.
 struct PZarasSection<Content: View>: View {
     let title: String
+    let icon: String
     let line: String?
     @ViewBuilder let content: Content
-    init(_ title: String, line: String? = nil, @ViewBuilder content: () -> Content) {
-        self.title = title; self.line = line?.isEmpty == true ? nil : line; self.content = content()
+    init(_ title: String, icon: String, line: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title; self.icon = icon; self.line = line?.isEmpty == true ? nil : line; self.content = content()
     }
     var body: some View {
-        VStack(alignment: .leading, spacing: PC.gap) {
-            // Capped: at the two largest sizes „megdolgoztattál" would break inside the word.
-            PCGroupHead(title, line: line).padding(.horizontal, 4).dynamicTypeSize(...DynamicTypeSize.accessibility3)
-            VStack(alignment: .leading, spacing: 0) { content }
-                .padding(.horizontal, PC.tilePadding)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .pcCard { PCRaised(radius: PC.tileRadius) }
+        PCCalmCard(title, icon: icon, hue: .load, status: line, quiet: true) {
+            content.padding(.horizontal, PCCalm.rowInset)
         }
     }
 }
