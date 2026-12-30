@@ -22,6 +22,17 @@ struct TestTabTests {
         s.groups.flatMap(\.metrics).first { $0.id == id }
     }
 
+    /// A ring's pulse stands under its own name everywhere on the page (`mezo-r36n9.529`).
+    @Test func aRingsPulseIsCalledTheNights() {
+        let pulse = VitalReading(kind: .restingHr, today: 60, series: [50, 60], normal: 49...53, calibrating: nil, baseline: 51, night: true)
+        let s = testState(Self.inputs(vitals: [.restingHr: pulse]), load: .ready, brief: nil, today: "2026-12-07", sulyProblem: false, sulyAge: nil)
+        let m = Self.metric(s, "restingHr")!
+        #expect(m.value == "60" && m.name == "Éjszakai pulzus" && m.title == "Éjszakai pulzus · 30 nap")
+        #expect(m.accessibility.hasPrefix("Éjszakai pulzus, 60 /perc"))
+        #expect(s.hero.off == ["Éjszakai pulzus"])
+        #expect(s.hero.headline.contains("Éjszakai pulzus"))
+    }
+
     @Test func wristTempShownAsDeviation() {
         let i = Self.inputs(vitals: [.wristTemp: Self.reading(.wristTemp, today: 36.3, normal: 35.9...36.1)])
         let s = testState(i, load: .ready, brief: nil, today: "2026-12-07", sulyProblem: false, sulyAge: nil)

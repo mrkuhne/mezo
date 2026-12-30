@@ -11,7 +11,7 @@ struct PAccountSheet: View {
     @Environment(TudasStore.self) private var tudas: TudasStore?
     @Environment(\.dismiss) private var dismiss
     /// „Mozgást észleltem" on Ma (mezo-r36n9.547); off = Atlas never asks.
-    @AppStorage("mozgas.eszleles") private var noticeMovement = true
+    @AppStorage(MovementNotifier.switchKey) private var noticeMovement = true
     @State private var askingSignOut = false
     @State private var tudasOpen = false
     @State private var replayOpen = false
@@ -38,7 +38,7 @@ struct PAccountSheet: View {
             }
             PCTray {
                 PCSwitchRow("Mozgás észlelése",
-                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél.",
+                            line: "Rákérdezek arra a mozgásodra, amit nem rögzítettél, értesítésben is.",
                             symbol: "figure.walk", isOn: $noticeMovement)
             }
             HStack {

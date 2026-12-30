@@ -56,7 +56,7 @@ struct PMaPage: View {
     @State private var movementOpen: DetectedMovement?
     @State private var dismissedMovement: DetectedMovement?
     @State private var movementToast: String?
-    @AppStorage("mozgas.eszleles") private var noticeMovement = true
+    @AppStorage(MovementNotifier.switchKey) private var noticeMovement = true
 
     /// A past day picked on any page; nil = the live day.
     private var pastDay: Date? { chrome?.day }
@@ -87,6 +87,7 @@ struct PMaPage: View {
                 PMaMozgasCard(movement: movement, waiting: mozgas?.waiting ?? [], onAnswer: { movementOpen = movement },
                               onDismiss: dismissMovement)
                     .id(movement.id)
+                    .background { PMaMozgasSeen(waiting: mozgas?.waiting ?? []) }
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
             readings
@@ -261,17 +262,22 @@ struct PMaPage: View {
         guard let mozgas else { return }
         let key = movementKey
         guard key.active, !key.syncing else { return }
-        guard key.on, let day = morning?.brief?.day, day.recovery == nil else { return await mozgas.refresh(nil) }
+        guard key.on, let day = morning?.brief?.day else { await mozgas.refresh(nil); return }
         await testadatok?.loadProfile()
         let queue = await ritmus?.outbox.queue ?? []
         let body = MovementDetector.Body(birthDate: testadatok?.profile?.birthDate, pulses: day.restingHrWeek, on: BoopClock.now(),
                                          calendar: Calendar(identifier: .gregorian))
+        let user = BackgroundSyncHost.lastUserId
+        // what the background check goes by until the app is opened again (`mezo-r36n9.587`)
+        if let user { MovementBasis(body: body, resting: day.recovery != nil, savedAt: BoopClock.now()).save(user) }
+        guard day.recovery == nil else { await mozgas.refresh(nil); return }
         let context = MovementStore.Context(body: body, busy: MovementStore.Context.queued(queue) + EdzesStore.workoutSpans(in: workoutFolder))
         #if DEBUG
         // `-mozgasSzamlalo YES`: how often it would have asked in two weeks, counts only, on the console
         if UserDefaults.standard.bool(forKey: "mozgasSzamlalo") { print("MOZGAS", (try? await mozgas.calibration(context)) ?? "failed") }
         #endif
-        await mozgas.refresh(context)
+        // nothing waits any more: what the phone said is done (a card in front of him says so itself, `PMaMozgasSeen`)
+        if await mozgas.refresh(context), mozgas.waiting.isEmpty, let user { MovementNotifier(userId: user).seen([]) }
     }
 
     /// „Nem edzés volt": the card leaves at once, the toast brings it back for a few seconds.

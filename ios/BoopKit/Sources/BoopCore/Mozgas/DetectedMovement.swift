@@ -1,7 +1,7 @@
 import Foundation
 
 /// A stretch Atlas noticed in the Health data and asks about once („Mozgást észleltem", mezo-r36n9.547): a detected one
-/// (pulse and steps) or a Health workout nobody logged. The guess is only preselected; nothing is saved without a tap.
+/// (raised pulse, with or without steps) or a Health workout nobody logged. The guess is only preselected; nothing is saved without a tap.
 public struct DetectedMovement: Equatable, Identifiable, Sendable {
     public var start: Date
     public var end: Date
@@ -57,6 +57,12 @@ public struct DetectedMovement: Equatable, Identifiable, Sendable {
             return String(format: "%d:%02d", c.hour ?? 0, c.minute ?? 0)
         }
         return "\(clock(start))–\(clock(end))"
+    }
+
+    /// „ma 17:10 és 17:52", in a notification's sentence.
+    public func shownWhen(now: Date, calendar: Calendar = .current) -> String {
+        let clock = shownClock(calendar: calendar).split(separator: "–")
+        return "\(dayWord(now: now, calendar: calendar)?.lowercased() ?? dateWords(calendar)) \(clock[0]) és \(clock[1])"
     }
 
     /// „ma 17 óra 10 és 17 óra 52 között", for VoiceOver.

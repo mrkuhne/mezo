@@ -56,6 +56,7 @@ exercise rows and numbers are invented, and no workout is saved.
 | `-previewLaunch splash\|offline` | the launch moment and the „Nem érem el a szervert" page in Porcelán (`PSplash`, `POffline`, Zárás Z3, `mezo-r36n9.421.76`); no sign-in needed |
 | `-holdLoading YES` | keeps Ma, Kaja and Testadatok in their loading look (the skeletons, mezo-r36n9.405); combine with `-preview shell` |
 | `-previewEmpty YES` | Nap shows the empty states instead of the brief |
+| `-previewVitals none\|calibrating\|off\|ring\|ringnew` | what Health hands over on Test and the score pages (default: all in range); `ring` = a month of a ring's nights without a resting pulse („Éjszakai pulzus”), `ringnew` = five such nights (`mezo-r36n9.529`). With `-ptab test` |
 | `-previewHome nap\|napok\|chat\|evad\|alvas\|etel\|edzes\|energia\|suly\|forma\|penz\|level` | opens the home already moved on: the Nap room (`nap`, alias `nap-oldal`; `napok` = its Napok tab), Boop's chat, the Évad room, or an area room. No flag = the ring (the home has no bottom bar since 2026-11-28; `-previewTab` and `-previewSwitch` are removed) |
 | `-previewPhase reggel\|napkozben\|este` | Ma's clock reads 08:10 / 13:40 / 21:10 today (the phase strip, plan card, MOST, close-out follow) |
 | `-previewWhy YES` | opens the first proposal's *miért?* page |

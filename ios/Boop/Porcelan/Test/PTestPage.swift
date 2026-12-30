@@ -76,7 +76,7 @@ struct PTestPage: View {
                                   unit: metric("bodyFat")?.value == nil ? nil : "%", status: metric("bodyFat")?.status)
                         PTReading(symbol: "heart.fill", hue: .load, label: "Pulzus", value: metric("restingHr")?.value ?? "–",
                                   unit: metric("restingHr")?.value == nil ? nil : "/perc", status: metric("restingHr")?.status,
-                                  fullLabel: "Nyugalmi pulzus")
+                                  fullLabel: metric("restingHr")?.name ?? "Nyugalmi pulzus")
                         PTReading(symbol: "waveform.path.ecg", hue: .recovery, label: "HRV", value: metric("hrv")?.value ?? "–",
                                   unit: metric("hrv")?.value == nil ? nil : "ms", status: metric("hrv")?.status)
             }

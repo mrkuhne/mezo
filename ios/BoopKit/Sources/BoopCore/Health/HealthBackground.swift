@@ -3,11 +3,11 @@ import OSLog
 
 /// The Health types whose changes wake the app in the background (B1, mezo-r36n9.11).
 public enum HealthObservedKind: CaseIterable, Sendable {
-    case sleep, workouts, bodyMass, hrv, restingHeartRate, steps, respiratoryRate, oxygenSaturation,
+    case sleep, workouts, bodyMass, hrv, heartRate, restingHeartRate, steps, respiratoryRate, oxygenSaturation,
          wristTemperature, vo2max, mindful, stateOfMind
 
     /// Sleep, workouts and body mass ask for `.immediate` delivery (HealthKit grants it for them); the rest
-    /// (steps are capped at hourly by HealthKit anyway) are hourly — a night's HRV etc. arrive in bursts.
+    /// (the pulse for the movement question, `mezo-r36n9.587`; steps are capped at hourly by HealthKit anyway) are hourly — a night's HRV etc. arrive in bursts.
     public var immediate: Bool {
         switch self {
         case .sleep, .workouts, .bodyMass: true
@@ -20,7 +20,7 @@ public enum HealthObservedKind: CaseIterable, Sendable {
 public protocol HealthObserverSource: Sendable {
     /// Starts observing `kinds`. `onWake` is called for every change notification with the HealthKit
     /// completion handler, which MUST be called exactly once (3 missed completions stop delivery).
-    func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (_ complete: @escaping @Sendable () -> Void) -> Void)
+    func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (_ kind: HealthObservedKind, _ complete: @escaping @Sendable () -> Void) -> Void)
 }
 
 /// Background delivery coordinator: one coalesced incremental sync per burst of wake-ups.
@@ -37,6 +37,7 @@ public protocol HealthObserverSource: Sendable {
 public actor HealthBackground {
     private let source: any HealthObserverSource
     private let protectedDataAvailable: @Sendable () async -> Bool
+    private let onScreen: @Sendable () async -> Bool
     private let budget: Duration
     private var sync: (@Sendable () async -> Bool)?
     private var registered = false
@@ -47,8 +48,9 @@ public actor HealthBackground {
 
     public init(source: any HealthObserverSource,
                 protectedDataAvailable: @escaping @Sendable () async -> Bool = { true },
+                onScreen: @escaping @Sendable () async -> Bool = { false },
                 budget: Duration = .seconds(25)) {
-        self.source = source; self.protectedDataAvailable = protectedDataAvailable; self.budget = budget
+        self.source = source; self.protectedDataAvailable = protectedDataAvailable; self.onScreen = onScreen; self.budget = budget
     }
 
     /// Registers the observers once; a second call only swaps the sync closure (never doubles observers).
@@ -57,9 +59,13 @@ public actor HealthBackground {
         self.sync = sync
         guard !registered else { return }
         registered = true
-        source.start(kinds: HealthObservedKind.allCases) { [weak self] complete in
+        source.start(kinds: HealthObservedKind.allCases) { [weak self] kind, complete in
             guard let self else { complete(); return }
-            Task { await self.wake(complete) }
+            Task {
+                // written every few seconds during a workout; with the app on screen its own syncs are enough
+                if kind == .heartRate, await self.onScreen() { complete(); return }
+                await self.wake(complete)
+            }
         }
     }
 
@@ -120,14 +126,14 @@ public final class HealthKitObserverSource: HealthObserverSource, @unchecked Sen
     private var queries: [HKObserverQuery] = []
     public init() {}
 
-    public func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (@escaping @Sendable () -> Void) -> Void) {
+    public func start(kinds: [HealthObservedKind], onWake: @escaping @Sendable (HealthObservedKind, @escaping @Sendable () -> Void) -> Void) {
         guard HKHealthStore.isHealthDataAvailable() else { return }
         for kind in kinds {
             guard let type = Self.type(for: kind) else { continue }
             let q = HKObserverQuery(sampleType: type, predicate: nil) { _, completion, error in
                 // On a query error there is nothing to sync; still hand the completion back.
                 if error != nil { completion(); return }
-                onWake { completion() }
+                onWake(kind) { completion() }
             }
             store.execute(q)
             lock.withLock { queries.append(q) }
@@ -141,6 +147,7 @@ public final class HealthKitObserverSource: HealthObserverSource, @unchecked Sen
         case .workouts: HKObjectType.workoutType()
         case .bodyMass: HKQuantityType(.bodyMass)
         case .hrv: HKQuantityType(.heartRateVariabilitySDNN)
+        case .heartRate: HKQuantityType(.heartRate)
         case .restingHeartRate: HKQuantityType(.restingHeartRate)
         case .steps: HKQuantityType(.stepCount)
         case .respiratoryRate: HKQuantityType(.respiratoryRate)
@@ -157,6 +164,7 @@ extension HealthBackground {
     /// The app's instance: real observers; a locked phone (protected data unavailable) skips the run.
     public static let shared = HealthBackground(
         source: HealthKitObserverSource(),
-        protectedDataAvailable: { await MainActor.run { UIApplication.shared.isProtectedDataAvailable } })
+        protectedDataAvailable: { await MainActor.run { UIApplication.shared.isProtectedDataAvailable } },
+        onScreen: { await MainActor.run { UIApplication.shared.applicationState == .active } })
 }
 #endif

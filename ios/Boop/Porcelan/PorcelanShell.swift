@@ -24,7 +24,14 @@ enum PorcelanStill {
 #endif
 
 private struct PCTabRootKey: EnvironmentKey { static let defaultValue = false }
+private struct PCInViewKey: EnvironmentKey { static let defaultValue = true }
 extension EnvironmentValues {
+    /// This main page is the one he sees: its tab is picked and nothing is pushed over it (the others stay mounted). Read
+    /// it in a small view of its own, so a tab switch does not rebuild the page.
+    var pcInView: Bool {
+        get { self[PCInViewKey.self] }
+        set { self[PCInViewKey.self] = newValue }
+    }
     /// The page is a main page of the Porcelán shell (not pushed): it draws the shared header and no back button.
     var pcTabRoot: Bool {
         get { self[PCTabRootKey.self] }
@@ -95,6 +102,7 @@ struct PorcelanShell: View {
                     NavigationStack(path: path(t)) {
                         tabPage(t)
                             .environment(\.pcTabRoot, true)
+                            .environment(\.pcInView, t == tab && (paths[t] ?? []).isEmpty)
                             // the header's doors belong to the main page only: a page pushed over it draws its own head
                             .environment(\.pcBell, headerBell)
                             .environment(\.pcCredit, t == .ma || t == .naplo ? headerCredit : nil)
@@ -335,6 +343,7 @@ struct PorcelanShell: View {
             paths = [:]; select(.etel); return
         }
         guard let place = shellPlace(for: d) else { return }
+        if case .nap(.ma) = d { chrome.pick(nil) }   // a notification's tap is about today, whatever day he left it on
         open(place)
     }
 

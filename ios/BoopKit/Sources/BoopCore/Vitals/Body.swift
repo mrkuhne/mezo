@@ -228,6 +228,9 @@ public enum BodyItem: Sendable, Equatable, Hashable {
             }
         }
     }
+
+    /// `night`: the pulse is the night's (`VitalReading.night`).
+    func name(night: Bool) -> String { night && self == .vital(.restingHr) ? "Éjszakai pulzus" : name }
 }
 
 public enum BodyDirection: Sendable, Equatable {
@@ -238,7 +241,9 @@ public enum BodyDirection: Sendable, Equatable {
 public struct BodyFlag: Sendable, Equatable {
     public let item: BodyItem
     public let direction: BodyDirection
-    public init(item: BodyItem, direction: BodyDirection) { self.item = item; self.direction = direction }
+    private let night: Bool
+    public init(item: BodyItem, direction: BodyDirection, night: Bool = false) { self.item = item; self.direction = direction; self.night = night }
+    public var name: String { item.name(night: night) }
 }
 
 public struct BodySummary: Sendable, Equatable {
@@ -266,7 +271,7 @@ public func bodySummary(vitals: [VitalKind: VitalReading], sleep: SleepReading?,
         case .worse:
             checked += 1
             let d = dir(r.today, r.normal)
-            off.append(BodyFlag(item: .vital(k), direction: d))
+            off.append(BodyFlag(item: .vital(k), direction: d, night: r.night))
             if strainSignal(k, d), clearlyOff(r.today, r.normal) { strain += 1 }
         case .calibrating, .missing: break
         }
@@ -312,7 +317,7 @@ public func bodySummaryText(_ s: BodySummary) -> (headline: String, sentence: St
     guard !s.off.isEmpty else {
         return ("Minden a megszokott tartományban", "\(s.normal) mért érték, mind a saját szokásos sávodban.")
     }
-    let names = s.off.prefix(3).map { "\($0.item.name) \($0.direction.word)" }
+    let names = s.off.prefix(3).map { "\($0.name) \($0.direction.word)" }
     let more = s.off.count > 3 ? " és még \(s.off.count - 3)" : ""
     let headline = names.joined(separator: ", ") + more + " a szokásosnál"
     let sentence = s.meaningful

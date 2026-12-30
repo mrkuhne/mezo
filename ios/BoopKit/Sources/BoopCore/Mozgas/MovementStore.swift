@@ -5,14 +5,24 @@ import Observation
 /// yesterday are ever asked about).
 public struct MovementAnswers {
     static let keep: TimeInterval = 14 * 86_400
+    /// `told`: the ones the phone already spoke about, or he saw on Ma (`MovementNotice`).
+    public enum Kind: String { case answered = "answers", told }
     private let store: UserDefaults
     private let key: String
-    public init(store: UserDefaults = .standard, userId: UUID) {
-        self.store = store; key = "mozgas.answers.\(userId.uuidString.lowercased())"
+    public init(store: UserDefaults = .standard, userId: UUID, kind: Kind = .answered) {
+        self.store = store; key = "mozgas.\(kind.rawValue).\(userId.uuidString.lowercased())"
     }
 
     public func intervals(now: Date) -> [DateInterval] { read().filter { now.timeIntervalSince($0.end) <= Self.keep } }
+    /// The ones that were not in it yet.
+    @discardableResult
+    public func add(_ movements: [DetectedMovement], now: Date) -> [DetectedMovement] {
+        let kept = intervals(now: now), new = movements.filter { !kept.contains($0.interval) }
+        if !new.isEmpty { write(kept + new.map(\.interval)) }
+        return new
+    }
     func add(_ i: DateInterval, now: Date) { write(intervals(now: now) + [i]) }
+    public func forget(_ movements: [DetectedMovement]) { let gone = movements.map(\.interval); write(read().filter { !gone.contains($0) }) }
     func remove(_ i: DateInterval) { write(read().filter { $0 != i }) }
 
     private func read() -> [DateInterval] {
@@ -70,28 +80,32 @@ public final class MovementStore {
         self.health = health; self.answers = answers; self.clock = clock; self.calendar = calendar; self.blocks = blocks
     }
 
-    public func refresh(_ context: Context?) async {
+    /// True when `waiting` is a fresh answer; false when the server's day or Health (a locked phone) could not be read, or
+    /// another look overtook it.
+    @discardableResult
+    public func refresh(_ context: Context?) async -> Bool {
         generation += 1
         let mine = generation
-        guard let context else { waiting = []; return }
+        guard let context else { waiting = []; return true }
         let now = clock()
         let today = calendar.startOfDay(for: now)
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today) ?? today
         // Without the server's days he could be asked about a session he already logged: then nothing changes.
-        guard let known = try? await serverDays(from: yesterday, to: now) else { return }
+        guard let known = try? await serverDays(from: yesterday, to: now) else { return false }
         // A few hours earlier, so a stretch over midnight keeps its real start.
         let from = yesterday.addingTimeInterval(-4 * 3600)
-        var minutes: [MovementMinute] = [], sleep: [DateInterval] = []
+        var minutes: [MovementMinute] = [], sleep: [DateInterval] = [], read = false
         if let m = try? await health.movementMinutes(from: from, to: now),
            let s = try? await health.sleepSamples(from: from, to: now) {
-            minutes = m
+            minutes = m; read = true
             sleep = s.filter { $0.stage != .inBed && $0.stage != .awake && $0.end > $0.start }
                 .map { DateInterval(start: $0.start, end: $0.end) }
         }
-        guard mine == generation, !Task.isCancelled else { return }   // a cut-off read looks like an empty day
+        guard mine == generation, !Task.isCancelled else { return false }   // a cut-off read looks like an empty day
         waiting = MovementDetector.waiting(minutes: minutes, body: context.body, blocks: known.blocks,
                                          busy: context.busy + known.untimed, sleep: sleep,
                                          answered: answers.intervals(now: now), now: now, calendar: calendar)
+        return read
     }
 
     /// Answered or waved away: it never comes back, and the next one is asked.

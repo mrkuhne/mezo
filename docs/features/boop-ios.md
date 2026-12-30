@@ -18,6 +18,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 
 # Boop — native iOS app — Feature Documentation
 
+> **2026-12-30 — Atlas notices raised pulse too, says so in a notification, and shows a ring's night pulse (`mezo-r36n9.587`, `mezo-r36n9.529`, decision #344).** The movement detector has a third source, raised pulse without steps (§9 *Porcelán Ma: the noticed movement*); the phone wakes on new pulse data and rings once per movement (§9 *The movement notification*); where Health has no resting pulse, the Test page and the score pages show the night's average under its own name, „Éjszakai pulzus” (§9 *A ring's night pulse on Test*).
+
 > **2026-12-30 — Every touch is felt, and stronger (`mezo-r36n9.590`, decision #343).** One player, `PCHaptics` (`BoopDesign/Porcelan/PCHaptics.swift`), plays every haptic of the app on prepared UIKit generators: `.step`, `.tap` and `.choice` a rigid impact at full strength (the check-in dial's, `mezo-r36n9.356`: `.sensoryFeedback` was too faint on his phone), `.primary` a heavy one for filled main buttons and destructive answers, `.success` / `.warning` / `.error` the system's notification patterns. **One touch, one haptic:** `PCHapticGate` lets a second one through within 0.1 s only if it is stronger, and thins out notches closer than 0.02 s. **On the finished tap:** the button styles (`PCPress`, `PCPlain`, `VKPressStyle`, `PressStyle`) are primitive styles around the old looks, so a finger that lands on a card to scroll feels nothing; VoiceOver runs the action past the style and has its own haptic. **What no style reaches:** `PCSystemButton` (alerts, confirmations, menu items, the keyboard bar), `Binding.haptic()` (switches, steppers, sliders, pickers), `hapticPage()` (strips, paged tabs), `.pcTap`, and `.pcOpenTap()` (`PCOpenTap.swift`: a listening recogniser, because the system's control takes the touch that opens a `Menu` or a compact date picker). `PCPopHaptic` plays when an edge swipe back goes through, not when it is let go. `PCToast` is felt by its sentence (`haptic(for:)`): what did not work is an error. Voice recording allows haptics (`setAllowHapticsAndSystemSoundsDuringRecording`). Lock Screen and widget buttons cannot play any. **Guard:** `scripts/lint-ios-haptics.mjs` in the cheap gates fails on a silent control (a paste button and a drag included), a `.sensoryFeedback` or a home-made generator. **Review:** `-pcHapticLog YES` logs `haptic: <kind>` (the simulator has no motor). **Tests:** `PCHapticsTests`, `PCOpenTapTests`, `PCToastTests` (kit), `PCHapticsTouchTests` (app).
 
 > **2026-12-30 — One calm line for every card on Ma (`mezo-r36n9.584`, decision #341).** The door cards (Rutin, Egészség, Szokások, Szakértők, Emlékeztetők, the week review, the unfinished „láncaid” run) share `PMaHead` (`ios/Boop/Porcelan/Ma/PMaTiszta.swift`): the clay icon small and bare, centred on the two lines beside it (its disc went the same day, `mezo-r36n9.584`), the name, one short coloured state, a chevron; `PMaDoorTile` puts one ring and one line under it and `PMaQuietButton` closes the card. The three scores stand on one card, *A nap menete* lost its rail (also on the score detail pages, which share it). `PC.tileRadius` went from 28 to 20 and `PC.wellRadius` from 20 to 15, so every card of the app is a little less round (cards that carried their own 22–28 read `PC.tileRadius` now; buttons and input fields stay capsules); `vkZoomSource(_:radius:)` on Ma passes the card's own corner. Looks only: stores, routes and server calls did not change.
@@ -2324,7 +2326,7 @@ by `maSections`, the order is the page's own.
 - **Review:** `-previewUzenet nincs|reggel|del|este|hiba|lassu`, `-pMaOpen uzenet`, `-pMaUzenetPart morning|midday|evening`,
   `-pMaUzenetNap tegnap`. **Tests:** `BoopCoreTests/{DayMessageStoreTests,DayMessagesTests}`.
 
-### Porcelán Ma: the noticed movement (`mezo-r36n9.547`, decision #329, 2026-12-27)
+### Porcelán Ma: the noticed movement (`mezo-r36n9.547`, decision #329, 2026-12-27; pulse alone since `mezo-r36n9.587`)
 
 - **The rule** is pure (`BoopCore/Mozgas/MovementDetector.swift`) and runs on the phone. A question comes from (1) a Health
   workout of ≥ 10 min no logged session explains (a walk or one without a sport's name only with an average pulse at that
@@ -2333,10 +2335,17 @@ by `maSections`, the order is the page's own.
   side (a ring reads rarely). ≥ 140 steps a minute guesses „Futás”, else „Séta”. Only today and yesterday, only 20 min
   after the end, never over a workout, a logged / queued / running session, sleep or an earlier answer. No
   age or resting pulse → only source 1. A logged session with no clock time silences its whole day.
+- **(3) Raised pulse without steps** (skiing, a bike, rowing; `raisedPulse`, 2026-12-30): five-minute averages at or above the
+  same 40 % bar, gaps up to 10 min bridged, ≥ 20 min in all, at least three of them and half of it raised; guess „Egyéb”. It is
+  over when a reading exists 15 min after its end, or after 2 h of silence (`pulseWait`: a ring hands its pulse over in
+  batches). **A short known time does not silence a long stretch** (the walk to the lift, `share`): logged, busy, slept and
+  imported time inside it counts from a quarter of it on (counted once), a ring's own calm stroll or an unlogged walk
+  from half. **One question per time:** until the stretch is over the walk's or the workout's stays; after that the long one
+  takes its place, with the name of a sport the ring named inside it, or „Séta” / „Futás” when half of it was steps.
 - **`MovementStore`** (environment, one per signed-in user) reads `HealthReader.movementMinutes` (three one-minute statistics
   collections, no new Health permission) and the server's `GET /api/train/movement/{date}` for both days; a server day that
   cannot be read changes nothing. `MovementAnswers` keeps answers and dismissals 14 days in UserDefaults
-  (`mozgas.answers.<user>`); an overlap of half of the shorter one counts as answered. A generation counter drops a refresh
+  (`mozgas.answers.<user>`); an overlap of half of the shorter one that is also a quarter of the movement counts as answered (`explains`). A generation counter drops a refresh
   that an answer overtook.
 - **When it looks:** `PMaPage.movementKey` — the brief, a finished sync, a return to the app, the switch, `RitmusEnvironment
   .sportTick` (any sport log) and `edzesTick`. Never at launch before the page, during a sync, in kímélő mód or with the
@@ -2357,6 +2366,32 @@ by `maSections`, the order is the page's own.
 - **Tuning:** DEBUG `-mozgasSzamlalo YES` prints how many times the rule would have asked in 14 days at 30 / 40 / 50 / 60 %, as `imported+detected`.
   Counts only, on the console. **Stills:** `-pMaMozgas detected|imported|tegnap|sieles` (five in a day), `-pMaOpen mozgas`.
 - **Tests:** `BoopCoreTests/MovementDetectorTests.swift` (rule, store), `HealthBuildersTests`, `SportTests`.
+
+### The movement notification (`mezo-r36n9.587`, 2026-12-30)
+
+- **The way there:** `HealthObservedKind.heartRate` (hourly at most, iOS decides) wakes `BoopAppDelegate` → sync →
+  `MovementNotifier.checkInBackground()` (`ios/Boop/Mozgas/MovementNotifier.swift`), only when the app is not active and
+  someone is signed in; with the app on screen a pulse wake does not sync either (`HealthBackground.onScreen`: a workout
+  writes one every few seconds). iOS may freeze the check for hours, so all of this is asked again right before it speaks. Best effort by nature: Health cannot be read while the phone is locked, and iOS does not
+  wake an app the user has swiped away, so it can come hours later or not at all; the card on Ma is there either way.
+- **What it needs** is saved by Ma: `MovementBasis` (age, resting or night pulse, kímélő mód; UserDefaults
+  `mozgas.alap.<user>`, good for 14 days; an age that could not be read keeps the last one). The background never asks for the brief, which would cost a model call.
+- **The rule** is pure (`BoopCore/Mozgas/MovementNotice.swift`): 8:00–21:00 only (found later → told in the morning), once per
+  movement also when its ends move (`MovementAnswers(kind: .told)`), one notification for all that wait, nothing in kímélő
+  mód or with the switch off (Fiók sheet, the same switch as the card). The text says when, never a pulse or a calorie.
+- **Taken away** when the card stood in front of him (`PMaMozgasSeen`: today's Ma is the picked tab, nothing pushed over it,
+  `\.pcInView`; Ma stays mounted behind the others), nothing waits any more, or he signs out. A failed Health or server
+  read is no answer and leaves it. A tap opens Ma on today (`boop://mozgas-eszleles`). It never asks for permission.
+- **Tests:** `BoopCoreTests/MovementNoticeTests`, `BoopTests/MovementNotifierTests`.
+
+### A ring's night pulse on Test (`mezo-r36n9.529`, 2026-12-30)
+
+- A ring writes no resting pulse to Health. When some night's day has none, `VitalsStore` reads the average pulse of the
+  parts slept (the same formula as `HealthSync`) and `vitalReadings(nightPulses:)` follows the server's `PulseBasis`: one
+  kind per series, never mixed, so its usual band is the night pulse's own and needs 7 nights („még tanulom”).
+- **Its name goes with the number:** `VitalReading.name` / `BodyFlag.name` say „Éjszakai pulzus” or „Nyugalmi pulzus” on
+  the health tiles, the three score pages and in VoiceOver; the hero's visible label stays „Pulzus”.
+- **Stills:** `-previewVitals ring` (a month of ring nights) / `ringnew` (five nights).
 
 ### Porcelán Ma sub-pages: score pages, explainer, yesterday's review (row 8, `mezo-r36n9.421.12`, 2026-12-19)
 

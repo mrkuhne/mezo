@@ -119,7 +119,7 @@ private func testHero(_ s: BodySummary?, load: TestLoad, inputs: BodyInputs) -> 
     // no Health permission comes first: the connect offer, even when an older scale picture still counts
     if let s, load != .unavailable {
         let t = bodySummaryText(s)
-        return .init(headline: t.headline, sentence: t.sentence, dial: (s.normal, s.checked), off: s.off.map(\.item.name),
+        return .init(headline: t.headline, sentence: t.sentence, dial: (s.normal, s.checked), off: s.off.map(\.name),
                      tone: s.off.isEmpty ? .regeneracio : .terheles, connect: false)
     }
     switch load {
@@ -230,7 +230,7 @@ private func verdict(_ s: VitalStatus, above: Bool) -> TestStatus {
 }
 
 private func vitalMetric(_ k: VitalKind, _ r: VitalReading?, icon: String, hue: Color, load: TestLoad) -> TestState.Metric {
-    let name = BodyItem.vital(k).name
+    let name = r?.name ?? BodyItem.vital(k).name
     let temp = k == .wristTemp
     // wrist temperature is shown against your typical value (± °C); while learning, as measured
     let shift = temp ? (r?.baseline ?? 0) : 0
@@ -246,7 +246,7 @@ private func vitalMetric(_ k: VitalKind, _ r: VitalReading?, icon: String, hue: 
     let band = r?.normal.map { ($0.lowerBound - shift)...($0.upperBound - shift) }
     let unit = switch k { case .restingHr, .respRate: "/perc"; case .hrv: "ms"; case .spo2: "%"; case .wristTemp: "°C"; default: "" }
     let label = "\(name)" + (value.map { ", \($0) \(unit)" } ?? ", nincs mai adat") + (status.map { ", \($0.text)" } ?? "")
-    return .init(id: k.rawValue, icon: icon, title: "\(name) · 30 nap", value: value, unit: unit, status: status,
+    return .init(id: k.rawValue, icon: icon, name: name, title: "\(name) · 30 nap", value: value, unit: unit, status: status,
                  series: series, band: band, hue: hue, accessibility: label, measured: !(r?.series.compactMap { $0 }.isEmpty ?? true))
 }
 
