@@ -1,7 +1,7 @@
 # Atlas: A–B weeks — plan
 
 Spec: [`2026-12-30-atlas-ab-hetek-design.md`](../specs/2026-12-30-atlas-ab-hetek-design.md) (OK 1: 2026-12-30) · Epic
-`mezo-r36n9` · Branch `claude/dazzling-archimedes-vxq0rs` · Decision #TBD · Status: **the look is missing; the owner's
+`mezo-r36n9` · Issue `mezo-r36n9.593` · Branch `claude/dazzling-archimedes-vxq0rs` · Decision #TBD · Status: **the look is missing; the owner's
 OK 2 covers the look and this plan together. No build step starts before it.**
 
 ## Step 0 — on the Mac, before OK 2

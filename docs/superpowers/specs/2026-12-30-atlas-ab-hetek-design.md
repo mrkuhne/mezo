@@ -1,6 +1,6 @@
 # Atlas: A–B weeks in a training block — design
 
-Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: to be created on the Mac (`bd` is not available in the cloud session) ·
+Date: 2026-12-30 · Epic: `mezo-r36n9` · Issue: `mezo-r36n9.593` ·
 Decision: #TBD · Size: **large** (two OKs: this spec; the look together with the plan) · Status: **OK 1 given 2026-12-30** („jó így igen, építsük meg”); next the look with the plan
 
 ## 1. What and why
