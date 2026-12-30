@@ -8,6 +8,8 @@ import BoopDesign
 
 enum PMaTiszta {
     static let padding: CGFloat = 20
+    /// The side inset on a card without padding: `PCTile(padding: 0)` already gives its rows the other 4 pt.
+    static let rowInset: CGFloat = 16
     /// The one coloured line of a card.
     static let name = PCFont.bodyStrong
     /// What the card says.
@@ -65,7 +67,6 @@ struct PMaHead: View {
     enum End { case chevron, done, none }
     let icon: String
     let fallback: String
-    let line: String
     let hue: PCHue
     let name: String
     var status: String? = nil
@@ -73,15 +74,9 @@ struct PMaHead: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var seat: some View {
-        Group {
-            if UserDefaults.standard.string(forKey: "pMaIkon") == "vonal" {   // spike: the thin-line variant
-                Image(systemName: line).font(.system(size: 17, weight: .regular)).foregroundStyle(PC.ink2)
-            } else {
-                PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
-            }
-        }
-        .frame(width: 42, height: 42).background(Circle().fill(.white.opacity(0.08)))
-        .accessibilityHidden(true)
+        PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
+            .frame(width: 42, height: 42).background(Circle().fill(.white.opacity(0.08)))
+            .accessibilityHidden(true)
     }
     private var words: some View {
         VStack(alignment: .leading, spacing: 3) {

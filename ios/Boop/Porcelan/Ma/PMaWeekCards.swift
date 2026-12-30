@@ -2,16 +2,14 @@ import SwiftUI
 import BoopCore
 import BoopDesign
 
-// The weekly review card of Ma, one design for both of its sources (Heti tanulás and A heted): the picture, the title,
-// one plain line, one round button. The numbers live on the page it opens.
+// The weekly review card of Ma, one design for both of its sources (Heti tanulás and A heted): the shared head
+// and, on Heti tanulás, the dismiss. The numbers live on the page it opens.
 
-/// The shared face. The picture and words open the week; `trailing` is the card's one round button.
+/// The shared face. The head opens the week; `trailing` is the card's own action beside it.
 private struct PMaWeekFace<Trailing: View>: View {
     let line: String
     let hint: String
     let onOpen: () -> Void
-    /// The whole card is the button: the faint arrow says so.
-    var opens = false
     @ViewBuilder var trailing: Trailing
     @Environment(\.dynamicTypeSize) private var typeSize
     private static var title: String { "Nézd át a múlt heted" }
@@ -20,8 +18,7 @@ private struct PMaWeekFace<Trailing: View>: View {
         PCTile(padding: PMaTiszta.padding, tint: .sky) {
             HStack(alignment: typeSize.isAccessibilitySize ? .top : .center, spacing: 14) {
                 Button(action: onOpen) {
-                    PMaHead(icon: "pc-obj-naplo", fallback: "book.closed", line: "book.closed", hue: .sky, name: Self.title, status: line,
-                            end: opens ? .chevron : .none)
+                    PMaHead(icon: "pc-obj-naplo", fallback: "book.closed", hue: .sky, name: Self.title, status: line)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(PCPress())
@@ -42,7 +39,7 @@ struct PMaTanulasCard: View {
     let onDismiss: () -> Void
 
     var body: some View {
-        PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen, opens: true) {
+        PMaWeekFace(line: tdWeekRange(card.weekStart), hint: "Megnyitja a heti tanulást", onOpen: onOpen) {
             Button(action: onDismiss) {
                 Image(systemName: "xmark").font(.system(size: 15, weight: .medium)).foregroundStyle(PC.ink3)
                     .frame(width: 44, height: 44).contentShape(Rectangle())
@@ -69,7 +66,7 @@ struct PMaHetedCard: View {
     }
 
     var body: some View {
-        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen, opens: true) { EmptyView() }
+        PMaWeekFace(line: line, hint: "Megnyitja a heted", onOpen: onOpen) { EmptyView() }
             .task { if ahHetiCard(store, testadatok) == nil { await testadatok?.loadExplanation() } }
     }
 }

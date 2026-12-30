@@ -19,14 +19,14 @@ struct PMaRutinCard: View {
         default: false
         }
     }
-    /// The small pill: the week, the half-done mark or the start day.
-    private var pill: String? {
+    /// The state under the name: the time it takes, the week, the half-done mark or the start day.
+    private var status: String? {
         switch state {
-        case .none: nil
-        case .halfDone: "félbehagyva"
+        case .none: "Kb. 10 perc"
+        case .halfDone: "Félbehagyva"
         case .planned(let start): RutinHub.day(start)
-        case .active(let w, let n): "\(w). hét / \(n)"
-        case .ended: "véget ért"
+        case .active(let w, _): "\(w). hét"
+        case .ended: "Véget ért"
         }
     }
     private var title: String {
@@ -55,7 +55,7 @@ struct PMaRutinCard: View {
         Button(action: tap) {
             PCTile(padding: PMaTiszta.padding, tint: .recovery) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", line: "flag", hue: .recovery, name: title, status: pill)
+                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: title, status: status)
                     if case .active = state, let f = overview?.pillars.food, f.trainDayKcal != nil || f.restDayKcal != nil {
                         HStack(spacing: 12) {
                             if let k = f.trainDayKcal { kcal("figure.strengthtraining.traditional", k) }
@@ -67,7 +67,7 @@ struct PMaRutinCard: View {
         }
         .buttonStyle(PCPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(["Rutin", pill, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
+        .accessibilityLabel(["Rutin", status, title, spoken].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityHint(opensPage ? "Megnyitja a Rutint" : "Elindítja a Rutin felépítését")
         .accessibilityAddTraits(.isButton)
     }
@@ -87,7 +87,6 @@ struct PMaRutinCard: View {
 struct PMaRutinScene: View {
     let overview: EvadOverview
     let tap: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let h = overview.head, p = overview.pillars, wt = overview.weight
@@ -103,7 +102,7 @@ struct PMaRutinScene: View {
         Button(action: tap) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", line: "flag", hue: .recovery, name: h.title, status: "\(h.week). hét")
+                    PMaHead(icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery, name: h.title, status: "\(h.week). hét")
                     weeks(h.week, h.weeks)
                 }
             }
@@ -160,18 +159,17 @@ struct PMaSzakertokRow: View {
     }
 }
 
-/// The door card: the area's clay icon on a seat, „Szakértők", one line, the round arrow — the whole card is the button.
+/// The door card: the shared head with one line of what waits; the whole card is the button.
 struct PMaSzakertokCard: View {
     let line: String?
     let errorLine: String?
     let onOpenPage: () -> Void
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button(action: onOpenPage) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 10) {
-                    PMaHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", line: "person.2", hue: .sky, name: "Szakértők", status: line)
+                    PMaHead(icon: "pc-ico-szakertok", fallback: "person.3.fill", hue: .sky, name: "Szakértők", status: line)
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }
                 }
             }

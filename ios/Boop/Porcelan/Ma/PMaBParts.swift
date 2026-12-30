@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 // Ma (mezo-r36n9.532): the day's doors, Egészség and the habits card, as roomy full-width cards. One skeleton: the
-// clay icon (with one ring beside it where there is one), the name, then ONE line. Same data and rules as before;
+// shared head (`PMaHead`: small clay icon, name, coloured state), then one ring with one line. Same data and rules as before;
 // what does not fit is behind the door and spoken on the card.
 
 /// The chain the habits card leads with: the one of the time of day (`HabitChains.active`), among the chains that
@@ -12,12 +12,11 @@ func maLeadChain(_ chains: [SzChainView], now: Date, eveningFrom: DateComponents
     HabitChains.active(chains.filter { !$0.habits.isEmpty }, now: now, eveningFrom: eveningFrom, calendar: calendar)
 }
 
-/// The shared skeleton. The whole row is the button; a corner action (ticking a habit) sits over it as its own button.
+/// The shared skeleton. The whole card is the button.
 private struct PMaDoorTile<Value: View>: View {
     let icon: String
     let fallback: String
     let hue: PCHue
-    let line: String
     let name: String
     /// The short state under the name, in the card's colour.
     var status: String? = nil
@@ -27,8 +26,6 @@ private struct PMaDoorTile<Value: View>: View {
     var done = false
     /// One small graphic in front of the words (the health ring).
     var graphic: AnyView? = nil
-    /// Room kept free on the right for a corner action laid over the row.
-    var trailingRoom: CGFloat = 0
     let onOpen: () -> Void
     @ViewBuilder var value: Value
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -38,9 +35,8 @@ private struct PMaDoorTile<Value: View>: View {
         Button(action: onOpen) {
             PCTile(padding: PMaTiszta.padding) {
                 VStack(alignment: .leading, spacing: 16) {
-                    PMaHead(icon: icon, fallback: fallback, line: line, hue: hue == .action ? .recovery : hue, name: name, status: status,
-                            end: done ? .done : (trailingRoom == 0 ? .chevron : .none))
-                        .padding(.trailing, trailingRoom)
+                    PMaHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status,
+                            end: done ? .done : .chevron)
                     if Value.self != EmptyView.self {
                         body {
                             if let graphic { graphic }
@@ -74,7 +70,7 @@ struct PMaBareTile: View {
     let onOpen: () -> Void
 
     var body: some View {
-        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, line: fallback, name: name, spoken: name, hint: hint, onOpen: onOpen) {
+        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, onOpen: onOpen) {
             EmptyView()
         }
     }
@@ -105,7 +101,7 @@ struct PMaEgeszsegTile: View {
         let line = summary.map { s in
             s.off.isEmpty ? "Minden mért értéked a szokásos sávodban" : bodySummaryText(s).headline
         }
-        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: summary?.off.isEmpty == false ? .load : .recovery, line: "heart",
+        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: summary?.off.isEmpty == false ? .load : .recovery,
                     name: "Egészség", status: summary.map { $0.off.isEmpty ? "Rendben" : "\($0.off.count) érték eltér" },
                     spoken: summary.flatMap { s in line.map { "Egészség. \(s.checked) mért értékből \(s.normal) a szokásos sávodban. \($0)" } }
                         ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
@@ -229,7 +225,7 @@ struct PMaSzokasokTile: View {
         .sensoryFeedback(.success, trigger: c.isComplete)
     }
 
-    /// The clay icon, the ring of done habits, then the chain's name over its streak and week.
+    /// The shared head, under it the ring of done habits with the streak and the week.
     private func head(_ c: SzChainView) -> some View {
         let h = hue(c.hue)
         let days = c.streak?.streakDays ?? 0
@@ -243,8 +239,6 @@ struct PMaSzokasokTile: View {
             case .skipped, .ahead: .quiet
             }
         }
-        let state = c.isComplete ? c.hue.perfect
-            : HabitChains.next(in: c, after: store.lastTicked) == nil ? "Mostanra kész" : c.done == 0 ? "Még előtted" : "Folyamatban"
         let ring = PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
                           parts: c.total, accessibilityName: c.title)
         let streak = HStack(spacing: 5) {
@@ -257,7 +251,7 @@ struct PMaSzokasokTile: View {
             }
         }
         return VStack(alignment: .leading, spacing: 16) {
-            PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", line: "checklist", hue: h, name: c.title, status: state)
+            PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", hue: h, name: c.title, status: state(c))
             HStack(alignment: .center, spacing: 14) {
                 ring
                 // the flame and the week: next to each other when they fit, else under each other
@@ -270,6 +264,11 @@ struct PMaSzokasokTile: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func state(_ c: SzChainView) -> String {
+        c.isComplete ? c.hue.perfect
+            : HabitChains.next(in: c, after: store.lastTicked) == nil ? "Mostanra kész" : c.done == 0 ? "Még előtted" : "Folyamatban"
     }
 
     /// The next habit and its one tap, across the foot: a tick for a habit he ticks, a plus for one that is recorded.
@@ -290,57 +289,46 @@ struct PMaSzokasokTile: View {
     }
 
     private var empty: some View {
-        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, line: "checklist", name: "Szokások", status: "Építsd fel a reggeli láncod",
+        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások", status: "Építsd fel a reggeli láncod",
                     spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
-                    hint: "Elindítja a lánc felépítését", trailingRoom: 52, onOpen: onOpenWizard) {
+                    hint: "Elindítja a lánc felépítését", onOpen: onOpenWizard) {
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }
         }
-        .accessibilitySortPriority(1)
-        .overlay(alignment: typeSize.isAccessibilitySize ? .topTrailing : .trailing) {
-            // quiet: the page's one filled button is the lead card's „Következik"
-            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
-                .padding(12).accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .contain)
     }
 
     private func spoken(_ c: SzChainView) -> String {
         let days = c.streak?.streakDays ?? 0
-        var parts = ["\(c.title): \(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
         if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }
         return parts.joined(separator: ". ")
     }
 }
 
-/// The Rutin's chains could not all be created: one quiet line, the remaining number and a retry.
+/// The Rutin's chains could not all be created: the remaining number and a retry, on a card like the others.
 struct PMaLancaidLine: View {
     let store: HabitStore
     @State private var finishing = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if let plan = store.lancaidPending, !store.lancaidRunning {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                                      : AnyLayout(HStackLayout(spacing: 12))
-            PCWell(padding: 12) {
-                layout {
-                    PCGlyphSeat("link", hue: .action, size: 34)
-                    Text("Fejezd be a láncaid").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    PCRoundButton(finishing ? "ellipsis" : "checkmark", label: "Befejezem", filled: true, size: 44) {
+        if let plan = store.lancaidPending, !store.lancaidRunning || finishing {
+            let left = store.lancaidRemaining
+            PCTile(padding: PMaTiszta.padding) {
+                VStack(alignment: .leading, spacing: PMaTiszta.padding) {
+                    PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", hue: .recovery, name: "Fejezd be a láncaid",
+                            status: left > 0 ? "\(left) szokás még hiányzik" : "Minden szokás bent van", end: .none)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(left > 0 ? "Fejezd be a láncaid. A Rutinodból \(left) szokás még nem került be."
+                                                     : "Fejezd be a láncaid. Minden szokás bent van, egy koppintás, és kész.")
+                    PMaQuietButton(title: finishing ? "Befejezem…" : "Befejezem") {
                         guard !finishing else { return }
                         finishing = true
                         Task { _ = await store.applyLancaid(plan); finishing = false }
                     }
+                    .disabled(finishing)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(store.lancaidRemaining > 0 ? "A Rutinodból \(store.lancaidRemaining) szokás még nem került be."
-                                                           : "Minden szokás bent van, egy koppintás, és kész.")
         }
     }
 }
