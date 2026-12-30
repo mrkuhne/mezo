@@ -86,6 +86,11 @@ struct PMaName: View {
     }
 }
 
+/// The arrow of a card whose clay icon may sit on its corner: the icon says it is a door there, so the arrow goes.
+struct PMaDoorChevron: View {
+    var body: some View { if PMaIkon.place != .sarok { PMaChevron() } }
+}
+
 extension View {
     /// The icon on the card's top right corner, half above it.
     @ViewBuilder func pmaCorner(_ icon: String, fallback: String, hue: PCHue) -> some View {

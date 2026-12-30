@@ -27,7 +27,7 @@ private struct PMaWeekFace<Trailing: View>: View {
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    @ViewBuilder private var disc: some View { if opens { PMaChevron() } }
+    @ViewBuilder private var disc: some View { if opens { PMaDoorChevron() } }
 
     var body: some View {
         let big = typeSize.isAccessibilitySize

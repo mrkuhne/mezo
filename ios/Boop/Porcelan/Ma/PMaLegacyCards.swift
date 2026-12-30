@@ -137,7 +137,7 @@ struct PMaRutinScene: View {
                             PMaName(name: h.title, color: PCHue.recovery.text, icon: "pc-ico-flag", fallback: "flag.fill", hue: .recovery)
                             Text("\(h.week). hét").font(PMaTiszta.says).foregroundStyle(PC.ink)
                         }
-                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0); PMaChevron() }
+                        if !typeSize.isAccessibilitySize { Spacer(minLength: 0); PMaDoorChevron() }
                     }
                     weeks(h.week, h.weeks)
                 }
@@ -219,7 +219,7 @@ struct PMaSzakertokCard: View {
                         }
                         if !typeSize.isAccessibilitySize {
                             Spacer(minLength: 0)
-                            PMaChevron()
+                            PMaDoorChevron()
                         }
                     }
                     if let errorLine { Text(errorLine).font(PCFont.footnote).foregroundStyle(PC.ink2) }

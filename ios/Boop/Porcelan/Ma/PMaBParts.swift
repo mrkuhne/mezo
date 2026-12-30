@@ -56,7 +56,7 @@ private struct PMaDoorTile<Value: View>: View {
                             pictures
                             words
                             Spacer(minLength: 0)
-                            if done { mark } else if trailingRoom == 0 { PMaChevron() }
+                            if done { mark } else if trailingRoom == 0 { PMaDoorChevron() }
                         }
                         .padding(.trailing, trailingRoom)
                         .frame(minHeight: 72)
@@ -290,7 +290,7 @@ struct PMaSzokasokTile: View {
             if big {
                 VStack(alignment: .leading, spacing: 10) { pictures; words }
             } else {
-                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0); PMaChevron() }
+                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0); PMaDoorChevron() }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

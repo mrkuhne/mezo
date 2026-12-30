@@ -489,7 +489,7 @@ struct PMaPage: View {
         let habits = pastDay == nil && (sections.contains(.szokasok) || (unread && SzokasokFeature.enabled)) ? szokasok : nil
         let list: [Door] = (pastDay == nil && (brief != nil || unread) ? [.egeszseg] : []) + (habits == nil ? [] : [.szokasok])
         if !list.isEmpty {
-            VStack(spacing: PC.gap) {
+            VStack(spacing: PMaIkon.place == .sarok ? PC.groupGap : PC.gap) {
                 ForEach(list, id: \.self) { door($0) }
                 if let habits { PMaLancaidLine(store: habits) }
             }
