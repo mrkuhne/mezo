@@ -33,7 +33,7 @@ class ExerciseCatalogClassificationTest {
     @Test
     void testCatalog_shouldPinStableAndLengthenedCounts_whenStrictListApproved() throws Exception {
         List<ExerciseCatalogLoader.CatalogJsonItem> rows = rows();
-        assertThat(rows).hasSize(166);
+        assertThat(rows).hasSize(170);
         assertThat(rows.stream().filter(r -> "stable".equals(r.stability()))).hasSize(57);
         assertThat(rows.stream().filter(r -> Boolean.TRUE.equals(r.lengthenedFriendly()))).hasSize(23);
     }
@@ -59,7 +59,7 @@ class ExerciseCatalogClassificationTest {
         List<ExerciseCatalogLoader.CatalogJsonItem> rows = rows();
         Map<String, ExerciseCatalogLoader.CatalogJsonItem> bySlug = rows.stream()
             .collect(Collectors.toMap(ExerciseCatalogLoader.CatalogJsonItem::slug, Function.identity()));
-        assertThat(bySlug).hasSize(166);
+        assertThat(bySlug).hasSize(170);
         assertThat(rows).allSatisfy(r -> assertThat(r.allowedTechniques()).isNotNull());
         assertThat(rows.stream().filter(r -> !r.allowedTechniques().isEmpty())).hasSize(59);
         assertThat(bySlug.get("hammer-curl").allowedTechniques()).containsExactly("myo", "rest_drop", "drop");
