@@ -36,7 +36,6 @@ public class DayCloseFactReader implements FactReader {
     @Transactional(readOnly = true)
     public List<LifeFact> read(UUID user, LocalDate from, LocalDate to) {
         return days.findByCreatedByAndCloseDateBetween(user, from, to).stream()
-            .filter(d -> !d.isDeleted())
             .sorted(Comparator.comparing(DayCloseEntity::getCloseDate))
             .map(this::fact).toList();
     }

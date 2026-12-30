@@ -1,5 +1,7 @@
 package io.mrkuhne.mezo.feature.lifelog.fact;
 
+import io.mrkuhne.mezo.techcore.exception.SystemMessage;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -7,6 +9,7 @@ import java.util.Collections;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 
 /**
  * One logged (planned, skipped) thing of a day in the one form every AI feature reads (mezo-r36n9.585, spec §5.1).
@@ -27,7 +30,8 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
 
     public LifeFact {
         if (type == null || day == null || headline == null || headline.isBlank()) {
-            throw new IllegalArgumentException("a fact needs a type, a day and a headline");
+            throw new SystemRuntimeErrorException(SystemMessage.error("LIFELOG_FACT_INCOMPLETE").build(),
+                HttpStatus.INTERNAL_SERVER_ERROR);
         }
         status = status == null ? FactStatus.DONE : status;
         headline = headline.strip();
@@ -39,6 +43,12 @@ public record LifeFact(FactType type, UUID sourceId, LocalDate day, LocalTime at
 
     public static Builder of(FactType type, UUID sourceId, LocalDate day) {
         return new Builder(type, sourceId, day);
+    }
+
+    /** The same fact for a reader the owner's own words are not for. */
+    public LifeFact withoutNote() {
+        return note.isEmpty() ? this
+            : new LifeFact(type, sourceId, day, at, status, headline, detail, "", measures, recordedAt);
     }
 
     /** Fills a fact step by step; an unknown (null) value is simply left out. */

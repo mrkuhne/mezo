@@ -23,7 +23,6 @@ public enum Measure {
     MEAL_SCORE("pont", true),
     WATER_ML("ml"),
     DOSE("adag"),
-    CYCLE_DAY("nap", true),
     WEIGHT_KG("kg"),
     SLEEP_H("óra"),
     SLEEP_QUALITY("/10"),
@@ -67,7 +66,6 @@ public enum Measure {
     CAFFEINE("adag"),
     /** 1 = done, 0 = not done, for a yes-or-no fact. */
     DONE(""),
-    XP("XP", true),
     /** One per fact, for the series that count facts. */
     COUNT("db"),
     NEED_LEVEL("%"),

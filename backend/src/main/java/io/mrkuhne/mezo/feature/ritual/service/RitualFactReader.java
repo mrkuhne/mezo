@@ -31,7 +31,6 @@ public class RitualFactReader implements FactReader {
     @Transactional(readOnly = true)
     public List<LifeFact> read(UUID user, LocalDate from, LocalDate to) {
         return days.findByCreatedByAndRitualDateBetweenAndClosedAtIsNotNull(user, from, to).stream()
-            .filter(d -> !d.isDeleted())
             .sorted(Comparator.comparing(RitualDayEntity::getRitualDate))
             .map(d -> LifeFact.of(FactType.RITUAL, d.getId(), d.getRitualDate())
                 .at(ownerClock.timeOn(d.getRitualDate(), d.getClosedAt()))

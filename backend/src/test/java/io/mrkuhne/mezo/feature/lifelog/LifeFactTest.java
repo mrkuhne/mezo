@@ -9,6 +9,7 @@ import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
 import io.mrkuhne.mezo.feature.lifelog.fact.Measure;
 import io.mrkuhne.mezo.feature.lifelog.fact.Privacy;
 import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
+import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -38,11 +39,11 @@ class LifeFactTest {
     @Test
     void aFactWithoutTypeDayOrHeadlineIsRefused() {
         assertThatThrownBy(() -> LifeFact.of(FactType.SPORT, UUID.randomUUID(), DAY).build())
-            .isInstanceOf(IllegalArgumentException.class);
+            .isInstanceOf(SystemRuntimeErrorException.class);
         assertThatThrownBy(() -> LifeFact.of(null, UUID.randomUUID(), DAY).headline("x").build())
-            .isInstanceOf(IllegalArgumentException.class);
+            .isInstanceOf(SystemRuntimeErrorException.class);
         assertThatThrownBy(() -> LifeFact.of(FactType.SPORT, UUID.randomUUID(), null).headline("x").build())
-            .isInstanceOf(IllegalArgumentException.class);
+            .isInstanceOf(SystemRuntimeErrorException.class);
     }
 
     /** Every table belongs to one type: two types cannot both own a change of the same row. */

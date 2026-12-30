@@ -38,7 +38,7 @@ public class HabitFactReader implements FactReader {
     @Transactional(readOnly = true)
     public List<LifeFact> read(UUID user, LocalDate from, LocalDate to) {
         List<HabitDayEntity> settled = days.findByCreatedByAndHabitDateBetween(user, from, to).stream()
-            .filter(d -> !d.isDeleted() && !HabitDayEntity.STATUS_PENDING.equals(d.getStatus()))
+            .filter(d -> !HabitDayEntity.STATUS_PENDING.equals(d.getStatus()))
             .sorted(Comparator.comparing(HabitDayEntity::getHabitDate).thenComparing(HabitDayEntity::getHabitKey))
             .toList();
         if (settled.isEmpty()) {

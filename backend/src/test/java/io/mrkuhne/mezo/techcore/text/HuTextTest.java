@@ -40,4 +40,10 @@ class HuTextTest {
         assertThat(HuText.day(java.time.LocalDate.of(2026, 1, 5))).isEqualTo("január 5.");
         assertThat(HuText.day(java.time.LocalDate.of(2026, 12, 30))).isEqualTo("december 30.");
     }
+
+    @Test
+    void weekdaysStartOnMonday() {
+        assertThat(HuText.weekday(0)).isEqualTo("hétfő");
+        assertThat(HuText.weekday(6)).isEqualTo("vasárnap");
+    }
 }

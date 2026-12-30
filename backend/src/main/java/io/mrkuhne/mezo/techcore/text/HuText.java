@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -17,6 +18,8 @@ public final class HuText {
     private static final DateTimeFormatter LENIENT = DateTimeFormatter.ofPattern("H:mm[:ss]");
     private static final DateTimeFormatter DAY =
         DateTimeFormatter.ofPattern("MMMM d.", Locale.forLanguageTag("hu"));
+    private static final List<String> WEEKDAYS =
+        List.of("hétfő", "kedd", "szerda", "csütörtök", "péntek", "szombat", "vasárnap");
     private static final int RATING_MAX = 10;
 
     private HuText() {
@@ -53,6 +56,11 @@ public final class HuText {
             out.append(digits.charAt(i));
         }
         return (value < 0 ? "-" : "") + out;
+    }
+
+    /** "hétfő" for 0, "vasárnap" for 6: the app's own weekday numbers. */
+    public static String weekday(int mondayBased) {
+        return WEEKDAYS.get(mondayBased);
     }
 
     /** "december 30.". */

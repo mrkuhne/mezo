@@ -328,6 +328,8 @@ class FactReadersIT extends AbstractIntegrationTest {
         train.createExerciseSetFull(user, bench.getId(), done.getId(), 1, new BigDecimal("80"), 7, false);
         train.createExerciseSetFull(user, bench.getId(), done.getId(), 2, new BigDecimal("80"), 7, true);
         train.createFeedback(user, done.getId(), bench.getId(), 3, 3, 2);
+        train.createFeedback(user, done.getId(), train.createExercise(user, template.getId(), "Tárogatás", 1).getId(),
+            3, 1, 2);
 
         LifeFact fact = only(FactType.GYM);
 
