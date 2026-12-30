@@ -81,6 +81,7 @@ class TableRegistryTest extends AbstractIntegrationTest {
         put(Kind.TECHNICAL, "what the owner thinks of a text or a proposal, not something of their day",
             "message_feedback", "feedback_rollup", "capacity_event_feedback", "team_chat_exception_hit",
             "memory_retrieval_feedback");
+        put(Kind.TECHNICAL, "which day changed and when, without the content", "fact_change");
         put(Kind.TECHNICAL, "points and progress worked out from the facts",
             "activity_log", "coin_event", "credit_account", "credit_ledger", "daily_quest", "gamification_profile",
             "level_up_event", "owned_title", "perk_unlock", "skill_progress", "weekly_score", "muscle_group_volume_log",
