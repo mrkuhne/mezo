@@ -25,28 +25,37 @@ struct PCWovenTests {
         #expect(b.map(\.color) == [.red, .blue, .red, .blue, .red, .blue, .red])
     }
 
-    /// Three of five done = three whole bands, not a fourth begun.
-    @Test func aCountFillsWholeBands() {
+    /// Is the ring uncovered at this fraction of the turn?
+    private func open(_ at: Double, shown: Double, part: PCWovenReach.Part = .bands) -> Bool {
+        let a = at * 2 * .pi - .pi / 2, r = 43.0
+        return PCWovenReach(shown: shown, line: 14, part: part).path(in: CGRect(x: 0, y: 0, width: 100, height: 100))
+            .contains(CGPoint(x: 50 + cos(a) * r, y: 50 + sin(a) * r))
+    }
+
+    /// Three of five done = three whole bands uncovered, not a fourth begun.
+    @Test func aCountUncoversWholeBands() {
         for of in 1...10 {
             for n in 0...of {
-                let r = PCWoven.reached(PCWoven.bands(of, colors: two), Double(n) / Double(of))
-                #expect(r.count == n, "\(n)/\(of)")
-                if n > 0 { #expect(abs((r.last?.to ?? 0) - Double(n) / Double(of)) < 0.0001) }
+                for i in 0..<of {
+                    #expect(open((Double(i) + 0.5) / Double(of), shown: Double(n) / Double(of)) == (i < n), "\(n)/\(of), band \(i)")
+                }
             }
         }
     }
 
-    @Test func aShareEndsInsideItsBand() {
-        let r = PCWoven.reached(PCWoven.bands(5, colors: two), 0.5)
-        #expect(r.count == 3)
-        #expect(r.last?.from == 0.4)
-        #expect(r.last?.to == 0.5)
+    @Test func aShareEndsWhereItIs() {
+        #expect(open(0.49, shown: 0.5))
+        #expect(!open(0.56, shown: 0.5))
+        #expect(!open(0.01, shown: 0))
+        #expect(!open(0, shown: 0, part: .tail))
+        #expect(open(0, shown: 0.02, part: .tail))
     }
 
-    @Test func anEmptyShareDrawsNothing() {
-        let shares = [PCWovenBand(from: 0, to: 0.6, color: .red), PCWovenBand(from: 0.6, to: 0.6, color: .blue), PCWovenBand(from: 0.6, to: 1, color: .green)]
-        #expect(PCWoven.reached(shares, 1).map(\.color) == [.red, .green])
-        #expect(PCWoven.reached(PCWoven.bands(5, colors: two), 0).isEmpty)
+    /// Only a full measure lays the last head over the first band.
+    @Test func onlyAFullRingCloses() {
+        #expect(open(0.02, shown: 1, part: .seam))
+        #expect(!open(0.02, shown: 0.99, part: .seam))
+        #expect(open(0.98, shown: 1.02))
     }
 
     /// 99 % never looks full: its two round ends (a line's width together) leave a sliver of the groove.

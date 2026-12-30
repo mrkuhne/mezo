@@ -81,7 +81,7 @@ public struct PCDial: View {
         }
         .padding(line / 2 + (band == nil ? 0 : Self.bandRoom))
         .frame(width: size, height: size)
-        .animation(reduceMotion ? nil : .spring(response: 0.9, dampingFraction: 0.86), value: shown)
+        .animation(reduceMotion ? nil : .spring(response: 0.6, dampingFraction: 0.9), value: shown)
         .animation(reduceMotion ? nil : PCMotion.component, value: valueText)
         .onAppear { drawn = true }
         .accessibilityElement(children: .ignore)
