@@ -68,12 +68,12 @@ struct PChatFileCard: View {
         .frame(maxWidth: 290, alignment: .leading)
 
         if let onOpen {
-            Button(action: onOpen) { content.background { PCRaised(radius: 22) } }
+            Button(action: onOpen) { content.background { PCRaised(radius: PC.tileRadius) } }
                 .buttonStyle(PCPress())
                 .accessibilityLabel("Elküldött fájl: \(file.name), \(file.line)")
                 .accessibilityHint("Megnyitja a fájlt")
         } else {
-            content.environment(\.pcSeatLift, false).background { PCPressed(radius: 22) }
+            content.environment(\.pcSeatLift, false).background { PCPressed(radius: PC.tileRadius) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel("Csatolt fájl: \(file.name), \(file.line)")
         }

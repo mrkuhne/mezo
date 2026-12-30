@@ -26,7 +26,7 @@ extension View {
     func pkCard(lead: Bool = false, padding: CGFloat = 16) -> some View {
         self.padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background { PCRaised(radius: 26, tint: lead ? PKozben.hue : nil) }
+            .background { PCRaised(radius: PC.tileRadius, tint: lead ? PKozben.hue : nil) }
     }
 
     /// A read-only panel inside a card (the old `vkInner`): pressed into the table.
@@ -176,7 +176,7 @@ struct PKozbenScale: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background { PCRaised(radius: 24) }
+        .background { PCRaised(radius: PC.tileRadius) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("\(label): \(format(value))" + (tag.map { ", \($0)" } ?? ""))
         .accessibilityAdjustableAction { direction in
@@ -620,7 +620,7 @@ struct PKozbenWheel: View {
             Text("\(count)").font(PCFont.number(72, .semibold, relativeTo: .largeTitle))
                 .foregroundStyle(accent).contentTransition(.numericText()).frame(height: 88)
                 .frame(maxWidth: .infinity)
-                .background { PCPressed(radius: 22).padding(.horizontal, 40) }
+                .background { PCPressed(radius: PC.tileRadius).padding(.horizontal, 40) }
                 .contentShape(Rectangle())
                 .highPriorityGesture(DragGesture(minimumDistance: 3).onChanged { g in
                     let start = dragStart ?? count
@@ -632,7 +632,7 @@ struct PKozbenWheel: View {
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 6)
-        .background { PCRaised(radius: 28) }
+        .background { PCRaised(radius: PC.tileRadius) }
     }
 
     @ViewBuilder private func faint(_ v: Int, far: Bool) -> some View {

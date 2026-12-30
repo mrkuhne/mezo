@@ -164,8 +164,8 @@ struct PKMItemPage: View {
                 Text(title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).lineLimit(1).minimumScaleFactor(0.7)
             }
             .padding(.vertical, 14).padding(.horizontal, 6).frame(maxWidth: .infinity)
-            .background { PCRaised(radius: 24) }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { PCRaised(radius: PC.tileRadius) }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress())
         .accessibilityLabel(label)

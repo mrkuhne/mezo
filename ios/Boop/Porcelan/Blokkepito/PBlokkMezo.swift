@@ -47,8 +47,8 @@ struct PBlokkMezo: View {
                         }
                         .multilineTextAlignment(.leading)
                         .padding(14).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                        .background { PCRaised(radius: 24, tint: on ? PBlokk.hue : nil) }
-                        .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                        .background { PCRaised(radius: PC.tileRadius, tint: on ? PBlokk.hue : nil) }
+                        .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
                     }
                     .buttonStyle(PCPress())
                     .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)

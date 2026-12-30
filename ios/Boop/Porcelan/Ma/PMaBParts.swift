@@ -3,7 +3,7 @@ import BoopCore
 import BoopDesign
 
 // Ma (mezo-r36n9.532): the day's doors, Egészség and the habits card, as roomy full-width cards. One skeleton: the
-// clay icon (with one ring beside it where there is one), the name, then ONE line. Same data and rules as before;
+// shared head (`PMaHead`: small clay icon, name, coloured state), then one ring with one line. Same data and rules as before;
 // what does not fit is behind the door and spoken on the card.
 
 /// The chain the habits card leads with: the one of the time of day (`HabitChains.active`), among the chains that
@@ -12,54 +12,35 @@ func maLeadChain(_ chains: [SzChainView], now: Date, eveningFrom: DateComponents
     HabitChains.active(chains.filter { !$0.habits.isEmpty }, now: now, eveningFrom: eveningFrom, calendar: calendar)
 }
 
-/// The shared skeleton. The whole row is the button; a corner action (ticking a habit) sits over it as its own button.
+/// The shared skeleton. The whole card is the button.
 private struct PMaDoorTile<Value: View>: View {
     let icon: String
     let fallback: String
     let hue: PCHue
     let name: String
+    /// The short state under the name, in the card's colour.
+    var status: String? = nil
     let spoken: String
     let hint: String
-    /// A state mark at the end (nothing to tap).
-    var done = false
-    /// One small graphic right beside the icon (the health ring).
+    /// One small graphic in front of the words (the health ring).
     var graphic: AnyView? = nil
-    /// Room kept free on the right for a corner action laid over the row.
-    var trailingRoom: CGFloat = 0
+    /// Nothing stands under the head: no empty room is kept for it.
+    var bare = false
     let onOpen: () -> Void
     @ViewBuilder var value: Value
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let big = typeSize.isAccessibilitySize
-        let pictures = HStack(spacing: 12) {
-            PCObject(icon, fallback: fallback, hue: hue, size: 56, plinth: false)
-            if let graphic { graphic }
-        }
-        let words = VStack(alignment: .leading, spacing: 4) {
-            Text(name).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-            value
-        }
-        let mark = Image(systemName: "checkmark.circle.fill").font(.title2).foregroundStyle(PC.better)
+        let body = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 14))
         Button(action: onOpen) {
-            // a roomy card: the words get air around them (owner, 2026-12-27)
-            PCTile {
-                Group {
-                    if big {
-                        // the largest text sizes: pictures on top, the words under them at full width
-                        VStack(alignment: .leading, spacing: 10) {
-                            HStack(spacing: 0) { pictures; Spacer(minLength: 0); if done { mark } }
-                            words
+            PCTile(padding: PMaTiszta.padding) {
+                VStack(alignment: .leading, spacing: 16) {
+                    PMaHead(icon: icon, fallback: fallback, hue: hue == .action ? .recovery : hue, name: name, status: status)
+                    if !bare {
+                        body {
+                            if let graphic { graphic }
+                            VStack(alignment: .leading, spacing: 4) { value }
                         }
-                    } else {
-                        HStack(alignment: .center, spacing: 14) {
-                            pictures
-                            words
-                            Spacer(minLength: 0)
-                            if done { mark }
-                        }
-                        .padding(.trailing, trailingRoom)
-                        .frame(minHeight: 72)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -74,7 +55,7 @@ private struct PMaDoorTile<Value: View>: View {
 }
 
 private func pmaValue(_ text: String) -> some View {
-    Text(text).font(PCFont.body).foregroundStyle(PC.ink2).multilineTextAlignment(.leading)
+    Text(text).font(PMaTiszta.says).foregroundStyle(PC.ink).multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
 }
 
@@ -88,7 +69,7 @@ struct PMaBareTile: View {
     let onOpen: () -> Void
 
     var body: some View {
-        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, onOpen: onOpen) {
+        PMaDoorTile(icon: icon, fallback: fallback, hue: hue, name: name, spoken: name, hint: hint, bare: true, onOpen: onOpen) {
             EmptyView()
         }
     }
@@ -119,7 +100,8 @@ struct PMaEgeszsegTile: View {
         let line = summary.map { s in
             s.off.isEmpty ? "Minden mért értéked a szokásos sávodban" : bodySummaryText(s).headline
         }
-        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: .recovery, name: "Egészség",
+        PMaDoorTile(icon: "pc-ico-heart", fallback: "heart.fill", hue: summary?.off.isEmpty == false ? .load : .recovery,
+                    name: "Egészség", status: summary.map { $0.off.isEmpty ? "Rendben" : "\($0.off.count) érték eltér" },
                     spoken: summary.flatMap { s in line.map { "Egészség. \(s.checked) mért értékből \(s.normal) a szokásos sávodban. \($0)" } }
                         ?? "Egészség. \(headline). \(sub)", hint: "Megnyitja a Test oldalt, ahol a mért értékeid vannak",
                     graphic: ring, onOpen: onOpen) {
@@ -201,7 +183,6 @@ struct PMaSzokasokTile: View {
     let onOpenWizard: () -> Void
     let onOpenLog: (SzLogTarget) -> Void
     var now: () -> Date = { Date() }
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// stills: `-pMaNapszak este` shows the card as it is in the evening
     private var moment: Date {
@@ -225,8 +206,8 @@ struct PMaSzokasokTile: View {
     }
 
     private func filled(_ c: SzChainView) -> some View {
-        PCTile {
-            VStack(alignment: .leading, spacing: 14) {
+        PCTile(padding: PMaTiszta.padding) {
+            VStack(alignment: .leading, spacing: PMaTiszta.padding) {
                 Button(action: onOpenRoom) { head(c).contentShape(Rectangle()) }
                     .buttonStyle(PCPress())
                     .accessibilityElement(children: .ignore)
@@ -235,8 +216,6 @@ struct PMaSzokasokTile: View {
                     .accessibilityAddTraits(.isButton)
                 if let n = HabitChains.next(in: c, after: store.lastTicked) {
                     nextRow(n)
-                } else {
-                    stateRow(c)
                 }
                 if let line = store.errorLine { pmaValue(line) }
             }
@@ -244,7 +223,7 @@ struct PMaSzokasokTile: View {
         .sensoryFeedback(.success, trigger: c.isComplete)
     }
 
-    /// The clay icon, the ring of done habits, then the chain's name over its streak and week.
+    /// The shared head, under it the ring of done habits with the streak and the week.
     private func head(_ c: SzChainView) -> some View {
         let h = hue(c.hue)
         let days = c.streak?.streakDays ?? 0
@@ -258,12 +237,8 @@ struct PMaSzokasokTile: View {
             case .skipped, .ahead: .quiet
             }
         }
-        let big = typeSize.isAccessibilitySize
-        let pictures = HStack(spacing: 12) {
-            PCObject("pc-ico-clipboard", fallback: "checklist", hue: .action, size: 56, plinth: false)
-            PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
-                   parts: c.total, accessibilityName: c.title)
-        }
+        let ring = PCDial(value: Double(c.done), max: Double(max(c.total, 1)), hue: h, size: 64, valueText: "\(c.done)/\(c.total)",
+                          parts: c.total, accessibilityName: c.title)
         let streak = HStack(spacing: 5) {
             PCSymbol(restart ? "arrow.counterclockwise" : "flame.fill").font(.subheadline.weight(.semibold))
                 .foregroundStyle(restart ? PC.ink3 : h.strong)
@@ -273,126 +248,90 @@ struct PMaSzokasokTile: View {
                     .fixedSize()
             }
         }
-        let words = VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Text(c.title).font(PCFont.tile).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
+        return VStack(alignment: .leading, spacing: 16) {
+            PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", hue: h, name: c.title, status: state(c))
+            HStack(alignment: .center, spacing: 14) {
+                ring
+                // the flame and the week: next to each other when they fit, else under each other
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
+                    VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
+                }
+                Spacer(minLength: 0)
                 if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
-            }
-            // the flame and the week: next to each other when they fit, else under each other
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) { streak; PMaBeads(beads: beads, hue: h) }
-                VStack(alignment: .leading, spacing: 8) { streak; PMaBeads(beads: beads, hue: h) }
-            }
-        }
-        return Group {
-            if big {
-                VStack(alignment: .leading, spacing: 10) { pictures; words }
-            } else {
-                HStack(alignment: .center, spacing: 14) { pictures; words; Spacer(minLength: 0) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// The next habit and its one tap: a tick for a habit he ticks, a plus for one that is recorded.
-    private func nextRow(_ n: SzHabitView) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
-        let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
-        return PCWell(padding: 12) {
-            layout {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Most jön").font(PCFont.body).foregroundStyle(PC.ink2)
-                    Text(n.title).font(PCFont.bodyStrong).foregroundStyle(PC.ink).fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? ""))
-                // quiet: the page's one filled button is the lead card's „Következik"
-                if !n.derived {
-                    PCRoundButton("checkmark", label: "Megvan, \(n.title), \(n.accessibilityState), koppints a pipáláshoz", size: 48) {
-                        Task { await store.tick(n.key) }
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                } else if let target = SzLogTarget.of(metric: n.metric) {
-                    PCRoundButton("plus", label: "Rögzítem, \(n.title), \(n.accessibilityState), koppints a rögzítéshez", size: 48) {
-                        onOpenLog(target)
-                    }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                }
-            }
-        }
+    /// Nothing to tap now: what is left decides itself later.
+    private func waits(_ c: SzChainView) -> Bool { !c.isComplete && HabitChains.next(in: c, after: store.lastTicked) == nil }
+
+    private func state(_ c: SzChainView) -> String {
+        if c.isComplete { return c.hue.perfect }
+        if waits(c) { return c.done == 0 ? "Később dől el" : "Mostanra kész" }
+        return c.done == 0 ? "Még előtted" : "Folyamatban"
     }
 
-    /// Nothing to tap now: the chain is whole, or what is left decides itself later.
-    private func stateRow(_ c: SzChainView) -> some View {
-        let cheer = c.habits.compactMap(\.celebration).first { !$0.isEmpty } ?? "„Igen!”"
-        return PCWell(padding: 12) {
-            HStack(spacing: 12) {
-                PCGlyphSeat(c.isComplete ? "checkmark" : "hourglass", hue: hue(c.hue), size: 36)
-                Text(c.isComplete ? c.hue.perfect : "Mostanra kész").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                Spacer(minLength: 0)
-            }
+    /// The next habit and its one tap, across the foot: a tick for a habit he ticks, a plus for one that is recorded.
+    @ViewBuilder private func nextRow(_ n: SzHabitView) -> some View {
+        let sub = (n.anchorCopy?.isEmpty == false ? n.anchorCopy : nil) ?? n.sourceLine
+        let spoken = "Most jön: \(n.title)" + (sub.map { ", \($0)" } ?? "") + ", \(n.accessibilityState)"
+        if !n.derived {
+            PMaQuietButton(title: "Most jön: \(n.title)", symbol: "circle") { Task { await store.tick(n.key) } }
+                .accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+                .accessibilityHint("Megvan, koppints a pipáláshoz").accessibilityAddTraits(.isButton)
+        } else if let target = SzLogTarget.of(metric: n.metric) {
+            PMaQuietButton(title: "Most jön: \(n.title)", symbol: "plus") { onOpenLog(target) }
+                .accessibilityElement(children: .ignore).accessibilityLabel(spoken)
+                .accessibilityHint("Koppints a rögzítéshez").accessibilityAddTraits(.isButton)
+        } else {
+            pmaValue("Most jön: \(n.title)").accessibilityLabel(spoken)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(c.isComplete ? "\(c.hue.perfect). Ünneplésül: \(cheer)"
-                                         : "Minden megvan, amit most tehetsz. A többi este dől el, vagy holnap reggel az alvásodból.")
     }
 
     private var empty: some View {
-        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások",
+        PMaDoorTile(icon: "pc-ico-clipboard", fallback: "checklist", hue: .action, name: "Szokások", status: "Építsd fel a reggeli láncod",
                     spoken: "Szokások. Építsd fel a reggeli láncod. 3 pici lépés, egymásra fűzve. Kb. 3 perc.",
-                    hint: "Elindítja a lánc felépítését", trailingRoom: 52, onOpen: onOpenWizard) {
-            pmaValue("Építsd fel a reggeli láncod")
+                    hint: "Elindítja a lánc felépítését", bare: store.phase != .offline && store.errorLine == nil, onOpen: onOpenWizard) {
             if store.phase == .offline { PCSymbol("wifi.slash").font(.caption.weight(.semibold)).foregroundStyle(PC.ink3) }
             if let error = store.errorLine { pmaValue(error) }
         }
-        .accessibilitySortPriority(1)
-        .overlay(alignment: typeSize.isAccessibilitySize ? .topTrailing : .trailing) {
-            // quiet: the page's one filled button is the lead card's „Következik"
-            PCRoundButton("plus", label: "Építsd fel a reggeli láncod", size: 48, action: onOpenWizard)
-                .padding(12).accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .contain)
     }
 
     private func spoken(_ c: SzChainView) -> String {
         let days = c.streak?.streakDays ?? 0
-        var parts = ["\(c.title): \(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        var parts = ["\(c.title). \(state(c))", "\(c.done) kész, összesen \(c.total)", days == 0 ? "még nincs sorozat" : "\(days) napos sorozat"]
+        if waits(c) { parts.append("Most nincs teendőd. A többi este dől el, vagy holnap reggel az alvásodból") }
         if c.streak?.forgivenThisWeek == true { parts.append("egy kihagyást ezen a héten elengedtünk") }
         if store.phase == .offline { parts.append("nincs net") }
         return parts.joined(separator: ". ")
     }
 }
 
-/// The Rutin's chains could not all be created: one quiet line, the remaining number and a retry.
+/// The Rutin's chains could not all be created: the remaining number and a retry, on a card like the others.
 struct PMaLancaidLine: View {
     let store: HabitStore
     @State private var finishing = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        if let plan = store.lancaidPending, !store.lancaidRunning {
-            let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-                                                      : AnyLayout(HStackLayout(spacing: 12))
-            PCWell(padding: 12) {
-                layout {
-                    PCGlyphSeat("link", hue: .action, size: 34)
-                    Text("Fejezd be a láncaid").font(PCFont.bodyStrong).foregroundStyle(PC.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
-                    PCRoundButton(finishing ? "ellipsis" : "checkmark", label: "Befejezem", filled: true, size: 44) {
+        if let plan = store.lancaidPending, !store.lancaidRunning || finishing {
+            let left = store.lancaidRemaining
+            PCTile(padding: PMaTiszta.padding) {
+                VStack(alignment: .leading, spacing: PMaTiszta.padding) {
+                    PMaHead(icon: "pc-ico-clipboard", fallback: "checklist", hue: .recovery, name: "Fejezd be a láncaid",
+                            status: left > 0 ? "\(left) szokás még hiányzik" : "Minden szokás bent van", end: .none)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(left > 0 ? "Fejezd be a láncaid. A Rutinodból \(left) szokás még nem került be."
+                                                     : "Fejezd be a láncaid. Minden szokás bent van, egy koppintás, és kész.")
+                    PMaQuietButton(title: finishing ? "Befejezem…" : "Befejezem") {
                         guard !finishing else { return }
                         finishing = true
                         Task { _ = await store.applyLancaid(plan); finishing = false }
                     }
+                    .disabled(finishing)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(store.lancaidRemaining > 0 ? "A Rutinodból \(store.lancaidRemaining) szokás még nem került be."
-                                                           : "Minden szokás bent van, egy koppintás, és kész.")
         }
     }
 }

@@ -107,6 +107,63 @@ public class LexicalMemoryQuery {
         limit :candidateLimit
         """;
 
+    /** Atlas (bounded-word-search): this many memories get the costly similar-word score (more only for a larger limit). */
+    static final int SCORED_ROWS = 60;
+
+    /**
+     * Atlas (bounded-word-search, mezo-r36n9.485.50): the word match is an index read of a few milliseconds, the
+     * similar-word score costs about half a millisecond per memory. So the {@link #SCORED_ROWS} visible memories that
+     * share the most words are picked first, and only those are scored, with the same score as before: the cost no
+     * longer grows with the number of memories. A memory that has a word only with an ending („futás” → „futásról”)
+     * comes after the exact ones and must pass the same similar-word filter as before. When nothing is found this way the
+     * unbounded search still runs. The {@code offset 0} before {@code scored} keeps the score from being computed twice.
+     * {@code similarity} is left out of the score because {@code word_similarity} is never below it on real memories
+     * (14 chat questions over every memory: 0 exceptions).
+     */
+    private static final String BOUNDED_HEAD = """
+        select item_id, source_id, source_kind, label, content, occurred_on, salience, score, diversity_group_id
+        from (
+          select i.id as item_id, i.source_id, i.source_kind, i.label, i.content, i.occurred_on, i.salience,
+                 i.diversity_group_id,
+                 ts_rank_cd(i.search_vector, %TSQUERY%) + word_similarity(:query, i.search_text) * 0.25 as score
+          from (
+            select i.*, source_message.conversation_id as diversity_group_id
+            from (
+              select i.id, i.source_id, i.source_kind, coalesce(i.title, i.source_kind) as label, i.content,
+                     i.occurred_on, i.salience, i.search_text, i.search_vector,
+                     ts_rank(i.search_vector, to_tsquery('simple', :pruneTsQuery)) as word_rank,
+                     ts_rank(i.search_vector, to_tsquery('simple', :prefixTsQuery)) as prefix_rank
+              from memory_item i
+              where i.created_by = :userId and i.is_deleted = false and i.state = 'active'
+                and (i.valid_from is null or i.valid_from <= :asOf)
+                and (i.valid_to is null or i.valid_to >= :asOf)
+                and i.occurred_on <= :asOf
+                and i.search_vector @@ to_tsquery('simple', :prefixTsQuery)
+        """;
+    private static final String BOUNDED_VISIBLE = """
+              order by word_rank desc, prefix_rank desc, i.occurred_on desc, i.id
+              offset 0
+            ) i
+            left join lateral (
+              select m.conversation_id from ai_message m
+              where i.source_kind = 'chat_turn' and m.id = i.source_id
+                and m.created_by = :userId and m.is_deleted = false
+              offset 0
+            ) source_message on true
+            where true
+        """ + " and " + MemorySourceVisibilitySql.predicate("i", "userId") + "\n";
+    private static final String BOUNDED_TAIL = """
+            order by i.word_rank desc, i.prefix_rank desc, i.occurred_on desc, i.id
+            limit :scoredRows
+          ) i
+          where i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or :query <% i.search_text
+          offset 0
+        ) scored
+        where score > 0
+        order by score desc, occurred_on desc, item_id
+        limit :candidateLimit
+        """;
+
     private static final RowMapper<Hit> ROW_MAPPER = (rs, rowNum) -> new Hit(
             rs.getObject("item_id", UUID.class),
             rs.getObject("source_id", UUID.class),
@@ -140,13 +197,6 @@ public class LexicalMemoryQuery {
                 .addValue("tsQuery", shaped.tsQuery())
                 .addValue("asOf", asOf)
                 .addValue("candidateLimit", candidateLimit);
-        // mezo-r36n9.371: the GIN indexes prune to rows sharing a content keyword or a close word match
-        // BEFORE the per-row scoring (348 ms → ~14 ms on the owner's items in production).
-        String prune = "";
-        if (!shaped.pruneTsQuery().isEmpty()) {
-            params.addValue("pruneTsQuery", shaped.pruneTsQuery());
-            prune = "i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or";
-        }
         String notThisConversation = "";
         if (conversationId != null) {
             params.addValue("conversationId", conversationId);
@@ -161,9 +211,31 @@ public class LexicalMemoryQuery {
             params.addValue("windowFrom", window.from()).addValue("windowTo", window.to());
             scope.append(WINDOW);
         }
+        String scoped = scope.toString();
+        String excluded = notThisConversation;
+        if (atlas.boundedWordSearch() && !shaped.pruneTsQuery().isEmpty()) {
+            params.addValue("pruneTsQuery", shaped.pruneTsQuery())
+                    .addValue("prefixTsQuery", shaped.prefixTsQuery())
+                    .addValue("scoredRows", Math.max(SCORED_ROWS, candidateLimit));
+            String bounded = (BOUNDED_HEAD + scoped + BOUNDED_VISIBLE + excluded + BOUNDED_TAIL)
+                    .replace("%TSQUERY%", shaped.tsQuerySql());
+            List<Hit> sharingAWord = underSavepoint(template -> template.query(bounded, params, ROW_MAPPER));
+            if (!sharingAWord.isEmpty()) {
+                return sharingAWord;
+            }
+            // no memory shares a word with the question (a typo): only then are all of them read for similar words, at a
+            // cost that does grow with them
+        }
+        // mezo-r36n9.371: the GIN indexes prune to rows sharing a content keyword or a close word match
+        // BEFORE the per-row scoring (348 ms → ~14 ms on the owner's items in production).
+        String prune = "";
+        if (!shaped.pruneTsQuery().isEmpty() && !atlas.boundedWordSearch()) {
+            params.addValue("pruneTsQuery", shaped.pruneTsQuery());
+            prune = "i.search_vector @@ to_tsquery('simple', :pruneTsQuery) or";
+        }
         String sql = (atlas.fastRecall()
-                ? FAST_HEAD + scope + FAST_VISIBLE + notThisConversation + FAST_TAIL
-                : SQL_HEAD + notThisConversation + scope + SQL_TAIL)
+                ? FAST_HEAD + scoped + FAST_VISIBLE + excluded + FAST_TAIL
+                : SQL_HEAD + excluded + scoped + SQL_TAIL)
                 .replace("%TSQUERY%", shaped.tsQuerySql()).replace("%PRUNE%", prune);
         return underSavepoint(template -> template.query(sql, params, ROW_MAPPER));
     }

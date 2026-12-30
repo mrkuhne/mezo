@@ -83,6 +83,11 @@ public record MemoryKeywordQuery(String text, String tsQuery, boolean keywordMod
                 .toList();
     }
 
+    /** {@link #pruneTsQuery} matching the words' beginnings too („futas” finds „futasrol”); not empty when that is not. */
+    public String prefixTsQuery() {
+        return pruneTsQuery.isEmpty() ? "" : pruneTsQuery.replace(" | ", ":* | ") + ":*";
+    }
+
     /** The tsquery constructor for {@code :tsQuery}: OR-ed keywords need {@code to_tsquery}; a
      *  plain query keeps the forgiving {@code websearch_to_tsquery} it always had. */
     public String tsQuerySql() {

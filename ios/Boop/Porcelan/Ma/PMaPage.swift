@@ -284,16 +284,21 @@ struct PMaPage: View {
 
     // MARK: - The three readings
 
-    /// Terhelés · Regeneráció · Alvás: three equal tiles in a row, rows under each other at the largest sizes.
+    /// Terhelés · Regeneráció · Alvás: three bare rings on one card, rows under each other at the largest sizes.
     private var readings: some View {
         let rings = dailyScores(brief)
-        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PC.gap)) : AnyLayout(HStackLayout(spacing: 10))
-        return layout {
+        let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        let row = layout {
             ForEach(ScoreKind.allCases) { kind in
                 if let ring = rings.first(where: { $0.kind == kind }) { scoreTile(ring) }
             }
         }
         .fixedSize(horizontal: false, vertical: true)
+        .padding(.vertical, 8)
+        // one card, the three rings bare on it: raised on the live day (each opens its page), pressed-in on a past one
+        return Group {
+            if pastDay == nil { PCTile(padding: 0) { row } } else { PCWell(padding: 0, radius: PC.tileRadius) { row } }
+        }
     }
 
     private func scoreTile(_ ring: ScoreRing) -> some View {
@@ -325,12 +330,12 @@ struct PMaPage: View {
     /// A reading is raised (it opens its page) on the live day, and pressed-in (only to read) on a past day.
     @ViewBuilder private func scoreButton<L: View>(_ ring: ScoreRing, @ViewBuilder label: () -> L) -> some View {
         if pastDay != nil {
-            label().background { PCPressed(radius: PC.tileRadius) }
+            label()
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(ring.accessibility)
         } else {
             Button { onScore(ring.kind) } label: {
-                label().background { PCRaised() }.contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
+                label().contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .buttonStyle(PCPress())
             .vkZoomSource(ShellPage.score(ring.kind), radius: PC.tileRadius)
@@ -372,7 +377,7 @@ struct PMaPage: View {
                     default: rutinLaunch = rutin?.startLaunch()
                     }
                 }
-                .vkZoomSource("rutin-card")
+                .vkZoomSource("rutin-card", radius: PC.tileRadius)
             }
         case .problem:
             if let note = problemNote { problemBanner(note) }
@@ -383,16 +388,16 @@ struct PMaPage: View {
             PMaEmlekeztetokCard(now: BoopClock.now()) { RitmusRouter.shared.openReminders() }
         case .tanulas:
             if let aHeted, aHeted.cardOpen {
-                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted)
+                PMaHetedCard(store: aHeted, onOpen: onHeted).vkZoomSource(ShellPage.aHeted, radius: PC.tileRadius)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             } else if let card = testadatok?.card {
                 PMaTanulasCard(card: card, onOpen: onHeti, onDismiss: { Task { await testadatok?.dismissCard() } })
-                    .vkZoomSource(ShellPage.testadatok(.het))
+                    .vkZoomSource(ShellPage.testadatok(.het), radius: PC.tileRadius)
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96)))
             }
         case .rutinScene:
             if let o = evadStore?.overview {
-                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene")
+                PMaRutinScene(overview: o) { rutinZoom = "rutin-scene"; rutinPage = true }.vkZoomSource("rutin-scene", radius: PC.tileRadius)
             }
         case .timeline:
             // the whole day stays on the page, in clock order (owner, 2026-12-27)
@@ -484,7 +489,7 @@ struct PMaPage: View {
         let habits = pastDay == nil && (sections.contains(.szokasok) || (unread && SzokasokFeature.enabled)) ? szokasok : nil
         let list: [Door] = (pastDay == nil && (brief != nil || unread) ? [.egeszseg] : []) + (habits == nil ? [] : [.szokasok])
         if !list.isEmpty {
-            VStack(spacing: PC.gap) {
+            VStack(spacing: PC.groupGap) {
                 ForEach(list, id: \.self) { door($0) }
                 if let habits { PMaLancaidLine(store: habits) }
             }

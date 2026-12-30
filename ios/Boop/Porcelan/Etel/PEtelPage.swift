@@ -200,7 +200,7 @@ struct PEtelPage: View {
 
     /// One macro as a small pressed-in pastel: icon + name, grams of its goal, a bar (owner, 2026-12-17: no g / % switch).
     private func macroTile(_ name: String, _ macro: DayMacro, _ v: Double, _ goal: Double, _ hue: PCHue) -> some View {
-        PCWell(padding: 12, radius: 22, tint: hue) {
+        PCWell(padding: 12, radius: PC.tileRadius, tint: hue) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 5) {
                     PEtelMacroIcon(macro: macro, size: 18)

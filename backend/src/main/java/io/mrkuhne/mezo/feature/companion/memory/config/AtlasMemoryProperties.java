@@ -77,16 +77,19 @@ public record AtlasMemoryProperties(
         /** 4.1 — the request's budgets (read only with context-budget). */
         @DefaultValue ContextLimits contextLimits,
         /** 5.2b — a memory is written straight to {@code memory_item} + {@code memory_vector}; the legacy table
-         *  {@code memory_embedding} gets no new row. Last component on purpose: see the second constructor. */
-        boolean singleStore) {
+         *  {@code memory_embedding} gets no new row. Near the end on purpose: see the second constructor. */
+        boolean singleStore,
+        /** mezo-r36n9.485.50 — the word search scores a bounded number of memories (those sharing the most words) and looks
+         *  for similar words over every memory only when none is found; only that rare case still grows with the memory. */
+        boolean boundedWordSearch) {
 
     @ConstructorBinding
     public AtlasMemoryProperties {
     }
 
     /**
-     * The shape before {@code single-store} (5.2b), with the switch off: every caller written before it keeps
-     * compiling and keeps meaning what it meant. Goes with the switch in 5.2c.
+     * The shape before {@code single-store} (5.2b) and {@code bounded-word-search}, with both off: every caller written
+     * before them keeps compiling and keeps meaning what it meant. Goes with the switch in 5.2c.
      */
     public AtlasMemoryProperties(
             boolean currentRule, boolean supersedeOnCorrection, boolean forgetV2, boolean trustFence,
@@ -101,7 +104,7 @@ public record AtlasMemoryProperties(
                 structuredExtraction, decisionEngine, durableJobs, autoLearn, explicitRemember, userModel,
                 backgroundSynthesis, changeHistory, contextBudget, queryIntent, sensitivityGate, fastRecall,
                 forgetVetoSimilarity, decisionSameSimilarity, decisionAmbiguousSimilarity, vetoNearSimilarity,
-                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false);
+                vetoConflictGuard, userModelBudget, synthesisBudget, historyBudget, contextLimits, false, false);
     }
 
     /**

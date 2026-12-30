@@ -11,8 +11,8 @@
 | Current phase | **5 — Éles működés: running.** Plan approved 2026-12-25 („Igen, mehet”, decision #325). 5.1 (memory health check) merged and switched on 2026-12-27; 5.2a (one read path, the legacy recall removed) merged 2026-12-27; 5.2b (one write path, `single-store`) merged and switched on 2026-12-27; 5.3 (clean-up, no switch) merged 2026-12-28. Phase 4 closed (its four switches and four thresholds on since 2026-12-25, decision #322; 4.3 deferred) |
 | Next slice | **5.2c + close-out** (`.485.41`): only after `single-store` has been on for 14 days and 30 real recalls with zero fallbacks and zero legacy writes (`select max(created_at) from memory_embedding`). The switch-on was 2026-12-27, so the 14 days end on 2027-01-10 at the earliest. First thing in the next session: `kubectl exec … psql -c "select checked_at, status from memory_health_check order by checked_at desc limit 5"` and the open `memory-health` issues, and `gh run list --workflow memory-watch.yml --event schedule --limit 3` (the outside watcher must have scheduled runs by then) |
 | Phase plan | [`2026-12-25-atlas-phase-5.md`](../superpowers/plans/2026-12-25-atlas-phase-5.md) (approved 2026-12-25; phase 4: [`2026-12-23-atlas-phase-4.md`](../superpowers/plans/2026-12-23-atlas-phase-4.md), phase 3: [`2026-12-19-atlas-phase-3.md`](../superpowers/plans/2026-12-19-atlas-phase-3.md), phase 2: [`2026-12-17-atlas-phase-2.md`](../superpowers/plans/2026-12-17-atlas-phase-2.md), phase 1: [`2026-12-14-atlas-phase-1.md`](../superpowers/plans/2026-12-14-atlas-phase-1.md)) |
-| Waits on the owner | Nothing now. Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
-| Switches in production | 19 Atlas switches (`mezo.companion.atlas.*`): **all 19 on**, `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
+| Waits on the owner | **Switching on `bounded-word-search`** (`.485.50`, merged off 2026-12-30). Later, with fresh numbers and a backup: dropping `memory_embedding` (5.2c). Allergy and injury stay on the 4.2 rule unless he asks for every answer |
+| Switches in production | 20 Atlas switches (`mezo.companion.atlas.*`): **19 on**, `bounded-word-search` off (merged 2026-12-30, waits for the owner), `single-store` since 2026-12-27 („Kapcsold be”, decision #330); env `MEZO_ATLAS_*` in `k8s/backend/deployment.yaml`. Phase 1 (six) since 2026-12-17 („Igen, mind a hatot”), phase 2 (five) since 2026-12-19 („Igen, mind az ötöt”), phase 3 (`user-model`, `background-synthesis`, `change-history`) since 2026-12-23 („Gomb, majd bekapcsolás”, „Jó, mehet élesbe”), phase 4 (`context-budget`, `query-intent`, `sensitivity-gate`, `fast-recall`) since 2026-12-25 („Kapcsold be”). Thresholds in production: forget veto 0.86, near 0.55, conflict guard on, decision band from 0.55 Plus, outside the `atlas.*` block, **`mezo.companion.memory-health.enabled` on since 2026-12-27** (`MEZO_ATLAS_MEMORY_HEALTH`, permission list item 2 of the phase-5 plan): it only watches |
 
 ## Baseline (2026-12-14, before any change — counts from prod, read-only)
 
@@ -1240,3 +1240,31 @@ Owner on the phase-3 switch-on: „Gomb, majd bekapcsolás” — the button fir
   loaded machine, the failures a refused login in one class. All five classes and every class the review fixes touch
   green when repeated on the final code; every eval row holds its baseline.
 - **Eltérések a tervtől:** outside the phase plan's list of fixes; asked and approved separately.
+
+### 2026-12-30 · the word search gets a bounded cost, off · (mezo-r36n9.485.50)
+
+- **Why now:** the issue's trigger fired. Two chat questions on 2026-12-29 (12:28 and 12:29 UTC) lost the word search at
+  200 ms, the first chat timeouts since the budget split. 5.2c still waits for its soak (2027-01-10 at the earliest).
+- **Cause:** `<%` over every memory takes 52–175 ms per question, and each match pays about half a millisecond for its
+  similar-word score.
+- **What changed:** switch `mezo.companion.atlas.bounded-word-search` (`MEZO_ATLAS_BOUNDED_WORD_SEARCH`, off). The 60 visible
+  memories sharing the most words are found through the index and only they are scored; the old search runs when that finds
+  nothing. Details: `companion.md` §„The word search's bound”.
+- **Numbers (production, read-only, 53 stored chat questions, shipped SQL):** p50 123 → 28 ms, p95 220 → 68 ms, max 299 →
+  113 ms; at twice the memories p95 95 ms (goal: under 100). First five hits equal in 53 of 53, first twenty in 50 (6
+  memories missing in all). Eval row `bounded-word-search` equals `phase-4` in every metric; 20 rows now.
+- **Review (fresh context):** nothing Critical, 2 Important, 3 minor. Fixed: the score was computed twice per row (`offset 0`),
+  a test that could not fail for the bug it names, a candidate limit above the bound, wording. Kept: when nothing shares a
+  word the old, growing cost remains.
+- **Trap:** a first version matched whole words only and lost inflected forms („futás” → „futásról”); the equality test
+  caught it. Any change to the word search needs an inflected word in its test.
+- **`.485.49` evidence so far:** the nights of 12-29 and 12-30 had no lexical TIMEOUT in the background (170–398 ms). The third
+  night and a prediction or memoir run are still missing, so it stays open.
+- **Soak of 5.2c:** 0 fallbacks in the hourly checks since 2026-12-27, last `memory_embedding` write 2026-12-26 01:20 UTC.
+- **Tests:** full suite (six forks) 12 304 tests, 0 failures, 6 errors, 3 skipped, in four classes, all of them a dropped
+  test-database connection on the loaded machine; it ran before the review fixes. Afterwards, on the final code and rebased
+  on main: those four classes, every bounded-search test, the `single-store` and `bounded-word-search` eval rows,
+  `ArchitectureTest` and the tests of the changes that came in from main, all green.
+- **Eltérések a tervtől:** outside the phase plan; the bound is 60, not the 80 first built (80 missed the goal at twice the
+  memories). Split off: `.485.51` (the feed's own memory search still counts as chat).
+- **Switch:** off in production. Rollback after a switch-on: env back to false, no data to undo.

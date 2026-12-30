@@ -87,37 +87,27 @@ struct PMaAtlasCard: View {
     private var messageChip: some View {
         HStack(spacing: 6) {
             PCSymbol("bubble.left.and.text.bubble.right.fill").font(.system(size: 20))
-            Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PCFont.bodyStrong).foregroundStyle(isNew ? PCHue.recovery.text : PC.ink)
-                .lineLimit(1).fixedSize()
-            PCSymbol("chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(isNew ? PCHue.recovery.text : PC.ink2)
+            Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PMaTiszta.name).lineLimit(1).fixedSize()
+            Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
         }
-        .padding(.leading, 10).padding(.trailing, 12).padding(.vertical, 5)
-        .frame(minHeight: 36)
-        .background(Capsule().fill(PCGlass.chip))
-        .overlay(Capsule().strokeBorder(isNew ? PCHue.recovery.text.opacity(0.6) : PC.hairline, lineWidth: 1))
+        .foregroundStyle(PCHue.recovery.text)
         .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 
-    /// What comes next today, with the one filled button of the page (owner, 2026-12-27).
+    /// What comes next today: the card's one quiet button carries the thing and its time (owner, 2026-12-27: it stays out).
     @ViewBuilder private func nextRow(_ e: TimelineEntry) -> some View {
-        let big = typeSize.isAccessibilitySize
-        let layout = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 12))
-        PCRule(inset: PC.tilePadding)
-        layout {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Következik").font(PCFont.body).foregroundStyle(PC.ink2)
-                Text("\(Text(e.title).font(PCFont.tile).foregroundStyle(PC.ink))  \(Text(e.time).font(PCFont.number(18, .semibold, relativeTo: .headline)).foregroundStyle(PC.ink2))")
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Következik: \(e.title), \(e.time)")
+        Group {
             if let nextAction {
-                // the glyph stays inside its disc at the largest text sizes
-                PCRoundButton(nextAction.symbol, label: nextAction.label, filled: true, size: 52) { onNext(nextAction) }
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                PMaQuietButton(title: "Következik: \(e.title)", value: e.time, chevron: true) { onNext(nextAction) }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Következik: \(e.title), \(e.time)")
+                    .accessibilityHint(nextAction.label)
+                    .accessibilityAddTraits(.isButton)
+            } else {
+                Text("Következik: \(e.title), \(e.time)").font(PCFont.body).foregroundStyle(PC.ink2)
+                    .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, PC.tilePadding).padding(.vertical, 12)
+        .padding(.horizontal, PMaTiszta.padding).padding(.top, 4).padding(.bottom, PMaTiszta.padding)
     }
 }

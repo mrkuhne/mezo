@@ -732,3 +732,23 @@ ratchet (no metric worse), so equality was read from the run's own `report.json`
 `legacyRows` is new in every row's report and is asserted in the suite itself: rows with two stores, none with
 `single-store`. So each row also proves which write path it ran, and a row that silently fell back to the other path
 fails. 19 baseline rows now.
+
+## Switch set `bounded-word-search` (`mezo-r36n9.485.50`, 2026-12-30)
+
+`single-store` (production) plus `mezo.companion.atlas.bounded-word-search`. The claim is equality with `phase-4`, and the
+suite asserts it (`mustEqualRow`): 0 metrics differ. 20 baseline rows now.
+
+**Production, read-only, no text read** (2026-12-30; the 53 stored chat questions of at most 200 characters, asked again
+over today's 329 active memories; the shipped SQL, visibility check included, `fast-recall` on):
+
+| Word search, ms | p50 | p95 | max |
+|---|---|---|---|
+| Today | 123 | 220 | 299 |
+| Bounded, 60 scored | **28** | **68** | **113** |
+| Bounded, twice the memories (each row doubled in the query, so without the indexes) | 40 | 95 | 101 |
+| Bounded, 80 scored | 23 | 85 | 130 |
+| Bounded, 80 scored, twice the memories | 50 | 107 | 193 |
+
+Same first five hits in the same order: 53 of 53. Same first twenty: 50 of 53, 6 memories missing in all (with 80 scored:
+51 and 2). 60 was chosen because it stays under 100 ms at twice the memories and equals the chat's candidate limit.
+Rows the `<%` filter added beyond the exact words over the memories of their own day: 0.

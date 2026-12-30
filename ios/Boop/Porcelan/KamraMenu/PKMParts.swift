@@ -65,7 +65,7 @@ struct PKMBones: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(14)
-                .pcCard(padding: 14) { PCRaised(radius: 24) }
+                .pcCard(padding: 14) { PCRaised(radius: PC.tileRadius) }
             }
         }
         .accessibilityElement(children: .ignore)

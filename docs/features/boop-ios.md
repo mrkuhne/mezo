@@ -2,7 +2,7 @@
 title: Boop — native iOS app
 type: feature-domain
 status: in-progress
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [ios, sport-porcelan, a-heted, kaja, vk-dial-ring, terheles, daily-load, etel-ma, meal-detail, glucose-response, level, l1-l2-level, evad, b6-evad, season, penz, l5-penz, blokk-epito, heti-atnezes, kezdolap, area-kit, l0, elo-fal, l0b, b4-etel, food, barcode, meal-photos, sensitivities, b3-napi-ritmus, offline-first, outbox, dayclose, b1-adatalap, health-samples, apns, swiftui, boop, napkelte, lagy, auth, onboarding, healthkit, eventkit, wearable, morning-brief, energy-curve, voice]
 key_files:
   - ios/Boop
@@ -17,6 +17,8 @@ related: [season, penz, mail, fuel, pantry, recipe, dayclose, intention, journal
 ---
 
 # Boop — native iOS app — Feature Documentation
+
+> **2026-12-30 — One calm line for every card on Ma (`mezo-r36n9.584`, decision #341).** The door cards (Rutin, Egészség, Szokások, Szakértők, Emlékeztetők, the week review, the unfinished „láncaid” run) share `PMaHead` (`ios/Boop/Porcelan/Ma/PMaTiszta.swift`): the clay icon small and bare, centred on the two lines beside it (its disc went the same day, `mezo-r36n9.584`), the name, one short coloured state, a chevron; `PMaDoorTile` puts one ring and one line under it and `PMaQuietButton` closes the card. The three scores stand on one card, *A nap menete* lost its rail (also on the score detail pages, which share it). `PC.tileRadius` went from 28 to 20 and `PC.wellRadius` from 20 to 15, so every card of the app is a little less round (cards that carried their own 22–28 read `PC.tileRadius` now; buttons and input fields stay capsules); `vkZoomSource(_:radius:)` on Ma passes the card's own corner. Looks only: stores, routes and server calls did not change.
 
 > **2026-12-28 — a memory note says when his tap did not go through (`mezo-r36n9.485.26`, Atlas 5.3).** „Igen”, „Ne” or „Visszavonom” on a „Megjegyezném” / „Megjegyeztem” note (`PChatTurnMemory`) used to put the note back silently when the request failed. `ChatStore2.turnMemoryProblems` now holds the reason by answer id (`TurnMemoryProblem`: offline or failed); one line under the note says it and VoiceOver announces it; the next tap clears it. Test: `ChatStore2Tests.testTurnMemory_failedUndo_bringsTheNoteBackAndSaysWhy`; to see it: `-preview shell -previewLayer chat -previewOpen chatLearnFail`.
 
@@ -2274,22 +2276,22 @@ Ma (`ios/Boop/Porcelan/Ma/PMaPage.swift`) reads top to bottom; what a section sh
 by `maSections`, the order is the page's own.
 
 - **Lead card** (`PMaAtlasCard.swift`): Atlas's headline and one sentence, or his newest message of the day with the
-  „Új üzenet” / „Atlas üzenete” pill (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
+  „Új üzenet” / „Atlas üzenete” line (§ *Atlas's messages of the day*); the whole card opens the message sheet; and, today only, a **„Következik” row**: the day's next planned thing
   from `maNextEntry(dayTimeline(brief), now:)` (`PMaNext.swift`: the first planned entry at or after now, else the last
-  overdue one that is not the bedtime) with the page's one filled button. `PMaNextAction` maps the entry to its door:
+  overdue one that is not the bedtime), drawn as one quiet button (`PMaQuietButton`). `PMaNextAction` maps the entry to its door:
   workout or sport → the Edzés tab, meal → the Étel page, check-in → `RitmusRouter.open(.checkin)`, evening check-in
   or bedtime with the day not closed → `.este`; a bedtime after the close has no button. Without a brief the lead is
   the skeleton, the problem line with „Újra”, or the empty tile.
-- **Readings**: the three dials (Terhelés, Regeneráció, Alvás), each opening its score page.
-- **First steps / weekly cards** (`PMaFirstSteps.swift`, `PMaWeekCards.swift`) when they apply; the weekly card's round
-  mark is quiet, the lead's button is the only filled one.
-- **Doors** (`PMaBParts.swift`), roomy full-width cards on one skeleton (`PMaDoorTile`: clay icon, an optional ring
-  beside it, name, one line): **Egészség** (`PMaEgeszsegTile`: ring `normal/checked` from `maHealthSummary`, the line
+- **Readings**: the three dials (Terhelés, Regeneráció, Alvás) on one card, each opening its score page.
+- **First steps / weekly cards** (`PMaFirstSteps.swift`, `PMaWeekCards.swift`) when they apply; a weekly card is
+  the shared head with a quiet x to dismiss it.
+- **Doors** (`PMaBParts.swift`), roomy full-width cards on one skeleton (`PMaDoorTile`: the shared
+  head `PMaHead` with the small clay icon, the name and a coloured state; under it an optional ring and one line): **Egészség** (`PMaEgeszsegTile`: ring `normal/checked` from `maHealthSummary`, the line
   names the off values or says none is; loading / unavailable / no measurement / learning states with the shared
   waiting line; opens the Test tab) and the **habits card** (`PMaSzokasokTile`): the streak card of the chain
   `HabitChains.active` picks for the time of day (morning until `HabitStore.eveningLead`, then evening): ring
-  `done/total`, flame with the days in a row, the week's beads, and a „Most jön” row with a quiet tick (a habit he
-  ticks) or plus (a recorded one); the other chain is in the Szokások room. **No Étel and no Mozgás tile**: both have
+  `done/total`, flame with the days in a row, the week's beads, and a quiet „Most jön” button with a round (a habit he
+  ticks) or a plus (a recorded one); with nothing to tap the state says „Mostanra kész” or „Később dől el” and VoiceOver says why; the other chain is in the Szokások room. **No Étel and no Mozgás tile**: both have
   their own tabs (owner, 2026-12-27).
 - **Reminders card** (`PMaEmlekeztetokCard`, only when something rings today), **Rutin**, **Szakértők**.
 - **„A nap menete”** (`PMaTimeline` in `PMaParts.swift`): the whole day inline at the bottom. A planned check-in shows
@@ -2304,7 +2306,7 @@ by `maSections`, the order is the page's own.
 ### Porcelán Ma: Atlas's messages of the day (`mezo-r36n9.574`, decision #340, 2026-12-28)
 
 - **What it is:** three messages the server writes (morning, midday, evening; [`proactive.md`](proactive.md) top entry). The
-  newest one of the day leads Ma: its title, its one sentence (`lead`, missing → the title alone) and a pill with the
+  newest one of the day leads Ma: its title, its one sentence (`lead`, missing → the title alone) and a coloured line with the
   speech bubble, **„Új üzenet”** until it is opened, then **„Atlas üzenete”**. No message yet → the card shows the brief as before.
   A message leads even when the brief is loading or could not be read. The Atlas mark is not on the card (owner).
 - **Sheet** (`PMaUzenet.swift`, `PMaUzenetSheet`): the day changer on top (back to every earlier day with a message), the

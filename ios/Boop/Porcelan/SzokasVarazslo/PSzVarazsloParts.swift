@@ -81,9 +81,9 @@ struct PSzChainTile: View {
                 Text(full ? "tele, egy pihen" : "van hely").font(PCFont.footnote).foregroundStyle(full ? PC.worseText : PC.ink2)
             }
             .padding(.vertical, 18).padding(.horizontal, 10).frame(maxWidth: .infinity)
-            .background { if picked { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
+            .background { if picked { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
             .overlay(alignment: .topTrailing) { if picked { PSzPickedMark().padding(10) } }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             .opacity(locked && !picked ? 0.45 : 1)
         }
         .buttonStyle(PCPress(tick: false))
@@ -325,8 +325,8 @@ struct PSzVowRow: View {
                 Spacer(minLength: 0)
             }
             .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-            .background { if vowed { PCPressed(radius: 24) } else { PCRaised(radius: 24) } }
-            .contentShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+            .background { if vowed { PCPressed(radius: PC.tileRadius) } else { PCRaised(radius: PC.tileRadius) } }
+            .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
         }
         .buttonStyle(PCPress(tick: false))
         .sensoryFeedback(.success, trigger: vowed) { _, on in on }

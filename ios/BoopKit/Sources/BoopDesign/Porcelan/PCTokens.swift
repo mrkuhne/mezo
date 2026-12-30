@@ -83,8 +83,8 @@ public enum PC {
     public static let grooveInWell = Color.white.opacity(0.11)
 
     // shape and spacing (4-pt grid)
-    public static let tileRadius: CGFloat = 28
-    public static let wellRadius: CGFloat = 20
+    public static let tileRadius: CGFloat = 20
+    public static let wellRadius: CGFloat = 15
     public static let smallRadius: CGFloat = 14
     public static let margin: CGFloat = 20
     public static let groupGap: CGFloat = 28

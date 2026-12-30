@@ -44,4 +44,10 @@ class MemoryKeywordQueryTest {
         assertThat(MemoryKeywordQuery.of("  ").text()).isEmpty();
         assertThat(MemoryKeywordQuery.of("... !!! ??? , ; : -- ...  ,,, ''' ").text()).isEmpty();
     }
+
+    @Test
+    void testPrefixTsQuery_shouldMatchTheBeginningOfEveryKeyword() {
+        assertThat(MemoryKeywordQuery.of("Mikor volt futás és kerámia?").prefixTsQuery()).isEqualTo("futas:* | keramia:*");
+        assertThat(MemoryKeywordQuery.of("hogy van").prefixTsQuery()).isEmpty();
+    }
 }

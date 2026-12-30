@@ -8,6 +8,8 @@ import BoopDesign
 /// The round tick of today's row: a raised disc he taps, filled in the reminder's hue once done.
 struct PEmlTick: View {
     let row: TodayRow
+    /// Ma's card: a thin open ring instead of the raised disc.
+    var quiet = false
     let action: () -> Void
     var body: some View {
         let hue = PEml.hue(row.reminder)
@@ -15,12 +17,14 @@ struct PEmlTick: View {
             ZStack {
                 if row.done {
                     Circle().fill(hue.strong)
-                    Image(systemName: "checkmark").font(.system(size: 16, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: "checkmark").font(.system(size: quiet ? 13 : 16, weight: .bold)).foregroundStyle(.white)
+                } else if quiet {
+                    Circle().strokeBorder(.white.opacity(0.34), lineWidth: 1.5)
                 } else {
                     PCRaised(radius: 20)
                 }
             }
-            .frame(width: 40, height: 40)
+            .frame(width: quiet ? 28 : 40, height: quiet ? 28 : 40)
             .frame(width: 44, height: 44)
             .contentShape(Circle())
         }
@@ -68,13 +72,15 @@ struct PEmlTodayRow: View {
     let onTick: () -> Void
     let onOpen: () -> Void
     var openHint = "Megnyitja az emlékeztetőt"
+    /// Ma's card: the thin ring, no strength icon (it is spoken, and shown on the page the row opens).
+    var quiet = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let r = row.reminder
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
-                PEmlTick(row: row, action: onTick)
+                PEmlTick(row: row, quiet: quiet, action: onTick)
                 Button(action: onOpen) {
                     HStack(spacing: 10) {
                         if typeSize.isAccessibilitySize {
@@ -84,7 +90,7 @@ struct PEmlTodayRow: View {
                             name(r)
                         }
                         Spacer(minLength: 4)
-                        PEmlStrengthMark(reminder: r).opacity(row.done ? 0.5 : 1)
+                        if !quiet { PEmlStrengthMark(reminder: r).opacity(row.done ? 0.5 : 1) }
                     }
                     // its own height whatever it is offered: a `minHeight` frame alone gives way under a tall
                     // neighbour (the arm line at the largest text) and the words run over it

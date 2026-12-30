@@ -307,7 +307,7 @@ extension WorkoutPlayer {
             Spacer(minLength: 0)
         }
         .padding(13)
-        .pkWell(radius: 22)
+        .pkWell(radius: PC.tileRadius)
         .accessibilityElement(children: .combine)
         .frameProbe("player.next")
     }
@@ -417,8 +417,8 @@ extension WorkoutPlayer {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .padding(13)
-                .background { PCRaised(radius: 22) }
-                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                .background { PCRaised(radius: PC.tileRadius) }
+                .contentShape(RoundedRectangle(cornerRadius: PC.tileRadius, style: .continuous))
             }
             .buttonStyle(PCPress())
             .frameProbe("player.debrief.note")

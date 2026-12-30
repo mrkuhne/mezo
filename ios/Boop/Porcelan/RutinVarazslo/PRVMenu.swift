@@ -21,7 +21,7 @@ struct PRVMenu: View {
                 PRVUnreached(title: "A receptjeidet most nem érem el",
                              line: PRVLines.unreachedRecipes) { Task { await d.loadFood() } }
             } else if d.recipesLoading {
-                VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: 24) } }
+                VStack(spacing: 10) { ForEach(0..<3, id: \.self) { _ in PCBone(height: 112, radius: PC.tileRadius) } }
                     .accessibilityElement(children: .ignore).accessibilityLabel("Töltöm a receptjeidet")
             } else if d.pickedRecipes.isEmpty {
                 Text(d.recipes.isEmpty ? "Még nincs recepted, ezért nincs mit megmutatnom. A receptek lépésénél írok neked párat, ha kéred."
@@ -111,7 +111,7 @@ struct PRVMenu: View {
                 PRVRecipeValues(s: s)
             }
             .padding(14)
-            .background { PCRaised(radius: 24) }
+            .background { PCRaised(radius: PC.tileRadius) }
         } else {
             HStack(spacing: 12) {
                 PCGlyphSeat("fork.knife", size: 42)
@@ -122,7 +122,7 @@ struct PRVMenu: View {
                 Spacer(minLength: 0)
             }
             .padding(14)
-            .background { PCPressed(radius: 24) }
+            .background { PCPressed(radius: PC.tileRadius) }
             .accessibilityElement(children: .combine)
         }
     }
