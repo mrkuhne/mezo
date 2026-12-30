@@ -61,8 +61,8 @@ struct PMaQuietButton: View {
 }
 
 /// The head of every card (owner, 2026-12-30, after the Oura cards: „kisebb ikonok, a címszóval egy sorban, a címszó
-/// alatt pedig színnel jelölve van a rövid kis status jelző"): a small icon on a faint disc, the name, under it the
-/// short state in the card's colour. The state is the only coloured text of the card.
+/// alatt pedig színnel jelölve van a rövid kis status jelző"): a small clay icon, the name, under it the short
+/// state in the card's colour. The icon stands bare in a 42 pt seat, centred on the two lines („a körvonal nem kell az ikonok köré"). The state is the only coloured text of the card.
 struct PMaHead: View {
     enum End { case chevron, none }
     let icon: String
@@ -75,7 +75,8 @@ struct PMaHead: View {
 
     private var seat: some View {
         PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
-            .frame(width: 42, height: 42).background(Circle().fill(.white.opacity(0.08)))
+            // at the largest sizes the icon stands over the words: it starts on their edge
+            .frame(width: typeSize.isAccessibilitySize ? 26 : 42, height: typeSize.isAccessibilitySize ? 26 : 42)
             .accessibilityHidden(true)
     }
     private var words: some View {
