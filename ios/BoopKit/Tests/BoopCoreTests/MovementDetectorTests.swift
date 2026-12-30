@@ -326,8 +326,18 @@ struct MovementStoreTests {
         health.fails = true
         let cut = Task { await store.refresh(ready) }
         cut.cancel()
-        await cut.value
+        _ = await cut.value
         #expect(store.movement != nil)
+    }
+
+    /// Locked meanwhile, Health answers nothing: that is not „nothing waits" (the notification would leave).
+    @Test func anUnreadableHealthOrServerIsNoAnswer() async {
+        walk()
+        let store = make()
+        #expect(await store.refresh(ready))
+        health.fails = true
+        #expect(await store.refresh(ready) == false)
+        #expect(await make(fails: true).refresh(ready) == false)
     }
 
     /// A day on the slopes opened in the evening: morning first, the next one right after each answer.

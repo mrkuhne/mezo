@@ -28,7 +28,7 @@ struct HealthBackgroundTests {
         let src = FakeObserverSource()
         let bg = HealthBackground(source: src)
         await bg.registerObservers { true }
-        #expect(src.kinds.count == 12)
+        #expect(src.kinds.count == 13)
         #expect(HealthObservedKind.sleep.immediate && !HealthObservedKind.steps.immediate)
     }
 

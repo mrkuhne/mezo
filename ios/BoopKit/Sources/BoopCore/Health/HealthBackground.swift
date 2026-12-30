@@ -3,11 +3,11 @@ import OSLog
 
 /// The Health types whose changes wake the app in the background (B1, mezo-r36n9.11).
 public enum HealthObservedKind: CaseIterable, Sendable {
-    case sleep, workouts, bodyMass, hrv, restingHeartRate, steps, respiratoryRate, oxygenSaturation,
+    case sleep, workouts, bodyMass, hrv, heartRate, restingHeartRate, steps, respiratoryRate, oxygenSaturation,
          wristTemperature, vo2max, mindful, stateOfMind
 
     /// Sleep, workouts and body mass ask for `.immediate` delivery (HealthKit grants it for them); the rest
-    /// (steps are capped at hourly by HealthKit anyway) are hourly — a night's HRV etc. arrive in bursts.
+    /// (the pulse for the movement question, `mezo-r36n9.587`; steps are capped at hourly by HealthKit anyway) are hourly — a night's HRV etc. arrive in bursts.
     public var immediate: Bool {
         switch self {
         case .sleep, .workouts, .bodyMass: true
@@ -141,6 +141,7 @@ public final class HealthKitObserverSource: HealthObserverSource, @unchecked Sen
         case .workouts: HKObjectType.workoutType()
         case .bodyMass: HKQuantityType(.bodyMass)
         case .hrv: HKQuantityType(.heartRateVariabilitySDNN)
+        case .heartRate: HKQuantityType(.heartRate)
         case .restingHeartRate: HKQuantityType(.restingHeartRate)
         case .steps: HKQuantityType(.stepCount)
         case .respiratoryRate: HKQuantityType(.respiratoryRate)

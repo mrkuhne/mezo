@@ -80,7 +80,7 @@ public enum MovementDetector {
         /// Nothing known in its time, and he has not answered it.
         func free(_ m: DetectedMovement) -> Bool {
             m.start >= earliest && !logged.contains { overlap($0, m.interval) > 0 }
-                && !answered.contains { overlap($0, m.interval) * 2 >= min($0.duration, m.interval.duration) }
+                && !answered.contains { same($0, m.interval) }
         }
         let walks = stretches(minutes, body: body, percent: percent)
             .filter { m in free(m) && !imported.contains { overlap($0.span, m.interval) > 0 } }
@@ -122,6 +122,9 @@ public enum MovementDetector {
         let end = b.endAt ?? start.addingTimeInterval(Double(b.minutes) * 60)
         return DateInterval(start: start, end: max(start, end))
     }
+
+    /// The same movement seen twice: a later reading or the ring's own workout shifts its ends.
+    static func same(_ a: DateInterval, _ b: DateInterval) -> Bool { overlap(a, b) * 2 >= min(a.duration, b.duration) }
 
     private static func overlap(_ a: DateInterval, _ b: DateInterval) -> TimeInterval {
         a.intersection(with: b)?.duration ?? 0

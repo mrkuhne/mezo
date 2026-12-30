@@ -92,6 +92,47 @@ struct VitalsTests {
         #expect(!r.series.contains(99))
     }
 
+    // MARK: a ring writes no resting pulse, only the night's (`mezo-r36n9.529`); the rule is the server's PulseBasis
+
+    /// 2026-12-07 at `hour` UTC, `back` days earlier.
+    static func time(_ back: Int, hour: Int) -> Date { Date(timeIntervalSince1970: 1_796_601_600 + Double(hour) * 3600 - Double(back) * 86_400) }
+
+    @MainActor static func pulse(resting: (Int) -> Double?, nights: [Int: Double]) async -> VitalReading? {
+        let reader = DayTotalsReader()
+        reader.rows = days(12, resting)
+        reader.nights = Dictionary(uniqueKeysWithValues: nights.map { (time($0.key, hour: 6), $0.value) })
+        var utc = Calendar(identifier: .gregorian); utc.timeZone = TimeZone(identifier: "UTC")!
+        let store = VitalsStore(reader: reader, calendar: utc, clock: { time(0, hour: 12) })
+        await store.load()
+        return store.readings[.restingHr]
+    }
+
+    @Test func aRingsNightPulseStandsInForTheRestingOne() async {
+        let r = await Self.pulse(resting: { _ in nil }, nights: [0: 51.6, 1: 50, 2: 53])
+        #expect(r?.today == 52)
+        #expect(r?.calibrating == .init(have: 2, need: 7))
+        #expect(r?.series.compactMap { $0 } == [53, 50, 52])
+        #expect(r?.name == "Éjszakai pulzus")
+    }
+
+    @Test func theTwoKindsAreNeverMixed() async {
+        // a watch until three days ago (day 8 of 12), then the ring
+        let ring = await Self.pulse(resting: { $0 < 9 ? 60 : nil }, nights: [0: 52, 1: 50])
+        #expect(ring?.today == 52)
+        #expect(ring?.series.compactMap { $0 } == [50, 52], "no resting day among the nights")
+        #expect(ring?.normal == nil)
+        // both today: the resting pulse, judged by resting days only
+        let watch = await Self.pulse(resting: { _ in 60 }, nights: [0: 50, 1: 50, 2: 50])
+        #expect(watch?.today == 60 && watch?.normal == 60...60)
+        #expect(watch?.name == "Nyugalmi pulzus")
+    }
+
+    @Test func aNightWithoutTheRingFallsBackToTheNightBefore() async {
+        let r = await Self.pulse(resting: { _ in nil }, nights: [1: 50, 2: 53])
+        #expect(r?.today == 50)
+        #expect(await Self.pulse(resting: { _ in nil }, nights: [4: 50])?.today == nil)
+    }
+
     @MainActor @Test func storeKeepsReadingsOnError() async {
         let reader = DayTotalsReader()
         reader.rows = Self.days(11) { _ in 55 }
@@ -114,14 +155,21 @@ struct VitalsTests {
 
 final class DayTotalsReader: HealthReader, @unchecked Sendable {
     var rows: [DayTotals] = []
+    /// Wake day → that night's pulse; each night is slept 23:00–06:00 UTC.
+    var nights: [Date: Double] = [:]
+    static func night(_ wake: Date) -> DateInterval { DateInterval(start: wake.addingTimeInterval(-7 * 3600), end: wake) }
     var fail = false
     struct Boom: Error {}
-    func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] { [] }
+    func sleepSamples(from: Date, to: Date) async throws -> [SleepSample] {
+        nights.keys.map { SleepSample(start: Self.night($0).start, end: $0, stage: .core, source: "Oura", bundle: "com.ouraring.oura", device: nil) }
+    }
     func sleepChanges(anchor: Data?, from: Date) async throws -> HealthChange<SleepSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func dayTotals(from: Date, to: Date, calendar: Calendar) async throws -> [DayTotals] { if fail { throw Boom() }; return rows }
     func workoutChanges(anchor: Data?, from: Date) async throws -> HealthChange<WorkoutSample> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func sampleChanges(_ metric: HealthMetric, anchor: Data?, from: Date) async throws -> HealthChange<HealthSampleValue> { HealthChange(added: [], deletedIds: [], anchor: Data()) }
     func heartRateBuckets(from: Date, to: Date) async throws -> [HeartRateBucket] { [] }
-    func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? { nil }
+    func heartRate(during intervals: [DateInterval]) async throws -> HeartRateStats? {
+        nights.first { intervals.contains(Self.night($0.key)) }.map { HeartRateStats(avg: $0.value, max: $0.value + 10) }
+    }
     func readSamples(_ metric: HealthMetric, from: Date, to: Date) async throws -> [HealthSampleValue] { [] }
 }

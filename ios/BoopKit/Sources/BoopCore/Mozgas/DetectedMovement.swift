@@ -59,6 +59,12 @@ public struct DetectedMovement: Equatable, Identifiable, Sendable {
         return "\(clock(start))–\(clock(end))"
     }
 
+    /// „ma 17:10 és 17:52", in a notification's sentence.
+    public func shownWhen(now: Date, calendar: Calendar = .current) -> String {
+        let clock = shownClock(calendar: calendar).split(separator: "–")
+        return "\(dayWord(now: now, calendar: calendar)?.lowercased() ?? dateWords(calendar)) \(clock[0]) és \(clock[1])"
+    }
+
     /// „ma 17 óra 10 és 17 óra 52 között", for VoiceOver.
     public func spokenWhen(now: Date, calendar: Calendar = .current) -> String {
         "\(dayWord(now: now, calendar: calendar)?.lowercased() ?? dateWords(calendar) + ",") \(Self.spoken(start, calendar)) és \(Self.spoken(end, calendar)) között"

@@ -43,6 +43,8 @@ struct TestState {
     struct Metric: Identifiable {
         let id: String
         let icon: String
+        /// What it is, without the window in the title.
+        var name: String? = nil
         let title: String
         let value: String?
         let unit: String
