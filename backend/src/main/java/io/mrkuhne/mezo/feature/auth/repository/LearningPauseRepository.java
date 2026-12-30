@@ -40,4 +40,8 @@ public interface LearningPauseRepository extends JpaRepository<LearningPauseEnti
     @Query(value = "select source_id from learning_pause_taint where source_kind = :kind and source_id in (:ids)",
             nativeQuery = true)
     java.util.Set<UUID> taintedAmong(String kind, java.util.Collection<UUID> ids);
+
+    /** The tainted ids among rows of any kind (ids are unique across the tables). */
+    @Query(value = "select source_id from learning_pause_taint where source_id in (:ids)", nativeQuery = true)
+    java.util.Set<UUID> taintedAmong(java.util.Collection<UUID> ids);
 }

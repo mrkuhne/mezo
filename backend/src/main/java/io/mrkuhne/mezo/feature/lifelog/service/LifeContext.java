@@ -1,0 +1,165 @@
+package io.mrkuhne.mezo.feature.lifelog.service;
+
+import io.mrkuhne.mezo.feature.lifelog.context.ContextProfile;
+import io.mrkuhne.mezo.feature.lifelog.context.RenderedContext;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactStatus;
+import io.mrkuhne.mezo.feature.lifelog.fact.FactType;
+import io.mrkuhne.mezo.feature.lifelog.fact.LifeFact;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingFact;
+import io.mrkuhne.mezo.feature.lifelog.fact.StandingType;
+import io.mrkuhne.mezo.feature.lifelog.port.FactReader;
+import io.mrkuhne.mezo.feature.lifelog.port.LearningPausePort;
+import io.mrkuhne.mezo.feature.lifelog.port.StandingReader;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
+/**
+ * The one place an AI feature gets the owner's life from (mezo-r36n9.585, spec §5.2). It asks every reader the
+ * feature's profile does not leave out, so nobody has to remember a new kind of data; it hides what a learning pause
+ * hides; and it signs the facts, which is how a written text learns that it went old.
+ *
+ * <p>One source that fails is said in the text and the rest is still read. Call it outside a transaction: a failed
+ * query would undo the caller's own work too.
+ */
+@Slf4j
+@Service
+public class LifeContext {
+
+    private static final Comparator<LifeFact> ORDER = Comparator.comparing(LifeFact::day)
+        .thenComparing(LifeFact::at, Comparator.nullsLast(Comparator.naturalOrder()))
+        .thenComparing(LifeFact::type).thenComparing(LifeFact::headline)
+        .thenComparing(LifeFact::sourceId, Comparator.nullsLast(Comparator.naturalOrder()));
+
+    private final Map<FactType, FactReader> factReaders;
+    private final Map<StandingType, StandingReader> standingReaders;
+    private final LearningPausePort learningPause;
+
+    public LifeContext(List<FactReader> factReaders, List<StandingReader> standingReaders,
+                       LearningPausePort learningPause) {
+        this.factReaders = byType(factReaders, FactReader::type);
+        this.standingReaders = byType(standingReaders, StandingReader::type);
+        this.learningPause = learningPause;
+    }
+
+    /** Everything the feature reads about the owner, as of {@code anchorDay}. */
+    public RenderedContext assemble(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        Facts read = readFacts(user, profile, anchorDay, profile::shows);
+        List<String> unavailable = new ArrayList<>(read.unavailable());
+        List<String> standing = readStanding(user, profile, anchorDay, unavailable);
+        ContextRenderer.Result result = new ContextRenderer(profile, anchorDay, standing, read.shown(), unavailable,
+            emptyDays(profile, anchorDay, read)).render();
+        List<String> omitted = new ArrayList<>(result.omitted());
+        unavailable.forEach(label -> omitted.add(label + ": nem elérhető"));
+        if (!omitted.isEmpty()) {
+            log.info("Context {} for {} left out {} item(s): {}", profile.name(), anchorDay, omitted.size(), omitted);
+        }
+        String fingerprint = unavailable.isEmpty()
+            ? FactFingerprint.of(read.shown().stream().filter(f -> profile.watches(f.type())).toList()) : null;
+        return new RenderedContext(result.text(), fingerprint, result.included(), List.copyOf(omitted));
+    }
+
+    /** What {@link #assemble} would sign, read cheaply: only the watched kinds. Null when one could not be read. */
+    public String fingerprint(UUID user, ContextProfile profile, LocalDate anchorDay) {
+        Facts read = readFacts(user, profile, anchorDay, profile::watches);
+        return read.unavailable().isEmpty() ? FactFingerprint.of(read.shown()) : null;
+    }
+
+    private Facts readFacts(UUID user, ContextProfile profile, LocalDate anchorDay, Predicate<FactType> wanted) {
+        if (profile.firstDay().isEmpty()) {
+            return new Facts(List.of(), Set.of(), List.of());
+        }
+        LocalDate from = anchorDay.plusDays(profile.firstDay().getAsInt());
+        LocalDate to = anchorDay.plusDays(profile.lastDay().getAsInt());
+        List<LifeFact> facts = new ArrayList<>();
+        List<String> unavailable = new ArrayList<>();
+        factReaders.forEach((type, reader) -> {
+            if (!wanted.test(type)) {
+                return;
+            }
+            try {
+                reader.read(user, from, to).stream().filter(f -> covered(profile, anchorDay, f.day()))
+                    .map(f -> profile.showsNoteOf(f.type()) ? f : f.withoutNote()).forEach(facts::add);
+            } catch (RuntimeException e) {
+                log.warn("Reading {} for context {} failed", type, profile.name(), e);
+                unavailable.add(type.label());
+            }
+        });
+        facts.sort(ORDER);
+        return profile.learning() ? withoutPaused(user, facts, from, to, unavailable)
+            : new Facts(facts, Set.of(), unavailable);
+    }
+
+    private Facts withoutPaused(UUID user, List<LifeFact> facts, LocalDate from, LocalDate to,
+                                List<String> unavailable) {
+        Set<LocalDate> days = learningPause.pausedDays(user, from, to);
+        Set<UUID> rows = learningPause.pausedRows(user, facts);
+        Map<Boolean, List<LifeFact>> byPause = facts.stream()
+            .collect(Collectors.partitioningBy(f -> days.contains(f.day()) || rows.contains(f.sourceId())));
+        Set<LocalDate> hidden = new HashSet<>(days);
+        byPause.get(true).forEach(f -> hidden.add(f.day()));
+        return new Facts(byPause.get(false), hidden, unavailable);
+    }
+
+    private List<String> readStanding(UUID user, ContextProfile profile, LocalDate asOf, List<String> unavailable) {
+        List<String> lines = new ArrayList<>();
+        standingReaders.forEach((type, reader) -> {
+            if (!profile.shows(type)) {
+                return;
+            }
+            try {
+                for (StandingFact fact : reader.read(user, asOf)) {
+                    lines.add(ContextRenderer.line(type.label() + ": " + fact.headline(), fact.detail()));
+                }
+            } catch (RuntimeException e) {
+                log.warn("Reading standing {} for context {} failed", type, profile.name(), e);
+                unavailable.add(type.label());
+            }
+        });
+        return lines;
+    }
+
+    /** The days up to the anchor nothing was logged on, newest first; unknown (so none) when a source is missing. */
+    private List<LocalDate> emptyDays(ContextProfile profile, LocalDate anchorDay, Facts read) {
+        if (profile.firstDay().isEmpty() || !read.unavailable().isEmpty()) {
+            return List.of();
+        }
+        Set<LocalDate> logged = read.shown().stream().filter(f -> f.status() != FactStatus.PLANNED).map(LifeFact::day)
+            .collect(Collectors.toSet());
+        List<LocalDate> empty = new ArrayList<>();
+        for (int offset = Math.min(0, profile.lastDay().getAsInt()); offset >= profile.firstDay().getAsInt(); offset--) {
+            LocalDate day = anchorDay.plusDays(offset);
+            if (profile.detailAt(offset).isPresent() && !logged.contains(day) && !read.hiddenDays().contains(day)) {
+                empty.add(day);
+            }
+        }
+        return empty;
+    }
+
+    private static boolean covered(ContextProfile profile, LocalDate anchorDay, LocalDate day) {
+        return profile.detailAt((int) ChronoUnit.DAYS.between(anchorDay, day)).isPresent();
+    }
+
+    /** Two readers of one kind would tell the same thing twice: the server must not start with that. */
+    private static <T extends Enum<T>, R> Map<T, R> byType(List<R> readers, Function<R, T> type) {
+        return readers.stream().collect(Collectors.toMap(type, Function.identity(), (a, b) -> {
+            throw new org.springframework.beans.factory.BeanCreationException("Two readers of " + type.apply(a));
+        }, TreeMap::new));
+    }
+
+    /** @param hiddenDays days with paused material: neither shown nor called empty */
+    private record Facts(List<LifeFact> shown, Set<LocalDate> hiddenDays, List<String> unavailable) {
+    }
+}
