@@ -59,7 +59,7 @@ class ExerciseCatalogAttributesTest {
     void everyMasterRowCarriesValidSelectionAttributes() throws IOException {
         List<String> violations = new ArrayList<>();
         List<Map<String, Object>> rows = rows();
-        assertThat(rows).hasSize(166);
+        assertThat(rows).hasSize(170);
 
         for (Map<String, Object> row : rows) {
             if (row.get("createdBy") != null) {

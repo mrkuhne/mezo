@@ -33,7 +33,7 @@ class ExerciseCatalogLoaderIT extends AbstractIntegrationTest {
     @Test
     void testRun_shouldLoadCuratedCatalog_whenContextStarts() {
         // The loader is profile-independent and already ran at context startup.
-        assertThat(repository.count()).isEqualTo(166);
+        assertThat(repository.count()).isEqualTo(170);
         ExerciseCatalogEntity row = repository.findBySlug("chest-supported-row").orElseThrow();
         assertThat(row.getName()).isEqualTo("Chest Supported Row");
         assertThat(row.getMuscle()).isEqualTo("back-mid");
@@ -59,7 +59,7 @@ class ExerciseCatalogLoaderIT extends AbstractIntegrationTest {
     void testRun_shouldBeIdempotent_whenRunTwice() {
         loader.run();
         loader.run();
-        assertThat(repository.count()).isEqualTo(166);
+        assertThat(repository.count()).isEqualTo(170);
     }
 
     @Test
@@ -102,7 +102,7 @@ class ExerciseCatalogLoaderIT extends AbstractIntegrationTest {
     void testRun_shouldClassifyEveryMasterRow_whenLoaded() {
         List<ExerciseCatalogEntity> master = repository.findAll().stream()
             .filter(e -> e.getCreatedBy() == null).toList();
-        assertThat(master).hasSize(166).allSatisfy(e -> {
+        assertThat(master).hasSize(170).allSatisfy(e -> {
             assertThat(e.getEquipment()).isNotBlank();
             assertThat(e.getStability()).isIn("stable", "free");
             assertThat(e.getGear()).isNotEmpty();
