@@ -700,7 +700,7 @@ private struct PChatMultiCard: View {
                 HStack(spacing: 10) {
                     Button { if on { animated { opened = open ? nil : a.id } } } label: {
                         HStack(spacing: 12) {
-                            PCGlyphSeat(PChatLook.symbol(t), hue: on ? PChatLook.hue(t.kind) : .neutral, size: 38)
+                            PCGlyphSeat(PChatLook.symbol(t), hue: on ? PChatLook.hue(t.kind) : .neutral, size: 38, disc: true)
                                 .saturation(on ? 1 : 0)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(t.title).font(PCFont.label).foregroundStyle(PC.ink3)

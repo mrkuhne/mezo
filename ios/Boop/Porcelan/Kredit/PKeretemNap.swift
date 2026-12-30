@@ -76,7 +76,7 @@ struct PKeretemNap: View {
         let done = r.status == "done"
         let off = r.status == "none"
         return HStack(spacing: 12) {
-            PCGlyphSeat(PKredit.symbol(forDayItem: r.key), hue: done ? .action : .neutral, size: big ? 42 : 36)
+            PCGlyphSeat(PKredit.symbol(forDayItem: r.key), hue: done ? .action : .neutral, size: big ? 42 : 36, disc: true)
                 .opacity(off ? 0.45 : 1)
                 .overlay(alignment: .bottomTrailing) {
                     if done {

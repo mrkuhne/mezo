@@ -232,7 +232,7 @@ struct PIChoiceRow<Trailing: View>: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 if let pace { PIPaceSeat(level: pace, picked: picked) }
-                else { PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42) }
+                else { PCGlyphSeat(symbol, hue: picked ? .action : .neutral, size: 42, disc: true) }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(PCFont.tile).foregroundStyle(PC.ink)
                     if let line {

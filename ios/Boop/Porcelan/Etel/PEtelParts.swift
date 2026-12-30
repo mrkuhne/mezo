@@ -184,14 +184,24 @@ struct PEtelFactorRow: View {
         return v > 0 ? "+\(Int(v))" : (v < 0 ? "−\(Int(abs(v)))" : "0")
     }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        PCShelfRow(symbol: factor.icon, hue: hue, title: factor.name, opens: true) {
-            HStack(spacing: 8) {
-                if factor.hasData { PCBar(fraction: fraction, hue: hue, height: 6).frame(width: 48) }
-                Text(factor.hasData ? rounded : "–").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
-                    .foregroundStyle(factor.points > 0 ? PC.better : (factor.points < 0 ? PC.worse : PC.ink3))
-                    .lineLimit(1).fixedSize()
-                    .frame(minWidth: 30, alignment: .trailing)
+        Group {
+            if typeSize.isAccessibilitySize {
+                // the name takes the full width, the points stand under it: beside each other the name breaks letter by letter
+                PNaploRow(symbol: factor.icon, hue: hue, title: factor.name, value: factor.hasData ? rounded : "–",
+                          valueColor: factor.points > 0 ? PC.better : (factor.points < 0 ? PC.worse : PC.ink3), opens: true)
+            } else {
+                PCShelfRow(symbol: factor.icon, hue: hue, title: factor.name, opens: true) {
+                    HStack(spacing: 8) {
+                        if factor.hasData { PCBar(fraction: fraction, hue: hue, height: 6).frame(width: 48) }
+                        Text(factor.hasData ? rounded : "–").font(PCFont.number(16, .semibold, relativeTo: .subheadline))
+                            .foregroundStyle(factor.points > 0 ? PC.better : (factor.points < 0 ? PC.worse : PC.ink3))
+                            .lineLimit(1).fixedSize()
+                            .frame(minWidth: 30, alignment: .trailing)
+                    }
+                }
             }
         }
         .opacity(factor.hasData ? 1 : 0.6)

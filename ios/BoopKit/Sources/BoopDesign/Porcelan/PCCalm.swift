@@ -1,0 +1,128 @@
+import SwiftUI
+
+// ATLAS · Porcelán — the calm card line (owner, 2026-12-28 on the movement card, 2026-12-30 „minden oldalra";
+// mezo-r36n9.584 and .592): one small head opens a card (`PCCardHead`), what it says stands bare in white, one quiet
+// button runs across the foot, nothing sits in a box of its own.
+
+public enum PCCalm {
+    public static let padding: CGFloat = 20
+    /// The side inset on a card without padding: `PCTile(padding: 0)` already gives its rows the other 4 pt.
+    public static let rowInset: CGFloat = 16
+    /// The coloured line of the lead card (Atlas's message).
+    public static let name = PCFont.bodyStrong
+    /// What the card says.
+    public static let says = Font.system(.body, design: .rounded).weight(.medium)
+    /// The short coloured state under a card's name.
+    public static let state = Font.system(.subheadline, design: .rounded).weight(.semibold)
+}
+
+/// The faint arrow of a card that opens a page; `symbol` for a card that opens in place.
+public struct PCQuietChevron: View {
+    let symbol: String
+    public init(_ symbol: String = "chevron.right") { self.symbol = symbol }
+    public var body: some View {
+        Image(systemName: symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(PC.ink3)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The one quiet button across a card's foot. `value` stands at its end (a clock time).
+public struct PCQuietButton: View {
+    let title: String
+    var value: String? = nil
+    var symbol: String? = nil
+    var chevron = false
+    let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
+    public init(title: String, value: String? = nil, symbol: String? = nil, chevron: Bool = false, action: @escaping () -> Void) {
+        self.title = title; self.value = value; self.symbol = symbol; self.chevron = chevron; self.action = action
+    }
+
+    public var body: some View {
+        let big = typeSize.isAccessibilitySize
+        let line = big ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+        Button(action: action) {
+            HStack(spacing: 10) {
+                line {
+                    if let symbol { Image(systemName: symbol).font(.system(.subheadline).weight(.semibold)).foregroundStyle(PC.ink2) }
+                    Text(title).font(.system(.body, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
+                        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    if let value {
+                        if !big { Spacer(minLength: 6) }
+                        Text(value).font(.system(.body, design: .rounded).weight(.medium)).monospacedDigit()
+                            .foregroundStyle(PC.ink2).fixedSize()
+                    }
+                }
+                .frame(maxWidth: value != nil || big || chevron ? .infinity : nil, alignment: .leading)
+                if chevron { PCQuietChevron() }
+            }
+            .padding(.horizontal, 20).padding(.vertical, 10).frame(maxWidth: .infinity, minHeight: 50)
+            .background(RoundedRectangle(cornerRadius: 25, style: .continuous).fill(.white.opacity(0.10)))
+            .contentShape(RoundedRectangle(cornerRadius: 25, style: .continuous))
+        }
+        .buttonStyle(PCPress())
+        .dynamicTypeSize(...DynamicTypeSize.accessibility3)
+    }
+}
+
+/// The head of a card (owner, 2026-12-30, after the Oura cards: „kisebb ikonok, a címszóval egy sorban, a címszó alatt
+/// pedig színnel jelölve van a rövid kis status jelző"): a small clay icon, the name, under it the short state in the
+/// card's colour. The icon stands bare in a 42 pt seat, centred on the two lines („csak a kicsi ikon legyen az agyag").
+/// The state is the only coloured text of the card.
+public struct PCCardHead: View {
+    public enum End: Equatable { case chevron, none, symbol(String) }
+    let icon: String?
+    let fallback: String
+    let hue: PCHue
+    let name: String
+    let status: String?
+    let stateColor: Color?
+    let end: End
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    /// `icon` is a picture of the app's catalog; without one the clay picture of the `fallback` symbol stands there.
+    public init(icon: String? = nil, fallback: String, hue: PCHue, name: String, status: String? = nil,
+                stateColor: Color? = nil, end: End = .chevron) {
+        self.icon = icon; self.fallback = fallback; self.hue = hue; self.name = name; self.status = status
+        self.stateColor = stateColor; self.end = end
+    }
+
+    @ViewBuilder private var picture: some View {
+        if let icon, PCObject.exists(icon) {
+            PCObject(icon, fallback: fallback, hue: hue, size: 26, plinth: false)
+        } else {
+            PCSymbol(fallback, size: 18).foregroundStyle(hue.text)
+        }
+    }
+    private var seat: some View {
+        // at the largest sizes the icon stands over the words: it starts on their edge
+        picture.frame(width: typeSize.isAccessibilitySize ? 26 : 42, height: typeSize.isAccessibilitySize ? 26 : 42)
+            .accessibilityHidden(true)
+    }
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(name).font(PCCalm.says).foregroundStyle(PC.ink)
+            if let status { Text(status).font(PCCalm.state).foregroundStyle(stateColor ?? hue.text) }
+        }
+        .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+    @ViewBuilder private var mark: some View {
+        switch end {
+        case .chevron: PCQuietChevron()
+        case .symbol(let s): PCQuietChevron(s)
+        case .none: EmptyView()
+        }
+    }
+
+    public var body: some View {
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack { seat; Spacer(minLength: 8); mark }
+                words
+            }
+        } else {
+            HStack(spacing: 12) { seat; words; mark }
+        }
+    }
+}

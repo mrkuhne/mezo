@@ -165,7 +165,7 @@ struct PRecipeWays: View {
                     Button(action: door.action) {
                         VStack(spacing: 8) {
                             PCSymbol(door.symbol, size: 26).foregroundStyle(PCHue.food.text)
-                                .frame(width: 46, height: 46).background(PCSeatDisc(fill: PCHue.food.soft, size: 46))
+                                .frame(width: 46, height: 40)
                             Text(door.title).font(.system(.footnote, design: .rounded).weight(.semibold)).foregroundStyle(PC.ink)
                                 .lineLimit(1).minimumScaleFactor(0.8)
                         }

@@ -87,7 +87,7 @@ struct PMaAtlasCard: View {
     private var messageChip: some View {
         HStack(spacing: 6) {
             PCSymbol("bubble.left.and.text.bubble.right.fill").font(.system(size: 20))
-            Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PMaTiszta.name).lineLimit(1).fixedSize()
+            Text(isNew ? "Új üzenet" : "Atlas üzenete").font(PCCalm.name).lineLimit(1).fixedSize()
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold))
         }
         .foregroundStyle(PCHue.recovery.text)
@@ -98,7 +98,7 @@ struct PMaAtlasCard: View {
     @ViewBuilder private func nextRow(_ e: TimelineEntry) -> some View {
         Group {
             if let nextAction {
-                PMaQuietButton(title: "Következik: \(e.title)", value: e.time, chevron: true) { onNext(nextAction) }
+                PCQuietButton(title: "Következik: \(e.title)", value: e.time, chevron: true) { onNext(nextAction) }
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("Következik: \(e.title), \(e.time)")
                     .accessibilityHint(nextAction.label)
@@ -108,6 +108,6 @@ struct PMaAtlasCard: View {
                     .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .padding(.horizontal, PMaTiszta.padding).padding(.top, 4).padding(.bottom, PMaTiszta.padding)
+        .padding(.horizontal, PCCalm.padding).padding(.top, 4).padding(.bottom, PCCalm.padding)
     }
 }
