@@ -1,7 +1,7 @@
 import Foundation
 
 /// A stretch Atlas noticed in the Health data and asks about once („Mozgást észleltem", mezo-r36n9.547): a detected one
-/// (pulse and steps) or a Health workout nobody logged. The guess is only preselected; nothing is saved without a tap.
+/// (raised pulse, with or without steps) or a Health workout nobody logged. The guess is only preselected; nothing is saved without a tap.
 public struct DetectedMovement: Equatable, Identifiable, Sendable {
     public var start: Date
     public var end: Date
