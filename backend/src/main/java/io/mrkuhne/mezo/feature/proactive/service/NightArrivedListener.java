@@ -2,6 +2,7 @@ package io.mrkuhne.mezo.feature.proactive.service;
 
 import io.mrkuhne.mezo.feature.auth.service.UserFanOut;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogSavedEvent;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightCorrectedEvent;
 import io.mrkuhne.mezo.feature.proactive.config.ProactiveProperties;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import io.mrkuhne.mezo.techcore.security.LlmActorContext;
@@ -45,6 +46,15 @@ public class NightArrivedListener {
         if (event.date().equals(LocalDate.now()) && users.isActive(event.userId())) {
             afterTheBrief.execute(() -> LlmActorContext.runAs(event.userId(),
                 () -> maker.makeDue(event.userId(), LocalDateTime.now())));
+        }
+    }
+
+    /** The night the morning message was made from was wrong: it is written again from the right one (mezo-r36n9.595). */
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    public void onCorrected(SleepNightCorrectedEvent event) {
+        if (event.date().equals(LocalDate.now()) && users.isActive(event.userId())) {
+            afterTheBrief.execute(() -> LlmActorContext.runAs(event.userId(),
+                () -> maker.remakeMorning(event.userId(), LocalDateTime.now())));
         }
     }
 }

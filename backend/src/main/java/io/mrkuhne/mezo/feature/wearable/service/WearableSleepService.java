@@ -6,11 +6,15 @@ import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepHypnogram;
 import io.mrkuhne.mezo.feature.biometrics.sleep.entity.SleepLogEntity;
 import io.mrkuhne.mezo.feature.biometrics.sleep.repository.SleepLogRepository;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepLogSavedEvent;
+import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightCorrectedEvent;
 import io.mrkuhne.mezo.feature.biometrics.sleep.service.SleepNightMerge;
 import io.mrkuhne.mezo.feature.wearable.config.WearableProperties;
 import io.mrkuhne.mezo.techcore.exception.SystemMessage;
 import io.mrkuhne.mezo.techcore.exception.SystemRuntimeErrorException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -29,13 +33,18 @@ import org.springframework.transaction.annotation.Transactional;
  * Apple Health sleep nights → {@code sleep_log} (Boop S2, mezo-r36n9.2; one night per date, B1). Idempotent by
  * the client's {@code externalId} and by date: a re-sent night updates its row. A 60-night backfill must not flood the
  * companion, so at most ONE {@link SleepLogSavedEvent} is published per call — for the newest night,
- * only when this call inserted it and it is from today or yesterday.
+ * only when this call inserted it and it is from today or yesterday. When today's night was already there and its length
+ * changed by {@link #CORRECTION_MIN} minutes or more, a {@link SleepNightCorrectedEvent} says so (mezo-r36n9.595).
  */
 @Service
 @RequiredArgsConstructor
 public class WearableSleepService {
 
     private static final long MAX_WINDOW_DAYS = 100;
+    /** From this many minutes on, what was said about the night is no longer true. */
+    private static final int CORRECTION_MIN = 15;
+    /** A night's two clock times can hide the hour of the autumn clock change, and a few rounded minutes. */
+    private static final int CLOCK_CHANGE_MIN = 70;
 
     private final SleepLogRepository repository;
     private final WearableProperties properties;
@@ -59,6 +68,7 @@ public class WearableSleepService {
         WearableBatches.requireAtMost(nights.size(), properties.maxSleepNights());
         requireValidWindow(nights, windowFrom, windowTo);
         Set<String> insertedIds = new HashSet<>();
+        BigDecimal before = lengthOf(createdBy, today);
         int inserted = 0;
         int updated = 0;
         for (SleepNightIn n : nights) {
@@ -78,16 +88,47 @@ public class WearableSleepService {
             .filter(newest -> insertedIds.contains(newest.getExternalId()))
             .filter(newest -> !newest.getDate().isBefore(today.minusDays(1)))
             .ifPresent(newest -> eventPublisher.publishEvent(new SleepLogSavedEvent(createdBy, newest.getDate(), false)));
+        if (before != null && nights.stream().anyMatch(n -> n.getDate().equals(today))
+                && differs(before, lengthOf(createdBy, today))) {
+            eventPublisher.publishEvent(new SleepNightCorrectedEvent(createdBy, today));
+        }
         return new IngestResult(inserted, updated);
+    }
+
+    private BigDecimal lengthOf(UUID createdBy, LocalDate date) {
+        return repository.findByCreatedByAndDateAndDeletedFalse(createdBy, date)
+            .map(SleepLogEntity::getDurationH).orElse(null);
+    }
+
+    private static boolean differs(BigDecimal before, BigDecimal after) {
+        return after != null && after.subtract(before).abs().multiply(BigDecimal.valueOf(60))
+            .compareTo(BigDecimal.valueOf(CORRECTION_MIN)) >= 0;
+    }
+
+    /**
+     * Nobody sleeps longer than the time between lying down and getting up: such a night was added up from two versions
+     * of itself. It is cut to the time in bed without the waking minutes, and its stages, as wrong as their sum, are
+     * dropped; the phone's next sync brings the right ones.
+     */
+    private static SleepNightMerge.HealthNight possible(SleepNightMerge.HealthNight n) {
+        int inBed = Math.floorMod((LocalTime.parse(n.wakeup()).toSecondOfDay()
+            - LocalTime.parse(n.bedtime()).toSecondOfDay()) / 60, 24 * 60);
+        if (n.durationH().multiply(BigDecimal.valueOf(60)).intValue() <= inBed + CLOCK_CHANGE_MIN) {
+            return n;
+        }
+        int awake = n.awakeMin() == null || n.awakeMin() >= inBed ? 0 : n.awakeMin();
+        return new SleepNightMerge.HealthNight(n.externalId(), n.bedtime(), n.wakeup(),
+            BigDecimal.valueOf(inBed - awake).divide(BigDecimal.valueOf(60), 2, RoundingMode.HALF_UP),
+            n.inBedMin(), n.awakeMin(), null, null, null, null, n.sourceApp(), n.sleepingHr());
     }
 
     private enum Outcome { INSERTED, UPDATED, SKIPPED }
 
     /** A night the user (or a window deletion) removed stays removed: SKIPPED. */
     private Outcome merge(UUID createdBy, SleepNightIn n) {
-        SleepNightMerge.HealthNight night = new SleepNightMerge.HealthNight(n.getExternalId(), n.getBedtime(),
+        SleepNightMerge.HealthNight night = possible(new SleepNightMerge.HealthNight(n.getExternalId(), n.getBedtime(),
             n.getWakeup(), n.getDurationH(), positiveOrNull(n.getInBedMin()), n.getAwakeMin(), n.getLightMin(),
-            n.getRemMin(), n.getDeepMin(), hypnogram(n), n.getSourceApp(), n.getSleepingHr());
+            n.getRemMin(), n.getDeepMin(), hypnogram(n), n.getSourceApp(), n.getSleepingHr()));
         Optional<SleepLogEntity> dateRow = repository.findByCreatedByAndDateAndDeletedFalse(createdBy, n.getDate());
         Optional<SleepLogEntity> idRow = repository.findByCreatedByAndExternalIdAndDeletedFalse(
             createdBy, n.getExternalId());
