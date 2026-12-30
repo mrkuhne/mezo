@@ -275,7 +275,7 @@ struct PSportDayLine: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            PCCalmCard("A napod", icon: "sun.max.fill", hue: .load, status: strip.trailing.isEmpty ? nil : strip.trailing, pressed: true, inset: true) {
+            PCCalmCard("A napod", icon: "sun.max.fill", hue: .load, status: strip.trailing.isEmpty ? nil : strip.trailing, quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 12) {
                     if !strip.blocks.isEmpty {
                         GeometryReader { g in

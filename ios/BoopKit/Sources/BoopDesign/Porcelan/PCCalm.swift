@@ -78,16 +78,17 @@ public struct PCCardHead: View {
     let status: String?
     let stateColor: Color?
     let oneLine: Bool
+    let quiet: Bool
     let end: End
     @Environment(\.dynamicTypeSize) private var typeSize
 
     /// `icon` is a picture of the app's catalog; without one the clay picture of the `fallback` symbol stands there.
     /// `oneLine` keeps the name on one line and shrinks it: a narrow card in a carousel (at the largest sizes „név · 30 nap"
-    /// takes a line for each part).
+    /// takes a line for each part). `quiet`: the status explains instead of stating, in plain grey.
     public init(icon: String? = nil, fallback: String, hue: PCHue, name: String, status: String? = nil,
-                stateColor: Color? = nil, oneLine: Bool = false, end: End = .chevron) {
+                stateColor: Color? = nil, oneLine: Bool = false, quiet: Bool = false, end: End = .chevron) {
         self.icon = icon; self.fallback = fallback; self.hue = hue; self.name = name; self.status = status
-        self.stateColor = stateColor; self.oneLine = oneLine; self.end = end
+        self.stateColor = stateColor; self.oneLine = oneLine; self.quiet = quiet; self.end = end
     }
 
     @ViewBuilder private var picture: some View {
@@ -111,7 +112,7 @@ public struct PCCardHead: View {
             } else {
                 Text(name).font(PCCalm.says).foregroundStyle(PC.ink)
             }
-            if let status { Text(status).font(PCCalm.state).foregroundStyle(stateColor ?? hue.text) }
+            if let status { Text(status).font(quiet ? PCFont.footnote : PCCalm.state).foregroundStyle(stateColor ?? (quiet ? PC.ink2 : hue.text)) }
         }
         .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -161,7 +162,7 @@ public struct PCCalmCard<Content: View>: View {
     private var inside: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
-                PCCardHead(fallback: icon, hue: hue, name: name, status: status, stateColor: quiet ? PC.ink2 : nil, end: .none)
+                PCCardHead(fallback: icon, hue: hue, name: name, status: status, quiet: quiet, end: .none)
                     .accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
                 accessory
             }

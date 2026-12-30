@@ -19,7 +19,7 @@ struct PSportHet: View {
         lead
         PCAtlasNote(text: PSportText.atlas(sportWeekHead(week).sentence))
         VStack(alignment: .leading, spacing: 14) {
-            PCCalmCard("Terhelés · 6 hét", icon: "bolt.fill", hue: .load, status: "megterhelés × perc", pressed: true, inset: true) { loadChart }
+            PCCalmCard("Terhelés · 6 hét", icon: "bolt.fill", hue: .load, status: "megterhelés × perc", quiet: true, pressed: true, inset: true) { loadChart }
         }
         VStack(alignment: .leading, spacing: 16) {
             PCGroupHead("A heti rend",
@@ -408,12 +408,12 @@ struct PSportTest: View {
         }
         if let s = shoulder {
             VStack(alignment: .leading, spacing: 14) {
-                PCCalmCard("A vállad · 6 hét", icon: "figure.stand", hue: .load, status: "sport után, 1–10", pressed: true, inset: true) { shoulderChart(s) }
+                PCCalmCard("A vállad · 6 hét", icon: "figure.stand", hue: .load, status: "sport után, 1–10", quiet: true, pressed: true, inset: true) { shoulderChart(s) }
             }
         }
         if let g = gaps {
             VStack(alignment: .leading, spacing: 14) {
-                PCCalmCard("Pihenő a kettő között", icon: "moon.fill", hue: .sleep, status: "ezen a héten", pressed: true, inset: true) { rest(g) }
+                PCCalmCard("Pihenő a kettő között", icon: "moon.fill", hue: .sleep, status: "ezen a héten", quiet: true, pressed: true, inset: true) { rest(g) }
             }
         }
         if let w = week { PSportHints(lines: sportHints(w), why: why) }

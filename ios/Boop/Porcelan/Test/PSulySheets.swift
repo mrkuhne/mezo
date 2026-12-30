@@ -99,7 +99,7 @@ struct PSulyCurveSheet: View {
         let course = SulyCourse(trajectory: s.season?.head.trajectory)
         let first = PSulyWeekBuild.add(-7 * steps.count, to: today, calendar: calendar)
         return VStack(alignment: .leading, spacing: PC.gap) {
-            PCCalmCard("Hétről hétre", icon: "chart.bar.fill", hue: .recovery, status: "mennyit változott a trended egy hét alatt", pressed: true, inset: true) {
+            PCCalmCard("Hétről hétre", icon: "chart.bar.fill", hue: .recovery, status: "mennyit változott a trended egy hét alatt", quiet: true, pressed: true, inset: true) {
                 VStack(alignment: .leading, spacing: 8) {
                     PSulyWeekSteps(steps: steps, plan: plan, cut: course != .bulk, hue: hue).frame(height: 170).pChartTextCap()
                     HStack { Text(sulyShortDate(first)); Spacer(); Text("ez a hét") }
