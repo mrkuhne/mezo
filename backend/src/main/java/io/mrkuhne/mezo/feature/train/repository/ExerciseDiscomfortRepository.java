@@ -13,5 +13,8 @@ public interface ExerciseDiscomfortRepository extends JpaRepository<ExerciseDisc
     Optional<ExerciseDiscomfortEntity> findByCreatedByAndIdentityKeyAndNotedOn(
         UUID createdBy, String identityKey, LocalDate notedOn);
 
+    List<ExerciseDiscomfortEntity> findByCreatedByAndNotedOnBetweenAndDeletedFalseOrderByNotedOnAscIdentityKeyAsc(
+        UUID createdBy, LocalDate from, LocalDate to);
+
     List<ExerciseDiscomfortEntity> findByCreatedByAndNotedOnGreaterThanEqual(UUID createdBy, LocalDate from);
 }

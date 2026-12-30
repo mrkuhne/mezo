@@ -10,8 +10,8 @@ import io.mrkuhne.mezo.feature.train.entity.SportEventEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportScheduleSlotEntity;
 import io.mrkuhne.mezo.feature.train.entity.SportSessionEntity;
 import io.mrkuhne.mezo.feature.train.entity.WorkoutSessionEntity;
-import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort.EffectiveSession;
+import io.mrkuhne.mezo.feature.train.port.TrainDayAdjustmentPort;
 import io.mrkuhne.mezo.feature.train.repository.GymScheduleSlotRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunSessionLogRepository;
 import io.mrkuhne.mezo.feature.train.repository.RunningBlockRepository;
@@ -22,6 +22,7 @@ import io.mrkuhne.mezo.feature.train.repository.WorkoutSessionRepository;
 import io.mrkuhne.mezo.feature.train.service.sport.SportWorkoutKinds;
 import java.math.BigDecimal;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -30,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
@@ -106,31 +108,48 @@ public class WorkoutWindowQueryService {
         return windowsFor(userId, date, date).get(date);
     }
 
-    /** One prescribed run of a day, with the clock time the block gives it. */
-    public record PlannedRun(LocalTime time, String label) {
+    /** One prescribed run of a day, with the clock time the block gives it and the block it comes from. */
+    public record PlannedRun(LocalTime time, String label, UUID blockId, Instant plannedAt) {
+    }
+
+    /** {@link #plannedRuns} of one day. */
+    @Transactional(readOnly = true)
+    public List<PlannedRun> plannedRunsOn(UUID userId, LocalDate date) {
+        return plannedRuns(userId, date, date).getOrDefault(date, List.of());
     }
 
     /**
-     * The runs the active block prescribes for {@code date}, for a text that tells the day's plan. A block that is over
-     * or has not begun plans nothing; a skipped run is out unless a run was logged that day after all.
+     * The runs the active block prescribes for the dates of {@code from..to}, for a text that tells the plan. A block
+     * that is over or has not begun plans nothing; a skipped run is out unless a run was logged that day after all.
      */
     @Transactional(readOnly = true)
-    public List<PlannedRun> plannedRunsOn(UUID userId, LocalDate date) {
+    public Map<LocalDate, List<PlannedRun>> plannedRuns(UUID userId, LocalDate from, LocalDate to) {
         RunningBlockEntity block = runningBlockRepository
             .findByCreatedByAndStatusAndDeletedFalse(userId, "active").stream().findFirst().orElse(null);
-        if (block == null || (block.getStartDate() != null && date.isBefore(block.getStartDate()))
-            || (block.getEndDate() != null && date.isAfter(block.getEndDate()))) {
-            return List.of();
+        if (block == null) {
+            return Map.of();
         }
-        List<RunningBlockStructure.RunPrescribedSession> prescribed = prescribedRunSessionsOn(block, date).toList();
-        if (prescribed.isEmpty()) {
-            return List.of();
+        LocalDate first = block.getStartDate() != null && block.getStartDate().isAfter(from) ? block.getStartDate() : from;
+        LocalDate last = block.getEndDate() != null && block.getEndDate().isBefore(to) ? block.getEndDate() : to;
+        if (first.isAfter(last)) {
+            return Map.of();
         }
-        boolean runLogged = !runSessionLogRepository
-            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, date, date).isEmpty();
-        PlannedSkipService.RunSkips skips = plannedSkipService.skippedRuns(userId, date, date);
-        return prescribed.stream().filter(s -> runLogged || !skips.contains(date, s.key()))
-            .map(s -> new PlannedRun(LocalTime.parse(s.timeOfDay()), s.label())).toList();
+        Set<LocalDate> ran = runSessionLogRepository
+            .findByCreatedByAndDeletedFalseAndDateBetweenOrderByDateDesc(userId, first, last).stream()
+            .map(RunSessionLogEntity::getDate).collect(Collectors.toSet());
+        PlannedSkipService.RunSkips skips = plannedSkipService.skippedRuns(userId, first, last);
+        Map<LocalDate, List<PlannedRun>> out = new TreeMap<>();
+        for (LocalDate d = first; !d.isAfter(last); d = d.plusDays(1)) {
+            LocalDate date = d;
+            List<PlannedRun> runs = prescribedRunSessionsOn(block, date)
+                .filter(s -> ran.contains(date) || !skips.contains(date, s.key()))
+                .map(s -> new PlannedRun(LocalTime.parse(s.timeOfDay()), s.label(), block.getId(), block.getCreatedAt()))
+                .toList();
+            if (!runs.isEmpty()) {
+                out.put(date, runs);
+            }
+        }
+        return out;
     }
 
     /**

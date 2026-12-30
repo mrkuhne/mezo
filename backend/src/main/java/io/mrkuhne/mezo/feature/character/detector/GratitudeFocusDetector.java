@@ -1,5 +1,6 @@
 package io.mrkuhne.mezo.feature.character.detector;
 
+import io.mrkuhne.mezo.feature.journal.service.LifeAreaWords;
 import io.mrkuhne.mezo.techcore.configuration.FeaturesConfiguration;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
@@ -26,16 +27,6 @@ public class GratitudeFocusDetector implements CharacterDetector {
     private static final double MIN_AREA_COVERAGE = 0.60;
     private static final double CONCENTRATED_MIN = 0.50;
 
-    private static final Map<String, String> AREA_HU = Map.ofEntries(
-            Map.entry("mindfulness", "jelenlét"),
-            Map.entry("mindset", "szemlélet"),
-            Map.entry("cooking", "főzés"),
-            Map.entry("financial", "pénzügyek"),
-            Map.entry("productivity", "produktivitás"),
-            Map.entry("learning", "tanulás"),
-            Map.entry("connection", "kapcsolatok"),
-            Map.entry("recovery", "regeneráció"));
-
     @Override
     public String key() {
         return "gratitude-focus";
@@ -51,7 +42,8 @@ public class GratitudeFocusDetector implements CharacterDetector {
         if (today == null || today.key().equals(yesterday == null ? "" : yesterday.key())) {
             return List.of();
         }
-        String area = AREA_HU.getOrDefault(today.area(), today.area());
+        String words = LifeAreaWords.of(today.area());
+        String area = words == null ? today.area() : words;
         String summary = "koncentralt".equals(today.spread())
                 ? "A hála-bejegyzések négy hét alatt a(z) " + area
                         + " területre húznak (" + today.dominant() + " a " + today.tagged()
